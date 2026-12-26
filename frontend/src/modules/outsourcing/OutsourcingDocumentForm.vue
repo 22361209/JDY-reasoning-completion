@@ -194,6 +194,7 @@
 </template>
 
 <script setup lang="ts">
+import { clientUuid } from "../../services/clientUuid.ts";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
@@ -293,7 +294,7 @@ const documentType = computed(() => {
 });
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
-const intent=ref<{key:ReturnType<typeof crypto.randomUUID>;source:string;kind:string;billNo?:string}>();
+const intent=ref<{key:ReturnType<typeof clientUuid>;source:string;kind:string;billNo?:string}>();
 let accessEpoch = 0;
 let editRevision = 0;
 const submitting = ref(false);
@@ -829,7 +830,7 @@ async function retryDetail() {
 
 async function pushBatch(kind:string,source:string,qty:number|string=0) {
   if (!intent.value || (!intent.value.billNo && (intent.value.source!==source || intent.value.kind!==kind)))
-    intent.value={key:crypto.randomUUID(),source,kind};
+    intent.value={key:clientUuid(),source,kind};
   const current=intent.value;
   if (current.billNo) return {ok:false,message:"请重试加载详情 "+current.billNo,data:undefined};
   const result=kind==="issue"?await pushOutsourcingIssue(source,current.key):await pushOutsourcingReceipt(source,qty,current.key);

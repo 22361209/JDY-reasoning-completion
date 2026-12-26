@@ -607,7 +607,7 @@ def extract(root):
             dynamic = [DYNAMIC_SQL, DYNAMIC_JAVA]
         else:
             for ref in TS_REF.findall(source):
-                if "${" in ref or ref in {"vue", "pinia", "vue-router"} or ref.startswith(("@vue/", "pdfjs-dist")):
+                if "${" in ref or ref in {"vue", "pinia", "vue-router", "@noble/hashes/sha2.js"} or ref.startswith(("@vue/", "pdfjs-dist")):
                     continue
                 base = root / FRONT / ref[2:] if ref.startswith("@/") else paths[path].parent / ref
                 target = os.path.relpath(base, root)

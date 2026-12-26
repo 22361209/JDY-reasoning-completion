@@ -1,3 +1,4 @@
+import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -287,7 +288,7 @@ test("historical strategies agree with the method and gate task push-down",()=>{
     const saving={}, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
       props={}, canRead={value:true}, session={}, hasDocumentPermission=()=>true;
     return (${computed[1]});`);
-  const lineFromData=extract(bomForm,"lineFromData",{resolveIssuePolicy,text:v=>v??"",decimalText:()=> "1",calculatedUnitQty:()=>"1"});
+  const lineFromData=extract(bomForm,"lineFromData",{clientUuid,resolveIssuePolicy,text:v=>v??"",decimalText:()=> "1",calculatedUnitQty:()=>"1"});
   for (const strategy of [undefined,null,"ISSUE","COMMON","BACKFLUSH","", "other"]) {
     for (const [method,expected] of [[null,null],[undefined,null],[" 实领 ","ISSUE"],["ISSUE","ISSUE"],["按单领料","ISSUE"],
       ["公用辅料","COMMON"],[" COMMON ","COMMON"],["",""],["   ",""],["倒冲领料",""],["不领料",""],["unknown",""]]) {

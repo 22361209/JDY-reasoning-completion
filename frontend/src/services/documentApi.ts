@@ -1,3 +1,4 @@
+import { clientUuid } from "./clientUuid.ts";
 import { isPrintLayoutV2, type PrintLayout as VersionedLayout } from "../modules/print/printLayout";
 import {businessReason} from "../modules/workspace/assist";
 import type { DisplayMode } from "../app/displayMode";
@@ -491,14 +492,8 @@ export async function saveDocumentDraft(type: DocumentType, payload: DocumentDra
   return result;
 }
 
-// LAN HTTP origins may expose getRandomValues but not randomUUID.
 export function purchaseRequestId() {
-  const { randomUUID } = crypto;
-  if (randomUUID) return randomUUID.call(crypto);
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 15) | 64;
-  bytes[8] = (bytes[8] & 63) | 128;
-  return Array.from(bytes, (b, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + b.toString(16).padStart(2, "0")).join("");
+  return clientUuid();
 }
 
 export async function fetchSalesUnitPriceQuote(customerCode: string, productCode: string): Promise<{ ok: boolean; message: string; data?: SalesUnitPriceQuote }> {

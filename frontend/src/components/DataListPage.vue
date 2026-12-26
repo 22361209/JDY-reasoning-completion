@@ -811,6 +811,10 @@ function isPageFilterField(field: string) {
   if (field === "taxInclusiveUnitPrice" && isDetailView.value) return !listsWithTaxInclusivePrice.has(props.listKey);
   return props.listKey === "material-scrap-form-list" && scrapPageFields.has(field);
 }
+const columns = ref<ListColumn[]>([]);
+const isProductMasterList = computed(() => props.listKey === "product-master-list");
+const isBomList = computed(() => props.listKey === "bom-list");
+const isDetailView = ref(false);
 const listFilters = computed(() => {
   const request = snapshotColumnFilters();
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
@@ -887,9 +891,7 @@ const {
   toggleRowSelection: updateRowSelection,
   toggleAllDisplayedRows: updateAllDisplayedRows
 } = useDataListSelection(displayedRows);
-const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const canCopyMasterRecord = computed(() => props.listKey === "product-master-list");
-const isBomList = computed(() => props.listKey === "bom-list");
 const canCopyCurrentRecord = computed(() => canCopyMasterRecord.value || isBomList.value);
 const isSalesOrderList = computed(() => props.listKey === "sales-order-form-list");
 const isPurchaseOrderList = computed(() => props.listKey === "purchase-order-form-list");
@@ -901,7 +903,6 @@ const canViewOperationLogPlatformScopes = computed(() =>
 );
 const isStockAlertList = computed(() => props.listKey === "stock-alert-list");
 const isInventoryList = computed(() => isStockAlertList.value || props.listKey === "inventory-query-list");
-const isDetailView = ref(false);
 const auditPermissionByListKey: Partial<Record<string, string>> = {
   "sales-quote-form-list": "sales.order.audit",
   "sales-order-form-list": "sales.order.audit",
@@ -1156,7 +1157,6 @@ const canPushDownPurchaseIn = computed(() => {
     hasPositiveQuantity(row?.remainingQty)
   );
 });
-const columns = ref<ListColumn[]>([]);
 import {useProjection,useCost} from "../modules/master-data/costing/costApi"
 import {kg,type Card} from "../modules/master-data/costing/model"
 const {rights:weightRights}=useCost()

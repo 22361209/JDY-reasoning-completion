@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
-import {bindProductionOwner, productionAttempt, resetProductionAttempts, resetProductionDraft} from "../../frontend/src/services/productionRetry.ts";
+import {productionDraftId, bindProductionOwner, productionAttempt, resetProductionAttempts, resetProductionDraft} from "../../frontend/src/services/productionRetry.ts";
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
 import {cleanProductionReason} from "../../frontend/src/modules/production/productionReason.ts";
 
@@ -11,6 +11,22 @@ const read = file => readFileSync(file,"utf8");
 const ui = file => read("frontend/src/"+file);
 const production = file => ui("modules/production/"+file);
 test("production request keys survive ambiguous responses only for the same draft and payload",async()=>{
+  const original = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const native = globalThis.crypto;
+  const first = await productionAttempt("/http", { qty: 1 });
+  try {
+    for (const value of [{ getRandomValues: native.getRandomValues.bind(native) }, undefined]) {
+      Object.defineProperty(globalThis, "crypto", { configurable: true, value });
+      assert.equal((await productionAttempt("/http", { qty: 1 })).body.requestId, first.body.requestId);
+      const ids = [productionDraftId(), productionDraftId(), (await productionAttempt("/new", {})).body.requestId];
+      assert.equal(new Set(ids).size, ids.length);
+      for (const id of ids) assert.match(id, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+      (await productionAttempt("/new", {})).settle();
+    }
+  } finally {
+    Object.defineProperty(globalThis, "crypto", original);
+    first.settle();
+  }
   const attempt = (qty,draftId="a") => productionAttempt("/draft",{draftId,qty});
   const one={},two={};
   let active=one;
@@ -148,6 +164,18 @@ function between(src, start, end) {
 }
 
 test("shared production callers never mint per-click keys or infer conflicts from copy",()=>{
+  for (const file of readdirSync("frontend/src", { recursive: true })) {
+    if (/\.[cm]?[jt]sx?$|\.vue$/.test(file) && file !== "services/clientUuid.ts") {
+      assert.doesNotMatch(ui(file), /\brandomUUID\b/, file);
+    }
+  }
+  const list = ui("components/DataListPage.vue");
+  const watchStart = list.search(/watch\s*\(\s*\[[^\]]*\bdisplayedRows\b/);
+  assert.ok(watchStart > 0);
+  for (const name of ["columns", "isProductMasterList", "isBomList", "isDetailView", "listFilters", "displayedRows"]) {
+    const declaration = list.indexOf("const " + name + " =");
+    assert.ok(declaration >= 0 && declaration < watchStart, name);
+  }
   for (const path of ["modules/production/material-scrap/useMaterialScrapDocument.ts","modules/documents/useDocumentModule.ts",
     "services/productionApi.ts","services/documentApi.ts","components/DataListPage.vue","app/App.vue"]) {
     const lines=ui(path).split("\n").filter(line=>!line.includes('localStorage.setItem("erp.account.changed"')

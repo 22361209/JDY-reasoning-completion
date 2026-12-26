@@ -62,8 +62,15 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(bell,/requestId:key/);
   assert.match(bell,/q.set\("roleId"/);
   assert.match(bell,/q.set\("departmentId"/);
-  const uuid=Function("crypto",source("services/documentApi.ts").split("export function purchaseRequestId() {")[1].split("\n}")[0]);
-  assert.equal(uuid({getRandomValues:bytes=>bytes.fill(7)}),"07070707-0707-4707-8707-070707070707");
+  assert.match(source("services/documentApi.ts"), /function purchaseRequestId\(\) {\s*return clientUuid\(\)/);
+  const { clientUuid } = await import("../../frontend/src/services/clientUuid.ts");
+  const original = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  try {
+    Object.defineProperty(globalThis, "crypto", { configurable: true, value: { getRandomValues: bytes => bytes.fill(7) } });
+    assert.equal(clientUuid(), "07070707-0707-4707-8707-070707070707");
+  } finally {
+    Object.defineProperty(globalThis, "crypto", original);
+  }
   assert.ok(bell.includes("purchaseRequestId()")&&!bell.includes("crypto.randomUUID"));
   assert.ok(co.includes('result?.head.status==="VOID"'));
   assert.ok(co.includes("!id||!name||switching()"));

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
 
@@ -47,7 +48,7 @@ type DraftPrice = { unitPrice: string; taxRate: string; taxIncluded: boolean; re
 const initial = ref<(DraftPrice & { currency: string; key: string })[]>([]);
 function initialPrice() {
   return { currency: currencies.find(c => !initial.value.some(line => line.currency === c)) ?? "",
-    key: crypto.randomUUID(), unitPrice: "", taxRate: "13", taxIncluded: false, reason: "", confirmZeroPrice: false };
+    key: clientUuid(), unitPrice: "", taxRate: "13", taxIncluded: false, reason: "", confirmZeroPrice: false };
 }
 
 const draft = computed(() => {
@@ -185,7 +186,7 @@ function priceBody(key: string, line: DraftPrice, expectedVersion: number | null
     reason: priceReason(line.reason), confirmZeroPrice, expectedVersion };
   const signature = JSON.stringify([context, body]);
   const cached = requests.get(key);
-  const requestId = cached?.signature === signature ? cached.id : crypto.randomUUID();
+  const requestId = cached?.signature === signature ? cached.id : clientUuid();
   requests.set(key, { signature, id: requestId });
   return { ...body, requestId };
 }

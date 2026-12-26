@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { clientUuid } from "./clientUuid.ts";
 // Retain only the digest of an unacknowledged command. Never replay a write automatically.
 type Attempts = Map<string, { digest: string; requestId: string }>;
 const standalone = {};
@@ -33,12 +35,14 @@ export async function productionAttempt(path: string, body: Record<string, unkno
   const start = epoch;
   const attempts = currentAttempts();
   const { requestId: supplied, ...command } = body;
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(command)));
+  const data = new TextEncoder().encode(JSON.stringify(command));
+  const subtle = globalThis.crypto?.subtle;
+  const bytes = await (subtle ? subtle.digest("SHA-256", data) : sha256(data));
   if (start !== epoch || attempts !== currentAttempts()) throw new Error("操作上下文已变化");
   const digest = Array.from(new Uint8Array(bytes)).join(".");
   const previous = attempts.get(path);
   const requestId = previous?.digest === digest ? previous.requestId
-    : typeof supplied === "string" && supplied ? supplied : crypto.randomUUID();
+    : typeof supplied === "string" && supplied ? supplied : clientUuid();
   attempts.set(path, { digest, requestId });
   return {
     body: { ...command, requestId },
@@ -49,5 +53,5 @@ export async function productionAttempt(path: string, body: Record<string, unkno
 }
 
 export function productionDraftId(): string {
-  return crypto.randomUUID();
+  return clientUuid();
 }

@@ -208,6 +208,7 @@
 </template>
 
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import BomWeightReference from "./BomWeightReference.vue"
 import {suggested} from "../../master-data/costing/model"
 import { rememberForm } from "../../workspace/tabState";
@@ -325,7 +326,7 @@ const statusText = computed(() => {
 
 function blankLine(): BomEntryLine {
   return {
-    localId: crypto.randomUUID(),
+    localId: clientUuid(),
     materialCode: "",
     materialName: "",
     spec: "",
@@ -748,7 +749,7 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
   const productQty = decimalText(data, "productQty", "1");
   const materialQty = decimalText(data, "materialQty", "1");
   return {
-    localId: crypto.randomUUID(),
+    localId: clientUuid(),
     materialCode: text(data.materialCode),
     materialName: text(data.materialName),
     spec: text(data.spec),

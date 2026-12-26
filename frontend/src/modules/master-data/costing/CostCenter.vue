@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import {computed,ref,provide,onMounted,onBeforeUnmount,watch} from "vue"
 import {StaleMarket,useCost} from "./costApi"
 import {type Grade,type Benchmark,type Card,type Quote,convert,kg,shapes,high,state} from "./model"
@@ -91,11 +92,11 @@ async function refresh(){
 }
 onMounted(()=>run(refresh))
 function edit(r?:Rule){
-  rule.value=r?{...r}:{id:crypto.randomUUID(),shape:"ROUND_TUBE",stateCode:"",axis:"STATE",extraKg:"",lo:null,hi:null,enabled:true}
+  rule.value=r?{...r}:{id:clientUuid(),shape:"ROUND_TUBE",stateCode:"",axis:"STATE",extraKg:"",lo:null,hi:null,enabled:true}
 }
 async function plan(){
   const r=rule.value
-  const change={requestId:crypto.randomUUID(),gradeId:gradeId.value,expectedRevision:market.value!.revision,
+  const change={requestId:clientUuid(),gradeId:gradeId.value,expectedRevision:market.value!.revision,
     ...(r?{rule:{...r,lo:r.axis==="STATE"?null:r.lo,hi:r.axis==="STATE"?null:r.hi||null}}:{price:kilo.value,unit:"KG"})}
   const result=await api<Preview>("market/preview",{...change,reason:reason.value||"行情预览"})
   if(!active)return

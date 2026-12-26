@@ -1,3 +1,4 @@
+import { clientUuid } from "../services/clientUuid.ts";
 import { sumMoney, tradeAmounts, validPrice, scaled } from "./tradeMath";
 
 type Entry = {
@@ -33,5 +34,5 @@ export function canConfirm(preview?:{groups?:unknown[];blockers?:unknown[];draft
 
 export function retryKey() {
   let key="";
-  return { peek:()=>key, restore:(value:string)=>{key=value;}, get:()=>key ||= crypto.randomUUID(), reset:()=>{key="";} };
+  return { peek:()=>key, restore:(value:string)=>{key=value;}, get:()=>key ||= clientUuid(), reset:()=>{key="";} };
 }

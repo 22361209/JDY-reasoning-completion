@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import LegacyPurchaseCleanup from "../../purchase/LegacyPurchaseCleanup.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import AppButton from "../../../components/ui/AppButton.vue";
@@ -190,7 +191,7 @@ async function follow(path: string, payload?: object) {
   const context = version;
   try {
     const key = JSON.stringify([path, payload]);
-    if (payload && retry?.key !== key) retry = { key, requestId: crypto.randomUUID() };
+    if (payload && retry?.key !== key) retry = { key, requestId: clientUuid() };
     const deadline = Date.now() + 600000;
     let job = await accountJob(path, payload && { ...payload, requestId: retry?.requestId });
     if (context !== version) return { ok: false, message: "" };

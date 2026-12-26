@@ -920,6 +920,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { clientUuid } from "../services/clientUuid.ts";
 import { snapshot as tradeSnapshot, sourceFx } from "./trade";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
 import "../styles/shell.css";
@@ -2068,7 +2069,7 @@ async function requestAccountSetSwitch(accountSetCode: string) {
     return;
   }
   if (result.ok) {
-    try { localStorage.setItem("erp.account.changed", crypto.randomUUID()); } catch { /* focus check */ }
+    try { localStorage.setItem("erp.account.changed", clientUuid()); } catch { /* focus check */ }
     reloadAfterAccountSetSwitch();
     return;
   }

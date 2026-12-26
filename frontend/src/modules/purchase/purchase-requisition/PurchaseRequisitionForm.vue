@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import TradeBar from "../../../components/TradeBar.vue";
 import RequisitionConversion from "./RequisitionConversion.vue";
 import { retireRequest } from "../../../services/purchasePlanningApi";
@@ -296,7 +297,7 @@ function addProduct(option:MasterOption) {
       spec:option.spec||"",unit:option.unit||""});
     clearPrice(current as unknown as OrderLineForm);
     if(current.supplierId) void lookup(tradeForm,current as unknown as OrderLineForm);
-  } else entryLines.value.push({localId:crypto.randomUUID(),id:"",lineNo:entryLines.value.length+1,
+  } else entryLines.value.push({localId:clientUuid(),id:"",lineNo:entryLines.value.length+1,
     productId:option.id,productCode:option.code,productName:option.name,spec:option.spec||"",unit:option.unit||"",
     qty:"1",warehouseCode:"",planDeliveryDate:"",supplierCode:"",supplierName:"",unitPrice:null,taxRate:"13"});
   markDirty();
@@ -628,7 +629,7 @@ function applyDetail(detail: PurchaseRequisitionDetail) {
 function lineFromData(line: PurchaseRequisitionLine): PurchasePlanningEntryLine {
   return {
     ...line, ...snapshot(line),
-    localId: text(line.id) || crypto.randomUUID(),
+    localId: text(line.id) || clientUuid(),
     id: text(line.id),
     lineNo: line.lineNo,
     sourceLevel: line.sourceLevel,
@@ -687,7 +688,7 @@ useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.va
       if(items.some((item,i)=>entryLines.value[index+i]?.productCode!==item.productCode)) return "物料必须逐行匹配来源";
       items.forEach((item,i)=>entryLines.value[index+i].qty=String(item.qty));
     } else {
-      entryLines.value.splice(index,items.length,...items.map((item,i)=>({localId:crypto.randomUUID(),id:"",lineNo:index+i+1,
+      entryLines.value.splice(index,items.length,...items.map((item,i)=>({localId:clientUuid(),id:"",lineNo:index+i+1,
         productId:item.productId??"",productCode:item.productCode,productName:item.productName??"",spec:item.spec??"",unit:item.unit??"",
         qty:String(item.qty),warehouseCode:item.warehouseCode,planDeliveryDate:"",supplierCode:entryLines.value[index+i]?.supplierCode??"",supplierName:entryLines.value[index+i]?.supplierName??"",supplierId:entryLines.value[index+i]?.supplierId,
         priceSource:item.unitPrice==null?"UNPRICED" as const:"MANUAL" as const,

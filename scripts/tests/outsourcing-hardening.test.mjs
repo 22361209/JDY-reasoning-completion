@@ -1,3 +1,4 @@
+import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -77,7 +78,7 @@ import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outs
 // Execute the form handlers against the actual API, with only the Vue context stubbed.
 function workOrderWindow() {
   const state = {
-    ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, crypto, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
+    ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},

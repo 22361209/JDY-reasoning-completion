@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@noble/hashes": "2.0.1",
     "@vitejs/plugin-vue": "^6.0.3",
     "pdfjs-dist": "6.2.108",
     "vite": "^7.2.7",

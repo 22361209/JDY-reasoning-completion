@@ -1,13 +1,14 @@
+import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 
 const read=name=>readFileSync(new URL("../../frontend/src/app/"+name+".ts",import.meta.url),"utf8");
-const src=read("tradeMath")+"\n"+read("requisition").replace(/^import .*$/m,"");
-const {validEntry,summary,canConfirm,retryKey,canGenerate}=Function(
+const src=read("tradeMath")+"\n"+read("requisition").replace(/^import .*$/gm,"");
+const {validEntry,summary,canConfirm,retryKey,canGenerate}=Function("clientUuid",
   stripTypeScriptTypes(src).replace(/^export /gm,"")+"\nreturn {validEntry,summary,canConfirm,retryKey,canGenerate}"
-)();
+)(clientUuid);
 
 test("手工可增行，生产只改已有行且不能超过上限",()=>{
   const line={productCode:"P",id:"",qty:"1"};

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import {ref} from "vue"
 import CostDialog from "./CostDialog.vue"
 import {useCost} from "./costApi"
@@ -11,7 +12,7 @@ async function save(){
   error.value=""
   busy.value=true
   const {code,name,density,id,version}=form.value
-  try{emit("saved",await api<Grade>("grades/"+(id||crypto.randomUUID()),{code,name,density,expectedVersion:version??-1},"PUT"))}
+  try{emit("saved",await api<Grade>("grades/"+(id||clientUuid()),{code,name,density,expectedVersion:version??-1},"PUT"))}
   catch(e){if((e as Error).name!=="AbortError")error.value=(e as Error).message}
   finally{busy.value=false}
 }

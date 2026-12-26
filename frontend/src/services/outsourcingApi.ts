@@ -1,3 +1,4 @@
+import { clientUuid } from "./clientUuid.ts";
 export interface OutsourcingWriteResult {
   ok: boolean;
   status: number;
@@ -170,11 +171,11 @@ async function pushDetail(path: string, payload: Record<string, unknown>,
   return { ...detail, message: pushed.data?.reused ? `已复用同一来源的有效单据 ${no}，未重复生成。` : "" };
 }
 
-export function pushOutsourcingIssue(billNo: string,key=crypto.randomUUID()) {
+export function pushOutsourcingIssue(billNo: string,key=clientUuid()) {
   return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue,key);
 }
 
-export function pushOutsourcingReceipt(billNo: string, qty: number|string,key=crypto.randomUUID()) {
+export function pushOutsourcingReceipt(billNo: string, qty: number|string,key=clientUuid()) {
   return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt,key);
 }
 

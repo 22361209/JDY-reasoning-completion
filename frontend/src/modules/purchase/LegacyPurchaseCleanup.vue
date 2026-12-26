@@ -31,6 +31,7 @@
   </dialog>
 </template>
 <script setup lang="ts">
+import { clientUuid } from "../../services/clientUuid.ts";
 import { ref, onBeforeUnmount, watch } from "vue";
 const props=defineProps<{account:string}>();
 type Item = {kind:"ORDER"|"PLAN";id:string;billNo:string;status:string;version:number;issue:string;
@@ -96,7 +97,7 @@ async function submit() {
   const {id,version,kind,digest,billNo}=target.value;
   const current=serial;
   busy.value=true;
-  requestId ||= crypto.randomUUID();
+  requestId ||= clientUuid();
   try {
     const response=await fetch("/api/purchase-legacy/cleanup",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({requestId,id,kind,digest,expectedVersion:version,reason:reason.value,password:password.value})});

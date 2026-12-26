@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Preview, type Side } from "../../../services/partnerMaterialPriceApi";
 const props = defineProps<{ ids: string[]; side: Side; account: string }>();
@@ -46,7 +47,7 @@ async function run() {
       const payload = { ...body, previewDigest: preview.value.previewDigest,
         targets: preview.value.details.map(({mappingId,expectedVersion}) => ({mappingId,expectedVersion})) };
       const key = JSON.stringify(payload);
-      if (last !== key) { last = key; requestId = crypto.randomUUID(); }
+      if (last !== key) { last = key; requestId = clientUuid(); }
       const result = await request<{ batchId: string }>("adjustments/confirm","POST",{ ...payload, requestId });
       if (!controller.signal.aborted) emit("saved",result.batchId);
     }

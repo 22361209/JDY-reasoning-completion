@@ -1,3 +1,4 @@
+import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import { productionResponse } from "../../frontend/src/services/productionResponse.ts";
 import { productionAttempt } from "../../frontend/src/services/productionRetry.ts";
 import test from "node:test";
@@ -254,7 +255,7 @@ test("editing during create preserves identity and retries as an update", async 
 
 test("detail decimal strings survive JSON parsing and resave", async () => {
   const s = editable();
-  s.crypto = globalThis.crypto;
+  s.clientUuid = clientUuid;
   s.fitments = { value: {} };
   handlers(form,["applyBomData","applyIdentity","lineFromData","decimalText"],s);
   const exact = "10000000000000.0001";

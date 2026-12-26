@@ -1,3 +1,4 @@
+import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -63,7 +64,7 @@ function draft(type) {
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
     usesSalesVersion:["salesOrder","salesQuote","deliveryNotice","stockTransfer"].includes(type),
-    snapshotInfo:ref(""), manufacturing:false, versioned:type.startsWith("purchase"), purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
+    clientUuid, snapshotInfo:ref(""), manufacturing:false, versioned:type.startsWith("purchase"), purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
     captureStockCountRequest:()=>{const n=state.accessEpoch;return ()=>n===state.accessEpoch;},
@@ -841,7 +842,7 @@ test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>
   const events=[];
   const state=run(read("app/tradeMath.ts")+"\n"+read("app/requisition.ts").replace(/^import .*$/gm,"")+
     "\n"+section(source,"const modal=ref","onMounted(()=>")+"\n({run,close,result,confirmDrafts,requestKey,error,rows})",
-    {ref,AbortController,crypto,props:{lines:[{lineNo:1,remainingQty:"1"}]},emit:e=>events.push(e),
+    {ref,AbortController,clientUuid,props:{lines:[{lineNo:1,remainingQty:"1"}]},emit:e=>events.push(e),
       convertOrders:()=>new Promise(done=>resolve=done)});
   state.result.value={groups:[{}],drafts:[{}]};
   state.confirmDrafts.value=true;
