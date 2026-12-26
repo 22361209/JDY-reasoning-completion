@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+import com.bld.erp.sales.lean3doc.ConsolidationPolicy.LockedPrice;
+import com.bld.erp.sales.lean3doc.ConsolidationPolicy.NoticeLine;
 import com.bld.erp.sales.lean3doc.ConsolidationPolicy.Source;
 import com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.OrderBalance;
 
@@ -16,11 +18,13 @@ import static java.math.BigDecimal.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShortShipAndReturnPolicyTest {
-    private final Source source = new Source(UUID.randomUUID(), UUID.randomUUID());
-    private final Line line = new Line(UUID.randomUUID(), source, new Bucket(UUID.randomUUID(), UUID.randomUUID()));
+    private final Source source = new Source(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    private final Bucket bucket = new Bucket(source.productId(), UUID.randomUUID());
     private final BigDecimal hundred = valueOf(100);
-    private final Approval notice = approveNotice(new Stock(line.bucket(), hundred, Map.of()), line,
-            new OrderBalance(source, hundred, ZERO, ZERO, ZERO, ZERO, ZERO), hundred);
+    private final Approval notice = approveNotice(new Stock(bucket, hundred, Map.of()), UUID.randomUUID(),
+            new NoticeLine(source, source.productId(), hundred, new LockedPrice(ONE, ZERO, false)), bucket,
+            new OrderBalance(source, hundred, ZERO, ZERO, ZERO, ZERO, ZERO, false));
+    private final Line line = notice.line();
 
     private Stock packed(long qty) {
         return pack(notice.stock(), line, new PackingReport(valueOf(qty), 5, "", null)).stock();
@@ -53,6 +57,33 @@ class ShortShipAndReturnPolicyTest {
         assertThrows(IllegalArgumentException.class, closed::closeRemainder);
     }
 
+    @Test void closedOrderAcceptsPureReturnsButCannotReopenByReplacementOrReservation() {
+        var out = approveShipment(packed(80), line, notice.order(), valueOf(80), PACKED_ONLY, SHORT_RELEASE_TO_ORDER);
+        assertFalse(out.order().lineClosed());
+        var closed = out.order().closeRemainder();
+        assertTrue(closed.lineClosed());
+        assertThrows(IllegalArgumentException.class, () -> closed.acceptReturn(TEN, true));
+        var returned = closed.acceptReturn(TEN, false).acceptReturn(ONE);
+        assertTrue(returned.lineClosed());
+        assertEquals(valueOf(11), returned.returned());
+        assertEquals(valueOf(20), returned.closed());
+        assertEquals(valueOf(80), returned.shipped());
+        assertEquals(ZERO, returned.replenished());
+        assertEquals(ZERO, returned.backlog());
+        assertThrows(IllegalArgumentException.class, () -> returned.reserve(ONE));
+        assertThrows(IllegalArgumentException.class, () -> returned.acceptReturn(ONE, true));
+        assertThrows(IllegalArgumentException.class, () -> returned.acceptReturn(valueOf(70), false));
+    }
+
+    @Test void rejectsRestoredBalancesThatLoseClosureOrCarryOpenDemandAfterClosure() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new OrderBalance(source, hundred, valueOf(80), ZERO, valueOf(20), ZERO, ZERO, false));
+        assertThrows(IllegalArgumentException.class, () ->
+                new OrderBalance(source, hundred, valueOf(80), ZERO, TEN, ZERO, ZERO, true));
+        assertThrows(IllegalArgumentException.class, () ->
+                new OrderBalance(source, hundred, valueOf(80), TEN, TEN, ZERO, ZERO, true));
+    }
+
     @Test void nextContainerUsesSameReservationAndBlocksOrderClosure() {
         var out = approveShipment(packed(100), line, notice.order(), valueOf(80), PACKED_ONLY, EXPORT_HOLD_CONTAINER);
         assertFalse(out.noticeLineClosed());
@@ -69,6 +100,7 @@ class ShortShipAndReturnPolicyTest {
 
     @Test void returnsAreCappedAndOnlyExplicitReplacementsIncreaseBacklog() {
         var shipped = approveShipment(packed(100), line, notice.order(), hundred, PACKED_ONLY, null).order();
+        assertFalse(shipped.lineClosed());
         var normal = shipped.acceptReturn(TEN);
         assertEquals(ZERO, normal.backlog());
         assertEquals(TEN, normal.returned());

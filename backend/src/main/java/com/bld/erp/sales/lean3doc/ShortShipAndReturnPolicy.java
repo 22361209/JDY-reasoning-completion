@@ -27,7 +27,7 @@ public final class ShortShipAndReturnPolicy {
 
     /** Gross shipments and cumulative physical returns are kept separately from replacement credit. */
     public record OrderBalance(Source source, BigDecimal ordered, BigDecimal shipped, BigDecimal reserved,
-                               BigDecimal closed, BigDecimal returned, BigDecimal replenished) {
+                               BigDecimal closed, BigDecimal returned, BigDecimal replenished, boolean lineClosed) {
         public OrderBalance {
             Objects.requireNonNull(source);
             Quantity.positive(ordered);
@@ -36,9 +36,12 @@ public final class ShortShipAndReturnPolicy {
             Quantity.check(closed);
             Quantity.check(returned);
             Quantity.check(replenished);
-            if (returned.compareTo(shipped) > 0 || replenished.compareTo(returned) > 0
-                    || shipped.add(reserved).add(closed).compareTo(ordered.add(replenished)) > 0) {
+            var remaining = ordered.add(replenished).subtract(shipped).subtract(reserved).subtract(closed);
+            if (returned.compareTo(shipped) > 0 || replenished.compareTo(returned) > 0 || remaining.signum() < 0) {
                 throw new IllegalArgumentException("订单行发货、退补或关闭数量越界");
+            }
+            if (lineClosed != (closed.signum() > 0) || lineClosed && (reserved.signum() != 0 || remaining.signum() != 0)) {
+                throw new IllegalArgumentException("关余状态与关闭量、预占或欠发量不符");
             }
         }
 
@@ -47,19 +50,20 @@ public final class ShortShipAndReturnPolicy {
         }
 
         public OrderBalance reserve(BigDecimal quantity) {
+            if (lineClosed) throw new IllegalArgumentException("订单行已关余，不能预占");
             Quantity.positive(quantity);
-            return new OrderBalance(source, ordered, shipped, reserved.add(quantity), closed, returned, replenished);
+            return new OrderBalance(source, ordered, shipped, reserved.add(quantity), closed, returned, replenished, lineClosed);
         }
 
         OrderBalance settle(BigDecimal dispatched, BigDecimal released) {
             return new OrderBalance(source, ordered, shipped.add(dispatched),
-                    reserved.subtract(dispatched).subtract(released), closed, returned, replenished);
+                    reserved.subtract(dispatched).subtract(released), closed, returned, replenished, lineClosed);
         }
 
         public OrderBalance closeRemainder() {
             if (reserved.signum() != 0) throw new IllegalArgumentException("请先核销或释放通知行预占");
             Quantity.positive(backlog());
-            return new OrderBalance(source, ordered, shipped, reserved, closed.add(backlog()), returned, replenished);
+            return new OrderBalance(source, ordered, shipped, reserved, closed.add(backlog()), returned, replenished, true);
         }
 
         public OrderBalance acceptReturn(BigDecimal quantity) {
@@ -67,9 +71,10 @@ public final class ShortShipAndReturnPolicy {
         }
 
         public OrderBalance acceptReturn(BigDecimal quantity, boolean replenishOrderBacklog) {
+            if (lineClosed && replenishOrderBacklog) throw new IllegalArgumentException("订单行已关余，不能补发");
             Quantity.positive(quantity);
             return new OrderBalance(source, ordered, shipped, reserved, closed, returned.add(quantity),
-                    replenishOrderBacklog ? replenished.add(quantity) : replenished);
+                    replenishOrderBacklog ? replenished.add(quantity) : replenished, lineClosed);
         }
     }
 }

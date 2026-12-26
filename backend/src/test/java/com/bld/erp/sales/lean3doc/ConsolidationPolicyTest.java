@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConsolidationPolicyTest {
     private final UUID customer = UUID.randomUUID();
     private final UUID product = UUID.randomUUID();
-    private final Source a = new Source(UUID.randomUUID(), UUID.randomUUID());
-    private final Source b = new Source(UUID.randomUUID(), UUID.randomUUID());
-    private final OrderLine first = new OrderLine(a, customer, "USD", product, new BigDecimal("1.25"),
+    private final Source a = new Source(UUID.randomUUID(), UUID.randomUUID(), product);
+    private final Source b = new Source(UUID.randomUUID(), UUID.randomUUID(), product);
+    private final OrderLine first = new OrderLine(a, customer, "USD", new BigDecimal("1.25"),
             new LockedPrice(new BigDecimal("9.007001"), new BigDecimal("13"), true));
-    private final OrderLine second = new OrderLine(b, customer, "USD", product, BigDecimal.ONE,
+    private final OrderLine second = new OrderLine(b, customer, "USD", BigDecimal.ONE,
             new LockedPrice(new BigDecimal("8.20"), BigDecimal.ZERO, false));
     private final List<Selection> picks = List.of(new Selection(a, new BigDecimal("1.2500")), new Selection(b, BigDecimal.ONE));
 
@@ -29,8 +29,8 @@ class ConsolidationPolicyTest {
     }
 
     @Test void rejectsDifferentCustomerOrCurrencyEvenForSameProduct() {
-        for (var other : List.of(new OrderLine(b, UUID.randomUUID(), "USD", product, BigDecimal.ONE, second.price()),
-                new OrderLine(b, customer, "CNY", product, BigDecimal.ONE, second.price()))) {
+        for (var other : List.of(new OrderLine(b, UUID.randomUUID(), "USD", BigDecimal.ONE, second.price()),
+                new OrderLine(b, customer, "CNY", BigDecimal.ONE, second.price()))) {
             assertThrows(IllegalArgumentException.class, () -> consolidate(List.of(first, other), picks));
         }
     }
@@ -39,8 +39,21 @@ class ConsolidationPolicyTest {
         assertThrows(IllegalArgumentException.class, () -> consolidate(List.of(first), List.of()));
         assertThrows(IllegalArgumentException.class, () -> consolidate(List.of(first), picks));
         assertThrows(IllegalArgumentException.class, () -> consolidate(List.of(first, second, second), picks));
-        var forged = new Selection(new Source(a.sourceOrderId(), b.sourceOrderLineId()), BigDecimal.ONE);
+        var forged = new Selection(new Source(a.sourceOrderId(), b.sourceOrderLineId(), product), BigDecimal.ONE);
         assertThrows(IllegalArgumentException.class, () -> consolidate(List.of(first, second), List.of(forged)));
+    }
+
+    @Test void lockedOrderProductCannotBeReplacedBySelectionOrNotice() {
+        var otherProduct = UUID.randomUUID();
+        var forged = new Source(a.sourceOrderId(), a.sourceOrderLineId(), otherProduct);
+        assertThrows(IllegalArgumentException.class, () ->
+                consolidate(List.of(first), List.of(new Selection(forged, BigDecimal.ONE))));
+        assertThrows(IllegalArgumentException.class, () -> new NoticeLine(a, otherProduct, BigDecimal.ONE, first.price()));
+
+        var requested = new Source(a.sourceOrderId(), a.sourceOrderLineId(), product);
+        var result = consolidate(List.of(first), List.of(new Selection(requested, BigDecimal.ONE))).lines().getFirst();
+        assertSame(first.source(), result.source());
+        assertEquals(first.productId(), result.productId());
     }
 
     @Test void rejectsOverageAcrossSplitSelectionsAndInvalidQuantities() {

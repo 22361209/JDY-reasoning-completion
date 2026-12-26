@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.bld.erp.sales.lean3doc.ConsolidationPolicy.NoticeLine;
 import com.bld.erp.sales.lean3doc.ConsolidationPolicy.Source;
 import com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.Fork;
 import com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.OrderBalance;
@@ -27,8 +28,7 @@ public final class AllocationStageCalculator {
     public record Line(UUID noticeLineId, Source source, Bucket bucket) {
         public Line {
             Objects.requireNonNull(noticeLineId);
-            Objects.requireNonNull(source);
-            Objects.requireNonNull(bucket);
+            source.requireProduct(bucket.productId());
         }
     }
 
@@ -50,6 +50,7 @@ public final class AllocationStageCalculator {
             Objects.requireNonNull(bucket);
             Quantity.check(onHand);
             allocations = Map.copyOf(allocations);
+            for (var allocation : allocations.values()) allocation.source.requireProduct(bucket.productId());
             var available = onHand.subtract(totalPicking(allocations)).subtract(totalPacked(allocations));
             if (available.signum() < 0) throw new IllegalArgumentException("库存不足，预占超过现存量");
         }
@@ -82,15 +83,17 @@ public final class AllocationStageCalculator {
         }
     }
 
-    public record Approval(Stock stock, OrderBalance order) {}
+    public record Approval(Stock stock, OrderBalance order, Line line) {}
 
-    public static Approval approveNotice(Stock stock, Line line, OrderBalance order, BigDecimal quantity) {
+    public static Approval approveNotice(Stock stock, UUID noticeLineId, NoticeLine notice, Bucket noticeBucket,
+                                         OrderBalance order) {
+        var line = new Line(noticeLineId, notice.source(), noticeBucket);
         if (!stock.bucket.equals(line.bucket) || !order.source().equals(line.source)
                 || stock.allocations.containsKey(line.noticeLineId)) {
             throw new IllegalArgumentException("通知行重复预占或来源、物料、仓库不符");
         }
-        var reserved = order.reserve(quantity);
-        return new Approval(stock.replace(line, ZERO, quantity, ZERO), reserved);
+        var reserved = order.reserve(notice.quantity());
+        return new Approval(stock.replace(line, ZERO, notice.quantity(), ZERO), reserved, line);
     }
 
     public record PackingReport(BigDecimal quantity, int boxes, String mark, UUID remindUserId) {

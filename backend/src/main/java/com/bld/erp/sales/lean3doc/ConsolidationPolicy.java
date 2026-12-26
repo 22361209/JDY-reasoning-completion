@@ -8,14 +8,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/** The request selects identity and quantity only. Source snapshots come from locked order rows. */
+/** Compare the requested identity against a locked row, then carry only the locked identity forward. */
 public final class ConsolidationPolicy {
     private ConsolidationPolicy() {}
 
-    public record Source(UUID sourceOrderId, UUID sourceOrderLineId) {
+    public record Source(UUID sourceOrderId, UUID sourceOrderLineId, UUID productId) {
         public Source {
             Objects.requireNonNull(sourceOrderId);
             Objects.requireNonNull(sourceOrderLineId);
+            Objects.requireNonNull(productId);
+        }
+
+        void requireProduct(UUID actual) {
+            if (!productId.equals(actual)) throw new IllegalArgumentException("物料与来源订单行不匹配");
         }
     }
 
@@ -27,18 +32,18 @@ public final class ConsolidationPolicy {
         }
     }
 
-    public record OrderLine(Source source, UUID customerId, String currency, UUID productId,
-                            BigDecimal backlog, LockedPrice price) {
+    public record OrderLine(Source source, UUID customerId, String currency, BigDecimal backlog, LockedPrice price) {
         public OrderLine {
             Objects.requireNonNull(source);
             Objects.requireNonNull(customerId);
-            Objects.requireNonNull(productId);
             Objects.requireNonNull(price);
             if (!"CNY".equals(currency) && !"USD".equals(currency)) {
                 throw new IllegalArgumentException("订单币种无效");
             }
             Quantity.check(backlog);
         }
+
+        public UUID productId() { return source.productId(); }
     }
 
     public record Selection(Source source, BigDecimal quantity) {
@@ -48,7 +53,13 @@ public final class ConsolidationPolicy {
         }
     }
 
-    public record NoticeLine(Source source, UUID productId, BigDecimal quantity, LockedPrice price) {}
+    public record NoticeLine(Source source, UUID productId, BigDecimal quantity, LockedPrice price) {
+        public NoticeLine {
+            source.requireProduct(productId);
+            Quantity.positive(quantity);
+            Objects.requireNonNull(price);
+        }
+    }
     public record Notice(UUID customerId, String currency, List<NoticeLine> lines) {}
 
     public static Notice consolidate(List<OrderLine> snapshots, List<Selection> selections) {
@@ -64,14 +75,14 @@ public final class ConsolidationPolicy {
         OrderLine first = null;
         for (var pick : selections) {
             var row = byLine.get(pick.source.sourceOrderLineId);
-            if (row == null || !row.source.equals(pick.source)) throw new IllegalArgumentException("来源订单行不匹配");
+            if (row == null || !row.source.equals(pick.source)) throw new IllegalArgumentException("来源订单行或物料不匹配");
             if (first == null) first = row;
             if (!first.customerId.equals(row.customerId)) throw new IllegalArgumentException("不同客户不可拼发");
             if (!first.currency.equals(row.currency)) throw new IllegalArgumentException("不同币种不可拼发");
             if (totals.merge(row.source, pick.quantity, BigDecimal::add).compareTo(row.backlog) > 0) {
                 throw new IllegalArgumentException("超过原订单行可发余量");
             }
-            result.add(new NoticeLine(row.source, row.productId, pick.quantity, row.price));
+            result.add(new NoticeLine(row.source, row.productId(), pick.quantity, row.price));
         }
         return new Notice(first.customerId, first.currency, List.copyOf(result));
     }
