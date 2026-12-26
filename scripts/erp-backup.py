@@ -200,7 +200,7 @@ def private_directory(path, uid=os.getuid()):
     require(not path.is_symlink() and path.is_dir(), 'Backup directory must be a real directory')
     for ancestor in (path, *path.parents):
         require(not ancestor.is_symlink(), 'Symlink directory is not allowed')
-    require(uid is None or path.stat().st_uid == uid, 'Unexpected private directory owner')
+    require(path.stat().st_uid == uid, 'Unexpected private directory owner')
     require(stat.S_IMODE(path.stat().st_mode) & 0o077 == 0, 'Private directory requires mode 0700')
 
 
@@ -359,8 +359,13 @@ def private_path(root, item):
 def copy_images(source, target, rows, source_uid=os.getuid()):
     private_directory(source, source_uid)
     private_directory(target)
+    accounts = set()
     for item in rows:
         path = private_path(source, item)
+        account = source / item['accountSetId']
+        if account not in accounts:
+            private_directory(account, source_uid)
+            accounts.add(account)
         require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size == item['size']
                 and 0 < item['size'] <= 10485760, 'Missing or invalid private image')
         data = path.read_bytes()
@@ -385,7 +390,7 @@ def check_images(directory, manifest):
     require(paths == {k for k in manifest['files'] if k.startswith('images/')}, 'Unexpected private image')
 
 
-def backup(pg, destination, private_root=None, private_uid=None):
+def backup(pg, destination, private_root=None, private_uid=os.getuid()):
     start = time.monotonic()
     private_directory(destination)
     identity = pg.identity()
@@ -516,7 +521,8 @@ def reconcile_rename(pg, system_id, oid, staging, database):
 
 
 def set_owner(path, uid):
-    if uid is not None and path.lstat().st_uid != uid:
+    require(type(uid) is int and 0 <= uid < 2**32 - 1, 'Invalid private UID')
+    if path.lstat().st_uid != uid:
         os.chown(path, uid, uid if os.geteuid() == 0 else -1, follow_symlinks=False)
 
 
@@ -527,7 +533,7 @@ def publish_images(directory, root, uid, images, parents, published):
     require(all((r['accountSetId'], r['databaseId']) == (account, database) for r in images),
             'Mixed private image identities')
     exists = os.path.lexists(root)
-    private_directory(root if exists else root.parent, uid if exists else None)
+    private_directory(root if exists else root.parent, uid if exists else os.getuid())
     scratch = (root if exists else root.parent) / ('.images.staging-' + uuid.uuid4().hex)
     scratch.mkdir(mode=0o700)
     identity = scratch.lstat()
@@ -559,7 +565,7 @@ def publish_images(directory, root, uid, images, parents, published):
         shutil.rmtree(scratch)
 
 
-def restore(pg, directory, database, private_root=None, private_uid=None):
+def restore(pg, directory, database, private_root=None, private_uid=os.getuid()):
     start = time.monotonic()
     manifest = verify(directory)  # All input validation precedes any database mutation.
     require(database == manifest['source']['database'], 'Restore must preserve the source database name for account routing')
@@ -688,14 +694,14 @@ def main():
     parser.add_argument('--database', help='Source DB for backup; maintenance DB for restore')
     parser.add_argument('--user', help='PostgreSQL operator account (Docker-local connection)')
     parser.add_argument('--private-root', type=Path, help='Backup image root (defaults to BLD_PRIVATE_ROOT)')
-    parser.add_argument('--private-uid', type=int, help='Expected media owner and UID for restored files')
+    parser.add_argument('--private-uid', type=int, default=os.getuid(), help='Expected media owner and UID for restored files')
     parser.add_argument('--target-private-root', type=Path, help='Private restore root, may contain other accounts')
     parser.add_argument('--target-database', help='New database on a different instance (restore only)')
     parser.add_argument('--application-directory', type=Path, help='New private source directory (materialize-application only)')
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        require(args.private_uid is None or 0 <= args.private_uid < 2**32 - 1, 'Invalid private UID')
+        require(0 <= args.private_uid < 2**32 - 1, 'Invalid private UID')
         if args.action != 'backup':
             require(args.directory is not None, 'Explicit completed backup directory required for verify/restore')
         if args.action == 'policy-status':

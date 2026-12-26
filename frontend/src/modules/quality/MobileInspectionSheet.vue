@@ -17,7 +17,7 @@ export interface InspectionRepository {
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits } from "./tolerance"
-import { draftStore, recoverPhotos } from "./mobileDraftStore"
+import { draftStore, recoverPhotos, validateDraftInputs } from "./mobileDraftStore"
 import { clientUuid } from "../../services/clientUuid"
 import { byteLimit, compressPhoto, photoLimit } from "./photoCompressor"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
@@ -66,7 +66,7 @@ function summary(data: InspectionDraft) {
 const result = computed(() => summary(draft.value))
 const openInputs = computed(() => Object.keys(draft.value.inputs).length)
 const missing = computed(() => draft.value.photos.length > 0 && draft.value.photos.some((_,i) => !files[i]))
-const canSubmit = computed(() => !blocked.value && !conflict.value && !busy.value && !done.value && !missing.value &&
+const canSubmit = computed(() => !blocked.value && !corrupt.value && !conflict.value && !busy.value && !done.value && !missing.value &&
   !result.value.incomplete && !openInputs.value)
 watch(() => [props.accountSetId,props.inspectionKey], () => {
   store.flush()
@@ -86,7 +86,8 @@ function onVisibility() {
 onMounted(() => {
   const saved = store.load(data => {
     summary(data)
-    if (!data.inputs || !data.requestId || data.selected.length !== props.items.length ||
+    validateDraftInputs(data,props.items,props.samples)
+    if (data.selected.length !== props.items.length ||
         props.items.some(i => !data.selected.includes(i.id))) throw Error()
   })
   if (saved) {

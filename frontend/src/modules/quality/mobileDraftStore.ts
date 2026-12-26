@@ -38,6 +38,18 @@ export function recoverPhotos(raw: unknown, maxCount: number, maxBytes: number) 
   return { photos, discarded: !Array.isArray(raw) || raw.length !== photos.length }
 }
 
+export function validateDraftInputs(data: { inputs: Record<string,string>; requestId: string },
+  items: readonly {id:string;samples?:number}[], samples:number) {
+  if (typeof data.requestId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.requestId) ||
+      !data.inputs || typeof data.inputs !== "object" || Array.isArray(data.inputs)) throw Error("损坏草稿")
+  const slots = new Set<string>()
+  for (const item of items)
+    for (let n = 1; n <= (item.samples ?? samples); n++) slots.add(JSON.stringify([item.id,n]))
+  for (const [key,value] of Object.entries(data.inputs))
+    if (!slots.has(key) || typeof value !== "string" || value.length > 100) throw Error("损坏草稿")
+}
+
 export function draftStore<T>(accountSetId: string, inspectionKey: string, warn: (text: string) => void,
   storage?: StoragePort, signal?: AbortSignal) {
   if (!accountSetId.trim() || !inspectionKey.trim()) throw new Error("缺少草稿身份")
@@ -58,14 +70,14 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
   }
   function read() {
     const raw = port().getItem(key)
-    if (raw === null) return { version: 0, writer: "", data: undefined }
+    if (raw === null) return { version: 0, writer: "", raw, data: undefined }
     try {
       const saved = JSON.parse(raw)
-      if (saved?.version === 1 && saved.data) return { version: 1, writer: "", data: saved.data as T }
+      if (saved?.version === 1 && saved.data) return { version: 1, writer: "", raw, data: saved.data as T }
       if (saved?.version !== 2 || !Number.isSafeInteger(saved.revision) || saved.revision < 1 ||
           (saved.draftVersion !== undefined && saved.draftVersion !== saved.revision) ||
           typeof saved.data !== "object") throw Error()
-      return { version: saved.revision as number, writer: String(saved.tabId ?? ""), data: (saved.data ?? undefined) as T | undefined }
+      return { version: saved.revision as number, writer: String(saved.tabId ?? ""), raw, data: (saved.data ?? undefined) as T | undefined }
     } catch {
       damaged = raw
       throw Error("损坏草稿")
@@ -103,11 +115,15 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
   if (plain) window.addEventListener?.("storage",changed)
   signal?.addEventListener("abort",dispose,{once:true})
 
+  function requireIntact() {
+    if (damaged !== undefined) throw Error("损坏草稿")
+  }
   async function compareAndSet(submitted?: number, repair = false): Promise<number | undefined> {
     const clearing = submitted !== undefined
     if (!clearing) clearTimeout(timer)
     const commit = () => {
       if (signal?.aborted || state === "conflict") return
+      if (!repair) requireIntact()
       const expected = submitted ?? draftVersion
       if (clearing && pending !== undefined) {
         warn("已提交，另有新版草稿，已保留")
@@ -136,6 +152,7 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
       return next
     }
     try {
+      if (!repair) requireIntact()
       if (typeof window === "undefined" && storage) return commit()
       if (window.navigator.locks) return await window.navigator.locks.request(key,commit)
       return await localQueue(key,commit)
@@ -152,18 +169,20 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
       if (signal?.aborted || state === "conflict") return
       pending = data
       clearTimeout(timer)
+      // Retain fresh input in memory for explicit repair. Never schedule a write over damaged bytes.
+      try { requireIntact() } catch { storageError(); return }
       timer = setTimeout(flush,250)
     },
     load(validate?: (data:T)=>void): T | undefined {
       try {
         const saved = read()
+        if (saved.data !== undefined && validate) {
+          try { validate(saved.data) }
+          catch { damaged = saved.raw ?? undefined; throw Error("损坏草稿") }
+        }
         if (pending === undefined) {
           draftVersion = saved.version
           writer = saved.writer
-        }
-        if (saved.data !== undefined && validate) {
-          try { validate(saved.data) }
-          catch { damaged = port().getItem(key) ?? undefined; throw Error() }
         }
         last = saved.data
         return saved.data

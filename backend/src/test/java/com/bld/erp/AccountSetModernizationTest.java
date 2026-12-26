@@ -2,6 +2,9 @@ package com.bld.erp;
 
 import com.bld.erp.system.tenant.*;
 import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -121,6 +124,61 @@ class AccountSetModernizationTest {
         }
     }
 
+    private org.springframework.jdbc.core.JdbcTemplate maintenance(String name) {
+        return new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            NativeFixture.tenantUrl(name),System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
+    }
+
+    @Test void archiveMediaAndRetryDelete() throws Exception {
+        String user="media_"+UUID.randomUUID(),code="IM"+user.substring(6,14);
+        platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
+        UUID actor=NativeFixture.actor(platform,user);
+        var row=NativeFixture.create(lifecycle,platform,user,code);
+        UUID id=UUID.fromString(row.get("id").toString());
+        String name=row.get("databaseName").toString();
+        var db=maintenance(name);
+        var drawing=UUID.randomUUID();
+        var file=UUID.randomUUID();
+        db.update("INSERT INTO quality_drawing(id,product_id,version) SELECT ?,id,1 FROM md_product LIMIT 1",drawing);
+        db.update("""
+            INSERT INTO quality_file(id,drawing_id,version,kind,ordinal,bytes,mime,sha256)
+            VALUES(?,?,1,'PAGE',1,1,'image/png',repeat('a',64))
+            """,file,drawing);
+        assertThatThrownBy(()->lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"ARCHIVE",code))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,e->{
+                assertThat(e.getStatusCode().value()).isEqualTo(409);
+                assertThat(e.getReason()).contains("erp-backup.py","SHA-256");
+            });
+        assertThat(platform.queryForObject("SELECT status FROM sys_account_set WHERE id=?",String.class,id)).isEqualTo("READY");
+        assertThat(lifecycle.backups(id)).isEmpty();
+        // Simulate a tenant archived by the previous version, never create a new DB-only archive.
+        lifecycle.disableRoute(id);
+        platform.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",id);
+        var root=Path.of(System.getenv("BLD_PRIVATE_ROOT"));
+        var folder=root.resolve(id.toString());
+        var nested=Files.createDirectories(folder.resolve(row.get("databaseId").toString()).resolve(file.toString()));
+        var image=Files.writeString(nested.resolve("1"),"A");
+        var original=Files.getPosixFilePermissions(root);
+        try {
+            Files.setPosixFilePermissions(root,PosixFilePermissions.fromString("r-x------"));
+            NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"FAILED");
+            assertThat(db.queryForObject("SELECT count(*) FROM quality_file",Integer.class)).isOne();
+        } finally {
+            Files.setPosixFilePermissions(root,original);
+        }
+        try {
+            Files.setPosixFilePermissions(nested,PosixFilePermissions.fromString("r-x------"));
+            NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"FAILED");
+            assertThat(platform.queryForObject("SELECT count(*) FROM pg_database WHERE datname=?",Integer.class,name)).isZero();
+            assertThat(image).exists();
+        } finally {
+            Files.setPosixFilePermissions(nested,PosixFilePermissions.fromString("rwx------"));
+        }
+        NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"SUCCEEDED");
+        assertThat(folder).doesNotExist();
+        assertThat(platform.queryForObject("SELECT status FROM sys_account_set WHERE id=?",String.class,id)).isEqualTo("DELETED");
+    }
+
     @Test void nativeLifecycle() throws Exception {
         String user="native_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
@@ -172,8 +230,10 @@ class AccountSetModernizationTest {
             var keep=java.nio.file.Files.createTempFile(root,"neighbor-",".jpg");
             java.nio.file.Files.createSymbolicLink(nested.resolve("link"),keep);
             java.nio.file.Files.writeString(nested.resolve("photo"),"fixture");
-            for (var action : List.of("ARCHIVE","DELETE"))
-                NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,action,code),actor,"SUCCEEDED");
+            NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"ARCHIVE",code),actor,"SUCCEEDED");
+            // An already archived database is not migrated on startup. Simulate its pre-V15 catalog.
+            maintenance(next.get("databaseName").toString()).execute("ALTER TABLE quality_file RENAME TO legacy_fixture_file");
+            NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"SUCCEEDED");
             assertThat(platform.queryForObject("select count(*) from pg_database where datname=?",Integer.class,next.get("databaseName"))).isZero();
             assertThat(media).doesNotExist();
             assertThat(keep).exists();

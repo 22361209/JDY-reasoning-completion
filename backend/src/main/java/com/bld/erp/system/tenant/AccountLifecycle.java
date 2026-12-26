@@ -260,7 +260,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     public Map<String,Object> maintain(UUID actor,String request,UUID id,String type,String argument) {
         authorize(actor,id);
         check(Set.of("BACKUP","RESTORE","ARCHIVE","DELETE").contains(type));
-        if(type.equals("BACKUP") || type.equals("RESTORE")) requirePortableBackup(identity(route(id)));
+        if(!type.equals("DELETE")) requirePortableBackup(identity(route(id)));
         return submit(actor,request,id,type,argument,() -> {
             if("ARCHIVE".equals(type)) guardRemainingAdmin(id);
             var r=route(id);
@@ -336,7 +336,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             if (type.equals("CREATE")) requireAdmin(actor); else authorize(actor,account);
             switch(type) {
                 case "CREATE" -> provision(r,actor,null);
-                case "BACKUP" -> backup(r,actor,job,false);
+                case "BACKUP" -> backup(r,actor,job);
                 case "RESTORE" -> {
                     verifiedBackup(account,argument);
                     guard(identity(r));
@@ -345,13 +345,13 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                     provision(r,actor,argument);
                 }
                 case "ARCHIVE" -> {
+                    requirePortableBackup(identity(r));
                     disableRoute(account);
-                    verifiedBackup(account,backup(r,actor,job,true).toString());
+                    verifiedBackup(account,backup(r,actor,job).toString());
                     check(db.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",account)==1);
                 }
                 case "DELETE" -> {
                     check(r.status().equals("ARCHIVED") && r.code().equals(argument) && name(r.database()).equals(r.name()));
-                    var images=PrivateImageRoot.account(account,hasImages(identity(r)));
                     authorize(actor,account);
                     check(db.queryForObject("""
                         SELECT EXISTS(SELECT FROM sys_account_set a JOIN sys_account_set_db_credential c
@@ -359,10 +359,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                           WHERE a.id=? AND a.status='ARCHIVED' AND a.database_id=? AND a.database_name=?
                             AND a.redis_key_prefix=? AND a.attachment_prefix=? AND c.runtime_username=a.database_name||'_rt')
                         """,Boolean.class,account,r.database(),r.name(),"tenant:"+account,"account-sets/"+account));
-                    // Product attachments are embedded in md_product and disappear with the database.
-                    clearKeys(account);
-                    ops.drop(r.name());
-                    PrivateImageRoot.removeAccount(images);
+                    deleteStorage(r,job);
                     transaction.executeWithoutResult(s -> {
                         db.update("DELETE FROM sys_account_set_db_credential WHERE account_set_id=?",account);
                         db.update("UPDATE sys_account_set SET status='DELETED' WHERE id=?",account);
@@ -392,13 +389,43 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         });
     }
 
+    private void deleteStorage(Route r,UUID job) throws java.io.IOException {
+        Path images;
+        if(db.queryForObject("SELECT EXISTS(SELECT FROM pg_database WHERE datname=?)",Boolean.class,r.name())) {
+            boolean required=hasImages(identity(r));
+            images=PrivateImageRoot.account(r.account(),required);
+            // Persist the validated scope before DROP. A failed filesystem cleanup must not
+            // require reconnecting to a removed database, or trust a different image mount.
+            check(db.update("""
+                UPDATE sys_account_set_job SET payload=payload||jsonb_build_object(
+                    'deleteDatabase',?::text,'deleteImages',?::text)
+                WHERE id=? AND account_set_id=? AND job_type='DELETE' AND status='RUNNING'
+                """,r.database(),images==null?"":images.toString(),job,r.account())==1);
+            clearKeys(r.account());
+            ops.drop(r.name());
+        } else {
+            var previous=db.queryForList("""
+                SELECT payload->>'deleteImages' FROM sys_account_set_job
+                WHERE account_set_id=? AND job_type='DELETE' AND status IN ('FAILED','NEEDS_MANUAL_REVIEW')
+                  AND payload->>'deleteDatabase'=?::text ORDER BY started_at DESC LIMIT 1
+                """,String.class,r.account(),r.database());
+            check(!previous.isEmpty());
+            var expected=previous.getFirst();
+            if(expected.isEmpty()) return;
+            check(PrivateImageRoot.root().resolve(r.account().toString()).toString().equals(expected));
+            images=PrivateImageRoot.account(r.account(),false);
+        }
+        PrivateImageRoot.removeAccount(images);
+    }
+
     private boolean hasImages(TenantJdbc tenant) {
+        if(!tenant.queryForObject("SELECT to_regclass('quality_file') IS NOT NULL",Boolean.class)) return false;
         return tenant.queryForObject("SELECT EXISTS(SELECT FROM quality_file)",Boolean.class);
     }
 
     private void requirePortableBackup(TenantJdbc tenant) {
         if(hasImages(tenant)) throw new ResponseStatusException(HttpStatus.CONFLICT,
-            "账套含质检私图，请使用带私图 SHA-256 清单的 erp-backup.py 备份和恢复");
+            "账套含质检私图，请先使用 erp-backup.py 完成带私图 SHA-256 清单的外部完整备份，应用内不支持备份、恢复或归档");
     }
 
     private void guard(TenantJdbc tenant) {
@@ -445,7 +472,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         }
     }
 
-    private UUID backup(Route r,UUID actor,UUID job,boolean archive) throws Exception {
+    private UUID backup(Route r,UUID actor,UUID job) throws Exception {
         identity(r);
         var id=job;
         var file=directory().resolve(id+".dump");
@@ -459,14 +486,13 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         try (var pinned=new BackupFile(temporary); var channel=pinned.open(true)) {
             try {
                 manifest=ops.dump(r.name(),channel,tenant -> {
-                    // Archive keeps its original database identity and media until explicit deletion.
-                    if(!archive) requirePortableBackup(tenant);
+                    requirePortableBackup(tenant);
                     return attachments(tenant);
                 });
                 size=channel.size();
                 digest=MaintenanceChannel.sha(channel);
                 var source=identity(r);
-                if(!archive) requirePortableBackup(source);
+                requirePortableBackup(source);
                 check(size>0 && manifest.equals(attachments(source)));
                 try (var read=pinned.open(false)) {
                     check(read.size()==size && MaintenanceChannel.sha(read).equals(digest));

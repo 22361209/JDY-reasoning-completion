@@ -1,8 +1,10 @@
 import test from "node:test"
+import { readFileSync } from "node:fs"
+import { createRequire, stripTypeScriptTypes } from "node:module"
 import assert from "node:assert/strict"
 import { appendReading, interval, judge, summarize } from "../../frontend/src/modules/quality/tolerance.ts"
 import { drawingGesture, normalizedToViewport, viewportToNormalized, hitTest } from "../../frontend/src/modules/quality/drawingCanvas.ts"
-import { draftStore, recoverPhotos } from "../../frontend/src/modules/quality/mobileDraftStore.ts"
+import { draftStore, recoverPhotos, validateDraftInputs } from "../../frontend/src/modules/quality/mobileDraftStore.ts"
 import { dimensions, compressPhoto, byteLimit } from "../../frontend/src/modules/quality/photoCompressor.ts"
 
 const bore = { id: "B", kind: "QUANTITATIVE", nominal: "42.00", upper: "+0.025", lower: "+0.005" }
@@ -355,4 +357,98 @@ test("禁存与超额降级为内存，损坏 JSON 仅显式修复且不清新�
   assert.equal(await stale.repair(),undefined)
   assert.equal(stale.state,"conflict")
   assert.equal(open().load().value,2)
+})
+
+test("结构合法但内容损坏的草稿，自动保存、刷盘和清理都必须保留原字节", async () => {
+  const original = JSON.stringify({version:2,revision:7,tabId:"previous",data:{inputs:{},requestId:"bad"}})
+  let raw = original, writes = 0
+  const store = draftStore("A","inspection",()=>{},{
+    getItem:()=>raw, setItem:(_,value)=>{ writes++; raw=value }
+  })
+  const validate = value=>validateDraftInputs(value,[bore],1)
+  assert.equal(store.load(validate),undefined)
+  assert.equal(store.corrupt,true)
+  assert.equal(await store.clear(7),undefined)
+  const fresh = {inputs:{},requestId:crypto.randomUUID()}
+  store.save(fresh)
+  assert.equal(await store.flush(),undefined)
+  assert.equal(raw,original)
+  assert.equal(writes,0)
+  assert.equal(await store.repair(),1)
+  assert.equal(store.corrupt,false)
+  assert.deepEqual(store.load(validate),fresh)
+  store.dispose()
+})
+
+test("草稿只接受当前规程和样件范围内的规范输入键及 UUID 请求号", () => {
+  const valid = crypto.randomUUID()
+  const check = (key,requestId=valid)=>validateDraftInputs({inputs:{[key]:"1"},requestId},
+    [{...bore,samples:2},surface],1)
+  check('["B",2]')
+  check('["S",1]')
+  for (const key of ['["X",1]','["B",3]','["S",2]','["B",0]','["B","1"]','["B",1,0]','bad'])
+    assert.throws(()=>check(key),/损坏草稿/)
+  for (const id of ["", "not-a-request", "z".repeat(36), valid+"x", valid.replaceAll("-","")])
+    assert.throws(()=>check('["B",1]',id),/损坏草稿/)
+})
+
+test("撤销查看保留录入时立即隔离在途履历和详情，即使旧请求迟到也只能显示重查的本人草稿", async t => {
+  // Execute the actual setup watchers in a Vue effect scope without mounting a browser DOM.
+  const require = createRequire(new URL("../../frontend/package.json",import.meta.url))
+  const {computed,ref,watch,effectScope} = require("vue")
+  const file = new URL("../../frontend/src/modules/quality/QualityWorkbench.vue",import.meta.url)
+  const script = readFileSync(file,"utf8").split('<script setup lang="ts">')[1].split("</script>")[0]
+  const setup = stripTypeScriptTypes(script.replace(/^import .*$/gm,""))
+  const tick = ()=>new Promise(resolve=>setImmediate(resolve))
+  for (const pending of ["history","detail"]) {
+    const view=ref(true),record=ref(false),requests=[]
+    const scope=effectScope()
+    t.after(()=>scope.stop())
+    const env={
+      computed,ref,watch,onBeforeUnmount:()=>{},
+      defineProps:()=>({signal:new AbortController().signal}),defineEmits:()=>()=>{},
+      useSessionStore:()=>({accountSetId:ref("A"),authenticatedUsername:ref("owner"),
+        hasPermission:key=>key==="quality.inspection.view"?view.value:key==="quality.inspection.record"&&record.value}),
+      qualityApi:(_,signal)=>{
+        const get=kind=>new Promise(resolve=>requests.push({kind,signal,resolve}))
+        return {history:()=>get("history"),detail:()=>get("detail")}
+      }
+    }
+    const start = new Function(...Object.keys(env),setup+"\nreturn {run,detail,rows,doc,source,photos,photoPreview,busy,mode}")
+    const work = scope.run(()=>start(...Object.values(env)))
+    record.value=true
+    const other={id:"other",status:"PASSED",snapshot:{items:[],pages:[]},photos:[]}
+    if (pending==="detail") {
+      requests[0].resolve([other])
+      await tick()
+      void work.run(()=>work.detail("other","受限摘要"))
+    }
+    work.doc.value=other
+    work.source.value="旧摘要"
+    work.photos.value=["blob:old"]
+    work.photoPreview.value="blob:old"
+    const stale=requests.at(-1)
+    assert.equal(stale.kind,pending)
+    assert.equal(work.busy.value,true)
+    view.value=false
+    assert.equal(stale.signal.aborted,true)
+    const current=requests.at(-1)
+    assert.equal(current.signal.aborted,false)
+    assert.equal(current.kind,"history")
+    assert.deepEqual(work.rows.value,[])
+    assert.equal(work.doc.value,undefined)
+    assert.equal(work.source.value,"")
+    assert.deepEqual(work.photos.value,[])
+    assert.equal(work.photoPreview.value,"")
+    stale.resolve(pending==="detail"?other:[other])
+    await tick()
+    assert.equal(work.busy.value,true)
+    assert.equal(work.doc.value,undefined)
+    assert.deepEqual(work.rows.value,[])
+    current.resolve([{id:"mine"}])
+    await tick()
+    assert.equal(work.busy.value,false)
+    assert.equal(work.mode.value,"list")
+    assert.deepEqual(work.rows.value,[{id:"mine"}])
+  }
 })

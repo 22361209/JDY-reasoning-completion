@@ -54,7 +54,7 @@ public class QualityService {
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,232))",key);
     }
 
-    private record Request(UUID actor,UUID key,String hash,UUID draftOwner,UUID inspection) {}
+    private record Request(UUID actor,UUID key,String hash,UUID draftOwner,UUID inspection,String action) {}
 
     @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.NEVER)
     public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor,UUID draftOwner) {
@@ -62,7 +62,7 @@ public class QualityService {
         UUID key=uuid(input,"requestId");
         int revision=number(input,"expectedRevision",0,Integer.MAX_VALUE);
         String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        var request=new Request(actor,key,hash,draftOwner,owner);
+        var request=new Request(actor,key,hash,draftOwner,owner,action);
         boolean photo=action.equals("photo");
         if(action.equals("submit") && input.has("photos")) {
             var photos=input.get("photos");
@@ -128,16 +128,23 @@ public class QualityService {
 
     private ObjectNode replay(Request request) {
         lock(request.actor+"/"+request.key);
-        if(request.draftOwner!=null && request.inspection!=null)
-            requireDraftOwner(request.inspection,request.draftOwner);
         var prior=db.queryForList("""
             SELECT payload->>'hash' hash,result::text result FROM quality_receipt WHERE actor=? AND request_id=?
             """,request.actor,request.key);
-        if(prior.isEmpty()) return null;
+        if(prior.isEmpty()) {
+            if(request.draftOwner!=null && request.inspection!=null)
+                requireDraftOwner(request.inspection,request.draftOwner);
+            return null;
+        }
         current(request.hash.equals(prior.getFirst().get("hash")));
         var result=parse((String)prior.getFirst().get("result"));
-        if(request.draftOwner!=null && request.inspection==null)
-            requireDraftOwner(uuid(result,"id"),request.draftOwner);
+        if(request.draftOwner!=null) {
+            if(request.action.equals("submit")) {
+                current(request.inspection.equals(uuid(result,"id")));
+                return confirmation(request.inspection,request.actor);
+            }
+            requireDraftOwner(request.inspection==null?uuid(result,"id"):request.inspection,request.actor);
+        }
         // Previously stored full responses remain replayable. New pointers only reference immutable data.
         return switch(result.path("lookup").asText()) {
             case "drawing" -> drawing(uuid(result,"id"));
@@ -155,7 +162,7 @@ public class QualityService {
         if(prior!=null) return prior;
         ObjectNode result=switch(action) {
             case "drawing","spec","open" -> publish(action,input,revision,files,request.actor);
-            case "measure","photo","submit" -> record(action,owner,input,revision,files);
+            case "measure","photo","submit" -> record(action,owner,input,revision,files,request.draftOwner);
             default -> throw bad();
         };
         String pointer=switch(action) {
@@ -305,7 +312,14 @@ public class QualityService {
         }
     }
 
-    private ObjectNode record(String action,UUID id,ObjectNode in,int revision,List<PrivateImages.Staged> files) {
+    private ObjectNode confirmation(UUID id,UUID actor) {
+        return one("""
+            SELECT jsonb_build_object('id',id,'status',status,'revision',revision,'verdict',status)::text
+            FROM quality_inspection WHERE id=? AND snapshot->>'openedBy'=? AND status IN ('PASSED','FAILED')
+            """,id,actor.toString());
+    }
+
+    private ObjectNode record(String action,UUID id,ObjectNode in,int revision,List<PrivateImages.Staged> files,UUID draftOwner) {
         var heads=db.queryForList("""
             SELECT snapshot::text snapshot,revision,status FROM quality_inspection WHERE id=? FOR UPDATE
             """,id);
@@ -356,7 +370,7 @@ public class QualityService {
                     """,id,"quality/"+id);
                 db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
             }
-            return inspection(id,null);
+            return draftOwner==null?inspection(id,null):confirmation(id,draftOwner);
         }
         db.update("UPDATE quality_inspection SET revision=revision+1 WHERE id=?",id);
         return delta;

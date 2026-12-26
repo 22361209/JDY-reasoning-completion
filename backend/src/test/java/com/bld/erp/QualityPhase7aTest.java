@@ -378,6 +378,19 @@ class QualityPhase7aTest extends HttpSecurityFixture {
                 mvc.perform(get(API+denied).session(session).header(HEADER,id)).andExpect(status().isNotFound());
             send("inspections/"+foreign+"/measure",reading(0,0,"41"),404);
             send(ownPath+"/measure",reading(0,0,"41"),200);
+            var submit=cmd(1);
+            submit.putArray("readings").add(reading(0,0,"41.5").put("sample",2));
+            submit.putArray("photos").addObject().put("mime","image/jpeg").put("name","scene.jpg").put("data",image("jpg"));
+            var confirmation=send(ownPath+"/submit",submit,200);
+            assertThat(confirmation).isEqualTo(json.createObjectNode().put("id",mine.get("id").asText())
+                .put("status","PASSED").put("verdict","PASSED").put("revision",3));
+            assertThat(send(ownPath+"/submit",submit,200)).isEqualTo(confirmation);
+            send(ownPath+"/submit",submit.deepCopy().put("expectedRevision",2),409);
+            send(ownPath+"/submit",submit.deepCopy().put("requestId",UUID.randomUUID().toString()),404);
+            mvc.perform(get(API+ownPath).session(session).header(HEADER,id)).andExpect(status().isNotFound());
+            assertThat(read("inspections?product="+product).size()).isZero();
+            assertThat(raw.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?::uuid",
+                Integer.class,mine.get("id").asText())).isOne();
         } finally {
             platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code='quality.inspection.view'");
         }

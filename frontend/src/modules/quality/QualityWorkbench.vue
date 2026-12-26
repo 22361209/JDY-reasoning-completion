@@ -22,11 +22,18 @@ let api=qualityApi(account,scope.signal)
 const stop=()=>scope.abort()
 props.signal.addEventListener("abort",stop,{once:true})
 onBeforeUnmount(()=>{stop();props.signal.removeEventListener("abort",stop)})
+let refreshHistory=false
+function renew(){
+  stop()
+  scope=new AbortController()
+  api=qualityApi(account,scope.signal)
+  busy.value=false
+}
 watch(()=>props.paused,paused=>{
   if(paused)stop()
   else if(!props.signal.aborted){
-    scope=new AbortController()
-    api=qualityApi(account,scope.signal)
+    renew()
+    if(refreshHistory)reloadHistory()
   }
 },{flush:"sync",immediate:props.paused})
 const sheetDirty=ref(false)
@@ -101,8 +108,9 @@ watch([doc,canView,()=>props.paused],async([d],_,cleanup)=>{
 },{flush:"sync"})
 async function run(work:()=>Promise<void>){
   if(props.paused || busy.value)return
+  const owner=scope
   busy.value=true;message.value="";failure.value=""
-  try{await work()}catch(e){error(e)}finally{busy.value=false}
+  try{await work()}catch(e){if(owner===scope)error(e)}finally{if(owner===scope)busy.value=false}
 }
 function resetView(){
   dirty(false)
@@ -221,7 +229,10 @@ function openSheet(){
   const payload=JSON.stringify([active.value.specId,checked.value,fields.value])
   if(openPayload!==payload){openPayload=payload;openKey=clientUuid()}
   void run(async()=>{
-    show(await api.open(active.value!,checked.value,fields.value,openKey))
+    const signal=scope.signal
+    const opened=await api.open(active.value!,checked.value,fields.value,openKey)
+    signal.throwIfAborted()
+    show(opened)
     openPayload=""
   })
 }
@@ -229,10 +240,12 @@ const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.sn
 const repository:InspectionRepository={
   async submit(tenant,key,data,files){
     if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
+    const owner=scope
     busy.value=true
     try{
       const d=doc.value
       const submitted=await api.submit(d,data.requestId,data.readings.slice(d.readings.length),files)
+      owner.signal.throwIfAborted()
       if(doc.value===d){
         if(canView.value)show(submitted)
         else {
@@ -240,12 +253,20 @@ const repository:InspectionRepository={
           message.value="检验单已提交 · "+status[submitted.status]
         }
       }
-    }finally{busy.value=false}
+    }finally{if(owner===scope)busy.value=false}
   }
+}
+async function detail(id:string,summary=""){
+  const signal=scope.signal
+  const record=await api.detail(id)
+  signal.throwIfAborted()
+  show(record,summary)
 }
 async function list(n=0){
   if(!leave())return
+  const signal=scope.signal
   const records=await api.history(n,filterProduct.value ? product.value?.id??"" : "")
+  signal.throwIfAborted()
   mode.value="list";resetView();rows.value=records;historyPage.value=n
 }
 async function start(){
@@ -260,23 +281,25 @@ watch(()=>props.publishedProduct,changed=>{
   if(changed && !props.engineering && mode.value==="start" && product.value?.id===changed.id)
     void run(()=>loadProduct(product.value))
 })
-watch(canView,async allowed=>{
+function reloadHistory(){
+  refreshHistory=!!props.paused
+  if(!refreshHistory && !props.signal.aborted && (canView.value || canRecord.value))void run(()=>list())
+}
+watch(canView,allowed=>{
   if(props.engineering)return
-  rows.value=[]
-  if(mode.value==="list"){void run(()=>list());return}
-  if(!allowed && doc.value){
-    const current=doc.value
-    try{await api.detail(current.id)}
-    catch(e){
-      if(current===doc.value && !scope.signal.aborted){resetView();mode.value="start";error(e)}
-    }
-  }
-})
+  if(allowed && mode.value!=="list")return
+  // A view grant controls the lifetime of reads, independently of the local draft lifetime.
+  renew()
+  rows.value=[];historyPage.value=0;filterProduct.value=false
+  message.value="";failure.value="";mode.value="list"
+  resetView()
+  reloadHistory()
+},{flush:"sync"})
 watch([()=>props.target,busy,()=>props.paused],([target,pending])=>{
   if(!target||pending||props.paused)return
   emit("consumed")
   if(!canView.value||!leave())return
-  void run(async()=>show(await api.detail(target.id),target.summary))
+  void run(()=>detail(target.id,target.summary))
 },{immediate:true})
 if(!props.target)void run(()=>mode.value==="list"?list():find())
 </script>
@@ -326,7 +349,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
     <div v-if="mode==='list'" class="qw-history">
       <label v-if="product" class="qw-filter"><input v-model="filterProduct" type="checkbox" :disabled="busy" @change="run(()=>list())"/>只看 {{ product.code }}　{{ product.name }}</label>
       <div class="qw-row qw-head"><span>物料</span><span>检验类型</span><span>模具号 / 炉批号</span><span>规程</span><span>开单时间</span><span>状态</span><span>操作</span></div>
-      <button v-for="r in rows.slice(0,30)" :key="r.id" class="qw-row" :disabled="busy" @click="run(async()=>show(await api.detail(r.id)))">
+      <button v-for="r in rows.slice(0,30)" :key="r.id" class="qw-row" :disabled="busy" @click="run(()=>detail(r.id))">
         <strong>{{ r.code }}　{{ r.name }}</strong><span>{{ r.purpose || '日常' }}</span>
         <span>{{ r.mold || '—' }} / {{ r.heat || '—' }}</span><span>V{{ r.version }}</span>
         <span>{{ formatDate(r.openedAt) }}</span><b :class="r.status">{{ status[r.status] }}</b>

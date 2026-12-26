@@ -81,7 +81,29 @@ class PrivateImageTest(unittest.TestCase):
                 backup.backup(self, root, root, os.getuid() + 1)
             with patch.dict(os.environ, BLD_PRIVATE_ROOT=str(root / 'unused')):
                 directory = Path(backup.backup(self, root, root, os.getuid())['directory'])
+            # Simulate a different owner without elevated privileges on the test host.
+            foreign = root / 'foreign'
+            foreign.mkdir(mode=0o700)
+            unexpected = foreign
+            real_stat = Path.stat
+            def other_owner(path, *args, **kwargs):
+                value = real_stat(path, *args, **kwargs)
+                if path != unexpected:
+                    return value
+                fields = list(value)
+                fields[4] = os.getuid() + 1
+                return os.stat_result(fields)
+
+            with patch.object(Path, 'stat', other_owner), self.assertRaisesRegex(backup.BackupError, 'owner'):
+                backup.backup(self, root, foreign)
+            unexpected = root / account['id']
+            with patch.object(Path, 'stat', other_owner), self.assertRaisesRegex(backup.BackupError, 'owner'):
+                backup.backup(self, root, root)
+            unexpected = foreign
             self.instance = 'isolated'
+            with patch.object(Path, 'stat', other_owner), self.assertRaisesRegex(backup.BackupError, 'owner'):
+                backup.restore(self, directory, self.database, foreign)
+            self.assertEqual(list(foreign.iterdir()), [])
             target = root / 'restore'
             archived_second = backup.private_path(directory / 'images', second)
 

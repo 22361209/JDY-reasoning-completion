@@ -1326,6 +1326,13 @@ function qualityAllowed(id:string) {
 const qualityScope=ref(0);
 let qualityController=new AbortController();
 const qualitySignal=computed(()=>{ void qualityScope.value; return qualityController.signal });
+let qualityViewGeneration=0;
+watch(()=>session.hasPermission("quality.inspection.view"),allowed=>{
+  if(!allowed){
+    qualityViewGeneration++;
+    qualityLink.value=undefined;
+  }
+},{flush:"sync"});
 const qualityRecord=computed(()=>session.hasPermission("quality.inspection.record"));
 watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isAuthenticated,qualityRecord],
   ([account,user,epoch,authenticated,record],[oldAccount,oldUser,oldEpoch,wasAuthenticated,couldRecord])=>{
@@ -1344,7 +1351,6 @@ watch(session.permissionCodes,()=>{
     const tab=partnerTab(e.id);
     if(tab && !canOpenEntry(e)){tab.dirty=false;tabs.closeNow(e.id);}
   }
-  if(!session.hasPermission("quality.inspection.view")) qualityLink.value=undefined;
 },{deep:true});
 const visibleModules = computed(()=>[...typedModuleCatalog, ...typedExcludedModules].filter(m=>
   m.name!=="质量管理" || qualityEntries.some(e=>qualityAllowed(e.id))));
@@ -3881,9 +3887,9 @@ async function jumpCollab(task:CollabTask,line?:number) {
       collab.message.value="没有检验单查看权限，请联系管理员";
       return;
     }
-    const scope=qualityScope.value;
+    const scope=qualityScope.value,view=qualityViewGeneration;
     await openEntry(entry);
-    if(scope===qualityScope.value && activeEntryId.value===entry.id && !accountSetSwitching.value &&
+    if(scope===qualityScope.value && view===qualityViewGeneration && activeEntryId.value===entry.id && !accountSetSwitching.value &&
         session.hasPermission("quality.inspection.view")) qualityLink.value={id:inspection,summary:task.summary};
     return;
   }

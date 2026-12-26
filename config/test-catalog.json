@@ -1,10 +1,10 @@
 {
   "expectedClasses": 44,
-  "expectedTests": 375,
+  "expectedTests": 376,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
-      "expectedTests": 5,
+      "expectedTests": 6,
       "cases": [
         {
           "caseId": "AccountSetModernizationTest.migrationFailureIsIsolatedAndReconciliationIsIdempotent",
@@ -49,6 +49,15 @@
           "capability": "infra.dbpt",
           "layer": "pg",
           "risk": ["acl", "migration", "tx"],
+          "edges": ["f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f093", "f008-to-reader.infra.dbpt", "f008-to-reader.infra.security", "f009-to-reader.infra.dbpt", "f010-to-reader.f093", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-reader.f093", "f011-to-reader.infra.dbpt", "f020-to-reader.f093", "f020-to-reader.infra.dbpt", "f022-to-reader.f093", "f022-to-reader.infra.dbpt", "f031-to-reader.f093", "f031-to-reader.infra.dbpt", "f033-to-reader.f093", "f033-to-reader.infra.dbpt", "f034-to-reader.f093", "f034-to-reader.infra.dbpt", "f035-to-reader.f093", "f035-to-reader.infra.dbpt", "f041-to-reader.f093", "f041-to-reader.infra.dbpt", "f056-to-reader.f093", "f056-to-reader.infra.dbpt", "f071-to-reader.f093", "f071-to-reader.infra.dbpt", "f087-to-reader.f093", "f087-to-reader.infra.dbpt", "f093-to-reader.infra.dbpt", "f098-to-reader.f093", "f098-to-reader.infra.dbpt", "f107-to-reader.infra.dbpt", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f005", "infra.dbpt-to-reader.f008", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f010", "infra.dbpt-to-reader.f011", "infra.dbpt-to-reader.f020", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f029", "infra.dbpt-to-reader.f031", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f041", "infra.dbpt-to-reader.f056", "infra.dbpt-to-reader.f071", "infra.dbpt-to-reader.f087", "infra.dbpt-to-reader.f093", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.f107", "infra.dbpt-to-reader.infra.security", "infra.security-to-reader.f093", "infra.security-to-reader.infra.dbpt"]
+        },
+        {
+          "caseId": "AccountSetModernizationTest.archiveMediaAndRetryDelete",
+          "method": "archiveMediaAndRetryDelete",
+          "invocation": 1,
+          "capability": "infra.dbpt",
+          "layer": "pg",
+          "risk": ["acl", "tx", "lock", "migration"],
           "edges": ["f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f093", "f008-to-reader.infra.dbpt", "f008-to-reader.infra.security", "f009-to-reader.infra.dbpt", "f010-to-reader.f093", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-reader.f093", "f011-to-reader.infra.dbpt", "f020-to-reader.f093", "f020-to-reader.infra.dbpt", "f022-to-reader.f093", "f022-to-reader.infra.dbpt", "f031-to-reader.f093", "f031-to-reader.infra.dbpt", "f033-to-reader.f093", "f033-to-reader.infra.dbpt", "f034-to-reader.f093", "f034-to-reader.infra.dbpt", "f035-to-reader.f093", "f035-to-reader.infra.dbpt", "f041-to-reader.f093", "f041-to-reader.infra.dbpt", "f056-to-reader.f093", "f056-to-reader.infra.dbpt", "f071-to-reader.f093", "f071-to-reader.infra.dbpt", "f087-to-reader.f093", "f087-to-reader.infra.dbpt", "f093-to-reader.infra.dbpt", "f098-to-reader.f093", "f098-to-reader.infra.dbpt", "f107-to-reader.infra.dbpt", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f005", "infra.dbpt-to-reader.f008", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f010", "infra.dbpt-to-reader.f011", "infra.dbpt-to-reader.f020", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f029", "infra.dbpt-to-reader.f031", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f041", "infra.dbpt-to-reader.f056", "infra.dbpt-to-reader.f071", "infra.dbpt-to-reader.f087", "infra.dbpt-to-reader.f093", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.f107", "infra.dbpt-to-reader.infra.security", "infra.security-to-reader.f093", "infra.security-to-reader.infra.dbpt"]
         }
       ]

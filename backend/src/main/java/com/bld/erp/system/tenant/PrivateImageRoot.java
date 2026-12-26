@@ -17,9 +17,10 @@ public final class PrivateImageRoot {
         check(value!=null && Path.of(value).isAbsolute());
         var root=Path.of(value);
         for(Path p=root;p!=null;p=p.getParent()) check(!Files.isSymbolicLink(p));
-        check(root.normalize().equals(root) && Files.isDirectory(root));
+        check(root.normalize().equals(root) && Files.isDirectory(root)
+            && Files.isReadable(root) && Files.isWritable(root) && Files.isExecutable(root));
         try {
-            check(Files.getPosixFilePermissions(root).stream().allMatch(bit->bit.name().startsWith("OWNER_")));
+            check(java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(root)).equals("rwx------"));
         } catch(IOException e) { throw new UncheckedIOException(e); }
         return root;
     }
@@ -28,8 +29,12 @@ public final class PrivateImageRoot {
         if(!required && System.getenv("BLD_PRIVATE_ROOT")==null) return null;
         var base=root();
         var directory=base.resolve(account.toString());
-        if(Files.notExists(directory,LinkOption.NOFOLLOW_LINKS)) return null;
+        if(Files.notExists(directory,LinkOption.NOFOLLOW_LINKS)) {
+            check(!required);
+            return null;
+        }
         check(Files.isDirectory(directory,LinkOption.NOFOLLOW_LINKS)
+            && Files.isReadable(directory) && Files.isWritable(directory) && Files.isExecutable(directory)
             && directory.toRealPath().getParent().equals(base.toRealPath()));
         return directory;
     }
