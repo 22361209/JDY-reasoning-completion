@@ -13,7 +13,8 @@ await model.link(path => {
   return moduleFor(path + ".ts");
 });
 await model.evaluate();
-const { encodeTransferQr, parseTransferQr, createScanGuard, receiptDifference, groupRelayRows, arrivalPercent } = model.namespace;
+const { encodeTransferQr, parseTransferQr, createScanGuard, receiptDifference, groupRelayRows, arrivalPercent,
+  sameReceiptLine, selectReceipt } = model.namespace;
 
 test("a ticket only selects a unique authorized pending line", () => {
   const row = { ticket: "a".repeat(43), lineId: "L1" };
@@ -41,6 +42,47 @@ test("interleaved scans are deduplicated per ticket for two seconds", () => {
   now = 2000;
   assert.equal(accept("A"), true);
   assert.equal(accept("B"), false);
+});
+
+test("500 edited to 485 survives a scan at 2 seconds and a tap, switching waits for confirmation", () => {
+  let now = 0;
+  const accept = createScanGuard(() => now);
+  const first = { ticket: "a".repeat(43), lineId: "L1", version: "1", dispatchQty: "500" };
+  const other = { ticket: "b".repeat(43), lineId: "L2", version: "1", dispatchQty: "200" };
+  const scan = row => parseTransferQr(encodeTransferQr(row.ticket), [first, other]);
+  assert.ok(accept(first.ticket));
+  let draft = selectReceipt(undefined, "", scan(first));
+  assert.equal(draft.actual, "500");
+  draft.actual = "485";
+  now = 2000;
+  assert.ok(accept(first.ticket));
+  for (const incoming of [scan(first), { ...first }]) {
+    draft = selectReceipt(draft.row, draft.actual, incoming);
+    assert.equal(draft.confirmTarget, undefined);
+    assert.equal(draft.actual, "485");
+    assert.equal(receiptDifference(draft.row.dispatchQty, draft.actual).difference, "-15");
+  }
+  const switching = selectReceipt(draft.row, draft.actual, scan(other));
+  assert.deepEqual(switching.confirmTarget, other);
+  assert.deepEqual(switching.row, first);
+  assert.equal(switching.actual, "485");
+  assert.equal(receiptDifference(switching.row.dispatchQty, switching.actual).difference, "-15");
+  assert.equal(selectReceipt(undefined, "", switching.confirmTarget).actual, "200");
+});
+
+test("a changed ticket, line, version or quantity cannot silently overwrite a draft", () => {
+  const row = { ticket: "a".repeat(43), lineId: "L1", version: "1", dispatchQty: "500" };
+  for (const change of [{ ticket: "b".repeat(43) }, { lineId: "L2" }, { version: "2" }, { dispatchQty: "501" }]) {
+    const next = { ...row, ...change };
+    const choice = selectReceipt(row, "485", next);
+    assert.equal(sameReceiptLine(row, next), false);
+    assert.equal(choice.actual, "485");
+    assert.deepEqual(choice.confirmTarget, next);
+    assert.equal(selectReceipt(row, "", next).actual, "");
+    assert.deepEqual(selectReceipt(row, "500", next), { row: next, actual: next.dispatchQty });
+    next.version = "3";
+    assert.equal(sameReceiptLine(choice.confirmTarget, next), false);
+  }
 });
 
 test("signed shortage is exact at the database precision limit", () => {

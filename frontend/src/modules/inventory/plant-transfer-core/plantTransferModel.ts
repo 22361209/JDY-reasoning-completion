@@ -14,6 +14,18 @@ export interface PendingTransfer {
 
 export type Receipt = Pick<PendingTransfer, "lineId" | "version" | "ticket"> & { receivedQty: string };
 
+export function sameReceiptLine(current: PendingTransfer | undefined, next: PendingTransfer) {
+  return current?.ticket === next.ticket && current.lineId === next.lineId &&
+    current.version === next.version && current.dispatchQty === next.dispatchQty;
+}
+
+// A scan and a list tap must both respect the clerk's unfinished entry, even after debounce expires.
+export function selectReceipt(current: PendingTransfer | undefined, actual: string, next: PendingTransfer) {
+  if (current && sameReceiptLine(current, next)) return { row: current, actual };
+  if (current && actual !== current.dispatchQty) return { row: current, actual, confirmTarget: { ...next } };
+  return { row: { ...next }, actual: next.dispatchQty };
+}
+
 // The server issues an opaque, single-line ticket. The scanner never interprets a URL or a quantity.
 const prefix = "BLD-PT:1:";
 const ticketPattern = /^[A-Za-z0-9_-]{43}$/;

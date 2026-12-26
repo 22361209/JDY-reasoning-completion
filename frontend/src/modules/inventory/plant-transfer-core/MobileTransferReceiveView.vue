@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { createScanGuard, parseTransferQr, receiptDifference } from "./plantTransferModel";
+import { createScanGuard, parseTransferQr, receiptDifference, sameReceiptLine, selectReceipt } from "./plantTransferModel";
 import type { PendingTransfer, Receipt } from "./plantTransferModel";
 
 const props = defineProps<{
@@ -13,6 +13,8 @@ const props = defineProps<{
 const code = ref("");
 const container = ref<HTMLElement>();
 const chosen = ref<PendingTransfer>();
+const switchDialog = ref<HTMLDialogElement>();
+const switchTarget = ref<PendingTransfer>();
 const actual = ref("");
 const message = ref("");
 const busy = ref(false);
@@ -22,9 +24,7 @@ let acceptScan = createScanGuard();
 let generation = 0;
 
 const rows = computed(() => props.pending.filter(row => !completed.value.has(row.ticket)));
-const selected = computed(() => rows.value.find(row =>
-  row.ticket === chosen.value?.ticket && row.lineId === chosen.value.lineId &&
-  row.version === chosen.value.version && row.dispatchQty === chosen.value.dispatchQty));
+const selected = computed(() => rows.value.find(row => sameReceiptLine(chosen.value, row)));
 const result = computed(() => receiptDifference(selected.value?.dispatchQty ?? "", actual.value));
 
 watch(() => props.scopeKey, () => {
@@ -32,30 +32,54 @@ watch(() => props.scopeKey, () => {
   acceptScan = createScanGuard();
   completed.value.clear();
   busy.value = uncertain.value = false;
+  cancelSwitch();
   chosen.value = undefined;
   message.value = code.value = actual.value = "";
 }, { flush: "sync" });
 
 function choose(row: PendingTransfer) {
-  if (busy.value || uncertain.value) return;
+  if (busy.value || uncertain.value || switchTarget.value) return;
   code.value = message.value = "";
-  chosen.value = { ...row };
-  actual.value = row.dispatchQty;
+  const selection = selectReceipt(chosen.value, actual.value, row);
+  if (selection.confirmTarget) {
+    switchTarget.value = selection.confirmTarget;
+    switchDialog.value?.showModal();
+    return;
+  }
+  chosen.value = selection.row;
+  actual.value = selection.actual;
   nextTick(() => container.value?.scrollTo(0, 0));
 }
 
+function cancelSwitch() {
+  switchDialog.value?.close();
+  switchTarget.value = undefined;
+}
+
+function confirmSwitch() {
+  const target = rows.value.find(row => sameReceiptLine(switchTarget.value, row));
+  cancelSwitch();
+  if (!target) {
+    message.value = "待切换的货物已更新，请重新选择";
+    return;
+  }
+  chosen.value = undefined;
+  choose(target);
+}
+
 function scan() {
-  if (busy.value || uncertain.value) return;
+  if (busy.value || uncertain.value || switchTarget.value) return;
   const row = parseTransferQr(code.value.trim(), rows.value);
   code.value = "";
+  const edited = chosen.value && actual.value !== chosen.value.dispatchQty;
   if (!row) {
-    chosen.value = undefined;
+    if (!edited) chosen.value = undefined;
     message.value = "未找到待签收货物，请核对跟车码或刷新清单";
     return;
   }
-  if (acceptScan(row.ticket)) {
+  if (acceptScan(row.ticket) || (edited && !sameReceiptLine(chosen.value, row))) {
     choose(row);
-  } else if (selected.value?.ticket !== row.ticket) {
+  } else if (!sameReceiptLine(selected.value, row)) {
     chosen.value = undefined;
     message.value = "刚扫过此码，请稍后重扫或从清单选择";
   }
@@ -64,7 +88,7 @@ function scan() {
 async function confirmReceipt() {
   const row = selected.value;
   const qty = result.value;
-  if (!row || code.value || busy.value || uncertain.value || "error" in qty) return;
+  if (!row || code.value || busy.value || uncertain.value || switchTarget.value || "error" in qty) return;
   const current = generation;
   busy.value = true;
   try {
@@ -111,6 +135,13 @@ async function reload() {
       <button type="submit" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
     <p v-if="message" role="status">{{ message }}</p>
+    <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent="cancelSwitch">
+      <h2 id="switch-title">放弃当前实收修改？</h2>
+      <p>{{ chosen?.material }} 已填实收 <strong>{{ actual || "未填写" }}</strong> {{ chosen?.unit }}，尚未签收。</p>
+      <p>切换到 {{ switchTarget?.billNo }} · {{ switchTarget?.material }} 后，当前修改会丢失。</p>
+      <button type="button" autofocus @click="cancelSwitch">继续核对</button>
+      <button type="button" class="warn" @click="confirmSwitch">放弃修改并切换</button>
+    </dialog>
     <article v-if="selected && !code" class="card">
       <div class="route">{{ selected.source }} → {{ selected.destination }}</div>
       <h2>{{ selected.material }}</h2>
@@ -131,7 +162,7 @@ async function reload() {
     <h2>待签收 · {{ rows.length }}</h2>
     <p v-if="!rows.length">暂无待签收货物</p>
     <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
-      :aria-pressed="selected?.ticket === row.ticket" @click="choose(row)">
+      :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
       <span>{{ row.source }} → {{ row.destination }} · {{ row.billNo }}</span>
       <b>{{ row.material }}</b>
       <span>实发 {{ row.dispatchQty }} {{ row.unit }}</span>
@@ -163,6 +194,9 @@ small, .item span { font-size: 15px; color: #374f5c; }
 strong, label input { font-size: 26px; font-weight: 700; }
 label input { margin-top: 4px; }
 .warn { color: #a22419; font-weight: 650; }
+dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
+dialog::backdrop { background: rgb(12 35 53 / 55%); }
+dialog button { width: 100%; margin-top: 8px; }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
 .confirm, form button { background: #076554; color: white; border-color: #076554; }
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #bacbd0; }
