@@ -6,6 +6,8 @@
 .cost button,button.cost-ref{cursor:pointer;color:#2455a0;font-weight:500;white-space:nowrap}
 .cost :is(button:hover,button.active),button.cost-ref:hover{background:#eef4ff;border-color:#96b9fd;color:#1756d3}
 .cost button.primary,.cost button.primary:hover{background:#2563eb;color:white;border-color:#2563eb}
+.cost .cost-bar button.primary-action{color:#ffffff;opacity:1}
+.cost .cost-bar button.primary-action:disabled{background:#526681;border-color:#526681}
 .cost :disabled{opacity:.72;cursor:default}
 .cost :is(input,select):focus{outline:2px solid #2563eb55}
 .cost .end{margin-left:auto}

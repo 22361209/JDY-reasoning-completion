@@ -79,7 +79,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <span class="error" role="status">{{error}}</span><span class="end">{{busy?'处理中…':''}}</span>
 <button :disabled="busy" @click="run(refresh)">刷新</button>
 <button v-if="rights.manage" @click="history(1)">调价审计</button>
-<button v-if="rights.manage && !bulk && market" class="primary" :disabled="busy" @click="run(plan)">预览全厂调价影响</button></div>
+<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy" @click="run(plan)">预览全厂调价影响</button></div>
 <div v-if="!bulk" :inert="busy">
 <div class="split">
 <div class="cost-box">

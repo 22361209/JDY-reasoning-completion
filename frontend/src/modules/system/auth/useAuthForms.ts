@@ -35,6 +35,7 @@ export function useLoginPage() {
     rememberCredentials: cachedLogin.rememberCredentials
   });
   const loginMessage = ref("");
+  const resetSubmitted = ref(false);
   const passwordResetRequestDialogOpen = ref(false);
   const passwordResetRequestMessage = ref("");
   const passwordResetRequestForm = reactive({
@@ -43,6 +44,7 @@ export function useLoginPage() {
   });
 
   async function loginCurrentUser(): Promise<AuthenticatedSystemSession | null> {
+    resetSubmitted.value = false;
     loginMessage.value = "";
     const loginResult = await loginSystemUser(loginForm.username, loginForm.password, loginForm.accountSetCode);
     const remoteSession = loginResult.session;
@@ -79,6 +81,7 @@ export function useLoginPage() {
     });
     passwordResetRequestMessage.value = result.message || (result.ok ? "已提交找回申请。" : "找回申请提交失败。");
     if (result.ok) {
+      resetSubmitted.value = true;
       loginMessage.value = passwordResetRequestMessage.value;
       passwordResetRequestForm.contactNote = "";
     }
@@ -86,6 +89,7 @@ export function useLoginPage() {
 
   function clearPassword(message: string) {
     loginForm.password = "";
+    resetSubmitted.value = false;
     loginMessage.value = message;
   }
 
@@ -100,6 +104,7 @@ export function useLoginPage() {
   return {
     loginForm,
     loginMessage,
+    resetSubmitted,
     passwordResetRequestDialogOpen,
     passwordResetRequestMessage,
     passwordResetRequestForm,
