@@ -68,6 +68,54 @@ class MultiParentTaskEngineTest {
         assertEquals("1.0000", task.line(left).finalScrap().toPlainString());
     }
 
+    @Test void confirmedLossAllowsOnlyItsOwnReplacementAndFullCompletion() {
+        var task = new MultiParentTaskEngine(List.of(row(left, "L", "5", simple)));
+        var line = task.line(left);
+        task.issue(left, part, valueOf(5));
+        assertThrows(IllegalStateException.class, () -> task.supplement(left, part, ONE));
+        task.scrapMaterial(left, part, ONE);
+        var before = line.material(part);
+        assertEquals("1.0000", before.supplementRemaining().toPlainString());
+        assertThrows(IllegalStateException.class, () -> task.complete(left, valueOf(5), ZERO));
+        assertThrows(IllegalStateException.class, () -> task.issue(left, part, ONE));
+        assertThrows(IllegalStateException.class, () -> task.supplement(left, part, new BigDecimal("1.0001")));
+        assertSame(before, line.material(part));
+
+        task.supplement(left, part, ONE);
+        var covered = line.material(part);
+        assertEquals("5.0000", covered.required().toPlainString());
+        assertEquals("6.0000", covered.netIssued().toPlainString());
+        assertEquals("1.0000", covered.materialLoss().toPlainString());
+        assertEquals("1.0000", covered.netSupplement().toPlainString());
+        assertEquals(0, covered.unissued().signum());
+        assertEquals(0, covered.supplementRemaining().signum());
+        assertThrows(IllegalStateException.class, () -> task.supplement(left, part, ONE));
+        task.complete(left, valueOf(5), ZERO);
+        assertEquals("5.0000", line.good().toPlainString());
+        assertEquals(0, line.finalScrap().signum());
+        assertEquals(Progress.COMPLETED, task.progress());
+        assertThrows(IllegalStateException.class, () -> task.returnMaterial(left, part, new BigDecimal("0.0001")));
+        assertSame(covered, line.material(part));
+        assertEquals(Progress.COMPLETED, task.progress());
+    }
+
+    @Test void partialReplacementAndReturnsRespectTheSameParentAndConsumptionFloor() {
+        var task = pair();
+        task.issue(left, part, valueOf(5));
+        task.scrapMaterial(left, part, ONE);
+        task.complete(left, valueOf(4), ZERO);
+        assertThrows(IllegalStateException.class, () -> task.supplement(right, part, ONE));
+        task.supplement(left, part, new BigDecimal("0.6"));
+        assertThrows(IllegalStateException.class, () -> task.supplement(left, part, new BigDecimal("0.4001")));
+        assertThrows(IllegalStateException.class, () -> task.returnMaterial(left, part, new BigDecimal("0.6001")));
+        task.returnMaterial(left, part, new BigDecimal("0.6"));
+        assertEquals("1.0000", task.line(left).material(part).supplementRemaining().toPlainString());
+        task.supplement(left, part, ONE);
+        task.complete(left, ONE, ZERO);
+        assertEquals(Progress.PARTIAL, task.progress());
+        assertEquals(0, task.line(right).material(part).netIssued().signum());
+    }
+
     @Test void partialThenFullAndNoOverproduction() {
         var task = pair();
         assertEquals(Progress.IN_PROGRESS, task.progress());
@@ -80,7 +128,7 @@ class MultiParentTaskEngineTest {
         assertEquals(Progress.PARTIAL, task.progress());
         task.issue(right, part, valueOf(2));
         task.complete(right, ZERO, valueOf(2));
-        assertEquals(Progress.FINISHED, task.progress());
+        assertEquals(Progress.COMPLETED, task.progress());
         assertThrows(IllegalStateException.class, () -> task.delete(right));
         assertThrows(IllegalStateException.class, () -> task.close(right));
     }
@@ -97,7 +145,7 @@ class MultiParentTaskEngineTest {
         assertThrows(IllegalStateException.class, () -> task.issue(left, part, ONE));
         task.issue(right, part, valueOf(2));
         task.complete(right, valueOf(2), ZERO);
-        assertEquals(Progress.FINISHED, task.progress());
+        assertEquals(Progress.COMPLETED, task.progress());
         var draft = pair();
         draft.delete(left);
         assertThrows(IllegalStateException.class, () -> draft.delete(right));
@@ -115,7 +163,7 @@ class MultiParentTaskEngineTest {
         task.delete(right);
         task.issue(left, second.materialLineId(), ONE);
         task.complete(left, ONE, ZERO);
-        assertEquals(Progress.FINISHED, task.progress());
+        assertEquals(Progress.COMPLETED, task.progress());
     }
 
     @Test void invalidInputAndOverflowAreAtomic() {

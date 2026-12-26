@@ -15,7 +15,7 @@ public final class MultiParentTaskEngine {
     public static final int MAX_COMPONENTS = 500;
     public static final int MAX_TOTAL = 5000;
 
-    public enum Progress { IN_PROGRESS, PARTIAL, FINISHED }
+    public enum Progress { IN_PROGRESS, PARTIAL, COMPLETED }
 
     public record Product(UUID parentLineId, String code, String bomVersion, BigDecimal quantity,
                           LocalDate start, LocalDate due, String warehouse, UUID sourceLineId,
@@ -54,7 +54,8 @@ public final class MultiParentTaskEngine {
             var total = usage.required(BomQuantityPolicy.of(qty), lossRate, fixedLossQty);
             // ProductionNetting.executable rounds up once per batch, never per unit.
             var required = new BigDecimal(total.numerator()).divide(new BigDecimal(total.denominator()), 4, RoundingMode.CEILING);
-            return new ParentLineBalance.Material(this, unit.display(), positive(required), BigDecimal.ZERO, BigDecimal.ZERO);
+            return new ParentLineBalance.Material(this, unit.display(), positive(required),
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         }
     }
 
@@ -98,15 +99,20 @@ public final class MultiParentTaskEngine {
     }
 
     public void issue(UUID parentLineId, UUID materialLineId, BigDecimal qty) {
-        line(parentLineId).adjust(materialLineId, positive(qty), BigDecimal.ZERO);
+        line(parentLineId).adjust(materialLineId, ParentLineBalance.Movement.ISSUE, positive(qty));
+    }
+
+    /** Authorized replacement of confirmed material loss, never a change to the frozen BOM. */
+    public void supplement(UUID parentLineId, UUID materialLineId, BigDecimal qty) {
+        line(parentLineId).adjust(materialLineId, ParentLineBalance.Movement.SUPPLEMENT, positive(qty));
     }
 
     public void returnMaterial(UUID parentLineId, UUID materialLineId, BigDecimal qty) {
-        line(parentLineId).adjust(materialLineId, positive(qty).negate(), BigDecimal.ZERO);
+        line(parentLineId).adjust(materialLineId, ParentLineBalance.Movement.RETURN, positive(qty));
     }
 
     public void scrapMaterial(UUID parentLineId, UUID materialLineId, BigDecimal qty) {
-        line(parentLineId).adjust(materialLineId, BigDecimal.ZERO, positive(qty));
+        line(parentLineId).adjust(materialLineId, ParentLineBalance.Movement.CONFIRM_LOSS, positive(qty));
     }
 
     public void complete(UUID parentLineId, BigDecimal good, BigDecimal finalScrap) {
@@ -122,7 +128,7 @@ public final class MultiParentTaskEngine {
     }
 
     public Progress progress() {
-        if (lines.values().stream().allMatch(ParentLineBalance::finished)) return Progress.FINISHED;
+        if (lines.values().stream().allMatch(ParentLineBalance::finished)) return Progress.COMPLETED;
         return lines.values().stream().anyMatch(row -> row.processed().signum() > 0)
                 ? Progress.PARTIAL : Progress.IN_PROGRESS;
     }

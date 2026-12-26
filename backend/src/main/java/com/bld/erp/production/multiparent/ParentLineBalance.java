@@ -9,9 +9,12 @@ import java.util.UUID;
 
 /** Read view of one product. Material IDs are local to this parent, never task-wide. */
 public final class ParentLineBalance {
+    enum Movement { ISSUE, SUPPLEMENT, RETURN, CONFIRM_LOSS }
+
     public record Material(Component component, BigDecimal unitWithLoss, BigDecimal required,
-                           BigDecimal netIssued, BigDecimal materialLoss) {
-        public BigDecimal unissued() { return required.subtract(netIssued); }
+                           BigDecimal netIssued, BigDecimal materialLoss, BigDecimal netSupplement) {
+        public BigDecimal unissued() { return required.subtract(netIssued.subtract(netSupplement)); }
+        public BigDecimal supplementRemaining() { return materialLoss.subtract(netSupplement); }
 
         void requireCoverage(BigDecimal planned, BigDecimal processed) {
             if (netIssued.subtract(materialLoss).multiply(planned).compareTo(required.multiply(processed)) < 0)
@@ -66,13 +69,33 @@ public final class ParentLineBalance {
         closed = true;
     }
 
-    void adjust(UUID id, BigDecimal issuedDelta, BigDecimal lossDelta) {
+    void adjust(UUID id, Movement movement, BigDecimal qty) {
         requireOpen();
         var old = material(id);
-        var net = old.netIssued().add(issuedDelta);
-        if (net.signum() < 0 || net.compareTo(old.required()) > 0)
-            throw new IllegalStateException("本行退料超过已领量或领料超过应领量");
-        var next = new Material(old.component(), old.unitWithLoss(), old.required(), net, old.materialLoss().add(lossDelta));
+        var net = old.netIssued();
+        var supplement = old.netSupplement();
+        var loss = old.materialLoss();
+        switch (movement) {
+            case ISSUE -> {
+                if (qty.compareTo(old.unissued()) > 0) throw new IllegalStateException("普通领料超过本行应领量");
+                net = net.add(qty);
+            }
+            case SUPPLEMENT -> {
+                if (qty.compareTo(old.supplementRemaining()) > 0)
+                    throw new IllegalStateException("补料超过本行已确认且未补足的子件报废量");
+                net = net.add(qty);
+                supplement = supplement.add(qty);
+            }
+            case RETURN -> {
+                if (qty.compareTo(net) > 0) throw new IllegalStateException("本行退料超过已领量");
+                net = net.subtract(qty);
+                // The draft model has no source issue document. Release replacement quota first.
+                supplement = supplement.subtract(qty.min(supplement));
+            }
+            case CONFIRM_LOSS -> loss = loss.add(qty);
+        }
+        if (net.precision() - net.scale() > 14) throw new IllegalStateException("净实领数量超出可存储范围");
+        var next = new Material(old.component(), old.unitWithLoss(), old.required(), net, loss, supplement);
         next.requireCoverage(product.quantity(), processed());
         materials.put(id, next);
         issuedBefore = true;
