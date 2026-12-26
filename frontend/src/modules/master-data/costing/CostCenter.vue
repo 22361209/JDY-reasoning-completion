@@ -74,14 +74,16 @@ async function rates(){
 let active=true
 onBeforeUnmount(()=>{active=false})
 async function refresh(){
-  grades.value=await api<Grade[]>("grades/basic")
+  const available=await api<Grade[]>("grades/basic")
   if(!active)return
+  grades.value=available
   if(!gradeId.value)gradeId.value=grades.value[0]?.id||""
   await rates()
   if(!active)return
   const data:Benchmark[]=[]
   for(let i=1;active;i++){
     const part=await api<Benchmark[]>("benchmarks",{page:i})
+    if(!active)return
     data.push(...part)
     if(part.length<100)break
   }
@@ -95,15 +97,24 @@ async function plan(){
   const r=rule.value
   const change={requestId:crypto.randomUUID(),gradeId:gradeId.value,expectedRevision:market.value!.revision,
     ...(r?{rule:{...r,lo:r.axis==="STATE"?null:r.lo,hi:r.axis==="STATE"?null:r.hi||null}}:{price:kilo.value,unit:"KG"})}
-  preview.value=await api<Preview>("market/preview",{...change,reason:reason.value||"行情预览"})
+  const result=await api<Preview>("market/preview",{...change,reason:reason.value||"行情预览"})
+  if(!active)return
+  preview.value=result
   request.value=change
 }
 async function confirmMarket(){
   await api("market/confirm",{...request.value,expectedImpactDigest:preview.value!.impactDigest,reason:reason.value})
-  reset();rule.value=undefined;reason.value="";market.value=undefined;all.value=[];await refresh()
+  if(!active)return
+  reset();rule.value=undefined;reason.value="";market.value=undefined;all.value=[]
+  return refresh()
 }
 function history(n:number){
-  run(async()=>{audit.value=await api<Audit[]>("audit?page="+n);page.value=n})
+  run(async()=>{
+    const entries=await api<Audit[]>("audit?page="+n)
+    if(!active)return
+    audit.value=entries
+    page.value=n
+  })
 }
 function close(){if(!dirty.value || window.confirm("放弃未保存的修改？")){selected.value=undefined;dirty.value=false}}
 function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh)}
@@ -116,7 +127,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <span class="error" role="status">{{error}}</span><span class="end">{{busy?'处理中…':''}}</span>
 <button :disabled="busy" @click="run(refresh)">刷新</button>
 <button v-if="rights.manage" @click="history(1)">调价审计</button>
-<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy || !kilo || !ton" @click="run(plan)">预览全厂调价影响</button></div>
+<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy || (!rule && (!kilo || !ton))" @click="run(plan)">预览全厂调价影响</button></div>
 <div v-if="!bulk" :inert="busy">
 <div class="split">
 <div class="cost-box">

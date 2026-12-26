@@ -4,7 +4,7 @@
       <button type="button" :class="{selected: !showFitment && !showCost}" @click="returnToRecord">物料资料</button>
       <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
       <button v-if="canSeeFitment" type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
-      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : "请先保存或放弃主档修改。"}}</span>
+      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : showFitment ? "请先保存或放弃车型适配修改。" : "请先保存或放弃主档修改。"}}</span>
     </nav>
     <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft"/>
     <FitmentEditor v-else-if="canSeeFitment && showFitment" :key="account + productId"
