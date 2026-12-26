@@ -27,12 +27,18 @@ final class CostMarket {
             return new Rates(baseKg,List.copyOf(next));
         }
     }
-    record Change(UUID requestId,UUID gradeId,Long expectedRevision,BigDecimal price,String unit,Rule rule,String reason) {
+    record Change(UUID requestId,UUID gradeId,Long expectedRevision,BigDecimal price,String unit,Rule rule,String reason,String expectedImpactDigest) {
         Change { check(requestId!=null && gradeId!=null && expectedRevision!=null); label(reason,500); }
     }
     record Impact(UUID productId,String code,String name,String spec,boolean locked,Quote before,Quote after,
                   BigDecimal difference,BigDecimal percent) {}
-    record Preview(long revision, Rates before,Rates after,List<Impact> impacts) {}
+    record Preview(long revision,String impactDigest, Rates before,Rates after,List<Impact> impacts) {}
+    void verifyRuleOwner(Change change) {
+        if (change.rule()!=null && Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT 1 FROM md_cost_rule WHERE id=? AND grade_id<>?)
+            """,Boolean.class,change.rule().id(),change.gradeId())))
+            throw new ResponseStatusException(CONFLICT,"规则与牌号不一致");
+    }
     List<Grade> grades(UUID id) {
         return db.query("""
             SELECT id,code,name,density,version FROM md_cost_grade WHERE enabled AND (?::uuid IS NULL OR id=?) ORDER BY code

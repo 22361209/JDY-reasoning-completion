@@ -44,6 +44,6 @@ final class CostLedger {
               'payload',payload,'before',before_data,'after',after_data,'impact',impact,'reason',reason,
               'operator',operator_name,'operatedAt',operated_at)::text FROM md_cost_audit
             ORDER BY revision DESC LIMIT 25 OFFSET ?
-            """,(rs,i)->read(rs.getString(1),com.fasterxml.jackson.databind.JsonNode.class),(page-1L)*25);
+            """,(rs,i)->CostJson.history(rs.getString(1)),(page-1L)*25);
     }
 }

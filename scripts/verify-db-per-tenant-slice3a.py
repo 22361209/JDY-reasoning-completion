@@ -44,6 +44,8 @@ def restore(backups):
             assert len(s.tables(name)) == (17 if name == "erp_platform" else 100)
             if name != "erp_platform":
                 s.check_cost_fixture(name)
+                s.query(name,"UPDATE md_cost_audit SET reason=reason",s.ADMIN,"Cost audit is immutable")
+                s.query(name,"TRUNCATE md_cost_audit",s.ADMIN,"Cost audit is immutable")
                 s.query(name,"DELETE FROM md_cost_audit",s.ADMIN,"Cost audit is immutable")
                 assert s.query(name,"SELECT count(*) FROM sys_print_template_revision WHERE status='PUBLISHED'") == "1"
                 s.query(name,"DELETE FROM sys_print_template_revision",s.ADMIN,"Published revision is immutable")

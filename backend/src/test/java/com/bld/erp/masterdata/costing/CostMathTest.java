@@ -23,6 +23,10 @@ class CostMathTest {
         var rect=geometry("""
             {"shape":"RECT_TUBE","widthMm":20,"heightMm":30,"t":2,"lengthMm":100,"tPlus":1}
             """);
+        assertThatThrownBy(()->geometry(tube.replace("\"t\":2","\"innerMm\":20"))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->geometry("""
+            {"shape":"RECT_TUBE","widthMm":20,"heightMm":30,"t":9,"lengthMm":100,"tPlus":1}
+            """)).isInstanceOf(IllegalArgumentException.class);
         var square=weights(rect,STEEL,Basis.NOMINAL);
         assertThat(square.nominalGrossWeightKg()).isEqualByComparingTo("0.14444");
         assertThat(square.upperToleranceWeightKg()).isEqualByComparingTo("0.20724");
@@ -40,6 +44,11 @@ class CostMathTest {
         assertThat(weights(strip,STEEL,Basis.UPPER).effectiveGrossWeightKg()).isEqualByComparingTo("0.094985");
         var p=new Pricing(Basis.NOMINAL,BigDecimal.TEN,null,BigDecimal.ONE,List.of());
         assertThat(quote(sheet,STEEL,p,BigDecimal.TWO,List.of()).materialCost()).isEqualByComparingTo("0.128500");
+        var high=new Pricing(Basis.NOMINAL,BigDecimal.ZERO,null,new BigDecimal("3"),List.of());
+        var positiveRaw=quote(sheet,STEEL,high,BigDecimal.TWO,List.of());
+        assertThatThrownBy(()->validatePricing(high,positiveRaw)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(existingQuote(sheet,STEEL,high,BigDecimal.ZERO,List.of()).includedPrice()).isNull();
+        assertThat(quote(sheet,STEEL,high,BigDecimal.TEN,List.of()).includedPrice()).isPositive();
         assertThatThrownBy(()->quote(sheet,STEEL,p,BigDecimal.ZERO,List.of())).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void lockedAndFees() {
@@ -48,10 +57,17 @@ class CostMathTest {
         assertThat(price).isEqualByComparingTo("4.25");
         var p=new Pricing(Basis.NOMINAL,BigDecimal.TEN,price,null,List.of(
             new Operation("切",Mode.PIECE,new BigDecimal("0.5")),new Operation("冲",Mode.KG,new BigDecimal("0.25"))));
+        assertThatThrownBy(()->geometry("{\"shape\":\"MANUAL_FALLBACK\",\"lockedKg\":2,\"lockedKg\":3}"))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->CostJson.read("\""+ "钢".repeat(22000)+"\"",String.class)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(CostJson.read("\""+ "x".repeat(65534)+"\"",String.class)).hasSize(65534);
+        var line=p.operations().getFirst();
+        assertThatThrownBy(()->new Pricing(Basis.NOMINAL,BigDecimal.ZERO,price,null,Collections.nCopies(101,line)))
+            .isInstanceOf(IllegalArgumentException.class);
         var quote=quote(g,null,p,null,List.of());
         assertThat(quote.includedPrice()).isEqualByComparingTo("9.500000");
         assertThat(quote.excludedPrice()).isEqualByComparingTo("8.636364");
-        for (var invalid:List.of("1e2","NaN","-1","0","0.0000000001"))
+        for (var invalid:List.of("1e2","1e1000000","Infinity","NaN","-1","0","0.0000000001"))
             assertThatThrownBy(()->geometry("{\"shape\":\"MANUAL_FALLBACK\",\"lockedKg\":"+invalid+"}"))
                 .isInstanceOf(IllegalArgumentException.class);
     }

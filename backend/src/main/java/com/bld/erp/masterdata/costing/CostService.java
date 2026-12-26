@@ -51,6 +51,7 @@ public class CostService {
     public Reference bom(UUID id) {
         engineering();
         var c=cards.require(id);
+        if (c.needsRepair()) throw new ResponseStatusException(CONFLICT,"请先修复物料算重参数");
         return new Reference(id,c.weights().effectiveGrossWeightKg(),c.gradeName(),c.geometry().shape(),c.basis(),c.version(),ledger.revision());
     }
     record WeightInput(Geometry geometry,Basis basis) {}
@@ -73,7 +74,7 @@ public class CostService {
         expect(input.expectedVersion(),old==null?-1:old.version());
         if (old!=null && old.density().compareTo(input.density())!=0) {
             // Validate existing cards against the new density without reading any price data.
-            for (var card:cards.find(null,id,"",Integer.MAX_VALUE,0))
+            for (var card:cards.findRawByGrade(id))
                 weights(card.geometry(),input.density(),card.basis());
         }
         db.update("""
@@ -112,7 +113,7 @@ public class CostService {
         ledger.lock();
         if (db.queryForList("SELECT id FROM md_product WHERE id=? AND enabled AND audit_status='AUDITED' FOR SHARE",
             UUID.class,product).isEmpty()) throw new ResponseStatusException(NOT_FOUND,"物料不存在或不可用");
-        var old=cards.find(product,null,"",1,0).stream().findFirst().orElse(null);
+        var old=cards.findRawByProduct(product);
         expect(input.expectedVersion(),old==null?-1:old.version());
         var geometry=input.geometry();
         var pricing=input.pricing();
@@ -122,10 +123,14 @@ public class CostService {
             weights(geometry,density(geometry),pricing!=null?pricing.basis():old==null?Basis.NOMINAL:old.basis());
             cards.geometry(product,geometry,ledger.actor());
         }
-        if (pricing!=null) cards.pricing(product,pricing,ledger.actor());
+        Quote priced=null;
+        if (pricing!=null) {
+            priced=calculate(geometry==null?old.geometry():geometry,pricing);
+            cards.pricing(product,pricing,ledger.actor());
+        }
         if (old!=null) db.update("UPDATE md_cost_card SET version=version+1 WHERE product_id=?",product);
         var saved=cards.require(product);
-        Object after=pricing==null?saved:Map.of("card",saved,"pricing",pricing,"quote",calculate(saved.geometry(),pricing));
+        Object after=pricing==null?saved:Map.of("card",saved,"pricing",pricing,"quote",priced);
         ledger.record(UUID.randomUUID(),pricing==null?"GEOMETRY":geometry==null?"PRICING":"CARD",
             product,input,before,after,List.of(),"物料卡维护");
         return saved;
@@ -133,7 +138,7 @@ public class CostService {
     private Quote calculate(Geometry geometry,Pricing pricing) {
         var density=density(geometry);
         var rates=market.rates(geometry.gradeId());
-        return quote(geometry,density,pricing,rates.baseKg(),rates.rules());
+        return validatePricing(pricing,quote(geometry,density,pricing,rates.baseKg(),rates.rules()));
     }
     public Quote simulate(CardInput input) {
         prices();
@@ -144,7 +149,9 @@ public class CostService {
         prices();
         var card=cards.require(id);
         var pricing=cards.pricing(id);
-        return new Calculation(card,pricing,calculate(card.geometry(),pricing),ledger.revision());
+        var rates=market.rates(card.geometry().gradeId());
+        var current=existingQuote(card.geometry(),card.density(),pricing,rates.baseKg(),rates.rules());
+        return new Calculation(card,pricing,current,ledger.revision());
     }
     record Comparison(Object partnerId,Object partnerName,Object mappingId,Object partnerProductCode,
                       Object includedPrice,Object excludedPrice,Object taxRate,String status,BigDecimal difference,BigDecimal percent) {}
@@ -171,9 +178,11 @@ public class CostService {
         prices();
         return Map.of("grade",market.grade(gradeId),"rates",market.rates(gradeId),"revision",ledger.revision());
     }
-    private Preview plan(Change change,long revision) {
+    private Preview plan(Change change,long revision,boolean confirm) {
         expect(change.expectedRevision(),revision);
         var grade=market.grade(change.gradeId());
+        market.verifyRuleOwner(change);
+        var digest=cards.impactDigest(grade.id(),confirm,change.expectedImpactDigest());
         var old=market.rates(grade.id());
         var next=old.change(change);
         var impacts=new ArrayList<Impact>();
@@ -181,17 +190,21 @@ public class CostService {
         var pricing=cards.pricesForGrade(grade.id());
         for (var c:affected) {
             var p=pricing.get(c.productId());
-            var before=quote(c.geometry(),grade.density(),p,old.baseKg(),old.rules());
-            var after=quote(c.geometry(),grade.density(),p,next.baseKg(),next.rules());
+            var before=existingQuote(c.geometry(),grade.density(),p,old.baseKg(),old.rules());
+            Quote after;
+            try { after=quote(c.geometry(),grade.density(),p,next.baseKg(),next.rules()); }
+            catch (IllegalArgumentException invalid) {
+                throw new ResponseStatusException(BAD_REQUEST,"物料 "+c.code()+" 调价后算重无效或抵扣后原料成本为负，请检查参数");
+            }
             var diff=before.includedPrice()==null || after.includedPrice()==null?null:after.includedPrice().subtract(before.includedPrice());
             impacts.add(new Impact(c.productId(),c.code(),c.name(),c.spec(),p.lockedPriceKg()!=null,before,after,
                 diff,diff==null?null:pct(diff,before.includedPrice())));
         }
-        return new Preview(revision,old,next,impacts);
+        return new Preview(revision,digest,old,next,impacts);
     }
     public Preview previewMarket(Change change) {
         permissions.requirePermission(M);
-        return plan(change,ledger.revision());
+        return plan(change,ledger.revision(),false);
     }
     @TenantTransactional
     public Receipt confirm(Change change) {
@@ -199,7 +212,7 @@ public class CostService {
         long revision=ledger.lock();
         var previous=ledger.replay(change);
         if (previous.isPresent()) return previous.get();
-        var preview=plan(change,revision);
+        var preview=plan(change,revision,true);
         market.apply(change,preview.after(),ledger.actor());
         return ledger.record(change.requestId(),"MARKET",change.gradeId(),change,preview.before(),preview.after(),
             preview.impacts(),change.reason());

@@ -13,7 +13,7 @@ final class CostCards {
     CostCards(TenantJdbc db) { this.db=db; }
 
     record Card(UUID productId,String code,String name,String spec,String unit,String purchaseUnit,
-                String gradeName,BigDecimal density,Geometry geometry,Basis basis,long version,Weights weights) {}
+                String gradeName,BigDecimal density,Geometry geometry,Basis basis,long version,Weights weights,boolean needsRepair) {}
     record Product(UUID productId,String code,String name,String unit,String spec) {}
     List<Product> products(String search,int page) {
         check(page>0);
@@ -24,6 +24,11 @@ final class CostCards {
                 rs.getString(4),rs.getString(5)),search,(page-1L)*50);
     }
     List<Card> find(UUID product, UUID grade, String search, int limit, long offset) {
+        return query(product,grade,search,limit,offset,false);
+    }
+    List<Card> findRawByGrade(UUID grade) { return query(null,grade,"",Integer.MAX_VALUE,0,true); }
+    Card findRawByProduct(UUID product) { return query(product,null,"",1,0,true).stream().findFirst().orElse(null); }
+    private List<Card> query(UUID product,UUID grade,String search,int limit,long offset,boolean raw) {
         return db.query("""
             SELECT p.id AS product_id,p.code,p.name,p.spec,p.unit,p.purchase_unit,g.name AS grade_name,g.density,
             c.basis,c.version, c.grade_id, c.shape, c.state_code, c.sheet_mode, c.od, c.width_mm, c.height_mm, c.t, c.length_mm,
@@ -32,7 +37,7 @@ final class CostCards {
             c.inner_minus, c.kerf_mm, c.loss_pct, c.net_kg, c.locked_kg
             FROM md_cost_card c JOIN md_product p ON p.id=c.product_id
             LEFT JOIN md_cost_grade g ON g.id=c.grade_id
-            WHERE p.enabled AND p.audit_status='AUDITED' AND (?::uuid IS NULL OR c.product_id=?)
+            WHERE (? OR (p.enabled AND p.audit_status='AUDITED')) AND (?::uuid IS NULL OR c.product_id=?)
               AND (?::uuid IS NULL OR c.grade_id=?) AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(?))>0
             ORDER BY p.code,p.id LIMIT ? OFFSET ?
             """,(rs,i)->{
@@ -49,14 +54,36 @@ final class CostCards {
             rs.getBigDecimal("locked_kg"));
             var basis=Basis.valueOf(rs.getString("basis"));
             var density=rs.getBigDecimal("density");
+            Weights calculated=null;
+            if (!raw) {
+                try { calculated=weights(geometry,density,basis); }
+                catch (IllegalArgumentException invalidWeight) {
+                    // Keep geometry and version available for repair without presenting a guessed weight.
+                }
+            }
             return new Card(rs.getObject("product_id",UUID.class),rs.getString("code"),rs.getString("name"),
                 rs.getString("spec"),rs.getString("unit"),rs.getString("purchase_unit"),rs.getString("grade_name"),
-                density,geometry,basis,rs.getLong("version"),weights(geometry,density,basis));
-        },product,product,grade,grade,search,limit,offset);
+                density,geometry,basis,rs.getLong("version"),calculated,!raw && calculated==null);
+        },raw,product,product,grade,grade,search,limit,offset);
     }
     Card require(UUID product) {
         return find(product,null,"",1,0).stream().findFirst().orElseThrow(
             ()->new ResponseStatusException(NOT_FOUND,"没有启用的物料核价卡"));
+    }
+    String impactDigest(UUID gradeId,boolean confirm,String expected) {
+        // Card writes already hold the tenant revision lock. Also stabilize master status until commit.
+        if (confirm) db.queryForList("""
+            SELECT p.id FROM md_cost_card c JOIN md_product p ON p.id=c.product_id
+            WHERE c.grade_id=? ORDER BY p.id FOR SHARE OF p
+            """,UUID.class,gradeId);
+        String digest=db.queryForObject("""
+            SELECT encode(sha256(convert_to(coalesce(jsonb_agg(jsonb_build_array(
+                c.id,c.version,p.enabled,p.audit_status) ORDER BY c.id)::text,'[]'),'UTF8')),'hex')
+            FROM md_cost_card c JOIN md_product p ON p.id=c.product_id WHERE c.grade_id=?
+            """,String.class,gradeId);
+        if (confirm && !digest.equals(expected))
+            throw new ResponseStatusException(CONFLICT,"影响物料已变化，请重新预览");
+        return digest;
     }
     void geometry(UUID product,Geometry g,UUID actor) {
         db.update("""
@@ -109,9 +136,10 @@ final class CostCards {
             WHERE product_id=? RETURNING id
             """,UUID.class,p.basis().name(),p.targetTax(),p.lockedPriceKg(),p.scrapPriceKg(),actor,product);
         db.update("DELETE FROM md_cost_operation WHERE card_id=?",id);
-        int line=0;
-        for (var op:p.operations()) db.update("""
+        var batch=new ArrayList<Object[]>();
+        for (var op:p.operations()) batch.add(new Object[]{id,batch.size()+1,op.name(),op.mode().name(),op.rate()});
+        if (!batch.isEmpty()) db.batchUpdate("""
             INSERT INTO md_cost_operation(card_id,line_no,name,mode,rate) VALUES (?,?,?,?,?)
-            """,id,++line,op.name(),op.mode().name(),op.rate());
+            """,batch);
     }
 }

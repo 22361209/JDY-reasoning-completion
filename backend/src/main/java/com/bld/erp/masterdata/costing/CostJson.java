@@ -27,6 +27,13 @@ final class CostJson {
                 }
             }));
     static <T> T read(String input,Class<T> type) {
+        CostMath.check(input!=null && input.length()<=65536 &&
+            input.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=65536);
+        return decode(input,type);
+    }
+    // Stored impact history may legitimately exceed the inbound command limit.
+    static JsonNode history(String input) { return decode(input,JsonNode.class); }
+    private static <T> T decode(String input,Class<T> type) {
         try {
             T value=JSON.readValue(input,type);
             CostMath.check(value!=null);

@@ -23,7 +23,7 @@ CREATE INDEX cost_band ON md_cost_rule(grade_id,shape,state_code,axis,lo) WHERE 
 CREATE TABLE md_cost_card (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), product_id uuid UNIQUE NOT NULL REFERENCES md_product(id) ON DELETE RESTRICT,
  grade_id uuid REFERENCES md_cost_grade(id), shape text NOT NULL CHECK(shape IN ('ROUND_TUBE','RECT_TUBE','SHEET_STAMPING','MANUAL_FALLBACK')),
- state_code varchar(64), sheet_mode text CHECK(sheet_mode IN ('A','B')),
+ state_code varchar(64) CHECK(state_code IS NULL OR btrim(state_code)<>''), sheet_mode text CHECK(sheet_mode IN ('A','B')),
  od numeric(16,6), width_mm numeric(16,6), height_mm numeric(16,6), t numeric(16,6), length_mm numeric(16,6),
  pitch_mm numeric(16,6), pieces integer CHECK(pieces>0), inner_mm numeric(16,6),
  od_plus numeric(16,6) NOT NULL DEFAULT 0, od_minus numeric(16,6) NOT NULL DEFAULT 0,
@@ -83,10 +83,13 @@ CREATE TABLE md_cost_audit (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), request_id uuid NOT NULL UNIQUE, revision bigint NOT NULL UNIQUE CHECK(revision>0),
  action text NOT NULL CHECK(action IN ('GRADE','GEOMETRY','PRICING','CARD','MARKET')), payload jsonb NOT NULL, subject_id uuid NOT NULL, before_data jsonb, after_data jsonb NOT NULL,
  impact jsonb NOT NULL, reason text NOT NULL CHECK(btrim(reason)<>''),
- operator_id uuid NOT NULL, operator_name text NOT NULL, operated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+ operator_id uuid NOT NULL, operator_name text NOT NULL CHECK(btrim(operator_name)<>''), operated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX cost_history ON md_cost_audit(subject_id,operated_at DESC);
 CREATE FUNCTION cost_no_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'Cost audit is immutable'; END $$;
 CREATE TRIGGER cost_audit_append_only BEFORE UPDATE OR DELETE ON md_cost_audit
  FOR EACH ROW EXECUTE FUNCTION cost_no_change();
+CREATE TRIGGER cost_audit_no_truncate BEFORE TRUNCATE ON md_cost_audit
+ FOR EACH STATEMENT EXECUTE FUNCTION cost_no_change();
+REVOKE ALL ON FUNCTION cost_no_change() FROM PUBLIC;

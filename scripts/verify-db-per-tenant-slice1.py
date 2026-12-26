@@ -28,7 +28,7 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): 'f96232dc1e4883131260905fab1300c8ed12ced875c0f4c4be6f9774c675dd62',
+    ('tenant', 'catalog'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
@@ -97,7 +97,7 @@ def check(kind, db):
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          trg_sys_user_secure_password=1) if platform else
-                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1))
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1, cost_audit_no_truncate=1))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
@@ -265,6 +265,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         query(db,'UPDATE md_cost_audit SET reason=reason',role,'permission denied')
     if upgrade or reset_fixture:
         cost_fixture(db, role)
+        query(db,'TRUNCATE md_cost_audit',MAINT,'Cost audit is immutable')
         query(db,'DELETE FROM md_cost_audit',MAINT,'Cost audit is immutable')
         query(db,'UPDATE md_cost_audit SET reason=reason',MAINT,'Cost audit is immutable')
     if reset_fixture:
@@ -361,6 +362,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         try:
             dump = run('docker', 'exec', cid, 'pg_dump', '-U', ADMIN, db)
             query(restored, dump)
+            check_cost_fixture(restored)
             assert query(restored, snapshot) == original
             run('java', '-cp', classpath, OPS / 'VerifyPurchaseRestore.java', restored, role,
                 PGPASSWORD=KEYS[role])

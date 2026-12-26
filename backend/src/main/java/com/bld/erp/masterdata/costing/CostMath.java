@@ -158,13 +158,23 @@ public final class CostMath {
             check(basis!=null && decimal(targetTax,3,4).compareTo(HUNDRED)<=0);
             if (lockedPriceKg!=null) decimal(lockedPriceKg,11,9);
             scrapPriceKg=decimal(scrapPriceKg==null?ZERO:scrapPriceKg,11,9);
-            check(operations!=null && operations.stream().noneMatch(Objects::isNull));
+            check(operations!=null && operations.size()<=100 && operations.stream().noneMatch(Objects::isNull));
             operations=List.copyOf(operations);
         }
     }
     public record Quote(String status, Weights weights, BigDecimal rawPriceKg, BigDecimal scrapCredit,
                         BigDecimal materialCost, BigDecimal processingCost, BigDecimal includedPrice,
                         BigDecimal excludedPrice, List<UUID> matchedRules) {}
+    static Quote existingQuote(Geometry g,BigDecimal density,Pricing p,BigDecimal base,List<Rule> rules) {
+        try { return quote(g,density,p,base,rules); }
+        catch (IllegalArgumentException invalid) {
+            return new Quote("INVALID_EXISTING",null,null,null,null,null,null,null,List.of());
+        }
+    }
+    static Quote validatePricing(Pricing pricing,Quote quote) {
+        if (quote.rawPriceKg()!=null) check(pricing.scrapPriceKg().compareTo(quote.rawPriceKg())<=0);
+        return quote;
+    }
     public static Quote quote(Geometry g,BigDecimal density,Pricing p,BigDecimal base,List<Rule> rules) {
         check(p!=null);
         var w=weights(g,density,p.basis);

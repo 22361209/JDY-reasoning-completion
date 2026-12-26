@@ -16,11 +16,12 @@ test("explicit additions leave original identities, exclusions and effective dec
   assert.deepEqual(planned.filter(f => f.decision === "exclude").map(f => f.id),
     ["F019", "F025", "F026", "F027", "F030", "F032", "F036", "F037", "F050", "F051", "F053", "F054",
      "F080", "F081", "F082", "F083", "F084", "F085", "F088", "F089", "F090", "F091", "F092", "F100"]);
-  for (const [id, name, related] of [["F105", "发货通知单", "F023"], ["F106", "委外产品报废单", "F075"]]) {
+  for (const [id, name, related, date = "2026-12-12"] of [["F105", "发货通知单", "F023"], ["F106", "委外产品报废单", "F075"],
+    ["F107", "管板算重与目标核价", "F010", "2026-12-25"]]) {
     const feature = planned.find(f => f.id === id);
     assert.equal(feature.feature, name);
     assert.equal(feature.module, planned.find(f => f.id === related).module);
-    assert.equal(feature.approvedOn, "2026-12-12");
+    assert.equal(feature.approvedOn, date);
     assert.equal(feature.originalDecision, null);
     assert.equal(approvedScope.features.some(f => f.id === id), false);
   }

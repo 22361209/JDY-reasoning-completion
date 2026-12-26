@@ -68,9 +68,16 @@ class CostHttpTest extends HttpSecurityFixture {
             {"expectedVersion":-1,"geometry":%s,"pricing":{"basis":"UPPER","targetTax":13,
              "lockedPriceKg":4.25,"operations":[{"name":"切","mode":"PIECE","rate":1.5}]}}
             """.formatted(geometry);
+        mvc.perform(get(path).header(HEADER,id)).andExpect(status().isUnauthorized());
+        mvc.perform(put(path).session(session).contentType("application/json").content(full)).andExpect(status().isConflict());
         request(put(path),full,200);
+        request(put(path),full,409);
+        request(put(path+"/pricing"),"""
+            {"expectedVersion":0,"pricing":{"basis":"NOMINAL","lockedPriceKg":3,"scrapPriceKg":4,"targetTax":13,"operations":[]}}
+            """,400);
         try {
             grant(true,false,false);
+            request(post(API+"/market/confirm"),"{}",403);
             for (var url:List.of("/quote","/comparison")) request(get(path+url),"",403);
             request(get(API+"/market?gradeId="+grade),"",403);
             request(put(path+"/pricing"),"{}",403);
@@ -84,6 +91,8 @@ class CostHttpTest extends HttpSecurityFixture {
                 assertThat(request(get(API+url),"",200).toString().toLowerCase(Locale.ROOT))
                     .doesNotContain("price","operations","supplier","targettax","basekg","difference","missing","报价厂","4.25");
             grant(false,true,false);
+            request(put(API+"/grades/"+grade),"{}",403);
+            request(post(API+"/market/confirm"),"{}",403);
             request(put(path),full,403);
             request(put(path+"/geometry"),"{}",403);
             request(post(API+"/market/preview"),"{}",403);
@@ -96,6 +105,7 @@ class CostHttpTest extends HttpSecurityFixture {
             raw.update("UPDATE md_product_partner_price SET currency_code='USD' WHERE mapping_id=?",mapping);
             assertThat(request(get(path+"/comparison"),"",200).at("/suppliers/0/status").asText()).isEqualTo("缺人民币现价");
             grant(false,false,true);
+            request(put(API+"/grades/"+grade),"{}",403);
             request(get(API+"/audit"),"",200);
             request(put(path+"/geometry"),"{}",403);
             request(put(path+"/pricing"),"""
@@ -131,6 +141,14 @@ class CostHttpTest extends HttpSecurityFixture {
         var confirm=API+"/market/confirm";
         var preview=request(post(API+"/market/preview"),change,200);
         assertThat(preview.at("/impacts/0/after/includedPrice").asText()).isEqualTo("8.500000");
+        assertThat(preview.at("/impacts/0/before/includedPrice").isNull()).isTrue();
+        String digest=preview.required("impactDigest").asText();
+        assertThat(digest).matches("[a-f0-9]{64}");
+        request(post(confirm),change,409);
+        change=bind(change,digest);
+        raw.update("UPDATE md_product SET enabled=false WHERE id=?",product);
+        request(post(confirm),change,409);
+        raw.update("UPDATE md_product SET enabled=true WHERE id=?",product);
         var receipt=request(post(confirm),change,200);
         assertThat(request(post(confirm),change,200)).isEqualTo(receipt);
         request(post(confirm),change.replace("4250","4260"),409);
@@ -139,16 +157,71 @@ class CostHttpTest extends HttpSecurityFixture {
             Callable<Integer> action=()->{
                 gate.await(10,TimeUnit.SECONDS);
                 return mvc.perform(post(confirm).session(session).header(HEADER,id).contentType("application/json")
-                    .content(rule(3))).andReturn().getResponse().getStatus();
+                    .content(bind(rule(3),digest))).andReturn().getResponse().getStatus();
             };
             var a=pool.submit(action);
             var b=pool.submit(action);
             assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
         }
-        request(post(confirm),rule(4),409);
+        request(post(confirm),bind(rule(4),digest),409);
         assertThat(raw.queryForObject("SELECT count(*) FROM md_cost_rule",Integer.class)).isOne();
         assertThat(raw.queryForObject("SELECT count(*) FROM md_cost_audit WHERE action='MARKET'",Integer.class)).isEqualTo(2);
+        repairAndReprice(raw,product);
+        assertThatThrownBy(()->raw.execute("TRUNCATE md_cost_audit")).hasStackTraceContaining("Cost audit is immutable");
         assertThatThrownBy(()->raw.update("DELETE FROM md_cost_audit")).hasStackTraceContaining("Cost audit is immutable");
         assertThatThrownBy(()->raw.update("UPDATE md_cost_audit SET reason='x'")).hasStackTraceContaining("Cost audit is immutable");
+    }
+
+    private String bind(String json,String digest) throws Exception {
+        return ((com.fasterxml.jackson.databind.node.ObjectNode)new ObjectMapper().readTree(json))
+            .put("expectedImpactDigest",digest).toString();
+    }
+
+    private void repairAndReprice(JdbcTemplate raw,UUID product) throws Exception {
+        String path=API+"/cards/"+product;
+        String sheet="""
+            {"expectedVersion":0,"geometry":{"gradeId":"%s","shape":"SHEET_STAMPING","sheetMode":"A",
+             "widthMm":100,"lengthMm":100,"pieces":1,"t":1,"netKg":0.05}}
+            """.formatted(grade);
+        request(put(path+"/geometry"),sheet,200);
+        var density="""
+            {"code":"Q235","name":"钢","density":4,"expectedVersion":1}
+            """;
+        raw.update("UPDATE md_product SET enabled=false WHERE id=?",product);
+        request(put(API+"/grades/"+grade),density,400);
+        raw.update("UPDATE md_product SET enabled=true,audit_status='DRAFT' WHERE id=?",product);
+        request(put(API+"/grades/"+grade),density,400);
+        raw.update("UPDATE md_product SET audit_status='AUDITED' WHERE id=?",product);
+        raw.update("UPDATE md_cost_grade SET density=4 WHERE id=?",grade);
+        assertThat(request(get(API+"/cards"),"",200).at("/0/needsRepair").asBoolean()).isTrue();
+        assertThat(request(get(path),"",200).required("weights").isNull()).isTrue();
+        request(get(path+"/bom-reference"),"",409);
+        request(put(API+"/grades/"+grade),density.replace("density\":4","density\":7.85"),200);
+        // Recreate a legacy mismatch and a once-valid scrap credit. D repairs geometry without reading price.
+        raw.update("UPDATE md_cost_grade SET density=4 WHERE id=?",grade);
+        raw.update("UPDATE md_cost_card SET scrap_price_kg=6 WHERE product_id=?",product);
+        try {
+            grant(true,false,false);
+            var fixed=request(put(path+"/geometry"),sheet.replace("Version\":0","Version\":1").replace("0.05","0.001"),200);
+            assertThat(fixed.required("needsRepair").asBoolean()).isFalse();
+            assertThat(fixed.toString()).doesNotContain("scrapPriceKg","INVALID_EXISTING");
+        } finally { grant(true,true,true); }
+        assertThat(request(get(path+"/quote"),"",200).at("/quote/includedPrice").isNull()).isTrue();
+        assertThat(request(get(path+"/comparison"),"",200).at("/target/quote/status").asText()).isEqualTo("INVALID_EXISTING");
+        var another=UUID.randomUUID();
+        request(put(API+"/grades/"+another),density.replace("Q235","OTHER").replace("Version\":1","Version\":-1"),200);
+        var ruleId=raw.queryForObject("SELECT id FROM md_cost_rule",UUID.class);
+        var foreign=((com.fasterxml.jackson.databind.node.ObjectNode)new ObjectMapper().readTree(rule(8))).put("gradeId",another.toString());
+        ((com.fasterxml.jackson.databind.node.ObjectNode)foreign.get("rule")).put("id",ruleId.toString());
+        request(post(API+"/market/preview"),foreign.toString(),409);
+        String change="""
+            {"requestId":"%s","gradeId":"%s","expectedRevision":8,"reason":"修正","unit":"KG","price":7}
+            """.formatted(UUID.randomUUID(),grade);
+        var denied=request(post(API+"/market/preview"),change.replace("price\":7","price\":3"),400);
+        assertThat(denied.toString()).contains("CP-001");
+        var preview=request(post(API+"/market/preview"),change,200);
+        assertThat(preview.at("/impacts/0/before/includedPrice").isNull()).isTrue();
+        request(post(API+"/market/confirm"),bind(change,preview.required("impactDigest").asText()),200);
+        assertThat(request(get(path+"/quote"),"",200).at("/quote/includedPrice").asText()).isEqualTo("0.046000");
     }
 }
