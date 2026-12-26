@@ -39,6 +39,31 @@ public class CostService {
     private void prices() { if (!permissions.hasPermission(R)) permissions.requirePermission(M); }
     private void engineering() { if (!permissions.hasPermission(D)) prices(); }
 
+    record Selection(List<String> codes,int page) {
+        Selection {
+            check(page>0 && (codes==null || page==1 && !codes.isEmpty() && codes.size()<=500));
+        }
+    }
+    public List<?> lookup(Selection selection) {
+        engineering();
+        return cards.selected(selection.codes(),selection.page());
+    }
+    record Benchmark(CostCards.Card card,Quote quote,List<Comparison> suppliers) {}
+    public List<Benchmark> benchmarks(Selection selection) {
+        prices();
+        var selected=cards.selected(selection.codes(),selection.page());
+        if (selected.isEmpty()) return List.of();
+        var ids=selected.stream().map(CostCards.Card::productId).toArray(UUID[]::new);
+        var pricing=cards.prices(ids,null);
+        var offers=suppliers.benchmarks(ids).stream().collect(java.util.stream.Collectors.groupingBy(row->row.get("productId")));
+        var cache=new HashMap<UUID,Rates>();
+        return selected.stream().map(c->{
+            var rates=cache.computeIfAbsent(c.geometry().gradeId(),market::rates);
+            var quote=existingQuote(c.geometry(),c.density(),pricing.get(c.productId()),rates.baseKg(),rates.rules());
+            return new Benchmark(c,quote,compare(c,quote,offers.getOrDefault(c.productId(),List.of())));
+        }).toList();
+    }
+
     public List<?> products(String search,int page) { engineering(); return cards.products(search,page); }
     public List<?> list(String search,int page) {
         engineering();
@@ -118,7 +143,13 @@ public class CostService {
         var geometry=input.geometry();
         var pricing=input.pricing();
         check(old!=null || geometry!=null);
-        Object before=old==null || pricing==null?old:Map.of("card",old,"pricing",cards.pricing(product));
+        Object before=old;
+        if (old!=null && pricing!=null) {
+            var previous=cards.pricing(product);
+            var rates=market.rates(old.geometry().gradeId());
+            before=Map.of("card",old,"pricing",previous,"quote",
+                existingQuote(old.geometry(),old.density(),previous,rates.baseKg(),rates.rules()));
+        }
         if (geometry!=null) {
             weights(geometry,density(geometry),pricing!=null?pricing.basis():old==null?Basis.NOMINAL:old.basis());
             cards.geometry(product,geometry,ledger.actor());
@@ -153,26 +184,29 @@ public class CostService {
         var current=existingQuote(card.geometry(),card.density(),pricing,rates.baseKg(),rates.rules());
         return new Calculation(card,pricing,current,ledger.revision());
     }
-    record Comparison(Object partnerId,Object partnerName,Object mappingId,Object partnerProductCode,
+    record Comparison(Object partnerId,Object partnerCode,Object partnerName,Object mappingId,Object partnerProductCode,
                       Object includedPrice,Object excludedPrice,Object taxRate,String status,BigDecimal difference,BigDecimal percent) {}
     public Object comparison(UUID product,int page) {
         prices();
         var current=current(product);
         var c=current.card();
+        var rows=(List<?>)suppliers.compare(product,Currency.CNY,"INCLUDED","ASC",page,50);
+        return Map.of("target",current,"suppliers",compare(c,current.quote(),rows));
+    }
+    private List<Comparison> compare(CostCards.Card c,Quote quote,List<?> rows) {
         boolean same=Set.of("件","个","只","PCS","PC").contains(c.unit().toUpperCase(Locale.ROOT))
             && (c.purchaseUnit()==null || c.purchaseUnit().isBlank() || c.purchaseUnit().equalsIgnoreCase(c.unit()));
-        var rows=(List<?>)suppliers.compare(product,Currency.CNY,"INCLUDED","ASC",page,50);
         var result=new ArrayList<Comparison>();
-        var target=current.quote().includedPrice();
+        var target=quote.includedPrice();
         for (Object row:rows) {
             var m=(Map<?,?>)row;
             var gross=m.get("includedPrice");
             String status=gross==null?"缺人民币现价":!same?"单位待换算":target==null?"待核价":"可比";
             var diff="可比".equals(status)?money(new BigDecimal(gross.toString()).subtract(target)):null;
-            result.add(new Comparison(m.get("partnerId"),m.get("partnerName"),m.get("mappingId"),m.get("partnerProductCode"),
+            result.add(new Comparison(m.get("partnerId"),m.get("partnerCode"),m.get("partnerName"),m.get("mappingId"),m.get("partnerProductCode"),
                 gross,m.get("excludedPrice"),m.get("taxRate"),status,diff,diff==null?null:pct(diff,target)));
         }
-        return Map.of("target",current,"suppliers",result);
+        return result;
     }
     public Object market(UUID gradeId) {
         prices();

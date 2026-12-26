@@ -53,6 +53,7 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "frontend/src/modules/master-data/costing/": "F107",
     "backend/src/main/java/com/bld/erp/masterdata/costing/": "F107",
     "frontend/src/modules/print/": "F009",
     "frontend/src/modules/master-data/import/": "F008",
@@ -178,6 +179,7 @@ EXCEPTIONS = {
     "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue": "F020",
     "frontend/src/modules/metadata/bills/sales.ts": "F022",
     "frontend/src/modules/production/bom/BomForm.vue": "F011",
+    "frontend/src/modules/production/bom/BomWeightReference.vue": "F011",
     "frontend/src/modules/production/bom/BomQueryPage.vue": "F011",
     "frontend/src/modules/production/bom/bomDecimal.ts": "F011",
     "frontend/src/modules/production/bom/bomQuery.ts": "F011",

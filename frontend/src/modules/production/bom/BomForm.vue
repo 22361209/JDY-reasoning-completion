@@ -136,6 +136,8 @@
           <h3>子件明细</h3>
           <span v-if="duplicates">重复子件 {{ duplicates }}，请核对用量</span>
           <AppButton size="compact" v-if="form.baseBomId || issuePolicyWarning()" type="button" :disabled="writing" @click="toggleDiff">版本差异对比</AppButton>
+          <BomWeightReference v-if="!isAudited && !writing && form.productCode && form.enabled" :key="form.productCode"
+            :code="form.productCode" :lines="form.lines" @apply="applyReference" />
           <AppButton size="compact" title="保存后可查询当前版本" type="button" :disabled="writing || dirty || !form.productCode" @click="emit('queryBom', {id:form.id, productCode:form.productCode})">BOM 正向/反查</AppButton>
         </div>
         <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
@@ -206,6 +208,8 @@
 </template>
 
 <script setup lang="ts">
+import BomWeightReference from "./BomWeightReference.vue"
+import {suggested} from "../../master-data/costing/model"
 import { rememberForm } from "../../workspace/tabState";
 
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
@@ -303,6 +307,13 @@ const form = reactive({
 });
 
 const isAudited = computed(() => form.auditStatus === "AUDITED");
+function applyReference(line:BomEntryLine,gross:string){
+  const amount=suggested(gross,line)
+  if(writing.value || isAudited.value || !form.enabled || !form.lines.includes(line) || !amount)return
+  line.materialQty=amount
+  line.unitQty=calculatedUnitQty(line)
+  markDirty()
+}
 const filteredParentMaterialOptions = computed(() => parentMaterialLookupOptions.value);
 const statusClass = computed(() => isAudited.value ? "audited" : "draft");
 const statusText = computed(() => {

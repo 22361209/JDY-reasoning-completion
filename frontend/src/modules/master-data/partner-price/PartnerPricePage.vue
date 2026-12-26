@@ -286,7 +286,7 @@ void load(1);
       <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
     </header>
     <p v-if="error && !mode" role="alert">{{ error }}</p>
-    <PartnerPriceGrid v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
+    <PartnerPriceGrid :supplier="side==='supplier'" v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
       <template v-if="manage">
         <button :disabled="saving" @click="edit(row)">编辑</button>
         <button :disabled="saving || !row.enabled" @click="price(row)">调价</button>

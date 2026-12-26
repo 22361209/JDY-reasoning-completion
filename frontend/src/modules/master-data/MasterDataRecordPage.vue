@@ -1,11 +1,13 @@
 <template>
   <section class="master-record-page" :class="pageClasses" data-testid="master-record-page">
-    <nav v-if="canSeeFitment" class="fitment-tabs">
-      <button type="button" :class="{selected: !showFitment}" @click="returnToRecord">物料资料</button>
-      <button type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
+    <nav v-if="canSeeFitment || canCost" class="fitment-tabs">
+      <button type="button" :class="{selected: !showFitment && !showCost}" @click="returnToRecord">物料资料</button>
+      <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
+      <button v-if="canSeeFitment" type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
       <span v-if="dirtyHint && dirty">请先保存或放弃主档修改。</span>
     </nav>
-    <FitmentEditor v-if="canSeeFitment && showFitment" :key="account + productId"
+    <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft"/>
+    <FitmentEditor v-else-if="canSeeFitment && showFitment" :key="account + productId"
       :product="productId" :account="account" :manage="fitmentManage"
       @dirty="markDraft" @saved="emit('fitmentSaved', $event)" />
     <template v-else>
@@ -190,7 +192,17 @@ const props = defineProps<{
   error: string;
 }>();
 
+import CostCardEditor from "./costing/CostCardEditor.vue"
+import {useCost} from "./costing/costApi"
+const {rights,identity}=useCost()
+const canCost=computed(()=>props.persisted && props.masterType==="product" && props.productId && props.account && rights.value.read && auditStatusText.value==="已审核" && statusText.value==="启用")
+function openCost(){
+  if(showCost.value)return
+  dirtyHint.value=props.dirty
+  if(!props.dirty && !props.saving && !props.statusUpdating){showFitment.value=false;showCost.value=true}
+}
 const showFitment = ref(false);
+const showCost=ref(false)
 const dirtyHint = ref(false);
 const draftDirty = ref(false);
 function markDraft(value: boolean) {
@@ -198,20 +210,20 @@ function markDraft(value: boolean) {
   emit("fitmentDirty", props.recordId, value);
 }
 function returnToRecord() {
-  if (draftDirty.value && !window.confirm("放弃未保存的适配修改？")) return;
+  if (draftDirty.value && !window.confirm("放弃未保存的物料分区修改？")) return;
   if (draftDirty.value) markDraft(false);
-  showFitment.value = false;
+  showCost.value=false; showFitment.value = false;
 }
 const canSeeFitment = computed(() => props.persisted && props.masterType === "product" && props.productId
   && props.account && (props.fitmentRead || props.fitmentManage));
 function openFitment() {
   if (showFitment.value) return;
   dirtyHint.value = props.dirty;
-  if (!props.dirty && !props.saving && !props.statusUpdating) showFitment.value = true;
+  if (!props.dirty && !props.saving && !props.statusUpdating) { showCost.value=false; showFitment.value = true; }
 }
-watch(() => [props.recordId, props.account, props.fitmentManage, props.fitmentRead] as const, (_, [oldId]) => {
+watch(() => [props.recordId, props.account, props.fitmentManage, props.fitmentRead, identity.value] as const, (_, [oldId]) => {
   if (draftDirty.value) emit("fitmentDirty", oldId, false);
-  draftDirty.value = false;
+  showCost.value=false; draftDirty.value = false;
   showFitment.value = false;
   dirtyHint.value = false;
 });

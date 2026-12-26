@@ -424,6 +424,14 @@ export const deliveryEntryPolicies = {
     "label": "部分设置",
     "notice": "当前仅提供已有安全参数设置，不代表统一系统参数目录已交付。仅具备安全设置权限的账号可操作；整体交付仍待验收。"
   },
+  "steel-costing": {
+    "featureId": "F107",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "stock-alert-list": {
     "featureId": "F052",
     "exposure": "published",

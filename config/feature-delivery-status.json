@@ -499,7 +499,9 @@
         "customer-material-price",
         "supplier-material-price"
       ],
-      "evidence": ["docs/验收报告/验收报告-F020-双侧物料价格.md"],
+      "evidence": [
+        "docs/验收报告/验收报告-F020-双侧物料价格.md"
+      ],
       "knownGaps": [
         "仅维护客户和供应商的物料对照与六币种当前价，不含价格等级、缺席项删除或自动改绑。",
         "销售报价单沿用 F021 后置策略，仅验证浏览器接口和输出。采购申请从已有草稿开始，未验证生产任务生成申请。"
@@ -1998,22 +2000,24 @@
     },
     {
       "id": "F107",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "C1 提供后端算重核价与分权接口，C2 工作台和真屏验收待完成。"
+      "state": "verified",
+      "level": "A3",
+      "exposure": "published",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "steel-costing"
       ],
+      "evidence": [
+        "docs/验收报告/事项237-C2.md"
+      ],
+      "knownGaps": [],
       "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "verified",
+        "automation": "verified",
+        "browser": "verified"
       }
     }
   ]

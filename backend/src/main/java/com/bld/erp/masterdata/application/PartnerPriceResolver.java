@@ -20,7 +20,7 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             throw new ResponseStatusException(BAD_REQUEST,"对方编码不能为空");
         if(!Set.of("EXCLUDED","INCLUDED").contains(basis)||!Set.of("ASC","DESC").contains(order)||page<1||size<1||size>500)
             throw new ResponseStatusException(BAD_REQUEST,"比价参数错误");
-        if(partner==null) return compare(product,currency,basis,order,page,size);
+        if(partner==null) return compare(new UUID[]{product},currency,basis,order,page,size);
         var rows=db.queryForList("""
             SELECT m.id "mappingId",m.version "mappingVersion",m.partner_product_code "partnerProductCode",
               m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",
@@ -50,11 +50,11 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
         return rows;
     }
 
-    private List<Map<String,Object>> compare(UUID product,String currency,String basis,String order,int page,int size) {
+    List<Map<String,Object>> compare(UUID[] product,String currency,String basis,String order,int page,int size) {
         // Force enough fractional digits before division to avoid double rounding near half a micro-unit.
         return db.queryForList("""
             SELECT m.id "mappingId",m.version "mappingVersion",m.partner_product_code "partnerProductCode",
-              m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",
+              m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",b.code "partnerCode",
               p.id "productId",p.code "productCode",p.name "productName",p.unit,p.spec,
               r.version "priceVersion",?::text "currencyCode",r.unit_price::text "unitPrice",
               r.tax_rate "taxRate",r.tax_included "taxIncluded",r.unit_price IS NULL "priceMissing",
@@ -67,7 +67,7 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
               CASE WHEN r.tax_included THEN r.unit_price ELSE ROUND(r.unit_price*(100+r.tax_rate)*0.01,6) END gross
             ) prices
             CROSS JOIN LATERAL (SELECT CASE WHEN ? THEN prices.gross ELSE prices.net END amount) ranking
-            WHERE m.partner_type=? AND m.product_id=? AND m.enabled AND b.enabled AND b.audit_status='AUDITED'
+            WHERE m.partner_type=? AND m.product_id=ANY(?::uuid[]) AND m.enabled AND b.enabled AND b.audit_status='AUDITED'
               AND p.enabled AND p.audit_status='AUDITED'
             ORDER BY ranking.amount %s NULLS LAST,m.partner_code_norm ASC,m.id ASC LIMIT ? OFFSET ?
             """.formatted(table,order.equals("ASC")?"ASC":"DESC"),currency,currency,basis.equals("INCLUDED"),side,product,size,(page-1L)*size);

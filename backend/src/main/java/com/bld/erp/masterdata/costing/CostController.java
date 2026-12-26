@@ -18,6 +18,18 @@ public class CostController {
     @ResponseStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
     public Map<String,String> invalid() { return Map.of("message","请检查核价字段、尺寸、公差及重复编码"); }
 
+    @PostMapping("/lookup")
+    @RequirePermission(value={D,R,M},anyOf=true)
+    public Object lookup(@RequestBody String body) {
+        return view(service.lookup(read(body,Selection.class)));
+    }
+
+    @PostMapping("/benchmarks")
+    @RequirePermission(value={R,M},anyOf=true)
+    public Object benchmarks(@RequestBody String body) {
+        return view(service.benchmarks(read(body,Selection.class)));
+    }
+
     @GetMapping("/products")
     @RequirePermission(value={D,R,M},anyOf=true)
     public Object products(@RequestParam(defaultValue="") String q, @RequestParam(defaultValue="1") int page) {

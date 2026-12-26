@@ -80,6 +80,12 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.bld.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<Map<String,Object>> benchmarks(UUID[] products) {
+        read();
+        return new PartnerPriceResolver(db,table,side).compare(products,"CNY","INCLUDED","ASC",1,Integer.MAX_VALUE);
+    }
+
+    @com.bld.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Object compare(UUID productId,Currency currencyCode,String taxBasis,String sortDir,int page,int size) {
         read();
         var resolver=new PartnerPriceResolver(db,table,side);

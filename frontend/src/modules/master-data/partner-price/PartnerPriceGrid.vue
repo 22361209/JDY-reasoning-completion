@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import type { Mapping } from "../../../services/partnerMaterialPriceApi";
-const props = defineProps<{ rows: Mapping[]; manage: boolean; loading: boolean }>();
+import {useProjection} from "../costing/costApi"
+import {high,type Benchmark} from "../costing/model"
+const props = defineProps<{ supplier:boolean; rows: Mapping[]; manage: boolean; loading: boolean }>();
+const data=useProjection<Benchmark>("benchmarks",()=>props.supplier?props.rows.map(r=>r.product_code):[])
 const selected = defineModel<string[]>({ required: true });
 const eligible = computed(() => props.rows.filter(r => r.enabled && r.prices.length).map(r => r.id));
 const all = computed(() => eligible.value.length > 0 && eligible.value.every(id => selected.value.includes(id)));
@@ -16,7 +19,7 @@ async function copy(value: string) {
 </script>
 <template>
   <small role="status">{{ notice }}</small>
-  <div class="grid">
+  <div class="grid price-grid">
     <table>
       <thead><tr><th v-if="manage"><input aria-label="全选当前页可调行" type="checkbox"
         :checked="all" :indeterminate="!!selected.length && !all" :disabled="loading || !eligible.length" @change="toggleAll"></th><th>往来方</th><th>我方码</th><th>我方名称</th><th>对方码</th><th>对方名称</th>
@@ -24,9 +27,12 @@ async function copy(value: string) {
       <tbody>
         <tr v-for="row in rows" :key="row.id">
           <td v-if="manage"><input type="checkbox" v-model="selected" :value="row.id" :disabled="!row.enabled || !row.prices.length || loading" :aria-label="'选择'+row.partner_product_code"></td>
-          <td>{{ row.partner_name }}</td><td style="min-width:160px">{{ row.product_code }}</td>
-          <td style="min-width:220px">{{ row.product_name }}</td><td style="min-width:180px">{{ row.is_default ? "★ " : "" }}{{ row.partner_product_code }}</td>
-          <td style="min-width:240px">{{ row.partner_product_name }}</td><td style="min-width:160px">{{ row.spec }}</td>
+          <td>{{ row.partner_name }}</td><td style="min-width:110px">{{ row.product_code }}</td>
+          <td style="min-width:165px">{{ row.product_name }}
+            <div class="benchmark" v-if="data[row.product_code]?.quote.includedPrice">目标含税 {{data[row.product_code].quote.includedPrice}}
+              <span v-for="o in data[row.product_code].suppliers.filter(o=>o.mappingId===row.id && o.percent!=null)" :key="o.mappingId" :class="{'over-cost':high(o.difference)}">超标率 {{o.percent}}%</span>
+            </div></td><td style="min-width:120px">{{ row.is_default ? "★ " : "" }}{{ row.partner_product_code }}</td>
+          <td style="min-width:135px">{{ row.partner_product_name }}</td><td style="min-width:110px">{{ row.spec }}</td>
           <td style="min-width:90px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.currency_code }}</div></td>
           <td style="min-width:110px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.tax_included ? "含税" : "未税" }}</div></td>
           <td style="min-width:96px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.tax_rate }}%</div></td>
@@ -40,6 +46,9 @@ async function copy(value: string) {
   </div>
 </template>
 <style scoped>
+.price-grid table { table-layout:auto; min-width:max-content }
+.price-grid td .benchmark { display:grid; line-height:18px; color:#325488; font-size:12px }
+
 td div { height:36px; line-height:36px; font-variant-numeric:tabular-nums }
 td:last-child,th:last-child { position:sticky; right:0; background:white; box-shadow:-3px 0 6px #1231 }
 </style>

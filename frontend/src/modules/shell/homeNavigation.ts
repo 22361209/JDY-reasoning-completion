@@ -22,7 +22,7 @@ export interface HomeNavigationModule {
 // These shell-mode entries have dedicated rendered pages in App.vue.
 // The visible quick-application placeholders deliberately are not included.
 export const implementedShellEntryIds = new Set([
-  "bom-query", "product-fitment", "customer-material-price", "supplier-material-price", "outsourcing-vendor-pool", "outsourcing-material-return-list",
+  "bom-query", "steel-costing", "product-fitment", "customer-material-price", "supplier-material-price", "outsourcing-vendor-pool", "outsourcing-material-return-list",
   "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "notification-provider-settings"
 ]);
@@ -53,7 +53,7 @@ export function searchHomeNavigation(modules: readonly HomeNavigationModule[], k
     module: module.name,
     entries: module.groups.flatMap((group) => group.entries.filter((entry) => {
       if (!isImplementedHomeEntry(entry) || !canOpen(entry)) return false;
-      const text = [entry.label, entry.id, entry.module].join(" ").toLocaleLowerCase();
+      const text = [entry.label, entry.id==="steel-costing"?"算重":"", entry.id, entry.module].join(" ").toLocaleLowerCase();
       return terms.every((term) => text.includes(term));
     }))
   })).filter((group) => group.entries.length > 0);

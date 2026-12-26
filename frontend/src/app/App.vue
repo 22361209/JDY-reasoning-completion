@@ -210,6 +210,8 @@
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
+        <CostCenter v-if="activeEntryId==='steel-costing' && (session.hasPermission('master.supplierMaterialPrice.read') || session.hasPermission('master.supplierMaterialPrice.manage'))"
+          :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value])"/>
         <ProductFitmentPage
           v-if="fitmentTab && fitmentAllowed"
           v-show="activeEntryId === 'product-fitment'"
@@ -244,7 +246,7 @@
           @dirty-change="markNumberingRuleSettingsDirty"
         />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -969,6 +971,7 @@ import { isProductReferencePriceField, normalizeProductReferencePrice } from "..
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
 import SupplierMaterialPricePage from "../modules/master-data/partner-price/SupplierMaterialPricePage.vue";
+import CostCenter from "../modules/master-data/costing/CostCenter.vue";
 import ProductFitmentPage from "../modules/master-data/fitment/ProductFitmentPage.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
@@ -1315,7 +1318,7 @@ const fitmentSelection = ref<{ id: string; code: string }>();
 function markRecordFitmentDirty(recordId: string, value: boolean) {
   const tab = tabs.tabs.value.find(item => item.id === recordId);
   if (!tab || (!value && !tab.discardOnLeave)) return;
-  tab.discardOnLeave = value ? "放弃未保存的适配修改？" : undefined;
+  tab.discardOnLeave = value ? "放弃未保存的物料分区修改？" : undefined;
   tab.dirty = value;
 }
 function markFitmentDirty(value: boolean) {

@@ -105,12 +105,13 @@ export const moduleCatalog = [
     short: "资",
     groups: [
       { title: "资料维护", entries: [
-        { id: "product-master-list", label: "物料资料", module: "基础资料", mode: "list", queryable: true, permissions: ["master.data.manage", "inventory.stock.view", "master.fitment.read", "master.fitment.manage"] },
+        { id: "product-master-list", label: "物料资料", module: "基础资料", mode: "list", queryable: true, permissions: ["master.data.manage", "inventory.stock.view", "master.fitment.read", "master.fitment.manage", "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage"] },
         { id: "product-name-list", label: "物料名称", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "product-category-list", label: "物料类别", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "product-fitment", label: "车型与 OE 适配", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.fitment.read", "master.fitment.manage"] },
         { id: "customer-material-price", label: "客户物料与价格", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.customerMaterialPrice.read", "master.customerMaterialPrice.manage"] },
         { id: "supplier-material-price", label: "供应商物料与价格", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage"] },
+        { id: "steel-costing", label: "钢材行情与批量核价", module: "基础资料", mode: "shell", queryable: false, permissions: ["master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage"] },
         { id: "unit-master-list", label: "计量单位", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "customer-master-list", label: "客户", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "supplier-master-list", label: "供应商", module: "基础资料", mode: "list", queryable: true, permission: "master.data.manage" },

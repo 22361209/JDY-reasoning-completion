@@ -316,7 +316,10 @@ export function useShellSession(handles: {
         if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
-      const owner = privateApi && ["POST","PUT","DELETE"].includes(method) ? tabs.activeTab.value : undefined;
+      // These two POST projections carry a batch of product codes, never a document mutation.
+      const projection = method === "POST" && ["/api/master-data/tube-sheet-costing/lookup",
+        "/api/master-data/tube-sheet-costing/benchmarks"].includes(url.pathname);
+      const owner = privateApi && !projection && ["POST","PUT","DELETE"].includes(method) ? tabs.activeTab.value : undefined;
       const account=session.accountSetId.value;
       if (owner?.documentType && (owner.externalConflict || owner.loadFailed || owner.loadingDetail)
           && !url.pathname.startsWith("/api/document-locks/") && !url.pathname.startsWith("/api/system/")) {

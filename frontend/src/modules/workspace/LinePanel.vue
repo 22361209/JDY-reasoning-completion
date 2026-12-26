@@ -3,7 +3,10 @@
     <button type="button" data-testid="line-toggle" :aria-expanded="open" @click="open=!open">{{open?'收起':'随行辅助'}}</button>
     <template v-if="open">
       <strong>{{line?.productCode || '请选择物料行'}}</strong>
-      <p v-if="note" role="status">{{note}}</p>
+      <section v-if="benchmark?.quote.includedPrice"><h4>目标含税核价</h4><p>¥ {{benchmark.quote.includedPrice}} / 件</p>
+        <p v-for="o in offers" :key="o.mappingId" :class="{'over-cost':high(o.difference)}">{{o.partnerName}} · 超标率 {{o.percent}}%</p>
+      </section>
+      <p v-if="note && !(benchmark?.quote.includedPrice && note==='暂无可显示的记录')" role="status">{{note}}</p>
       <section v-for="key in builtins" :key="key" :data-testid="'line-'+key">
         <h4>{{titles[key]}}</h4>
         <template v-if="key==='stocks'">
@@ -39,6 +42,11 @@ const direct=inject<(hit:SearchHit)=>void>("workspaceDirect")!;
 const session=useSessionStore();
 const switching=inject("workspaceSwitching",ref(false));
 const open=ref(false), note=ref(""), context=ref<LineContext>({});
+import {useProjection} from "../master-data/costing/costApi"
+import {high,type Benchmark} from "../master-data/costing/model"
+const data=useProjection<Benchmark>("benchmarks",()=>open.value && !switching.value && /^purchase/.test(props.type) && props.line?.productCode?[props.line.productCode]:[])
+const benchmark=computed(()=>data.value[props.line?.productCode||""])
+const offers=computed(()=>benchmark.value?.suppliers.filter(o=>o.percent!=null && (props.party?.partyId?o.partnerId===props.party.partyId:o.partnerCode===props.party?.partyCode)))
 const scope=computed(()=>({type:props.type,billNo:props.billNo,line:props.line,context:context.value}));
 const titles={stocks:"各仓库存",recentPrices:"近 3 次已审含税单价",documentChain:"上下游单据"};
 const builtins=computed(()=>visibleSections(context.value));

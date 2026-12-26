@@ -243,6 +243,7 @@
               :column-key="column.key"
               :test-id="column.dragTestId"
               :filter-test-id="column.filterTestId"
+              :filterable="column.key !== 'costWeight'"
               :resize-test-id="column.resizeTestId"
               :resizable="column.resizable !== false"
               :filter-active="Boolean(column.filterActive)"
@@ -303,6 +304,7 @@
                 @click.stop="openKitDemandSources(row)"
               >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</button>
               <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ cellValue(row, listColumnByKey(column.key)) }}</span>
+              <span v-else-if="column.key==='costWeight'">{{kg(weightCards[String(row.code)]?.weights?.effectiveGrossWeightKg)}}</span>
               <span v-else-if="isOperationLogList && column.key === 'actorType'">{{ operationLogActorTypeLabel(row.actorType) }}</span>
               <button
                 v-else-if="isOperationLogList && column.key === 'operatedAt'"
@@ -1115,6 +1117,10 @@ const canPushDownPurchaseIn = computed(() => {
   );
 });
 const columns = ref<ListColumn[]>([]);
+import {useProjection,useCost} from "../modules/master-data/costing/costApi"
+import {kg,type Card} from "../modules/master-data/costing/model"
+const {rights:weightRights}=useCost()
+const weightCards=useProjection<Card>("lookup",()=>isProductMasterList.value && columns.value.some(c=>c.field==="costWeight" && c.visible)?rows.value.map(r=>String(r.code)):[])
 const visibleColumns = computed(() => columns.value.filter((column) => column.visible));
 const {
   hasListSummary,
@@ -1665,7 +1671,9 @@ function resetColumns() {
 }
 
 function defaultColumnsForCurrentView() {
-  return (isDetailView.value ? detailColumnsForList() : definition.value.columns).map((column) => ({ ...column }));
+  const defaults=(isDetailView.value ? detailColumnsForList() : definition.value.columns).map((column) => ({ ...column }));
+  if(isProductMasterList.value && weightRights.value.read) defaults.splice(3,0,{field:"costWeight",title:"下料毛重(kg)",width:135,visible:false})
+  return defaults;
 }
 
 function openColumnSettings() {

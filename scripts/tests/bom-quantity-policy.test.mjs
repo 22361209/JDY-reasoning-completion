@@ -89,3 +89,25 @@ test("UI uses raw numbers through the final display boundary", () => {
     assert.doesNotMatch(code,/[\w)\]]\s*\/\s*[\w(]|\.toFixed\(|Math\.round/,path);
   }
 });
+
+import {access,convert,fields,geometry,suggested,kg} from "../../frontend/src/modules/master-data/costing/model.ts";
+test("F107 preserves decimal prices and limits BOM references to valid loss-free kg rows", () => {
+  assert.equal(convert("4250",true),"4.2500");
+  assert.equal(convert("99999999999999.999999",true),"99999999999.999999999");
+  assert.equal(convert("99999999999.999999999",false),"99999999999999.999999");
+  assert.equal(convert("1e6",false),"");
+  assert.equal(kg("0.123456500"),"0.123457");
+  const row={unit:"kg",fixedLossQty:"0",lossRate:0,productQty:"10"};
+  assert.equal(suggested("0.123455000",row),"1.2346");
+  for(const override of [{lossRate:1},{unit:"件"},{fixedLossQty:"0.1"},{productQty:"0"}])
+    assert.equal(suggested("1",{...row,...override}),"");
+  assert.deepEqual(access(k=>k==="master.data.manage"),{read:true,prices:false,geometry:true,manage:false});
+  assert.deepEqual(access(k=>k.endsWith(".read")),{read:true,prices:true,geometry:false,manage:false});
+  assert.deepEqual(access(()=>false),{read:false,prices:false,geometry:false,manage:false});
+  const sheet={shape:"SHEET_STAMPING",sheetMode:"A",lengthMm:"5",pitchMm:"9",lossPct:"2"};
+  assert.deepEqual(geometry(sheet,false),{shape:sheet.shape,sheetMode:"A",lengthMm:"5"});
+  assert.equal(fields({...sheet,sheetMode:"B"},false).includes("pitchMm"),true);
+  assert.equal(fields({shape:"ROUND_TUBE"},true).includes("t"),false);
+  assert.equal(fields({shape:"RECT_TUBE"},false).includes("heightMm"),true);
+  assert.deepEqual(fields({shape:"MANUAL_FALLBACK"},false),["lockedKg","netKg"]);
+});

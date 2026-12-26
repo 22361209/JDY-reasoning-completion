@@ -1,0 +1,31 @@
+.cost{color:#233550;font-size:13px;font-variant-numeric:tabular-nums;min-height:0;overflow:auto;background:#f3f5f9;padding:10px;line-height:1.45}
+.cost-mask{z-index:1500;display:flex;justify-content:flex-end}
+.cost.cost-panel{background:white;padding:16px;width:min(610px,94vw);max-height:92vh;box-shadow:0 14px 48px #16275130;border-radius:10px;margin:auto}
+.cost.cost-panel.wide{width:min(1460px,94vw);margin:auto 0 auto auto;height:100vh;max-height:100vh;border-radius:0}
+.cost :is(button,select,input:not([type=checkbox])),button.cost-ref{font:inherit;border-radius:5px;height:32px;padding:0 9px;border:1px solid #d5dfed;background:white;color:#233550;box-sizing:border-box;min-width:0}
+.cost button,button.cost-ref{cursor:pointer;color:#2455a0;font-weight:500;white-space:nowrap}
+.cost :is(button:hover,button.active),button.cost-ref:hover{background:#eef4ff;border-color:#96b9fd;color:#1756d3}
+.cost button.primary,.cost button.primary:hover{background:#2563eb;color:white;border-color:#2563eb}
+.cost :disabled{opacity:.72;cursor:default}
+.cost :is(input,select):focus{outline:2px solid #2563eb55}
+.cost .end{margin-left:auto}
+.cost-bar,.cost-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cost-bar{margin-bottom:10px}
+.cost-box{padding:14px;background:white;border:1px solid #e0e6ef;margin-bottom:10px;border-radius:8px;min-width:0}
+.cost strong{font-size:15px;font-weight:600}
+.cost small,.cost label,.cost .muted{color:#556982;font-size:12px}
+.cost label{display:grid;gap:4px;min-width:0}
+.cost .fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.cost .metrics{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:14px;padding:12px;background:#f3f7ff;border-radius:6px}
+.cost .metrics b{display:block;font-size:17px;font-weight:600;color:#214678}
+.cost .metrics .key{color:#1757d8}
+.cost .over,.cost .error,.over-cost{color:#bb3f17;font-weight:600}
+.cost .scroll{overflow:auto}
+.cost table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:left;font-size:13px}
+.cost :is(td,th){border-bottom:1px solid #e9eef5;padding:8px 11px;text-align:left}
+.cost th{background:#f3f5f9;color:#4b607d;font-weight:500;position:sticky;top:0;z-index:1}
+.cost tr.pick{cursor:pointer}
+.cost tr.pick:hover{background:#eff6ff}
+.cost .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.cost .op{display:grid;grid-template-columns:1fr 94px 1fr 32px;gap:6px;margin-bottom:5px}
+@media(max-width:1150px){.cost .split{display:block}}

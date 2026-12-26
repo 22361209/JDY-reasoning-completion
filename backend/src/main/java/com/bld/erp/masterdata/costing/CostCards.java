@@ -29,6 +29,13 @@ final class CostCards {
     List<Card> findRawByGrade(UUID grade) { return query(null,grade,"",Integer.MAX_VALUE,0,true); }
     Card findRawByProduct(UUID product) { return query(product,null,"",1,0,true).stream().findFirst().orElse(null); }
     private List<Card> query(UUID product,UUID grade,String search,int limit,long offset,boolean raw) {
+        return query(product,grade,search,limit,offset,raw,null);
+    }
+    List<Card> selected(List<String> codes,int page) {
+        return query(null,null,"",codes==null?100:codes.size(),(page-1L)*100,false,
+            codes==null?null:codes.toArray(String[]::new));
+    }
+    private List<Card> query(UUID product,UUID grade,String search,int limit,long offset,boolean raw,String[] codes) {
         return db.query("""
             SELECT p.id AS product_id,p.code,p.name,p.spec,p.unit,p.purchase_unit,g.name AS grade_name,g.density,
             c.basis,c.version, c.grade_id, c.shape, c.state_code, c.sheet_mode, c.od, c.width_mm, c.height_mm, c.t, c.length_mm,
@@ -39,6 +46,7 @@ final class CostCards {
             LEFT JOIN md_cost_grade g ON g.id=c.grade_id
             WHERE (? OR (p.enabled AND p.audit_status='AUDITED')) AND (?::uuid IS NULL OR c.product_id=?)
               AND (?::uuid IS NULL OR c.grade_id=?) AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(?))>0
+            AND (?::text[] IS NULL OR p.code=ANY(?::text[]))
             ORDER BY p.code,p.id LIMIT ? OFFSET ?
             """,(rs,i)->{
             var geometry=new Geometry(
@@ -64,7 +72,7 @@ final class CostCards {
             return new Card(rs.getObject("product_id",UUID.class),rs.getString("code"),rs.getString("name"),
                 rs.getString("spec"),rs.getString("unit"),rs.getString("purchase_unit"),rs.getString("grade_name"),
                 density,geometry,basis,rs.getLong("version"),calculated,!raw && calculated==null);
-        },raw,product,product,grade,grade,search,limit,offset);
+        },raw,product,product,grade,grade,search,codes,codes,limit,offset);
     }
     Card require(UUID product) {
         return find(product,null,"",1,0).stream().findFirst().orElseThrow(
@@ -109,20 +117,20 @@ final class CostCards {
             g.widthPlus(), g.widthMinus(), g.heightPlus(), g.heightMinus(), g.lengthPlus(), g.lengthMinus(),
             g.innerPlus(), g.innerMinus(), g.kerfMm(), g.lossPct(), g.netKg(), g.lockedKg());
     }
-    Pricing pricing(UUID product) { return prices(product,null).get(product); }
+    Pricing pricing(UUID product) { return prices(new UUID[]{product},null).get(product); }
     Map<UUID,Pricing> pricesForGrade(UUID grade) { return prices(null,grade); }
-    private Map<UUID,Pricing> prices(UUID product,UUID grade) {
+    Map<UUID,Pricing> prices(UUID[] product,UUID grade) {
         Map<UUID,List<Operation>> lines=new HashMap<>();
         db.query("""
             SELECT c.product_id,o.name,o.mode,o.rate FROM md_cost_operation o JOIN md_cost_card c ON c.id=o.card_id
-            WHERE c.product_id=? OR c.grade_id=? ORDER BY c.product_id,o.line_no
+            WHERE c.product_id=ANY(?::uuid[]) OR c.grade_id=? ORDER BY c.product_id,o.line_no
             """,(org.springframework.jdbc.core.RowCallbackHandler)rs->{
                 lines.computeIfAbsent(rs.getObject(1,UUID.class),k->new ArrayList<>()).add(
                     new Operation(rs.getString(2),Mode.valueOf(rs.getString(3)),rs.getBigDecimal(4)));
             },product,grade);
         Map<UUID,Pricing> result=new HashMap<>();
         db.query("""
-            SELECT product_id,basis,target_tax,locked_price_kg,scrap_price_kg FROM md_cost_card WHERE product_id=? OR grade_id=?
+            SELECT product_id,basis,target_tax,locked_price_kg,scrap_price_kg FROM md_cost_card WHERE product_id=ANY(?::uuid[]) OR grade_id=?
             """,(org.springframework.jdbc.core.RowCallbackHandler)rs->{
                 var id=rs.getObject(1,UUID.class);
                 result.put(id,new Pricing(Basis.valueOf(rs.getString(2)),rs.getBigDecimal(3),rs.getBigDecimal(4),

@@ -77,6 +77,12 @@ class CostHttpTest extends HttpSecurityFixture {
             """,400);
         try {
             grant(true,false,false);
+            var selection="{\"codes\":[\"CP-001\",\"MISSING\"],\"page\":1}";
+            var cards=request(post(API+"/lookup"),selection,200);
+            assertThat(cards.size()).isOne();
+            assertThat(cards.at("/0/weights/effectiveGrossWeightKg").asText()).isEqualTo("2.000000000");
+            assertThat(cards.toString()).doesNotContain("Price","operations","supplier","targetTax");
+            request(post(API+"/benchmarks"),selection,403);
             request(post(API+"/market/confirm"),"{}",403);
             for (var url:List.of("/quote","/comparison")) request(get(path+url),"",403);
             request(get(API+"/market?gradeId="+grade),"",403);
@@ -97,6 +103,8 @@ class CostHttpTest extends HttpSecurityFixture {
             request(put(path+"/geometry"),"{}",403);
             request(post(API+"/market/preview"),"{}",403);
             request(get(API+"/audit"),"",403);
+            var summary=request(post(API+"/benchmarks"),selection,200);
+            assertThat(summary.at("/0/suppliers/0/percent").asText()).isEqualTo("13.00");
             var row=request(get(path+"/comparison"),"",200).at("/suppliers/0");
             assertThat(row.path("difference").asText()).isEqualTo("1.300000");
             assertThat(row.path("percent").asText()).isEqualTo("13.00");
