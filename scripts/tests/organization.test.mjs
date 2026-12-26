@@ -112,6 +112,15 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.ok(app.includes('@dirty-change="orgDirty(orgId,$event)"'));
   const matrix=source("modules/system/permission/PermissionMatrixPage.vue");
   assert.match(matrix,/signature=.*permissionCodes:\[\.\.\.g.permissionCodes\].sort\(\)/);
+  assert.ok(matrix.includes('<form :key="action" ref="form"'));
+  assert.ok(matrix.includes("rememberTrigger();\n    action.value=mode"));
+  assert.ok(matrix.includes("rememberTrigger();\n  action.value="));
+  assert.match(matrix,/await nextTick\(\);[\s\S]*restoreFocus\(returnTarget\)/);
+  assert.match(matrix,/function refresh\(\) \{\s*mayLeave[\s\S]*reloadGroup/);
+  assert.match(matrix,/e.status!==409 \|\| dirty.value[\s\S]*await reloadGroup\(g.code,e.message\)/);
+  assert.match(matrix,/button.primary:enabled\{background:#2563eb;color:#fff/);
+  assert.match(matrix,/button:disabled\{background:#e2e8f0;color:#334155;[^}]*opacity:1/);
+  assert.match(source("modules/system/user/useUserManagementPage.ts"),/if\(role.value && !roles.value.some[\s\S]*role.value="";\s*page.value=1;\s*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>/);
   assert.match(matrix,/modalLayer\(el,closeMembers\)/);
   assert.match(source("components/DataListPage.vue"),/generation===watchGeneration .*kitAnalysisMode.value==="PLAN"/);
   const body=co.split("async function group(id:string,current:()=>boolean){")[1].split("\n  }")[0].replace("request<Line[]>","request");

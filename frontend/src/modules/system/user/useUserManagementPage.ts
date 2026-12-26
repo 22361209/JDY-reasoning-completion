@@ -88,13 +88,21 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
         throw error;
       })
     ]);
-    directory.value=users;
-    departments.value=org;
     roles.value=rights.roles;
+    let current=users;
+    if(role.value && !roles.value.some(g=>g.id===role.value)) {
+      role.value="";
+      page.value=1;
+      params.delete("roleId");
+      params.set("page","1");
+      current=await api<Directory>("managed-users?"+params);
+    }
+    directory.value=current;
+    departments.value=org;
     if(!availableGroups.value.some(g=>g.id===batch.value)) batch.value="";
     permissions.value=rights.permissions;
     links.value=employees.employeeLinks;
-    choose(users.users.find(u=>u.id===id)||filtered.value[0],true);
+    choose(current.users.find(u=>u.id===id)||filtered.value[0],true);
   }
   function browse(n:number) {
     if(!mayLeave()) return;

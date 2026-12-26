@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount,watch,computed, ref } from "vue";
-import {modalLayer} from "../../workspace/overlayStack";
+import { nextTick, onBeforeUnmount,watch,computed, ref } from "vue";
+import {modalLayer, restoreFocus} from "../../workspace/overlayStack";
 import type { Group } from "../user/useUserManagementPage";
 import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
 import { cycleRoleFocus, missingReads, moduleSelection } from "./usePermissionMatrixPage";
@@ -38,6 +38,17 @@ watch(modalOpen,(opened,_,cleanup)=>{
   window.addEventListener("keydown",trap,true);
   cleanup(()=>window.removeEventListener("keydown",trap,true));
 });
+let returnTarget:HTMLElement|null=null;
+function rememberTrigger() {
+  if(!returnTarget && document.activeElement instanceof HTMLElement) returnTarget=document.activeElement;
+}
+watch([modalOpen,busy],async()=>{
+  if(modalOpen.value || busy.value || !returnTarget) return;
+  await nextTick();
+  if(modalOpen.value || busy.value || !returnTarget) return;
+  restoreFocus(returnTarget);
+  returnTarget=null;
+},{flush:"post"});
 let proceed:(()=>void)|undefined;
 function closeAction(){
   if(busy.value) return;
@@ -51,11 +62,13 @@ function mayLeave(next:()=>void) {
   if(!dirty.value) return next();
   error.value="";
   proceed=next;
+  rememberTrigger();
   action.value="放弃更改";
 }
 function open(mode:"新建用户组"|"复制当前组"|"删除用户组") {
   mayLeave(()=>{
     error.value=name.value=code.value="";
+    rememberTrigger();
     action.value=mode;
   });
 }
@@ -76,15 +89,19 @@ async function execute(work:()=>Promise<void>) {
   finally { busy.value=false; }
 }
 function showMembers(n:number) {
+  if(!modalOpen.value && !busy.value) rememberTrigger();
   void execute(async()=>{
     members.value=await api("roles/"+group.value.code+"/members?page="+n);
     page.value=n;
   });
 }
-async function reloadGroup(target:string,remove=false) {
+function refresh() {
+  mayLeave(()=>void execute(()=>reloadGroup(group.value.code,"已刷新")));
+}
+async function reloadGroup(target:string,message="已保存") {
   await props.reload();
   select(props.roles.find(r=>r.code===target)||props.roles[0],true);
-  error.value=remove?"已删除":"已保存";
+  error.value=message;
 }
 function saveSelectedRole() {
   const g=group.value;
@@ -112,7 +129,15 @@ function confirmRoleModal() {
     if(remove) {
       if(!g.id || !g.deletable || g.memberCount>0) throw Error("当前用户组不可删除");
       const query=new URLSearchParams({expectedVersion:String(g.version),expectedRoleId:g.id});
-      await api("roles/"+g.code+"?"+query,"DELETE");
+      try {
+        await api("roles/"+g.code+"?"+query,"DELETE");
+      } catch(e) {
+        if(!(e instanceof Error) || !("status" in e) || e.status!==409 || dirty.value) throw e;
+        action.value=undefined;
+        try { await reloadGroup(g.code,e.message); }
+        catch { throw Error(e.message+"。列表刷新失败，请手动刷新"); }
+        return;
+      }
     } else {
       if(!name.value.trim()) throw Error("请输入用户组名称");
       if(!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(code.value.trim())) throw Error("编码须以英文字母开头，只能包含英文字母、数字、下划线和连字符");
@@ -120,14 +145,14 @@ function confirmRoleModal() {
       await api("roles","POST",{name:name.value.trim(),code:target,permissionCodes:action.value==="复制当前组"?g.permissionCodes:[]});
     }
     action.value=undefined;
-    await reloadGroup(target,remove);
+    await reloadGroup(target,remove?"已删除":"已保存");
   });
 }
 </script>
 <template>
   <div class="layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button @click="open('新建用户组')">新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
+      <div class="row"><button @click="open('新建用户组')">新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span>{{g.name}} <small>{{g.code}}</small></span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
@@ -159,11 +184,11 @@ function confirmRoleModal() {
       </fieldset>
     </main>
     <div v-if="action" class="modal-mask group-mask" @click.self="closeAction">
-      <form ref="form" class="dialog group-dialog" tabindex="-1" role="dialog" aria-modal="true" :aria-label="action" @submit.prevent="confirmRoleModal">
+      <form :key="action" ref="form" class="dialog group-dialog" tabindex="-1" role="dialog" aria-modal="true" :aria-label="action" @submit.prevent="confirmRoleModal">
         <h3>{{action}}</h3>
         <template v-if="action==='删除用户组'">
           <p>确认删除「{{group.name}}」（{{group.code}}）及其权限？删除后无法恢复。</p>
-          <small>已有打印模板与筛选预设会保留。再次使用此编码时，相关配置可能重新生效。</small>
+          <small>请先转移所有成员，并清理或改绑各账套的打印模板与筛选预设。</small>
         </template>
         <p v-else-if="action==='放弃更改'">「{{group.name}}」尚未保存，确认放弃更改？</p>
         <template v-else>
@@ -199,4 +224,7 @@ function confirmRoleModal() {
 .group-dialog [role=alert]{color:#b42318}
 .organization .group-dialog button.danger:enabled{background:#c52a29;border-color:#c52a29;color:white}
 .organization .group-dialog button.danger:hover:enabled{background:#a61c1c}
+.organization .group-dialog .dialog-actions button.primary:enabled{background:#2563eb;color:#fff;border-color:#2563eb}
+.organization .group-dialog .dialog-actions button.primary:hover:enabled{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.organization .group-dialog .dialog-actions button:disabled{background:#e2e8f0;color:#334155;border-color:#cbd5e1;opacity:1}
 </style>

@@ -14,6 +14,10 @@ import com.bld.erp.system.security.RequirePermission;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import com.bld.erp.system.tenant.PlatformJdbc;
+import com.bld.erp.system.tenant.AccountSetView;
+import com.bld.erp.system.application.RoleReferenceQuery;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.bld.erp.system.tenant.PlatformTransactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,14 +37,19 @@ public class RolePermissionController {
     private final com.bld.erp.system.application.AccountGrantRoleService grants;
     private final com.bld.erp.system.security.CurrentSessionService sessions;
     private final PlatformJdbc jdbcTemplate;
+    private final TransactionTemplate platformTx;
+    private final RoleReferenceQuery references;
     private final OperationLogService operationLogService;
 
     public RolePermissionController(
         @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
+        @Qualifier("platformTransactionManager") PlatformTransactionManager manager, RoleReferenceQuery references,
         OperationLogService operationLogService, com.bld.erp.system.security.CurrentSessionService sessions
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.sessions = sessions;
+        this.platformTx = new TransactionTemplate(manager);
+        this.references = references;
         this.grants = new com.bld.erp.system.application.AccountGrantRoleService(jdbcTemplate,sessions);
         this.operationLogService = operationLogService;
     }
@@ -122,6 +131,7 @@ public class RolePermissionController {
         }
         var roleName = required(request.name(), "角色名称", 120);
         var permissionCodes = normalizePermissionCodes(request.permissionCodes());
+        grants.lockAdministration();
         grants.checkRole(roleCode,permissionCodes);
         var roleId = UUID.randomUUID();
         var insertedRoles = jdbcTemplate.queryForList("""
@@ -171,6 +181,7 @@ public class RolePermissionController {
         if (roleRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "角色不存在");
         }
+        requireCoreAdministrator(normalizedRoleCode,roleRows.getFirst());
         var requestedCodes = normalizePermissionCodes(request.permissionCodes);
         var roleId = String.valueOf(roleRows.get(0).get("id"));
         var beforePermissionCodes = jdbcTemplate.queryForList("""
@@ -184,7 +195,7 @@ public class RolePermissionController {
         grants.checkRole(normalizedRoleCode,beforePermissionCodes);
         if (!"ADMIN".equals(sessions.platformRoleCode()) && jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_user_role WHERE role_id=?::uuid
-                UNION ALL SELECT FROM sys_user_account_set WHERE role_id=?::uuid AND enabled)
+                UNION ALL SELECT FROM sys_user_account_set WHERE role_id=?::uuid)
             """,Boolean.class,roleId,roleId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"已分配角色只能由平台管理员修改");
         }
@@ -225,7 +236,11 @@ public class RolePermissionController {
         if(expected==null || !expected.equals(row.get("version"))) throw conflict("内容已变化，请刷新");
     }
     private static boolean coreIdentity(String code,Map<String,Object> role) {
-        return "ADMIN".equals(code) || "MEMBER".equals(role.get("builtin_kind"));
+        return "ADMIN".equals(code) || "ADMIN".equals(role.get("builtin_kind")) || "MEMBER".equals(role.get("builtin_kind"));
+    }
+    private void requireCoreAdministrator(String code,Map<String,Object> role) {
+        if(coreIdentity(code,role) && !"ADMIN".equals(sessions.platformRoleCode()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"系统核心组仅限平台管理员管理");
     }
     private static void checkRoleRevision(Map<String,Object> role,UUID expectedRoleId,Long version) {
         if(!role.get("id").equals(expectedRoleId)) throw conflict("该用户组已被重建或变更，请刷新后重试");
@@ -235,6 +250,7 @@ public class RolePermissionController {
         var rows=jdbcTemplate.queryForList("SELECT id,name,enabled,version,builtin_kind FROM sys_role WHERE code=? FOR UPDATE",code);
         if(rows.isEmpty()) throw conflict("用户组不存在");
         var role=rows.getFirst();
+        requireCoreAdministrator(code,role);
         checkRoleRevision(role,expectedRoleId,version);
         grants.checkRole(code,jdbcTemplate.queryForList("SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,role.get("id")));
         return role;
@@ -273,23 +289,55 @@ public class RolePermissionController {
         if(!role.get("enabled").equals(enabled)) members.forEach(grants::invalidate);
         return Map.of("affectedUsers",members.size());
     }
-    @DeleteMapping("/roles/{roleCode}") @PlatformTransactional
+    private List<Map<String,Object>> readyRoutes() {
+        return jdbcTemplate.queryForList(AccountSetView.SELECT + " FROM sys_account_set a WHERE a.status='READY' ORDER BY a.id");
+    }
+    @DeleteMapping("/roles/{roleCode}")
     @RequirePermission("system.role_permission.manage")
     public Object deleteGroup(@PathVariable String roleCode,@RequestParam long expectedVersion,
                               @RequestParam(required=false) UUID expectedRoleId) {
-        grants.lockAdministration();
-        var role=lockedRole(roleCode,expectedRoleId,expectedVersion);
-        if(coreIdentity(roleCode,role)) throw conflict("系统核心组不可删除");
+        // Check authority before revealing account details. Repeat under 268 after releasing every tenant connection.
+        var candidates=jdbcTemplate.queryForList("SELECT id,version,builtin_kind FROM sys_role WHERE code=?",roleCode);
+        if(candidates.isEmpty()) throw conflict("用户组不存在");
+        var candidate=candidates.getFirst();
+        checkRoleRevision(candidate,expectedRoleId,expectedVersion);
+        grants.checkRole(roleCode,jdbcTemplate.queryForList(
+            "SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,expectedRoleId));
+        if(coreIdentity(roleCode,candidate)) throw conflict("系统核心组不可删除");
+        requireUnbound(expectedRoleId);
+        var routes=readyRoutes();
+        for(var route:routes) {
+            String account="账套「"+route.get("name")+"」";
+            String reference;
+            try {
+                reference=references.find(route,roleCode);
+            } catch(RuntimeException unavailable) {
+                throw conflict(account+"暂时无法核验用户组引用，请稍后重试");
+            }
+            if(!reference.isEmpty()) throw conflict(account+"仍有"+reference+"绑定该用户组，请先清理或改绑");
+        }
+        return platformTx.execute(status->{
+            grants.lockAdministration();
+            if(!routes.equals(readyRoutes())) throw conflict("账套已变化，请刷新后重试");
+            return deleteLocked(roleCode,expectedRoleId,expectedVersion);
+        });
+    }
+    private void requireUnbound(UUID roleId) {
         long bindings=jdbcTemplate.queryForObject("""
             SELECT count(*) FROM (
                 SELECT user_id FROM sys_user_role WHERE role_id=?
                 UNION SELECT user_id FROM sys_user_account_set WHERE role_id=?
             ) bound_users
-            """,Long.class,role.get("id"),role.get("id"));
+            """,Long.class,roleId,roleId);
         if(bindings>0) {
             checkGroupScope(bindings);
             throw conflict("该组仍绑定 "+bindings+" 人，请先转移平台身份及各账套授权（含停用授权）");
         }
+    }
+    private Object deleteLocked(String roleCode,UUID expectedRoleId,long expectedVersion) {
+        var role=lockedRole(roleCode,expectedRoleId,expectedVersion);
+        if(coreIdentity(roleCode,role)) throw conflict("系统核心组不可删除");
+        requireUnbound(expectedRoleId);
         jdbcTemplate.update("DELETE FROM sys_permission WHERE role_id=?",role.get("id"));
         jdbcTemplate.update("DELETE FROM sys_role WHERE id=?",role.get("id"));
         log("DELETE_GROUP","sys_role",(UUID)role.get("id"),roleCode);

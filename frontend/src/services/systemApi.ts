@@ -887,6 +887,6 @@ export async function organizationRequest<T>(path: string, method = "GET", body?
   });
   const result = await response.json().catch(()=>null);
   signal?.throwIfAborted();
-  if (!response.ok || !result) throw new Error(result?.message || "操作失败，请刷新后重试");
+  if (!response.ok || !result) throw Object.assign(new Error(result?.message || "操作失败，请刷新后重试"), {status: response.status});
   return result;
 }

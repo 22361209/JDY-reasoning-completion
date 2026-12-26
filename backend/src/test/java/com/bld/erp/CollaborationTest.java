@@ -89,7 +89,23 @@ class CollaborationTest extends HttpSecurityFixture {
         String path=GROUPS+"FINANCE";
         call(post(SYSTEM+"roles"),create,201);
         var stale=roleId("FINANCE");
-        call(delete(path+"?expectedVersion=0&expectedRoleId="+stale),null,200);
+        String deleteUrl=path+"?expectedVersion=0&expectedRoleId="+stale;
+        var filter=raw.queryForObject("""
+            INSERT INTO sys_list_filter_preset(list_key,name,role_code) VALUES ('operation-log-list','角色引用','FINANCE') RETURNING id
+            """,UUID.class);
+        try {
+            assertThat(call(delete(deleteUrl),null,409).path("message").asText())
+                .contains(account.get("name").toString(),"筛选预设","改绑");
+        } finally { raw.update("DELETE FROM sys_list_filter_preset WHERE id=?",filter); }
+        var template=raw.queryForObject("""
+            INSERT INTO sys_print_template(document_type,template_code,template_name,company_name,role_code,is_default)
+            VALUES ('sales-order','FIN280','角色模板','测试','FINANCE',false) RETURNING id
+            """,UUID.class);
+        try {
+            assertThat(call(delete(deleteUrl),null,409).path("message").asText())
+                .contains(account.get("name").toString(),"打印模板","改绑");
+        } finally { raw.update("DELETE FROM sys_print_template WHERE id=?",template); }
+        call(delete(deleteUrl),null,200);
         call(post(SYSTEM+"roles"),create,201);
         var fresh=roleId("FINANCE");
         assertThat(fresh).isNotEqualTo(stale);
@@ -267,7 +283,18 @@ class CollaborationTest extends HttpSecurityFixture {
         call(put(departments+"/"+child),Map.of("name","库房","enabled",false,"expectedVersion",0),409);
         call(post(SYSTEM+"roles"),Map.of("code","HIGH268","name","高权限","permissionCodes",List.of("purchase.order.read")),201);
         call(patch(GROUPS+"HIGH268"),Map.of("expectedRoleId",roleId("HIGH268"),"enabled",false,"expectedVersion",0),200);
+        call(post(SYSTEM+"roles"),Map.of("code","BOUND280","name","跨账套停用授权","permissionCodes",rights),201);
+        var boundRole=roleId("BOUND280");
+        var disabledGrant=platform.queryForObject("""
+            INSERT INTO sys_user_account_set(user_id,account_set_id,role_id,enabled)
+            SELECT ?,id,?,false FROM sys_account_set WHERE code='FIRST' RETURNING id
+            """,UUID.class,second,boundRole);
         signIn("U"+first);
+        try {
+            call(patch(GROUPS+"MEMBER"),Map.of("expectedRoleId",roleId("MEMBER"),"name","改名","expectedVersion",0),403);
+            call(put(GROUPS+"BOUND280/permissions"),Map.of("expectedRoleId",boundRole,
+                "expectedVersion",0,"permissionCodes",List.of()),403);
+        } finally { platform.update("DELETE FROM sys_user_account_set WHERE id=?",disabledGrant); }
         call(post(departments),Map.of("name","禁止创建"),403);
         call(put(departments+"/"+child),Map.of("name","禁止改名","expectedVersion",0),403);
         call(delete(departments+"/"+child+"?expectedVersion=0"),null,403);
@@ -277,6 +304,7 @@ class CollaborationTest extends HttpSecurityFixture {
         call(put(USERS+first+"/username"),renameBody(first,"Other268"),403);
         var sub=session;
         session=admin;
+        call(delete(GROUPS+"BOUND280?expectedVersion=0&expectedRoleId="+boundRole),null,200);
         presetGroups(sub,second,group);
         call(delete(GROUPS+"HIGH268?expectedVersion=1&expectedRoleId="+roleId("HIGH268")),null,200);
         call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",roleId("ORG268"),"expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
