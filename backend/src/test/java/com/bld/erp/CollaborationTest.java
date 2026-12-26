@@ -203,6 +203,45 @@ class CollaborationTest extends HttpSecurityFixture {
         String links=SYSTEM+"current-account-employee-links";
         var row=call(get(links),null,200).get("employeeLinks").findParents("userId").stream()
             .filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
+        // Simulate recovery finishing after prepare, before the delayed tenant insert.
+        // A second pool checkout inside either transaction fails this test immediately.
+        var tenantOpens=new java.util.concurrent.atomic.AtomicInteger();
+        class GuardedSource extends org.springframework.jdbc.datasource.DelegatingDataSource {
+            final boolean tenant;
+            GuardedSource(javax.sql.DataSource source,boolean tenant) { super(source); this.tenant=tenant; }
+            @Override public java.sql.Connection getConnection() throws java.sql.SQLException {
+                assertThat(org.springframework.transaction.support.TransactionSynchronizationManager
+                    .isActualTransactionActive()).as("cross-pool checkout").isFalse();
+                if(tenant && tenantOpens.incrementAndGet()==1)
+                    assertThat(platform.update("DELETE FROM employee_creation_pending WHERE account_set_id=?::uuid",id)).isOne();
+                return super.getConnection();
+            }
+        }
+        var mainSource=new GuardedSource(platform.getDataSource(),false);
+        var localSource=new GuardedSource(raw.getDataSource(),true);
+        var guarded=new com.bld.erp.system.application.EmployeeAccountLinkService(
+            new com.bld.erp.system.tenant.PlatformJdbc(mainSource),new com.bld.erp.system.tenant.TenantJdbc(localSource),
+            context.getBean(com.bld.erp.system.security.CurrentSessionService.class),
+            context.getBean(com.bld.erp.shared.application.OperationLogService.class),
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(localSource),
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(mainSource));
+        var request=new org.springframework.mock.web.MockHttpServletRequest();
+        request.setSession(session);
+        var previous=org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        TenantContext.setTenant(account);
+        try {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                new org.springframework.web.context.request.ServletRequestAttributes(request));
+            assertThatThrownBy(()->guarded.createAndBind(first,row.get("grantVersion").asLong(),row.get("scopeToken").asText()))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                    ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
+            assertThat(tenantOpens.get()).isEqualTo(2);
+            assertThat(count("md_employee WHERE name='仓管268'")).isZero();
+            assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
+        } finally {
+            TenantContext.clear();
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(previous);
+        }
         var bound=call(post(links+"/"+first+"/create"),Map.of("version",row.get("grantVersion"),"scopeToken",row.get("scopeToken")),200);
         var created=bound.get("employeeLinks").findParents("userId").stream().filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
         assertThat(created.get("employeeCode").asText()).startsWith("YG");

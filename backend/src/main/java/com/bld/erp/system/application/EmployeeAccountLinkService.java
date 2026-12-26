@@ -120,17 +120,40 @@ public class EmployeeAccountLinkService {
 
     public Object createAndBind(UUID userId,long version,String scopeToken) {
         var route=requireCurrentSessionTenant();
-        return withEmployee(scopeToken,()->unboundName(userId,version,route),code->{
+        withEmployee(scopeToken,()->unboundName(userId,version,route),code->{
             unboundName(userId,version,route);
-            return saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
+            writeLink(route,userId.toString(),code,version);
+            return null;
         });
+        return currentAccountLinks(route,scopeToken);
+    }
+
+    // The linked-user callback supplies the selected code only after the platform user is saved.
+    // Carry just the eligibility snapshot through that synchronous callback, never a tenant connection.
+    private final ThreadLocal<Map<String,Boolean>> linkable = new ThreadLocal<>();
+
+    private Object finishUser(Function<String,Object> finish,String code,Map<String,Boolean> eligibility) {
+        linkable.set(eligibility);
+        try { return finish.apply(code); }
+        finally { linkable.remove(); }
     }
 
     // Both entry points finish user changes and binding in the same final platform transaction.
     public Object withEmployee(String scopeToken,java.util.function.Supplier<String> prepare,
                                java.util.function.Function<String,Object> finish) {
-        if(prepare==null) return platformTransactions.execute(tx->finish.apply(null));
         var route=requireCurrentSessionTenant();
+        if(prepare==null) {
+            var pending=pendingCodes(route);
+            var eligible=tenantJdbcTemplate.query("""
+                SELECT code,enabled AND audit_status='AUDITED' FROM md_employee
+                """,rs->{
+                    var result=new java.util.HashMap<String,Boolean>();
+                    while(rs.next()) result.put(rs.getString(1),rs.getBoolean(2));
+                    return result;
+                });
+            pending.forEach(eligible::remove);
+            return platformTransactions.execute(tx->finishUser(finish,null,eligible));
+        }
         var session=requireCurrentSession();
         var id=UUID.randomUUID();
         var code="YG"+id.toString().replace("-","").substring(0,16).toUpperCase(java.util.Locale.ROOT);
@@ -151,11 +174,6 @@ public class EmployeeAccountLinkService {
         try {
             tenantTransactions.executeWithoutResult(tx->{
                 tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
-                platformTransactions.executeWithoutResult(check->{
-                    lockIntent(id);
-                    if(!pending(route,id,code))
-                        throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
-                });
                 tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
                 if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
                     throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
@@ -163,9 +181,12 @@ public class EmployeeAccountLinkService {
             });
             return platformTransactions.execute(tx->{
                 fence.run();
-                if(platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id)!=1)
+                if(platformJdbcTemplate.update("""
+                    DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
+                      AND created_at<>'-infinity' AND account_set_id=?::uuid AND database_id=?::uuid
+                    """,id,code,route.accountSetId(),route.databaseId())!=1)
                     throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
-                return finish.apply(code);
+                return finishUser(finish,code,Map.of(code,true));
             });
         } catch(RuntimeException failure) {
             try { compensate(route,id,code,false); }
@@ -174,36 +195,58 @@ public class EmployeeAccountLinkService {
         }
     }
 
-    private void lockIntent(UUID id) {
-        // Fence the interval between the tenant cleanup commit and the platform intent deletion.
-        platformJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
+    private List<String> pendingCodes(TenantContext.Snapshot route) {
+        return platformJdbcTemplate.queryForList("""
+            SELECT employee_code FROM employee_creation_pending WHERE account_set_id=?::uuid AND database_id=?::uuid
+            """,String.class,route.accountSetId(),route.databaseId());
     }
 
-    private boolean pending(TenantContext.Snapshot route,UUID id,String code) {
+    private boolean bound(TenantContext.Snapshot route,String code) {
         return platformJdbcTemplate.queryForObject("""
-            SELECT EXISTS(SELECT FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
-              AND account_set_id=?::uuid AND database_id=?::uuid)
-            """,Boolean.class,id,code,route.accountSetId(),route.databaseId());
+            SELECT EXISTS(SELECT FROM sys_user_account_set WHERE account_set_id=?::uuid AND employee_code=?)
+            """,Boolean.class,route.accountSetId(),code);
+    }
+
+    private boolean tryIntent(UUID id) {
+        return tenantJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(hashtextextended(?,269))",
+            Boolean.class,id.toString());
     }
 
     public void compensate(TenantContext.Snapshot route,UUID id,String code,boolean retry) {
-        platformTransactions.executeWithoutResult(tx->{
+        // Leave a slow, still active tenant writer alone. Reacquire at the actual delete.
+        if(retry && !Boolean.TRUE.equals(tenantTransactions.execute(tx->tryIntent(id)))) return;
+        // Claim under 268 before dropping the platform connection. A concurrent finish must
+        // never bind between the unbound check and tenant deletion. The runtime has no UPDATE
+        // grant, so atomically replace the ticket with an immediately retryable timestamp.
+        boolean claimed=Boolean.TRUE.equals(platformTransactions.execute(tx->{
             if(retry) {
-                if(!platformJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return;
-                if(!pending(route,id,code)) return;
+                if(!platformJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return false;
             } else new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
-            lockIntent(id);
-            // Never wait for a writer holding the tenant lock while we own the platform fence.
-            boolean cleaned=Boolean.TRUE.equals(tenantTransactions.execute(local->{
-                if(!tenantJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(hashtextextended(?,269))",
-                    Boolean.class,id.toString())) return false;
-                if(!platformJdbcTemplate.queryForObject("""
-                    SELECT EXISTS(SELECT FROM sys_user_account_set WHERE account_set_id=?::uuid AND employee_code=?)
-                    """,Boolean.class,route.accountSetId(),code))
-                    tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
-                return true;
-            }));
-            if(cleaned) platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id);
+            int found=platformJdbcTemplate.update("""
+                DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
+                  AND account_set_id=?::uuid AND database_id=?::uuid
+                """,id,code,route.accountSetId(),route.databaseId());
+            if((retry && found==0) || bound(route,code)) return false;
+            // A late writer whose ticket was already reclaimed needs a durable cleanup too.
+            platformJdbcTemplate.update("""
+                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id,created_at)
+                VALUES(?,?,?::uuid,?::uuid,'-infinity')
+                """,id,code,route.accountSetId(),route.databaseId());
+            return true;
+        }));
+        if(!claimed) return;
+        boolean cleaned=Boolean.TRUE.equals(tenantTransactions.execute(tx->{
+            if(!tryIntent(id)) return false;
+            tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
+            return true;
+        }));
+        if(!cleaned) return;
+        platformTransactions.executeWithoutResult(tx->{
+            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
+            if(!bound(route,code)) platformJdbcTemplate.update("""
+                DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
+                  AND account_set_id=?::uuid AND database_id=?::uuid AND created_at='-infinity'
+                """,id,code,route.accountSetId(),route.databaseId());
         });
     }
 
@@ -220,30 +263,29 @@ public class EmployeeAccountLinkService {
         var tenant = requireCurrentSessionTenant();
         var session = requireCurrentSession();
         var normalizedScopeToken = required(scopeToken, "账套作用域令牌", 80);
-        return platformTransactions.execute(ignored -> {
+        var code=normalizedEmployeeCode(employeeCode);
+        var snapshot=linkable.get();
+        if(snapshot==null && code!=null) {
+            if(pendingCodes(tenant).contains(code))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档处理中，请刷新");
+            requireLinkableEmployee(code);
+        }
+        platformTransactions.executeWithoutResult(ignored -> {
             new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
             var currentScopeToken = currentScopeToken(tenant, session, true);
             if (!currentScopeToken.equals(normalizedScopeToken)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "当前会话账套已变化，请刷新后重试");
             }
-            return saveCurrentAccountLink(
-                tenant,
-                normalizedUsername,
-                employeeCode,
-                version,
-                currentScopeToken
-            );
+            if(snapshot!=null && code!=null) {
+                if(!snapshot.containsKey(code)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"当前账套员工不存在");
+                if(!snapshot.get(code)) throw new ResponseStatusException(HttpStatus.CONFLICT,"只能关联已审核且启用的员工");
+            }
+            writeLink(tenant,normalizedUsername,code,version);
         });
+        return snapshot==null ? currentAccountLinks(tenant,normalizedScopeToken) : List.of();
     }
 
-    private List<Map<String, Object>> saveCurrentAccountLink(
-        TenantContext.Snapshot tenant,
-        String normalizedUsername,
-        String employeeCode,
-        long version,
-        String scopeToken
-    ) {
-        var normalizedEmployeeCode = normalizedEmployeeCode(employeeCode);
+    private void writeLink(TenantContext.Snapshot tenant,String normalizedUsername,String normalizedEmployeeCode,long version) {
         var grants = platformJdbcTemplate.queryForList("""
             SELECT uas.id::text AS id,uas.user_id::text AS target,
                    COALESCE(uas.employee_code, '') AS "employeeCode",
@@ -266,11 +308,14 @@ public class EmployeeAccountLinkService {
         }
         var previousEmployeeCode = String.valueOf(grant.get("employeeCode"));
         if (normalizedEmployeeCode != null) {
-            requireLinkableEmployee(normalizedEmployeeCode);
+            if(platformJdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT FROM employee_creation_pending WHERE account_set_id=?::uuid AND employee_code=?)
+                """,Boolean.class,tenant.accountSetId(),normalizedEmployeeCode))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档处理中，请刷新");
         }
         var nextEmployeeCode = normalizedEmployeeCode == null ? "" : normalizedEmployeeCode;
         if (previousEmployeeCode.equals(nextEmployeeCode)) {
-            return currentAccountLinks(tenant, scopeToken);
+            return;
         }
         int updated;
         try {
@@ -308,7 +353,6 @@ public class EmployeeAccountLinkService {
         platformJdbcTemplate.update("""
             INSERT INTO employee_audit_pending(log_id,account_set_id,database_id) VALUES (?,?::uuid,?::uuid)
             """,logId,tenant.accountSetId(),tenant.databaseId());
-        return currentAccountLinks(tenant, scopeToken);
     }
 
     private TenantContext.Snapshot requireCurrentSessionTenant() {
