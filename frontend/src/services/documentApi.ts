@@ -314,6 +314,8 @@ export interface DocumentDetail {
     lineNo?: number | string;
     sourceOrderNo?: string;
     sourceOutNo?: string;
+    sourceDocNo?: string;
+    sourceLineId?: string;
     sourceLineNo?: number | string;
     sourceVersion?: string | number;
     sourceRequisitionLineId?: string;

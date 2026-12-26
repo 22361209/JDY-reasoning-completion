@@ -445,3 +445,11 @@ test("历史采购计划保留查询并移除下推和写入封装", () => {
   assert.match(api, /fetchPurchasePlanDetail/);
   assert.doesNotMatch(api, /pushDown|auditPurchasePlan|reversePurchasePlan|deletePurchasePlan/);
 });
+
+test("source material blocks reverse partner-code replacement even on an unpriced request",async()=>{
+  const trade=load("trade",{});
+  const line={sourceRequisitionLineId:"REQ",openSourcePrice:true,productCode:"P",partnerMaterialCode:"original"};
+  const before={...line};
+  for (const code of ["new",""]) await trade.lookup({tradeType:"purchaseOrder",lines:[line]},line,code);
+  assert.deepEqual(line,before);
+});

@@ -1085,7 +1085,10 @@ const recordScopes = ref(new Map<string, string[]>());
 const turning = ref(false);
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value.join("|")],
   () => recordScopes.value.clear(), {flush:"sync"});
-provide("setRecordSequence", (type:string, bills:string[]) => recordScopes.value.set(type, bills));
+provide("setRecordSequence", (type:string, bills:string[]) => {
+  if (bills.length) recordScopes.value.set(type, [...bills]);
+  else recordScopes.value.delete(type);
+});
 provide("recordSequence", computed(() => {
   const active = tabs.activeTab.value;
   const type = active.documentType as OpenableDocumentType | undefined;

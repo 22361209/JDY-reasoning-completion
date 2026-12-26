@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import type { MasterDataField } from "../modules/master-data/types";
+import { encodeAttachments } from "../modules/master-data/fileInput";
 import ProductMasterForm from "../modules/master-data/product/ProductMasterForm.vue";
 import { productMasterFields } from "../modules/master-data/product/fields";
 import { createMasterData } from "../services/listApi";
@@ -11,11 +13,31 @@ const form=reactive<Record<string,string>>(Object.fromEntries(productMasterField
   .map(field=>[field.name, field.defaultValue ?? ""])));
 const saving=ref(false), error=ref("");
 let active=true;
+const reading = ref(false);
+async function fileInput(field: MasterDataField, event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+  if (!active || saving.value || reading.value || !files.length || !field.fileDataName) return;
+  reading.value = true;
+  error.value = "";
+  try {
+    const { names, data } = await encodeAttachments(field, files);
+    if (!active) return;
+    form[field.name] = names;
+    form[field.fileDataName] = data;
+  } catch (reason) {
+    if (!active) return;
+    input.value = "";
+    error.value = reason instanceof Error ? reason.message : field.label + "读取失败，请重新选择文件。";
+  } finally {
+    reading.value = false;
+  }
+}
 onMounted(()=>dialog.value?.showModal());
 onBeforeUnmount(()=>{active=false; dialog.value?.close();});
 function close() { if (!saving.value) emit("close"); }
 async function save() {
-  if (!active || saving.value || !session.hasPermission("master.data.manage")) return;
+  if (!active || reading.value || saving.value || !session.hasPermission("master.data.manage")) return;
   for (const field of productMasterFields) {
     if (field.required && !form[field.name]?.trim()) { error.value="请填写"+field.label; return; }
   }
@@ -30,7 +52,7 @@ async function save() {
 <template>
   <Teleport to="body">
   <dialog ref="dialog" aria-label="新增物料" @keydown.esc.stop.prevent="close" @cancel.prevent="close">
-    <ProductMasterForm open :editing="false" title="物料资料" :form="form" :error="error" :inert="saving || undefined"
+    <ProductMasterForm open :editing="false" title="物料资料" :form="form" :error="error" :inert="saving || reading || undefined" @file-input="fileInput"
       @update-field="(name,value)=>form[name]=value" @close="close" @save="save" />
   </dialog>
   </Teleport>

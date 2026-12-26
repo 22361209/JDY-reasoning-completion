@@ -5,6 +5,10 @@ export interface SourceLine {
   documentId: string
   lineId: string
   billNo: string
+  lineNo?: string
+  warehouse?: string
+  pending?: string
+  packed?: string
   material: string
   partyId: string
   partyName: string

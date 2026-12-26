@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from "../shared/ui-constitution/numberFormat";
 import { computed } from "vue";
 import { currencies } from "../services/partnerMaterialPriceApi";
 import type { OrderForm } from "../app/documentModel";
@@ -34,7 +35,7 @@ function rateInput(event:Event) {
 <template>
   <template v-if="summary">
     <strong v-if="form.fxStatus==='LEGACY_UNKNOWN'">汇率缺失，补齐前暂停退冲</strong>
-    <span v-else-if="base">本位币参考 · 金额 {{ base.amount }}　税额 {{ base.taxAmount }}　含税金额 {{ base.priceTaxTotal }}</span>
+    <span v-else-if="base">本位币参考 · 金额 {{ formatNumber(String(base.amount), 'amount') }}　税额 {{ formatNumber(String(base.taxAmount), 'amount') }}　含税金额 {{ formatNumber(String(base.priceTaxTotal), 'amount') }}</span>
   </template>
   <template v-else>
     <PartnerCandidateModal :form="form" />

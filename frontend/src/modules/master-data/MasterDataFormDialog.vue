@@ -22,6 +22,8 @@
               :field="field"
               :value="form[field.name]"
               :disabled="field.readonly || (editing && field.readonlyWhenEditing)"
+              :file-text="form[field.name] || field.placeholder || '选择文件'"
+              @file-input="(definition, event) => emit('fileInput', definition, event)"
               lookup-mode="datalist"
               id-prefix="master-dialog"
               @update-value="(name, value) => emit('updateField', name, value)"
@@ -55,6 +57,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
   save: [];
+  fileInput: [field: MasterDataField, event: Event];
   updateField: [name: string, value: string];
 }>();
 

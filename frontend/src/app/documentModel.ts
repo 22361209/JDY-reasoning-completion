@@ -67,6 +67,9 @@ export interface OrderLineForm extends SalesBinding {
   warehouseCode: string;
   targetWarehouseCode?: string;
   sourceOrderNo?: string;
+  sourceOutNo?: string;
+  sourceLineId?: string;
+  sourceDocNo?: string;
   sourceIssueLineId?: string;
   sourceLineNo?: number;
   sourceRequisitionLineId?: string;

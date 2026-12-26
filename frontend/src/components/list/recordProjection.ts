@@ -24,3 +24,10 @@ export async function projectBills(first: ListResponse, request: ListQuery,
   }
   return [...numbers];
 }
+
+// A partial page is a navigation fallback only. It never supplies a document count.
+export function sequenceForOpen(projected: string[] | undefined, visible: Record<string, unknown>[],
+  pageFiltered: boolean, byId: boolean) {
+  if (!pageFiltered && projected?.length) return projected;
+  return [...new Set(visible.map(row => String((byId ? row.id : row.billNo ?? row.bill_no) ?? "").trim()).filter(Boolean))];
+}

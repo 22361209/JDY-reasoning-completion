@@ -203,6 +203,9 @@ function confirmRoleModal() {
 </template>
 
 <style scoped>
+.organization .row button.uc-btn[data-kind="create"]:enabled {
+  background:var(--uc-create); border-color:var(--uc-create); color:var(--uc-create-text);
+}
 .group-mask{z-index:1200}
 .group-dialog{display:grid;gap:16px;width:min(440px,92vw);padding:24px;overflow-wrap:anywhere;max-height:90vh;overflow:auto}
 .group-dialog h3,.group-dialog p{margin:0}

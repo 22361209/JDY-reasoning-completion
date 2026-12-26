@@ -546,7 +546,11 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   flex: 1 1 auto;
 }
 .table-viewport.with-settings { grid-template-columns: minmax(0, 1fr) 34px; }
-.gear-anchor { border-left: 1px solid var(--erp-grid-line); }
+.table-viewport.with-settings > .table-core-inner { overflow: auto; clip-path: inset(0); }
+.gear-anchor { display: flex; flex-direction: column; overflow: hidden; width: 34px; box-shadow: inset 1px 0 var(--erp-grid-line); }
+.table-core-frame tfoot td[data-clipped-total] { -webkit-text-fill-color: transparent; }
+.table-core-frame tfoot td[data-clipped-total] > .vxe-cell { opacity: 0; }
+.gear-footer { flex: none; width: 34px; overflow: hidden; margin-top: auto; background: var(--uc-total); border-left: 1px solid var(--erp-grid-line); }
 .gear-anchor > button[aria-haspopup="dialog"] {
   display: block; width: 100%; height: var(--erp-table-row-header); padding: 0;
   background: var(--erp-grid-head); color: #326075; font: 21px/1 system-ui; border: 0; cursor: pointer;

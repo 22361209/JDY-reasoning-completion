@@ -8,7 +8,12 @@ import { normalizeDocumentCurrency, type OrderForm, type OrderLineForm } from ".
 import { validPrice, validRate, sameRate } from "./tradeMath";
 
 export const labels: Record<string,string> = { MAPPING:"对照价", MANUAL:"手工", HISTORY:"历史成交", SOURCE:"来源单", UNPRICED:"未取价" };
-export const sourceLocked = (line: OrderLineForm) => Boolean(line.sourceDeliveryNoticeNo || line.sourceOrderNo || line.sourcePurchasePlanId || line.priceSource === "SOURCE");
+// A supplier may quote a previously unpriced source. That never changes its material identity.
+const sourceIdentity = ["sourceDocNo", "sourceLineId", "sourceOutNo", "sourceOrderNo", "sourceOrderId", "sourceOrderLineId",
+  "sourceDeliveryNoticeNo", "sourceNoticeId", "sourceNoticeLineId", "sourceIssueLineId", "sourceRequisitionLineId",
+  "sourcePurchasePlanId", "sourcePurchasePlanLineId", "sourcePurchasePlanNo"] as const;
+export const sourceLocked = (line: OrderLineForm) => line.priceSource === "SOURCE" ||
+  sourceIdentity.some(key => String(line[key] ?? "").trim() !== "");
 export const priceLocked=(line:OrderLineForm)=>sourceLocked(line) && !line.openSourcePrice;
 export const bulkEligible=(line:OrderLineForm)=>!sourceLocked(line) && !line.mappingRequired && !["MAPPING","MANUAL"].includes(line.priceSource??"");
 const controllers=new WeakMap<object,AbortController>();
@@ -75,7 +80,7 @@ export function canLookup(form:OrderForm) {
   return ["read","manage"].some(p=>session.hasPermission("master."+side+"MaterialPrice."+p));
 }
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
-  if (!form.tradeType || priceLocked(line)) return;
+  if (!form.tradeType || priceLocked(line) || (reverse !== undefined && sourceLocked(line))) return;
   if (reverse?.trim()==="") { clearPrice(line); return; }
   if (!history) clearPrice(line, form.tradeType==="purchaseRequisition" && !canLookup(form) && line.priceSource==="MANUAL");
   if (history && line.mappingRequired) return;
@@ -86,7 +91,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
   if (!history && !canLookup(form)) return;
 
   const key = identity(form,line);
-  const current = () => form.lines.includes(line) && key===identity(form,line);
+  const current = () => form.lines.includes(line) && key===identity(form,line) && (reverse === undefined || !sourceLocked(line));
   const currencyCode = form.currency;
   if (!currencyCode) {line.priceHint="请先选择币种";return;}
   const account = session.accountSetId.value;

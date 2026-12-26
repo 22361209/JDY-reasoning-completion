@@ -574,6 +574,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
         sourceIssueLineId: line.sourceIssueLineId,
+        sourceLineId: line.sourceLineId,
+        sourceDocNo: line.sourceDocNo,
+        sourceOutNo: line.sourceOutNo,
         sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
         ...(versioned ? { lineId: line.lineId } : {}),
         sourceRequisitionLineId: line.sourceRequisitionLineId,
@@ -615,7 +618,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lineCloseStatus: line.lineClosed ? "CLOSED" : line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
         ...snapshot(line),
-        openSourcePrice: form.tradeType==="purchaseOrder" && Boolean(line.sourceOrderNo || line.sourcePurchasePlanId) && snapshot(line).priceSource!=="SOURCE",
+        openSourcePrice: form.tradeType==="purchaseOrder" && Boolean(line.sourceOrderNo || line.sourcePurchasePlanId || line.sourceRequisitionLineId) && snapshot(line).priceSource!=="SOURCE",
         amount: line.amount,
         taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
         taxRate: line.taxRate ?? 13,
@@ -1580,7 +1583,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   function applyPastedEntryLines(indexes: number[], pastedLines: OrderLineForm[]) {
     if (!canEdit.value) return;
     invalidateLineTargets();
-    if (form.tradeType && indexes.some(i => form.lines[i] && sourceLocked(form.lines[i]))) {
+    if (indexes.some(i => form.lines[i] && sourceLocked(form.lines[i]))) {
       message.value = "来源行请直接调整数量，禁止粘贴覆盖来源价";
       return;
     }
@@ -1614,10 +1617,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     if (type === "product") {
       const line = form.lines[lineIndexFromSelector(selectorId)];
-      if (line) {
-        if (form.tradeType) clearPrice(line);
-        line.productId = "";
-      }
+      if (!line || config.sourceLockedLines || sourceLocked(line)) return;
+      if (form.tradeType) clearPrice(line);
+      line.productId = "";
     }
     markDirty();
     void searchMasterOptions(type, keywordValue, selectorId);
@@ -1672,6 +1674,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   async function openMasterSelectorDialog(type: string, selectorId: string, keywordValue: string) {
     if (!canEdit.value) return;
+    if (type === "product") {
+      const line = form.lines[lineIndexFromSelector(selectorId)];
+      if (!line || config.sourceLockedLines || isFixedStockCountSource.value || sourceLocked(line)) return;
+    }
     activeSelector.value = "";
     masterSelectorDialogOpen.value = true;
     masterSelectorDialogType.value = type;
@@ -1817,9 +1823,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!canEdit.value) return;
     if (isFixedStockCountSource.value) return;
     const line = form.lines[lineIndex];
-    if (!line) {
-      return;
-    }
+    if (!line || config.sourceLockedLines || sourceLocked(line)) return;
     line.productCode = option.code;
     line.productId = option.id;
     line.productName = option.name;
@@ -2423,6 +2427,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         warehouseCode: line.warehouseCode,
         targetWarehouseCode: config.showTargetWarehouseColumn ? entryLineTargetWarehouseCode(line) : undefined,
         sourceIssueLineId: line.sourceIssueLineId,
+        sourceLineId: line.sourceLineId,
+        sourceDocNo: line.sourceDocNo,
+        sourceOutNo: line.sourceOutNo,
         sourceLineNo: line.sourceLineNo,
         sourceRequisitionLineId: line.sourceRequisitionLineId,
         sourceVersion: line.sourceVersion,

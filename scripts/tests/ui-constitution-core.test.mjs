@@ -510,3 +510,92 @@ test('sales lean dispatch keeps confirmed customer, unsaved void protection, pac
   assert.match(sourceText('modules/sales/lean3doc-core/ShortShipForkDialog.vue'),/shortShipView\(/)
   assert.match(sourceText('modules/sales/lean3doc-core/lean3docModel.ts'),/shipped > 0n && remaining >= 0n/)
 })
+
+import { sequenceForOpen } from '../../frontend/src/components/list/recordProjection.ts'
+import { encodeAttachments } from '../../frontend/src/modules/master-data/fileInput.ts'
+
+test('opening during projection uses visible order and page filters discard earlier full scope', () => {
+  const rows = [{billNo:'B'}, {bill_no:'A'}, {billNo:'B'}]
+  assert.deepEqual(sequenceForOpen(undefined,rows,false,false),['B','A'])
+  const all=['X','B','A','Y']
+  assert.deepEqual(sequenceForOpen(all,rows,true,false),['B','A'])
+  assert.deepEqual(sequenceForOpen(all,[],true,false),[])
+  assert.deepEqual(sequenceForOpen(all,rows,false,false),all)
+  assert.match(sourceText('components/DataListPage.vue'),/watch\(\[pageFilterLabels, displayedRows\][\s\S]*?projectionRequest\?\.abort\(\)[\s\S]*?setSequence\?\./)
+})
+
+test('BOM navigation projects IDs across pages and before page two returns', async () => {
+  const first={page:1,pageSize:1,total:2,rows:[{id:'a',billNo:'wrong'}]}
+  assert.deepEqual(sequenceForOpen(undefined,first.rows,false,true),['a'])
+  assert.deepEqual(await projectBills(first,{},async()=>({ok:true,data:{...first,page:2,rows:[{id:'b'}]}}),()=>true,true),['a','b'])
+  assert.match(sourceText('components/DataListPage.vue'),/isOpenableListRecord\.value \|\| isBomList\.value/)
+})
+
+test('source execution counters are scoped to the target operation including real zero and fallback', () => {
+  const row={sourceQty:'10',remainingQty:'4',receivedQty:'6',returnedQty:'0',shippedQty:'2',issuedQty:'3',completedQty:'5',scrappedQty:'1'}
+  for (const [type,qty] of Object.entries({'purchase-in':'6',purchase:'6','purchase-return':'0','sales-return':'0',
+    'sales-out':'2','delivery-notice':'2','material-issue':'3','product-in':'5','material-scrap':'1','outsourcing-receipt':'6'}))
+    assert.equal(projectSourceRow(row,type,'a').pushed,qty,type)
+  assert.equal(projectSourceRow({...row,receivedQty:undefined,pushedQty:'7'},'purchase-in','a').pushed,'7')
+  assert.equal(projectSourceRow({...row,receivedQty:undefined,remainingQty:'0'},'purchase-in','a').pushed,'10')
+})
+
+test('same product and quantity remain distinguishable by line, warehouse and packing in both panes', () => {
+  const raw={billNo:'N',productCode:'P',remainingQty:'4',pickingQty:'3',packedQty:'1'}
+  const lines=['A','B'].map((warehouseCode,i)=>projectSourceRow({...raw,warehouseCode,lineNo:i+1},'sales-out',String(i)))
+  assert.deepEqual(lines.map(({lineNo,warehouse,pending,packed})=>[lineNo,warehouse,pending,packed]),[['1','A','3','1'],['2','B','3','1']])
+  const [pool,basket]=sourceText('shared/ui-constitution/UnifiedSourcePickerModal.vue').split('<aside class="uc-basket">')
+  for (const pane of [pool,basket]) for (const key of ['lineNo','warehouse','pending','packed']) assert.ok(pane.includes('row.'+key))
+})
+
+test('unpriced requisition locks material at typing, F7 and late writeback even with editable price', () => {
+  const trade=sourceText('app/trade.ts'),entry=sourceText('components/EntryTable.vue'),doc=sourceText('modules/documents/useDocumentModule.ts')
+  const methods=[trade.slice(trade.indexOf('const sourceIdentity'),trade.indexOf('export const bulkEligible')).replaceAll('export ', ''),
+    entry.slice(entry.indexOf('function editProduct('),entry.indexOf('function focusQuantity(')),
+    doc.slice(doc.indexOf('function selectLineProduct('),doc.indexOf('function cancelZeroEntrySave('))].join('\n')
+  for (const key of ['sourceLineId','sourceDocNo','sourceRequisitionLineId','sourceOrderNo','sourceNoticeLineId']) {
+    const line={[key]:'old',openSourcePrice:true,productCode:'original'}
+    const api=runInNewContext(stripTypeScriptTypes(methods+'\n;({priceLocked,editProduct,chooseProducts,selectLineProduct})'),{
+      props:{isDraft:true,lines:[line]},form:{lines:[line]},canEdit:{value:true},isFixedStockCountSource:{value:false},config:{}})
+    assert.equal(api.priceLocked(line),false)
+    api.editProduct(line,0,'foreign')
+    api.chooseProducts(line,0,[{code:'foreign'}])
+    api.selectLineProduct({code:'foreign'},0,'line-product')
+    assert.equal(line.productCode,'original')
+  }
+  assert.match(entry,/businessMode==='PARTNER'[^>]+!sourceLocked\(line\)/)
+})
+
+test('inline product attachments carry names and encoded payload, reject invalid type and excess files', async () => {
+  const field={label:'图纸',accept:'.pdf',maxFiles:1}
+  const file={name:'a.pdf',type:'application/pdf',size:4}
+  await assert.rejects(encodeAttachments(field,[file,file]),/最多上传/)
+  await assert.rejects(encodeAttachments(field,[{...file,name:'bad.exe'}]),/格式/)
+  const old=globalThis.FileReader
+  try {
+    globalThis.FileReader=class { readAsDataURL(f){this.result='data:'+f.type+';base64,YWJjZA=='; this.onload()} }
+    const result=await encodeAttachments(field,[file])
+    assert.equal(result.names,file.name)
+    assert.deepEqual(JSON.parse(result.data),[{...file,data:'data:application/pdf;base64,YWJjZA=='}])
+    const create=sourceText('components/MaterialCreate.vue'),sent=[]
+    const api=runInNewContext(stripTypeScriptTypes(create.slice(create.indexOf('async function fileInput('),
+      create.indexOf('onMounted(()=>'))+create.slice(create.indexOf('async function save()'),create.indexOf('</script>'))+
+      '\n;({ fileInput, save })'),{active:true,reading:{value:false},saving:{value:false},error:{value:''},
+      form:{code:'TEST'},encodeAttachments,session:{hasPermission:()=>true},productMasterFields:[],emit:()=>{},
+      createMasterData:async(type,data)=>{ sent.push(data); return {ok:true} }})
+    const pending=api.fileInput({...field,name:'drawingFileName',fileDataName:'drawingFileData'},{target:{files:[file]}})
+    await api.save()
+    assert.equal(sent.length,0)
+    await pending
+    await api.fileInput({label:'图片',name:'imageFileNames',fileDataName:'imageFileData',accept:'.png',multiple:true,maxFiles:5},
+      {target:{files:[{...file,name:'one.png',type:'image/png'},{...file,name:'two.png',type:'image/png'}]}})
+    await api.save()
+    assert.equal(sent[0].drawingFileData,result.data)
+    assert.equal(sent[0].drawingFileName,'a.pdf')
+    assert.equal(sent[0].imageFileNames,'one.png; two.png')
+    assert.equal(JSON.parse(sent[0].imageFileData).length,2)
+  } finally { if (old) globalThis.FileReader=old; else delete globalThis.FileReader }
+  for (const path of ['modules/master-data/MasterDataFormDialog.vue','modules/master-data/product/ProductMasterForm.vue','components/MaterialCreate.vue'])
+    assert.match(sourceText(path),/@file-input=/)
+  assert.match(sourceText('components/MaterialCreate.vue'),/form\[field.fileDataName\] = data[\s\S]+reading.value \|\| saving.value/)
+})

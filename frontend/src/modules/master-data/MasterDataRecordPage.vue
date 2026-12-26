@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
@@ -822,35 +823,6 @@ async function handleFileInput(field: MasterDataField, event: Event) {
       input.value = "";
     }
   }
-}
-
-function isAcceptedFile(field: MasterDataField, file: File) {
-  if (!field.accept) {
-    return true;
-  }
-  const fileName = file.name.toLowerCase();
-  const fileType = file.type.toLowerCase();
-  return field.accept.split(",").map((item) => item.trim().toLowerCase()).some((rule) => {
-    if (!rule) {
-      return false;
-    }
-    if (rule.startsWith(".")) {
-      return fileName.endsWith(rule);
-    }
-    if (rule.endsWith("/*")) {
-      return fileType.startsWith(rule.slice(0, -1));
-    }
-    return fileType === rule;
-  });
-}
-
-function readFileAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("file read failed"));
-    reader.readAsDataURL(file);
-  });
 }
 
 function fileFieldText(field: MasterDataField) {

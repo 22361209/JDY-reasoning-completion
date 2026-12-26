@@ -1,12 +1,12 @@
 <template>
-  <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId"
+  <TableCoreFrame :footer-height="footerHeight" :class="frameClass" :kind="kind" :test-id="testId"
     :settings="externalSettings ?? (managed && showTools ? openSettings : undefined)" :settings-id="settingsId || testId + '-settings'">
     <template v-if="managed && ((showTools && $slots.tools) || activeCount)" #tools>
         <slot name="tools" />
         <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
         <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
     </template>
-    <div class="table-core-inner" :class="innerClass">
+    <div ref="viewport" class="table-core-inner" :class="innerClass">
       <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
           <table :aria-label="tableLabel" :style="tableStyle">
@@ -92,7 +92,7 @@
             </tbody>
           </table>
         </div>
-        <div v-if="$slots.footer" class="table-core-footer-wrapper" v-bind="footerWrapperAttrs">
+        <div v-if="$slots.footer" ref="footer" class="table-core-footer-wrapper" v-bind="footerWrapperAttrs">
           <table :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
@@ -212,6 +212,38 @@ const emit = defineEmits<{
   rowDrop: [row: Row, rowIndex: number, event: DragEvent];
   rowDragend: [row: Row, rowIndex: number, event: DragEvent];
 }>();
+
+// Mirror the actual footer height, including grouped totals and wrapped rows.
+const viewport = ref<HTMLElement>();
+const footer = ref<HTMLElement>();
+const footerHeight = ref(0);
+watch(footer, (element, _, cleanup) => {
+  footerHeight.value = element?.offsetHeight ?? 0;
+  if (!element || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => { footerHeight.value = element.offsetHeight; });
+  observer.observe(element);
+  cleanup(() => observer.disconnect());
+});
+
+// Never present a truncated total as a different number at the scrolling edge.
+// Keep the cell's grid and accessible text intact, including across column changes.
+watch([footer, viewport], ([element, root], _, cleanup) => {
+  if (!element || !root || typeof IntersectionObserver === "undefined") return;
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const partial = entry.isIntersecting && entry.intersectionRect.width + 0.5 < entry.boundingClientRect.width;
+      entry.target.toggleAttribute("data-clipped-total", partial);
+    }
+  }, { root, threshold: [0, 1] });
+  const observeCells = () => {
+    visibility.disconnect();
+    element.querySelectorAll("tfoot td:not([colspan])").forEach(cell => visibility.observe(cell));
+  };
+  observeCells();
+  const changes = new MutationObserver(observeCells);
+  changes.observe(element, { childList: true, subtree: true });
+  cleanup(() => { changes.disconnect(); visibility.disconnect(); });
+}, { flush: "post" });
 
 const resizingColumn = ref<TableCoreColumn | null>(null);
 const hostDocument = inject<Document>("erp-table-document", document);

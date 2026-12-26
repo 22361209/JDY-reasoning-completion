@@ -25,6 +25,8 @@ const page = ref(1), pageSize = 20
 const selected = ref<SourceLine[]>([])
 const notice = ref('')
 const pool = computed(() => props.rows.filter(row => props.types.some(t => t.key === row.type)))
+const showPacking = computed(() => pool.value.some(row => row.pending || row.packed) ||
+  selected.value.some(row => row.pending || row.packed))
 const filtered = computed(() => sourcePool(pool.value, type.value, query.value, onlyRemaining.value))
 const pages = computed(() => Math.ceil(filtered.value.length / pageSize))
 const visible = computed(() => props.remotePages ? filtered.value : filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
@@ -80,7 +82,7 @@ function confirm() {
 </script>
 
 <template>
-  <PickerDialog title="选源单" :data-testid="testPrefix+'-source-selector-dialog'" @dismiss="emit('close')">
+  <PickerDialog class="source-picker" title="选源单" :data-testid="testPrefix+'-source-selector-dialog'" @dismiss="emit('close')">
     <template #tabs>
       <nav class="uc-tabs" aria-label="来源单据">
         <button v-for="t in types" :key="t.key" type="button" class="uc-link"
@@ -98,21 +100,27 @@ function confirm() {
     </div>
     <div v-if="description" class="uc-hint">{{ description }}</div>
     <div class="uc-split" :inert="loading || undefined">
-      <div class="uc-grid pool" :data-testid="testPrefix+'-source-selector-table-core'" role="table" aria-label="待选明细">
+      <div class="uc-grid pool" :class="{ packing: showPacking }" :data-testid="testPrefix+'-source-selector-table-core'" role="table" aria-label="待选明细">
         <div class="uc-row uc-head" role="row">
           <span role="columnheader"><input v-if="!single" type="checkbox" aria-label="选择本页" :data-testid="testPrefix+'-source-selector-select-all'"
             :checked="!!visible.length && visible.every(row=>keys.has(sourceKey(row)))"
             @change="togglePage(($event.target as HTMLInputElement).checked)"><template v-else>选</template></span>
-          <span v-for="title in ['单号 / 往来单位','物料','交期','原单量','已下推','可引余量']"
+          <span v-for="title in ['单号 / 往来单位','行号','物料','仓库','交期',...(showPacking ? ['待拣','已包'] : []),'原单量','已下推','可引余量']"
             :key="title" role="columnheader">{{ title }}</span>
         </div>
         <div v-for="row in visible" :key="sourceKey(row)" class="uc-row" role="row"
           :class="{ selected: keys.has(sourceKey(row)) }">
-          <span role="cell"><input type="checkbox" :data-testid="testPrefix+'-source-line-'+row.lineId" :aria-label="row.billNo + ' ' + row.material"
+          <span role="cell"><input type="checkbox" :data-testid="testPrefix+'-source-line-'+row.lineId" :aria-label="[row.billNo,row.lineNo,row.warehouse,row.material].join(' ')"
             :checked="keys.has(sourceKey(row))" @change="select($event, row)"></span>
           <span role="cell" :title="row.billNo + ' ' + row.partyName">{{ row.billNo }} · {{ row.partyName }}</span>
+          <span role="cell" :title="row.lineNo">{{ row.lineNo || '—' }}</span>
           <span role="cell" :title="row.material">{{ row.material }}</span>
+          <span role="cell" :title="row.warehouse">{{ row.warehouse || '—' }}</span>
           <span role="cell" :class="{ 'uc-urgent': row.urgent }">{{ row.urgent ? '急 ' : '' }}{{ row.due }}</span>
+          <template v-if="showPacking">
+            <span role="cell" class="uc-num" :title="row.pending">{{ formatNumber(row.pending) || '—' }}</span>
+            <span role="cell" class="uc-num" :title="row.packed">{{ formatNumber(row.packed) || '—' }}</span>
+          </template>
           <span role="cell" class="uc-num" :title="row.original">{{ formatNumber(row.original) }}</span>
           <span role="cell" class="uc-num" :title="row.pushed">{{ formatNumber(row.pushed) }}</span>
           <span role="cell" class="uc-num uc-remaining" :title="row.remaining">{{ formatNumber(row.remaining) }}</span>
@@ -125,7 +133,9 @@ function confirm() {
         </h3>
         <article v-for="row in selected" :key="sourceKey(row)">
           <button type="button" class="uc-link" :aria-label="'移除 ' + row.material" @click="toggle(row)">移除</button>
-          {{ row.material }}<br>{{ row.billNo }} · <strong class="uc-remaining">{{ formatNumber(row.remaining) }}</strong>
+          {{ row.material }}<br>{{ row.billNo }} · 行号 {{ row.lineNo || '—' }}
+          <br>仓库 {{ row.warehouse || '—' }} · 可引 <strong class="uc-remaining">{{ formatNumber(row.remaining) }}</strong>
+          <div v-if="row.pending || row.packed">待拣 {{ formatNumber(row.pending) || '—' }} · 已包 {{ formatNumber(row.packed) || '—' }}</div>
         </article>
         <p v-if="!selected.length" class="uc-empty">勾选左侧明细加入</p>
       </aside>
@@ -142,6 +152,11 @@ function confirm() {
 
 <style scoped>
 .uc-hint { font-size:12px; padding:4px 12px; color:#475569 }
-.pool { --uc-min: 735px; --uc-columns: 36px 1.4fr 1.2fr 104px repeat(3, minmax(96px, 1fr)); }
+:global(.uc-modal.source-picker:not(.uc-full)) { width: min(1540px,96vw); }
+.uc-basket { width: clamp(250px, 21vw, 310px); }
+.pool { --uc-min: 910px; --identity: 36px 1.4fr 54px 1.25fr minmax(96px,.75fr) 120px;
+  --uc-columns: var(--identity) repeat(3, minmax(90px,.6fr)); }
+.pool.packing { --uc-min: 1040px; --uc-columns: var(--identity) repeat(5,minmax(76px,.57fr)); }
+.pool.packing .uc-head > :nth-last-child(-n+5),
 .pool .uc-head > :nth-last-child(-n+3) { text-align: right; }
 </style>

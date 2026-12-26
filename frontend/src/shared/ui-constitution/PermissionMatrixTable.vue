@@ -55,7 +55,8 @@ function apply(mode: Mode, scope: Scope = {}) {
 </template>
 
 <style scoped>
-.uc-matrix { overflow: auto; color: #233550; font-size: 12px; white-space: nowrap; display: grid; grid-template-columns: minmax(145px,1fr) repeat(6,minmax(85px,max-content)) 180px; }
+.uc-matrix { overflow: auto; color: #233550; font-size: 12px; white-space: nowrap; display: grid; grid-template-columns: minmax(145px,1fr) repeat(6,minmax(85px,max-content)) minmax(220px,max-content); }
+.matrix-line > :last-child { gap: 10px; padding-inline: 14px; }
 section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; grid-column: 1/-1; }
 .module > div { grid-column: 1/-1; background: #ecf5ff; padding: 4px 10px; font-weight: bold; }
 .matrix-line > * { display: flex; align-items: center; justify-content: center; min-height: 31px; border-bottom: 1px solid #dfe6ed; padding-inline: 6px; }

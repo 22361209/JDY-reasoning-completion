@@ -8,6 +8,7 @@
       <div v-if="settings" class="gear-anchor">
         <button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog"
           :data-testid="settingsId" @click="($event.currentTarget as HTMLButtonElement).focus(); settings()">⚙</button>
+        <div v-if="footerHeight" class="gear-footer" aria-hidden="true" :style="{height: footerHeight + 'px'}" />
       </div>
     </div>
   </div>
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<{
   testId?: string;
   settings?: () => void;
   settingsId?: string;
+  footerHeight?: number;
 }>(), {
   kind: "list"
 });

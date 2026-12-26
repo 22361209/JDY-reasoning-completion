@@ -27,10 +27,10 @@
       <span v-if="column.key==='productName' && urgentLine(line.lineNo??lineIndex+1)" class="urgent-flag">{{urgentLine(line.lineNo??lineIndex+1)}}</span>
             <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
             <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
-              <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
+              <input v-if="isDraft && !sourceLockedLines && !sourceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
-              <button v-if="businessMode==='PARTNER' && isDraft && !sourceLockedLines && !sourceFixedQuantities" type="button"
+              <button v-if="businessMode==='PARTNER' && isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line)" type="button"
                 title="选择物料" @mousedown.prevent @click="emit('openMasterSelectorDialog','product',selectorIdForLine(lineIndex,'product'),line.productCode)">…</button>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
@@ -46,10 +46,10 @@
             <template v-else-if="column.key === 'productCode'">
               <DualTrackMaterialPicker :key="catalogScope + selectorIdForLine(lineIndex,'product')"
                 :model-value="line.productCode" :test-id="lineProductTestId(lineIndex)" :selector-id="selectorIdForLine(lineIndex,'product')"
-                :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities || priceLocked(line)" :items="items" :categories="categories"
+                :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities || sourceLocked(line)" :items="items" :categories="categories"
                 :can-stock="canStock" :can-create="canCreate" :message="catalogMessage" @load="load()"
                 @create="accept=$event" @paste="handleEntryPaste($event,lineIndex)" @navigate="handleLineCellKeydown($event,lineIndex)"
-                @update:model-value="line.productCode=$event; emit('handleMasterInput','product',$event,selectorIdForLine(lineIndex,'product'))"
+                @update:model-value="editProduct(line,lineIndex,$event)"
                 @choose="chooseProducts(line,lineIndex,$event)" @focus-quantity="focusQuantity(line)" />
             </template>
             <span v-else-if="column.key === 'rowNo'" class="entry-row-no">
@@ -63,7 +63,7 @@
                   data-action="add" title="在下方新增行"
                   @click.stop="insertLineAfter(lineIndex)"
                 >+</button>
-                <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !line.sourceOrderNo && !line.sourceDeliveryNoticeNo && !priceLocked(line) && lines.includes(line)"
+                <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line) && lines.includes(line)"
                   type="button" class="row-copy" title="复制本行" aria-label="复制本行" data-testid="entry-copy-line" @click.stop="emit('copyLine',lineIndex)">⧉</button>
                 <button
                   type="button"
@@ -257,7 +257,8 @@
             <span v-else-if="column.key === 'stockInTransit'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockInTransit) }}</span>
             <input
               v-else-if="column.key === 'unitPrice'"
-              :value="!line.productCode && !line.unitPrice ? '' : !isDraft || sourceLockedLines || (tradeForm && priceLocked(line)) ? formatAmount(line.unitPrice) : line.unitPrice"
+              :value="!line.productCode && !line.unitPrice ? '' : editingPrice === line ? line.unitPrice : formatNumber(String(line.unitPrice ?? ''), 'unitPrice')"
+              @focus="editingPrice = line" @blur="editingPrice = undefined"
               @input.capture="line.unitPrice=($event.target as HTMLInputElement).value"
               :placeholder="line.productCode ? '未取价' : ''"
               class="entry-number-input"
@@ -472,7 +473,7 @@ import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
 import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
-import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
+import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked, sourceLocked } from "../app/trade";
 import { displayField, formatAmount } from "../modules/shell/formatters";
 import { adjustedPrice, sumMoney, sumExact, validPrice } from "../app/tradeMath";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
@@ -636,11 +637,18 @@ const outbound:Record<string,string> = {
   "sales-out":"salesOut", "material-issue":"materialIssue", "purchase-return":"purchaseReturn",
   "stock-transfer":"stockTransfer", "stock-count-loss":"stockCountLoss", "other-stock-out":"otherStockOut"
 };
+import { formatNumber } from "../shared/ui-constitution/numberFormat";
+const editingPrice = shallowRef<EntryLine>();
 const stockSession=useSessionStore();
 const {scope:catalogScope,items,categories,canCreate,canStock,accept,created,load,resolve,message:catalogMessage} =
   useMaterialCatalog(()=>props.productSelection,()=>[props.currentBillNo,props.isDraft,props.sourceLockedLines,props.sourceFixedQuantities]);
+function editProduct(line: EntryLine, index: number, code: string) {
+  if (!props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities || props.lines[index] !== line || sourceLocked(line)) return;
+  line.productCode = code;
+  emit("handleMasterInput", "product", code, selectorIdForLine(index, "product"));
+}
 function chooseProducts(line:EntryLine,index:number,rows:Material[]) {
-  if (!props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities || props.lines[index]!==line || priceLocked(line)) return;
+  if (!props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities || props.lines[index]!==line || sourceLocked(line)) return;
   const selected=resolve(rows);
   for (const [offset,option] of selected.entries()) {
     const target=index+offset;

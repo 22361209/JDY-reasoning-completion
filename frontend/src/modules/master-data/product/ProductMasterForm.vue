@@ -8,11 +8,13 @@
     :error="error"
     @close="emit('close')"
     @save="emit('save')"
+    @file-input="(field, event) => emit('fileInput', field, event)"
     @update-field="(name, value) => emit('updateField', name, value)"
   />
 </template>
 
 <script setup lang="ts">
+import type { MasterDataField } from "../types";
 import MasterDataFormDialog from "../MasterDataFormDialog.vue";
 import { productMasterFields } from "./fields";
 
@@ -27,6 +29,7 @@ defineProps<{
 const emit = defineEmits<{
   close: [];
   save: [];
+  fileInput: [field: MasterDataField, event: Event];
   updateField: [name: string, value: string];
 }>();
 </script>

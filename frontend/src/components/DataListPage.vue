@@ -603,7 +603,7 @@ import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
-import { projectBills } from "./list/recordProjection";
+import { projectBills, sequenceForOpen } from "./list/recordProjection";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import ProductPresetSidebar from "./ProductPresetSidebar.vue";
@@ -1804,7 +1804,7 @@ async function reload() {
     if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
     appliedKeyword.value = request.keyword;
-    if (isOpenableListRecord.value && !pageFilterLabels.value) {
+    if ((isOpenableListRecord.value || isBomList.value) && !pageFilterLabels.value) {
       const controller = projectionRequest = new AbortController();
       const current = () => !controller.signal.aborted && !listUnmounted && serial === reloadSerial
         && context === masterListContext() && listKey === props.listKey && canReadCurrentList.value;
@@ -2803,15 +2803,26 @@ function pushDownPurchaseIn() {
   }
 }
 
+function navigationBills() {
+  return sequenceForOpen(projectedBills.value, displayedRows.value, !!pageFilterLabels.value, isBomList.value);
+}
+
+watch([pageFilterLabels, displayedRows], ([filters]) => {
+  if (!filters || (!isOpenableListRecord.value && !isBomList.value)) return;
+  projectionRequest?.abort();
+  projectedBills.value = undefined;
+  setSequence?.(openableDocumentType.value || props.listKey, canReadCurrentList.value ? navigationBills() : []);
+});
+
 function openDocument(row: Record<string, unknown>) {
   if (!canReadCurrentList.value) return;
   if (openableDocumentType.value) {
-    setSequence?.(openableDocumentType.value, projectedBills.value ?? []);
+    setSequence?.(openableDocumentType.value, navigationBills());
     emit("openDocument", { type: openableDocumentType.value, row });
     return;
   }
   if (canOpenListRecord(props.listKey)) {
-    setSequence?.(props.listKey, projectedBills.value ?? []);
+    setSequence?.(props.listKey, navigationBills());
     emit("createListRecord", { listKey: props.listKey, row });
   }
 }
@@ -2825,7 +2836,7 @@ function openMasterRecord(row: Record<string, unknown>) {
   if (!canReadCurrentList.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isBomList.value) {
-    setSequence?.(props.listKey, projectedBills.value ?? []);
+    setSequence?.(props.listKey, navigationBills());
     emit("createListRecord", { listKey: props.listKey, row });
     return;
   }

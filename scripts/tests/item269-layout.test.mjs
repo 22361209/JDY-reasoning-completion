@@ -25,7 +25,7 @@ test("H1 create follows query, review retains first-record fallback in toolbar",
 test("H2 copy targets the row, settings and tools do not depend on cell focus", () => {
   const entry = component("EntryTable");
   assert.doesNotMatch(entry, /focusedLine|#tools/);
-  assert.match(entry, /table-label="物料明细"[\s\S]*quick-actions[\s\S]*!priceLocked\(line\)[\s\S]*emit\('copyLine',lineIndex\)/);
+  assert.match(entry, /table-label="物料明细"[\s\S]*quick-actions[\s\S]*!sourceLocked\(line\)[\s\S]*emit\('copyLine',lineIndex\)/);
   assert.match(component("table/TableCore"), /showTools && \$slots.tools\) \|\| activeCount/);
   assert.match(component("DocumentForm"), /refresh-entry-stock/);
 });
