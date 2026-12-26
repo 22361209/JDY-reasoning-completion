@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -87,15 +87,20 @@ class ImportHttpTest extends HttpSecurityFixture {
                     """);
             }
             // Apply only grants supported by this historical tenant.
-            raw.execute(grants.lines().filter(line -> !line.contains("md_cost_") &&
-                (version.equals("11") || !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision")))
+            int baseline=Integer.parseInt(version);
+            raw.execute(grants.lines()
+                .filter(line -> !line.contains("collab_task"))
+                .filter(line -> baseline>=12 || !line.contains("md_cost_"))
+                .filter(line -> baseline>=11 || !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
                 .collect(java.util.stream.Collectors.joining("\n")));
             raw.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM "+runtime);
-            if (version.equals("8") || version.equals("11")) {
+            if (baseline>=8) {
                 platform.update("UPDATE sys_account_set SET migration_version=? WHERE code='BOMUP'",version);
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
+                    String.class)).isEqualTo("13");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
