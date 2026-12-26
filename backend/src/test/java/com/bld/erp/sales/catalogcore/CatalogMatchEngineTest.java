@@ -29,13 +29,15 @@ class CatalogMatchEngineTest {
 
     @Test void blockedBeforeBldBeforeExactAndConflicts() {
         var engine = new CatalogMatchEngine(List.of(
-                new Material("off","OFF1","","DORMANT","",false),product("K8053LA","SHARED,OFF1,K8053LB"),
+                new Material("off","OFF1","","DORMANT","",false),product("K8053LA","SHARED,OFF1,K8053LB,BLD9"),
+                product("BLD9","Z77"),
                 product("K8053LB","SHARED"),product("B-1","OTHER1"), product("B1","OTHER2")));
         assertEquals(DISABLED_BLOCKED,engine.match("OFF 1").status());
         assertEquals(UNMATCHED,engine.match("DORMANT").status());
-        assertEquals(92,engine.match("K8053LB").score());
-        assertEquals("K8053LB",engine.match("K8053LB").selected().orElseThrow().id());
-        for (String code : List.of("B1","SHARED")) {
+        assertEquals(92,engine.match("BLD9").score());
+        assertEquals("BLD9",engine.match("BLD9").selected().orElseThrow().id());
+        assertEquals(BLD,engine.match("K8053LB").rule());
+        for (String code : List.of("B1","SHARED","K8053LB")) {
             var hit = engine.match(code);
             assertEquals(CONFLICT,hit.status());
             assertTrue(hit.selected().isEmpty());
@@ -46,6 +48,34 @@ class CatalogMatchEngineTest {
         assertEquals("K8053RA-1",opposite("K8053LA-1").orElseThrow());
         assertEquals("K8053L",opposite("K8053R").orElseThrow());
         assertTrue(opposite("ALTERNATOR").isEmpty());
+    }
+
+    @Test void expandEnabledFamilyEvenWhenOnlyOneMemberCarriesTheReference() {
+        var engine = new CatalogMatchEngine(List.of(
+                new Material("a","K41LA","PSA","12345X,3520AB,XYZ0","Moog:RK456",true),
+                product("K41LE","other"),product("K41RA","right"),
+                new Material("off","K41LC","","","",false)));
+        for (String input : List.of("12345X","3520.AB","XYZO","K456","12345","12345Z","K41LA")) {
+            var match = engine.match(input);
+            assertEquals(CONFLICT,match.status(),input);
+            assertEquals(80,match.score());
+            assertTrue(match.selected().isEmpty());
+            assertEquals(List.of("K41LA","K41LE"),match.candidates().stream().map(Material::bld).toList());
+        }
+        assertEquals(DISABLED_BLOCKED,engine.match("K41LC").status());
+    }
+
+    @Test void dottedLiteralAndAllPsaCandidatesAreUnionedOnce() {
+        var engine = new CatalogMatchEngine(List.of(
+                new Material("1","X1","PSA","3520.AB,3520AB,3521.CD","",true),
+                new Material("2","X2","PEUGEOT","3521CD,3521EF","",true),
+                product("X3","3521.EF")));
+        assertEquals(97, engine.match("3520.AB").score());
+        for (String code : List.of("3521.CD","3521CD","3521.EF","3521EF")) {
+            assertEquals(CONFLICT,engine.match(code).status(),code);
+            assertEquals(2,engine.match(code).candidates().size());
+            assertEquals(80,engine.match(code).score());
+        }
     }
 
     @Test void dottedPsaIsNotAPlainCompetitorNumber() {

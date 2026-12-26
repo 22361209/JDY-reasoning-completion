@@ -21,6 +21,145 @@ class InquiryExcelEngineTest {
     private static final String SHEET = "xl/worksheets/sheet1.xml";
     private static final String DRAWING = "xl/drawings/drawing1.xml";
     private static final String BIG = "xl/media/big.bin";
+    private static final ResultColumns RESULT = new ResultColumns(List.of("报价"),Map.of(1,List.of("12")));
+
+    private Path small(String first, String second, String drawing) throws IOException {
+        Path path = dir.resolve("small.xlsx");
+        var parts = new LinkedHashMap<String,String>();
+        parts.put("xl/workbook.xml","<workbook><sheets><sheet name=\"客户\" id=\"a\"/>"
+                +"<sheet name=\"其他表\" id=\"b\"/></sheets></workbook>");
+        parts.put("xl/_rels/workbook.xml.rels","<Relationships>"
+                +"<Relationship Id=\"a\" Target=\"worksheets/sheet1.xml\"/>"
+                +"<Relationship Id=\"b\" Target=\"worksheets/sheet2.xml\"/></Relationships>");
+        parts.put("xl/sharedStrings.xml","<sst><si><t>123</t></si><si><r><t>45</t></r><r><t>6</t></r></si></sst>");
+        parts.put(SHEET,"<worksheet>"+first+"</worksheet>");
+        parts.put("xl/worksheets/sheet2.xml","<worksheet><sheetData><row><c><f>"+second
+                +"</f></c></row></sheetData></worksheet>");
+        if (drawing != null) {
+            parts.put("xl/worksheets/_rels/sheet1.xml.rels","<Relationships><Relationship Id=\"d\""
+                    +" Target=\"../drawings/drawing1.xml\"/></Relationships>");
+            parts.put(DRAWING,drawing);
+        }
+        try (var zip = new ZipOutputStream(Files.newOutputStream(path))) {
+            for (var part : parts.entrySet()) {
+                zip.putNextEntry(new ZipEntry(part.getKey()));
+                zip.write(part.getValue().getBytes(UTF_8));
+            }
+        }
+        return path;
+    }
+
+    @Test void rejectOverBudgetEvenOnEmptyStyledRowsAndRichStringRuns() throws Exception {
+        Path file = small("<sheetData><row><c t=\"s\"><v>0</v></c><c/></row><row><c/></row></sheetData>","1",null);
+        Map<String,Limits> cases = Map.of(
+                "ZIP 条目数",new Limits(4096,4,2,6,2,3),
+                "共享字符串条数",new Limits(4096,5,1,6,2,3),
+                "共享字符串总字符数",new Limits(4096,5,2,5,2,3),
+                "解析行数",new Limits(4096,5,2,6,1,3),
+                "解析单元格数",new Limits(4096,5,2,6,2,2),
+                "实际解压字节数",new Limits(200,5,2,6,2,3));
+        for (var c : cases.entrySet()) {
+            var limited = new InquiryExcelEngine(c.getValue());
+            var error = assertThrows(IOException.class,() -> limited.read(file,"客户"));
+            assertTrue(error.getMessage().contains(c.getKey()),error::getMessage);
+        }
+        var exact = new InquiryExcelEngine(new Limits(4096,5,2,6,2,3));
+        assertEquals(1,exact.read(file,"客户").rows().size());
+        assertThrows(IOException.class,() -> new InquiryExcelEngine(cases.get("ZIP 条目数")).sheets(file));
+    }
+
+    @Test void repeatedInflationInReceiptWriterConsumesTheSameActualByteBudget() throws Exception {
+        Path file = small("<sheetData><row><c><v>23</v></c></row></sheetData>","1",null);
+        long all;
+        try (var zip = new ZipFile(file.toFile())) {
+            all = zip.stream().mapToLong(ZipEntry::getSize).sum();
+        }
+        var limits = new Limits(all,5,2,6,2,2);
+        var limited = new InquiryExcelEngine(limits);
+        assertEquals(1,limited.read(file,"客户").rows().size());
+        // Preflight exactly fits. Only re-reading the target XML can exhaust this budget.
+        var error = assertThrows(IOException.class,() -> limited.append(file,"客户",RESULT,OutputStream.nullOutputStream()));
+        assertTrue(error.getMessage().contains("实际解压字节数"),error::getMessage);
+        // Exercise both actual-read paths independently of ZIP metadata.
+        try (var input = new WorkbookInput(file,limits);
+             var stream = input.counted(new ByteArrayInputStream(new byte[(int)all+1]))) {
+            assertEquals(all,stream.readNBytes((int)all).length);
+            assertThrows(IOException.class,stream::read);
+        }
+    }
+
+    @Test void mixedReferencesAndImageFunctions() throws Exception {
+        Path file = small("""
+                <sheetData><row r="1">
+                <c r="A1" t="s"><v>0</v></c>
+                <c r="B1"><f>A1+其他表!B1+SUM('其他表'!$C$2:D3)+$E1+LEN("A1!")</f></c>
+                <c r="C1"><f>IMAGE(A1)</f></c>
+                <c r="D1"><f>_xlfn.IMAGE(CONCAT(A1,"/a"))</f><v>1</v></c>
+                <c r="E1"><f>IF(A1,IMAGE(B1),"")</f></c>
+                <c r="F1"><f>LEN("IMAGE(A1)")</f><v>9</v></c>
+                </row></sheetData>
+                ""","LEN(\"客户!A1\")",null);
+        var cells = engine.read(file,"客户").rows().getFirst().cells();
+        for (int i : List.of(2,3,4)) assertEquals(EXTERNAL_IMAGE_LINK,cells.get(i).warning());
+        assertNull(cells.get(5).warning());
+        var output = dir.resolve("mixed.xlsx");
+        try (var out = Files.newOutputStream(output)) { engine.append(file,"客户",RESULT,out); }
+        preserved(file,output,SHEET);
+        try (var zip = new ZipFile(output.toFile())) {
+            String xml = new String(zip.getInputStream(zip.getEntry(SHEET)).readAllBytes(),UTF_8);
+            assertTrue(xml.contains("A2+其他表!B1+SUM('其他表'!$C$2:D3)+$E2+LEN(\"A1!\")"),xml);
+            assertTrue(xml.contains("IMAGE(A2)"));
+        }
+    }
+
+    @Test void rejectIncomingReferencesBeforeStartingOutput() throws Exception {
+        for (String formula : List.of("客户!A1","SUM('客户'!$A$1:B2)","INDIRECT(\"客户!A1\")")) {
+            Path file = small("<sheetData><row><c><v>1</v></c></row></sheetData>",formula,null);
+            var out = new ByteArrayOutputStream();
+            var error = assertThrows(IOException.class,() -> engine.append(file,"客户",RESULT,out));
+            assertTrue(error.getMessage().contains("跨表"));
+            assertEquals(0,out.size());
+        }
+    }
+
+    @Test void qualifiedRangesAndQuotedIdentifiersDoNotSuppressLocalShifts() throws Exception {
+        String formula = "A1+'O''Brien'!B1+'A1'!$B$3:$C4+客户!D1+Table1[A1]+LOG10(E2)";
+        assertEquals("A2+'O''Brien'!B1+'A1'!$B$3:$C4+客户!D2+Table1[A1]+LOG10(E3)",
+                WorksheetFormula.shift(formula,"客户"));
+        assertThrows(IOException.class,() -> WorksheetFormula.checkIncoming(formula,"O'Brien"));
+        assertThrows(IOException.class,() -> WorksheetFormula.checkIncoming("SUM(A1:C3!D4)","B2"));
+        assertFalse(WorksheetFormula.hasImage("_xlfn.DISPIMG(\"ID_1\",1)"));
+        assertTrue(WorksheetFormula.hasImage("=_xlfn.image (A1)"));
+    }
+
+    @Test void oneCellExtentRoundsUpToTheNextColumnEvenForOneExtraEmu() throws Exception {
+        var widths = new ColumnWidths();
+        assertEquals(3,widths.after(1,0,2L*64*9525));
+        assertEquals(4,widths.after(1,0,2L*64*9525+1));
+        assertThrows(IOException.class,() -> widths.after(0,1,Long.MAX_VALUE));
+    }
+
+    @Test void oneCellExtentUsesOffsetAndActualColumnWidths() throws Exception {
+        Path file = small("""
+                <cols><col min="2" max="3" width="4"/><col min="4" max="4" hidden="1"/></cols>
+                <sheetData><row><c><v>1</v></c></row></sheetData><drawing id="d"/>
+                ""","1","""
+                <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">
+                  <xdr:oneCellAnchor>
+                    <xdr:from><xdr:col>1</xdr:col><xdr:colOff>95250</xdr:colOff><xdr:row>0</xdr:row></xdr:from>
+                    <xdr:ext cx="1143000" cy="95250"/>
+                  </xdr:oneCellAnchor>
+                </xdr:wsDr>
+                """);
+        Path target = dir.resolve("wide.xlsx");
+        try (var out = Files.newOutputStream(target)) { engine.append(file,"客户",RESULT,out); }
+        // B and C cover 28 px each, D hidden, E covers 64. 130 px spills into F.
+        assertEquals(7,engine.read(target,"客户").lastColumn());
+        try (var zip = new ZipFile(target.toFile())) {
+            String drawing = new String(zip.getInputStream(zip.getEntry(DRAWING)).readAllBytes(),UTF_8);
+            assertTrue(drawing.contains("<xdr:row>1</xdr:row>"));
+        }
+    }
 
     private Path fixture(boolean large) throws Exception {
         var bytes = new ByteArrayOutputStream();

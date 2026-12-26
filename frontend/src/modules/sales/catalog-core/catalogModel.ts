@@ -73,10 +73,16 @@ export function related(products: Product[], bld: string) {
   }
 }
 
+// Input has already passed the 10 integer / 8 fractional digit constraint.
+function fixedWeight(value: string) {
+  const [whole, fraction = ""] = value.split(".")
+  return BigInt(whole + fraction.padEnd(8, "0"))
+}
+
 export function packagingError(fields: Packaging): string {
   const { netKg, grossKg, unitsPerBox, volume } = fields
   if ([netKg, grossKg, volume].some(v => v && !/^\d{1,10}(\.\d{1,8})?$/.test(v))) return "重量和体积须为非负数"
-  if (netKg && grossKg && Number(netKg) > Number(grossKg)) return "毛重不能小于净重"
+  if (netKg && grossKg && fixedWeight(netKg) > fixedWeight(grossKg)) return "毛重不能小于净重"
   if (unitsPerBox && !/^[1-9]\d{0,8}$/.test(unitsPerBox)) return "装箱数须为正整数"
   if ([fields.carton, fields.bag].some(v => v && !/^\d+(\.\d+)?(\s*[xX×*]\s*\d+(\.\d+)?){1,2}$/.test(v)))
     return "尺寸请用 × 分隔，例如 300×200×150"

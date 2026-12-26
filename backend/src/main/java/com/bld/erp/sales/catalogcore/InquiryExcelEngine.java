@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import javax.xml.stream.*;
 import org.apache.poi.ss.util.CellReference;
 
@@ -18,32 +17,42 @@ public final class InquiryExcelEngine {
     public record Row(int number, List<Cell> cells) {}
     public record Sheet(String name, int headerRow, int lastColumn, List<Row> rows) {}
     public record ResultColumns(List<String> headers, Map<Integer,List<String>> byOriginalRow) {}
-    record Layout(Sheet sheet, int maxRow, List<String> drawings) {}
+    record Layout(Sheet sheet, int maxRow, List<String> drawings, ColumnWidths widths) {}
     private record Value(String type, int style, String raw, String formula) {}
-    private static final Pattern LINK = Pattern.compile("(?is)^\\s*(?:https?://|=?\\s*(?:_xlfn\\.)?IMAGE\\s*\\(\\s*\"https?://).*");
+    private static final Pattern LINK = Pattern.compile("(?i)^\\s*(?:https?://|(?:_xlfn\\.)?IMAGE\\s*\\()");
     private static final Pattern HEADER = Pattern.compile(
             "OE(M)?(NO|NUMBER|REF|REFERENCE|号|号码|编号|编码)?[12]?|BLD(NO|号|编码)?|PART(NO|NUMBER)|品牌号|物料编码|原厂号|零件号|产品编码|询价号码|品号|匹配结果");
     private static final Set<String> ERRORS = Set.of("#N/A","#REF!","#DIV/0!","#VALUE!","#NAME?","#NULL!","#NUM!");
     private static final int MAX_COLUMNS = 16384;
     private static final int MAX_ROWS = 1048576;
 
+    record Limits(long xmlBytes, int entries, int strings, int characters, int rows, int cells) {}
+    private final Limits limits;
+
+    public InquiryExcelEngine() {
+        this(new Limits(128L * 1024 * 1024, 4096, 200_000, 8_000_000, 250_000, 1_000_000));
+    }
+
+    InquiryExcelEngine(Limits limits) { this.limits = limits; }
+
     public List<String> sheets(Path file) throws IOException, XMLStreamException {
-        try (ZipFile zip = new ZipFile(file.toFile())) {
+        try (WorkbookInput zip = new WorkbookInput(file,limits)) {
             return List.copyOf(workbook(zip).keySet());
         }
     }
 
     public Sheet read(Path file, String name) throws IOException, XMLStreamException {
-        try (ZipFile zip = new ZipFile(file.toFile())) {
-            return scan(zip, name, sheetPath(zip, name)).sheet();
+        try (WorkbookInput zip = new WorkbookInput(file,limits)) {
+            return scan(zip, name, sheetPath(workbook(zip),name)).sheet();
         }
     }
 
     /** Caller supplies a separate output stream and owns its lifecycle. */
     public void append(Path file, String name, ResultColumns results, OutputStream out)
             throws IOException, XMLStreamException {
-        try (ZipFile zip = new ZipFile(file.toFile())) {
-            String path = sheetPath(zip, name);
+        try (WorkbookInput zip = new WorkbookInput(file,limits)) {
+            Map<String,String> sheets = workbook(zip);
+            String path = sheetPath(sheets, name);
             Layout layout = scan(zip, name, path);
             Sheet sheet = layout.sheet();
             int width = results.headers().size();
@@ -54,6 +63,16 @@ public final class InquiryExcelEngine {
                     throw new IllegalArgumentException("结果列数不一致");
             }
             if (!remaining.isEmpty()) throw new IllegalArgumentException("结果行与原表不一致");
+            if (sheet.headerRow() == 0) {
+                for (String other : sheets.values()) {
+                    if (other.equals(path)) continue;
+                    parse(zip,other,r -> {
+                        zip.countElement(r);
+                        if (start(r,"f") || start(r,"formula") || start(r,"formula1") || start(r,"formula2"))
+                            WorksheetFormula.checkIncoming(text(r,null),name);
+                    });
+                }
+            }
             Set<String> drawings = new HashSet<>();
             int right = sheet.lastColumn();
             if (!layout.drawings().isEmpty()) {
@@ -62,7 +81,7 @@ public final class InquiryExcelEngine {
                     String part = links.get(id);
                     if (part == null || !part.startsWith("xl/drawings/") || !part.endsWith(".xml") || zip.getEntry(part) == null)
                         throw new IOException("无法定位浮图");
-                    int edge = drawingEdge(zip, part);
+                    int edge = drawingEdge(zip, part,layout.widths());
                     right = Math.max(right, edge);
                     if (sheet.headerRow() == 0 && edge > 0) drawings.add(part);
                 }
@@ -70,22 +89,87 @@ public final class InquiryExcelEngine {
             if (width == 0 || width > MAX_COLUMNS - right
                     || sheet.headerRow() == 0 && layout.maxRow() >= MAX_ROWS)
                 throw new IllegalArgumentException("没有足够的空白行或列");
-            ReceiptWriter.write(file, path, drawings, layout, right, results, out);
+            ReceiptWriter.write(zip,file, path, drawings, layout, right, results, out);
         }
     }
 
-    // A floating picture may extend well beyond the last populated cell.
-    private static int drawingEdge(ZipFile zip, String path) throws IOException, XMLStreamException {
+    // Drawing sizes and offsets are EMUs. Use the Excel default (64 pixels)
+    // unless the sheet overrides it. Round usable column space down, never up.
+    static final class ColumnWidths {
+        private static final long EMU_PER_PIXEL = 9525;
+        private long standard = 64 * EMU_PER_PIXEL;
+        private long[] custom;
+
+        void read(XMLStreamReader r) throws IOException {
+            if (start(r,"sheetFormatPr")) {
+                String width = attr(r,"defaultColWidth");
+                if (!width.isEmpty()) standard = emu(width);
+                return;
+            }
+            int min = number(attr(r,"min"),0), max = number(attr(r,"max"),0);
+            if (min < 1 || min > max || max > MAX_COLUMNS) throw new IOException("列范围无效");
+            if (custom == null) {
+                custom = new long[MAX_COLUMNS];
+                Arrays.fill(custom,standard);
+            }
+            String width = attr(r,"width");
+            String hidden = attr(r,"hidden");
+            long value = "1".equals(hidden) || "true".equalsIgnoreCase(hidden) ? 0
+                    : width.isEmpty() ? standard : emu(width);
+            Arrays.fill(custom,min-1,max,value);
+        }
+
+        private static long emu(String text) throws IOException {
+            double width = Double.parseDouble(text);
+            if (!Double.isFinite(width) || width < 0 || width > 255) throw new IOException("列宽无效");
+            return (long)Math.floor(width*7) * EMU_PER_PIXEL;
+        }
+
+        int after(int col, long offset, long cx) throws IOException {
+            if (col < 0 || offset < 0 || cx <= 0 || cx > Long.MAX_VALUE-offset)
+                throw new IOException("单锚图片尺寸或位置无效");
+            long remaining = cx + offset;
+            while (remaining > 0 && col < MAX_COLUMNS) {
+                remaining -= custom == null ? standard : custom[col];
+                col++;
+            }
+            return col;
+        }
+    }
+
+    private static int drawingEdge(WorkbookInput zip, String path, ColumnWidths widths)
+            throws IOException, XMLStreamException {
         class Edge implements Visitor {
-            int right;
-            boolean marker;
+            int right, origin;
+            long offset;
+            boolean marker, single, hasExtent;
             public void accept(XMLStreamReader r) throws XMLStreamException, IOException {
-                if (start(r,"from") || start(r,"to")) marker = true;
-                else if (marker && start(r,"col")) {
-                    int col = Integer.parseInt(r.getElementText().strip());
+                if (start(r,"oneCellAnchor")) {
+                    single = true;
+                    hasExtent = false;
+                    origin = -1;
+                    offset = 0;
+                } else if (start(r,"from") || start(r,"to")) {
+                    marker = true;
+                } else if (marker && start(r,"col")) {
+                    int col = Integer.parseInt(text(r,null).strip());
                     if (col < 0 || col >= MAX_COLUMNS) throw new IOException("图片列号无效");
                     right = Math.max(right,col+1);
-                } else if (r.isEndElement() && Set.of("from","to").contains(r.getLocalName())) marker = false;
+                    if (single) origin = col;
+                } else if (marker && single && start(r,"colOff")) {
+                    offset = Long.parseLong(text(r,null).strip());
+                } else if (single && !hasExtent && start(r,"ext") && !attr(r,"cx").isEmpty()) {
+                    right = Math.max(right,widths.after(origin,offset,Long.parseLong(attr(r,"cx"))));
+                    hasExtent = true;
+                } else if (r.isEndElement()) {
+                    switch (r.getLocalName()) {
+                        case "from","to" -> marker = false;
+                        case "oneCellAnchor" -> {
+                            if (!hasExtent) throw new IOException("缺少单锚图片尺寸");
+                            single = false;
+                        }
+                    }
+                }
             }
         }
         Edge edge = new Edge();
@@ -93,13 +177,13 @@ public final class InquiryExcelEngine {
         return edge.right;
     }
 
-    private static String sheetPath(ZipFile zip, String name) throws IOException, XMLStreamException {
-        String path = workbook(zip).get(name);
+    private static String sheetPath(Map<String,String> sheets, String name) {
+        String path = sheets.get(name);
         if (path == null) throw new IllegalArgumentException("找不到工作表");
         return path;
     }
 
-    private static Map<String,String> workbook(ZipFile zip) throws IOException, XMLStreamException {
+    private static Map<String,String> workbook(WorkbookInput zip) throws IOException, XMLStreamException {
         String path = "xl/workbook.xml";
         Map<String,String> links = relations(zip, path);
         Map<String,String> sheets = new LinkedHashMap<>();
@@ -113,7 +197,7 @@ public final class InquiryExcelEngine {
         return sheets;
     }
 
-    private static Map<String,String> relations(ZipFile zip, String path) throws IOException, XMLStreamException {
+    private static Map<String,String> relations(WorkbookInput zip, String path) throws IOException, XMLStreamException {
         Map<String,String> links = new HashMap<>();
         int slash = path.lastIndexOf('/') + 1;
         String rels = path.substring(0,slash) + "_rels/" + path.substring(slash) + ".rels";
@@ -131,16 +215,17 @@ public final class InquiryExcelEngine {
         XMLInputFactory f = XMLInputFactory.newFactory();
         f.setProperty(XMLInputFactory.SUPPORT_DTD,false);
         f.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES,false);
+        f.setProperty("jdk.xml.maxElementDepth",128);
         return f;
     }
 
     @FunctionalInterface
     private interface Visitor { void accept(XMLStreamReader r) throws XMLStreamException, IOException; }
 
-    private static void parse(ZipFile zip, String path, Visitor visitor) throws IOException, XMLStreamException {
+    private static void parse(WorkbookInput zip, String path, Visitor visitor) throws IOException, XMLStreamException {
         ZipEntry part = zip.getEntry(path);
-        if (part == null || part.getSize() > 256L * 1024 * 1024) throw new IOException("工作簿部件缺失或过大 " + path);
-        try (InputStream in = zip.getInputStream(part)) {
+        if (part == null) throw new IOException("工作簿部件缺失 " + path);
+        try (InputStream in = zip.open(part)) {
             XMLStreamReader r = factory().createXMLStreamReader(in);
             try {
                 while (r.hasNext()) {
@@ -148,6 +233,8 @@ public final class InquiryExcelEngine {
                     visitor.accept(r);
                 }
             } finally { r.close(); }
+        } catch (XMLStreamException failure) {
+            throw WorkbookInput.xmlFailure(failure);
         }
     }
 
@@ -165,14 +252,29 @@ public final class InquiryExcelEngine {
         return s.isEmpty() ? fallback : Integer.parseInt(s);
     }
 
-    private static List<String> strings(ZipFile zip) throws IOException, XMLStreamException {
+    // Limit text while reading chunks, before allocating a complete shared string.
+    static String text(XMLStreamReader r, WorkbookInput shared) throws XMLStreamException, IOException {
+        StringBuilder out = new StringBuilder();
+        while (r.next() != XMLStreamConstants.END_ELEMENT) {
+            if (r.isStartElement()) throw new IOException("无效的工作簿文本");
+            if (!r.isCharacters()) continue;
+            if (shared != null) shared.characters(r.getTextLength());
+            if (r.getTextLength() > 32767 - out.length()) throw new IOException("单元格文本长度超限");
+            out.append(r.getTextCharacters(),r.getTextStart(),r.getTextLength());
+        }
+        return out.toString();
+    }
+
+    private static List<String> strings(WorkbookInput zip) throws IOException, XMLStreamException {
         List<String> list = new ArrayList<>();
         String path = "xl/sharedStrings.xml";
         if (zip.getEntry(path) != null) parse(zip,path,r -> {
             if (start(r,"si")) {
+                zip.sharedString();
                 StringBuilder s = new StringBuilder();
                 while (r.next() != XMLStreamConstants.END_ELEMENT || !"si".equals(r.getLocalName())) {
-                    if (start(r,"t")) s.append(r.getElementText());
+                    if (start(r,"t")) s.append(text(r,zip));
+                    if (s.length() > 32767) throw new IOException("共享字符串长度超限");
                 }
                 list.add(s.toString());
             }
@@ -180,34 +282,40 @@ public final class InquiryExcelEngine {
         return list;
     }
 
-    private static List<Integer> formats(ZipFile zip) throws IOException, XMLStreamException {
+    private static List<Integer> formats(WorkbookInput zip) throws IOException, XMLStreamException {
         String path = "xl/styles.xml";
         Map<String,Integer> widths = new HashMap<>();
         List<Integer> styles = new ArrayList<>();
         if (zip.getEntry(path) != null) parse(zip,path,r -> {
             if (start(r,"numFmt")) {
+                if (widths.size() >= 65536) throw new IOException("数字格式数量超限");
                 String code = attr(r,"formatCode");
                 if (code.length() <= 256 && code.matches("0+")) widths.put(attr(r,"numFmtId"),code.length());
             }
             if (start(r,"cellXfs")) {
-                while (r.next() != XMLStreamConstants.END_ELEMENT || !"cellXfs".equals(r.getLocalName()))
+                while (r.next() != XMLStreamConstants.END_ELEMENT || !"cellXfs".equals(r.getLocalName())) {
                     if (start(r,"xf")) styles.add(widths.getOrDefault(attr(r,"numFmtId"),0));
+                    if (styles.size() > 65536) throw new IOException("单元格样式数量超限");
+                }
             }
         });
         return styles;
     }
 
-    private static Layout scan(ZipFile zip, String name, String path) throws IOException, XMLStreamException {
+    private static Layout scan(WorkbookInput zip, String name, String path) throws IOException, XMLStreamException {
         List<String> strings = strings(zip);
         List<Integer> styles = formats(zip);
         class Rows implements Visitor {
+            final ColumnWidths widths = new ColumnWidths();
             final List<Row> data = new ArrayList<>();
             final List<String> drawings = new ArrayList<>();
             int row, column, last, header;
             final List<Cell> cells = new ArrayList<>();
 
             public void accept(XMLStreamReader r) throws XMLStreamException, IOException {
-                if (start(r,"row")) {
+                zip.countElement(r);
+                if (start(r,"col") || start(r,"sheetFormatPr")) widths.read(r);
+                else if (start(r,"row")) {
                     int next = number(attr(r,"r"),row+1);
                     if (next <= row || next > MAX_ROWS) throw new IOException("工作表行号无效");
                     row = next;
@@ -233,19 +341,20 @@ public final class InquiryExcelEngine {
         }
         Rows rows = new Rows();
         parse(zip,path,rows);
-        return new Layout(new Sheet(name,rows.header,rows.last,List.copyOf(rows.data)),rows.row,rows.drawings);
+        return new Layout(new Sheet(name,rows.header,rows.last,List.copyOf(rows.data)),rows.row,rows.drawings,rows.widths);
     }
 
-    private static Value value(XMLStreamReader r) throws XMLStreamException {
+    private static Value value(XMLStreamReader r) throws XMLStreamException, IOException {
         String type = attr(r,"t");
         int style = number(attr(r,"s"),0);
-        String raw = "", formula = null;
+        StringBuilder raw = new StringBuilder();
+        String formula = null;
         while (r.next() != XMLStreamConstants.END_ELEMENT || !"c".equals(r.getLocalName())) {
-            if (start(r,"f")) formula = r.getElementText();
-            else if (start(r,"v")) raw = r.getElementText();
-            else if (start(r,"t")) raw += r.getElementText();
+            if (start(r,"f")) formula = text(r,null);
+            else if (start(r,"v") || start(r,"t")) raw.append(text(r,null));
+            if (raw.length() > 32767) throw new IOException("单元格文本长度超限");
         }
-        return new Value(type,style,raw,formula);
+        return new Value(type,style,raw.toString(),formula);
     }
 
     private static Cell decode(int col, Value v, List<String> strings, List<Integer> styles) throws IOException {
@@ -255,7 +364,8 @@ public final class InquiryExcelEngine {
             if (index < 0 || index >= strings.size()) throw new IOException("共享字符串索引无效");
             raw = strings.get(index);
         }
-        if (LINK.matcher(Objects.toString(v.formula(),"")).matches() || LINK.matcher(raw).matches())
+        if (LINK.matcher(raw).find() || v.formula() != null && WorksheetFormula.hasImage(v.formula())
+                || raw.stripLeading().startsWith("=") && WorksheetFormula.hasImage(raw))
             return new Cell(col,"",Warning.EXTERNAL_IMAGE_LINK);
         if (v.type().equals("e") || ERRORS.contains(raw)) return new Cell(col,"",Warning.ERROR_VALUE);
         if (raw.isBlank()) return v.formula() == null ? null : new Cell(col,"",Warning.UNCACHED_FORMULA);

@@ -67,6 +67,15 @@ test("only material maintainers can submit packaging and every write carries the
   assert.notEqual(calls[0][2],packaging)
 })
 
+test("packaging compares all eight fractional digits even at the maximum integer width", () => {
+  const netKg = "9999999999.00000002"
+  const grossKg = "9999999999.00000001"
+  assert.match(model.packagingError({ ...packaging,netKg,grossKg }),/毛重/)
+  assert.equal(model.packagingError({ ...packaging,netKg:grossKg,grossKg:netKg }),"")
+  assert.equal(model.packagingError({ ...packaging,netKg:"01.20",grossKg:"1.2" }),"")
+  assert.match(model.packagingError({ ...packaging,netKg:"1.000000001" }),/非负数/)
+})
+
 test("no guessed candidate or price, external images are warnings only, no cost or customer price leaks", async () => {
   const matched = { id:"1",status:"MATCHED",input:"OE",bld:"K81LA",shouldCost:"987.65",historyPrice:"543.21",
     available:"17",formalCustomerId:"F" }

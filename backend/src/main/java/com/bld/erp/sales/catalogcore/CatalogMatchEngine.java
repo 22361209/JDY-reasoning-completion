@@ -121,8 +121,9 @@ public final class CatalogMatchEngine {
         if (PSA.matcher(key).matches()) {
             // A literal dot is significant. Never fold it into a plain non-PSA reference.
             if (DOT.matcher(raw).matches()) {
-                Set<Material> literal = dotted.getOrDefault(key, psa.get(key));
-                if (literal == null) return miss;
+                Set<Material> literal = new LinkedHashSet<>(dotted.getOrDefault(key, Set.of()));
+                literal.addAll(psa.getOrDefault(key, Set.of()));
+                if (literal.isEmpty()) return miss;
                 return result(input, Rule.PSA, psa.containsKey(key) ? 97 : 95, literal);
             }
             if (psa.containsKey(key)) return result(input, Rule.PSA, 97, oe.get(key));
@@ -149,9 +150,18 @@ public final class CatalogMatchEngine {
         return products;
     }
 
-    private static Match result(String input, Rule rule, int score, Set<Material> hits) {
-        return hits.size() == 1
-                ? new Match(input, Status.MATCHED, rule, score, List.copyOf(hits))
-                : new Match(input, Status.CONFLICT, rule, 80, List.copyOf(hits));
+    private Match result(String input, Rule rule, int score, Set<Material> hits) {
+        // An enabled sibling may not carry the same OE. Expand all winning families
+        // after short-circuiting, without mutating the indexes or mixing L/R.
+        Set<Material> candidates = new LinkedHashSet<>();
+        for (Material m : hits) {
+            String code = upper(m.bld());
+            var family = code.matches(".+[A-E]") ? variants.get(code.substring(0,code.length()-1)) : null;
+            if (family == null) candidates.add(m);
+            else candidates.addAll(family);
+        }
+        return candidates.size() == 1
+                ? new Match(input, Status.MATCHED, rule, score, List.copyOf(candidates))
+                : new Match(input, Status.CONFLICT, rule, 80, List.copyOf(candidates));
     }
 }

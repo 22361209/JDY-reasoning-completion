@@ -12,8 +12,6 @@ import static com.bld.erp.sales.catalogcore.InquiryExcelEngine.*;
 /** Preserve compressed streams of every untouched part, including unknown vendor extensions. */
 final class ReceiptWriter {
     private static final Pattern ADDRESS = Pattern.compile("(\\$?[A-Z]{1,3}\\$?)([1-9]\\d{0,6})");
-    private static final Pattern LOCAL_REF = Pattern.compile(
-            "(?i)(?<![\\p{L}\\d_.])" + ADDRESS.pattern() + "(?![\\p{L}\\d_.(])");
     private static final Set<String> RANGE_ATTRIBUTES = Set.of("ref","sqref","activeCell","topLeftCell");
     private final Layout layout;
     private final ResultColumns results;
@@ -29,7 +27,7 @@ final class ReceiptWriter {
         offset = layout.sheet().headerRow() == 0 ? 1 : 0;
     }
 
-    static void write(Path file, String sheet, Set<String> drawings, Layout layout, int right, ResultColumns results,
+    static void write(WorkbookInput budget, Path file, String sheet, Set<String> drawings, Layout layout, int right, ResultColumns results,
                       OutputStream out) throws IOException, XMLStreamException {
         ReceiptWriter writer = new ReceiptWriter(layout,right,results);
         try (ZipFile source = ZipFile.builder().setPath(file).get();
@@ -37,8 +35,10 @@ final class ReceiptWriter {
                  @Override public void close() throws IOException { flush(); }
                  @Override public void write(byte[] b,int off,int len) throws IOException { out.write(b,off,len); }
              })) {
+            int count = 0;
             var entries = source.getEntriesInPhysicalOrder();
             while (entries.hasMoreElements()) {
+                budget.checkEntryCount(++count);
                 var entry = entries.nextElement();
                 String name = entry.getName();
                 if (!sheet.equals(name) && !drawings.contains(name)) {
@@ -46,15 +46,17 @@ final class ReceiptWriter {
                     continue;
                 }
                 zip.putArchiveEntry(new ZipArchiveEntry(name));
-                try (var in = source.getInputStream(entry)) {
+                try (var in = budget.counted(source.getInputStream(entry))) {
                     writer.transform(in,zip,drawings.contains(name));
+                } catch (XMLStreamException failure) {
+                    throw WorkbookInput.xmlFailure(failure);
                 }
                 zip.closeArchiveEntry();
             }
         }
     }
 
-    private void transform(InputStream in, OutputStream out, boolean drawing) throws XMLStreamException {
+    private void transform(InputStream in, OutputStream out, boolean drawing) throws XMLStreamException, IOException {
         XMLStreamReader r = factory().createXMLStreamReader(in);
         XMLStreamWriter w = XMLOutputFactory.newFactory().createXMLStreamWriter(out,"UTF-8");
         try {
@@ -71,12 +73,12 @@ final class ReceiptWriter {
                         }
                         open(r,w,drawing);
                         if (!drawing && offset == 1 && tag.equals("f") && parent.equals("c")) {
-                            w.writeCharacters(shiftLocalFormula(r.getElementText()));
+                            w.writeCharacters(WorksheetFormula.shift(text(r,null),layout.sheet().name()));
                             w.writeEndElement();
                             continue;
                         }
                         if (drawing && tag.equals("row") && ("from".equals(parent) || "to".equals(parent))) {
-                            w.writeCharacters(Integer.toString(Integer.parseInt(r.getElementText().strip())+1));
+                            w.writeCharacters(Integer.toString(Integer.parseInt(text(r,null).strip())+1));
                             w.writeEndElement();
                             continue;
                         }
@@ -143,22 +145,6 @@ final class ReceiptWriter {
 
     private static String address(int col, int row) {
         return CellReference.convertNumToColString(col-1) + row;
-    }
-
-    // Only unqualified local A1 formulas. Leave cross-sheet and structured references
-    // as authored. Quoted strings include DISPIMG identifiers and IMAGE URLs.
-    private static String shiftLocalFormula(String formula) {
-        if (formula.contains("!") || formula.contains("[")) return formula;
-        String[] parts = formula.split("\"",-1);
-        for (int i=0; i<parts.length; i+=2) {
-            parts[i] = LOCAL_REF.matcher(parts[i]).replaceAll(m -> {
-                int number = Integer.parseInt(m.group(2));
-                if (number >= 1048576 || CellReference.convertColStringToIndex(m.group(1).replace("$","")) >= 16384)
-                    return java.util.regex.Matcher.quoteReplacement(m.group());
-                return java.util.regex.Matcher.quoteReplacement(m.group(1)+(number+1));
-            });
-        }
-        return String.join("\"",parts);
     }
 
     private void appendCells(XMLStreamWriter w, int target, List<String> values) throws XMLStreamException {
