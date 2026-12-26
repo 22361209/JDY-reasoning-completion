@@ -43,6 +43,17 @@ class RuntimeTest(unittest.TestCase):
             image, _, limit, _ = runtime.service_spec(kind)
             self.assertRegex(image, r"@sha256:[a-f0-9]{64}$")
             self.assertEqual(limit, memory)
+            with self.subTest(kind=kind), patch.object(runtime, "docker", side_effect=RuntimeError("stop at create")) as docker:
+                with self.assertRaisesRegex(RuntimeError, "^stop at create$"):
+                    with runtime.service(kind, self.run, "fixture"):
+                        self.fail("Unexpected service")
+                docker.assert_called_once()
+                args = docker.call_args.args
+                self.assertEqual(args[0], "create")
+                options = args[1:args.index(image)]
+                self.assertEqual(options[options.index("--memory") + 1], f"{memory}m")
+                self.assertEqual([arg for arg in options if arg.startswith("--shm-size")],
+                                 ["--shm-size=256m"] if kind == "pg" else [])
 
     def test_schema_before_create(self):
         changes = [("extra", 1), ("pg.extra", 1), ("expected.cases", True), ("limitsMiB.jvm", 1.0),

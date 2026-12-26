@@ -186,6 +186,8 @@ def service(kind, run_id, password=None, bootstrap=None):
     env = os.environ.copy()
     if kind == "pg":
         require(password, "Missing PG bootstrap secret")
+        # Allow PostgreSQL dynamic shared memory to grow within the existing memory limit.
+        opts.append("--shm-size=256m")
         env["POSTGRES_PASSWORD"] = password
         opts += ["-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256"]
         if bootstrap:
