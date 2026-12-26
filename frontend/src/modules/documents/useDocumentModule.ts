@@ -522,7 +522,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.partyName = config.partyKind === "supplier" ? document.supplier || "" : document.customer || "";
     }
     form.billDate = document.billDate;
-    if (config.saveType === "salesOut") form.confirmedCustomerCode = form.partyCode;
     form.partyId = undefined;
     if (form.tradeType) {
       Object.assign(form,sourceFx(document));
@@ -638,6 +637,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         downstreamDocs: normalizeDownstreamDocs(line.downstreamDocs)
       }))
       : config.sourceLockedLines ? [] : [defaultLine()];
+    if (config.saveType === "salesOut") syncNoticeCustomer(form.partyCode);
     hasPersistedDraft.value = true;
     receipt.needsDetail.value = false;
   }
@@ -795,7 +795,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.redReverseBillNo = undefined;
     form.redSourceBillNo = undefined;
     form.partyCode = draft.partyCode;
-    if (config.saveType === "salesOut") form.confirmedCustomerCode = draft.partyCode;
     form.partyName = draft.partyName || "";
     form.billDate = draft.billDate;
     Object.assign(form,sourceFx(draft),{partyId:undefined});
@@ -828,6 +827,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       lineRemark: String(line.lineRemark ?? ""),
       planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument()
     }));
+    if (config.saveType === "salesOut") syncNoticeCustomer(draft.partyCode);
     message.value = `已由${draft.sourceOrderNo}按确认数量生成${config.title}草稿`;
     markDocumentDirty();
   }
@@ -1389,9 +1389,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     runtime.requestOpenDocument({ type: doc.type, billNo: doc.billNo });
   }
 
+  function syncNoticeCustomer(code: string | undefined) {
+    form.confirmedCustomerCode = form.lines.some((line) => line.sourceNoticeLineId) ? code || undefined : undefined;
+  }
+
   function markDirty() {
     if (!canEdit.value) return;
-    if (config.saveType === "salesOut" && form.lines[0]?.sourceNoticeLineId) form.confirmedCustomerCode ??= form.partyCode;
+    if (config.saveType === "salesOut") syncNoticeCustomer(form.confirmedCustomerCode ?? form.partyCode);
     invalidateEntryPasteForEdit();
     markDocumentDirty();
   }
@@ -1465,6 +1469,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
+    if (config.saveType === "salesOut") syncNoticeCustomer(form.confirmedCustomerCode);
     if (!form.lines.length && !config.sourceLockedLines && config.initialForm.lines.length > 0) form.lines.push(blankLine());
     markDocumentDirty();
   }
@@ -1744,15 +1749,17 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ? config.partyOptions?.()[0] ?? option
       : option;
     const defaultCurrency = selectedOption.defaultCurrencyCode ?? "CNY";
-    if (config.saveType === "salesOut" && form.confirmedCustomerCode !== selectedOption.code) {
-      form.lines = [];
-      form.sourceOrderNo = "";
-      form.partyId = undefined;
+    if (config.saveType === "salesOut") {
+      if (form.confirmedCustomerCode !== selectedOption.code) {
+        form.lines = [];
+        form.sourceOrderNo = "";
+        form.partyId = undefined;
+      }
+      syncNoticeCustomer(selectedOption.code);
     }
     const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
     if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
     form.partyCode = selectedOption.code;
-    if (config.saveType === "salesOut") form.confirmedCustomerCode = selectedOption.code;
     form.partyName = selectedOption.name;
     activeSelector.value = "";
     markDirty();

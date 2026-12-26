@@ -1261,14 +1261,19 @@ test("采购未知结果保留至确定拒绝，新建、切单、推单、切�
 });
 
 test("出库草稿手输后重选同客户保留来源，切换客户同步清空通知和急发短发决定", () => {
+  const salesOut = read("modules/sales/sales-out/useSalesOutDocument.ts");
   const form = {billNo:"OUT",tradeType:"salesOut",partyCode:"",lines:[]};
-  const state = {form,config:{saveType:"salesOut",partyKind:"customer"},canEdit:ref(true),
+  const state = {form,config:{saveType:"salesOut",partyKind:"customer",sourceLockedLines:true},canEdit:ref(true),
+    document:{markDirty:()=>state.markDirty()},message:ref(""),isFixedStockCountSource:ref(false),invalidateLineTargets:noop,
     props:{form,partyType:"customer"},partySelectorId:ref("party"),canEditDocumentHead:()=>true,
     emit:(event,...args)=>state[event](...args),searchMasterOptions:noop,
     activeSelector:ref(""),invalidateEntryPasteForEdit:noop,markDocumentDirty:noop,focusNextAfterSelector:noop};
   run([tradeDependencies,
+    section(salesOut,"function appendSourceSelectorLines(","function traceSourceDeliveryNotice("),
+    salesOut.slice(salesOut.indexOf("function stockHint(")),
+    section(shared,"function removeLine(","function handleLineDragStart("),
     section(read("components/DocumentForm.vue"),"function inputDocumentHeadLookup(","function keydownDocumentHeadLookup("),
-    section(shared,"function markDirty()","function invalidateEntryPasteForEdit()"),
+    section(shared,"function syncNoticeCustomer(","function invalidateEntryPasteForEdit()"),
     section(shared,"function handleMasterInput(","async function searchMasterOptions("),
     section(shared,"function selectPartyOption(","function masterOptionsForType(")
   ].join("\n"),state);
@@ -1277,6 +1282,7 @@ test("出库草稿手输后重选同客户保留来源，切换客户同步清�
   form.sourceOrderNo = "OLD";
   const line = {sourceDeliveryNoticeNo:"N",sourceNoticeLineId:"L",urgentDirectShip:true,shortResolution:"SHORT_RELEASE_TO_ORDER"};
   form.lines = [{...line}];
+  state.markDirty();
   selectA();
   assert.deepEqual(form.lines,[line]);
   state.inputDocumentHeadLookup({name:"partyCode"},"A");
@@ -1291,4 +1297,33 @@ test("出库草稿手输后重选同客户保留来源，切换客户同步清�
   assert.equal(form.lines.length,0);
   assert.equal(form.sourceOrderNo,"");
   assert.equal(form.partyId,"2");
+
+  const append = code => assert.equal(state.appendSourceSelectorLines([{
+    customerCode:code, currency:"CNY", billNo:"N-"+code, noticeLineId:"L-"+code, remainingQty:1
+  }]),true);
+  for (const removeLast of [false,true]) {
+    selectA();
+    if (removeLast) {
+      append("A");
+      assert.equal(form.confirmedCustomerCode,"A");
+      state.removeLine(0);
+    }
+    assert.equal(form.lines.length,0);
+    assert.equal(form.confirmedCustomerCode,undefined);
+    state.inputDocumentHeadLookup({name:"partyCode"},"B");
+    append("B");
+    assert.equal(form.confirmedCustomerCode,"B");
+    state.selectPartyOption({code:"B",id:"2"},"party");
+    assert.equal(form.lines.length,1);
+    assert.equal(form.lines[0].sourceNoticeLineId,"L-B");
+    selectA();
+    assert.equal(form.lines.length,0);
+    assert.equal(form.confirmedCustomerCode,undefined);
+  }
+  form.lines = [{}, {...line}];
+  state.markDirty();
+  assert.equal(form.confirmedCustomerCode,"A");
+  state.removeLine(1);
+  assert.equal(form.lines.length,1);
+  assert.equal(form.confirmedCustomerCode,undefined);
 });
