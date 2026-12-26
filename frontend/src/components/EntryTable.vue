@@ -30,6 +30,7 @@
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
     </template>
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
+      <span v-if="column.key==='productName' && urgentLine(line.lineNo??lineIndex+1)" class="urgent-flag">{{urgentLine(line.lineNo??lineIndex+1)}}</span>
             <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
             <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
               <input v-if="isDraft && !sourceLockedLines && !priceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
@@ -477,6 +478,9 @@
 </template>
 
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey,flag} from "../modules/collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import {onDocumentMutated} from "../modules/workspace/workspaceEvents";
 import { fetchListRows } from "../services/listApi";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
@@ -1333,4 +1337,5 @@ function handleLineDateKeydown(event: KeyboardEvent, line: EntryLine, lineIndex:
   handleLineCellKeydown(event, lineIndex);
 }
 
+function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>item.lineNo===no));}
 </script>

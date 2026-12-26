@@ -21,15 +21,18 @@
           :class="{ 'command-critical': critical.has(action.key) }"
           :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
-        <div v-if="compactActions && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /></div>
+        <div v-if="compactActions && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration"><button v-if="co?.doc.value" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></slot></div>
       </div>
     </div>
-    <div v-if="documentMode && !(compactActions && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /></div>
+    <div v-if="documentMode && !(compactActions && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration"><button v-if="co?.doc.value" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></slot></div>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey} from "../modules/collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import { Comment, Fragment, Text, isVNode, useSlots, computed, ref, watch, onBeforeUnmount } from "vue";
 import AppButton from "./ui/AppButton.vue";
 import type { ActionBarItem } from "./actions/actionRegistry";
@@ -59,7 +62,7 @@ function visible(node:unknown):boolean {
   if (node.type===Fragment) return Array.isArray(node.children) && node.children.some(visible);
   return node.type!==Text || !!String(node.children ?? "").trim();
 }
-function hasCollaboration() { return !!slots.collaboration?.().some(visible); }
+function hasCollaboration() { return !!(props.documentMode && co?.doc.value) || !!slots.collaboration?.().some(visible); }
 const narrow = props.documentMode ? window.matchMedia("(max-width: 1120px)") : null;
 const compactActions = ref(narrow?.matches);
 function resizeActions(e:MediaQueryListEvent) { compactActions.value = e.matches; }

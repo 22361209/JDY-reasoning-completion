@@ -100,6 +100,8 @@ class CollaborationTest extends HttpSecurityFixture {
         } finally {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=true WHERE id=?",user));
         }
+        platform.update("UPDATE sys_role SET code='MEMBER_1' WHERE builtin_kind='MEMBER'");
+        var legacy=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES ('MEMBER','历史组') RETURNING id",UUID.class);
         var rights=List.of("system.role_permission.manage");
         for(var code:List.of("ORG268","COPY268"))
             call(post(SYSTEM+"roles"),Map.of("code",code,"name",code,"permissionCodes",rights),201);
@@ -128,6 +130,12 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(call(get(SYSTEM+"managed-users?departmentId="+child+"&roleId="+group+"&enabled=true"),null,200)
             .get("users").toString()).contains(first.toString()).doesNotContain(second.toString());
         call(delete(GROUPS+"ORG268?expectedVersion=0"),null,409);
+        platform.update("UPDATE sys_user_role SET role_id=? WHERE user_id=?",legacy,first);
+        call(put(USERS+first),Map.of("displayName","历史成员","roleCode","MEMBER","departmentId",child),200);
+        assertThat(platform.queryForObject("SELECT role_id FROM sys_user_role WHERE user_id=?",UUID.class,first)).isEqualTo(legacy);
+        platform.update("UPDATE sys_user_role SET role_id=? WHERE user_id=?",group,first);
+        platform.update("DELETE FROM sys_role WHERE id=?",legacy);
+        platform.update("UPDATE sys_role SET code='MEMBER' WHERE builtin_kind='MEMBER'");
         var people=API+"recipients?departmentId="+child;
         assertThat(call(get(people+"&roleId="+group),null,200).toString()).contains(first.toString(),"ORG268","库房").doesNotContain(second.toString());
         assertThat(call(get(people+"&docType=purchaseOrder&intent=AUDIT"),null,200).toString()).contains(second.toString()).doesNotContain(first.toString());

@@ -1,10 +1,10 @@
 <template>
   <div ref="host" class="document-tab-host" :data-tab-id="tab.id" :data-entry-id="tab.entryId ?? tab.id" @focusin="remember">
-    <div v-if="tab.documentType" data-slot="collaboration-banner" :class="{filled:tab.collaborationContext?.summary}">
+    <div v-if="tab.documentType" data-slot="collaboration-banner" :class="{filled:co?.banner.value}">
       <slot name="collaboration-banner" :context="tab.collaborationContext">
-        <template v-if="tab.collaborationContext?.summary">
-          <span>{{ tab.collaborationContext.summary }}</span>
-          <button type="button" aria-label="关闭协同提示" @click="emit('dismiss')">×</button>
+        <template v-if="co?.banner.value">
+          <span>{{ co.banner.value }}</span><button type="button" @click="co.drawer.value=true">查看待办</button>
+          <button type="button" aria-label="关闭协同提示" @click="dismissBanner">×</button>
         </template>
       </slot>
     </div>
@@ -16,6 +16,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey} from "../collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import EntryTools from "../entry/EntryTools.vue";
 import { ref, onBeforeUnmount, onMounted, nextTick, provide, watch } from "vue";
 import { tabSessions, type WorkTab } from "../../stores/tabs";
@@ -65,6 +68,10 @@ onMounted(async()=>{
   if (offsets) scrollers().forEach((el,i)=>{ if(offsets[i]) el.scrollTo(offsets[i][0],offsets[i][1]); });
   scrollRestored=true;
 });
+function dismissBanner(){
+  if(co)co.dismissed.value=co.urgent.value?.id||"";
+  emit("dismiss");
+}
 </script>
 <style scoped>
 .warning {padding:10px;background:#fff0d6;color:#862e05;font-weight:600}

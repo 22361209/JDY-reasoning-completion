@@ -134,7 +134,7 @@
       <header class="global-bar">
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
-        <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
+        <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"><Bell :key="collab.scope.value" @jump="jumpCollab" /></div>
         <details ref="tenantMenu" class="tenant-switcher">
           <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
             <ShellIcon name="账套" :size="16" />
@@ -3800,6 +3800,28 @@ function markNumberingRuleSettingsDirty(dirty: boolean) {
   const numberingTab = tabs.tabs.value.find((tab) => tab.id === numberingRuleSettingsTabId);
   if (numberingTab) {
     numberingTab.dirty = dirty;
+  }
+}
+import Bell from "../modules/collaboration/Bell.vue";
+import {createCollaboration,collaborationKey,type Task as CollabTask} from "../modules/collaboration/collaboration";
+const collab=createCollaboration(type=>captureDocumentAccess(type)());
+provide(collaborationKey,collab);
+async function jumpCollab(task:CollabTask,line?:number) {
+  const {docType:type,docNo:billNo}=task;
+  if(!type||!billNo||!captureDocumentAccess(type)())return;
+  const key=collab.scope.value;
+  const special:Record<string,string>={productionPlan:"production-plan-list",productionTask:"production-task-form-list",
+    outsourcingWorkOrder:"outsourcing-work-order-list",outsourcingIn:"outsourcing-receipt-list"};
+  const collaborationContext={taskId:task.id,summary:task.summary+(line?" · 第"+line+"行":"")};
+  if(!special[type]) return openDocumentFromModule({type:type as OpenableDocumentType,billNo,sourceLineNo:line,collaborationContext});
+  await openCreateListRecord({listKey:special[type],row:{billNo}});
+  const t=tabs.activeTab.value;
+  if(key!==collab.scope.value||t.documentType!==type||t.billNo!==billNo)return;
+  t.collaborationContext=collaborationContext;
+  if(line){
+    t.sourceLineNo=line;
+    await nextTick();
+    document.querySelector('[data-testid="production-plan-entry-row"][data-line-no="'+line+'"]')?.scrollIntoView({block:"nearest"});
   }
 }
 </script>

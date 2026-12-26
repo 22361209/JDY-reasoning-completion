@@ -162,7 +162,7 @@ public class TaskService {
             WHERE ((?='sent' AND t.issuer_user_id=?) OR (?<>'sent' AND t.assignee_user_id=? AND t.task_type=?))
               AND t.status=coalesce(?,t.status) AND (?::text IS NULL OR t.doc_type=?)
               AND (?::uuid IS NULL OR t.doc_id=?)
-            """+permitted(s,args)+" ORDER BY t.created_at DESC,t.id LIMIT ? OFFSET ?";
+            """+permitted(s,args)+" ORDER BY (t.status='OPEN' AND t.intent IN ('READY','ARRIVAL')) DESC,t.created_at DESC,t.id LIMIT ? OFFSET ?";
         args.add(size);
         args.add(skip);
         return db.queryForList(sql,args.toArray()).stream().map(this::view).toList();

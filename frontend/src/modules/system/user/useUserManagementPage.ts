@@ -142,8 +142,10 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
       const d=draft.value;
       if(!d.accountSetCodes.includes(d.defaultAccountSetCode)) throw Error("请指定一个已授权的默认账套");
       if(d.accountSetCodes.some(code=>!availableGroups.value.some(g=>g.id===d.grants[code]))) throw Error("请为每个已勾账套选择权限用户组");
+      const identity=roles.value.find(g=>g.identityOnly && g.enabled);
+      if(!identity) throw Error("普通成员身份不可用，请刷新");
       const user={username:d.username,displayName:d.displayName,password:d.password,departmentId:d.departmentId,
-        enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN" && roles.value.some(g=>g.enabled && g.code===original.value?.roleCode)?original.value.roleCode:"MEMBER",
+        enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN" && roles.value.some(g=>g.enabled && g.code===original.value?.roleCode)?original.value.roleCode:identity.code,
         accountSetCodes:d.accountSetCodes,defaultAccountSetCode:d.defaultAccountSetCode,
         accountSetRoleIds:Object.fromEntries(d.accountSetCodes.map(code=>[code,d.grants[code]]))};
       const result=d.createEmployee || d.employee!==undefined

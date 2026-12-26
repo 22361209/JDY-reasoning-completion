@@ -316,8 +316,8 @@ export function useShellSession(handles: {
         if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
-      // These two POST projections carry a batch of product codes, never a document mutation.
-      const projection = method === "POST" && ["/api/master-data/tube-sheet-costing/lookup",
+      // Collaboration and costing requests never mutate the active document.
+      const projection = url.pathname.startsWith("/api/collaboration/") || url.pathname.endsWith("/watch") || method === "POST" && ["/api/master-data/tube-sheet-costing/lookup",
         "/api/master-data/tube-sheet-costing/benchmarks"].includes(url.pathname);
       const owner = privateApi && !projection && ["POST","PUT","DELETE"].includes(method) ? tabs.activeTab.value : undefined;
       const account=session.accountSetId.value;

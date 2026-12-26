@@ -962,7 +962,7 @@ public class UserManagementController {
     }
 
     private String platformIdentity(String code) {
-        if(code==null || "MEMBER".equals(code) || jdbcTemplate.queryForObject(
+        if(code==null || jdbcTemplate.queryForObject(
             "SELECT EXISTS(SELECT FROM sys_role WHERE code=? AND NOT enabled AND code<>'ADMIN')",Boolean.class,code))
             return jdbcTemplate.queryForObject("SELECT code FROM sys_role WHERE builtin_kind='MEMBER'",String.class);
         return required(code,"角色");

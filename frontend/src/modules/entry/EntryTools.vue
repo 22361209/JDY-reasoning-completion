@@ -7,7 +7,7 @@
     <LinePanel v-if="grid.grid && tab.documentType && !['bom','cashTransfer'].includes(tab.documentType)
         && !tab.loadingDetail && !tab.loadFailed && !tab.externalConflict && tabs.activeTab.value.id===tab.id"
       :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()">
-      <template #extra-sections="scope"><slot name="extra-sections" v-bind="scope" /></template>
+      <template #extra-sections="scope"><section v-if="co?.banner.value" class="co-card"><strong>单据协同</strong><p>{{co.banner.value}}</p><button @click="co.drawer.value=true" type="button">查看待办</button></section><slot name="extra-sections" v-bind="scope" /></template>
     </LinePanel>
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
@@ -30,6 +30,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey} from "../collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import {shallowRef} from "vue";
 import LinePanel from "../workspace/LinePanel.vue";
 import {computed,nextTick,onBeforeUnmount,onMounted,provide,ref,shallowReactive,watch} from "vue";

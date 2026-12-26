@@ -114,6 +114,7 @@
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column }">
+      <span v-if="column.key==='productName' && urgentLine(line.lineNo)" class="urgent-flag">{{urgentLine(line.lineNo)}}</span>
           <span v-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
             <input v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码"
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
@@ -193,6 +194,9 @@
 </template>
 
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey,flag} from "../collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import { pendingIssue } from "../workspace/lineHints";
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
@@ -1203,6 +1207,7 @@ useEntryGrid({rows:()=>lines,editable:()=>canEdit.value && !submitting.value && 
     items.forEach((item,i)=>lines[index+i].qty=String(item.qty));
     recalculate();
   }})});
+function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>item.lineNo===no));}
 </script>
 
 <style scoped>

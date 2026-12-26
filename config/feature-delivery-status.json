@@ -141,22 +141,22 @@
     },
     {
       "id": "F005",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
+      "state": "verified",
+      "level": "A2",
+      "exposure": "published",
+      "surface": "global",
       "catalogEntryIds": [],
-      "evidence": [],
-      "knownGaps": [
-        "S1 仅站内协同后端，前端入口与真屏验收待 S2。"
+      "evidence": [
+        "docs/验收报告/验收报告-事项220-S2.md"
       ],
+      "knownGaps": [],
       "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "verified",
+        "automation": "verified",
+        "browser": "unverified"
       }
     },
     {

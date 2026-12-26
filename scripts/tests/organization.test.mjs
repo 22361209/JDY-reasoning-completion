@@ -36,10 +36,25 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   assert.match(page,/draft.id && directory.platformAdmin/);
   assert.match(page,/chooseRequest\(p.userId\)/);
   const actions=source("modules/system/user/useUserManagementPage.ts");
+  assert.match(actions,/original.value.roleCode:identity.code/);
+  assert.match(actions,/find\(g=>g.identityOnly && g.enabled\)/);
   assert.match(actions,/if\(result.selfRenamed\) return signOut\(result.username\)/);
   assert.match(actions,/if\(!force && !mayLeave\(\)\) return/);
   assert.match(actions,/roles.value=latest.roles;[\s\S]*availableGroups.value.some[\s\S]*batch.value="";[\s\S]*draft.value.grants/);
   assert.equal(page.match(/g in availableGroups/g).length,2);
   assert.match(actions,/userId:target,status:"REJECTED"/);
   assert.match(source("modules/shell/useShellSession.ts"),/accountChanged[\s\S]*clearLocalSession[\s\S]*setUsername\(username\)/);
+});
+
+test("协同只按账套接收刷新信号，审核任务跟随审核，聚合需求逐行选择",()=>{
+  const co=source("modules/collaboration/collaboration.ts"),bell=source("modules/collaboration/Bell.vue");
+  assert.match(co,/"X-Account-Set-Id":id,Accept:"text\/event-stream"/);
+  assert.match(co,/controller.abort\(\);account=""/);
+  assert.match(co,/signal.throwIfAborted/);
+  assert.match(co,/data.length===1 &&/);
+  assert.ok(!co.includes("purchaseRequisition"));
+  assert.ok(bell.includes(`v-if="t.intent!=='AUDIT'"`));
+  assert.match(bell,/requestId:key/);
+  assert.match(bell,/q.set\("roleId"/);
+  assert.match(bell,/q.set\("departmentId"/);
 });

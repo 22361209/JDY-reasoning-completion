@@ -41,6 +41,12 @@
         <template v-if="canSales">{{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
         {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}</template>
       </span>
+      <template v-else-if="column.key === 'priority' && watchLines(line.lineNo??rowIndex+1).length">
+        {{line.priority}}
+        <button v-for="item in watchLines(line.lineNo??rowIndex+1)" :key="item.planLineId"
+          class="watch-chip" data-testid="watch-line" type="button" :aria-pressed="item.watching"
+          :disabled="co?.pending.value" @click.stop="co?.toggle(item)">{{stateName(item)}}</button>
+      </template>
       <input v-else-if="column.key === 'priority'" v-model.number="line.priority" type="number" step="1"
         :disabled="!isDraft" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'productCode'" class="master-selector in-cell">
@@ -138,6 +144,9 @@
 </template>
 
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey,stateName} from "../modules/collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import { computed } from "vue";
 import type { MasterOption } from "./entry-table/types";
 import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
@@ -244,7 +253,8 @@ function planRowKey(line: ProductionPlanEntryLine) {
 function planRowAttrs(_line: ProductionPlanEntryLine, index: number) {
   return {
     "data-testid": "production-plan-entry-row",
-    "data-line-no": index + 1
+    "data-line-no": _line.lineNo??index + 1,
+    "data-ready-focus": co?.focused.value===(_line.lineNo??index+1)
   };
 }
 
@@ -277,6 +287,9 @@ function planEntryColumnValue(line: ProductionPlanEntryLine, { key }: TableCoreC
     generatePurchaseRequisition: line.generatePurchaseRequisition ? "是" : "否"
   };
   return values[key] ?? "";
+}
+function watchLines(no:number){
+  return !props.isDraft && co?.canWatch.value ? co.lines.value.filter(l=>l.lineNo===no && (l.eligible||l.watching)):[];
 }
 </script>
 

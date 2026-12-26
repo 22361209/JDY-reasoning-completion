@@ -262,6 +262,9 @@
             </TableCoreHeaderCell>
           </template>
           <template #cell="{ row, column }">
+            <span v-if="column.key==='billNo' && flag(priorities[priorityId(row)])" class="urgent-flag">{{flag(priorities[priorityId(row)])}}</span>
+            <button v-if="isKitAnalysisList && kitAnalysisMode==='PLAN' && column.key==='planNo' && co?.canWatch.value"
+              type="button" class="watch-chip" :disabled="co.pending.value" @click.stop="co.group(String(row.id))">急产盯料</button>
             <button v-if="column.key === '__fitment'" type="button" @click.stop="emit('openFitment',row)">
               {{ [row.vehicleSummary,row.oeSummary].filter(Boolean).join(' · ') || '查看适配' }}
             </button>
@@ -532,6 +535,9 @@
 </template>
 
 <script setup lang="ts">
+import {inject as injectCo} from "vue";
+import {collaborationKey,flag,type Priority} from "../modules/collaboration/collaboration";
+const co=injectCo(collaborationKey,null);
 import { readPreference } from "../app/storageMigration";
 import {failedBills} from "../modules/workspace/assist";
 import ReviewDrawer from "../modules/workspace/ReviewDrawer.vue";
@@ -839,6 +845,25 @@ const displayedRows = computed(() => {
     filters.every(([field, filter]) => matchesColumnFilter(String(cellValue(row, listColumnByKey(field))), filter))
   ) : rows.value;
 });
+const priorities=ref<Record<string,Priority>>({});
+const priorityId=(row:Record<string,unknown>)=>String(row.documentId??row.billId??row.orderId??row.id);
+const priorityLists:Record<string,string>={
+  "purchase-order-form-list":"purchase-order","purchase-order-list":"purchase-order",
+  "purchase-in-list":"purchase-in","purchase-in-form-list":"purchase-in",
+  "outsourcing-work-order-list":"outsourcing-work-order","outsourcing-receipt-list":"outsourcing-receipt"
+};
+if(co)watch([displayedRows,()=>props.listKey,co.revision,co.scope],async([page,list],_,cleanup)=>{
+  priorities.value={};
+  const type=priorityLists[list];
+  if(!type)return;
+  const ids=[...new Set(page.map(priorityId).filter(id=>/^[0-9a-f-]{36}$/i.test(id)))];
+  let stale=false;
+  cleanup(()=>{stale=true;});
+  for(let i=0;!stale && i<ids.length;i+=100){
+    const results=await co.request<Priority[]>("collaboration/priority",{type,ids:ids.slice(i,i+100)}).catch(()=>[]);
+    if(!stale)for(const p of results)priorities.value[p.id]=p;
+  }
+},{immediate:true});
 const {
   selectedRows,
   allDisplayedRowsSelected,

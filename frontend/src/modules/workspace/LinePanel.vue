@@ -7,6 +7,7 @@
         <p v-for="o in offers" :key="o.mappingId" :class="{'over-cost':high(o.difference)}">{{o.partnerName}} · 超标率 {{o.percent}}%</p>
       </section>
       <p v-if="note && !(benchmark?.quote.includedPrice && note==='暂无可显示的记录')" role="status">{{note}}</p>
+      <slot name="extra-sections" v-bind="scope" />
       <section v-for="key in builtins" :key="key" :data-testid="'line-'+key">
         <h4>{{titles[key]}}</h4>
         <template v-if="key==='stocks'">
@@ -26,7 +27,6 @@
         <p v-if="!context[key]?.length">暂无记录</p>
       </section>
       <component v-for="section in props.sections" :key="section.key" :is="section.component" v-bind="scope" />
-      <slot name="extra-sections" v-bind="scope" />
     </template>
   </aside>
 </template>
