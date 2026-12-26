@@ -48,7 +48,7 @@ function leave(event: FocusEvent) {
 
 withDefaults(defineProps<{
   menuLabel?: string;
-  variant?: "default" | "primary" | "danger";
+  variant?: "default" | "primary" | "danger" | "create" | "source";
   size?: "compact" | "regular";
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
@@ -96,6 +96,16 @@ withDefaults(defineProps<{
   color: var(--erp-color-surface);
 }
 
+.app-button--create:enabled {
+  background: var(--uc-create);
+  border-color: var(--uc-create);
+  color: var(--uc-create-text);
+}
+.app-button--source:enabled {
+  background: var(--uc-source);
+  border-color: #3881ca;
+  color: #084f9e;
+}
 .app-button--danger {
   border-color: var(--erp-color-danger);
   background: var(--erp-color-danger);

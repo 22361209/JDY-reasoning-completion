@@ -116,7 +116,7 @@ const l=computed(()=>props.layout),p=computed(()=>l.value.page),s=computed(()=>l
 const space=computed(()=>widths(l.value));
 const names={company:"公司抬头",title:"单据标题",header:"表头信息",tableHead:"明细表头",tableBody:"明细正文",summary:"合计栏",footer:"页脚",signature:"签章"};
 const margins={topMm:"上",rightMm:"右",bottomMm:"下",leftMm:"左"};
-const sums={showTotalQty:"总数量",showTotalAmount:"合计金额",showPageSubtotal:"本页小计",showAmountUpper:"人民币大写"};
+const sums={showTotalQty:"总合计 (sum) · 数量",showTotalAmount:"总合计 (sum) · 金额",showPageSubtotal:"每页小计 (pageSum)",showAmountUpper:"人民币大写"};
 function setMode(value:string) {
   const {size,widthMm,heightMm,margins,offset,preset,qrCode,orientation}=p.value;
   const common={size,widthMm,heightMm,margins,offset,preset,qrCode,orientation};

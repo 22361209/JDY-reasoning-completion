@@ -7,7 +7,7 @@
       <label>适用角色 <select v-model="role" :disabled="busy"><option value="*">全部角色</option><option value="">通用</option>
         <option v-for="r in roles" :key="r">{{ r }}</option>
       </select></label>
-      <button class="primary-action" :disabled="busy || !builtin" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
+      <button class="uc-btn" data-kind="create" :disabled="busy || !builtin" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
       <span>共 {{ rows.length }} 个模板</span>
     </div>
     <form v-if="target" class="pt-bar pt-name" @submit.prevent="submit">

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount,watch,computed, ref } from "vue";
 import {modalLayer, restoreFocus} from "../../workspace/overlayStack";
+import PermissionMatrixTable from "../../../shared/ui-constitution/PermissionMatrixTable.vue";
 import type { Group } from "../user/useUserManagementPage";
 import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
-import { cycleRoleFocus, missingReads, moduleSelection } from "./usePermissionMatrixPage";
+import { cycleRoleFocus, missingReads } from "./usePermissionMatrixPage";
 const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<void>}>();
 const controller=new AbortController();
 const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
@@ -12,14 +13,8 @@ const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:fal
 const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
 const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
 const original=computed(()=>props.roles.find(g=>g.id===group.value.id));
-const modules=computed(()=>{
-  const sections=new Map<string,PermissionCatalogItem[]>();
-  for(const p of props.permissions) {
-    if(!sections.has(p.moduleName)) sections.set(p.moduleName,[]);
-    sections.get(p.moduleName)!.push(p);
-  }
-  return [...sections];
-});
+// Preserve the server-issued role editor catalog; never manufacture actions from object names.
+const assignable = computed(() => group.value.identityOnly || busy.value ? [] : props.permissions.map(p => p.permissionCode));
 const missing=computed(()=>missingReads(props.permissions,group.value.permissionCodes));
 const dialog=ref<HTMLElement>();
 function closeMembers(){if(!busy.value)members.value=undefined;}
@@ -152,7 +147,7 @@ function confirmRoleModal() {
 <template>
   <div class="layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button @click="open('新建用户组')">新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
+      <div class="row"><button class="uc-btn" data-kind="create" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span>{{g.name}} <small>{{g.code}}</small></span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
@@ -172,15 +167,8 @@ function confirmRoleModal() {
           <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
-        <section v-for="[title,items] in modules" :key="title">
-          <div class="row"><b>{{title}}</b>
-            <button v-for="mode in (['all','read','none'] as const)" :key="mode" :disabled="group.identityOnly"
-              @click="group.permissionCodes=moduleSelection(group.permissionCodes,items,mode)">{{ {all:'全选',read:'只读',none:'清空'}[mode] }}</button>
-          </div>
-          <div class="checks"><label v-for="p in items" :key="p.permissionCode">
-            <input type="checkbox" :disabled="group.identityOnly" v-model="group.permissionCodes" :value="p.permissionCode">{{p.permissionName}}
-          </label></div>
-        </section>
+        <PermissionMatrixTable v-model="group.permissionCodes" :catalog="permissions"
+          :assignable="assignable" :disabled="busy || group.identityOnly" />
       </fieldset>
     </main>
     <div v-if="action" class="modal-mask group-mask" @click.self="closeAction">

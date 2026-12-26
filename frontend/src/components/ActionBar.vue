@@ -1,5 +1,5 @@
 <template>
-  <div ref="bar" class="action-bar" :class="barClass">
+  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null }]">
     <template v-for="action in mainActions" :key="action.key">
       <AppButton
         :variant="action.variant"
@@ -9,7 +9,8 @@
         :data-action="action.key" :data-testid="action.testId"
         @click="emit('action', action.key)"
       >
-        {{ action.label }}
+        <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true">{{ icons.get(action.key) ?? "◇" }}</span>
+        {{ action.key === "create" && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
       </AppButton>
       <slot v-if="action.key === 'audit'" name="joint" />
     </template>
@@ -39,6 +40,7 @@ import { normalizeActions } from "./actions/actionRegistry";
 const props = withDefaults(defineProps<{
   actions: ActionBarItem[];
   barClass?: string;
+  selectedCount?: number;
   documentMode?: boolean;
   overflowKeys?: string[];
   moreTestId?: string;
@@ -78,8 +80,12 @@ onBeforeUnmount(() => observer?.disconnect());
 const menu = ref<HTMLElement>();
 const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
+const icons = new Map([
+  ["refresh","↻"], ["audit","✓"], ["batchAudit","✓"], ["batchReverse","↶"], ["reverse","↶"],
+  ["delete","−"], ["batchDelete","−"], ["pushDown","↓"], ["export","⇩"], ["print","⎙"], ["edit","✎"]
+]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
-const fixedOrder = ["create", "save", "audit", "pushDown"];
+const fixedOrder = ["save", "create", "sourceSelect", "audit", "pushDown"];
 const overflow = computed(() => {
   const keys = new Set(props.overflowKeys ?? (props.documentMode
   ? ["reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
@@ -95,11 +101,8 @@ const normalizedActions = computed(() => normalizeActions(props.actions));
 const mainActions = computed(() => {
   const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
   if (!props.documentMode) return actions;
-  const primary = ["save", "audit", "pushDown", "edit"].find(key => actions.some(a => a.key === key && a.enabled));
   const rank = (key: string) => fixedOrder.includes(key) ? fixedOrder.indexOf(key) : fixedOrder.length;
-  return actions.map(action => ({
-    ...action, variant: action.key === primary ? "primary" as const : "default" as const
-  })).sort((a, b) => rank(a.key) - rank(b.key));
+  return actions.sort((a, b) => rank(a.key) - rank(b.key));
 });
 const moreActions = computed(() => normalizedActions.value.filter(action => overflow.value.has(action.key))
   .sort((a, b) => Number(critical.has(a.key)) - Number(critical.has(b.key))));

@@ -1,4 +1,5 @@
-import { tradeAmounts, money } from "../../app/tradeMath";
+import { formatQty } from "../../modules/shell/formatters";
+import { tradeAmounts, money, sumExact } from "../../app/tradeMath";
 import type { EntryLine, MasterOption } from "./types";
 
 export function entryLineAmount(line: EntryLine, preview = true) {
@@ -53,7 +54,10 @@ export function entryLineExecutedQty(line: EntryLine) {
 }
 
 export function entryLineRemainingQty(line: EntryLine) {
-  return formatEntryQty(line.remainingQty ?? Math.max(0, Number(line.qty || 0) - Number(line.executedQty || 0)));
+  if (line.remainingQty != null) return formatEntryQty(line.remainingQty);
+  const executed = String(line.executedQty || 0);
+  const remaining = sumExact([line.qty, executed.startsWith("-") ? executed.slice(1) : "-" + executed], 6);
+  return formatEntryQty(remaining.startsWith("-") ? "0" : remaining);
 }
 
 export function entrySourceLineNo(line: EntryLine) {
@@ -65,11 +69,7 @@ export function entryLineNo(line: EntryLine, index: number) {
 }
 
 export function formatEntryQty(value: number | string | undefined) {
-  const qty = Number(value ?? 0);
-  if (!Number.isFinite(qty)) {
-    return "0";
-  }
-  return Number.isInteger(qty) ? String(qty) : qty.toFixed(2);
+  return formatQty(value);
 }
 
 export function formatEntryPrice(value: number | string | undefined) {
@@ -77,14 +77,7 @@ export function formatEntryPrice(value: number | string | undefined) {
 }
 
 export function formatOptionalWeight(value: number | string | undefined) {
-  if (value === undefined || value === null || String(value).trim() === "") {
-    return "";
-  }
-  const weight = Number(value);
-  if (!Number.isFinite(weight)) {
-    return "";
-  }
-  return weight.toFixed(2);
+  return formatQty(value);
 }
 
 export function entryProductInfo(line: EntryLine, selectorOptions: MasterOption[]) {

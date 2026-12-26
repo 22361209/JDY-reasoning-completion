@@ -260,18 +260,18 @@ void load(1);
 <template>
   <section class="partner-page">
     <nav :inert="adjusting || !!mode || saving">
-      <button :class="{primary:!compare}" @click="compare=false">按{{ owner }}维护</button>
-      <button :class="{primary:compare}" @click="compare=true">按物料比价</button>
+      <button :aria-pressed="!compare" @click="compare=false">按{{ owner }}维护</button>
+      <button :aria-pressed="compare" @click="compare=true">按物料比价</button>
     </nav>
     <PartnerPriceCompareTab v-if="compare" :side="side" :account="account" />
     <div v-else class="maintenance" :inert="adjusting || !!mode || saving">
     <aside>
       <input v-model="search" :placeholder="'搜索'+owner" @input="findOwners">
-      <button :class="{primary:!filter}" @click="choose('')">全部往来方</button>
+      <button :aria-pressed="!filter" @click="choose('')">全部往来方</button>
       <p v-if="sidebarLoading" role="status">加载中…</p>
       <p v-else-if="sidebarError" role="alert">{{ sidebarError }}</p>
       <p v-else-if="!owners.length">暂无往来方</p>
-      <button v-for="o in owners" :key="o.id" :class="{primary:filter===o.id}" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
+      <button v-for="o in owners" :key="o.id" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
     </aside>
     <div style="min-width:0">
     <header>
@@ -281,8 +281,8 @@ void load(1);
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
       <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
-      <button :disabled="saving" @click="load(1)">查询</button>
-      <button v-if="manage" class="primary" :disabled="saving" @click="create">新建对照</button>
+      <button class="primary" :disabled="saving" @click="load(1)">查询</button>
+      <button v-if="manage" class="create" :disabled="saving" @click="create">+ 新建对照</button>
       <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
@@ -374,7 +374,13 @@ header strong { margin-right:18px }
 button,input,select { font:inherit; padding:6px 10px; background:white; color:inherit; border:1px solid #d1dbe6; border-radius:4px; max-width:100% }
 button { cursor:pointer; color:#1569b4 }
 .primary { background:#166cbe; color:white; border-color:#166cbe }
-button:disabled { opacity:.48; cursor:default }
+nav button { border: 0; border-radius: 0; background: transparent; }
+nav button[aria-pressed=true] { box-shadow: inset 0 -2px var(--uc-primary); color: #084f9e; }
+aside button[aria-pressed=true] { color: #084f9e; background: var(--uc-selected); border-color: transparent; }
+button.create { background:var(--uc-create); color:var(--uc-create-text); border-color:var(--uc-create); }
+button:disabled { background:#eff2f6; color:var(--uc-muted); cursor:default }
+.grid :is(td,th) { font-size:var(--uc-font); height:var(--uc-row); padding:0 7px; border-right:1px solid var(--uc-border); }
+.grid tbody tr:is(:hover,:focus-within,:has(input:checked)) { background:var(--uc-selected); }
 .grid { overflow:auto }
 table { white-space:nowrap; width:100%; border-collapse:collapse; text-align:left }
 td,th,article { padding:12px 8px; border-bottom:1px solid #e3eaf0; overflow-wrap:anywhere }

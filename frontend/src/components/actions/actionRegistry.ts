@@ -1,4 +1,10 @@
-export type ActionVariant = "default" | "primary" | "danger";
+export type ActionVariant = "default" | "primary" | "danger" | "create" | "source";
+
+export function actionVariant(key: string): ActionVariant {
+  if (key === "create") return "create";
+  if (key === "sourceSelect") return "source";
+  return ["save", "query", "confirm", "submit"].includes(key) ? "primary" : "default";
+}
 
 export interface RegisteredAction {
   key: string;
@@ -15,9 +21,9 @@ export interface ActionBarItem extends RegisteredAction {
 }
 
 const registeredActions: Record<string, RegisteredAction> = {
-  create: { key: "create", label: "新增", order: 10, variant: "primary", testId: "new-document" },
+  create: { key: "create", label: "+ 新增", order: 10, variant: "create", testId: "new-document" },
   edit: { key: "edit", label: "编辑", order: 15, testId: "edit-document" },
-  save: { key: "save", label: "保存", order: 20, testId: "save-document" },
+  save: { key: "save", label: "保存", order: 5, variant: "primary", testId: "save-document" },
   refresh: { key: "refresh", label: "刷新", order: 25, testId: "refresh-document" },
   audit: { key: "audit", label: "审核", order: 30, testId: "audit-document" },
   reverse: { key: "reverse", label: "反审核", order: 40, testId: "reverse-document" },
@@ -26,8 +32,8 @@ const registeredActions: Record<string, RegisteredAction> = {
   unclose: { key: "unclose", label: "反关闭", order: 70, testId: "unclose-document" },
   freeze: { key: "freeze", label: "冻结", order: 80, testId: "freeze-document" },
   unfreeze: { key: "unfreeze", label: "解冻", order: 90, testId: "unfreeze-document" },
-  void: { key: "void", label: "作废", order: 100, variant: "danger", testId: "void-document" },
-  sourceSelect: { key: "sourceSelect", label: "选源单", order: 110, testId: "select-source-document" },
+  void: { key: "void", label: "作废", order: 100, variant: "default", testId: "void-document" },
+  sourceSelect: { key: "sourceSelect", label: "选源单", order: 12, variant: "source", testId: "select-source-document" },
   pushDown: { key: "pushDown", label: "下推", order: 120, testId: "push-down-document" },
   extra: { key: "extra", label: "执行", order: 130, testId: "extra-document-action" },
   delete: { key: "delete", label: "删除", order: 140, testId: "delete-document" },
@@ -59,7 +65,7 @@ export function defineAction(key: string, overrides: Partial<ActionBarItem> = {}
     key: actionKey,
     label: overrides.label ?? base.label,
     order: overrides.order ?? base.order,
-    variant: overrides.variant ?? base.variant ?? "default",
+    variant: actionVariant(actionKey),
     testId: overrides.testId ?? base.testId
   };
 }
@@ -70,7 +76,7 @@ export function normalizeActions(actions: ActionBarItem[]): ActionBarItem[] {
     .map((action) => ({
       ...action,
       enabled: action.enabled !== false,
-      variant: action.variant ?? "default"
+      variant: actionVariant(action.key)
     }))
     .sort((left, right) => left.order - right.order);
 }

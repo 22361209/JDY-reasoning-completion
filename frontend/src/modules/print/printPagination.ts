@@ -97,7 +97,7 @@ function wrap(text: string, mm: number, font = 2.6) {
   });
 }
 
-export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWidths=false) {
+export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWidths=false, maxRows=0) {
   const error = validateDraftLayoutLocally(layout);
   if (error && !(allowUnbalancedWidths && error===widthWarning)) throw new Error(error);
   const validRow = (row:unknown) => row && typeof row==="object" && !Array.isArray(row)
@@ -154,6 +154,7 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   }
   let page = next();
   data.lines.forEach((line,index) => {
+    if (maxRows > 0 && page.rows.length >= maxRows) page = next();
     const parts = cells(line);
     const size = Math.max(...parts.map(cell => cell.length));
     const reserve = index===data.lines.length-1 ? endHeight : 0;

@@ -1,6 +1,9 @@
 <template>
   <div class="pt-designer">
     <div class="pt-sidebar">
+      <div v-if="form.isBuiltin" class="pt-bar">预置模板只读
+        <button type="button" :disabled="busy" @click="emit('copy')">复制为可编辑副本</button>
+      </div>
       <details open><summary>模板信息</summary><slot name="metadata" /></details>
     <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
@@ -43,7 +46,8 @@
       </details>
       <details>
         <summary>汇总、签章与页脚</summary>
-        <label><input type="checkbox" v-model="layout.summary.visible" />显示汇总</label>
+        <label><input type="checkbox" v-model="layout.summary.visible" />总合计 (sum)</label>
+        <small>每页小计 (pageSum) 请复制后升级为 V2 毫米版式设置。</small>
         <div v-for="f in layout.summary.fields" :key="f.key" class="pt-row">
           <input type="checkbox" v-model="f.visible" /><input v-model="f.label" maxlength="40" />
         </div>
@@ -109,7 +113,7 @@ import "./printControls.css";
 
 const session = useSessionStore();
 const props = defineProps<{form:PrintTemplateConfig; capability?:PrintCapability; busy:boolean; dirty:boolean; canRead:boolean; trade:boolean}>();
-const emit = defineEmits<{edit:[]}>();
+const emit = defineEmits<{edit:[];copy:[]}>();
 const editable = () => !props.busy && !props.form.isBuiltin && !!props.form.editLayout;
 function guardEdit(event:Event) {
   if (!editable() && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||

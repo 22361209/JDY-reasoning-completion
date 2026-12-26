@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
+import { normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
 import { runInNewContext } from "node:vm";
 
 const read = file => readFileSync(new URL("../../frontend/src/" + file, import.meta.url), "utf8");
@@ -31,17 +32,17 @@ test("H2 copy targets the row, settings and tools do not depend on cell focus", 
 
 test("H3 gear stays outside the horizontal scrollport, tool height follows wrapping", () => {
   const frame = component("table/TableCoreFrame");
-  assert.match(frame,/grid-tools' : 'header-dock'[\s\S]*gear-anchor[\s\S]*<slot \/>/);
-  assert.doesNotMatch(styles,/gear-anchor\)[^{]*\{ padding-right: 34px/);
-  assert.match(styles,/\.header-dock \{ position:absolute/);
+  assert.match(frame,/class="grid-tools"[\s\S]*table-viewport[\s\S]*<slot \/>[\s\S]*gear-anchor/);
+  assert.match(styles,/\.table-viewport\.with-settings \{ grid-template-columns: minmax\(0, 1fr\) 34px/);
+  assert.doesNotMatch(styles,/\.header-dock|\.gear-anchor\s*\{[^}]*position:\s*absolute/);
   assert.match(styles,/var\(--tools-height/);
 });
 
-test("H4 action availability only changes recommendation, danger stays last", () => {
+test("H4 action availability does not change color semantics, danger stays last", () => {
   const bar = component("ActionBar");
   const state = {
     props:{documentMode:true,actions:[]}, compactActions:{value:false},
-    normalizeActions: actions => actions, computed: fn => ({get value(){return fn();}})
+    normalizeActions, computed: fn => ({get value(){return fn();}})
   };
   runInNewContext(stripTypeScriptTypes(bar.slice(bar.indexOf("const critical ="),bar.indexOf("function closeMenu(")) +
     "globalThis.layout=()=>[mainActions.value,moreActions.value]"),state);
@@ -50,8 +51,8 @@ test("H4 action availability only changes recommendation, danger stays last", ()
     for (const compact of [false,true]) {
       state.compactActions.value=compact;
       const [main,more]=state.layout();
-      assert.deepEqual(main.map(a=>a.key),["create","save","audit","pushDown",...(compact?[]:["sourceSelect"])]);
-      assert.equal(main.find(a=>a.variant==="primary").key,key);
+      assert.deepEqual(main.map(a=>a.key),["save","create","sourceSelect","audit","pushDown"]);
+      assert.deepEqual(main.map(a=>a.variant),["primary","create","source","default","default"]);
       assert.equal(more.at(-1).key,"delete");
     }
   }

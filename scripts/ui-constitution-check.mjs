@@ -24,7 +24,7 @@ export function checkConstitution(path, source, changedLines) {
       }
     }
   }
-  if (!/(?:^|\/)components\/table\/TableCore\.vue$/.test(path)) {
+  if (!/^(?:frontend\/src\/)?components\/table\/TableCore\.vue$/.test(path)) {
     for (const m of clean.matchAll(/<table(?=[\s/>])/gi)) report('native-table', m)
   }
   for (const m of clean.matchAll(/<(?:app-?button|button)\b(?:[^>"']|"[^"]*"|'[^']*')*?(?:\/>|>[\s\S]*?<\/(?:app-?button|button)>)/gi)) {

@@ -554,6 +554,11 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.equal(first[0].end,false);
   const full={...blank,lines:Array(Math.floor(first[0].remaining/6)).fill({qty:"1"})};
   assert.equal(paginate(edge,full).pages.length,1);
+  const capped=paginate(edge,full,false,3).pages;
+  assert.equal(capped.length, Math.ceil(full.lines.length/3));
+  assert.ok(capped.every(page=>page.rows.length<=3));
+  assert.equal(capped.flatMap(page=>page.rows).length,full.lines.length);
+  assert.equal(paginate(edge,full).pages.length,1, "临时打印行数不得改写原版式");
   edge.signatures.visible=true;
   const tail=paginate(edge,full).pages;
   assert.equal(tail.length,2);

@@ -126,6 +126,7 @@ test('incremental static guard catches regressions and honors multiline changes'
     'secure-context-api','secure-context-api','secure-context-api'])
   assert.deepEqual(checkConstitution('Page.vue', fixture, [3]).map(x => x.rule), ['primary-output'])
   assert.deepEqual(checkConstitution('frontend/src/components/table/TableCore.vue', '<table>'), [])
+  assert.equal(checkConstitution('other/components/table/TableCore.vue', '<table>')[0].rule, 'native-table')
   assert.deepEqual(checkConstitution('Page.vue', '<!-- <table> --><TableCore/><button class="primary">查询</button>'), [])
   assert.equal(checkConstitution('Page.vue', '<button style="position:fixed">⚙</button>')[0].rule, 'floating-gear')
 })
@@ -204,4 +205,74 @@ test('a current create callback selects and requests focus only once', async () 
   await Promise.resolve()
   assert.equal(picker.api.text.value, material.code)
   assert.deepEqual(picker.events.map(([event]) => event), ['update:modelValue', 'choose', 'focusQuantity'])
+})
+
+import { createHash } from 'node:crypto'
+import { normalizeActions } from '../../frontend/src/components/actions/actionRegistry.ts'
+
+// Legacy native tables awaiting migration, print paper layouts and guarded HTTP fallbacks.
+// Each entry pins the actual source line per occurrence. No whole-file or directory bypass.
+const legacySites = new Map([
+  ['modules/entry/EntryTools.vue', ['native-table:5ffbc78e91da5be9']],
+  ['modules/master-data/costing/CostCardEditor.vue', ['native-table:48c61ce5e394711b']],
+  ['modules/master-data/costing/CostCenter.vue', ['native-table:9e19dec3e279cbfa', 'native-table:a119d4079bd8e762', 'native-table:54d4dee8e1268749']],
+  ['modules/master-data/fitment/FitmentEditor.vue', ['native-table:92ad031534baf526']],
+  ['modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue', ['native-table:9f89a4e1fed7c779']],
+  ['modules/master-data/partner-price/PartnerPriceCompareTab.vue', ['native-table:5eacd96132fd5aac']],
+  ['modules/master-data/partner-price/PartnerPriceGrid.vue', ['native-table:3eab955478de1874']],
+  ['modules/outsourcing/VendorPool.vue', ['native-table:92ad031534baf526', 'native-table:78c7cd9ad0e9b1de']],
+  ['modules/print/PrintMillimeterRenderer.vue', ['native-table:db469e194e79abfb']],
+  ['modules/print/PrintRenderer.vue', ['native-table:73cdbfefadebaaad']],
+  ['modules/print/PrintTemplateList.vue', ['native-table:92ad031534baf526']],
+  ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
+  ['modules/production/production-plan/ProductionPreviewPanel.vue', ['native-table:92ad031534baf526']],
+  ['modules/purchase/LegacyPurchaseCleanup.vue', ['native-table:92ad031534baf526']],
+  ['modules/purchase/OrderTracking.vue', ['native-table:01563fb1f1c93211']],
+  ['modules/purchase/PurchaseConflict.vue', ['native-table:be1fb329f5829b8f']],
+  ['modules/purchase/purchase-plan/PurchasePlanForm.vue', ['native-table:92ad031534baf526']],
+  ['modules/quality/MobileInspectionSheet.vue', ['secure-context-api:89514fcdf4f83329']],
+  ['modules/quality/mobileDraftStore.ts', ['secure-context-api:3a5bf53cb398c58a', 'secure-context-api:b9b2e2c5960a1b63', 'secure-context-api:b9b2e2c5960a1b63']],
+  ['modules/system/account-set/AccountSetSettingsPage.vue', ['native-table:92ad031534baf526']],
+  ['modules/workspace/ReviewDrawer.vue', ['native-table:92ad031534baf526']],
+  ['services/productionRetry.ts', ['secure-context-api:1889315565548a07']],
+])
+
+test('all frontend sources reject new constitution violations, including in legacy files', () => {
+  const root = new URL('../../frontend/src/', import.meta.url)
+  const regressions = []
+  for (const file of readdirSync(root, { recursive: true })) {
+    if (!/\.(?:vue|css|[cm]?[jt]sx?|scss|less|html)$/i.test(file)) continue
+    const source = readFileSync(new URL(file, root), 'utf8')
+    const budget = [...(legacySites.get(file) ?? [])]
+    const lines = source.split('\n')
+    for (const hit of checkConstitution(file, source)) {
+      const hash = createHash('sha256').update(lines[hit.line - 1].trim()).digest('hex').slice(0, 16)
+      const index = budget.indexOf(hit.rule + ':' + hash)
+      if (index < 0) regressions.push(hit)
+      else budget.splice(index, 1)
+    }
+  }
+  assert.deepEqual(regressions, [])
+})
+
+test('semantic variants take precedence over page overrides even when disabled', () => {
+  const keys = ['save','query','confirm','submit','create','sourceSelect','print','export','audit','reverse','refresh','close']
+  const actions = normalizeActions(keys.map((key, order) => ({ key, order, enabled:false, variant:'primary' })))
+  assert.deepEqual(actions.map(a => a.variant), [
+    'primary','primary','primary','primary','create','source','default','default','default','default','default','default'
+  ])
+  assert.ok(actions.every(a => !a.enabled))
+})
+
+test('solid action labels have at least 4.5:1 contrast', () => {
+  const css = readFileSync(new URL('../../frontend/src/shared/ui-constitution/constitution.css', import.meta.url), 'utf8')
+  function luminance(name) {
+    const hex = css.match(new RegExp('--uc-' + name + ': #([a-f0-9]{6});', 'i'))[1]
+    return hex.match(/../g).reduce((sum, pair, i) => {
+      const c = parseInt(pair,16) / 255
+      return sum + [0.2126,0.7152,0.0722][i] * (c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
+    },0)
+  }
+  assert.ok((luminance('create')+.05)/(luminance('create-text')+.05) >= 4.5)
+  assert.ok(1.05/(luminance('primary')+.05) >= 4.5)
 })

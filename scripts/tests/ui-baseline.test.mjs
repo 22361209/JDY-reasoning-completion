@@ -205,15 +205,15 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
     "--erp-color-focus-ring",
     "--erp-control-height-compact: 28px",
     "--erp-control-height-regular: 32px",
-    "--erp-table-row-list: 35px",
-    "--erp-table-row-entry: 32px",
-    "--erp-table-row-header: 36px"
+    "--erp-table-row-list: 31px",
+    "--erp-table-row-entry: 31px",
+    "--erp-table-row-header: 31px"
   ]) assert(tokens.includes(token), `缺少设计变量 ${token}`);
   assert(main.indexOf('import "./styles/tokens.css"') < main.indexOf('import "./styles/base.css"'));
 });
 
 test("公共按钮覆盖层级、尺寸、焦点和 loading 禁用", () => {
-  for (const variant of ['"default" | "primary" | "danger"', '"compact" | "regular"', ":disabled=\"disabled || loading\"", ":aria-busy=\"loading || undefined\"", ".app-button:focus-visible"]) {
+  for (const variant of ['"default" | "primary" | "danger" | "create" | "source"', '"compact" | "regular"', ":disabled=\"disabled || loading\"", ":aria-busy=\"loading || undefined\"", ".app-button:focus-visible"]) {
     assert(button.includes(variant), `按钮合同缺失 ${variant}`);
   }
   assert(button.includes("prefers-reduced-motion"));
@@ -261,7 +261,7 @@ test("共享样式和文档采用同一尺寸口径", () => {
   assert(!baseCss.includes("color: #9ba8b5"));
   assert(guide.includes("常规按钮/表单控件 | `32px`"));
   assert(guide.includes("紧凑按钮/查询控件 | `28px`"));
-  assert(guide.includes("列表/查询表行高 | `35px`"));
+  assert(guide.includes("列表/查询表行高 | `31px`"));
 });
 
 test("共享表格集中提供业务列操作及辅助列例外", async () => {

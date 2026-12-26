@@ -1,7 +1,7 @@
 <template>
   <div
     class="table-core-header-cell column-header-cell"
-    :class="{ dragging, 'drag-over': dragOver, 'has-filter': filterable, 'has-bulk': bulkFillable }"
+    :class="{ dragging, 'drag-over': dragOver, 'has-filter': filterable, 'filter-active': filterActive, 'has-bulk': bulkFillable }"
     :data-testid="testId"
     :data-column-field="columnKey"
     @mousedown.left.stop="emit('dragStart', $event)"
@@ -27,6 +27,7 @@
         type="button"
         :class="{ active: filterActive }"
         :aria-pressed="filterActive"
+        :aria-label="filterTitle || `${title}筛选`"
         aria-haspopup="dialog"
         :title="filterTitle || `${title}筛选`"
         :data-testid="filterTestId"

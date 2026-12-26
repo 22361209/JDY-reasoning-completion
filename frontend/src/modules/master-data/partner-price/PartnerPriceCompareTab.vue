@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatAmount, formatQty } from "../../shell/formatters";
 import { ref, watch, onBeforeUnmount } from "vue";
 import { currencies, partnerMaterialPriceApi, type Choice, type CompareRow, type Side } from "../../../services/partnerMaterialPriceApi";
 const props = defineProps<{ side: Side; account: string }>();
@@ -45,8 +46,8 @@ void load(true);
   <div v-else-if="product" class="grid"><table>
     <thead><tr><th>往来方</th><th>对方码</th><th>单位</th><th>原始单价</th><th>税率</th><th>{{ basis === "INCLUDED" ? "统一含税单价" : "统一未税单价" }}（{{ currency }}）</th></tr></thead>
     <tbody><tr v-if="!rows.length"><td colspan="6">暂无比价对照</td></tr><tr v-for="r in rows" :key="r.mappingId"><td>{{ r.partnerName }}</td><td>{{ r.partnerProductCode }}</td><td>{{ r.unit }}</td>
-      <td>{{ r.priceMissing ? "—" : r.unitPrice + (r.taxIncluded ? " 含税" : " 未税") }}</td>
-      <td>{{ r.priceMissing ? "—" : r.taxRate + "%" }}</td><td>{{ r.priceMissing ? "缺价" : r.normalizedComparePrice }}</td></tr></tbody>
+      <td>{{ r.priceMissing ? "—" : formatAmount(r.unitPrice) + (r.taxIncluded ? " 含税" : " 未税") }}</td>
+      <td>{{ r.priceMissing ? "—" : formatQty(r.taxRate) + "%" }}</td><td>{{ r.priceMissing ? "缺价" : formatAmount(r.normalizedComparePrice) }}</td></tr></tbody>
   </table>
   <footer><button :disabled="page===1" @click="load(false,page-1)">上一页</button>第 {{ page }} 页
     <button :disabled="rows.length<50" @click="load(false,page+1)">下一页</button></footer></div>

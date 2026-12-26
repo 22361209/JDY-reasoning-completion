@@ -1295,8 +1295,8 @@ textarea:focus-visible {
 
 /* Standard business lists use the same body-row density as document entries. */
 .data-list-page .data-list-native-table .vxe-table--body-wrapper {
-  --table-core-row-height: 32px;
-  font-size: 13px;
+  --table-core-row-height: var(--erp-table-row-list);
+  font-size: var(--uc-font);
 }
 
 .data-list-native-table .vxe-header--column {
@@ -2621,7 +2621,7 @@ table {
 }
 
 .table-core-frame--entry {
-  --table-core-row-height: 32px;
+  --table-core-row-height: var(--erp-table-row-entry);
   flex: 1 1 auto;
   overflow-y: hidden;
 }
@@ -2690,20 +2690,20 @@ td input {
 
 .entry-table tbody tr[data-testid$="-entry-row"],
 .entry-table tbody tr[data-entry-kind="bom"] {
-  height: 32px;
+  height: var(--erp-table-row-entry);
 }
 
 .entry-table tbody tr[data-testid$="-entry-row"] td,
 .entry-table tbody tr[data-entry-kind="bom"] td {
   position: relative;
-  height: 32px;
-  padding: 2px;
+  height: var(--erp-table-row-entry);
+  padding: 1px 2px;
   line-height: 20px;
 }
 
 .entry-table tbody tr[data-testid$="-entry-row"] td:has(input:not(:disabled)),
 .entry-table tbody tr[data-entry-kind="bom"] td:has(input:not(:disabled)) {
-  height: 32px;
+  height: var(--erp-table-row-entry);
   padding-left: 2px;
   padding-right: 2px;
 }
@@ -2782,8 +2782,11 @@ thead .entry-frozen-cell {
   text-align: center;
 }
 
+.entry-row-no > * { grid-area: 1 / 1; }
 .entry-row-no__quick-actions {
-  display: none;
+  display: grid;
+  opacity: 0;
+  pointer-events: none;
   grid-template-columns: 14px 14px;
   align-items: center;
   justify-content: center;
@@ -2805,7 +2808,7 @@ thead .entry-frozen-cell {
 }
 
 .entry-row-no__quick-actions button::before,
-.entry-row-no__quick-actions button:first-child::after {
+.entry-row-no__quick-actions button[data-action="add"]::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -2817,31 +2820,33 @@ thead .entry-frozen-cell {
   transform: translate(-50%, -50%);
 }
 
-.entry-row-no__quick-actions button:first-child::after {
+.entry-row-no__quick-actions button[data-action="add"]::after {
   width: 2px;
   height: 8px;
 }
 
-.entry-row-no__quick-actions button:first-child {
+.entry-row-no__quick-actions button[data-action="add"] {
   background: var(--erp-color-primary);
 }
 
-.entry-row-no__quick-actions button:last-child {
-  background: #ef5350;
+.entry-row-no__quick-actions button[data-action="remove"] {
+  background: #ba202b;
 }
 
 .entry-row-no__quick-actions button:disabled {
   opacity: 0.38;
 }
 
-.entry-table tbody tr:hover .entry-row-no__value,
-.entry-table tbody tr:focus-within .entry-row-no__value {
-  display: none;
+.table-core-frame tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__value {
+  visibility: hidden;
 }
-
-.entry-table tbody tr:hover .entry-row-no__quick-actions,
-.entry-table tbody tr:focus-within .entry-row-no__quick-actions {
-  display: grid;
+.table-core-frame tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__quick-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (any-pointer: coarse) {
+  .entry-row-no:has(button:enabled) .entry-row-no__value { visibility: hidden; }
+  .entry-row-no:has(button:enabled) .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
 }
 
 .entry-cell-text,

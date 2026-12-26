@@ -134,6 +134,39 @@
     </div>
     <main class="workbench">
       <header class="global-bar">
+        <nav ref="workTabs" class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
+          <div
+            v-for="tab in tabs.tabs.value"
+            :key="tab.id"
+            class="work-tab"
+            :class="{ active: tabs.activeTabId.value === tab.id, dirty: tab.dirty }"
+          >
+            <button
+              class="tab-open"
+              type="button"
+              :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
+              :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
+              :data-testid="`tab-${tab.id}`"
+              @click="selectWorkTab(tab.id)"
+            >
+              <ShellIcon v-if="tab.kind === 'home'" name="工作台" :size="14" />
+              <span>{{ tab.title }}</span>
+              <b v-if="tab.dirty" aria-label="未保存">*</b>
+            </button>
+            <button
+              v-if="tab.id !== 'home'"
+              class="tab-close"
+              type="button"
+              :aria-label="`关闭${tab.title}`"
+              :aria-disabled="tab.id === masterDataImportTabId && masterDataImportCommitting"
+              :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : `关闭${tab.title}`"
+              :data-testid="`close-${tab.id}`"
+              @click.stop="requestTabClose(tab.id)"
+            >
+              <ShellIcon name="关闭" :size="14" />
+            </button>
+          </div>
+        </nav>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
         <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"><Bell :key="collab.scope.value" @jump="jumpCollab" /></div>
@@ -167,39 +200,6 @@
           </div>
         </details>
       </header>
-      <nav v-show="tabs.tabs.value.length > 1" ref="workTabs" class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
-        <div
-          v-for="tab in tabs.tabs.value"
-          :key="tab.id"
-          class="work-tab"
-          :class="{ active: tabs.activeTabId.value === tab.id, dirty: tab.dirty }"
-        >
-          <button
-            class="tab-open"
-            type="button"
-            :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
-            :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
-            :data-testid="`tab-${tab.id}`"
-            @click="selectWorkTab(tab.id)"
-          >
-            <ShellIcon v-if="tab.kind === 'home'" name="工作台" :size="14" />
-            <span>{{ tab.title }}</span>
-            <b v-if="tab.dirty" aria-label="未保存">*</b>
-          </button>
-          <button
-            v-if="tab.id !== 'home'"
-            class="tab-close"
-            type="button"
-            :aria-label="`关闭${tab.title}`"
-            :aria-disabled="tab.id === masterDataImportTabId && masterDataImportCommitting"
-            :title="tab.id === masterDataImportTabId && masterDataImportCommitting ? '正在确认导入，取得最终结果前不能关闭' : `关闭${tab.title}`"
-            :data-testid="`close-${tab.id}`"
-            @click.stop="requestTabClose(tab.id)"
-          >
-            <ShellIcon name="关闭" :size="14" />
-          </button>
-        </div>
-      </nav>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(entryNotice(activeEntryId)) }" data-testid="content-area">
         <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === activeEntryId && canOpenEntry(e))"
           :entry-id="activeEntryId" />
@@ -363,8 +363,8 @@
           :message="printTemplateMessage" :designing="printDesigning" :dirty="printTemplateEdited" :title="printTemplateForm.documentTitle"
           @action="templateAction" @back="printDesigning=false;printTemplateEdited=false;printTemplateMessage=''">
           <template #actions>
-              <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
-              <button type="button" :disabled="printBusy || !printTemplatesReady || !printTemplateForm.hasDraft || printTemplateEdited" data-testid="print-template-publish" @click="persistPrintTemplate('publish')">发布生效</button>
+              <button class="primary-action" type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.editLayout" data-testid="print-template-save" @click="saveActivePrintTemplate">保存草稿</button>
+              <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.hasDraft || printTemplateEdited" data-testid="print-template-publish" @click="persistPrintTemplate('publish')">发布生效</button>
               <AppButton>
                 <template #menu>
                   <button type="button" :disabled="printBusy || !printTemplatesReady" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
@@ -379,20 +379,20 @@
             :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
             :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
             :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
-            @edit="printTemplateEdited=true">
+            @edit="printTemplateEdited=true" @copy="copyActivePrintTemplate">
             <template #metadata>
               <label>
                 作用范围
-                <select v-model="printTemplateForm.roleCode" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" @change="printTemplateEdited = true" data-testid="print-template-role-code">
+                <select v-model="printTemplateForm.roleCode" :disabled="printBusy || printTemplateForm.isBuiltin || !printTemplateForm.editLayout || printTemplateForm.enabled" @change="printTemplateEdited = true" data-testid="print-template-role-code">
                   <option value="">通用</option>
                   <option v-for="code in printRoleOptions" :key="code" :value="code">{{ code }}</option>
                 </select>
               </label>
               <label>
                 模板名称
-                <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
+                <input v-model="printTemplateForm.templateName" maxlength="120" :disabled="printBusy || printTemplateForm.isBuiltin || !printTemplateForm.editLayout || printTemplateForm.enabled" data-testid="print-template-name" @input="printTemplateEdited = true" />
               </label>
-              <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
+              <label><input v-model="printTemplateForm.isDefault" :disabled="printBusy || printTemplateForm.isBuiltin || !printTemplateForm.editLayout || activeTemplateDefault" type="checkbox" @change="printTemplateEdited = true" />发布时设为默认</label>
             </template>
           </PrintTemplateDesigner>
         </PrintSettingsView>
@@ -1791,7 +1791,17 @@ function openHomePendingTodo(todo: HomePendingTodoDefinition) {
   });
 }
 
-async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProductContext | null = null, pendingTodo: PendingTodoContext | null = null) {
+type PrintShortcut = { type: string; code: string; design: boolean };
+provide("openPrintSettings", (target: PrintShortcut) => {
+  const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries))
+    .find(e => e.id === "print-template-settings");
+  if (!entry || printBusy.value || !canOpenEntry(entry)) return "当前不可管理打印模板";
+  if (printTemplateEdited.value) return "请先保存或放弃设计器中未保存的修改";
+  void openEntry(entry, null, null, target);
+  return activeEntryId.value === entry.id ? "" : "未能切换页签，请检查已打开页签数";
+});
+
+async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProductContext | null = null, pendingTodo: PendingTodoContext | null = null, printTarget?: PrintShortcut) {
   if (!canOpenEntry(entry)) {
     return;
   }
@@ -1833,7 +1843,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     void nextTick().then(() => { if (tabs.activeTabId.value===owner) startNewModuleDocument(effectiveEntry.id); });
   }
   if (opened && effectiveEntry.id === "print-template-settings" && !printTemplateEdited.value) {
-    void loadPrintTemplates();
+    void loadPrintTemplates(printTarget);
   }
   modulePanelOpen.value = false;
   suppressNavigationUntil.value = Date.now() + 250;
@@ -2546,8 +2556,9 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
     printTemplateMessage.value=fresh.message || (archive?"已归档，历史修订保留":"模板已重命名");
   } finally {pending.finish();}
 }
-async function loadPrintTemplates() {
+async function loadPrintTemplates(target?: PrintShortcut) {
   if (printTemplateSaving.value || accountSetSwitching.value || !canManagePrintTemplates.value) return;
+  if (target) printDesigning.value = false;
   const epoch = ++printLoadEpoch;
   const signal = newPrintRequest();
   const accountCode = session.accountSetCode.value;
@@ -2565,8 +2576,21 @@ async function loadPrintTemplates() {
   printTypes.value = capabilities?.map(({ documentType, label }) => ({ documentType, documentTitle: label })) ?? printTemplateDocumentTypes;
   enabledPrintRoles.value = roles;
   printTemplates.value = result.data;
-  if (!printTemplateEdited.value) selectPrintTemplate(printTemplateForm.documentType);
+  if (printTemplateEdited.value) return;
   printTemplateMessage.value = result.message;
+  if (target) {
+    if (activeEntryId.value !== "print-template-settings") return;
+    const row = result.data.find(t => t.documentType === target.type && t.templateCode === target.code);
+    if (!row) {
+      printTemplateMessage.value ||= "当前模板已变更，请从列表重新选择";
+      return;
+    }
+    selectPrintTemplate(row.documentType, row.templateCode);
+    printDesigning.value = target.design;
+  } else {
+    selectPrintTemplate(printTemplateForm.documentType);
+    printTemplateMessage.value = result.message;
+  }
 }
 function selectPrintTemplate(documentType: string, templateCode?: string) {
   printSaveEpoch++;

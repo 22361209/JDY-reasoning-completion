@@ -1,6 +1,6 @@
 <template>
   <TableCoreFrame :class="frameClass" :kind="kind" :test-id="testId"
-    :settings="managed && showTools ? openSettings : externalSettings" :settings-id="settingsId || testId + '-settings'">
+    :settings="externalSettings ?? (managed && showTools ? openSettings : undefined)" :settings-id="settingsId || testId + '-settings'">
     <template v-if="managed && ((showTools && $slots.tools) || activeCount)" #tools>
         <slot name="tools" />
         <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>

@@ -127,8 +127,8 @@
     </ListQueryBar>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
-      <span v-if="selectedRows.length" class="selected-count">
-        已选 {{ selectedRows.length }} 行<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
+      <span class="selected-count" role="status">
+        已选中 {{ selectedRows.length }} 条<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
       </span>
       <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
         @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
@@ -138,7 +138,7 @@
         {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
       </label>
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
-        :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
+        :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" style="white-space:normal;max-height:96px;overflow:auto;overflow-wrap:anywhere" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div v-if="!activePendingTodo && (documentPermissionTypeByListKey[listKey] || isBomList)" class="audit-switch" role="group" aria-label="审核快筛">
@@ -151,7 +151,6 @@
         </button>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
-      <div class="gear-anchor"><button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog" data-testid="column-settings" @click="($event.currentTarget as HTMLButtonElement).focus(); openColumnSettings()">⚙</button></div>
     </div>
 
     <p v-if="pageFilterLabels" class="form-message" role="status" data-testid="list-page-filter-note">
@@ -192,6 +191,7 @@
           :key="columnPreferenceKey()"
           kind="list"
           test-id="vxe-list-table"
+          settings-id="column-settings" :external-settings="openColumnSettings"
           frame-class="vxe-wrap"
           inner-class="table-core-vxe-inner"
           table-class="vxe-table data-list-native-table"
@@ -303,7 +303,7 @@
                 :aria-label="`查看需求来源，共 ${row.taskCount} 个任务、${row.sourceCount} 条用料分录`"
                 @click.stop="openKitDemandSources(row)"
               >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</button>
-              <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ cellValue(row, listColumnByKey(column.key)) }}</span>
+              <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
               <span v-else-if="column.key==='costWeight'">{{kg(weightCards[String(row.code)]?.weights?.effectiveGrossWeightKg)}}</span>
               <span v-else-if="isOperationLogList && column.key === 'actorType'">{{ operationLogActorTypeLabel(row.actorType) }}</span>
               <button
@@ -324,7 +324,7 @@
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
-              <span v-else>{{ cellValue(row, listColumnByKey(column.key)) }}</span>
+              <span v-else>{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
               <BillNumberCopy :bill-no="String(cellValue(row, listColumnByKey(column.key)) ?? '')" compact />
               </template>
               <button
@@ -336,7 +336,7 @@
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
               </button>
-              <span v-else>{{ cellValue(row, listColumnByKey(column.key)) }}</span>
+              <span v-else>{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
             </div>
           </template>
           <template #overlay>
@@ -363,7 +363,7 @@
             <tr v-for="(group, index) in reportTotals" :key="index" class="vxe-footer--row list-total-row">
               <td v-for="column in listCoreColumns" :key="column.key" :style="cellStyle(column)"
                 class="vxe-footer--column" :class="`col--align-${column.align || 'left'}`">
-                <div class="vxe-cell">{{ reportTotalValue(group, column.key, visibleColumns[0]?.field) }}</div>
+                <div class="vxe-cell">{{ displayField(column.key, reportTotalValue(group, column.key, visibleColumns[0]?.field)) }}</div>
               </td>
             </tr>
           </template>
@@ -377,7 +377,7 @@
                 :style="cellStyle(column)"
                 :data-testid="listSummaryCellTestId(column.key)"
               >
-                <div class="vxe-cell">{{ listSummaryFooterValue(column.key,group) }}</div>
+                <div class="vxe-cell">{{ displayField(column.key, listSummaryFooterValue(column.key,group)) }}</div>
               </td>
             </tr>
           </template>
@@ -389,7 +389,7 @@
           <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
-            已知净采购含税金额 {{ purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—' }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
+            已知净采购含税金额 {{ displayField('amount', purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—') }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
           <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
           <select :value="query.pageSize" :disabled="documentBatchBusy" @change="changePageSize">
             <option :value="200">200条/页</option>
@@ -592,6 +592,7 @@ import {
   saveColumnPreferences as saveStoredColumnPreferences
 } from "./list/useDataListColumnPreferences";
 import { useDataListSelection } from "./list/useDataListSelection";
+import { displayField } from "../modules/shell/formatters";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";

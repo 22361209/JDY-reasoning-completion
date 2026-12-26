@@ -88,7 +88,7 @@
                   type="button"
                   :disabled="!isDraft"
                   :data-testid="lineInsertTestId(lineIndex)"
-                  title="在下方新增行"
+                  data-action="add" title="在下方新增行"
                   @click.stop="insertLineAfter(lineIndex)"
                 >+</button>
                 <button v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !line.sourceOrderNo && !line.sourceDeliveryNoticeNo && !priceLocked(line) && lines.includes(line)"
@@ -97,7 +97,7 @@
                   type="button"
                   :disabled="!isDraft || sourceFixedQuantities"
                   :data-testid="lineDeleteTestId(lineIndex)"
-                  title="删除本行"
+                  data-action="remove" title="删除本行"
                   @click.stop="removeEntry(lineIndex)"
                 >-</button>
               </span>
@@ -250,7 +250,7 @@
             <template v-else-if="column.key === 'qty'">
             <span class="qty-with-hint">
             <input
-              :value="!line.productCode && line.qty === 0 ? '' : line.qty"
+              :value="!line.productCode && line.qty === 0 ? '' : !isDraft || sourceFixedQuantities ? formatQty(line.qty) : line.qty"
               class="entry-number-input"
               :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
@@ -285,7 +285,7 @@
             <span v-else-if="column.key === 'stockInTransit'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockInTransit) }}</span>
             <input
               v-else-if="column.key === 'unitPrice'"
-              :value="!line.productCode && Number(line.unitPrice) === 0 ? '' : line.unitPrice"
+              :value="!line.productCode && !line.unitPrice ? '' : !isDraft || sourceLockedLines || (tradeForm && priceLocked(line)) ? formatAmount(line.unitPrice) : line.unitPrice"
               @input.capture="line.unitPrice=($event.target as HTMLInputElement).value"
               :placeholder="line.productCode ? '未取价' : ''"
               class="entry-number-input"
@@ -294,19 +294,20 @@
               @input="handleManualUnitPriceInput(lineIndex)"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-            <span v-else-if="column.key === 'taxInclusiveUnitPrice'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxInclusiveUnitPriceTestId(lineIndex)">{{ lineTaxInclusiveUnitPrice(line) }}</span>
+            <span v-else-if="column.key === 'taxInclusiveUnitPrice'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxInclusiveUnitPriceTestId(lineIndex)">{{ formatAmount(lineTaxInclusiveUnitPrice(line)) }}</span>
             <input
               v-else-if="column.key === 'taxRate'"
-              v-model="line.taxRate"
+              :value="!isDraft || sourceLockedLines || (tradeForm && priceLocked(line)) ? displayField('taxRate',line.taxRate) : line.taxRate"
+              @input.capture="line.taxRate=($event.target as HTMLInputElement).value"
               class="entry-number-input"
               :disabled="!isDraft || sourceLockedLines || (!!tradeForm && priceLocked(line))"
               :data-testid="lineTaxRateTestId(lineIndex)"
               @input="handleManualUnitPriceInput(lineIndex)"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-            <span v-else-if="column.key === 'amount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineAmountTestId(lineIndex)">{{ lineAmount(line) }}</span>
-            <span v-else-if="column.key === 'taxAmount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxAmountTestId(lineIndex)">{{ lineTaxAmount(line) }}</span>
-            <span v-else-if="column.key === 'priceTaxTotal'" class="entry-cell-value entry-cell-value--number" :data-testid="linePriceTaxTotalTestId(lineIndex)">{{ linePriceTaxTotal(line) }}</span>
+            <span v-else-if="column.key === 'amount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineAmountTestId(lineIndex)">{{ formatAmount(lineAmount(line)) }}</span>
+            <span v-else-if="column.key === 'taxAmount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxAmountTestId(lineIndex)">{{ formatAmount(lineTaxAmount(line)) }}</span>
+            <span v-else-if="column.key === 'priceTaxTotal'" class="entry-cell-value entry-cell-value--number" :data-testid="linePriceTaxTotalTestId(lineIndex)">{{ formatAmount(linePriceTaxTotal(line)) }}</span>
             <span
               v-else-if="column.key === 'planDeliveryDate'"
               class="entry-date-cell"
@@ -353,9 +354,9 @@
         >
           <template v-if="column.key === 'rowNo'">全单合计</template>
           <template v-else-if="column.key === 'qty'">{{ totalQty }}</template>
-          <template v-else-if="column.key === 'amount'">{{ totalNetAmount }}</template>
-          <template v-else-if="column.key === 'taxAmount'">{{ totalTaxAmount }}</template>
-          <template v-else-if="column.key === 'priceTaxTotal'">{{ totalPriceTaxAmount }}</template>
+          <template v-else-if="column.key === 'amount'">{{ formatAmount(totalNetAmount) }}</template>
+          <template v-else-if="column.key === 'taxAmount'">{{ formatAmount(totalTaxAmount) }}</template>
+          <template v-else-if="column.key === 'priceTaxTotal'">{{ formatAmount(totalPriceTaxAmount) }}</template>
         </td>
       </tr>
       <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><TradeBar summary :form="tradeForm" :editable="isDraft" /></td></tr>
@@ -485,7 +486,8 @@ import TradeBar from "./TradeBar.vue";
 import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
-import { adjustedPrice, sumMoney } from "../app/tradeMath";
+import { displayField, formatAmount } from "../modules/shell/formatters";
+import { adjustedPrice, sumMoney, sumExact } from "../app/tradeMath";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
@@ -726,7 +728,7 @@ const bulkTargetIndexes = computed(() => {
   return indexes;
 });
 
-const totalQty = computed(() => formatQty(props.lines.reduce((sum, line) => sum + Number(line.qty || 0), 0)));
+const totalQty = computed(() => formatQty(sumExact(props.lines.map(line => line.qty), 6)));
 const previewPriceAmounts = computed(() => Boolean(props.isDraft || props.dirty));
 const totalNetAmount = computed(() => sumMoney(props.lines.map(line => entryLineAmountValue(line, previewPriceAmounts.value))));
 const totalTaxAmount = computed(() => sumMoney(props.lines.map(line => entryLineTaxAmountValue(line, previewPriceAmounts.value))));

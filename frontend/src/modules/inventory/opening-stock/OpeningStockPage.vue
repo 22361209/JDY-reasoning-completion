@@ -5,8 +5,8 @@
         <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
-    <div class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
-      <strong>{{ activationStatus }}</strong>
+    <details class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
+      <summary><strong>{{ activationStatus }}</strong> · {{ activation?.state === 'LOCKED' ? lockReason : activation?.state === 'OPEN' ? '正式启用后永久锁定' : '请刷新确认' }}</summary>
       <p v-if="activation?.state === 'OPEN'">正式启用或首次正式库存操作成功后，期初将永久锁定。</p>
       <template v-else-if="activation?.state === 'LOCKED'">
         <p data-testid="opening-stock-lock-reason">{{ lockReason }}</p>
@@ -14,7 +14,7 @@
         <p v-if="activation.lockedAt">锁定时间：{{ activation.lockedAt }}</p>
       </template>
       <p v-else>确认当前账套的期初状态后才能编辑和保存，请等待加载或点击“刷新”重试。</p>
-    </div>
+    </details>
     <div class="settings-table opening-stock-table">
       <TableCore
         ref="table"
@@ -46,6 +46,11 @@
             :data-testid="`opening-warehouse-code-${rowIndex + 1}`"
           />
           <input
+            v-else-if="!canEdit && (column.key === 'qty' || column.key === 'unitCost')"
+            :value="openingStockCellValue(row, column.key)" disabled
+            :data-testid="column.key === 'qty' ? 'opening-qty-' + (rowIndex + 1) : 'opening-unit-cost-' + (rowIndex + 1)"
+          />
+          <input
             v-else-if="column.key === 'qty'"
             v-model="row.qty"
             :disabled="!canEdit"
@@ -75,6 +80,15 @@
             {{ openingStockCellValue(row, column.key) }}
           </span>
         </template>
+        <template #footer="{columns, cellStyle}">
+          <tr v-for="group in totals" :key="group.unit">
+            <td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">
+              <template v-if="column.key === 'rowNo'">合计 {{ group.unit }}</template>
+              <template v-else-if="column.key === 'qty'">{{ group.qty }}</template>
+              <template v-else-if="column.key === 'amount'">{{ group.amount }}</template>
+            </td>
+          </tr>
+        </template>
         <template #overlay>
           <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">
             {{ loading ? "正在加载期初库存…" : "暂无期初库存。" }}
@@ -97,8 +111,25 @@ import TableCore, { type TableCoreColumn } from "../../../components/table/Table
 import { fetchOpeningStockRows, saveOpeningStockRows, type OpeningStockRow } from "../../../services/openingStockApi";
 import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
 
+import { displayField, formatQty, formatAmount } from "../../shell/formatters";
+import { sumExact } from "../../../app/tradeMath";
+
 const table = ref<InstanceType<typeof TableCore> | null>(null);
 const rows = ref<OpeningStockRow[]>([]);
+// Totals cover all rows saved, including filtered rows. Never add unlike units.
+const totals = computed(() => {
+  const groups = new Map<string, OpeningStockRow[]>();
+  for (const row of rows.value) {
+    const unit = row.unit || "未设单位";
+    if (!groups.has(unit)) groups.set(unit, []);
+    groups.get(unit)!.push(row);
+  }
+  return Array.from(groups, ([unit, lines]) => ({
+    unit, qty: formatQty(sumExact(lines.map(line => line.qty), 4)),
+    amount: lines.some(line => line.amount == null || line.amount === "") ? "—"
+      : formatAmount(sumExact(lines.map(line => line.amount), 2))
+  }));
+});
 const message = ref("");
 const activation = ref<SystemInventoryActivation | null>(null);
 const loading = ref(false);
@@ -190,7 +221,7 @@ function openingStockCellTitle(row: OpeningStockRow, column: TableCoreColumn) {
 
 function openingStockCellValue(row: OpeningStockRow, key: string) {
   const value = row[key as keyof OpeningStockRow];
-  return value == null ? "" : String(value);
+  return displayField(key, value);
 }
 
 function addRow(after?: OpeningStockRow) {
@@ -259,15 +290,12 @@ async function saveRows() {
 .opening-stock-page {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
-.opening-stock-activation {
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border: 1px solid #dce3ea;
-  border-radius: 6px;
-  background: #f6f8fa;
+.opening-stock-activation { color: #234569; background: var(--uc-source); }
+.opening-stock-activation[data-state="LOCKED"] { background: var(--uc-total); color: #704200; }
+.opening-stock-activation summary { line-height: 28px; height: 28px; padding-inline: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opening-stock-activation p { margin: 0; padding: 3px 12px; }
+.opening-stock-page, .opening-stock-table, .opening-stock-table :deep(.table-core-frame) {
+  max-width: none; width: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none;
 }
-.opening-stock-activation p {
-  margin: 6px 0 0;
-  line-height: 1.5;
-}
+.opening-stock-table :deep(.table-core-footer-wrapper) { max-height: 25vh; overflow-y: auto; }
 </style>

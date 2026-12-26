@@ -45,7 +45,7 @@ import { printFooter } from "./printLayout";
 import { paginate } from "./printPagination";
 import "./printRenderer.css";
 
-const props = defineProps<{layout:PrintLayout; data:PrintData; zoom?:number; allowUnbalancedWidths?:boolean; stageBadge?:"draft"|"published"|"builtin"}>();
+const props = defineProps<{layout:PrintLayout; data:PrintData; zoom?:number; allowUnbalancedWidths?:boolean; maxRows?:number; stageBadge?:"draft"|"published"|"builtin"}>();
 const time = new Date().toLocaleString("zh-CN",{hour12:false});
 const host = ref<HTMLElement>();
 const width = ref(640);
@@ -53,7 +53,7 @@ const observer = new ResizeObserver(entries => { width.value = Math.max(100, ent
 onMounted(() => observer.observe(host.value!));
 onBeforeUnmount(() => observer.disconnect());
 const result = computed(() => {
-  try { return {model:paginate(props.layout,props.data,props.allowUnbalancedWidths)}; }
+  try { return {model:paginate(props.layout,props.data,props.allowUnbalancedWidths,props.maxRows)}; }
   catch { return {error:"无法分页，请核对打印数据、版心和明细长度。"}; }
 });
 const model = computed(() => result.value.model);

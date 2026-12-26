@@ -1,3 +1,5 @@
+@import "../shared/ui-constitution/constitution.css";
+
 :root {
   --erp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   --erp-font-size-xs: 12px;
@@ -18,8 +20,8 @@
 
   --erp-color-text: #182a3c;
   --erp-color-text-secondary: #51667b;
-  --erp-color-text-muted: #63778b;
-  --erp-color-text-disabled: #63778b;
+  --erp-color-text-muted: #526579;
+  --erp-color-text-disabled: #526579;
   --erp-color-border: #cfdbe4;
   --erp-color-border-subtle: #dfe6ed;
   --erp-color-surface: #ffffff;
@@ -41,9 +43,9 @@
 
   --erp-control-height-compact: 28px;
   --erp-control-height-regular: 32px;
-  --erp-table-row-list: 35px;
-  --erp-table-row-entry: 32px;
-  --erp-table-row-header: 36px;
+  --erp-table-row-list: 31px;
+  --erp-table-row-entry: 31px;
+  --erp-table-row-header: 31px;
 
   --erp-transition-fast: 120ms ease;
 }

@@ -138,7 +138,7 @@
               <span>{{ displayText(row[column.key]) }}</span>
               <small v-if="sourceTraceNote(row)">{{ sourceTraceNote(row) }}</small>
             </span>
-            <span v-else :class="cellValueClass(column.key, row[column.key])">{{ formatCell(row, column.key) }}</span>
+            <span v-else :class="cellValueClass(column.key, row[column.key])">{{ displayField(column.key, formatCell(row, column.key)) }}</span>
           </template>
           <template #footer="{ columns: displayed, cellStyle }">
             <tr v-for="(totalRow, index) in visibleTotals" :key="totalRowKey(totalRow, totalsOffset + index)" class="report-total-row">
@@ -222,6 +222,7 @@ const emit = defineEmits<{
   openDocument: [payload: ReportSourceOpenRequest];
 }>();
 
+import { displayField } from "../../modules/shell/formatters";
 const queryState = useReportQuery(props.definition);
 const {
   dateFrom,
@@ -260,6 +261,10 @@ const TOTALS_PAGE_SIZE = 20;
 const TOTALS_SCROLL_ROWS = 3;
 const totalFooterId = `report-total-footer-${props.definition.entryId}`;
 const filtersExpanded = ref(true);
+watch([loading, errorKind], () => {
+  if (errorKind.value) filtersExpanded.value = true;
+  else if (!loading.value && hasLoaded.value) filtersExpanded.value = false;
+});
 const reportGrid = ref<InstanceType<typeof TableCore>>();
 const totalsPage = ref(1);
 const reportTableWrap = ref<HTMLElement | null>(null);
@@ -489,7 +494,7 @@ function totalRowKey(row: ReportRow, index: number) {
 }
 
 function totalCell(row: ReportRow, key: string, columnIndex: number) {
-  if (props.definition.totals.valueKeys.includes(key)) return displayText(row[key]);
+  if (props.definition.totals.valueKeys.includes(key)) return displayField(key, displayText(row[key]));
   if (props.definition.totals.groupKeys.includes(key)) return formatCell(row, key);
   return columnIndex === 0 ? "服务端合计" : "";
 }

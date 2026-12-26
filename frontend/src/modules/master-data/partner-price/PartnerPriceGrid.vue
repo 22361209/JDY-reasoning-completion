@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatAmount, formatQty } from "../../shell/formatters";
 import { computed, ref } from "vue";
 import type { Mapping } from "../../../services/partnerMaterialPriceApi";
 import {useProjection} from "../costing/costApi"
@@ -29,15 +30,15 @@ async function copy(value: string) {
           <td v-if="manage"><input type="checkbox" v-model="selected" :value="row.id" :disabled="!row.enabled || !row.prices.length || loading" :aria-label="'选择'+row.partner_product_code"></td>
           <td>{{ row.partner_name }}</td><td style="min-width:110px">{{ row.product_code }}</td>
           <td style="min-width:165px">{{ row.product_name }}
-            <div class="benchmark" v-if="data[row.product_code]?.quote.includedPrice">目标含税 {{data[row.product_code].quote.includedPrice}}
+            <div class="benchmark" v-if="data[row.product_code]?.quote.includedPrice">目标含税 {{formatAmount(data[row.product_code].quote.includedPrice)}}
               <span v-for="o in data[row.product_code].suppliers.filter(o=>o.mappingId===row.id && o.percent!=null)" :key="o.mappingId" :class="{'over-cost':high(o.difference)}">超标率 {{o.percent}}%</span>
             </div></td><td style="min-width:120px">{{ row.is_default ? "★ " : "" }}{{ row.partner_product_code }}</td>
           <td style="min-width:135px">{{ row.partner_product_name }}</td><td style="min-width:110px">{{ row.spec }}</td>
           <td style="min-width:65px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.currency_code }}</div></td>
           <td style="min-width:66px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.tax_included ? "含税" : "未税" }}</div></td>
-          <td style="min-width:66px"><div v-for="p in row.prices" :key="p.currency_code">{{ p.tax_rate }}%</div></td>
+          <td style="min-width:66px"><div v-for="p in row.prices" :key="p.currency_code">{{ formatQty(p.tax_rate) }}%</div></td>
           <td style="min-width:120px;text-align:right"><div v-for="p in row.prices" :key="p.currency_code">
-            <button title="复制单价" @click="copy(p.unit_price)">{{ p.unit_price }}</button></div>{{ row.prices.length ? "" : "未定价" }}</td>
+            <button title="复制单价" @click="copy(p.unit_price)">{{ formatAmount(p.unit_price) }}</button></div>{{ row.prices.length ? "" : "未定价" }}</td>
           <td>{{ row.enabled ? "启用" : "停用" }}</td><td class="price-actions"><slot :row="row" /></td>
         </tr>
         <tr v-if="!rows.length"><td :colspan="manage ? 13 : 12">{{ loading ? "加载中…" : "暂无对照" }}</td></tr>
@@ -49,7 +50,7 @@ async function copy(value: string) {
 .price-grid table { table-layout:auto; min-width:max-content }
 .price-grid td .benchmark { height:auto; display:grid; line-height:18px; color:#325488; font-size:12px }
 
-td div { height:36px; line-height:36px; font-variant-numeric:tabular-nums }
+td div { height:var(--uc-row); line-height:var(--uc-row); font-variant-numeric:tabular-nums }
 .price-grid .managing :is(th,td):first-child:not([colspan]) { width:40px; min-width:40px; max-width:44px; padding-inline:4px; text-align:center }
 .price-grid input[type=checkbox] { display:block; width:15px; min-width:0; height:15px; margin:auto; padding:0 }
 .price-grid td button[title="复制单价"] { line-height:18px; vertical-align:middle }

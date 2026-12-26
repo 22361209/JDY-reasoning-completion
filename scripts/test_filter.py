@@ -95,6 +95,7 @@ DIRECTORIES = {
     "frontend/src/services/": "F098",
     "frontend/src/stores/": "F098",
     "frontend/src/styles/": "F098",
+    "frontend/src/shared/ui-constitution/": "F098",
 }
 EXCEPTIONS = {
     "backend/src/main/java/com/bld/erp/BldErpApplication.java": "infra.dbpt",

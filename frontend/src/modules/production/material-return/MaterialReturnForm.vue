@@ -204,7 +204,7 @@
         </section>
       </div>
       <div class="dialog-actions">
-        <button ref="basisCloseButton" class="primary-action" type="button" data-testid="material-return-close-availability-basis" @click="closeAvailabilityBasis">关闭</button>
+        <button ref="basisCloseButton" class="uc-btn" type="button" data-testid="material-return-close-availability-basis" @click="closeAvailabilityBasis">关闭</button>
       </div>
     </section>
   </div>

@@ -8,6 +8,17 @@
             {{ row.isBuiltin ? "系统内置" : row.templateName }}{{ row.effective ? " · 当前默认" : "" }}
           </option>
         </select>
+        <template v-if="openSettings && session.hasPermission('system.print_template.manage') && !initialCode">
+          <button type="button" :disabled="!data || printing" @click="manage(true)">
+            {{ currentTemplate?.isBuiltin ? '查看预置模板' : '修改模板' }}
+          </button>
+          <button type="button" :disabled="!data || printing" @click="manage(false)">模板管理</button>
+        </template>
+        <label>每张打印分录数
+          <input type="number" v-model.number="rowsPerSheet" min="0" max="50" step="1" style="width:66px"
+            :disabled="printing || !data" title="0 自动分页，1 至 50 仅本次生效" :aria-invalid="!validRows">
+        </label>
+        <span v-if="!validRows" role="alert">请输入 0 至 50 的整数</span>
         <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
           <option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option>
         </select>
@@ -18,20 +29,20 @@
           <label class="pt-chip" v-for="(label,i) in layout.page.copyLabels" :key="i"><input type="checkbox" v-model="selected" :value="i" :disabled="printing" />{{ label }}</label>
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
-        <button class="pt-primary" :disabled="!active?.model || printing" @click="print">打印 / 另存 PDF</button>
+        <button type="button" :disabled="!validRows || !active?.model || printing" @click="print">确定并打印</button>
         <button v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
         <button @click="close">关闭</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
       <PrintMillimeterRenderer v-if="data && layout" ref="modern" :layout="layout" :data="data" :zoom="zoom" :selected="selected" />
-      <PrintRenderer v-else-if="data?.layout.schemaVersion===1" ref="renderer" :layout="data.layout" :data="data" :zoom="zoom" />
+      <PrintRenderer v-else-if="data?.layout.schemaVersion===1" ref="renderer" :max-rows="validRows ? rowsPerSheet : 0" :layout="data.layout" :data="data" :zoom="zoom" />
     </section>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount, onDeactivated } from "vue";
+import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
 import { modes, type DisplayMode } from "../../app/displayMode";
@@ -57,10 +68,20 @@ const modern=ref<InstanceType<typeof PrintMillimeterRenderer>>();
 const active=computed(()=>modern.value??renderer.value);
 const clean=ref(false);
 const selected=ref<number[]>([]);
+const rowsPerSheet = ref(0);
+let loadedTemplate = "";
+const validRows = computed(() => Number.isInteger(rowsPerSheet.value) && rowsPerSheet.value >= 0 && rowsPerSheet.value <= 50);
+const openSettings = inject<(target: { type:string; code:string; design:boolean }) => string>("openPrintSettings");
+const currentTemplate = computed(() => templates.value.find(t => t.templateCode === code.value));
+function manage(design: boolean) {
+  if (!data.value || !openSettings || printing.value || !session.hasPermission("system.print_template.manage")) return;
+  error.value = openSettings({ type:props.type, code:code.value, design });
+  if (!error.value) close();
+}
 const layout=computed(()=>{
   const l=data.value?.layout;
   if(l?.schemaVersion!==2) return;
-  return {...l,codeMode:mode.value,table:{...l.table,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available)}};
+  return {...l,codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available)}};
 });
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
 const printing = ref(false);
@@ -108,12 +129,16 @@ async function load(requested: DisplayMode | null) {
   }
   mode.value = result.data.displayMode;
   selected.value=Array.from({length:result.data.layout.page.copies},(_,i)=>i);
+  if (loadedTemplate !== result.data.template.templateCode) {
+    loadedTemplate = result.data.template.templateCode;
+    rowsPerSheet.value = result.data.layout.schemaVersion === 2 ? result.data.layout.table.fixedRowsPerPage : 0;
+  }
   data.value = result.data;
   code.value = result.data.template.templateCode;
 }
 function print() {
   const r=active.value,d=data.value;
-  if (!r?.host || !r.model || printing.value || !d) return;
+  if (!validRows.value || !r?.host || !r.model || printing.value || !d) return;
   const box=renderer.value?.model?.box;
   const width=layout.value?.page.widthMm??box?.width;
   const height=layout.value?.page.heightMm??box?.height;

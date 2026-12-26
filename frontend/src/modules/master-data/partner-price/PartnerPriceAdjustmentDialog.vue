@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatAmount, formatQty } from "../../shell/formatters";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Preview, type Side } from "../../../services/partnerMaterialPriceApi";
@@ -76,9 +77,9 @@ async function run() {
       <strong>预览 · 变更 {{ preview.changedCount }} 条 · 未变更 {{ preview.unchangedCount }} 条 · 阻断 {{ preview.blockedCount }} 条</strong>
       <div class="grid"><table><thead><tr><th>往来方 / 对方码</th><th>币种 / 税口径 / 税率</th><th>状态及原因</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
         <tbody><tr v-for="d in preview.details" :key="d.mappingId"><td>{{ d.partner }} / {{ d.code }}</td>
-          <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : d.taxRate+"%" }}</td>
+          <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : formatQty(d.taxRate)+"%" }}</td>
           <td>{{ d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价" }}</td>
-          <td>{{ d.oldPrice ?? "—" }} → {{ d.newPrice ?? "—" }}</td><td>{{ d.unchanged ? "未变更" : d.difference ?? "—" }}</td>
+          <td>{{ (formatAmount(d.oldPrice) || "—") }} → {{ (formatAmount(d.newPrice) || "—") }}</td><td>{{ d.unchanged ? "未变更" : formatAmount(d.difference ?? "—") }}</td>
           <td>{{ d.percent === null ? (d.oldZero ? "原价为零，不可比" : "—") : d.percent+"%" }}</td></tr></tbody></table></div>
     </template>
     <p v-if="error" role="alert">{{ error }}</p>

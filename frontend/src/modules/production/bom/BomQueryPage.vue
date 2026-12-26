@@ -5,7 +5,7 @@
       <small>筛选和折叠不影响汇总与导出</small>
       <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
     </div>
-    <form @submit.prevent="run(false)">
+    <form v-if="expanded || !applied" @submit.prevent="run(false)">
       <select v-model="reverse" aria-label="查询方向">
         <option :value="false">正向展开</option><option :value="true">子件反查</option>
       </select>
@@ -17,8 +17,14 @@
       <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、禁用和历史版本</label>
       <AppButton size="compact" variant="primary" type="submit" :loading="busy">查询</AppButton>
     </form>
-    <nav v-if="!reverse">
-      <AppButton size="compact" :variant="view === key ? 'primary' : 'default'" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</AppButton>
+    <div v-else class="bom-applied">
+      <button type="button" class="uc-link" @click="expanded = true">展开筛选</button>
+      {{ applied[1] ? "子件反查" : "正向展开" }} · {{ applied[0].productCode }}
+      <span v-if="applied[1]">{{ applied[3] ? "包含草稿、禁用和历史版本" : "仅有效版本" }}</span>
+      <span v-else>{{ applied[0].bomId ? "所选版本" : "默认版本" }} · 需求量 {{ displayField('qty', applied[2]) }}</span>
+    </div>
+    <nav v-if="!reverse" class="uc-tabs">
+      <AppButton size="compact" class="view-tab" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</AppButton>
     </nav>
     <p v-if="busy || message" role="status">{{ busy ? '查询中…' : message }}</p>
     <TableCore v-else :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
@@ -30,7 +36,7 @@
             :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)">{{ collapsed.has(rowIndex) ? '▸' : '▾' }}</button>
           <span v-else>· </span>
         </span>
-        {{ display(column.key,row[column.key]) }}
+        {{ displayField(column.key, display(column.key,row[column.key])) }}
         <span v-if="['productName','childProductName','name'].includes(column.key)"
           :title="fitment(row,column.key).details">{{ fitment(row,column.key).label }}</span>
       </template>
@@ -39,6 +45,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { displayField } from "../../shell/formatters";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import { queryBom, type QuerySeed, type CellRow } from "./bomQuery";
@@ -104,6 +111,7 @@ let request: AbortController | undefined;
 function criteria() {
   return [{bomId:bomId.value,productCode:code.value},reverse.value,demand.value,props.manage && all.value] as const;
 }
+const expanded = ref(true);
 const applied = ref<ReturnType<typeof criteria>>();
 function clearResults() {
   applied.value = undefined;
@@ -138,7 +146,8 @@ async function run(csv:boolean) {
       URL.revokeObjectURL(link.href);
     } else {
       data.value = result;
-      if (result.nodes.length) applied.value = snapshot;
+      applied.value = snapshot;
+      expanded.value = false;
       if (!result.nodes.length) message.value = "没有符合条件的记录";
     }
   } catch (e) {
@@ -152,6 +161,8 @@ async function run(csv:boolean) {
 if (code.value) void run(false);
 </script>
 <style scoped>
+.bom-applied { display:flex; align-items:center; gap:10px; white-space:nowrap; overflow:auto; }
+.bom-query .view-tab { background:transparent; border:0; border-radius:0; }
 .bom-query { display:flex; flex-direction:column; gap:10px; min-height:0; height:100%; padding:14px; }
 form, nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 input:not([type=checkbox]), select { height:var(--erp-control-height-compact); border:1px solid var(--erp-color-border); border-radius:var(--erp-radius-sm); padding:0 8px; }

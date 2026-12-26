@@ -19,7 +19,7 @@ class PreservedApplicationTest(unittest.TestCase):
         self.root.mkdir(mode=0o700)
         self.patch = patch.object(b, 'ROOT', self.root)
         self.patch.start()
-        for name in (*b.APPLICATION_FILES, 'backend/src/main/resources/db/platform/migration/V1__init.sql', 'frontend/src/main.ts'):
+        for name in (*b.APPLICATION_FILES, b.RENDER_LOCK, 'backend/src/main/resources/db/platform/migration/V1__init.sql', 'frontend/src/main.ts'):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             b.write_private(path, ('fixture:' + name).encode())

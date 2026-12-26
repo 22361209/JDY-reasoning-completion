@@ -7,7 +7,7 @@
           <option value="">快捷切换</option>
           <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ row.environment }}</option>
         </select>
-        <AppButton v-if="isAdmin" variant="primary" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">新建账套</AppButton>
+        <AppButton v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
       </template>
     </DocumentCommandHeader>
     <div v-if="current" class="line identity">

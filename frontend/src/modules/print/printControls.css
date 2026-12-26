@@ -14,7 +14,8 @@
 .pt-bar > *, .pt-bar label, .pt-bar :is(input,select,button), .pt-row button { flex-shrink: 0; white-space: nowrap; }
 .pt-bar select { max-width: 360px; }
 .pt-bar button, .print-template-page .pt-bar button, .pt-row button { height: 32px; padding: 0 9px; border-radius: 4px; background: white; border: 1px solid #bbcbd9; cursor: pointer; }
-.pt-bar button.pt-primary, .print-template-page .pt-bar button.primary-action { background: #2563eb; color: white; }
+.pt-bar button[data-kind="create"]:enabled { background: var(--uc-create); color: var(--uc-create-text); border-color: var(--uc-create); }
+.print-template-page .pt-bar button.primary-action { background: #2563eb; color: white; }
 .pt-bar :disabled, .pt-designer fieldset :disabled { opacity: .65; cursor: not-allowed; background: #f2f5f8; }
 .pt-view, .pt-overlay { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: white; }
 .pt-view .print-renderer, .pt-overlay .print-renderer { flex: 1; }

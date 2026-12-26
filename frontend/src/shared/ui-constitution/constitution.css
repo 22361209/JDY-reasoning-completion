@@ -6,7 +6,8 @@
   --uc-border: #dce4ee;
   --uc-ink: #24364d;
   --uc-primary: #095dbd;
-  --uc-create: #008344;
+  --uc-create: #36c281;
+  --uc-create-text: #07341f;
   --uc-source: #e7f3ff;
   --uc-default: #fff;
   --uc-selected: #e4f1ff;
@@ -27,7 +28,7 @@
   border: 1px solid #a6b4c5; border-radius: 4px; background: var(--uc-default); padding: 0 12px; min-height: 28px;
 }
 .uc-btn[data-kind="primary"] { background: var(--uc-primary); border-color: var(--uc-primary); color: white; }
-.uc-btn[data-kind="create"] { background: var(--uc-create); border-color: var(--uc-create); color: white; }
+.uc-btn[data-kind="create"] { background: var(--uc-create); border-color: var(--uc-create); color: var(--uc-create-text); }
 .uc-btn[data-kind="source"] { background: var(--uc-source); border-color: #3881ca; color: #084f9e; }
 .uc-batch .uc-btn, .uc-link, .uc-pager button { border: none; background: transparent; padding: 0 6px; }
 .uc-link { color: var(--uc-primary); }

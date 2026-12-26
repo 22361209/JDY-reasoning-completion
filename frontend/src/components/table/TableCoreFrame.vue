@@ -1,13 +1,15 @@
 <template>
   <div class="table-core-frame" :class="kindClass" :data-testid="testId">
-    <div v-if="$slots.tools || settings" ref="toolbar" :class="$slots.tools ? 'grid-tools' : 'header-dock'">
+    <div v-if="$slots.tools" ref="toolbar" class="grid-tools">
       <slot name="tools" />
+    </div>
+    <div class="table-viewport" :class="{ 'with-settings': settings }">
+      <slot />
       <div v-if="settings" class="gear-anchor">
         <button type="button" title="列设置" aria-label="列设置" aria-haspopup="dialog"
           :data-testid="settingsId" @click="($event.currentTarget as HTMLButtonElement).focus(); settings()">⚙</button>
       </div>
     </div>
-    <slot />
   </div>
 </template>
 
