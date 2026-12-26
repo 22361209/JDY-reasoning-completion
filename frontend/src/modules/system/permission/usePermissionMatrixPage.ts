@@ -15,3 +15,8 @@ export function moduleSelection(chosen:string[], items:PermissionCatalogItem[], 
   const keys=items.map(p=>p.permissionCode);
   return chosen.filter(k=>!keys.includes(k)).concat(keys.filter(k=>mode==="all" || (mode==="read" && /\.(read|view)$/.test(k))));
 }
+
+export function defaultBusinessGroup(groups: {id:string; code:string; enabled:boolean; identityOnly?:boolean}[]) {
+  const choices=groups.filter(g=>g.enabled && !g.identityOnly && g.code!=="ADMIN");
+  return (choices.find(g=>g.code==="WAREHOUSE") ?? choices[0])?.id;
+}

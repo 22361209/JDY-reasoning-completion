@@ -82,6 +82,7 @@ public class RolePermissionController {
             role.put("enabled", row.get("enabled"));
             role.put("memberCount",row.get("memberCount"));
             role.put("version",row.get("version"));
+            role.put("deletable",!coreIdentity((String)row.get("code"),row));
             role.put("builtIn",row.get("builtin_kind")!=null);
             role.put("identityOnly","MEMBER".equals(row.get("builtin_kind")));
             role.put("permissionCodes", new ArrayList<String>());
@@ -223,6 +224,9 @@ public class RolePermissionController {
     private static void checkVersion(Map<String,Object> row,Long expected) {
         if(expected==null || !expected.equals(row.get("version"))) throw conflict("内容已变化，请刷新");
     }
+    private static boolean coreIdentity(String code,Map<String,Object> role) {
+        return "ADMIN".equals(code) || "MEMBER".equals(role.get("builtin_kind"));
+    }
     private Map<String,Object> lockedRole(String code,Long version) {
         var rows=jdbcTemplate.queryForList("SELECT id,name,enabled,version,builtin_kind FROM sys_role WHERE code=? FOR UPDATE",code);
         if(rows.isEmpty()) throw conflict("用户组不存在");
@@ -237,8 +241,8 @@ public class RolePermissionController {
             UNION SELECT user_id::text FROM sys_user_account_set WHERE role_id=? ORDER BY 1
             """,String.class,id,id);
     }
-    private void checkGroupScope(List<String> users) {
-        if(!users.isEmpty() && !"ADMIN".equals(sessions.platformRoleCode()))
+    private void checkGroupScope(long bindings) {
+        if(bindings>0 && !"ADMIN".equals(sessions.platformRoleCode()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"已分配用户组仅限平台管理员管理");
     }
     private void log(String action,String type,UUID target,String name) {
@@ -251,9 +255,9 @@ public class RolePermissionController {
         grants.lockAdministration();
         var role=lockedRole(roleCode,change.expectedVersion());
         var members=membersOf(role.get("id"));
-        checkGroupScope(members);
+        checkGroupScope(members.size());
         boolean enabled=change.enabled()==null?(boolean)role.get("enabled"):change.enabled();
-        if(!enabled && ("ADMIN".equals(roleCode)||"MEMBER".equals(role.get("builtin_kind")))) throw conflict("系统身份不能停用");
+        if(!enabled && coreIdentity(roleCode,role)) throw conflict("系统身份不能停用");
         String name=change.name()==null?role.get("name").toString():required(change.name(),"用户组名",120);
         if(change.permissionCodes()!=null) {
             saveRolePermissions(roleCode,new RolePermissionRequest(change.permissionCodes(),change.expectedVersion()));
@@ -268,11 +272,19 @@ public class RolePermissionController {
     @DeleteMapping("/roles/{roleCode}") @PlatformTransactional
     @RequirePermission("system.role_permission.manage")
     public Object deleteGroup(@PathVariable String roleCode,@RequestParam long expectedVersion) {
+        grants.lockAdministration();
         var role=lockedRole(roleCode,expectedVersion);
-        if(role.get("builtin_kind")!=null) throw conflict("内置组不可删除");
-        var members=membersOf(role.get("id"));
-        checkGroupScope(members);
-        if(!members.isEmpty()) throw conflict("该组仍关联 "+members.size()+" 人，请先转移或停用");
+        if(coreIdentity(roleCode,role)) throw conflict("系统核心组不可删除");
+        long bindings=jdbcTemplate.queryForObject("""
+            SELECT count(*) FROM (
+                SELECT user_id FROM sys_user_role WHERE role_id=?
+                UNION SELECT user_id FROM sys_user_account_set WHERE role_id=?
+            ) bound_users
+            """,Long.class,role.get("id"),role.get("id"));
+        if(bindings>0) {
+            checkGroupScope(bindings);
+            throw conflict("该组仍绑定 "+bindings+" 人，请先转移平台身份及各账套授权（含停用授权）");
+        }
         jdbcTemplate.update("DELETE FROM sys_permission WHERE role_id=?",role.get("id"));
         jdbcTemplate.update("DELETE FROM sys_role WHERE id=?",role.get("id"));
         log("DELETE_GROUP","sys_role",(UUID)role.get("id"),roleCode);

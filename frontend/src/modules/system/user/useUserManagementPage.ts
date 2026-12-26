@@ -1,3 +1,4 @@
+import { defaultBusinessGroup } from "../permission/usePermissionMatrixPage";
 import { onBeforeUnmount,watch,computed, onMounted, ref } from "vue";
 import { organizationRequest, type ManagedUser, type ManagedUsersPayload, type CurrentAccountEmployeeLink,
   type PasswordResetRequestItem, type RolePermissionRole, type PermissionCatalogItem } from "../../../services/systemApi";
@@ -8,7 +9,7 @@ type Directory = Omit<ManagedUsersPayload,"users"|"passwordResetRequests"> & {
   passwordResetRequests:(PasswordResetRequestItem & {userId:string})[];
 };
 type Department = { id:string; parentId:string|null; name:string; enabled:boolean; sortOrder:number; version:number; memberCount:number };
-export type Group = RolePermissionRole & { version:number; builtIn:boolean; identityOnly?:boolean; memberCount:number };
+export type Group = RolePermissionRole & { version:number; builtIn:boolean; deletable:boolean; identityOnly?:boolean; memberCount:number };
 type Employee = { name:string; code:string };
 type Link = CurrentAccountEmployeeLink & { userId:string };
 const linksPath = "current-account-employee-links";
@@ -29,7 +30,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     admin:u?.roleCode==="ADMIN", departmentId:u ? u.departmentId : selected.value||null,
     password:"", expectedVersion:u?.version, defaultAccountSetCode:u?.defaultAccountSetCode||props.currentAccountSetCode,
     accountSetCodes:u ? u.accountSetRoles?.map(g=>g.accountSetCode)??[] : [props.currentAccountSetCode],
-    grants:Object.fromEntries((u?.accountSetRoles||[]).map(g=>[g.accountSetCode,g.roleId])) as Record<string,string>,
+    grants:(u ? Object.fromEntries((u?.accountSetRoles||[]).map(g=>[g.accountSetCode,g.roleId])) : {[props.currentAccountSetCode]:defaultBusinessGroup(roles.value)}) as Record<string,string>,
     employee:undefined as Employee|null|undefined, createEmployee:false
   });
   const draft=ref(profile()), snapshot=ref(""), original=ref<User>();

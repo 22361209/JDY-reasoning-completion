@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { missingReads, moduleSelection } from "../../frontend/src/modules/system/permission/usePermissionMatrixPage.ts";
+import { defaultBusinessGroup, missingReads, moduleSelection } from "../../frontend/src/modules/system/permission/usePermissionMatrixPage.ts";
 
 const source = path => readFileSync(new URL("../../frontend/src/"+path, import.meta.url),"utf8");
 
 test("权限组模块批选保留其他模块并提示缺失读权",()=>{
+  const group=code=>({code,id:code,enabled:true});
+  const core=[group("ADMIN"),{...group("MEMBER_1"),identityOnly:true}];
+  assert.equal(defaultBusinessGroup([...core,group("FINANCE"),group("WAREHOUSE")]),"WAREHOUSE");
+  assert.equal(defaultBusinessGroup([...core,group("FINANCE")]),"FINANCE");
+  assert.equal(defaultBusinessGroup([...core,{...group("WAREHOUSE"),enabled:false}]),undefined);
   const items=["purchase.order.read","purchase.order.audit"].map(permissionCode=>({permissionCode,permissionName:permissionCode}));
   const previous=["sales.order.create","purchase.order.audit"];
   assert.deepEqual(missingReads(items,previous),["purchase.order.read"]);

@@ -8,7 +8,7 @@ const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reloa
 const controller=new AbortController();
 const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
 onBeforeUnmount(()=>controller.abort());
-const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:false,memberCount:0,permissionCodes:[]});
+const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:false,deletable:false,memberCount:0,permissionCodes:[]});
 const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
 const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
 const original=computed(()=>props.roles.find(g=>g.id===group.value.id));
@@ -26,12 +26,32 @@ function closeMembers(){if(!busy.value)members.value=undefined;}
 watch(dialog,(el,_,cleanup)=>{if(el)cleanup(modalLayer(el,closeMembers));},{flush:"post"});
 const signature=(g:Group)=>JSON.stringify({...g,permissionCodes:[...g.permissionCodes].sort()});
 const dirty=computed(()=>!!snapshot.value && snapshot.value!==signature(group.value));
-function mayLeave() {
-  return !busy.value && (!snapshot.value || snapshot.value===signature(group.value) || window.confirm("放弃尚未保存的用户组更改？"));
+const action=ref<"新建用户组"|"复制当前组"|"删除用户组"|"放弃更改">();
+const form=ref<HTMLElement>(), name=ref(""), code=ref("");
+let proceed:(()=>void)|undefined;
+function closeAction(){
+  if(busy.value) return;
+  action.value=undefined;
+  proceed=undefined;
+  error.value="";
+}
+watch(form,(el,_,cleanup)=>{if(el)cleanup(modalLayer(el,closeAction));},{flush:"post"});
+function mayLeave(next:()=>void) {
+  if(busy.value || action.value) return;
+  if(!dirty.value) return next();
+  error.value="";
+  proceed=next;
+  action.value="放弃更改";
+}
+function open(mode:"新建用户组"|"复制当前组"|"删除用户组") {
+  mayLeave(()=>{
+    error.value=name.value=code.value="";
+    action.value=mode;
+  });
 }
 defineExpose({mayLeave,dirty});
-function select(item=fresh(),force=false) {
-  if(!force && !mayLeave()) return;
+function select(item=fresh(),force=false):void {
+  if(!force) return mayLeave(()=>select(item,true));
   group.value={...item,permissionCodes:[...item.permissionCodes]};
   snapshot.value=signature(group.value);
   error.value="";
@@ -51,20 +71,35 @@ function showMembers(n:number) {
     page.value=n;
   });
 }
-function save(remove=false) {
+function save() {
+  if(busy.value) return;
+  if(action.value==="放弃更改") {
+    const next=proceed;
+    closeAction();
+    select(original.value,true);
+    next?.();
+    return;
+  }
   const g=group.value;
-  if(remove && !window.confirm("删除用户组 "+g.name+"？")) return;
+  const remove=action.value==="删除用户组";
+  const create=action.value==="新建用户组" || action.value==="复制当前组";
+  const target=create?code.value.trim().toUpperCase():g.code;
   void execute(async()=>{
     const path="roles/"+g.code;
     if(remove) await api(path+"?expectedVersion="+g.version,"DELETE");
-    else if(!g.id) await api("roles","POST",{name:g.name,code:g.code,permissionCodes:g.permissionCodes});
-    else {
+    else if(create) {
+      if(!name.value.trim()) throw Error("请输入用户组名称");
+      if(!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(code.value.trim())) throw Error("编码须以英文字母开头，只能包含英文字母、数字、下划线和连字符");
+      if(props.roles.some(r=>r.code===target)) throw Error("该编码已使用，请更换");
+      await api("roles","POST",{name:name.value.trim(),code:target,permissionCodes:action.value==="复制当前组"?g.permissionCodes:[]});
+    } else {
       const changed=JSON.stringify([...g.permissionCodes].sort())!==JSON.stringify([...(original.value?.permissionCodes??[])].sort());
       await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,
         permissionCodes:changed?g.permissionCodes:undefined});
     }
+    action.value=undefined;
     await props.reload();
-    select(props.roles.find(r=>r.code===g.code.toUpperCase())||props.roles[0],true);
+    select(props.roles.find(r=>r.code===target)||props.roles[0],true);
     error.value=remove?"已删除":"已保存";
   });
 }
@@ -72,9 +107,9 @@ function save(remove=false) {
 <template>
   <div class="layout">
     <aside>
-      <div class="row"><button @click="select()">新建用户组</button><button :disabled="!group.id" @click="select({...fresh(),permissionCodes:group.permissionCodes})">复制当前组</button></div>
+      <div class="row"><button @click="open('新建用户组')">新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
-        <span>{{g.name}} <small>{{g.code}}</small></span><small>{{g.builtIn?'内置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
+        <span>{{g.name}} <small>{{g.code}}</small></span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
     </aside>
     <main>
@@ -84,10 +119,14 @@ function save(remove=false) {
           <input v-model.trim="group.code" :disabled="!!group.id" maxlength="80" placeholder="用户组编码" aria-label="用户组编码">
           <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
           <button v-if="group.id" @click="showMembers(1)">查看成员</button>
-          <button v-if="group.id && !group.builtIn" @click="save(true)">删除空组</button>
+          <template v-if="group.deletable">
+            <button :disabled="group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
+            <small v-if="group.memberCount">本账套已绑定 {{group.memberCount}} 人，请先转移成员</small>
+          </template>
+          <small v-else>系统核心组不可删除或停用</small>
           <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="save()">保存用户组</button>
         </div>
-        <p role="status" v-if="error || missing.length">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
+        <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
         <section v-for="[title,items] in modules" :key="title">
           <div class="row"><b>{{title}}</b>
             <button v-for="mode in (['all','read','none'] as const)" :key="mode" :disabled="group.identityOnly"
@@ -99,6 +138,27 @@ function save(remove=false) {
         </section>
       </fieldset>
     </main>
+    <div v-if="action" class="modal-mask group-mask" @click.self="closeAction">
+      <form ref="form" class="dialog group-dialog" role="dialog" aria-modal="true" :aria-label="action" @submit.prevent="save">
+        <h3>{{action}}</h3>
+        <template v-if="action==='删除用户组'">
+          <p>确认删除「{{group.name}}」（{{group.code}}）及其权限？删除后无法恢复。</p>
+          <small>已有打印模板与筛选预设会保留。再次使用此编码时，相关配置可能重新生效。</small>
+        </template>
+        <p v-else-if="action==='放弃更改'">「{{group.name}}」尚未保存，确认放弃更改？</p>
+        <template v-else>
+          <small v-if="action==='复制当前组'">仅复制「{{group.name}}」的权限，不复制成员。新组默认启用。</small>
+          <small v-else>新组默认启用。创建后请勾选权限并保存。</small>
+          <label class="dialog-field">用户组名称<input v-model="name" :disabled="busy" maxlength="120" placeholder="请输入名称"></label>
+          <label class="dialog-field">用户组编码<input v-model="code" :disabled="busy" maxlength="80" placeholder="英文字母开头，自动转为大写"></label>
+        </template>
+        <p v-if="error" role="alert">{{error}}</p>
+        <div class="dialog-actions">
+          <button type="button" :disabled="busy" @click="closeAction">取消</button>
+          <button type="submit" :disabled="busy" :class="action==='删除用户组'||action==='放弃更改'?'danger':'primary'">{{busy?'处理中…':'确认'}}</button>
+        </div>
+      </form>
+    </div>
     <div class="shade" v-if="members" @click.self="closeMembers">
       <article ref="dialog" role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="closeMembers">关闭</button></div>
         <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
@@ -108,3 +168,15 @@ function save(remove=false) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.group-mask{z-index:1200}
+.group-dialog{display:grid;gap:16px;width:min(440px,92vw);padding:24px;overflow-wrap:anywhere;max-height:90vh;overflow:auto}
+.group-dialog h3,.group-dialog p{margin:0}
+.group-dialog .dialog-field{display:grid;gap:6px}
+.group-dialog .dialog-actions{margin:0;justify-content:flex-end}
+.group-dialog button{min-width:80px}
+.group-dialog [role=alert]{color:#b42318}
+.organization .group-dialog button.danger:enabled{background:#c52a29;border-color:#c52a29;color:white}
+.organization .group-dialog button.danger:hover:enabled{background:#a61c1c}
+</style>

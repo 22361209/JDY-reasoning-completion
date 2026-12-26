@@ -19,7 +19,12 @@ function unavailable(code:string){
   return (roles.value.find(g=>g.id===id)?.name||original.value?.accountSetRoles?.find(g=>g.roleId===id)?.roleName||"原权限组")+"（已停用/不可选）";
 }
 function switchTab(next:boolean) {
-  if(next===groups.value || busy.value || !(groups.value?matrix.value?.mayLeave():mayLeave())) return;
+  if(next===groups.value || busy.value) return;
+  if(groups.value) {
+    matrix.value?.mayLeave(()=>{ groups.value=false; message.value=""; });
+    return;
+  }
+  if(!mayLeave()) return;
   if(next) choose(original.value,true);
   groups.value=next;
   message.value="";

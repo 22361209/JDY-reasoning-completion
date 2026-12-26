@@ -81,6 +81,64 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(login.getResponse().getStatus()).isEqualTo(200);
         session=(org.springframework.mock.web.MockHttpSession)login.getRequest().getSession(false);
     }
+    private void presetGroups(org.springframework.mock.web.MockHttpSession delegate,UUID person,UUID alternative) throws Exception {
+        var admin=session;
+        var codes=List.of("FINANCE","WAREHOUSE");
+        // Keep existing grants from other suites on their original IDs. Exercise isolated copies of both seeds.
+        var copies=new LinkedHashMap<String,UUID>();
+        try {
+            for(String code:codes) {
+                var original=platform.queryForObject("""
+                    UPDATE sys_role SET code='ORIGINAL280_'||code,builtin_kind=NULL WHERE code=? AND builtin_kind=? RETURNING id
+                    """,UUID.class,code,code);
+                var copy=platform.queryForObject("""
+                    INSERT INTO sys_role(code,name,builtin_kind) SELECT ?,name,? FROM sys_role WHERE id=? RETURNING id
+                    """,UUID.class,code,code,original);
+                copies.put(code,copy);
+                assertThat(platform.update("""
+                    INSERT INTO sys_permission(role_id,permission_code,enabled)
+                    SELECT ?,permission_code,enabled FROM sys_permission WHERE role_id=?
+                    """,copy,original)).isPositive();
+                var listed=call(get(SYSTEM+"role-permissions"),null,200).path("roles").findParents("code").stream()
+                    .filter(r->code.equals(r.path("code").asText())).findFirst().orElseThrow();
+                assertThat(listed.path("deletable").asBoolean()).isTrue();
+                String url=GROUPS+code+"?expectedVersion=";
+                session=delegate;
+                call(delete(url+0),null,403);
+                session=admin;
+                platform.update("UPDATE sys_user_role SET role_id=? WHERE user_id=?",copy,person);
+                assertThat(call(delete(url+0),null,409).path("message").asText()).contains("绑定 1 人","转移");
+                platform.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN') WHERE user_id=?",person);
+                platform.update("UPDATE sys_user_account_set SET role_id=?,enabled=false WHERE user_id=?",copy,person);
+                assertThat(call(delete(url+0),null,409).path("message").asText()).contains("绑定 1 人","转移");
+                platform.update("UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN'),enabled=true WHERE user_id=?",person);
+                call(patch(GROUPS+code),Map.of("enabled",false,"expectedVersion",0),200);
+                session=delegate;
+                call(delete(url+1),null,403);
+                session=admin;
+                call(delete(url+0),null,409);
+                call(delete(url+1),null,200);
+                assertThat(platform.queryForObject("SELECT count(*) FROM sys_permission WHERE role_id=?",Integer.class,copy)).isZero();
+            }
+            assertThat(call(get(SYSTEM+"role-permissions"),null,200).path("roles").findValuesAsText("code"))
+                .doesNotContain("FINANCE","WAREHOUSE").contains("ADMIN","MEMBER");
+            var accountCode=account.get("code").toString();
+            var created=call(post(SYSTEM+"managed-users"),Map.of("username","Member280","displayName","新成员",
+                "password","Safe280!"+UUID.randomUUID(),"roleCode","MEMBER","accountSetCodes",List.of(accountCode),
+                "defaultAccountSetCode",accountCode,"accountSetRoleIds",Map.of(accountCode,alternative)),200);
+            assertThat(created.path("createdUserId").asText()).isNotBlank();
+        } finally {
+            session=admin;
+            for(UUID copy:copies.values()) {
+                platform.update("UPDATE sys_user_role SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN') WHERE user_id=? AND role_id=?",person,copy);
+                platform.update("UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN'),enabled=true WHERE user_id=? AND role_id=?",person,copy);
+                platform.update("DELETE FROM sys_permission WHERE role_id=?",copy);
+                platform.update("DELETE FROM sys_role WHERE id=?",copy);
+            }
+            for(String code:codes)
+                platform.update("UPDATE sys_role SET code=?,builtin_kind=? WHERE code=?",code,code,"ORIGINAL280_"+code);
+        }
+    }
     private void organization() throws Exception {
         var admin=session;
         var departments=SYSTEM+"departments";
@@ -96,6 +154,8 @@ class CollaborationTest extends HttpSecurityFixture {
         call(delete(departments+"/"+root+"?expectedVersion=0"),null,409);
         call(delete(GROUPS+"ADMIN?expectedVersion=0"),null,409);
         call(patch(GROUPS+"ADMIN"),Map.of("enabled",false,"expectedVersion",0),409);
+        call(delete(GROUPS+"MEMBER?expectedVersion=0"),null,409);
+        call(patch(GROUPS+"MEMBER"),Map.of("enabled",false,"expectedVersion",0),409);
         var otherAdmins=platform.queryForList("""
             SELECT u.id FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id JOIN sys_role r ON ur.role_id=r.id
             WHERE u.enabled AND r.code='ADMIN' AND u.id<>?
@@ -133,6 +193,8 @@ class CollaborationTest extends HttpSecurityFixture {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=true WHERE id=?",user));
         }
         platform.update("UPDATE sys_role SET code='MEMBER_1' WHERE builtin_kind='MEMBER'");
+        call(delete(GROUPS+"MEMBER_1?expectedVersion=0"),null,409);
+        call(patch(GROUPS+"MEMBER_1"),Map.of("enabled",false,"expectedVersion",0),409);
         var legacy=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES ('MEMBER','历史组') RETURNING id",UUID.class);
         var rights=List.of("system.role_permission.manage");
         for(var code:List.of("ORG268","COPY268"))
@@ -184,6 +246,7 @@ class CollaborationTest extends HttpSecurityFixture {
         call(put(USERS+first+"/username"),renameBody(first,"Other268"),403);
         var sub=session;
         session=admin;
+        presetGroups(sub,second,group);
         call(delete(GROUPS+"HIGH268?expectedVersion=1"),null,200);
         call(put(GROUPS+"ORG268/permissions"),Map.of("expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
         session=sub;
