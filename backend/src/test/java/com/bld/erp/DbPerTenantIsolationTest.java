@@ -206,6 +206,15 @@ class DbPerTenantIsolationTest {
         }
     }
 
+    private final String clerkPassword=UUID.randomUUID().toString();
+
+    private void loginClerk(Map<String,Object> account) {
+        request.setSession(null);
+        TenantContext.setPlatform();
+        sessions.login("clerk",clerkPassword,account.get("code").toString());
+        TenantContext.setTenant(sessions.currentAccountSet());
+    }
+
     private void expiry(Map<String,Object> a, Map<String,Object> b) {
         var clerk=platform.queryForObject("SELECT active_session_token FROM sys_user WHERE username='clerk'",String.class);
         bind(a,"clerk",clerk);
@@ -218,7 +227,7 @@ class DbPerTenantIsolationTest {
         users.saveUserAccountSets("clerk",new UserManagementController.AccountSetGrantRequest(List.of("a","BB"),"a",Map.of("a",finance)));
         assertThat(locks.status("salesOrder","OLD")).containsEntry("locked",false);
         assertExpired(old);
-        bind(a,"clerk",clerk);
+        loginClerk(a);
         assertThat(sessions.currentSessionGeneration()).isGreaterThan(generation);
         old=request.getSession();
         request.setSession(null);
@@ -261,7 +270,7 @@ class DbPerTenantIsolationTest {
         platform.update("""
             INSERT INTO sys_user(username,display_name,password_hash,active_session_token)
             VALUES ('clerk','仓管',?,?)
-            """, new PasswordHashService().encode(UUID.randomUUID().toString()), clerkToken);
+            """, new PasswordHashService().encode(clerkPassword), clerkToken);
         platform.update("INSERT INTO sys_user_role(user_id,role_id) SELECT id,?::uuid FROM sys_user WHERE username='clerk'", warehouse);
         users.saveUserAccountSets("clerk", new UserManagementController.AccountSetGrantRequest(
             List.of("a", "BB"), "a", Map.of("a", warehouse, "BB", finance)));
@@ -271,9 +280,13 @@ class DbPerTenantIsolationTest {
             List.of("a","BB"), "a", Map.of("BB", UUID.randomUUID().toString()))))
             .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode().value()).isEqualTo(400));
-        bind(a, "clerk", clerkToken);
+        // Grant changes invalidate the original token even with a newly bound scope.
+        rejected(401,()->bind(a, "clerk", clerkToken));
+        loginClerk(a);
+        assertThat(request.getSession().getAttribute(CurrentSessionService.SESSION_TOKEN)).isNotEqualTo(clerkToken);
         permissions.requirePermission("inventory.stock.view");
-        bind(b, "clerk", clerkToken);
+        sessions.switchAccountSet(b.get("code").toString());
+        TenantContext.setTenant(sessions.currentAccountSet());
         assertThatThrownBy(() -> permissions.requirePermission("inventory.stock.view"))
             .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode().value()).isEqualTo(403));
