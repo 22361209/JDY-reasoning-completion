@@ -34,6 +34,12 @@ public class PurchaseInController {
         this.lockService = lockService;
     }
 
+    @GetMapping("/policy/direct")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.CREATE)
+    public Map<String,Boolean> directPolicy() {
+        return Map.of("directPurchaseIn",appService.directPurchaseAllowed());
+    }
+
     @GetMapping("/{billNo}")
     @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {

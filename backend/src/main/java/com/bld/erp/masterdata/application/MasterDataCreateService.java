@@ -29,10 +29,8 @@ public class MasterDataCreateService {
     private final TenantJdbc jdbcTemplate;
 
     private final ProductFitmentService fitment;
-    private final CurrentPermissionService permissions;
 
-    public MasterDataCreateService(TenantJdbc jdbcTemplate, ProductFitmentService fitment, CurrentPermissionService permissions) {
-        this.permissions = permissions;
+    public MasterDataCreateService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
         this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -104,7 +102,7 @@ public class MasterDataCreateService {
                 || effectivePayload.containsKey("allow_negative_stock")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"仓库不支持负库存策略");
         if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(effectivePayload::containsKey))
-            permissions.requireTenantAdmin("master.data.manage");
+            CurrentPermissionService.requirePreparedAdmin("master.data.manage");
         if ("customer".equals(type) || "supplier".equals(type)) {
             effectivePayload.put("defaultCurrencyCode", com.bld.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());

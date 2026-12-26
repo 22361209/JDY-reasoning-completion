@@ -26,10 +26,8 @@ public class MasterDataPatchService {
     private final TenantJdbc jdbcTemplate;
 
     private final ProductFitmentService fitment;
-    private final CurrentPermissionService permissions;
 
-    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment, CurrentPermissionService permissions) {
-        this.permissions = permissions;
+    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
         this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -65,7 +63,7 @@ public class MasterDataPatchService {
             com.bld.erp.shared.application.DocumentFxCalculator.currency(changes.get("defaultCurrencyCode")==null ? "" : changes.get("defaultCurrencyCode").asText());
         }
         if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(changes::containsKey))
-            permissions.requireTenantAdmin("master.data.manage");
+            CurrentPermissionService.requirePreparedAdmin("master.data.manage");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
         if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);

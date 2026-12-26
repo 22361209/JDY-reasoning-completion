@@ -19,7 +19,7 @@
     </DocumentCommandHeader>
 
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
-      此物料已审核，可维护参考价格、默认仓库、默认供应商和附件；编码、名称、规格、计量等其他资料保持只读。保存后仍为已审核，不改变历史单据和已冻结 BOM。
+      此物料已审核，可维护参考价格、默认仓库、供应商、库存预警和附件。管理员还可调整采购超收与生产超产比例。保存后仍为已审核，历史单据和已冻结 BOM 保持不变。
     </p>
     <div class="master-record-body">
       <section

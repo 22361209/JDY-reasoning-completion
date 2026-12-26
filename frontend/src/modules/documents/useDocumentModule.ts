@@ -93,6 +93,7 @@ export interface DocumentModuleOptions {
   sourceLockedLines?: boolean;
   reloadAfterLifecycle?: boolean;
   newLineDefaults?: (form: OrderForm) => Partial<OrderLineForm>;
+  validateSources?: (form: OrderForm, lines: OrderLineForm[]) => string;
   saveDraft?: (form: OrderForm, lines: OrderLineForm[]) => Promise<{ ok: boolean; message: string; data?: unknown }>;
 }
 
@@ -594,6 +595,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
           ? undefined : documentLineRemainingQty(line),
         ...(config.documentType === "purchaseOrder" ? {
+          overReceivedQty: line.overReceivedQty,
+          receivableWithTolerance: line.receivableWithTolerance,
           grossReceivedQty: line.grossReceivedQty,
           returnedQty: line.returnedQty,
           netReceivedQty: line.netReceivedQty,
@@ -869,6 +872,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       receipt.fail(preparedLines.message);
       return;
     }
+    const sourceProblem = config.validateSources?.(form, preparedLines.formLines);
+    if (sourceProblem) { receipt.fail(sourceProblem); return false; }
     if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {
       if (!hasDocumentPermission(runtime.hasPermission, "materialIssue", "audit")) {
         receipt.fail("补料需要生产单据审核权限。");

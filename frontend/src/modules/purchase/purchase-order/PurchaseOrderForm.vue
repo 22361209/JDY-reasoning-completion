@@ -188,6 +188,7 @@
 </template>
 
 <script setup lang="ts">
+import { overReceiptLabel } from "../../../shared/ui-constitution/numberFormat";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText, scaled } from "../../../app/tradeMath";
@@ -264,7 +265,9 @@ const quantityColumns: TableCoreColumn[] = [
   { key: "netReceivedQty", title: "实际净入库", width: 124, align: "right" },
   { key: "pendingReviewQty", title: "历史待复核退货", width: 154, align: "right" },
   { key: "executedQty", title: "订单净已入库", width: 138, align: "right" },
-  { key: "remainingQty", title: "可继续入库", width: 124, align: "right" }
+  { key: "overReceivedQty", title: "超收", width: 100, align: "right" },
+  { key: "receivableWithTolerance", title: "含容差可收", width: 120, align: "right" },
+  { key: "remainingQty", title: "待收", width: 124, align: "right" }
 ];
 
 const quantityRows = computed(() => document.form.lines.map((line, index) => ({
@@ -282,6 +285,8 @@ const quantityRows = computed(() => document.form.lines.map((line, index) => ({
   netReceivedQty: quantityText(line.netReceivedQty),
   pendingReviewQty: quantityText(line.pendingReviewQty),
   executedQty: quantityText(line.executedQty),
+  overReceivedQty: overReceiptLabel(line.overReceivedQty),
+  receivableWithTolerance: quantityText(line.receivableWithTolerance),
   remainingQty: quantityText(line.remainingQty)
 })));
 

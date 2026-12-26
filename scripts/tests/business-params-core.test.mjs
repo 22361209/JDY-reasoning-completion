@@ -80,3 +80,52 @@ test("permanent rules are immutable and excluded from changes", () => {
   assert.throws(() => PERMANENT_RULES.pop(), TypeError);
   assert.deepEqual(copyParams({ ...saved, rules: [], purchase: { ...rule, rules: [] } }), saved);
 });
+
+import { accountRequest, AccountConflict, VersionConflict } from "../../frontend/src/modules/system/business-params/businessParamsApi.ts";
+import { overrideAccess, overrideValue, overrideFields } from "../../frontend/src/modules/master-data/product/overrides.ts";
+import { defaultSourceQty, overReceiptLabel } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
+
+test("parameter writes carry the current account and expected version only", async t => {
+  const api = accountRequest("A",new AbortController().signal,()=>"A");
+  const fetch = t.mock.method(globalThis,"fetch", async () => Response.json({...saved,version:8}));
+  assert.equal((await api.params(saved)).version,8);
+  const [url,init]=fetch.mock.calls[0].arguments;
+  assert.equal(url,"/api/system/business-params");
+  assert.equal(init.headers["X-Account-Set-Id"],"A");
+  assert.equal(init.method,"PUT");
+  const {version, ...rest}=saved;
+  assert.deepEqual(JSON.parse(init.body),{expectedVersion:version,...rest});
+  fetch.mock.mockImplementation(async () => new Response(null,{status:409}));
+  await assert.rejects(api.params(saved), VersionConflict);
+  fetch.mock.mockImplementation(async () => new Response(null,{status:409,headers:{"X-Account-Conflict":"true"}}));
+  await assert.rejects(api.params(saved), AccountConflict);
+});
+
+test("discard late tenant data during response decoding and cancelled policy reads", async t => {
+  let current="A";
+  const controller=new AbortController();
+  const api=accountRequest(current,controller.signal,()=>current);
+  const fetch=t.mock.method(globalThis,"fetch",async()=>({ok:true,json:async()=>{current="B";return saved;}}));
+  await assert.rejects(api.params(),{name:"AbortError"});
+  current="A";
+  fetch.mock.mockImplementation(async()=>{controller.abort();return Response.json({directPurchaseIn:true});});
+  await assert.rejects(api.direct(),{name:"AbortError"});
+});
+
+test("product overrides require admin access, preserve empty vs zero and enforce four places", () => {
+  const fields=overrideFields.map(name=>({name}));
+  assert.ok(overrideAccess(fields,false).every(field=>field.readonly));
+  assert.equal(overrideAccess(fields,true),fields);
+  assert.equal(overrideValue(""),null);
+  for (const text of ["0","0.0001","100.0000"]) assert.equal(overrideValue(text),text);
+  for (const text of ["-1","1e2","0.00001","100.0001"]) assert.throws(()=>overrideValue(text));
+});
+
+test("ordinary defaults exclude tolerance and excess badges retain separate units", () => {
+  assert.equal(defaultSourceQty(100,110),"100");
+  assert.equal(defaultSourceQty(100,90),"90");
+  assert.equal(defaultSourceQty("10.0001","10","10"),"0.0001");
+  assert.equal(defaultSourceQty(0,10),"");
+  assert.equal(overReceiptLabel("10.0000 件、0 箱"),"+10 件、0 箱");
+  assert.equal(overReceiptLabel("0.0001"),"+0.0001");
+});

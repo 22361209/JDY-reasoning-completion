@@ -24,7 +24,7 @@ export interface HomeNavigationModule {
 export const implementedShellEntryIds = new Set([
   "bom-query", "steel-costing", "product-fitment", "customer-material-price", "supplier-material-price", "outsourcing-vendor-pool", "outsourcing-material-return-list",
   "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
-  "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "notification-provider-settings",
+  "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "business-params", "notification-provider-settings",
   "quality-drawing", "quality-daily",
   "sales-catalog", "sales-inquiries", "sales-prospects"
 ]);

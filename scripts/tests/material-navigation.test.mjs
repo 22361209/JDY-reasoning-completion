@@ -1,3 +1,4 @@
+import { overrideFields, overrideValue } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
@@ -481,7 +482,8 @@ function editor(type, fields, editing = true) {
     canMaintainMasterRecord: () => true, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
     markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
-    productAttachmentGroup: () => null, isProductReferencePriceField: () => false
+    productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
+    overrideFields, overrideValue, canSetOverrides:{value:true}
   }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord");
   return { actions, target, writes };
 }

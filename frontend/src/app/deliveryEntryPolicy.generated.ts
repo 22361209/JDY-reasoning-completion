@@ -24,6 +24,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "business-params": {
+    "featureId": "F101",
+    "exposure": "hold",
+    "decision": "build",
+    "accessible": true,
+    "label": "部分设置",
+    "notice": "安全设置与账套业务参数分别授权，业务参数维护限管理员。完整系统参数目录仍待验收。"
+  },
   "cash-transfer-form": {
     "featureId": "F087",
     "exposure": "published",
@@ -462,7 +470,7 @@ export const deliveryEntryPolicies = {
     "decision": "build",
     "accessible": true,
     "label": "部分设置",
-    "notice": "当前仅提供已有安全参数设置，不代表统一系统参数目录已交付。仅具备安全设置权限的账号可操作；整体交付仍待验收。"
+    "notice": "安全设置与账套业务参数分别授权，业务参数维护限管理员。完整系统参数目录仍待验收。"
   },
   "steel-costing": {
     "featureId": "F107",

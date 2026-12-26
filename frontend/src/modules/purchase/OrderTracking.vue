@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
 import TableCoreFrame from "../../components/table/TableCoreFrame.vue";
 import ColumnSettingsDialog from "../../components/table/ColumnSettingsDialog.vue";
 import { preferenceKey, readMode, trackingFieldVisible } from "../../app/displayMode";
@@ -149,7 +150,7 @@ function changeLine(row:Row) {
 function receiveReason(row:Row) {
   if (busy.value) return "正在处理，请稍候";
   if (["作废","草稿","订单关闭","行关闭","冻结"].includes(row.status)) return row.status+"，不能收货";
-  return row.warning || (Number(row.remainingQty)>0 ? "" : "无待收数量");
+  return row.warning || (Number(row.receivableWithTolerance ?? row.remainingQty)>0 ? "" : "无待收数量");
 }
 function lineReason(row:Row) {
   if (busy.value) return "正在处理，请稍候";
@@ -162,6 +163,7 @@ function receive(row:Row) {
   emit("receive",row,text=>{if (!controller.signal.aborted) message.value=text;});
 }
 function cell(row:Row,field:string) {
+  if (field==="overReceivedQty") return overReceiptLabel(row[field]);
   if (["closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus"].includes(field)) return labels[row[field]];
   return row[field] ?? "—";
 }
@@ -207,6 +209,7 @@ onMounted(search);
             <button v-if="c.field==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
             <button v-else-if="c.field==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
             <button v-else-if="c.field==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
+            <mark class="excess" v-else-if="c.field==='overReceivedQty' && Number(r.overReceivedQty)>0">{{ cell(r,c.field) }}</mark>
             <mark v-else-if="(c.field==='pendingReviewQty' && Number(r.pendingReviewQty)>0) || ['CLOSED','FROZEN'].includes(r[c.field])">{{ cell(r,c.field) }}</mark>
             <template v-else>{{ cell(r,c.field) }}</template>
           </td>
@@ -254,4 +257,5 @@ footer{max-height:126px;overflow:auto;background:#f4f8fc;padding:8px;line-height
 footer span{margin-left:14px;display:inline-block}
 strong{color:#ae3411}
 mark{background:#ffedd3;padding:3px}
+mark.excess { background:#fff0d7; color:#843900; padding:2px 7px; font-weight:700; border-radius:4px; }
 </style>

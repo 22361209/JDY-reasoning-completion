@@ -177,7 +177,7 @@ public class ProductInAppService {
         }
         assertExistingCompletionLineContract(existingDraft, request.lines());
         var defaultQty = request.lines()!=null && !request.lines().isEmpty() ? BigDecimal.ZERO :
-            request.qty() == null ? remainingCompletableQty(task) : positive(request.qty(), "完工数量");
+            request.qty() == null ? defaultCompletionQty(task) : positive(request.qty(), "完工数量");
         var completionRows = jdbcTemplate.queryForList("""
             INSERT INTO production_completion (bill_no, task_id, source_issue_id, qty, status, remark)
             VALUES (?, ?::uuid, NULL, ?, ?, ?)
@@ -795,8 +795,8 @@ public class ProductInAppService {
         }
     }
 
-    private BigDecimal remainingCompletableQty(Map<String, Object> task) {
-        var remainingQty = quantities.remainingCompletableQty(task.get("id"));
+    private BigDecimal defaultCompletionQty(Map<String, Object> task) {
+        var remainingQty = quantities.defaultCompletionQty(task.get("id"));
         if (remainingQty.signum() <= 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "来源生产任务没有可完工入库的已领套数");
         }

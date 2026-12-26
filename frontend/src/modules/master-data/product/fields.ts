@@ -27,6 +27,8 @@ export const productMasterFields: MasterDataField[] = [
   { name: "category", label: "物料类别", placeholder: "按编码或名称搜索并选择", section: "基本信息", required: true, lookup: { strict: true, listKey: "product-category-list", valueField: "name", displayFields: ["code", "name"], searchFields: ["parentCode"] } },
   { name: "spec", label: "规格型号", placeholder: "规格/位置/颜色/处理方式", section: "基本信息" },
   { name: "unit", label: "计量单位", placeholder: "输入单位名称", section: "基本信息", required: true, defaultValue: productDefaults.unit, suggestions: unitSuggestions, lookup: { listKey: "unit-master-list", valueField: "code", displayFields: ["code", "decimalPlaces"], searchFields: ["name"] } },
+  { name: "purchaseOverReceiptPctOverride", label: "采购超收比例覆写（%）", placeholder: "留空继承，填 0 禁止超收", section: "基本信息", type: "number", step: "0.0001", min: 0, max: 100 },
+  { name: "productionOverCompletionPctOverride", label: "生产超产比例覆写（%）", placeholder: "留空继承，填 0 禁止超产", section: "基本信息", type: "number", step: "0.0001", min: 0, max: 100 },
   { name: "netWeight", label: "净重", placeholder: "最多 8 位小数，可空", section: "基本信息", type: "number", step: "0.00000001" },
   { name: "grossWeight", label: "毛重", placeholder: "最多 8 位小数，可空", section: "基本信息", type: "number", step: "0.00000001" },
   { name: "surfaceTreatment", label: "表面处理", placeholder: "输入关键字选择处理方式", section: "基本信息", suggestions: ["本色", "磷化", "达克罗", "本色防锈处理", "磷化防锈处理"], strictSuggestions: true },

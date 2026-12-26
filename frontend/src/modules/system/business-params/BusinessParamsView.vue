@@ -52,7 +52,7 @@ watch(() => props.params, next => {
     draft.value = copyParams(next);
   }
 }, { deep: true });
-watch(dirty, value => emit("dirtyChange", value));
+watch(dirty, value => emit("dirtyChange", value), { flush: "sync" });
 
 function beforeLeave() {
   return !busy.value && (!dirty.value || window.confirm("业务参数尚未保存，确定放弃修改并离开？"));
@@ -78,7 +78,7 @@ defineExpose({ beforeLeave });
         <button type="submit" class="primary" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
       </template>
     </DocumentCommandHeader>
-    <p>仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或系统管理员可修改。</p>
+    <p>仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</p>
     <p v-if="stale" role="alert">参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
 
@@ -93,10 +93,7 @@ defineExpose({ beforeLeave });
           </div>
           <p>开启时按原数量乘比例与固定件数中的较大值计算超量。默认 {{ DEFAULT_TOLERANCE.percent }}% 和
             {{ DEFAULT_TOLERANCE.pieces }} 件。关闭时不能超过原数量。</p>
-          <label v-if="card.key === 'purchase'">
-            <input v-model="draft.directPurchaseIn" type="checkbox" />允许无采购订单直接入库
-          </label>
-          <p v-else>实际可完工数量还受净领料支持套数限制。合格品和报废品合计占用额度。</p>
+          <p v-if="card.key === 'production'">实际可完工数量还受净领料支持套数限制。合格品和报废品合计占用额度。</p>
         </fieldset>
 
         <div class="preview">
@@ -113,21 +110,26 @@ defineExpose({ beforeLeave });
         </div>
       </section>
     </div>
+    <section class="direct">
+      <h3>采购入库来源</h3>
+      <label><input v-model="draft.directPurchaseIn" type="checkbox" :disabled="!editable" />允许无采购订单直接入库</label>
+      <span>关闭后，每一行都须关联可执行的采购订单。</span>
+    </section>
     <section class="rules">
-      <h3>库存与系统红线</h3>
+      <h3>永久红线</h3>
       <ul><li v-for="rule in PERMANENT_RULES" :key="rule">{{ rule }}</li></ul>
     </section>
   </form>
 </template>
 
 <style scoped>
-.business-params { height: 100%; overflow: auto; padding: 16px; color: #24364a; background: #f5f7fa; }
+.business-params { min-height: 0; flex: 1; overflow: auto; padding: 12px 16px; color: #24364a; background: #f5f7fa; }
 .domains { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 16px; }
-section { display: flex; flex-direction: column; gap: 14px; background: white; border: 1px solid #d8e1eb; border-radius: 6px; padding: 18px; }
+section { display: flex; flex-direction: column; gap: 8px; background: white; border: 1px solid #d8e1eb; border-radius: 6px; padding: 14px 18px; }
 h3 { margin: 0; font-size: 16px; }
 p { margin: 10px 0; color: #526479; line-height: 1.6; }
 fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
-.row, ul { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0; }
+.row, ul { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 8px 0; }
 .row label { display: grid; flex: 1 1 120px; gap: 6px; }
 input[inputmode] { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px; border: 1px solid #a8b8c8; border-radius: 4px; }
 input[type=checkbox] { margin-right: 8px; }
@@ -136,4 +138,15 @@ output { color: #165997; font-weight: 600; }
 .rules { margin-top: 16px; gap: 0; }
 ul { margin-bottom: 0; padding-left: 18px; gap: 10px 36px; }
 [role=alert] { color: #a12821; }
+.direct { flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px 24px; margin-top:12px; }
+.direct span { color:#44586c; }
+.business-params :deep(.document-command-actions) { display:flex; gap:10px; align-items:center; color:#394e64; }
+.business-params .document-command-actions button { background:#fff; color:#163955; border:1px solid #8ba4bc; border-radius:4px; min-height:32px; padding:0 18px; }
+.business-params .document-command-actions button:hover { background:#e3effb; }
+.business-params .document-command-actions button.primary { color:white; background:#135fae; border-color:#135fae; }
+.business-params .document-command-actions button.primary:hover { background:#104883; }
+.business-params .document-command-actions button:disabled, .business-params input:disabled {
+  color:#42556c; background:#edf1f6; border-color:#b5c4d4; opacity:1; cursor:not-allowed; }
+.business-params input::placeholder { color:#556579; }
+.business-params :deep(.status-stamp) { color:#18568b; background:#fff; }
 </style>

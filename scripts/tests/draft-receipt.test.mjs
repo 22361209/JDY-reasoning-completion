@@ -1,3 +1,4 @@
+import { overReceiptLabel } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -774,7 +775,7 @@ test("采购订单锁定时不提供行关闭和行重开", () => {
   const props = { locked: false };
   const rows = run(section(form, "const quantityRows =", "const sourceSelectorColumns") + "\nquantityRows", {
     document: { canClose: ref(true), form: { lines: [line] } },
-    computed: getter => getter, quantityText: String, sourcePurchasePlanNos: ref([]), props
+    computed: getter => getter, overReceiptLabel, quantityText: String, sourcePurchasePlanNos: ref([]), props
   });
   for (const [status, action] of [["OPEN", "行关闭"], ["CLOSED", "行重开"]]) {
     line.lineCloseStatus = status;
@@ -934,7 +935,7 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   const props = {locked:false};
   const rows = run(section(form, "const quantityRows =", "const sourceSelectorColumns") + "\nquantityRows", {
     document:{canClose:ref(true),form:{lines:[line]}}, props, computed:get=>get,
-    quantityText:String, sourcePurchasePlanNos:ref([])
+    overReceiptLabel, quantityText:String, sourcePurchasePlanNos:ref([])
   });
   assert.equal(rows()[0].lineState,"未关闭 · 已冻结");
   assert.equal(rows()[0].freezeAction,"行解冻");

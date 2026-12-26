@@ -169,6 +169,7 @@
 </template>
 
 <script setup lang="ts">
+import { defaultSourceQty } from "../../../shared/ui-constitution/numberFormat";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { cleanProductionReason } from "../productionReason";
@@ -412,8 +413,9 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage("请先选择一张生产任务单。");
     return;
   }
-  const qty = String(source.completableQty ?? "");
-  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty)) {
+  const limit = String(source.completableQty ?? "");
+  const qty = defaultSourceQty(source.remainingProductQty,limit);
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(limit) || !/[1-9]/.test(limit)) {
     sourceSelector.setMessage("该生产任务当前没有可完工数量。");
     return;
   }
@@ -431,7 +433,7 @@ async function confirmSourceSelector() {
     currentProductName: source.currentProductName,
     currentWarehouseName: source.currentWarehouseName,
     taskQty: source.taskQty,
-    remainingQty: source.completableQty,
+    remainingQty: source.remainingProductQty,
     bomCode: source.bomCode,
     bomVersionNo: source.bomVersionNo,
     productLineRemark: String(source.productLineRemark ?? "")

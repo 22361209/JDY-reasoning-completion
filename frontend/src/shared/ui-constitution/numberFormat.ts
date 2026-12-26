@@ -42,3 +42,17 @@ export function sumDecimals(values: readonly Decimal[]): string {
   const result = scale ? digits.slice(0, -scale) + '.' + digits.slice(-scale) : digits
   return formatNumber((total < 0n ? '-' : '') + result, 'quantity', false)
 }
+
+// Quantities already on this draft also consume the ordinary, non-tolerance balance.
+export function defaultSourceQty(remaining: unknown, capacity: unknown, allocated = "0") {
+  const ordinary = sumDecimals([String(remaining ?? "0"), "-" + allocated]);
+  const limit = String(capacity ?? ordinary);
+  if (!isPositive(ordinary) || !isPositive(limit)) return "";
+  return isPositive(sumDecimals([ordinary, "-" + limit])) ? limit : ordinary;
+}
+
+export function overReceiptLabel(value: unknown) {
+  return String(value ?? "").split("、").map(item =>
+    item.replace(/^(\d+(?:\.\d+)?)(?=\s|$)/, qty => (isPositive(qty) ? "+" : "") + formatNumber(qty,"quantity",false))
+  ).join("、");
+}

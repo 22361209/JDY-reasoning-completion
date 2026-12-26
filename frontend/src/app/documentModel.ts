@@ -88,6 +88,8 @@ export interface OrderLineForm extends SalesBinding {
   executedQty?: number | string;
   remainingQty?: number | string;
   /** Read-only purchase fulfillment quantities; excluded from save payloads. */
+  overReceivedQty?: number | string;
+  receivableWithTolerance?: number | string;
   grossReceivedQty?: number | string;
   netReceivedQty?: number | string;
   pendingReviewQty?: number | string;

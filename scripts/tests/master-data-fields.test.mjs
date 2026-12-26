@@ -77,6 +77,10 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
       } else if (spec.includes("flagColumn(")) {
         assert.equal(field.type, "checkbox");
         assert.equal(field.defaultValue, spec.match(/flagColumn\((true|false)\)/)[1]);
+      } else if (key === "purchaseOverReceiptPctOverride" || key === "productionOverCompletionPctOverride") {
+        assert.match(spec, /^optionalDecimal\(/);
+        assert.equal(field.type, "number");
+        assert.deepEqual([field.min,field.max,field.step,field.defaultValue],[0,100,"0.0001",undefined]);
       } else if (spec.includes("decimalColumn(")) {
         assert.equal(field.type, "number");
         assert.equal(field.defaultValue, spec.match(/decimalColumn\(\d+, \d+, "(\d+)"/)?.[1]);

@@ -8,7 +8,6 @@ import com.bld.erp.shared.application.OperationLogCommand;
 import com.bld.erp.shared.application.OperationLogService;
 import com.bld.erp.shared.application.OperationLogCommand.StateField;
 import com.bld.erp.system.security.CurrentPermissionService;
-import com.bld.erp.system.security.CurrentSessionService;
 import com.bld.erp.system.tenant.TenantContext;
 import com.bld.erp.system.tenant.TenantJdbc;
 import com.bld.erp.system.tenant.TenantTransactional;
@@ -21,8 +20,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class BusinessParamsService {
     private final TenantJdbc db;
-    private final CurrentPermissionService permissions;
-    private final CurrentSessionService session;
     private final OperationLogService logs;
     private static final ObjectMapper INPUT = com.fasterxml.jackson.databind.json.JsonMapper.builder()
         .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
@@ -30,11 +27,8 @@ public class BusinessParamsService {
         .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
         .disable(com.fasterxml.jackson.databind.cfg.JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES).build();
 
-    public BusinessParamsService(TenantJdbc db, CurrentPermissionService permissions,
-                                 CurrentSessionService session, OperationLogService logs) {
+    public BusinessParamsService(TenantJdbc db, OperationLogService logs) {
         this.db = db;
-        this.permissions = permissions;
-        this.session = session;
         this.logs = logs;
     }
 
@@ -60,7 +54,7 @@ public class BusinessParamsService {
 
     @TenantTransactional
     public Params update(String body) {
-        permissions.requireTenantAdmin("system.businessParams.manage");
+        var actor=CurrentPermissionService.requirePreparedAdmin("system.businessParams.manage");
         var input = parse(body);
         var before = read();
         if (before.version()!=input.version())
@@ -74,7 +68,7 @@ public class BusinessParamsService {
                 allow_direct_purchase_in=?, updated_by=?, updated_at=now(), version=version+1
             WHERE id=1 AND version=?
             """, purchase.enabled(),purchase.percent(),purchase.pieces(),production.enabled(),production.percent(),
-            production.pieces(),input.directPurchaseIn(),session.currentUsername(),input.version());
+            production.pieces(),input.directPurchaseIn(),actor,input.version());
         if (changed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT,"业务参数已变更，请刷新后重试");
         var after = read();
         logs.logCurrent(OperationLogCommand.success("SYSTEM","UPDATE_BUSINESS_PARAMS","sys_business_params",

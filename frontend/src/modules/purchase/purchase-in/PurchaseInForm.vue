@@ -9,7 +9,7 @@
     :lock-message="lockMessage"
     :can-override-lock="canOverrideLock"
     :dirty="dirty"
-    :message="document.message.value"
+    :message="[document.policyMessage.value,document.message.value].filter(Boolean).join(' ')"
     :form="document.form"
     test-prefix="purchase-in"
     party-label="供应商"
@@ -144,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { defaultSourceQty, overReceiptLabel } from "../../../shared/ui-constitution/numberFormat";
 import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
@@ -204,7 +205,9 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
   { key: "sourceQty", title: "订单数量", width: 100, visible: true },
   { key: "receivedQty", title: "订单净已入库", width: 130, visible: true },
-  { key: "remainingQty", title: "可继续入库", width: 120, visible: true },
+  { key: "overReceivedQty", title: "超收", width: 96, visible: true },
+  { key: "receivableWithTolerance", title: "含容差可收", width: 124, visible: true },
+  { key: "remainingQty", title: "待收", width: 120, visible: true },
   { key: "grossReceivedQty", title: "累计入库", width: 110, visible: true },
   { key: "returnedQty", title: "已审核退货", width: 110, visible: true },
   { key: "netReceivedQty", title: "实际净入库", width: 110, visible: true },
@@ -218,8 +221,8 @@ const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({
   contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectablePurchaseOrderLines(document.form.partyCode, query),
-  quantityField: "remainingQty",
-  quantityLabel: "可继续入库合计",
+  quantityField: "receivableWithTolerance",
+  quantityLabel: "含容差可收合计",
   selectedQuantityLabel: "已选数量",
   emptyMessage: "当前过滤条件下暂无可选采购订单明细。",
   loadErrorMessage: "采购订单选单列表加载失败。",
@@ -353,7 +356,7 @@ function selectableLineToFormLine(line: SelectablePurchaseOrderLine): OrderLineF
     sourceOrderNo: String(line.billNo ?? ""),
     sourceVersion: line.version,
     sourceLineNo: normalizedOptionalInt(line.lineNo),
-    qty: String(line.remainingQty ?? ""),
+    qty: defaultSourceQty(line.remainingQty, line.receivableWithTolerance, allocatedSourceQty(line)),
     ...snapshot(line), priceSource:"SOURCE",
     amount: line.amount,
     taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
@@ -391,6 +394,8 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     warehouseCode: String(line.warehouseCode ?? ""),
     sourceQty: formatQty(line.sourceQty),
     receivedQty: formatQty(line.receivedQty),
+    overReceivedQty: overReceiptLabel(line.overReceivedQty),
+    receivableWithTolerance: formatQty(line.receivableWithTolerance),
     remainingQty: formatQty(line.remainingQty),
     grossReceivedQty: quantityText(line.grossReceivedQty),
     returnedQty: quantityText(line.returnedQty),

@@ -39,6 +39,7 @@ export function entryNotice(entryId: string): string {
     case "opening-stock-settings":
     case "account-set-settings":
     case "notification-provider-settings":
+    case "business-params":
     case "security-settings":
       return "";
     case "delivery-notice-form":

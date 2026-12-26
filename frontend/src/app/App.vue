@@ -269,8 +269,11 @@
           :can-manage="canManageRolePermissions"
           :current-account-set-code="session.accountSetCode.value"
         />
+        <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
+          v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
+          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="!salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="activeEntryId !== 'business-params' && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -461,7 +464,7 @@
           :can-view-stock-alert="session.hasPermission('inventory.stock.view')"
           :allow-delete="activeMasterRecord.allowDelete"
           :title="activeMasterRecord.title"
-          :fields="activeMasterRecord.fields"
+          :fields="overrideAccess(activeMasterRecord.fields,canSetOverrides)"
           :form="activeMasterRecord.form"
           :original-form="activeMasterRecord.originalForm"
           :error="activeMasterRecord.error"
@@ -989,6 +992,7 @@ import SalesReturnForm from "../modules/sales/sales-return/SalesReturnForm.vue";
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
+import { overrideFields, overrideAccess, overrideValue } from "../modules/master-data/product/overrides";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
@@ -1023,6 +1027,7 @@ import NotificationProviderSettingsPage from "../modules/system/notification/Not
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
+import BusinessParamsPage from "../modules/system/business-params/BusinessParamsPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
@@ -1390,6 +1395,7 @@ watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isA
     for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
   },{flush:"sync"});
 watch(session.permissionCodes,()=>{
+  if (!session.hasPermission("system.businessParams.read") && partnerTab("business-params")) tabs.closeNow("business-params");
   for(const e of [...qualityEntries,...salesEntries]){
     const tab=partnerTab(e.id);
     if(tab && !canOpenEntry(e)){tab.dirty=false;tabs.closeNow(e.id);}
@@ -1588,6 +1594,8 @@ watch(() => [
   Object.assign(printTemplateForm, defaultPrintTemplateForm);
 }, { flush: "sync" });
 const canManageRolePermissions = computed(() => session.hasPermission("system.role_permission.manage"));
+const canSetOverrides = computed(() => session.hasPermission("master.data.manage")
+  && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN"));
 const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
 const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
 const canManageNumberingRules = computed(() => session.hasPermission("system.numbering_rule.manage"));
@@ -3176,8 +3184,11 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>, not
   const lines = result.data.lines
     .filter(line => !row.orderLineId || line.lineId === row.orderLineId)
     .filter((line) => line.lineCloseStatus !== "CLOSED" && line.lineFrozenStatus !== "FROZEN")
-    .map((line) => ({ ...toPendingPushLine(line, "receivedQty"), sourceOrderNo: sourceBillNo, sourceVersion }))
-    .filter((line) => line.remainingQty > 0);
+    .filter(line => Number(line.receivableWithTolerance ?? line.remainingQty) > 0)
+    .map(line => {
+      const pending = toPendingPushLine(line, "receivedQty");
+      return { ...pending, qty:pending.remainingQty > 0 ? pending.qty : "", sourceOrderNo:sourceBillNo, sourceVersion };
+    });
   if (lines.length === 0) {
     blocked("订单行已关闭、冻结或无剩余可入数量");
     return;
@@ -3419,7 +3430,7 @@ function updateActiveMasterField(name: string, value: string, categoryId?: strin
     return;
   }
   if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, name)) {
-    record.error = "已审核物料只能维护参考价格、默认仓库和供应商、预警及附件。";
+    record.error = "已审核物料可维护参考价格、默认仓库和供应商、库存预警及附件。管理员还可调整超收和超产比例。";
     return;
   }
   record.form[name] = value;
@@ -3571,6 +3582,13 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   } else {
     const payload = buildMasterDataCreatePayload(record);
     if (record.type === "product") {
+      for (const name of overrideFields) {
+        try {
+          const value = canSetOverrides.value ? overrideValue(payload[name] ?? "") : null;
+          if (value === null) delete payload[name];
+          else payload[name] = value;
+        } catch (error) { record.error = (error as Error).message; return; }
+      }
       for (const field of record.fields.filter((candidate) => isProductReferencePriceField(candidate.name))) {
         const serialized = serializeMasterDataPatchValue(field, payload[field.name] ?? "", record.type);
         if (serialized.error) {
@@ -3774,6 +3792,7 @@ async function deleteActiveMasterRecord() {
 function buildMasterDataPatch(record: MasterRecordState) {
   const changes: Record<string, MasterDataPatchValue> = {};
   for (const field of record.fields) {
+    if (overrideFields.includes(field.name) && !canSetOverrides.value) continue;
     if (!isMasterDataPatchField(field)) {
       continue;
     }
@@ -3848,6 +3867,10 @@ function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string,
     } catch (error) {
       return { value: null, error: `${field.label}${error instanceof Error ? error.message : "格式不正确。"}` };
     }
+  }
+  if (masterType === "product" && overrideFields.includes(field.name)) {
+    try { return { value: overrideValue(value), error: "" }; }
+    catch (error) { return { value:null, error:field.label + (error as Error).message }; }
   }
   if (masterType === "product" && ["netWeight","grossWeight"].includes(field.name)) {
     return /^\d{1,16}(\.\d{1,8})?$/.test(value)

@@ -151,11 +151,11 @@ public class MaterialReturnAppService {
                    {display:t.product_spec_snapshot} AS spec,{display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
                    {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
-                   t.qty AS "taskQty",t.qty-t.completed_qty AS "remainingQty",
+                   t.qty AS "taskQty",greatest(0,t.qty-t.completed_qty-%s) AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode",t.bom_version_no AS "bomVersionNo"
             FROM production_task t JOIN md_product p ON p.id=t.product_id JOIN md_warehouse w ON w.id=t.warehouse_id
             WHERE t.bill_no=?
-            """),taskNo);
+            """.formatted(ProductionMaterialQuantityService.scrapSql("t"))),taskNo);
     }
 
     @TenantTransactional

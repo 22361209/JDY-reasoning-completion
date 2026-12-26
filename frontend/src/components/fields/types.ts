@@ -27,6 +27,8 @@ export interface FieldDefinition {
   section?: string;
   type?: "text" | "number" | "textarea" | "checkbox" | "file";
   step?: string;
+  min?: number;
+  max?: number;
   accept?: string;
   multiple?: boolean;
   maxFiles?: number;

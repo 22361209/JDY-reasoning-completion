@@ -167,6 +167,9 @@ function confirmRoleModal() {
           <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
+        <small v-if="group.permissionCodes.includes('system.businessParams.manage')">
+          维护账套业务参数还须具备当前账套或平台管理员身份，并能访问该账套。
+        </small>
         <PermissionMatrixTable v-model="group.permissionCodes" :catalog="permissions"
           :assignable="assignable" :disabled="busy || group.identityOnly" />
       </fieldset>

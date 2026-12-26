@@ -1,10 +1,10 @@
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public TO :"runtime";
-GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
-REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"runtime";
+GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
+REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 REVOKE ALL ON TABLE public.flyway_schema_history FROM :"runtime";
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"runtime";
 ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public

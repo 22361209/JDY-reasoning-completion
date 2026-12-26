@@ -1,5 +1,9 @@
 package com.bld.erp.system.security;
 
+import com.bld.erp.system.tenant.TenantContext;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.beans.factory.annotation.Qualifier;
 import com.bld.erp.system.tenant.PlatformJdbc;
 import org.springframework.stereotype.Service;
@@ -34,13 +38,30 @@ public class CurrentPermissionService {
                && platformAdmin() && hasPermission("ADMIN", permissionCode);
     }
 
-    public void requireTenantAdmin(String permissionCode) {
-        var target = com.bld.erp.system.tenant.TenantContext.requireTenant().accountSetId();
-        if (!target.equals(currentSessionService.currentAccountSetId()))
+    private static final String GRANT = CurrentPermissionService.class.getName()+".adminGrant";
+    private record AdminGrant(TenantContext.Snapshot target, String permission, String username) {}
+
+    // Called by the MVC guard only after checking the specific write permission.
+    void prepareTenantAdmin(HttpServletRequest request, String permission) {
+        request.removeAttribute(GRANT);
+        var target = TenantContext.requireTenant();
+        if (!target.accountSetId().equals(currentSessionService.currentAccountSetId()))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"账套已切换，请刷新后重试");
-        requirePermission(permissionCode);
-        if (!"ADMIN".equals(currentRoleCode()) && !platformAdmin())
+        if ("ADMIN".equals(currentRoleCode()) || platformAdmin())
+            request.setAttribute(GRANT,new AdminGrant(target,permission,currentSessionService.currentUsername()));
+        else if (permission.equals("system.businessParams.manage"))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仅管理员可以维护账套业务规则");
+    }
+
+    // No platform I/O while holding a tenant connection. Internal callers fail closed.
+    public static String requirePreparedAdmin(String permission) {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)
+                || !(attrs.getRequest().getAttribute(GRANT) instanceof AdminGrant grant)
+                || !permission.equals(grant.permission()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仅管理员可以维护账套业务规则");
+        if (!grant.target().equals(TenantContext.requireTenant()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"账套已切换，请刷新后重试");
+        return grant.username();
     }
 
     public void requirePlatformPermission(String permissionCode) {

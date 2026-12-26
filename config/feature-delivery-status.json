@@ -1869,7 +1869,8 @@
       "exposure": "hold",
       "surface": "catalog",
       "catalogEntryIds": [
-        "security-settings"
+        "security-settings",
+        "business-params"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A69-重复登录策略配置-20260625.md",
@@ -1877,7 +1878,7 @@
         "docs/验收报告/验收报告-A71-密码复杂度参数配置-20260625.md"
       ],
       "knownGaps": [
-        "安全参数已有部分设置页，但批准项“系统参数”范围更广，尚未形成统一参数目录和当前验收。"
+        "已有安全设置、采购超收与无单入库、生产超产和库存红线展示，未覆盖完整系统参数目录。"
       ],
       "capabilityChecks": {
         "entry": "unverified",
@@ -1890,7 +1891,7 @@
       "runtime": {
         "access": "limited_trial",
         "label": "部分设置",
-        "notice": "当前仅提供已有安全参数设置，不代表统一系统参数目录已交付。仅具备安全设置权限的账号可操作；整体交付仍待验收。"
+        "notice": "安全设置与账套业务参数分别授权，业务参数维护限管理员。完整系统参数目录仍待验收。"
       }
     },
     {

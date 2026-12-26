@@ -286,6 +286,11 @@ def provision(db, upgrade=False, reset_fixture=False):
             ((name='owned' AND owner_user_id=created_by) OR (name IN ('unknown','shared') AND owner_user_id IS NULL))""",MAINT)=='3'
         query(db,"DELETE FROM sys_list_filter_preset WHERE list_key='upgrade14'",MAINT)
         print('V12 -> V13 -> V14 -> V15 -> V16 -> V17 -> V18 owner snapshots verified')
+    if not platform:
+        query(db, f"\\set db {db}\n\\set runtime {role}\n" + (DB / "tenant-grants.sql").read_text(), MAINT)
+        assert query(db, """SELECT has_table_privilege('sys_business_params','SELECT')
+            AND has_table_privilege('sys_business_params','UPDATE')
+            AND NOT has_table_privilege('sys_business_params','INSERT,DELETE,TRUNCATE,REFERENCES,TRIGGER')""",role)=='t'
     ops('grant', db)
     if not platform:
         assert query(db, """SELECT bool_and(has_table_privilege(t, 'SELECT') AND

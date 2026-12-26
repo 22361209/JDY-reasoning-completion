@@ -43,6 +43,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchaseInAppService {
+    public boolean directPurchaseAllowed() {
+        TenantContext.requireTenant();
+        return jdbcTemplate.queryForObject("SELECT allow_direct_purchase_in FROM sys_business_params WHERE id=1",Boolean.class);
+    }
+
     private static final String BILL_TABLE = "purchase_in";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_in_line", "bill_id", "PURCHASE", "purchase_in");
     private static final SourceExecutionSpec PURCHASE_ORDER_IN_SPEC = new SourceExecutionSpec(

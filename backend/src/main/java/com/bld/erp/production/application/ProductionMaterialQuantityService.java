@@ -145,9 +145,10 @@ public class ProductionMaterialQuantityService {
         return new BigDecimal(low, 4);
     }
 
-    public BigDecimal remainingCompletableQty(Object taskId) {
+    public BigDecimal defaultCompletionQty(Object taskId) {
         var state = state(taskId);
-        return supportedLimit(state).subtract(state.completed()).max(BigDecimal.ZERO).setScale(4,RoundingMode.FLOOR);
+        var available = supportedLimit(state).min(state.qty());
+        return available.subtract(state.completed()).max(BigDecimal.ZERO).setScale(4, RoundingMode.FLOOR);
     }
 
     private static BigDecimal supportedLimit(TaskState state) {

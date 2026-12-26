@@ -1,4 +1,5 @@
 export const AUDITED_PRODUCT_MAINTENANCE_FIELDS = [
+  "purchaseOverReceiptPctOverride", "productionOverCompletionPctOverride",
   "defaultSalePrice",
   "costPrice",
   "minSalePrice",

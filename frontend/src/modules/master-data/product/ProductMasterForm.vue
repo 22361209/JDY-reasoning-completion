@@ -3,7 +3,7 @@
     :open="open"
     :editing="editing"
     :title="title"
-    :fields="productMasterFields"
+    :fields="fields"
     :form="form"
     :error="error"
     @close="emit('close')"
@@ -17,6 +17,13 @@
 import type { MasterDataField } from "../types";
 import MasterDataFormDialog from "../MasterDataFormDialog.vue";
 import { productMasterFields } from "./fields";
+
+import { computed } from "vue";
+import { overrideAccess } from "./overrides";
+import { useSessionStore } from "../../../stores/session";
+const session = useSessionStore();
+const fields = computed(() => overrideAccess(productMasterFields, session.hasPermission("master.data.manage")
+  && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN")));
 
 defineProps<{
   open: boolean;

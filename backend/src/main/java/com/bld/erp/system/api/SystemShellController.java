@@ -47,11 +47,19 @@ public class SystemShellController {
             "business", accountSet.get("businessPeriod")
         );
         String platformRole = currentSessionService.platformRoleCode();
+        var user = new java.util.LinkedHashMap<>(currentSessionService.accountUser());
+        if ("ADMIN".equals(platformRole) && !"ADMIN".equals(user.get("roleCode"))) {
+            var effective = new java.util.LinkedHashSet<>(currentSessionService.permissionCodes(user.get("roleCode").toString()));
+            currentSessionService.permissionCodes("ADMIN").stream()
+                .filter(code -> code.equals("system.businessParams.read") || code.equals("system.businessParams.manage"))
+                .forEach(effective::add);
+            user.put("permissionCodes",List.copyOf(effective));
+        }
         return Map.of(
             "authenticated", true,
             "platformRoleCode", platformRole,
             "isPlatformAdmin", "ADMIN".equals(platformRole),
-            "user", currentSessionService.accountUser(),
+            "user", user,
             "tenant", tenant,
             "period", period,
             "security", sessionSecurity()

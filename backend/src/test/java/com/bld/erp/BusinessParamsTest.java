@@ -250,6 +250,8 @@ class BusinessParamsTest extends HttpSecurityFixture {
                 assertThat(approval.get(15,TimeUnit.SECONDS)).isEqualTo(409);
             } finally { blocker.rollback(); }
         }
+        mvc.perform(get(IN+"policy/direct").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.directPurchaseIn").value(false));
         var source=line(PO,order,1,"100");
         purchasePost(IN+"draft",draft(plain),409);
         purchasePost(IN+"draft",draft(source,plain),409);
@@ -377,12 +379,17 @@ class BusinessParamsTest extends HttpSecurityFixture {
         patchProduct("null",200);
         mvc.perform(get("/api/lists/product-in-task-source-selector").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].completableQty").value(110.0));
+        var automatic=json.createObjectNode().put("sourceOrderNo","BP").put("requestId",UUID.randomUUID().toString());
+        assertThat(purchasePost(OUTPUT+"draft",automatic.toString(),201).required("qty").decimalValue())
+            .isEqualByComparingTo("100");
         var no=purchasePost(OUTPUT+"draft",output,201).required("billNo").asText();
         change(1,false,true);
         action(OUTPUT,no,"audit",409);
         change(2,true,true);
         action(OUTPUT,no,"audit",200);
         change(3,false,true);
+        mvc.perform(get("/api/production/material-returns/RET").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.productInfo.remainingQty").value(0));
         assertThat(db.queryForObject("select min(reconciled_qty) from production_task_material_snapshot",Integer.class)).isEqualTo(110);
         action(OUTPUT,no,"reverse",200);
         assertThat(db.queryForObject("select max(reconciled_qty) from production_task_material_snapshot",Integer.class)).isZero();

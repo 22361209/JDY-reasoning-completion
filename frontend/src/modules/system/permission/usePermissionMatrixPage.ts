@@ -4,7 +4,7 @@ export function missingReads(catalog:PermissionCatalogItem[], chosen:string[]) {
   const available=new Map(catalog.map(p=>[p.permissionCode,p.permissionName]));
   const missing=new Set<string>();
   for(const code of chosen) {
-    if(!/\.(create|audit|reverse|delete|update|write)$/.test(code)) continue;
+    if(code!=="system.businessParams.manage" && !/\.(create|audit|reverse|delete|update|write)$/.test(code)) continue;
     const read=code.replace(/\.[^.]+$/, ".read");
     if(available.has(read) && !chosen.includes(read)) missing.add(available.get(read)!);
   }

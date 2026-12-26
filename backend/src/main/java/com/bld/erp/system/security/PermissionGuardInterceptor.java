@@ -86,6 +86,12 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
                         : permissionService.hasPermission(permission))) {
                     throw denied(request, "当前角色无权执行该操作：" + permission);
                 }
+                if (permission.equals("system.businessParams.manage") ||
+                    permission.equals("master.data.manage") && request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?,?> variables
+                        && "product".equals(variables.get("type"))
+                        && Set.of("POST","PATCH").contains(request.getMethod())) {
+                    permissionService.prepareTenantAdmin(request, permission);
+                }
             }
             return true;
         }

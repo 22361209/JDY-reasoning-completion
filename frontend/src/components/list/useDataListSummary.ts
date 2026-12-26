@@ -1,3 +1,4 @@
+import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
 import { sumExact, tradeAmounts } from "../../app/tradeMath";
 import { computed, type Ref } from "vue";
 import type { ListColumn } from "./useDataListDefinition";
@@ -64,6 +65,7 @@ export function useDataListSummary(
 }
 
 export function cellValue(row: Record<string, unknown>, column: ListColumn) {
+  if (column.field === "overReceivedQty") return overReceiptLabel(row.overReceivedQty);
   if (column.field === "billNo" && (row.billNo == null || row.billNo === "")) {
     return row.bill_no ?? "";
   }
