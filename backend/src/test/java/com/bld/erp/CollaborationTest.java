@@ -206,6 +206,7 @@ class CollaborationTest extends HttpSecurityFixture {
         // Simulate recovery finishing after prepare, before the delayed tenant insert.
         // A second pool checkout inside either transaction fails this test immediately.
         var tenantOpens=new java.util.concurrent.atomic.AtomicInteger();
+        var failActivation=new java.util.concurrent.atomic.AtomicBoolean();
         class GuardedSource extends org.springframework.jdbc.datasource.DelegatingDataSource {
             final boolean tenant;
             GuardedSource(javax.sql.DataSource source,boolean tenant) { super(source); this.tenant=tenant; }
@@ -214,13 +215,15 @@ class CollaborationTest extends HttpSecurityFixture {
                     .isActualTransactionActive()).as("cross-pool checkout").isFalse();
                 if(tenant && tenantOpens.incrementAndGet()==1)
                     assertThat(platform.update("DELETE FROM employee_creation_pending WHERE account_set_id=?::uuid",id)).isOne();
+                if(tenant && failActivation.getAndSet(false)) throw new java.sql.SQLTransientConnectionException("activation unavailable");
                 return super.getConnection();
             }
         }
         var mainSource=new GuardedSource(platform.getDataSource(),false);
         var localSource=new GuardedSource(raw.getDataSource(),true);
+        var guardedPlatform=new com.bld.erp.system.tenant.PlatformJdbc(mainSource);
         var guarded=new com.bld.erp.system.application.EmployeeAccountLinkService(
-            new com.bld.erp.system.tenant.PlatformJdbc(mainSource),new com.bld.erp.system.tenant.TenantJdbc(localSource),
+            guardedPlatform,new com.bld.erp.system.tenant.TenantJdbc(localSource),
             context.getBean(com.bld.erp.system.security.CurrentSessionService.class),
             context.getBean(com.bld.erp.shared.application.OperationLogService.class),
             new org.springframework.jdbc.datasource.DataSourceTransactionManager(localSource),
@@ -237,6 +240,19 @@ class CollaborationTest extends HttpSecurityFixture {
                     ex->assertThat(ex.getStatusCode().value()).isEqualTo(409));
             assertThat(tenantOpens.get()).isEqualTo(2);
             assertThat(count("md_employee WHERE name='仓管268'")).isZero();
+            assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
+            // Fail the next tenant checkout after the platform binding has been written.
+            var saved=Map.of("createdUserId",second);
+            var recovered=guarded.withEmployee(row.get("scopeToken").asText(),()->"恢复268",code->{
+                assertThat(guardedPlatform.update("""
+                    UPDATE sys_user_account_set SET employee_code=? WHERE user_id=? AND account_set_id=?::uuid
+                    """,code,second,id)).isOne();
+                failActivation.set(true);
+                return saved;
+            });
+            assertThat(recovered).isSameAs(saved);
+            assertThat(tenantOpens.get()).isEqualTo(5);
+            assertThat(count("md_employee WHERE name='恢复268' AND enabled AND audit_status='AUDITED' AND version=1")).isOne();
             assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         } finally {
             TenantContext.clear();

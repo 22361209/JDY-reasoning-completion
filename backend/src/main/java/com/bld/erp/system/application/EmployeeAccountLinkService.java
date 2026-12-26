@@ -172,7 +172,8 @@ public class EmployeeAccountLinkService {
                 """,id,code,route.accountSetId(),route.databaseId());
             return display;
         });
-        boolean inserted=false;
+        boolean inserted=false,committed=false;
+        Object result=null;
         try {
             var deadline=requireFreshIntent(route,id,code);
             tenantTransactions.executeWithoutResult(tx->{
@@ -187,13 +188,14 @@ public class EmployeeAccountLinkService {
                     """,id,code,name,deadline)!=1) throw expired();
             });
             inserted=true;
-            var result=platformTransactions.execute(tx->{
+            result=platformTransactions.execute(tx->{
                 fence.run();
                 requireFreshIntent(route,id,code);
                 var saved=finishUser(finish,code,Map.of(code,true));
                 if(!bound(route,code)) throw expired();
                 return saved;
             });
+            committed=true;
             tenantTransactions.executeWithoutResult(tx->{
                 lockIntent(id);
                 if(!activate(id,code)) throw expired();
@@ -201,8 +203,15 @@ public class EmployeeAccountLinkService {
             complete(route,id,code,true);
             return result;
         } catch(RuntimeException failure) {
-            try { reconcile(route,id,code,false,!inserted); }
-            catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            try {
+                if(reconcile(route,id,code,false,!inserted) && committed) {
+                    org.slf4j.LoggerFactory.getLogger(EmployeeAccountLinkService.class)
+                        .warn("员工绑定提交后收尾异常，已通过对账恢复");
+                    return result;
+                }
+            } catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            if(committed) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "账号与绑定已保存，员工档案待自动激活，请勿重复提交");
             throw failure;
         }
     }
@@ -251,14 +260,16 @@ public class EmployeeAccountLinkService {
             Boolean.class,id.toString());
     }
 
-    private void complete(TenantContext.Snapshot route,UUID id,String code,boolean linked) {
-        platformTransactions.executeWithoutResult(tx->{
+    private boolean complete(TenantContext.Snapshot route,UUID id,String code,boolean linked) {
+        return Boolean.TRUE.equals(platformTransactions.execute(tx->{
             new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
-            if(bound(route,code)==linked) platformJdbcTemplate.update("""
+            if(bound(route,code)!=linked) return false;
+            platformJdbcTemplate.update("""
                 DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
                   AND account_set_id=?::uuid AND database_id=?::uuid
                 """,id,code,route.accountSetId(),route.databaseId());
-        });
+            return true;
+        }));
     }
 
     public void compensate(TenantContext.Snapshot route,UUID id,String code,boolean retry) {
@@ -267,7 +278,7 @@ public class EmployeeAccountLinkService {
 
     private record Recovery(boolean linked,boolean aged) {}
 
-    private void reconcile(TenantContext.Snapshot route,UUID id,String code,boolean retry,boolean failedInsert) {
+    private boolean reconcile(TenantContext.Snapshot route,UUID id,String code,boolean retry,boolean failedInsert) {
         // Serialize the expiry decision with stage 3, then release 268 before taking tenant lock 269.
         var state=platformTransactions.execute(tx->{
             if(retry) {
@@ -281,7 +292,7 @@ public class EmployeeAccountLinkService {
             if(rows.isEmpty() && retry) return null;
             return new Recovery(bound(route,code),!rows.isEmpty() && rows.getFirst());
         });
-        if(state==null) return;
+        if(state==null) return false;
         var done=tenantTransactions.execute(tx->{
             if(!tryIntent(id)) return false;
             if(state.linked()) return activate(id,code);
@@ -291,7 +302,8 @@ public class EmployeeAccountLinkService {
             // A zero count may mean a late writer has not yet acquired the tenant lock.
             return deleted>0 || state.aged() || failedInsert;
         });
-        if(Boolean.TRUE.equals(done)) complete(route,id,code,state.linked());
+        if(!Boolean.TRUE.equals(done)) return false;
+        return complete(route,id,code,state.linked()) && state.linked();
     }
 
     public List<Map<String, Object>> saveCurrentAccountLink(
