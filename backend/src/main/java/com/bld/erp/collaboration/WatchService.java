@@ -177,6 +177,16 @@ public class WatchService {
         """;
 
     void invalidateDrops(UUID event) {
+        var frozen=db.queryForList("""
+            UPDATE urgent_watch SET watch_state='UNAVAILABLE',version=version+1,updated_at=now()
+            WHERE active AND watch_state='READY' AND id IN (
+                SELECT split_part(k,'/',2)::uuid FROM collab_event
+                CROSS JOIN LATERAL jsonb_object_keys(affected_keys) k WHERE id=? AND k LIKE 'freeze/%')
+            RETURNING id
+            """,UUID.class,event);
+        if(!frozen.isEmpty()) signals.notifyAfterCommit(new HashSet<>(db.queryForList(
+            INVALIDATE+" AND intent='READY' AND watch_id=ANY(?::uuid[]) RETURNING assignee_user_id",
+            UUID.class,array(frozen))));
         var lows=new HashMap<Material,BigDecimal>();
         for(var row:db.queryForList("""
             SELECT split_part(k,'/',2)::uuid product,split_part(k,'/',3)::uuid warehouse,v::numeric qty

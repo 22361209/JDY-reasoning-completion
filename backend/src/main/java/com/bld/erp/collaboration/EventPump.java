@@ -85,17 +85,17 @@ public class EventPump implements TransactionExecutionListener {
             """).isEmpty()) return;
         // Never hold tenant row locks while reading the platform directory.
         var users=access.directory();
-        for(int i=0;i<50;i++) {
-            var selected=new java.util.concurrent.atomic.AtomicReference<UUID>();
-            try {
-                transaction.executeWithoutResult(t->{
-                    db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
-                    var ids=db.queryForList("""
-                        SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=clock_timestamp()
-                        ORDER BY seq LIMIT 1 FOR UPDATE SKIP LOCKED
-                        """,UUID.class);
-                    if(ids.isEmpty()) return;
-                    var id=ids.getFirst();
+        var selected=new java.util.concurrent.atomic.AtomicReference<UUID>();
+        try {
+            transaction.executeWithoutResult(t->{
+                db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
+                // Replay transitions before projecting the final balances, even across a large backlog.
+                var ids=db.queryForList("""
+                    SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=statement_timestamp()
+                    ORDER BY seq FOR UPDATE SKIP LOCKED
+                    """,UUID.class);
+                if(ids.isEmpty()) return;
+                for(var id:ids) {
                     selected.set(id);
                     var ended=db.queryForList("""
                         UPDATE urgent_watch SET active=false,ended_reason='LIFECYCLE',version=version+1,updated_at=now()
@@ -105,36 +105,34 @@ public class EventPump implements TransactionExecutionListener {
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
                     watches.invalidateDrops(id);
-                    boolean assigned=watches.refresh(users,null);
                     audit(id,users);
                     db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,
                             error_code=NULL,version=version+1 WHERE id=?
                         """,id);
-                    if(!assigned) db.update("""
-                        INSERT INTO collab_event(kind,source_type,event_key,error_code,next_retry_at)
-                        VALUES('UNASSIGNED','warehouse','UNASSIGNED','UNASSIGNED',NULL)
-                        ON CONFLICT(event_key) DO UPDATE SET processed_at=NULL,error_code='UNASSIGNED',
-                            next_retry_at=NULL,version=collab_event.version+1
-                        WHERE collab_event.processed_at IS NOT NULL
-                        """);
-                    else db.update("""
-                        UPDATE collab_event SET processed_at=now(),error_code=NULL,next_retry_at=NULL,version=version+1
-                        WHERE event_key='UNASSIGNED' AND processed_at IS NULL
-                        """);
-                });
-                if(selected.get()==null) return;
-            } catch(RuntimeException e) {
-                if(selected.get()==null) throw e;
-                LOG.warn("Collaboration event deferred ({})",e.getClass().getSimpleName());
-                transaction.executeWithoutResult(t->failed(selected.get(),"RETRY"));
-                if(retrying.add(account)) executor.schedule(()->{
-                    retrying.remove(account);
-                    schedule(account);
-                },1,TimeUnit.SECONDS);
-            }
+                }
+                boolean assigned=watches.refresh(users,null);
+                if(!assigned) db.update("""
+                    INSERT INTO collab_event(kind,source_type,event_key,error_code,next_retry_at)
+                    VALUES('UNASSIGNED','warehouse','UNASSIGNED','UNASSIGNED',NULL)
+                    ON CONFLICT(event_key) DO UPDATE SET processed_at=NULL,error_code='UNASSIGNED',
+                        next_retry_at=NULL,version=collab_event.version+1
+                    WHERE collab_event.processed_at IS NOT NULL
+                    """);
+                else db.update("""
+                    UPDATE collab_event SET processed_at=now(),error_code=NULL,next_retry_at=NULL,version=version+1
+                    WHERE event_key='UNASSIGNED' AND processed_at IS NULL
+                    """);
+            });
+        } catch(RuntimeException e) {
+            if(selected.get()==null) throw e;
+            LOG.warn("Collaboration event deferred ({})",e.getClass().getSimpleName());
+            transaction.executeWithoutResult(t->failed(selected.get(),"RETRY"));
+            if(retrying.add(account)) executor.schedule(()->{
+                retrying.remove(account);
+                schedule(account);
+            },1,TimeUnit.SECONDS);
         }
-        schedule(account);
     }
     private void failed(UUID id,String code) {
         db.update("""
@@ -147,7 +145,7 @@ public class EventPump implements TransactionExecutionListener {
         Set<UUID> notify=new HashSet<>();
         for(var e:db.queryForList("""
             SELECT split_part(k, '/', 2) doc,split_part(k,'/',3)::uuid subject,
-              split_part(k,'/',4) status,v::bigint revision,nullif(split_part(k,'/',5),'')::bigint previous
+              split_part(k,'/',4) status,v::bigint revision,seq
             FROM collab_event CROSS JOIN LATERAL jsonb_each_text(affected_keys) e(k,v)
             WHERE id=? AND k LIKE 'status/%' ORDER BY revision,k
             """,id)) {
@@ -165,12 +163,26 @@ public class EventPump implements TransactionExecutionListener {
             }
             boolean complete="AUDITED".equals(e.get("status"));
             if(!complete && !"DRAFT".equals(e.get("status"))) continue;
+            // A later processed transition fences delayed retries. Use the actual audit
+            // revision, not the document version after unrelated edits such as freezing.
+            String key="transition/"+doc.name()+"/"+e.get("subject");
+            if(db.queryForObject("""
+                SELECT EXISTS(SELECT FROM collab_event WHERE affected_keys ?? ?
+                    AND processed_at IS NOT NULL AND seq>?)
+                """,Boolean.class,key,e.get("seq"))) continue;
+            if(complete && !db.queryForObject("SELECT EXISTS(SELECT FROM "+doc.table+
+                " WHERE id=? AND status='AUDITED')",Boolean.class,e.get("subject"))) continue;
+            Long cycle=complete?null:db.queryForObject("""
+                SELECT max(v::bigint) FROM collab_event h
+                CROSS JOIN LATERAL jsonb_each_text(h.affected_keys) x(k,v)
+                WHERE h.affected_keys ?? ? AND h.seq<=? AND k LIKE ? AND CASE WHEN k LIKE 'status/%' THEN v::bigint END<?
+                """,Long.class,key,e.get("seq"),"status/"+doc.name()+"/"+e.get("subject")+"/AUDITED/%",e.get("revision"));
             for(var task:db.queryForList("""
                 SELECT id,assignee_user_id,issuer_user_id FROM collab_task WHERE doc_type=? AND doc_id=? AND intent='AUDIT'
                   AND ((? AND status='OPEN' AND source_version<?)
                     OR (NOT ? AND status='DONE' AND completion_reason='AUTO_AUDIT' AND source_version=?))
                 ORDER BY id FOR UPDATE
-                """,doc.name(),e.get("subject"),complete,e.get("revision"),complete,e.get("previous"))) {
+                """,doc.name(),e.get("subject"),complete,e.get("revision"),complete,cycle)) {
                 var recipient=users.get(task.get("assignee_user_id"));
                 var issuer=users.get(task.get("issuer_user_id"));
                 if(!complete && (recipient==null || !recipient.allowed(doc,true) || issuer==null || !issuer.allowed(doc,false))) continue;

@@ -32,6 +32,7 @@ CREATE TABLE collab_event (
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(), processed_at timestamptz, attempts int NOT NULL DEFAULT 0 CHECK(attempts>=0),
  next_retry_at timestamptz DEFAULT now(), error_code text, version bigint NOT NULL DEFAULT 0 CHECK(version>=0)
 );
+CREATE INDEX collab_transitions ON collab_event USING gin(affected_keys);
 CREATE INDEX collab_pending ON collab_event(next_retry_at,seq) WHERE processed_at IS NULL;
 
 -- Collect identities and stock thresholds only. A transaction (including nested batch commands) has one durable receipt.
@@ -46,6 +47,7 @@ DECLARE
  balance numeric;
  affected record;
  observed boolean;
+ freezing boolean := false;
  terminal boolean := false;
  receipt text := nullif(current_setting('erp.collab_receipt',true),'');
 BEGIN
@@ -58,10 +60,12 @@ BEGIN
    END IF;
  ELSIF TG_TABLE_NAME='production_plan_line' THEN
    actor_line:=subject;
+   freezing:=TG_OP='UPDATE' AND OLD.line_frozen_status='NORMAL' AND NEW.line_frozen_status='FROZEN';
    observed:=EXISTS(SELECT FROM urgent_watch WHERE active AND plan_line_id=subject);
    terminal:=TG_OP='DELETE' OR NEW.line_close_status='CLOSED';
  ELSIF TG_TABLE_NAME='production_plan' THEN
    observed:=EXISTS(SELECT FROM urgent_watch WHERE active AND plan_id=subject);
+   freezing:=TG_OP='UPDATE' AND OLD.frozen_status='NORMAL' AND NEW.frozen_status='FROZEN';
    terminal:=TG_OP='DELETE' OR NEW.close_status='CLOSED' OR NEW.status<>'AUDITED';
  ELSIF TG_TABLE_NAME IN ('purchase_order','outsourcing_work_order','other_stock_in','production_completion') THEN
    observed:=false;
@@ -74,8 +78,8 @@ BEGIN
         AND (status='OPEN' OR completion_reason='AUTO_AUDIT'))) THEN RETURN NULL; END IF;
  k:='{}'::jsonb;
  -- Capture the exact subscription generation. A quick reopen must never revive a closed subscription.
- IF terminal AND observed THEN
-   k:=k||coalesce((SELECT jsonb_object_agg('end/'||id,true) FROM urgent_watch WHERE active AND
+ IF (terminal OR freezing) AND observed THEN
+   k:=k||coalesce((SELECT jsonb_object_agg((CASE WHEN terminal THEN 'end/' ELSE 'freeze/' END)||id,true) FROM urgent_watch WHERE active AND
        (plan_line_id=actor_line OR (TG_TABLE_NAME='production_plan' AND plan_id=subject))),'{}'::jsonb);
  END IF;
  IF receipt IS NULL THEN receipt:=set_config('erp.collab_receipt',gen_random_uuid()::text,true); END IF;
@@ -117,6 +121,7 @@ BEGIN
  END IF;
  IF doc IS NOT NULL AND TG_OP='UPDATE' THEN
    IF NEW.status IS DISTINCT FROM OLD.status THEN
+     k:=k||jsonb_build_object('transition/'||doc||'/'||subject,true);
      k:=k||jsonb_build_object('status/'||doc||'/'||subject||'/'||NEW.status||'/'||OLD.version,greatest(OLD.version::bigint+1,NEW.version));
    END IF;
  END IF;
@@ -155,11 +160,12 @@ BEGIN
     PERFORM 1 FROM public.tenant_runtime_state WHERE singleton_key AND account_set_id=account
         AND database_id=dbid AND NOT inventory_opening_locked AND first_formal_stock_at IS NULL FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'Opening locked' USING ERRCODE='23514'; END IF;
+    PERFORM pg_advisory_xact_lock(hashtextextended(current_database(),220));
     LOCK TABLE public.inv_stock_txn IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT FROM public.inv_stock_txn WHERE trace_quality IS DISTINCT FROM 'TEST'
         AND (txn_type IS DISTINCT FROM 'OPENING_STOCK' OR source_bill_type IS DISTINCT FROM 'OPENING_STOCK')) THEN
         RAISE EXCEPTION 'Formal postings exist' USING ERRCODE='23514';
     END IF;
     TRUNCATE TABLE public.inv_stock_txn;
-    TRUNCATE TABLE public.collab_task, public.urgent_watch, public.collab_event;
+    TRUNCATE TABLE public.collab_event, public.urgent_watch, public.collab_task;
 END $$;

@@ -66,6 +66,8 @@ class CollaborationTest extends HttpSecurityFixture {
         drain();
         assertThat(count("collab_task WHERE completion_reason='AUTO_AUDIT'")).isOne();
         assertThat(call(get(API+"tasks/"+handle),null,200).toString()).contains("private","PO-220").doesNotContain("secret-price","amount","supplier");
+        raw.update("UPDATE purchase_order SET frozen_status='FROZEN',version=version+1");
+        raw.update("UPDATE purchase_order SET frozen_status='NORMAL',version=version+1");
         raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
         drain();
         assertThat(count("collab_task WHERE intent='AUDIT' AND status='OPEN'")).isOne();
@@ -86,6 +88,17 @@ class CollaborationTest extends HttpSecurityFixture {
         drain();
         assertThat(call(get(API+"tasks/"+audit),null,200).path("status").asText()).isEqualTo("DONE");
         assertThat(call(get(API+"tasks/"+second),null,200).path("status").asText()).isEqualTo("OPEN");
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        assertThat(raw.update("""
+            UPDATE collab_event SET next_retry_at=now()+interval '1 hour',attempts=1
+            WHERE processed_at IS NULL AND source_type='purchase_order'
+            """)).isOne();
+        raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
+        drain();
+        assertThat(raw.update("UPDATE collab_event SET next_retry_at=now() WHERE processed_at IS NULL")).isOne();
+        drain();
+        assertThat(call(get(API+"tasks/"+second),null,200).path("status").asText()).isEqualTo("OPEN");
+        assertThat(count("collab_event WHERE processed_at IS NULL")).isZero();
         raw.update("UPDATE purchase_order SET status='VOID',version=version+1");
         drain();
         assertThat(count("collab_task WHERE doc_type='purchaseOrder' AND status='OPEN'")).isZero();
@@ -318,6 +331,22 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(count("urgent_watch WHERE epoch=3 AND watch_state='READY'")).isOne();
         assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
         assertThat(count("collab_task WHERE intent='READY' AND status='CANCELLED'")).isEqualTo(2);
+        raw.update("UPDATE production_plan SET frozen_status='FROZEN',version=version+1");
+        raw.update("UPDATE production_plan SET frozen_status='NORMAL',version=version+1");
+        drain();
+        assertThat(count("urgent_watch WHERE epoch=4 AND watch_state='READY'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY' AND status='CANCELLED'")).isEqualTo(3);
+        assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
+        balance(5);
+        drain();
+        assertThat(count("urgent_watch WHERE watch_state='SHORT'")).isOne();
+        raw.update("UPDATE production_plan_line SET priority=priority+1 WHERE line_no=1");
+        balance(0);
+        balance(10);
+        drain();
+        assertThat(count("urgent_watch WHERE epoch=5 AND watch_state='READY'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(5);
+        assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
         raw.update("UPDATE md_warehouse SET enabled=false WHERE code='CK-001'");
 
         context.getBean(EventPump.class).recover();
