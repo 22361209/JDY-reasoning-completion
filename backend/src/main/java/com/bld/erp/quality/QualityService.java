@@ -64,6 +64,22 @@ public class QualityService {
         String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         var request=new Request(actor,key,hash);
         boolean photo=action.equals("photo");
+        if(action.equals("submit") && input.has("photos")) {
+            var photos=input.get("photos");
+            check(photos.isArray() && photos.size()<=6);
+            if(!photos.isEmpty()) {
+                var previous=transaction.execute(tx->{
+                    var prior=replay(request);
+                    if(prior==null) checkDraft(owner,revision);
+                    return prior;
+                });
+                if(previous!=null) return previous;
+                try(var batch=new PrivateImages.Batch()) {
+                    for(var file:photos) batch.addPhoto(upload(file,true));
+                    return transaction.execute(tx->apply(request,action,owner,input,revision,batch.files));
+                } catch(PrivateImages.RenderBusy busy) { throw busy(); }
+            }
+        }
         if(!photo && !action.equals("drawing"))
             return transaction.execute(tx->apply(request,action,owner,input,revision,List.of()));
 
@@ -72,9 +88,7 @@ public class QualityService {
             var prior=replay(request);
             if(prior!=null) return prior;
             if(photo) {
-                var draft=db.queryForList("SELECT revision,status FROM quality_inspection WHERE id=?",owner);
-                found(!draft.isEmpty());
-                current("DRAFT".equals(draft.getFirst().get("status")) && revision==(long)draft.getFirst().get("revision"));
+                checkDraft(owner,revision);
             } else {
                 var versions=db.queryForList("""
                     SELECT coalesce(max(d.version),0) FROM md_product p LEFT JOIN quality_drawing d
@@ -91,7 +105,7 @@ public class QualityService {
             try { PrivateImages.render(batch,original,photo); }
             catch(PrivateImages.RenderBusy busy) {
                 // Do not race an in-flight request to a terminal receipt for this key.
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
+                throw busy();
             }
             catch(ResponseStatusException | java.io.UncheckedIOException failure) {
                 if(photo) throw failure;
@@ -100,6 +114,16 @@ public class QualityService {
             }
             return transaction.execute(tx->apply(request,action,owner,input,revision,batch.files));
         }
+    }
+
+    private static ResponseStatusException busy() {
+        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
+    }
+
+    private void checkDraft(UUID owner,int revision) {
+        var draft=db.queryForList("SELECT revision,status FROM quality_inspection WHERE id=?",owner);
+        found(!draft.isEmpty());
+        current("DRAFT".equals(draft.getFirst().get("status")) && revision==(long)draft.getFirst().get("revision"));
     }
 
     private ObjectNode replay(Request request) {
@@ -193,6 +217,18 @@ public class QualityService {
         var chosen=JSON.createArrayNode();
         for(var item:snapshot.get("items")) if(selected.contains(text(item,"id"))) chosen.add(item);
         snapshot.set("items",chosen);
+        if(in.has("purpose")) {
+            String purpose=text(in,"purpose");
+            check(Set.of("首件","巡检","换模","复检","专项排查").contains(purpose));
+            var productInfo=db.queryForMap("SELECT code,name,spec FROM md_product WHERE id=?",product);
+            snapshot.set("product",JSON.valueToTree(productInfo));
+            snapshot.put("purpose",purpose).put("openedAt",java.time.Instant.now().toString());
+            for(String field:List.of("mold","heat","location","task")) {
+                var value=in.path(field);
+                check(value.isMissingNode() || value.isTextual() && value.asText().length()<=100);
+                snapshot.put(field,value.asText("").strip());
+            }
+        }
         db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,snapshot.toString());
         return opened(id);
     }
@@ -292,6 +328,12 @@ public class QualityService {
             db.update("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?)",id,key,sample,round,value,pass);
             delta.put("itemId",key).put("sample",sample).put("round",round).put("passed",pass);
         } else {
+            if(in.has("readings")) appendReadings(id,items,in.get("readings"));
+            if(!files.isEmpty()) {
+                int index=db.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id);
+                check(index+files.size()<=6);
+                for(var file:files) images.save(id,1,"PHOTO",++index,file);
+            }
             int required=0;
             for(var item:items) required+=item.path("samples").intValue();
             var results=db.queryForList("""
@@ -315,17 +357,78 @@ public class QualityService {
         return delta;
     }
 
+    // The sheet appends only new rounds. Reuse the same tolerances and enforce the persisted
+    // prefix while holding the inspection row lock, so failed validation rolls back the entire sheet.
+    private void appendReadings(UUID id,JsonNode items,JsonNode readings) {
+        check(readings.isArray() && readings.size()<=4000);
+        record Sample(String key,int number) {}
+        record Last(int round,boolean pass) {}
+        var definitions=new HashMap<String,JsonNode>();
+        for(var item:items) definitions.put(text(item,"id"),item);
+        var last=new HashMap<Sample,Last>();
+        for(var row:db.queryForList("""
+            SELECT DISTINCT ON(item_id,sample_no) item_id,sample_no,round_no,passed FROM quality_measurement
+            WHERE inspection_id=? ORDER BY item_id,sample_no,round_no DESC
+            """,id))
+            last.put(new Sample((String)row.get("item_id"),(int)row.get("sample_no")),
+                new Last((int)row.get("round_no"),(boolean)row.get("passed")));
+        var rows=new ArrayList<Object[]>();
+        for(var r:readings) {
+            var key=text(r,"id");
+            var item=definitions.get(key);
+            check(item!=null);
+            var sample=new Sample(key,number(r,"sample",1,item.get("samples").intValue()));
+            int round=number(r,"round",0,3);
+            var previous=last.get(sample);
+            current(previous==null ? round==0 : round==previous.round()+1 && !previous.pass());
+            var value=text(r,"value");
+            boolean pass=passed(item,value);
+            rows.add(new Object[]{id,key,sample.number(),round,value,pass});
+            last.put(sample,new Last(round,pass));
+        }
+        if(!rows.isEmpty()) db.batchUpdate("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?)",rows);
+    }
+
+    List<Map<String,Object>> products(String query) {
+        check(query.length()<=100);
+        return db.queryForList("""
+            SELECT id,code,name,spec FROM md_product
+            WHERE strpos(lower(concat_ws(' ',code,name,spec)),lower(?))>0
+            ORDER BY enabled DESC,code,id LIMIT 100
+            """,query.strip());
+    }
+
+    List<ObjectNode> archive(UUID product) {
+        return db.queryForList("""
+            SELECT definition::text FROM quality_spec WHERE product_id=? AND stage='DAILY'
+              AND status='PUBLISHED' ORDER BY version DESC
+            """,String.class,product).stream().map(QualityService::parse).toList();
+    }
+
+    List<Map<String,Object>> history(UUID product,int page) {
+        check(page>=0 && page<=1000000);
+        return db.queryForList("""
+            SELECT h.id,h.status,p.code,p.name,s.version,h.snapshot->>'purpose' purpose,
+              h.snapshot->>'openedAt' AS "openedAt",h.snapshot->>'mold' mold,h.snapshot->>'heat' heat
+            FROM quality_inspection h JOIN quality_spec s ON s.id=h.spec_id
+            JOIN md_product p ON p.id=s.product_id WHERE (?::uuid IS NULL OR s.product_id=?)
+            ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
+            """,product,product,page*30);
+    }
+
     // One statement keeps the engineering and inspection views on the same committed baseline.
     ObjectNode versions(UUID product) {
         return one("""
             SELECT jsonb_build_object('activeInspection',(
               SELECT definition FROM quality_spec WHERE product_id=d.product_id
                 AND stage='DAILY' AND status='PUBLISHED' ORDER BY version DESC LIMIT 1),
-              'latestDrawing',jsonb_build_object('drawingId',d.id,'productId',d.product_id,'version',d.version,'status',d.status,
+              'latestDrawing',CASE WHEN d.id IS NOT NULL THEN jsonb_build_object('drawingId',d.id,'productId',d.product_id,'version',d.version,'status',d.status,
                 'original',(SELECT id FROM quality_file WHERE drawing_id=d.id AND kind='ORIGINAL'),
                 'pages',(SELECT jsonb_agg(jsonb_build_object('id',id,'width',width,'height',height) ORDER BY ordinal)
-                         FROM quality_file WHERE drawing_id=d.id AND kind='PAGE')))::text
-            FROM quality_drawing d WHERE product_id=? AND status='PUBLISHED' ORDER BY version DESC LIMIT 1
+                         FROM quality_file WHERE drawing_id=d.id AND kind='PAGE')) END)::text
+            FROM md_product p LEFT JOIN LATERAL (
+              SELECT * FROM quality_drawing WHERE product_id=p.id AND status='PUBLISHED' ORDER BY version DESC LIMIT 1
+            ) d ON true WHERE p.id=?
             """,product);
     }
 

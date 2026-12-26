@@ -34,6 +34,8 @@ export function entryNotice(entryId: string): string {
   const policy = policies[id];
   if (!policy?.accessible) return "";
   switch (id) {
+    case "quality-drawing":
+    case "quality-daily":
     case "opening-stock-settings":
     case "account-set-settings":
     case "notification-provider-settings":

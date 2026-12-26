@@ -70,6 +70,14 @@ class PrivateImages {
             }
             files.add(new Staged(path,image.mime,image.data.length,digest(image.data),image.width,image.height));
         }
+        void addPhoto(Image original) throws RenderBusy {
+            try(var photo=new Batch()) {
+                render(photo,original,true);
+                var source=photo.files.getFirst();
+                var path=Files.move(source.path,work.resolve("photo-"+files.size()),StandardCopyOption.ATOMIC_MOVE);
+                files.add(new Staged(path,source.mime,source.bytes,source.sha256,source.width,source.height));
+            } catch(IOException e) { throw new UncheckedIOException(e); }
+        }
         @Override public void close() {
             try {
                 try(var entries=Files.newDirectoryStream(work)) {

@@ -40,6 +40,8 @@ services:
     container_name: jdy-erp-backend
     init: true
     environment:
+      BLD_QUALITY_PYTHON: /opt/quality/bin/python
+      BLD_PRIVATE_ROOT: /var/lib/bld/quality
       SPRING_PROFILES_ACTIVE: local
       SERVER_ADDRESS: "0.0.0.0"
       BLD_DB_URL: jdbc:postgresql://postgres:5432/erp_platform
@@ -60,6 +62,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
+      - quality_images:/var/lib/bld/quality
       - ../backend/src:/workspace/src:ro
     depends_on:
       postgres:
@@ -100,4 +103,5 @@ services:
     stop_grace_period: 10s
 
 volumes:
+  quality_images:
   erp_dbpt_postgres_data:

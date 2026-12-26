@@ -19,10 +19,14 @@ RUN set -eu; \
     if [ -n "$APT_MIRROR" ]; then \
       sed -Ei "s#https?://(archive[.]ubuntu[.]com|security[.]ubuntu[.]com|ports[.]ubuntu[.]com)/(ubuntu-ports|ubuntu)/?#${APT_MIRROR%/}/#g" /etc/apt/sources.list.d/ubuntu.sources; \
     fi; \
-    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl postgresql-client-16; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl postgresql-client-16 python3-venv libseccomp2; \
     rm -rf /var/lib/apt/lists/*; \
     pg_dump --version | grep -E ' 16[.]'; pg_restore --version | grep -E ' 16[.]'; \
     groupadd -g 10001 bld; useradd -m -u 10001 -g 10001 -s /usr/sbin/nologin bld
+ENV BLD_QUALITY_PYTHON=/opt/quality/bin/python BLD_PRIVATE_ROOT=/var/lib/bld/quality
+RUN python3 -m venv /opt/quality \
+    && /opt/quality/bin/pip install --no-cache-dir --only-binary=:all: pypdfium2==5.16.0 Pillow==13.0.0 \
+    && install -d -m 0700 -o 10001 -g 10001 /var/lib/bld/quality
 WORKDIR /app
 COPY --from=build /build/target/bld-erp-*.jar /app/erp.jar
 USER 10001:10001

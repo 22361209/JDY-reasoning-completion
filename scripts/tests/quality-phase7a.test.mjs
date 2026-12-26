@@ -260,3 +260,31 @@ test("矩阵切换取消打点和拖动，双指结束后旧指针不能继续�
   g.begin(5,start)
   assert.deepEqual(g.end(5).start,start)
 })
+
+test("明文 HTTP 无 Web Locks 可保存提交，陈旧版本不能覆盖或清除", async t => {
+  globalThis.window = { navigator: {} }
+  t.after(() => { delete globalThis.window })
+  let raw = null
+  const port = { getItem:()=>raw, setItem:(_,value)=>{ raw=value } }
+  const open = () => draftStore("A","plain",()=>{},port)
+  const a=open(), b=open()
+  a.save({value:1})
+  b.save({value:2})
+  assert.deepEqual(await Promise.all([a.flush(),b.flush()]),[1,undefined])
+  assert.equal(open().load().value,1)
+  const c=open()
+  c.load()
+  c.save({value:3})
+  assert.equal(await c.flush(),2)
+  assert.equal(await a.clear(1),undefined)
+  assert.equal(await c.clear(2),3)
+  assert.equal(open().load(),undefined)
+})
+
+test("同单各气泡独立抽样，缺件与越界均不得通过", () => {
+  const items=[{...bore,samples:1},{...surface,samples:2}]
+  const rows=[{id:"B",sample:1,round:0,value:"42.010"},{id:"S",sample:1,round:0,value:"PASS"}]
+  assert.equal(summarize(items,["B","S"],1,rows).incomplete,true)
+  assert.throws(()=>summarize(items,["B","S"],1,[...rows,{...rows[0],sample:2}]))
+  assert.equal(summarize(items,["B","S"],1,[...rows,{...rows[1],sample:2}]).status,"PASS")
+})

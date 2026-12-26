@@ -6,7 +6,7 @@ export interface InspectionDraft {
   selected: string[]
   readings: readonly Reading[]
   inputs: Record<string,string>
-  fields: { mold: string; heat: string; location: string; task: string }
+  requestId: string
   photos: { name: string; bytes: number }[]
 }
 export interface InspectionRepository {
@@ -18,16 +18,18 @@ export interface InspectionRepository {
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits } from "./tolerance"
 import { draftStore, recoverPhotos } from "./mobileDraftStore"
+import { clientUuid } from "../../services/clientUuid"
 import { byteLimit, compressPhoto, photoLimit } from "./photoCompressor"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
 import "./quality.css"
 
 // Parent mounts a fresh instance per immutable inspection snapshot and operator.
 const props = defineProps<{
-  accountSetId: string; inspectionKey: string; items: (Item & Balloon)[]
+  accountSetId: string; inspectionKey: string; items: (Item & Balloon & { page: number })[]
   samples: number; page: Page; src: string; repository: InspectionRepository
+  pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
 }>()
-const emit = defineEmits<{ submitted: [] }>()
+const emit = defineEmits<{ submitted: []; page: [index:number] }>()
 const { accountSetId, inspectionKey } = props
 const warning = ref("")
 const message = ref("")
@@ -35,6 +37,8 @@ const blocked = ref(false)
 const busy = ref(false)
 const done = ref(false)
 const expanded = ref(true)
+const localOnly = !navigator.locks
+const visible = computed(() => props.items.filter(i => i.page === props.pageNumber))
 const selected = ref<string>()
 const canvas = ref<InstanceType<typeof DrawingBalloonCanvas>>()
 const cards = new Map<string, HTMLElement>()
@@ -43,13 +47,13 @@ function bindCard(id: string, el: unknown) {
   else cards.delete(id)
 }
 const files: (Blob | undefined)[] = []
+const previews = ref<string[]>([])
 const draft = ref<InspectionDraft>({
-  selected: props.items.map(i => i.id), readings: [], inputs: {}, photos: [],
-  fields: { mold: "", heat: "", location: "", task: "" }
+  selected: props.items.map(i => i.id), readings: [...props.initial], inputs: {}, photos: [], requestId: clientUuid()
 })
-const labels = { mold: "模具号", heat: "炉批号", location: "机台 / 仓库", task: "生产任务单" }
+
 const statuses = { PASS: "合格", FAIL: "不合格", INCOMPLETE: "未测完", PENDING: "待测", SKIPPED: "跳过", INVALID: "格式错误" }
-const store = draftStore<InspectionDraft>(accountSetId, inspectionKey, text => warning.value = text)
+const store = draftStore<InspectionDraft>(accountSetId, inspectionKey, text => warning.value = text,undefined,props.signal)
 function summary(data: InspectionDraft) {
   return summarize(props.items,data.selected,props.samples,data.readings)
 }
@@ -74,10 +78,12 @@ onMounted(() => {
     const saved = store.load()
     if (saved) {
       summary(saved)
-      if (!saved.fields || !saved.inputs) throw new Error()
+      if (!saved.inputs || !saved.requestId || saved.selected.length !== props.items.length ||
+          props.items.some(i => !saved.selected.includes(i.id))) throw new Error()
       const { photos, discarded } = recoverPhotos(saved.photos, photoLimit, byteLimit)
       saved.photos = photos
       files.length = saved.photos.length
+      previews.value = saved.photos.map(() => '')
       draft.value = saved
       void store.flush()
       message.value = discarded ? "已恢复测量记录，部分照片信息损坏，请核对并补拍" : "已恢复本机草稿，请核对后提交"
@@ -93,13 +99,19 @@ onBeforeUnmount(() => {
   window.removeEventListener("pagehide",store.flush)
   document.removeEventListener("visibilitychange",onVisibility)
   store.flush()
+  blocked.value = true
+  files.length = 0
+  previews.value.forEach(url => { if (url) URL.revokeObjectURL(url) })
 })
 function locate(id: string) {
   selected.value = id
   cards.get(id)?.scrollIntoView({ block: "start", behavior: "smooth" })
 }
 async function focusMarker(id: string) {
+  if (selected.value === id) return
   selected.value = id
+  const page = props.items.find(i => i.id===id)?.page
+  if (page && page !== props.pageNumber) emit("page",page)
   if (expanded.value) {
     await nextTick()
     canvas.value?.center(id)
@@ -123,7 +135,7 @@ const rows = computed(() => {
     if (!grouped.has(k)) grouped.set(k,[])
     grouped.get(k)!.push(entry)
   }
-  return props.items.map(item => Array.from({ length: props.samples }, (_,i) => {
+  return props.items.map(item => Array.from({ length: item.samples ?? props.samples }, (_,i) => {
     const sample = i+1
     const k = key(item.id,sample)
     const history = grouped.get(k) ?? []
@@ -147,10 +159,12 @@ async function takePhoto(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ""
-  if (!file || busy.value || files.length >= photoLimit) return
+  if (!file || busy.value || files.length + props.photoCount >= photoLimit) return
   busy.value = true
   try {
     const blob = await compressPhoto(file)
+    if (blocked.value || props.signal.aborted) return
+    previews.value.push(URL.createObjectURL(blob))
     files.push(blob)
     draft.value.photos.push({ name: file.name, bytes: blob.size })
     message.value = "照片已压缩，提交前请勿关闭页面"
@@ -159,6 +173,8 @@ async function takePhoto(event: Event) {
   } finally { busy.value = false }
 }
 function removePhoto(index: number) {
+  const [url] = previews.value.splice(index,1)
+  if (url) URL.revokeObjectURL(url)
   files.splice(index,1)
   draft.value.photos.splice(index,1)
 }
@@ -169,13 +185,13 @@ async function submit() {
     const snapshot: InspectionDraft = JSON.parse(JSON.stringify(draft.value))
     const photos = files.slice() as Blob[]
     const submitted = await store.flush()
-    if (submitted === undefined || blocked.value) return
+    if (submitted === undefined || blocked.value || props.signal.aborted) return
     await props.repository.submit(accountSetId,inspectionKey,snapshot,photos)
     done.value = true
     await store.clear(submitted)
     message.value = "检验单已提交"
     emit("submitted")
-  } catch { message.value = "提交未确认，请核对网络和单据状态后重试" }
+  } catch (e) { message.value = e instanceof Error ? e.message : "提交未确认，请核对单据状态" }
   finally { busy.value = false }
 }
 </script>
@@ -184,33 +200,28 @@ async function submit() {
   <section class="quality-sheet" :class="{ collapsed: !expanded }">
     <header v-if="!blocked">
       <div class="q-line">
-        <strong>现场检验 · {{ samples }} 件</strong>
-        <button type="button" @click="expanded = !expanded">{{ expanded ? '收起' : '展开' }}图纸</button>
+        <strong>已测 {{ result.results.filter(r => !r.pending).length }} / {{ items.length }} 项</strong>
+        <select v-if="pageCount>1" :value="pageNumber" aria-label="图纸页" @change="emit('page',Number(($event.target as HTMLSelectElement).value))">
+          <option v-for="n in pageCount" :key="n" :value="n">第 {{ n }} 页</option>
+        </select>
+        <button v-if="src" type="button" @click="expanded = !expanded">{{ expanded ? '收起' : '展开' }}图纸</button>
       </div>
-      <DrawingBalloonCanvas v-show="expanded" ref="canvas" :page="page" :src="src" :markers="items"
+      <DrawingBalloonCanvas v-if="src" v-show="expanded" ref="canvas" :page="page" :src="src" :markers="visible"
         :selected="selected" @select="locate" />
       <div v-if="message" role="status">{{ message }}</div>
       <div v-if="warning" role="alert">{{ warning }}</div>
     </header>
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy">
-      <details>
-        <summary>现场信息（选填）</summary>
-        <label v-for="(label,field) in labels" :key="field">{{ label }}
-          <input v-model="draft.fields[field]" />
-        </label>
-      </details>
-      <p>勾选本次抽检项目，确认读数后不可修改。</p>
+      <p v-if="localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
       <article v-for="(item,i) in items" :key="item.id"
         :ref="el => bindCard(item.id,el)"
         :class="{ active: selected === item.id }" @click="focusMarker(item.id)" @focusin="focusMarker(item.id)">
         <div class="q-line">
-          <label><input v-model="draft.selected" type="checkbox" :value="item.id"
-            :disabled="rows[i].some(row => row.history.length || row.k in draft.inputs)" />
-            <b>{{ i+1 }}</b> {{ item.name }}</label>
+          <span><b>{{ item.bubble ?? i+1 }}</b> {{ item.name }}</span>
           <strong :class="result.results[i].status">{{ statuses[result.results[i].status] }}</strong>
         </div>
-        <div>{{ describe(item) }}</div>
+        <div class="q-range">{{ describe(item) }}</div>
         <template v-if="draft.selected.includes(item.id)">
           <div v-for="row in rows[i]" :key="row.k" class="q-sample">
             <small>样件 {{ row.sample }}</small>
@@ -221,7 +232,7 @@ async function submit() {
             <template v-if="row.editing">
               <div v-if="item.kind === 'QUANTITATIVE'" class="q-line">
                 <button type="button" aria-label="切换正负号" @click="toggleSign(row.k)">±</button>
-                <input v-model="draft.inputs[row.k]" inputmode="decimal" :aria-label="item.name+' 样件'+row.sample"
+                <input v-model="draft.inputs[row.k]" maxlength="100" inputmode="decimal" :aria-label="item.name+' 样件'+row.sample"
                   placeholder="实测值" :class="row.preview" />
                 <strong :class="row.preview">{{ statuses[row.preview] }}</strong>
                 <button type="button" :disabled="!['PASS','FAIL'].includes(row.preview)"
@@ -239,17 +250,22 @@ async function submit() {
           </div>
         </template>
       </article>
-      <article>
-        <label>现场照片 {{ draft.photos.length }} / {{ photoLimit }}
-          <input type="file" accept="image/*" capture="environment" :disabled="draft.photos.length >= photoLimit" @change="takePhoto" />
-        </label>
+      <article class="q-camera">
+        <div class="q-line">
+          <strong>现场照片 {{ draft.photos.length + photoCount }} / {{ photoLimit }}</strong>
+          <label v-if="draft.photos.length + photoCount < photoLimit">＋ 拍照
+            <input type="file" accept="image/*" capture="environment" aria-label="添加现场照片" @change="takePhoto" />
+          </label>
+        </div>
         <div v-for="(photo,i) in draft.photos" :key="i" class="q-line">
-          {{ photo.name }} · {{ Math.ceil(photo.bytes/1000) }} KB
+          <img v-if="previews[i]" :src="previews[i]" alt="待提交照片" />
+          <span>{{ photo.name }} · {{ Math.ceil(photo.bytes/1000) }} KB</span>
           <strong v-if="!files[i]" class="FAIL">请移除后补拍</strong>
           <button type="button" @click="removePhoto(i)">移除</button>
         </div>
       </article>
       <footer class="q-line">
+        <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
         <strong :class="result.status">{{ statuses[result.status] }}</strong>
         <small v-if="openInputs">有未确认输入</small>
         <button type="button" :disabled="!canSubmit" @click="submit">提交检验</button>

@@ -45,7 +45,24 @@ public class QualityController {
     @GetMapping("/drawings/{id}") @RequirePermission("quality.drawing.view")
     public ObjectNode drawing(@PathVariable UUID id) { return quality.drawing(id); }
 
-    @GetMapping("/products/{id}") @RequirePermission(value={"quality.inspection.view","quality.spec.manage","quality.drawing.view"},anyOf=true)
+    @GetMapping("/products")
+    @RequirePermission(value={"quality.inspection.view","quality.inspection.record","quality.spec.manage","quality.drawing.view","quality.drawing.manage"},anyOf=true)
+    public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q) {
+        return quality.products(q);
+    }
+
+    @GetMapping("/products/{id}/archive")
+    @RequirePermission(value={"quality.drawing.view","quality.spec.manage"},anyOf=true)
+    public List<ObjectNode> archive(@PathVariable UUID id) { return quality.archive(id); }
+
+    @GetMapping("/inspections") @RequirePermission("quality.inspection.view")
+    public List<Map<String,Object>> history(@RequestParam(required=false) UUID product,
+                                             @RequestParam(defaultValue="0") int page) {
+        return quality.history(product,page);
+    }
+
+    @GetMapping("/products/{id}")
+    @RequirePermission(value={"quality.inspection.view","quality.inspection.record","quality.spec.manage","quality.drawing.view","quality.drawing.manage"},anyOf=true)
     public ObjectNode versions(@PathVariable UUID id) {
         return quality.versions(id);
     }

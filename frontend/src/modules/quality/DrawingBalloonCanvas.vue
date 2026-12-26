@@ -122,7 +122,7 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
         <g v-for="(m,i) in markers" :key="m.id"
           :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
           <circle r="15" stroke-width="2" stroke="#2563EB" :fill="selected === m.id ? '#2563EB' : 'white'" />
-          <text text-anchor="middle" dy=".35em" font-size="14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ i+1 }}</text>
+          <text text-anchor="middle" dy=".35em" font-size="14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ m.bubble ?? i+1 }}</text>
         </g>
       </g>
     </svg>

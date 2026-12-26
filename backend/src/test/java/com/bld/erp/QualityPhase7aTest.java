@@ -271,4 +271,36 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         start();
         for(String url:urls) mvc.perform(get(API+url).session(session).header(HEADER,id)).andExpect(status().isNotFound());
     }
+    @Test void workbenchHistory() throws Exception {
+        start();
+        var product=read("products?q=CP-001").get(0).get("id").asText();
+        assertThat(read("products/"+product).get("latestDrawing").isNull()).isTrue();
+        var drawing=send("drawings",cmd(0).put("productId",product).put("mime","image/png")
+            .put("name","drawing.png").put("data",image("png")),200);
+        var spec=cmd(0).put("productId",product).put("stage","DAILY").put("drawingId",drawing.get("drawingId").asText());
+        spec.putArray("items").addObject().put("id","X").put("name","孔径").put("bubble",1).put("samples",2)
+            .put("page",1).put("rotation",0).put("x",0.5).put("y",0.6).put("kind","QUANTITATIVE").put("maxVal","42");
+        var published=send("specs",spec,200);
+        assertThat(read("products/"+product+"/archive").get(0)).isEqualTo(published);
+        var open=cmd(1).put("productId",product).put("stage","DAILY").put("drawingId",drawing.get("drawingId").asText())
+            .put("specId",published.get("specId").asText()).put("purpose","首件").put("mold","M-1").put("heat","L-2");
+        var draft=send("inspections",open,200);
+        String path="inspections/"+draft.get("id").asText();
+        var batch=cmd(0);
+        batch.putArray("photos").addObject().put("mime","image/jpeg").put("name","scene.jpg").put("data",image("jpg"));
+        var readings=batch.putArray("readings");
+        readings.add(reading(0,0,"42.00001"));
+        send(path+"/submit",batch,400);
+        assertThat(read(path)).isEqualTo(draft);
+        readings.add(reading(0,1,"41.99"));
+        readings.add(reading(0,0,"42").put("sample",2));
+        var result=send(path+"/submit",batch,200);
+        assertThat(result.get("status").asText()).isEqualTo("PASSED");
+        assertThat(result.get("photos").size()).isOne();
+        assertThat(send(path+"/submit",batch,200)).isEqualTo(result);
+        var history=read("inspections?product="+product).get(0);
+        assertThat(history.get("mold").asText()).isEqualTo("M-1");
+        assertThat(history.get("heat").asText()).isEqualTo("L-2");
+        assertThat(history.get("id")).isEqualTo(draft.get("id"));
+    }
 }

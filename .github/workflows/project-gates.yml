@@ -57,6 +57,11 @@ jobs:
           PG_IMAGE: ${{ steps.pins.outputs.pg }}
           REDIS_IMAGE: ${{ steps.pins.outputs.redis }}
         run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv libseccomp2
+          python3 -m venv "$RUNNER_TEMP/quality"
+          "$RUNNER_TEMP/quality/bin/pip" install --only-binary=:all: pypdfium2==5.16.0 Pillow==13.0.0
+          echo "BLD_QUALITY_PYTHON=$RUNNER_TEMP/quality/bin/python" >> "$GITHUB_ENV"
           npm install --global "npm@$NPM_VERSION"
           npm ci --ignore-scripts
           node node_modules/playwright-core/cli.js install --with-deps chromium

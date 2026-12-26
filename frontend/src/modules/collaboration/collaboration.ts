@@ -7,8 +7,12 @@ import { onDocumentMutated } from "../workspace/workspaceEvents";
 export const priorityTypes:Record<string,string>={purchaseOrder:"purchase-order",purchaseIn:"purchase-in",outsourcingWorkOrder:"outsourcing-work-order",outsourcingIn:"outsourcing-receipt"};
 const supported=new Set([...Object.keys(priorityTypes),"productionPlan","productionTask","productIn","otherStockIn"]);
 export type Link={docType:string;docId:string;docNo:string;draft:boolean};
-export type Task={id:string;version:number;summary:string;remark?:string;intent:string;status:string;readAt?:string;dueDate?:string;
+export type Task={summaryCode?:string;deepLink?:string;id:string;version:number;summary:string;remark?:string;intent:string;status:string;readAt?:string;dueDate?:string;
   issuerDisplayName?:string;assigneeDisplayName:string;docType?:string;docId?:string;docNo?:string;planLineId?:string};
+export function qualityTarget(task:Task) {
+  if(task.summaryCode!=="QUALITY_FAILED" || task.status==="CANCELLED") return
+  return /^\/api\/quality\/inspections\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.exec(task.deepLink??"")?.[1]
+}
 export type Line={planId:string;planLineId:string;planNo:string;lineNo:number;productCode:string;productName:string;eligible:boolean;version:number;
   watching:boolean;watchState:string;sharedMaterialWarning:boolean;suspended:boolean};
 type Flag={urgentPriority:boolean;verifyWarehouse:boolean};

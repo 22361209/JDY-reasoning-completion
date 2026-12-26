@@ -670,12 +670,16 @@ def run(args, summary):
     checkout(sha)
     require(os.environ.get("GITHUB_SHA", sha) == sha, "CI SHA drift")
     db.clean_options()
+    quality_python = os.environ.get("BLD_QUALITY_PYTHON")
     for key in tuple(os.environ):
         if key.startswith(("JDY_", "BLD_", "DBPT_", "SERVER_", "REDIS_", "PLAYWRIGHT_")) or key.upper() in (
                 "NODE_OPTIONS", "NODE_PATH", "PYTHONPATH", "PYTHONINSPECT", "PYTHONUSERBASE",
                 "PYTHONSTARTUP", "PYTHONNOUSERSITE", "PLAYWRIGHT_BROWSERS_PATH",
                 "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):
             del os.environ[key]
+    if quality_python and args.command in ("backend", "all"):
+        require(Path(quality_python).is_absolute() and os.access(quality_python, os.X_OK), "Invalid renderer")
+        os.environ["BLD_QUALITY_PYTHON"] = quality_python
     java = output("bash", "-ec", 'source scripts/java-env.sh; ensure_project_java; echo "$JAVA_HOME"')
     os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"], PYTHONDONTWRITEBYTECODE="1",
                       NODE_OPTIONS="--max-old-space-size="+str(CFG["limitsMiB"]["node"]))

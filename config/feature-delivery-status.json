@@ -6,6 +6,26 @@
   },
   "catalogExceptions": [
     {
+      "catalogEntryId": "quality-drawing",
+      "disposition": "implementation_support_entry",
+      "reason": "事项232阶段七 A 的图纸规程入口，原审批未设独立质量模块，按质检专项授权登记。",
+      "runtime": {
+        "access": "support",
+        "label": "日常检验",
+        "notice": "已发布图纸和规程保留历史版本。"
+      }
+    },
+    {
+      "catalogEntryId": "quality-daily",
+      "disposition": "implementation_support_entry",
+      "reason": "事项232阶段七 A 的日常检验入口，受专用查看和记录权限控制，不改变库存和放行状态。",
+      "runtime": {
+        "access": "support",
+        "label": "日常检验",
+        "notice": "检验结果仅用于质量追溯，不改变库存或放行状态。"
+      }
+    },
+    {
       "catalogEntryId": "opening-stock-settings",
       "disposition": "platform_support_entry",
       "reason": "库存期初是多账套初始化和库存基线工具，原审批没有独立功能项；本次不把它并入库存查询或新增 scope。",

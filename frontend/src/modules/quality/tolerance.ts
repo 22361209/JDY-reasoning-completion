@@ -3,14 +3,14 @@ export type Rule =
   | { kind: "QUANTITATIVE"; nominal: string; upper: string; lower: string }
   | { kind: "QUANTITATIVE"; minVal: string | null; maxVal: string | null }
 
-export type Item = Rule & { id: string; name: string }
+export type Item = Rule & { id: string; name: string; samples?: number }
 export type Reading = Readonly<{ id: string; sample: number; round: number; value: string }>
 export const limits = { items: 100, samples: 10, retests: 3 } as const
 
 // Align only the operands involved, preserving all supplied fractional digits.
 function align(...values: string[]) {
   const parts = values.map(value => {
-    if (typeof value !== "string" || !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value))
+    if (typeof value !== "string" || value.length > 100 || !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value))
       throw new Error("请输入有效十进制数")
     return value.split(".")
   })
@@ -72,18 +72,19 @@ export function appendReading(history: readonly Reading[], item: Item, next: Rea
 export function summarize(items: Item[], selected: string[], samples: number, history: readonly Reading[]) {
   const byId = new Map(items.map(item => [item.id, item]))
   if (!Number.isInteger(samples) || samples < 1 || samples > limits.samples || items.length > limits.items ||
+    items.some(item => !Number.isInteger(item.samples ?? samples) || (item.samples ?? samples) < 1 || (item.samples ?? samples) > limits.samples) ||
     byId.size !== items.length || selected.some(id => !byId.has(id))) throw new Error("检验范围无效")
   const latest = new Map<string, Reading>()
   const key = (id: string, sample: number) => JSON.stringify([id, sample])
   for (const r of history) {
     const item = byId.get(r.id)
     const k = key(r.id, r.sample)
-    if (!item || !selected.includes(r.id) || r.sample > samples) throw new Error("读数历史无效")
+    if (!item || !selected.includes(r.id) || r.sample > (item.samples ?? samples)) throw new Error("读数历史无效")
     validateReading(item, r, latest.get(k))
     latest.set(k, r)
   }
   const results = items.map(item => {
-    const values = Array.from({ length: samples }, (_, i) =>
+    const values = Array.from({ length: item.samples ?? samples }, (_, i) =>
       judge(item, latest.get(key(item.id, i + 1))?.value, selected.includes(item.id)))
     return { id: item.id, pending: values.includes("PENDING"),
       status: values.includes("FAIL") ? "FAIL" : values.includes("PENDING") ? "PENDING" : values[0] }

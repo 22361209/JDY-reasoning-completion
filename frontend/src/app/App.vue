@@ -1,6 +1,8 @@
 <template>
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
+  <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
+    :signal="qualitySignal" mobile @desktop="setQualityMobile(false)" @logout="logoutCurrentUser" />
   <div
     v-else
     class="erp-shell"
@@ -210,6 +212,14 @@
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
+        <template v-for="entry in qualityEntries" :key="entry.id">
+          <QualityWorkbench v-if="partnerTab(entry.id) && qualityAllowed(entry.id)"
+            v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal"
+            :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
+            :published-product="qualityPublication" @published="id=>qualityPublication={id}"
+            @consumed="qualityLink=undefined" @mobile="setQualityMobile(true)"
+            @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
+        </template>
         <CostCenter v-if="steelCostingTab && steelCostingAllowed" v-show="activeEntryId === 'steel-costing'"
           :active="activeEntryId === 'steel-costing'" @dirty="markSteelCostingDirty"
           :key="steelCostingKey"/>
@@ -254,7 +264,7 @@
           :current-account-set-code="session.accountSetCode.value"
         />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="!organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="!qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -934,6 +944,9 @@ import {
 } from "./documentModel";
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel, entryNotice } from "./deliveryEntryPolicy";
+import QualityWorkbench from "../modules/quality/QualityWorkbench.vue";
+import { clearOperatorDrafts } from "../modules/quality/mobileDraftStore";
+import { qualityTarget } from "../modules/collaboration/collaboration";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import { hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import type { SearchHit } from "../services/workspaceApi";
@@ -1293,8 +1306,39 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 });
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
-const visibleModules = [...typedModuleCatalog, ...typedExcludedModules];
-const activeModule = computed(() => visibleModules.find((module) => module.name === activeModuleName.value) ?? typedModuleCatalog[0]);
+const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
+const qualityLink=ref<{id:string;summary:string}>();
+const qualityPublication=ref<{id:string}>();
+const qualityMobile=ref(location.hash==="#quality" || (!location.hash && matchMedia("(max-width: 600px)").matches));
+function setQualityMobile(mobile:boolean) {
+  if(mobile && tabs.tabs.value.some(t=>t.dirty)) {
+    window.alert("请先保存或关闭有未保存修改的页签。");
+    return;
+  }
+  qualityMobile.value=mobile;
+  history.replaceState(null,"",mobile?"#quality":"#desktop");
+}
+function qualityAllowed(id:string) {
+  return isAuthenticated.value && !accountSetSwitching.value && !shellSession.endingSession.value &&
+    !!session.accountSetId.value && !!session.authenticatedUsername.value &&
+    qualityEntries.some(e=>e.id===id && canOpenEntry(e));
+}
+const qualityScope=ref(0);
+let qualityController=new AbortController();
+const qualitySignal=computed(()=>{ void qualityScope.value; return qualityController.signal });
+watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,session.permissionCodes,
+  accountSetSwitching,shellSession.endingSession,isAuthenticated],(_,old)=>{
+  qualityController.abort();
+  if(old[6]) clearOperatorDrafts(old[0],old[1]);
+  qualityLink.value=undefined;
+  qualityPublication.value=undefined;
+  qualityController=new AbortController();
+  qualityScope.value++;
+  for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
+},{flush:"sync"});
+const visibleModules = computed(()=>[...typedModuleCatalog, ...typedExcludedModules].filter(m=>
+  m.name!=="质量管理" || qualityEntries.some(e=>qualityAllowed(e.id))));
+const activeModule = computed(() => visibleModules.value.find((module) => module.name === activeModuleName.value) ?? typedModuleCatalog[0]);
 const partnerEntries = computed(() => typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries))
   .filter(e => ["customer-material-price", "supplier-material-price"].includes(e.id)));
 const partnerTab = (id: string) => tabs.tabs.value.find(tab => tab.id === id);
@@ -3810,6 +3854,15 @@ import {createCollaboration,collaborationKey,type Task as CollabTask} from "../m
 const collab=createCollaboration(type=>captureDocumentAccess(type)(),()=>accountSetSwitching.value);
 provide(collaborationKey,collab);
 async function jumpCollab(task:CollabTask,line?:number) {
+  const inspection=qualityTarget(task);
+  if(inspection){
+    const entry=qualityEntries.find(e=>e.id==="quality-daily");
+    if(entry && qualityAllowed(entry.id) && session.hasPermission("quality.inspection.view")){
+      qualityLink.value={id:inspection,summary:task.summary};
+      await openEntry(entry);
+    }
+    return;
+  }
   const {docType:type,docNo:billNo}=task;
   if(!type||!billNo||!captureDocumentAccess(type)())return;
   const key=collab.scope.value;

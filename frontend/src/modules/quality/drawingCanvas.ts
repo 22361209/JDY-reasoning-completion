@@ -2,7 +2,7 @@ export type Rotation = 0 | 90 | 180 | 270
 export type Page = { naturalWidth: number; naturalHeight: number; rotation: Rotation }
 export type ViewState = Page & { scale: number; offsetX: number; offsetY: number }
 export type Point = { nx: number; ny: number }
-export type Balloon = Point & { id: string }
+export type Balloon = Point & { id: string; bubble?: number }
 
 // SVG matrix(a b c d e f), in CSS pixels, for both image and markers.
 export function matrix(v: ViewState) {

@@ -70,7 +70,7 @@ class CatalogTest(unittest.TestCase):
             else:
                 classes[0]["expectedTests"] += 1
             path.write_text(json.dumps(data))
-            message = {"empty": "Expected the complete 44-class / 373-case catalog",
+            message = {"empty": "Expected the complete 44-class / 374-case catalog",
                        "duplicate class": "Invalid or duplicate FQCN",
                        "duplicate ID": "Invalid or duplicate caseId", "wrong count": "Wrong class count"}
             with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, message[mutation]):
@@ -158,7 +158,7 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Invalid catalog JSON"):
             catalog.load_catalog(path)
         for value, message in [([], "Invalid catalog structure"), ({"classes": {}}, "Invalid catalog structure"),
-                               ({"classes": [None], "expectedClasses": 44, "expectedTests": 373},
+                               ({"classes": [None], "expectedClasses": 44, "expectedTests": 374},
                                 "Invalid class entry")]:
             path.write_text(json.dumps(value))
             with self.assertRaisesRegex(RuntimeError, message):
@@ -168,7 +168,7 @@ class CatalogTest(unittest.TestCase):
         path = self.root / "catalog"
         for location, field, values, message in [
             ("root", "expectedClasses", [True, 44.0], "Invalid catalog counts"),
-            ("root", "expectedTests", [False, 373.0], "Invalid catalog counts"),
+            ("root", "expectedTests", [False, 374.0], "Invalid catalog counts"),
             ("class", "expectedTests", [True, 5.0], "Invalid class count"),
             ("class", "cases", [None], "Invalid class entry"),
             ("class", "cases", [[]], "Wrong class count"),

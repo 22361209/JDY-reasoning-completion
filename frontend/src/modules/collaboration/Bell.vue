@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
-import {collaborationKey,stateName,type Task} from "./collaboration";
+import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboration";
 import {purchaseRequestId} from "../../services/documentApi";
 import {modalLayer} from "../workspace/overlayStack";
 const emit=defineEmits<{jump:[task:Task,line?:number]}>();
@@ -84,6 +84,8 @@ function change(t:Task,action:string){
 function jump(t:Task){
   void run(async()=>{
     const task=await c.request<Task>("collaboration/tasks/"+t.id);
+    if(!alive)return;
+    if(qualityTarget(task)){ drawer.value=false; emit("jump",task); return; }
     if(!task.docNo || !task.docType || task.status==="CANCELLED")throw Error("单据不可访问或提醒已失效");
     let line:number|undefined;
     if(task.planLineId){
@@ -114,7 +116,7 @@ function jump(t:Task){
       <p>{{box==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}} {{t.dueDate?' · '+t.dueDate+' 到期':''}}</p>
       <p v-if="t.remark && (box==='sent'||!t.docId)">{{t.remark}}</p>
       <small v-if="t.intent==='AUDIT' && t.status==='OPEN'">待审核单据后自动办结</small>
-      <footer><button v-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} ↗</button>
+      <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t)">查看检验单 ↗</button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} ↗</button>
         <template v-if="t.status==='OPEN'">
           <button v-if="box==='sent'" @click="change(t,'cancel')">撤销</button>
           <template v-else><button v-if="!t.readAt" @click="change(t,'read')">标已读</button>

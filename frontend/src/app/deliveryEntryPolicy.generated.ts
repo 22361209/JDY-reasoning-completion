@@ -352,6 +352,22 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "quality-daily": {
+    "featureId": "",
+    "exposure": "exception",
+    "decision": "implementation_support_entry",
+    "accessible": true,
+    "label": "日常检验",
+    "notice": "检验结果仅用于质量追溯，不改变库存或放行状态。"
+  },
+  "quality-drawing": {
+    "featureId": "",
+    "exposure": "exception",
+    "decision": "implementation_support_entry",
+    "accessible": true,
+    "label": "日常检验",
+    "notice": "已发布图纸和规程保留历史版本。"
+  },
   "role-permission-settings": {
     "featureId": "F095",
     "exposure": "published",

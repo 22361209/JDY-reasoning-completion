@@ -62,6 +62,8 @@ services:
       redis: {condition: service_healthy}
     networks: [edge, data]
     environment:
+      BLD_QUALITY_PYTHON: /opt/quality/bin/python
+      BLD_PRIVATE_ROOT: /var/lib/bld/quality
       TZ: Asia/Shanghai
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: ${SERVER_FORWARD_HEADERS_STRATEGY:-native}
@@ -80,6 +82,7 @@ services:
       BLD_REDIS_PORT: 6379
       BLD_BACKUP_DEFAULT_DIRECTORY: /data/backups/tenant
     volumes:
+      - quality_images:/var/lib/bld/quality
       - type: bind
         source: ${BLD_BACKUP_HOST_DIR:-/data/backups/tenant}
         target: /data/backups/tenant
@@ -119,3 +122,6 @@ networks:
   data:
     name: ${COMPOSE_PROJECT_NAME:-bld-erp}-data
     internal: true
+
+volumes:
+  quality_images:
