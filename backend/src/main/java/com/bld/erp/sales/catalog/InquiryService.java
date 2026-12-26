@@ -236,6 +236,23 @@ public class InquiryService {
         return id;
     }
 
+    // Narrow, account-scoped lookups. Inquiry users need no master-data or price access.
+    public Object customers(String q) {
+        return db.queryForList("""
+            SELECT id,code,name FROM md_customer WHERE enabled
+            AND strpos(lower(concat_ws(' ',code,name,short_name)),lower(?))>0
+            ORDER BY code,id LIMIT 100
+            """,q.strip());
+    }
+
+    public Object products(String q) {
+        return db.queryForList("""
+            SELECT id,code,name,version FROM md_product WHERE enabled
+            AND strpos(lower(concat_ws(' ',code,name)),lower(?))>0
+            ORDER BY code,id LIMIT 100
+            """,q.strip());
+    }
+
     public Object history(UUID customerId,UUID prospectId) {
         return db.queryForList("""
             SELECT id,customer_type AS "customerType",customer_id AS "customerId",prospect_id AS "prospectId",

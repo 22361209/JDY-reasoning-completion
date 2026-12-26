@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -89,6 +89,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
             raw.execute(grants.lines()
+                .filter(line -> baseline>=17 || !line.contains("sales_catalog_profile") && !line.contains("sales_inquiry_record"))
                 .filter(line -> baseline>=16 || !line.contains("sales_packing_report"))
                 .filter(line -> baseline>=15 || !line.contains("quality_"))
                 .filter(line -> baseline>=13 || !line.contains("collab_task") && !line.contains("urgent_watch") && !line.contains("collab_event"))

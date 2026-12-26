@@ -171,10 +171,16 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         assertThat(send(post(I+"/preview"),req,400).path("message").asText()).contains("10000");
     }
 
-    @Test void catalogAndFeedback() throws Exception {
-        for (String path:List.of(C,C+"/export",C+"/"+product+"/image",P,I))
+    @Test void catalogAndFeedbackWithScopedLookups() throws Exception {
+        for (String path:List.of(C,C+"/export",C+"/"+product+"/image",P,I,I+"/customers",I+"/products"))
             mvc.perform(get(path).session(session)).andExpect(status().isConflict())
                 .andExpect(header().string("X-Account-Conflict","true"));
+        var lookup=json.readTree(call(get(I+"/products").param("q","cp-001"),200));
+        assertThat(lookup.size()).isEqualTo(1);
+        assertThat(lookup.get(0).size()).isEqualTo(4);
+        assertThat(lookup.at("/0/id").asText()).isEqualTo(product.toString());
+        assertThat(lookup.at("/0/version").isNumber()).isTrue();
+        assertThat(json.readTree(call(get(I+"/customers").param("q","KH-001"),200)).at("/0/code").asText()).isEqualTo("KH-001");
         db.update("INSERT INTO md_product_vehicle(product_id,name_zh,name_en) VALUES(?,'样车','Example')",product);
         db.update("INSERT INTO md_product_oe(product_id,oe_no) VALUES(?,'97123456')",product);
         var file=Map.of("name","a.png","type","image/png","size",png.length,
@@ -356,9 +362,12 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             assertThat(limited.toString()).doesNotContain("targetIncludedPrice","standardCatalogPrice","customerHistory","customerContracts");
             assertThat(json.readTree(call(get(C),200)).toString()).doesNotContain("standardCatalogPrice");
             send(post(I+"/export-drawings"),meta,403);
+            assertThat(json.readTree(call(get(I+"/customers"),200)).get(0).size()).isEqualTo(3);
+            call(get(I+"/products"),403);
             send(post(I+"/feedback"),Map.of(),403);
             send(put(C+"/"+product+"/packaging"),Map.of(),403);
             permission("sales.inquiry.use",false);
+            call(get(I+"/customers"),403);
             send(post(I+"/preview"),meta,403);
             permission("master.supplierMaterialPrice.%",true);
             send(post(I+"/preview"),meta,403);

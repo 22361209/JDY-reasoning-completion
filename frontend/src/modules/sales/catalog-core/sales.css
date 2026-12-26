@@ -1,0 +1,46 @@
+.sales-pane,.sales-dialog {
+  color:var(--uc-ink); font:var(--uc-font)/1.5 system-ui,sans-serif; background:white; min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.sales-pane {display:flex; flex-direction:column; height:100%; min-height:0; overflow:hidden}
+.sales-pane>.uc-bar,.sales-dialog>header,.sales-dialog>footer {
+  flex:none; padding:8px 12px; border-bottom:1px solid var(--uc-border); gap:9px;
+}
+.sales-pane>.uc-bar strong,.sales-dialog header strong {font-size:14px}
+.sales-pane .uc-bar small,.sales-dialog small {font-size:12px;color:var(--uc-muted)}
+.sales-pane .sales-filters {background:#f6f9fd}
+:is(.sales-pane,.sales-dialog) :is(input:not([type=checkbox],[type=file]),select,textarea) {
+  color:inherit; font:inherit; height:28px; padding:2px 8px; min-width:0; border:1px solid #b9c8da; border-radius:4px; background:white;
+}
+.sales-pane .sales-filters :is(input:not([type=checkbox],[type=file]),select){border-radius:15px}
+.sales-pane .sales-filters input:not([type=checkbox],[type=file]) {width:127px}
+.sales-pane .sales-filters input[type=file] {max-width:265px}
+.sales-pane .sales-filters textarea {height:60px; width:335px;resize:none}
+:is(.sales-pane,.sales-dialog) .table-core-frame {flex:1; min-height:0; border-radius:0; --table-core-row-height:31px; font-size:12px}
+.sales-pane .table-core-frame td {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:12px}
+.sales-pane .table-core-frame td :is(input:not([type=checkbox]),select) {height:24px;width:100%;padding:1px 5px}
+.sales-pane .table-core-frame td .uc-link {padding:0 4px;min-height:22px;border:0;background:none;color:var(--uc-primary)}
+.sales-pane .table-core-frame td img {display:block; margin:auto; width:44px; height:27px; object-fit:contain;cursor:zoom-in}
+.sales-pane .uc-bar label,.sales-dialog .uc-bar label {display:flex;gap:5px;align-items:center}
+.sales-pane .uc-bar .uc-btn[aria-pressed=true] {color:var(--uc-primary); border-color:var(--uc-primary); background:var(--uc-selected)}
+.sales-pane mark,.sales-dialog mark {background:#fff1bc; color:#754300; padding:2px 5px; border-radius:3px}
+.sales-pane .ok {color:var(--uc-success)}
+.sales-pane .bad,.sales-pane [role=alert],.sales-dialog [role=alert] {color:var(--uc-danger)}
+.sales-pane .push,.sales-dialog header button {margin-left:auto}
+.sales-pane .sales-result {color:var(--uc-primary); font-weight:600}
+.sales-dialog {border:1px solid var(--uc-border);border-radius:8px; width:min(520px,94vw); padding:0; box-shadow:0 12px 44px #182c4838}
+.sales-dialog.wide {width:min(1100px,94vw)}
+.sales-dialog::backdrop {background:#112a452f}
+.sales-dialog>header {background:var(--uc-sidebar)}
+.sales-dialog>.sales-body {padding:16px}
+.sales-dialog>footer {border-top:1px solid var(--uc-border); justify-content:flex-end}
+.sales-dialog .sales-pane {height:min(570px,65vh)}
+.sales-dialog .sales-form {display:grid; gap:12px;grid-template-columns:1fr 1fr}
+.sales-dialog .sales-form label {display:grid;gap:4px;min-width:0}
+.sales-dialog .sales-form label:has(input[type=checkbox]) {display:flex;align-items:center}
+.sales-dialog .span {grid-column:1/-1}
+.sales-dialog .sales-grid {height: min(450px,52vh);display:flex}
+.sales-dialog .sales-body>img {display:block;max-width:100%;max-height:70vh;margin:auto}
+.sales-pane .table-core-frame td:has(img) {padding:0}
+.sales-pane .table-core-frame td button:has(img) {display:block;margin:auto;padding:0;height:27px}
+.sales-pane .table-core-frame .table-core-body-wrapper td {padding-block:0;height:31px}

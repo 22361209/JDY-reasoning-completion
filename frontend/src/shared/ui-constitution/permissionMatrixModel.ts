@@ -13,6 +13,11 @@ const actions = new Map<string, Column>([
 export type Mode = 'all' | 'read' | 'none' | 'toggle'
 export interface Scope { module?: string; object?: string; code?: string }
 
+const salesObjects = new Map([
+  ["sales.catalog", "产品目录"], ["sales.catalogPrice", "标准目录价"],
+  ["sales.inquiry", "询价处理"], ["sales.prospect", "潜在客户"]
+])
+
 export function matrix(catalog: readonly Permission[], assignable: readonly string[]) {
   const allowed = new Set(assignable)
   const seen = new Set<string>()
@@ -31,7 +36,7 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     const column = split > 0 ? actions.get(code.slice(split + 1)) ?? '其他' : '其他'
     const rows = modules.get(moduleName) ?? new Map<string, Row>()
     modules.set(moduleName, rows)
-    const label = item.objectName || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')
+    const label = item.objectName || salesObjects.get(object) || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')
       .replace(/[\s·-]*(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)$/, '') || permissionName
     const row = rows.get(object) ?? { object, label, cells: [] }
     const editable = !!code.trim() && !duplicates.has(code) && allowed.has(code)

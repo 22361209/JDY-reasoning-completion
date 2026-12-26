@@ -6,6 +6,9 @@ export const moduleCatalog = [
     short: "销",
     groups: [
       { title: "销售业务", entries: [
+        { id: "sales-catalog", label: "产品目录", module: "销售管理", mode: "shell", queryable: false, permission: "sales.catalog.read" },
+        { id: "sales-inquiries", label: "询价处理", module: "销售管理", mode: "shell", queryable: false, permission: "sales.inquiry.use" },
+        { id: "sales-prospects", label: "潜在客户", module: "销售管理", mode: "shell", queryable: false, permission: "sales.prospect.manage" },
         { id: "sales-quote-form", label: "销售报价单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
         { id: "sales-order-form", label: "销售订单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
         { id: "delivery-notice-form", label: "发货通知单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" },

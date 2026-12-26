@@ -24,10 +24,26 @@ function component(file, deps = {}) {
   const script = compileScript(descriptor,{ id:file, inlineTemplate:true })
   return compile(script.content, { "./catalogModel":model,...deps }).default
 }
-const dialog = component("ProspectQuickDialog.vue")
-const catalog = component("ProductCatalogView.vue")
-const workbench = component("InquiryWorkbench.vue",{ "./ProspectQuickDialog.vue":dialog })
-const render = (view, props) => renderToString(createSSRApp(view,props))
+const { h } = frontend("vue")
+const session = {accountSetId:{value:"tenant"},hasPermission:k=>rights.includes(k)}
+let rights = []
+const api = compile(read("salesApi.ts"),{
+  "../../../stores/session":{useSessionStore:()=>session},
+  "../../../shared/ui-constitution/numberFormat":await import("../../frontend/src/shared/ui-constitution/numberFormat.ts")
+})
+const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
+const dependencies = {
+  "./salesApi":api,"./inquiryModel":inquiry,"../../../services/clientUuid":{clientUuid:()=>"request"},
+  "../../../components/table/TableCore.vue":{props:["columns"],setup:props=>()=>h("div",props.columns.map(c=>c.title).join("|"))},
+  "./SalesDialog.vue":component("SalesDialog.vue")
+}
+const pool = component("ProspectPoolDrawer.vue",dependencies)
+const catalog = component("CatalogPage.vue",dependencies)
+const workbench = component("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+async function render(view,...permissions) {
+  rights=permissions
+  try { return await renderToString(createSSRApp(view)) } finally { rights=[] }
+}
 const packaging = { netKg:"1.2", grossKg:"1.5", unitsPerBox:"12", carton:"30×40×50", bag:"10×15", volume:"0.01" }
 const pair = (zh,en=zh) => ({ zh,en })
 function product(bld,brand,name,status) {
@@ -55,10 +71,12 @@ test("each facet omits only its own selection, search terms intersect and langua
 test("only material maintainers can submit packaging and every write carries the original version", async () => {
   const calls = []
   const save = async (...args) => calls.push(args)
-  const props = { products,saveMaterialPackaging:save }
-  const hidden = await render(catalog,props)
-  assert.doesNotMatch(hidden,/修改包装|811\.32/)
-  assert.match(await render(catalog,{ ...props,canEditMaterial:true }),/修改包装/)
+  assert.doesNotMatch(await render(catalog,"sales.catalog.read"),/目录价|维护/)
+  assert.match(await render(catalog,"sales.catalog.read","master.data.manage"),/维护/)
+  assert.match(await render(catalog,"sales.catalog.read","sales.catalogPrice.read"),/目录价/)
+  assert.doesNotMatch(await render(catalog,"sales.catalog.read","sales.catalogPrice.manage"),/目录价/)
+  assert.match(read("CatalogPage.vue"),/expectedVersion:row.version/)
+  assert.equal(read("CatalogPage.vue").match(/expectedVersion:row.profileVersion/g).length,2)
   await assert.rejects(model.savePackaging(false,save,products[0],packaging),/权限/)
   await assert.rejects(model.savePackaging(true,save,products[0],{ ...packaging,grossKg:"1" }),/毛重/)
   assert.deepEqual(calls,[])
@@ -81,16 +99,16 @@ test("no guessed candidate or price, external images are warnings only, no cost 
     available:"17",formalCustomerId:"F" }
   const conflict = { ...matched,id:"2",status:"CONFLICT",includedPrice:"66.77",
     warnings:["EXTERNAL_IMAGE_LINK"],candidates:[{ productId:"A",bld:"K81LA",name:"球头" }] }
-  const props = { rows:[matched,conflict],customers:[],prospects:[],canViewHistoryPrice:true }
-  const html = await render(workbench,props)
-  assert.match(html,/<mark>外链图片/)
-  assert.match(html,/请选择候选物料/)
-  assert.match(html,/含税单价"[^>]*disabled/)
-  assert.doesNotMatch(html,/目标核价|987\.65|543\.21|66\.77|下载图纸包/)
-  const authorized = await render(workbench,{ ...props,canViewShouldCost:true,canDownloadDrawing:true })
-  assert.equal(authorized.match(/987\.65/g)?.length,1)
+  const html = await render(workbench,"sales.inquiry.use","master.customerMaterialPrice.read")
+  assert.doesNotMatch(html,/目标核价|客户合同价|历史单价|下载图纸包/)
+  const authorized = await render(workbench,"sales.inquiry.use","master.supplierMaterialPrice.read","quality.drawing.view")
+  assert.match(authorized,/目标核价/)
   assert.match(authorized,/下载图纸包/)
-  assert.doesNotMatch(authorized,/543\.21/)
+  assert.doesNotMatch(authorized,/历史单价/)
+  assert.match(inquiry.warning(["2:EXTERNAL_IMAGE_LINK"]),/外链图片/)
+  assert.match(read("InquiryWorkbenchPage.vue"),/请选择候选物料/)
+  assert.match(read("InquiryWorkbenchPage.vue"),/含税单价"[^>]*disabled/)
+  assert.equal(inquiry.reference(conflict,{A:matched}),undefined)
   for (const status of ["UNMATCHED","CONFLICT","DISABLED_BLOCKED"])
     assert.equal(model.priceChange({ ...matched,status },"11.22"),null)
   assert.equal(model.priceChange(matched,"1.123"),null)
@@ -102,8 +120,92 @@ test("prospect validates four trimmed fields and duplicate names, no coupled act
   assert.equal(model.prospectError(fields,[]),"")
   assert.match(model.prospectError(fields,[{ name:" Ａbc " }]),/已存在/)
   for (const key of Object.keys(fields)) assert.ok(model.prospectError({ ...fields,[key]:" " },[]))
-  const html = await render(dialog,{ existing:[],create:async () => ({ id:"P" }) })
-  assert.equal(html.match(/<input/g)?.length,4)
+  assert.doesNotMatch(await render(pool,"sales.inquiry.use"),/联系方式|快速建档|负责人/)
+  const html=await render(pool,"sales.prospect.manage")
+  assert.match(html,/联系方式/)
+  assert.match(html,/快速建档/)
+  assert.match(html,/负责人/)
   for (const file of readdirSync(root).filter(name => /\.(vue|ts)$/.test(name)))
     assert.doesNotMatch(read(file),/销售订单|sales[-_]?order|crypto\s*(?:\?\.|\.)\s*randomUUID/i)
+})
+
+test("exact decimal transport preserves strings, versions and monetary boundaries",()=>{
+  const obj=api.parseSales('{"price":999999999999.123456,"v":42,"n":"1.500 kg","a":0.001200}')
+  assert.deepEqual(obj,{price:"999999999999.123456",v:42,n:"1.500 kg",a:"0.001200"})
+  assert.equal(api.decimal(obj.a),"0.0012")
+  assert.equal(api.decimal("0.00000000"),"0")
+  assert.equal(api.decimal("9999999999.00000002"),"9999999999.00000002")
+  assert.doesNotThrow(()=>api.checkPrice(obj.price))
+  for (const v of ["1e5","-1","1.1234567","1000000000000"]) assert.throws(()=>api.checkPrice(v))
+})
+
+test("UTF-8 request, 10 MiB multipart cutoff, raw header and hard ceiling",async()=>{
+  const data={tempCustomerNote:"临时客户 · Málaga",mode:"USD",exchangeRate:"7.1"}
+  const small=new File([new Uint8Array(10*1024*1024)],"book.xlsx")
+  const form=api.requestBody(data,small).body
+  assert.equal(form.get("file").size,small.size)
+  assert.deepEqual(JSON.parse(await form.get("request").text()),data)
+  const large=new File([small,"x"],"book.xlsx")
+  const raw=api.requestBody(data,large)
+  assert.equal(raw.body,large)
+  assert.equal(raw.headers["Content-Type"],"application/octet-stream")
+  const header=raw.headers["X-Inquiry-Request"]
+  assert.match(header,/^[a-zA-Z0-9_-]+$/)
+  assert.deepEqual(JSON.parse(Buffer.from(header,"base64url").toString()),data)
+  assert.throws(()=>api.requestBody(data,{name:"a.xlsx",size:256*1024*1024+1}))
+  assert.throws(()=>api.requestBody(data,{name:"a.xls",size:30}))
+})
+
+test("quote mode and customer changes remove stale tax notes, identity and rate",()=>{
+  const party={customerType:"TEMP",id:"p",note:"临时",name:"x"}
+  assert.deepEqual(api.terms(party,"TAX_EXCLUDED","7","内部"),{customerType:"TEMP",tempCustomerNote:"临时",mode:"TAX_EXCLUDED"})
+  assert.throws(()=>api.terms(party,"USD","0.0000",""))
+  assert.equal(api.terms(party,"USD","7.01","内部").publicTaxNote,undefined)
+  assert.deepEqual(api.terms({...party,customerType:"PROSPECT"},"TAX_INCLUDED","7","备注"),
+    {customerType:"PROSPECT",prospectId:"p",mode:"TAX_INCLUDED",publicTaxNote:"备注"})
+  assert.throws(()=>api.terms({...party,customerType:"CUSTOMER",id:""},"UNPRICED","",""))
+})
+
+test("references are resolved by product id, selected rows only, gated by exact permissions",()=>{
+  const refs={a:{code:"A"},b:{code:"B",customerContracts:[{price:"11.20"}]}}
+  const line={status:"MATCHED",productId:"b",candidates:[{productId:"a"},{productId:"b"}]}
+  assert.equal(inquiry.reference(line,refs),refs.b)
+  assert.equal(inquiry.reference({...line,status:"DISABLED_BLOCKED"},refs),undefined)
+  const keys=(p,formal=true)=>inquiry.inquiryColumns(k=>k===p,formal,"USD").map(c=>c.key)
+  assert.ok(keys("master.customerMaterialPrice.read").includes("contract"))
+  assert.ok(!keys("master.customerMaterialPrice.read",false).includes("history"))
+  assert.ok(keys("master.supplierMaterialPrice.manage").includes("target"))
+  assert.ok(!keys("sales.catalogPrice.read").includes("target"))
+  assert.ok(!keys("sales.catalogPrice.manage").includes("catalog"))
+})
+
+test("receipt verification requires snapshot and explicit different-price confirmation",()=>{
+  const p={rows:[{status:"MATCHED"}],previewToken:"token",differentPrices:true}
+  assert.throws(()=>inquiry.verification(p,false))
+  assert.deepEqual(inquiry.verification(p,true),{previewToken:"token",confirmDifferentPrices:true})
+  for (const status of ["CONFLICT","DISABLED_BLOCKED"]) assert.throws(()=>inquiry.verification({...p,rows:[{status}]},true))
+  assert.deepEqual(inquiry.overrides({1:"",3:"0",5:"1.250001"}),{3:"0",5:"1.250001"})
+  const source=read("InquiryWorkbenchPage.vue")
+  assert.ok(source.indexOf('"/check_preview"')>0 && source.indexOf('"/check_preview"')<source.indexOf('"/export-receipt"'))
+})
+
+test("V6 permissions group by sales object and stay individually assignable",async()=>{
+  const {matrix,selectPermissions}=await import("../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts")
+  const permissions=["catalog.read","catalog.manage","catalogPrice.read","catalogPrice.manage","prospect.manage","inquiry.use"].map(k=>"sales."+k)
+  const catalog=permissions.map(permissionCode=>({permissionCode,moduleName:"销售管理",permissionName:permissionCode}))
+  assert.deepEqual(matrix(catalog,permissions)[0].rows.map(r=>r.label),["产品目录","标准目录价","潜在客户","询价处理"])
+  for(const code of permissions)
+    assert.deepEqual(selectPermissions(catalog,permissions,[],"toggle",{code}),[code])
+  assert.deepEqual(selectPermissions(catalog,permissions.slice(0,2),[],"all"),permissions.slice(0,2))
+})
+
+test("production surfaces use TableCore and pass UI constitution including insecure HTTP",async()=>{
+  const {checkConstitution}=await import("../ui-constitution-check.mjs")
+  for(const file of readdirSync(root).filter(f=>/\.(vue|ts|css)$/.test(f))) {
+    assert.deepEqual(checkConstitution(file,read(file)),[])
+    if (/(Page|Drawer)\.vue$/.test(file)) assert.match(read(file),/<TableCore /)
+  }
+  assert.match(read("ProspectPoolDrawer.vue"),/return emit\("choose","CUSTOMER",result.customerId/)
+  assert.match(read("InquiryWorkbenchPage.vue"),/requestId=clientUuid\(\)/)
+  assert.match(read("salesApi.ts"),/X-Account-Set-Id/)
 })

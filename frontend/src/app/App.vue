@@ -220,6 +220,11 @@
             @consumed="qualityLink=undefined" @mobile="setQualityMobile(true)"
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
+        <template v-for="entry in salesEntries" :key="entry.id">
+          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+            :is="salesPages.get(entry.id)" v-show="activeEntryId === entry.id"
+            :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value, entry.id])" />
+        </template>
         <CostCenter v-if="steelCostingTab && steelCostingAllowed" v-show="activeEntryId === 'steel-costing'"
           :active="activeEntryId === 'steel-costing'" @dirty="markSteelCostingDirty"
           :key="steelCostingKey"/>
@@ -264,7 +269,7 @@
           :current-account-set-code="session.accountSetCode.value"
         />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="!qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="!salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -987,6 +992,10 @@ import { isProductReferencePriceField, normalizeProductReferencePrice } from "..
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
 import SupplierMaterialPricePage from "../modules/master-data/partner-price/SupplierMaterialPricePage.vue";
+import CatalogPage from "../modules/sales/catalog-core/CatalogPage.vue";
+import InquiryWorkbenchPage from "../modules/sales/catalog-core/InquiryWorkbenchPage.vue";
+import ProspectPoolDrawer from "../modules/sales/catalog-core/ProspectPoolDrawer.vue";
+import "../modules/sales/catalog-core/sales.css";
 import CostCenter from "../modules/master-data/costing/CostCenter.vue";
 import ProductFitmentPage from "../modules/master-data/fitment/ProductFitmentPage.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
@@ -1335,6 +1344,10 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 });
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
+const salesPages = new Map<string, import("vue").Component>([
+  ["sales-catalog", CatalogPage], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
+]);
+const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const qualityLink=ref<{id:string;summary:string}>();
 const qualityPublication=ref<{id:string}>();
@@ -1401,7 +1414,7 @@ watch(() => [session.accountSetId.value, session.masterDataSessionKey.value,
   });
 }, { flush: "sync" });
 watch(() => JSON.stringify(session.permissionCodes.value), () => {
-  for (const entry of partnerEntries.value) {
+  for (const entry of [...partnerEntries.value, ...salesEntries]) {
     if (partnerTab(entry.id) && !canOpenEntry(entry)) tabs.closeNow(entry.id);
   }
 });

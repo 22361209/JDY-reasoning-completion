@@ -376,8 +376,24 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "sales-catalog": {
+    "featureId": "F022",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "sales-detail": {
     "featureId": "F029",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "sales-inquiries": {
+    "featureId": "F022",
     "exposure": "published",
     "decision": "build",
     "accessible": true,
@@ -402,6 +418,14 @@ export const deliveryEntryPolicies = {
   },
   "sales-out-form": {
     "featureId": "F023",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "sales-prospects": {
+    "featureId": "F022",
     "exposure": "published",
     "decision": "build",
     "accessible": true,

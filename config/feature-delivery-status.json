@@ -567,7 +567,10 @@
       "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
-        "sales-order-form"
+        "sales-order-form",
+        "sales-catalog",
+        "sales-inquiries",
+        "sales-prospects"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A126-销售链路日常可用性-20260701.md"

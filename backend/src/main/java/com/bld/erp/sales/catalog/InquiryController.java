@@ -48,6 +48,16 @@ public class InquiryController {
         return inquiries.history(customerId,prospectId);
     }
 
+    @GetMapping("/customers") @RequirePermission(USE)
+    public Object customers(@RequestParam(defaultValue="") String q) {
+        return inquiries.customers(q);
+    }
+
+    @GetMapping("/products") @RequirePermission({USE,MANAGE})
+    public Object products(@RequestParam(defaultValue="") String q) {
+        return inquiries.products(q);
+    }
+
     @PostMapping("/feedback") @RequirePermission({USE,MANAGE})
     public Object feedback(@RequestBody CatalogService.Feedback feedback) {
         return Map.of("version",catalog.feedback(feedback,access.actor()));

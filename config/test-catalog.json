@@ -4134,8 +4134,8 @@
       "expectedTests": 8,
       "cases": [
         {
-          "caseId": "SalesCatalogAndInquiryTest.catalogAndFeedback",
-          "method": "catalogAndFeedback",
+          "caseId": "SalesCatalogAndInquiryTest.catalogAndFeedbackWithScopedLookups",
+          "method": "catalogAndFeedbackWithScopedLookups",
           "invocation": 1,
           "capability": "F022",
           "layer": "pg",
