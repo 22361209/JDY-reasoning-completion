@@ -92,6 +92,7 @@ public class TaskService {
     }
 
     private boolean visible(Scope scope,Map<String,Object> r) {
+        if(String.valueOf(r.get("summaryCode")).startsWith("SALES_") && !scope.me().rights().contains("sales.out.read")) return false;
         if("QUALITY_FAILED".equals(r.get("summaryCode")) && !scope.me().rights().contains("quality.inspection.view")) return false;
         if(r.get("doc_type")==null) return true;
         var d=Document.valueOf((String)r.get("doc_type"));
@@ -129,6 +130,8 @@ public class TaskService {
             default -> "请处理待办";
         };
         if("QUALITY_FAILED".equals(r.get("summaryCode"))) summary="日常检验不合格，请复核";
+        if("SALES_BOOKING".equals(r.get("summaryCode"))) summary="打包回报，请约物流提货";
+        if("SALES_SHORT_PACK".equals(r.get("summaryCode"))) summary="短包缺货，请确认按实发约车或等齐";
         if("INVALIDATED".equals(r.get("completionReason"))) summary="提醒已失效";
         else if(Boolean.TRUE.equals(r.get("sharedMaterialWarning"))) summary+=" 共料，排产前复核";
         r.put("summary",summary);
@@ -138,7 +141,7 @@ public class TaskService {
     private String permitted(Scope scope,List<Object> args) {
         args.add(scope.me().employee());
         args.add(scope.me().employee());
-        var sql=new StringBuilder(LIVE).append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
+        var sql=new StringBuilder(LIVE).append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')").append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
         for(var doc:Document.values()) if(scope.me().allowed(doc,false)) {
             sql.append(" OR (t.doc_type=? AND (t.issuer_user_id IS NULL OR t.issuer_user_id=ANY(?::uuid[]))")
                .append(" AND t.assignee_user_id=ANY(?::uuid[]) AND (t.intent NOT IN ('AUDIT','ARRIVAL') OR t.assignee_user_id=ANY(?::uuid[])))");

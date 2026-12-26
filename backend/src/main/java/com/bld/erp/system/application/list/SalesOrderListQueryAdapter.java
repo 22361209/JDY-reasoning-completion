@@ -48,7 +48,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             LEFT JOIN (
                 SELECT order_id,
                        MIN(plan_delivery_date) AS plan_delivery_date,
-                       SUM(qty) AS qty,
+                       SUM(qty) AS qty, SUM(qty+reship_qty-closed_short_qty) AS effective_qty,
                        SUM(shipped_qty) AS shipped_qty,
                        SUM(amount) AS amount
                 FROM sales_order_line
@@ -371,7 +371,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("planDeliveryDate", "extra.plan_delivery_date");
         expressions.put("qty", "extra.qty");
         expressions.put("shippedQty", "extra.shipped_qty");
-        expressions.put("remainingQty", "GREATEST(0, COALESCE(extra.qty, 0) - COALESCE(extra.shipped_qty, 0))");
+        expressions.put("remainingQty", "GREATEST(0, COALESCE(extra.effective_qty, 0) - COALESCE(extra.shipped_qty, 0))");
         expressions.put("amount", "extra.amount");
         expressions.put("priceTaxTotal", "so.total_amount");
         return expressions;
@@ -385,7 +385,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("spec", "COALESCE(l.product_spec_snapshot, p.spec, '')");
         expressions.put("qty", "l.qty");
         expressions.put("shippedQty", "COALESCE(l.shipped_qty, 0)");
-        expressions.put("remainingQty", "GREATEST(0, l.qty - COALESCE(l.shipped_qty, 0))");
+        expressions.put("remainingQty", "GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty - COALESCE(l.shipped_qty, 0))");
         expressions.put("unitPrice", "l.unit_price");
         expressions.put("amount", "l.amount");
         expressions.put("priceTaxTotal", "l.price_tax_total");
@@ -394,12 +394,12 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private static final String HEADER_QTY_TEXT = "trim(to_char(COALESCE(extra.qty, 0), 'FM9999999990.####'))";
     private static final String HEADER_SHIPPED_QTY_TEXT = "trim(to_char(COALESCE(extra.shipped_qty, 0), 'FM9999999990.####'))";
-    private static final String HEADER_REMAINING_QTY_TEXT = "trim(to_char(GREATEST(0, COALESCE(extra.qty, 0) - COALESCE(extra.shipped_qty, 0)), 'FM9999999990.####'))";
+    private static final String HEADER_REMAINING_QTY_TEXT = "trim(to_char(GREATEST(0, COALESCE(extra.effective_qty, 0) - COALESCE(extra.shipped_qty, 0)), 'FM9999999990.####'))";
     private static final String HEADER_AMOUNT_TEXT = "trim(to_char(COALESCE(extra.amount, 0), 'FM9999999990.00'))";
     private static final String HEADER_PRICE_TAX_TOTAL_TEXT = "trim(to_char(so.total_amount, 'FM9999999990.00'))";
     private static final String DETAIL_QTY_TEXT = "trim(to_char(l.qty, 'FM9999999990.####'))";
     private static final String DETAIL_SHIPPED_QTY_TEXT = "trim(to_char(COALESCE(l.shipped_qty, 0), 'FM9999999990.####'))";
-    private static final String DETAIL_REMAINING_QTY_TEXT = "trim(to_char(GREATEST(0, l.qty - COALESCE(l.shipped_qty, 0)), 'FM9999999990.####'))";
+    private static final String DETAIL_REMAINING_QTY_TEXT = "trim(to_char(GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty - COALESCE(l.shipped_qty, 0)), 'FM9999999990.####'))";
     private static final String DETAIL_UNIT_PRICE_TEXT = "trim_scale(l.unit_price)::text";
     private static final String DETAIL_TAX_INCLUSIVE_UNIT_PRICE_TEXT = "trim_scale(CASE WHEN l.tax_included THEN l.original_unit_price ELSE round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 6) END)::text";
     private static final String DETAIL_AMOUNT_TEXT = "trim(to_char(l.amount, 'FM9999999990.00'))";

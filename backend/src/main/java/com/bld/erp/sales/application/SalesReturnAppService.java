@@ -27,6 +27,7 @@ import com.bld.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.bld.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.bld.erp.shared.application.NumberingService;
 import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.ConversionService;
 import com.bld.erp.shared.application.OperationLogService;
 import com.bld.erp.shared.application.TaxAmountCalculator;
 import com.bld.erp.system.security.CurrentSessionService;
@@ -50,6 +51,8 @@ public class SalesReturnAppService {
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_RETURN;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
+    private final SalesFulfillment fulfillment;
+    private final ConversionService conversion;
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final InventoryPostingService inventoryPostingService;
@@ -59,7 +62,7 @@ public class SalesReturnAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesReturnAppService(
-        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate, ConversionService conversion,
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
@@ -70,6 +73,8 @@ public class SalesReturnAppService {
     ) {
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
+        this.fulfillment = new SalesFulfillment(jdbcTemplate);
+        this.conversion=conversion;
         this.numberingService = numberingService;
         this.taxAmountCalculator = taxAmountCalculator;
         this.inventoryPostingService = inventoryPostingService;
@@ -104,7 +109,7 @@ public class SalesReturnAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售退货单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT line.line_no AS "lineNo",
+            SELECT line.reship_required AS "reshipRequired",line.line_no AS "lineNo",
                    line.source_out_no AS "sourceOutNo",
                    line.source_line_no AS "sourceLineNo",
                    line.product_id::text AS "productId",
@@ -154,10 +159,6 @@ public class SalesReturnAppService {
             throw badRequest("请求不能为空");
         }
         var normalized = normalizeDraft(request);
-        for (var line : normalized.lines()) {
-        }
-        if (hasText(request.billNo())) {
-        }
         if (hasText(request.billNo())) {
             return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized, request, previous);
         }
@@ -182,9 +183,11 @@ public class SalesReturnAppService {
 
         snapshots.checkRefund(KIND, normalizedBillNo);
         var lines = lockAndValidateStoredSources(header);
+        fulfillment.reship(header.get("id"), false)
+            .forEach(id->conversion.refreshSourceStatus(SalesOutAppService.SALES_ORDER_OUT_SPEC,id.toString()));
         for (var line : lines) {
             inventoryPostingService.post(InventoryPostingCommand.document(
-                String.valueOf(line.get("productCode")),
+                String.valueOf(line.get("postingCode")),
                 String.valueOf(line.get("warehouseCode")),
                 decimal(line.get("qty")),
                 "SALES_RETURN",
@@ -229,9 +232,11 @@ public class SalesReturnAppService {
         }
 
         var lines = lockAndValidateStoredSources(header);
+        fulfillment.reship(header.get("id"), true)
+            .forEach(id->conversion.refreshSourceStatus(SalesOutAppService.SALES_ORDER_OUT_SPEC,id.toString()));
         for (var line : lines) {
             inventoryPostingService.post(InventoryPostingCommand.document(
-                String.valueOf(line.get("productCode")),
+                String.valueOf(line.get("postingCode")),
                 String.valueOf(line.get("warehouseCode")),
                 decimal(line.get("qty")).negate(),
                 "SALES_RETURN_REVERSE",
@@ -395,7 +400,6 @@ public class SalesReturnAppService {
         if (updated.isEmpty()) {
             throw conflict("销售退货单版本已变化，请刷新后重试");
         }
-        inventoryTraceLifecycleService.prepareForLineReplacement("SALES_RETURN", header.get("id"));
         jdbcTemplate.update("DELETE FROM sales_return_line WHERE bill_id = ?::uuid", header.get("id"));
         insertLines(header.get("id"), draft.lines(), sources);
         snapshots.save(KIND, billNo, request, previous, header);
@@ -430,7 +434,7 @@ public class SalesReturnAppService {
                        COALESCE(source_line.product_unit_snapshot, product.unit, '') AS unit,
                        COALESCE(source_line.net_weight_snapshot, product.net_weight) AS "netWeight",
                        COALESCE(source_line.gross_weight_snapshot, product.gross_weight) AS "grossWeight",
-                       source_line.warehouse_id::text AS "warehouseId",
+                       product.code AS "postingCode", source_line.warehouse_id::text AS "warehouseId",
                        warehouse.code AS "warehouseCode",
                        source_line.qty AS "sourceQty",
                        source_line.unit_price AS "unitPrice",
@@ -496,7 +500,7 @@ public class SalesReturnAppService {
                    COALESCE(source_line.product_unit_snapshot, product.unit, '') AS unit,
                    COALESCE(source_line.net_weight_snapshot, product.net_weight) AS "netWeight",
                    COALESCE(source_line.gross_weight_snapshot, product.gross_weight) AS "grossWeight",
-                   source_line.warehouse_id::text AS "warehouseId",
+                   product.code AS "postingCode", source_line.warehouse_id::text AS "warehouseId",
                    warehouse.code AS "warehouseCode",
                    source_line.qty AS "sourceQty",
                    source_line.unit_price AS "unitPrice",
@@ -636,11 +640,11 @@ public class SalesReturnAppService {
                     bill_id, line_no, source_out_line_id, source_out_no, source_line_no,
                     product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot,
                     product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot, warehouse_id,
-                    qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark
+                    qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, line_remark,reship_required
                 )
                 VALUES (
                     ?::uuid, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid,
-                    ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 headerId,
@@ -662,7 +666,7 @@ public class SalesReturnAppService {
                 amounts.taxRate(),
                 amounts.taxAmount(),
                 amounts.priceTaxTotal(),
-                line.lineRemark()
+                line.lineRemark(),line.reshipRequired()
             );
             lineNo += 1;
         }
@@ -714,7 +718,7 @@ public class SalesReturnAppService {
             }
             var qty = quantity(row.qty());
             var lineRemark = optionalText(row.lineRemark(), "行备注", 2_000);
-            var line = new NormalizedLine(sourceOutNo, row.sourceLineNo(), qty, lineRemark);
+            var line = new NormalizedLine(sourceOutNo, row.sourceLineNo(), qty, lineRemark, Boolean.TRUE.equals(row.reshipRequired()));
             if (!keys.add(line.key())) {
                 throw badRequest("同一销售退货单不能重复选择来源行：" + sourceOutNo + "/" + row.sourceLineNo());
             }
@@ -951,13 +955,13 @@ public class SalesReturnAppService {
         String partnerMaterialName,
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus, Boolean reshipRequired
     ) implements TradeSnapshots.Line {
         public SalesReturnLineRequest(String sourceOutNo,
                 Integer sourceLineNo,
                 BigDecimal qty,
                 String lineRemark) {
-            this(sourceOutNo, sourceLineNo, qty, lineRemark, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(sourceOutNo, sourceLineNo, qty, lineRemark, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
 
     }
@@ -965,7 +969,7 @@ public class SalesReturnAppService {
     private record NormalizedDraft(LocalDate billDate, String remark, List<NormalizedLine> lines) {
     }
 
-    private record NormalizedLine(String sourceOutNo, Integer sourceLineNo, BigDecimal qty, String lineRemark) {
+    private record NormalizedLine(String sourceOutNo, Integer sourceLineNo, BigDecimal qty, String lineRemark, boolean reshipRequired) {
         String key() {
             return sourceOutNo + "#" + sourceLineNo;
         }

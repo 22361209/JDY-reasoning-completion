@@ -15,13 +15,9 @@ import java.util.Map;
 import com.bld.erp.inventory.application.InventoryPostingCommand;
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.bld.erp.inventory.application.InventoryPostingService;
-import com.bld.erp.inventory.application.InventoryTraceLifecycleService;
 import com.bld.erp.shared.application.DocumentSourceProjection;
 import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
-import com.bld.erp.shared.application.BillLifecycleService.SourceLineQuantityDemand;
-import com.bld.erp.shared.application.BillLifecycleService.SourceLineQuantityGuard;
-import com.bld.erp.shared.application.ConversionService.SourceExecutionSpec;
 import com.bld.erp.shared.application.LookupService;
 import com.bld.erp.shared.application.NumberingService;
 import com.bld.erp.shared.application.ProductSnapshotService;
@@ -41,29 +37,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class DeliveryNoticeAppService {
     private static final String BILL_TABLE = "delivery_notice";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "delivery_notice_line", "bill_id", "SALES", "delivery_notice");
-    private static final SourceExecutionSpec SALES_ORDER_NOTICE_SPEC = new SourceExecutionSpec(
-        "sales_order",
-        "sales_order_line",
-        "order_id",
-        "line_no",
-        "shipped_qty",
-        "qty",
-        "out_status",
-        "发货通知数量不能超过销售订单剩余可通知数量"
-    );
-    private static final SourceLineQuantityGuard SALES_ORDER_NOTICE_QUANTITY_GUARD = new SourceLineQuantityGuard(
-        SALES_ORDER_NOTICE_SPEC,
-        "delivery_notice",
-        "delivery_notice_line",
-        "bill_id",
-        "source_order_no",
-        "source_line_no",
-        "qty"
-    );
-
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.DELIVERY_NOTICE;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
+    private final SalesFulfillment fulfillment;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -72,7 +49,6 @@ public class DeliveryNoticeAppService {
     private final TaxAmountCalculator taxAmountCalculator;
     private final InventoryPostingService inventoryPostingService;
     private final ProductSnapshotService productSnapshotService;
-    private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public DeliveryNoticeAppService(
         TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
@@ -83,11 +59,11 @@ public class DeliveryNoticeAppService {
         CurrentSessionService currentSessionService,
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
-        ProductSnapshotService productSnapshotService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        ProductSnapshotService productSnapshotService
     ) {
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
+        this.fulfillment = new SalesFulfillment(jdbcTemplate);
         this.lookupService = lookupService;
         this.validationService = validationService;
         this.lifecycleService = lifecycleService;
@@ -96,7 +72,6 @@ public class DeliveryNoticeAppService {
         this.taxAmountCalculator = taxAmountCalculator;
         this.inventoryPostingService = inventoryPostingService;
         this.productSnapshotService = productSnapshotService;
-        this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -123,12 +98,15 @@ public class DeliveryNoticeAppService {
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "发货通知单不存在");
         }
+        billRows.get(0).putAll(PackingService.state(jdbcTemplate, billNo.trim()));
         return snapshots.detail(KIND, billNo.trim(), Map.of("action", "DETAIL", "document", billRows.get(0), "lines", detailLines(billNo)));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
+        request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         var previous = snapshots.before(KIND, request);
+        if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
         lifecycleService.requireDraftVersion("delivery_notice", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("deliveryNotice", request.billNo());
@@ -170,10 +148,11 @@ public class DeliveryNoticeAppService {
         }
         var bill = bills.getFirst();
         var billId = bill.get("id");
-        inventoryTraceLifecycleService.prepareForLineReplacement("DELIVERY_NOTICE", billId);
         jdbcTemplate.update("DELETE FROM delivery_notice_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.sourceOrderNo(), request.lines());
-        return snapshots.save(KIND, billNo, request, previous, bill);
+        var saved = snapshots.save(KIND, billNo, request, previous, bill);
+        fulfillment.notice(billNo, false);
+        return saved;
     }
 
     @TenantTransactional
@@ -194,7 +173,7 @@ public class DeliveryNoticeAppService {
             "发货通知单不存在或已审核"
         );
         var lines = postingLines(billNo);
-        lifecycleService.guardSourceLineQuantities(SALES_ORDER_NOTICE_QUANTITY_GUARD, sourceLineDemands(lines), billNo);
+        fulfillment.notice(billNo, true);
         for (var line : lines) {
             inventoryPostingService.reserve(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
@@ -229,6 +208,7 @@ public class DeliveryNoticeAppService {
             "delivery_notice",
             "发货通知单不存在或不能反审核"
         );
+        fulfillment.reverseNotice(billNo);
         for (var line : postingLines(billNo)) {
             inventoryPostingService.releaseReservation(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
@@ -249,13 +229,17 @@ public class DeliveryNoticeAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT dn.bill_no AS "billNo",
+            SELECT dn.bill_no AS "billNo", dn.id AS "sourceNoticeId",dn.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",
                    dn.department,
                    dn.owner_name AS "ownerName",
                    l.line_no AS "lineNo",
+                   l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
+                   l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
+                   l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
@@ -268,7 +252,7 @@ public class DeliveryNoticeAppService {
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
                    COALESCE(out_qty.shipped_qty, 0) AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) AS "remainingQty",
+                   (l.picking_qty+l.packed_qty) AS "remainingQty",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
                    l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
@@ -304,12 +288,13 @@ public class DeliveryNoticeAppService {
                 SELECT source_delivery_notice_no, source_delivery_line_no, SUM(qty) AS shipped_qty
                 FROM sales_out_line sol
                 JOIN sales_out so ON so.id = sol.bill_id
-                WHERE so.status <> 'VOID'
+                WHERE so.status IN ('AUDITED','RED_REVERSED')
                 GROUP BY source_delivery_notice_no, source_delivery_line_no
             ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = l.line_no
             WHERE c.code = ?
               AND dn.status = 'AUDITED'
-              AND GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) > 0
+              AND dn.close_status='OPEN' AND dn.frozen_status='NORMAL' AND NOT l.line_closed AND l.line_frozen_status='NORMAL'
+              AND (l.picking_qty+l.packed_qty) > 0
             ORDER BY dn.bill_date DESC, dn.bill_no DESC, l.line_no
             """, customerCode == null ? "" : customerCode.trim());
         return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
@@ -334,7 +319,15 @@ public class DeliveryNoticeAppService {
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             var sourceOrderNo = validationService.optionalText(line.sourceOrderNo() == null || line.sourceOrderNo().isBlank() ? defaultSourceOrderNo : line.sourceOrderNo());
-            var sourceLineNo = line.sourceLineNo() == null && sourceOrderNo != null ? lineNo : line.sourceLineNo();
+            var sourceLineNo = line.sourceLineNo();
+            if (sourceOrderNo==null || sourceLineNo==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"请选择来源订单行");
+            if ((line.sourceOrderId()!=null || line.sourceOrderLineId()!=null || line.sourceVersion()!=null)
+                    && jdbcTemplate.queryForList("""
+                    SELECT 1 FROM sales_order o JOIN sales_order_line l ON l.order_id=o.id
+                    WHERE o.bill_no=? AND l.line_no=? AND o.id=coalesce(?::uuid,o.id)
+                      AND l.id=coalesce(?::uuid,l.id) AND o.version=coalesce(?::bigint,o.version)
+                    """,sourceOrderNo,sourceLineNo,line.sourceOrderId(),line.sourceOrderLineId(),line.sourceVersion()).isEmpty())
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"来源订单行或版本已变化，请刷新");
             jdbcTemplate.update("""
                 INSERT INTO delivery_notice_line (bill_id, line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date)
                 VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -369,6 +362,10 @@ public class DeliveryNoticeAppService {
                    l.id::text AS "sourceBillLineId",
                    dn.bill_date AS "sourceBillDate",
                    l.line_no AS "lineNo",
+                   l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
+                   l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
+                   l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
@@ -381,7 +378,7 @@ public class DeliveryNoticeAppService {
                    w.code AS "warehouseCode",
                    l.qty,
                    COALESCE(out_qty.shipped_qty, 0) AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) AS "remainingQty",
+                   (l.picking_qty+l.packed_qty) AS "remainingQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
@@ -421,7 +418,7 @@ public class DeliveryNoticeAppService {
                 SELECT source_delivery_notice_no, source_delivery_line_no, SUM(qty) AS shipped_qty
                 FROM sales_out_line sol
                 JOIN sales_out so ON so.id = sol.bill_id
-                WHERE so.status <> 'VOID'
+                WHERE so.status IN ('AUDITED','RED_REVERSED')
                 GROUP BY source_delivery_notice_no, source_delivery_line_no
             ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = l.line_no
             WHERE dn.bill_no = ?
@@ -436,9 +433,13 @@ public class DeliveryNoticeAppService {
                    l.id::text AS "sourceBillLineId",
                    dn.bill_date AS "sourceBillDate",
                    l.line_no AS "lineNo",
+                   l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
+                   l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
+                   l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
+                   p.code AS "productCode",
                    w.code AS "warehouseCode",
                    l.qty
             FROM delivery_notice_line l
@@ -485,17 +486,6 @@ public class DeliveryNoticeAppService {
             }
             return copy;
         }).toList();
-    }
-
-    private List<SourceLineQuantityDemand> sourceLineDemands(List<Map<String, Object>> lines) {
-        return lines.stream()
-            .filter(line -> line.get("sourceOrderNo") != null && line.get("sourceLineNo") != null)
-            .map(line -> new SourceLineQuantityDemand(
-                String.valueOf(line.get("sourceOrderNo")),
-                line.get("sourceLineNo"),
-                (BigDecimal) line.get("qty")
-            ))
-            .toList();
     }
 
     private long downstreamSalesOutCount(String billNo) {
@@ -565,10 +555,10 @@ public class DeliveryNoticeAppService {
         String partnerMaterialName,
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus, java.util.UUID sourceOrderId, java.util.UUID sourceOrderLineId, Long sourceVersion
     ) implements TradeSnapshots.Line {
         public DeliveryNoticeLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
-            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
 
     }

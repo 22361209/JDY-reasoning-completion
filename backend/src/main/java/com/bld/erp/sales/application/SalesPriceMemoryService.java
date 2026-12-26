@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.bld.erp.shared.application.LookupService;
+import com.bld.erp.masterdata.costing.CostService;
+import com.bld.erp.system.security.CurrentPermissionService;
 import com.bld.erp.shared.application.DocumentFxCalculator.Currency;
 import com.bld.erp.system.tenant.TenantJdbc;
 import com.bld.erp.system.tenant.TenantTransactional;
@@ -19,7 +21,13 @@ public class SalesPriceMemoryService {
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
 
-    public SalesPriceMemoryService(TenantJdbc jdbcTemplate, LookupService lookupService) {
+    private final CurrentPermissionService permissions;
+    private final CostService costing;
+
+    public SalesPriceMemoryService(TenantJdbc jdbcTemplate, LookupService lookupService,
+                                   CurrentPermissionService permissions, CostService costing) {
+        this.permissions=permissions;
+        this.costing=costing;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
     }
@@ -39,6 +47,7 @@ public class SalesPriceMemoryService {
 
     @TenantTransactional(readOnly = true)
     public Map<String,Object> batch(Batch request) {
+        permissions.requirePermission("sales.order.read");
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户"));
         var buckets = new LinkedHashMap<String,Object>();
         for (var line:request.lines()) {
@@ -53,6 +62,7 @@ public class SalesPriceMemoryService {
 
     @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPrice(String customerCode, String productCode, Bucket bucket) {
+        permissions.requirePermission("sales.order.read");
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
         var product = UUID.fromString(lookupService.lookupEnabledId("md_product", productCode, "商品"));
         var data = prices(customer, product, bucket);
@@ -68,11 +78,13 @@ public class SalesPriceMemoryService {
 
     @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPriceSources(String customerCode, String productCodes, Bucket bucket) {
+        permissions.requirePermission("sales.order.read");
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
+        if (productCodes.split(",",-1).length>100) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"最多查询100行");
         var products = new LinkedHashMap<String,Object>();
         var buckets = new LinkedHashMap<String,Object>();
         for (var code : Arrays.stream(productCodes.split(",")).map(String::trim)
-                .filter(c -> !c.isEmpty()).distinct().limit(100).toList()) {
+                .filter(c -> !c.isEmpty()).distinct().toList()) {
             var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
             var row = prices(customer, product, bucket);
             var result = sources(code,row);
@@ -91,8 +103,17 @@ public class SalesPriceMemoryService {
         putSource(result, "historyMinPrice", price(row.get("lowest")), "历史最低价", null);
         putSource(result, "historyAvgPrice", rounded(price(row.get("mean"))), "历史平均价", null);
         putSource(result, "defaultPrice", price(row.get("fallback")), "商品默认销售价", null);
-        putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
+        if (row.get("cost")!=null) putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
+        if (row.get("recent")!=null && "CNY".equals(row.get("currency")) && mayReadTarget()) {
+            var target=costing.salesTarget(code,(String)row.get("unit"),Boolean.TRUE.equals(row.get("included")));
+            if (target!=null) result.put("targetPriceDifference",price(row.get("recent")).subtract(target));
+        }
         return result;
+    }
+
+    private boolean mayReadTarget() {
+        return permissions.hasPermission("master.supplierMaterialPrice.read")
+            || permissions.hasPermission("master.supplierMaterialPrice.manage");
     }
 
     // One predicate for every history branch, including quotes and aggregate prices.
@@ -117,11 +138,11 @@ public class SalesPriceMemoryService {
               SELECT * FROM matches WHERE source='quote' ORDER BY bill_date DESC, created_at DESC,bill_no DESC,line_no DESC LIMIT 1
             )
             SELECT jsonb_build_array(c.customer,c.product,c.currency,c.mapping,c.code,c.unit,c.included)::text bucket,
-                   d.price recent, coalesce(d.source,'UNPRICED') source, d.bill_no bill, q.price quote, q.bill_no quote_bill,
+                   c.unit,c.currency,c.included,d.price recent, coalesce(d.source,'UNPRICED') source, d.bill_no bill, q.price quote, q.bill_no quote_bill,
                    (SELECT max(price) FROM deals) highest, (SELECT min(price) FROM deals) lowest,
                    (SELECT avg(price) FROM deals) mean,
                    CASE WHEN plain THEN c.default_sale_price END fallback,
-                   CASE WHEN plain THEN (SELECT sum(qty_on_hand*unit_cost)/nullif(sum(qty_on_hand),0)
+                   CASE WHEN ? AND plain THEN (SELECT sum(qty_on_hand*unit_cost)/nullif(sum(qty_on_hand),0)
                      FROM inv_stock_balance WHERE product_id=c.product AND qty_on_hand>0 AND unit_cost IS NOT NULL) END cost
             FROM criteria c CROSS JOIN LATERAL (SELECT c.currency='CNY' AND c.mapping IS NULL AND c.code=''
                 AND c.unit=c.current_unit AND NOT c.included AS plain) flags
@@ -129,7 +150,7 @@ public class SalesPriceMemoryService {
             """.formatted(branch("sales_order","order_id","salesOrder"), branch("delivery_notice","bill_id","deliveryNotice"),
                 branch("sales_out","bill_id","salesOut"), branch("sales_quote","quote_id","quote")),
             customer, bucket.currencyCode().name(), bucket.partnerMappingId(), bucket.partnerCodeNorm(),
-            bucket.unit(), bucket.taxIncluded(), product);
+            bucket.unit(), bucket.taxIncluded(), product, mayReadTarget() && permissions.hasPermission("inventory.stock.view"));
     }
 
     private static String branch(String table, String fk, String source) {

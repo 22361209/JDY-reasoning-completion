@@ -147,7 +147,8 @@ public class SalesReportQuerySpec {
         WITH notice_qty AS (
             SELECT line.source_order_no,
                    line.source_line_no,
-                   SUM(line.qty) AS qty
+                   SUM(line.qty-line.released_qty) AS qty,
+                   SUM(line.picking_qty) AS picking, SUM(line.packed_qty) AS packed
             FROM delivery_notice_line line
             JOIN delivery_notice bill ON bill.id = line.bill_id
             WHERE bill.status = 'AUDITED'
@@ -190,6 +191,15 @@ public class SalesReportQuerySpec {
               AND source_line.source_line_no IS NOT NULL
             GROUP BY source_line.source_order_no, source_line.source_line_no
         ),
+        production AS (
+            SELECT plan.source_sales_order_line_id AS line_id,
+                   SUM(GREATEST(task.qty-task.completed_qty,0)) AS outstanding
+            FROM production_task task
+            JOIN production_plan_line plan ON plan.id=task.plan_line_id
+            WHERE task.status='AUDITED' AND task.source_kind='PLAN_ROOT'
+              AND plan.source_sales_order_line_id IS NOT NULL
+            GROUP BY plan.source_sales_order_line_id
+        ),
         tracking_raw AS (
             SELECT 'SALES_ORDER:' || line.id::text AS "rowKey",
                    bill.bill_date AS "billDate",
@@ -210,6 +220,13 @@ public class SalesReportQuerySpec {
                    COALESCE(warehouse.name, '') AS "warehouseName",
                    bill.currency AS "currency",
                    line.plan_delivery_date AS "planDeliveryDate",
+                   bill.id AS "sourceOrderId", line.id AS "sourceOrderLineId", bill.version,
+                   line.customer_order_no AS "customerOrderNo", line.customer_material_code AS "customerMaterialCode",
+                   product.position_name AS "positionName", line.line_closed AS "lineClosed",
+                   line.closed_short_qty AS "closedShortQty", line.reship_qty AS "reshipQty",
+                   COALESCE(stock.qty_available,0) AS "availableQty",
+                   COALESCE(production.outstanding,0) AS "inProductionQty",
+                   COALESCE(notice.picking,0) AS "pickingQty", COALESCE(notice.packed,0) AS "packedQty",
                    line.qty AS "orderQty",
                    COALESCE(notice.qty, 0::numeric) AS "noticeQty",
                    COALESCE(outbound.qty, 0::numeric) AS "shippedQty",
@@ -221,6 +238,8 @@ public class SalesReportQuerySpec {
             JOIN md_customer customer ON customer.id = bill.customer_id
             JOIN md_product product ON product.id = line.product_id
             LEFT JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
+            LEFT JOIN inv_stock_balance stock ON stock.product_id=line.product_id AND stock.warehouse_id=line.warehouse_id
+            LEFT JOIN production ON production.line_id=line.id
             LEFT JOIN notice_qty notice
               ON notice.source_order_no = bill.bill_no
              AND notice.source_line_no = line.line_no
@@ -236,7 +255,7 @@ public class SalesReportQuerySpec {
             SELECT tracking_raw.*,
                    "noticeQty" + "directOutQty" AS "executedQty",
                    "shippedQty" - "returnedQty" AS "netDeliveredQty",
-                   GREATEST("orderQty" - ("noticeQty" + "directOutQty"), 0::numeric) AS "unexecutedQty",
+                   GREATEST("orderQty" + "reshipQty" - "closedShortQty" - ("noticeQty" + "directOutQty"), 0::numeric) AS "unexecutedQty",
                    GREATEST(("noticeQty" + "directOutQty") - "shippedQty", 0::numeric) AS "executedUnshippedQty"
             FROM tracking_raw
         ),
@@ -248,21 +267,23 @@ public class SalesReportQuerySpec {
                           OR "directOutQty" < 0
                           OR "returnedQty" < 0
                           OR "executedQty" < 0
-                          OR "executedQty" > "orderQty"
+                          OR "executedQty" > "orderQty" + "reshipQty" - "closedShortQty"
                           OR "shippedQty" > "executedQty"
                           OR "returnedQty" > "shippedQty"
                           OR "netDeliveredQty" < 0
                         THEN 'INCONSISTENT' ELSE 'CONSISTENT' END AS "consistencyStatus"
             FROM tracking_metrics
         )
-        SELECT tracking_status.*,
+        SELECT tracking_status.*, "unexecutedQty" AS "backlogQty",
+               CASE WHEN "planDeliveryDate" < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Shanghai')::date
+                     AND "unexecutedQty"+"executedUnshippedQty">0 THEN 1 ELSE 0 END AS overdue,
                CASE WHEN "consistencyStatus" = 'INCONSISTENT' THEN 'INCONSISTENT'
                     WHEN "executedQty" = 0 THEN 'NOT_EXECUTED'
-                    WHEN "executedQty" >= "orderQty" THEN 'EXECUTED'
+                    WHEN "executedQty" >= "orderQty" + "reshipQty" - "closedShortQty" THEN 'EXECUTED'
                     ELSE 'PARTIALLY_EXECUTED' END AS "executionStatus",
                CASE WHEN "consistencyStatus" = 'INCONSISTENT' THEN 'INCONSISTENT'
                     WHEN "shippedQty" = 0 THEN 'NOT_SHIPPED'
-                    WHEN "shippedQty" >= "orderQty" THEN 'FULLY_SHIPPED'
+                    WHEN "shippedQty" >= "orderQty" + "reshipQty" - "closedShortQty" THEN 'FULLY_SHIPPED'
                     ELSE 'PARTIALLY_SHIPPED' END AS "shipmentStatus",
                CASE WHEN "legacyShippedCounter" = "shippedQty"
                     THEN 'MATCHED' ELSE 'COUNTER_MISMATCH' END AS "counterReconciliation",
@@ -392,7 +413,8 @@ public class SalesReportQuerySpec {
     @Bean
     public ReportQuerySpec salesOrderTrackingReportQuerySpec() {
         return ReportQuerySpec.builder("sales-order-tracking", PERMISSION, SALES_ORDER_TRACKING_SQL)
-            .columnFilters("billDate", "sourceBillNo", "lineNo", "customerName", "productCode",
+            .columnFilters("customerOrderNo","customerMaterialCode","positionName","availableQty","pickingQty",
+                "packedQty","inProductionQty","backlogQty","closedShortQty","reshipQty","billDate", "sourceBillNo", "lineNo", "customerName", "productCode",
                 "productName", "specification", "unit", "orderQty", "noticeQty",
                 "directOutQty", "executedQty", "shippedQty", "returnedQty", "netDeliveredQty",
                 "unexecutedQty", "executedUnshippedQty", "planDeliveryDate", "remainingDeliveryDays", "executionStatus",
@@ -405,7 +427,7 @@ public class SalesReportQuerySpec {
                 "customerName",
                 "productCode",
                 "productName",
-                "specification"
+                "specification","positionName","customerMaterialCode","customerOrderNo"
             )
             .filter(FilterDefinition.equals("customerId", "customerId", ValueType.UUID, PredicatePlacement.FACT))
             .filter(FilterDefinition.equals("productId", "productId", ValueType.UUID, PredicatePlacement.FACT))
@@ -453,7 +475,8 @@ public class SalesReportQuerySpec {
             .sortField("returnedQty", "returnedQty")
             .sortField("remainingDeliveryDays", "remainingDeliveryDays")
             .sortField("rowKey", "rowKey")
-            .defaultSort("billDate", SortDirection.DESC)
+            .sortField("overdue", "overdue")
+            .defaultSort("overdue", SortDirection.DESC)
             .stableSort("billDate", SortDirection.DESC)
             .stableSort("billNo", SortDirection.ASC)
             .stableSort("lineNo", SortDirection.ASC)
@@ -468,6 +491,15 @@ public class SalesReportQuerySpec {
             .csvColumn("规格", "specification", true)
             .csvColumn("单位", "unit", true)
             .csvColumn("币种", "currency", true)
+            .csvColumn("客户PO","customerOrderNo",true)
+            .csvColumn("客户料号","customerMaterialCode",true)
+            .csvColumn("左右件","positionName",true)
+            .csvColumn("仓库可发","availableQty",false)
+            .csvColumn("待拣打包中","pickingQty",false)
+            .csvColumn("已打包待发","packedQty",false)
+            .csvColumn("车间在产","inProductionQty",false)
+            .csvColumn("待排欠发","backlogQty",false)
+            .csvColumn("行关闭余量","closedShortQty",false)
             .csvColumn("订单数量", "orderQty", false)
             .csvColumn("发货通知数量(N)", "noticeQty", false)
             .csvColumn("直接出库数量(D)", "directOutQty", false)

@@ -345,12 +345,12 @@ public class PrintRegistry {
         boolean decimal = column.numeric() && !key.equals("lineNo");
         Integer precision = decimal ? switch (key) {
             case "exchangeRate", "originalUnitPrice", "unitPrice", "taxInclusiveUnitPrice" -> 6;
-            case "qty", "issueQty", "availableQty", "completedQty", "totalQty", "taxRate" -> 4;
+            case "qty", "pickingQty", "packedQty", "releasedQty", "closedShortQty", "reshipQty", "issueQty", "availableQty", "completedQty", "totalQty", "taxRate" -> 4;
             default -> 2;
         } : null;
         String unit = switch (key) {
             case "taxRate" -> "%";
-            case "qty", "issueQty", "availableQty", "completedQty", "totalQty" -> "unit";
+            case "qty", "pickingQty", "packedQty", "releasedQty", "closedShortQty", "reshipQty", "issueQty", "availableQty", "completedQty", "totalQty" -> "unit";
             case "grossWeight", "netWeight" -> "kg";
             case "exchangeRate" -> "";
             case "baseAmount" -> "本位币";
@@ -382,6 +382,11 @@ public class PrintRegistry {
         if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
         columns.add(new Column("netWeight","净重",true));
         columns.add(new Column("grossWeight","毛重",true));
+        if (type.equals("delivery-notice")) columns.addAll(List.of(
+            new Column("pickingQty","待拣打包中",true), new Column("packedQty","已打包待发",true),
+            new Column("releasedQty","已释放",true),new Column("cartonCount","箱数",true),new Column("shippingMark","唛头")));
+        if (type.equals("sales-order")) columns.addAll(List.of(
+            new Column("closedShortQty","行关闭余量",true),new Column("reshipQty","需补发",true)));
         if (type.equals("material-issue")) columns.add(new Column("heatLotNo","炉批号"));
         boolean trace = entry(type).traceable();
         if (trace) {
@@ -730,6 +735,10 @@ public class PrintRegistry {
                    to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no',
                    nullif(btrim(to_jsonb(l)->>'source_plan_no'),''),'') AS "sourceOrderNo",
                    l.price_source AS "priceSource",
+                   to_jsonb(l)->>'picking_qty' AS "pickingQty", to_jsonb(l)->>'packed_qty' AS "packedQty",
+                   to_jsonb(l)->>'released_qty' AS "releasedQty", to_jsonb(l)->>'carton_count' AS "cartonCount",
+                   to_jsonb(l)->>'shipping_mark' AS "shippingMark", to_jsonb(l)->>'closed_short_qty' AS "closedShortQty",
+                   to_jsonb(l)->>'reship_qty' AS "reshipQty",
                    to_jsonb(l)->>'net_weight_snapshot' AS "netWeight", to_jsonb(l)->>'gross_weight_snapshot' AS "grossWeight",
                    coalesce(nullif(l.product_code_snapshot,''),p.code,'') AS "ownCode",
                    coalesce(nullif(l.product_name_snapshot,''),p.name,'') AS "ownName",

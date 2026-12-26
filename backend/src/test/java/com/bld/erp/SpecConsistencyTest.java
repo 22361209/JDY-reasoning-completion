@@ -456,6 +456,7 @@ class SpecConsistencyTest {
         listVersion("delivery-notice-form-list",notice,5);
         notices.reverse(notice,5L);
         notices.audit(notice,6L);
+        line.put("urgentDirectShip",true);
         modes("delivery-notice",notice);
         line.put("sourceDeliveryNoticeNo",notice);
         line.put("sourceDeliveryLineNo",1);

@@ -19,11 +19,12 @@ class OutsourcingBaselineIT {
         var db=new com.bld.erp.system.tenant.TenantJdbc(ds);
         assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public'",Integer.class)).isZero();
         var flyway = Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration").load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(15);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(16);
         assertThat(flyway.info().applied()).extracting(m -> m.getScript())
             .containsExactly("V1__tenant_baseline.sql","V2__bom_import.sql","V3__product_vehicle_oe.sql","V4__product_fitment_import.sql","V5__partner_material_price.sql","V6__partner_material_import.sql","V7__purchase_modernization.sql","V8__production_modernization.sql","V9__print_template_governance.sql","V10__workspace_product_code_prefix_index.sql","V11__print_layout_v2.sql","V12__tube_sheet_costing.sql","V13__collaboration_tasks_and_urgent_watch.sql","V14__filter_preset_owner_uuid.sql",
-                "V15__quality_drawing_balloon_and_daily_inspection.sql");
-        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("15");
+                "V15__quality_drawing_balloon_and_daily_inspection.sql","V16__sales_lean_three_doc_and_hardening.sql");
+        assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'",Integer.class)).isEqualTo(110);
+        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("16");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
         var account = db.queryForMap("""

@@ -316,9 +316,10 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
+                   so.id AS "sourceOrderId",l.id AS "sourceOrderLineId",so.version AS "sourceVersion",
                    l.shipped_qty AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "remainingQty",
-                   GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) AS "remainingQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
@@ -356,10 +357,10 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 GROUP BY pol.product_id, pol.warehouse_id
             ) it ON it.product_id = l.product_id AND it.warehouse_id = l.warehouse_id
             LEFT JOIN (
-                SELECT source_order_no, source_line_no, SUM(qty) AS noticed_qty
+                SELECT source_order_no, source_line_no, SUM(dnl.picking_qty+dnl.packed_qty) AS noticed_qty
                 FROM delivery_notice_line dnl
                 JOIN delivery_notice dn ON dn.id = dnl.bill_id
-                WHERE dn.status <> 'VOID'
+                WHERE dn.status = 'AUDITED'
                 GROUP BY source_order_no, source_line_no
             ) notice ON notice.source_order_no = so.bill_no AND notice.source_line_no = l.line_no
             WHERE so.status = 'AUDITED'
@@ -367,10 +368,10 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND so.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) > 0
+              AND GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) > 0
             """, List.of(), sourceFields(
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
-                "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
+                "sourceOrderId","sourceOrderLineId","sourceVersion","lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "shippedQty", "remainingQty", "availableNoticeQty",
                 "lineCloseStatus", "lineFrozenStatus", "unitPrice", "taxInclusiveUnitPrice", "taxRate", "amount", "taxAmount", "priceTaxTotal", "customerMaterialCode",
                 "customerOrderNo", "lineRemark", "planDeliveryDate", "stockOnHand", "stockReserved",
@@ -388,6 +389,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    dn.department,
                    dn.owner_name AS "ownerName",
                    l.line_no AS "lineNo",
+                   dn.id AS "sourceNoticeId",l.id AS "noticeLineId",dn.version AS "sourceVersion",
+                   l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
@@ -400,7 +403,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
                    COALESCE(out_qty.shipped_qty, 0) AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) AS "remainingQty",
+                   (l.picking_qty+l.packed_qty) AS "remainingQty",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
                    l.partner_mapping_id AS "partnerMappingId", l.partner_material_code AS "partnerMaterialCode",
@@ -439,13 +442,15 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 SELECT source_delivery_notice_no, source_delivery_line_no, SUM(qty) AS shipped_qty
                 FROM sales_out_line sol
                 JOIN sales_out so ON so.id = sol.bill_id
-                WHERE so.status <> 'VOID'
+                WHERE so.status IN ('AUDITED','RED_REVERSED')
                 GROUP BY source_delivery_notice_no, source_delivery_line_no
             ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = l.line_no
             WHERE dn.status = 'AUDITED'
-              AND GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) > 0
+              AND dn.close_status='OPEN' AND dn.frozen_status='NORMAL' AND NOT l.line_closed AND l.line_frozen_status='NORMAL'
+              AND (l.picking_qty+l.packed_qty) > 0
             """, List.of(), sourceFields(
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
+                "sourceNoticeId","noticeLineId","sourceVersion","pickingQty","packedQty","cartonCount","shippingMark",
                 "lineNo", "sourceOrderNo", "sourceLineNo", "productId", "productCode", "productName", "spec",
                 "unit", "netWeight", "grossWeight", "warehouseCode", "sourceQty", "shippedQty", "remainingQty",
                 "unitPrice", "taxInclusiveUnitPrice", "taxRate", "amount", "taxAmount", "priceTaxTotal", "customerMaterialCode", "customerOrderNo", "lineRemark",

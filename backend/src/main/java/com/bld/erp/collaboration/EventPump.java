@@ -98,8 +98,9 @@ public class EventPump implements TransactionExecutionListener {
                     WITH pending AS MATERIALIZED (
                         SELECT id,seq,next_retry_at,error_code FROM collab_event
                         WHERE processed_at IS NULL AND attempts<?
-                          -- Quality notifications carry no stock transitions. Only claim them when due.
-                          AND (kind<>'QUALITY_FAILED' OR next_retry_at<=statement_timestamp())
+                          -- Personal reminders carry no stock transitions. Missing recipients cannot stall the watch queue.
+                          AND (kind NOT IN ('QUALITY_FAILED','SALES_BOOKING','SALES_SHORT_PACK')
+                               OR next_retry_at<=statement_timestamp())
                     ), eligible AS MATERIALIZED (
                         SELECT id FROM pending WHERE next_retry_at<=statement_timestamp()
                           AND NOT EXISTS (SELECT FROM pending
@@ -123,7 +124,7 @@ public class EventPump implements TransactionExecutionListener {
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
                     watches.invalidateDrops(id);
-                    if(!deliverQuality(id,users)) continue;
+                    if(!deliverQuality(id,users) || !deliverPacking(id,users)) continue;
                     audit(id,users);
                     db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,
@@ -162,6 +163,26 @@ public class EventPump implements TransactionExecutionListener {
             """,Integer.class,MAX_ATTEMPTS,id);
         return delays.isEmpty()?null:delays.getFirst();
     }
+    private boolean deliverPacking(UUID event,Map<UUID,CollaborationAccess.Person> users) {
+        var rows=db.queryForList("""
+            SELECT kind,(affected_keys->>'recipient')::uuid recipient,event_key,affected_keys->>'billNo' bill,
+                   affected_keys->>'cartons' cartons FROM collab_event WHERE id=? AND kind IN ('SALES_BOOKING','SALES_SHORT_PACK')
+            """,event);
+        if (rows.isEmpty()) return true;
+        var row=rows.getFirst();
+        var person=users.get(row.get("recipient"));
+        if (person==null || !person.rights().contains("sales.out.read")) {
+            db.update("UPDATE collab_event SET error_code='NO_SALES_RECIPIENT',next_retry_at=NULL,version=version+1 WHERE id=?",event);
+            return false;
+        }
+        db.update("""
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,remark,dedup_key)
+            VALUES(?,?,'NOTICE','ACK',?,?,?) ON CONFLICT(dedup_key) DO NOTHING
+            """,person.id(),person.name(),row.get("kind"),row.get("bill")+" · "+row.get("cartons")+" 箱",row.get("event_key"));
+        signals.notifyAfterCommit(Set.of(person.id()));
+        return true;
+    }
+
     private boolean deliverQuality(UUID event,Map<UUID,CollaborationAccess.Person> users) {
         var ids=db.queryForList("SELECT source_id FROM collab_event WHERE id=? AND kind='QUALITY_FAILED'",UUID.class,event);
         if(ids.isEmpty()) return true;

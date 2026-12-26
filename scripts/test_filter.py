@@ -226,6 +226,7 @@ TABLE_OWNER = {
     "quality_file": "F005",
     "quality_measurement": "F005",
     "quality_receipt": "F005",
+    "sales_packing_report": "F022",
     "collab_task": "F005",
     "urgent_watch": "F005",
     "collab_event": "F005",

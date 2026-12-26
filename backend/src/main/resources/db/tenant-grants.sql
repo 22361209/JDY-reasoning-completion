@@ -44,6 +44,8 @@ GRANT UPDATE (initialized, initialized_at, inventory_opening_locked, inventory_o
     ON tenant_runtime_state TO :"runtime";
 
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+GRANT SELECT, INSERT ON sales_packing_report TO :"runtime";
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_packing_report FROM :"runtime";
 GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM :"runtime";
 GRANT UPDATE(status) ON quality_drawing TO :"runtime";

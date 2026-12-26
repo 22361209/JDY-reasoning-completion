@@ -38,6 +38,7 @@ public class SalesOrderAppService {
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_ORDER;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
+    private final SalesFulfillment fulfillment;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -58,6 +59,7 @@ public class SalesOrderAppService {
     ) {
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
+        this.fulfillment = new SalesFulfillment(jdbcTemplate);
         this.lookupService = lookupService;
         this.validationService = validationService;
         this.lifecycleService = lifecycleService;
@@ -69,6 +71,7 @@ public class SalesOrderAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
+        request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         var previous = snapshots.before(KIND, request);
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
@@ -78,7 +81,8 @@ public class SalesOrderAppService {
                 "SELECT version FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE",
                 Long.class, billNo);
             if (versions.isEmpty() || versions.getFirst() != expected) throw staleDraft();
-        com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
+            fulfillment.protectOrder(billNo);
+            com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
         }
         request.lines().forEach(line -> validationService.nonNegative(line.qty(), "销售订单数量"));
         var customerId = lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户");
@@ -144,7 +148,17 @@ public class SalesOrderAppService {
             );
             lineNo += 1;
         }
+        requireActiveQuotes(billNo);
         return snapshots.save(KIND, billNo, request, previous, order);
+    }
+
+    private void requireActiveQuotes(String no) {
+        if (!jdbcTemplate.queryForList("""
+            SELECT 1 FROM sales_order o JOIN sales_order_line l ON l.order_id=o.id
+            LEFT JOIN sales_quote q ON q.bill_no=l.source_order_no AND q.customer_id=o.customer_id
+            WHERE o.bill_no=? AND l.source_order_no IS NOT NULL
+             AND (q.id IS NULL OR q.status<>'AUDITED' OR NOT q.enabled OR q.valid_until<CURRENT_DATE)
+            """,no).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"来源报价已失效，请重新选源");
     }
 
     private static ResponseStatusException staleDraft() {
@@ -178,6 +192,7 @@ public class SalesOrderAppService {
     public Map<String, Object> audit(String rawBillNo, JsonNode expectedVersion) {
         var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
+        requireActiveQuotes(billNo);
         lockLifecycleVersion(billNo, expectedVersion);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "销售订单数量必须大于 0");
@@ -204,17 +219,8 @@ public class SalesOrderAppService {
     public Map<String, Object> reverse(String billNo, JsonNode expectedVersion) {
         snapshots.lock();
         lockLifecycleVersion(billNo, expectedVersion);
+        fulfillment.protectOrder(billNo);
         com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
-        var downstreamCount = jdbcTemplate.queryForObject("""
-            SELECT COUNT(*)
-            FROM sales_order so
-            JOIN delivery_notice_line dnl ON dnl.source_order_no = so.bill_no
-            JOIN delivery_notice dn ON dn.id = dnl.bill_id
-            WHERE so.bill_no = ? AND dn.status = ?
-            """, Long.class, billNo, BillStatus.AUDITED.name());
-        if (downstreamCount != null && downstreamCount > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "销售订单已有已审核发货通知单，不能反审核");
-        }
         return lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -231,6 +237,7 @@ public class SalesOrderAppService {
     @TenantTransactional
     public Map<String, Object> delete(String billNo) {
         snapshots.lock();
+        fulfillment.protectOrder(billNo);
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售订单可以删除");
     }
 
@@ -249,7 +256,7 @@ public class SalesOrderAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT so.bill_no AS "billNo",
+            SELECT so.bill_no AS "billNo",so.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -266,9 +273,10 @@ public class SalesOrderAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
-                   l.shipped_qty AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "remainingQty",
-                   GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
+                   l.shipped_qty AS "shippedQty",l.id AS "sourceOrderLineId",l.order_id AS "sourceOrderId",
+                   l.closed_short_qty AS "closedShortQty",l.line_closed AS "lineClosed",l.reship_qty AS "reshipQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) AS "remainingQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
@@ -303,7 +311,7 @@ public class SalesOrderAppService {
                 GROUP BY pol.product_id, pol.warehouse_id
             ) it ON it.product_id = l.product_id AND it.warehouse_id = l.warehouse_id
             LEFT JOIN (
-                SELECT source_order_no, source_line_no, SUM(dnl.qty) AS noticed_qty
+                SELECT source_order_no, source_line_no, SUM(dnl.picking_qty+dnl.packed_qty) AS noticed_qty
                 FROM delivery_notice_line dnl
                 JOIN delivery_notice dn ON dn.id = dnl.bill_id
                 WHERE dn.status = 'AUDITED'
@@ -315,7 +323,7 @@ public class SalesOrderAppService {
               AND so.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) > 0
+              AND GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) > 0
             ORDER BY so.bill_date DESC, so.bill_no DESC, l.line_no
             """, customerCode == null ? "" : customerCode.trim(), BillStatus.AUDITED.name());
         return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
@@ -361,9 +369,10 @@ public class SalesOrderAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty,
-                   l.shipped_qty AS "shippedQty",
-                   GREATEST(0, l.qty - COALESCE(l.shipped_qty, 0)) AS "remainingQty",
-                   GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
+                   l.shipped_qty AS "shippedQty",l.id AS "sourceOrderLineId",l.order_id AS "sourceOrderId",
+                   l.closed_short_qty AS "closedShortQty",l.line_closed AS "lineClosed",l.reship_qty AS "reshipQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty) AS "remainingQty",
+                   GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) AS "availableNoticeQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
@@ -400,7 +409,7 @@ public class SalesOrderAppService {
                 GROUP BY pol.product_id, pol.warehouse_id
             ) it ON it.product_id = l.product_id AND it.warehouse_id = l.warehouse_id
             LEFT JOIN (
-                SELECT source_order_no, source_line_no, SUM(dnl.qty) AS noticed_qty
+                SELECT source_order_no, source_line_no, SUM(dnl.picking_qty+dnl.packed_qty) AS noticed_qty
                 FROM delivery_notice_line dnl
                 JOIN delivery_notice dn ON dn.id = dnl.bill_id
                 WHERE dn.status = 'AUDITED'
@@ -410,15 +419,17 @@ public class SalesOrderAppService {
             ORDER BY l.line_no
             """, billNo);
         var sourceOrderId = String.valueOf(orderRows.get(0).get("id"));
+        var downstream = downstreamSalesOutDocs(sourceOrderId).stream()
+            .collect(java.util.stream.Collectors.groupingBy(doc -> doc.get("sourceLineNo")));
         var enrichedLines = lines.stream().map(line -> {
             var copy = new HashMap<String, Object>(line);
-            copy.put("downstreamDocs", downstreamSalesOutDocs(sourceOrderId, line.get("lineNo")));
+            copy.put("downstreamDocs", downstream.getOrDefault(line.get("lineNo"),List.of()));
             return copy;
         }).toList();
         return snapshots.detail(KIND, billNo.trim(), Map.of("action", action, "order", orderRows.get(0), "lines", enrichedLines));
     }
 
-    private List<Map<String, Object>> downstreamSalesOutDocs(String sourceOrderId, Object sourceLineNo) {
+    private List<Map<String, Object>> downstreamSalesOutDocs(String sourceOrderId) {
         var docs = jdbcTemplate.queryForList("""
             SELECT dn.bill_no AS "billNo",
                    'deliveryNotice' AS type,
@@ -427,17 +438,16 @@ public class SalesOrderAppService {
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",
                    COALESCE(l.source_line_no, l.line_no) AS "sourceLineNo",
                    l.line_no AS "downstreamLineNo",
-                   l.qty,
+                   l.picking_qty+l.packed_qty AS qty, l.qty AS "noticeQty",
                    l.amount,
                    l.price_tax_total AS "priceTaxTotal"
             FROM delivery_notice_line l
             JOIN delivery_notice dn ON dn.id = l.bill_id
             JOIN sales_order src ON src.bill_no = l.source_order_no
             WHERE src.id = ?::uuid
-              AND COALESCE(l.source_line_no, l.line_no) = ?
               AND dn.status = ?
             ORDER BY dn.bill_date DESC, dn.bill_no DESC, l.line_no
-            """, sourceOrderId, sourceLineNo, BillStatus.AUDITED.name());
+            """, sourceOrderId, BillStatus.AUDITED.name());
         return docs.stream().<Map<String, Object>>map(doc -> {
             var copy = new HashMap<String, Object>(doc);
             copy.put("riskLevel", "HIGH");

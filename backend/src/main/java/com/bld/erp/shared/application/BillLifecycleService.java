@@ -1,6 +1,7 @@
 package com.bld.erp.shared.application;
 
 import java.math.BigDecimal;
+import com.bld.erp.sales.application.SalesFulfillment;
 import java.util.HashMap;
 import java.util.EnumMap;
 import java.util.List;
@@ -246,6 +247,7 @@ public class BillLifecycleService {
     public Map<String, Object> closeBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "关闭");
+        new SalesFulfillment(jdbcTemplate).close(target.headerTable(),billNo,null,true);
         var requiredReason = requiredReason(reason, "关闭原因");
         var rows = isSalesOrderTarget(target)
             ? jdbcTemplate.queryForList("""
@@ -310,6 +312,7 @@ public class BillLifecycleService {
     public Map<String, Object> reopenBill(BillLifecycleTarget target, String billNo, String reason) {
         guardTarget(target);
         BillLifecyclePolicy.requireCloseFreezeAllowed(target, "反关闭");
+        new SalesFulfillment(jdbcTemplate).close(target.headerTable(),billNo,null,false);
         var rows = isSalesOrderTarget(target)
             ? jdbcTemplate.queryForList("""
                 UPDATE sales_order
@@ -323,7 +326,7 @@ public class BillLifecycleService {
                 WHERE bill_no = ?
                   AND status = 'AUDITED'
                   AND close_status = 'CLOSED'
-                  AND close_mode = 'MANUAL'
+                  AND close_mode = 'MANUAL' AND frozen_status='NORMAL'
                 RETURNING id::text AS id, bill_no AS "billNo", status, close_status AS "closeStatus", close_mode AS "closeMode", frozen_status AS "frozenStatus"
                 """, billNo)
             : jdbcTemplate.queryForList("""
@@ -471,12 +474,13 @@ public class BillLifecycleService {
     @TenantTransactional
     public Map<String, Object> setLineClosed(BillLifecycleTarget target, String billNo, int lineNo, boolean closed, String reason) {
         guardTarget(target);
-        if (isSalesOrderTarget(target)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "销售订单新业务不支持行关闭/反关闭，请使用整单关闭/反关闭。");
-        }
+        new SalesFulfillment(jdbcTemplate).close(target.headerTable(),billNo,lineNo,closed);
         BillLifecyclePolicy.requireLineCloseFreezeAllowed(target, closed ? "关闭" : "反关闭");
         var header = header(target, billNo);
-        requireAuditedExecutableHeader(header, closed ? "行关闭" : "行反关闭");
+        if (closed || (!isSalesOrderTarget(target) && !"delivery_notice".equals(target.headerTable())) || !"CLOSED".equals(header.get("closeStatus"))
+                || !"AUDITED".equals(header.get("status")) || !"NORMAL".equals(header.get("frozenStatus"))) {
+            requireAuditedExecutableHeader(header, closed ? "行关闭" : "行反关闭");
+        }
         guardOrderLine(target, header.get("id"), lineNo, closed, "CLOSED");
         var updated = jdbcTemplate.update("""
             UPDATE %s
@@ -1026,7 +1030,7 @@ public class BillLifecycleService {
                 jdbcTemplate.update("""
                     UPDATE sales_order
                     SET close_status = 'CLOSED',
-                        close_mode = NULL,
+                        close_mode = 'MANUAL',
                         close_reason = ?,
                         closed_by = ?::uuid,
                         closed_at = now(),
@@ -1051,11 +1055,10 @@ public class BillLifecycleService {
                 jdbcTemplate.update("""
                     UPDATE sales_order
                     SET close_status = 'OPEN',
-                        close_mode = NULL,
+                        close_mode = NULL, close_reason=NULL, closed_by=NULL, closed_at=NULL,
                         updated_at = now(),
                         version = version + 1
                     WHERE id = ?::uuid
-                      AND close_status = 'CLOSED'
                     """, header.get("id"));
             } else {
                 jdbcTemplate.update("""
@@ -1064,8 +1067,8 @@ public class BillLifecycleService {
                         updated_at = now(),
                         version = version + 1
                     WHERE id = ?::uuid
-                      AND close_status = 'CLOSED'
-                    """.formatted(target.headerTable()), header.get("id"));
+                      AND (close_status = 'CLOSED' OR ?='delivery_notice')
+                    """.formatted(target.headerTable()), header.get("id"),target.headerTable());
             }
         }
     }

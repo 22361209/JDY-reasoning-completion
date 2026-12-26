@@ -20,7 +20,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
 
     static final String PLATFORM_VERSION = "5";
-    static final String TENANT_VERSION = "15";
+    static final String TENANT_VERSION = "16";
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final PlatformJdbc db;
     private final MaintenanceChannel ops;

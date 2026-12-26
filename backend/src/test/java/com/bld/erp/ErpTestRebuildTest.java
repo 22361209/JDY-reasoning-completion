@@ -20,6 +20,7 @@ class ErpTestRebuildTest extends RebuildFixture {
     @Autowired InventoryPostingService stock;
     @Autowired SalesOrderAppService orders;
     @Autowired DeliveryNoticeAppService notices;
+    @Autowired PackingService packing;
     @Autowired SalesOutAppService outs;
     @Autowired SalesReturnAppService returns;
     @Autowired PurchaseOrderAppService purchases;
@@ -33,7 +34,8 @@ class ErpTestRebuildTest extends RebuildFixture {
 
     SalesOutAppService.SalesOutDraftRequest draft(String bill, Long version, String remark, String order, String notice, String id) {
         var line = new SalesOutAppService.SalesOutLineRequest(id, "P", W, order, order==null?null:1, notice, notice==null?null:1,
-            ONE, ONE, ZERO, null, null, null, null);
+            ONE, ONE, ZERO, null, null, null, null, false,
+            com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.Fork.EXPORT_HOLD_CONTAINER);
         return new SalesOutAppService.SalesOutDraftRequest(bill, order, "C", DATE, null, null, remark, "CNY", List.of(line), version);
     }
 
@@ -63,6 +65,7 @@ class ErpTestRebuildTest extends RebuildFixture {
         notices.reverse(notice, 1L);
         balance(10, 0);
         notices.audit(notice, 2L);
+        packing.report(notice,new PackingService.Request(UUID.randomUUID(),3L,null,true,null,1,"",null,null));
         return no(outs.saveDraft(draft(null, null, null, order, notice, null)));
     }
 
@@ -244,7 +247,7 @@ class ErpTestRebuildTest extends RebuildFixture {
         var bill = sale();
         salesExecution(1, 9);
         outs.reverse(bill, 1L);
-        salesExecution(0, 9);
+        salesExecution(0, 10);
         balance(10, 10);
         outs.audit(bill, 2L);
         var red = no(outs.redReverse(bill, new SalesOutAppService.RedReverseRequest(null, DATE, null)));
@@ -252,7 +255,7 @@ class ErpTestRebuildTest extends RebuildFixture {
         salesExecution(0, 10);
         balance(10, 10);
         outs.reverse(red, 1L);
-        salesExecution(1, 10);
+        salesExecution(1, 9);
         balance(9, 9);
     }
 

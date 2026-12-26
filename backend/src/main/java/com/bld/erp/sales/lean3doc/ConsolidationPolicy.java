@@ -37,7 +37,7 @@ public final class ConsolidationPolicy {
             Objects.requireNonNull(source);
             Objects.requireNonNull(customerId);
             Objects.requireNonNull(price);
-            if (!"CNY".equals(currency) && !"USD".equals(currency)) {
+            if (currency == null || !List.of("CNY", "USD", "EUR", "HKD", "JPY", "GBP").contains(currency)) {
                 throw new IllegalArgumentException("订单币种无效");
             }
             Quantity.check(backlog);

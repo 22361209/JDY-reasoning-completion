@@ -40,7 +40,7 @@ public class ConversionService {
                 spec.lineOwnerColumn(),
                 spec.lineNoColumn(),
                 spec.executedQtyColumn(),
-                spec.totalQtyColumn()
+                "sales_order".equals(spec.headerTable()) ? "(qty+reship_qty-closed_short_qty)" : spec.totalQtyColumn()
             ), qty, sourceId, sourceLineNo, qty);
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, spec.overQuantityMessage());
@@ -83,7 +83,7 @@ public class ConversionService {
                 spec.lineTable(),
                 spec.lineOwnerColumn(),
                 spec.executedQtyColumn(),
-                spec.totalQtyColumn()
+                "sales_order".equals(spec.headerTable()) ? "(qty+reship_qty-closed_short_qty)" : spec.totalQtyColumn()
             ), sourceId, spec.notStartedStatus(), sourceId, spec.allExecutedStatus(), spec.partExecutedStatus(), sourceId);
         if ("sales_order".equals(spec.headerTable())) {
             syncSalesOrderAutoClose(sourceId);
@@ -107,7 +107,7 @@ public class ConversionService {
                   SELECT 1
                   FROM sales_order_line
                   WHERE order_id = ?::uuid
-                    AND qty > COALESCE(shipped_qty, 0)
+                    AND qty+reship_qty-closed_short_qty > COALESCE(shipped_qty, 0)
               )
             """, sourceId, sourceId);
         jdbcTemplate.update("""
@@ -127,7 +127,7 @@ public class ConversionService {
                   SELECT 1
                   FROM sales_order_line
                   WHERE order_id = ?::uuid
-                    AND qty > COALESCE(shipped_qty, 0)
+                    AND qty+reship_qty-closed_short_qty > COALESCE(shipped_qty, 0)
               )
             """, sourceId, sourceId);
     }

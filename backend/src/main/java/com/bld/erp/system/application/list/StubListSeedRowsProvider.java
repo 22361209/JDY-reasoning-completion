@@ -1557,7 +1557,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source deliveryNoticeRows() {
         return source("""
-            SELECT dn.id::text AS id, dn.version,
+            SELECT dn.id::text AS id, dn.version,progress."packingStatus",progress."totalCartons",
+                   progress."pickingQty",progress."packedQty",
                    dn.bill_no AS "billNo",
                    dn.currency AS "currencyCode", dn.exchange_rate AS "exchangeRate", dn.fx_status AS "fxStatus",
                    dn.base_amount AS "baseAmount", dn.base_net_amount AS "baseNetAmount", dn.base_tax_amount AS "baseTaxAmount",
@@ -1579,7 +1580,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(dn.remark, '') AS remark,
                    COALESCE(src.source_bill_no, '') AS "sourceBillNo",
                    COALESCE(w.name, '') AS warehouse
-            FROM delivery_notice dn
+            FROM delivery_notice dn JOIN (%s) progress ON progress.id=dn.id
             JOIN md_customer c ON c.id = dn.customer_id
             LEFT JOIN delivery_notice_line l ON l.bill_id = dn.id AND l.line_no = 1
             LEFT JOIN (
@@ -1597,7 +1598,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = dn.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY dn.updated_at DESC
-            """);
+            """.formatted(com.bld.erp.sales.application.PackingService.PROGRESS_SQL));
     }
 
     private ListSqlQuery.Source otherStockInRows() {

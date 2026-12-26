@@ -162,6 +162,10 @@ public class SalesQuoteAppService {
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, Long expectedVersion) {
         snapshots.lock();
+        if (!jdbcTemplate.queryForList("""
+            SELECT 1 FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
+            WHERE l.source_order_no=? AND o.status<>'VOID'
+            """,billNo.trim()).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"已有非作废销售订单引用，不能反审核报价");
         return lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
             billNo,

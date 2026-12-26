@@ -4,6 +4,7 @@ import com.bld.erp.shared.application.BillLifecycleService.VersionRequest;
 import java.util.Map;
 
 import com.bld.erp.sales.application.DeliveryNoticeAppService;
+import com.bld.erp.sales.application.PackingService;
 import com.bld.erp.sales.application.DeliveryNoticeAppService.DeliveryNoticeDraftRequest;
 import com.bld.erp.shared.application.DocumentLockService;
 import com.bld.erp.shared.application.DocumentAction;
@@ -24,8 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class DeliveryNoticeController {
     private final DeliveryNoticeAppService appService;
     private final DocumentLockService lockService;
+    private final PackingService packing;
 
-    public DeliveryNoticeController(DeliveryNoticeAppService appService, DocumentLockService lockService) {
+    public DeliveryNoticeController(DeliveryNoticeAppService appService, DocumentLockService lockService, PackingService packing) {
+        this.packing=packing;
         this.appService = appService;
         this.lockService = lockService;
     }
@@ -44,6 +47,12 @@ public class DeliveryNoticeController {
         var result = appService.saveDraft(request);
         lockService.releaseIfOwned("deliveryNotice", String.valueOf(result.getOrDefault("billNo", request.billNo())));
         return result;
+    }
+
+    @PostMapping("/{billNo}/packing-reports")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.AUDIT)
+    public Map<String,Object> pack(@PathVariable String billNo, @RequestBody PackingService.Request request) {
+        return packing.report(billNo,request);
     }
 
     @PostMapping("/{billNo}/audit")

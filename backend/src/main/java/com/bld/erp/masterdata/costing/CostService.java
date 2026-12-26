@@ -64,6 +64,19 @@ public class CostService {
         }).toList();
     }
 
+    /** Sales receives only the comparable target. No supplier queries or quote breakdown. */
+    public BigDecimal salesTarget(String code,String unit,boolean included) {
+        permissions.requirePermission("sales.order.read");
+        prices();
+        var selected=cards.selected(List.of(code),1);
+        if (selected.size()!=1 || !Objects.equals(selected.getFirst().unit(),unit)) return null;
+        var card=selected.getFirst();
+        var pricing=cards.prices(new UUID[]{card.productId()},null).get(card.productId());
+        var rates=market.rates(card.geometry().gradeId());
+        var quote=existingQuote(card.geometry(),card.density(),pricing,rates.baseKg(),rates.rules());
+        return included ? quote.includedPrice() : quote.excludedPrice();
+    }
+
     public List<?> products(String search,int page) { engineering(); return cards.products(search,page); }
     public List<?> list(String search,int page) {
         engineering();

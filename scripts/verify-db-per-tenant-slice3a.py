@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 109)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 110)
             if name != "erp_platform":
                 row = s.query(name, """SELECT r.account_set_id,r.database_id,f.id,f.version,f.sha256,f.bytes
                     FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id

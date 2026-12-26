@@ -15,11 +15,8 @@ import java.util.UUID;
 import com.bld.erp.inventory.application.InventoryPostingCommand;
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.bld.erp.inventory.application.InventoryPostingService;
-import com.bld.erp.inventory.application.InventoryTraceLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
-import com.bld.erp.shared.application.BillLifecycleService.SourceLineQuantityDemand;
-import com.bld.erp.shared.application.BillLifecycleService.SourceLineQuantityGuard;
 import com.bld.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.bld.erp.shared.application.ConversionService;
 import com.bld.erp.shared.application.ConversionService.SourceExecutionSpec;
@@ -45,7 +42,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class SalesOutAppService {
     private static final String BILL_TABLE = "sales_out";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_out_line", "bill_id", "SALES", "sales_out");
-    private static final SourceExecutionSpec SALES_ORDER_OUT_SPEC = new SourceExecutionSpec(
+    static final SourceExecutionSpec SALES_ORDER_OUT_SPEC = new SourceExecutionSpec(
         "sales_order",
         "sales_order_line",
         "order_id",
@@ -55,29 +52,10 @@ public class SalesOutAppService {
         "out_status",
         "销售出库数量不能超过销售订单剩余可出数量"
     );
-    private static final SourceExecutionSpec DELIVERY_NOTICE_OUT_SPEC = new SourceExecutionSpec(
-        "delivery_notice",
-        "delivery_notice_line",
-        "bill_id",
-        "line_no",
-        "shipped_qty",
-        "qty",
-        "out_status",
-        "销售出库数量不能超过发货通知剩余可出数量"
-    );
-    private static final SourceLineQuantityGuard DELIVERY_NOTICE_OUT_QUANTITY_GUARD = new SourceLineQuantityGuard(
-        DELIVERY_NOTICE_OUT_SPEC,
-        "sales_out",
-        "sales_out_line",
-        "bill_id",
-        "source_delivery_notice_no",
-        "source_delivery_line_no",
-        "qty"
-    );
-
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_OUT;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
+    private final SalesFulfillment fulfillment;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
@@ -90,7 +68,6 @@ public class SalesOutAppService {
     private final InventoryPostingService inventoryPostingService;
     private final ProductSnapshotService productSnapshotService;
     private final RedReverseGuardService redReverseGuardService;
-    private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public SalesOutAppService(
         TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
@@ -105,11 +82,11 @@ public class SalesOutAppService {
         TaxAmountCalculator taxAmountCalculator,
         InventoryPostingService inventoryPostingService,
         ProductSnapshotService productSnapshotService,
-        RedReverseGuardService redReverseGuardService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        RedReverseGuardService redReverseGuardService
     ) {
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
+        this.fulfillment = new SalesFulfillment(jdbcTemplate);
         this.lookupService = lookupService;
         this.validationService = validationService;
         this.lifecycleService = lifecycleService;
@@ -122,7 +99,6 @@ public class SalesOutAppService {
         this.inventoryPostingService = inventoryPostingService;
         this.productSnapshotService = productSnapshotService;
         this.redReverseGuardService = redReverseGuardService;
-        this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -163,7 +139,9 @@ public class SalesOutAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "销售出库单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.source_notice_id AS "sourceNoticeId",l.source_notice_line_id AS "sourceNoticeLineId",
+                   l.urgent_direct_ship AS "urgentDirectShip",l.urgent_direct_qty AS "urgentDirectQty",
+                   l.short_resolution AS "shortResolution",l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.source_delivery_notice_no AS "sourceDeliveryNoticeNo",
@@ -206,7 +184,9 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
+        request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         var previous = snapshots.before(KIND, request);
+        if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
         if (request.billNo() != null && !request.billNo().isBlank() && request.expectedVersion() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "缺少销售出库草稿版本，请刷新后重试");
@@ -263,10 +243,11 @@ public class SalesOutAppService {
         }
         var bill = bills.getFirst();
         var billId = bill.get("id");
-        inventoryTraceLifecycleService.prepareForLineReplacement("SALES_OUT", billId);
         jdbcTemplate.update("DELETE FROM sales_out_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.sourceOrderNo(), request.lines());
-        return snapshots.save(KIND, billNo, request, previous, bill);
+        var saved = snapshots.save(KIND, billNo, request, previous, bill);
+        fulfillment.bindOut(billNo);
+        return saved;
     }
 
     @TenantTransactional
@@ -289,7 +270,15 @@ public class SalesOutAppService {
 	        }
 	        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
 	        var lines = postingLines(billNo);
-        lifecycleService.guardSourceLineQuantities(DELIVERY_NOTICE_OUT_QUANTITY_GUARD, deliveryNoticeDemands(lines), billNo);
+        fulfillment.ship(billNo, false, false);
+        var direct=jdbcTemplate.queryForObject("""
+            SELECT coalesce(sum(urgent_direct_qty),0) FROM sales_out_line WHERE bill_id=?::uuid
+            """,BigDecimal.class,row.get("id"));
+        if (direct.signum()>0) {
+            operationLogService.logCurrent(OperationLogCommand.success("SALES","URGENT_DIRECT_SHIP","sales_out",
+                UUID.fromString(row.get("id").toString()),billNo,Map.of(),
+                OperationLogCommand.state(OperationLogCommand.StateField.QUANTITY,direct)));
+        }
         for (var line : lines) {
             var sourceOrderId = sourceOrderIdFromLine(line);
             if (sourceOrderId != null) {
@@ -342,6 +331,7 @@ public class SalesOutAppService {
 	        if (isRedBill(row)) {
 	            return reverseRedBill(row, billNo);
 	        }
+        fulfillment.ship(billNo, true, false);
 	        var lines = postingLines(billNo);
         for (var line : lines) {
             inventoryPostingService.reverseShipReserved(InventoryPostingCommand.document(
@@ -460,13 +450,20 @@ public class SalesOutAppService {
 	            UUID.fromString(String.valueOf(redBill.get("id"))), redBillNo, Map.of(),
 	            OperationLogCommand.state(OperationLogCommand.StateField.STATUS, String.valueOf(redBill.get("status")))
 	        ));
-	        return snapshots.red(KIND, billNo, redBillNo, redBill);
+	        jdbcTemplate.update("""
+                UPDATE sales_out_line r SET source_notice_id=b.source_notice_id,source_notice_line_id=b.source_notice_line_id,
+                  urgent_direct_ship=b.urgent_direct_ship,urgent_direct_qty=b.urgent_direct_qty,short_resolution=b.short_resolution,
+                  released_picking=b.released_picking,released_packed=b.released_packed
+                FROM sales_out_line b WHERE r.bill_id=?::uuid AND b.bill_id=?::uuid AND r.line_no=b.line_no
+                """,redBill.get("id"),source.get("id"));
+            return snapshots.red(KIND, billNo, redBillNo, redBill);
 	    }
 
 	    private Map<String, Object> auditRedBill(Map<String, Object> row, String billNo) {
 	        validateRedSourceStillAudited(row.get("redSourceBillId"));
 	        validateRedLinesMatchSource(billNo, row.get("redSourceBillId"));
-	        var lines = postingLines(billNo);
+	        fulfillment.ship(billNo, true, true);
+            var lines = postingLines(billNo);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "销售出库红字单分录数量必须为负数");
 	            inventoryPostingService.reverseShipReserved(InventoryPostingCommand.document(
@@ -502,7 +499,8 @@ public class SalesOutAppService {
 	    }
 
 	    private Map<String, Object> reverseRedBill(Map<String, Object> row, String billNo) {
-	        var lines = postingLines(billNo);
+	        fulfillment.ship(billNo, false, true);
+            var lines = postingLines(billNo);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "销售出库红字单分录数量必须为负数");
 	            inventoryPostingService.shipReserved(InventoryPostingCommand.document(
@@ -545,9 +543,14 @@ public class SalesOutAppService {
             var source = sourceFromDeliveryNotice(sourceDeliveryNo, sourceDeliveryLineNo);
             var sourceOrderNo = source.get("sourceOrderNo") == null ? null : String.valueOf(source.get("sourceOrderNo"));
             Integer sourceLineNo = (Integer) source.get("sourceLineNo");
-            if (sourceLineNo == null && sourceOrderNo != null) {
-                sourceLineNo = lineNo;
-            }
+            if (sourceLineNo == null || sourceOrderNo == null
+                || line.sourceNoticeId()!=null && !line.sourceNoticeId().equals(source.get("sourceNoticeId"))
+                || line.sourceNoticeLineId()!=null && !line.sourceNoticeLineId().equals(source.get("sourceNoticeLineId"))
+                || line.sourceVersion()!=null && !line.sourceVersion().equals(source.get("version"))
+                || line.sourceDeliveryNoticeNo()!=null && line.sourceOrderNo()!=null && !line.sourceOrderNo().isBlank()
+                   && !sourceOrderNo.equals(line.sourceOrderNo().trim())
+                || line.sourceDeliveryLineNo()!=null && line.sourceLineNo()!=null && !sourceLineNo.equals(line.sourceLineNo()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"来源通知或订单行不匹配，请刷新");
             jdbcTemplate.update("""
                 INSERT INTO sales_out_line (bill_id, line_no, source_order_no, source_line_no, source_delivery_notice_no, source_delivery_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date)
                 VALUES (?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -574,24 +577,15 @@ public class SalesOutAppService {
                 validationService.optionalText(line.lineRemark()),
                 optionalDate(line.planDeliveryDate())
             );
+            jdbcTemplate.update("UPDATE sales_out_line SET urgent_direct_ship=?,short_resolution=? WHERE bill_id=?::uuid AND line_no=?",
+                Boolean.TRUE.equals(line.urgentDirectShip()),line.shortResolution()==null?null:line.shortResolution().name(),billId,lineNo);
             lineNo += 1;
         }
     }
 
-    private String sourceOrderId(String sourceOrderNo) {
-        if (sourceOrderNo == null || sourceOrderNo.isBlank()) {
-            return null;
-        }
-        var rows = jdbcTemplate.queryForList("SELECT id::text AS id FROM sales_order WHERE bill_no = ?", sourceOrderNo.trim());
-        if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "销售订单不存在");
-        }
-        return String.valueOf(rows.get(0).get("id"));
-    }
-
     private List<Map<String, Object>> postingLines(String billNo) {
         return jdbcTemplate.queryForList("""
-            SELECT so.id::text AS "sourceBillId",
+            SELECT so.id::text AS "sourceBillId", d.source_order_id::text AS "sourceOrderId",
                    l.id::text AS "sourceBillLineId",
                    so.bill_date AS "sourceBillDate",
                    l.line_no AS "lineNo",
@@ -599,7 +593,7 @@ public class SalesOutAppService {
                    l.source_line_no AS "sourceLineNo",
                    l.source_delivery_notice_no AS "sourceDeliveryNoticeNo",
                    l.source_delivery_line_no AS "sourceDeliveryLineNo",
-                   COALESCE(l.product_code_snapshot, p.code) AS "productCode",
+                   p.code AS "productCode",
                    COALESCE(l.product_name_snapshot, p.name) AS "productName",
                    COALESCE(l.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
@@ -610,6 +604,7 @@ public class SalesOutAppService {
             FROM sales_out_line l
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
+            JOIN delivery_notice_line d ON d.id=l.source_notice_line_id AND d.bill_id=l.source_notice_id
             JOIN sales_out so ON so.id = l.bill_id
             WHERE so.bill_no = ?
             ORDER BY l.line_no
@@ -749,7 +744,9 @@ public class SalesOutAppService {
 
 	    private List<Map<String, Object>> redSourceLines(String billNo) {
         return jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.source_notice_id AS "sourceNoticeId",l.source_notice_line_id AS "sourceNoticeLineId",
+                   l.urgent_direct_ship AS "urgentDirectShip",l.urgent_direct_qty AS "urgentDirectQty",
+                   l.short_resolution AS "shortResolution",l.line_no AS "lineNo",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.source_delivery_notice_no AS "sourceDeliveryNoticeNo",
@@ -817,29 +814,8 @@ public class SalesOutAppService {
         }
     }
 
-    private String sourceOrderIdFromLine(Map<String, Object> line) {
-        var sourceOrderNo = line.get("sourceOrderNo");
-        if (sourceOrderNo == null || String.valueOf(sourceOrderNo).isBlank() || line.get("sourceLineNo") == null) {
-            return null;
-        }
-        return sourceOrderId(String.valueOf(sourceOrderNo));
-    }
-
-    private List<SourceLineQuantityDemand> deliveryNoticeDemands(List<Map<String, Object>> lines) {
-        return lines.stream()
-            .map(line -> {
-                var sourceDeliveryNoticeNo = line.get("sourceDeliveryNoticeNo");
-                var sourceDeliveryLineNo = line.get("sourceDeliveryLineNo");
-                if (sourceDeliveryNoticeNo == null || sourceDeliveryLineNo == null) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库只能来自发货通知单");
-                }
-                return new SourceLineQuantityDemand(
-                    String.valueOf(sourceDeliveryNoticeNo),
-                    sourceDeliveryLineNo,
-                    (BigDecimal) line.get("qty")
-                );
-            })
-            .toList();
+    private String sourceOrderIdFromLine(Map<String,Object> line) {
+        return (String)line.get("sourceOrderId");
     }
 
     private void refreshSalesSourceStatuses(List<Map<String, Object>> lines) {
@@ -909,19 +885,10 @@ public class SalesOutAppService {
 
     private Map<String, Object> sourceFromDeliveryNotice(String billNo, Integer lineNo) {
         var rows = jdbcTemplate.queryForList("""
-            SELECT dnl.source_order_no AS "sourceOrderNo",
-                   dnl.source_line_no AS "sourceLineNo",
-                   dnl.qty - COALESCE(out_qty.shipped_qty, 0) AS "remainingQty"
-            FROM delivery_notice dn
-            JOIN delivery_notice_line dnl ON dnl.bill_id = dn.id AND dnl.line_no = ?
-            LEFT JOIN (
-                SELECT source_delivery_notice_no, source_delivery_line_no, SUM(qty) AS shipped_qty
-                FROM sales_out_line sol
-                JOIN sales_out so ON so.id = sol.bill_id
-                WHERE so.status = 'AUDITED'
-                GROUP BY source_delivery_notice_no, source_delivery_line_no
-            ) out_qty ON out_qty.source_delivery_notice_no = dn.bill_no AND out_qty.source_delivery_line_no = dnl.line_no
-            WHERE dn.bill_no = ? AND dn.status = ?
+            SELECT dnl.source_order_no AS "sourceOrderNo",dnl.source_line_no AS "sourceLineNo",
+                   dnl.id AS "sourceNoticeLineId",dn.id AS "sourceNoticeId",dn.version
+            FROM delivery_notice_line dnl JOIN delivery_notice dn ON dn.id=dnl.bill_id
+            WHERE dnl.line_no=? AND dn.bill_no = ? AND dn.status = ?
             """, lineNo, billNo, BillStatus.AUDITED.name());
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售出库来源发货通知单不存在或未审核");
@@ -954,10 +921,11 @@ public class SalesOutAppService {
         String partnerMaterialName,
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus, Boolean urgentDirectShip, com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.Fork shortResolution,
+        java.util.UUID sourceNoticeId, @com.fasterxml.jackson.annotation.JsonAlias("noticeLineId") java.util.UUID sourceNoticeLineId, Long sourceVersion
     ) implements TradeSnapshots.Line {
-        public SalesOutLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, String sourceDeliveryNoticeNo, Integer sourceDeliveryLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate) {
-            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, sourceDeliveryNoticeNo, sourceDeliveryLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+        public SalesOutLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo, Integer sourceLineNo, String sourceDeliveryNoticeNo, Integer sourceDeliveryLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode, String customerOrderNo, String lineRemark, String planDeliveryDate, Boolean urgentDirectShip, com.bld.erp.sales.lean3doc.ShortShipAndReturnPolicy.Fork shortResolution) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, sourceDeliveryNoticeNo, sourceDeliveryLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null, urgentDirectShip, shortResolution, null, null, null);
         }
 
     }
