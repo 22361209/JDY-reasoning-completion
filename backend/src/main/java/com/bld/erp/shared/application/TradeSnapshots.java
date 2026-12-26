@@ -341,7 +341,7 @@ public class TradeSnapshots {
         var source = switch (kind) {
             case SALES_ORDER -> Kind.SALES_QUOTE;
             case DELIVERY_NOTICE -> Kind.SALES_ORDER;
-            case SALES_OUT -> Kind.DELIVERY_NOTICE;
+            case SALES_OUT -> row.get("source_delivery_notice_no")==null ? Kind.SALES_ORDER : Kind.DELIVERY_NOTICE;
             case SALES_RETURN -> Kind.SALES_OUT;
             case PURCHASE_PLAN -> Kind.PURCHASE_REQUISITION;
             case PURCHASE_ORDER -> row.get("source_purchase_plan_no") != null ? Kind.PURCHASE_PLAN : Kind.PURCHASE_REQUISITION;
@@ -353,7 +353,7 @@ public class TradeSnapshots {
         String prefix = switch (source) {
             case PURCHASE_PLAN -> "purchase_plan";
             case PURCHASE_REQUISITION -> "requisition";
-            case DELIVERY_NOTICE -> row.get("source_delivery_notice_no") == null ? "order" : "delivery_notice";
+            case DELIVERY_NOTICE -> "delivery_notice";
             case PURCHASE_IN -> "in";
             case SALES_OUT -> "out";
             default -> "order";

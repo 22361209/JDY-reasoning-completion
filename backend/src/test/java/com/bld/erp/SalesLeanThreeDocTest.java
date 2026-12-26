@@ -413,6 +413,54 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         outs.audit(blue,0L);
         var red=no(outs.redReverse(blue,new RedReverseRequest(null,DATE,null)));
         var historical=notice(source(o,1,1));
+        var raw=recreateV15();
+        assertThat(raw.update("""
+            UPDATE inv_stock_txn SET source_bill_line_id=NULL,trace_quality='HEADER_ONLY',
+              source_bill_type=txn_type||':'||source_bill_no WHERE source_bill_no=?
+            """,historical)).isOne();
+        var latest=upgradeTarget(raw);
+        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=99 WHERE bill_id=(SELECT id FROM sales_out WHERE bill_no=?)",red)).isOne();
+        assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
+        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=1 WHERE source_delivery_line_no=99")).isOne();
+        for (String field:List.of("warehouse","product")) {
+            var other=raw.queryForObject("SELECT id FROM md_"+field+" WHERE code<>? LIMIT 1",UUID.class,field.equals("warehouse")?W:"P");
+            var original=raw.queryForObject("SELECT "+field+"_id FROM sales_out_line WHERE qty<0",UUID.class);
+            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0",other)).isOne();
+            assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
+            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0",original)).isOne();
+        }
+        upgrade(raw,latest);
+        assertThat(num("SELECT count(*) FROM delivery_notice_line WHERE source_order_line_id IS NOT NULL")).isEqualTo(4);
+        assertThat(num("SELECT count(*) FROM sales_out_line WHERE source_notice_line_id IS NOT NULL")).isEqualTo(3);
+        stock(9,3,0);
+        notices.audit(pending,0L);
+        packing.report(active,all(1));
+        outs.audit(blueDraft,0L);
+        outs.audit(red,0L);
+        stock(8,3,1);
+        // Even a valid exact line cannot claim a different notice's historical fact.
+        assertThatThrownBy(()->db.update("""
+            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,
+              source_bill_line_id,source_bill_no,source_bill_date,posting_action,qty_on_hand_after,trace_quality,
+              amount,reversal_of_txn_id)
+            SELECT 'DELIVERY_NOTICE_RESERVE_REVERSE',d.product_id,d.warehouse_id,0,'DELIVERY_NOTICE',n.id,
+              d.id,n.bill_no,n.bill_date,'RELEASE',8,'EXACT',0,t.id FROM delivery_notice_line d
+            JOIN delivery_notice n ON n.id=d.bill_id CROSS JOIN inv_stock_txn t
+            WHERE n.bill_no=? AND t.trace_quality='HEADER_ONLY'
+            """,pending)).isInstanceOf(DataAccessException.class).hasStackTraceContaining("Invalid sales stock source or reversal");
+        notices.reverse(historical,1L);
+        stock(8,2,1);
+        assertThat(num("""
+            SELECT count(*) FROM inv_stock_txn r JOIN inv_stock_txn t ON t.id=r.reversal_of_txn_id
+            WHERE t.trace_quality='HEADER_ONLY' AND r.trace_quality='EXACT' AND r.posting_action='RELEASE'
+            """)).isOne();
+        for (var sql:List.of("UPDATE inv_stock_txn SET qty_delta=1","UPDATE inv_stock_txn SET source_bill_type='TEST',txn_type='TEST'",
+                "DELETE FROM inv_stock_txn")) {
+            assertThatThrownBy(()->db.update(sql+" WHERE trace_quality='HEADER_ONLY'")).isInstanceOf(DataAccessException.class);
+        }
+    }
+
+    private org.springframework.jdbc.core.JdbcTemplate recreateV15() {
         // Only this test's disposable tenant. Recreate the documents in a real V15 schema,
         // retaining the original price snapshots but dropping every V16-only column.
         var name=firstTenant.get("databaseName").toString();
@@ -445,45 +493,73 @@ class SalesLeanThreeDocTest extends RebuildFixture {
                   jsonb_set(obj,'{warehouse_id}',to_jsonb((SELECT id FROM md_warehouse WHERE code='CK-001'))) END)).*
             FROM jsonb_array_elements(?::jsonb) obj
             """.formatted(table),rows));
-        assertThat(raw.update("""
-            UPDATE inv_stock_txn SET source_bill_line_id=NULL,trace_quality='HEADER_ONLY',
-              source_bill_type=txn_type||':'||source_bill_no WHERE source_bill_no=?
-            """,historical)).isOne();
-        var latest=org.flywaydb.core.Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration").load();
-        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=99 WHERE bill_id=(SELECT id FROM sales_out WHERE bill_no=?)",red)).isOne();
-        assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
-        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=1 WHERE source_delivery_line_no=99")).isOne();
+        return raw;
+    }
+
+    private org.flywaydb.core.Flyway upgradeTarget(org.springframework.jdbc.core.JdbcTemplate raw) {
+        return org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
+            .locations("classpath:db/tenant/migration").load();
+    }
+
+    private void upgrade(org.springframework.jdbc.core.JdbcTemplate raw,org.flywaydb.core.Flyway latest) throws Exception {
+        var name=firstTenant.get("databaseName").toString();
         assertThat(latest.migrate().migrationsExecuted).isOne();
         raw.execute(new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",name+"_rt").replace(":\"db\"",name));
-        assertThat(num("SELECT count(*) FROM delivery_notice_line WHERE source_order_line_id IS NOT NULL")).isEqualTo(4);
-        assertThat(num("SELECT count(*) FROM sales_out_line WHERE source_notice_line_id IS NOT NULL")).isEqualTo(3);
-        stock(9,3,0);
-        notices.audit(pending,0L);
-        packing.report(active,all(1));
-        outs.audit(blueDraft,0L);
-        outs.audit(red,0L);
-        stock(8,3,1);
-        // Even a valid exact line cannot claim a different notice's historical fact.
-        assertThatThrownBy(()->db.update("""
-            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,
-              source_bill_line_id,source_bill_no,source_bill_date,posting_action,qty_on_hand_after,trace_quality,
-              amount,reversal_of_txn_id)
-            SELECT 'DELIVERY_NOTICE_RESERVE_REVERSE',d.product_id,d.warehouse_id,0,'DELIVERY_NOTICE',n.id,
-              d.id,n.bill_no,n.bill_date,'RELEASE',8,'EXACT',0,t.id FROM delivery_notice_line d
-            JOIN delivery_notice n ON n.id=d.bill_id CROSS JOIN inv_stock_txn t
-            WHERE n.bill_no=? AND t.trace_quality='HEADER_ONLY'
-            """,pending)).isInstanceOf(DataAccessException.class).hasStackTraceContaining("Invalid sales stock source or reversal");
-        notices.reverse(historical,1L);
-        stock(8,2,1);
-        assertThat(num("""
-            SELECT count(*) FROM inv_stock_txn r JOIN inv_stock_txn t ON t.id=r.reversal_of_txn_id
-            WHERE t.trace_quality='HEADER_ONLY' AND r.trace_quality='EXACT' AND r.posting_action='RELEASE'
-            """)).isOne();
-        for (var sql:List.of("UPDATE inv_stock_txn SET qty_delta=1","UPDATE inv_stock_txn SET source_bill_type='TEST',txn_type='TEST'",
-                "DELETE FROM inv_stock_txn")) {
-            assertThatThrownBy(()->db.update(sql+" WHERE trace_quality='HEADER_ONLY'")).isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    void historicalDirectSalesNeverConsumeNoticeReservations() throws Exception {
+        var order=order(10);
+        var shipped=new ArrayList<String>();
+        for (int qty:List.of(2,1,1)) {
+            var n=notice(source(order,qty,1));
+            var out=out(line(order,n,1,qty,1,true,null));
+            outs.audit(out,0L);
+            shipped.add(out);
         }
+        var keep=notice(source(order,2,1));
+        var raw=recreateV15();
+        var latest=upgradeTarget(raw);
+        raw.update("UPDATE sales_out SET source_delivery_notice_id=NULL");
+        raw.update("DELETE FROM inv_stock_txn WHERE source_bill_type='DELIVERY_NOTICE' AND source_bill_no<>?",keep);
+        raw.update("DELETE FROM delivery_notice WHERE bill_no<>?",keep);
+        // An orphaned reference, then a dangling line number, must both fail closed.
+        assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
+        raw.update("UPDATE sales_out_line SET source_delivery_notice_no=NULL");
+        assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
+        raw.update("UPDATE sales_out_line SET source_delivery_line_no=NULL");
+        upgrade(raw,latest);
+        assertThat(num("SELECT count(*) FROM sales_out_line WHERE legacy_direct AND source_notice_line_id IS NULL")).isEqualTo(3);
+        assertThatThrownBy(()->db.update("UPDATE sales_out_line SET legacy_direct=false")).isInstanceOf(DataAccessException.class);
+        var detail=json.valueToTree(outs.detail(shipped.getFirst()));
+        assertThat(detail.at("/lines/0/sourceOrderNo").asText()).isEqualTo(order);
+        var row=db.queryForMap(reports.salesOrderTrackingReportQuerySpec().sourceSql());
+        assertThat(row).containsEntry("counterReconciliation","MATCHED").containsEntry("consistencyStatus","CONSISTENT");
+        assertThat(((Number)row.get("directOutQty")).intValue()).isEqualTo(4);
+        assertThat(((Number)row.get("shippedQty")).intValue()).isEqualTo(4);
+        stock(6,2,0);
+        returns.audit(refund(shipped.getFirst(),false));
+        stock(7,2,0);
+        assertThat(num("SELECT reship_qty FROM sales_order_line")).isZero();
+        returns.audit(refund(shipped.getFirst(),true));
+        assertThat(num("SELECT reship_qty FROM sales_order_line")).isOne();
+        stock(8,2,0);
+        outs.reverse(shipped.get(1),1L);
+        stock(9,2,0);
+        conflict(()->outs.audit(shipped.get(1),2L));
+        var red=no(outs.redReverse(shipped.get(2),new RedReverseRequest(null,DATE,null)));
+        outs.audit(red,0L);
+        stock(10,2,0);
+        var replacement=notice(source(order,7,1));
+        conflict(()->outs.reverse(red,1L));
+        stock(10,9,0);
+        lifecycle.closeBill(NOTICE,replacement,"释放另排");
+        outs.reverse(red,1L);
+        stock(9,2,0);
+        assertThat(num("SELECT shipped_qty FROM sales_order_line")).isEqualTo(3);
+        assertThatThrownBy(()->out(line(order,null,1,1,1,true,null))).isInstanceOf(ResponseStatusException.class);
+        assertThat(num("SELECT count(*) FROM sales_out")).isEqualTo(4);
     }
 }

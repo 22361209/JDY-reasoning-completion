@@ -18,6 +18,9 @@ ALTER TABLE delivery_notice_line
     AND (NOT line_closed OR picking_qty+packed_qty=0));
 ALTER TABLE sales_out_line
  ADD COLUMN source_notice_id uuid,
+ ADD COLUMN legacy_direct boolean NOT NULL DEFAULT false,
+ ADD CONSTRAINT legacy_direct_no_notice CHECK(NOT legacy_direct OR
+   (source_delivery_notice_no IS NULL AND source_delivery_line_no IS NULL AND source_notice_id IS NULL AND source_notice_line_id IS NULL)),
  ADD COLUMN source_notice_line_id uuid,
  ADD COLUMN urgent_direct_ship boolean NOT NULL DEFAULT false,
  ADD COLUMN urgent_direct_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK(urgent_direct_qty BETWEEN 0 AND abs(qty)),
@@ -48,6 +51,39 @@ UPDATE sales_out_line s SET source_notice_id=n.id,source_notice_line_id=d.id
  AND d.product_id=s.product_id AND d.warehouse_id=s.warehouse_id AND n.customer_id=h.customer_id
  AND n.currency=h.currency AND n.status='AUDITED' AND h.status IN ('AUDITED','DRAFT') AND d.source_order_line_id IS NOT NULL
  AND s.source_order_no=d.source_order_no AND s.source_line_no=d.source_line_no;
+-- Preserve only posted, genuinely notice-free sales. A dangling number or
+-- line is never a direct shipment. Red corrections inherit the blue identity.
+UPDATE sales_out_line s SET legacy_direct=true FROM sales_out h
+ WHERE s.bill_id=h.id AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
+ AND h.source_delivery_notice_id IS NULL AND s.source_delivery_notice_no IS NULL
+ AND s.source_delivery_line_no IS NULL AND s.qty>0;
+UPDATE sales_out_line r SET legacy_direct=true FROM sales_out h,sales_out_line b
+ WHERE r.bill_id=h.id AND h.status IN ('AUDITED','DRAFT') AND h.red_source_bill_id=b.bill_id
+ AND r.source_delivery_notice_no IS NULL AND r.source_delivery_line_no IS NULL
+ AND b.legacy_direct AND b.line_no=r.line_no AND b.product_id=r.product_id AND b.warehouse_id=r.warehouse_id
+ AND b.qty=-r.qty AND (b.source_order_no,b.source_line_no) IS NOT DISTINCT FROM (r.source_order_no,r.source_line_no);
+
+CREATE FUNCTION protect_legacy_direct() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+BEGIN
+ IF TG_OP='INSERT' THEN
+   IF NEW.legacy_direct THEN RAISE EXCEPTION 'Direct sales are historical only' USING ERRCODE='23514'; END IF;
+   IF NEW.qty<0 AND NEW.source_delivery_notice_no IS NULL THEN
+     NEW.legacy_direct:=EXISTS(SELECT FROM sales_out h JOIN sales_out_line b ON b.bill_id=h.red_source_bill_id
+       WHERE h.id=NEW.bill_id AND b.legacy_direct AND b.line_no=NEW.line_no AND b.product_id=NEW.product_id
+       AND b.warehouse_id=NEW.warehouse_id AND b.qty=-NEW.qty
+       AND (b.source_order_no,b.source_line_no) IS NOT DISTINCT FROM (NEW.source_order_no,NEW.source_line_no));
+   END IF;
+ ELSIF NEW.legacy_direct<>OLD.legacy_direct OR (OLD.legacy_direct AND
+   (NEW.id,NEW.bill_id,NEW.line_no,NEW.product_id,NEW.warehouse_id,NEW.qty,NEW.source_order_no,NEW.source_line_no)
+   IS DISTINCT FROM
+   (OLD.id,OLD.bill_id,OLD.line_no,OLD.product_id,OLD.warehouse_id,OLD.qty,OLD.source_order_no,OLD.source_line_no)) THEN
+   RAISE EXCEPTION 'Immutable historical direct sale identity' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION protect_legacy_direct() FROM PUBLIC;
+CREATE TRIGGER protect_legacy_direct BEFORE INSERT OR UPDATE ON sales_out_line FOR EACH ROW EXECUTE FUNCTION protect_legacy_direct();
+
 UPDATE delivery_notice_line d SET picking_qty=d.qty-coalesce((
  SELECT sum(s.qty) FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
  WHERE s.source_notice_line_id=d.id AND h.status='AUDITED'),0)
@@ -61,7 +97,7 @@ DO $$ BEGIN
    LEFT JOIN sales_order_line l ON l.id=d.source_order_line_id WHERE n.status IN ('AUDITED','DRAFT')
    AND (l.id IS NULL OR (d.picking_qty>0 AND (l.line_closed OR d.line_close_status='CLOSED' OR n.close_status='CLOSED'))))
  OR EXISTS(SELECT FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
-   WHERE h.status IN ('AUDITED','DRAFT') AND s.source_notice_line_id IS NULL)
+   WHERE h.status IN ('AUDITED','DRAFT') AND s.source_notice_line_id IS NULL AND NOT s.legacy_direct)
  OR EXISTS(SELECT FROM inv_stock_balance b FULL JOIN
    (SELECT product_id,warehouse_id,sum(picking_qty) qty FROM delivery_notice_line GROUP BY 1,2) a
    USING(product_id,warehouse_id) WHERE coalesce(b.qty_reserved,0)<>coalesce(a.qty,0))
@@ -99,7 +135,8 @@ BEGIN
    SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM delivery_notice_line l JOIN delivery_notice h ON h.id=l.bill_id
     WHERE kind='DELIVERY_NOTICE' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id AND l.source_order_line_id IS NOT NULL
    UNION ALL SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM sales_out_line l JOIN sales_out h ON h.id=l.bill_id
-    WHERE kind='SALES_OUT' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id AND l.source_notice_line_id IS NOT NULL
+    WHERE kind='SALES_OUT' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id AND (l.source_notice_line_id IS NOT NULL
+      OR (l.legacy_direct AND NEW.posting_action IN ('REVERSE','RED_AUDIT','RED_REVERSE')))
    UNION ALL SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM sales_return_line l JOIN sales_return h ON h.id=l.bill_id
     WHERE kind='SALES_RETURN' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id
  ) src;

@@ -31,7 +31,9 @@ public final class SalesFulfillment {
         if (Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS(SELECT FROM delivery_notice_line d JOIN delivery_notice n ON n.id=d.bill_id
               WHERE n.status<>'VOID' AND (d.source_order_no=? OR d.source_order_id=(SELECT id FROM sales_order WHERE bill_no=?)))
-            """,Boolean.class,no,no))) throw conflict("销售订单已有非作废发货通知（含草稿），不能修改、删除或反审核");
+            OR EXISTS(SELECT FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
+              WHERE h.status<>'VOID' AND s.legacy_direct AND s.source_order_no=?)
+            """,Boolean.class,no,no,no))) throw conflict("销售订单已有非作废发货通知（含草稿）或历史直出，不能修改、删除或反审核");
     }
 
     private static final String SOURCE = """
@@ -175,10 +177,10 @@ public final class SalesFulfillment {
               AND s.warehouse_id=d.warehouse_id AND s.qty<=d.picking_qty+d.packed_qty
             """,no);
         checkCount(no,bound,true);
-        outRows(no,false);
+        outRows(no,false,0);
     }
 
-    private List<Map<String,Object>> outRows(String no,boolean restoring) {
+    private List<Map<String,Object>> outRows(String no,boolean restoring,int historical) {
         var rows=db.queryForList(SOURCE.replace("SELECT d.*","""
             SELECT s.id AS out_id,s.qty AS actual,s.urgent_direct_ship,s.urgent_direct_qty,
               s.short_resolution,s.released_picking,s.released_packed,d.*""").replace("WHERE o.status", """
@@ -194,15 +196,48 @@ public final class SalesFulfillment {
               AND n.status='AUDITED' AND n.close_status='OPEN'
               AND (o.close_status='OPEN' OR (? AND o.close_mode='AUTO'))
               AND o.status""")+LOCK+",s",no,restoring);
-        checkCount(no,rows.size(),true);
+        checkCount(no,rows.size()+historical,true);
         if (rows.stream().map(r->r.get("id")).distinct().count()!=rows.size()) throw conflict("同一出库单不可重复选择通知行");
         return rows;
     }
 
-    void ship(String no,boolean restoring,boolean red) {
-        var rows=outRows(no,restoring);
-        if (restoring) validateRestoration(rows);
-        lockBalances(rows);
+    void ship(String no,boolean restoring,boolean red,List<Map<String,Object>> postings) {
+        var direct=postings.stream().filter(r->Boolean.TRUE.equals(r.get("legacy_direct"))).toList();
+        if (!direct.isEmpty() && !restoring && !red) throw conflict("历史直出反审后须重新选择发货通知");
+        var rows=outRows(no,restoring,direct.size());
+        var checked=new ArrayList<>(rows);
+        if (!direct.isEmpty()) {
+            var orders=db.queryForList("""
+                SELECT o.id source_order_id,l.id source_order_line_id,l.product_id ordered_product,
+                  l.qty ordered,l.shipped_qty,l.reship_qty,l.closed_short_qty,s.qty actual,
+                  s.released_picking,s.released_packed,
+                  (SELECT coalesce(sum(x.picking_qty+x.packed_qty),0) FROM delivery_notice_line x
+                   WHERE x.source_order_line_id=l.id) reserved
+                FROM sales_out h JOIN sales_out_line s ON h.id=s.bill_id
+                JOIN sales_order o ON o.bill_no=s.source_order_no AND o.customer_id=h.customer_id
+                  AND (h.source_order_id IS NULL OR h.source_order_id=o.id)
+                JOIN sales_order_line l ON l.order_id=o.id AND l.line_no=s.source_line_no AND l.product_id=s.product_id
+                WHERE h.bill_no=? AND s.legacy_direct AND o.status='AUDITED' AND o.frozen_status='NORMAL'
+                  AND (o.close_status='OPEN' OR (? AND o.close_mode='AUTO')) AND NOT l.line_closed
+                  AND l.line_close_status='OPEN' AND l.line_frozen_status='NORMAL'
+                ORDER BY o.id,l.id,s.id FOR UPDATE OF o,l,s
+                """,no,restoring);
+            if (orders.size()!=direct.stream().filter(r->r.get("sourceOrderNo")!=null || r.get("sourceLineNo")!=null
+                    || r.get("headerOrderId")!=null).count()) throw conflict("历史直出订单来源不完整或不可执行");
+            if (restoring) checked.addAll(orders);
+            else {
+                // Reversing a direct red correction consumes backlog, never another notice's reservation.
+                var needed=new HashMap<UUID,BigDecimal>();
+                for (var order:orders) {
+                    var total=needed.merge(id(order,"source_order_line_id"),q(order,"actual").abs(),BigDecimal::add);
+                    if (total.compareTo(balance(order).backlog())>0) throw conflict("历史直出冲销后的订单余量已使用");
+                }
+            }
+        }
+        if (restoring) validateRestoration(checked);
+        var buckets=new ArrayList<>(rows);
+        buckets.addAll(direct);
+        lockBalances(buckets);
         for (var r:rows) {
             try {
                 if (restoring) restore(r);
@@ -364,8 +399,22 @@ public final class SalesFulfillment {
             JOIN sales_order o ON o.id=l.order_id AND o.id=d.source_order_id AND o.status='AUDITED'
             WHERE r.bill_id=?::uuid AND r.reship_required ORDER BY o.id,l.id,r.id FOR UPDATE OF o,l,d,s,r
             """,bill);
-        if (rows.size()!=db.queryForObject("SELECT count(*) FROM sales_return_line WHERE bill_id=?::uuid AND reship_required",
-                Integer.class,bill)) throw conflict("退货来源不完整，不能补发");
+        int expected=db.queryForObject("SELECT count(*) FROM sales_return_line WHERE bill_id=?::uuid AND reship_required",
+                Integer.class,bill);
+        if (rows.size()!=expected) {
+            rows.addAll(db.queryForList("""
+                SELECT r.qty AS credit,l.*,o.close_mode,o.frozen_status,
+                  (SELECT coalesce(sum(picking_qty+packed_qty),0) FROM delivery_notice_line WHERE source_order_line_id=l.id) reserved
+                FROM sales_return_line r JOIN sales_out_line s ON s.id=r.source_out_line_id AND r.product_id=s.product_id
+                JOIN sales_out h ON h.id=s.bill_id AND h.status='AUDITED'
+                JOIN sales_order o ON o.bill_no=s.source_order_no AND o.customer_id=h.customer_id
+                  AND (h.source_order_id IS NULL OR h.source_order_id=o.id) AND o.status='AUDITED'
+                JOIN sales_order_line l ON l.order_id=o.id AND l.line_no=s.source_line_no AND l.product_id=s.product_id
+                WHERE r.bill_id=?::uuid AND r.reship_required AND s.legacy_direct
+                ORDER BY o.id,l.id,r.id FOR UPDATE OF o,l,s,r
+                """,bill));
+            if (rows.size()!=expected) throw conflict("退货来源不完整，不能补发");
+        }
         var changed=new TreeSet<UUID>();
         for (var r:rows) {
             var delta=reverse?q(r,"credit").negate():q(r,"credit");

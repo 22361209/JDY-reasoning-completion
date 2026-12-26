@@ -270,7 +270,7 @@ public class SalesOutAppService {
 	        }
 	        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
 	        var lines = postingLines(billNo);
-        fulfillment.ship(billNo, false, false);
+        fulfillment.ship(billNo, false, false, lines);
         var direct=jdbcTemplate.queryForObject("""
             SELECT coalesce(sum(urgent_direct_qty),0) FROM sales_out_line WHERE bill_id=?::uuid
             """,BigDecimal.class,row.get("id"));
@@ -331,10 +331,10 @@ public class SalesOutAppService {
 	        if (isRedBill(row)) {
 	            return reverseRedBill(row, billNo);
 	        }
-        fulfillment.ship(billNo, true, false);
-	        var lines = postingLines(billNo);
+        var lines = postingLines(billNo);
+        fulfillment.ship(billNo, true, false, lines);
         for (var line : lines) {
-            inventoryPostingService.reverseShipReserved(InventoryPostingCommand.document(
+            postCorrection(line, InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
                 String.valueOf(line.get("warehouseCode")),
                 (BigDecimal) line.get("qty"),
@@ -462,11 +462,11 @@ public class SalesOutAppService {
 	    private Map<String, Object> auditRedBill(Map<String, Object> row, String billNo) {
 	        validateRedSourceStillAudited(row.get("redSourceBillId"));
 	        validateRedLinesMatchSource(billNo, row.get("redSourceBillId"));
-	        fulfillment.ship(billNo, true, true);
-            var lines = postingLines(billNo);
+        var lines = postingLines(billNo);
+        fulfillment.ship(billNo, true, true, lines);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "销售出库红字单分录数量必须为负数");
-	            inventoryPostingService.reverseShipReserved(InventoryPostingCommand.document(
+	            postCorrection(line, InventoryPostingCommand.document(
 	                String.valueOf(line.get("productCode")),
 	                String.valueOf(line.get("warehouseCode")),
 	                qty,
@@ -499,14 +499,14 @@ public class SalesOutAppService {
 	    }
 
 	    private Map<String, Object> reverseRedBill(Map<String, Object> row, String billNo) {
-	        fulfillment.ship(billNo, false, true);
-            var lines = postingLines(billNo);
+        var lines = postingLines(billNo);
+        fulfillment.ship(billNo, false, true, lines);
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "销售出库红字单分录数量必须为负数");
-	            inventoryPostingService.shipReserved(InventoryPostingCommand.document(
+	            postCorrection(line, InventoryPostingCommand.document(
 	                String.valueOf(line.get("productCode")),
 	                String.valueOf(line.get("warehouseCode")),
-	                qty,
+	                Boolean.TRUE.equals(line.get("legacy_direct")) ? qty.negate() : qty,
 	                "SALES_OUT_RED_REVERSE",
 	                "SALES_OUT",
 	                line.get("sourceBillId"),
@@ -583,9 +583,16 @@ public class SalesOutAppService {
         }
     }
 
+    private void postCorrection(Map<String,Object> line,InventoryPostingCommand command) {
+        if (Boolean.TRUE.equals(line.get("legacy_direct"))) inventoryPostingService.post(command);
+        else if (command.postingAction()==PostingAction.RED_REVERSE) inventoryPostingService.shipReserved(command);
+        else inventoryPostingService.reverseShipReserved(command);
+    }
+
     private List<Map<String, Object>> postingLines(String billNo) {
         return jdbcTemplate.queryForList("""
-            SELECT so.id::text AS "sourceBillId", d.source_order_id::text AS "sourceOrderId",
+            SELECT so.id::text AS "sourceBillId", COALESCE(d.source_order_id,o.id)::text AS "sourceOrderId",
+                   so.source_order_id AS "headerOrderId",l.legacy_direct,l.product_id,l.warehouse_id,
                    l.id::text AS "sourceBillLineId",
                    so.bill_date AS "sourceBillDate",
                    l.line_no AS "lineNo",
@@ -604,7 +611,8 @@ public class SalesOutAppService {
             FROM sales_out_line l
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
-            JOIN delivery_notice_line d ON d.id=l.source_notice_line_id AND d.bill_id=l.source_notice_id
+            LEFT JOIN delivery_notice_line d ON d.id=l.source_notice_line_id AND d.bill_id=l.source_notice_id
+            LEFT JOIN sales_order o ON l.legacy_direct AND o.bill_no=l.source_order_no
             JOIN sales_out so ON so.id = l.bill_id
             WHERE so.bill_no = ?
             ORDER BY l.line_no
