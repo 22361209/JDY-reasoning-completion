@@ -82,7 +82,7 @@
     @freeze-document="document.openLifecycleAction('freeze')"
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
     @source-select="openSourceSelector"
-    @push-down="emit('pushDownSalesOut', { billNo: document.form.billNo })"
+    @push-down="canPushDownSalesOut && emit('pushDownSalesOut', { billNo: document.form.billNo })"
     @delete-document="document.deleteCurrent"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
@@ -123,8 +123,8 @@
           <button v-if="canPack" type="button" @click="openPacking()">全部按数包齐</button>
         </template>
         <template #default="{ line }">
-          <button v-if="canPack && Number(line.pickingQty) > 0" type="button" @click="openPacking(line)">分批打包</button>
-          <button v-if="!locked && line.lineNo && (line.lineClosed ? line.shortCloseMode === 'MANUAL' : Number(line.remainingQty) > 0)
+          <button v-if="canPack && scaled(line.pickingQty, 4) > 0n" type="button" @click="openPacking(line)">分批打包</button>
+          <button v-if="!locked && line.lineNo && (line.lineClosed ? scaled(line.manualReleasedQty, 4) > 0n : scaled(line.remainingQty, 4) > 0n)
             && document.lifecycleActionAllowed(line.lineClosed ? 'unclose' : 'close', line.lineNo)"
             type="button" @click="document.openLifecycleAction(line.lineClosed ? 'unclose' : 'close', line.lineNo)">
             {{ line.lineClosed ? '反关闭' : '关闭余量' }}
@@ -136,7 +136,7 @@
     </template>
   </DocumentForm>
   <PackingReportDialog :open="!!packing" :notice-line-id="packing?.noticeLineId" :picking="packing?.picking ?? '0'"
-    :recipients="recipients" :busy="sending" @close="packing = undefined" @confirm="sendPacking" />
+    :recipients="recipients" :busy="sending" :failure="packingError" @close="closePacking" @confirm="sendPacking" />
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="delivery-notice"
@@ -164,13 +164,13 @@
 
 <script setup lang="ts">
 import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
-import { ref, watch } from "vue";
+import { ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { clientUuid } from "../../../services/clientUuid";
 import { packingRecipients, reportPacking } from "../../../services/documentApi";
 import PackingReportDialog from "../lean3doc-core/PackingReportDialog.vue";
 import { packingRequests, type PackInput, type Recipient } from "../lean3doc-core/lean3docModel";
-import { unitText } from "../../../app/tradeMath";
+import { unitText, scaled } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed } from "vue";
@@ -213,7 +213,9 @@ const document = useDeliveryNoticeDocument({
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
 
-const showPushDownSalesOut = computed(() => document.form.status === "AUDITED" && document.form.lines.some((line) => Number(line.remainingQty ?? line.qty ?? 0) > 0));
+const showPushDownSalesOut = computed(() => document.form.status === "AUDITED" && document.form.closeStatus !== "CLOSED"
+  && document.form.frozenStatus !== "FROZEN" && document.form.lines.some(line =>
+    !line.lineClosed && line.lineFrozenStatus !== "FROZEN" && scaled(line.remainingQty, 4) > 0n));
 const canPushDownSalesOut = computed(() => document.form.fxStatus !== "LEGACY_UNKNOWN" && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
@@ -260,6 +262,7 @@ const dialogBindings = computed(() => ({
   zeroReasonOptions: document.zeroReasonOptions,
   downstreamTrace: document.downstreamTrace.value,
   pendingRiskyDocumentAction: document.pendingRiskyDocumentAction.value,
+  busy: document.stockCountBusy.value,
   pendingLifecycleAction: document.pendingLifecycleAction.value,
   pendingLifecycleLineNo: document.pendingLifecycleLineNo.value,
   pendingDeleteDocument: document.pendingDeleteDocument.value,
@@ -484,34 +487,52 @@ const recipients = ref<Recipient[]>([]);
 const packing = ref<{ noticeLineId?: string; picking: string }>();
 const sending = ref(false);
 const canPack = computed(() => !props.locked && !props.dirty && document.canClose.value
-  && !!document.form.version && Number(document.form.pickingQty) > 0);
+  && !!document.form.version && scaled(document.form.pickingQty, 4) > 0n);
 const packingScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value,
   document.form.billNo, document.form.version, props.locked, document.canRead.value]));
-let makeRequest = packingRequests(clientUuid);
-watch(packingScope, () => {
-  packing.value = undefined;
+const makeRequest = packingRequests(clientUuid, document.packingAttempts);
+const packingError = ref("");
+let opening = 0;
+let recipientRead: AbortController | undefined;
+function closePacking() {
+  ++opening;
+  recipientRead?.abort();
+  recipientRead = undefined;
   recipients.value = [];
-  makeRequest = packingRequests(clientUuid);
-}, { flush: "sync" });
+  packing.value = undefined;
+  packingError.value = "";
+  sending.value = false;
+}
+watch(packingScope, closePacking, { flush: "sync" });
+onBeforeUnmount(closePacking);
 
 async function openPacking(line?: OrderLineForm) {
-  if (!canPack.value || (line && !line.noticeLineId)) return;
-  const scope = packingScope.value;
+  if (!canPack.value || sending.value || (line && !line.noticeLineId)) return;
+  closePacking();
+  const sequence = opening;
+  recipientRead = new AbortController();
   packing.value = { noticeLineId: line?.noticeLineId, picking: String(line?.pickingQty ?? document.form.pickingQty) };
-  const people = await packingRecipients(session.accountSetId.value);
-  if (scope === packingScope.value && canPack.value) recipients.value = people;
+  const people = await packingRecipients(session.accountSetId.value, recipientRead.signal);
+  if (sequence === opening) recipients.value = people;
 }
 
 async function sendPacking(input: PackInput) {
   const { billNo, version } = document.form;
   if (!version || !packing.value || !canPack.value || sending.value || input.noticeLineId !== packing.value.noticeLineId) return;
-  const request = makeRequest(packingScope.value, billNo, version, input);
+  const sequence = opening;
+  const account = session.accountSetId.value;
+  const request = makeRequest(session.masterDataSessionKey.value + "/" + account, billNo, version, input);
+  packingError.value = "";
   sending.value = true;
   try {
-    await document.submitPacking(() => reportPacking(billNo, request, session.accountSetId.value));
+    const ok = await document.submitPacking(() => reportPacking(billNo, request, account));
+    if (sequence !== opening) return;
+    if (ok) closePacking();
+    else packingError.value = document.message.value || "回报未完成，请重试。";
+  } catch {
+    if (sequence === opening) packingError.value = "未收到回执，请原样重试。";
   } finally {
-    sending.value = false;
-    packing.value = undefined;
+    if (sequence === opening) sending.value = false;
   }
 }
 </script>

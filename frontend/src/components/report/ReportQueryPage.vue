@@ -195,7 +195,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { modalLayer } from "../../modules/workspace/overlayStack";
+import { scaled } from "../../app/tradeMath";
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../table/TableCore.vue";
 import { hasDocumentPermission } from "../../app/documentPermissions";
 import { useSessionStore } from "../../stores/session";
@@ -267,37 +269,59 @@ const canNotify = computed(() => tracking.value && hasDocumentPermission(session
 const canPlan = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "productionPlan", "create"));
 const canClose = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "salesOrder", "audit"));
 const trackingClass = (row: ReportRow) => tracking.value && Number(row.overdue) === 1 ? "overdue" : "";
-const canSchedule = (row: ReportRow) => !!row.sourceOrderLineId && !row.lineClosed && Number(row.backlogQty) > 0;
-const closable = (row: ReportRow) => canSchedule(row) && Number(row.pickingQty) === 0 && Number(row.packedQty) === 0;
+const canSchedule = (row: ReportRow) => !!row.sourceOrderLineId && !row.lineClosed && scaled(String(row.backlogQty), 4) > 0n;
+const closable = (row: ReportRow) => canSchedule(row) && scaled(String(row.pickingQty), 4) === 0n && scaled(String(row.packedQty), 4) === 0n;
 const closing = ref<ReportRow>();
 const closeDialog = ref<HTMLDialogElement>();
 const posting = ref(false);
 const reason = ref("");
 const closeError = ref("");
+let release: (() => void) | undefined;
+let closeRequest: AbortController | undefined;
+let sequence = 0;
 function openClose(row: ReportRow) {
-  if (!canClose.value || !closable(row) || !trustedSource(row)) return;
+  const el = closeDialog.value;
+  if (!el || el.open || !canClose.value || !closable(row) || !trustedSource(row)) return;
   closing.value = row;
   reason.value = closeError.value = "";
-  closeDialog.value?.showModal();
+  release = modalLayer(el, cancelClose);
+  el.showModal();
 }
 function cancelClose() {
-  if (posting.value) return;
+  if (!posting.value) resetClose();
+}
+function resetClose() {
+  ++sequence;
+  closeRequest?.abort();
+  closeRequest = undefined;
+  posting.value = false;
   closeDialog.value?.close();
+  release?.();
+  release = undefined;
   closing.value = undefined;
 }
-watch([canClose, () => props.accountSetKey], () => {
-  closeDialog.value?.close();
-  closing.value = undefined;
-}, { flush: "sync" });
+watch([canClose, () => props.accountSetKey, session.accountSetId, session.masterDataSessionKey], resetClose, { flush: "sync" });
+onBeforeUnmount(resetClose);
 async function confirmClose() {
   const row = closing.value;
   if (!row || posting.value || !reason.value || !canClose.value || !closable(row) || !trustedSource(row)) return;
+  const request = ++sequence;
+  closeRequest = new AbortController();
   posting.value = true;
-  const result = await lifecycleLine("salesOrder", String(row.sourceBillNo), Number(row.lineNo), "close",
-    reason.value, { expectedVersion: String(row.version) });
-  posting.value = false;
-  if (row !== closing.value || !canClose.value) return;
-  if (!result.ok) { closeError.value = result.message; return; }
+  try {
+    const result = await lifecycleLine("salesOrder", String(row.sourceBillNo), Number(row.lineNo), "close",
+      reason.value, { expectedVersion: String(row.version) }, closeRequest.signal, session.accountSetId.value);
+    if (request !== sequence || row !== closing.value || !canClose.value) return;
+    if (!result.ok) { closeError.value = result.message; return; }
+  } catch {
+    if (request === sequence) closeError.value = "未收到关闭回执，请刷新后核对。";
+    return;
+  } finally {
+    if (request === sequence) {
+      posting.value = false;
+      closeRequest = undefined;
+    }
+  }
   cancelClose();
   await refresh();
 }
@@ -501,7 +525,7 @@ function filterSummaryValue(parameter: string, value: ReportScalar) {
 :deep(tr.overdue td:first-child) { box-shadow: inset 3px 0 #cf6013; }
 .tracking-links { display: flex; justify-content: space-evenly; gap: 5px; }
 .tracking-links button { border: none; background: none; color: #095eaf; font-size: 12px; cursor: pointer; padding: 0; }
-.tracking-links button:disabled { color: #8090a1; cursor: default; }
+.tracking-links button:disabled { color: #576778; opacity: 1; cursor: default; }
 .tracking-close { margin: auto; width: 420px; padding: 20px; border: 0; border-radius: 8px; }
 .tracking-close input { width: 100%; margin: 8px 0; }
 </style>

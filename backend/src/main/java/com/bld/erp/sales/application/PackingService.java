@@ -5,7 +5,11 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 import com.bld.erp.inventory.application.NoticeReservation;
 import com.bld.erp.shared.application.DocumentLockService;
-import com.bld.erp.shared.application.PurchaseWriteCoordinator;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.bld.erp.system.security.CurrentSessionService;
 import com.bld.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,7 +24,10 @@ public class PackingService {
     private final DocumentLockService locks;
     private final ObjectMapper json;
 
-    public PackingService(TenantJdbc db, CurrentSessionService user, DocumentLockService locks,ObjectMapper json) {
+    private final TransactionTemplate transaction;
+
+    public PackingService(@Qualifier("tenantTransactionManager") PlatformTransactionManager manager, TenantJdbc db, CurrentSessionService user, DocumentLockService locks,ObjectMapper json) {
+        this.transaction=new TransactionTemplate(manager);
         this.db=db;
         this.user=user;
         this.locks=locks;
@@ -38,7 +45,7 @@ public class PackingService {
 
     public enum ShortPack { SHORT_RELEASE_TO_ORDER, KEEP_PICKING }
     public record Request(UUID requestId,Long expectedVersion,UUID noticeLineId,boolean packAll,
-                          BigDecimal packedQty,int cartonCount,String shippingMark,ShortPack shortResolution,UUID remindUserId) {}
+                          @JsonDeserialize(using=DecimalLiteral.class) BigDecimal packedQty,int cartonCount,String shippingMark,ShortPack shortResolution,UUID remindUserId) {}
 
     // Shared by the notice list and its detail/receipt. Keep one aggregate per document.
     public static final String PROGRESS_SQL = """
@@ -60,14 +67,21 @@ public class PackingService {
             """.formatted(PROGRESS_SQL),no);
     }
 
-    @TenantTransactional
     public Map<String,Object> report(String no,Request request) {
-        PurchaseWriteCoordinator.enter(db);
         if (request.requestId()==null || request.expectedVersion()==null || request.cartonCount()<=0
             || request.shippingMark()!=null && request.shippingMark().length()>500
             || request.packAll() && (request.noticeLineId()!=null || request.packedQty()!=null)
             || !request.packAll() && (request.noticeLineId()==null || request.packedQty()==null)) throw conflict("请核对打包请求、版本、箱数和唛头");
         var actor=UUID.fromString(user.currentUserId());
+        if (!request.packAll()) exactQuantity(request.packedQty());
+        locks.assertWritable("deliveryNotice",no);
+        var allowed=request.remindUserId()==null || recipients().stream().anyMatch(r -> request.remindUserId().equals(r.id()));
+        return transaction.execute(status -> post(no,request,actor,allowed));
+    }
+
+    private Map<String,Object> post(String no,Request request,UUID actor,boolean allowed) {
+        var service=new SalesFulfillment(db);
+        service.enter();
         var payload=json.valueToTree(request).toString();
         var existing=db.queryForList("""
             SELECT r.result::text FROM sales_packing_report r JOIN delivery_notice n ON n.id=r.bill_id
@@ -79,8 +93,6 @@ public class PackingService {
         }
         if (!db.queryForList("SELECT 1 FROM sales_packing_report WHERE request_id=?",request.requestId()).isEmpty())
             throw conflict("打包请求键已使用");
-        locks.assertWritable("deliveryNotice",no);
-        var service=new SalesFulfillment(db);
         var rows=service.noticeRows(no);
         var first=rows.getFirst();
         if (!request.expectedVersion().equals(first.get("notice_version"))) throw conflict("发货通知已变化，请刷新");
@@ -121,7 +133,7 @@ public class PackingService {
         if ((shortPack || "已包齐·可约物流".equals(result.get("packingStatus"))) && first.get("created_by")!=null)
             recipients.add(id(first,"created_by"));
         if (request.remindUserId()!=null) {
-            if (recipients().stream().noneMatch(r -> request.remindUserId().equals(r.id())))
+            if (!allowed)
                 throw conflict("提醒接收人无本账套发货通知权限");
             recipients.add(request.remindUserId());
         }

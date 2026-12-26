@@ -169,7 +169,7 @@ import { watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { bucket, canReadHistory, historyPrices } from "../../../app/historyPrice";
 import { priceDifference } from "../lean3doc-core/lean3docModel";
-import { unitText } from "../../../app/tradeMath";
+import { unitText, scaled } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed, ref } from "vue";
@@ -227,7 +227,7 @@ const showPushDownSalesOut = computed(() => (
   document.form.status === "AUDITED" &&
   document.form.closeStatus !== "CLOSED" &&
   document.form.frozenStatus !== "FROZEN" &&
-  document.form.lines.some((line) => Number(line.availableNoticeQty ?? line.remainingQty ?? line.qty ?? 0) > 0 && line.lineFrozenStatus !== "FROZEN")
+  document.form.lines.some((line) => scaled(line.availableNoticeQty ?? line.remainingQty ?? line.qty, 4) > 0n && line.lineFrozenStatus !== "FROZEN")
 ));
 const canPushDownSalesOut = computed(() => document.form.fxStatus !== "LEGACY_UNKNOWN" && !document.stockCountBusy.value && showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
@@ -274,6 +274,7 @@ const dialogBindings = computed(() => ({
   zeroReasonOptions: document.zeroReasonOptions,
   downstreamTrace: document.downstreamTrace.value,
   pendingRiskyDocumentAction: document.pendingRiskyDocumentAction.value,
+  busy: document.stockCountBusy.value,
   pendingLifecycleAction: document.pendingLifecycleAction.value,
   pendingLifecycleLineNo: document.pendingLifecycleLineNo.value,
   pendingDeleteDocument: document.pendingDeleteDocument.value,

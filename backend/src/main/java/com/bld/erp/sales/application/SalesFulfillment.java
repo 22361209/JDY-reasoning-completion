@@ -47,6 +47,7 @@ public final class SalesFulfillment {
         JOIN sales_order_line l ON l.order_id=o.id AND l.id=d.source_order_line_id AND l.line_no=d.source_line_no
         WHERE o.status='AUDITED' AND o.customer_id=n.customer_id AND o.currency=n.currency
           AND o.exchange_rate=n.exchange_rate AND l.product_id=d.product_id AND NOT l.line_closed
+          AND (l.warehouse_id IS NULL OR l.warehouse_id=d.warehouse_id)
           AND o.fx_status='KNOWN' AND n.fx_status='KNOWN' AND l.fx_status='KNOWN' AND d.fx_status='KNOWN'
           AND l.original_unit_price IS NOT NULL AND l.tax_rate IS NOT NULL
           AND l.line_close_status='OPEN' AND l.line_frozen_status='NORMAL' AND o.frozen_status='NORMAL'
@@ -129,14 +130,17 @@ public final class SalesFulfillment {
         }
     }
 
-    void lockBalances(List<Map<String,Object>> rows) {
-        // Opening-stock edits take this lock before any balance. Formal activation
-        // remains in InventoryPostingService and rolls back with the document.
+    // Same order as production: fitment, runtime, document graph, stock.
+    void enter() {
+        PurchaseWriteCoordinator.enter(db);
         var account=TenantContext.requireTenant().accountSetId();
         if (db.queryForList("SELECT 1 FROM tenant_runtime_state WHERE account_set_id=?::uuid FOR UPDATE",account).size()!=1)
             throw conflict("当前账套库存状态不存在");
+    }
+
+    void lockBalances(List<Map<String,Object>> rows) {
         var buckets=rows.stream().map(r->new Bucket(id(r,"product_id"),id(r,"warehouse_id"))).distinct()
-            .sorted(Comparator.comparing(Bucket::productId).thenComparing(Bucket::warehouseId)).toList();
+            .sorted(Comparator.comparing((Bucket b)->b.productId().toString()).thenComparing(b->b.warehouseId().toString())).toList();
         for (var bucket:buckets) {
             var locked=db.queryForList("""
                 SELECT b.qty_reserved,b.qty_on_hand-b.qty_available AS allocated,
@@ -210,7 +214,7 @@ public final class SalesFulfillment {
             var orders=db.queryForList("""
                 SELECT o.id source_order_id,l.id source_order_line_id,l.product_id ordered_product,
                   l.qty ordered,l.shipped_qty,l.reship_qty,l.closed_short_qty,s.qty actual,
-                  s.released_picking,s.released_packed,
+                  s.released_picking,s.released_packed,0::numeric AS manual_released_qty,
                   (SELECT coalesce(sum(x.picking_qty+x.packed_qty),0) FROM delivery_notice_line x
                    WHERE x.source_order_line_id=l.id) reserved
                 FROM sales_out h JOIN sales_out_line s ON h.id=s.bill_id
@@ -283,7 +287,7 @@ public final class SalesFulfillment {
         var totals=new HashMap<UUID,Needed>();
         var sources=new HashMap<UUID,Map<String,Object>>();
         for (var row:rows) {
-            if ("MANUAL".equals(row.get("short_close_mode"))) throw conflict("已关闭通知，不能撤销出库");
+            if (q(row,"manual_released_qty").signum()>0) throw conflict("已关闭通知，不能撤销出库");
             var source=id(row,"source_order_line_id");
             sources.putIfAbsent(source,row);
             totals.merge(source,new Needed(q(row,"actual").abs(),
@@ -311,6 +315,7 @@ public final class SalesFulfillment {
 
     public void close(String table,String no,Integer lineNo,boolean close) {
         if (!Set.of("sales_order","delivery_notice").contains(table)) return;
+        enter();
         if (table.equals("sales_order")) {
             // Production plan writers lock the order header first too. Read allocations in a
             // subsequent statement so a concurrent commit is visible after a lock wait.
@@ -332,7 +337,6 @@ public final class SalesFulfillment {
                     """,close,close?qty:ZERO,close?"CLOSED":"OPEN",r.get("id"));
             }
         } else {
-            PurchaseWriteCoordinator.enter(db);
             var rows=db.queryForList("""
                 SELECT d.* FROM delivery_notice_line d JOIN delivery_notice n ON n.id=d.bill_id
                 WHERE n.bill_no=? AND (?::int IS NULL OR d.line_no=?) ORDER BY d.product_id,d.warehouse_id,d.id FOR UPDATE OF d,n
@@ -351,9 +355,9 @@ public final class SalesFulfillment {
                 if (qty.signum()>0) {
                     NoticeReservation.adjust(db,id(r,"id"),qty.negate());
                     db.update("""
-                        UPDATE delivery_notice_line SET line_closed=true,short_close_mode='MANUAL',
+                        UPDATE delivery_notice_line SET line_closed=true,manual_released_qty=?,
                           released_qty=released_qty+?,picking_qty=0,packed_qty=0 WHERE id=?
-                        """,qty,r.get("id"));
+                        """,qty,qty,r.get("id"));
                 }
             }
         }
@@ -363,26 +367,25 @@ public final class SalesFulfillment {
         // Manual release invalidates packing. A new reservation always starts at picking.
         var rows=db.queryForList(SOURCE+"""
             AND n.bill_no=? AND n.status='AUDITED' AND o.close_status='OPEN'
-            AND (?::int IS NULL OR d.line_no=?) AND d.short_close_mode='MANUAL' AND d.line_closed
-            AND NOT EXISTS (SELECT FROM sales_packing_report r WHERE r.bill_id=n.id
-                AND r.payload->>'noticeLineId'=d.id::text AND r.payload->>'shortResolution'='SHORT_RELEASE_TO_ORDER')
+            AND (?::int IS NULL OR d.line_no=?) AND d.manual_released_qty>0 AND d.line_closed
             """+LOCK,no,lineNo,lineNo);
         // V15 could close a fully shipped header without a release record.
         if (lineNo==null && !closed.isEmpty() && closed.stream().allMatch(r->
                 r.get("short_close_mode")==null && q(r,"released_qty").signum()==0
                 && q(r,"picking_qty").signum()==0 && q(r,"packed_qty").signum()==0)) return;
-        if (rows.isEmpty() || rows.size()!=closed.stream().filter(r->"MANUAL".equals(r.get("short_close_mode"))).count())
-            throw conflict("只能重新预占来源仍有效、未短包释放的手动关余行");
+        if (rows.isEmpty() || rows.size()!=closed.stream().filter(r->q(r,"manual_released_qty").signum()>0).count())
+            throw conflict("只能重新预占来源仍有效的手动关余行");
         lockBalances(rows);
         var needed=new HashMap<Source,BigDecimal>();
         for (var row:rows) {
-            var qty=q(row,"released_qty");
+            var qty=q(row,"manual_released_qty");
             var free=q(row,"ordered").add(q(row,"reship_qty")).subtract(q(row,"shipped_qty")).subtract(q(row,"reserved"));
             if (qty.signum()<=0 || needed.merge(origin(row),qty,BigDecimal::add).compareTo(free)>0)
                 throw conflict("订单余量已使用，不能恢复预占");
             NoticeReservation.adjust(db,id(row,"id"),qty);
             db.update("""
-                UPDATE delivery_notice_line SET picking_qty=released_qty,released_qty=0,short_close_mode=NULL,
+                UPDATE delivery_notice_line SET picking_qty=manual_released_qty,
+                  released_qty=released_qty-manual_released_qty,manual_released_qty=0,
                   line_closed=false,line_close_status='OPEN',line_close_reason=NULL,carton_count=0,shipping_mark=NULL WHERE id=?
                 """,row.get("id"));
         }
@@ -390,7 +393,7 @@ public final class SalesFulfillment {
 
     Set<UUID> reship(Object bill,boolean reverse) {
         var rows=db.queryForList("""
-            SELECT r.qty AS credit,l.*,o.close_mode,o.frozen_status,
+            SELECT r.qty AS credit,l.*,o.close_status,o.close_mode,o.frozen_status,
               (SELECT coalesce(sum(picking_qty+packed_qty),0) FROM delivery_notice_line WHERE source_order_line_id=l.id) reserved
             FROM sales_return_line r JOIN sales_out_line s ON s.id=r.source_out_line_id AND r.product_id=s.product_id
             JOIN delivery_notice_line d ON d.id=s.source_notice_line_id AND d.bill_id=s.source_notice_id
@@ -403,7 +406,7 @@ public final class SalesFulfillment {
                 Integer.class,bill);
         if (rows.size()!=expected) {
             rows.addAll(db.queryForList("""
-                SELECT r.qty AS credit,l.*,o.close_mode,o.frozen_status,
+                SELECT r.qty AS credit,l.*,o.close_status,o.close_mode,o.frozen_status,
                   (SELECT coalesce(sum(picking_qty+packed_qty),0) FROM delivery_notice_line WHERE source_order_line_id=l.id) reserved
                 FROM sales_return_line r JOIN sales_out_line s ON s.id=r.source_out_line_id AND r.product_id=s.product_id
                 JOIN sales_out h ON h.id=s.bill_id AND h.status='AUDITED'
@@ -418,7 +421,7 @@ public final class SalesFulfillment {
         var changed=new TreeSet<UUID>();
         for (var r:rows) {
             var delta=reverse?q(r,"credit").negate():q(r,"credit");
-            if ("MANUAL".equals(r.get("close_mode")) || !"NORMAL".equals(r.get("frozen_status"))
+            if (("CLOSED".equals(r.get("close_status")) && !"AUTO".equals(r.get("close_mode"))) || !"NORMAL".equals(r.get("frozen_status"))
                 || db.update("""
                 UPDATE sales_order_line SET reship_qty=reship_qty+? WHERE id=? AND NOT line_closed
                  AND line_close_status='OPEN' AND line_frozen_status='NORMAL' AND reship_qty+?>=0

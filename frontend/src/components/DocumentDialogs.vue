@@ -111,7 +111,7 @@
       </div>
       <label class="dialog-field">
         原因
-        <textarea :value="lifecycleReason" maxlength="1000" data-testid="lifecycle-reason" @input="emit('updateLifecycleReason', ($event.target as HTMLTextAreaElement).value)" />
+        <textarea :value="lifecycleReason" maxlength="1000" data-testid="lifecycle-reason" :disabled="busy" @input="emit('updateLifecycleReason', ($event.target as HTMLTextAreaElement).value)" />
       </label>
       <template v-if="pendingLifecycleAction === 'void'">
         <label class="dialog-field">
@@ -125,8 +125,8 @@
       </template>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
-        <button type="button" data-testid="lifecycle-action-cancel" @click="emit('cancelLifecycleAction')">取消</button>
-        <button :class="pendingLifecycleAction === 'void' ? 'danger-action' : 'primary-action'" type="button" data-testid="lifecycle-action-confirm" :disabled="!hasReason(lifecycleReason)" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</button>
+        <button type="button" data-testid="lifecycle-action-cancel" :disabled="busy" @click="emit('cancelLifecycleAction')">取消</button>
+        <button :class="pendingLifecycleAction === 'void' ? 'danger-action' : 'primary-action'" type="button" data-testid="lifecycle-action-confirm" :disabled="busy || !hasReason(lifecycleReason)" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</button>
       </div>
     </div>
   </div>
@@ -190,6 +190,7 @@ import type { DownstreamTraceState, EntryPasteConflict, LifecycleDocumentAction,
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 
 const props = defineProps<{
+  busy?: boolean;
   pendingZeroEntrySave: PendingZeroEntrySave | null;
   zeroReasonOptions: string[];
   downstreamTrace: DownstreamTraceState | null;
@@ -227,7 +228,18 @@ const props = defineProps<{
 const lifecycleDialog = ref<HTMLElement>();
 watch(lifecycleDialog, (element, _, cleanup) => {
   if (!element) return;
-  cleanup(modalLayer(element, () => emit("cancelLifecycleAction")));
+  const background: HTMLElement[] = [];
+  for (let node: HTMLElement | null = element; node?.parentElement; node = node.parentElement) {
+    for (const sibling of node.parentElement.children) {
+      if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) background.push(sibling);
+    }
+  }
+  const release = modalLayer(element, () => { if (!props.busy) emit("cancelLifecycleAction"); });
+  background.forEach(item => { item.inert = true; });
+  cleanup(() => {
+    background.forEach(item => { item.inert = false; });
+    release();
+  });
   element.querySelector("textarea")?.focus();
 }, { flush: "post" });
 

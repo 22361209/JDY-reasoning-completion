@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '99e15b9fee78feecf0f61ddee722cc30e5e75d318538fe186aa052f32358c9f1',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): 'ab3bfa50ebb2f82c723660e821b14811f72db72477ff4aa71cf32e662a44cfcc',
+    ('tenant', 'catalog'): '70d56b9020219c319954d4594e2b9dfcd2a15f8994e935a2042bb2d50f92e830',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',

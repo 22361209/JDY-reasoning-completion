@@ -201,9 +201,13 @@ public class SalesReportQuerySpec {
             SELECT plan.source_sales_order_line_id AS line_id,
                    SUM(GREATEST(task.qty-task.completed_qty-COALESCE(scrap.qty,0),0)) AS outstanding
             FROM production_task task
-            JOIN production_plan_line plan ON plan.id=task.plan_line_id
+            JOIN production_plan_line plan ON plan.id=task.plan_line_id AND plan.plan_id=task.plan_id
+              AND plan.product_id=task.product_id AND plan.product_unit_snapshot=task.product_unit_snapshot
+            JOIN production_plan p ON p.id=plan.plan_id AND p.status='AUDITED'
+            JOIN sales_order_line ordered ON ordered.id=plan.source_sales_order_line_id
+              AND ordered.product_id=plan.product_id AND ordered.product_unit_snapshot=plan.product_unit_snapshot
             LEFT JOIN final_scrap scrap ON scrap.task_id=task.id
-            WHERE task.status='AUDITED' AND task.source_kind='PLAN_ROOT'
+            WHERE task.status='AUDITED' AND task.parent_task_id IS NULL AND task.source_kind IN ('PLAN_ROOT','SCRAP_REPLENISH')
               AND task.close_status='OPEN' AND task.frozen_status='NORMAL'
               AND plan.source_sales_order_line_id IS NOT NULL
             GROUP BY plan.source_sales_order_line_id

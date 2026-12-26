@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
-import { sumExact } from "../../../app/tradeMath";
+import { scaled, sumExact } from "../../../app/tradeMath";
 
 defineProps<{ form: OrderForm }>();
 defineSlots<{ default(props: { line: OrderLineForm; index: number }): unknown; header?(): unknown }>();
-const reserved = (line: OrderLineForm) => sumExact([String(line.remainingQty ?? 0), "-" + (line.availableNoticeQty ?? 0)], 4);
+const reserved = (line: OrderLineForm) => scaled(line.remainingQty, 4) === scaled(line.availableNoticeQty, 4)
+  ? "0" : sumExact([line.remainingQty, "-" + (line.availableNoticeQty ?? 0)], 4);
 </script>
 
 <template>
@@ -41,6 +42,6 @@ const reserved = (line: OrderLineForm) => sumExact([String(line.remainingQty ?? 
 .fact + .fact { border-top: 1px solid #d5e5f5; }
 .fact b, .summary :deep(b) { color: #095eaf; }
 .fulfillment :deep(button) { color: #095eaf; padding: 4px 10px; background: white; border: 1px solid #bbd4f1; border-radius: 4px; cursor: pointer; }
-.fulfillment :deep(button:disabled) { color: #76889a; cursor: default; }
+.fulfillment :deep(button:disabled) { color: #576778; opacity: 1; cursor: default; }
 .fulfillment :deep(label) { display: flex; align-items: center; gap: 6px; }
 </style>

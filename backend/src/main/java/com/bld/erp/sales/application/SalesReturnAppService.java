@@ -154,6 +154,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesReturnDraftRequest request) {
+        fulfillment.enter();
         var previous = snapshots.before(KIND, request);
         if (request == null) {
             throw badRequest("请求不能为空");
@@ -171,6 +172,7 @@ public class SalesReturnAppService {
     @TenantTransactional
     public Map<String, Object> audit(String rawBillNo) {
         var billNo = rawBillNo.trim();
+        fulfillment.enter();
         snapshots.known(KIND, billNo);
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
@@ -183,6 +185,7 @@ public class SalesReturnAppService {
 
         snapshots.checkRefund(KIND, normalizedBillNo);
         var lines = lockAndValidateStoredSources(header);
+        lockReturnBalances(header.get("id"));
         fulfillment.reship(header.get("id"), false)
             .forEach(id->conversion.refreshSourceStatus(SalesOutAppService.SALES_ORDER_OUT_SPEC,id.toString()));
         for (var line : lines) {
@@ -224,6 +227,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        fulfillment.enter();
         snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
@@ -232,6 +236,7 @@ public class SalesReturnAppService {
         }
 
         var lines = lockAndValidateStoredSources(header);
+        lockReturnBalances(header.get("id"));
         fulfillment.reship(header.get("id"), true)
             .forEach(id->conversion.refreshSourceStatus(SalesOutAppService.SALES_ORDER_OUT_SPEC,id.toString()));
         for (var line : lines) {
@@ -273,6 +278,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> deleteDraft(String billNo) {
+        fulfillment.enter();
         snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
@@ -318,6 +324,7 @@ public class SalesReturnAppService {
 
     @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        fulfillment.enter();
         snapshots.lock();
         return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request);
     }
@@ -462,6 +469,15 @@ public class SalesReturnAppService {
         }
         sourceIdentity(sources);
         return sources;
+    }
+
+    private void lockReturnBalances(Object billId) {
+        jdbcTemplate.queryForList("""
+            SELECT b.id FROM inv_stock_balance b
+            WHERE EXISTS (SELECT FROM sales_return_line l WHERE l.bill_id=?::uuid
+              AND (l.product_id,l.warehouse_id)=(b.product_id,b.warehouse_id))
+            ORDER BY b.product_id,b.warehouse_id FOR UPDATE OF b
+            """,billId);
     }
 
     private List<Map<String, Object>> lockAndValidateStoredSources(Map<String, Object> header) {

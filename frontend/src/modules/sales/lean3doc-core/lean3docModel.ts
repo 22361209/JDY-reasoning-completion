@@ -61,15 +61,17 @@ export interface DispatchPreview {
 export function shortShipView(input: DispatchPreview, fork?: ShortShipFork) {
   const { picking, packed, actual, urgent } = input;
   if (![picking, packed, actual].every(validQuantity)) {
-    return { valid: false, required: false, canHold: false, remaining: "", canConfirm: false };
+    return { quantityValid: false, needsUrgent: false, hasPicking: false, valid: false, required: false, canHold: false, remaining: "", canConfirm: false };
   }
   const [toPick, ready, shipped] = [picking, packed, actual].map(units);
   const remaining = toPick + ready - shipped;
-  const valid = shipped > 0n && remaining >= 0n && (urgent === true || shipped <= ready);
+  const quantityValid = shipped > 0n && remaining >= 0n;
+  const needsUrgent = shipped > ready;
+  const valid = quantityValid && (urgent === true || !needsUrgent);
   const required = valid && remaining > 0n;
   const canHold = required && toPick === 0n;
   return {
-    valid, required, canHold,
+    quantityValid, needsUrgent, hasPicking: toPick > 0n, valid, required, canHold,
     remaining: valid ? sumExact([picking, packed, "-" + actual], 4) : "",
     canConfirm: valid && (required
       ? fork === "SHORT_RELEASE_TO_ORDER" || (canHold && fork === "EXPORT_HOLD_CONTAINER")
@@ -113,8 +115,7 @@ export interface PackInput {
   shortResolution?: "KEEP_PICKING" | "SHORT_RELEASE_TO_ORDER";
 }
 
-export function packingRequests(uuid: () => string) {
-  const attempts = new Map<string, string>();
+export function packingRequests(uuid: () => string, attempts = new Map<string, string>()) {
   return (scope: string, billNo: string, expectedVersion: string, input: PackInput) => {
     const body = { expectedVersion, packAll: !input.noticeLineId, cartonCount: input.boxes,
       shippingMark: input.mark, remindUserId: input.remindUserId,

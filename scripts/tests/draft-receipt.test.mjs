@@ -293,6 +293,12 @@ for (const type of ["salesOrder","salesOut"]) {
     s.fetchDocumentDetail = ()=>detail.promise;
     s.auditDocument = ()=>{audits++;return audit.promise;};
     assert.ok(s.buttons.canAudit.value && s.buttons.canSave.value && s.buttons.canDelete.value);
+    if (type === "salesOut") {
+      assert.equal(s.buttons.canVoid.value,true);
+      s.hasUnsavedChanges.value=true;
+      assert.equal(s.buttons.canVoid.value,false);
+      s.hasUnsavedChanges.value=false;
+    }
     const saving = s.save();
     allDisabled();
     await s.audit();
@@ -1252,4 +1258,18 @@ test("采购未知结果保留至确定拒绝，新建、切单、推单、切�
   }
   for (const body of s.posts) assert.match(body.requestId,uuidV4);
   assert.equal(new Set(s.posts.map(p=>p.requestId)).size,6);
+});
+
+test("出库草稿同客户保留来源，切换客户同步清空通知和急发短发决定", () => {
+  const form = {billNo:"OUT",tradeType:"salesOut",partyCode:"A",sourceOrderNo:"OLD",
+    lines:[{sourceNoticeLineId:"L",urgentDirectShip:true,shortResolution:"SHORT_RELEASE_TO_ORDER"}]};
+  const state = {form,config:{saveType:"salesOut",partyKind:"customer"},canEdit:ref(true),
+    activeSelector:ref(""),lookup:noop,markDirty:noop,focusNextAfterSelector:noop};
+  run(section(shared,"function selectPartyOption(","function masterOptionsForType(")+"globalThis.select=selectPartyOption",state);
+  state.select({code:"A",id:"1"},"party");
+  assert.equal(form.lines.length,1);
+  state.select({code:"B",id:"2"},"party");
+  assert.equal(form.lines.length,0);
+  assert.equal(form.sourceOrderNo,"");
+  assert.equal(form.partyId,"2");
 });

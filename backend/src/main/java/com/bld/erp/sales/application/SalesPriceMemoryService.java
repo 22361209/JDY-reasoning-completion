@@ -13,7 +13,9 @@ import com.bld.erp.masterdata.costing.CostService;
 import com.bld.erp.system.security.CurrentPermissionService;
 import com.bld.erp.shared.application.DocumentFxCalculator.Currency;
 import com.bld.erp.system.tenant.TenantJdbc;
-import com.bld.erp.system.tenant.TenantTransactional;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,9 +25,20 @@ public class SalesPriceMemoryService {
 
     private final CurrentPermissionService permissions;
     private final CostService costing;
+    private final TransactionTemplate transaction;
+
+    private record Access(CostService.SalesTarget target, boolean stock) {}
+
+    private Access access() {
+        var target=costing.salesReference();
+        return new Access(target,target!=null && permissions.hasPermission("inventory.stock.view"));
+    }
 
     public SalesPriceMemoryService(TenantJdbc jdbcTemplate, LookupService lookupService,
-                                   CurrentPermissionService permissions, CostService costing) {
+                                   CurrentPermissionService permissions, CostService costing,
+                                   @Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
+        transaction=new TransactionTemplate(manager);
+        transaction.setReadOnly(true);
         this.permissions=permissions;
         this.costing=costing;
         this.jdbcTemplate = jdbcTemplate;
@@ -45,27 +58,33 @@ public class SalesPriceMemoryService {
     public record Line(String productCode, UUID partnerMappingId, String partnerCodeNorm,
                        String unit, boolean taxIncluded) {}
 
-    @TenantTransactional(readOnly = true)
     public Map<String,Object> batch(Batch request) {
-        permissions.requirePermission("sales.order.read");
+        var access=access();
+        return transaction.execute(status -> batch(request, access));
+    }
+
+    private Map<String,Object> batch(Batch request, Access access) {
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", request.customerCode(), "客户"));
         var buckets = new LinkedHashMap<String,Object>();
         for (var line:request.lines()) {
             var code = line.productCode().trim();
             var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
             var row = prices(customer,product,new Bucket(request.currencyCode(),line.partnerMappingId(),
-                line.partnerCodeNorm(),line.unit(),line.taxIncluded()));
-            buckets.put(row.get("bucket").toString(),sources(code,row));
+                line.partnerCodeNorm(),line.unit(),line.taxIncluded()),access);
+            buckets.put(row.get("bucket").toString(),sources(code,row,access));
         }
         return Map.of("customerCode",request.customerCode().trim(),"buckets",buckets);
     }
 
-    @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPrice(String customerCode, String productCode, Bucket bucket) {
-        permissions.requirePermission("sales.order.read");
+        var access=access();
+        return transaction.execute(status -> unitPrice(customerCode, productCode, bucket, access));
+    }
+
+    private Map<String, Object> unitPrice(String customerCode, String productCode, Bucket bucket, Access access) {
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
         var product = UUID.fromString(lookupService.lookupEnabledId("md_product", productCode, "商品"));
-        var data = prices(customer, product, bucket);
+        var data = prices(customer, product, bucket,access);
         var result = new LinkedHashMap<String,Object>();
         result.put("customerCode", customerCode.trim());
         result.put("productCode", productCode.trim());
@@ -76,9 +95,12 @@ public class SalesPriceMemoryService {
         return result;
     }
 
-    @TenantTransactional(readOnly = true)
     public Map<String, Object> unitPriceSources(String customerCode, String productCodes, Bucket bucket) {
-        permissions.requirePermission("sales.order.read");
+        var access=access();
+        return transaction.execute(status -> unitPriceSources(customerCode, productCodes, bucket, access));
+    }
+
+    private Map<String, Object> unitPriceSources(String customerCode, String productCodes, Bucket bucket, Access access) {
         var customer = UUID.fromString(lookupService.lookupEnabledId("md_customer", customerCode, "客户"));
         if (productCodes.split(",",-1).length>100) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"最多查询100行");
         var products = new LinkedHashMap<String,Object>();
@@ -86,15 +108,15 @@ public class SalesPriceMemoryService {
         for (var code : Arrays.stream(productCodes.split(",")).map(String::trim)
                 .filter(c -> !c.isEmpty()).distinct().toList()) {
             var product = UUID.fromString(lookupService.lookupEnabledId("md_product", code, "商品"));
-            var row = prices(customer, product, bucket);
-            var result = sources(code,row);
+            var row = prices(customer, product, bucket,access);
+            var result = sources(code,row,access);
             products.put(code, result);
             buckets.put(row.get("bucket").toString(), result);
         }
         return Map.of("customerCode", customerCode.trim(), "products", products, "buckets", buckets);
     }
 
-    private Map<String,Object> sources(String code, Map<String,Object> row) {
+    private Map<String,Object> sources(String code, Map<String,Object> row, Access access) {
         var result = new LinkedHashMap<String,Object>();
         result.put("productCode", code);
         putSource(result, "recentPrice", price(row.get("recent")), "最近成交价", (String)row.get("bill"));
@@ -104,20 +126,15 @@ public class SalesPriceMemoryService {
         putSource(result, "historyAvgPrice", rounded(price(row.get("mean"))), "历史平均价", null);
         putSource(result, "defaultPrice", price(row.get("fallback")), "商品默认销售价", null);
         if (row.get("cost")!=null) putSource(result, "costPrice", rounded(price(row.get("cost"))), "库存加权成本价", null);
-        if (row.get("recent")!=null && "CNY".equals(row.get("currency")) && mayReadTarget()) {
-            var target=costing.salesTarget(code,(String)row.get("unit"),Boolean.TRUE.equals(row.get("included")));
+        if (row.get("recent")!=null && "CNY".equals(row.get("currency")) && access.target()!=null) {
+            var target=access.target().lookup(code,(String)row.get("unit"),Boolean.TRUE.equals(row.get("included")));
             if (target!=null) result.put("targetPriceDifference",price(row.get("recent")).subtract(target));
         }
         return result;
     }
 
-    private boolean mayReadTarget() {
-        return permissions.hasPermission("master.supplierMaterialPrice.read")
-            || permissions.hasPermission("master.supplierMaterialPrice.manage");
-    }
-
     // One predicate for every history branch, including quotes and aggregate prices.
-    private Map<String,Object> prices(UUID customer, UUID product, Bucket bucket) {
+    private Map<String,Object> prices(UUID customer, UUID product, Bucket bucket, Access access) {
         return jdbcTemplate.queryForMap("""
             WITH criteria AS (
               SELECT ?::uuid customer, p.id product, ?::text currency, ?::uuid mapping,
@@ -150,7 +167,7 @@ public class SalesPriceMemoryService {
             """.formatted(branch("sales_order","order_id","salesOrder"), branch("delivery_notice","bill_id","deliveryNotice"),
                 branch("sales_out","bill_id","salesOut"), branch("sales_quote","quote_id","quote")),
             customer, bucket.currencyCode().name(), bucket.partnerMappingId(), bucket.partnerCodeNorm(),
-            bucket.unit(), bucket.taxIncluded(), product, mayReadTarget() && permissions.hasPermission("inventory.stock.view"));
+            bucket.unit(), bucket.taxIncluded(), product, access.stock());
     }
 
     private static String branch(String table, String fk, String source) {

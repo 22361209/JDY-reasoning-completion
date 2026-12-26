@@ -293,6 +293,7 @@ public class BillLifecycleService {
                   AND line_close_status <> 'CLOSED'
                 """.formatted(target.lineTable(), target.lineOwnerColumn()), requiredReason, rows.get(0).get("id"));
         }
+        refreshOrder(target,rows.getFirst());
         logLifecycleSuccess(
             target.module(),
             "CLOSE",
@@ -355,6 +356,7 @@ public class BillLifecycleService {
                 WHERE %s = ?::uuid
                 """.formatted(target.lineTable(), target.lineOwnerColumn()), optionalReason(reason), rows.get(0).get("id"));
         }
+        refreshOrder(target,rows.getFirst());
         logLifecycleSuccess(
             target.module(),
             "UNCLOSE",
@@ -498,6 +500,7 @@ public class BillLifecycleService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据行不存在");
         }
         if (!"purchase_order".equals(target.headerTable())) syncHeaderCloseStatus(target, header, reason);
+        refreshOrder(target,header);
         var result = header(target, billNo);
         logLifecycleSuccess(
             target.module(),
@@ -647,6 +650,11 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "VOID", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
+        // Void keeps the printed source snapshot but no longer owns the live row.
+        if ("delivery_notice".equals(target.headerTable()))
+            jdbcTemplate.update("UPDATE delivery_notice_line SET source_order_id=NULL,source_order_line_id=NULL WHERE bill_id=?::uuid",rows.getFirst().get("id"));
+        if ("sales_out".equals(target.headerTable()))
+            jdbcTemplate.update("UPDATE sales_out_line SET source_notice_id=NULL,source_notice_line_id=NULL WHERE bill_id=?::uuid",rows.getFirst().get("id"));
         if (isSalesReturnTarget(target)) {
             logLifecycleSuccess(
                 target.module(),
@@ -1018,13 +1026,26 @@ public class BillLifecycleService {
         return new HashMap<>(rows.get(0));
     }
 
+    private void refreshOrder(BillLifecycleTarget target, Map<String,Object> header) {
+        if (isSalesOrderTarget(target)) {
+            jdbcTemplate.update("""
+                UPDATE sales_order o SET out_status=CASE
+                  WHEN NOT EXISTS (SELECT FROM sales_order_line WHERE order_id=o.id AND shipped_qty>0) THEN 'NOT_OUT'
+                  WHEN EXISTS (SELECT FROM sales_order_line WHERE order_id=o.id
+                    AND qty+reship_qty-closed_short_qty>shipped_qty) THEN 'PART_OUT'
+                  ELSE 'ALL_OUT' END WHERE id=?::uuid
+                """,header.get("id"));
+        }
+    }
+
     private void syncHeaderCloseStatus(BillLifecycleTarget target, Map<String, Object> header, String reason) {
         var openLines = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM %s
             WHERE %s = ?::uuid
-              AND line_close_status <> 'CLOSED'
-            """.formatted(target.lineTable(), target.lineOwnerColumn()), Long.class, header.get("id"));
+              AND line_close_status <> 'CLOSED' %s
+            """.formatted(target.lineTable(), target.lineOwnerColumn(),
+                isSalesOrderTarget(target) ? "AND qty+reship_qty-closed_short_qty>shipped_qty" : ""), Long.class, header.get("id"));
         if (openLines != null && openLines == 0) {
             if (isSalesOrderTarget(target)) {
                 jdbcTemplate.update("""

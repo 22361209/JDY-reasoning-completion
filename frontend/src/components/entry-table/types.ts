@@ -19,8 +19,8 @@ export interface EntryLine {
   qty: number | string;
   scrapQty?: string;
   scrapReason?: string;
-  executedQty?: number;
-  remainingQty?: number;
+  executedQty?: number | string;
+  remainingQty?: number | string;
   lineCloseStatus?: string;
   lineFrozenStatus?: string;
   partnerMappingId?: string | null;

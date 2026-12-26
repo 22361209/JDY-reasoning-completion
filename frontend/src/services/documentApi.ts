@@ -599,8 +599,8 @@ export async function lifecycleDocument(type: DocumentType, billNo: string, acti
   return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/${action}`, "POST", { ...mutation, reason });
 }
 
-export async function lifecycleLine(type: DocumentType, billNo: string, lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation) {
-  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/lines/${encodeURIComponent(String(lineNo))}/${action}`, "POST", { ...mutation, reason });
+export async function lifecycleLine(type: DocumentType, billNo: string, lineNo: number, action: "close" | "unclose" | "freeze" | "unfreeze", reason: string, mutation?: LifecycleMutation, signal?: AbortSignal, account?: string) {
+  return callDocument(`/api/document-lifecycle/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/lines/${encodeURIComponent(String(lineNo))}/${action}`, "POST", { ...mutation, reason }, signal, account);
 }
 
 export async function voidDocumentHardened(type: DocumentType, billNo: string, payload: { reason: string; username: string; password: string }, mutation?: LifecycleMutation) {
@@ -733,8 +733,8 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   return { ...base, supplierCode: payload.partyCode };
 }
 
-export async function packingRecipients(account: string) {
-  const result = await callDocument("/api/delivery-notices/packing/recipients", "GET", undefined, undefined, account);
+export async function packingRecipients(account: string, signal?: AbortSignal) {
+  const result = await callDocument("/api/delivery-notices/packing/recipients", "GET", undefined, signal, account);
   return result.ok && Array.isArray(result.data) ? result.data : [];
 }
 

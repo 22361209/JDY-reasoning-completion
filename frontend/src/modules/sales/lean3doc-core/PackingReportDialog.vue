@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch, watchPostEffect } from "vue";
+import { computed, reactive, ref, watch, watchPostEffect, onBeforeUnmount } from "vue";
+import { modalLayer } from "../../workspace/overlayStack";
 import { isPartial, packingError, type PackInput, type PackingDraft, type Recipient } from "./lean3docModel";
 
 const props = defineProps<{
@@ -8,12 +9,14 @@ const props = defineProps<{
   picking: string;
   recipients: readonly Recipient[];
   busy?: boolean;
+  failure?: string;
 }>();
 const emit = defineEmits<{
   close: [];
   confirm: [report: PackInput];
 }>();
 
+const boxes = ref<HTMLInputElement>();
 const modal = ref<HTMLDialogElement>();
 const empty = (): PackingDraft => ({ quantity: props.picking, boxes: "", mark: "", notify: false, recipientId: "" });
 const draft = reactive(empty());
@@ -21,9 +24,21 @@ const resolution = ref<PackInput["shortResolution"]>();
 const partial = computed(() => !!props.noticeLineId && isPartial(draft.quantity, props.picking));
 watch(() => [props.open, props.noticeLineId, draft.quantity], () => { resolution.value = undefined; });
 watch(() => [props.open, props.noticeLineId, props.picking], () => Object.assign(draft, empty()));
+let release: (() => void) | undefined;
+function dismiss() {
+  modal.value?.close();
+  release?.();
+  release = undefined;
+}
+onBeforeUnmount(dismiss);
 watchPostEffect(() => {
-  if (!props.open) modal.value?.close();
-  else if (!modal.value?.open) modal.value?.showModal();
+  const el = modal.value;
+  if (!props.open) dismiss();
+  else if (el && !el.open) {
+    release = modalLayer(el, () => { if (!props.busy) emit("close"); });
+    el.showModal();
+    if (!props.noticeLineId) boxes.value?.focus();
+  }
 });
 const error = computed(() => packingError(draft, props.picking, props.recipients));
 const disabled = computed(() => props.busy || !props.open || (partial.value && !resolution.value) || !!error.value);
@@ -47,7 +62,7 @@ function confirm() {
           <input v-model.trim="draft.quantity" inputmode="decimal" maxlength="19" required autofocus />
         </label>
         <label>{{ noticeLineId ? "本次箱数" : "总箱数" }}
-          <input v-model.trim="draft.boxes" inputmode="numeric" maxlength="10" required placeholder="请输入箱数" />
+          <input ref="boxes" v-model.trim="draft.boxes" inputmode="numeric" maxlength="10" required placeholder="请输入箱数" />
         </label>
         <label v-if="partial" class="wide">短包余量
           <select v-model="resolution" required>
@@ -70,6 +85,7 @@ function confirm() {
         </label>
       </fieldset>
       <p v-if="error && (draft.boxes || !draft.quantity || draft.notify)" role="status" class="form-error">{{ error }}</p>
+      <p v-if="failure" role="alert" class="form-error">{{ failure }}</p>
       <div class="dialog-actions">
         <button type="button" :disabled="busy" @click="emit('close')">取消</button>
         <button type="submit" class="primary-action" :disabled="disabled">确认回报</button>
@@ -87,4 +103,5 @@ input:not([type="checkbox"]), select { width: 100%; min-width: 0; padding: 7px; 
 .wide { grid-column: 1 / -1; }
 .reminder { display: flex; align-items: center; }
 .form-error { color: #a13320; }
+button:disabled, fieldset:disabled label, label:has(:disabled) { color: #576778; opacity: 1; }
 </style>

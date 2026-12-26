@@ -188,6 +188,7 @@ public class SalesOutAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOutDraftRequest request) {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
+        fulfillment.enter();
         var previous = snapshots.before(KIND, request);
         if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
@@ -256,6 +257,7 @@ public class SalesOutAppService {
     @TenantTransactional
     public Map<String, Object> audit(String rawBillNo, Long expectedVersion) {
         var billNo = rawBillNo.trim();
+        fulfillment.enter();
         snapshots.known(KIND, billNo);
         var row = lifecycleService.transitionVersioned(expectedVersion,
             BILL_TABLE,
@@ -313,6 +315,7 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, Long expectedVersion) {
+        fulfillment.enter();
         snapshots.lock();
         var lockedSource = lockSourceHeader(billNo, "销售出库单不存在或不能反审核");
         if (!BillStatus.AUDITED.name().equals(String.valueOf(lockedSource.get("status")))) {
@@ -367,12 +370,14 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
+        fulfillment.enter();
         snapshots.lock();
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }
 
     @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        fulfillment.enter();
         snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售出库单可以删除");
     }
@@ -380,6 +385,7 @@ public class SalesOutAppService {
     @TenantTransactional
     public Map<String, Object> redReverse(String rawBillNo, RedReverseRequest request) {
         var billNo = rawBillNo.trim();
+        fulfillment.enter();
         snapshots.known(KIND, billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,

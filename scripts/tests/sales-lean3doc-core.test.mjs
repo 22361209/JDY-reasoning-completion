@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import * as overlay from "../../frontend/src/modules/workspace/overlayStack.ts";
+import { parseTradeJson } from "../../frontend/src/services/tradeJson.ts";
 import * as model from "../../frontend/src/modules/sales/lean3doc-core/lean3docModel.ts";
 
 const read = file => readFileSync(new URL("../../frontend/src/modules/sales/lean3doc-core/" + file, import.meta.url), "utf8");
@@ -73,7 +75,7 @@ function dialog(file, initial, t) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
   });
   const exports = {};
-  Function("exports", "require", outputText)(exports, name => name === "./lean3docModel" ? model : frontend(name));
+  Function("exports", "require", outputText)(exports, name => name === "./lean3docModel" ? model : name.endsWith("/overlayStack") ? overlay : frontend(name));
   const props = vue.reactive({ open: true, noticeLineId: "L1", ...initial });
   const events = [];
   const scope = vue.effectScope();
@@ -135,13 +137,16 @@ test("明文 HTTP 下不依赖原生随机 UUID 方法", () => {
 
 test("回报幂等键绑定账套、单号、版本与内容，整单不带行字段", () => {
   let next = 0;
-  const make = model.packingRequests(() => String(++next));
+  const session = new Map();
+  const make = model.packingRequests(() => String(++next), session);
   const draft = { boxes: 12, quantity: "100", mark: "箱唛", remindUserId: "S" };
   const all = make("A", "N", "7", draft);
   assert.deepEqual(all, { requestId: "1", packAll: true, expectedVersion: "7", cartonCount: 12, shippingMark: "箱唛", remindUserId: "S" });
   const partial = make("A", "N", "7", { ...draft, quantity: "60.0001", noticeLineId: "L", shortResolution: release });
   assert.deepEqual(partial, { ...all, requestId: "2", packAll: false, noticeLineId: "L", packedQty: "60.0001", shortResolution: release });
-  assert.deepEqual(make("A", "N", "7", draft), all);
+  const remount = model.packingRequests(() => String(++next), session);
+  assert.deepEqual(remount("A", "N", "7", draft), all);
+  assert.deepEqual(remount("A", "N", "7", { ...draft, quantity: "60.0001", noticeLineId: "L", shortResolution: release }), partial);
   assert.equal(new Set([all, partial, make("B", "N", "7", draft), make("A", "M", "7", draft),
     make("A", "N", "8", draft), make("A", "N", "7", { ...draft, boxes: 13 })].map(x => x.requestId)).size, 6);
 });
@@ -182,5 +187,34 @@ test("出库复用单据写入流程，跟踪默认逾期置顶且执行列同�
   for (const key of ["customerOrderNo", "customerMaterialCode", "positionName", "orderQty", "availableQty",
     "pickingQty", "packedQty", "inProductionQty", "backlogQty", "shippedQty", "closedShortQty", "reshipQty", "actions"]) {
     assert.ok(visible.includes('key: "' + key + '"'), key);
+  }
+});
+
+test("销售大数量按四位小数保真，末位差额也须确认急发", () => {
+  const raw = "99999999999999.9999";
+  for (const key of ["availableNoticeQty", "urgentDirectQty", "reshipQty", "manualReleasedQty"]) {
+    assert.equal(parseTradeJson('{"' + key + '":' + raw + '}')[key], raw);
+  }
+  const edge = { picking: "0.0001", packed: "99999999999999.9998", actual: raw };
+  const view = model.shortShipView(edge);
+  assert.ok(view.needsUrgent && view.hasPicking && view.quantityValid && !view.canConfirm);
+  assert.ok(model.shortShipView({ ...edge, urgent: true }).canConfirm);
+  for (const actual of ["0", "1e3", "NaN", "-1", "100.0001", "0.00001"]) {
+    assert.equal(model.shortShipView({ ...preview, actual }).quantityValid, false);
+  }
+});
+
+test("禁用文字在普通、弹窗和逾期行背景均满足对比度", () => {
+  function luminance(hex) {
+    const linear = hex.match(/../g).map(pair => parseInt(pair, 16) / 255)
+      .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  }
+  for (const file of ["FulfillmentRows.vue", "PackingReportDialog.vue", "ShortShipForkDialog.vue",
+      "../../../components/report/ReportQueryPage.vue", "../../../styles/workspace.css"]) {
+    assert.match(read(file), /:disabled[^{]*\{[^}]*color: #576778/);
+  }
+  for (const bg of ["f5f7f9", "ffffff", "fff5e7"]) {
+    assert.ok((luminance(bg) + 0.05) / (luminance("576778") + 0.05) >= 5.26);
   }
 });

@@ -3011,8 +3011,8 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     formMessage.value="来源单汇率缺失，请先补齐汇率";
     return;
   }
-  if (result.data.document.status !== "AUDITED") {
-    formMessage.value = `发货通知单 ${sourceBillNo} 未审核，不能下推销售出库`;
+  if (result.data.document.status !== "AUDITED" || result.data.document.closeStatus === "CLOSED" || result.data.document.frozenStatus === "FROZEN") {
+    formMessage.value = `发货通知单 ${sourceBillNo} 未审核、已关闭或已冻结，不能下推销售出库`;
     return;
   }
   const today = new Date();
@@ -3022,6 +3022,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     String(today.getDate()).padStart(2, "0")
   ].join("-");
   const lines = result.data.lines
+    .filter(line => !line.lineClosed && line.lineFrozenStatus !== "FROZEN")
     .map((line) => ({
       productId: String(line.productId ?? ""),
       productCode: String(line.productCode ?? ""),

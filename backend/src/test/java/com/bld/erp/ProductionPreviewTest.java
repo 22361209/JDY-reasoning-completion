@@ -1153,25 +1153,34 @@ class ProductionPreviewTest {
             Integer.class,source.get("id"))).isEqualTo(closeFirst?0:1);
     }
 
-    // PostgreSQL queues the second tuple waiter behind the first transaction waiter.
+    // Both writers take FitmentWriteLock before the tenant state and sales header.
+    // Observe the entire chain again after submitting the second request.
     private List<Integer> waiters(org.springframework.jdbc.core.JdbcTemplate raw,int holder,int expected) throws Exception {
         for (int i=0;i<150;i++) {
             var ids=raw.queryForList("""
-                with recursive blocked(pid) as (
-                    select ?::int union
-                    select a.pid from pg_stat_activity a join blocked b on b.pid=any(pg_blocking_pids(a.pid))
-                    where a.datname=current_database()
+                with fitment as (
+                    select pid,granted from pg_locks
+                    where database=(select oid from pg_database where datname=current_database())
+                      and locktype='advisory' and mode='ExclusiveLock'
+                      and classid=71010 and objid=1 and objsubid=2
+                ), leader as (
+                    select f.pid from fitment f where f.granted and ?=any(pg_blocking_pids(f.pid))
+                      and exists (select from pg_locks l where l.pid=f.pid and not l.granted
+                          and (l.locktype='transactionid' or (l.locktype='tuple' and l.relation='sales_order'::regclass)))
+                      and exists (select from pg_locks l where l.pid=f.pid and l.granted
+                          and l.relation='sales_order'::regclass and l.mode in ('RowShareLock','RowExclusiveLock'))
+                      and exists (select from pg_locks l where l.pid=f.pid and l.granted
+                          and l.relation='tenant_runtime_state'::regclass and l.mode='RowShareLock')
                 )
-                select pid from blocked b where pid<>? and exists (
-                    select from pg_locks l where l.pid=b.pid and not l.granted
-                    and (l.locktype='transactionid' or (l.locktype='tuple' and l.relation='sales_order'::regclass)))
-                and exists (select from pg_locks l where l.pid=b.pid and l.relation='sales_order'::regclass
-                    and l.mode in ('RowShareLock','RowExclusiveLock') and l.granted)
-                """,Integer.class,holder,holder);
+                select pid from leader
+                union all
+                select f.pid from fitment f join leader a on a.pid=any(pg_blocking_pids(f.pid))
+                where not f.granted
+                """,Integer.class,holder);
             if (ids.size()==expected) return ids;
             Thread.sleep(20);
         }
-        throw new AssertionError("未观察到销售头行锁等待会话数 "+expected);
+        throw new AssertionError("未观察到销售头与适配写锁的等待链，会话数 "+expected);
     }
 
     private void auditFailure(org.springframework.jdbc.core.JdbcTemplate raw,String route,JsonNode cmd) throws Exception {

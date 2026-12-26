@@ -5,7 +5,7 @@ import { resetProductionInteraction } from "../production/productionInteraction"
 import { resetProductionDraft } from "../../services/productionRetry";
 import { normalizeDocumentCurrency } from "../../app/documentModel";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
-import { tradeAmounts, sumMoney } from "../../app/tradeMath";
+import { tradeAmounts, sumMoney, scaled } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption } from "../../app/entryPaste";
@@ -155,11 +155,13 @@ type SalesRecovery = {
   minVersion?: string;
   retryOnly: boolean;
 };
+const packingAttempts = new Map<string, string>();
 const salesRecoveries = new Map<string, SalesRecovery>();
 
 // Called by the shell even when no document component is mounted.
 export function clearDocumentSessionState() {
   salesRecoveries.clear();
+  packingAttempts.clear();
 }
 
 function plainClone<T>(value: T): T {
@@ -296,7 +298,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const canReverse = computed(() => !receipt.blocked && hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
   const canRedReverse = computed(() => !(config.saveType === "productIn" && form.lines.some(line =>
     line.isFinalScrapOutput || /[1-9]/.test(line.scrapQty ?? ""))) && form.fxStatus !== "LEGACY_UNKNOWN" && !receipt.blocked && hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
-  const canVoid = computed(() => !receipt.blocked && hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
+  const canVoid = computed(() => (config.saveType !== "salesOut" || !hasUnsavedChanges.value) && !receipt.blocked && hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
   const canClose = computed(() => !receipt.blocked && hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
   const canUnclose = computed(() => !receipt.blocked && Boolean(
     hasAction("audit") &&
@@ -318,7 +320,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.billNo
   ));
   const canOutput = computed(() => Boolean(
-    config.outputType && canRead.value &&
+    config.outputType && canRead.value && !receipt.needsDetail.value && !receipt.writing.value &&
     documentSessionKey.value === stockCountSessionKey.value &&
     hasPersistedDraft.value &&
     form.billNo.trim() &&
@@ -606,7 +608,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lineClosed: line.lineClosed, closedShortQty: line.closedShortQty,
         noticeLineId: line.noticeLineId, pickingQty: line.pickingQty, packedQty: line.packedQty,
         releasedQty: line.releasedQty, cartonCount: line.cartonCount, shippingMark: line.shippingMark,
-        shortCloseMode: line.shortCloseMode, urgentDirectQty: line.urgentDirectQty,
+        shortCloseMode: line.shortCloseMode, manualReleasedQty: line.manualReleasedQty, urgentDirectQty: line.urgentDirectQty,
         reshipRequired: line.reshipRequired, ...salesBinding(line),
         lineCloseStatus: line.lineClosed ? "CLOSED" : line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
@@ -1193,7 +1195,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!line) return false;
     if (tracksFulfillment && form.frozenStatus === "FROZEN" && (action === "close" || action === "unclose")) return false;
     if (config.saveType === "salesOrder" && action === "close"
-      && (!line.availableNoticeQty || line.remainingQty !== line.availableNoticeQty)) return false;
+      && (scaled(line.availableNoticeQty, 4) <= 0n || scaled(line.remainingQty, 4) !== scaled(line.availableNoticeQty, 4))) return false;
     if (config.documentType === "purchaseOrder" && (!line.lineId || line.lineNo !== lineNo ||
         form.closeStatus === "CLOSED" || form.frozenStatus === "FROZEN")) return false;
     switch (action) {
@@ -1737,6 +1739,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ? config.partyOptions?.()[0] ?? option
       : option;
     const defaultCurrency = selectedOption.defaultCurrencyCode ?? "CNY";
+    if (config.saveType === "salesOut" && form.partyCode !== selectedOption.code) {
+      form.lines = [];
+      form.sourceOrderNo = "";
+      form.partyId = undefined;
+    }
     const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
     if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
     form.partyCode = selectedOption.code;
@@ -2081,15 +2088,19 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   return {
     form,
     lifecycleActionAllowed,
-    async submitPacking(send: () => Promise<LifecycleResult>) {
-      if (config.saveType !== "deliveryNotice" || !canClose.value || hasUnsavedChanges.value) return;
+    packingAttempts,
+    async submitPacking(send: () => Promise<LifecycleResult>): Promise<boolean> {
+      if (config.saveType !== "deliveryNotice" || !canClose.value || hasUnsavedChanges.value) return false;
       const current = captureStockCountRequest("audit");
+      let accepted = false;
       await receipt.runLifecycle(async () => {
         const result = await trackLifecycle(send());
         if (!current()) return;
-        if (result.ok) await refreshSalesOrder("打包回报成功");
+        accepted = result.ok;
+        if (accepted) await refreshSalesOrder("打包回报成功");
         else message.value = mutationError(result);
       });
+      return accepted;
     },
     stockCountBusy: computed(() => stockCountBusy.value || receipt.blocked),
     stockCountContextRevision,
@@ -2492,7 +2503,7 @@ function documentLineExecutedQty(line: { shippedQty?: number | string; receivedQ
     return normalizedQty(line.systemQty);
   }
   if (line.shippedQty !== undefined) {
-    return normalizedQty(line.shippedQty);
+    return line.shippedQty;
   }
   if (line.receivedQty !== undefined) {
     return normalizedQty(line.receivedQty);
@@ -2504,11 +2515,11 @@ function documentLineRemainingQty(line: { remainingQty?: number | string; diffQt
   if (line.diffQty !== undefined) {
     return normalizedQty(line.diffQty);
   }
-  return line.remainingQty === undefined ? undefined : normalizedQty(line.remainingQty);
+  return line.remainingQty;
 }
 
 function documentLineAvailableNoticeQty(line: { availableNoticeQty?: number | string }) {
-  return line.availableNoticeQty === undefined ? undefined : normalizedQty(line.availableNoticeQty);
+  return line.availableNoticeQty;
 }
 
 function lineLineNo(line: OrderLineForm, index: number) {

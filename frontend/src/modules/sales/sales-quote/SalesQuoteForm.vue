@@ -159,6 +159,7 @@ const dialogBindings = computed(() => ({
   zeroReasonOptions: document.zeroReasonOptions,
   downstreamTrace: document.downstreamTrace.value,
   pendingRiskyDocumentAction: document.pendingRiskyDocumentAction.value,
+  busy: document.stockCountBusy.value,
   pendingLifecycleAction: document.pendingLifecycleAction.value,
   pendingDeleteDocument: document.pendingDeleteDocument.value,
   pendingLifecycleLineNo: document.pendingLifecycleLineNo.value,

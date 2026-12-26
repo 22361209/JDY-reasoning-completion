@@ -65,9 +65,19 @@ public class CostService {
     }
 
     /** Sales receives only the comparable target. No supplier queries or quote breakdown. */
-    public BigDecimal salesTarget(String code,String unit,boolean included) {
+    @FunctionalInterface
+    public interface SalesTarget {
+        BigDecimal lookup(String code,String unit,boolean included);
+    }
+
+    // Resolve platform rights once, before the caller starts its tenant read.
+    @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    public SalesTarget salesReference() {
         permissions.requirePermission("sales.order.read");
-        prices();
+        return permissions.hasPermission(R) || permissions.hasPermission(M) ? this::salesTarget : null;
+    }
+
+    private BigDecimal salesTarget(String code,String unit,boolean included) {
         var selected=cards.selected(List.of(code),1);
         if (selected.size()!=1 || !Objects.equals(selected.getFirst().unit(),unit)) return null;
         var card=selected.getFirst();

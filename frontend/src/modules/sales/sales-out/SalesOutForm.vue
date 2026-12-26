@@ -164,6 +164,7 @@
     :zero-reason-options="document.zeroReasonOptions"
     :downstream-trace="document.downstreamTrace.value"
     :pending-risky-document-action="document.pendingRiskyDocumentAction.value"
+    :busy="document.stockCountBusy.value"
     :pending-lifecycle-action="document.pendingLifecycleAction.value"
     :pending-lifecycle-line-no="document.pendingLifecycleLineNo.value"
     :pending-delete-document="document.pendingDeleteDocument.value"
@@ -371,7 +372,7 @@ function resetSourceColumns() {
 
 function selectPartyOption(option: MasterOption) {
   document.selectPartyOption(option, "sales-out-party");
-  void openSourceSelector();
+  if (document.form.partyCode === option.code) void openSourceSelector();
 }
 
 function allocatedSourceQty(source: SelectableDeliveryNoticeLine) {
@@ -428,7 +429,7 @@ const pending = ref<OrderLineForm>();
 let continueSave = false;
 function preview(line: OrderLineForm) {
   return { picking: String(line.pickingQty ?? ""), packed: String(line.packedQty ?? ""),
-    actual: String(line.qty), urgent: line.urgentDirectShip };
+    actual: String(line.qty).trim(), urgent: line.urgentDirectShip };
 }
 watch(() => [document.canEdit.value, props.locked, document.form.lines], () => { pending.value = undefined; });
 // A decision applies only to the quantity reviewed by the operator.
@@ -444,6 +445,10 @@ watch(() => document.form.lines.map(line => ({ line, qty: line.qty })), (rows, p
 
 function decide(line: OrderLineForm, save = false) {
   if (props.locked || !document.canEdit.value || !line.sourceNoticeLineId) return;
+  if (!shortShipView(preview(line)).quantityValid) {
+    document.message.value = "实发量须大于零且不超过待拣与已打包之和，最多四位小数。";
+    return;
+  }
   continueSave = save;
   pending.value = line;
 }

@@ -38,6 +38,7 @@ export interface SalesBinding {
   cartonCount?: number;
   shippingMark?: string;
   shortCloseMode?: string;
+  manualReleasedQty?: string | number;
   shortResolution?: "SHORT_RELEASE_TO_ORDER" | "EXPORT_HOLD_CONTAINER";
   urgentDirectShip?: boolean;
   urgentDirectQty?: string | number;
@@ -81,8 +82,8 @@ export interface OrderLineForm extends SalesBinding {
   supplierMaterialCode?: string;
   customerOrderNo?: string;
   qty: number | string;
-  executedQty?: number;
-  remainingQty?: number;
+  executedQty?: number | string;
+  remainingQty?: number | string;
   /** Read-only purchase fulfillment quantities; excluded from save payloads. */
   grossReceivedQty?: number | string;
   netReceivedQty?: number | string;
@@ -101,7 +102,6 @@ export interface OrderLineForm extends SalesBinding {
   stockCountBookQuantityError?: string;
   baselineStatus?: "CURRENT" | "CHANGED" | "UNKNOWN";
   baselineCapturedAt?: string | null;
-  availableNoticeQty?: number;
   lineCloseStatus?: "OPEN" | "CLOSED" | string;
   lineFrozenStatus?: "NORMAL" | "FROZEN" | string;
   partnerMappingId?: string | null;

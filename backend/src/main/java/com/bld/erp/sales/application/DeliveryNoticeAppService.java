@@ -105,6 +105,7 @@ public class DeliveryNoticeAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(DeliveryNoticeDraftRequest request) {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
+        fulfillment.enter();
         var previous = snapshots.before(KIND, request);
         if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
@@ -158,6 +159,7 @@ public class DeliveryNoticeAppService {
     @TenantTransactional
     public Map<String, Object> audit(String rawBillNo, Long expectedVersion) {
         var billNo = rawBillNo.trim();
+        fulfillment.enter();
         snapshots.known(KIND, billNo);
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "发货通知数量必须大于 0");
@@ -193,6 +195,7 @@ public class DeliveryNoticeAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, Long expectedVersion) {
+        fulfillment.enter();
         snapshots.lock();
         if (downstreamSalesOutCount(billNo) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "发货通知单已有下游销售出库，不能反审核");
@@ -239,7 +242,7 @@ public class DeliveryNoticeAppService {
                    l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
                    l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
                    l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
-                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",l.manual_released_qty AS "manualReleasedQty",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
@@ -303,6 +306,7 @@ public class DeliveryNoticeAppService {
 
     @TenantTransactional
     public Map<String, Object> delete(String billNo) {
+        fulfillment.enter();
         snapshots.lock();
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿发货通知单可以删除");
     }
@@ -365,7 +369,7 @@ public class DeliveryNoticeAppService {
                    l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
                    l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
                    l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
-                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",l.manual_released_qty AS "manualReleasedQty",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
@@ -437,7 +441,7 @@ public class DeliveryNoticeAppService {
                    l.source_order_id AS "sourceOrderId", l.source_order_line_id AS "sourceOrderLineId",
                    l.id AS "noticeLineId",l.picking_qty AS "pickingQty",l.packed_qty AS "packedQty",
                    l.released_qty AS "releasedQty",l.carton_count AS "cartonCount",l.shipping_mark AS "shippingMark",
-                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",
+                   l.line_closed AS "lineClosed",l.short_close_mode AS "shortCloseMode",l.manual_released_qty AS "manualReleasedQty",
                    l.source_order_no AS "sourceOrderNo",
                    l.source_line_no AS "sourceLineNo",
                    p.code AS "productCode",

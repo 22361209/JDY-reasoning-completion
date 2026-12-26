@@ -105,6 +105,10 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var actor=UUID.fromString(session.currentUserId());
         when(session.accountRecipients(session.currentAccountSetId())).thenReturn(List.of(
             Map.of("id",actor,"display_name","销售","rights","sales.out.read")));
+        assertThatThrownBy(()->json.readValue("{\"packedQty\":1e100000}",PackingService.Request.class))
+            .isInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
+        conflict(()->packing.report(n,new PackingService.Request(UUID.randomUUID(),1L,UUID.randomUUID(),false,
+            new java.math.BigDecimal("0.00001"),1,null,null,null)));
         var req=part(60,PackingService.ShortPack.KEEP_PICKING);
         assertThat(packing.report(n,req)).containsEntry("packingStatus","打包中");
         assertThat(packing.report(n,req)).containsEntry("packingStatus","打包中");
@@ -126,6 +130,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         stock(20,0,0);
         lifecycle.setLineClosed(ORDER,o,1,true,"不要尾数");
         assertThat(num("SELECT closed_short_qty FROM sales_order_line")).isEqualTo(20);
+        assertThat(str("SELECT out_status FROM sales_order")).isEqualTo("ALL_OUT");
         returns.audit(refund(bill,false));
         stock(21,0,0);
         assertThatThrownBy(()->db.update("DELETE FROM inv_stock_txn WHERE source_bill_type='SALES_RETURN'"))
@@ -134,6 +139,9 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         conflict(()->returns.audit(reship));
         assertThat(num("SELECT reship_qty FROM sales_order_line")).isZero();
         lifecycle.setLineClosed(ORDER,o,1,false,"确认重开");
+        assertThat(str("SELECT out_status FROM sales_order")).isEqualTo("PART_OUT");
+        db.update("UPDATE sales_order SET close_status='CLOSED',close_mode=NULL");
+        conflict(()->returns.audit(reship));
         stock(21,0,0);
     }
 
@@ -210,8 +218,24 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         packing.report(replacement,new PackingService.Request(UUID.randomUUID(),1L,id,false,valueOf(7),1,"B",
             PackingService.ShortPack.SHORT_RELEASE_TO_ORDER,null));
         stock(10,0,7);
+        var bill=out(line(o,replacement,1,5,1,false,Fork.EXPORT_HOLD_CONTAINER));
+        outs.audit(bill,0L);
         lifecycle.setLineClosed(NOTICE,replacement,1,true,"退回");
-        stock(10,0,0);
+        stock(5,0,0);
+        assertThat(num("SELECT sum(manual_released_qty) FROM delivery_notice_line")).isEqualTo(12);
+        conflict(()->outs.reverse(bill,1L));
+        lifecycle.setLineClosed(NOTICE,replacement,1,false,"继续");
+        stock(5,2,0);
+        assertThat(num("SELECT released_qty FROM delivery_notice_line WHERE picking_qty>0")).isEqualTo(3);
+        assertThat(str("SELECT short_close_mode FROM delivery_notice_line WHERE picking_qty>0")).isEqualTo("SHORT_RELEASE_TO_ORDER");
+        outs.reverse(bill,1L);
+        stock(10,2,5);
+        packing.report(replacement,all(num("SELECT version FROM delivery_notice WHERE close_status='OPEN'")));
+        outs.audit(bill,2L);
+        lifecycle.closeBill(NOTICE,replacement,"暂缓");
+        lifecycle.reopenBill(NOTICE,replacement,"发运");
+        outs.audit(no(outs.redReverse(bill,new RedReverseRequest(null,DATE,null))),0L);
+        stock(10,2,5);
     }
 
     @Test
@@ -221,6 +245,9 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var n=notice(source(a,2,1),source(b,2,2));
         var m=notice(source(b,1,2));
         var other=str("SELECT code FROM md_warehouse WHERE code<>'CK-001' AND enabled LIMIT 1");
+        conflict(()->draft(new DeliveryNoticeLineRequest(null,"P",other,a,1,ONE,ONE,ZERO,null,null,null,null)));
+        assertThatThrownBy(()->db.update("UPDATE delivery_notice_line SET source_order_id=gen_random_uuid()"))
+            .isInstanceOf(DataAccessException.class);
         for (var bad:List.of(new SalesOutLineRequest(null,"P",other,a,1,n,1,ONE,ONE,ZERO,null,null,null,null,true,null),
                 new SalesOutLineRequest(null,"Q",W,a,1,n,1,ONE,ONE,ZERO,null,null,null,null,true,null))) {
             assertThatThrownBy(()->out(bad)).isInstanceOf(ResponseStatusException.class);
@@ -228,6 +255,8 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         conflict(()->out(line(b,n,1,1,1,true,null)));
         assertThat(notices.selectableLines("C").toString()).contains("noticeLineId","sourceNoticeId","pickingQty");
         var bill=out(line(a,n,1,2,1,true,null),line(b,n,2,2,2,true,null),line(b,m,1,1,2,true,null));
+        assertThatThrownBy(()->db.update("UPDATE sales_out_line SET source_notice_id=gen_random_uuid()"))
+            .isInstanceOf(DataAccessException.class);
         lifecycle.freezeBill(NOTICE,m,"复核");
         conflict(()->outs.audit(bill,0L));
         balance(10,5);
@@ -340,6 +369,19 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var red=no(outs.redReverse(bill,new RedReverseRequest(null,DATE,null)));
         outs.audit(red,0L);
         stock(10,10,0);
+        var first=new SalesOrderLineRequest(null,"P",W,null,null,ONE,ONE,ZERO,null,"PO",null,null);
+        var mixed=no(orders.saveDraft(new SalesOrderDraftRequest(null,"C",DATE,null,null,null,"CNY",
+            List.of(first,first),null,ONE,null)));
+        orders.audit(mixed);
+        lifecycle.closeBill(NOTICE,n,"释放");
+        var next=notice(source(mixed,1,1));
+        outs.audit(out(line(mixed,next,1,1,1,true,null)),0L);
+        lifecycle.setLineClosed(ORDER,mixed,2,true,"不要尾数");
+        assertThat(db.queryForObject("SELECT close_status||'/'||out_status FROM sales_order WHERE bill_no=?",String.class,mixed))
+            .isEqualTo("CLOSED/ALL_OUT");
+        lifecycle.setLineClosed(ORDER,mixed,2,false,"恢复");
+        assertThat(db.queryForObject("SELECT close_status||'/'||out_status FROM sales_order WHERE bill_no=?",String.class,mixed))
+            .isEqualTo("OPEN/PART_OUT");
     }
 
     @Test
@@ -357,7 +399,8 @@ class SalesLeanThreeDocTest extends RebuildFixture {
                 assertThat(System.nanoTime()).as("审核事务应等待期初锁").isLessThan(deadline);
                 java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
             }
-            // A balance-first audit would hold this very row while waiting on us.
+            db.queryForList("SELECT id FROM sales_order_line FOR UPDATE NOWAIT");
+            db.queryForList("SELECT id FROM delivery_notice_line FOR UPDATE NOWAIT");
             db.queryForList("SELECT id FROM inv_stock_balance FOR UPDATE NOWAIT");
         }),()->tx.executeWithoutResult(status->{
             auditor.complete(num("SELECT pg_backend_pid()"));
@@ -379,15 +422,15 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             """);
         db.update("""
             INSERT INTO production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
-              product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no,
+              product_code_snapshot,product_name_snapshot,product_unit_snapshot,bom_code_snapshot,bom_version_no,
               source_sales_order_id,source_sales_order_no,source_sales_order_line_id)
-            SELECT p.id,1,p.bom_id,p.product_id,p.warehouse_id,30,'P','P','B',1,o.id,o.bill_no,l.id
+            SELECT p.id,1,p.bom_id,p.product_id,p.warehouse_id,30,'P','P','PCS','B',1,o.id,o.bill_no,l.id
             FROM production_plan p,sales_order o,sales_order_line l
             """);
         db.update("""
             INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,status,
-              product_code_snapshot,product_name_snapshot,plan_id,plan_line_id,source_kind,close_status,frozen_status)
-            SELECT 'T'||n,bom_id,product_id,warehouse_id,10,3,'AUDITED','P','P',plan_id,id,'PLAN_ROOT',
+              product_code_snapshot,product_name_snapshot,product_unit_snapshot,plan_id,plan_line_id,source_kind,close_status,frozen_status)
+            SELECT 'T'||n,bom_id,product_id,warehouse_id,10,3,'AUDITED','P','P','PCS',plan_id,id,'PLAN_ROOT',
               CASE WHEN n=2 THEN 'CLOSED' ELSE 'OPEN' END,CASE WHEN n=3 THEN 'FROZEN' ELSE 'NORMAL' END
             FROM production_plan_line CROSS JOIN generate_series(1,3) n
             """);
@@ -398,6 +441,18 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             """);
         var sql=reports.salesOrderTrackingReportQuerySpec().sourceSql();
         assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isEqualTo(5);
+        db.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,status,
+              product_code_snapshot,product_name_snapshot,product_unit_snapshot,plan_id,plan_line_id,source_kind,source_scrap_completion_id,source_scrap_completion_line_id)
+            SELECT 'T4',t.bom_id,t.product_id,t.warehouse_id,2,0,'AUDITED','P','P','PCS',t.plan_id,t.plan_line_id,
+              'SCRAP_REPLENISH',c.id,l.id FROM production_task t JOIN production_completion c ON c.task_id=t.id
+              JOIN production_completion_line l ON l.completion_id=c.id
+            """);
+        assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isEqualTo(7);
+        db.update("UPDATE production_plan SET status='DRAFT'");
+        assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isZero();
+        db.update("UPDATE production_plan SET status='AUDITED'");
+        db.update("UPDATE production_task SET product_unit_snapshot='BOX' WHERE bill_no='T4'");
         db.update("UPDATE production_task SET completed_qty=9 WHERE bill_no='T1'");
         assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isZero();
     }
@@ -412,8 +467,14 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var blue=out(line(o,sold,1,1,1,true,null));
         outs.audit(blue,0L);
         var red=no(outs.redReverse(blue,new RedReverseRequest(null,DATE,null)));
+        var corrected=notice(source(o,1,1));
+        var correctedBlue=out(line(o,corrected,1,1,1,true,null));
+        outs.audit(correctedBlue,0L);
+        outs.audit(no(outs.redReverse(correctedBlue,new RedReverseRequest(null,DATE,null))),0L);
         var historical=notice(source(o,1,1));
         var raw=recreateV15();
+        // The current service keeps the blue AUDITED. Recreate the historical V15 state explicitly.
+        assertThat(raw.update("UPDATE sales_out SET status='RED_REVERSED' WHERE bill_no=?",correctedBlue)).isOne();
         assertThat(raw.update("""
             UPDATE inv_stock_txn SET source_bill_line_id=NULL,trace_quality='HEADER_ONLY',
               source_bill_type=txn_type||':'||source_bill_no WHERE source_bill_no=?
@@ -424,20 +485,21 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=1 WHERE source_delivery_line_no=99")).isOne();
         for (String field:List.of("warehouse","product")) {
             var other=raw.queryForObject("SELECT id FROM md_"+field+" WHERE code<>? LIMIT 1",UUID.class,field.equals("warehouse")?W:"P");
-            var original=raw.queryForObject("SELECT "+field+"_id FROM sales_out_line WHERE qty<0",UUID.class);
-            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0",other)).isOne();
+            var original=raw.queryForObject("SELECT "+field+"_id FROM sales_out_line WHERE qty<0 LIMIT 1",UUID.class);
+            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0 AND bill_id=(SELECT id FROM sales_out WHERE status='DRAFT' AND red_source_bill_id IS NOT NULL)",other)).isOne();
             assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
-            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0",original)).isOne();
+            assertThat(raw.update("UPDATE sales_out_line SET "+field+"_id=? WHERE qty<0 AND bill_id=(SELECT id FROM sales_out WHERE status='DRAFT' AND red_source_bill_id IS NOT NULL)",original)).isOne();
         }
         upgrade(raw,latest);
-        assertThat(num("SELECT count(*) FROM delivery_notice_line WHERE source_order_line_id IS NOT NULL")).isEqualTo(4);
-        assertThat(num("SELECT count(*) FROM sales_out_line WHERE source_notice_line_id IS NOT NULL")).isEqualTo(3);
-        stock(9,3,0);
+        assertThat(num("SELECT count(*) FROM delivery_notice_line WHERE source_order_line_id IS NOT NULL")).isEqualTo(5);
+        assertThat(num("SELECT count(*) FROM sales_out_line WHERE source_notice_line_id IS NOT NULL")).isEqualTo(5);
+        assertThat(num("SELECT count(*) FROM sales_out_line l JOIN sales_out h ON l.bill_id=h.id WHERE h.status='RED_REVERSED' AND l.source_notice_id IS NOT NULL")).isOne();
+        stock(9,4,0);
         notices.audit(pending,0L);
         packing.report(active,all(1));
         outs.audit(blueDraft,0L);
         outs.audit(red,0L);
-        stock(8,3,1);
+        stock(8,4,1);
         // Even a valid exact line cannot claim a different notice's historical fact.
         assertThatThrownBy(()->db.update("""
             INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,
@@ -448,8 +510,14 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             JOIN delivery_notice n ON n.id=d.bill_id CROSS JOIN inv_stock_txn t
             WHERE n.bill_no=? AND t.trace_quality='HEADER_ONLY'
             """,pending)).isInstanceOf(DataAccessException.class).hasStackTraceContaining("Invalid sales stock source or reversal");
+        assertThatThrownBy(()->db.update("""
+            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,
+              posting_action,qty_on_hand_after,trace_quality,amount,reversal_of_txn_id)
+            SELECT 'OTHER',product_id,warehouse_id,0,'OTHER',source_bill_id,'RELEASE',8,'EXACT',0,id
+            FROM inv_stock_txn WHERE trace_quality='HEADER_ONLY'
+            """)).isInstanceOf(DataAccessException.class).hasStackTraceContaining("Invalid sales reversal");
         notices.reverse(historical,1L);
-        stock(8,2,1);
+        stock(8,3,1);
         assertThat(num("""
             SELECT count(*) FROM inv_stock_txn r JOIN inv_stock_txn t ON t.id=r.reversal_of_txn_id
             WHERE t.trace_quality='HEADER_ONLY' AND r.trace_quality='EXACT' AND r.posting_action='RELEASE'

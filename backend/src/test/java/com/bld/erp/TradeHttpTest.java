@@ -10,6 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class TradeHttpTest extends HttpSecurityFixture {
     @Test void legacyFxHttpGuards() throws Exception {
+        for (String path:List.of("delivery-notices/packing/recipients","sales-orders/FX","sales-returns/FX",
+                "sales-quotes/FX","reports/sales-order-tracking","reports/sales-order-tracking/export.csv")) {
+            mvc.perform(get("/api/"+path).session(session)).andExpect(status().isConflict())
+                .andExpect(header().string("X-Account-Conflict","true"));
+        }
         String receiptBody,returnBody;
         var fxAccount=NativeFixture.create(lifecycle,platform,owner,"FXTEST");
         var fxId=fxAccount.get("id").toString();

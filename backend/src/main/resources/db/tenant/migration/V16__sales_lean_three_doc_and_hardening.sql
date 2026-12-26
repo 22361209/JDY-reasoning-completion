@@ -9,9 +9,10 @@ ALTER TABLE delivery_notice_line
  ADD COLUMN picking_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK(picking_qty>=0),
  ADD COLUMN packed_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK(packed_qty>=0),
  ADD COLUMN released_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK(released_qty>=0),
+ ADD COLUMN manual_released_qty numeric(18,4) NOT NULL DEFAULT 0 CHECK(manual_released_qty BETWEEN 0 AND released_qty),
  ADD COLUMN carton_count integer NOT NULL DEFAULT 0 CHECK(carton_count>=0),
  ADD COLUMN shipping_mark text,
- ADD COLUMN short_close_mode text CHECK(short_close_mode IN ('SHORT_RELEASE_TO_ORDER','MANUAL')),
+ ADD COLUMN short_close_mode text CHECK(short_close_mode = 'SHORT_RELEASE_TO_ORDER'),
  ADD COLUMN line_closed boolean NOT NULL DEFAULT false,
  ADD CONSTRAINT notice_pair CHECK((source_order_id IS NULL)=(source_order_line_id IS NULL)),
  ADD CONSTRAINT notice_stages CHECK(picking_qty+packed_qty+released_qty<=greatest(qty,0)
@@ -30,6 +31,12 @@ ALTER TABLE sales_out_line
  ADD CONSTRAINT out_pair CHECK((source_notice_id IS NULL)=(source_notice_line_id IS NULL));
 ALTER TABLE sales_return_line ADD COLUMN reship_required boolean NOT NULL DEFAULT false;
 
+ALTER TABLE sales_order_line ADD UNIQUE(order_id,id);
+ALTER TABLE delivery_notice_line ADD UNIQUE(bill_id,id),
+ ADD FOREIGN KEY(source_order_id,source_order_line_id) REFERENCES sales_order_line(order_id,id) ON DELETE RESTRICT;
+ALTER TABLE sales_out_line ADD FOREIGN KEY(source_notice_id,source_notice_line_id)
+ REFERENCES delivery_notice_line(bill_id,id) ON DELETE RESTRICT;
+CREATE INDEX notice_order ON delivery_notice_line(source_order_id) WHERE source_order_id IS NOT NULL;
 CREATE INDEX notice_order_line ON delivery_notice_line(source_order_line_id);
 CREATE INDEX notice_stock ON delivery_notice_line(product_id,warehouse_id) WHERE picking_qty+packed_qty>0;
 CREATE INDEX out_notice_line ON sales_out_line(source_notice_line_id);
@@ -43,22 +50,23 @@ CREATE INDEX packing_bill ON sales_packing_report(bill_id);
 UPDATE delivery_notice_line d SET source_order_id=o.id,source_order_line_id=l.id
  FROM sales_order o JOIN sales_order_line l ON l.order_id=o.id,delivery_notice n
  WHERE n.id=d.bill_id AND o.bill_no=d.source_order_no AND l.line_no=d.source_line_no
- AND l.product_id=d.product_id AND o.customer_id=n.customer_id AND o.currency=n.currency
+ AND l.product_id=d.product_id AND (l.warehouse_id IS NULL OR l.warehouse_id=d.warehouse_id)
+ AND o.customer_id=n.customer_id AND o.currency=n.currency
  AND o.status='AUDITED' AND n.status IN ('AUDITED','DRAFT');
 UPDATE sales_out_line s SET source_notice_id=n.id,source_notice_line_id=d.id
  FROM delivery_notice n JOIN delivery_notice_line d ON d.bill_id=n.id,sales_out h
  WHERE h.id=s.bill_id AND n.bill_no=s.source_delivery_notice_no AND d.line_no=s.source_delivery_line_no
  AND d.product_id=s.product_id AND d.warehouse_id=s.warehouse_id AND n.customer_id=h.customer_id
- AND n.currency=h.currency AND n.status='AUDITED' AND h.status IN ('AUDITED','DRAFT') AND d.source_order_line_id IS NOT NULL
+ AND n.currency=h.currency AND n.status='AUDITED' AND h.status IN ('AUDITED','RED_REVERSED','DRAFT') AND d.source_order_line_id IS NOT NULL
  AND s.source_order_no=d.source_order_no AND s.source_line_no=d.source_line_no;
 -- Preserve only posted, genuinely notice-free sales. A dangling number or
 -- line is never a direct shipment. Red corrections inherit the blue identity.
 UPDATE sales_out_line s SET legacy_direct=true FROM sales_out h
- WHERE s.bill_id=h.id AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
+ WHERE s.bill_id=h.id AND h.status IN ('AUDITED','RED_REVERSED') AND h.red_source_bill_id IS NULL
  AND h.source_delivery_notice_id IS NULL AND s.source_delivery_notice_no IS NULL
  AND s.source_delivery_line_no IS NULL AND s.qty>0;
 UPDATE sales_out_line r SET legacy_direct=true FROM sales_out h,sales_out_line b
- WHERE r.bill_id=h.id AND h.status IN ('AUDITED','DRAFT') AND h.red_source_bill_id=b.bill_id
+ WHERE r.bill_id=h.id AND h.status IN ('AUDITED','RED_REVERSED','DRAFT') AND h.red_source_bill_id=b.bill_id
  AND r.source_delivery_notice_no IS NULL AND r.source_delivery_line_no IS NULL
  AND b.legacy_direct AND b.line_no=r.line_no AND b.product_id=r.product_id AND b.warehouse_id=r.warehouse_id
  AND b.qty=-r.qty AND (b.source_order_no,b.source_line_no) IS NOT DISTINCT FROM (r.source_order_no,r.source_line_no);
@@ -86,7 +94,7 @@ CREATE TRIGGER protect_legacy_direct BEFORE INSERT OR UPDATE ON sales_out_line F
 
 UPDATE delivery_notice_line d SET picking_qty=d.qty-coalesce((
  SELECT sum(s.qty) FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
- WHERE s.source_notice_line_id=d.id AND h.status='AUDITED'),0)
+ WHERE s.source_notice_line_id=d.id AND h.status IN ('AUDITED','RED_REVERSED')),0)
  FROM delivery_notice n WHERE n.id=d.bill_id AND n.status='AUDITED' AND d.source_order_line_id IS NOT NULL;
 UPDATE sales_order_line l SET line_closed=true,closed_short_qty=greatest(qty-shipped_qty,0)
  FROM sales_order o WHERE l.order_id=o.id AND o.status='AUDITED'
@@ -97,7 +105,7 @@ DO $$ BEGIN
    LEFT JOIN sales_order_line l ON l.id=d.source_order_line_id WHERE n.status IN ('AUDITED','DRAFT')
    AND (l.id IS NULL OR (d.picking_qty>0 AND (l.line_closed OR d.line_close_status='CLOSED' OR n.close_status='CLOSED'))))
  OR EXISTS(SELECT FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
-   WHERE h.status IN ('AUDITED','DRAFT') AND s.source_notice_line_id IS NULL AND NOT s.legacy_direct)
+   WHERE h.status IN ('AUDITED','RED_REVERSED','DRAFT') AND s.source_notice_line_id IS NULL AND NOT s.legacy_direct)
  OR EXISTS(SELECT FROM inv_stock_balance b FULL JOIN
    (SELECT product_id,warehouse_id,sum(picking_qty) qty FROM delivery_notice_line GROUP BY 1,2) a
    USING(product_id,warehouse_id) WHERE coalesce(b.qty_reserved,0)<>coalesce(a.qty,0))
@@ -122,7 +130,8 @@ BEGIN
  IF upper(btrim(kind)) !~ '^(SALES_OUT|SALES_RETURN|DELIVERY_NOTICE)(:|_|$)'
  AND upper(btrim(NEW.txn_type)) !~ '^(SALES_OUT|SALES_RETURN|DELIVERY_NOTICE)(:|_|$)' THEN
    IF NEW.reversal_of_txn_id IS NOT NULL AND EXISTS(SELECT FROM inv_stock_txn WHERE id=NEW.reversal_of_txn_id
-       AND source_bill_type IN ('DELIVERY_NOTICE','SALES_OUT','SALES_RETURN')) THEN
+       AND (upper(btrim(source_bill_type)) ~ '^(SALES_OUT|SALES_RETURN|DELIVERY_NOTICE)(:|_|$)'
+         OR upper(btrim(txn_type)) ~ '^(SALES_OUT|SALES_RETURN|DELIVERY_NOTICE)(:|_|$)')) THEN
      RAISE EXCEPTION 'Invalid sales reversal' USING ERRCODE='23514';
    END IF;
    RETURN NEW;
@@ -131,13 +140,33 @@ BEGIN
     OR NEW.unit_cost IS NOT NULL OR NEW.qty_on_hand_after IS NULL THEN
    RAISE EXCEPTION 'Invalid sales stock fact' USING ERRCODE='23514';
  END IF;
+ -- Resolve ownership from the line, never from an optional consolidated header.
+ WITH notices AS NOT MATERIALIZED (
+   SELECT d.*,n.bill_no,n.bill_date,n.customer_id,n.currency
+   FROM delivery_notice_line d JOIN delivery_notice n ON n.id=d.bill_id
+   JOIN sales_order_line l ON (l.order_id,l.id)=(d.source_order_id,d.source_order_line_id)
+   JOIN sales_order o ON o.id=l.order_id
+   WHERE (l.warehouse_id IS NULL OR l.warehouse_id=d.warehouse_id)
+     AND (o.bill_no,l.line_no,l.product_id,o.customer_id,o.currency)=
+         (d.source_order_no,d.source_line_no,d.product_id,n.customer_id,n.currency)
+ ), shipped AS NOT MATERIALIZED (
+   SELECT s.*,h.bill_no,h.bill_date,h.customer_id,h.currency
+   FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
+   LEFT JOIN notices d ON (d.bill_id,d.id)=(s.source_notice_id,s.source_notice_line_id)
+   WHERE s.legacy_direct OR
+      (s.source_delivery_notice_no,s.source_delivery_line_no,s.source_order_no,s.source_line_no,
+       s.product_id,s.warehouse_id,h.customer_id,h.currency)=
+      (d.bill_no,d.line_no,d.source_order_no,d.source_line_no,d.product_id,d.warehouse_id,d.customer_id,d.currency)
+ )
  SELECT * INTO fact FROM (
-   SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM delivery_notice_line l JOIN delivery_notice h ON h.id=l.bill_id
-    WHERE kind='DELIVERY_NOTICE' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id AND l.source_order_line_id IS NOT NULL
-   UNION ALL SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM sales_out_line l JOIN sales_out h ON h.id=l.bill_id
-    WHERE kind='SALES_OUT' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id AND (l.source_notice_line_id IS NOT NULL
-      OR (l.legacy_direct AND NEW.posting_action IN ('REVERSE','RED_AUDIT','RED_REVERSE')))
+   SELECT bill_no,bill_date,product_id,warehouse_id,qty FROM notices
+    WHERE kind='DELIVERY_NOTICE' AND bill_id=NEW.source_bill_id AND id=NEW.source_bill_line_id
+   UNION ALL SELECT bill_no,bill_date,product_id,warehouse_id,qty FROM shipped
+    WHERE kind='SALES_OUT' AND bill_id=NEW.source_bill_id AND id=NEW.source_bill_line_id
+      AND (NOT legacy_direct OR NEW.posting_action IN ('REVERSE','RED_AUDIT','RED_REVERSE'))
    UNION ALL SELECT h.bill_no,h.bill_date,l.product_id,l.warehouse_id,l.qty FROM sales_return_line l JOIN sales_return h ON h.id=l.bill_id
+    JOIN shipped s ON s.id=l.source_out_line_id AND (s.bill_no,s.line_no,s.product_id,s.warehouse_id,s.customer_id,s.currency)=
+      (l.source_out_no,l.source_line_no,l.product_id,l.warehouse_id,h.customer_id,h.currency)
     WHERE kind='SALES_RETURN' AND h.id=NEW.source_bill_id AND l.id=NEW.source_bill_line_id
  ) src;
  valid:=FOUND AND (fact.bill_no,fact.bill_date,fact.product_id,fact.warehouse_id)=
