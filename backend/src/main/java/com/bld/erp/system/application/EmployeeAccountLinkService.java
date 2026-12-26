@@ -130,10 +130,11 @@ public class EmployeeAccountLinkService {
 
     // The linked-user callback supplies the selected code only after the platform user is saved.
     // Carry just the eligibility snapshot through that synchronous callback, never a tenant connection.
-    private final ThreadLocal<Map<String,Boolean>> linkable = new ThreadLocal<>();
+    private record LinkContext(String staged,Map<String,Boolean> eligible) {}
+    private final ThreadLocal<LinkContext> linkable = new ThreadLocal<>();
 
     private Object finishUser(Function<String,Object> finish,String code,Map<String,Boolean> eligibility) {
-        linkable.set(eligibility);
+        linkable.set(new LinkContext(code,eligibility));
         try { return finish.apply(code); }
         finally { linkable.remove(); }
     }
@@ -171,28 +172,66 @@ public class EmployeeAccountLinkService {
                 """,id,code,route.accountSetId(),route.databaseId());
             return display;
         });
+        boolean inserted=false;
         try {
+            var deadline=requireFreshIntent(route,id,code);
             tenantTransactions.executeWithoutResult(tx->{
-                tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
+                lockIntent(id);
                 tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,268))",route.accountSetId()+name);
                 if(!tenantJdbcTemplate.queryForList("SELECT id FROM md_employee WHERE name=? LIMIT 1",name).isEmpty())
                     throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
-                tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
+                // Bound even a writer delayed before acquiring 269 by the retention window.
+                if(tenantJdbcTemplate.update("""
+                    INSERT INTO md_employee(id,code,name,enabled,audit_status,version)
+                    SELECT ?,?,?,false,'DRAFT',0 WHERE clock_timestamp() < ?
+                    """,id,code,name,deadline)!=1) throw expired();
             });
-            return platformTransactions.execute(tx->{
+            inserted=true;
+            var result=platformTransactions.execute(tx->{
                 fence.run();
-                if(platformJdbcTemplate.update("""
-                    DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
-                      AND created_at<>'-infinity' AND account_set_id=?::uuid AND database_id=?::uuid
-                    """,id,code,route.accountSetId(),route.databaseId())!=1)
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
-                return finishUser(finish,code,Map.of(code,true));
+                requireFreshIntent(route,id,code);
+                var saved=finishUser(finish,code,Map.of(code,true));
+                if(!bound(route,code)) throw expired();
+                return saved;
             });
+            tenantTransactions.executeWithoutResult(tx->{
+                lockIntent(id);
+                if(!activate(id,code)) throw expired();
+            });
+            complete(route,id,code,true);
+            return result;
         } catch(RuntimeException failure) {
-            try { compensate(route,id,code,false); }
+            try { reconcile(route,id,code,false,!inserted); }
             catch(RuntimeException cleanup) { failure.addSuppressed(cleanup); }
             throw failure;
         }
+    }
+
+    private ResponseStatusException expired() {
+        return new ResponseStatusException(HttpStatus.CONFLICT,"员工建档已超时，请刷新");
+    }
+
+    private java.sql.Timestamp requireFreshIntent(TenantContext.Snapshot route,UUID id,String code) {
+        var rows=platformJdbcTemplate.queryForList("""
+            SELECT created_at+interval '15 minutes' FROM employee_creation_pending
+            WHERE employee_id=? AND employee_code=? AND account_set_id=?::uuid AND database_id=?::uuid
+              AND created_at>=clock_timestamp()-interval '30 seconds'
+            """,java.sql.Timestamp.class,id,code,route.accountSetId(),route.databaseId());
+        if(rows.isEmpty()) throw expired();
+        return rows.getFirst();
+    }
+
+    private void lockIntent(UUID id) {
+        tenantJdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,269))",id.toString());
+    }
+
+    private boolean activate(UUID id,String code) {
+        return tenantJdbcTemplate.update("""
+            UPDATE md_employee SET enabled=true,audit_status='AUDITED',version=1,updated_at=now()
+            WHERE id=? AND code=? AND version=0 AND NOT enabled AND audit_status='DRAFT'
+            """,id,code)==1 || tenantJdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM md_employee WHERE id=? AND code=? AND enabled AND audit_status='AUDITED')
+            """,Boolean.class,id,code);
     }
 
     private List<String> pendingCodes(TenantContext.Snapshot route) {
@@ -212,42 +251,47 @@ public class EmployeeAccountLinkService {
             Boolean.class,id.toString());
     }
 
-    public void compensate(TenantContext.Snapshot route,UUID id,String code,boolean retry) {
-        // Leave a slow, still active tenant writer alone. Reacquire at the actual delete.
-        if(retry && !Boolean.TRUE.equals(tenantTransactions.execute(tx->tryIntent(id)))) return;
-        // Claim under 268 before dropping the platform connection. A concurrent finish must
-        // never bind between the unbound check and tenant deletion. The runtime has no UPDATE
-        // grant, so atomically replace the ticket with an immediately retryable timestamp.
-        boolean claimed=Boolean.TRUE.equals(platformTransactions.execute(tx->{
-            if(retry) {
-                if(!platformJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return false;
-            } else new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
-            int found=platformJdbcTemplate.update("""
+    private void complete(TenantContext.Snapshot route,UUID id,String code,boolean linked) {
+        platformTransactions.executeWithoutResult(tx->{
+            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
+            if(bound(route,code)==linked) platformJdbcTemplate.update("""
                 DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
                   AND account_set_id=?::uuid AND database_id=?::uuid
                 """,id,code,route.accountSetId(),route.databaseId());
-            if((retry && found==0) || bound(route,code)) return false;
-            // A late writer whose ticket was already reclaimed needs a durable cleanup too.
-            platformJdbcTemplate.update("""
-                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id,created_at)
-                VALUES(?,?,?::uuid,?::uuid,'-infinity')
-                """,id,code,route.accountSetId(),route.databaseId());
-            return true;
-        }));
-        if(!claimed) return;
-        boolean cleaned=Boolean.TRUE.equals(tenantTransactions.execute(tx->{
-            if(!tryIntent(id)) return false;
-            tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
-            return true;
-        }));
-        if(!cleaned) return;
-        platformTransactions.executeWithoutResult(tx->{
-            new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
-            if(!bound(route,code)) platformJdbcTemplate.update("""
-                DELETE FROM employee_creation_pending WHERE employee_id=? AND employee_code=?
-                  AND account_set_id=?::uuid AND database_id=?::uuid AND created_at='-infinity'
-                """,id,code,route.accountSetId(),route.databaseId());
         });
+    }
+
+    public void compensate(TenantContext.Snapshot route,UUID id,String code,boolean retry) {
+        reconcile(route,id,code,retry,false);
+    }
+
+    private record Recovery(boolean linked,boolean aged) {}
+
+    private void reconcile(TenantContext.Snapshot route,UUID id,String code,boolean retry,boolean failedInsert) {
+        // Serialize the expiry decision with stage 3, then release 268 before taking tenant lock 269.
+        var state=platformTransactions.execute(tx->{
+            if(retry) {
+                if(!platformJdbcTemplate.queryForObject("SELECT pg_try_advisory_xact_lock(268)",Boolean.class)) return null;
+            } else new AccountGrantRoleService(platformJdbcTemplate,currentSessionService).lockAdministration();
+            var rows=platformJdbcTemplate.queryForList("""
+                SELECT created_at < clock_timestamp()-interval '15 minutes' FROM employee_creation_pending
+                WHERE employee_id=? AND employee_code=? AND account_set_id=?::uuid AND database_id=?::uuid
+                  AND (NOT ? OR created_at < clock_timestamp()-interval '30 seconds')
+                """,Boolean.class,id,code,route.accountSetId(),route.databaseId(),retry);
+            if(rows.isEmpty() && retry) return null;
+            return new Recovery(bound(route,code),!rows.isEmpty() && rows.getFirst());
+        });
+        if(state==null) return;
+        var done=tenantTransactions.execute(tx->{
+            if(!tryIntent(id)) return false;
+            if(state.linked()) return activate(id,code);
+            int deleted=tenantJdbcTemplate.update("""
+                DELETE FROM md_employee WHERE id=? AND code=? AND version=0 AND NOT enabled AND audit_status='DRAFT'
+                """,id,code);
+            // A zero count may mean a late writer has not yet acquired the tenant lock.
+            return deleted>0 || state.aged() || failedInsert;
+        });
+        if(Boolean.TRUE.equals(done)) complete(route,id,code,state.linked());
     }
 
     public List<Map<String, Object>> saveCurrentAccountLink(
@@ -277,8 +321,8 @@ public class EmployeeAccountLinkService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "当前会话账套已变化，请刷新后重试");
             }
             if(snapshot!=null && code!=null) {
-                if(!snapshot.containsKey(code)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"当前账套员工不存在");
-                if(!snapshot.get(code)) throw new ResponseStatusException(HttpStatus.CONFLICT,"只能关联已审核且启用的员工");
+                if(!snapshot.eligible().containsKey(code)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"当前账套员工不存在");
+                if(!snapshot.eligible().get(code)) throw new ResponseStatusException(HttpStatus.CONFLICT,"只能关联已审核且启用的员工");
             }
             writeLink(tenant,normalizedUsername,code,version);
         });
@@ -307,12 +351,13 @@ public class EmployeeAccountLinkService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "账套授权版本已变化，请刷新后重试");
         }
         var previousEmployeeCode = String.valueOf(grant.get("employeeCode"));
-        if (normalizedEmployeeCode != null) {
-            if(platformJdbcTemplate.queryForObject("""
-                SELECT EXISTS(SELECT FROM employee_creation_pending WHERE account_set_id=?::uuid AND employee_code=?)
-                """,Boolean.class,tenant.accountSetId(),normalizedEmployeeCode))
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档处理中，请刷新");
-        }
+        var context=linkable.get();
+        boolean staging=context!=null && normalizedEmployeeCode!=null && normalizedEmployeeCode.equals(context.staged());
+        if(!staging && platformJdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM employee_creation_pending WHERE account_set_id=?::uuid
+              AND employee_code IN (?,?))
+            """,Boolean.class,tenant.accountSetId(),normalizedEmployeeCode,previousEmployeeCode))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"员工建档处理中，请刷新");
         var nextEmployeeCode = normalizedEmployeeCode == null ? "" : normalizedEmployeeCode;
         if (previousEmployeeCode.equals(nextEmployeeCode)) {
             return;

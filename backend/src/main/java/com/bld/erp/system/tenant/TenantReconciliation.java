@@ -8,12 +8,21 @@ import org.springframework.stereotype.Component;
 public record TenantReconciliation(PlatformJdbc platform, TenantJdbc tenant, TenantDataSourceRegistry registry,
         com.bld.erp.system.application.EmployeeAccountLinkService employees) {
     private void recoverEmployees(TenantContext.Snapshot route) {
-        for(var row:platform.queryForList("""
-            SELECT employee_id,employee_code FROM employee_creation_pending
-            WHERE account_set_id=?::uuid AND database_id=?::uuid AND created_at < now()-interval '30 seconds'
-            ORDER BY created_at LIMIT 100
-            """,route.accountSetId(),route.databaseId()))
-            employees.compensate(route,(java.util.UUID)row.get("employee_id"),(String)row.get("employee_code"),true);
+        // Retained empty intents must not occupy the entire first page for fifteen minutes.
+        java.util.UUID after=null;
+        while(true) {
+            var page=platform.queryForList("""
+                SELECT employee_id,employee_code FROM employee_creation_pending
+                WHERE account_set_id=?::uuid AND database_id=?::uuid AND created_at < now()-interval '30 seconds'
+                  AND (?::uuid IS NULL OR employee_id>?)
+                ORDER BY employee_id LIMIT 100
+                """,route.accountSetId(),route.databaseId(),after,after);
+            for(var row:page) {
+                after=(java.util.UUID)row.get("employee_id");
+                employees.compensate(route,after,(String)row.get("employee_code"),true);
+            }
+            if(page.size()<100) return;
+        }
     }
 
     @Scheduled(initialDelay=30000,fixedDelay=30000)

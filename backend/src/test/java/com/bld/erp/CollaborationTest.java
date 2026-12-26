@@ -242,18 +242,39 @@ class CollaborationTest extends HttpSecurityFixture {
             TenantContext.clear();
             org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(previous);
         }
+        var replay=context.getBean(com.bld.erp.system.tenant.TenantReconciliation.class);
+        var late=UUID.randomUUID();
+        platform.update("""
+            INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id,created_at)
+            SELECT ?,'LATE268',id,database_id,now()-interval '1 minute' FROM sys_account_set WHERE id=?::uuid
+            """,late,id);
+        replay.retry();
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE employee_id=?",Integer.class,late)).isOne();
+        raw.update("INSERT INTO md_employee(id,code,name,version,enabled,audit_status) VALUES(?,'LATE268','迟到建档',0,false,'DRAFT')",late);
+        assertThat(call(get(links+"/candidates"),null,200).toString()).doesNotContain("LATE268");
+        call(put(links+"/"+first),Map.of("version",row.get("grantVersion"),"scopeToken",row.get("scopeToken"),"employeeCode","LATE268"),409);
+        assertThat(platform.queryForObject("SELECT count(*) FROM sys_user_account_set WHERE employee_code='LATE268'",Integer.class)).isZero();
+        replay.retry();
+        assertThat(count("md_employee WHERE code='LATE268'")).isZero();
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE employee_id=?",Integer.class,late)).isZero();
         var bound=call(post(links+"/"+first+"/create"),Map.of("version",row.get("grantVersion"),"scopeToken",row.get("scopeToken")),200);
         var created=bound.get("employeeLinks").findParents("userId").stream().filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
         assertThat(created.get("employeeCode").asText()).startsWith("YG");
-        raw.update("INSERT INTO md_employee(code,name,version) VALUES('PENDING268','孤立',0),('EDIT268','已改',1)");
+        var boundCode=created.get("employeeCode").asText();
+        assertThat(raw.queryForObject("""
+            SELECT count(*) FROM md_employee WHERE code=? AND version=1 AND enabled AND audit_status='AUDITED'
+            """,Integer.class,boundCode)).isOne();
+        // Reconstruct the committed platform binding immediately before tenant activation.
+        raw.update("UPDATE md_employee SET enabled=false,audit_status='DRAFT',version=0 WHERE code=?",boundCode);
+        raw.update("INSERT INTO md_employee(code,name,version,enabled) VALUES('PENDING268','孤立',0,false),('EDIT268','已改',1,false)");
         for(var code:List.of("PENDING268","EDIT268",created.get("employeeCode").asText())) {
             var employee=raw.queryForObject("SELECT id FROM md_employee WHERE code=?",UUID.class,code);
             platform.update("""
                 INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id,created_at)
-                SELECT ?,?,id,database_id,now()-interval '1 minute' FROM sys_account_set WHERE id=?::uuid
-                """,employee,code,id);
+                SELECT ?,?,id,database_id,now()-CASE WHEN ?='EDIT268' THEN interval '16 minutes' ELSE interval '1 minute' END
+                FROM sys_account_set WHERE id=?::uuid
+                """,employee,code,code,id);
         }
-        var replay=context.getBean(com.bld.erp.system.tenant.TenantReconciliation.class);
         var slow=new org.springframework.transaction.support.TransactionTemplate(
             new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource()));
         slow.executeWithoutResult(tx->{
@@ -266,7 +287,9 @@ class CollaborationTest extends HttpSecurityFixture {
         replay.retry();
         assertThat(count("md_employee WHERE code='PENDING268'")).isZero();
         assertThat(count("md_employee WHERE code='EDIT268'")).isOne();
-        assertThat(raw.queryForObject("SELECT count(*) FROM md_employee WHERE code=?",Integer.class,created.get("employeeCode").asText())).isOne();
+        assertThat(raw.queryForObject("""
+            SELECT count(*) FROM md_employee WHERE code=? AND version=1 AND enabled AND audit_status='AUDITED'
+            """,Integer.class,boundCode)).isOne();
         assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         assertThat(call(get(links+"/candidates"),null,200).toString()).doesNotContain(created.get("employeeCode").asText());
         var user=Map.of("username","Linked268","displayName","员工268","roleCode","MEMBER",
@@ -282,6 +305,12 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(platform.queryForObject("SELECT count(*) FROM sys_user WHERE username='Linked268'",Integer.class)).isZero();
         raw.update("INSERT INTO md_employee(code,name,enabled,audit_status) VALUES('YG268','员工268',true,'AUDITED')");
         call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"createEmployee",true),409);
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
+        var joint=new HashMap<String,Object>(user);
+        joint.put("username","Joint268");
+        joint.put("displayName","联建268");
+        call(post(save),Map.of("user",joint,"scopeToken",row.get("scopeToken"),"createEmployee",true),200);
+        assertThat(count("md_employee WHERE name='联建268' AND enabled AND audit_status='AUDITED' AND version=1")).isOne();
         assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         var linked=call(post(save),Map.of("user",user,"scopeToken",row.get("scopeToken"),"employeeCode","YG268"),200);
         assertThat(call(get(links),null,200).toString()).contains(linked.get("createdUserId").asText(),"YG268");

@@ -3386,7 +3386,7 @@
     "backend/src/test/java/com/bld/erp/BomTestFixture.java": "e7caabc81d0a1bbc2e12ac6c08e929a306553bcfa83aa4ad21a9db2a0f005f79",
     "backend/src/test/java/com/bld/erp/BomUpgradeTest.java": "f4c19845eaa11b7c89047cf5b8d00cceb84c191bd755402a877c23bf20226029",
     "backend/src/test/java/com/bld/erp/BomWorkbookTest.java": "9760da5aab9371958f01454284fdd80bc7d3690765da6119478587251519f671",
-    "backend/src/test/java/com/bld/erp/CollaborationTest.java": "afc2152b41f09525e1150646eec4386e02546b8dc1ed9231a8e7824231b91b4f",
+    "backend/src/test/java/com/bld/erp/CollaborationTest.java": "176d92ec72560fdad1c0cbae06669c9f9eb8a836ca13b0a63a5f08ec1369ff3b",
     "backend/src/test/java/com/bld/erp/ContextBudgetListener.java": "8c2a47cb746f934202dbef2f484b5c90bdd26ce682d2aa8f87ae93972e234c7d",
     "backend/src/test/java/com/bld/erp/ContextClassOrderer.java": "5bebb20af10ea57f694c8f20f3668bd70954e338d8bbf58ab2c5c38a78f05de6",
     "backend/src/test/java/com/bld/erp/ContextClassOrdererTest.java": "7ec7996e0fb6ae5f11898b093fdab1c6bcea13ac847f70b7743347126ca750a2",
