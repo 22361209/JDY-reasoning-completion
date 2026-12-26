@@ -90,8 +90,16 @@ test("UI uses raw numbers through the final display boundary", () => {
   }
 });
 
-import {access,convert,fields,geometry,suggested,kg} from "../../frontend/src/modules/master-data/costing/model.ts";
+import {emptyCard,resetNewCard,access,convert,fields,geometry,suggested,kg} from "../../frontend/src/modules/master-data/costing/model.ts";
 test("F107 preserves decimal prices and limits BOM references to valid loss-free kg rows", () => {
+  const draft=emptyCard();
+  Object.assign(draft.g,{gradeId:"old",innerMm:"18",lengthMm:"100"});
+  draft.p.operations.push({name:"切管",mode:"PIECE",rate:"2"});
+  Object.assign(draft,{inner:true,w:{netWeightKg:"1"},q:{status:"OK"},offers:[{}],repair:true});
+  resetNewCard(draft); // Refresh after discarding a new card with no persisted result.
+  draft.g.od="22";
+  assert.deepEqual(draft,{...emptyCard(),g:{shape:"ROUND_TUBE",sheetMode:"A",od:"22"}});
+  assert.equal(convert("4250.1234567",true),"");
   assert.equal(convert("4250",true),"4.2500");
   assert.equal(convert("99999999999999.999999",true),"99999999999.999999999");
   assert.equal(convert("99999999999.999999999",false),"99999999999999.999999");

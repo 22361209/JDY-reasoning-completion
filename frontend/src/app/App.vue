@@ -210,8 +210,9 @@
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
-        <CostCenter v-if="activeEntryId==='steel-costing' && (session.hasPermission('master.supplierMaterialPrice.read') || session.hasPermission('master.supplierMaterialPrice.manage'))"
-          :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value])"/>
+        <CostCenter v-if="steelCostingTab && steelCostingAllowed" v-show="activeEntryId === 'steel-costing'"
+          :active="activeEntryId === 'steel-costing'" @dirty="markSteelCostingDirty"
+          :key="steelCostingKey"/>
         <ProductFitmentPage
           v-if="fitmentTab && fitmentAllowed"
           v-show="activeEntryId === 'product-fitment'"
@@ -1312,6 +1313,19 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
     if (partnerTab(entry.id) && !canOpenEntry(entry)) tabs.closeNow(entry.id);
   }
 });
+const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
+const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
+const steelCostingKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value, session.permissionCodes.value]));
+function markSteelCostingDirty(value: boolean) {
+  if (steelCostingTab.value) steelCostingTab.value.dirty = value;
+}
+watch(steelCostingKey, () => markSteelCostingDirty(false), { flush: "sync" });
+watch(steelCostingAllowed, allowed => {
+  if (!allowed && steelCostingTab.value) {
+    markSteelCostingDirty(false);
+    tabs.closeNow("steel-costing");
+  }
+}, { flush: "sync" });
 const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
 const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
 const fitmentSelection = ref<{ id: string; code: string }>();

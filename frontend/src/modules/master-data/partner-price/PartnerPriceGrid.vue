@@ -47,7 +47,7 @@ async function copy(value: string) {
 </template>
 <style scoped>
 .price-grid table { table-layout:auto; min-width:max-content }
-.price-grid td .benchmark { display:grid; line-height:18px; color:#325488; font-size:12px }
+.price-grid td .benchmark { height:auto; display:grid; line-height:18px; color:#325488; font-size:12px }
 
 td div { height:36px; line-height:36px; font-variant-numeric:tabular-nums }
 td:last-child,th:last-child { position:sticky; right:0; background:white; box-shadow:-3px 0 6px #1231 }

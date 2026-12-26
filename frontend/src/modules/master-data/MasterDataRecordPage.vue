@@ -4,7 +4,7 @@
       <button type="button" :class="{selected: !showFitment && !showCost}" @click="returnToRecord">物料资料</button>
       <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
       <button v-if="canSeeFitment" type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
-      <span v-if="dirtyHint && dirty">请先保存或放弃主档修改。</span>
+      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : "请先保存或放弃主档修改。"}}</span>
     </nav>
     <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft"/>
     <FitmentEditor v-else-if="canSeeFitment && showFitment" :key="account + productId"
@@ -195,7 +195,6 @@ const props = defineProps<{
 import CostCardEditor from "./costing/CostCardEditor.vue"
 import {useCost} from "./costing/costApi"
 const {rights,identity}=useCost()
-const canCost=computed(()=>props.persisted && props.masterType==="product" && props.productId && props.account && rights.value.read && auditStatusText.value==="已审核" && statusText.value==="启用")
 function openCost(){
   if(showCost.value)return
   dirtyHint.value=props.dirty
@@ -210,7 +209,7 @@ function markDraft(value: boolean) {
   emit("fitmentDirty", props.recordId, value);
 }
 function returnToRecord() {
-  if (draftDirty.value && !window.confirm("放弃未保存的物料分区修改？")) return;
+  if (draftDirty.value && !window.confirm(showCost.value ? "放弃未保存的算重与核价修改？" : "放弃未保存的车型适配修改？")) return;
   if (draftDirty.value) markDraft(false);
   showCost.value=false; showFitment.value = false;
 }
@@ -275,6 +274,7 @@ let attachmentRecordId = props.recordId;
 
 const statusText = computed(() => props.form.status || "启用");
 const auditStatusText = computed(() => props.form.auditStatus === "未审核" ? "草稿" : props.form.auditStatus || "草稿");
+const canCost=computed(()=>props.persisted && props.masterType==="product" && props.productId && props.account && rights.value.read && auditStatusText.value==="已审核" && statusText.value==="启用")
 const statusLabel = computed(() => `${statusText.value} / ${auditStatusText.value}`);
 const statusClass = computed(() => auditStatusText.value === "已审核" ? "audited" : "draft");
 const protectedAuditStatus = computed(() => props.persisted ? props.originalForm.auditStatus || props.form.auditStatus : "草稿");

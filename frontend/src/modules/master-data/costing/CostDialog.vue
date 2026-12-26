@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import {ref,onMounted,onBeforeUnmount} from "vue"
+import {ref,inject,watch} from "vue"
 import {modalLayer} from "../../workspace/overlayStack"
 defineProps<{title:string;wide?:boolean}>()
 const emit=defineEmits<{close:[]}>()
 const panel=ref<HTMLElement>()
-let dispose:(()=>void)|undefined
-onMounted(()=>{dispose=modalLayer(panel.value!,()=>emit("close"))})
-onBeforeUnmount(()=>dispose?.())
+const visible=inject("costVisible",ref(true))
+watch([panel,visible],([element,shown],_,cleanup)=>{
+  if(element && shown)cleanup(modalLayer(element,()=>emit("close")))
+},{flush:"post"})
 </script>
 <template>
-<Teleport to="body"><div class="modal-mask cost-mask" @click.self="emit('close')">
+<Teleport to="body"><div v-show="visible" class="modal-mask cost-mask" @click.self="emit('close')">
 <section class="cost cost-panel" :class="{wide}" role="dialog" aria-modal="true" :aria-label="title" ref="panel">
 <header class="cost-bar"><strong>{{title}}</strong><button class="end" @click="emit('close')" aria-label="关闭">✕</button></header>
 <slot/>

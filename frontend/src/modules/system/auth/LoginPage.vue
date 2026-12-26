@@ -186,7 +186,7 @@ defineExpose({
 }
 
 .login-company {
-  color: #5b6d82;
+  color: #526479;
   font-size: 13px;
   letter-spacing: .08em;
 }

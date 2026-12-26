@@ -44,8 +44,8 @@ const switching=inject("workspaceSwitching",ref(false));
 const open=ref(false), note=ref(""), context=ref<LineContext>({});
 import {useProjection} from "../master-data/costing/costApi"
 import {high,type Benchmark} from "../master-data/costing/model"
-const data=useProjection<Benchmark>("benchmarks",()=>open.value && !switching.value && /^purchase/.test(props.type) && props.line?.productCode?[props.line.productCode]:[])
-const benchmark=computed(()=>data.value[props.line?.productCode||""])
+const data=useProjection<Benchmark>("benchmarks",()=>open.value && !switching.value && /^purchase/.test(props.type) && props.line?.productCode?.trim()?[props.line.productCode.trim()]:[])
+const benchmark=computed(()=>data.value[props.line?.productCode?.trim()||""])
 const offers=computed(()=>benchmark.value?.suppliers.filter(o=>o.percent!=null && (props.party?.partyId?o.partnerId===props.party.partyId:o.partnerCode===props.party?.partyCode)))
 const scope=computed(()=>({type:props.type,billNo:props.billNo,line:props.line,context:context.value}));
 const titles={stocks:"各仓库存",recentPrices:"近 3 次已审含税单价",documentChain:"上下游单据"};

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,onBeforeUnmount,watch} from "vue"
-import {useCost} from "./costApi"
+import {computed,ref,provide,onMounted,onBeforeUnmount,watch} from "vue"
+import {StaleMarket,useCost} from "./costApi"
 import {type Grade,type Benchmark,type Card,type Quote,convert,kg,shapes,high,state} from "./model"
 import CostDialog from "./CostDialog.vue"
 import CostCardEditor from "./CostCardEditor.vue"
@@ -10,11 +10,19 @@ type Market={revision:number;grade:Grade;rates:{baseKg:string|null;rules:Rule[]}
 type Preview={impactDigest:string;impacts:{productId:string;code:string;name:string;spec:string;locked:boolean;before:Quote;after:Quote;percent:string|null}[]}
 type Audit={payload?:{rule?:Rule};revision:number;operator:string;operatedAt:string;reason:string;action:string;before?:{baseKg?:string};after?:{baseKg?:string}}
 const axes:Record<string,string>={STATE:"状态",OD:"外径",WALL_THICKNESS:"壁厚",SHEET_THICKNESS:"板厚"}
+const props=defineProps<{active:boolean}>()
+provide("costVisible",computed(()=>props.active))
+const emit=defineEmits<{dirty:[value:boolean]}>()
 const {api,rights}=useCost()
 const grades=ref<Grade[]>([]),gradeId=ref(""),market=ref<Market>(),rule=ref<Rule>(),gradeDialog=ref("")
 const ton=ref(""),kilo=ref(""),reason=ref(""),error=ref(""),busy=ref(false),preview=ref<Preview>(),request=ref<object>()
 const audit=ref<Audit[]>(),page=ref(1),selected=ref<Card>(),dirty=ref(false)
 const all=ref<Benchmark[]>([]),shape=ref(""),filter=ref(""),status=ref(""),keyword=ref(""),bulk=ref(false)
+const priceDirty=computed(()=>{
+  const base=market.value?.rates.baseKg||""
+  return kilo.value!==base || ton.value!==convert(base,false)
+})
+watch(()=>dirty.value || priceDirty.value || !!rule.value || !!reason.value,value=>emit("dirty",value))
 const rows=computed(()=>all.value.flatMap(({card:c,quote:q,suppliers})=>{
   if(shape.value && shape.value!==c.geometry.shape || filter.value && filter.value!==c.geometry.gradeId ||
     ![c.name,c.code,c.spec].join(" ").toLowerCase().includes(keyword.value.toLowerCase()))return []
@@ -22,17 +30,46 @@ const rows=computed(()=>all.value.flatMap(({card:c,quote:q,suppliers})=>{
 }).filter(x=>!status.value || status.value===x.label))
 function reset(){preview.value=undefined;request.value=undefined}
 watch([gradeId,rule,kilo,ton],reset,{deep:true,flush:"sync"})
+let pendingRefresh=false
 async function run(fn:()=>Promise<void>){
-  if(busy.value)return
+  if(busy.value){
+    if(fn===refresh)pendingRefresh=true
+    return
+  }
   busy.value=true;error.value=""
-  try{await fn()}catch(e){error.value=(e as Error).message;if(error.value.includes("刷新"))reset()}
-  finally{busy.value=false}
+  try{await fn()}catch(e){
+    if(!active || (e as Error).name==="AbortError")return
+    const message=(e as Error).message
+    if(e instanceof StaleMarket && (fn===plan || fn===confirmMarket)){
+      reset()
+      try{await refresh()}catch(err){
+        if(active && (err as Error).name!=="AbortError")error.value=(err as Error).message
+        return
+      }
+    }
+    error.value=message
+  }finally{
+    busy.value=false
+    if(active && pendingRefresh){
+      pendingRefresh=false
+      void run(refresh)
+    }
+  }
 }
 async function rates(){
-  reset();rule.value=undefined;market.value=undefined;reason.value=""
+  reset()
+  const sameGrade=market.value?.grade.id===gradeId.value
+  const preservePrice=sameGrade && priceDirty.value
+  if(!sameGrade){
+    rule.value=undefined;market.value=undefined;reason.value="";kilo.value="";ton.value=""
+  }
   if(!gradeId.value)return
-  market.value=await api<Market>("market?gradeId="+gradeId.value)
-  kilo.value=market.value.rates.baseKg||"";ton.value=convert(kilo.value,false)
+  const next=await api<Market>("market?gradeId="+gradeId.value)
+  if(!active)return
+  market.value=next
+  if(!preservePrice){
+    kilo.value=next.rates.baseKg||"";ton.value=convert(kilo.value,false)
+  }
 }
 let active=true
 onBeforeUnmount(()=>{active=false})
@@ -41,6 +78,7 @@ async function refresh(){
   if(!active)return
   if(!gradeId.value)gradeId.value=grades.value[0]?.id||""
   await rates()
+  if(!active)return
   const data:Benchmark[]=[]
   for(let i=1;active;i++){
     const part=await api<Benchmark[]>("benchmarks",{page:i})
@@ -54,7 +92,6 @@ function edit(r?:Rule){
   rule.value=r?{...r}:{id:crypto.randomUUID(),shape:"ROUND_TUBE",stateCode:"",axis:"STATE",extraKg:"",lo:null,hi:null,enabled:true}
 }
 async function plan(){
-  reset()
   const r=rule.value
   const change={requestId:crypto.randomUUID(),gradeId:gradeId.value,expectedRevision:market.value!.revision,
     ...(r?{rule:{...r,lo:r.axis==="STATE"?null:r.lo,hi:r.axis==="STATE"?null:r.hi||null}}:{price:kilo.value,unit:"KG"})}
@@ -63,7 +100,7 @@ async function plan(){
 }
 async function confirmMarket(){
   await api("market/confirm",{...request.value,expectedImpactDigest:preview.value!.impactDigest,reason:reason.value})
-  reset();all.value=[];await refresh()
+  reset();rule.value=undefined;reason.value="";market.value=undefined;all.value=[];await refresh()
 }
 function history(n:number){
   run(async()=>{audit.value=await api<Audit[]>("audit?page="+n);page.value=n})
@@ -79,7 +116,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <span class="error" role="status">{{error}}</span><span class="end">{{busy?'处理中…':''}}</span>
 <button :disabled="busy" @click="run(refresh)">刷新</button>
 <button v-if="rights.manage" @click="history(1)">调价审计</button>
-<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy" @click="run(plan)">预览全厂调价影响</button></div>
+<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy || !kilo || !ton" @click="run(plan)">预览全厂调价影响</button></div>
 <div v-if="!bulk" :inert="busy">
 <div class="split">
 <div class="cost-box">
@@ -103,7 +140,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <table v-else><tbody><tr v-for="r in market?.rates.rules" :key="r.id"><td>{{shapes[r.shape]}}</td><td>{{r.stateCode}}</td><td>{{axes[r.axis]}} {{r.axis==='STATE'?'':'('+r.lo+', '+(r.hi??'∞')+']'}}</td><td>＋{{r.extraKg}}</td><td>{{r.enabled?'启用':'停用'}}</td><td v-if="rights.manage"><button @click="edit(r)">调整</button></td></tr></tbody></table>
 </div></div>
 <div v-if="preview" class="cost-box scroll">
-<div class="cost-bar"><strong>调价影响 · {{preview.impacts.length}} 项</strong><button class="primary end" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
+<div class="cost-bar"><strong>调价影响 · {{preview.impacts.length}} 项</strong><button class="primary primary-action end" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
 <table><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>原含税目标</th><th>新含税目标</th><th>涨跌率</th></tr></thead>
 <tbody><tr v-for="i in preview.impacts" :key="i.productId"><td>{{i.code}}</td><td>{{i.name}}</td><td>{{i.spec}}</td><td>{{i.before.includedPrice??state(i.before)}}</td><td>{{i.after.includedPrice??state(i.after)}}</td><td :class="{over:high(i.percent)}">{{i.locked?'已锁价':i.percent==null?'—':i.percent+'%'}}</td></tr></tbody></table>
 </div></div>

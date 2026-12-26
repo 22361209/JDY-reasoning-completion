@@ -8,6 +8,7 @@ export function access(has:(key:string)=>boolean) {
 export function convert(value:string, fromTon:boolean) {
   if (value.length>24 || !/^\d+(\.\d*)?$/.test(value)) return ""
   const [whole,frac=""]=value.split(".")
+  if(frac.length>(fromTon?6:9))return ""
   const digits="000"+whole+frac+"000"
   const pos=whole.length+(fromTon?0:6)
   const tail=digits.slice(pos).replace(/0+$/,"").padEnd(fromTon?4:2,"0")
@@ -49,3 +50,14 @@ export type Offer={partnerName:string;partnerCode:string;partnerId:string;mappin
 export type Benchmark={card:Card;quote:Quote;suppliers:Offer[]}
 export const high=(x?:string|null)=>!!x && !x.startsWith("-") && /[1-9]/.test(x)
 export const state=(q?:Quote|null)=>q?.status==="INVALID_EXISTING"?"原核价异常":q?.status==="INCOMPLETE_PRICING"?"待补行情":q?.status==="OK"?"正常":"待核价"
+
+export function emptyCard(){
+  return {
+    version:-1, g:{shape:"ROUND_TUBE",sheetMode:"A"} as Geometry, inner:false,
+    p:{basis:"NOMINAL",targetTax:"13",lockedPriceKg:null,scrapPriceKg:null,operations:[]} as Pricing,
+    w:null as Weights|null, q:null as Quote|null, offers:[] as Offer[], repair:false
+  }
+}
+export function resetNewCard(draft:ReturnType<typeof emptyCard>){
+  Object.assign(draft,emptyCard())
+}
