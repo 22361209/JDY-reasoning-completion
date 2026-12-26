@@ -186,6 +186,54 @@ class CollaborationTest extends HttpSecurityFixture {
                 platform.update("UPDATE sys_role SET code=?,builtin_kind=? WHERE code=?",code,code,"ORIGINAL280_"+code);
         }
     }
+    private void crossAccountDeletion(UUID role,org.springframework.mock.web.MockHttpSession admin) throws Exception {
+        var delegate=session;
+        var other=NativeFixture.create(lifecycle,platform,owner,"PRIVATE280"+UUID.randomUUID().toString().substring(0,8));
+        var remote=new JdbcTemplate(new DriverManagerDataSource(NativeFixture.tenantUrl(other.get("databaseName").toString()),
+            System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
+        String url=GROUPS+"BOUND280?expectedVersion=0&expectedRoleId="+role;
+        String name=other.get("name").toString();
+        var filter=remote.queryForObject("""
+            INSERT INTO sys_list_filter_preset(list_key,name,role_code) VALUES ('operation-log-list','隐藏引用','BOUND280') RETURNING id
+            """,UUID.class);
+        JsonNode denied;
+        try {
+            denied=call(delete(url),null,409);
+            assertThat(denied.toString()).doesNotContain(name,"打印模板","筛选预设");
+            session=admin;
+            assertThat(call(delete(url),null,409).path("message").asText()).contains(name,"筛选预设");
+        } finally {
+            session=delegate;
+            remote.update("DELETE FROM sys_list_filter_preset WHERE id=?",filter);
+        }
+        var template=remote.queryForObject("""
+            INSERT INTO sys_print_template(document_type,template_code,template_name,company_name,role_code,is_default)
+            VALUES ('sales-order','BOUND280','隐藏模板','测试','BOUND280',false) RETURNING id
+            """,UUID.class);
+        try {
+            var result=call(delete(url),null,409);
+            assertThat(result.toString()).doesNotContain(name,"打印模板","筛选预设");
+            assertThat(result.path("message")).isEqualTo(denied.path("message"));
+        } finally { remote.update("DELETE FROM sys_print_template WHERE id=?",template); }
+        for(String status:List.of("DISABLED","READY","MIGRATION_FAILED")) {
+            boolean enabled=status.equals("MIGRATION_FAILED");
+            assertThat(platform.update("UPDATE sys_account_set SET status=?,enabled=? WHERE id=?::uuid AND status='READY' AND enabled",
+                status,enabled,other.get("id"))).isOne();
+            try {
+                for(var actor:List.of(delegate,admin)) {
+                    session=actor;
+                    var result=call(delete(url),null,409);
+                    assertThat(result.toString()).doesNotContain(name,"打印模板","筛选预设");
+                    assertThat(result.path("message")).isEqualTo(denied.path("message"));
+                }
+            } finally {
+                session=delegate;
+                assertThat(platform.update("UPDATE sys_account_set SET status='READY',enabled=true WHERE id=?::uuid AND status=? AND enabled=?",
+                    other.get("id"),status,enabled)).isOne();
+            }
+        }
+        assertThat(roleId("BOUND280")).isEqualTo(role);
+    }
     private void organization() throws Exception {
         var admin=session;
         var departments=SYSTEM+"departments";
@@ -295,6 +343,10 @@ class CollaborationTest extends HttpSecurityFixture {
             call(put(GROUPS+"BOUND280/permissions"),Map.of("expectedRoleId",boundRole,
                 "expectedVersion",0,"permissionCodes",List.of()),403);
         } finally { platform.update("DELETE FROM sys_user_account_set WHERE id=?",disabledGrant); }
+        call(delete(GROUPS+"MEMBER?expectedVersion=77&expectedRoleId="+roleId("MEMBER")),null,403);
+        call(delete(GROUPS+"HIGH268?expectedVersion=0&expectedRoleId="+roleId("HIGH268")),null,403);
+        call(delete(GROUPS+"HIGH268?expectedVersion=1&expectedRoleId="+boundRole),null,403);
+        crossAccountDeletion(boundRole,admin);
         call(post(departments),Map.of("name","禁止创建"),403);
         call(put(departments+"/"+child),Map.of("name","禁止改名","expectedVersion",0),403);
         call(delete(departments+"/"+child+"?expectedVersion=0"),null,403);
@@ -484,7 +536,17 @@ class CollaborationTest extends HttpSecurityFixture {
     @Test void personalAndAudit() throws Exception {
         open();
         checkStreamAndAccess();
-        organization();
+        // Other serial methods leave disposable TEST routes disabled. Isolate the all-ready scenario.
+        var prior=platform.queryForList("""
+            UPDATE sys_account_set SET status='ARCHIVED'
+            WHERE environment='TEST' AND code<>'FIRST' AND status='DISABLED' AND NOT enabled RETURNING id
+            """,UUID.class);
+        try { organization(); }
+        finally {
+            for(UUID route:prior) assertThat(platform.update("""
+                UPDATE sys_account_set SET status='DISABLED' WHERE id=? AND status='ARCHIVED' AND NOT enabled
+                """,route)).isOne();
+        }
         var recipients=call(get(API+"recipients?docType=purchaseOrder&intent=AUDIT"),null,200);
         assertThat(recipients.toString()).contains(me.toString()).doesNotContain("username","rights","email");
         String audit=task("AUDIT"),cancelled=task("AUDIT"),notice=task("ACK"),handle=task("HANDLE");

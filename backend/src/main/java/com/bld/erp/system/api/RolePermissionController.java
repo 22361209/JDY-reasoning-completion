@@ -250,10 +250,14 @@ public class RolePermissionController {
         var rows=jdbcTemplate.queryForList("SELECT id,name,enabled,version,builtin_kind FROM sys_role WHERE code=? FOR UPDATE",code);
         if(rows.isEmpty()) throw conflict("用户组不存在");
         var role=rows.getFirst();
-        requireCoreAdministrator(code,role);
-        checkRoleRevision(role,expectedRoleId,version);
-        grants.checkRole(code,jdbcTemplate.queryForList("SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,role.get("id")));
+        checkRoleAccessAndRevision(code,role,expectedRoleId,version);
         return role;
+    }
+    private void checkRoleAccessAndRevision(String code,Map<String,Object> role,UUID expectedRoleId,Long version) {
+        requireCoreAdministrator(code,role);
+        grants.checkRole(code,jdbcTemplate.queryForList(
+            "SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,role.get("id")));
+        checkRoleRevision(role,expectedRoleId,version);
     }
     private List<String> membersOf(Object id) {
         return jdbcTemplate.queryForList("""
@@ -289,8 +293,16 @@ public class RolePermissionController {
         if(!role.get("enabled").equals(enabled)) members.forEach(grants::invalidate);
         return Map.of("affectedUsers",members.size());
     }
+    private static ResponseStatusException unverifiedReferences() {
+        return conflict("暂时无法确认该用户组可删除，请联系平台管理员核查");
+    }
     private List<Map<String,Object>> readyRoutes() {
-        return jdbcTemplate.queryForList(AccountSetView.SELECT + " FROM sys_account_set a WHERE a.status='READY' ORDER BY a.id");
+        if(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sys_account_set
+                WHERE status NOT IN ('ARCHIVED','DELETED','FAILED') AND (status<>'READY' OR NOT enabled))
+            """,Boolean.class)) throw unverifiedReferences();
+        return jdbcTemplate.queryForList(AccountSetView.SELECT +
+            " FROM sys_account_set a WHERE a.status='READY' AND a.enabled ORDER BY a.id");
     }
     @DeleteMapping("/roles/{roleCode}")
     @RequirePermission("system.role_permission.manage")
@@ -300,21 +312,21 @@ public class RolePermissionController {
         var candidates=jdbcTemplate.queryForList("SELECT id,version,builtin_kind FROM sys_role WHERE code=?",roleCode);
         if(candidates.isEmpty()) throw conflict("用户组不存在");
         var candidate=candidates.getFirst();
-        checkRoleRevision(candidate,expectedRoleId,expectedVersion);
-        grants.checkRole(roleCode,jdbcTemplate.queryForList(
-            "SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,expectedRoleId));
+        checkRoleAccessAndRevision(roleCode,candidate,expectedRoleId,expectedVersion);
         if(coreIdentity(roleCode,candidate)) throw conflict("系统核心组不可删除");
         requireUnbound(expectedRoleId);
         var routes=readyRoutes();
         for(var route:routes) {
-            String account="账套「"+route.get("name")+"」";
             String reference;
             try {
                 reference=references.find(route,roleCode);
             } catch(RuntimeException unavailable) {
-                throw conflict(account+"暂时无法核验用户组引用，请稍后重试");
+                throw unverifiedReferences();
             }
-            if(!reference.isEmpty()) throw conflict(account+"仍有"+reference+"绑定该用户组，请先清理或改绑");
+            if(!reference.isEmpty()) {
+                if(!"ADMIN".equals(sessions.platformRoleCode())) throw unverifiedReferences();
+                throw conflict("账套「"+route.get("name")+"」仍有"+reference+"绑定该用户组，请先清理或改绑");
+            }
         }
         return platformTx.execute(status->{
             grants.lockAdministration();
