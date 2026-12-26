@@ -41,14 +41,16 @@ UPDATE delivery_notice_line d SET source_order_id=o.id,source_order_line_id=l.id
  FROM sales_order o JOIN sales_order_line l ON l.order_id=o.id,delivery_notice n
  WHERE n.id=d.bill_id AND o.bill_no=d.source_order_no AND l.line_no=d.source_line_no
  AND l.product_id=d.product_id AND o.customer_id=n.customer_id AND o.currency=n.currency
- AND o.status='AUDITED' AND n.status='AUDITED';
+ AND o.status='AUDITED' AND n.status IN ('AUDITED','DRAFT');
 UPDATE sales_out_line s SET source_notice_id=n.id,source_notice_line_id=d.id
  FROM delivery_notice n JOIN delivery_notice_line d ON d.bill_id=n.id,sales_out h
  WHERE h.id=s.bill_id AND n.bill_no=s.source_delivery_notice_no AND d.line_no=s.source_delivery_line_no
  AND d.product_id=s.product_id AND d.warehouse_id=s.warehouse_id AND n.customer_id=h.customer_id
- AND n.currency=h.currency AND n.status='AUDITED' AND h.status='AUDITED' AND d.source_order_line_id IS NOT NULL;
+ AND n.currency=h.currency AND n.status='AUDITED' AND h.status IN ('AUDITED','DRAFT') AND d.source_order_line_id IS NOT NULL
+ AND s.source_order_no=d.source_order_no AND s.source_line_no=d.source_line_no;
 UPDATE delivery_notice_line d SET picking_qty=d.qty-coalesce((
- SELECT sum(s.qty) FROM sales_out_line s WHERE s.source_notice_line_id=d.id),0)
+ SELECT sum(s.qty) FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
+ WHERE s.source_notice_line_id=d.id AND h.status='AUDITED'),0)
  FROM delivery_notice n WHERE n.id=d.bill_id AND n.status='AUDITED' AND d.source_order_line_id IS NOT NULL;
 UPDATE sales_order_line l SET line_closed=true,closed_short_qty=greatest(qty-shipped_qty,0)
  FROM sales_order o WHERE l.order_id=o.id AND o.status='AUDITED'
@@ -56,10 +58,10 @@ UPDATE sales_order_line l SET line_closed=true,closed_short_qty=greatest(qty-shi
 -- An unresolved active reservation must never be assigned to a different line.
 DO $$ BEGIN
  IF EXISTS(SELECT FROM delivery_notice_line d JOIN delivery_notice n ON n.id=d.bill_id
-   LEFT JOIN sales_order_line l ON l.id=d.source_order_line_id WHERE n.status='AUDITED'
+   LEFT JOIN sales_order_line l ON l.id=d.source_order_line_id WHERE n.status IN ('AUDITED','DRAFT')
    AND (l.id IS NULL OR (d.picking_qty>0 AND (l.line_closed OR d.line_close_status='CLOSED' OR n.close_status='CLOSED'))))
  OR EXISTS(SELECT FROM sales_out_line s JOIN sales_out h ON h.id=s.bill_id
-   WHERE h.status='AUDITED' AND s.source_delivery_notice_no IS NOT NULL AND s.source_notice_line_id IS NULL)
+   WHERE h.status IN ('AUDITED','DRAFT') AND s.source_notice_line_id IS NULL)
  OR EXISTS(SELECT FROM inv_stock_balance b FULL JOIN
    (SELECT product_id,warehouse_id,sum(picking_qty) qty FROM delivery_notice_line GROUP BY 1,2) a
    USING(product_id,warehouse_id) WHERE coalesce(b.qty_reserved,0)<>coalesce(a.qty,0))
@@ -114,12 +116,45 @@ BEGIN
  WHEN 'SALES_RETURN' THEN (NEW.txn_type,NEW.posting_action,NEW.qty_delta) IN
     (('SALES_RETURN','AUDIT',fact.qty),('SALES_RETURN_REVERSE','REVERSE',-fact.qty))
  ELSE false END;
- IF valid IS NOT TRUE OR (CASE WHEN NEW.posting_action IN ('REVERSE','RED_REVERSE','RELEASE') THEN
-   NOT EXISTS(SELECT FROM inv_stock_txn t WHERE t.id=NEW.reversal_of_txn_id AND t.source_bill_type=kind
-     AND t.source_bill_id=NEW.source_bill_id AND t.source_bill_line_id=NEW.source_bill_line_id
-     AND t.product_id=NEW.product_id AND t.warehouse_id=NEW.warehouse_id AND t.qty_delta=-NEW.qty_delta
-     AND t.txn_type||'_REVERSE'=NEW.txn_type AND t.reversal_of_txn_id IS NULL)
- ELSE NEW.reversal_of_txn_id IS NOT NULL END) THEN
+ IF NEW.posting_action IN ('REVERSE','RED_REVERSE','RELEASE') THEN
+   -- Mirror InventoryPostingService: prefer an unreversed exact line. Only
+   -- the unique historical header candidate may stand in for a missing line.
+   IF EXISTS(SELECT FROM inv_stock_txn t
+       WHERE t.source_bill_type=kind AND t.source_bill_id=NEW.source_bill_id
+         AND t.source_bill_line_id=NEW.source_bill_line_id AND t.trace_quality='EXACT'
+         AND t.product_id=NEW.product_id AND t.warehouse_id=NEW.warehouse_id
+         AND t.txn_type||'_REVERSE'=NEW.txn_type
+         AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id=t.id)) THEN
+     valid:=valid AND EXISTS(SELECT FROM inv_stock_txn t WHERE t.id=NEW.reversal_of_txn_id
+       AND t.source_bill_type=kind AND t.source_bill_id=NEW.source_bill_id
+       AND t.source_bill_line_id=NEW.source_bill_line_id AND t.trace_quality='EXACT'
+       AND t.product_id=NEW.product_id AND t.warehouse_id=NEW.warehouse_id
+       AND t.qty_delta=-NEW.qty_delta AND t.txn_type||'_REVERSE'=NEW.txn_type
+       AND t.reversal_of_txn_id IS NULL);
+   ELSE
+     valid:=valid AND (SELECT count(*)=1 AND bool_and(t.id=NEW.reversal_of_txn_id)
+       FROM inv_stock_txn t
+       WHERE t.trace_quality='HEADER_ONLY' AND t.source_bill_line_id IS NULL
+         AND t.source_bill_id=NEW.source_bill_id AND t.source_bill_no=NEW.source_bill_no
+         AND t.source_bill_date=NEW.source_bill_date AND t.product_id=NEW.product_id
+         AND t.warehouse_id=NEW.warehouse_id AND t.qty_delta=-NEW.qty_delta
+         AND t.txn_type||'_REVERSE'=NEW.txn_type AND t.reversal_of_txn_id IS NULL
+         AND t.posting_action=CASE NEW.posting_action WHEN 'RELEASE' THEN 'RESERVE'
+             WHEN 'RED_REVERSE' THEN 'RED_AUDIT' ELSE 'AUDIT' END
+         AND t.source_bill_type IN (t.txn_type||':'||t.source_bill_no,
+             (CASE WHEN NEW.posting_action='RED_REVERSE' THEN kind||'_RED' ELSE kind END)||':'||t.source_bill_no)
+         AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id=t.id)
+         AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.trace_quality='HEADER_ONLY'
+           AND r.source_bill_line_id IS NULL AND r.source_bill_id=t.source_bill_id
+           AND r.source_bill_no=t.source_bill_no AND r.source_bill_date=t.source_bill_date
+           AND r.product_id=t.product_id AND r.warehouse_id=t.warehouse_id AND r.qty_delta=NEW.qty_delta
+           AND r.txn_type=NEW.txn_type AND r.posting_action=NEW.posting_action AND r.occurred_at>=t.occurred_at
+           AND r.source_bill_type IN (NEW.txn_type||':'||t.source_bill_no,kind||'_REVERSE:'||t.source_bill_no)));
+   END IF;
+ ELSE
+   valid:=valid AND NEW.reversal_of_txn_id IS NULL;
+ END IF;
+ IF valid IS NOT TRUE THEN
    RAISE EXCEPTION 'Invalid sales stock source or reversal' USING ERRCODE='23514';
  END IF;
  RETURN NEW;

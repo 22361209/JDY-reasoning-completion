@@ -299,4 +299,191 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         registry.update("DELETE FROM sys_permission WHERE role_id=? AND permission_code<>'sales.order.read'",id);
         assertThat(priceResult(false)).doesNotContain("targetPriceDifference","costPrice","supplier");
     }
+
+    @Test
+    void restoreChecksAllNoticesAgainstOneOrderLine() {
+        var o=order(10);
+        var a=notice(source(o,5,1));
+        var b=notice(source(o,5,1));
+        var bill=out(line(o,a,1,2,1,true,Fork.SHORT_RELEASE_TO_ORDER),
+                     line(o,b,1,2,1,true,Fork.SHORT_RELEASE_TO_ORDER));
+        outs.audit(bill,0L);
+        var extra=notice(source(o,3,1));
+        stock(6,3,0);
+        int before=facts();
+        conflict(()->outs.reverse(bill,1L));
+        var red=no(outs.redReverse(bill,new RedReverseRequest(null,DATE,null)));
+        conflict(()->outs.audit(red,0L));
+        stock(6,3,0);
+        assertThat(facts()).isEqualTo(before);
+        assertThat(num("SELECT SUM(released_qty) FROM delivery_notice_line")).isEqualTo(6);
+        lifecycle.closeBill(NOTICE,extra,"撤回另排");
+        outs.audit(red,0L);
+        stock(10,10,0);
+    }
+
+    @Test
+    void fullyShippedNoticeRemainsReversible() {
+        var o=order(10);
+        var n=notice(source(o,10,1));
+        var bill=out(line(o,n,1,10,1,true,null));
+        outs.audit(bill,0L);
+        conflict(()->lifecycle.closeBill(NOTICE,n,"已发完"));
+        conflict(()->lifecycle.reopenBill(NOTICE,n,"未关"));
+        assertThat(str("SELECT close_status FROM delivery_notice")).isEqualTo("OPEN");
+        outs.reverse(bill,1L);
+        stock(10,10,0);
+        outs.audit(bill,2L);
+        db.update("UPDATE delivery_notice SET close_status='CLOSED'");
+        db.update("UPDATE delivery_notice_line SET line_close_status='CLOSED'");
+        lifecycle.reopenBill(NOTICE,n,"旧版空关");
+        var red=no(outs.redReverse(bill,new RedReverseRequest(null,DATE,null)));
+        outs.audit(red,0L);
+        stock(10,10,0);
+    }
+
+    @Test
+    void firstNoticeWaitsForOpeningBeforeTakingBalance() throws Exception {
+        var n=draft(source(order(1),1,1));
+        var locked=new java.util.concurrent.CompletableFuture<Void>();
+        var auditor=new java.util.concurrent.CompletableFuture<Integer>();
+        var tx=new org.springframework.transaction.support.TransactionTemplate(productionTx);
+        var results=race(()->tx.executeWithoutResult(status->{
+            int owner=num("SELECT pg_backend_pid() FROM tenant_runtime_state FOR UPDATE");
+            locked.complete(null);
+            int waiter=auditor.orTimeout(5,java.util.concurrent.TimeUnit.SECONDS).join();
+            long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(4);
+            while (!db.queryForObject("SELECT ?=ANY(pg_blocking_pids(?))",Boolean.class,owner,waiter)) {
+                assertThat(System.nanoTime()).as("审核事务应等待期初锁").isLessThan(deadline);
+                java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
+            }
+            // A balance-first audit would hold this very row while waiting on us.
+            db.queryForList("SELECT id FROM inv_stock_balance FOR UPDATE NOWAIT");
+        }),()->tx.executeWithoutResult(status->{
+            auditor.complete(num("SELECT pg_backend_pid()"));
+            locked.orTimeout(5,java.util.concurrent.TimeUnit.SECONDS).join();
+            notices.audit(n,0L);
+        }));
+        assertThat(results).containsExactly(200,200);
+        assertThat(num("SELECT count(*) FROM tenant_runtime_state WHERE inventory_opening_locked")).isOne();
+        stock(10,1,0);
+    }
+
+    @Test
+    void trackingCountsOnlyOpenRootOutputNetOfScrap() {
+        order(10);
+        db.update("INSERT INTO prod_bom(code,product_id) SELECT 'B',id FROM md_product WHERE code='P'");
+        db.update("""
+            INSERT INTO production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+            SELECT 'PL',b.id,b.product_id,w.id,30,'AUDITED' FROM prod_bom b,md_warehouse w WHERE w.code='CK-001'
+            """);
+        db.update("""
+            INSERT INTO production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+              product_code_snapshot,product_name_snapshot,bom_code_snapshot,bom_version_no,
+              source_sales_order_id,source_sales_order_no,source_sales_order_line_id)
+            SELECT p.id,1,p.bom_id,p.product_id,p.warehouse_id,30,'P','P','B',1,o.id,o.bill_no,l.id
+            FROM production_plan p,sales_order o,sales_order_line l
+            """);
+        db.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,status,
+              product_code_snapshot,product_name_snapshot,plan_id,plan_line_id,source_kind,close_status,frozen_status)
+            SELECT 'T'||n,bom_id,product_id,warehouse_id,10,3,'AUDITED','P','P',plan_id,id,'PLAN_ROOT',
+              CASE WHEN n=2 THEN 'CLOSED' ELSE 'OPEN' END,CASE WHEN n=3 THEN 'FROZEN' ELSE 'NORMAL' END
+            FROM production_plan_line CROSS JOIN generate_series(1,3) n
+            """);
+        db.update("INSERT INTO production_completion(bill_no,task_id,qty,status) SELECT 'DONE',id,3,'AUDITED' FROM production_task WHERE bill_no='T1'");
+        db.update("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output,scrap_reason)
+            SELECT c.id,1,t.product_id,t.warehouse_id,3,2,true,'损耗' FROM production_completion c JOIN production_task t ON t.id=c.task_id
+            """);
+        var sql=reports.salesOrderTrackingReportQuerySpec().sourceSql();
+        assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isEqualTo(5);
+        db.update("UPDATE production_task SET completed_qty=9 WHERE bill_no='T1'");
+        assertThat(((Number)db.queryForMap(sql).get("inProductionQty")).intValue()).isZero();
+    }
+
+    @Test
+    void v15DraftsAndHistoricalHeaderSurviveUpgrade() throws Exception {
+        var o=order(10);
+        var pending=draft(source(o,2,1));
+        var active=notice(source(o,2,1));
+        var blueDraft=out(line(o,active,1,2,1,false,null));
+        var sold=notice(source(o,1,1));
+        var blue=out(line(o,sold,1,1,1,true,null));
+        outs.audit(blue,0L);
+        var red=no(outs.redReverse(blue,new RedReverseRequest(null,DATE,null)));
+        var historical=notice(source(o,1,1));
+        // Only this test's disposable tenant. Recreate the documents in a real V15 schema,
+        // retaining the original price snapshots but dropping every V16-only column.
+        var name=firstTenant.get("databaseName").toString();
+        var ds=new org.springframework.jdbc.datasource.DriverManagerDataSource(NativeFixture.tenantUrl(name),
+            System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD"));
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(ds);
+        var snapshots=new LinkedHashMap<String,String>();
+        for (var table:List.of("tenant_runtime_state","md_customer","sales_order","sales_order_line",
+                "delivery_notice","delivery_notice_line","sales_out","sales_out_line","inv_stock_balance","inv_stock_txn")) {
+            String filter=switch (table) {
+                case "md_customer" -> " WHERE code='C'";
+                case "inv_stock_balance" -> " WHERE product_id IN (SELECT id FROM md_product WHERE code='P')";
+                default -> "";
+            };
+            snapshots.put(table,raw.queryForObject("SELECT jsonb_agg(t)::text FROM "+table+" t"+filter,String.class));
+        }
+        var product=raw.queryForObject("SELECT id FROM md_product WHERE code='P'",UUID.class);
+        var old=org.flywaydb.core.Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration")
+            .cleanDisabled(false).target("15").load();
+        old.clean();
+        assertThat(old.migrate().migrationsExecuted).isEqualTo(15);
+        raw.update("""
+            INSERT INTO md_product(id,code,name,unit,unit_id,product_category_id,is_purchase,is_sale,audit_status)
+            SELECT ?,'P','P','PCS',u.id,c.id,true,true,'AUDITED' FROM md_unit u,md_product_category c
+            WHERE u.code='PCS' AND c.code='YCL'
+            """,product);
+        snapshots.forEach((table,rows)->raw.update("""
+            INSERT INTO %1$s SELECT (jsonb_populate_record(NULL::%1$s,
+                CASE WHEN obj->>'warehouse_id' IS NULL THEN obj ELSE
+                  jsonb_set(obj,'{warehouse_id}',to_jsonb((SELECT id FROM md_warehouse WHERE code='CK-001'))) END)).*
+            FROM jsonb_array_elements(?::jsonb) obj
+            """.formatted(table),rows));
+        assertThat(raw.update("""
+            UPDATE inv_stock_txn SET source_bill_line_id=NULL,trace_quality='HEADER_ONLY',
+              source_bill_type=txn_type||':'||source_bill_no WHERE source_bill_no=?
+            """,historical)).isOne();
+        var latest=org.flywaydb.core.Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration").load();
+        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=99 WHERE bill_id=(SELECT id FROM sales_out WHERE bill_no=?)",red)).isOne();
+        assertThatThrownBy(latest::migrate).hasStackTraceContaining("Reconcile sales source and stock reservations before V16");
+        assertThat(raw.update("UPDATE sales_out_line SET source_delivery_line_no=1 WHERE source_delivery_line_no=99")).isOne();
+        assertThat(latest.migrate().migrationsExecuted).isOne();
+        raw.execute(new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
+            .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
+            .replace(":\"runtime\"",name+"_rt").replace(":\"db\"",name));
+        assertThat(num("SELECT count(*) FROM delivery_notice_line WHERE source_order_line_id IS NOT NULL")).isEqualTo(4);
+        assertThat(num("SELECT count(*) FROM sales_out_line WHERE source_notice_line_id IS NOT NULL")).isEqualTo(3);
+        stock(9,3,0);
+        notices.audit(pending,0L);
+        packing.report(active,all(1));
+        outs.audit(blueDraft,0L);
+        outs.audit(red,0L);
+        stock(8,3,1);
+        // Even a valid exact line cannot claim a different notice's historical fact.
+        assertThatThrownBy(()->db.update("""
+            INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,
+              source_bill_line_id,source_bill_no,source_bill_date,posting_action,qty_on_hand_after,trace_quality,
+              amount,reversal_of_txn_id)
+            SELECT 'DELIVERY_NOTICE_RESERVE_REVERSE',d.product_id,d.warehouse_id,0,'DELIVERY_NOTICE',n.id,
+              d.id,n.bill_no,n.bill_date,'RELEASE',8,'EXACT',0,t.id FROM delivery_notice_line d
+            JOIN delivery_notice n ON n.id=d.bill_id CROSS JOIN inv_stock_txn t
+            WHERE n.bill_no=? AND t.trace_quality='HEADER_ONLY'
+            """,pending)).isInstanceOf(DataAccessException.class).hasStackTraceContaining("Invalid sales stock source or reversal");
+        notices.reverse(historical,1L);
+        stock(8,2,1);
+        assertThat(num("""
+            SELECT count(*) FROM inv_stock_txn r JOIN inv_stock_txn t ON t.id=r.reversal_of_txn_id
+            WHERE t.trace_quality='HEADER_ONLY' AND r.trace_quality='EXACT' AND r.posting_action='RELEASE'
+            """)).isOne();
+        for (var sql:List.of("UPDATE inv_stock_txn SET qty_delta=1","UPDATE inv_stock_txn SET source_bill_type='TEST',txn_type='TEST'",
+                "DELETE FROM inv_stock_txn")) {
+            assertThatThrownBy(()->db.update(sql+" WHERE trace_quality='HEADER_ONLY'")).isInstanceOf(DataAccessException.class);
+        }
+    }
 }

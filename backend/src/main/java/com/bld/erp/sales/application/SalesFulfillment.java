@@ -3,6 +3,7 @@ package com.bld.erp.sales.application;
 import com.bld.erp.inventory.application.NoticeReservation;
 import com.bld.erp.sales.lean3doc.*;
 import com.bld.erp.shared.application.PurchaseWriteCoordinator;
+import com.bld.erp.system.tenant.TenantContext;
 import com.bld.erp.system.tenant.TenantJdbc;
 import java.math.BigDecimal;
 import java.util.*;
@@ -127,6 +128,11 @@ public final class SalesFulfillment {
     }
 
     void lockBalances(List<Map<String,Object>> rows) {
+        // Opening-stock edits take this lock before any balance. Formal activation
+        // remains in InventoryPostingService and rolls back with the document.
+        var account=TenantContext.requireTenant().accountSetId();
+        if (db.queryForList("SELECT 1 FROM tenant_runtime_state WHERE account_set_id=?::uuid FOR UPDATE",account).size()!=1)
+            throw conflict("当前账套库存状态不存在");
         var buckets=rows.stream().map(r->new Bucket(id(r,"product_id"),id(r,"warehouse_id"))).distinct()
             .sorted(Comparator.comparing(Bucket::productId).thenComparing(Bucket::warehouseId)).toList();
         for (var bucket:buckets) {
@@ -195,6 +201,7 @@ public final class SalesFulfillment {
 
     void ship(String no,boolean restoring,boolean red) {
         var rows=outRows(no,restoring);
+        if (restoring) validateRestoration(rows);
         lockBalances(rows);
         for (var r:rows) {
             try {
@@ -230,12 +237,35 @@ public final class SalesFulfillment {
         NoticeReservation.adjust(db,key.noticeLineId(),out.released().negate());
     }
 
+    private static void validateRestoration(List<Map<String,Object>> rows) {
+        // Reversing a shipment frees its shipped quantity. Only the previously
+        // released remainder needs additional order backlog, shared across notices.
+        record Needed(BigDecimal shipped, BigDecimal released) {
+            Needed plus(Needed other) {
+                return new Needed(shipped.add(other.shipped),released.add(other.released));
+            }
+        }
+        var totals=new HashMap<UUID,Needed>();
+        var sources=new HashMap<UUID,Map<String,Object>>();
+        for (var row:rows) {
+            if ("MANUAL".equals(row.get("short_close_mode"))) throw conflict("已关闭通知，不能撤销出库");
+            var source=id(row,"source_order_line_id");
+            sources.putIfAbsent(source,row);
+            totals.merge(source,new Needed(q(row,"actual").abs(),
+                q(row,"released_picking").add(q(row,"released_packed"))),Needed::plus);
+        }
+        totals.forEach((id,needed)->{
+            var source=sources.get(id);
+            if (q(source,"shipped_qty").compareTo(needed.shipped())<0
+                    || balance(source).backlog().compareTo(needed.released())<0)
+                throw conflict("订单行已发量不足或释放余量已使用，不能撤销出库");
+        });
+    }
+
     private void restore(Map<String,Object> r) {
         var direct=q(r,"urgent_direct_qty");
         var qty=q(r,"actual").abs();
         var release=q(r,"released_picking").add(q(r,"released_packed"));
-        if ("MANUAL".equals(r.get("short_close_mode")) || balance(r).backlog().compareTo(release)<0
-                || q(r,"shipped_qty").compareTo(qty)<0) throw conflict("已关闭通知或释放余量已使用，不能撤销出库");
         db.update("""
             UPDATE delivery_notice_line SET picking_qty=picking_qty+?,packed_qty=packed_qty+?,
               released_qty=released_qty-?,line_closed=false,short_close_mode=CASE WHEN released_qty=? THEN NULL ELSE short_close_mode END
@@ -276,6 +306,8 @@ public final class SalesFulfillment {
                 reopenNotice(no,lineNo,rows);
                 return;
             }
+            if (rows.stream().noneMatch(r->q(r,"picking_qty").add(q(r,"packed_qty")).signum()>0))
+                throw conflict("发货通知没有可关闭的剩余预占");
             lockBalances(rows);
             for (var r:rows) {
                 var qty=q(r,"picking_qty").add(q(r,"packed_qty"));
@@ -300,6 +332,10 @@ public final class SalesFulfillment {
             AND NOT EXISTS (SELECT FROM sales_packing_report r WHERE r.bill_id=n.id
                 AND r.payload->>'noticeLineId'=d.id::text AND r.payload->>'shortResolution'='SHORT_RELEASE_TO_ORDER')
             """+LOCK,no,lineNo,lineNo);
+        // V15 could close a fully shipped header without a release record.
+        if (lineNo==null && !closed.isEmpty() && closed.stream().allMatch(r->
+                r.get("short_close_mode")==null && q(r,"released_qty").signum()==0
+                && q(r,"picking_qty").signum()==0 && q(r,"packed_qty").signum()==0)) return;
         if (rows.isEmpty() || rows.size()!=closed.stream().filter(r->"MANUAL".equals(r.get("short_close_mode"))).count())
             throw conflict("只能重新预占来源仍有效、未短包释放的手动关余行");
         lockBalances(rows);
