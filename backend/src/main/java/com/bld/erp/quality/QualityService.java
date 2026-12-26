@@ -46,6 +46,7 @@ public class QualityService {
 
     @TenantTransactional
     public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor) {
+        check(!input.has("path") && !input.has("filePath") && !input.has("privateRoot"));
         UUID key=uuid(input,"requestId");
         int revision=number(input,"expectedRevision",0,Integer.MAX_VALUE);
         String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -117,8 +118,25 @@ public class QualityService {
         }
         UUID spec=uuid(in,"specId");
         current(!specs.isEmpty() && specs.getFirst().get("id").equals(spec) && specs.getFirst().get("drawing_id").equals(drawing));
-        db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,specs.getFirst().get("definition"));
+        var snapshot=parse((String)specs.getFirst().get("definition"));
+        var selected=selection(in,snapshot.get("items"));
+        var chosen=JSON.createArrayNode();
+        for(var item:snapshot.get("items")) if(selected.contains(text(item,"id"))) chosen.add(item);
+        snapshot.set("items",chosen);
+        db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,snapshot.toString());
         return inspection(id);
+    }
+
+    // Sampling scope is fixed at opening. A submit cannot hide a failed measurement.
+    private static Set<String> selection(JsonNode in,JsonNode items) {
+        Set<String> valid=new HashSet<>();
+        for(var item:items) valid.add(text(item,"id"));
+        if(!in.has("selected")) return valid;
+        var selected=in.get("selected");
+        check(selected.isArray() && !selected.isEmpty());
+        Set<String> result=new HashSet<>();
+        for(var key:selected) check(key.isTextual() && valid.contains(key.asText()) && result.add(key.asText()));
+        return result;
     }
 
     private static PrivateImages.Image upload(JsonNode in,boolean photo) {
@@ -176,6 +194,7 @@ public class QualityService {
         var head=heads.getFirst();
         current("DRAFT".equals(head.get("status")) && revision==(long)head.get("revision"));
         var items=parse((String)head.get("snapshot")).get("items");
+        check(selection(in,items).size()==items.size());
         if(action.equals("photo")) {
             int index=db.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id)+1;
             check(index<=6);

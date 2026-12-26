@@ -63,6 +63,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         start();
         String stock=stock(),product=raw.queryForObject("SELECT id::text FROM md_product LIMIT 1",String.class);
         var upload=cmd(0).put("productId",product).put("mime","image/png").put("name","part.png").put("data",image("png"));
+        send("drawings",upload.deepCopy().put("path","../file"),400);
         send("drawings",upload.deepCopy().put("name","../part.png"),400);
         for(String bad:List.of("<svg></svg>","<html></html>"))
             send("drawings",upload.deepCopy().put("data",Base64.getEncoder().encodeToString(bad.getBytes())),400);
@@ -83,6 +84,9 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         send("specs",badSpec,400);
         var published=send("specs",spec,200);
         var open=cmd(1).put("productId",product).put("stage","DAILY").put("drawingId",did).put("specId",published.get("specId").asText());
+        var empty=open.deepCopy();
+        empty.putArray("selected");
+        send("inspections",empty,400);
         var old=send("inspections",open,200);
         String path="inspections/"+old.get("id").asText();
         send(path+"/submit",cmd(0),400);
@@ -120,6 +124,9 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         send(path+"/measure",reading(2,4,"42.025"),400);
         send(path+"/photo",cmd(2).put("name","x.jpg").put("mime","image/jpeg").put("data",image("png")),400);
         var photo=send(path+"/photo",cmd(2).put("name","现场.jpg").put("mime","image/jpeg").put("data",image("jpg")),200);
+        var cancel=cmd(3);
+        cancel.putArray("selected");
+        send(path+"/submit",cancel,400);
         var done=send(path+"/submit",cmd(3),200);
         assertThat(done.path("status").asText()).isEqualTo("FAILED");
         assertThat(done.get("snapshot")).isEqualTo(old.get("snapshot"));
@@ -136,7 +143,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             path+"/photos/"+photo.get("photos").get(0).asText());
         for(String url:urls) mvc.perform(get(API+url).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(header().string("Cache-Control","no-store")).andExpect(header().string("X-Content-Type-Options","nosniff"));
-        var file=Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,account.get("databaseId").toString(),original,"1");
+        var file=Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,account.get("databaseId").toString(),original,drawing.get("version").asText());
         var moved=Files.move(file,file.resolveSibling("saved"));
         Files.createSymbolicLink(file,moved);
         mvc.perform(get(API+urls.getFirst()).session(session).header(HEADER,id)).andExpect(status().isBadRequest());
