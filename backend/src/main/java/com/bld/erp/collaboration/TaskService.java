@@ -21,11 +21,11 @@ public class TaskService {
     }
 
     static int offset(int page,int size) {
-        valid(page>0 && page<=100000 && size>=1 && size<=100);
+        valid(page>0 && page<=200 && size>=1 && size<=100);
         return (page-1)*size;
     }
     Object recipients(Scope scope,String q,int page,int size,Document doc,String intent) {
-        valid(q.length()<=100 && (!"AUDIT".equals(intent) || doc!=null));
+        valid((intent==null || Set.of("HANDLE","ACK","AUDIT").contains(intent)) && q.length()<=100 && (!"AUDIT".equals(intent) || doc!=null));
         if(!scope.me().allowed(doc,false)) throw missing();
         return scope.users().values().stream().filter(u->u.allowed(doc,"AUDIT".equals(intent))
             && u.name().toLowerCase(Locale.ROOT).contains(q.strip().toLowerCase(Locale.ROOT)))
@@ -96,7 +96,7 @@ public class TaskService {
     private static final String LIVE=" AND (t.doc_type IS NULL OR "+
         String.join(" OR ",Arrays.stream(Document.values()).map(d->
             "(t.doc_type='"+d.name()+"' AND EXISTS(SELECT FROM "+d.table+" h WHERE h.id=t.doc_id AND h.status<>'VOID'))").toList())
-        +") AND (t.intent<>'ARRIVAL' OR (t.doc_type='purchaseIn' AND "+WatchService.matchesManager(Document.purchaseIn)
+        +") AND (t.intent<>'ARRIVAL' OR t.status<>'OPEN' OR (t.doc_type='purchaseIn' AND "+WatchService.matchesManager(Document.purchaseIn)
         +") OR (t.doc_type='outsourcingIn' AND "+WatchService.matchesManager(Document.outsourcingIn)+")) ";
 
     private static final String COLUMNS="""
@@ -124,39 +124,51 @@ public class TaskService {
         r.put("summary",summary);
         return r;
     }
-    private String allowed(Scope scope) {
-        return String.join(",",Arrays.stream(Document.values()).filter(d->scope.me().allowed(d,false)).map(Enum::name).toList());
+    // Pass current account grants as bound arrays, so pagination and counters see identical rows.
+    private String permitted(Scope scope,List<Object> args) {
+        args.add(scope.me().employee());
+        args.add(scope.me().employee());
+        var sql=new StringBuilder(LIVE+" AND (t.doc_type IS NULL");
+        for(var doc:Document.values()) if(scope.me().allowed(doc,false)) {
+            sql.append(" OR (t.doc_type=? AND (t.issuer_user_id IS NULL OR t.issuer_user_id=ANY(?::uuid[]))")
+               .append(" AND t.assignee_user_id=ANY(?::uuid[]) AND (t.intent NOT IN ('AUDIT','ARRIVAL') OR t.assignee_user_id=ANY(?::uuid[])))");
+            args.add(doc.name());
+            var readers=members(scope,doc,false);
+            args.add(readers);
+            args.add(readers);
+            args.add(members(scope,doc,true));
+        }
+        return sql.append(")").toString();
     }
+    private String members(Scope s,Document doc,boolean audit) {
+        return "{"+String.join(",",s.users().values().stream().filter(u->u.allowed(doc,audit)).map(u->u.id().toString()).toList())+"}";
+    }
+
     List<Map<String,Object>> list(Scope s,String box,String status,Document doc,UUID docId,int page,int size) {
         valid(Set.of("inbox","notices","sent").contains(box) && (status==null || Set.of("OPEN","DONE","CANCELLED").contains(status)));
-        var me=s.me().id();
-        var result=new ArrayList<Map<String,Object>>();
         int skip=offset(page,size);
-        for(int start=0;result.size()<size;start+=100) {
-            var rows=db.queryForList(COLUMNS+"""
-                WHERE ((?='sent' AND t.issuer_user_id=?) OR (?<>'sent' AND t.assignee_user_id=? AND t.task_type=?))
-                  AND (t.doc_type IS NULL OR t.doc_type=ANY(string_to_array(?,',')))
-                  AND t.status=coalesce(?,t.status) AND (?::text IS NULL OR t.doc_type=?)
-                  AND (?::uuid IS NULL OR t.doc_id=?)
-                """+LIVE+" ORDER BY t.created_at DESC,t.id LIMIT 100 OFFSET ?",me,box,me,box,me,box.equals("notices")?"NOTICE":"TODO",allowed(s),status,
-                Objects.toString(doc,null),Objects.toString(doc,null),docId,docId,s.me().employee(),s.me().employee(),start);
-            for(var r:rows) if(visible(s,r) && skip--<=0 && result.size()<size) result.add(view(r));
-            if(rows.size()<100) break;
-        }
-        return result;
+        var me=s.me().id();
+        var args=new ArrayList<Object>(Arrays.asList(me,box,me,box,me,box.equals("notices")?"NOTICE":"TODO",status,
+            Objects.toString(doc,null),Objects.toString(doc,null),docId,docId));
+        var sql=COLUMNS+"""
+            WHERE ((?='sent' AND t.issuer_user_id=?) OR (?<>'sent' AND t.assignee_user_id=? AND t.task_type=?))
+              AND t.status=coalesce(?,t.status) AND (?::text IS NULL OR t.doc_type=?)
+              AND (?::uuid IS NULL OR t.doc_id=?)
+            """+permitted(s,args)+" ORDER BY t.created_at DESC,t.id LIMIT ? OFFSET ?";
+        args.add(size);
+        args.add(skip);
+        return db.queryForList(sql,args.toArray()).stream().map(this::view).toList();
     }
 
     Object summary(Scope s) {
-        int unread=0,todo=0,urgent=0;
-        for(var r:db.queryForList("""
-            SELECT issuer_user_id,assignee_user_id,doc_type,intent,read_at FROM collab_task t
-            WHERE assignee_user_id=? AND status='OPEN'
-            """+LIVE,s.me().id(),s.me().employee(),s.me().employee())) if(visible(s,r)) {
-            if(r.get("read_at")==null) unread++;
-            if(!"ACK".equals(r.get("intent"))) todo++;
-            if(Set.of("READY","ARRIVAL").contains(r.get("intent"))) urgent++;
-        }
-        return Map.of("unread",unread,"todo",todo,"urgent",urgent);
+        var args=new ArrayList<Object>();
+        args.add(s.me().id());
+        var sql="""
+            SELECT count(*) FILTER(WHERE read_at IS NULL) unread,count(*) FILTER(WHERE intent<>'ACK') todo,
+                count(*) FILTER(WHERE intent IN ('READY','ARRIVAL')) urgent
+            FROM collab_task t WHERE assignee_user_id=? AND status='OPEN'
+            """+permitted(s,args);
+        return db.queryForMap(sql,args.toArray());
     }
 
     Map<String,Object> detail(Scope s,UUID id) {
@@ -176,6 +188,8 @@ public class TaskService {
         var r=rows.getFirst();
         boolean cancel=action.equals("CANCEL"), read=action.equals("READ");
         if(!me.equals(r.get(cancel?"issuer_user_id":"assignee_user_id"))) throw missing();
+        valid(change.expectedVersion!=null);
+        if(read && r.get("readAt")!=null) return view(r);
         current(Objects.equals(change.expectedVersion,r.get("version")) && "OPEN".equals(r.get("status"))
             && (cancel || read || !"AUDIT".equals(r.get("intent"))));
         db.update("""

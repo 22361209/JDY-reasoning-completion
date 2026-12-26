@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public final class TenantDataSourceRegistry {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
+
     private record Route(String account, String database, long version) {}
     private final ConcurrentHashMap<Route,HikariDataSource> pools = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String,ReentrantReadWriteLock> locks = new ConcurrentHashMap<>();
@@ -31,6 +34,11 @@ public final class TenantDataSourceRegistry {
 
     public java.util.List<java.util.Map<String,Object>> readyAccounts() {
         return platform.queryForList(AccountSetView.SELECT + " FROM sys_account_set a WHERE a.enabled AND a.status='READY'");
+    }
+
+    public java.util.List<java.util.Map<String,Object>> readyAccount(String accountId) {
+        return platform.queryForList(AccountSetView.SELECT +
+            " FROM sys_account_set a WHERE a.id=?::uuid AND a.enabled AND a.status='READY'",accountId);
     }
 
     public Lease acquire() {
@@ -106,6 +114,7 @@ public final class TenantDataSourceRegistry {
               DELETE FROM sys_session_account_scope WHERE account_set_id IN (SELECT id FROM draining)
             ) SELECT count(*) FROM draining
             """, Integer.class,id) != 1) throw new IllegalStateException("无法排空账套");
+        lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Revoked(id,null,null));
         var write = lock(id).writeLock();
         write.lock();
         try {

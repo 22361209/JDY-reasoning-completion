@@ -16,6 +16,9 @@ import org.springframework.http.HttpStatus;
 
 @Service
 public class AccountLifecycle implements SmartInitializingSingleton {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
+
     static final String PLATFORM_VERSION = "3";
     static final String TENANT_VERSION = "13";
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
@@ -527,6 +530,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 VALUES (?,?,?,?,1)
                 """,account,database,target+"_rt",encrypted);
             mirror(route(account));
+            if(backup!=null) lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Ready(account.toString()));
         });
     }
 }

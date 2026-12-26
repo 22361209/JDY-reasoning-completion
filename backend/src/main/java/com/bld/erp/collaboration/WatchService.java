@@ -33,18 +33,18 @@ public class WatchService {
             coalesce(s.issue_warehouse_id,m.default_warehouse_id)),'UTF8')),'hex')
         """;
     List<Map<String,Object>> sources(Scope scope,UUID plan,String group) {
-        valid(plan!=null || group!=null && group.matches("[a-f0-9]{64}"));
+        valid((plan!=null || group!=null) && (group==null || group.matches("[a-f0-9]{64}")));
         return db.queryForList("""
             SELECT p.id AS "planId",l.id AS "planLineId",p.bill_no AS "planNo",l.line_no AS "lineNo",
-                p.version,f.code AS "productCode",f.name AS "productName",(%s) AS "remainingQty",
+                p.version,f.code AS "productCode",f.name AS "productName",greatest(%s,0) AS "remainingQty",
                 w.id IS NOT NULL AS watching,w.suspended,w.watch_state AS "watchState",w.shared_material_warning AS "sharedMaterialWarning",
                 (%s AND %s AND (%s)>0) AS eligible
             FROM production_plan p JOIN production_plan_line l ON l.plan_id=p.id JOIN md_product f ON f.id=l.product_id
             LEFT JOIN urgent_watch w ON w.plan_line_id=l.id AND w.active AND w.watcher_user_id=?
-            WHERE (?::uuid IS NULL OR p.id=?) AND (?::text IS NULL OR EXISTS (
+            WHERE p.status<>'VOID' AND (?::uuid IS NULL OR p.id=?) AND (?::text IS NULL OR EXISTS (
                 SELECT FROM prod_bom_line s JOIN md_product m ON m.id=s.material_id
                 WHERE s.bom_id=l.bom_id AND s.issue_strategy='ISSUE' AND %s=?))
-            ORDER BY l.line_no
+            ORDER BY p.bill_no,p.id,l.line_no
             """.formatted(REMAINING,OPEN,NORMAL,REMAINING,GROUP_ID),scope.me().id(),plan,plan,group,group);
     }
 
@@ -54,7 +54,7 @@ public class WatchService {
         var me=scope.me();
         if(body.enabled && (!me.allowed(Document.productionPlan,false) || !me.rights().contains("production.task.create"))) throw missing();
         if(!body.enabled && !db.queryForObject("""
-            SELECT EXISTS(SELECT FROM urgent_watch WHERE plan_id=? AND plan_line_id=? AND watcher_user_id=?)
+            SELECT EXISTS(SELECT FROM urgent_watch WHERE plan_id=? AND plan_line_id=? AND watcher_user_id=? AND active)
             """,Boolean.class,plan,line,me.id())) throw missing();
         var rows=db.queryForList("""
             SELECT p.version,(%s AND %s AND (%s)>0) eligible
@@ -62,18 +62,20 @@ public class WatchService {
             WHERE p.id=? AND l.id=? FOR UPDATE OF p,l
             """.formatted(OPEN,NORMAL,REMAINING),plan,line);
         if(rows.isEmpty()) throw missing();
-        current(body.expectedVersion.longValue()==((Number)rows.getFirst().get("version")).longValue()
-            && (!body.enabled || Boolean.TRUE.equals(rows.getFirst().get("eligible"))));
+        db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
         var change=db.queryForList("""
             SELECT id FROM urgent_watch WHERE active AND plan_line_id=? AND watcher_user_id=?
             """,line,me.id());
+        if(!body.enabled && change.isEmpty()) throw missing();
+        current(body.expectedVersion.longValue()==((Number)rows.getFirst().get("version")).longValue()
+            && (!body.enabled || Boolean.TRUE.equals(rows.getFirst().get("eligible"))));
         if(body.enabled==change.isEmpty()) {
             db.update("""
                 INSERT INTO collab_event(kind,source_type,source_id,event_key,affected_keys)
                 VALUES('WATCH','production_plan_line',?,gen_random_uuid()::text,jsonb_build_object('line',?::uuid))
                 """,line,line);
             db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
-            db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
+            if(body.enabled) db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),221))");
             UUID id;
             if(body.enabled) {
                 id=db.queryForObject("""
@@ -122,7 +124,7 @@ public class WatchService {
     }
 
     Object priority(Scope scope,Priority body) {
-        valid(body.type!=null && body.ids!=null && !body.ids.isEmpty() && body.ids.size()<=200 && body.ids.stream().noneMatch(Objects::isNull));
+        valid(body.type!=null && Set.of("purchase-order","purchase-in","outsourcing-work-order","outsourcing-receipt").contains(body.type) && body.ids!=null && !body.ids.isEmpty() && body.ids.size()<=200 && body.ids.stream().noneMatch(Objects::isNull));
         var doc=switch(body.type) {
             case "purchase-order" -> Document.purchaseOrder;
             case "purchase-in" -> Document.purchaseIn;
@@ -141,7 +143,8 @@ public class WatchService {
             lines.get(r.get("id")).add(Map.of("lineNo",r.get("line_no"),"urgentPriority",missing.contains(key),"verifyWarehouse",verify));
         }
         return lines.entrySet().stream().map(e->Map.of("id",e.getKey(),"urgentPriority",
-            e.getValue().stream().anyMatch(l->Boolean.TRUE.equals(l.get("urgentPriority"))),"lines",e.getValue())).toList();
+            e.getValue().stream().anyMatch(l->Boolean.TRUE.equals(l.get("urgentPriority"))),
+            "verifyWarehouse",e.getValue().stream().anyMatch(l->Boolean.TRUE.equals(l.get("verifyWarehouse"))),"lines",e.getValue())).toList();
     }
     private static String array(Collection<UUID> ids) { return "{"+String.join(",",ids.stream().map(UUID::toString).toList())+"}"; }
 
@@ -168,10 +171,32 @@ public class WatchService {
     }
 
     private static final String INVALIDATE="""
-        UPDATE collab_task SET status=CASE WHEN status='OPEN' THEN 'CANCELLED' ELSE status END,
+        UPDATE collab_task SET status='CANCELLED',
             completion_reason='INVALIDATED',completed_at=coalesce(completed_at,now()),updated_at=now(),version=version+1
-        WHERE status<>'CANCELLED' AND completion_reason IS DISTINCT FROM 'INVALIDATED'
+        WHERE status='OPEN'
         """;
+
+    void invalidateDrops(UUID event) {
+        var lows=new HashMap<Material,BigDecimal>();
+        for(var row:db.queryForList("""
+            SELECT split_part(k,'/',2)::uuid product,split_part(k,'/',3)::uuid warehouse,v::numeric qty
+            FROM collab_event CROSS JOIN LATERAL jsonb_each_text(affected_keys) e(k,v)
+            WHERE id=? AND k LIKE 'drop/%'
+            """,event))
+            lows.put(new Material((UUID)row.get("product"),(UUID)row.get("warehouse")),(BigDecimal)row.get("qty"));
+        if(lows.isEmpty()) return;
+        var changed=new HashSet<UUID>();
+        kit.calculate(lows).forEach((line,k)->{
+            if(!"SHORT".equals(k.state())) return;
+            for(var id:db.queryForList("""
+                UPDATE urgent_watch SET watch_state='SHORT',version=version+1,updated_at=now()
+                WHERE active AND watch_state='READY' AND plan_line_id=? AND created_at<=
+                  (SELECT created_at FROM collab_event WHERE id=?) RETURNING id
+                """,UUID.class,line,event))
+                changed.addAll(db.queryForList(INVALIDATE+" AND watch_id=? AND intent='READY' RETURNING assignee_user_id",UUID.class,id));
+        });
+        signals.notifyAfterCommit(changed);
+    }
 
     // Caller holds the per-tenant transaction advisory lock. Business tables are read without row locks.
     boolean refresh(Map<UUID,Person> users,UUID baseline) {
@@ -186,10 +211,13 @@ public class WatchService {
             var person=users.get(w.get("watcher_user_id"));
             boolean active=Boolean.TRUE.equals(w.get("eligible")) && person!=null && person.allowed(Document.productionPlan,false);
             boolean suspended=Boolean.TRUE.equals(w.get("frozen"));
+            w.put("active",active);
             if(!active || suspended!=(boolean)w.get("suspended")) {
+                w.put("suspended",suspended);
+                if(suspended) w.put("watch_state","UNAVAILABLE");
                 db.update("""
-                    UPDATE urgent_watch SET active=?,suspended=?,ended_reason=?,version=version+1,updated_at=now() WHERE id=?
-                    """,active,suspended,active?null:"INELIGIBLE",w.get("id"));
+                    UPDATE urgent_watch SET active=?,suspended=?,watch_state=?,ended_reason=?,version=version+1,updated_at=now() WHERE id=?
+                    """,active,suspended,w.get("watch_state"),active?null:"INELIGIBLE",w.get("id"));
                 changed.add((UUID)w.get("watcher_user_id"));
             }
         }
@@ -197,6 +225,7 @@ public class WatchService {
         var arrivals=arrivals(kits);
         var required=new LinkedHashSet<Receipt>();
         for(var w:watches) {
+            if(!(boolean)w.get("active") || (boolean)w.get("suspended")) continue;
             var id=(UUID)w.get("id");
             var k=kits.get(w.get("plan_line_id"));
             if(k==null) continue;
@@ -224,8 +253,11 @@ public class WatchService {
               AND w.active AND NOT w.suspended AND w.watch_state='READY') RETURNING assignee_user_id
             """,UUID.class));
         var existing=db.queryForList("""
-            SELECT id,doc_id,doc_type,assignee_user_id FROM collab_task WHERE intent='ARRIVAL'
-            AND status<>'CANCELLED' AND completion_reason IS DISTINCT FROM 'INVALIDATED' ORDER BY id FOR UPDATE
+            SELECT id,doc_id,doc_type,assignee_user_id,status FROM collab_task WHERE intent='ARRIVAL'
+            AND (status='OPEN' OR status='DONE' AND source_version=CASE doc_type
+                WHEN 'purchaseIn' THEN (SELECT version FROM purchase_in WHERE id=doc_id)
+                WHEN 'outsourcingIn' THEN (SELECT version FROM outsourcing_receipt WHERE id=doc_id) END)
+            ORDER BY id FOR UPDATE
             """);
         Set<Assignment> wanted=new LinkedHashSet<>();
         boolean assigned=true;
@@ -240,7 +272,7 @@ public class WatchService {
             var key=wanted.stream().filter(x->x.id.equals(r.get("doc_id")) && x.doc.name().equals(r.get("doc_type"))
                 && x.person.id().equals(r.get("assignee_user_id"))).findFirst();
             if(key.isPresent()) wanted.remove(key.get());
-            else {
+            else if("OPEN".equals(r.get("status"))) {
                 db.update(INVALIDATE+" AND id=?",r.get("id"));
                 changed.add((UUID)r.get("assignee_user_id"));
             }
@@ -252,8 +284,9 @@ public class WatchService {
     private record Assignment(Document doc,UUID id,String no,Person person) {}
     private void issue(Person person,Document doc,UUID id,String no,String intent,UUID watch,String key,Set<UUID> changed) {
         if(db.update("""
-            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,doc_type,doc_id,doc_no,summary_code,watch_id,dedup_key)
-            VALUES(?,?,'TODO',?,?,?,?,?,?,?) ON CONFLICT(dedup_key) DO NOTHING
-            """,person.id(),person.name(),intent,doc.name(),id,no,intent,watch,key)>0) changed.add(person.id());
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,doc_type,doc_id,doc_no,summary_code,watch_id,dedup_key,source_version)
+            VALUES(?,?,'TODO',?,?,?,?,?,?,?,?) ON CONFLICT(dedup_key) DO NOTHING
+            """,person.id(),person.name(),intent,doc.name(),id,no,intent,watch,key,watch==null?db.queryForObject(
+                "SELECT version FROM "+doc.table+" WHERE id=?",Long.class,id):null)>0) changed.add(person.id());
     }
 }

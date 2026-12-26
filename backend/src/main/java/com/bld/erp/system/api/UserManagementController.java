@@ -400,6 +400,7 @@ public class UserManagementController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "用户不存在");
         }
         jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id = ?::uuid", userId);
+        currentSessionService.disconnectUserStreams(userId);
         var pendingRequests = jdbcTemplate.queryForList("""
             UPDATE sys_password_reset_request
             SET status = 'DONE',

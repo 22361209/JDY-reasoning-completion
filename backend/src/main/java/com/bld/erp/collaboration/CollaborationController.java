@@ -44,7 +44,13 @@ public class CollaborationController {
     @PostMapping("/collaboration/tasks/{id}/cancel") @WriteAccess(CANCEL_TASK)
     public Object cancel(@PathVariable UUID id,@RequestBody TaskService.Change body) { return tasks.change(access.scope(),id,body,"CANCEL"); }
     @GetMapping(value="/collaboration/stream",produces="text/event-stream")
-    public SseEmitter stream() { return signals.open(access.scope().me().id()); }
+    public SseEmitter stream(jakarta.servlet.http.HttpServletRequest request) {
+        var token=request.getSession(false).getAttribute(com.bld.erp.system.security.CurrentSessionService.SESSION_TOKEN);
+        var user=access.scope().me().id();
+        return signals.open(user,token.toString(),()->{
+            if(!user.equals(access.scope().me().id())) throw CollaborationAccess.missing();
+        });
+    }
     @PostMapping("/collaboration/events/replay") @RequirePermission("system.account_set.manage")
     public Object replay() { access.scope(); return pump.replay(); }
     @PutMapping("/production/plans/{id}/lines/{lineId}/watch") @WriteAccess(WATCH_PLAN)

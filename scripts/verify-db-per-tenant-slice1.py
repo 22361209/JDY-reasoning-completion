@@ -28,12 +28,12 @@ HISTORY = 'flyway_schema_history'
 EXPECTED = {
     ('platform', 'catalog'): 'd40b8dc1b4ca372b5d24d8c36d0bf44e656897decd076079849e02ed1c17eab2',
     ('platform', 'seeds'): '46160ecdf2687c721c7c301fa9757d92ad532f3c768c9b6425f6ceddeea0713f',
-    ('tenant', 'catalog'): 'f02d31e5884a6c76ba6d5c1ac63f5870b95e34a5cdc074c06479b18a0edf369a',
+    ('tenant', 'catalog'): 'fa16678faa1f66ebb83191fb8d076087fa9a7666191c3c1ec71a6e25dc57de0f',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
     ('tenant', 'v7'): 'db5a8766ba5a549724414ff0da6cfd3b02918c2f8d1e4f776e59c7907887e9d8',
     ('tenant', 'v6'): 'b6e71856da96cf2d019abcbc677292b08aad4ca074a877fd3cdbfd2b97456ddd',
-    ('tenant', 'seeds'): '84911845263bbdba6694a6379a0e55d2414176bcf322ba5e566a957c183e067d',
+    ('tenant', 'seeds'): '56523cfacef7ba64295c3d78087276dd59bc82309d99d93cc21b8471331a5136',
 }
 
 
@@ -92,13 +92,15 @@ def check(kind, db):
         f'1|SQL|V1__{kind}_baseline.sql|t' + ('\n2|SQL|V2__fitment_permission.sql|t\n3|SQL|V3__partner_material_permission.sql|t' if platform else '\n2|SQL|V2__bom_import.sql|t\n3|SQL|V3__product_vehicle_oe.sql|t\n4|SQL|V4__product_fitment_import.sql|t\n5|SQL|V5__partner_material_price.sql|t\n6|SQL|V6__partner_material_import.sql|t\n7|SQL|V7__purchase_modernization.sql|t\n8|SQL|V8__production_modernization.sql|t\n9|SQL|V9__print_template_governance.sql|t\n10|SQL|V10__workspace_product_code_prefix_index.sql|t\n11|SQL|V11__print_layout_v2.sql|t\n12|SQL|V12__tube_sheet_costing.sql|t\n13|SQL|V13__collaboration_tasks_and_urgent_watch.sql|t'))
     sequences = {f'md_{name}_system_no_seq' for name in
                  'customer employee financial_account product production_department supplier warehouse'.split()}
+    if not platform:
+        sequences.add("collab_event_seq_seq")
     assert set(query(db, "SELECT sequencename FROM pg_sequences WHERE schemaname='public'").split()) == sequences
     triggers = query(db, """SELECT tgname FROM pg_trigger WHERE NOT tgisinternal
         AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace='public'::regnamespace)
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          trg_sys_user_secure_password=1) if platform else
-                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1, cost_audit_no_truncate=1, collab_change=15))
+                                 Counter(trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1, cost_audit_no_truncate=1, collab_change=20))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)
@@ -274,6 +276,9 @@ def provision(db, upgrade=False, reset_fixture=False):
         query(db,'UPDATE md_cost_audit SET reason=reason',MAINT,'Cost audit is immutable')
     if reset_fixture:
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'
+        for table in ('collab_task', 'urgent_watch', 'collab_event'):
+            for command in ('DELETE FROM', 'TRUNCATE'):
+                query(db, f'{command} {table}', role, 'permission denied')
         query(db,'TRUNCATE inv_stock_txn',role,'permission denied')
         query(db,'BEGIN; SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state; ROLLBACK;',role)
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'

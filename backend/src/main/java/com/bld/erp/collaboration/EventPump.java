@@ -1,6 +1,8 @@
 package com.bld.erp.collaboration;
 
 import com.bld.erp.system.tenant.*;
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
 import java.util.*;
 import java.util.concurrent.*;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,10 +26,18 @@ public class EventPump implements TransactionExecutionListener {
         Thread.ofPlatform().daemon().name("collaboration").factory());
     private final Map<TransactionExecution,String> pending=new ConcurrentHashMap<>();
 
-    EventPump(TenantJdbc db,TenantDataSourceRegistry registry,CollaborationAccess access,RefreshSignals signals,
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger(EventPump.class);
+    private final Set<String> queued=ConcurrentHashMap.newKeySet();
+    private final Set<String> retrying=ConcurrentHashMap.newKeySet();
+    private final OperationLogService log;
+
+    EventPump(OperationLogService log,TenantJdbc db,TenantDataSourceRegistry registry,CollaborationAccess access,RefreshSignals signals,
               WatchService watches,@Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
         this.db=db; this.registry=registry; this.access=access; this.signals=signals; this.watches=watches;
+        this.log=log;
         transaction=new TransactionTemplate(manager);
+        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        executor.scheduleWithFixedDelay(this::recover,60,60,TimeUnit.SECONDS);
         ((ConfigurableTransactionManager)manager).addListener(this);
     }
     @PreDestroy void close() { executor.shutdownNow(); }
@@ -40,50 +50,53 @@ public class EventPump implements TransactionExecutionListener {
     @Override public void afterRollback(TransactionExecution tx,Throwable failure) { pending.remove(tx); }
     @Override public void afterCommit(TransactionExecution tx,Throwable failure) {
         String tenant=pending.remove(tx);
-        if(tenant!=null && failure==null) schedule(tenant,0,0);
+        if(tenant!=null && failure==null) schedule(tenant);
     }
-    private void schedule(String tenant,int delay,int failures) {
-        if(executor.isShutdown()) return;
+    @org.springframework.transaction.event.TransactionalEventListener(fallbackExecution=true)
+    public void ready(TenantContext.Ready event) { schedule(event.tenant()); }
+
+    private void schedule(String tenant) {
+        if(executor.isShutdown() || !queued.add(tenant)) return;
         try {
-            executor.schedule(()->{
+            executor.execute(()->{
+                queued.remove(tenant); // allow one follow-up while draining
                 try {
-                    for(var row:registry.readyAccounts()) if(tenant.equals(row.get("id"))) {
+                    for(var row:registry.readyAccount(tenant)) {
                         TenantContext.setTenant(row);
                         drain();
+                        break;
                     }
                 } catch(RuntimeException ex) {
-                    if(failures<4) schedule(tenant,1<<failures,failures+1);
+                    LOG.warn("Collaboration drain deferred ({})",ex.getClass().getSimpleName());
                 } finally { TenantContext.clear(); }
-            },delay,TimeUnit.SECONDS);
-        } catch(RejectedExecutionException ignored) { /* recovered on startup */ }
+            });
+        } catch(RejectedExecutionException ignored) { queued.remove(tenant); }
     }
     @EventListener(ApplicationReadyEvent.class)
     public void recover() {
-        for(var route:registry.readyAccounts()) schedule((String)route.get("id"),0,0);
+        try {
+            for(var route:registry.readyAccounts()) schedule(route.get("id").toString());
+        } catch(RuntimeException ex) { LOG.warn("Collaboration recovery deferred ({})",ex.getClass().getSimpleName()); }
     }
     public void drain() {
         var account=TenantContext.requireTenant().accountSetId();
+        if(db.queryForList("""
+            SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=clock_timestamp() LIMIT 1
+            """).isEmpty()) return;
+        // Never hold tenant row locks while reading the platform directory.
         var users=access.directory();
         for(int i=0;i<50;i++) {
-            var ids=db.queryForList("""
-                SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=clock_timestamp()
-                ORDER BY created_at,id LIMIT 1
-                """,UUID.class);
-            if(ids.isEmpty()) {
-                Integer wait=db.queryForObject("""
-                    SELECT ceil(extract(epoch FROM min(next_retry_at)-clock_timestamp()))::int
-                    FROM collab_event WHERE processed_at IS NULL
-                    """,Integer.class);
-                if(wait!=null) schedule(account,Math.max(1,wait),0);
-                return;
-            }
-            var id=ids.getFirst();
+            var selected=new java.util.concurrent.atomic.AtomicReference<UUID>();
             try {
                 transaction.executeWithoutResult(t->{
-                    if(db.queryForList("""
-                        SELECT id FROM collab_event WHERE id=? AND processed_at IS NULL AND next_retry_at<=clock_timestamp() FOR UPDATE
-                        """,id).isEmpty()) return;
                     db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(current_database(),220))");
+                    var ids=db.queryForList("""
+                        SELECT id FROM collab_event WHERE processed_at IS NULL AND next_retry_at<=clock_timestamp()
+                        ORDER BY seq LIMIT 1 FOR UPDATE SKIP LOCKED
+                        """,UUID.class);
+                    if(ids.isEmpty()) return;
+                    var id=ids.getFirst();
+                    selected.set(id);
                     var ended=db.queryForList("""
                         UPDATE urgent_watch SET active=false,ended_reason='LIFECYCLE',version=version+1,updated_at=now()
                         WHERE active AND id IN (SELECT split_part(k,'/',2)::uuid FROM collab_event
@@ -91,19 +104,37 @@ public class EventPump implements TransactionExecutionListener {
                         RETURNING watcher_user_id
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
+                    watches.invalidateDrops(id);
                     boolean assigned=watches.refresh(users,null);
                     audit(id,users);
-                    if(assigned) db.update("""
+                    db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,
                             error_code=NULL,version=version+1 WHERE id=?
                         """,id);
-                    else failed(id,"UNASSIGNED");
+                    if(!assigned) db.update("""
+                        INSERT INTO collab_event(kind,source_type,event_key,error_code,next_retry_at)
+                        VALUES('UNASSIGNED','warehouse','UNASSIGNED','UNASSIGNED',NULL)
+                        ON CONFLICT(event_key) DO UPDATE SET processed_at=NULL,error_code='UNASSIGNED',
+                            next_retry_at=NULL,version=collab_event.version+1
+                        WHERE collab_event.processed_at IS NOT NULL
+                        """);
+                    else db.update("""
+                        UPDATE collab_event SET processed_at=now(),error_code=NULL,next_retry_at=NULL,version=version+1
+                        WHERE event_key='UNASSIGNED' AND processed_at IS NULL
+                        """);
                 });
+                if(selected.get()==null) return;
             } catch(RuntimeException e) {
-                failed(id,"RETRY");
+                if(selected.get()==null) throw e;
+                LOG.warn("Collaboration event deferred ({})",e.getClass().getSimpleName());
+                transaction.executeWithoutResult(t->failed(selected.get(),"RETRY"));
+                if(retrying.add(account)) executor.schedule(()->{
+                    retrying.remove(account);
+                    schedule(account);
+                },1,TimeUnit.SECONDS);
             }
         }
-        schedule(account,0,0);
+        schedule(account);
     }
     private void failed(UUID id,String code) {
         db.update("""
@@ -116,17 +147,30 @@ public class EventPump implements TransactionExecutionListener {
         Set<UUID> notify=new HashSet<>();
         for(var e:db.queryForList("""
             SELECT split_part(k, '/', 2) doc,split_part(k,'/',3)::uuid subject,
-              split_part(k,'/',4) status,v::bigint revision
+              split_part(k,'/',4) status,v::bigint revision,nullif(split_part(k,'/',5),'')::bigint previous
             FROM collab_event CROSS JOIN LATERAL jsonb_each_text(affected_keys) e(k,v)
-            WHERE id=? AND k LIKE 'status/%' ORDER BY revision
+            WHERE id=? AND k LIKE 'status/%' ORDER BY revision,k
             """,id)) {
             var doc=CollaborationAccess.Document.valueOf(e.get("doc").toString());
+            if(Set.of("VOID","DELETE").contains(e.get("status"))) {
+                for(var row:db.queryForList("""
+                    UPDATE collab_task SET status='CANCELLED',completion_reason='INVALIDATED',completed_at=now(),
+                        updated_at=now(),version=version+1 WHERE doc_type=? AND doc_id=? AND status='OPEN'
+                    RETURNING assignee_user_id,issuer_user_id
+                    """,doc.name(),e.get("subject"))) {
+                    notify.add((UUID)row.get("assignee_user_id"));
+                    if(row.get("issuer_user_id")!=null) notify.add((UUID)row.get("issuer_user_id"));
+                }
+                continue;
+            }
             boolean complete="AUDITED".equals(e.get("status"));
             if(!complete && !"DRAFT".equals(e.get("status"))) continue;
             for(var task:db.queryForList("""
                 SELECT id,assignee_user_id,issuer_user_id FROM collab_task WHERE doc_type=? AND doc_id=? AND intent='AUDIT'
-                  AND source_version<? AND (status='OPEN' OR status='DONE' AND completion_reason='AUTO_AUDIT') ORDER BY id FOR UPDATE
-                """,doc.name(),e.get("subject"),e.get("revision"))) {
+                  AND ((? AND status='OPEN' AND source_version<?)
+                    OR (NOT ? AND status='DONE' AND completion_reason='AUTO_AUDIT' AND source_version=?))
+                ORDER BY id FOR UPDATE
+                """,doc.name(),e.get("subject"),complete,e.get("revision"),complete,e.get("previous"))) {
                 var recipient=users.get(task.get("assignee_user_id"));
                 var issuer=users.get(task.get("issuer_user_id"));
                 if(!complete && (recipient==null || !recipient.allowed(doc,true) || issuer==null || !issuer.allowed(doc,false))) continue;
@@ -146,6 +190,8 @@ public class EventPump implements TransactionExecutionListener {
             WHERE processed_at IS NULL AND error_code IS NOT NULL
             """);
         db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
+        log.logCurrent(OperationLogCommand.success("COLLAB","REPLAY","collab_event",
+            UUID.fromString(TenantContext.requireTenant().accountSetId()),null,Map.of(),Map.of()));
         return Map.of("queued",count);
     }
 }

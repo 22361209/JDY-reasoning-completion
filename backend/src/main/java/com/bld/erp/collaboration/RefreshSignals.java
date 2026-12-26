@@ -1,38 +1,97 @@
 package com.bld.erp.collaboration;
 
 import com.bld.erp.system.tenant.TenantContext;
+import jakarta.annotation.PreDestroy;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Predicate;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @Component
 class RefreshSignals {
-    private record Key(String tenant,UUID person) {}
-    private final Map<SseEmitter,Key> streams=new ConcurrentHashMap<>();
+    private record Key(String tenant,UUID person,String token) {}
+    private final Map<SseEmitter,Key> streams=new LinkedHashMap<>();
+    private final Set<SseEmitter> queued=ConcurrentHashMap.newKeySet();
+    private final ThreadPoolExecutor writers=new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(512),Thread.ofPlatform().daemon().name("refresh-",0).factory(),
+        new ThreadPoolExecutor.AbortPolicy());
 
-    SseEmitter open(UUID person) {
+    SseEmitter open(UUID person,String token,Runnable recheck) {
         var channel=new SseEmitter(60000L);
-        streams.put(channel,new Key(TenantContext.requireTenant().accountSetId(),person));
-        channel.onCompletion(()->streams.remove(channel));
-        channel.onTimeout(()->streams.remove(channel));
-        channel.onError(e->streams.remove(channel));
+        var key=new Key(TenantContext.requireTenant().accountSetId(),person,token);
+        SseEmitter oldest=null;
+        synchronized(streams) {
+            var mine=streams.entrySet().stream().filter(e->e.getValue().person.equals(person)).toList();
+            if(mine.size()>=4) oldest=mine.getFirst().getKey();
+            int count=0;
+            for(var e:streams.entrySet()) if(e.getKey()!=oldest && e.getValue().tenant.equals(key.tenant)) count++;
+            if(count>=64 || streams.size()>=512 && oldest==null)
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"连接过多");
+            streams.remove(oldest);
+            streams.put(channel,key);
+        }
+        if(oldest!=null) complete(oldest);
+        channel.onCompletion(()->remove(channel));
+        channel.onTimeout(()->remove(channel));
+        channel.onError(e->remove(channel));
+        try { recheck.run(); }
+        catch(RuntimeException ex) { remove(channel); throw ex; }
         send(channel);
         return channel;
     }
-    private void send(SseEmitter channel) {
-        try { channel.send(SseEmitter.event().name("refresh").data("refresh")); }
-        catch(Exception ignored) { streams.remove(channel); channel.complete(); }
+    private void remove(SseEmitter channel) {
+        synchronized(streams) { streams.remove(channel); }
     }
+    private void complete(SseEmitter channel) {
+        try { channel.complete(); } catch(RuntimeException ignored) { /* disconnected */ }
+    }
+    private void send(SseEmitter channel) {
+        synchronized(streams) { if(!streams.containsKey(channel)) return; }
+        try { channel.send(SseEmitter.event().name("refresh").data("refresh")); }
+        catch(Exception ignored) { remove(channel); complete(channel); }
+    }
+    private void disconnect(Predicate<Key> match) {
+        var closed=new ArrayList<SseEmitter>();
+        synchronized(streams) {
+            streams.forEach((stream,key)->{ if(match.test(key)) closed.add(stream); });
+            closed.forEach(streams::remove);
+        }
+        closed.forEach(this::complete);
+    }
+    @TransactionalEventListener(fallbackExecution=true)
+    public void revoked(TenantContext.Revoked event) {
+        disconnect(k->k.tenant.equals(event.tenant()) || k.person.toString().equals(event.user()) || k.token.equals(event.token()));
+    }
+    @PreDestroy void close() { writers.shutdownNow(); disconnect(k->true); }
+
     void notifyAfterCommit(Set<UUID> recipients) {
+        if(recipients.isEmpty()) return;
         String tenant=TenantContext.requireTenant().accountSetId();
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            public void afterCommit() {
+        for(var sync:TransactionSynchronizationManager.getSynchronizations())
+            if(sync instanceof Batch batch && batch.tenant.equals(tenant)) { batch.people.addAll(recipients); return; }
+        TransactionSynchronizationManager.registerSynchronization(new Batch(tenant,recipients));
+    }
+    private final class Batch implements TransactionSynchronization {
+        final String tenant;
+        final Set<UUID> people;
+        Batch(String tenant,Set<UUID> recipients) { this.tenant=tenant; people=new HashSet<>(recipients); }
+        @Override public void afterCommit() {
+            synchronized(streams) {
                 streams.forEach((stream,key)->{
-                    if(key.tenant.equals(tenant) && recipients.contains(key.person)) send(stream);
+                    if(!key.tenant.equals(tenant) || !people.contains(key.person) || !queued.add(stream)) return;
+                    try { writers.execute(()->{ queued.remove(stream); send(stream); }); }
+                    catch(RejectedExecutionException ignored) {
+                        queued.remove(stream);
+                        LoggerFactory.getLogger(RefreshSignals.class).warn("Refresh queue full");
+                    }
                 });
             }
-        });
+        }
     }
 }

@@ -564,7 +564,7 @@ def extract(root):
                 if target != path and short in tokens:
                     callers[target].add(path)
                     add(owners[target], "java:" + packages[path] + "." + short)
-            if re.search(r"@(?:Rest)?ControllerAdvice\b|(?:implements|extends)\s+[^{};]*?\b(?:AsyncHandlerInterceptor|HandlerInterceptor|OncePerRequestFilter|WebMvcConfigurer|Filter|GenericFilterBean)\b", body):
+            if re.search(r"@(?:Rest)?ControllerAdvice\b|(?:implements|extends)\s+[^{};]*?\b(?:TransactionExecutionListener|AsyncHandlerInterceptor|HandlerInterceptor|OncePerRequestFilter|WebMvcConfigurer|Filter|GenericFilterBean)\b", body):
                 for controller in set().union(*routes.values()) - {path}:
                     callers[path].add(controller)
                     if owners[path] != owners[controller]:

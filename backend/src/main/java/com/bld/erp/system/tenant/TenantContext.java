@@ -6,6 +6,11 @@ import java.util.Optional;
 public final class TenantContext {
     private static final ThreadLocal<Snapshot> CURRENT = new ThreadLocal<>();
 
+    public record Revoked(String tenant,String user,String token) {
+        @Override public String toString() { return "Revoked"; }
+    }
+    public record Ready(String tenant) {}
+
     private TenantContext() {
     }
 

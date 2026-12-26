@@ -27,6 +27,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CurrentSessionService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
+
     public static final String ROUTE_VERSION = "bld.routeVersion";
     public static final String SESSION_USERNAME = "bld.username";
     public static final String SESSION_TOKEN = "bld.sessionToken";
@@ -92,16 +95,19 @@ public class CurrentSessionService {
         }
         var sessionToken = session.getAttribute(SESSION_TOKEN);
         if (sessionToken == null || String.valueOf(sessionToken).isBlank()) {
+            disconnectStreams(session);
             session.invalidate();
             return null;
         }
         var sessionGeneration = session.getAttribute(SESSION_GENERATION);
         if (sessionGeneration == null || !isCurrentSessionGeneration(String.valueOf(username), Number.class.cast(sessionGeneration).intValue())) {
+            disconnectStreams(session);
             session.invalidate();
             return null;
         }
         var normalizedUsername = String.valueOf(username);
         if (isSingleActiveSessionPolicy() && !isActiveSessionToken(normalizedUsername, String.valueOf(sessionToken))) {
+            disconnectStreams(session);
             session.invalidate();
             return null;
         }
@@ -113,6 +119,7 @@ public class CurrentSessionService {
             """,Boolean.class,sessionToken.toString(),normalizedUsername,sessionGeneration,
                 session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN),session.getAttribute(SESSION_ACCOUNT_SET_ID),
                 session.getAttribute(ROUTE_VERSION)))) {
+            disconnectStreams(session);
             session.invalidate();
             return null;
         }
@@ -289,6 +296,7 @@ public class CurrentSessionService {
         if (scopeToken == null) {
             throw new IllegalStateException("账套作用域事务没有返回令牌");
         }
+        disconnectStreams(session);
         // The database row is the security authority. Publish the request snapshot only after commit.
         setSessionAccountSet(session, accountSet, scopeToken);
     }
@@ -453,6 +461,7 @@ public class CurrentSessionService {
                     throw new ResponseStatusException(HttpStatus.LOCKED, "用户已停用或会话代际已失效");
                 }
                 jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id = ?::uuid", userId);
+                disconnectUserStreams(String.valueOf(userId));
             } else {
                 var updated = jdbcTemplate.update("""
                     UPDATE sys_user
@@ -486,6 +495,7 @@ public class CurrentSessionService {
         session.setAttribute(SESSION_GENERATION, sessionGeneration);
         setSessionAccountSet(session, accountSet, scopeToken);
         if (singleActiveSession && oldSessionToken != null && !String.valueOf(oldSessionToken).isBlank()) {
+            lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Revoked(null,null,String.valueOf(oldSessionToken)));
             logUserLogin("LOGIN_REPLACED", userId, "重复登录，新会话已替换旧会话");
         }
         logUserLogin("LOGIN", userId, null);
@@ -563,6 +573,7 @@ public class CurrentSessionService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前用户不存在或已停用");
         }
         jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id = ?::uuid", userId);
+        disconnectUserStreams(String.valueOf(userId));
         operationLogService.logPlatform(OperationLogCommand.success(
             "SYSTEM",
             "CHANGE_OWN_PASSWORD",
@@ -603,6 +614,15 @@ public class CurrentSessionService {
         ));
     }
 
+    public void disconnectUserStreams(String userId) {
+        lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Revoked(null,userId,null));
+    }
+
+    private void disconnectStreams(jakarta.servlet.http.HttpSession session) {
+        lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Revoked(
+            null,null,String.valueOf(session.getAttribute(SESSION_TOKEN))));
+    }
+
     public void logout() {
         var request = currentRequest();
         if (request == null) {
@@ -624,6 +644,7 @@ public class CurrentSessionService {
                     """, String.valueOf(username), String.valueOf(sessionToken));
                 deletePersistedAccountScope(String.valueOf(sessionToken));
             }
+            disconnectStreams(session);
             session.invalidate();
         }
     }
@@ -636,6 +657,7 @@ public class CurrentSessionService {
         try {
             var session = request.getSession(false);
             if (session != null) {
+                disconnectStreams(session);
                 session.invalidate();
             }
         } catch (IllegalStateException ignored) {
@@ -659,6 +681,7 @@ public class CurrentSessionService {
             var loadedUsername = session.getAttribute(SESSION_USERNAME);
             if (loadedUsername != null
                 && expectedUsername.equalsIgnoreCase(String.valueOf(loadedUsername).trim())) {
+                disconnectStreams(session);
                 session.invalidate();
             }
         } catch (IllegalStateException ignored) {

@@ -58,6 +58,7 @@ public final class AccountGrantRoleService {
     public void invalidate(String userId) {
         jdbcTemplate.update("UPDATE sys_user SET session_generation=session_generation+1 WHERE id=?::uuid",userId);
         jdbcTemplate.update("DELETE FROM sys_session_account_scope WHERE user_id=?::uuid",userId);
+        sessions.disconnectUserStreams(userId);
     }
 
     public boolean replace(String userId, List<String> accountSetCodes, Map<String, String> knownAccountSets,

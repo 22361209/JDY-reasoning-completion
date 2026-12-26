@@ -51,6 +51,7 @@ class CollaborationTest extends HttpSecurityFixture {
     }
     @Test void personalAndAudit() throws Exception {
         open();
+        checkStreamAndAccess();
         var recipients=call(get(API+"recipients?docType=purchaseOrder&intent=AUDIT"),null,200);
         assertThat(recipients.toString()).contains(me.toString()).doesNotContain("username","role","email");
         String audit=task("AUDIT"),cancelled=task("AUDIT"),notice=task("ACK"),handle=task("HANDLE");
@@ -58,6 +59,8 @@ class CollaborationTest extends HttpSecurityFixture {
         call(post(API+"tasks/"+audit+"/complete"),version,409);
         call(post(API+"tasks/"+cancelled+"/cancel"),version,200);
         assertThat(call(post(API+"tasks/"+notice+"/read"),version,200).path("status").asText()).isEqualTo("OPEN");
+        assertThat(call(post(API+"tasks/"+notice+"/read"),version,200).path("version").asInt()).isOne();
+        call(post(API+"tasks/"+notice+"/complete"),Map.of(),400);
         call(post(API+"tasks/"+notice+"/complete"),Map.of("expectedVersion",1),200);
         raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
         drain();
@@ -69,6 +72,23 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(count("collab_task WHERE status='CANCELLED'")).isOne();
         call(post(API+"tasks/"+handle+"/complete"),version,200);
         assertThat(call(get(API+"tasks/summary"),null,200).path("todo").asInt()).isOne();
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        drain();
+        var auditRight="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='purchase.order.audit'";
+        try {
+            platform.update(auditRight,false);
+            raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
+            drain();
+        } finally { platform.update(auditRight,true); }
+        var second=task("AUDIT");
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        raw.update("UPDATE purchase_order SET status='DRAFT',version=version+1");
+        drain();
+        assertThat(call(get(API+"tasks/"+audit),null,200).path("status").asText()).isEqualTo("DONE");
+        assertThat(call(get(API+"tasks/"+second),null,200).path("status").asText()).isEqualTo("OPEN");
+        raw.update("UPDATE purchase_order SET status='VOID',version=version+1");
+        drain();
+        assertThat(count("collab_task WHERE doc_type='purchaseOrder' AND status='OPEN'")).isZero();
         var free=Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),"taskType","NOTICE","intent","ACK","remark","independent");
         call(post(API+"tasks"),free,200);
         assertThat(call(get(API+"tasks?box=notices"),null,200).toString()).contains("independent");
@@ -151,36 +171,61 @@ class CollaborationTest extends HttpSecurityFixture {
             INSERT INTO purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount)
             SELECT h.id,1,m.id,w.id,10,1,10 FROM purchase_in h,md_product m,md_warehouse w WHERE m.code='PJ-014' AND w.code='CK-002'
             """);
-        assertThat(watch(line,true).path("watchState").asText()).isEqualTo("SHORT");
+        var readRight="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code IN ('production.task.read','purchase.in.read')";
+        try {
+            platform.update(readRight,false);
+            call(get(API+"plan-lines?planId="+plan),null,403);
+            call(put("/api/production/plans/"+plan+"/lines/"+line+"/watch"),Map.of("enabled",true,"expectedVersion",0),404);
+            call(post(API+"priority"),Map.of("type","purchase-in","ids",List.of(UUID.randomUUID())),404);
+        } finally { platform.update(readRight,true); }
+        var snapshot=watch(line,true);
+        assertThat(snapshot.path("watchState").asText()).isEqualTo("SHORT");
+        assertThat(snapshot.toString()).doesNotContain("amount","supplier","unitPrice","watcher","assignee");
         var group=raw.queryForObject("""
             SELECT encode(sha256(convert_to(concat_ws(':',current_database(),?,material_id,issue_warehouse_id),'UTF8')),'hex')
             FROM prod_bom_line WHERE bom_id=(SELECT id FROM prod_bom WHERE code='B220')
             """,String.class,plan);
         var mapped=call(get(API+"plan-lines?groupId="+group),null,200);
+        assertThat(mapped.toString()).doesNotContain("amount","price","assignee","watcher","supplier");
         assertThat(mapped.size()).isEqualTo(2);
         assertThat(mapped.get(0).path("planLineId").asText()).isEqualTo(line.toString());
         assertThat(mapped.get(0).path("watching").asBoolean()).isTrue();
         raw.update("UPDATE purchase_in_line SET warehouse_id=(SELECT id FROM md_warehouse WHERE code='CK-001')");
         drain();
         assertThat(count("urgent_watch WHERE watch_state='ARRIVED'")).isOne();
-        assertThat(count("collab_event WHERE error_code='UNASSIGNED'")).isPositive();
+        task("AUDIT");
+        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        balance(1);
+        drain();
+        assertThat(count("collab_event WHERE error_code='UNASSIGNED'")).isOne();
+        assertThat(count("collab_event WHERE kind<>'UNASSIGNED' AND processed_at IS NULL")).isZero();
+        assertThat(count("collab_task WHERE completion_reason='AUTO_AUDIT'")).isOne();
         assertThat(count("collab_task WHERE intent='ARRIVAL'")).isZero();
         raw.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('WH220','仓管甲','AUDITED')");
         raw.update("UPDATE md_warehouse SET manager='仓管甲' WHERE code='CK-001'");
         platform.update("UPDATE sys_user_account_set SET employee_code='WH220' WHERE user_id=? AND account_set_id=?::uuid",me,id);
         call(post(API+"events/replay"),Map.of(),200);
+        assertThat(count("sys_operation_log WHERE module_code='COLLAB' AND action_code='REPLAY'")).isOne();
         drain();
         assertThat(call(get(API+"tasks?status=OPEN"),null,200).toString()).contains("ARRIVAL");
         var body=Map.of("type","purchase-in","ids",List.of(raw.queryForObject("SELECT id FROM purchase_in",UUID.class)));
-        assertThat(call(post(API+"priority"),body,200).get(0).path("urgentPriority").asBoolean()).isTrue();
+        var priority=call(post(API+"priority"),body,200);
+        assertThat(priority.get(0).path("urgentPriority").asBoolean()).isTrue();
+        assertThat(priority.get(0).has("verifyWarehouse")).isTrue();
+        assertThat(priority.toString()).doesNotContain("PLAN220","planId","productName","customer","amount","price");
         assertThat(count("collab_task WHERE intent='ARRIVAL' AND status='OPEN'")).isPositive();
+        var arrival=raw.queryForObject("SELECT id FROM collab_task WHERE intent='ARRIVAL' AND status='OPEN'",UUID.class);
+        call(post(API+"tasks/"+arrival+"/complete"),Map.of("expectedVersion",0),200);
         raw.update("UPDATE purchase_in SET status='AUDITED',version=version+1");
         drain();
         assertThat(count("collab_task WHERE intent='ARRIVAL' AND status='OPEN'")).isZero();
+        assertThat(call(get(API+"tasks/"+arrival),null,200).path("completionReason").asText()).isEqualTo("COMPLETE");
+        assertThat(call(get(API+"tasks?status=DONE"),null,200).toString()).contains(arrival.toString());
         raw.update("UPDATE purchase_in SET status='DRAFT',version=version+1");
         drain();
         assertThat(count("collab_task WHERE intent='ARRIVAL' AND status='OPEN'")).isOne();
-        raw.update("UPDATE purchase_in SET status='VOID',version=version+1");
+        raw.update("DELETE FROM purchase_in_line");
+        raw.update("DELETE FROM purchase_in");
         drain();
         assertThat(count("collab_task WHERE intent='ARRIVAL' AND status='OPEN'")).isZero();
         raw.update("DELETE FROM purchase_in_line");
@@ -226,6 +271,7 @@ class CollaborationTest extends HttpSecurityFixture {
     }
     @Test void lifecycleAndRollback() throws Exception {
         seed();
+        concurrentSubscribe();
         raw.update("UPDATE prod_bom SET enabled=false WHERE code='B220'");
         assertThat(watch(line,true).path("watchState").asText()).isEqualTo("UNAVAILABLE");
         drain();
@@ -253,16 +299,118 @@ class CollaborationTest extends HttpSecurityFixture {
         for(int i=0;i<100 && count("urgent_watch WHERE suspended")==0;i++) Thread.sleep(50);
         assertThat(count("collab_event")).isEqualTo(start+1);
         assertThat(count("urgent_watch WHERE suspended")).isOne();
+        balance(10);
+        drain();
+        assertThat(count("collab_task WHERE intent='READY'")).isZero();
         raw.update("UPDATE production_plan SET frozen_status='NORMAL'");
         drain();
         assertThat(count("urgent_watch WHERE suspended")).isZero();
+        assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
+        raw.update("UPDATE production_plan SET frozen_status='FROZEN'");
+        drain();
+        assertThat(count("urgent_watch WHERE suspended AND watch_state='UNAVAILABLE'")).isOne();
+        raw.update("UPDATE production_plan SET frozen_status='NORMAL'");
+        drain();
+        assertThat(count("urgent_watch WHERE epoch=2 AND watch_state='READY'")).isOne();
+        balance(0);
+        balance(10);
+        drain();
+        assertThat(count("urgent_watch WHERE epoch=3 AND watch_state='READY'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY' AND status='OPEN'")).isOne();
+        assertThat(count("collab_task WHERE intent='READY' AND status='CANCELLED'")).isEqualTo(2);
         raw.update("UPDATE md_warehouse SET enabled=false WHERE code='CK-001'");
-        raw.update("UPDATE production_task SET qty=4");
+
         context.getBean(EventPump.class).recover();
         for(int i=0;i<100 && count("urgent_watch WHERE watch_state='UNAVAILABLE'")==0;i++) Thread.sleep(50);
         assertThat(count("urgent_watch WHERE watch_state='UNAVAILABLE'")).isOne();
         raw.update("UPDATE production_task SET qty=10");
         drain();
         assertThat(count("urgent_watch WHERE active")).isZero();
+        call(put("/api/production/plans/"+plan+"/lines/"+line+"/watch"),Map.of("enabled",false,"expectedVersion",-1),404);
+        task("HANDLE");
+        raw.update("UPDATE tenant_runtime_state SET initialized=false");
+        platform.update("UPDATE sys_account_set SET initialized=false WHERE id=?::uuid",id);
+        call(post("/api/system/account-sets/current/initialize"),Map.of("clearBusinessData",true,"expectedAccountSetId",id),200);
+        for(var table:List.of("collab_task","urgent_watch","collab_event")) assertThat(count(table)).isZero();
+    }
+
+    private void concurrentSubscribe() throws Exception {
+        var manager=new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource());
+        try(var worker=java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var subscription=new org.springframework.transaction.support.TransactionTemplate(manager).execute(tx->{
+                balance(3);
+                var future=worker.submit(()->watch(line,true));
+                for(int i=0;i<100;i++) {
+                    if(count("pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted")>0)
+                        return future;
+                    try { Thread.sleep(50); } catch(InterruptedException ex) { throw new AssertionError(ex); }
+                }
+                throw new AssertionError("subscription did not wait for concurrent stock writer");
+            });
+            assertThat(subscription.get().path("watchState").asText()).isEqualTo("SHORT");
+        }
+        watch(line,false);
+        drain();
+        balance(0);
+    }
+
+    private void checkStreamAndAccess() throws Exception {
+        assertThat(mvc.perform(get(API+"tasks")).andReturn().getResponse().getStatus()).isEqualTo(401);
+        for(var request:List.of(get(API+"tasks"),get(API+"tasks").header(HEADER,UUID.randomUUID()))) {
+            var response=mvc.perform(request.session(session)).andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(409);
+            assertThat(response.getHeader("X-Account-Conflict")).isEqualTo("true");
+        }
+        call(get(API+"tasks?page=201"),null,400);
+        call(get(API+"recipients?intent=INVALID"),null,400);
+        call(get(API+"plan-lines?planId="+UUID.randomUUID()+"&groupId=invalid"),null,400);
+        call(post(API+"priority"),Map.of("type","invalid","ids",List.of(UUID.randomUUID())),400);
+        var permission="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='system.account_set.manage'";
+        try {
+            platform.update(permission,false);
+            call(post(API+"events/replay"),Map.of(),403);
+        } finally { platform.update(permission,true); }
+        var first=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        assertThat(first.getRequest().isAsyncStarted()).isTrue();
+        assertThat(first.getResponse().getContentAsString()).isEqualTo("event:refresh\ndata:refresh\n\n");
+        var refresh=first.getResponse().getContentAsString();
+        var tx=new org.springframework.transaction.support.TransactionTemplate(context.getBean(
+            "tenantTransactionManager",org.springframework.transaction.PlatformTransactionManager.class));
+        var other=context.getBean(com.bld.erp.system.tenant.TenantDataSourceRegistry.class).readyAccounts().stream()
+            .filter(a->"FIRST".equals(a.get("code"))).findFirst().orElseThrow();
+        for(var route:List.of(other,account)) {
+            TenantContext.setTenant(route);
+            try {
+                tx.executeWithoutResult(state->{
+                    for(int i=0;i<2;i++) org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                        context.getBean("refreshSignals"),"notifyAfterCommit",Set.of(me));
+                });
+            } finally { TenantContext.clear(); }
+        }
+        for(int i=0;i<100 && first.getResponse().getContentAsString().equals(refresh);i++) Thread.sleep(10);
+        assertThat(first.getResponse().getContentAsString()).isEqualTo(refresh.repeat(2));
+        var last=first;
+        for(int i=0;i<4;i++) last=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        assertThat(first.getAsyncResult(2000)).isNull();
+        call(post("/api/system/account-sets/current"),Map.of("accountSetCode","FIRST"),200);
+        assertThat(last.getAsyncResult(2000)).isNull();
+        mvc.perform(asyncDispatch(last)).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+        session=loginAccount(account.get("code").toString());
+        var stream=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        call(post("/api/system/logout"),Map.of(),200);
+        assertThat(stream.getAsyncResult(2000)).isNull();
+        session=loginAccount(account.get("code").toString());
+        var signals=context.getBean("refreshSignals");
+        TenantContext.setTenant(account);
+        try {
+            Runnable check=()->{};
+            for(int i=0;i<64;i++)
+                org.springframework.test.util.ReflectionTestUtils.invokeMethod(signals,"open",UUID.randomUUID(),"test",check);
+            assertThatThrownBy(()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(signals,"open",UUID.randomUUID(),"test",check))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("429");
+        } finally {
+            context.publishEvent(new TenantContext.Revoked(id,null,null));
+            TenantContext.clear();
+        }
     }
 }

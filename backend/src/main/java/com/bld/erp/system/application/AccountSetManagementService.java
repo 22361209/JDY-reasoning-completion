@@ -18,6 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AccountSetManagementService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
+
     private final com.bld.erp.system.tenant.AccountLifecycle lifecycle;
     private final PlatformJdbc platformJdbcTemplate;
     private final CurrentSessionService currentSessionService;
@@ -144,6 +147,7 @@ public class AccountSetManagementService {
             WHERE id = ?::uuid AND status='DISABLED'
             """, enabled, enabled, enabled, enabled, optionalText(reason, ""), accountSet.get("id"));
         if (changed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "账套状态不允许切换");
+        if(enabled) lifecycleEvents.publishEvent(new com.bld.erp.system.tenant.TenantContext.Ready(accountSet.get("id").toString()));
         logAccountSetOperation(
             enabled ? "ENABLE_ACCOUNT_SET" : "DISABLE_ACCOUNT_SET",
             String.valueOf(accountSet.get("id")),

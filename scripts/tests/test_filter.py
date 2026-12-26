@@ -86,9 +86,7 @@ class FilterTest(unittest.TestCase):
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
-            "collaboration": names("AccountSetModernizationTest BldErpApplicationTests CollaborationTest "
-                                   "DbPerTenantIsolationTest ErpTestRebuildTest ProductionHttpTest "
-                                   "ProductionPostingTest ProductionPreviewTest TradeHttpTest WeldLossTest"),
+            "collaboration": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "costing": reporting - names("ArchitectureTest") | names(
                 "AccountSetModernizationTest CostHttpTest masterdata.costing.CostMathTest"),
             "reporting": reporting, "bom": security | names("BomQuantityPolicyTest"),

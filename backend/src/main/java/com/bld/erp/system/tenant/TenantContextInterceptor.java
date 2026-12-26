@@ -61,6 +61,8 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if (request.getDispatcherType()==jakarta.servlet.DispatcherType.ASYNC
+                && "/api/collaboration/stream".equals(request.getRequestURI())) return true;
         if (!(handler instanceof HandlerMethod) || !request.getRequestURI().startsWith("/api/")) {
             return true;
         }

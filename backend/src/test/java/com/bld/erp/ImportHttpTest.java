@@ -89,7 +89,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
             raw.execute(grants.lines()
-                .filter(line -> !line.contains("collab_task"))
+                .filter(line -> !line.contains("collab_task") && !line.contains("urgent_watch") && !line.contains("collab_event"))
                 .filter(line -> baseline>=12 || !line.contains("md_cost_"))
                 .filter(line -> baseline>=11 || !line.contains("reset_opening_postings") && !line.contains("sys_print_template_revision"))
                 .collect(java.util.stream.Collectors.joining("\n")));
