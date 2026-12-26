@@ -18,18 +18,10 @@
     :row-draggable="false"
   >
     <template #cell="{ row: line, column, rowIndex }">
-      <span v-if="column.key === 'rowNo'" class="purchase-planning-row-no">
-        <span>{{ rowIndex + 1 }}</span>
-        <button
-          v-if="mode === 'requisition' && isDraft"
-          type="button"
-          class="purchase-planning-remove-line"
-          :data-testid="`purchase-requisition-remove-line-${rowIndex + 1}`"
-          title="删除本行"
-          aria-label="删除本行"
-          @click.stop="emit('removeLine', rowIndex)"
-        >−</button>
-      </span>
+      <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex"
+        :can-add="mode === 'requisition' && manualEntry && isDraft"
+        :can-remove="mode === 'requisition' && isDraft"
+        @add="emit('insertLine', rowIndex)" @remove="emit('removeLine', rowIndex)" />
       <span v-else-if="column.key === 'sourceRequisitionLineNo'" class="entry-cell-value">
         {{ displayValue(line.sourceRequisitionLineNo) }}
       </span>
@@ -141,6 +133,9 @@
       <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
       <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
     </template>
+    <template v-if="manualEntry && isDraft && !lines.length" #overlay>
+      <div class="list-state-panel"><button type="button" @click="emit('insertLine', -1)">添加物料</button></div>
+    </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
       <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><span><slot name="pricing" />　<TradeBar summary :form="tradeForm" :editable="isDraft && mode==='requisition'" /></span></td></tr>
@@ -149,9 +144,10 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { validQuantity } from "../../../app/requisition";
 import { validPrice, sumMoney, tradeAmounts } from "../../../app/tradeMath";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import { useEntryGrid } from "../../../components/entry-table/useEntryTableColumns";
 import { entryColumnTestIds } from "../../../components/entry-table/useEntryTableTestIds";
@@ -206,6 +202,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   markDirty: [];
   replaceProduct:[index:number];
+  insertLine: [index: number];
   removeLine: [index: number];
   openSupplierSelector: [index: number];
   searchSupplierOptions: [keyword: string, index: number];
@@ -217,6 +214,12 @@ const emit = defineEmits<{
 
 const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
+watch(() => props.lines.slice(), (next, previous) => {
+  const grid = table.value;
+  if (!props.manualEntry || !grid?.activeCount || next.length <= previous.length) return;
+  const original = new Set(previous);
+  if (next.some((line, index) => !original.has(line) && !grid.rowVisible(line, index))) grid.clearFilters();
+});
 const isDraft = computed(() => props.isDraft);
 const mode = computed(() => props.mode);
 const testPrefix = computed(() => "purchase-requisition");
@@ -234,7 +237,7 @@ const planningColumns = computed(() => defaultColumns(props.mode).filter(c => pr
 
 function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] {
   const common: TableCoreColumn[] = [
-    { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
+    { key: "rowNo", title: "序号", width: 96, minWidth: 96, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
     ...(currentMode === "plan"
       ? [{ key: "sourceRequisitionLineNo", title: "来源申请行", width: 112, minWidth: 96, align: "right" as const, visible: true }]
       : [
@@ -347,28 +350,6 @@ function text(value: unknown) {
 </script>
 
 <style scoped>
-.purchase-planning-row-no {
-  min-height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-.purchase-planning-remove-line {
-  width: 15px;
-  height: 15px;
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: #ef5350;
-  padding: 0;
-  color: #ffffff;
-  font-size: 14px;
-  line-height: 14px;
-}
-
 :deep(.purchase-planning-entry-table .master-selector__menu em) {
   display: block;
   padding: 7px;

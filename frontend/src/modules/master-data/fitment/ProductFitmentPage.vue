@@ -23,7 +23,7 @@
         <small>缺失项匹配任一，其他条件同时满足。{{ grouped ? '显示命中组的全部物料，仅供核对。' : '' }}</small>
       </div>
       <p v-if="error || !rows.length" role="status">{{ error || (busy ? '查询中…' : '暂无结果') }}</p>
-      <TableCore v-else :key="String(grouped)" test-id="fitment-grid" :rows="rows" :columns="columns" :show-tools="false" class="results">
+      <TableCore v-else :key="String(grouped)" test-id="fitment-grid" :rows="rows" :columns="columns" class="results">
         <template #cell="{row,column}">
           <AppButton size="compact" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</AppButton>
           <template v-else-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
@@ -57,7 +57,7 @@ import VehicleDictionary from "./VehicleDictionary.vue";
 import { issues, useFitment } from "./useFitment";
 
 type Selection = { id: string; code: string };
-const props = defineProps<{ account: string; manage: boolean; selection?: Selection }>();
+const props = defineProps<{ account: string; manage: boolean }>();
 const emit = defineEmits<{ dirty: [value: boolean]; import: [type: "productVehicle" | "productOe"] }>();
 const dictionary = ref(false);
 const selected = ref<Selection>();
@@ -80,9 +80,6 @@ function switchTab(value: boolean) {
   dictionary.value = value;
   if (!value) void load(page.value);
 }
-watch(() => props.selection, value => {
-  if (value) { switchTab(false); selected.value = value; }
-}, { immediate: true });
 const columns = computed(() => {
   const fields: [string,string,number][] = grouped.value
     ? [["bucket","组别",90],["original","OE 原文",220],["code","物料编码",150],["name","物料名称",200],["spec","规格",160]]

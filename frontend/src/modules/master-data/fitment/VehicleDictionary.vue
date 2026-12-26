@@ -30,7 +30,7 @@
     </template>
   </section>
   <p v-if="error" role="alert">{{ error }}</p>
-  <TableCore test-id="vehicle-grid" :columns="columns" :rows="filtered" :show-tools="false" style="flex:1; min-height:200px">
+  <TableCore test-id="vehicle-grid" :columns="columns" :rows="filtered" style="flex:1; min-height:200px">
     <template #cell="{row,column}">
       <template v-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
       <template v-else-if="column.key === 'action'">

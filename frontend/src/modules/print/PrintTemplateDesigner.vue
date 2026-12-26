@@ -5,7 +5,6 @@
     <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
       <div v-if="editable()" class="pt-row"><button @click="upgrade">升级为 V2 毫米版式</button></div>
-      <p v-if="form.isBuiltin">系统内置模板只读，点击右上角『基于当前克隆副本』即可开始自定义</p>
       <details open>
         <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
         <div class="pt-grid">

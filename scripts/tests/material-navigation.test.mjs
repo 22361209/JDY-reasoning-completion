@@ -567,7 +567,7 @@ test("fitment follows the three material entries and requires its own permission
   assert.match(app, /fitmentTab && fitmentAllowed/);
 });
 
-test("unsaved record fitment guards the inner tab, workspace navigation and close", async () => {
+test("unsaved record cost card guards the inner tab, workspace navigation and close", async () => {
   for (const page of ["outsourcing/OutsourcingDocumentForm.vue","purchase/purchase-requisition/PurchaseRequisitionForm.vue"]) {
     const source=read("modules/"+page);
     assert.match(source,/watch\(\(\) => JSON.stringify.*permissionCodes.value.*sort/);
@@ -758,22 +758,22 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
   globalThis.window = { confirm: () => discard };
   try {
     tabs.openTab({ id: "record" });
-    const handler = app.slice(app.indexOf("function markRecordFitmentDirty"), app.indexOf("function markFitmentDirty"));
-    const guard = record.slice(record.indexOf("const showFitment"), record.indexOf("const canSeeFitment"));
+    const handler = app.slice(app.indexOf("function markRecordCostDirty"), app.indexOf("function markFitmentDirty"));
+    const guard = record.slice(record.indexOf("const showCost"), record.indexOf("watch(", record.indexOf("const showCost")));
     const build = compile(`export function setup(tabs, ref) {
       ${handler}
       const props = { recordId: "record" };
-      const emit = (event, id, value) => markRecordFitmentDirty(id, value);
+      const emit = (event, id, value) => markRecordCostDirty(id, value);
       ${guard}
-      return { showFitment, markDraft, returnToRecord };
+      return { showCost, markDraft, returnToRecord };
     }`).setup;
     assert.match(record, /@dirty="markDraft"/);
-    assert.match(app, /@fitment-dirty="markRecordFitmentDirty"/);
+    assert.match(app, /@cost-dirty="markRecordCostDirty"/);
     const page = build(tabs, vue.ref);
-    page.showFitment.value = true;
+    page.showCost.value = true;
     page.markDraft(true);
     page.returnToRecord();
-    assert.equal(page.showFitment.value, true);
+    assert.equal(page.showCost.value, true);
     tabs.activeTabId.value = "home";
     assert.equal(tabs.activeTabId.value, "record");
     assert.equal(tabs.openTab({ id: "next" }), false);
@@ -782,7 +782,7 @@ test("unsaved record fitment guards the inner tab, workspace navigation and clos
     tabs.cancelClose();
     discard = true;
     page.returnToRecord();
-    assert.equal(page.showFitment.value, false);
+    assert.equal(page.showCost.value, false);
     assert.equal(tabs.activeTab.value.dirty, false);
     page.markDraft(true);
     assert.equal(tabs.openTab({ id: "next" }), true);
@@ -819,18 +819,74 @@ test("collision inspection controls and outgoing parameters require manage", asy
   }
 });
 
-test("active fitment tab ignores dirty state from its own editor", () => {
-  const open = record.slice(record.indexOf("function openFitment"), record.indexOf("watch(", record.indexOf("function openFitment")));
-  const { activate } = compile(`export function activate(showFitment, dirtyHint) {
+test("material records keep cost controls and independent fitment, entry rows and notices follow page policy", () => {
+  assert.doesNotMatch(record, /FitmentEditor|showFitment|适配车型/);
+  assert.doesNotMatch(list, /__fitment|openFitment/);
+  assert.match(record, /<CostCardEditor/);
+  const { activate } = compile(`export function activate(showCost, dirtyHint) {
     const props = { dirty: true };
-    ${open}
-    openFitment();
+    ${record.slice(record.indexOf("function openCost"), record.indexOf("const showCost"))}
+    openCost();
   }`);
   for (const active of [true, false]) {
     const hint = vue.ref(false);
     activate(vue.ref(active), hint);
     assert.equal(hint.value, !active);
   }
+  assert.match(app, /<ProductFitmentPage/);
+  const opening = read("modules/inventory/opening-stock/OpeningStockPage.vue");
+  const { exercise } = compile(`export function exercise(rows, table, canEdit) {
+    ${opening.slice(opening.indexOf("function addRow"), opening.indexOf("function updateAmount"))}
+    return { addRow, removeRow };
+  }`);
+  const first = {}, last = {}, rows = {value:[first,last]}, editable = {value:true};
+  let cleared = false;
+  const actions = exercise(rows, {value:{rowVisible:()=>false,clearFilters:()=>cleared=true}}, editable);
+  actions.addRow(first);
+  assert.equal(cleared,true);
+  assert.equal(rows.value[2],last);
+  actions.removeRow(last);
+  actions.removeRow(last);
+  assert.equal(rows.value.length,2);
+  assert.equal(rows.value[0],first);
+  editable.value=false;
+  actions.removeRow(first);
+  actions.addRow(first);
+  assert.equal(rows.value.length,2);
+  assert.doesNotMatch(opening, /addOpeningStockRow|key: "operation"/);
+  assert.match(opening, /v-if="canEdit && table\?\.activeCount" #tools/);
+  const issue = read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  assert.match(issue, /kind === 'issue' && batchEditable && lines.length > 1/);
+  assert.doesNotMatch(issue, /:can-add|key: "remove"/);
+  for (const path of ["purchase/purchase-requisition/PurchasePlanningEntryTable", "master-data/fitment/FitmentEditor",
+    "master-data/costing/CostCardEditor", "master-data/partner-price/PartnerPricePage"]) {
+    assert.match(read("modules/"+path+".vue"), /<EntryRowActions[^]*?@add=[^]*?@remove=/);
+  }
+  const requisition = read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
+  const { select } = compile(`export function select(entryLines, manual) {
+    const canEdit = {value:true}, productOpen = {value:false};
+    const clientUuid = () => "new", markDirty = () => {};
+    ${requisition.slice(requisition.indexOf("let replacement:"),requisition.indexOf("async function retire"))}
+    selectReplacement(0, true);
+    addProduct({code:"middle"});
+  }`);
+  const lines = {value:[first,last]};
+  select(lines, {value:false});
+  assert.deepEqual(lines.value,[first,last]);
+  select(lines, {value:true});
+  assert.equal(lines.value[1].productCode,"middle");
+  assert.equal(lines.value[2],last);
+  assert.match(read("modules/master-data/costing/CostCardEditor.vue"), /operations.length >= 100/);
+  const policy = compile(read("app/deliveryEntryPolicy.ts"), {
+    "./deliveryEntryPolicy.generated": compile(read("app/deliveryEntryPolicy.generated.ts"))
+  });
+  for (const id of ["opening-stock-settings","account-set-settings","security-settings","notification-provider-settings"]) {
+    assert.equal(policy.entryNotice(id),"");
+    assert.equal(policy.deliveryEntryLabel(id),"");
+    assert.equal(policy.isDeliveryEntryAccessible(id),true);
+  }
+  assert.match(policy.entryNotice("delivery-notice-form-list"), /锁定库存/);
+  assert.match(policy.entryNotice("outsourcing-scrap-form"), /扣减母件库存/);
 });
 
 test("vehicle dictionary serializes submits and reports refresh errors separately", async () => {

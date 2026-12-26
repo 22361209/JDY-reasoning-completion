@@ -2,6 +2,7 @@
   <section class="panel-page bom-query">
     <div class="business-head">
       <h2>BOM 正向/反查</h2>
+      <small>筛选和折叠不影响汇总与导出</small>
       <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
     </div>
     <form @submit.prevent="run(false)">
@@ -23,7 +24,6 @@
     <TableCore v-else :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
       :filter-value="(row,column) => display(column.key,row[column.key])" filter-scope="本次查询"
       :row-visible="(_,index) => !hidden.has(index)" frame-class="results">
-      <template #tools><span>表内筛选和折叠不影响汇总与导出</span></template>
       <template #cell="{ row,column,rowIndex }">
         <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
           <button v-if="row.hasChildBom" type="button" class="toggle" :aria-expanded="!collapsed.has(rowIndex)"

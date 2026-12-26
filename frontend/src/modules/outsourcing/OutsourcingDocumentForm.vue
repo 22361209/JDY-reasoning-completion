@@ -119,7 +119,10 @@
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
-        <template #cell="{ row: line, column }">
+        <template #cell="{ row: line, column, rowIndex }">
+          <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex"
+            :can-remove="kind === 'issue' && batchEditable && lines.length > 1"
+            @remove="removeIssueLine(rowIndex)" />
       <span v-if="column.key==='productName' && urgentLine(line.lineNo)" class="urgent-flag">{{urgentLine(line.lineNo)}}</span>
           <span v-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
             <input v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码"
@@ -137,7 +140,6 @@
             <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || line.warehouseId }}</option>
             <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
           </select>
-          <button v-else-if="column.key === 'remove' && batchEditable && lines.length > 1" @click="lines.splice(lines.findIndex(l => l.lineNo === line.lineNo),1); markDirty()">移除</button>
           <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model="line.qty"
             type="text" inputmode="decimal" :data-testid="testPrefix+'-qty-' + line.lineNo" aria-label="数量" @input="recalculate" />
           <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
@@ -200,6 +202,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "../../components/EntryRowActions.vue";
 import { clientUuid } from "../../services/clientUuid.ts";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag} from "../collaboration/collaboration";
@@ -392,7 +395,13 @@ const sourcePlaceholder = computed(() => {
   }
   return props.kind === "return" || props.kind === "scrap" ? "如 WWRK000001" : "如 WWJG000001";
 });
+function removeIssueLine(index: number) {
+  if (props.kind !== "issue" || !batchEditable.value || lines.length <= 1 || !lines[index]) return;
+  lines.splice(index, 1);
+  markDirty();
+}
 const lineColumns = computed<TableCoreColumn[]>(() => [
+  { key: "rowNo", title: "序号", width: 74, fixed: "left", auxiliary: true, align: "center" },
   { key: "productCode", title: "物料编码", width: 155 },
   { key: "productName", title: "物料名称", width: 165 },
   { key: "spec", title: "规格型号", width: 135 },
@@ -400,7 +409,6 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "warehouseCode", title: "仓库", width: 108 },
   ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 116 },
-  ...(props.kind === "issue" && batchEditable.value ? [{ key: "remove", title: "操作", width: 68 }] : []),
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
 ]);
 const sourceSelectorColumns: SourceSelectorColumn[] = [

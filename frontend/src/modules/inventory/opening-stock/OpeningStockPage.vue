@@ -7,7 +7,7 @@
     </DocumentCommandHeader>
     <div class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
       <strong>{{ activationStatus }}</strong>
-      <p v-if="activation?.state === 'OPEN'">期初开放期间可录入和保存。正式启用或首次成功发生正式库存操作后，期初将永久锁定。</p>
+      <p v-if="activation?.state === 'OPEN'">正式启用或首次正式库存操作成功后，期初将永久锁定。</p>
       <template v-else-if="activation?.state === 'LOCKED'">
         <p data-testid="opening-stock-lock-reason">{{ lockReason }}</p>
         <p>所有期初保存均已停用，包括仅修改备注。后续请通过正常库存单据调整库存。</p>
@@ -27,12 +27,14 @@
         :row-key="openingStockRowKey"
         :cell-title="openingStockCellTitle"
       >
-        <template #tools>
-          <span v-if="canEdit && table?.activeCount">保存时包含筛选隐藏的行</span>
+        <template v-if="canEdit && table?.activeCount" #tools>
+          <span>保存时包含筛选隐藏的行</span>
         </template>
         <template #cell="{ row, column, rowIndex }">
+          <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
+            @add="addRow(row)" @remove="removeRow(row)" />
           <input
-            v-if="column.key === 'productCode'"
+            v-else-if="column.key === 'productCode'"
             v-model.trim="row.productCode"
             :disabled="!canEdit"
             :data-testid="`opening-product-code-${rowIndex + 1}`"
@@ -69,19 +71,15 @@
             :disabled="!canEdit"
             :data-testid="`opening-remark-${rowIndex + 1}`"
           />
-          <button
-            v-else-if="column.key === 'operation'"
-            type="button"
-            :disabled="!canEdit"
-            :data-testid="`opening-remove-${rowIndex + 1}`"
-            @click="removeRow(rowIndex)"
-          >删除</button>
           <span v-else class="entry-cell-value" :class="{ 'entry-cell-value--number': openingStockNumberColumns.has(column.key) }">
             {{ openingStockCellValue(row, column.key) }}
           </span>
         </template>
         <template #overlay>
-          <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">{{ loading ? "正在加载期初库存…" : canEdit ? "暂无期初库存。点击“新增行”录入物料和仓库。" : "暂无期初库存。" }}</div>
+          <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">
+            {{ loading ? "正在加载期初库存…" : "暂无期初库存。" }}
+            <button v-if="canEdit" type="button" data-testid="opening-stock-add-row" @click="addRow()">新增一行</button>
+          </div>
         </template>
       </TableCore>
     </div>
@@ -90,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
@@ -113,6 +112,7 @@ const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
 const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
 const openingStockColumns: TableCoreColumn[] = [
+  { key: "rowNo", title: "序号", width: 96, fixed: "left", auxiliary: true, align: "center" },
   { key: "productCode", title: "物料编码", width: 150, minWidth: 96 },
   { key: "productName", title: "物料名称", width: 150, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 130, minWidth: 96 },
@@ -123,15 +123,8 @@ const openingStockColumns: TableCoreColumn[] = [
   { key: "unitCost", title: "单位成本", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "amount", title: "期初金额", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "remark", title: "备注", width: 180, minWidth: 120 },
-  { key: "operation", title: "操作", width: 80, minWidth: 72, align: "center", auxiliary: true }
 ];
 const openingStockActions = computed<ActionBarItem[]>(() => [
-  defineAction("addOpeningStockRow", {
-    label: "新增行",
-    order: 15,
-    enabled: canEdit.value,
-    testId: "opening-stock-add-row"
-  }),
   defineAction("refresh", { enabled: !loading.value && !saving.value, testId: "opening-stock-refresh" }),
   defineAction("save", { label: saving.value ? "保存中…" : "保存", enabled: canEdit.value, testId: "opening-stock-save" })
 ]);
@@ -169,10 +162,6 @@ async function loadRows() {
 }
 
 function handleAction(actionKey: string) {
-  if (actionKey === "addOpeningStockRow") {
-    addRow();
-    return;
-  }
   if (actionKey === "refresh") {
     void loadRows();
     return;
@@ -204,7 +193,7 @@ function openingStockCellValue(row: OpeningStockRow, key: string) {
   return value == null ? "" : String(value);
 }
 
-function addRow() {
+function addRow(after?: OpeningStockRow) {
   if (!canEdit.value) return;
   const row: OpeningStockRow = {
     productCode: "",
@@ -214,13 +203,16 @@ function addRow() {
     amount: "",
     remark: ""
   };
-  if (table.value && !table.value.rowVisible(row, rows.value.length)) table.value.clearFilters();
-  rows.value.push(row);
+  const anchor = after ? rows.value.indexOf(after) : -1;
+  if (after && anchor < 0) return;
+  if (table.value && !table.value.rowVisible(row, anchor + 1)) table.value.clearFilters();
+  rows.value.splice(anchor + 1, 0, row);
 }
 
-function removeRow(index: number) {
+function removeRow(row: OpeningStockRow) {
   if (!canEdit.value) return;
-  rows.value.splice(index, 1);
+  const index = rows.value.indexOf(row);
+  if (index >= 0) rows.value.splice(index, 1);
 }
 
 function updateAmount(row: OpeningStockRow) {

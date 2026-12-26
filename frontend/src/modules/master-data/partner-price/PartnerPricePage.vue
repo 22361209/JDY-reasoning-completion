@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Side, type Choice, type Mapping, type Audit } from "../../../services/partnerMaterialPriceApi";
@@ -320,16 +321,18 @@ void load(1);
           <input v-model="name" maxlength="240" placeholder="对方名称">
           <textarea v-model="remark" placeholder="备注" />
           <fieldset v-for="(line, index) in initial" :key="line.key">
-            <legend>初始价格 {{ index + 1 }}</legend>
-            <label>币种 <select v-model="line.currency"><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>
+            <legend>初始价格
+              <EntryRowActions :index="index" :can-add="initial.length < currencies.length" can-remove
+                @add="initial.splice(index + 1, 0, initialPrice())" @remove="initial.splice(index, 1)" />
+            </legend>
+            <label>币种 <select v-model="line.currency"><option v-for="c in currencies" :key="c" :disabled="initial.some(other => other !== line && other.currency === c)">{{ c }}</option></select></label>
             <label><input v-model="line.taxIncluded" type="checkbox"> 含税</label>
             <input v-model="line.unitPrice" @input="line.confirmZeroPrice = false" required :placeholder="line.taxIncluded ? '含税单价' : '单价'" pattern="[0-9]{1,12}(\.[0-9]{1,6})?">
             <label>税率（%） <input v-model="line.taxRate" required pattern="[0-9]{1,3}(\.[0-9]{1,4})?"></label>
             <label v-if="isZeroDecimal(line.unitPrice)"><input v-model="line.confirmZeroPrice" type="checkbox" required> 确认零价</label>
             <input v-model="line.reason" required placeholder="调价原因" maxlength="1000" @paste="error = reasonPasteError($event)">
-            <button type="button" @click="initial.splice(index, 1)">移除</button>
           </fieldset>
-          <button v-if="initial.length < currencies.length" type="button" @click="initial.push(initialPrice())">添加币种价格</button>
+          <button v-if="!initial.length" type="button" @click="initial.push(initialPrice())">添加币种价格</button>
         </template>
         <template v-else-if="mode === 'price'">
           <label>币种 <select :value="currency" @change="switchCurrency"><option v-for="c in currencies" :key="c">{{ c }}</option></select></label>

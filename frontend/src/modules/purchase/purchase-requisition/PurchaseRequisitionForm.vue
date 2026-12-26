@@ -60,8 +60,7 @@
         <label class="requisition-remark">备注 <input v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
-      <div v-if="(manual && canEdit) || quantityError || generated.length">
-        <button v-if="manual && canEdit" @click="selectReplacement(-1)">添加物料</button>
+      <div v-if="quantityError || generated.length">
         <span role="alert" v-if="quantityError">{{ quantityError }}</span>
         <details v-if="generated.length"><summary>本次生成 {{ generated.length }} 张订单</summary>
           <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
@@ -75,6 +74,7 @@
         :active-supplier-lookup-index="activeSupplierLookupIndex"
         :supplier-lookup-cursor="supplierLookupCursor"
         @mark-dirty="markDirty"
+        @insert-line="selectReplacement($event, true)"
         @remove-line="removeLine"
         @open-supplier-selector="openSupplierSelector"
         @search-supplier-options="searchSupplierOptions"
@@ -254,7 +254,7 @@ const quantityError=computed(()=>{
   const row=entryLines.value.find(l=>!validEntry(l,manual.value));
   if (!row) return "";
   const cap=row.sourceLimit==null?"":`，不能超过来源上限 ${row.sourceLimit}`;
-  return `第 ${row.lineNo} 行数量须为正数，最多十二位整数、四位小数${cap}。`;
+  return `第 ${entryLines.value.indexOf(row) + 1} 行数量须为正数，最多十二位整数、四位小数${cap}。`;
 });
 const hasValidLines = computed(() => entryLines.value.length > 0
   && entryLines.value.every(line=>validEntry(line,manual.value)));
@@ -281,21 +281,26 @@ function startNew() {
   markDirty();
 }
 
-let replacement=-1;
-function selectReplacement(index:number) {
-  replacement=index;
+let replacement: (typeof entryLines.value)[number] | undefined;
+let inserting = false;
+function selectReplacement(index:number, insert = false) {
+  if (!manual.value || !canEdit.value) return;
+  replacement = entryLines.value[index];
+  inserting = insert;
   productOpen.value=true;
 }
 function addProduct(option:MasterOption) {
   if (!canEdit.value || !manual.value) return;
   productOpen.value=false;
-  const current=entryLines.value[replacement];
+  const index = replacement ? entryLines.value.indexOf(replacement) : -1;
+  if (replacement && index < 0) return;
+  const current = inserting ? undefined : replacement;
   if (current) {
     Object.assign(current,{productId:option.id,productCode:option.code,productName:option.name,
       spec:option.spec||"",unit:option.unit||""});
     clearPrice(current as unknown as OrderLineForm);
     if(current.supplierId) void lookup(tradeForm,current as unknown as OrderLineForm);
-  } else entryLines.value.push({localId:clientUuid(),id:"",lineNo:entryLines.value.length+1,
+  } else entryLines.value.splice(index + 1, 0, {localId:clientUuid(),id:"",lineNo:index+2,
     productId:option.id,productCode:option.code,productName:option.name,spec:option.spec||"",unit:option.unit||"",
     qty:"1",warehouseCode:"",planDeliveryDate:"",supplierCode:"",supplierName:"",unitPrice:null,taxRate:"13"});
   markDirty();

@@ -10,36 +10,38 @@
         <div class="scroll">
           <table>
             <thead><tr>
-              <th class="short">主条</th>
+              <th class="sequence">序号</th><th class="short">主条</th>
               <template v-if="kind === 'vehicles'"><th>中文车型</th><th>英文车型</th></template>
               <th v-else>OE 号</th>
-              <th>备注</th><th v-if="editable" class="actions">操作</th>
+              <th>备注</th>
             </tr></thead>
             <tbody>
               <template v-for="(row,index) in draft[kind]" :key="row.id || index">
                 <tr>
+                  <td><EntryRowActions :index="index" :can-add="editable" :can-remove="editable"
+                    @add="add(kind,index)" @remove="remove(kind,index)" /></td>
                   <td><input type="radio" :name="kind" aria-label="设为主条" :checked="row.primary" @change="setPrimary(kind,row)" /></td>
                   <template v-if="kind === 'vehicles'">
                     <td><input v-model="row.nameZh" aria-label="中文车型" maxlength="160" @input="search(row,'nameZh')" /></td>
                     <td><input v-model="row.nameEn" aria-label="英文车型" maxlength="160" @input="search(row,'nameEn')" /></td>
                   </template>
                   <td v-else><input v-model="row.oeNo" aria-label="OE 号" maxlength="120" /></td>
-                  <td><input v-model="row.remark" aria-label="备注" maxlength="500" /></td>
-                  <td v-if="editable">
+                  <td><input v-model="row.remark" aria-label="备注" maxlength="500" />
                     <button v-if="kind === 'vehicles' && !row.modelId && row.nameZh && row.nameEn"
                       @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</button>
-                    <button @click="remove(kind,index)">删除</button>
                   </td>
                 </tr>
                 <tr v-if="active === row && options.length">
                   <td colspan="5"><button v-for="m in options" :key="m.id" @click="choose(row,m)">{{ m.nameZh }} · {{ m.nameEn }}</button></td>
                 </tr>
               </template>
-              <tr v-if="!draft[kind].length"><td colspan="5">暂无记录</td></tr>
+              <tr v-if="!draft[kind].length"><td :colspan="kind === 'vehicles' ? 5 : 4">
+                <button v-if="editable" type="button" @click="add(kind,-1)">新增一行</button>
+                <span v-else>暂无记录</span>
+              </td></tr>
             </tbody>
           </table>
         </div>
-        <button v-if="editable" @click="add(kind)">{{ kind === 'vehicles' ? '新增车型' : '新增 OE' }}</button>
       </fieldset>
       <div v-if="editable">
         <button class="primary-action" :disabled="busy" @click="save()">保存适配</button>
@@ -50,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { fitmentApi, type Fitment, type FitmentRow, type Model } from "../../../services/productFitmentApi";
 
@@ -90,9 +93,11 @@ api.load().then(data => {
   reset();
 }).catch(() => { error.value = "无法读取适配资料，请重新打开。"; });
 
-function add(kind: Kind) {
+function add(kind: Kind, index: number) {
+  cancel();
   const rows = draft.value![kind];
-  rows.push({ primary: !rows.length, sortNo: (rows.at(-1)?.sortNo ?? -1) + 1 });
+  rows.splice(index + 1, 0, { primary: !rows.length, sortNo: index + 1 });
+  rows.forEach((row, i) => { row.sortNo = i; });
 }
 function setPrimary(kind: Kind, row: FitmentRow) {
   draft.value![kind].forEach(item => { item.primary = item === row; });
@@ -181,7 +186,7 @@ table { width: 100%; min-width: 740px; table-layout: fixed; border-collapse: col
 td, th { padding: 7px; border-bottom: 1px solid #e2eaf3; text-align: left; }
 th { background: #f3f7fc; }
 .short { width: 52px; }
-.actions { width: 168px; }
+.sequence { width: 100px; }
 input:not([type=radio]) { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid #cddaea; padding: 5px; }
 button { margin-right: 6px; padding: 6px 10px; }
 [role=alert] { color: #b73726; }

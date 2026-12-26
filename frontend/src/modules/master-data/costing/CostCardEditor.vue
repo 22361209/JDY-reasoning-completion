@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntryRowActions from "../../../components/EntryRowActions.vue";
 import {computed,onMounted,reactive,toRefs,ref,watch,onBeforeUnmount} from "vue"
 import {useCost} from "./costApi"
 import GradeDialog from "./GradeDialog.vue"
@@ -91,6 +92,10 @@ async function save(){
 }
 function windowConfirm(){return window.confirm("放弃未保存的修改？")}
 function added(x:Grade){grades.value.push(x);g.value.gradeId=x.id;adding.value=false}
+function addOperation(index: number) {
+  if (!canEditPricing.value || p.value.operations.length >= 100) return;
+  p.value.operations.splice(index + 1, 0, {name:"", mode:"PIECE", rate:""});
+}
 </script>
 <template>
 <div class="cost editor">
@@ -122,8 +127,17 @@ function added(x:Grade){grades.value.push(x);g.value.gradeId=x.id;adding.value=f
 <label>税率 %<input v-model.trim="p.targetTax" :disabled="!canEditPricing"></label><label>锁定原料价 元/kg<input v-model.trim="p.lockedPriceKg" placeholder="随行情" :disabled="!canEditPricing"></label>
 <label>回收价 元/kg<input v-model.trim="p.scrapPriceKg" :disabled="!canEditPricing"></label></div>
 <div class="metrics"><div v-for="(label,key) in {rawPriceKg:'原料价 / kg',materialCost:'净原料成本',processingCost:'加工费',includedPrice:'目标含税单价',excludedPrice:'目标未税单价'}" :key="key"><small>{{label}}</small><b :class="{key:key==='includedPrice'}">{{q?.[key]??'—'}}</b></div></div></div>
-<div class="cost-box"><div class="cost-bar"><strong>工序与委外加工费</strong><small>含税</small><button v-if="canEditPricing" class="end" :disabled="p.operations.length>=100" @click="p.operations.push({name:'',mode:'PIECE',rate:''})">＋ 工序</button></div>
-<div v-for="(op,i) in p.operations" :key="i" class="op"><input v-model.trim="op.name" aria-label="工序" :disabled="!canEditPricing"><select v-model="op.mode" aria-label="方式" :disabled="!canEditPricing"><option value="KG">元/kg</option><option value="PIECE">元/件</option></select><input v-model.trim="op.rate" aria-label="加工费" :disabled="!canEditPricing"><button v-if="canEditPricing" @click="p.operations.splice(i,1)" aria-label="删除工序">−</button></div>
+<div class="cost-box">
+  <div class="cost-bar"><strong>工序与委外加工费</strong><small>含税</small>
+    <button v-if="canEditPricing && !p.operations.length" type="button" class="end" @click="addOperation(-1)">新增一行</button>
+  </div>
+  <div v-for="(op,i) in p.operations" :key="i" class="op">
+    <EntryRowActions :index="i" :can-add="canEditPricing && p.operations.length < 100" :can-remove="canEditPricing"
+      @add="addOperation(i)" @remove="p.operations.splice(i,1)" />
+    <input v-model.trim="op.name" aria-label="工序" :disabled="!canEditPricing">
+    <select v-model="op.mode" aria-label="方式" :disabled="!canEditPricing"><option value="KG">元/kg</option><option value="PIECE">元/件</option></select>
+    <input v-model.trim="op.rate" aria-label="加工费" :disabled="!canEditPricing">
+  </div>
 <small v-if="!p.operations.length">暂无工序</small></div></div>
 <div class="cost-box scroll"><div class="cost-bar"><strong>供应商现价对照</strong><small>人民币 · 已保存核价</small></div>
 <table><thead><tr><th>供应商</th><th>含税现价</th><th>未税现价</th><th>含税价差</th><th>超标率</th><th>状态</th></tr></thead>

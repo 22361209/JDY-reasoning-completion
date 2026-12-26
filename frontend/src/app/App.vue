@@ -198,7 +198,7 @@
           </button>
         </div>
       </nav>
-      <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(activeEntryId)?.notice) }" data-testid="content-area">
+      <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(entryNotice(activeEntryId)) }" data-testid="content-area">
         <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === activeEntryId && canOpenEntry(e))"
           :entry-id="activeEntryId" />
         <template v-for="entry in partnerEntries" :key="entry.id">
@@ -219,7 +219,6 @@
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.hasPermission(fitmentPermissions.manage)])"
           :account="session.accountSetId.value"
           :manage="session.hasPermission(fitmentPermissions.manage)"
-          :selection="fitmentSelection"
           ref="fitmentPage"
           @import="type => openMasterDataImport({listKey:'product-fitment', type})"
           @dirty="markFitmentDirty"
@@ -399,7 +398,6 @@
         <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
         <DataListPage ref="directList"
-          @open-fitment="openFitment"
           @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
@@ -427,10 +425,7 @@
           :record-id="activeMasterRecord.id"
           :product-id="activeMasterRecord.productId"
           :account="session.accountSetId.value"
-          :fitment-read="session.hasPermission(fitmentPermissions.read)"
-          :fitment-manage="session.hasPermission(fitmentPermissions.manage)"
-          @fitment-dirty="markRecordFitmentDirty"
-          @fitment-saved="activeMasterRecord.version = $event"
+          @cost-dirty="markRecordCostDirty"
           :original-code="activeMasterRecord.originalCode"
           :version="activeMasterRecord.version"
           :saving="activeMasterRecord.saving"
@@ -938,7 +933,7 @@ import {
   type PendingPushLine,
 } from "./documentModel";
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
-import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel } from "./deliveryEntryPolicy";
+import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel, entryNotice } from "./deliveryEntryPolicy";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import { hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import type { SearchHit } from "../services/workspaceApi";
@@ -1336,8 +1331,7 @@ watch(steelCostingAllowed, allowed => {
 }, { flush: "sync" });
 const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
 const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
-const fitmentSelection = ref<{ id: string; code: string }>();
-function markRecordFitmentDirty(recordId: string, value: boolean) {
+function markRecordCostDirty(recordId: string, value: boolean) {
   const tab = tabs.tabs.value.find(item => item.id === recordId);
   if (!tab || (!value && !tab.discardOnLeave)) return;
   tab.discardOnLeave = value ? "放弃未保存的物料分区修改？" : undefined;
@@ -1347,16 +1341,9 @@ function markFitmentDirty(value: boolean) {
   if (fitmentTab.value) fitmentTab.value.dirty = value;
 }
 watch([fitmentTab, fitmentAllowed, session.accountSetId, session.masterDataSessionKey, () => session.hasPermission(fitmentPermissions.manage)], () => {
-  fitmentSelection.value = undefined;
   markFitmentDirty(false);
   if (!fitmentAllowed.value && fitmentTab.value) tabs.closeNow("product-fitment");
 });
-async function openFitment(row: Record<string, unknown>) {
-  const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === "product-fitment");
-  if (!entry || !fitmentAllowed.value) return;
-  await openEntry(entry);
-  if (fitmentTab.value && !fitmentTab.value.dirty) fitmentSelection.value = { id: String(row.id), code: String(row.code) };
-}
 const fitmentPage = ref<InstanceType<typeof ProductFitmentPage> | null>(null);
 const importRevisions = ref<Record<string,number>>({});
 function refreshImportedList(key:string) {

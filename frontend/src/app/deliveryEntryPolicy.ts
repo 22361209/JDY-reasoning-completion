@@ -27,5 +27,23 @@ export function isDeliveryEntryAccessible(entryId: string): boolean {
   return deliveryPolicyForEntry(entryId)?.accessible === true;
 }
 export function deliveryEntryLabel(entryId: string): string {
-  return deliveryPolicyForEntry(entryId)?.label || "";
+  return entryNotice(entryId) ? deliveryPolicyForEntry(entryId)?.label || "" : "";
+}
+export function entryNotice(entryId: string): string {
+  const id = deliveryCatalogEntryId(entryId);
+  const policy = policies[id];
+  if (!policy?.accessible) return "";
+  switch (id) {
+    case "opening-stock-settings":
+    case "account-set-settings":
+    case "notification-provider-settings":
+    case "security-settings":
+      return "";
+    case "delivery-notice-form":
+      return "发货通知审核后锁定库存，销售出库时消耗相应预留。";
+    case "outsourcing-scrap-list":
+      return "审核报废会扣减母件库存，与委外退货共用可处理数量。";
+    default:
+      return policy.notice;
+  }
 }

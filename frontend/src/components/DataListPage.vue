@@ -213,8 +213,7 @@
           @column-resize-end="finishListColumnResize"
         >
           <template #header-cell="{ column, startResize }">
-            <template v-if="column.key === '__fitment'">{{ column.title }}</template>
-            <template v-else-if="column.key === '__selection'">
+            <template v-if="column.key === '__selection'">
               <input
                 :checked="allDisplayedRowsSelected"
                 :disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
@@ -266,10 +265,7 @@
             <span v-if="column.key==='billNo' && flag(priorities[priorityId(row)])" class="urgent-flag">{{flag(priorities[priorityId(row)])}}</span>
             <button v-if="isKitAnalysisList && kitAnalysisMode==='PLAN' && column.key==='planNo' && co?.canWatch.value"
               type="button" class="watch-chip" :disabled="co.pending.value" @click.stop="watchGroup(String(row.id))">急产盯料</button>
-            <button v-if="column.key === '__fitment'" type="button" @click.stop="emit('openFitment',row)">
-              {{ [row.vehicleSummary,row.oeSummary].filter(Boolean).join(' · ') || '查看适配' }}
-            </button>
-            <template v-else-if="column.key === '__selection'">
+            <template v-if="column.key === '__selection'">
               <input
                 :checked="isRowSelected(row)"
                 :disabled="documentBatchBusy || (isMasterList && masterMaintenance.busy.value)"
@@ -618,7 +614,6 @@ const props = defineProps<{
   masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
-  openFitment: [row: Record<string, unknown>];
   queryBom: [row: Record<string, unknown>];
   openDictionary: [id: MaterialDictionary];
   productFilters: [filters: ProductFilters];
@@ -1360,8 +1355,6 @@ const listCoreColumns = computed<TableCoreColumn[]>(() => [
     headerClass: "vxe-header--column list-checkbox-column col--fixed col--checkbox",
     cellClass: "vxe-body--column list-checkbox-column col--fixed col--checkbox"
   },
-  ...(isProductMasterList.value && (session.hasPermission("master.fitment.read") || session.hasPermission("master.fitment.manage"))
-    ? [{ key: "__fitment", title: "车型与 OE 适配", width: 280, filterable: false, resizable: false }] : []),
   ...visibleColumns.value.map((column) => ({
     key: column.field,
     title: column.title,

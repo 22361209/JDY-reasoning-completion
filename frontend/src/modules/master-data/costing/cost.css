@@ -28,7 +28,7 @@
 .cost tr.pick{cursor:pointer}
 .cost tr.pick:hover{background:#eff6ff}
 .cost .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
-.cost .op{display:grid;grid-template-columns:1fr 94px 1fr 32px;gap:6px;margin-bottom:5px}
+.cost .op{display:grid;grid-template-columns:96px minmax(0,1fr) 94px minmax(0,1fr);gap:6px;margin-bottom:5px}
 @media(max-width:1150px){.cost .split{display:block}}
 
 .cost .pinned { position:sticky; top:0; left:0; z-index:2; padding:6px; background:white }

@@ -1,15 +1,11 @@
 <template>
   <section class="master-record-page" :class="pageClasses" data-testid="master-record-page">
-    <nav v-if="canSeeFitment || canCost" class="fitment-tabs">
-      <button type="button" :class="{selected: !showFitment && !showCost}" @click="returnToRecord">物料资料</button>
+    <nav v-if="canCost" class="record-tabs">
+      <button type="button" :class="{selected: !showCost}" @click="returnToRecord">物料资料</button>
       <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
-      <button v-if="canSeeFitment" type="button" :class="{selected: showFitment}" @click="openFitment">适配车型 / OE</button>
-      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : showFitment ? "请先保存或放弃车型适配修改。" : "请先保存或放弃主档修改。"}}</span>
+      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : "请先保存或放弃主档修改。"}}</span>
     </nav>
     <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft"/>
-    <FitmentEditor v-else-if="canSeeFitment && showFitment" :key="account + productId"
-      :product="productId" :account="account" :manage="fitmentManage"
-      @dirty="markDraft" @saved="emit('fitmentSaved', $event)" />
     <template v-else>
     <DocumentCommandHeader
       :title="`${pageModeTitle}${title}`"
@@ -133,7 +129,6 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
-import FitmentEditor from "./fitment/FitmentEditor.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
@@ -166,8 +161,6 @@ interface LookupOption {
 const props = defineProps<{
   productId: string;
   account: string;
-  fitmentRead: boolean;
-  fitmentManage: boolean;
   recordId: string;
   originalCode?: string;
   version?: number | null;
@@ -198,37 +191,27 @@ const {rights,identity}=useCost()
 function openCost(){
   if(showCost.value)return
   dirtyHint.value=props.dirty
-  if(!props.dirty && !props.saving && !props.statusUpdating){showFitment.value=false;showCost.value=true}
+  if(!props.dirty && !props.saving && !props.statusUpdating){showCost.value=true}
 }
-const showFitment = ref(false);
 const showCost=ref(false)
 const dirtyHint = ref(false);
 const draftDirty = ref(false);
 function markDraft(value: boolean) {
   draftDirty.value = value;
-  emit("fitmentDirty", props.recordId, value);
+  emit("costDirty", props.recordId, value);
 }
 function returnToRecord() {
-  if (draftDirty.value && !window.confirm(showCost.value ? "放弃未保存的算重与核价修改？" : "放弃未保存的车型适配修改？")) return;
+  if (draftDirty.value && !window.confirm("放弃未保存的算重与核价修改？")) return;
   if (draftDirty.value) markDraft(false);
-  showCost.value=false; showFitment.value = false;
+  showCost.value=false;
 }
-const canSeeFitment = computed(() => props.persisted && props.masterType === "product" && props.productId
-  && props.account && (props.fitmentRead || props.fitmentManage));
-function openFitment() {
-  if (showFitment.value) return;
-  dirtyHint.value = props.dirty;
-  if (!props.dirty && !props.saving && !props.statusUpdating) { showCost.value=false; showFitment.value = true; }
-}
-watch(() => [props.recordId, props.account, props.fitmentManage, props.fitmentRead, identity.value] as const, (_, [oldId]) => {
-  if (draftDirty.value) emit("fitmentDirty", oldId, false);
+watch(() => [props.recordId, props.account, identity.value] as const, (_, [oldId]) => {
+  if (draftDirty.value) emit("costDirty", oldId, false);
   showCost.value=false; draftDirty.value = false;
-  showFitment.value = false;
   dirtyHint.value = false;
 });
 const emit = defineEmits<{
-  fitmentDirty: [recordId: string, value: boolean];
-  fitmentSaved: [version: number];
+  costDirty: [recordId: string, value: boolean];
   cancel: [];
   newRecord: [];
   save: [];
@@ -1151,8 +1134,8 @@ watch(
 <style scoped>
 .master-record-page:has(> .cost.editor) { display:flex; flex-direction:column; height:100%; min-height:0 }
 .master-record-page > .cost.editor { flex:1 }
-.fitment-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
-.fitment-tabs button { background: transparent; padding: 6px; border: 0; border-bottom: 2px solid transparent; }
-.fitment-tabs .selected { color: #1762ba; border-color: currentColor; font-weight: 600; }
-.fitment-tabs span { color: #99510b; }
+.record-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
+.record-tabs button { background: transparent; padding: 6px; border: 0; border-bottom: 2px solid transparent; }
+.record-tabs .selected { color: #1762ba; border-color: currentColor; font-weight: 600; }
+.record-tabs span { color: #99510b; }
 </style>
