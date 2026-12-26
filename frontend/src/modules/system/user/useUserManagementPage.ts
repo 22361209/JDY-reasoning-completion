@@ -8,7 +8,7 @@ type Directory = Omit<ManagedUsersPayload,"users"|"passwordResetRequests"> & {
   passwordResetRequests:(PasswordResetRequestItem & {userId:string})[];
 };
 type Department = { id:string; parentId:string|null; name:string; enabled:boolean; sortOrder:number; version:number; memberCount:number };
-export type Group = RolePermissionRole & { version:number; builtIn:boolean; memberCount:number };
+export type Group = RolePermissionRole & { version:number; builtIn:boolean; identityOnly?:boolean; memberCount:number };
 type Employee = { name:string; code:string };
 type Link = CurrentAccountEmployeeLink & { userId:string };
 const linksPath = "current-account-employee-links";
@@ -17,6 +17,7 @@ const blankDepartment = ():Department => ({id:"",parentId:null,name:"",enabled:t
 export function useUserManagementPage(props:{currentAccountSetCode:string;initialGroups:boolean;canManage:boolean}, signOut:(username:string)=>void) {
   const groups=ref(props.initialGroups), busy=ref(false), message=ref(""), modal=ref("");
   const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<Group[]>([]), permissions=ref<PermissionCatalogItem[]>([]);
+  const availableGroups=computed(()=>roles.value.filter(g=>g.enabled && !g.identityOnly));
   const links=ref<Link[]>([]), dept=ref(blankDepartment()), selected=ref(""), search=ref(""), page=ref(1), status=ref(""), role=ref("");
   const batch=ref(""), candidates=ref<Employee[]>([]), keyword=ref(""), employeePage=ref(1);
   const login=ref(""), password=ref(""), note=ref("");
@@ -82,6 +83,7 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     directory.value=users;
     departments.value=org;
     roles.value=rights.roles;
+    if(!availableGroups.value.some(g=>g.id===batch.value)) batch.value="";
     permissions.value=rights.permissions;
     links.value=employees.employeeLinks;
     choose(users.users.find(u=>u.id===id)||filtered.value[0],true);
@@ -125,15 +127,23 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     modal.value="";
   }
   function applyGroup() {
-    if(batch.value) for(const code of draft.value.accountSetCodes) draft.value.grants[code]=batch.value;
+    void run(async()=>{
+      const latest=await api<{roles:Group[]}>("role-permissions");
+      roles.value=latest.roles;
+      if(!availableGroups.value.some(g=>g.id===batch.value)) {
+        batch.value="";
+        throw Error("权限组已失效，请重新选择");
+      }
+      for(const code of draft.value.accountSetCodes) draft.value.grants[code]=batch.value;
+    });
   }
   function save() {
     void run(async()=>{
       const d=draft.value;
       if(!d.accountSetCodes.includes(d.defaultAccountSetCode)) throw Error("请指定一个已授权的默认账套");
-      if(d.accountSetCodes.some(code=>!d.grants[code])) throw Error("请为每个已勾账套选择权限用户组");
+      if(d.accountSetCodes.some(code=>!availableGroups.value.some(g=>g.id===d.grants[code]))) throw Error("请为每个已勾账套选择权限用户组");
       const user={username:d.username,displayName:d.displayName,password:d.password,departmentId:d.departmentId,
-        enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN"?original.value.roleCode:"MEMBER",
+        enabled:d.enabled,expectedVersion:d.expectedVersion,roleCode:d.admin?"ADMIN":original.value && original.value.roleCode!=="ADMIN" && roles.value.some(g=>g.enabled && g.code===original.value?.roleCode)?original.value.roleCode:"MEMBER",
         accountSetCodes:d.accountSetCodes,defaultAccountSetCode:d.defaultAccountSetCode,
         accountSetRoleIds:Object.fromEntries(d.accountSetCodes.map(code=>[code,d.grants[code]]))};
       const result=d.createEmployee || d.employee!==undefined
@@ -177,7 +187,7 @@ export function useUserManagementPage(props:{currentAccountSetCode:string;initia
     });
   }
   onMounted(()=>{ if(props.canManage) void run(()=>load()); });
-  return {links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+  return {availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
     keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,run,load,browse,selectDepartment,
     editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure};
 }

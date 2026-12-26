@@ -11,7 +11,33 @@ CREATE UNIQUE INDEX department_sibling ON sys_department(parent_id,lower(btrim(n
 ALTER TABLE sys_user ADD COLUMN department_id uuid REFERENCES sys_department(id);
 CREATE INDEX user_department ON sys_user(department_id);
 ALTER TABLE sys_role ADD COLUMN version bigint NOT NULL DEFAULT 0 CHECK (version >= 0);
-INSERT INTO sys_role(id,code,name) VALUES('acba574c-8735-40fc-a1d7-77a43915979b','MEMBER','普通成员');
+ALTER TABLE sys_role ADD COLUMN builtin_kind varchar(16) UNIQUE;
+UPDATE sys_role SET builtin_kind=code WHERE id IN
+    ('9462416e-9750-4577-8577-224dc7cb7435','459fef6d-869b-4bc3-8ebd-c81f7cb8f0d4','ece55540-eccf-4870-a069-e8e8942a07ff');
+DO $$
+DECLARE candidate text := 'MEMBER'; suffix int := 0;
+BEGIN
+    WHILE EXISTS(SELECT FROM sys_role WHERE code=candidate) LOOP
+        suffix := suffix+1;
+        candidate := 'MEMBER_' || suffix;
+    END LOOP;
+    INSERT INTO sys_role(id,code,name,builtin_kind) VALUES(gen_random_uuid(),candidate,'普通成员','MEMBER');
+END $$;
+
+CREATE TABLE employee_creation_pending (
+    employee_id uuid PRIMARY KEY, employee_code varchar(80) NOT NULL,
+    account_set_id uuid NOT NULL, database_id uuid NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT,INSERT,DELETE ON employee_creation_pending TO erp_platform_runtime;
+
+LOCK TABLE sys_user IN SHARE ROW EXCLUSIVE MODE;
+DO $$
+BEGIN
+    IF EXISTS(SELECT lower(username) FROM sys_user GROUP BY lower(username) HAVING count(*)>1) THEN
+        RAISE EXCEPTION 'V4 登录名忽略大小写后重复，请先核对用户身份并修正重名，再重试迁移';
+    END IF;
+END $$;
 
 CREATE TABLE sys_username_reservation (
     username_lower varchar(80) PRIMARY KEY,

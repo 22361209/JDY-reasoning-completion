@@ -50,12 +50,9 @@ function save(remove=false) {
     if(remove) await api(path+"?expectedVersion="+g.version,"DELETE");
     else if(!g.id) await api("roles","POST",{name:g.name,code:g.code,permissionCodes:g.permissionCodes});
     else {
-      if(g.name!==original.value?.name || g.enabled!==original.value.enabled) {
-        await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version});
-        g.version++;
-      }
-      if(JSON.stringify(g.permissionCodes)!==JSON.stringify(original.value?.permissionCodes))
-        await api(path+"/permissions","PUT",{permissionCodes:g.permissionCodes,expectedVersion:g.version});
+      const changed=JSON.stringify(g.permissionCodes)!==JSON.stringify(original.value?.permissionCodes);
+      await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,
+        permissionCodes:changed?g.permissionCodes:undefined});
     }
     await props.reload();
     select(props.roles.find(r=>r.code===g.code.toUpperCase())||props.roles[0],true);
@@ -76,7 +73,7 @@ function save(remove=false) {
         <div class="row">
           <input v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称">
           <input v-model.trim="group.code" :disabled="!!group.id" maxlength="80" placeholder="用户组编码" aria-label="用户组编码">
-          <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || ['ADMIN','MEMBER'].includes(group.code)">启用</label>
+          <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
           <button v-if="group.id" @click="showMembers(1)">查看成员</button>
           <button v-if="group.id && !group.builtIn" @click="save(true)">删除空组</button>
           <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="save()">保存用户组</button>
@@ -84,11 +81,11 @@ function save(remove=false) {
         <p role="status" v-if="error || missing.length">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
         <section v-for="[title,items] in modules" :key="title">
           <div class="row"><b>{{title}}</b>
-            <button v-for="mode in (['all','read','none'] as const)" :key="mode" :disabled="group.code==='MEMBER'"
+            <button v-for="mode in (['all','read','none'] as const)" :key="mode" :disabled="group.identityOnly"
               @click="group.permissionCodes=moduleSelection(group.permissionCodes,items,mode)">{{ {all:'全选',read:'只读',none:'清空'}[mode] }}</button>
           </div>
           <div class="checks"><label v-for="p in items" :key="p.permissionCode">
-            <input type="checkbox" :disabled="group.code==='MEMBER'" v-model="group.permissionCodes" :value="p.permissionCode">{{p.permissionName}}
+            <input type="checkbox" :disabled="group.identityOnly" v-model="group.permissionCodes" :value="p.permissionCode">{{p.permissionName}}
           </label></div>
         </section>
       </fieldset>

@@ -41,7 +41,7 @@ def restore(backups):
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name))
 
-            assert len(s.tables(name)) == (19 if name == "erp_platform" else 103)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 103)
             if name != "erp_platform":
                 s.check_cost_fixture(name)
                 assert s.query(name,"""SELECT count(*) FROM urgent_watch w JOIN collab_task t ON w.id=t.watch_id

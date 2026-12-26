@@ -13,7 +13,7 @@ import dbpt_runtime
 ROOT = Path(__file__).resolve().parents[1]
 OPS = ROOT / 'scripts/dbpt'
 DB = ROOT / 'backend/src/main/resources/db'
-PLATFORM = set("""sys_department sys_username_reservation sys_user sys_role sys_user_role sys_permission sys_permission_catalog
+PLATFORM = set("""employee_creation_pending sys_department sys_username_reservation sys_user sys_role sys_user_role sys_permission sys_permission_catalog
 sys_password_reset_request sys_setting sys_notification_outbox sys_account_set
 sys_user_account_set sys_account_set_backup sys_session_account_scope sys_account_set_db_credential
 sys_account_set_job sys_platform_operation_log retired_route employee_audit_pending""".split())
@@ -26,8 +26,8 @@ KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
 # PG16 catalog.sql records and normalized seed rows, platform V4 and tenant V14.
 EXPECTED = {
-    ('platform', 'catalog'): 'c55020739ee59b665c379199f126690a612879c090b5b830e4bf29530f07c8df',
-    ('platform', 'seeds'): '1e5f42e73bb87638ba40658e09996ef4d05daacf49067bd9292525f55d1ca67d',
+    ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
+    ('platform', 'seeds'): '8c0aec6e1ceba19f29f8807305131b546b1d20fbddbdea9b3e5357b619523455',
     ('tenant', 'catalog'): '312ddccee1d205e8e7a840d0f8a851723c920d5ad774a785bab8ad1c3e7a747f',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
@@ -85,7 +85,7 @@ def seeds(db):
 def check(kind, db):
     platform = kind == 'platform'
     names = tables(db)
-    assert len(names) == (19 if platform else 103)
+    assert len(names) == (20 if platform else 103)
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
@@ -437,7 +437,15 @@ def platform_upgrade():
     run('java', '-cp', classpath, OPS / 'DbptFlyway.java', db, MAINT, 'platform/migration', '2',
         PGPASSWORD=KEYS[MAINT])
     assert query(db, "SELECT max(version) FROM flyway_schema_history", MAINT) == "2"
+    query(db, """INSERT INTO sys_role(id,code,name) VALUES(gen_random_uuid(),'MEMBER','旧自建组');
+        INSERT INTO sys_user(username,display_name,password_hash) VALUES ('Case268','甲','{disabled}'),('case268','乙','{disabled}')""", MAINT)
+    migration=(DB/'platform/migration/V4__org_departments_and_username_registry.sql').read_text()
+    query(db,'BEGIN;'+migration+'COMMIT;',MAINT,'V4 登录名忽略大小写后重复')
+    query(db,"UPDATE sys_user SET username='other268' WHERE username='case268'",MAINT)
     migrate(db, MAINT, 'platform/migration')
+    assert query(db,"SELECT count(*) FROM sys_role WHERE code='MEMBER' AND builtin_kind IS NULL AND name='旧自建组'",MAINT)=='1'
+    assert query(db,"SELECT count(*) FROM sys_role WHERE builtin_kind='MEMBER' AND code<>'MEMBER'",MAINT)=='1'
+    assert query(db,"SELECT count(*) FROM sys_username_reservation WHERE is_current",MAINT)=='2'
     assert query(db, """
         SELECT r.code,count(*) FROM sys_permission p JOIN sys_role r ON r.id=p.role_id
         JOIN sys_permission_catalog c USING(permission_code)

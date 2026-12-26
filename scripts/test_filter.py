@@ -232,6 +232,7 @@ TABLE_OWNER = {
     "delivery_notice_line": "F022",
     "doc_edit_lock": "infra.security",
     "document_number_sequence": "F093",
+    "employee_creation_pending": "infra.security",
     "employee_audit_pending": "infra.security",
     "inv_safety_stock_setting": "F041",
     "inv_stock_balance": "F041",

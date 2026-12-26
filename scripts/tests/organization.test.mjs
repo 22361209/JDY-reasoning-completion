@@ -21,6 +21,16 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   const app=source("app/App.vue");
   for(const alias of ["user-role-list","role-permission-settings","user-management","permission-matrix"])
     assert.ok(app.includes("'"+alias+"'"));
+  // The host keeps the same keyed page while the home tab is active.
+  assert.match(app,/v-for="orgId in organizationTabs" v-show="activeEntryId === orgId"/);
+  const expression=app.split("const organizationTabs = computed(() => ")[1].split(");")[0];
+  const tabs={tabs:{value:[{id:"home"},{id:"user-role-list"},{id:"permission-matrix"}]}};
+  const retained=Function("tabs","canManageRolePermissions","activeEntryId","return "+expression);
+  for(const current of ["user-role-list","home","permission-matrix","home","user-role-list"])
+    assert.deepEqual(retained(tabs,{value:true},current),["user-role-list","permission-matrix"]);
+  tabs.tabs.value.pop();
+  assert.deepEqual(retained(tabs,{value:true},"home"),["user-role-list"]);
+  assert.deepEqual(retained(tabs,{value:false},"home"),[]);
   assert.match(app,/entry.id !== "role-permission-settings"/);
   const page=source("modules/system/user/UserManagementPage.vue");
   assert.match(page,/draft.id && directory.platformAdmin/);
@@ -28,6 +38,8 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   const actions=source("modules/system/user/useUserManagementPage.ts");
   assert.match(actions,/if\(result.selfRenamed\) return signOut\(result.username\)/);
   assert.match(actions,/if\(!force && !mayLeave\(\)\) return/);
+  assert.match(actions,/roles.value=latest.roles;[\s\S]*availableGroups.value.some[\s\S]*batch.value="";[\s\S]*draft.value.grants/);
+  assert.equal(page.match(/g in availableGroups/g).length,2);
   assert.match(actions,/userId:target,status:"REJECTED"/);
   assert.match(source("modules/shell/useShellSession.ts"),/accountChanged[\s\S]*clearLocalSession[\s\S]*setUsername\(username\)/);
 });

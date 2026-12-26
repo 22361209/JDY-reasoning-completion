@@ -125,15 +125,17 @@ public class EmployeeAccountLinkService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"已有同名员工，请核实后手动选择");
             var id=UUID.randomUUID();
             var code="YG"+id.toString().replace("-","").substring(0,16).toUpperCase(java.util.Locale.ROOT);
+            // Commit intent independently before the tenant write. Lock 268 fences the reconciler.
+            var intent=new TransactionTemplate(platformTransactions.getTransactionManager());
+            intent.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            intent.executeWithoutResult(ignored->platformJdbcTemplate.update("""
+                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id)
+                VALUES(?,?,?::uuid,?::uuid)
+                """,id,code,route.accountSetId(),route.databaseId()));
             tenantJdbcTemplate.update("INSERT INTO md_employee(id,code,name,enabled,audit_status) VALUES(?,?,?,true,'AUDITED')",id,code,name);
-            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
-                new org.springframework.transaction.support.TransactionSynchronization() {
-                    public void afterCompletion(int status) {
-                        if(status==STATUS_ROLLED_BACK)
-                            tenantJdbcTemplate.update("DELETE FROM md_employee WHERE id=? AND code=? AND version=0",id,code);
-                    }
-                });
-            return saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
+            var result=saveCurrentAccountLink(route,userId.toString(),code,version,scopeToken);
+            platformJdbcTemplate.update("DELETE FROM employee_creation_pending WHERE employee_id=?",id);
+            return result;
         });
     }
 

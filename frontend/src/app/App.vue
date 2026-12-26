@@ -246,8 +246,16 @@
           :can-manage="canManageNumberingRules"
           @dirty-change="markNumberingRuleSettingsDirty"
         />
+        <UserManagementPage
+          v-for="orgId in organizationTabs" v-show="activeEntryId === orgId"
+          :key="session.accountSetId.value + orgId"
+          :initial-groups="['permission-matrix','role-permission-settings'].includes(orgId)"
+          @sign-out="shellSession.accountChanged"
+          :can-manage="canManageRolePermissions"
+          :current-account-set-code="session.accountSetCode.value"
+        />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="!partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="!organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -340,14 +348,6 @@
         <NotificationProviderSettingsPage
           v-else-if="activeEntryId === 'notification-provider-settings'"
           :can-manage="canManageNotificationProviderSettings"
-        />
-        <UserManagementPage
-          v-else-if="['user-role-list','user-management','permission-matrix','role-permission-settings'].includes(activeEntryId)"
-          :key="session.accountSetId.value + activeEntryId"
-          :initial-groups="['permission-matrix','role-permission-settings'].includes(activeEntryId)"
-          @sign-out="shellSession.accountChanged"
-          :can-manage="canManageRolePermissions"
-          :current-account-set-code="session.accountSetCode.value"
         />
         <PrintSettingsView v-else-if="activeEntryId === 'print-template-settings' && canManagePrintTemplates"
           :templates="printTemplates" :types="printDocumentOptions" :roles="printRoleOptions" :busy="printBusy"
@@ -1096,6 +1096,10 @@ const stopMutations = onDocumentMutated(event => {
   }
 });
 onBeforeUnmount(stopMutations);
+const organizationTabs = computed(() => canManageRolePermissions.value
+  ? ['user-role-list','user-management','permission-matrix','role-permission-settings'].filter(id =>
+      tabs.tabs.value.some(tab => (tab.entryId ?? tab.id) === id))
+  : []);
 const activeEntryId = computed(() => tabs.activeTab.value.entryId ?? tabs.activeTabId.value);
 function workspaceType(entryId:string) {
   if (entryId === "bom-form") return "bom";

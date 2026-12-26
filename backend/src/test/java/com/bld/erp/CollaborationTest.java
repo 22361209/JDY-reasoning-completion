@@ -140,13 +140,37 @@ class CollaborationTest extends HttpSecurityFixture {
         call(get(API+"recipients"),null,401);
         session=admin;
         call(patch(GROUPS+"ORG268"),Map.of("name","库管","enabled",false,"expectedVersion",1),200);
-        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2),200);
+        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2,"permissionCodes",List.of("invalid.permission")),400);
+        assertThat(platform.queryForObject("SELECT enabled FROM sys_role WHERE id=?",Boolean.class,group)).isFalse();
+        var warehouse=platform.queryForObject("SELECT id FROM sys_role WHERE code='WAREHOUSE'",UUID.class);
+        call(put(USERS+first),Map.of("roleCode","ORG268","displayName","仓管268","departmentId",child,
+            "accountSetCodes",List.of(account.get("code")),"accountSetRoleIds",Map.of(account.get("code"),warehouse)),200);
+        assertThat(platform.queryForObject("""
+            SELECT r.builtin_kind FROM sys_user_role u JOIN sys_role r ON r.id=u.role_id WHERE u.user_id=?
+            """,String.class,first)).isEqualTo("MEMBER");
+        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2,"permissionCodes",rights),200);
+        assertThat(platform.queryForObject("SELECT count(*) FROM sys_permission WHERE role_id=? AND enabled",Integer.class,group)).isOne();
         String links=SYSTEM+"current-account-employee-links";
         var row=call(get(links),null,200).get("employeeLinks").findParents("userId").stream()
             .filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
         var bound=call(post(links+"/"+first+"/create"),Map.of("version",row.get("grantVersion"),"scopeToken",row.get("scopeToken")),200);
         var created=bound.get("employeeLinks").findParents("userId").stream().filter(x->x.get("userId").asText().equals(first.toString())).findFirst().orElseThrow();
         assertThat(created.get("employeeCode").asText()).startsWith("YG");
+        raw.update("INSERT INTO md_employee(code,name,version) VALUES('PENDING268','孤立',0),('EDIT268','已改',1)");
+        for(var code:List.of("PENDING268","EDIT268",created.get("employeeCode").asText())) {
+            var employee=raw.queryForObject("SELECT id FROM md_employee WHERE code=?",UUID.class,code);
+            platform.update("""
+                INSERT INTO employee_creation_pending(employee_id,employee_code,account_set_id,database_id)
+                SELECT ?,?,id,database_id FROM sys_account_set WHERE id=?::uuid
+                """,employee,code,id);
+        }
+        var replay=context.getBean(com.bld.erp.system.tenant.TenantReconciliation.class);
+        replay.retry();
+        replay.retry();
+        assertThat(count("md_employee WHERE code='PENDING268'")).isZero();
+        assertThat(count("md_employee WHERE code='EDIT268'")).isOne();
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_employee WHERE code=?",Integer.class,created.get("employeeCode").asText())).isOne();
+        assertThat(platform.queryForObject("SELECT count(*) FROM employee_creation_pending WHERE account_set_id=?::uuid",Integer.class,id)).isZero();
         assertThat(call(get(links+"/candidates"),null,200).toString()).doesNotContain(created.get("employeeCode").asText());
         var user=Map.of("username","Linked268","displayName","员工268","roleCode","MEMBER",
             "password","Aa1!"+UUID.randomUUID(),"departmentId",child,
@@ -498,6 +522,10 @@ class CollaborationTest extends HttpSecurityFixture {
         balance(10);
         consume();
         assertThat(count("collab_event WHERE processed_at IS NULL")).isEqualTo(3);
+        var alternate=raw.queryForObject("SELECT id FROM production_plan_line WHERE line_no=2",UUID.class);
+        watch(alternate,true);
+        watch(alternate,false);
+        assertThat(count("urgent_watch WHERE active AND epoch=4 AND watch_state='SHORT'")).isOne();
         assertThat(count("collab_task WHERE intent='READY'")).isEqualTo(4);
         raw.update("UPDATE collab_event SET next_retry_at=now() WHERE error_code='RETRY'");
         drain();
@@ -514,8 +542,8 @@ class CollaborationTest extends HttpSecurityFixture {
         raw.update("UPDATE md_warehouse SET enabled=false WHERE code='CK-001'");
 
         context.getBean(EventPump.class).recover();
-        for(int i=0;i<100 && count("urgent_watch WHERE watch_state='UNAVAILABLE'")==0;i++) Thread.sleep(50);
-        assertThat(count("urgent_watch WHERE watch_state='UNAVAILABLE'")).isOne();
+        for(int i=0;i<100 && count("urgent_watch WHERE active AND watch_state='UNAVAILABLE'")==0;i++) Thread.sleep(50);
+        assertThat(count("urgent_watch WHERE active AND watch_state='UNAVAILABLE'")).isOne();
         raw.update("UPDATE production_task SET qty=10");
         drain();
         assertThat(count("urgent_watch WHERE active")).isZero();

@@ -5,7 +5,7 @@ import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
 const emit=defineEmits<{signOut:[username:string]}>();
 const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
-const {links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+const {availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
   editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
 function switchTab(next:boolean) {
@@ -78,14 +78,14 @@ function switchTab(next:boolean) {
       </section>
       <section>
         <div class="row"><b>账套与权限用户组</b>
-          <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in directory.roles" :key="g.id" :value="g.id">{{g.name}}</option></select>
+          <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in availableGroups" :key="g.id" :value="g.id">{{g.name}}</option></select>
           <button :disabled="!batch" @click="applyGroup">套用到已勾账套</button>
         </div>
         <div class="grant" v-for="a in directory.accountSets" :key="a.code">
           <label><input type="checkbox" v-model="draft.accountSetCodes" :value="a.code">{{a.name}}</label>
           <select :aria-label="a.name+'权限组'" :disabled="!draft.accountSetCodes.includes(a.code)" v-model="draft.grants[a.code]">
             <option :value="undefined">请选择权限组</option>
-            <option v-for="g in roles" :key="g.id" :value="g.id" :disabled="!g.enabled">{{g.name}}{{g.enabled?'':'（停用）'}}</option>
+            <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{g.name}}</option>
           </select>
           <label><input type="radio" v-model="draft.defaultAccountSetCode" :disabled="!draft.accountSetCodes.includes(a.code)" :value="a.code">默认账套</label>
         </div>

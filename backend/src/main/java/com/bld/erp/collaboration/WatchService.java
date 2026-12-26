@@ -90,7 +90,9 @@ public class WatchService {
                     WHERE id=? AND active
                     """,id);
             }
-            refresh(scope.users(),body.enabled?id:null);
+            if(body.enabled) refresh(scope.users(),id);
+            else db.update(INVALIDATE+" AND intent='READY' AND watch_id=?",id);
+            signals.notifyAfterCommit(Set.of(me.id()));
             log.logCurrent(OperationLogCommand.success("COLLAB",body.enabled?"WATCH":"UNWATCH","urgent_watch",id,null,Map.of(),Map.of()));
         }
         return body.enabled?sources(scope,plan,null).stream().filter(r->line.equals(r.get("planLineId"))).findFirst().orElseThrow():
@@ -216,8 +218,9 @@ public class WatchService {
             SELECT w.id,w.plan_line_id,w.watcher_user_id,w.watch_state,w.epoch,w.suspended,w.shared_material_warning,
                 p.id plan_id,p.bill_no,(%s AND (%s)>0) eligible,NOT (%s) frozen
             FROM urgent_watch w LEFT JOIN production_plan_line l ON l.id=w.plan_line_id AND l.plan_id=w.plan_id
-            LEFT JOIN production_plan p ON p.id=l.plan_id WHERE w.active ORDER BY w.id FOR UPDATE OF w
-            """.formatted(OPEN,REMAINING,NORMAL));
+            LEFT JOIN production_plan p ON p.id=l.plan_id WHERE w.active AND (?::uuid IS NULL OR w.id=?)
+            ORDER BY w.id FOR UPDATE OF w
+            """.formatted(OPEN,REMAINING,NORMAL),baseline,baseline);
         for(var w:watches) {
             var person=users.get(w.get("watcher_user_id"));
             boolean active=Boolean.TRUE.equals(w.get("eligible")) && person!=null && person.allowed(Document.productionPlan,false);
@@ -259,6 +262,8 @@ public class WatchService {
                         "ready/"+id+"/"+(((Number)w.get("epoch")).longValue()+1),changed);
             }
         }
+        // WATCH is queued above. Only the ordered pump may reconcile shared tasks.
+        if(baseline!=null) return true;
         changed.addAll(db.queryForList(INVALIDATE+"""
             AND intent='READY' AND NOT EXISTS(SELECT FROM urgent_watch w WHERE w.id=watch_id
               AND w.active AND NOT w.suspended AND w.watch_state='READY') RETURNING assignee_user_id

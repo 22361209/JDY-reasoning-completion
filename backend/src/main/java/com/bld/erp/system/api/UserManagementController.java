@@ -397,7 +397,7 @@ public class UserManagementController {
         var username = loginName(request.username());
         checkDepartment(request.departmentId());
         var displayName = required(request.displayName(), "姓名");
-        var roleCode = required(request.roleCode(), "角色");
+        var roleCode = platformIdentity(request.roleCode());
         var password = passwordHashService.requireInput(request.password());
         passwordPolicy.validate(password);
         var roleId = roleId(roleCode);
@@ -435,7 +435,7 @@ public class UserManagementController {
         accountRoles.lockAdministration();
         var normalizedUsername = resolveLogin(username);
         var displayName = required(request.displayName(), "姓名");
-        var roleCode = required(request.roleCode(), "角色");
+        var roleCode = platformIdentity(request.roleCode());
         var userId = userId(normalizedUsername);
         accountRoles.checkTarget(userId);
         checkDepartment(request.departmentId());
@@ -950,7 +950,7 @@ public class UserManagementController {
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 ELSE 1 END, r.code
             LIMIT 1
             """, userId);
-        return rows.isEmpty() ? "MEMBER" : String.valueOf(rows.get(0).get("code"));
+        return rows.isEmpty() ? platformIdentity(null) : String.valueOf(rows.get(0).get("code"));
     }
 
     private String userId(String username) {
@@ -959,6 +959,13 @@ public class UserManagementController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "用户不存在");
         }
         return String.valueOf(rows.get(0).get("id"));
+    }
+
+    private String platformIdentity(String code) {
+        if(code==null || "MEMBER".equals(code) || jdbcTemplate.queryForObject(
+            "SELECT EXISTS(SELECT FROM sys_role WHERE code=? AND NOT enabled AND code<>'ADMIN')",Boolean.class,code))
+            return jdbcTemplate.queryForObject("SELECT code FROM sys_role WHERE builtin_kind='MEMBER'",String.class);
+        return required(code,"角色");
     }
 
     private String roleId(String roleCode) {
