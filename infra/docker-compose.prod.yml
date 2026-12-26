@@ -53,6 +53,7 @@ services:
       context: ../backend
       dockerfile: Dockerfile.prod
       args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
         APT_MIRROR: ${APT_MIRROR:-}
         MAVEN_MIRROR_URL: ${MAVEN_MIRROR_URL:-}
     cpus: 7
@@ -82,7 +83,12 @@ services:
       BLD_REDIS_PORT: 6379
       BLD_BACKUP_DEFAULT_DIRECTORY: /data/backups/tenant
     volumes:
-      - quality_images:/var/lib/bld/quality
+      # Pre-create with install -d -m 0700 -o 10001 -g 10001 before starting the service.
+      - type: bind
+        source: ${BLD_PRIVATE_ROOT_HOST:-/data/bld-erp/quality-private}
+        target: /var/lib/bld/quality
+        bind:
+          create_host_path: false
       - type: bind
         source: ${BLD_BACKUP_HOST_DIR:-/data/backups/tenant}
         target: /data/backups/tenant
@@ -122,6 +128,3 @@ networks:
   data:
     name: ${COMPOSE_PROJECT_NAME:-bld-erp}-data
     internal: true
-
-volumes:
-  quality_images:

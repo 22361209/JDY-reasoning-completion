@@ -21,10 +21,14 @@ export function uploadData(blob:Blob,name:string):Promise<{name:string;mime:stri
 }
 
 export function qualityApi(account:string,signal:AbortSignal) {
-  async function request(path:string,body?:unknown) {
-    signal.throwIfAborted()
-    const response=await fetch("/api/quality/"+path,{signal,cache:"no-store",method:body?"POST":"GET",
+  async function request(path:string,body?:unknown,local?:AbortSignal) {
+    const active=local?AbortSignal.any([signal,local]):signal
+    active.throwIfAborted()
+    const response=await fetch("/api/quality/"+path,{signal:active,cache:"no-store",method:body?"POST":"GET",
       headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify(body)})
+    active.throwIfAborted()
+    if(response.status===409 && response.headers.get("X-Account-Conflict")==="true")
+      throw Error("账套已切换，请刷新后再操作")
     if(!response.ok) throw Error(response.status===503?"转图繁忙，请稍后重试":response.status===409?
       "版本或状态已变化，请刷新后核对":response.status===403?"权限不足，请联系管理员":
       (await response.json().catch(()=>null))?.message || "请求未确认，请核对履历后重试")
@@ -41,8 +45,9 @@ export function qualityApi(account:string,signal:AbortSignal) {
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
     history:(page:number,id:string)=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")),
     detail:(id:string)=>json<Inspection>("inspections/"+id),
-    blob:async(path:string)=>{
-      const file=await (await request(path)).blob()
+    blob:async(path:string,local?:AbortSignal)=>{
+      const file=await (await request(path,undefined,local)).blob()
+      local?.throwIfAborted()
       signal.throwIfAborted()
       return file
     },

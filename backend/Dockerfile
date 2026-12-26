@@ -1,12 +1,13 @@
 FROM eclipse-temurin:21-jdk-noble
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl postgresql-client-16 python3-venv libseccomp2 \
+    && apt-get install -y --no-install-recommends curl postgresql-client-16 python3-venv libseccomp2 fonts-wqy-zenhei fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 ENV BLD_QUALITY_PYTHON=/opt/quality/bin/python BLD_PRIVATE_ROOT=/var/lib/bld/quality
+COPY quality-requirements.txt /opt/quality-requirements.txt
 RUN python3 -m venv /opt/quality \
-    && /opt/quality/bin/pip install --no-cache-dir --only-binary=:all: pypdfium2==5.16.0 Pillow==13.0.0 \
+    && /opt/quality/bin/pip install --no-cache-dir --only-binary=:all: --require-hashes -r /opt/quality-requirements.txt \
     && install -d -m 0700 /var/lib/bld/quality
 WORKDIR /workspace
 

@@ -17,6 +17,8 @@ CREATE TABLE quality_inspection (
  revision bigint NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'DRAFT'
  CHECK(status IN ('DRAFT','SUBMITTED','PASSED','FAILED'))
 );
+CREATE INDEX quality_inspection_spec ON quality_inspection(spec_id);
+CREATE INDEX quality_inspection_history ON quality_inspection ((snapshot->>'openedAt') DESC NULLS LAST, id);
 CREATE TABLE quality_file (
  id uuid PRIMARY KEY, version int NOT NULL CHECK(version>0),
  drawing_id uuid REFERENCES quality_drawing(id), inspection_id uuid REFERENCES quality_inspection(id),

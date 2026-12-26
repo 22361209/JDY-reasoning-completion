@@ -95,6 +95,7 @@ function up(e: PointerEvent) {
 let observer: ResizeObserver
 onMounted(() => {
   window.addEventListener("resize", interaction.cancel)
+  window.addEventListener("blur", interaction.cancel)
   observer = new ResizeObserver(() => {
     fit()
     if (props.selected && svg.value?.clientWidth) center(props.selected)
@@ -104,6 +105,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener("resize", interaction.cancel)
+  window.removeEventListener("blur", interaction.cancel)
   observer.disconnect()
 })
 watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.page.naturalWidth], () => {

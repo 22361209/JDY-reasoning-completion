@@ -65,7 +65,7 @@
 .quality-sheet button, .quality-canvas button, .quality-sheet strong { flex-shrink: 0; }
 .quality-sheet .q-sample button { flex-grow: 1; }
 .quality-sheet footer button { color: white; background: #2563EB; }
-.quality-sheet button:disabled { opacity: .48; }
+.quality-sheet button:disabled { opacity: 1; background: #e2e8f0; color: #334155; }
 .quality-sheet .PASS { color: #087447; }
 .quality-sheet :is(.FAIL,.INVALID,[role=alert]) { color: #bc2138; }
 .quality-canvas svg {

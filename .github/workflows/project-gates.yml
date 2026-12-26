@@ -58,9 +58,9 @@ jobs:
           REDIS_IMAGE: ${{ steps.pins.outputs.redis }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-venv libseccomp2
+          sudo apt-get install -y python3-venv libseccomp2 fonts-wqy-zenhei fonts-dejavu-core
           python3 -m venv "$RUNNER_TEMP/quality"
-          "$RUNNER_TEMP/quality/bin/pip" install --only-binary=:all: pypdfium2==5.16.0 Pillow==13.0.0
+          "$RUNNER_TEMP/quality/bin/pip" install --only-binary=:all: --require-hashes -r backend/quality-requirements.txt
           echo "BLD_QUALITY_PYTHON=$RUNNER_TEMP/quality/bin/python" >> "$GITHUB_ENV"
           npm install --global "npm@$NPM_VERSION"
           npm ci --ignore-scripts

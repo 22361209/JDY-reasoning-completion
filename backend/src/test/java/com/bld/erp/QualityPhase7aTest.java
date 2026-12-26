@@ -271,6 +271,65 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         start();
         for(String url:urls) mvc.perform(get(API+url).session(session).header(HEADER,id)).andExpect(status().isNotFound());
     }
+    private String pdf() {
+        var pdf=new StringBuilder("%PDF-1.4\n");
+        var offsets=new StringBuilder();
+        var line="10 10 m 100 60 l S\n";
+        int number=0;
+        for(var obj:List.of("<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 120 80] /Resources << >> /Contents 4 0 R >>",
+                "<< /Length "+line.length()+" >>\nstream\n"+line+"endstream")) {
+            offsets.append(String.format(Locale.ROOT,"%010d 00000 n \n",pdf.length()));
+            pdf.append(++number).append(" 0 obj\n").append(obj).append("\nendobj\n");
+        }
+        int start=pdf.length();
+        pdf.append("xref\n0 5\n0000000000 65535 f \n").append(offsets)
+           .append("trailer\n<< /Root 1 0 R /Size 5 >>\nstartxref\n").append(start).append("\n%%EOF\n");
+        return Base64.getEncoder().encodeToString(pdf.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+    }
+
+    @Test void privateMediaAndAccountBoundary() throws Exception {
+        start();
+        for(var request:List.of(get(API+"products"),get(API+"products").header(HEADER,UUID.randomUUID())))
+            mvc.perform(request.session(session)).andExpect(status().isConflict())
+                .andExpect(header().string("X-Account-Conflict","true"));
+        var product=read("products?q=CP-001").get(0).get("id").asText();
+        var upload=cmd(0).put("productId",product).put("mime","application/pdf").put("name","part.pdf").put("data",pdf());
+        var root=Path.of(System.getenv("BLD_PRIVATE_ROOT"));
+        var lock=root.resolve(".render.lock");
+        var saved=root.resolve(".saved-"+UUID.randomUUID());
+        if(Files.exists(lock)) Files.move(lock,saved);
+        try {
+            Files.createDirectory(lock);
+            send("drawings",upload,503);
+            assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing",Integer.class)).isZero();
+            assertThat(raw.queryForObject("SELECT count(*) FROM quality_receipt",Integer.class)).isZero();
+        } finally {
+            Files.deleteIfExists(lock);
+            if(Files.exists(saved)) Files.move(saved,lock);
+        }
+        var drawing=send("drawings",upload,200);
+        var page=drawing.get("pages").get(0);
+        var bytes=mvc.perform(get(API+"drawings/"+drawing.get("drawingId").asText()+"/files/"+page.get("id").asText())
+                .session(session).header(HEADER,id)).andExpect(status().isOk()).andExpect(content().contentType("image/png"))
+            .andExpect(header().string("Cache-Control","no-store")).andExpect(header().string("X-Content-Type-Options","nosniff"))
+            .andExpect(header().string("Content-Disposition","inline")).andReturn().getResponse().getContentAsByteArray();
+        var rendered=javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+        assertThat(rendered.getWidth()).isEqualTo(240);
+        assertThat(rendered.getHeight()).isEqualTo(160);
+        var file=root.resolve(id).resolve(account.get("databaseId").toString()).resolve(page.get("id").asText()).resolve("1");
+        for(var entry:List.of(lock,file,file.getParent(),file.getParent().getParent(),root.resolve(id)))
+            assertThat(java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(entry)))
+                .isEqualTo(Files.isDirectory(entry)?"rwx------":"rw-------");
+        var actor=platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner);
+        for(String type:List.of("BACKUP","RESTORE"))
+            assertThatThrownBy(()->lifecycle.maintain(actor,UUID.randomUUID().toString(),UUID.fromString(id),type,""))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,e->{
+                    assertThat(e.getStatusCode().value()).isEqualTo(409);
+                    assertThat(e.getReason()).contains("erp-backup.py","SHA-256");
+                });
+    }
+
     @Test void workbenchHistory() throws Exception {
         start();
         var product=read("products?q=CP-001").get(0).get("id").asText();
@@ -302,5 +361,25 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         assertThat(history.get("mold").asText()).isEqualTo("M-1");
         assertThat(history.get("heat").asText()).isEqualTo("L-2");
         assertThat(history.get("id")).isEqualTo(draft.get("id"));
+        var foreign=UUID.randomUUID();
+        raw.update("""
+            INSERT INTO quality_inspection(id,spec_id,snapshot)
+            SELECT ?,spec_id,jsonb_set(snapshot,'{openedBy}',to_jsonb(gen_random_uuid())) FROM quality_inspection WHERE id=?::uuid
+            """,foreign,draft.get("id").asText());
+        try {
+            platform.update("UPDATE sys_permission_catalog SET enabled=false WHERE permission_code='quality.inspection.view'");
+            var mine=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
+            var ownPath="inspections/"+mine.get("id").asText();
+            assertThat(read(ownPath)).isEqualTo(mine);
+            var allowed=read("inspections?product="+product);
+            assertThat(allowed.size()).isOne();
+            assertThat(allowed.get(0).get("id")).isEqualTo(mine.get("id"));
+            for(String denied:List.of(path,"inspections/"+foreign))
+                mvc.perform(get(API+denied).session(session).header(HEADER,id)).andExpect(status().isNotFound());
+            send("inspections/"+foreign+"/measure",reading(0,0,"41"),404);
+            send(ownPath+"/measure",reading(0,0,"41"),200);
+        } finally {
+            platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code='quality.inspection.view'");
+        }
     }
 }

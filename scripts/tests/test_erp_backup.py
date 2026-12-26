@@ -77,7 +77,10 @@ class PrivateImageTest(unittest.TestCase):
             other = backup.private_path(root, second)
             backup.private_parents(other.parent, root)
             backup.write_private(other, b'abc')
-            directory = Path(backup.backup(self, root)['directory'])
+            with self.assertRaisesRegex(backup.BackupError, 'owner'):
+                backup.backup(self, root, root, os.getuid() + 1)
+            with patch.dict(os.environ, BLD_PRIVATE_ROOT=str(root / 'unused')):
+                directory = Path(backup.backup(self, root, root, os.getuid())['directory'])
             self.instance = 'isolated'
             target = root / 'restore'
             archived_second = backup.private_path(directory / 'images', second)
@@ -112,6 +115,25 @@ class PrivateImageTest(unittest.TestCase):
             backup.restore(self, directory, self.database, target)
             self.assertEqual(backup.private_path(target, second).read_bytes(), b'abc')
             self.assertEqual(backup.private_path(target, item).read_bytes(), b'abc')
+            other_account = target / str(uuid.uuid4())
+            other_account.mkdir(mode=0o700)
+            sentinel = other_account / 'keep'
+            sentinel.write_bytes(b'preserve')
+            with self.assertRaisesRegex(backup.BackupError, 'already exists'):
+                backup.restore(self, directory, self.database, target)
+            with self.assertRaisesRegex(backup.BackupError, 'owner'):
+                backup.restore(self, directory, self.database, target, os.getuid() + 1)
+            old = target / item['accountSetId'] / item['databaseId']
+            previous = old.with_name(str(uuid.uuid4()))
+            old.rename(previous)
+            backup.restore(self, directory, self.database, target, os.getuid())
+            self.assertEqual(sentinel.read_bytes(), b'preserve')
+            self.assertEqual((previous / item['fileUuid'] / '2').read_bytes(), b'abc')
+            self.assertEqual(backup.private_path(target, item).stat().st_uid, os.getuid())
+            self.assertFalse(list(target.glob('*.staging-*')))
+            with patch.object(os, 'chown') as chown:
+                backup.set_owner(old, os.getuid() + 1)
+                self.assertEqual(chown.call_args.args[1], os.getuid() + 1)
             # A transport error after COMMIT must return success. Unreachable, incomplete or
             # contradictory catalog evidence must retain the published files for reconciliation.
             for outcome in ('committed', 'unreachable', 'unknown', 'other_cluster', 'missing'):

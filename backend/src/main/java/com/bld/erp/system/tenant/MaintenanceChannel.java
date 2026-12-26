@@ -88,7 +88,7 @@ public final class MaintenanceChannel {
         db.execute("""
             GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM %1$s;
-            GRANT UPDATE(status) ON quality_drawing, quality_spec TO %1$s;
+            GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON collab_task, urgent_watch, collab_event TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON collab_task, urgent_watch, collab_event FROM %1$s;
@@ -109,6 +109,18 @@ public final class MaintenanceChannel {
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
             FROM unnest(array['collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT count(DISTINCT t)=6 AND bool_and(
+              has_table_privilege(?, t, 'SELECT') AND has_table_privilege(?, t, 'INSERT')
+              AND NOT has_table_privilege(?, t, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+              AND NOT has_column_privilege(?,t,attname,'REFERENCES')
+              AND has_column_privilege(?,t,attname,'UPDATE')=
+                ((t='quality_drawing' AND attname='status') OR
+                 (t='quality_inspection' AND attname IN ('status','revision'))))
+            FROM unnest(array['quality_drawing','quality_spec','quality_inspection','quality_file',
+                              'quality_measurement','quality_receipt']) t
+            JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
+            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("质检表权限异常");
         grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))

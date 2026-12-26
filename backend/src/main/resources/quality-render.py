@@ -26,6 +26,7 @@ else:
     raise RuntimeError('unsupported sandbox')
 resource.setrlimit(resource.RLIMIT_FSIZE, (8 << 20, 8 << 20))
 from PIL import Image
+import pypdfium2 as pdf
 
 def dimensions(w, h):
     if not (0 < max(w, h) <= 8192 and 0 < w*h <= 32_000_000):
@@ -33,23 +34,30 @@ def dimensions(w, h):
 
 source, mime, index = sys.argv[1:]
 index = int(index)
-if mime == 'application/pdf':
-    import pypdfium2 as pdf
-    doc = pdf.PdfDocument(source)
-    count = len(doc)
-    if not 1 <= count <= 10:
-        raise ValueError()
-    page = doc[index]
-    dimensions(*(math.ceil(value * 2) for value in page.get_size()))
-    bitmap = page.render(scale=2)
-    image = bitmap.to_pil()
-else:
-    count = 1
-    image = Image.open(source, formats=['JPEG' if mime == 'image/jpeg' else 'PNG'])
+# Exit 2 is reserved for a rejected input. Sandbox, dependency and disk errors are retryable.
+try:
+    if mime == 'application/pdf':
+        doc = pdf.PdfDocument(source)
+        count = len(doc)
+        if not 1 <= count <= 10:
+            raise ValueError()
+        page = doc[index]
+        dimensions(*(math.ceil(value * 2) for value in page.get_size()))
+        bitmap = page.render(scale=2)
+        image = bitmap.to_pil()
+    else:
+        count = 1
+        image = Image.open(source, formats=['JPEG' if mime == 'image/jpeg' else 'PNG'])
+        dimensions(*image.size)
+        if getattr(image, 'is_animated', False):
+            raise ValueError()
+        image.load()
     dimensions(*image.size)
-    if getattr(image, 'is_animated', False):
-        raise ValueError()
-    image.load()
-dimensions(*image.size)
+except (ValueError, Image.DecompressionBombError, pdf.PdfiumError, SyntaxError):
+    sys.exit(2)
+except OSError as error:
+    if error.errno is not None:
+        raise
+    sys.exit(2)  # Pillow decoder error without an OS errno
 image.convert('RGB').save('page', format='PNG')
 pathlib.Path('size').write_text(f'{count} {image.width} {image.height}')

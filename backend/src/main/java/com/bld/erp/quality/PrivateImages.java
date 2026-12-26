@@ -3,6 +3,7 @@ package com.bld.erp.quality;
 import com.bld.erp.system.tenant.*;
 import java.io.*;
 import java.nio.file.*;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -18,30 +19,25 @@ class PrivateImages {
     private final TenantJdbc db;
     PrivateImages(TenantJdbc db) { this.db=db; }
 
-    static Path root() {
-        var value=System.getenv("BLD_PRIVATE_ROOT");
-        check(value!=null && Path.of(value).isAbsolute());
-        var root=Path.of(value);
-        for(Path p=root;p!=null;p=p.getParent()) check(!Files.isSymbolicLink(p));
-        check(root.normalize().equals(root) && Files.isDirectory(root));
-        try {
-            check(Files.getPosixFilePermissions(root).stream().allMatch(bit->bit.name().startsWith("OWNER_")));
-        } catch(IOException e) { throw new UncheckedIOException(e); }
-        return root;
-    }
+    private static final java.nio.file.attribute.FileAttribute<?> DIRECTORY =
+        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"));
+    private static final java.nio.file.attribute.FileAttribute<?> FILE =
+        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"));
+    static Path root() { return PrivateImageRoot.root(); }
 
     static Path file(UUID id,int version,boolean create) throws IOException {
         var tenant=TenantContext.requireTenant();
-        Path p=root();
+        Path base=root(),p=base;
         for(String key:List.of(tenant.accountSetId(),tenant.databaseId(),id.toString())) {
             p=p.resolve(UUID.fromString(key).toString());
             if(create && !Files.exists(p,LinkOption.NOFOLLOW_LINKS)) {
-                try { Files.createDirectory(p); } catch(FileAlreadyExistsException race) { /* verify below */ }
+                try { Files.createDirectory(p,DIRECTORY); } catch(FileAlreadyExistsException race) { /* verify below */ }
             }
             check(Files.isDirectory(p,LinkOption.NOFOLLOW_LINKS));
         }
         p=p.resolve(Integer.toString(version));
         check(!Files.isSymbolicLink(p));
+        check((create?p.getParent():p).toRealPath().startsWith(base.toRealPath()));
         return p;
     }
 
@@ -58,12 +54,12 @@ class PrivateImages {
         final List<Staged> files=new ArrayList<>();
 
         Batch() {
-            try { work=Files.createTempDirectory(root(),".render-"); }
+            try { work=Files.createTempDirectory(root(),".render-",DIRECTORY); }
             catch(IOException e) { throw new UncheckedIOException(e); }
         }
         void stage(String name,Image image) throws IOException {
             Path path=work.resolve(name);
-            try(var out=FileChannel.open(path,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)) {
+            try(var out=FileChannel.open(path,Set.of(StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE),FILE)) {
                 var buf=java.nio.ByteBuffer.wrap(image.data);
                 while(buf.hasRemaining()) out.write(buf);
                 out.force(true);
@@ -130,6 +126,7 @@ class PrivateImages {
 
     // No rendering result exists when admission fails. Keep this separate from decoder errors.
     static final class RenderBusy extends Exception {}
+    static final class InvalidMedia extends RuntimeException {}
 
     private static FileLock claim(FileChannel channel,long until) throws IOException,InterruptedException,RenderBusy {
         while(System.nanoTime()<until) {
@@ -152,19 +149,22 @@ class PrivateImages {
             long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
             if(!RENDER.tryLock(10,TimeUnit.SECONDS)) throw new RenderBusy();
             try(var channel=FileChannel.open(root().resolve(".render.lock"),
-                    StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
+                    Set.of(StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS),FILE);
                 var lock=claim(channel,until); var script=PrivateImages.class.getResourceAsStream("/quality-render.py")) {
                 String code=new String(script.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
                 long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);
                 for(int i=0,count=1;i<count;i++) {
-                    check(System.nanoTime()<deadline);
+                    if(System.nanoTime()>=deadline) throw new RenderBusy();
                     var builder=new ProcessBuilder(System.getenv().getOrDefault("BLD_QUALITY_PYTHON","python3"),
                         "-I","-B","-c",code,"source",original.mime,Integer.toString(i)).directory(work.toFile());
                     builder.environment().clear();
-                    var process=builder.redirectError(ProcessBuilder.Redirect.DISCARD).start();
+                    var process=builder.redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .redirectError(ProcessBuilder.Redirect.DISCARD).start();
                     try {
-                        check(process.waitFor(Math.min(deadline-System.nanoTime(),TimeUnit.SECONDS.toNanos(15)),
-                            TimeUnit.NANOSECONDS) && process.exitValue()==0);
+                        if(!process.waitFor(Math.min(deadline-System.nanoTime(),TimeUnit.SECONDS.toNanos(15)),
+                            TimeUnit.NANOSECONDS)) throw new RenderBusy();
+                        if(process.exitValue()==2) throw new InvalidMedia();
+                        if(process.exitValue()!=0) throw new IOException("转图进程异常");
                     } finally { process.destroyForcibly().waitFor(); }
                     String[] size=Files.readString(work.resolve("size")).split(" ");
                     count=Integer.parseInt(size[0]);

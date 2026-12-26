@@ -1,5 +1,8 @@
 """Run only against a fresh disposable cluster, recycling slice one provisioning."""
 import base64
+import hashlib
+import stat
+import uuid
 import json
 import sys
 import importlib.util
@@ -20,12 +23,15 @@ backend = s.ROOT / "backend"
 parent = s.ROOT / "verification/runs/dbpt/s3a"
 
 
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+
+
 def drill(work):
     backups = []
     for name in ["erp_platform","erp_t_"+"a"*32]:
         cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
         result = json.loads(s.run(*cli,"backup","--directory",work,"--database",name,
-                                  "--container",s.cid[:32],"--user",s.MAINT))
+                                  "--container",s.cid[:32],"--user",s.MAINT,BLD_PRIVATE_ROOT=str(work/"quality-images")))
         print(name,result["tables"],"tables",flush=True)
         folder = result["directory"]
         print(s.run(*cli,"verify","--directory",folder))
@@ -38,11 +44,24 @@ def restore(backups):
     with dbpt_runtime.service("pg", secrets.token_hex(16), s.KEYS[s.ADMIN]) as (target, _, _):
         s.cid = target
         for name, folder in backups:
+            root = Path(folder).parent / "restored-images"
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
-                        "--user","postgres","--database","postgres","--target-database",name))
+                        "--user","postgres","--database","postgres","--target-database",name,
+                        "--target-private-root",root,"--private-uid",str(os.getuid())))
 
             assert len(s.tables(name)) == (20 if name == "erp_platform" else 109)
             if name != "erp_platform":
+                row = s.query(name, """SELECT r.account_set_id,r.database_id,f.id,f.version,f.sha256,f.bytes
+                    FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id
+                    WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")
+                account, database, file, version, digest, size = row.split('|')
+                path = root / account / database / file / version
+                assert path.read_bytes() == PNG and len(PNG) == int(size)
+                assert hashlib.sha256(PNG).hexdigest() == digest
+                for entry in [root, root / account, root / account / database, path.parent, path]:
+                    assert not entry.is_symlink() and entry.stat().st_uid == os.getuid()
+                    assert stat.S_IMODE(entry.stat().st_mode) == (0o600 if entry == path else 0o700)
+                print("V15 private image row, SHA-256, bytes, UID and 0700/0600 restored")
                 s.check_cost_fixture(name)
                 assert s.query(name,"""SELECT count(*) FROM urgent_watch w JOIN collab_task t ON w.id=t.watch_id
                     JOIN collab_event e ON e.event_key=t.dedup_key
@@ -169,6 +188,19 @@ def verify(work):
                 SELECT watcher_user_id,'fixture','TODO','READY','READY',id,'fixture' FROM urgent_watch;
             INSERT INTO collab_event(kind,source_type,event_key) VALUES ('WATCH','production_plan_line','fixture')
             """,s.MAINT)
+        drawing, file = uuid.uuid4(), uuid.uuid4()
+        s.query(tenant, f"""
+            INSERT INTO quality_drawing(id,product_id,version) SELECT '{drawing}',id,1 FROM md_product WHERE code='CP-001';
+            UPDATE quality_drawing SET status='RENDERING' WHERE id='{drawing}';
+            INSERT INTO quality_file(id,drawing_id,version,kind,ordinal,bytes,mime,sha256,width,height)
+                VALUES('{file}','{drawing}',1,'PAGE',1,{len(PNG)},'image/png','{hashlib.sha256(PNG).hexdigest()}',1,1);
+            UPDATE quality_drawing SET status='PUBLISHED' WHERE id='{drawing}'
+            """,s.MAINT)
+        for key in (ids[1], ids[0], str(file)):
+            private = private / key
+            private.mkdir(mode=0o700)
+        (private / '1').write_bytes(PNG)
+        (private / '1').chmod(0o600)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

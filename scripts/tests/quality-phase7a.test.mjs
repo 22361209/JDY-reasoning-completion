@@ -288,3 +288,71 @@ test("同单各气泡独立抽样，缺件与越界均不得通过", () => {
   assert.throws(()=>summarize(items,["B","S"],1,[...rows,{...rows[0],sample:2}]))
   assert.equal(summarize(items,["B","S"],1,[...rows,{...rows[1],sample:2}]).status,"PASS")
 })
+
+test("双向界限相加可进位到 101 位，单边公差经 JSON 往返仍含边界", () => {
+  const top = "9".repeat(100)
+  const wide = { ...bore, nominal:top, lower:"-1", upper:"1" }
+  for (const [rule,pass,fail] of [
+    [wide,top,"0"],[limit("2",undefined),"2","1.9999"],[limit(undefined,"-2"),"-2","-1.9999"],
+    [limit(null,"0"),"0","0.1"],[limit("0",null),"0","-0.1"],[bore,"42.025","42.026"]
+  ]) {
+    const parsed = JSON.parse(JSON.stringify(rule))
+    assert.deepEqual(interval(parsed),interval(rule))
+    assert.equal(judge(parsed,pass),"PASS")
+    assert.equal(judge(parsed,fail),"FAIL")
+    assert.equal(summarize([{...parsed,id:"b"}],["b"],1,[{id:"b",sample:1,round:0,value:pass}]).status,"PASS")
+  }
+  assert.equal(interval(wide).maxVal,"1"+"0".repeat(100))
+  assert.throws(()=>judge(wide,top+"0"))
+  assert.throws(()=>interval(limit()))
+})
+
+test("明文 HTTP 同代异页写入事件保留冲突稿并拒绝旧清除", async t => {
+  const events = new Set(), map = new Map()
+  globalThis.window = { navigator:{}, addEventListener:(_,cb)=>events.add(cb), removeEventListener:(_,cb)=>events.delete(cb) }
+  t.after(()=>{delete globalThis.window})
+  const port = { getItem:key=>map.get(key)??null, setItem:(key,value)=>map.set(key,value) }
+  let warning
+  const a = draftStore("A","x",text=>warning=text,port)
+  a.save({value:10})
+  assert.equal(await a.flush(),1)
+  const [key] = map.keys()
+  const saved = JSON.parse(map.get(key))
+  assert.ok(saved.tabId)
+  assert.equal(saved.draftVersion,1)
+  const newValue=JSON.stringify({...saved,tabId:"B",data:{value:20}})
+  map.set(key,newValue)
+  for (const event of events) event({key,newValue})
+  assert.equal(a.state,"conflict")
+  assert.match(warning,/其他页面/)
+  assert.equal(await a.clear(1),undefined)
+  assert.equal(map.get(key),newValue)
+  assert.equal(JSON.parse([...map.values()][1]).data.value,10)
+  a.dispose()
+  assert.equal(events.size,0)
+})
+
+test("禁存与超额降级为内存，损坏 JSON 仅显式修复且不清新版", async () => {
+  for (const name of ["SecurityError","QuotaExceededError"]) {
+    const fail=()=>{throw new DOMException("unavailable",name)}
+    const store=draftStore("A","x",()=>{},{getItem:name==="SecurityError"?fail:()=>null,setItem:fail})
+    store.load()
+    store.save({value:1})
+    assert.equal(await store.flush(),undefined)
+    assert.equal(store.state,"storage_error")
+    assert.equal(store.corrupt,false)
+  }
+  let raw="{"
+  const open=()=>draftStore("A","x",()=>{},{getItem:()=>raw,setItem:(_,v)=>{raw=v}})
+  const store=open(), stale=open()
+  store.load()
+  stale.load()
+  assert.equal(store.corrupt,true)
+  store.save({value:2})
+  await store.flush()
+  assert.equal(raw,"{")
+  assert.equal(await store.repair(),1)
+  assert.equal(await stale.repair(),undefined)
+  assert.equal(stale.state,"conflict")
+  assert.equal(open().load().value,2)
+})

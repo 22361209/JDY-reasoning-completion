@@ -44,64 +44,130 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
   const key = "quality:" + JSON.stringify([accountSetId,inspectionKey])
   let timer: ReturnType<typeof setTimeout> | undefined
   let pending: T | undefined
-  let revision = 0
-  signal?.addEventListener("abort", () => { clearTimeout(timer); pending = undefined }, { once:true })
+  let draftVersion = 0, writer = ""
+  const tabId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")
+  const conflictKey = "quality:" + JSON.stringify([accountSetId,inspectionKey,"conflict",tabId])
+  let state: "ready" | "conflict" | "storage_error" = "ready"
+  let damaged: string | undefined
+  let last: T | undefined
   const port = () => storage ?? window.localStorage
-
-  function read(): { revision: number; data?: T } {
-    const raw = port().getItem(key)
-    if (raw === null) return { revision: 0 }
-    const saved = JSON.parse(raw)
-    // Original schema had no revision. Its first successful write upgrades it.
-    if (saved?.version === 1 && saved.data) return { revision: 1, data: saved.data }
-    if (saved?.version !== 2 || !Number.isSafeInteger(saved.revision) || saved.revision < 1 ||
-        !(saved.data === null || typeof saved.data === "object")) throw new Error("草稿版本不兼容")
-    return { revision: saved.revision, data: saved.data ?? undefined }
+  const plain = typeof window !== "undefined" && !window.navigator.locks
+  function notify(next: typeof state,text: string) {
+    state = next
+    warn(text)
   }
+  function read() {
+    const raw = port().getItem(key)
+    if (raw === null) return { version: 0, writer: "", data: undefined }
+    try {
+      const saved = JSON.parse(raw)
+      if (saved?.version === 1 && saved.data) return { version: 1, writer: "", data: saved.data as T }
+      if (saved?.version !== 2 || !Number.isSafeInteger(saved.revision) || saved.revision < 1 ||
+          (saved.draftVersion !== undefined && saved.draftVersion !== saved.revision) ||
+          typeof saved.data !== "object") throw Error()
+      return { version: saved.revision as number, writer: String(saved.tabId ?? ""), data: (saved.data ?? undefined) as T | undefined }
+    } catch {
+      damaged = raw
+      throw Error("损坏草稿")
+    }
+  }
+  function storageError(clearing = false) {
+    if (state === "conflict") return
+    notify("storage_error",damaged !== undefined ? "本机草稿损坏，原记录已保留，可清理后重试" :
+      clearing ? "已提交，本机草稿清理失败，请勿重复提交" : "本机保存失败，当前仅保存在内存，可直接提交。请勿关闭此页")
+  }
+  function conflict(clearing = false): undefined {
+    clearTimeout(timer)
+    const local = pending ?? last
+    // A second tab may have read the same version before either write became visible.
+    // Keep the losing input under its own key, never overwrite the shared draft to resolve it.
+    if (plain && local !== undefined && typeof window.addEventListener === "function") {
+      try { port().setItem(conflictKey, JSON.stringify({ tabId, draftVersion, data: local })) }
+      catch { /* the in-memory copy remains available */ }
+    }
+    notify("conflict",clearing ? "已提交，另有新版草稿，已保留" : "草稿已在其他页面更新，请保留本页输入并核对新版")
+  }
+  function changed(event: StorageEvent) {
+    if (signal?.aborted || event.key !== key || state === "conflict") return
+    try {
+      const incoming = event.newValue && JSON.parse(event.newValue)
+      if (!incoming || incoming.revision > draftVersion ||
+          (incoming.revision === draftVersion && incoming.tabId !== writer)) conflict()
+    } catch { damaged = event.newValue ?? undefined; storageError() }
+  }
+  function dispose() {
+    clearTimeout(timer)
+    if (plain) window.removeEventListener?.("storage",changed)
+    signal?.removeEventListener("abort",dispose)
+  }
+  if (plain) window.addEventListener?.("storage",changed)
+  signal?.addEventListener("abort",dispose,{once:true})
 
-  // localStorage alone cannot serialize read/compare/write across browser tabs.
-  async function compareAndSet(submitted?: number): Promise<number | undefined> {
+  async function compareAndSet(submitted?: number, repair = false): Promise<number | undefined> {
     const clearing = submitted !== undefined
     if (!clearing) clearTimeout(timer)
     const commit = () => {
-      if (signal?.aborted) return
-      const expected = submitted ?? revision
-      if (read().revision !== expected || revision !== expected || (clearing && pending !== undefined)) {
-        warn(clearing ? "已提交，另有新版草稿，已保留" : "草稿已在其他页面更新，请保留本页输入并核对新版")
+      if (signal?.aborted || state === "conflict") return
+      const expected = submitted ?? draftVersion
+      if (clearing && pending !== undefined) {
+        warn("已提交，另有新版草稿，已保留")
         return
       }
-      if (!clearing && pending === undefined) return revision
+      if (repair) {
+        if (damaged === undefined || port().getItem(key) !== damaged) return conflict()
+      } else {
+        const current = read()
+        if (current.version !== expected || current.writer !== writer || draftVersion !== expected)
+          return conflict(clearing)
+      }
+      if (!repair && !clearing && pending === undefined) return draftVersion
       const next = expected + 1
-      if (!Number.isSafeInteger(next)) throw new Error("草稿版本超限")
-      // Retain only the generation after deleting the payload to prevent ABA on reopen.
-      port().setItem(key, JSON.stringify({ version: 2, revision: next, data: clearing ? null : pending }))
+      if (!Number.isSafeInteger(next)) throw Error()
+      const data = clearing ? null : pending ?? null
+      const raw = JSON.stringify({ version: 2, revision: next, draftVersion: next, tabId, data })
+      port().setItem(key, raw)
+      if (port().getItem(key) !== raw) return conflict(clearing)
+      last = data ?? undefined
       pending = undefined
-      revision = next
-      warn("")
-      return revision
+      damaged = undefined
+      writer = tabId
+      draftVersion = next
+      notify("ready","")
+      return next
     }
     try {
-      if (typeof window === "undefined" && storage) return commit() // synchronous Node memory port
-      if (window.navigator.locks) return await window.navigator.locks.request(key, commit)
+      if (typeof window === "undefined" && storage) return commit()
+      if (window.navigator.locks) return await window.navigator.locks.request(key,commit)
       return await localQueue(key,commit)
-    } catch {
-      warn(clearing ? "已提交，本机草稿清理失败，请勿重复提交" : "本机保存失败，请检查可用空间并保持页面打开")
-    }
+    } catch { storageError(clearing) }
   }
 
   function flush() { return compareAndSet() }
   return {
-    flush,
+    flush, dispose,
+    get state() { return state },
+    get corrupt() { return damaged !== undefined },
+    repair() { return compareAndSet(undefined,true) },
     save(data: T) {
-      if (signal?.aborted) return
+      if (signal?.aborted || state === "conflict") return
       pending = data
       clearTimeout(timer)
-      timer = setTimeout(flush, 250)
+      timer = setTimeout(flush,250)
     },
-    load(): T | undefined {
-      const saved = read()
-      if (pending === undefined) revision = saved.revision
-      return saved.data
+    load(validate?: (data:T)=>void): T | undefined {
+      try {
+        const saved = read()
+        if (pending === undefined) {
+          draftVersion = saved.version
+          writer = saved.writer
+        }
+        if (saved.data !== undefined && validate) {
+          try { validate(saved.data) }
+          catch { damaged = port().getItem(key) ?? undefined; throw Error() }
+        }
+        last = saved.data
+        return saved.data
+      } catch { storageError() }
     },
     clear(submitted: number) { return compareAndSet(submitted) }
   }

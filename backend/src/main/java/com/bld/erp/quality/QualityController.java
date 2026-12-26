@@ -15,12 +15,24 @@ public class QualityController {
     private final QualityService quality;
     private final CurrentSessionService session;
     private final TenantJdbc db;
+    private final CurrentPermissionService permissions;
 
-    QualityController(QualityService quality,CurrentSessionService session,TenantJdbc db) {
-        this.quality=quality; this.session=session; this.db=db;
+    QualityController(QualityService quality,CurrentSessionService session,TenantJdbc db,CurrentPermissionService permissions) {
+        this.quality=quality; this.session=session; this.db=db; this.permissions=permissions;
+    }
+    // Resolve platform permissions before entering any tenant transaction.
+    private UUID draftOwner() {
+        return permissions.hasPermission("quality.inspection.view")?null:UUID.fromString(session.currentUserId());
     }
     private ObjectNode command(String action,UUID owner,ObjectNode body) {
-        var result=quality.write(action,owner,body,UUID.fromString(session.currentUserId()));
+        ObjectNode result;
+        try {
+            result=quality.write(action,owner,body,UUID.fromString(session.currentUserId()),
+                owner!=null || action.equals("open") ? draftOwner() : null);
+        } catch(UncheckedIOException e) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"私图读写失败，请稍后重试",e);
+        } catch(PrivateImages.InvalidMedia invalid) { throw bad(); }
         if("FAILED".equals(result.path("status").asText()) && action.equals("drawing")) throw bad();
         return result;
     }
@@ -39,8 +51,8 @@ public class QualityController {
         return command(action,id,body);
     }
 
-    @GetMapping("/inspections/{id}") @RequirePermission("quality.inspection.view")
-    public ObjectNode inspection(@PathVariable UUID id) { return quality.inspection(id); }
+    @GetMapping("/inspections/{id}") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
+    public ObjectNode inspection(@PathVariable UUID id) { return quality.inspection(id,draftOwner()); }
 
     @GetMapping("/drawings/{id}") @RequirePermission("quality.drawing.view")
     public ObjectNode drawing(@PathVariable UUID id) { return quality.drawing(id); }
@@ -55,10 +67,10 @@ public class QualityController {
     @RequirePermission(value={"quality.drawing.view","quality.spec.manage"},anyOf=true)
     public List<ObjectNode> archive(@PathVariable UUID id) { return quality.archive(id); }
 
-    @GetMapping("/inspections") @RequirePermission("quality.inspection.view")
+    @GetMapping("/inspections") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
     public List<Map<String,Object>> history(@RequestParam(required=false) UUID product,
                                              @RequestParam(defaultValue="0") int page) {
-        return quality.history(product,page);
+        return quality.history(product,page,draftOwner());
     }
 
     @GetMapping("/products/{id}")

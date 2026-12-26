@@ -2,7 +2,7 @@
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
   <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
-    :signal="qualitySignal" mobile @desktop="setQualityMobile(false)" @logout="logoutCurrentUser" />
+    :signal="qualitySignal" :paused="accountSetSwitching" mobile @desktop="setQualityMobile(false)" @logout="logoutCurrentUser" />
   <div
     v-else
     class="erp-shell"
@@ -14,7 +14,7 @@
     <div class="navigation-zone" @mouseleave="closeNavigation">
       <aside class="primary-nav" aria-label="主模块导航">
         <div class="brand-toggle">
-          <ShellBrand @mouseenter="closeNavigation" @focus="closeNavigation" @click="tabs.activeTabId.value = 'home'" />
+          <ShellBrand @mouseenter="closeNavigation" @focus="closeNavigation" @click="selectWorkTab('home')" />
           <button
             class="shell-icon-button"
             type="button"
@@ -60,7 +60,7 @@
               :title="tab.title"
               @mouseenter="closeNavigation"
               @focus="closeNavigation"
-              @click="tabs.activeTabId.value = tab.id"
+              @click="selectWorkTab(tab.id)"
             >
               <ShellIcon name="单据" :size="15" /><span>{{ tab.title }}</span>
             </button>
@@ -180,7 +180,7 @@
             :aria-current="tabs.activeTabId.value === tab.id ? 'page' : undefined"
             :title="tab.dirty ? `${tab.title}（未保存）` : tab.title"
             :data-testid="`tab-${tab.id}`"
-            @click="tabs.activeTabId.value = tab.id"
+            @click="selectWorkTab(tab.id)"
           >
             <ShellIcon v-if="tab.kind === 'home'" name="工作台" :size="14" />
             <span>{{ tab.title }}</span>
@@ -214,7 +214,7 @@
         </template>
         <template v-for="entry in qualityEntries" :key="entry.id">
           <QualityWorkbench v-if="partnerTab(entry.id) && qualityAllowed(entry.id)"
-            v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal"
+            v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal" :paused="accountSetSwitching"
             :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
             :published-product="qualityPublication" @published="id=>qualityPublication={id}"
             @consumed="qualityLink=undefined" @mobile="setQualityMobile(true)"
@@ -1319,23 +1319,33 @@ function setQualityMobile(mobile:boolean) {
   history.replaceState(null,"",mobile?"#quality":"#desktop");
 }
 function qualityAllowed(id:string) {
-  return isAuthenticated.value && !accountSetSwitching.value && !shellSession.endingSession.value &&
+  return isAuthenticated.value && !shellSession.endingSession.value &&
     !!session.accountSetId.value && !!session.authenticatedUsername.value &&
     qualityEntries.some(e=>e.id===id && canOpenEntry(e));
 }
 const qualityScope=ref(0);
 let qualityController=new AbortController();
 const qualitySignal=computed(()=>{ void qualityScope.value; return qualityController.signal });
-watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,session.permissionCodes,
-  accountSetSwitching,shellSession.endingSession,isAuthenticated],(_,old)=>{
-  qualityController.abort();
-  if(old[6]) clearOperatorDrafts(old[0],old[1]);
-  qualityLink.value=undefined;
-  qualityPublication.value=undefined;
-  qualityController=new AbortController();
-  qualityScope.value++;
-  for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
-},{flush:"sync"});
+const qualityRecord=computed(()=>session.hasPermission("quality.inspection.record"));
+watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isAuthenticated,qualityRecord],
+  ([account,user,epoch,authenticated,record],[oldAccount,oldUser,oldEpoch,wasAuthenticated,couldRecord])=>{
+    if(!wasAuthenticated || (authenticated && account===oldAccount && user===oldUser &&
+      epoch===oldEpoch && !(couldRecord && !record)))return;
+    qualityController.abort();
+    clearOperatorDrafts(oldAccount,oldUser);
+    qualityLink.value=undefined;
+    qualityPublication.value=undefined;
+    qualityController=new AbortController();
+    qualityScope.value++;
+    for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
+  },{flush:"sync"});
+watch(session.permissionCodes,()=>{
+  for(const e of qualityEntries){
+    const tab=partnerTab(e.id);
+    if(tab && !canOpenEntry(e)){tab.dirty=false;tabs.closeNow(e.id);}
+  }
+  if(!session.hasPermission("quality.inspection.view")) qualityLink.value=undefined;
+},{deep:true});
 const visibleModules = computed(()=>[...typedModuleCatalog, ...typedExcludedModules].filter(m=>
   m.name!=="质量管理" || qualityEntries.some(e=>qualityAllowed(e.id))));
 const activeModule = computed(() => visibleModules.value.find((module) => module.name === activeModuleName.value) ?? typedModuleCatalog[0]);
@@ -1777,6 +1787,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
+  if (!canLeaveInspection(entry.id)) return;
   if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
     modulePanelOpen.value=false;
     await openCreateListRecord({listKey:"production-plan-list"});
@@ -1818,6 +1829,14 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   }
   modulePanelOpen.value = false;
   suppressNavigationUntil.value = Date.now() + 250;
+}
+
+function selectWorkTab(id:string) {
+  if(canLeaveInspection(id)) tabs.activeTabId.value=id;
+}
+function canLeaveInspection(next:string) {
+  return next==="quality-daily" || tabs.activeTabId.value!=="quality-daily" ||
+    !tabs.activeTab.value.dirty || window.confirm("当前有未提交读数或照片，确定切换页签？");
 }
 
 function openActiveProductStockAlert() {
@@ -3857,10 +3876,15 @@ async function jumpCollab(task:CollabTask,line?:number) {
   const inspection=qualityTarget(task);
   if(inspection){
     const entry=qualityEntries.find(e=>e.id==="quality-daily");
-    if(entry && qualityAllowed(entry.id) && session.hasPermission("quality.inspection.view")){
-      qualityLink.value={id:inspection,summary:task.summary};
-      await openEntry(entry);
+    qualityLink.value=undefined;
+    if(!entry || !qualityAllowed(entry.id) || !session.hasPermission("quality.inspection.view")){
+      collab.message.value="没有检验单查看权限，请联系管理员";
+      return;
     }
+    const scope=qualityScope.value;
+    await openEntry(entry);
+    if(scope===qualityScope.value && activeEntryId.value===entry.id && !accountSetSwitching.value &&
+        session.hasPermission("quality.inspection.view")) qualityLink.value={id:inspection,summary:task.summary};
     return;
   }
   const {docType:type,docNo:billNo}=task;

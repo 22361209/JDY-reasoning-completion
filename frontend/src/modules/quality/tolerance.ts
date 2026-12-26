@@ -1,7 +1,7 @@
 export type Rule =
   | { kind: "QUALITATIVE" }
   | { kind: "QUANTITATIVE"; nominal: string; upper: string; lower: string }
-  | { kind: "QUANTITATIVE"; minVal: string | null; maxVal: string | null }
+  | { kind: "QUANTITATIVE"; minVal?: string | null; maxVal?: string | null }
 
 export type Item = Rule & { id: string; name: string; samples?: number }
 export type Reading = Readonly<{ id: string; sample: number; round: number; value: string }>
@@ -36,7 +36,7 @@ export function interval(rule: Rule) {
     if (lo > hi) throw new Error("下偏差大于上偏差")
     return { minVal: decimal(base + lo, scale), maxVal: decimal(base + hi, scale) }
   }
-  const { minVal, maxVal } = rule
+  const { minVal = null, maxVal = null } = rule
   if (minVal === null && maxVal === null) throw new Error("缺少界限")
   if (minVal !== null) align(minVal)
   if (maxVal !== null) align(maxVal)
@@ -50,6 +50,11 @@ export function judge(rule: Rule, value?: string | null, selected = true): "PASS
   if (rule.kind === "QUALITATIVE") {
     if (value !== "PASS" && value !== "FAIL") throw new Error("请选择合格或不合格")
     return value
+  }
+  if ("nominal" in rule) {
+    const { units: [base, lo, hi, actual] } = align(rule.nominal, rule.lower, rule.upper, value)
+    if (lo > hi) throw new Error("下偏差大于上偏差")
+    return actual < base + lo || actual > base + hi ? "FAIL" : "PASS"
   }
   const { minVal, maxVal } = interval(rule)
   return (minVal !== null && below(value, minVal)) || (maxVal !== null && below(maxVal, value)) ? "FAIL" : "PASS"

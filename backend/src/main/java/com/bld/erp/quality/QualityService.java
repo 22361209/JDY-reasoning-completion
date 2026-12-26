@@ -54,15 +54,15 @@ public class QualityService {
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,232))",key);
     }
 
-    private record Request(UUID actor,UUID key,String hash) {}
+    private record Request(UUID actor,UUID key,String hash,UUID draftOwner,UUID inspection) {}
 
     @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.NEVER)
-    public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor) {
+    public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor,UUID draftOwner) {
         check(!input.has("path") && !input.has("filePath") && !input.has("privateRoot"));
         UUID key=uuid(input,"requestId");
         int revision=number(input,"expectedRevision",0,Integer.MAX_VALUE);
         String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        var request=new Request(actor,key,hash);
+        var request=new Request(actor,key,hash,draftOwner,owner);
         boolean photo=action.equals("photo");
         if(action.equals("submit") && input.has("photos")) {
             var photos=input.get("photos");
@@ -107,7 +107,7 @@ public class QualityService {
                 // Do not race an in-flight request to a terminal receipt for this key.
                 throw busy();
             }
-            catch(ResponseStatusException | java.io.UncheckedIOException failure) {
+            catch(PrivateImages.InvalidMedia failure) {
                 if(photo) throw failure;
                 // Never publish a partial batch. Allocate a FAILED attempt under the same product lock.
                 batch.files.clear();
@@ -128,18 +128,22 @@ public class QualityService {
 
     private ObjectNode replay(Request request) {
         lock(request.actor+"/"+request.key);
+        if(request.draftOwner!=null && request.inspection!=null)
+            requireDraftOwner(request.inspection,request.draftOwner);
         var prior=db.queryForList("""
             SELECT payload->>'hash' hash,result::text result FROM quality_receipt WHERE actor=? AND request_id=?
             """,request.actor,request.key);
         if(prior.isEmpty()) return null;
         current(request.hash.equals(prior.getFirst().get("hash")));
         var result=parse((String)prior.getFirst().get("result"));
+        if(request.draftOwner!=null && request.inspection==null)
+            requireDraftOwner(uuid(result,"id"),request.draftOwner);
         // Previously stored full responses remain replayable. New pointers only reference immutable data.
         return switch(result.path("lookup").asText()) {
             case "drawing" -> drawing(uuid(result,"id"));
             case "spec" -> one("SELECT definition::text FROM quality_spec WHERE id=?",uuid(result,"id"));
             case "open" -> opened(uuid(result,"id"));
-            case "submit" -> inspection(uuid(result,"id"));
+            case "submit" -> inspection(uuid(result,"id"),request.draftOwner);
             default -> result;
         };
     }
@@ -150,7 +154,7 @@ public class QualityService {
         var prior=replay(request);
         if(prior!=null) return prior;
         ObjectNode result=switch(action) {
-            case "drawing","spec","open" -> publish(action,input,revision,files);
+            case "drawing","spec","open" -> publish(action,input,revision,files,request.actor);
             case "measure","photo","submit" -> record(action,owner,input,revision,files);
             default -> throw bad();
         };
@@ -167,7 +171,7 @@ public class QualityService {
         return result;
     }
 
-    private ObjectNode publish(String action,ObjectNode in,int revision,List<PrivateImages.Staged> files) {
+    private ObjectNode publish(String action,ObjectNode in,int revision,List<PrivateImages.Staged> files,UUID actor) {
         UUID product=uuid(in,"productId"), id=UUID.randomUUID();
         lock("quality/"+product);
         found(!db.queryForList("SELECT id FROM md_product WHERE id=?",product).isEmpty());
@@ -196,7 +200,7 @@ public class QualityService {
         UUID drawing=uuid(in,"drawingId");
         var specs=db.queryForList("""
             SELECT id,version,drawing_id,definition::text definition FROM quality_spec
-            WHERE product_id=? AND stage='DAILY' AND status='PUBLISHED' ORDER BY version DESC LIMIT 1 FOR UPDATE
+            WHERE product_id=? AND stage='DAILY' AND status='PUBLISHED' ORDER BY version DESC LIMIT 1
             """,product);
         current(revision==(specs.isEmpty()?0:(int)specs.getFirst().get("version")));
         if(action.equals("spec")) {
@@ -217,6 +221,7 @@ public class QualityService {
         var chosen=JSON.createArrayNode();
         for(var item:snapshot.get("items")) if(selected.contains(text(item,"id"))) chosen.add(item);
         snapshot.set("items",chosen);
+        snapshot.put("openedBy",actor.toString());
         if(in.has("purpose")) {
             String purpose=text(in,"purpose");
             check(Set.of("首件","巡检","换模","复检","专项排查").contains(purpose));
@@ -351,7 +356,7 @@ public class QualityService {
                     """,id,"quality/"+id);
                 db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
             }
-            return inspection(id);
+            return inspection(id,null);
         }
         db.update("UPDATE quality_inspection SET revision=revision+1 WHERE id=?",id);
         return delta;
@@ -405,15 +410,22 @@ public class QualityService {
             """,String.class,product).stream().map(QualityService::parse).toList();
     }
 
-    List<Map<String,Object>> history(UUID product,int page) {
+    private void requireDraftOwner(UUID id,UUID actor) {
+        found(!db.queryForList("""
+            SELECT id FROM quality_inspection WHERE id=? AND status='DRAFT' AND snapshot->>'openedBy'=? FOR UPDATE
+            """,id,actor.toString()).isEmpty());
+    }
+
+    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner) {
         check(page>=0 && page<=1000000);
         return db.queryForList("""
             SELECT h.id,h.status,p.code,p.name,s.version,h.snapshot->>'purpose' purpose,
               h.snapshot->>'openedAt' AS "openedAt",h.snapshot->>'mold' mold,h.snapshot->>'heat' heat
             FROM quality_inspection h JOIN quality_spec s ON s.id=h.spec_id
             JOIN md_product p ON p.id=s.product_id WHERE (?::uuid IS NULL OR s.product_id=?)
+              AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
             ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
-            """,product,product,page*30);
+            """,product,product,draftOwner,draftOwner,page*30);
     }
 
     // One statement keeps the engineering and inspection views on the same committed baseline.
@@ -432,8 +444,8 @@ public class QualityService {
             """,product);
     }
 
-    private ObjectNode one(String sql,UUID id) {
-        var rows=db.queryForList(sql,String.class,id);
+    private ObjectNode one(String sql,Object... args) {
+        var rows=db.queryForList(sql,String.class,args);
         found(!rows.isEmpty());
         return parse(rows.getFirst());
     }
@@ -446,13 +458,14 @@ public class QualityService {
             FROM quality_drawing d WHERE id=? AND status='PUBLISHED'
             """,id);
     }
-    ObjectNode inspection(UUID id) {
+    ObjectNode inspection(UUID id,UUID draftOwner) {
         return one("""
             SELECT (to_jsonb(h)||jsonb_build_object('readings',coalesce((SELECT jsonb_agg(jsonb_build_object(
               'id',item_id,'sample',sample_no,'round',round_no,'value',reading,'passed',passed)
               ORDER BY item_id,sample_no,round_no) FROM quality_measurement WHERE inspection_id=h.id),'[]'),
               'photos',coalesce((SELECT jsonb_agg(id ORDER BY ordinal) FROM quality_file WHERE inspection_id=h.id),'[]')))::text
             FROM quality_inspection h WHERE id=?
-            """,id);
+              AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
+            """,id,draftOwner,draftOwner);
     }
 }

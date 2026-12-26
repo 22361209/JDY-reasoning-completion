@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '99e15b9fee78feecf0f61ddee722cc30e5e75d318538fe186aa052f32358c9f1',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): '1076f456a451ee3dfc0515813bbced0df6a894a789204a2483c52075fc070042',
+    ('tenant', 'catalog'): '4a12fc0064a533ebb2c0936f992ca56e767ae8157774e0f13316c801c0aa5c0f',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
@@ -284,7 +284,12 @@ def provision(db, upgrade=False, reset_fixture=False):
             FROM unnest(array['collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t""", role)=='t'
         for table in ('quality_drawing','quality_inspection','quality_spec','quality_file','quality_measurement','quality_receipt'):
             assert query(db,f"SELECT has_table_privilege('{table}','SELECT') AND has_table_privilege('{table}','INSERT') AND NOT has_table_privilege('{table}','UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')",role)=='t'
-        assert query(db,'SELECT version FROM md_cost_revision',role)=='0'
+            expected = {'quality_drawing': ['status'], 'quality_inspection': ['revision','status']}.get(table, [])
+            assert query(db,f"""SELECT attname FROM pg_attribute WHERE attrelid='{table}'::regclass
+                    AND attnum>0 AND NOT attisdropped AND has_column_privilege('{table}',attname,'UPDATE')
+                    ORDER BY attname""",role).splitlines() == expected
+            assert query(db,f"SELECT NOT has_any_column_privilege('{table}','REFERENCES')",role)=='t'
+        assert query(db,'SELECT version FROM md_cost_revision',role)=="0"
         query(db,'DELETE FROM md_cost_audit',role,'permission denied')
         query(db,'UPDATE md_cost_audit SET reason=reason',role,'permission denied')
     if upgrade or reset_fixture:

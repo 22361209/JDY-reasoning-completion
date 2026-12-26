@@ -19,7 +19,7 @@
 .qw :is(button,select,.qw-upload) { cursor: pointer; }
 .qw :is(button,.qw-upload) { white-space: nowrap; color: #1556ab; }
 .qw button:hover:enabled, .qw-upload:hover { border-color: #6f9ded; }
-.qw :is(button,input):disabled { opacity: .52; cursor: default; }
+
 .qw input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
 .qw :is(.qw-primary,footer button:last-child) { background: var(--blue); border-color: var(--blue); color: white; }
 .qw fieldset { margin: 0; padding: 0; border: 0; }
@@ -94,6 +94,7 @@
 .qw .quality-sheet input[type=file] { font-size: 14px; }
 .qw.hand { height: 100dvh; padding: 0; gap: 0; font-size: 15px; overflow: auto; }
 .hand :is(button,input,select) { min-height: 44px; }
+.hand .qw-top,.hand .qw-actions { flex-wrap: wrap; }
 .hand .qw-top { padding: 6px 10px; gap: 6px; background: white; border-bottom: 1px solid var(--line); }
 .hand .qw-actions { gap: 4px; }
 .hand .qw-top button { border: none; padding: 4px 6px; }
@@ -129,3 +130,9 @@
 .hand .quality-sheet .q-sample > button { margin-top: 3px; }
 .hand .quality-sheet .q-sync { margin: 4px 12px; }
 .hand .quality-sheet .q-camera { padding: 0 10px 4px; }
+
+.qw button.qw-primary:enabled:hover,
+.qw .quality-sheet footer button:last-child:enabled:hover { background: #124fa9; color: #fff; }
+.qw :is(button,input,select,.qw-primary):disabled,
+.qw .quality-sheet footer button:disabled { opacity: 1; background: #e2e8f0; color: #334155; border-color: #cbd5e1; cursor: default; }
+.qw-preview button { min-height: 44px; background: #fff; color: #334155; }

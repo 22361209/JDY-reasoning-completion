@@ -7,30 +7,43 @@ import { interval } from "./tolerance"
 import type { Balloon, Point, Rotation } from "./drawingCanvas"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
 import MobileInspectionSheet, { type InspectionRepository } from "./MobileInspectionSheet.vue"
+import { modalLayer } from "../workspace/overlayStack"
 import "./workbench.css"
 
-const props=defineProps<{ engineering?:boolean; mobile?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
+const props=defineProps<{ paused?:boolean; engineering?:boolean; mobile?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
 const emit=defineEmits<{ desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean] }>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
 const can=(right:string)=>session.hasPermission("quality."+right)
-const canRead=can("drawing.view"), canSpec=can("spec.manage"), canView=can("inspection.view"), canRecord=can("inspection.record")
-const scope=new AbortController()
+const canRead=computed(()=>can("drawing.view")), canSpec=computed(()=>can("spec.manage"))
+const canView=computed(()=>can("inspection.view")), canRecord=computed(()=>can("inspection.record"))
+let scope=new AbortController()
+let api=qualityApi(account,scope.signal)
 const stop=()=>scope.abort()
 props.signal.addEventListener("abort",stop,{once:true})
 onBeforeUnmount(()=>{stop();props.signal.removeEventListener("abort",stop)})
-const api=qualityApi(account,scope.signal)
+watch(()=>props.paused,paused=>{
+  if(paused)stop()
+  else if(!props.signal.aborted){
+    scope=new AbortController()
+    api=qualityApi(account,scope.signal)
+  }
+},{flush:"sync",immediate:props.paused})
+const sheetDirty=ref(false)
+function dirty(value:boolean){sheetDirty.value=value;emit("dirty",value)}
+function leave(){return !sheetDirty.value || window.confirm("有未提交读数或照片，离开后照片需要补拍。确认离开？")}
 const search=ref(""),products=ref<Product[]>([]),product=ref<Product>(),baseline=ref<Baseline>()
 const active=computed(()=>baseline.value?.activeInspection)
 const latest=computed(()=>baseline.value?.latestDrawing)
 const archive=ref<Spec[]>([]),archived=ref<Spec>(),editing=ref(false)
-const mode=ref<"start"|"list"|"sheet"|"detail">(!props.engineering && !canRecord?"list":"start")
+const mode=ref<"start"|"list"|"sheet"|"detail">(!props.engineering && !canRecord.value?"list":"start")
 const rows=ref<Row[]>([]),historyPage=ref(0),doc=ref<Inspection>(),source=ref("")
 const checked=ref<string[]>([]),items=ref<PointItem[]>([]),selected=ref("")
 const selectedItem=computed(()=>items.value.find(i=>i.id===selected.value))
 const pageNumber=ref(1),message=ref(""),busy=ref(false),failure=ref("")
 const status={DRAFT:"录入中",PASSED:"合格",FAILED:"不合格"}
-const fields=ref<Fields>({purpose:"首件",mold:"",heat:"",location:"",task:""})
+const emptyFields=():Fields=>({purpose:"首件",mold:"",heat:"",location:"",task:""})
+const fields=ref(emptyFields())
 const labels={mold:"模具号",heat:"炉批号",location:"机台 / 仓库",task:"生产任务单"}
 const purposes=["首件","巡检","换模","复检","专项排查"]
 const shown=computed(()=>props.engineering ? archived.value || latest.value :
@@ -45,30 +58,41 @@ const page=computed(()=>{
 const rotations=ref<Record<number,Rotation>>({})
 const src=ref(""),photos=ref<string[]>([])
 const photoPreview=ref("")
+const preview=ref<HTMLElement>()
+watch(preview,(dialog,_,cleanup)=>{
+  if(!dialog)return
+  const pop=modalLayer(dialog,()=>{photoPreview.value=""})
+  const app=document.getElementById("app")
+  const inert=app?.inert??false
+  if(app)app.inert=true
+  cleanup(()=>{if(app)app.inert=inert;pop()})
+},{flush:"post"})
 const filterProduct=ref(false)
 const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验履历":mode.value==="detail"?"检验单详情":"日常检验工作台")
 const formatDate=(value?:string)=>value?new Date(value).toLocaleString("zh-CN",{hour12:false}):"历史记录"
-const error=(e:unknown)=>{ if(!scope.signal.aborted) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
-watch([shown,pageNumber],async([drawing,n],_,cleanup)=>{
+const error=(e:unknown)=>{ if(!scope.signal.aborted && !(e instanceof Error && e.name==="AbortError")) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
+watch([shown,pageNumber,canRead,()=>props.paused],async([drawing,n],_,cleanup)=>{
+  const local=new AbortController()
   let stale=false,url=""
   src.value=""
-  cleanup(()=>{stale=true;if(url)URL.revokeObjectURL(url)})
+  cleanup(()=>{local.abort();stale=true;if(url)URL.revokeObjectURL(url)})
   const file=drawing?.pages[n-1]
-  if(!canRead || !drawing || !file)return
+  if(props.paused || !canRead.value || !drawing || !file)return
   try{
-    const blob=await api.blob("drawings/"+drawing.drawingId+"/files/"+file.id)
+    const blob=await api.blob("drawings/"+drawing.drawingId+"/files/"+file.id,local.signal)
     if(!stale)src.value=url=URL.createObjectURL(blob)
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
-watch(doc,async(d,_,cleanup)=>{
+watch([doc,canView,()=>props.paused],async([d],_,cleanup)=>{
+  const local=new AbortController()
   let stale=false
   const urls:string[]=[]
   photos.value=[];photoPreview.value=""
-  cleanup(()=>{stale=true;urls.forEach(url=>URL.revokeObjectURL(url))})
-  if(!canView || !d)return
+  cleanup(()=>{local.abort();stale=true;urls.forEach(url=>URL.revokeObjectURL(url))})
+  if(props.paused || !canView.value || !d)return
   try{
     for(const id of d.photos){
-      const blob=await api.blob("inspections/"+d.id+"/photos/"+id)
+      const blob=await api.blob("inspections/"+d.id+"/photos/"+id,local.signal)
       if(stale)return
       urls.push(URL.createObjectURL(blob))
       photos.value=[...urls]
@@ -76,11 +100,12 @@ watch(doc,async(d,_,cleanup)=>{
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
 async function run(work:()=>Promise<void>){
-  if(busy.value)return
+  if(props.paused || busy.value)return
   busy.value=true;message.value="";failure.value=""
   try{await work()}catch(e){error(e)}finally{busy.value=false}
 }
 function resetView(){
+  dirty(false)
   pageNumber.value=1;selected.value="";rotations.value={}
   doc.value=undefined;source.value=""
 }
@@ -98,12 +123,13 @@ function chooseArchive(id:string){
 }
 function discard(){return !editing.value || window.confirm("放弃未发布的规程修改？")}
 async function loadProduct(p?:Product){
+  fields.value=emptyFields();checked.value=[];openPayload=""
   baseline.value=undefined;archive.value=[];product.value=p;loadSpec()
   if(!p)return
   const info=await api.versions(p.id)
   baseline.value=info
   checked.value=info.activeInspection?.items.map(i=>i.id)??[]
-  if(props.engineering && (canSpec||canRead)){
+  if(props.engineering && (canSpec.value||canRead.value)){
     archive.value=await api.archive(p.id)
     loadSpec(info.activeInspection?.drawingId===info.latestDrawing?.drawingId?info.activeInspection??undefined:undefined)
   }
@@ -126,7 +152,7 @@ function upload(event:Event){
   void run(async()=>{
     const drawing=await api.upload(product.value!.id,latest.value?.version??0,file)
     await loadProduct(product.value)
-    if(canSpec&&canRead)edit()
+    if(canSpec.value&&canRead.value)edit()
     message.value="图版 V"+drawing.version+" 已发布"
   })
 }
@@ -184,9 +210,10 @@ function publish(){
   })
 }
 function show(d:Inspection,summary=""){
+  dirty(false)
   pageNumber.value=1;selected.value="";rotations.value={}
   doc.value=d;source.value=summary
-  mode.value=d.status==="DRAFT"&&canRecord?"sheet":"detail"
+  mode.value=d.status==="DRAFT"&&canRecord.value?"sheet":"detail"
 }
 let openKey="",openPayload=""
 function openSheet(){
@@ -201,20 +228,29 @@ function openSheet(){
 const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.snapshot.specId,doc.value?.revision]))
 const repository:InspectionRepository={
   async submit(tenant,key,data,files){
-    if(tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
+    if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
     busy.value=true
     try{
       const d=doc.value
       const submitted=await api.submit(d,data.requestId,data.readings.slice(d.readings.length),files)
-      if(doc.value===d)show(submitted)
+      if(doc.value===d){
+        if(canView.value)show(submitted)
+        else {
+          resetView();mode.value="start";fields.value=emptyFields()
+          message.value="检验单已提交 · "+status[submitted.status]
+        }
+      }
     }finally{busy.value=false}
   }
 }
 async function list(n=0){
+  if(!leave())return
   const records=await api.history(n,filterProduct.value ? product.value?.id??"" : "")
   mode.value="list";resetView();rows.value=records;historyPage.value=n
 }
 async function start(){
+  if(!leave())return
+  fields.value=emptyFields();openPayload=""
   resetView();mode.value="start"
   if(product.value)await loadProduct(product.value)
   else await find()
@@ -224,16 +260,29 @@ watch(()=>props.publishedProduct,changed=>{
   if(changed && !props.engineering && mode.value==="start" && product.value?.id===changed.id)
     void run(()=>loadProduct(product.value))
 })
-watch([()=>props.target,busy],([target,pending])=>{
-  if(!target||pending||!canView)return
+watch(canView,async allowed=>{
+  if(props.engineering)return
+  rows.value=[]
+  if(mode.value==="list"){void run(()=>list());return}
+  if(!allowed && doc.value){
+    const current=doc.value
+    try{await api.detail(current.id)}
+    catch(e){
+      if(current===doc.value && !scope.signal.aborted){resetView();mode.value="start";error(e)}
+    }
+  }
+})
+watch([()=>props.target,busy,()=>props.paused],([target,pending])=>{
+  if(!target||pending||props.paused)return
   emit("consumed")
+  if(!canView.value||!leave())return
   void run(async()=>show(await api.detail(target.id),target.summary))
 },{immediate:true})
 if(!props.target)void run(()=>mode.value==="list"?list():find())
 </script>
 
 <template>
-  <section class="qw" :class="{hand:mobile}" :data-mode="mode">
+  <section class="qw" :inert="paused" :class="{hand:mobile}" :data-mode="mode">
     <div class="qw-top">
       <h2>{{ mobile?'现场检验':title }}</h2>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
@@ -242,11 +291,11 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <span v-if="busy" class="qw-muted">处理中…</span>
       <div class="qw-actions">
         <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" @click="run(start)">新建检验</button>
-        <button v-if="!engineering && canView" :disabled="busy" @click="run(()=>list())">检验履历</button>
+        <button v-if="!engineering && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <button v-if="!engineering && !mobile && mode==='start'" :disabled="busy" @click="emit('mobile')">手机模式</button>
         <template v-if="mobile">
-          <button v-if="mode!=='sheet'" @click="emit('desktop')">桌面</button>
-          <button @click="emit('logout')">退出</button>
+          <button :disabled="busy" @click="leave() && emit('desktop')">桌面</button>
+          <button :disabled="busy" @click="leave() && emit('logout')">退出</button>
         </template>
       </div>
     </div>
@@ -302,7 +351,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <MobileInspectionSheet v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
         :page="page" :page-number="pageNumber" :page-count="shown.pages.length" :src="src"
-        :repository="repository" :signal="signal" :initial="doc.readings" :photo-count="doc.photos.length" @page="pageNumber=$event" />
+        @dirty="dirty" :repository="repository" :signal="signal" :initial="doc.readings" :photo-count="doc.photos.length" @page="pageNumber=$event" />
       <div v-else class="qw-columns">
         <section class="qw-card qw-image">
           <div class="qw-line">
@@ -383,6 +432,12 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         </fieldset>
       </div>
     </template>
-    <div v-if="photoPreview" class="qw-preview" @click="photoPreview=''"><img :src="photoPreview" alt="现场照片大图"/><button>关闭</button></div>
+    <Teleport to="body">
+      <div v-if="photoPreview" ref="preview" class="qw-preview" role="dialog" aria-modal="true"
+        aria-label="现场照片预览" @click.self="photoPreview=''">
+        <img :src="photoPreview" alt="现场照片大图"/>
+        <button type="button" @click="photoPreview=''">关闭</button>
+      </div>
+    </Teleport>
   </section>
 </template>

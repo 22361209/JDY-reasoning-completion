@@ -121,7 +121,7 @@ class AccountSetModernizationTest {
         }
     }
 
-    @Test void nativeLifecycle() {
+    @Test void nativeLifecycle() throws Exception {
         String user="native_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
         UUID actor=NativeFixture.actor(platform,user);
@@ -166,9 +166,18 @@ class AccountSetModernizationTest {
             redis.opsForValue().set(key+"-other","present");
             String neighbor="tenant:"+UUID.randomUUID()+":test";
             redis.opsForValue().set(neighbor,"keep");
+            var root=java.nio.file.Path.of(System.getenv("BLD_PRIVATE_ROOT"));
+            var media=root.resolve(id.toString());
+            var nested=java.nio.file.Files.createDirectories(media.resolve(next.get("databaseId").toString()));
+            var keep=java.nio.file.Files.createTempFile(root,"neighbor-",".jpg");
+            java.nio.file.Files.createSymbolicLink(nested.resolve("link"),keep);
+            java.nio.file.Files.writeString(nested.resolve("photo"),"fixture");
             for (var action : List.of("ARCHIVE","DELETE"))
                 NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,action,code),actor,"SUCCEEDED");
             assertThat(platform.queryForObject("select count(*) from pg_database where datname=?",Integer.class,next.get("databaseName"))).isZero();
+            assertThat(media).doesNotExist();
+            assertThat(keep).exists();
+            java.nio.file.Files.delete(keep);
             assertThat(lifecycle.backups(id)).hasSize(2);
             assertThat(redis.hasKey(key)).isFalse();
             assertThat(redis.hasKey(key+"-other")).isFalse();

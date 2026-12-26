@@ -4,6 +4,7 @@ import argparse
 import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import os
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEGACY_FORMAT = 'jdy-erp-database-v1'
 FORMAT = 'jdy-erp-database-v2'
 APPLICATION_DIRECTORIES = ('backend/src/main', 'frontend/src')
+RENDER_LOCK = 'backend/quality-requirements.txt'
 APPLICATION_FILES = (
     'backend/pom.xml', 'backend/mvnw', 'backend/mvnw.cmd',
     'backend/.mvn/wrapper/maven-wrapper.properties',
@@ -84,11 +86,12 @@ def application_path_allowed(name):
     path = Path(name)
     return (isinstance(name, str) and not path.is_absolute() and str(path) == name
             and all(part not in ('.', '..', '', '.env') and not part.startswith('.env.') for part in path.parts)
-            and (name in APPLICATION_FILES or any(name.startswith(prefix + '/') for prefix in APPLICATION_DIRECTORIES)))
+            and (name in APPLICATION_FILES or name == RENDER_LOCK or any(name.startswith(prefix + '/') for prefix in APPLICATION_DIRECTORIES)))
 
 
 def application_files():
-    files = set(APPLICATION_FILES)
+    # Older preserved application sets predate the renderer lockfile. New sets always include it.
+    files = set(APPLICATION_FILES) | {RENDER_LOCK}
     for directory in APPLICATION_DIRECTORIES:
         require((ROOT / directory).is_dir(), 'Application source directory missing')
         for path in (ROOT / directory).rglob('*'):
@@ -192,13 +195,13 @@ def write_private(path, data):
         os.fsync(output.fileno())
 
 
-def private_directory(path):
+def private_directory(path, uid=os.getuid()):
     require(path.is_absolute(), 'Use an absolute backup directory')
     require(not path.is_symlink() and path.is_dir(), 'Backup directory must be a real directory')
     for ancestor in (path, *path.parents):
         require(not ancestor.is_symlink(), 'Symlink directory is not allowed')
-    require(path.stat().st_uid == os.getuid() and stat.S_IMODE(path.stat().st_mode) & 0o077 == 0,
-            'Backup directory must be owned by this user with mode 0700')
+    require(uid is None or path.stat().st_uid == uid, 'Unexpected private directory owner')
+    require(stat.S_IMODE(path.stat().st_mode) & 0o077 == 0, 'Private directory requires mode 0700')
 
 
 class Postgres:
@@ -353,8 +356,8 @@ def private_path(root, item):
     return path
 
 
-def copy_images(source, target, rows):
-    private_directory(source)
+def copy_images(source, target, rows, source_uid=os.getuid()):
+    private_directory(source, source_uid)
     private_directory(target)
     for item in rows:
         path = private_path(source, item)
@@ -382,7 +385,7 @@ def check_images(directory, manifest):
     require(paths == {k for k in manifest['files'] if k.startswith('images/')}, 'Unexpected private image')
 
 
-def backup(pg, destination):
+def backup(pg, destination, private_root=None, private_uid=None):
     start = time.monotonic()
     private_directory(destination)
     identity = pg.identity()
@@ -403,7 +406,8 @@ def backup(pg, destination):
             images = private_refs(query, catalog)
             if images:
                 (staging / 'images').mkdir(mode=0o700)
-                copy_images(Path(os.environ.get('BLD_PRIVATE_ROOT', '')), staging / 'images', images)
+                copy_images(private_root or Path(os.environ.get('BLD_PRIVATE_ROOT', '')),
+                            staging / 'images', images, private_uid)
             attachments = []
             for item, data in attachment_rows(query, catalog):
                 filename = 'attachments/' + item['sha256']
@@ -511,7 +515,51 @@ def reconcile_rename(pg, system_id, oid, staging, database):
         raise BackupError(warning) from None
 
 
-def restore(pg, directory, database, private_root=None):
+def set_owner(path, uid):
+    if uid is not None and path.lstat().st_uid != uid:
+        os.chown(path, uid, uid if os.geteuid() == 0 else -1, follow_symlinks=False)
+
+
+def publish_images(directory, root, uid, images, parents, published):
+    require(root is not None and root.is_absolute() and '..' not in root.parts
+            and not root.is_relative_to(directory), 'Separate private root required')
+    account, database = images[0]['accountSetId'], images[0]['databaseId']
+    require(all((r['accountSetId'], r['databaseId']) == (account, database) for r in images),
+            'Mixed private image identities')
+    exists = os.path.lexists(root)
+    private_directory(root if exists else root.parent, uid if exists else None)
+    scratch = (root if exists else root.parent) / ('.images.staging-' + uuid.uuid4().hex)
+    scratch.mkdir(mode=0o700)
+    identity = scratch.lstat()
+    try:
+        copy_images(directory / 'images', scratch, images)
+        source = scratch / account / database
+        for path in source.rglob('*'):
+            set_owner(path, uid)
+        set_owner(source, uid)
+        for parent in (root, root / account):
+            if not os.path.lexists(parent):
+                parent.mkdir(mode=0o700)
+                parents.append((parent, parent.lstat()))
+                set_owner(parent, uid)
+            private_directory(parent, uid)
+        dest = root / account / database
+        # Serialize competing restores into this account, including an empty target.
+        fd = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            require(not os.path.lexists(dest), 'Private database directory already exists')
+            metadata = source.lstat()
+            os.rename(source, dest)
+            published.append((dest, metadata))
+        finally:
+            os.close(fd)
+    finally:
+        require(os.path.samestat(identity, scratch.lstat()), 'Restore staging directory changed')
+        shutil.rmtree(scratch)
+
+
+def restore(pg, directory, database, private_root=None, private_uid=None):
     start = time.monotonic()
     manifest = verify(directory)  # All input validation precedes any database mutation.
     require(database == manifest['source']['database'], 'Restore must preserve the source database name for account routing')
@@ -522,7 +570,8 @@ def restore(pg, directory, database, private_root=None):
     require(pg.sql('SELECT count(*) FROM pg_database WHERE datname=' + literal(database) + ';') == '0', 'Target database already exists')
     staging = 'jdy_restore_' + uuid.uuid4().hex
     created = False
-    owned_images = None
+    owned_images = []
+    parents = []
     try:
         pg.sql('CREATE DATABASE ' + identifier(staging) + ' TEMPLATE template0;')
         created = True
@@ -542,28 +591,17 @@ def restore(pg, directory, database, private_root=None):
         oid = pg.sql('SELECT oid::text FROM pg_database WHERE datname=' + literal(staging) + ';')
         require(re.fullmatch(r'[1-9][0-9]*', oid), 'Cannot identify staging database')
         if images:
-            require(private_root is not None and not private_root.exists() and not private_root.is_symlink()
-                    and '..' not in private_root.parts and not private_root.resolve().is_relative_to(directory.resolve()),
-                    'New isolated private root required')
-            private_directory(private_root.parent)
-            scratch = private_root.with_name(private_root.name + '.staging-' + uuid.uuid4().hex)
-            scratch.mkdir(mode=0o700)
-            owned_images = scratch
-            image_identity = scratch.lstat()
-            copy_images(directory / 'images', scratch, images)
-            # Expose only complete images. Keep ownership until the DB rename succeeds.
-            require(not os.path.lexists(private_root), 'Private root already exists')
-            os.rename(scratch, private_root)
-            owned_images = private_root
+            publish_images(directory, private_root, private_uid, images, parents, owned_images)
         # From this point loss of the command response does not imply rollback. Disarm both
         # cleanup paths until the original database identity proves removal is safe.
         created = False
-        published_images, owned_images = owned_images, None
+        published_images, owned_images = owned_images, []
+        published_parents, parents = parents, []
         try:
             pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
         except Exception:
             if not reconcile_rename(pg, identity['systemIdentifier'], oid, staging, database):
-                owned_images = published_images
+                owned_images, parents = published_images, published_parents
                 raise
         return {'ok': True, 'database': database, 'restoreSeconds': round(time.monotonic() - start, 3),
                 'tables': len(actual['tables']), 'attachments': len(attachments), 'snapshotAt': manifest['snapshotAt'],
@@ -572,9 +610,12 @@ def restore(pg, directory, database, private_root=None):
                 'applicationStarted': False, 'endToEndRtoMeasured': False}
     finally:
         try:
-            if owned_images is not None:
-                require(os.path.samestat(image_identity, owned_images.lstat()), 'Restore image directory changed')
-                shutil.rmtree(owned_images)
+            for path, image_identity in owned_images:
+                require(os.path.samestat(image_identity, path.lstat()), 'Restore image directory changed')
+                shutil.rmtree(path)
+            for path, metadata in reversed(parents):
+                if os.path.samestat(metadata, path.lstat()) and not any(path.iterdir()):
+                    path.rmdir()
         finally:
             if created:
                 # Only this invocation's unpredictable name is eligible; existing databases are never dropped.
@@ -646,12 +687,15 @@ def main():
     parser.add_argument('--container', help='Explicit PostgreSQL 16 Docker container; no implicit production default')
     parser.add_argument('--database', help='Source DB for backup; maintenance DB for restore')
     parser.add_argument('--user', help='PostgreSQL operator account (Docker-local connection)')
-    parser.add_argument('--target-private-root', type=Path, help='New isolated image root for restore')
+    parser.add_argument('--private-root', type=Path, help='Backup image root (defaults to BLD_PRIVATE_ROOT)')
+    parser.add_argument('--private-uid', type=int, help='Expected media owner and UID for restored files')
+    parser.add_argument('--target-private-root', type=Path, help='Private restore root, may contain other accounts')
     parser.add_argument('--target-database', help='New database on a different instance (restore only)')
     parser.add_argument('--application-directory', type=Path, help='New private source directory (materialize-application only)')
     args = parser.parse_args()
     os.umask(0o077)
     try:
+        require(args.private_uid is None or 0 <= args.private_uid < 2**32 - 1, 'Invalid private UID')
         if args.action != 'backup':
             require(args.directory is not None, 'Explicit completed backup directory required for verify/restore')
         if args.action == 'policy-status':
@@ -666,10 +710,10 @@ def main():
             require(all([args.container, args.database, args.user]), 'Explicit container, database and user required')
             pg = Postgres(args.container, args.database, args.user)
             if args.action == 'backup':
-                result = backup(pg, backup_destination(pg, args.directory))
+                result = backup(pg, backup_destination(pg, args.directory), args.private_root, args.private_uid)
             else:
                 require(bool(args.target_database), 'Explicit new target database required')
-                result = restore(pg, args.directory, args.target_database, args.target_private_root)
+                result = restore(pg, args.directory, args.target_database, args.target_private_root, args.private_uid)
         print(json.dumps(result, ensure_ascii=False))
         if args.action == 'policy-status' and not result['ok']:
             return 1

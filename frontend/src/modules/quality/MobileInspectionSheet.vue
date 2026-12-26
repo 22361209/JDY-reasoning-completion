@@ -29,11 +29,13 @@ const props = defineProps<{
   samples: number; page: Page; src: string; repository: InspectionRepository
   pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
 }>()
-const emit = defineEmits<{ submitted: []; page: [index:number] }>()
+const emit = defineEmits<{ submitted: []; dirty: [value:boolean]; page: [index:number] }>()
 const { accountSetId, inspectionKey } = props
 const warning = ref("")
 const message = ref("")
 const blocked = ref(false)
+const conflict = ref(false)
+const corrupt = ref(false)
 const busy = ref(false)
 const done = ref(false)
 const expanded = ref(true)
@@ -53,52 +55,56 @@ const draft = ref<InspectionDraft>({
 })
 
 const statuses = { PASS: "合格", FAIL: "不合格", INCOMPLETE: "未测完", PENDING: "待测", SKIPPED: "跳过", INVALID: "格式错误" }
-const store = draftStore<InspectionDraft>(accountSetId, inspectionKey, text => warning.value = text,undefined,props.signal)
+const store = draftStore<InspectionDraft>(accountSetId, inspectionKey, text => {
+  warning.value = text
+  conflict.value = store.state === "conflict"
+  corrupt.value = store.corrupt
+},undefined,props.signal)
 function summary(data: InspectionDraft) {
   return summarize(props.items,data.selected,props.samples,data.readings)
 }
 const result = computed(() => summary(draft.value))
 const openInputs = computed(() => Object.keys(draft.value.inputs).length)
 const missing = computed(() => draft.value.photos.length > 0 && draft.value.photos.some((_,i) => !files[i]))
-const canSubmit = computed(() => !blocked.value && !busy.value && !done.value && !missing.value &&
+const canSubmit = computed(() => !blocked.value && !conflict.value && !busy.value && !done.value && !missing.value &&
   !result.value.incomplete && !openInputs.value)
 watch(() => [props.accountSetId,props.inspectionKey], () => {
   store.flush()
   blocked.value = true
   message.value = "检验单已切换，请重新打开"
 }, { flush: "sync" })
+let restoring = true
 watch(draft, data => {
-  if (!done.value && !blocked.value) store.save(data)
+  if (!done.value && !blocked.value) {
+    emit("dirty",data.readings.length > props.initial.length || !!Object.keys(data.inputs).length || !!data.photos.length)
+    if (!restoring) store.save(data)
+  }
 }, { deep: true, flush: "sync" })
 function onVisibility() {
   if (document.hidden) store.flush()
 }
 onMounted(() => {
-  try {
-    const saved = store.load()
-    if (saved) {
-      summary(saved)
-      if (!saved.inputs || !saved.requestId || saved.selected.length !== props.items.length ||
-          props.items.some(i => !saved.selected.includes(i.id))) throw new Error()
-      const { photos, discarded } = recoverPhotos(saved.photos, photoLimit, byteLimit)
-      saved.photos = photos
-      files.length = saved.photos.length
-      previews.value = saved.photos.map(() => '')
-      draft.value = saved
-      void store.flush()
-      message.value = discarded ? "已恢复测量记录，部分照片信息损坏，请核对并补拍" : "已恢复本机草稿，请核对后提交"
-    }
-  } catch {
-    blocked.value = true
-    message.value = "本机草稿不可读，请检查存储权限或联系管理员，原记录已保留"
+  const saved = store.load(data => {
+    summary(data)
+    if (!data.inputs || !data.requestId || data.selected.length !== props.items.length ||
+        props.items.some(i => !data.selected.includes(i.id))) throw Error()
+  })
+  if (saved) {
+    const { photos, discarded } = recoverPhotos(saved.photos, photoLimit, byteLimit)
+    saved.photos = photos
+    files.length = photos.length
+    previews.value = photos.map(() => '')
+    draft.value = saved
+    message.value = discarded ? "已恢复测量记录，部分照片信息损坏，请核对并补拍" : "已恢复本机草稿，请核对后提交"
   }
+  restoring = false
   window.addEventListener("pagehide",store.flush)
   document.addEventListener("visibilitychange",onVisibility)
 })
 onBeforeUnmount(() => {
   window.removeEventListener("pagehide",store.flush)
   document.removeEventListener("visibilitychange",onVisibility)
-  store.flush()
+  void store.flush().finally(store.dispose)
   blocked.value = true
   files.length = 0
   previews.value.forEach(url => { if (url) URL.revokeObjectURL(url) })
@@ -169,6 +175,7 @@ async function takePhoto(event: Event) {
     draft.value.photos.push({ name: file.name, bytes: blob.size })
     message.value = "照片已压缩，提交前请勿关闭页面"
   } catch (error) {
+    if (error instanceof Error && error.name==="AbortError") return
     message.value = error instanceof Error ? error.message : "请重拍照片"
   } finally { busy.value = false }
 }
@@ -185,13 +192,14 @@ async function submit() {
     const snapshot: InspectionDraft = JSON.parse(JSON.stringify(draft.value))
     const photos = files.slice() as Blob[]
     const submitted = await store.flush()
-    if (submitted === undefined || blocked.value || props.signal.aborted) return
+    if ((submitted === undefined && store.state !== "storage_error") || conflict.value || blocked.value || props.signal.aborted) return
     await props.repository.submit(accountSetId,inspectionKey,snapshot,photos)
     done.value = true
-    await store.clear(submitted)
+    emit("dirty",false)
+    if (submitted !== undefined) await store.clear(submitted)
     message.value = "检验单已提交"
     emit("submitted")
-  } catch (e) { message.value = e instanceof Error ? e.message : "提交未确认，请核对单据状态" }
+  } catch (e) { if (!(e instanceof Error && e.name==="AbortError")) message.value = e instanceof Error ? e.message : "提交未确认，请核对单据状态" }
   finally { busy.value = false }
 }
 </script>
@@ -210,9 +218,10 @@ async function submit() {
         :selected="selected" @select="locate" />
       <div v-if="message" role="status">{{ message }}</div>
       <div v-if="warning" role="alert">{{ warning }}</div>
+      <button v-if="corrupt && !conflict" type="button" @click="store.repair()">清理损坏草稿重试</button>
     </header>
     <p v-else role="alert">{{ message }}</p>
-    <fieldset v-if="!blocked && !done" :disabled="busy">
+    <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
       <p v-if="localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
       <article v-for="(item,i) in items" :key="item.id"
         :ref="el => bindCard(item.id,el)"
