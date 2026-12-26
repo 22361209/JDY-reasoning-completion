@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, reactive, ref, watch } from "vue"
+import { matrix, hitTest, normalizedToViewport, viewportToNormalized,
+  type Page, type Balloon, type Point, type Rotation, type ViewState } from "./drawingCanvas"
+import "./quality.css"
+
+const props = defineProps<{ page: Page; src: string; markers: Balloon[]; selected?: string; editable?: boolean }>()
+const emit = defineEmits<{ select: [id: string]; add: [p: Point]; move: [p: Balloon]; rotate: [angle: Rotation] }>()
+const svg = ref<SVGSVGElement>()
+const view = reactive<ViewState>({ ...props.page, scale: 1, offsetX: 0, offsetY: 0 })
+let fitScale = 1
+function fit() {
+  if (!svg.value) return
+  const { clientWidth: w, clientHeight: h } = svg.value
+  if (Math.min(w,h) <= 40) return
+  const { naturalWidth: a, naturalHeight: b } = view
+  const [width,height] = view.rotation % 180 ? [b,a] : [a,b]
+  view.scale = fitScale = Math.min((w-40)/width, (h-40)/height)
+  view.offsetX = (w-width*view.scale)/2
+  view.offsetY = (h-height*view.scale)/2
+}
+function rotate() {
+  view.rotation = ((view.rotation + 90) % 360) as Rotation
+  fit()
+  if (props.editable) emit("rotate", view.rotation)
+}
+function center(id: string) {
+  const marker = props.markers.find(m => m.id === id)
+  if (!marker || !svg.value) return
+  const p = normalizedToViewport(marker.nx, marker.ny, view)
+  view.offsetX += svg.value.clientWidth/2 - p.x
+  view.offsetY += svg.value.clientHeight/2 - p.y
+}
+defineExpose({ center })
+type XY = { x: number; y: number }
+function zoom(factor: number, from = { x: svg.value!.clientWidth/2, y: svg.value!.clientHeight/2 }, to = from) {
+  const scale = Math.min(fitScale*64, Math.max(fitScale/2, view.scale*factor))
+  view.offsetX = to.x + (view.offsetX-from.x)*scale/view.scale
+  view.offsetY = to.y + (view.offsetY-from.y)*scale/view.scale
+  view.scale = scale
+}
+const pointers = new Map<number, XY>()
+let start: XY
+let target: Balloon | undefined
+let moved = false
+function local(e: PointerEvent) {
+  const rect = svg.value!.getBoundingClientRect()
+  return { x: e.clientX-rect.left, y: e.clientY-rect.top }
+}
+function down(e: PointerEvent) {
+  if (e.button !== 0 || pointers.size >= 2) return
+  svg.value!.setPointerCapture(e.pointerId)
+  start = local(e)
+  pointers.set(e.pointerId, start)
+  moved = pointers.size > 1
+  const hit = moved ? undefined : hitTest(start.x, start.y, props.markers, view)
+  target = hit && { ...hit }
+}
+function gesture() {
+  const [a,b] = pointers.values()
+  return { midpoint: { x: (a.x+b.x)/2, y: (a.y+b.y)/2 }, span: Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)) }
+}
+function move(e: PointerEvent) {
+  const old = pointers.get(e.pointerId)
+  if (!old) return
+  const p = local(e)
+  if (pointers.size === 2) {
+    const before = gesture()
+    pointers.set(e.pointerId,p)
+    const after = gesture()
+    zoom(after.span/before.span, before.midpoint, after.midpoint)
+    return
+  }
+  if (!moved && Math.hypot(start.x-p.x,start.y-p.y) < 4) return
+  moved = true
+  pointers.set(e.pointerId,p)
+  if (props.editable && target) {
+    const origin = normalizedToViewport(target.nx,target.ny,view)
+    const point = viewportToNormalized(origin.x+p.x-start.x,origin.y+p.y-start.y,view,true)
+    if (point) emit("move", { id: target.id, ...point })
+  } else zoom(1,old,p)
+}
+function up(e: PointerEvent) {
+  if (!pointers.delete(e.pointerId) || moved) return
+  if (target) emit("select",target.id)
+  else if (props.editable) {
+    const point = viewportToNormalized(start.x,start.y,view)
+    if (point) emit("add",point)
+  }
+}
+let observer: ResizeObserver
+onMounted(() => {
+  observer = new ResizeObserver(() => {
+    fit()
+    if (props.selected && svg.value?.clientWidth) center(props.selected)
+  })
+  observer.observe(svg.value!)
+  fit()
+})
+onUnmounted(() => observer.disconnect())
+watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.page.naturalWidth], () => {
+  pointers.clear()
+  Object.assign(view, props.page)
+  fit()
+})
+</script>
+
+<template>
+  <div class="quality-canvas">
+    <svg ref="svg" aria-label="检验图纸" @pointerdown="down" @pointermove="move" @pointerup="up"
+      @lostpointercapture="pointers.delete($event.pointerId)" @pointercancel="pointers.delete($event.pointerId)">
+      <g :transform="'matrix(' + matrix(view).join(' ') + ')'">
+        <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
+        <g v-for="(m,i) in markers" :key="m.id"
+          :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
+          <circle r="15" stroke-width="2" stroke="#2563EB" :fill="selected === m.id ? '#2563EB' : 'white'" />
+          <text text-anchor="middle" dy=".35em" font-size="14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ i+1 }}</text>
+        </g>
+      </g>
+    </svg>
+    <div>
+      <button type="button" @click="rotate">转 90°</button>
+      <button type="button" aria-label="缩小" @click="zoom(0.75)">−</button>
+      <button type="button" aria-label="放大" @click="zoom(1.5)">＋</button>
+      <button type="button" @click="fit">适应屏幕</button>
+    </div>
+  </div>
+</template>
