@@ -2,14 +2,15 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import './constitution.css'
 
+defineOptions({inheritAttrs:false})
 defineProps<{ title: string }>()
 const emit = defineEmits<{ dismiss: [] }>()
 function escape(event: KeyboardEvent) {
-  if (event.isComposing || event.defaultPrevented) return
+  if (event.isComposing || event.keyCode===229 || event.defaultPrevented) return
   // A populated search input otherwise consumes Escape to clear itself.
   event.preventDefault()
   event.stopPropagation()
-  emit('dismiss')
+  if (!event.repeat) emit('dismiss')
 }
 const dialog = ref<HTMLDialogElement>()
 const full = ref(false)
@@ -24,7 +25,8 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <dialog ref="dialog" class="uc-modal" :class="{ 'uc-full': full }" :aria-label="title"
+  <Teleport to="body">
+  <dialog v-bind="$attrs" ref="dialog" class="uc-modal" :class="{ 'uc-full': full }" :aria-label="title"
     @keydown.esc="escape" @cancel.prevent="$emit('dismiss')">
     <header>
       <strong>{{ title }}</strong>
@@ -34,4 +36,5 @@ onBeforeUnmount(() => {
     </header>
     <slot />
   </dialog>
+  </Teleport>
 </template>

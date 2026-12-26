@@ -160,6 +160,7 @@
         <h3>{{ entrySectionTitle }}</h3>
       </section>
       <EntryTable
+        :product-selection="productSelection"
         :can-output="canOutput"
         :trade-form="form.tradeType ? (form as OrderForm) : undefined"
         :lines="form.lines"

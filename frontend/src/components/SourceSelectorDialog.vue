@@ -1,5 +1,9 @@
 <template>
-  <div v-if="open" class="modal-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
+  <UnifiedSourcePickerModal v-if="open && picker" :types="[{ key:testPrefix, label:title.replace(/^选择/,'') }]"
+    :test-prefix="testPrefix" :keyword="keyword" :rows="picker.pickerRows().map(projectSource)" :guard="guard" :single="picker.single"
+    :loading="loading || verifying" :message="verificationError || message" :description="description"
+    @edit="picker.clearSelection(); verificationError=''" @search="searchSource" @close="emit('close')" @confirm="confirmFresh" />
+  <div v-else-if="open" class="modal-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
     <div class="dialog source-selector-dialog">
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
@@ -151,6 +155,9 @@
 </template>
 
 <script setup lang="ts">
+import UnifiedSourcePickerModal from "../shared/ui-constitution/UnifiedSourcePickerModal.vue";
+import { projectSourceRow } from "../shared/ui-constitution/sourceProjection";
+import { validateBasket, sourceKey, type SourceLine, type Guard } from "../shared/ui-constitution/sourcePickerModel";
 import { computed, inject, ref, watch, type Ref } from "vue";
 import { useTableLayout, type LayoutColumn } from "./table/useTableLayout";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
@@ -193,6 +200,9 @@ export interface SourceSelectorQueryChange {
 }
 
 const props = withDefaults(defineProps<{
+  picker?: { pickerRows:()=>object[]; single: boolean; quantityField?: string; clearSelection: () => void;
+    refreshSelected: (bills:string[])=>Promise<object[]|undefined>; captureContext:()=>()=>boolean };
+  guard?: Guard;
   open: boolean;
   testPrefix: string;
   title: string;
@@ -240,6 +250,39 @@ const emit = defineEmits<{
   confirm: [];
   resetColumns: [];
 }>();
+
+const verifying = ref(false);
+const verificationError = ref("");
+watch(() => props.open, () => { verificationError.value = ""; verifying.value = false; });
+function projectSource(raw:unknown) {
+  return projectSourceRow(raw as Record<string,unknown>, props.testPrefix, props.rowKey(raw), props.picker?.quantityField);
+}
+function searchSource(keyword:string) {
+  verificationError.value = "";
+  emit("update:keyword",keyword);
+  emit("queryChange",{keyword, columnFilters:{}});
+}
+async function confirmFresh(selection: SourceLine[]) {
+  const picker = props.picker;
+  if (!picker || verifying.value || props.loading) return;
+  const current = picker.captureContext();
+  verifying.value = true;
+  try {
+    const raw = await picker.refreshSelected(selection.map(row => row.billNo));
+    if (!current() || !raw) return;
+    const pool = raw.map(projectSource);
+    verificationError.value = validateBasket(selection,pool,props.guard);
+    if (verificationError.value) return;
+    const live = new Map(pool.map((row,index) => [sourceKey(row),raw[index]]));
+    picker.clearSelection();
+    for (const row of selection) emit("toggle",live.get(sourceKey(row)),true);
+    emit("confirm");
+  } catch {
+    if (current()) verificationError.value = "无法核对来源，请重新查询";
+  } finally {
+    verifying.value = false;
+  }
+}
 
 const columnDialogOpen = ref(false);
 const draftKeyword = ref(props.keyword);

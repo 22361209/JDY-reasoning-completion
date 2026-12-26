@@ -1081,6 +1081,30 @@ watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, ses
   session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
 import {modalLayer} from "../modules/workspace/overlayStack";
 const tabs = useTabStore();
+const recordScopes = ref(new Map<string, string[]>());
+const turning = ref(false);
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value.join("|")],
+  () => recordScopes.value.clear(), {flush:"sync"});
+provide("setRecordSequence", (type:string, bills:string[]) => recordScopes.value.set(type, bills));
+provide("recordSequence", computed(() => {
+  const active = tabs.activeTab.value;
+  const type = active.documentType as OpenableDocumentType | undefined;
+  const key = active.listKey || type || "";
+  const bills = recordScopes.value.get(key) ?? [];
+  const current = bills.indexOf(active.billNo ?? "") + 1;
+  return {
+    current, total:bills.length, busy: turning.value || active.loadingDetail || active.settling || Boolean(active.pendingWrites),
+    async go(page:number) {
+      const no = bills[page - 1];
+      if (!no || !current || active.settling || active.pendingWrites || active.loadingDetail || turning.value || tabs.activeTab.value !== active || recordScopes.value.get(key) !== bills) return;
+      turning.value = true;
+      try {
+        if (active.listKey) await openCreateListRecord({listKey:active.listKey,row:active.listKey==="bom-list" ? {id:no} : {billNo:no}});
+        else if (type) await openDocumentFromModule({type,billNo:no});
+      } finally { turning.value = false; }
+    }
+  };
+}));
 const overflowModal=ref<HTMLElement>(),dirtyModal=ref<HTMLElement>();
 watch(overflowModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.clearOverflow()));},{flush:"post"});
 watch(dirtyModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.cancelClose()));},{flush:"post"});

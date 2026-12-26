@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
+import { isPositive, sumDecimals } from "../shared/ui-constitution/numberFormat";
 import { useSessionStore } from "../stores/session";
 import type { SourceSelectorQueryChange, SourceSelectorSummaryItem } from "../components/SourceSelectorDialog.vue";
 
@@ -21,7 +22,7 @@ export interface SourceSelectorLifecycleOptions<T extends object> {
   loadErrorMessage: string;
   formatQty: (value: number | string | undefined) => string;
   formatQuantityTotal?: (rows: T[]) => string;
-  allocatedQty?: (row: T) => number;
+  allocatedQty?: (row: T) => string;
   extraSummaryItems?: (visibleRows: T[], selectedRows: T[]) => SourceSelectorSummaryItem[];
   selectionMode?: "multiple" | "single";
 }
@@ -115,6 +116,20 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     return true;
   }
 
+  // The list adapter drains server pages. Reload each selected bill independently of the last search.
+  async function refreshSelected(bills: string[]) {
+    const current = captureContext();
+    const result: T[] = [];
+    for (const bill of new Set(bills)) {
+      if (!current()) return;
+      const response = await options.fetchRows({keyword: bill, columnFilters: {}});
+      if (!current()) return;
+      if (!response.ok) throw new Error(options.loadErrorMessage);
+      result.push(...response.data.filter(row => (row as { billNo?:string }).billNo === bill).map(adjustRowAvailability));
+    }
+    return result;
+  }
+
   function close() {
     requestSeq += 1;
     loading.value = false;
@@ -168,11 +183,11 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     if (!options.quantityField) {
       return row;
     }
-    const officialAvailable = numberValue(fieldValue(row, options.quantityField));
-    const documentAllocated = Math.max(0, options.allocatedQty?.(row) ?? 0);
-    if (options.formatQuantityTotal && !documentAllocated) return row;
-    const available = Math.max(0, officialAvailable - documentAllocated);
-    return { ...row, [options.quantityField]: available } as T;
+    const official = String(fieldValue(row, options.quantityField) ?? "");
+    const allocated = options.allocatedQty?.(row) ?? "0";
+    if (allocated === "0" || !isPositive(official)) return row;
+    const available = isPositive(allocated) ? sumDecimals([official,"-"+allocated]) : "0";
+    return { ...row, [options.quantityField]: isPositive(available) ? available : "0" } as T;
   }
 
   return {
@@ -186,6 +201,10 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     selectedRowList,
     countLabel,
     summaryItems,
+    pickerRows: () => rawRows.value.map(adjustRowAvailability),
+    single: options.selectionMode === "single",
+    quantityField: options.quantityField,
+    refreshSelected,
     captureContext,
     openAndLoad,
     load,
@@ -196,6 +215,12 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     setMessage,
     commitLocalAllocation
   };
+}
+
+export function addAllocation(total:string,value:unknown) {
+  const qty=String(value ?? "").trim() || "0";
+  if (!total || !/^\+?\d+(?:\.\d*)?$/.test(qty)) return "";
+  return sumDecimals([total,qty]);
 }
 
 export function numberValue(value: unknown) {

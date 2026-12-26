@@ -133,6 +133,7 @@
     </template>
   </DocumentForm>
   <SourceSelectorDialog
+    :picker="sourceSelector"
     :open="sourceSelectorOpen"
     test-prefix="material-return"
     title="选择可退领料行"

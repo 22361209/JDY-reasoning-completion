@@ -1,12 +1,13 @@
 <template>
-  <div class="business-page document-page">
-    <DocumentCommandHeader compact-title
+  <StandardDocPage :dirty="dirty"
       :title="title"
       :subtitle="subtitle"
       :show-subtitle="showSubtitle"
       :status-label="statusLabel"
       :status-class="statusClass"
     >
+      <template v-if="$slots['parent-lines']" #parent-lines><slot name="parent-lines" /></template>
+      <template v-if="$slots['child-lines']" #child-lines><slot name="child-lines" /></template>
       <template #actions>
         <span v-if="dirty" class="dirty-tip">未保存</span>
         <TradeOutputMenu v-if="tradeForm" :form="tradeForm" :allowed="canOutput" />
@@ -15,7 +16,7 @@
           <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
         </ActionBar>
       </template>
-    </DocumentCommandHeader>
+
 
     <div v-if="persistent" data-testid="form-message" class="form-message document-message" role="alert">{{ message }} <slot name="retry" /></div>
     <Transition name="feedback">
@@ -41,7 +42,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </StandardDocPage>
   <DocumentPrintPreviewDialog v-if="previewOpen && printTarget && canOutput && showPrint"
     :type="printTarget.type" :bill-no="printTarget.billNo" :version="printTarget.version"
     :initial-mode="printTarget.mode" @close="previewOpen=false" />
@@ -56,7 +57,7 @@ import { inject, provide, computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions } from "./actions/documentActionRules";
-import DocumentCommandHeader from "./DocumentCommandHeader.vue";
+import StandardDocPage from "./StandardDocPage.vue";
 
 const props = withDefaults(defineProps<{
   title: string;

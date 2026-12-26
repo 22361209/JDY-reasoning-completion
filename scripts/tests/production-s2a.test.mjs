@@ -91,7 +91,7 @@ test("plan source selection preserves entries and drops stale work on permission
   const noop=()=>{};
   const s={entryLines:ref([{localId:"a",priority:8,warehouseCode:"W",departmentCode:"D",lineRemark:"note",sourceSalesOrderLineId:"old"}]),
     requestedLines:ref([]),form:{sourceType:"SELF",planReason:"why"},window:{confirm:()=>false},
-    canSales:ref(true),canEdit:ref(true),sourceIndex:ref(0),sourceEpoch:0,sourceDialog:ref(),sourceLocalId:ref("a"),
+    canSales:ref(true),canEdit:ref(true),sourceIndex:ref(0),sourceEpoch:0,sourceLoading:ref(false),sourceLocalId:ref("a"),
     sourceRows:ref([]),sourceKeyword:ref(""),sourceNotice:ref(""),hasNext:ref(true),sourcePage:ref(1),picking:ref(false),
     invalidateCommand:noop,accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
     productApplyRequestSeq:new Map(),markDirty:noop,blankLine:()=>({lineRemark:""}),openSources:noop,text:String,

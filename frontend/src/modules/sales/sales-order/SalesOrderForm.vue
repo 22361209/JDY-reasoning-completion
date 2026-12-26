@@ -139,6 +139,8 @@
     </template>
   </DocumentForm>
   <SourceSelectorDialog
+    :picker="sourceSelector"
+    :guard="{ partyId: document.form.partyCode || undefined }"
     :open="sourceSelectorOpen"
     test-prefix="sales-order"
     title="选择销售报价单"
@@ -177,7 +179,7 @@ import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { OrderLineForm } from "../../../app/documentModel";
-import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { getBillDefinition, pushDownAction, sourceSelectAction } from "../../metadata/registry";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectableSalesQuoteLines, type SelectableSalesQuoteLine } from "../../../services/salesQuoteApi";
@@ -433,8 +435,8 @@ function allocatedSourceQty(source: SelectableSalesQuoteLine) {
     if (sourceLineKey(line.sourceOrderNo, line.sourceLineNo) !== sourceKey) {
       return sum;
     }
-    return sum + normalizedQty(line.qty);
-  }, 0);
+    return addAllocation(sum,line.qty);
+  }, "0");
 }
 
 function sourceLineKey(billNo: unknown, lineNo: unknown) {

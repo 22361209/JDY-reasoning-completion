@@ -646,3 +646,46 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .table-core-frame .status-pill:is(.void,.danger,.disabled) { color: var(--uc-danger); }
 .report-query-page .report-query-summary > * { flex: none; }
 .report-query-page .report-query-summary { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+
+/* Shared list and document surfaces */
+.list-command-line { display:flex; align-items:center; gap:10px; flex:none; padding:6px 10px; background:white; margin-bottom:6px; }
+.standard-list .list-filter { flex:1; min-width:0; gap:6px; align-items:center; padding:0; margin:0; border:0; box-shadow:none; }
+.standard-list .list-filter .keyword-pill { display:block; flex:1 1 210px; max-width:335px; min-width:150px; }
+.standard-list .keyword-pill input { width:100%; height:28px; border-radius:16px; padding-inline:12px; }
+.standard-list .list-filter .list-query-button, .standard-list .applied-chip { border-radius:16px; white-space:nowrap; }
+.standard-list .applied-chip { max-width:200px; overflow:hidden; text-overflow:ellipsis; font-size:12px; border:1px solid #b8d6f7; background:#eff7ff; color:#145488; }
+.view-pair { display:flex; flex:none; border:1px solid #9ebee7; border-radius:5px; overflow:hidden; }
+.view-pair button { min-width:54px; height:28px; padding:0 10px; background:white; color:#1a4b83; font-size:13px; border:none; border-radius:0; }
+.view-pair button[aria-pressed=true] { opacity:1; color:white; background:var(--uc-primary); cursor:default; }
+.erp-shell .standard-doc, .standard-doc .form-layout { gap:5px; }
+.standard-doc .document-command-actions { gap:5px; }
+.standard-doc .document-command-actions .uc-stamp { flex:none; white-space:nowrap; margin-inline:5px; }
+.standard-doc .document-title-row:has(.semantic-title) { display:contents; }
+.standard-doc .entry-heading { display:flex; align-items:center; flex:none; min-height:26px; padding-inline:12px; background:white; font-size:13px; }
+.standard-doc .entry-heading strong { border-left:3px solid var(--uc-primary); padding-left:7px; }
+.standard-doc .entry-heading button { color:var(--uc-primary); }
+.erp-shell .standard-doc .form-head-fields { gap:5px 18px; padding-block:7px; box-shadow:none; border-radius:2px; }
+.erp-shell .standard-doc .form-head-fields label { font-size:12px; gap:2px; }
+.erp-shell .standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+  border:0; border-bottom:1px solid #bbc8d7; box-shadow:none; border-radius:0; background:transparent; font-size:13px; min-height:25px; height:26px; padding-block:1px;
+}
+.erp-shell .standard-doc .form-head-fields :is(input,select,textarea):focus { outline:2px solid #2966b3; outline-offset:0; }
+.standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(label,[data-field]):has(> .bill-number-copy) { position:relative; }
+.standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(label,[data-field]):has(> .bill-number-copy) input { padding-right:26px; }
+.standard-doc :is(.form-head-fields,.cash-transfer-grid) .bill-number-copy { position:absolute; right:1px; bottom:1px; border:0; color:#164e93; background:white; padding:1px 4px; min-width:22px; height:24px; }
+@media(min-width:1100px) {
+  .erp-shell .document-page.standard-doc .form-head-fields:not(.compact-fields) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(min-width:1550px) {
+  .erp-shell .document-page.standard-doc .form-head-fields:not(.compact-fields) { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+.erp-shell .document-page.standard-doc.entry-full { position:fixed; inset:0; z-index:90; padding:5px; background:#f3f6fa; overflow:auto; }
+.standard-doc.entry-full :is(.document-head,.form-head-fields,.trade-bar) { display:none; }
+.erp-shell .table-core-frame .column-bulk-button::before { content:"✓"; border:0; color:#06703f; font:700 15px/1 sans-serif; background:none; transform:none; position:static; display:inline; }
+.erp-shell .table-core-frame .column-bulk-button::after { display:none; }
+.entry-table .uc-lookup > button { flex:none; width:22px; padding:0; color:#185398; }
+.entry-table .uc-lookup > input { min-width:0; width:100%; }
+@media(max-width:850px) { .list-command-line { flex-wrap:wrap; } }
+.erp-shell .opening-stock-table .table-core-frame tbody td { padding-block:0; height:var(--erp-table-row-entry); }
+.standard-doc:has(.cash-transfer-form) .entry-heading button { display:none; }
+.standard-doc.entry-full .master-record-section:has(.bom-fields,.bom-product-fields) { display:none; }

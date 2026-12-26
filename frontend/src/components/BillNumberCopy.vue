@@ -7,7 +7,7 @@
 import { ref, watch } from "vue";
 import AppButton from "./ui/AppButton.vue";
 
-const props = defineProps<{ billNo: string; compact?:boolean; label?:string }>();
+const props = withDefaults(defineProps<{ billNo: string; compact?:boolean; label?:string }>(), { compact: true });
 const hint = ref("");
 watch(hint, (value, _, cleanup) => {
   if (!value) return;

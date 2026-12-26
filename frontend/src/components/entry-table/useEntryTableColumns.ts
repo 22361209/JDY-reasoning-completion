@@ -46,8 +46,8 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
       { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
       { key: "scrapReason", title: "报废原因", width: 170, visible: true }
     ] as EntryColumn[] : []),
-    { key: "unitPrice", title: "单价", width: 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: Boolean(options.enableSalesPriceBulk) },
-    { key: "taxRate", title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
+    { key: "unitPrice", title: "单价", width: 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: true },
+    { key: "taxRate", bulkFillable: true, title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "amount", title: "金额", width: 106, visible: options.showPriceAmountColumns !== false, numeric: true },
     { key: "planDeliveryDate", title: "预计交期", width: 130, visible: Boolean(options.showPlanDeliveryDateColumn), bulkFillable: true },
     { key: "sourceOrderNo", title: "源单号", width: 142, visible: options.showSourceLineColumn },

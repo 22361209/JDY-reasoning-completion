@@ -151,6 +151,8 @@
     </template>
   </DocumentForm>
   <SourceSelectorDialog
+    :picker="sourceSelector"
+    :guard="{ partyId: document.form.partyCode || undefined }"
     :open="sourceSelectorOpen"
     test-prefix="purchase"
     title="选择采购申请"
@@ -193,7 +195,7 @@ import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { useSessionStore } from "../../../stores/session";
 import { computed, watchEffect, provide, ref, watch, onDeactivated } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
-import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
@@ -512,8 +514,8 @@ function allocatedSourceQty(source: SelectablePurchaseOrderLine) {
     if (sourceLineKey(line.sourceOrderNo, line.sourceLineNo) !== sourceKey) {
       return sum;
     }
-    return sum + normalizedQty(line.qty);
-  }, 0);
+    return addAllocation(sum,line.qty);
+  }, "0");
 }
 
 function sourceLineKey(billNo: unknown, lineNo: unknown) {

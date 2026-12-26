@@ -138,6 +138,8 @@
   <PackingReportDialog :open="!!packing" :notice-line-id="packing?.noticeLineId" :picking="packing?.picking ?? '0'"
     :recipients="recipients" :busy="sending" :failure="packingError" @close="closePacking" @confirm="sendPacking" />
   <SourceSelectorDialog
+    :picker="sourceSelector"
+    :guard="{ partyId: document.form.partyCode || undefined }"
     :open="sourceSelectorOpen"
     test-prefix="delivery-notice"
     title="选择销售订单"
@@ -179,7 +181,7 @@ import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
-import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { fetchSelectableSalesOrderLines, type SelectableSalesOrderLine } from "../../../services/salesOrderApi";
 import { useDeliveryNoticeDocument } from "./useDeliveryNoticeDocument";
 
@@ -425,8 +427,8 @@ function allocatedSourceQty(source: SelectableSalesOrderLine) {
     if (sourceLineKey(line.sourceOrderNo, line.sourceLineNo) !== sourceKey) {
       return sum;
     }
-    return sum + normalizedQty(line.qty);
-  }, 0);
+    return addAllocation(sum,line.qty);
+  }, "0");
 }
 
 function sourceLineKey(billNo: unknown, lineNo: unknown) {

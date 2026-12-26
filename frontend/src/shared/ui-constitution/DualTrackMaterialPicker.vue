@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import ProductCategorySidebar from '../../components/ProductCategorySidebar.vue'
 import PickerDialog from './PickerDialog.vue'
 import RecordPager from './RecordPager.vue'
 import { formatNumber } from './numberFormat'
@@ -10,6 +11,11 @@ const props = defineProps<{
   items: readonly Material[]
   categories: readonly Category[]
   modelValue?: string
+  testId?: string
+  selectorId?: string
+  message?: string
+  dialogOnly?: boolean
+  canStock?: boolean
   canCreate?: boolean
   disabled?: boolean
 }>()
@@ -17,19 +23,33 @@ const emit = defineEmits<{
   'update:modelValue': [string]
   choose: [rows: Material[]]
   focusQuantity: []
+  load: []
+  cancel: []
+  paste: [event:ClipboardEvent]
+  navigate: [event:KeyboardEvent]
   create: [accept: (item: Material) => void]
 }>()
 const id = useId()
 const input = ref<HTMLInputElement>(), panel = ref<HTMLElement>()
 const text = ref(props.modelValue ?? '')
 let request = 0
+let composing = false
 // Invalidate an outstanding create before notifying the host, even for an edit back to the same code.
 function setText(value: string) {
   request++
   text.value = value
 }
 watch(() => props.modelValue, value => setText(value ?? ''), { flush: 'sync' })
+function beginComposition() {
+  composing = true
+  request++
+}
+function endComposition(event: CompositionEvent) {
+  composing = false
+  onInput(event)
+}
 function onInput(event: Event) {
+  if (composing || (event as InputEvent).isComposing) { request++; return }
   setText((event.target as HTMLInputElement).value)
   emit('update:modelValue', text.value)
   open()
@@ -37,16 +57,16 @@ function onInput(event: Event) {
 const expanded = ref(false), active = ref(0)
 const fields = ['code', 'name', 'barcode', 'spec', 'mnemonic'] as const
 const headers = ['编码', '名称', '条码', '规格', '助记码']
-const suggestions = computed(() => props.items.filter(x => !x.disabled && matches(x, text.value)).slice(0, 8))
-const batch = ref(false), drawer = ref(false)
+const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && matches(x, text.value)).slice(0, 8))
+const batch = ref(!!props.dialogOnly), drawer = ref(false)
 const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<HTMLButtonElement>()
-const category = ref(''), query = ref('')
+const category = ref(''), query = ref(props.dialogOnly ? text.value : '')
 const descendants = ref(true), available = ref(true), inStock = ref(false), showDisabled = ref(false)
 const page = ref(1), pageSize = 20
 const ids = ref<string[]>([])
 const tree = computed(() => categoryTree(props.categories))
-const nodes = computed(() => tree.value.filter(node => !available.value || !node.disabled))
-const filtered = computed(() => filterMaterials(props.items, tree.value, {
+const nodes = computed(() => !batch.value ? [] : tree.value.filter(node => !available.value || !node.disabled))
+const filtered = computed(() => !batch.value ? [] : filterMaterials(props.items, tree.value, {
   category: category.value, descendants: descendants.value, query: query.value,
   inStock: inStock.value, showDisabled: showDisabled.value
 }))
@@ -54,6 +74,7 @@ const pages = computed(() => Math.ceil(filtered.value.length / pageSize))
 const visible = computed(() => filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const selection = computed(() => resolveMaterials(ids.value, props.items))
 const basket = computed(() => {
+  if (!ids.value.length) return []
   const live = new Map(props.items.map(x => [x.id, x]))
   return ids.value.map(id => ({ id, item: live.get(id) }))
 })
@@ -87,7 +108,7 @@ function close() {
   window.removeEventListener('resize', position)
 }
 function escapeLookup(event: KeyboardEvent) {
-  if (!expanded.value || event.isComposing) return
+  if (!expanded.value || event.isComposing || event.repeat) return
   event.stopPropagation()
   event.preventDefault()
   close()
@@ -99,10 +120,15 @@ function leave(e: FocusEvent) {
 function more() {
   close()
   input.value?.focus()
-  query.value = text.value
+  emit("load")
+  query.value = props.items.some(x=>x.code===text.value) ? "" : text.value
   category.value = ''
   page.value = 1
   batch.value = true
+}
+function cancel() {
+  dismiss()
+  if (props.dialogOnly) emit("cancel")
 }
 function dismiss() {
   batch.value = false
@@ -124,9 +150,15 @@ function pick(item: Material) {
 function keyboard(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229 || props.disabled) return
   if (!expanded.value && !['ArrowDown', 'ArrowUp', 'F7'].includes(e.key)) return
+  if (!expanded.value && e.key !== "F7") {
+    e.preventDefault()
+    e.stopPropagation()
+    open()
+    return
+  }
   const result = lookupKey(e.key, active.value, suggestions.value.length)
   if (result === undefined) {
-    if (e.key === 'Enter' && expanded.value) {
+    if (e.key === 'Enter' && expanded.value && text.value.trim()) {
       e.preventDefault()
       e.stopPropagation()
     }
@@ -138,8 +170,7 @@ function keyboard(e: KeyboardEvent) {
   else if (result === 'close') close()
   else if (result === 'choose') pick(suggestions.value[active.value])
   else {
-    if (!expanded.value) open()
-    else active.value = result
+    active.value = result
     nextTick(() => panel.value?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }))
   }
 }
@@ -165,6 +196,7 @@ function create() {
     request++
     if (!item.id.trim()) return
     if (!fromBatch) choose([item])
+    else if (props.dialogOnly) ids.value = [item.id]
     else if (!ids.value.includes(item.id)) ids.value = toggleMaterial(ids.value, item)
   })
 }
@@ -174,13 +206,14 @@ onBeforeUnmount(() => { request++; close() })
 </script>
 
 <template>
-  <div class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
-    <input ref="input" role="combobox" aria-label="商品编码或名称" aria-autocomplete="list"
+  <div v-if="!dialogOnly" class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
+    <input ref="input" :data-entry-selector="selectorId" :data-testid="testId" @focus="emit('load')" @paste="emit('paste',$event)"
+      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" aria-label="商品编码或名称" aria-autocomplete="list"
       :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
-      @keydown="keyboard" @click="open">
-    <button type="button" class="uc-link" aria-label="更多商品 F7" :disabled="disabled" @click="more">⋯</button>
+      @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">
+    <button type="button" class="uc-link" :data-testid="testId+'-open-selector'" aria-label="更多商品 F7" :disabled="disabled" @click="more">⋯</button>
     <div ref="panel" popover="manual" class="uc-suggest" @mousedown.prevent>
       <div :id="id" role="listbox" aria-label="商品候选" class="options">
         <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>
@@ -188,7 +221,7 @@ onBeforeUnmount(() => { request++; close() })
           role="option" :aria-selected="active === i" class="uc-row" @click="pick(item)">
           <span v-for="field in fields" :key="field" :title="item[field]">{{ item[field] }}</span>
         </div>
-        <p v-if="!suggestions.length" class="uc-empty">未找到商品</p>
+        <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到商品' }}</p>
       </div>
       <footer class="uc-footer">
         <button type="button" class="uc-link" :disabled="!canCreate" @click="create">⊕ 新增</button>
@@ -196,21 +229,17 @@ onBeforeUnmount(() => { request++; close() })
       </footer>
     </div>
   </div>
-  <PickerDialog v-if="batch" title="选择商品" @dismiss="dismiss" @keydown.capture="escapeDrawer">
+  <PickerDialog v-if="batch" title="选择商品" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
     <div class="uc-tools">
       <input v-model="query" type="search" autofocus aria-label="查找商品" placeholder="编码、名称、条码、规格、助记码">
-      <label><input v-model="inStock" type="checkbox">仅显示有货</label>
+      <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
       <label><input v-model="showDisabled" type="checkbox">显示禁用</label>
       <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
     </div>
+    <div v-if="message" role="status">{{ message }}</div>
     <div class="uc-split">
       <aside class="categories">
-        <nav aria-label="商品分类">
-          <button type="button" class="uc-link" :aria-pressed="!category" @click="category = ''">全部商品</button>
-          <button v-for="node in nodes" :key="node.id" class="uc-link" type="button"
-            :style="{ paddingLeft: 8 + node.ancestors.length * 14 + 'px' }"
-            :aria-pressed="category === node.id" @click="category = node.id">{{ node.name }}{{ node.disabled ? '（禁用）' : '' }}</button>
-        </nav>
+        <ProductCategorySidebar :nodes="nodes" :selected-category="category" @select="category=$event" />
         <label><input v-model="descendants" type="checkbox">包含下级</label>
         <label><input v-model="available" type="checkbox">仅显示可用类别</label>
         <button type="button" class="uc-btn" data-kind="create" :disabled="!canCreate" @click="create">+ 新增</button>
@@ -221,7 +250,7 @@ onBeforeUnmount(() => { request++; close() })
         </div>
         <div v-for="item in visible" :key="item.id" role="row" class="uc-row" :class="{ selected: ids.includes(item.id) }">
           <span role="cell"><input type="checkbox" :aria-label="item.code + ' ' + item.name" :disabled="item.disabled"
-            :checked="ids.includes(item.id)" @change="ids = toggleMaterial(ids, item)"></span>
+            :checked="ids.includes(item.id)" @change="ids = toggleMaterial(dialogOnly && !ids.includes(item.id) ? [] : ids, item)"></span>
           <span v-for="field in fields" :key="field" role="cell" :title="item[field]">
             {{ field === 'name' && item.disabled ? '禁用 · ' : '' }}{{ item[field] }}
           </span>
@@ -263,9 +292,8 @@ onBeforeUnmount(() => { request++; close() })
 .options { overflow: auto; scroll-padding-top: var(--uc-row); }
 .options [role=option] { cursor: pointer; }
 .categories { display: flex; flex-direction: column; gap: 6px; width: 164px; border-right: 1px solid var(--uc-border); padding: 8px; }
-.categories nav { overflow: auto; flex: 1; }
-.categories nav button { display: block; text-align: left; width: 100%; color: var(--uc-ink); }
-.categories nav button[aria-pressed=true] { background: var(--uc-selected); color: var(--uc-primary); }
+.categories label { display:flex; flex-direction:row; align-items:center; gap:5px; font-size:12px; }
+.categories label input { width:auto; height:auto; margin:0; }
 .products { --uc-min: 720px; --uc-columns: 36px 1fr 1.35fr 1fr 1fr 1fr 1fr; margin-right: 34px; }
 .drawer-trigger { position: absolute; right: 0; top: 25%; writing-mode: vertical-rl; padding: 10px 5px; }
 .drawer { position: absolute; inset: 0 0 0 auto; z-index: 2; box-shadow: -5px 0 20px #13274320; }

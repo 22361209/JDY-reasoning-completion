@@ -1,19 +1,19 @@
 <template>
   <section class="list-filter" :class="{ expanded }">
     <slot name="leading" />
-    <label>
-      关键字
+    <label class="keyword-pill">
       <AppInput
+        aria-label="搜索列表"
         :model-value="keyword"
         size="compact"
         :placeholder="`${keywordPlaceholder}，空格分隔多条件`"
         data-testid="list-keyword"
         @update:model-value="emit('update:keyword', $event)"
-        @keydown.enter="emit('query')"
+        @keydown.enter="!$event.isComposing && $event.keyCode!==229 && emit('query')"
       />
     </label>
     <div v-if="supportsQuickDateFilter" ref="quickDateButton" class="date-filter-control">
-      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用过滤条件</AppButton>
+      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用条件过滤 ▾</AppButton>
       <div v-if="quickDateMenuOpen" class="column-filter-popover" :style="quickDatePopoverStyle" data-testid="list-quick-date-menu">
         <div class="filter-operator-list">
           <button v-for="option in quickDateOptions" :key="option.key" type="button" @click="selectQuickDate(option.key)">
@@ -39,11 +39,13 @@
         </div>
       </div>
     </div>
-    <span v-if="activeDateRangeLabel" class="active-date-range" data-testid="list-active-date-range">{{ activeDateRangeLabel }}</span>
+    <button v-if="activeDateRangeLabel" type="button" class="applied-chip" data-testid="list-active-date-range" @click="clearDateRange">{{ activeDateRangeLabel }} ×</button>
+    <button v-if="appliedKeyword" type="button" class="applied-chip" @click="emit('update:keyword',''); emit('query')">{{ appliedKeyword }} ×</button>
+    <slot name="chips" />
     <slot name="expanded-fields" :expanded="expanded" />
     <div class="filter-actions">
-      <AppButton size="compact" variant="primary" class="primary-action" data-testid="list-query" @click="emit('query')">查询</AppButton>
-      <AppButton size="compact" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
+      <AppButton v-show="expanded" size="compact" variant="primary" class="primary-action" data-testid="list-query" @click="emit('query')">查询</AppButton>
+      <AppButton v-show="expanded" size="compact" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
       <AppButton v-if="hasExpandedFilters" size="compact" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
         {{ expanded ? "收起过滤" : "展开过滤" }}
       </AppButton>
@@ -62,6 +64,7 @@ type QuickDateRangeKey = "currentMonth" | "previousMonth" | "currentQuarter" | "
 
 const props = defineProps<{
   keyword: string;
+  appliedKeyword?: string;
   keywordPlaceholder: string;
   supportsQuickDateFilter: boolean;
   dateFrom: string;

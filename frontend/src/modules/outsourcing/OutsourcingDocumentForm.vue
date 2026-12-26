@@ -174,6 +174,7 @@
       </section>
 
       <SourceSelectorDialog
+    :picker="sourceSelector"
         :open="sourcePickerOpen"
         :test-prefix="testPrefix"
         title="选择源单"
@@ -220,7 +221,7 @@ import SourceSelectorDialog, { type SourceSelectorColumn } from "../../component
 import StandardDocument from "../../components/StandardDocument.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import { pushAvailability, quantityTotal } from "./outsourcingQuantities";
-import { useSourceSelectorLifecycle } from "../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../app/sourceSelectorLifecycle";
 import { fetchListRows } from "../../services/listApi";
 import {
   postJson, auditOutsourcingIssue,
@@ -264,6 +265,9 @@ interface ComponentDemandLine {
 }
 
 interface SourceOption {
+  version?: string;
+  sourceQty?: string;
+  currencyCode?: string;
   billNo: string;
   sourceBillNo?: string;
   sourceLineNo?: number;
@@ -423,6 +427,7 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ];
 const sourceSelector = useSourceSelectorLifecycle<SourceOption>({
+  contextKey: () => JSON.stringify([props.kind, form.billNo, form.supplierCode, form.sourceBillNo]),
   rowKey: (row) => sourceSelectorRowKey(row),
   fetchRows: async (query) => {
     if (!canSourceSelect.value) return { ok: false, message: "当前角色无权选择来源。", data: [] };
@@ -778,7 +783,8 @@ async function confirmSourcePicker() {
 }
 
 async function selectSource(source: SourceOption) {
-  if (!canSourceSelect.value) return;
+  const current = sourceSelector.captureContext();
+  if (!current() || !canSourceSelect.value) return;
   intent.value=undefined;
   const requestEpoch = ++accessEpoch;
   const revision = ++editRevision;
@@ -787,7 +793,7 @@ async function selectSource(source: SourceOption) {
   let componentSourceLines: EntryLine[] = [];
   if (props.kind === "issue") {
     const detail = await fetchOutsourcingWorkOrder(source.billNo);
-    if (!accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
+    if (!current() || !accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
       return;
     }
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
@@ -799,7 +805,7 @@ async function selectSource(source: SourceOption) {
       return;
     }
   }
-  if (!accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
+  if (!current() || !accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
     return;
   }
   invalidateLineTargets();
@@ -1129,6 +1135,9 @@ function lineFromComponentSource(sourceBillNo: string, raw: unknown): EntryLine 
 function sourceFromRow(raw: unknown): SourceOption {
   const row = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   return {
+    version: textValue(row.sourceVersion ?? row.version),
+    sourceQty: textValue(row.sourceQty ?? row.orderQty ?? row.qty),
+    currencyCode: textValue(row.currencyCode ?? row.currency) || undefined,
     billNo: textValue(row.billNo),
     sourceBillNo: textValue(row.sourceBillNo),
     sourceLineNo: numberValue(row.sourceLineNo) || undefined,
@@ -1171,8 +1180,8 @@ function allocatedSourceQty(source: SourceOption) {
     if (lineKey !== sourceKey) {
       return sum;
     }
-    return sum + numberValue(line.qty);
-  }, 0);
+    return addAllocation(sum,line.qty);
+  }, "0");
 }
 
 function textValue(value: unknown) {

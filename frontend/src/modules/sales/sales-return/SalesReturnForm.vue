@@ -93,6 +93,8 @@
   </DocumentForm>
 
   <SourceSelectorDialog
+    :picker="sourceSelector"
+    :guard="{ partyId: document.form.partyCode || undefined, currency: document.form.lines.length ? document.form.currency : undefined }"
     :open="sourceSelectorOpen"
     test-prefix="sales-return"
     title="选择销售出库单"
@@ -128,7 +130,7 @@ import { currencies } from "../../../services/partnerMaterialPriceApi";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { computed, ref } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
-import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
@@ -350,8 +352,8 @@ function selectableLineToFormLine(line: SelectableSalesOutLine): OrderLineForm {
 function allocatedSourceQty(source: SelectableSalesOutLine) {
   const key = sourceSelectorLineKey(source);
   return document.form.lines.reduce((sum, line) => (
-    sourceLineKey(line.sourceOrderNo, line.sourceLineNo) === key ? sum + normalizedQty(line.qty) : sum
-  ), 0);
+    sourceLineKey(line.sourceOrderNo, line.sourceLineNo) === key ? addAllocation(sum,line.qty) : sum
+  ), "0");
 }
 
 function removeSourceLine(lineIndex: number) {

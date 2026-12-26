@@ -1,5 +1,10 @@
 <template>
-  <SourceSelectorDialog
+  <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
+  <DualTrackMaterialPicker v-if="open && type==='product'" :key="catalog.scope.value" dialog-only
+    :items="catalog.items.value" :categories="catalog.categories.value" :model-value="keyword"
+    :message="catalog.message.value" :can-stock="catalog.canStock.value" :can-create="canCreate"
+    @create="accept=$event" @choose="pickProducts" @cancel="emit('close')" />
+  <SourceSelectorDialog v-else-if="type!=='product'"
     :open="open"
     test-prefix="master-selector"
     :layout-key="type"
@@ -30,15 +35,6 @@
     @close="emit('close')"
   >
     <template #sidebar>
-      <ProductCategorySidebar
-        v-if="type === 'product'"
-        :categories="categories"
-        :selected-category="selectedCategory"
-        :loading="loadingCategories"
-        :message="categoryMessage"
-        @select="changeCategory"
-      />
-      <template v-else>
         <button
           type="button"
           class="product-category-sidebar__item active"
@@ -48,20 +44,21 @@
         </button>
         <span>启用资料</span>
         <span>最近使用</span>
-      </template>
     </template>
   </SourceSelectorDialog>
 </template>
 
 <script setup lang="ts">
+import DualTrackMaterialPicker from "../shared/ui-constitution/DualTrackMaterialPicker.vue";
+import { useMaterialCatalog } from "./useMaterialCatalog";
+import MaterialCreate from "./MaterialCreate.vue";
+import type { Material } from "../shared/ui-constitution/materialPickerModel";
 import { matchesColumnFilter } from "./table/useColumnFilters";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MasterOption } from "./EntryTable.vue";
-import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn, type SourceSelectorQueryChange } from "./SourceSelectorDialog.vue";
-import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import { masterSelectorDefinition } from "../modules/master-data/registry";
-import { buildApprovedEnabledFilters, buildProductCandidateFilters, fetchMasterCandidates, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
+import { buildApprovedEnabledFilters, fetchMasterCandidates, type ProductSelection } from "../services/masterCandidateApi";
 
 type SelectorRow = MasterOption;
 
@@ -87,15 +84,8 @@ const pageSize = ref(100);
 const loading = ref(false);
 const message = ref("");
 const draftKeyword = ref(props.keyword);
-const selectedCategory = ref("");
 const selectedCode = ref("");
 const columnFilters = ref<Record<string, { operator: string; value: string }>>({});
-const {
-  categories,
-  loadingCategories,
-  categoryMessage,
-  loadCategories: loadProductCategories
-} = useProductCategoryFacet();
 let requestSeq = 0;
 
 const selectorDefinition = computed(() => masterSelectorDefinition(props.type));
@@ -120,6 +110,14 @@ const selectorColumns = computed<SourceSelectorColumn[]>(() => [
     }))
 ]);
 const selectedRows = computed(() => selectedCode.value ? { [selectedCode.value]: true } : {});
+
+const catalog=useMaterialCatalog(()=>props.productSelection,()=>[props.open,props.type]);
+const {accept,canCreate,created}=catalog;
+watch(catalog.scope,()=>{ if (props.open && props.type==="product") void catalog.load(); },{immediate:true});
+function pickProducts(selected:Material[]) {
+  const [item]=catalog.resolve(selected);
+  if (item && props.open && props.type==="product") emit("select",item);
+}
 
 function selectorRowKey(row: unknown) {
   return String((row as SelectorRow).code ?? "");
@@ -148,13 +146,6 @@ function changePageSize(nextPageSize: number) {
   void loadRows();
 }
 
-function changeCategory(category: string) {
-  selectedCategory.value = category;
-  selectedCode.value = "";
-  page.value = 1;
-  void loadRows();
-}
-
 function selectRow(row: unknown) {
   if (loading.value) return;
   const option = row as SelectorRow;
@@ -172,14 +163,8 @@ function confirmSelected() {
   emit("close");
 }
 
-async function loadCategories() {
-  if (props.type !== "product") {
-    return;
-  }
-  await loadProductCategories();
-}
-
 async function loadRows() {
+  if (props.type==="product") return;
   if (!props.open || !props.type) {
     return;
   }
@@ -213,11 +198,7 @@ async function loadRows() {
   message.value = "";
   const filters = { ...columnFilters.value };
   // A user filter may narrow mandatory eligibility, but cannot remove it.
-  const required = props.type === "product"
-    ? buildProductCandidateFilters(props.productSelection ?? "all") : buildApprovedEnabledFilters();
-  if (props.type === "product" && selectedCategory.value) {
-    required.category = { operator: "等于", value: selectedCategory.value };
-  }
+  const required = buildApprovedEnabledFilters();
   if (Object.entries(required).some(([key, condition]) =>
     filters[key] && !matchesColumnFilter(condition.value, filters[key]))) {
     loading.value = false;
@@ -232,9 +213,7 @@ async function loadRows() {
     pageSize: pageSize.value,
     columnFilters: Object.keys(filters).length ? filters : undefined
   };
-  const result = props.type === "product"
-    ? await fetchProductCandidates(query, props.productSelection ?? "all")
-    : await fetchMasterCandidates(listKey.value, query);
+  const result = await fetchMasterCandidates(listKey.value, query);
   if (seq !== requestSeq) {
     return;
   }
@@ -276,11 +255,11 @@ watch(() => props.open, (open) => {
   total.value = 0;
   message.value = "";
   selectedCode.value = "";
-  selectedCategory.value = "";
+
   columnFilters.value = {};
   draftKeyword.value = props.keyword;
   page.value = 1;
-  void loadCategories();
+
   void loadRows();
 });
 
@@ -289,10 +268,10 @@ watch(() => props.type, () => {
     rows.value = [];
     total.value = 0;
     selectedCode.value = "";
-    selectedCategory.value = "";
+
     columnFilters.value = {};
     page.value = 1;
-    void loadCategories();
+
     void loadRows();
   }
 });
@@ -304,13 +283,5 @@ watch(() => props.options, () => {
   }
 }, { deep: true });
 
-watch(() => props.productSelection, () => {
-  if (props.open && props.type === "product") {
-    rows.value = [];
-    selectedCode.value = "";
-    page.value = 1;
-    void loadRows();
-  }
-});
 onBeforeUnmount(() => { requestSeq += 1; });
 </script>

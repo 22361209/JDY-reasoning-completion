@@ -138,6 +138,7 @@
     </form>
   </dialog>
   <SourceSelectorDialog
+    :picker="sourceSelector"
     :open="sourceSelectorOpen"
     test-prefix="product-in"
     title="选择可完工生产任务"

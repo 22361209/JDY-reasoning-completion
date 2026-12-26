@@ -161,6 +161,7 @@
     </template>
   </DocumentForm>
   <SourceSelectorDialog
+    :picker="sourceSelector"
     :open="sourceSelectorOpen"
     test-prefix="material-issue"
     title="选择生产任务单"

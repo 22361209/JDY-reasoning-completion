@@ -409,3 +409,104 @@ test('changing opening product clears stale metadata immediately and rejects lat
   await switched
   assert.equal(row.unit, '')
 })
+
+import { projectBills } from '../../frontend/src/components/list/recordProjection.ts'
+import { projectSourceRow } from '../../frontend/src/shared/ui-constitution/sourceProjection.ts'
+
+test('whole-scope bill projection replays filters in server order and counts split bills once', async () => {
+  const first = { total: '5', page: 2, pageSize: 2, rows: [{billNo:'B'}, {billNo:'C'}], snapshotToken:'v1' }
+  const query = { page:2, keyword:'abc', view:'detail', columnFilters:{owner:{operator:'等于',value:'a'}} }
+  const calls=[]
+  const numbers=await projectBills(first,query,async req=>{
+    calls.push(req)
+    return {ok:true,data:{...first,total:5,page:req.page,rows:req.page===1?[{billNo:'A'},{billNo:'B'}]:[{billNo:'D'}]}}
+  },()=>true)
+  assert.deepEqual(numbers,['A','B','C','D'])
+  assert.deepEqual(calls,[1,3].map(page=>({...query,page,pageSize:2,snapshotToken:'v1'})))
+  assert.equal(await projectBills(first,query,()=>assert.fail('stale request'),()=>false),undefined)
+  for (const drift of [{snapshotToken:'v2'},{total:3},{rows:[]},{rows:[{},{}]}]) {
+    assert.equal(await projectBills(first,query,async()=>({ok:true,data:{...first,page:1,...drift}}),()=>true),undefined)
+  }
+})
+
+test('source bridge rejects changed version, changed currencyCode, stale quantity and ambiguous lines', () => {
+  const raw={billNo:'SO',customerCode:'C',productCode:'P',sourceVersion:4,currencyCode:'EUR',
+    sourceQty:'1234567890123456789.0001',remainingQty:'1234567890123456789'}
+  const project=changes=>projectSourceRow({...raw,...changes},'order','1')
+  const line=project({})
+  assert.equal(line.pushed,'0.0001')
+  assert.equal(line.currency,'EUR')
+  for (const field of ['customerCode','currencyCode']) {
+    const incomplete=projectSourceRow({...raw,[field]:undefined},'sales-order','1')
+    assert.ok(toggleSource([],incomplete).error)
+  }
+  assert.equal(validateBasket([line],[line]),'')
+  for (const patch of [{sourceVersion:5},{currencyCode:'USD'},{remainingQty:'0'},{customerCode:'other'}])
+    assert.ok(validateBasket([line],[project(patch)]))
+  assert.ok(validateBasket([line],[line,line]))
+  assert.ok(validateBasket([line],[]))
+  assert.equal(projectSourceRow({billNo:'T',completableQty:'1.2345'},'task','1','completableQty').remaining,'1.2345')
+})
+
+test('remote revalidation merges selected bills, rejects late account replies and subtracts exact allocation', async () => {
+  const src=sourceText('app/sourceSelectorLifecycle.ts')
+  let valid=true
+  const calls=[]
+  const options={quantityField:'remainingQty',allocatedQty:()=> '0.0001',async fetchRows({keyword}) {
+    calls.push(keyword)
+    return {ok:true,data:[{billNo:'unrelated'},{billNo:keyword,remainingQty:'9007199254740993.0002'}]}
+  }}
+  const methods=src.slice(src.indexOf('  async function refreshSelected'),src.indexOf('  function close()'))+
+    src.slice(src.indexOf('  function adjustRowAvailability'),src.indexOf('  return {\n    open,'))+
+    src.slice(src.indexOf('export function addAllocation')).replaceAll('export ','')
+  const api=runInNewContext(stripTypeScriptTypes(methods+'\n;({refreshSelected,addAllocation})'),
+    {options,isPositive,sumDecimals,captureContext:()=>()=>valid})
+  const result=await api.refreshSelected(['SO1','SO2','SO1'])
+  assert.deepEqual(calls,['SO1','SO2'])
+  assert.deepEqual(Array.from(result,x=>x.billNo),['SO1','SO2'])
+  assert.equal(result[1].remainingQty,'9007199254740993.0001')
+  assert.equal(api.addAllocation('0.1','0.2'),'0.3')
+  const late=api.refreshSelected(['SO1','SO2'])
+  valid=false
+  assert.equal(await late,undefined)
+  assert.deepEqual(calls,['SO1','SO2','SO1'])
+})
+
+test('shared shells cover 22 live form hosts and preserve the historical purchase plan boundary', () => {
+  const files=readdirSync(frontendRoot,{recursive:true}).filter(f=>f.startsWith('modules/')&&f.endsWith('Form.vue'))
+  const forms=files.filter(f=>/<(StandardDocument|DocumentForm)\b/.test(sourceText(f)))
+  assert.equal(forms.length,22)
+  assert.match(sourceText('components/DocumentForm.vue'),/<StandardDocument/)
+  assert.match(sourceText('components/StandardDocument.vue'),/<StandardDocPage/)
+  assert.match(sourceText('components/StandardDocPage.vue'),/props.dirty && !window.confirm/)
+  assert.match(sourceText('components/DataListPage.vue'),/<StandardListPage/)
+  const plan=sourceText('modules/purchase/purchase-plan/PurchasePlanForm.vue')
+  assert.match(plan,/历史只读/)
+  assert.doesNotMatch(plan,/saveDraft|pushDown|@save|@create/)
+  const hosts=forms.filter(f=>sourceText(f).includes('<SourceSelectorDialog'))
+  assert.equal(hosts.length,12)
+  for (const f of hosts) assert.match(sourceText(f),/:picker="sourceSelector"/,f)
+  assert.match(sourceText('modules/production/production-plan/ProductionPlanForm.vue'),/validateBasket\(\[line\]/)
+})
+
+test('material lookup preserves focus, paste, purpose filters and independent creation permission', () => {
+  const entry=sourceText('components/EntryTable.vue')
+  for (const marker of ['<DualTrackMaterialPicker','@focus-quantity','@paste="handleEntryPaste','grid.rowVisible(line, index)','applyBulkTax','applyManualPrice','props.sourceFixedQuantities','emit("insertLineAfter"'])
+    assert.ok(entry.includes(marker),marker)
+  const catalog=sourceText('components/useMaterialCatalog.ts')
+  assert.match(catalog,/fetchProductCandidates\(.+purpose,signal/)
+  assert.match(catalog,/session.hasPermission\("master.data.manage"\)/)
+  assert.match(catalog,/session.hasPermission\("inventory.stock.view"\)/)
+  assert.match(sourceText('components/MaterialCreate.vue'),/session.hasPermission\("master.data.manage"\)/)
+  assert.match(sourceText('components/MasterSelectorDialog.vue'),/type==='product'.*dialog-only/)
+  assert.match(sourceText('shared/ui-constitution/DualTrackMaterialPicker.vue'),/e.isComposing \|\| e.keyCode === 229/)
+})
+
+test('sales lean dispatch keeps confirmed customer, unsaved void protection, packing attempts and exact fork', () => {
+  const doc=sourceText('modules/documents/useDocumentModule.ts')
+  assert.match(doc,/syncNoticeCustomer\(form.confirmedCustomerCode\)/)
+  assert.match(doc,/config.saveType !== "salesOut" \|\| !hasUnsavedChanges.value/)
+  assert.match(sourceText('modules/sales/delivery-notice/DeliveryNoticeForm.vue'),/packingRequests\(clientUuid, document.packingAttempts\)/)
+  assert.match(sourceText('modules/sales/lean3doc-core/ShortShipForkDialog.vue'),/shortShipView\(/)
+  assert.match(sourceText('modules/sales/lean3doc-core/lean3docModel.ts'),/shipped > 0n && remaining >= 0n/)
+})

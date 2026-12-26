@@ -4,12 +4,15 @@
     :columns="definition.columns" @order="row => emit('openDocument',{type:'purchaseOrder',row})"
     @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
     @receive="(row,notify) => emit('pushDownPurchaseIn',row,notify)" />
-  <div v-else-if="listKey !== 'purchase-order-tracking'" class="data-list-page" :data-testid="`list-page-${listKey}`">
+  <StandardListPage v-else-if="listKey !== 'purchase-order-tracking'" :title="definition.title"
+    :detail="isDetailView" :switchable="supportsDetailView && !activePendingTodo" :busy="documentBatchBusy || loading"
+    :page="query.page" :pages="Math.ceil(total / query.pageSize)" :left-tree="isMasterList"
+    @switch-view="toggleDetailView" @page="goPage" :data-testid="`list-page-${listKey}`">
+    <template #before>
     <ReviewDrawer v-if="reviewNo && canPreview" :key="listContext" :owner="listOwner" :type="documentListType"
       :account="session.accountSetId.value" :no="reviewNo" :can-audit="hasListDocumentAction('audit')"
       :busy="documentBatchBusy" @busy="documentBatchBusy=$event" :numbers="reviewNumbers" :drafts="draftNumbers"
       @select="reviewNo=$event" />
-    <h2 class="semantic-title">{{ definition.title }}</h2>
     <p v-if="activeStockAlertProduct && canReadCurrentList && !masterContextSwitching" class="form-message" data-testid="stock-alert-product-context">
       当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
     </p>
@@ -18,6 +21,8 @@
       {{ activePendingTodo.label }}：仅已审核、未关闭、未冻结且有有效剩余的单据；按整单计数。重置保留此待办范围，查看全部请从功能导航打开列表。
     </p>
 
+    </template>
+    <template #filters>
     <ListQueryBar
       :inert="documentBatchBusy"
       v-model:keyword="query.keyword"
@@ -26,7 +31,8 @@
       :date-from="query.dateFrom"
       :date-to="query.dateTo"
       :expanded="filtersExpanded"
-      :has-expanded-filters="isOperationLogList"
+      :has-expanded-filters="true"
+      :applied-keyword="appliedKeyword"
       @update-date-range="applyQueryBarDateRange"
       @query="submitQuery"
       @reset="resetQuery()"
@@ -124,7 +130,12 @@
           </div>
         </div>
       </template>
+      <template #chips>
+        <button v-for="(filter, field) in columnFilters" :key="field" class="applied-chip" type="button"
+          @click="removeColumnFilters([String(field)])">{{ columns.find(c => c.field === field)?.title || '筛选' }} · {{ filter.value }} ×</button>
+      </template>
     </ListQueryBar>
+    </template>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
       <span class="selected-count" role="status">
@@ -146,9 +157,6 @@
         <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
       </div>
       <div class="list-toolbar-utilities">
-        <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
-          {{ isDetailView ? "整单视图" : "明细视图" }}
-        </button>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
     </div>
@@ -386,7 +394,7 @@
         <footer class="list-pagination">
           <span v-if="loading" data-testid="list-total-loading">正在加载列表…</span>
           <span v-else-if="pageFilterLabels" data-testid="list-result-count">服务端共 {{ total }} 条，本页显示 {{ displayedRows.length }} / {{ rows.length }} 条</span>
-          <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
+          <span v-else data-testid="list-result-count">共 {{ total }} 条<template v-if="supportsDetailView && projectedBills">（{{ projectedBills.length }} 张）</template>，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
             已知净采购含税金额 {{ displayField('amount', purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—') }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
@@ -528,7 +536,7 @@
       :context-key="masterListContext()"
       @close="closeKitDemandSources"
     />
-  </div>
+  </StandardListPage>
 </template>
 
 <script setup lang="ts">
@@ -594,6 +602,8 @@ import {
 import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
+import StandardListPage from "./StandardListPage.vue";
+import { projectBills } from "./list/recordProjection";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import ProductPresetSidebar from "./ProductPresetSidebar.vue";
@@ -812,6 +822,11 @@ const columns = ref<ListColumn[]>([]);
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");
 const isDetailView = ref(false);
+const appliedKeyword = ref("");
+const projectedBills = ref<string[]>();
+const setSequence = injectCo<(type:string, bills:string[])=>void>("setRecordSequence");
+let projectionRequest: AbortController | undefined;
+onBeforeUnmount(() => projectionRequest?.abort());
 const listFilters = computed(() => {
   const request = snapshotColumnFilters();
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
@@ -1740,6 +1755,8 @@ async function reload() {
   }
   const context = masterListContext();
   const serial = ++reloadSerial;
+  projectionRequest?.abort();
+  projectedBills.value = undefined;
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
@@ -1786,6 +1803,14 @@ async function reload() {
     if (restore) void nextTick(restore);
     if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
+    appliedKeyword.value = request.keyword;
+    if (isOpenableListRecord.value && !pageFilterLabels.value) {
+      const controller = projectionRequest = new AbortController();
+      const current = () => !controller.signal.aborted && !listUnmounted && serial === reloadSerial
+        && context === masterListContext() && listKey === props.listKey && canReadCurrentList.value;
+      void projectBills(response.data, request, next => fetchListRows(listKey, next, {signal:controller.signal}), current, listKey === "bom-list")
+        .then(numbers => { if (current()) projectedBills.value = numbers; });
+    }
     listState.value = response.data.rows.length ? "ready" : "empty";
   } else if (silent && !response.forbidden) {
     exportMessage.value = response.message;
@@ -2781,10 +2806,12 @@ function pushDownPurchaseIn() {
 function openDocument(row: Record<string, unknown>) {
   if (!canReadCurrentList.value) return;
   if (openableDocumentType.value) {
+    setSequence?.(openableDocumentType.value, projectedBills.value ?? []);
     emit("openDocument", { type: openableDocumentType.value, row });
     return;
   }
   if (canOpenListRecord(props.listKey)) {
+    setSequence?.(props.listKey, projectedBills.value ?? []);
     emit("createListRecord", { listKey: props.listKey, row });
   }
 }
@@ -2798,6 +2825,7 @@ function openMasterRecord(row: Record<string, unknown>) {
   if (!canReadCurrentList.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isBomList.value) {
+    setSequence?.(props.listKey, projectedBills.value ?? []);
     emit("createListRecord", { listKey: props.listKey, row });
     return;
   }

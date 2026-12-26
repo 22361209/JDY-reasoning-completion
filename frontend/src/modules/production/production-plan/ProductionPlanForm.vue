@@ -93,19 +93,11 @@
     </div>
   </StandardDocument>
 
-  <dialog v-if="sourceIndex!==null && canSales && canEdit" ref="sourceDialog" class="sources" aria-label="选择销售订单行" @cancel.prevent="closeSources">
-    <h3>选择销售订单行</h3>
-    <form @submit.prevent="searchSources(1)">
-      <input :disabled="picking" v-model="sourceKeyword" @input="resetSearch" placeholder="订单号或物料" /><button :disabled="picking">查询</button>
-      <button type="button" @click="closeSources">关闭</button>
-    </form>
-    <p v-if="sourceNotice">{{ sourceNotice }}</p>
-    <button v-for="row in sourceRows" :key="row.sourceSalesOrderLineId" class="source-row" :disabled="picking" type="button" @click="pickSource(row)">
-      {{ row.sourceSalesOrderNo }} 第{{ row.lineNo }}行　{{ row.productCode }} {{ row.productName }}　规格 {{ row.spec || "—" }}　可分配 {{ row.allocatableQty }} {{ row.unit }}　{{ row.needDate }}
-    </button>
-    <button :disabled="picking || sourcePage<=1" @click="searchSources(sourcePage-1)">上一页</button>
-    <button :disabled="picking || !hasNext" @click="searchSources(sourcePage+1)">下一页</button>
-  </dialog>
+  <UnifiedSourcePickerModal v-if="sourceIndex!==null && canSales && canEdit" single test-prefix="production-plan"
+    :types="[{key:'sales',label:'销售订单'}]" :rows="sourceRows.map(planSource)" :message="sourceNotice"
+    :loading="picking || sourceLoading" :remote-pages="{page:sourcePage,hasNext}"
+    @page="searchSources" @search="sourceKeyword=$event; resetSearch(); searchSources(1)"
+    @confirm="verifyPlanSource" @close="closeSources" />
   <MasterSelectorDialog
     :open="productSelectorOpen"
     type="product"
@@ -215,7 +207,33 @@ const hasValidLine = computed(() => requestedLines.value.length > 0
 const planId=ref("");
 const legacySales=ref(false);
 const canSales=computed(()=>canRead.value && session.hasPermission("sales.order.read"));
-const sourceDialog=ref<HTMLDialogElement>();
+import UnifiedSourcePickerModal from "../../../shared/ui-constitution/UnifiedSourcePickerModal.vue";
+import { projectSourceRow } from "../../../shared/ui-constitution/sourceProjection";
+import { validateBasket, type SourceLine } from "../../../shared/ui-constitution/sourcePickerModel";
+const sourceLoading = ref(false);
+function planSource(row:SalesLine) {
+  return projectSourceRow(row,"sales",row.sourceSalesOrderLineId,"allocatableQty");
+}
+async function verifyPlanSource([line]: SourceLine[]) {
+  if (!line || picking.value || sourceLoading.value) return;
+  const epoch=++sourceEpoch;
+  sourceLoading.value=true;
+  try {
+    for (let page=1; ; page++) {
+      const response=await fetchPlanSalesSources(page,line.billNo);
+      if (epoch!==sourceEpoch || !canSales.value || !canEdit.value) return;
+      const rows=(response.data?.rows as SalesLine[]) || [];
+      if (!response.ok) { sourceNotice.value=response.message; return; }
+      const match=rows.find(row => row.sourceSalesOrderLineId===line.lineId);
+      if (match) {
+        sourceNotice.value=validateBasket([line],rows.map(planSource));
+        if (!sourceNotice.value) { sourceLoading.value=false; await pickSource(match); }
+        return;
+      }
+      if (!response.data?.hasNext || !rows.length) { sourceNotice.value="来源已变化，请重新查询"; return; }
+    }
+  } finally { if (epoch===sourceEpoch) sourceLoading.value=false; }
+}
 const picking=ref(false);
 const sourceLocalId=ref<string|null>(null);
 const sourceIndex=computed(()=>{
@@ -278,7 +296,7 @@ onBeforeUnmount(() => { closeSources(); active.value = false; accessEpoch += 1; 
 
 function closeSources() {
   sourceEpoch++;
-  sourceDialog.value?.close();
+  sourceLoading.value=false;
   picking.value=false;
   sourceLocalId.value=null;
   sourceRows.value=[];
@@ -308,7 +326,6 @@ function openSources(index:number) {
   if (!canSales.value || !canEdit.value || form.sourceType!=="SALES") return;
   sourceLocalId.value=entryLines.value[index]?.localId ?? null;
   if (sourceIndex.value===null) return;
-  void nextTick(()=>sourceDialog.value?.showModal());
   void searchSources(1);
 }
 function resetSearch() {
@@ -321,9 +338,11 @@ function resetSearch() {
 async function searchSources(page:number) {
   if (picking.value || sourceIndex.value===null) return;
   const epoch=++sourceEpoch;
+  sourceLoading.value=true;
   sourceNotice.value="查询中…";
   const response=await fetchPlanSalesSources(page,sourceKeyword.value);
   if (epoch!==sourceEpoch || !canSales.value || !canEdit.value) return;
+  sourceLoading.value=false;
   if (!response.ok) { sourceNotice.value=response.message; return; }
   sourcePage.value=page;
   hasNext.value=Boolean(response.data?.hasNext);
@@ -939,7 +958,6 @@ async function fromSalesOrder(billNo: string, lineId: string, backlog: string) {
   if (sourceIndex.value === null) return;
   markDirty();
   await nextTick();
-  sourceDialog.value?.showModal();
   await searchSources(1);
   while (sourceIndex.value !== null && canSales.value && canEdit.value && sourceKeyword.value === billNo) {
     const row = sourceRows.value.find(item => item.sourceSalesOrderLineId === lineId);

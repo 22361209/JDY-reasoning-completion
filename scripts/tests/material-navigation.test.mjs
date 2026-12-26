@@ -58,7 +58,8 @@ test("only the material list can collapse, and only maintainers get management c
   assert.match(list, /<ProductPresetSidebar\s+v-if="isProductMasterList"/);
   const selector = read("components/MasterSelectorDialog.vue");
   assert.doesNotMatch(selector, /管理类别|名称字典|openDictionary|ProductPresetSidebar|useProductNameFacet/);
-  const sidebar = selector.match(/<ProductCategorySidebar[^>]*\/>/);
+  assert.match(selector, /<DualTrackMaterialPicker/);
+  const sidebar = read("shared/ui-constitution/DualTrackMaterialPicker.vue").match(/<ProductCategorySidebar[^>]*\/>/);
   assert.ok(sidebar);
   assert.doesNotMatch(sidebar[0], /:controls=|@manage=|@toggle=/);
 });

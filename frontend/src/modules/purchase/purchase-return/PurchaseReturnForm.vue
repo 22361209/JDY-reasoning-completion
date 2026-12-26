@@ -117,6 +117,8 @@
     </template>
   </DocumentForm>
   <SourceSelectorDialog
+    :picker="sourceSelector"
+    :guard="{ partyId: document.form.partyCode || undefined }"
     :open="sourceSelectorOpen"
     test-prefix="purchase-return"
     title="选择采购入库单"
@@ -171,7 +173,7 @@ import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import type { OrderLineForm } from "../../../app/documentModel";
-import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
+import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { fetchSelectablePurchaseInLines, type SelectablePurchaseInLine } from "../../../services/purchaseInApi";
 import { usePurchaseReturnDocument } from "./usePurchaseReturnDocument";
 import PurchaseReturnReplenishmentDialog from "./PurchaseReturnReplenishmentDialog.vue";
@@ -419,8 +421,8 @@ function allocatedSourceQty(source: SelectablePurchaseInLine) {
     if (sourceLineKey(line.sourceOrderNo, line.sourceLineNo) !== sourceKey) {
       return sum;
     }
-    return sum + normalizedQty(line.qty);
-  }, 0);
+    return addAllocation(sum,line.qty);
+  }, "0");
 }
 
 function sourceLineKey(billNo: unknown, lineNo: unknown) {

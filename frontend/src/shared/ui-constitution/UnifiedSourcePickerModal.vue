@@ -5,39 +5,65 @@ import RecordPager from './RecordPager.vue'
 import { formatNumber } from './numberFormat'
 import { sourceKey, sourcePool, summarize, toggleSource, validateBasket, type SourceLine, type Guard } from './sourcePickerModel'
 
-// Mount once per picker session. rows is the complete authorized projection, before local paging.
+// Mount once per picker session. A remote host validates snapshots by selected keys, not by the visible page.
 const props = defineProps<{
   types: readonly { key: string; label: string }[]
   rows: readonly SourceLine[]
   guard?: Guard
+  keyword?: string
+  single?: boolean
+  loading?: boolean
+  description?: string
+  message?: string
+  testPrefix?: string
+  remotePages?: { page:number; hasNext:boolean }
 }>()
-const emit = defineEmits<{ close: []; confirm: [rows: SourceLine[]] }>()
+const emit = defineEmits<{ close: []; edit: []; search: [keyword:string]; page: [page:number]; confirm: [rows: SourceLine[]] }>()
 const type = ref(props.types[0]?.key ?? '')
-const text = ref(''), query = ref(''), onlyRemaining = ref(true)
+const text = ref(props.keyword ?? ''), query = ref(''), onlyRemaining = ref(true)
 const page = ref(1), pageSize = 20
 const selected = ref<SourceLine[]>([])
 const notice = ref('')
 const pool = computed(() => props.rows.filter(row => props.types.some(t => t.key === row.type)))
 const filtered = computed(() => sourcePool(pool.value, type.value, query.value, onlyRemaining.value))
 const pages = computed(() => Math.ceil(filtered.value.length / pageSize))
-const visible = computed(() => filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+const visible = computed(() => props.remotePages ? filtered.value : filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const keys = computed(() => new Set(selected.value.map(sourceKey)))
 const totals = computed(() => summarize(selected.value))
-const stale = computed(() => validateBasket(selected.value, pool.value, props.guard))
+const stale = computed(() => validateBasket(selected.value, props.testPrefix ? selected.value : pool.value, props.guard))
+watch(selected,()=>emit('edit'),{flush:'sync'})
 watch([type, onlyRemaining], () => { page.value = 1; notice.value = '' })
 watch(pages, n => { page.value = Math.min(page.value, n || 1) })
 watch(() => props.types.map(t => t.key), types => {
   if (!types.includes(type.value)) type.value = types[0] ?? ''
 })
 function search() {
-  query.value = text.value
+  if (props.loading) return
+  if (props.testPrefix) emit('search',text.value.trim())
+  else query.value = text.value
   page.value = 1
   notice.value = ''
 }
 function toggle(row: SourceLine) {
-  const result = toggleSource(selected.value, row, props.guard)
+  if (props.loading) return
+  const replace = props.single && !keys.value.has(sourceKey(row))
+  const result = toggleSource(replace ? [] : selected.value, row, props.guard)
+  if (result.error) { notice.value = result.error; return }
   selected.value = result.rows
   notice.value = result.error
+}
+function togglePage(checked: boolean) {
+  if (props.loading || props.single) return
+  let next = selected.value
+  let reason = ''
+  for (const row of visible.value) {
+    if (checked === keys.value.has(sourceKey(row))) continue
+    const result = toggleSource(next, row, props.guard)
+    if (result.error) reason = result.error
+    else next = result.rows
+  }
+  selected.value = next
+  notice.value = reason
 }
 function select(event: Event, row: SourceLine) {
   toggle(row)
@@ -46,6 +72,7 @@ function select(event: Event, row: SourceLine) {
 }
 function confirm() {
   if (!stale.value && selected.value.length) {
+    if (props.testPrefix) { emit('confirm', [...selected.value]); return }
     const live = new Map(pool.value.map(row => [sourceKey(row), row]))
     emit('confirm', selected.value.map(row => ({ ...live.get(sourceKey(row))! })))
   }
@@ -53,7 +80,7 @@ function confirm() {
 </script>
 
 <template>
-  <PickerDialog title="选源单" @dismiss="emit('close')">
+  <PickerDialog title="选源单" :data-testid="testPrefix+'-source-selector-dialog'" @dismiss="emit('close')">
     <template #tabs>
       <nav class="uc-tabs" aria-label="来源单据">
         <button v-for="t in types" :key="t.key" type="button" class="uc-link"
@@ -61,21 +88,27 @@ function confirm() {
       </nav>
     </template>
     <div class="uc-tools">
-      <input v-model="text" type="search" autofocus placeholder="单号、物料、往来单位 · 回车查询"
-        aria-label="筛选源单" @keydown.enter.prevent="!$event.isComposing && search()" @search="search">
+      <input v-model="text" :disabled="loading" :data-testid="testPrefix+'-source-selector-search'" type="search" autofocus placeholder="单号、物料、往来单位 · 回车查询"
+        aria-label="筛选源单" @keydown.enter="if (!$event.isComposing && $event.keyCode!==229) { $event.preventDefault(); search() }" @search="search">
+      <button type="button" class="uc-btn" data-kind="primary" :data-testid="testPrefix+'-source-selector-query'" :disabled="loading" @click="search">查询</button>
       <label><input v-model="onlyRemaining" type="checkbox">仅看有可引余量</label>
-      <span>限同一往来单位、同币别 {{ selected[0]?.partyName }} {{ guard?.currency ?? selected[0]?.currency }}</span>
-      <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
+      <span>{{ single ? '单选' : '限同一往来单位、同币别' }} {{ selected[0]?.partyName }} {{ guard?.currency ?? selected[0]?.currency }}</span>
+      <RecordPager v-if="remotePages" :current="remotePages.page" :total="remotePages.page + Number(remotePages.hasNext)" :busy="loading" @change="emit('page',$event)" />
+      <RecordPager v-else :current="page" :total="pages" show-count @change="page = $event" />
     </div>
-    <div class="uc-split">
-      <div class="uc-grid pool" role="table" aria-label="待选明细">
+    <div v-if="description" class="uc-hint">{{ description }}</div>
+    <div class="uc-split" :inert="loading || undefined">
+      <div class="uc-grid pool" :data-testid="testPrefix+'-source-selector-table-core'" role="table" aria-label="待选明细">
         <div class="uc-row uc-head" role="row">
-          <span v-for="title in ['选','单号 / 往来单位','物料','交期','原单量','已下推','可引余量']"
+          <span role="columnheader"><input v-if="!single" type="checkbox" aria-label="选择本页" :data-testid="testPrefix+'-source-selector-select-all'"
+            :checked="!!visible.length && visible.every(row=>keys.has(sourceKey(row)))"
+            @change="togglePage(($event.target as HTMLInputElement).checked)"><template v-else>选</template></span>
+          <span v-for="title in ['单号 / 往来单位','物料','交期','原单量','已下推','可引余量']"
             :key="title" role="columnheader">{{ title }}</span>
         </div>
         <div v-for="row in visible" :key="sourceKey(row)" class="uc-row" role="row"
           :class="{ selected: keys.has(sourceKey(row)) }">
-          <span role="cell"><input type="checkbox" :aria-label="row.billNo + ' ' + row.material"
+          <span role="cell"><input type="checkbox" :data-testid="testPrefix+'-source-line-'+row.lineId" :aria-label="row.billNo + ' ' + row.material"
             :checked="keys.has(sourceKey(row))" @change="select($event, row)"></span>
           <span role="cell" :title="row.billNo + ' ' + row.partyName">{{ row.billNo }} · {{ row.partyName }}</span>
           <span role="cell" :title="row.material">{{ row.material }}</span>
@@ -97,16 +130,18 @@ function confirm() {
         <p v-if="!selected.length" class="uc-empty">勾选左侧明细加入</p>
       </aside>
     </div>
-    <footer class="uc-footer uc-total">
-      <span role="alert" class="uc-urgent">{{ stale || notice }}</span>
-      <strong class="uc-end" aria-live="polite">共 {{ totals.documents }} 张 · {{ formatNumber(totals.total) }} 件</strong>
-      <button class="uc-btn" data-kind="primary" type="button" :disabled="!selected.length || !!stale"
+    <footer class="uc-footer uc-total" :data-testid="testPrefix+'-source-selector-summary'">
+      <span role="alert" class="uc-urgent" :data-testid="testPrefix+'-source-selector-message'">{{ loading ? '正在核对来源…' : stale || notice || message }}</span>
+      <strong class="uc-end" :data-testid="testPrefix+'-source-selector-count'" aria-live="polite">共 {{ totals.documents }} 张 · {{ formatNumber(totals.total) }} 件</strong>
+      <button class="uc-btn" type="button" :data-testid="testPrefix+'-source-selector-cancel'" @click="emit('close')">取消</button>
+      <button class="uc-btn" data-kind="primary" type="button" :disabled="loading || !selected.length || !!stale" :data-testid="testPrefix+'-source-selector-ok'"
         @click="confirm">确定带回（{{ selected.length }} 行）</button>
     </footer>
   </PickerDialog>
 </template>
 
 <style scoped>
+.uc-hint { font-size:12px; padding:4px 12px; color:#475569 }
 .pool { --uc-min: 735px; --uc-columns: 36px 1.4fr 1.2fr 104px repeat(3, minmax(96px, 1fr)); }
 .pool .uc-head > :nth-last-child(-n+3) { text-align: right; }
 </style>

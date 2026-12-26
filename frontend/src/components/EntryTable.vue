@@ -1,4 +1,5 @@
 <template>
+  <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
   <TableCore
     ref="table"
     kind="entry" table-label="物料明细"
@@ -43,42 +44,13 @@
               </template>
             </span>
             <template v-else-if="column.key === 'productCode'">
-              <span class="master-selector in-cell">
-                <input
-                  v-model="line.productCode"
-                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
-                  :data-testid="lineProductTestId(lineIndex)"
-                  :data-entry-selector="selectorIdForLine(lineIndex, 'product')"
-                  @focus="emit('searchMasterOptions', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
-                  @input="emit('handleMasterInput', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'product'))"
-                  @paste="handleEntryPaste($event, lineIndex)"
-                />
-                <button
-                  class="master-selector__open"
-                  type="button"
-                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
-                  :data-testid="`${lineProductTestId(lineIndex)}-open-selector`"
-                  title="整列表选择"
-                  aria-label="整列表选择"
-                  @mousedown.prevent
-                  @click="emit('openMasterSelectorDialog', 'product', selectorIdForLine(lineIndex, 'product'), line.productCode)"
-                >...</button>
-                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu master-selector__menu--product">
-                  <em v-if="selectorMessage" :data-testid="`${lineProductTestId(lineIndex)}-candidate-message`">{{ selectorMessage }}</em>
-                  <button
-                    v-for="(option, optionIndex) in selectorOptions"
-                    :key="option.code"
-                    type="button"
-                    :class="{ selected: selectorCursorIndex === optionIndex }"
-                    @mousedown.prevent="emit('selectLineProduct', option, lineIndex, selectorIdForLine(lineIndex, 'product'))"
-                  >
-                    <strong :title="option.code">{{ option.code }}</strong>
-                    <span :title="option.name">{{ option.name }}</span>
-                    <span :title="option.spec">{{ option.spec || "—" }}</span>
-                  </button>
-                </span>
-              </span>
+              <DualTrackMaterialPicker :key="catalogScope + selectorIdForLine(lineIndex,'product')"
+                :model-value="line.productCode" :test-id="lineProductTestId(lineIndex)" :selector-id="selectorIdForLine(lineIndex,'product')"
+                :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities || priceLocked(line)" :items="items" :categories="categories"
+                :can-stock="canStock" :can-create="canCreate" :message="catalogMessage" @load="load()"
+                @create="accept=$event" @paste="handleEntryPaste($event,lineIndex)" @navigate="handleLineCellKeydown($event,lineIndex)"
+                @update:model-value="line.productCode=$event; emit('handleMasterInput','product',$event,selectorIdForLine(lineIndex,'product'))"
+                @choose="chooseProducts(line,lineIndex,$event)" @focus-quantity="focusQuantity(line)" />
             </template>
             <span v-else-if="column.key === 'rowNo'" class="entry-row-no">
               <span class="entry-row-no__value">{{ lineLineNo(line, lineIndex) }}</span>
@@ -367,7 +339,7 @@
     v-if="bulkFillColumnKey"
     class="column-bulk-popover"
     :style="{ left: `${bulkFillLeft}px`, top: `${bulkFillTop}px` }"
-    data-testid="entry-column-bulk-dialog"
+    data-testid="entry-column-bulk-dialog" @keydown.esc.stop.prevent="closeFloatingPanels"
     @click.stop
     @mousedown.stop
   >
@@ -410,6 +382,16 @@
         @keydown.enter.prevent="applyBulkQty"
       />
       <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length || !bulkQtyValue.trim()" data-testid="entry-bulk-qty-ok" @click="applyBulkQty">确定</button>
+    </template>
+    <template v-else-if="bulkFillColumnKey === 'taxRate'">
+      <strong>批量填充税率 %</strong>
+      <input v-model.trim="bulkTax" inputmode="decimal" data-testid="entry-bulk-tax-input" @keydown.enter.prevent="applyBulkTax" />
+      <button type="button" class="primary-action" :disabled="!validBulkTax || !bulkTargetIndexes.length"
+        data-testid="entry-bulk-tax-ok" @click="applyBulkTax">确定</button>
+    </template>
+    <template v-else-if="bulkFillColumnKey === 'unitPrice' && (!enableSalesPriceBulk || !canReadHistory())">
+      <label>单价 <input v-model.trim="bulkManualPrice" inputmode="decimal" data-testid="entry-bulk-manual-price" /></label>
+      <button type="button" class="primary-action" :disabled="!validManualPrice || !bulkTargetIndexes.length" @click="applyManualPrice">确定</button>
     </template>
     <template v-else-if="bulkFillColumnKey === 'unitPrice'">
       <strong>单价</strong>
@@ -481,13 +463,18 @@ import {onDocumentMutated} from "../modules/workspace/workspaceEvents";
 import { fetchListRows } from "../services/listApi";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
+import DualTrackMaterialPicker from "../shared/ui-constitution/DualTrackMaterialPicker.vue";
+import { useMaterialCatalog } from "./useMaterialCatalog";
+import MaterialCreate from "./MaterialCreate.vue";
+import type { Material } from "../shared/ui-constitution/materialPickerModel";
+import type { ProductSelection } from "../services/masterCandidateApi";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
 import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked } from "../app/trade";
 import { displayField, formatAmount } from "../modules/shell/formatters";
-import { adjustedPrice, sumMoney, sumExact } from "../app/tradeMath";
+import { adjustedPrice, sumMoney, sumExact, validPrice } from "../app/tradeMath";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
@@ -524,6 +511,7 @@ import { createEntryTableTestIds, entryColumnTestIds } from "./entry-table/useEn
 export type { EntryLine, MasterOption } from "./entry-table/types";
 
 const props = withDefaults(defineProps<{
+  productSelection?: ProductSelection;
   canOutput?: boolean;
   tradeForm?: OrderForm;
   lines: EntryLine[];
@@ -649,6 +637,27 @@ const outbound:Record<string,string> = {
   "stock-transfer":"stockTransfer", "stock-count-loss":"stockCountLoss", "other-stock-out":"otherStockOut"
 };
 const stockSession=useSessionStore();
+const {scope:catalogScope,items,categories,canCreate,canStock,accept,created,load,resolve,message:catalogMessage} =
+  useMaterialCatalog(()=>props.productSelection,()=>[props.currentBillNo,props.isDraft,props.sourceLockedLines,props.sourceFixedQuantities]);
+function chooseProducts(line:EntryLine,index:number,rows:Material[]) {
+  if (!props.isDraft || props.sourceLockedLines || props.sourceFixedQuantities || props.lines[index]!==line || priceLocked(line)) return;
+  const selected=resolve(rows);
+  for (const [offset,option] of selected.entries()) {
+    const target=index+offset;
+    if (offset) {
+      const length=props.lines.length;
+      emit("insertLineAfter",target-1);
+      if (props.lines.length!==length+1) return;
+    }
+    emit("selectLineProduct",option,target,selectorIdForLine(target,"product"));
+  }
+}
+function focusQuantity(line:EntryLine) {
+  const index=props.lines.indexOf(line);
+  if (index<0 || !props.isDraft) return;
+  const input=table.value?.$el.querySelector('[data-testid="'+CSS.escape(lineQtyTestId(index))+'"]:enabled');
+  input?.focus(); input?.select();
+}
 const stockRevision=ref(0);
 onBeforeUnmount(onDocumentMutated(event=>{
   if(event.accountSetId===stockSession.accountSetId.value) stockRevision.value++;
@@ -682,6 +691,10 @@ const bulkFillTop = ref(0);
 const bulkDateValue = ref("");
 const bulkWarehouseValue = ref("");
 const bulkQtyValue = ref("");
+const bulkManualPrice = ref("");
+const validManualPrice = computed(()=>validPrice(bulkManualPrice.value));
+const bulkTax = ref("");
+const validBulkTax = computed(() => /^(?:\d{1,2}(?:\.\d{1,4})?|100(?:\.0{1,4})?)$/.test(bulkTax.value));
 const bulkPriceSourceKey = ref("defaultPrice");
 const bulkPriceOperator = ref("+");
 const bulkPriceFactor = ref("0");
@@ -710,7 +723,7 @@ const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColu
   })));
 
 function canBulkFill(column: EntryColumn) {
-  return (column.key!=="unitPrice" || canReadHistory()) && Boolean(column.bulkFillable) && props.isDraft
+  return Boolean(column.bulkFillable) && props.isDraft
     && (!props.sourceLockedLines || column.key === "qty")
     && (!props.sourceFixedQuantities || !["warehouse", "qty"].includes(column.key));
 }
@@ -723,7 +736,8 @@ const bulkTargetIndexes = computed(() => {
   const indexes: number[] = [];
   props.lines.forEach((line, index) => {
     const eligible = line.productCode?.trim() || (key !== "unitPrice" && line.productName?.trim());
-    if (eligible && (key !== "unitPrice" || bulkEligible(line) && canReadHistory(line)) && grid.rowVisible(line, index)) indexes.push(index);
+    if (key === "taxRate" && (!line.productCode?.trim() || priceLocked(line))) return;
+    if (eligible && (key !== "unitPrice" || bulkEligible(line) && (props.enableSalesPriceBulk !== true || canReadHistory(line))) && grid.rowVisible(line, index)) indexes.push(index);
   });
   return indexes;
 });
@@ -928,6 +942,7 @@ function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
     bulkQtyValue.value = bulkQtyValue.value || "";
   }
   if (column.key === "unitPrice") {
+    bulkManualPrice.value = "";
     bulkPriceMessage.value = "";
     bulkPriceSourceKey.value = bulkPriceSourceKey.value || "defaultPrice";
     bulkPriceOperator.value = bulkPriceOperator.value || "+";
@@ -1002,6 +1017,35 @@ function applyBulkDate() {
   });
   emit("markDirty");
   emit("applyBatchPlanDeliveryDate", indexes);
+  finish?.();
+  closeFloatingPanels();
+}
+
+function applyManualPrice() {
+  if (!props.isDraft || props.sourceLockedLines || !validManualPrice.value || bulkFillColumnKey.value !== "unitPrice"
+      || (props.enableSalesPriceBulk && canReadHistory())) return;
+  const indexes=bulkTargetIndexes.value;
+  if (!indexes.length) return;
+  const finish=beginUndo();
+  for (const index of indexes) {
+    props.lines[index].unitPrice=bulkManualPrice.value;
+    handleManualUnitPriceInput(index);
+  }
+  emit("markDirty");
+  finish?.();
+  closeFloatingPanels();
+}
+
+function applyBulkTax() {
+  if (!props.isDraft || props.sourceLockedLines || !validBulkTax.value || bulkFillColumnKey.value !== "taxRate") return;
+  const indexes = bulkTargetIndexes.value;
+  if (!indexes.length) return;
+  const finish = beginUndo();
+  for (const index of indexes) {
+    props.lines[index].taxRate = bulkTax.value;
+    handleManualUnitPriceInput(index);
+  }
+  emit("markDirty");
   finish?.();
   closeFloatingPanels();
 }

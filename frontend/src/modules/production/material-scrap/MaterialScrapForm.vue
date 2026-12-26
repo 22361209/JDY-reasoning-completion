@@ -118,6 +118,7 @@
   </StandardDocument>
 
   <SourceSelectorDialog
+    :picker="sourceSelector"
     :open="sourceSelectorOpen"
     test-prefix="material-scrap"
     title="选择生产领料单"

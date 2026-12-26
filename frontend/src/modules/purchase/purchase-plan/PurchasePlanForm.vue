@@ -2,6 +2,8 @@
   <dialog ref="drawer" aria-label="历史采购计划" @close="emit('close')">
     <header>
       <h2>采购计划 {{ billNo }}（历史只读）</h2>
+      <BillNumberCopy :bill-no="billNo" />
+      <DocStamp label="历史只读" tone="muted" />
       <button type="button" @click="drawer?.close()">关闭</button>
     </header>
     <p v-if="message" role="status">{{ message }}</p>
@@ -13,7 +15,7 @@
         <tbody>
           <tr v-for="line in detail.lines" :key="line.id">
             <td>{{ line.lineNo }}</td><td>{{ line.productCode }}</td><td>{{ line.productName }}</td>
-            <td>{{ line.spec }}</td><td>{{ line.qty }} {{ line.unit }}</td><td>{{ line.planDeliveryDate }}</td>
+            <td>{{ line.spec }}</td><td>{{ formatNumber(String(line.qty)) }} {{ line.unit }}</td><td>{{ line.planDeliveryDate }}</td>
           </tr>
         </tbody>
       </table>
@@ -22,6 +24,9 @@
 </template>
 
 <script setup lang="ts">
+import BillNumberCopy from "../../../components/BillNumberCopy.vue";
+import DocStamp from "../../../shared/ui-constitution/DocStamp.vue";
+import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import { fetchPurchasePlanDetail, type PurchasePlanDetail } from "../../../services/purchasePlanningApi";
 
