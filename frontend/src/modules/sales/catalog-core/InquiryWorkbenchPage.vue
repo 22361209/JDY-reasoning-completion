@@ -114,7 +114,7 @@ function contracts(r:Line) {current.value=r;dialog.value="合同明细"}
 const lookup=ref(""), selected=ref(""),number=ref(""),kind=ref("OE"),remark=ref("")
 const choices=ref<{id:string,name:string,code:string,version?:number}[]>([])
 const issued=reactive(new Set<string>())
-watch([()=>party.customerType,()=>party.id,()=>party.note,source,file,text,sheet],()=>issued.clear(),{flush:"sync"})
+watch([()=>party.customerType,()=>party.id,()=>party.note,source,file,text,sheet,column],()=>issued.clear(),{flush:"sync"})
 let requestId=""
 async function search() {
   selected.value=""

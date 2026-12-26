@@ -3759,7 +3759,7 @@
     "backend/src/test/java/com/bld/erp/QualityPhase7aTest.java": "8edc90939800f7fe2a3e4318fa66020682b4731f37560e783ca687335d44e563",
     "backend/src/test/java/com/bld/erp/RebuildFixture.java": "4e3ecbde10cb4b19b701caf19ca375713cc2b729e6b20acd63f487ddebb144b9",
     "backend/src/test/java/com/bld/erp/ReportConsistencyTest.java": "b45d56d3fd613b6e309dfc07c3d4c9a38c88ec9a742d0f08e2a1a40243f3fc86",
-    "backend/src/test/java/com/bld/erp/SalesCatalogAndInquiryTest.java": "7968639158641978479c0a3868d6ea9b5de07b1fba12665cb62a9595dac85799",
+    "backend/src/test/java/com/bld/erp/SalesCatalogAndInquiryTest.java": "21333fcf461205f2321454e9b79d168d8d22de0992e58dbb92419d190c300f12",
     "backend/src/test/java/com/bld/erp/SalesLeanThreeDocTest.java": "e713ff4eed08979488ec41defdbd8ffa1cf37f3c0aa23826e6fa0e53d4cd3e45",
     "backend/src/test/java/com/bld/erp/SpecConsistencyTest.java": "2f419a7a87a674a2e8070542e3739ee15a37352e497f3eff6585a9567006ca6e",
     "backend/src/test/java/com/bld/erp/SweepBarrier.java": "c1bc53c7cb5b586183a84b558b8f9cc691534e87f927228b45b8c00df147064b",

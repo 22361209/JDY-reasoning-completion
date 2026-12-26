@@ -273,7 +273,7 @@ public class InquiryService {
                 var previous=db.queryForList("""
                     SELECT id FROM sales_inquiry_record WHERE created_by=? AND request_id=? AND preview_token=?
                     """,UUID.class,rights.actor,r.requestId,r.previewToken);
-                if (previous.isEmpty()) throw duplicate;
+                current(!previous.isEmpty());
                 return previous.getFirst();
             });
         }

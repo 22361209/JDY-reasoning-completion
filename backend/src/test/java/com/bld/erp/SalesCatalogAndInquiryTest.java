@@ -212,7 +212,11 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         call(post(I+"/export-receipt").contentType("application/json").content(req.toString()),200);
         assertThat(db.queryForObject("SELECT count(*) FROM sales_inquiry_record",Integer.class)).isOne();
         var different=preview(req.deepCopy().put("publicTaxNote","乙"));
-        send(post(I+"/export-receipt"),different,409);
+        assertThat(different.required("requestId")).isEqualTo(req.required("requestId"));
+        assertThat(different.required("previewToken")).isNotEqualTo(req.required("previewToken"));
+        assertThat(send(post(I+"/export-receipt"),different,409).path("message").asText()).contains("数据已变化");
+        assertThat(db.queryForObject("SELECT preview_token FROM sales_inquiry_record",String.class))
+            .isEqualTo(req.required("previewToken").asText());
         var prospect=send(post(P),Map.of("shortName","Race","countryRegion","FR","contactInfo","Alice"),200);
         race(P+"/"+prospect.get("id").asText()+"/promote","{\"expectedVersion\":0}");
         assertThat(db.queryForObject("SELECT count(*) FROM md_customer WHERE name='Race'",Integer.class)).isOne();

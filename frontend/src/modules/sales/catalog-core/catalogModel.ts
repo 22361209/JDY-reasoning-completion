@@ -10,9 +10,11 @@ export function numberKey(value: string) {
   const start = Math.max(value.lastIndexOf(":"), value.lastIndexOf("：")) + 1
   let text = value.slice(start).trim().toUpperCase()
   if (text.length > 256) return ""
-  if (/^\d+\.0+$/.test(text) && !/^352[01]\.00$/.test(text)) text = text.split(".")[0]
-  return text.replace(/[АВЕКМНОРСТУХІ]/g, c => "ABEKMHOPCTYXI"["АВЕКМНОРСТУХІ".indexOf(c)])
+  const dotted = /^352[01]\s*[.．]\s*[^\s.．]{2}$/.test(text)
+  if (!dotted && /^\d+\.0+$/.test(text)) text = text.split(".")[0]
+  const key = text.replace(/[АВЕКМНОРСТУХІ]/g, c => "ABEKMHOPCTYXI"["АВЕКМНОРСТУХІ".indexOf(c)])
     .replace(/[^A-Z0-9]/g, "")
+  return dotted ? key.slice(0, 4) + "." + key.slice(4) : key
 }
 export function numbers(raw: string) {
   const unique = new Map<string, string>()

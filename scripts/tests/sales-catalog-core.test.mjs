@@ -298,6 +298,10 @@ test("assessment marks actual edited number and lets remaining numbers be select
   await w.confirmChoice()
   assert.deepEqual(model.numbers("123.0/1230/123/123.00/BRAND：1230"),["123.0","1230"])
   assert.deepEqual(model.numbers("3520.00/3520/А-12/A12"),["3520.00","3520","А-12"])
+  assert.equal(model.numberKey("PSA：3520 ． 00"),"3520.00")
+  assert.equal(model.numberKey("3520.a1"),"3520.A1")
+  assert.deepEqual(model.numbers("3520.00/352000/3520.A1/3520A1/3521．A1/3521A1/3521.A1"),
+    ["3520.00","352000","3520.A1","3520A1","3521．A1","3521A1"])
   assert.equal(body.number,"B")
   assert.deepEqual(w.pendingNumbers(w.current.value).filter(n=>!w.issued.has(model.numberKey(n))),["A","C"])
   w.choose("CUSTOMER","one","甲")
@@ -313,6 +317,14 @@ test("assessment marks actual edited number and lets remaining numbers be select
   w.file.value=new File(["first"],"book.xlsx")
   w.issued.add("B")
   w.file.value=new File(["next"],"book.xlsx")
+  assert.equal(w.issued.size,0)
+  w.sheet.value="表一"
+  w.column.value=1
+  w.issued.add("B")
+  w.sheet.value="表二"
+  assert.equal(w.issued.size,0)
+  w.issued.add("B")
+  w.column.value=2
   assert.equal(w.issued.size,0)
   view.dispose()
 })

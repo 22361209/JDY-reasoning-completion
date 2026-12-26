@@ -43,6 +43,7 @@ record CatalogAccess(CurrentPermissionService permissions, CurrentSessionService
     }
 }
 
+@org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackageClasses=CatalogAccess.class)
 class CatalogErrors {
     @ExceptionHandler(DataIntegrityViolationException.class)
