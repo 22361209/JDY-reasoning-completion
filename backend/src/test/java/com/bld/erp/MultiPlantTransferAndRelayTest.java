@@ -1,0 +1,308 @@
+package com.bld.erp;
+
+import com.bld.erp.collaboration.EventPump;
+import com.bld.erp.system.tenant.TenantContext;
+import com.fasterxml.jackson.databind.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
+    private static final String API="/api/inventory/in-transit/", BOARD="/api/production/relay-kanban";
+    private final ObjectMapper json=new ObjectMapper();
+    private Map<String,Object> account;
+    private JdbcTemplate raw;
+    private UUID product,source,target,me;
+
+    @BeforeEach void plant() throws Exception {
+        var code="PT"+UUID.randomUUID().toString().substring(0,8);
+        account=NativeFixture.create(lifecycle,platform,owner,code);
+        id=account.get("id").toString();
+        raw=new JdbcTemplate(new DriverManagerDataSource(NativeFixture.tenantUrl(account.get("databaseName").toString()),
+            System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
+        raw.update("UPDATE tenant_runtime_state SET initialized=true");
+        platform.update("UPDATE sys_account_set SET initialized=true WHERE id=?::uuid",id);
+        me=platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner);
+        platform.update("UPDATE sys_user_account_set SET employee_code='WH230' WHERE user_id=? AND account_set_id=?::uuid",me,id);
+        raw.update("INSERT INTO md_employee(code,name,audit_status) VALUES('WH230','仓管甲','AUDITED')");
+        raw.update("UPDATE md_warehouse SET manager='仓管甲' WHERE code='CK-001'");
+        target=raw.queryForObject("INSERT INTO md_warehouse(code,name,manager,audit_status) VALUES('DST','目标','仓管甲','AUDITED') RETURNING id",UUID.class);
+        source=uuid("select id from md_warehouse where code='CK-001'");
+        product=uuid("select id from md_product where code='CP-001'");
+        raw.update("UPDATE md_product SET is_inventory=true,is_produce=true WHERE id=?",product);
+        raw.update("""
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved,unit_cost)
+            VALUES(?,?,600,500,100,7) ON CONFLICT(product_id,warehouse_id) DO UPDATE SET
+              qty_on_hand=600,qty_available=500,qty_reserved=100,unit_cost=7
+            """,product,source);
+        session=loginAccount(code);
+    }
+
+    private UUID uuid(String sql) { return raw.queryForObject(sql,UUID.class); }
+    private int n(String sql,Object... args) { return raw.queryForObject(sql,Integer.class,args); }
+    private int stock(UUID warehouse) {
+        return n("SELECT coalesce(sum(qty_on_hand),0) FROM inv_stock_balance WHERE warehouse_id=? AND product_id=?",warehouse,product);
+    }
+    private JsonNode call(String path,Object body,int status) throws Exception {
+        return purchasePost(path,json.writeValueAsString(body),status);
+    }
+    private Map<String,Object> leg(int qty) {
+        return new HashMap<>(Map.of("productId",product,"sourceId",source,"targetId",target,"qty",qty));
+    }
+    private String draft(int... amounts) throws Exception {
+        var result=call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",Arrays.stream(amounts).mapToObj(this::leg).toList()),200);
+        return API+result.get("dispatchId").asText()+"/dispatch";
+    }
+    private JsonNode ship(int qty) throws Exception {
+        return call(draft(qty),Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),200).path("lines").get(0);
+    }
+    private String path(JsonNode ticket) { return API+ticket.get("lineId").asText(); }
+    private Map<String,Object> receipt(JsonNode ticket,int qty) {
+        return new HashMap<>(Map.of("requestId",UUID.randomUUID(),"version",1,"ticket",ticket.get("ticket").asText(),"receivedQty",qty));
+    }
+    private void drain() {
+        TenantContext.setTenant(account);
+        try { context.getBean(EventPump.class).drain(); }
+        finally { TenantContext.clear(); }
+    }
+
+    @Test void varianceConservationAndReplay() throws Exception {
+        var ticket=ship(500);
+        assertThat(stock(source)).isEqualTo(100);
+        assertThat(stock(target)).isZero();
+        assertThat(n("SELECT in_transit FROM inv_transfer_dispatch_line")).isEqualTo(500);
+        assertThat(n("SELECT unit_cost FROM inv_transfer_dispatch_line")).isEqualTo(7);
+        var input=receipt(ticket,485);
+        var url=path(ticket)+"/receive";
+        var result=call(url,input,200);
+        assertThat(call(url,input,200)).isEqualTo(result);
+        var previous=mvc.perform(get(API+"receipts/"+input.get("requestId")).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(json.readTree(previous.getContentAsByteArray())).isEqualTo(result);
+        assertThat(platform.queryForObject("SELECT inventory_opening_locked FROM sys_account_set WHERE id=?::uuid",Boolean.class,id)).isTrue();
+        input.put("receivedQty",484);
+        call(url,input,409);
+        call(url,receipt(ticket,485),409);
+        assertThat(stock(target)).isEqualTo(485);
+        assertThat(n("SELECT variance_pending FROM inv_transfer_variance_case")).isEqualTo(15);
+        drain();
+        assertThat(n("""
+            SELECT count(*) FROM collab_task WHERE task_type='TODO' AND intent='HANDLE' AND assignee_user_id=?
+            AND (summary_params->>'difference')::numeric=-15 AND (summary_params->>'shortage')::numeric=15
+            """,me)).isOne();
+        var todo=uuid("SELECT id FROM collab_task WHERE summary_code='TRANSFER_SHORT'");
+        var complete=call("/api/collaboration/tasks/"+todo+"/complete",Map.of("expectedVersion",0),200);
+        assertThat(complete.at("/summaryParams/difference").asInt()).isEqualTo(-15);
+        assertThat(complete.at("/summaryParams/lineId").asText()).isEqualTo(ticket.get("lineId").asText());
+        assertThat(n("SELECT variance_pending FROM inv_transfer_variance_case")).isEqualTo(15);
+        assertThat(stock(target)).isEqualTo(485);
+        var resolution=API+"variances/"+result.get("caseId").asText()+"/resolve";
+        call(resolution,Map.of("requestId",UUID.randomUUID(),"version",0,"kind","LOSS","qty",15),400);
+        int i=0;
+        for(var kind:List.of("RETURN","SUPPLEMENT","LOSS")) {
+            var action=Map.of("requestId",UUID.randomUUID(),"version",i++,"kind",kind,"qty",5,"reason","已核实");
+            assertThat(call(resolution,action,200).get("closed").asBoolean()).isEqualTo(i==3);
+            call(resolution,action,200);
+            assertThat(stock(target)+stock(source)+n("SELECT variance_pending+lost FROM inv_transfer_variance_case")).isEqualTo(600);
+        }
+        call(resolution,Map.of("requestId",UUID.randomUUID(),"version",3,"kind","RETURN","qty",1),409);
+        assertThat(n("SELECT count(*) FROM inv_stock_txn WHERE source_bill_type='IN_TRANSIT_TRANSFER' AND unit_cost=7")).isEqualTo(4);
+        assertThat(n("SELECT unit_cost FROM inv_stock_balance WHERE product_id=? AND warehouse_id=?",product,target)).isEqualTo(7);
+        assertThat(stock(target)).isEqualTo(490);
+        assertThat(stock(source)).isEqualTo(105);
+        assertThat(n("SELECT count(*) FROM inv_transfer_variance_action")).isEqualTo(3);
+    }
+
+    @Test void permissionsScopeAndTicketBinding() throws Exception {
+        var ticket=ship(1);
+        var body=receipt(ticket,1);
+        var url=path(ticket)+"/receive";
+        for(String get:List.of(API+"pending",BOARD))
+            mvc.perform(get(get).session(session)).andExpect(status().isConflict());
+        mvc.perform(post(url).session(session).contentType("application/json").content(json.writeValueAsBytes(body)))
+            .andExpect(status().isConflict());
+        var verify=API+"tickets/verify";
+        var scan=Map.of("ticket",body.get("ticket"));
+        call(verify,scan,200);
+        call(verify,Map.of("ticket","BLD-PT:1:"+"x".repeat(43)),409);
+        body.put("version",0);
+        call(url,body,409);
+        body.put("version",1);
+        raw.update("UPDATE inv_transfer_scan_ticket SET account_id=gen_random_uuid()");
+        call(url,body,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET account_id=?::uuid,expires_at=now()-interval '1 second'",id);
+        call(url,body,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET expires_at=now()+interval '1 hour'");
+        raw.update("INSERT INTO md_employee(code,name,audit_status) VALUES('AMB','仓管甲','AUDITED')");
+        call(url,body,403);
+        raw.update("UPDATE md_employee SET enabled=false WHERE code='AMB'");
+        raw.update("UPDATE md_warehouse SET manager='其他' WHERE code='DST'");
+        call(url,body,403);
+        platform.update("UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='FINANCE') WHERE user_id=? AND account_set_id=?::uuid",me,id);
+        call(verify,scan,403);
+        call(url,body,403);
+        mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+        assertThat(stock(target)).isZero();
+        var firstAccount=id;
+        plant();
+        var other=ship(1);
+        assertThat(uuid("SELECT id FROM inv_transfer_dispatch_line").toString()).isNotEqualTo(ticket.path("lineId").asText());
+        assertThat(raw.queryForObject("SELECT bill_no FROM inv_transfer_dispatch",String.class)).isEqualTo("ZT-1");
+        call(verify,scan,409);
+        call(path(other)+"/receive",body,409);
+        mvc.perform(get(API+"pending").session(session).header(HEADER,firstAccount)).andExpect(status().isConflict());
+        assertThat(stock(target)).isZero();
+    }
+
+    private int attempt(String path,Object input,CyclicBarrier gate) throws Exception {
+        gate.await(10,TimeUnit.SECONDS);
+        return mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
+            .content(json.writeValueAsBytes(input))).andReturn().getResponse().getStatus();
+    }
+
+    @Test void competingReceiptsAndReturn() throws Exception {
+        for(boolean cancel:List.of(false,true)) {
+            var ticket=ship(20);
+            var gate=new CyclicBarrier(2);
+            var url=path(ticket);
+            try(var pool=Executors.newFixedThreadPool(2)) {
+                var a=pool.submit(()->attempt(url+"/receive",receipt(ticket,20),gate));
+                var b=pool.submit(()->attempt(url+(cancel?"/cancel":"/receive"),cancel?
+                    Map.of("requestId",UUID.randomUUID(),"version",1,"returned",true):receipt(ticket,20),gate));
+                assertThat(List.of(a.get(30,TimeUnit.SECONDS),b.get(30,TimeUnit.SECONDS))).containsExactlyInAnyOrder(200,409);
+            }
+            assertThat(stock(source)+stock(target)).isEqualTo(600);
+        }
+        var ticket=ship(1);
+        call(path(ticket)+"/cancel",Map.of("requestId",UUID.randomUUID(),"version",1,"returned",false),400);
+        call(path(ticket)+"/cancel",Map.of("requestId",UUID.randomUUID(),"version",1,"returned",true),200);
+        call(path(ticket)+"/receive",receipt(ticket,1),409);
+    }
+
+    @Test void reservationsAndSplitLines() throws Exception {
+        var abandoned=draft(30);
+        call(abandoned.replace("/dispatch","/void"),Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),200);
+        assertThat(stock(source)).isEqualTo(600);
+        call(draft(300,201),Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),409);
+        assertThat(stock(source)).isEqualTo(600);
+        var gate=new CyclicBarrier(2);
+        String dispatch=draft(500);
+        try(var pool=Executors.newFixedThreadPool(2)) {
+            var send=pool.submit(()->attempt(dispatch,Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),gate));
+            var reserve=pool.submit(()->{
+                gate.await(10,TimeUnit.SECONDS);
+                return raw.update("""
+                    UPDATE inv_stock_balance SET qty_reserved=qty_reserved+1,qty_available=qty_available-1,version=version+1
+                    WHERE product_id=? AND warehouse_id=? AND qty_available>=1
+                    """,product,source);
+            });
+            assertThat(send.get(30,TimeUnit.SECONDS)).isEqualTo(reserve.get()==1?409:200);
+        }
+        assertThat(n("SELECT qty_reserved+qty_available-qty_on_hand FROM inv_stock_balance WHERE product_id=? AND warehouse_id=?",product,source)).isZero();
+    }
+
+    private UUID task(int issued) {
+        raw.update("INSERT INTO md_production_department(code,name,manager,audit_status) VALUES('W230','焊接','仓管甲','AUDITED')");
+        raw.update("INSERT INTO prod_bom(code,product_id) VALUES('BLD230',?)",product);
+        var task=raw.queryForObject("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_code_snapshot,product_name_snapshot,department_code)
+            SELECT 'T230',id,?,?,10,'AUDITED','CP-001','母件','W230' FROM prod_bom WHERE code='BLD230' RETURNING id
+            """,UUID.class,product,source);
+        raw.update("""
+            INSERT INTO production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty,
+                product_code_snapshot,product_name_snapshot,issue_warehouse_id,issue_warehouse_name_snapshot)
+            VALUES(?,1,?,1,10,?,'CP-001','子件',?,'目标')
+            """,task,product,issued,target);
+        return task;
+    }
+
+    private JsonNode board() throws Exception {
+        var res=mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
+        return json.readTree(res.getContentAsByteArray()).get(0).get("board");
+    }
+
+    @Test void relayCrossingOnlyAfterCommit() throws Exception {
+        var task=task(0);
+        call(BOARD+"/threshold",Map.of("taskId",task,"warehouseId",target,"expectedVersion",0,"threshold",11),400);
+        raw.update("UPDATE production_task_material_snapshot SET required_qty=6 WHERE task_id=?",task);
+        raw.update("""
+            INSERT INTO production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty,
+                product_code_snapshot,product_name_snapshot,issue_warehouse_id,issue_warehouse_name_snapshot)
+            VALUES(?,2,?,0.4,4,0,'CP-001','子件',?,'目标')
+            """,task,product,target);
+        var one=ship(4);
+        assertThat(board().at("/rows/0/light").asText()).isEqualTo("SHORT");
+        var two=ship(6);
+        assertThat(board().at("/rows/0/light").asText()).isEqualTo("IN_TRANSIT");
+        call(path(one)+"/receive",receipt(one,4),200);
+        assertThat(board().path("readySets").asInt()).isEqualTo(4);
+        assertThat(board().path("rows").size()).isOne();
+        call(path(two)+"/receive",receipt(two,7),400);
+        assertThat(n("SELECT count(*) FROM production_relay_alert_edge")).isZero();
+        call(path(two)+"/receive",receipt(two,6),200);
+        assertThat(board().at("/rows/0/light").asText()).isEqualTo("READY");
+        assertThat(n("SELECT count(*) FROM production_relay_alert_edge WHERE task_id=?",task)).isOne();
+        drain();
+        raw.update("UPDATE collab_event SET processed_at=NULL,next_retry_at=now() WHERE kind='RELAY_READY'");
+        drain();
+        assertThat(n("SELECT count(*) FROM collab_task WHERE summary_code='RELAY_READY' AND assignee_user_id=?",me)).isOne();
+        call(BOARD+"/threshold",Map.of("taskId",task,"warehouseId",target,"expectedVersion",0,"threshold",1),200);
+        var swap=source;
+        source=target;
+        target=swap;
+        ship(10);
+        source=swap;
+        target=uuid("SELECT id FROM md_warehouse WHERE code='DST'");
+        var first=ship(1);
+        call(path(first)+"/receive",receipt(first,1),200);
+        assertThat(n("SELECT count(*) FROM production_relay_alert_edge WHERE threshold=1")).isOne();
+    }
+
+    @Test void directRollbackAndDownstream() throws Exception {
+        var task=task(10);
+        var issue=raw.queryForObject("INSERT INTO production_material_issue(bill_no,task_id,status) VALUES('I230',?,'AUDITED') RETURNING id",UUID.class,task);
+        raw.update("""
+            INSERT INTO production_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty,product_unit_snapshot)
+            SELECT ?,1,product_id,issue_warehouse_id,issued_qty,product_unit_snapshot FROM production_task_material_snapshot WHERE task_id=?
+            """,issue,task);
+        var head=raw.queryForObject("INSERT INTO production_completion(bill_no,task_id,qty) VALUES('C230',?,10) RETURNING id",UUID.class,task);
+        var line=raw.queryForObject("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
+            VALUES(?,1,?,?,10,'CP-001','母件') RETURNING id
+            """,UUID.class,head,product,source);
+        String api="/api/production/product-ins/C230/";
+        var leg=leg(6);
+        leg.put("completionLineId",line);
+        call(api+"audit",Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(leg,leg)),400);
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch")).isZero();
+        assertThat(n("SELECT count(*) FROM inv_stock_txn WHERE source_bill_id=?",head)).isZero();
+        assertThat(n("SELECT completed_qty FROM production_task WHERE id=?",task)).isZero();
+        assertThat(n("SELECT count(*) FROM collab_event WHERE kind IN ('RELAY_READY','TRANSFER_SHORT')")).isZero();
+        leg.put("qty",5);
+        var body=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(leg,leg));
+        call(api+"audit",body,200);
+        call(api+"audit",body,200);
+        assertThat(n("SELECT sum(in_transit) FROM inv_transfer_dispatch_line")).isEqualTo(10);
+        assertThat(stock(target)).isZero();
+        assertThat(stock(source)).isEqualTo(600);
+        for(String op:List.of("reverse","red-reverse"))
+            call(api+op,Map.of("expectedVersion",1,"reason","纠错","requestId",UUID.randomUUID()),409);
+        raw.update("INSERT INTO production_completion(bill_no,task_id,qty,red_source_bill_id) VALUES('RED230',?,-10,?)",task,head);
+        call("/api/production/product-ins/RED230/audit",Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(leg)),400);
+    }
+
+    @Test void stockTransferStillPostsBothLegs() throws Exception {
+        String api="/api/stock-transfers/";
+        var saved=call(api+"draft",Map.of("billDate","2026-12-27","lines",List.of(Map.of("productCode","CP-001",
+            "warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7))),201);
+        call(api+saved.get("billNo").asText()+"/audit",Map.of("expectedVersion",0),200);
+        assertThat(stock(source)).isEqualTo(599);
+        assertThat(stock(target)).isOne();
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
+    }
+}

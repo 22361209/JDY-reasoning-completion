@@ -210,7 +210,7 @@ public final class ProductionKitQuery {
     }
 
     /** Frozen source rows are shared by summary and trace; there is no live BOM or default-warehouse fallback. */
-    private static String taskSourcesSql() {
+    static String taskSourcesSql() {
         return ProductionSnapshotSql.read("""
             WITH task_sources AS (
                 SELECT s.id AS snapshot_id, t.id AS task_id, t.bill_no AS task_no, t.updated_at,

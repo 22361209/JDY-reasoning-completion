@@ -13,6 +13,8 @@ public class TaskService {
     record Create(UUID requestId,List<UUID> recipients,String taskType,String intent,Document docType,UUID docId,
                   LocalDate dueDate,String remark) {}
     record Change(Long expectedVersion) {}
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper()
+        .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private final TenantJdbc db;
     private final RefreshSignals signals;
     private final OperationLogService log;
@@ -92,6 +94,8 @@ public class TaskService {
     }
 
     private boolean visible(Scope scope,Map<String,Object> r) {
+        if("TRANSFER_SHORT".equals(r.get("summaryCode")) && !scope.me().rights().contains("inventory.stock_transfer.audit")) return false;
+        if("RELAY_READY".equals(r.get("summaryCode")) && !scope.me().rights().contains("production.relayKanban.read")) return false;
         if(String.valueOf(r.get("summaryCode")).startsWith("SALES_") && !scope.me().rights().contains("sales.out.read")) return false;
         if("QUALITY_FAILED".equals(r.get("summaryCode")) && !scope.me().rights().contains("quality.inspection.view")) return false;
         if(r.get("doc_type")==null) return true;
@@ -113,6 +117,7 @@ public class TaskService {
         SELECT t.id,t.issuer_user_id,t.assignee_user_id,t.issuer_display_name AS "issuerDisplayName",
           t.assignee_display_name AS "assigneeDisplayName",t.task_type AS "taskType",t.intent,t.doc_type,
           t.doc_id AS "docId",t.doc_no AS "docNo",t.summary_code AS "summaryCode",t.summary_params->>'link' AS "deepLink",t.due_date AS "dueDate",
+          CASE WHEN t.summary_code IN ('TRANSFER_SHORT','RELAY_READY') THEN t.summary_params::text END AS "transferParams",
           CASE WHEN t.doc_id IS NULL OR t.issuer_user_id=? THEN t.remark END remark,
           t.status,t.read_at AS "readAt",t.completed_at AS "completedAt",t.completion_reason AS "completionReason",
           t.version,t.created_at AS "createdAt",w.plan_line_id AS "planLineId",w.shared_material_warning AS "sharedMaterialWarning"
@@ -121,7 +126,9 @@ public class TaskService {
     private Map<String,Object> view(Map<String,Object> r) {
         r.remove("issuer_user_id"); r.remove("assignee_user_id");
         r.put("docType",r.remove("doc_type"));
-        r.put("summaryParams",Map.of());
+        var payload=(String)r.remove("transferParams");
+        try { r.put("summaryParams",payload==null?Map.of():JSON.readTree(payload)); }
+        catch(java.io.IOException ex) { throw new IllegalStateException("调拨提醒内容不可用",ex); }
         String summary=switch(r.get("intent").toString()) {
             case "READY" -> "【急产型号已齐套 · 可排产】";
             case "ARRIVAL" -> "计划急等，已到厂待入库";
@@ -130,6 +137,8 @@ public class TaskService {
             default -> "请处理待办";
         };
         if("QUALITY_FAILED".equals(r.get("summaryCode"))) summary="日常检验不合格，请复核";
+        if("TRANSFER_SHORT".equals(r.get("summaryCode"))) summary="在途短少，请核实";
+        if("RELAY_READY".equals(r.get("summaryCode"))) summary="齐套接力，可开工";
         if("SALES_BOOKING".equals(r.get("summaryCode"))) summary="打包回报，请约物流提货";
         if("SALES_SHORT_PACK".equals(r.get("summaryCode"))) summary="短包缺货，请确认按实发约车或等齐";
         if("INVALIDATED".equals(r.get("completionReason"))) summary="提醒已失效";
@@ -141,7 +150,10 @@ public class TaskService {
     private String permitted(Scope scope,List<Object> args) {
         args.add(scope.me().employee());
         args.add(scope.me().employee());
-        var sql=new StringBuilder(LIVE).append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')").append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
+        var sql=new StringBuilder(LIVE)
+            .append(scope.me().rights().contains("inventory.stock_transfer.audit") ? "" : " AND t.summary_code<>'TRANSFER_SHORT'")
+            .append(scope.me().rights().contains("production.relayKanban.read") ? "" : " AND t.summary_code<>'RELAY_READY'")
+            .append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')").append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
         for(var doc:Document.values()) if(scope.me().allowed(doc,false)) {
             sql.append(" OR (t.doc_type=? AND (t.issuer_user_id IS NULL OR t.issuer_user_id=ANY(?::uuid[]))")
                .append(" AND t.assignee_user_id=ANY(?::uuid[]) AND (t.intent NOT IN ('AUDIT','ARRIVAL') OR t.assignee_user_id=ANY(?::uuid[])))");

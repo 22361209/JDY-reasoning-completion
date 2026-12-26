@@ -171,7 +171,8 @@ public class ProductionWriteCoordinator {
         UUID request=null;
         boolean confirmation=Set.of("GENERATE_TASKS","GENERATE_REQUISITION").contains(action);
         if (confirmation) com.bld.erp.shared.application.PurchaseWriteCoordinator.enter(db);
-        if (action.equals("REPLENISH") || confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
+        boolean direct=type.equals("productIn") && action.equals("AUDIT") && body.has("directLines");
+        if (direct || action.equals("REPLENISH") || confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
             try {
                 String raw=body.path("requestId").asText();
                 request=UUID.fromString(raw);
@@ -206,6 +207,7 @@ public class ProductionWriteCoordinator {
                     Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
         db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
         if (action.equals("REPLENISH")) ProductionGraph.lockReplenishmentMasters(db,number);
+        if (direct) db.queryForList("SELECT id FROM production_completion WHERE bill_no=? FOR UPDATE",number);
         if (confirmation) ProductionGraph.lockQueue(db,body);
         else ProductionGraph.lockParents(db,table,number,body);
         if (save && type.equals("productionTask") && !Boolean.TRUE.equals(db.queryForObject("""

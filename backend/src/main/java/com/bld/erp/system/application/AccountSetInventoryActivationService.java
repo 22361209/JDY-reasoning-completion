@@ -194,6 +194,10 @@ public class AccountSetInventoryActivationService {
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
             new org.springframework.transaction.support.TransactionSynchronization() {
                 public void afterCommit() {
+                    if (!CurrentSessionService.deferTransferMirror(this::mirror)) mirror();
+                }
+
+                private void mirror() {
                     try {
                         platform.update("""
                         UPDATE sys_account_set SET initialized=?, initialized_at=?, inventory_opening_locked=?,

@@ -1,6 +1,8 @@
 package com.bld.erp.production.api;
 
 import java.util.Map;
+import com.bld.erp.inventory.planttransfer.TransitService;
+import com.bld.erp.system.security.CurrentSessionService;
 import com.bld.erp.production.application.ProductionPlanSourceQuery;
 import com.bld.erp.production.application.ProductionPreviewService;
 import org.springframework.http.ResponseEntity;
@@ -47,12 +49,14 @@ public class ProductionController {
 
     private final ProductionPlanSourceQuery salesSources;
     private final ProductionPreviewService previews;
-    public ProductionController(com.bld.erp.production.application.ProductionConfirmationService confirmations, ProductionWriteCoordinator writes,ProductionPlanSourceQuery salesSources,ProductionPreviewService previews,
+    private final CurrentSessionService session;
+    public ProductionController(CurrentSessionService session,com.bld.erp.production.application.ProductionConfirmationService confirmations, ProductionWriteCoordinator writes,ProductionPlanSourceQuery salesSources,ProductionPreviewService previews,
         CurrentPermissionService permissions,
         ProductionTaskAppService taskAppService,
         MaterialIssueAppService materialIssueAppService,
         ProductInAppService productInAppService
     ) {
+        this.session=session;
         this.confirmations=confirmations;
         this.salesSources=salesSources;
         this.previews=previews;
@@ -355,6 +359,13 @@ public class ProductionController {
     @PostMapping("/product-ins/{billNo}/audit")
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.AUDIT)
     public Map<String, Object> auditCompletion(@PathVariable String billNo, @RequestBody JsonNode body) {
+        if (body.has("directLines")) {
+            session.prepareTransfer(TransitService.COMPLETE,TransitService.SEND);
+            var direct=writes.parse(body.get("directLines"),TransitService.Leg[].class);
+            if (direct==null || direct.length==0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写直送行");
+            return writes.execute("productIn",billNo,"AUDIT",body,
+                ()->productInAppService.audit(billNo,java.util.Arrays.asList(direct)));
+        }
         return writes.execute("productIn", billNo, "AUDIT", body, () -> productInAppService.audit(billNo));
     }
 

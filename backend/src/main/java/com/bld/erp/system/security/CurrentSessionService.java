@@ -72,6 +72,83 @@ public class CurrentSessionService {
         this.regressionSharedAdminLoginGuard = regressionSharedAdminLoginGuard;
     }
 
+    // Prepared once by the transfer controller, before obtaining a tenant connection.
+    private static final String TRANSFER = CurrentSessionService.class.getName()+".transfer";
+    private record Prepared(TenantContext.Snapshot tenant, Object token, Object scope, String username,
+                            String id, String name, String employee, java.util.Set<String> rights,
+                            java.util.Set<String> generations) {}
+
+    public void prepareTransfer(String... permissions) {
+        var route=TenantContext.requireTenant();
+        var request=currentRequest();
+        if (request==null || org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("须在租户事务外核对调拨权限");
+        var session=request.getSession(false);
+        if(session==null || session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN)==null) throw changedScope();
+        var scope=session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN);
+        if (!route.accountSetId().equals(currentAccountSetId())) throw changedScope();
+        var id=currentUserId();
+        var directory=accountRecipients(route.accountSetId());
+        var me=directory.stream().filter(r->id.equals(r.get("id").toString())).findFirst()
+            .orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN,"缺少账套授权"));
+        var rights=new java.util.HashSet<>(List.of(me.get("rights").toString().split(",")));
+        if (!rights.containsAll(List.of(permissions))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"缺少调拨权限");
+        String employee=(String)me.get("employee_code");
+        boolean unique=employee!=null && !employee.isBlank()
+            && directory.stream().filter(r->employee.equals(r.get("employee_code"))).count()==1;
+        var generations=List.of(permissions).contains("production.document.audit") ? jdbcTemplate.queryForList("""
+            SELECT DISTINCT u.id::text||'/'||u.session_generation FROM sys_user u
+            JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
+            """,String.class,route.accountSetId()) : List.<String>of();
+        request.setAttribute(TRANSFER,new Prepared(route,session.getAttribute(SESSION_TOKEN),scope,currentUsername(),
+            id,me.get("display_name").toString(),unique?employee:null,rights,java.util.Set.copyOf(generations)));
+        prepared();
+    }
+
+    // Spring's afterCommit still holds the tenant connection. For prepared transfer requests
+    // the first-posting mirror can only use the platform pool after the MVC handler returns.
+    public static boolean deferTransferMirror(Runnable mirror) {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)
+                || !(attrs.getRequest().getAttribute(TRANSFER) instanceof Prepared)) return false;
+        attrs.getRequest().setAttribute(TRANSFER+".mirror",mirror);
+        return true;
+    }
+
+    public static void finishTransfer(HttpServletRequest request) {
+        request.removeAttribute(TRANSFER);
+        if (request.getAttribute(TRANSFER+".mirror") instanceof Runnable mirror) {
+            request.removeAttribute(TRANSFER+".mirror");
+            mirror.run();
+        }
+    }
+
+    private static ResponseStatusException changedScope() {
+        return new ResponseStatusException(HttpStatus.CONFLICT,"账套已切换，请刷新");
+    }
+
+    private static Prepared prepared() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)
+                || !(attrs.getRequest().getAttribute(TRANSFER) instanceof Prepared p)) return null;
+        var s=attrs.getRequest().getSession(false);
+        if (s==null || !p.tenant.equals(TenantContext.requireTenant()) || !p.username.equals(s.getAttribute(SESSION_USERNAME))
+                || !p.tenant.accountSetId().equals(s.getAttribute(SESSION_ACCOUNT_SET_ID))
+                || !p.scope.equals(s.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN)) || !p.token.equals(s.getAttribute(SESSION_TOKEN)))
+            throw changedScope();
+        return p;
+    }
+
+    public static UUID transferActor(String permission) {
+        var p=prepared();
+        if (p==null || !p.rights.contains(permission)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"缺少调拨授权");
+        return UUID.fromString(p.id);
+    }
+
+    public static String transferEmployee() {
+        var p=prepared();
+        if (p==null || p.employee==null) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仓管须唯一绑定本账套员工");
+        return p.employee;
+    }
+
     public String currentUsername() {
         var username = optionalCurrentUsername();
         if (username == null) {
@@ -132,6 +209,8 @@ public class CurrentSessionService {
     }
 
     public boolean validLockGeneration(String userId, int generation) {
+        var p=prepared();
+        if (p!=null) return p.generations.contains(userId+"/"+generation);
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_user u JOIN sys_session_account_scope s ON s.user_id=u.id
                 WHERE u.id=?::uuid AND u.enabled AND u.session_generation=? AND s.account_set_id=?::uuid)
@@ -237,6 +316,8 @@ public class CurrentSessionService {
     }
 
     public String currentUserId() {
+        var p=prepared();
+        if (p!=null) return p.id;
         return userIdByUsername(currentUsername());
     }
 
@@ -264,6 +345,8 @@ public class CurrentSessionService {
     }
 
     public String currentAccountSetId() {
+        var p=prepared();
+        if (p!=null) return p.tenant.accountSetId();
         var accountSetId = optionalCurrentAccountSetId();
         if (accountSetId == null || accountSetId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "未选择账套");
@@ -324,6 +407,8 @@ public class CurrentSessionService {
     }
 
     public String currentDisplayName() {
+        var p=prepared();
+        if (p!=null) return p.name;
         return String.valueOf(currentUser().get("name"));
     }
 

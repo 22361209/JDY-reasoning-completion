@@ -92,6 +92,11 @@ public final class MaintenanceChannel {
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
             GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
             REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
+            GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO %1$s;
+            GRANT SELECT, INSERT, UPDATE ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station TO %1$s;
+            GRANT SELECT, INSERT ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge TO %1$s;
+            REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station FROM %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE sales_prospect_no TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM %1$s;
@@ -109,6 +114,13 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE ON md_cost_audit FROM %1$s;
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT has_sequence_privilege(?, 'inv_transfer_no','USAGE') AND has_sequence_privilege(?, 'inv_transfer_no','SELECT')
+            AND bool_and(has_table_privilege(?, t,'SELECT') AND has_table_privilege(?, t,'INSERT')
+              AND has_table_privilege(?, t,'UPDATE')=(t IN ('inv_transfer_dispatch_line','inv_transfer_scan_ticket','inv_transfer_variance_case','production_relay_station'))
+              AND NOT has_table_privilege(?, t,'DELETE,TRUNCATE,TRIGGER,REFERENCES'))
+            FROM unnest(array['inv_transfer_dispatch_line','inv_transfer_scan_ticket','inv_transfer_variance_case','production_relay_station','inv_transfer_dispatch','inv_transfer_variance_action','inv_transfer_journal','production_relay_alert_edge']) t
+            """,Boolean.class,role,role,role,role,role,role))) throw new IllegalStateException("在途调拨表或序列授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT has_sequence_privilege(?, 'sales_prospect_no','USAGE')
                AND has_sequence_privilege(?, 'sales_prospect_no','SELECT')

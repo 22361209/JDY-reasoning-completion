@@ -16,6 +16,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
 SELECT :'db' <> 'erp_platform' AS tenant
 \gset
 \if :tenant
+GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO :"runtime";
+GRANT SELECT, INSERT, UPDATE ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station TO :"runtime";
+GRANT SELECT, INSERT ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge TO :"runtime";
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station FROM :"runtime";
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge FROM :"runtime";
 GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
 REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";

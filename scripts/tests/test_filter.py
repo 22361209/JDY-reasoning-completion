@@ -71,7 +71,7 @@ class FilterTest(unittest.TestCase):
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
             DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
-            OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest
+            OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest MultiPlantTransferAndRelayTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest BusinessParamsTest
             ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
         """)
@@ -82,7 +82,8 @@ class FilterTest(unittest.TestCase):
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
             system.tenant.BackupFileTest
         """)
-        sales_rules = names("""
+        transaction_rules = names("""
+            inventory.planttransfer.InTransitTransferPolicyTest inventory.planttransfer.PlantRelayKanbanCalculatorTest
             sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
             sales.lean3doc.ShortShipAndReturnPolicyTest
             sales.catalogcore.CatalogExcelExporterTest sales.catalogcore.CatalogMatchEngineTest
@@ -95,9 +96,9 @@ class FilterTest(unittest.TestCase):
             "collaboration": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             "costing": reporting - names("ArchitectureTest BusinessParamsTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
-            "reporting": reporting, "bom": security | sales_rules | names("BomQuantityPolicyTest"),
-            "pricing": security | sales_rules, "purchase": security | sales_rules, "posting": security | sales_rules,
-            "dbpt": security | sales_rules, "security": security | sales_rules, "migration": security | sales_rules,
+            "reporting": reporting, "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
+            "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,
+            "dbpt": security | transaction_rules, "security": security | transaction_rules, "migration": security | transaction_rules,
         })
         # Both closures reach global security advice, including indirect producers.
         self.assertEqual(suites["pricing"], suites["purchase"])

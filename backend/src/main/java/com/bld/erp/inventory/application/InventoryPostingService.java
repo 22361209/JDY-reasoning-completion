@@ -218,7 +218,7 @@ public class InventoryPostingService {
             case "SALES_OUT", "DELIVERY_NOTICE" -> new Capability[] { Capability.SALE, Capability.INVENTORY };
             case "PURCHASE_IN" -> new Capability[] { Capability.PURCHASE, Capability.INVENTORY };
             case "PRODUCTION_COMPLETION" -> new Capability[] { Capability.PRODUCE, Capability.INVENTORY };
-            case "PRODUCTION_MATERIAL_ISSUE", "OTHER_STOCK_IN", "OTHER_STOCK_OUT", "STOCK_TRANSFER",
+            case "IN_TRANSIT_TRANSFER", "PRODUCTION_MATERIAL_ISSUE", "OTHER_STOCK_IN", "OTHER_STOCK_OUT", "STOCK_TRANSFER",
                  "STOCK_COUNT_GAIN", "STOCK_COUNT_LOSS" -> new Capability[] { Capability.INVENTORY };
             default -> new Capability[0];
         };
@@ -273,6 +273,29 @@ public class InventoryPostingService {
         BigDecimal qtyOnHandAfter
     ) {
         var reversalOf = resolveReversal(command, source, qtyDelta);
+        // Carry the dispatch cost through receipts, returns and supplemental documents.
+        // Unknown costs remain unknown. There is no financial gain or independent price input.
+        BigDecimal carriedCost=null;
+        if ("IN_TRANSIT_TRANSFER".equals(command.sourceBillType())) {
+            UUID line=switch(command.txnType()) {
+                case "TRANSFER_RETURN","TRANSFER_SUPPLEMENT" -> jdbcTemplate.queryForObject("""
+                    SELECT v.line_id FROM inv_transfer_variance_action a
+                    JOIN inv_transfer_variance_case v ON v.id=a.case_id WHERE a.id=?
+                    """,UUID.class,command.sourceBillLineId());
+                default -> command.sourceBillLineId();
+            };
+            carriedCost=jdbcTemplate.queryForObject("""
+                SELECT unit_cost FROM inv_transfer_dispatch_line
+                WHERE id=? AND dispatch_id=? AND product_id=?::uuid
+                """,BigDecimal.class,line,command.sourceBillId(),source.productId());
+            if(qtyDelta.signum()>0) {
+                jdbcTemplate.update("""
+                    UPDATE inv_stock_balance SET unit_cost=CASE WHEN qty_on_hand=? THEN ?::numeric
+                        ELSE (unit_cost*(qty_on_hand-?)+?::numeric*?)/qty_on_hand END
+                    WHERE product_id=?::uuid AND warehouse_id=?::uuid
+                    """,qtyDelta,carriedCost,qtyDelta,carriedCost,qtyDelta,source.productId(),source.warehouseId());
+            }
+        }
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (
                     txn_type,
@@ -288,12 +311,12 @@ public class InventoryPostingService {
                     qty_on_hand_after,
                     trace_quality,
                     reversal_of_txn_id,
-                    amount,
+                    unit_cost,amount,
                     occurred_at
                 )
                 VALUES (
                     ?, ?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid,
-                    ?, ?, ?, ?, ?, ?::uuid, 0, clock_timestamp()
+                    ?, ?, ?, ?, ?, ?::uuid, ?, 0, clock_timestamp()
                 )
                 RETURNING id::text
                 """,
@@ -310,7 +333,7 @@ public class InventoryPostingService {
                 command.postingAction().name(),
                 qtyOnHandAfter,
                 command.traceQuality().name(),
-                reversalOf
+                reversalOf,carriedCost
             );
     }
 

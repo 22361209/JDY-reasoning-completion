@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -90,6 +90,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             int baseline=Integer.parseInt(version);
             if (baseline==17) assertThat(raw.update("update md_warehouse set allow_negative_stock=true where code='CK-001'")).isOne();
             raw.execute(grants.lines()
+                .filter(line -> baseline>=19 || !line.contains("inv_transfer_") && !line.contains("production_relay_"))
                 .filter(line -> baseline>=18 || !line.contains("sys_business_params"))
                 .filter(line -> baseline>=17 || !line.contains("sales_catalog_profile") && !line.contains("sales_inquiry_record"))
                 .filter(line -> baseline>=16 || !line.contains("sales_packing_report"))
@@ -112,11 +113,12 @@ class ImportHttpTest extends HttpSecurityFixture {
                        AND NOT has_table_privilege(?,'sys_business_params','INSERT,DELETE,TRUNCATE,REFERENCES,TRIGGER')
                     """,Boolean.class,runtime,runtime,runtime)).isTrue();
                 assertThat(raw.queryForObject("""
-                    SELECT has_sequence_privilege(?,'sales_prospect_no','USAGE') AND
+                    SELECT has_sequence_privilege(?,'inv_transfer_no','USAGE') AND has_sequence_privilege(?,'inv_transfer_no','SELECT') AND
+                           has_sequence_privilege(?,'sales_prospect_no','USAGE') AND
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
-                    """,Boolean.class,runtime,runtime)).isTrue();
+                    """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("18");
+                    String.class)).isEqualTo("19");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -170,7 +172,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("18");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("19");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

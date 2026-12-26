@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.bld.erp.inventory.planttransfer.TransitService;
 
 import com.bld.erp.inventory.application.InventoryPostingCommand;
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
@@ -45,7 +46,9 @@ public class ProductInAppService {
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
     private final ProductionMaterialQuantityService quantities;
 
-    public ProductInAppService(TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService, ProductionMaterialQuantityService quantities) {
+    private final TransitService transit;
+    public ProductInAppService(TransitService transit,TenantJdbc jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService, ProductionMaterialQuantityService quantities) {
+        this.transit=transit;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -278,6 +281,11 @@ public class ProductInAppService {
 
 	    @TenantTransactional
 	    public Map<String, Object> audit(String billNo) {
+        return audit(billNo,List.of());
+    }
+
+    @TenantTransactional
+    public Map<String,Object> audit(String billNo,List<TransitService.Leg> direct) {
         TenantContext.requireTenant();
 	        var completionRows = jdbcTemplate.queryForList("""
 	            SELECT c.id::text AS id,
@@ -295,7 +303,9 @@ public class ProductInAppService {
 	        var completion = completionRows.get(0);
             quantities.lockExecutableTask(completion.get("taskId"));
 	        if (isRedBill(completion)) {
-	            return auditRedBill(completion, billNo);
+	            if (!direct.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"红单不允许直送");
+                guardDirect(completion.get("redSourceBillId"));
+                return auditRedBill(completion, billNo);
 	        }
             productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
                 "production_completion_line", "completion_id", "PRODUCTION", BILL_TABLE), billNo,
@@ -304,6 +314,8 @@ public class ProductInAppService {
 	        validateCompletionLinesMatchTask(String.valueOf(completion.get("id")), String.valueOf(completion.get("taskId")), qty);
 	        var decision=quantities.assertCompletionDelta(completion.get("taskId"), qty.add(discarded(completion.get("id"))));
         quantities.reconcile(completion,false);
+        UUID sourceId=UUID.fromString(completion.get("id").toString());
+        var header=direct.isEmpty()?null:transit.prepareDirect(direct,sourceId);
         postCompletionLines(billNo, BigDecimal.ONE, "PRODUCTION_COMPLETE", PostingAction.AUDIT);
         var taskRows = jdbcTemplate.queryForList("""
             UPDATE production_task
@@ -330,6 +342,7 @@ public class ProductInAppService {
         ));
 	        var row = new LinkedHashMap<String, Object>(rows.get(0));
 	        row.put("taskCompletedQty", taskRows.get(0).get("completedQty"));
+            if(header!=null) row.put("dispatch",transit.finishDirect(header,sourceId));
 	        return row;
 	    }
 
@@ -381,6 +394,7 @@ public class ProductInAppService {
         if (currentRows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库单不存在或不能反审核");
         var current = currentRows.getFirst();
         quantities.lockExecutableTask(current.get("taskId"));
+        guardDirect(current.get("id"));
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
         var decision=quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).add(discarded(current.get("id"))).negate());
         quantities.reconcile(current,true);
@@ -422,6 +436,7 @@ public class ProductInAppService {
 	        if (sourceRows.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核产品入库单可以红冲");
 	        }
+            guardDirect(sourceRows.getFirst().get("id"));
             rejectScrapRed(sourceRows.getFirst().get("id"));
             quantities.lockExecutableTask(sourceRows.getFirst().get("taskId"));
 	        redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "产品入库单");
@@ -460,6 +475,13 @@ public class ProductInAppService {
             SELECT ?::uuid, ?, ?::uuid, ?, ?, ?, w.id, ?, ?, ?, ?, w.code, w.name, 'CAPTURED', ?, ?, ?
             FROM md_warehouse w WHERE w.id=?::uuid
             """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, qty.multiply(unitPrice), lineRemark, scrap, reason, scrap.signum()>0, warehouseId);
+    }
+
+    private void guardDirect(Object id) {
+        if(!jdbcTemplate.queryForList("""
+            SELECT 1 FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON l.dispatch_id=h.id
+            WHERE h.completion_id=?::uuid AND l.state<>'CANCELLED' LIMIT 1
+            """,id).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"存在完工直送下游，不允许反审或红冲");
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {

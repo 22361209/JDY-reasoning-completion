@@ -31,10 +31,11 @@ public class EventPump implements TransactionExecutionListener {
     private final Set<String> retrying=ConcurrentHashMap.newKeySet();
     private final OperationLogService log;
 
-    EventPump(OperationLogService log,TenantJdbc db,TenantDataSourceRegistry registry,CollaborationAccess access,RefreshSignals signals,
+    private final TransferEvents transfers;
+    EventPump(TransferEvents transfers,OperationLogService log,TenantJdbc db,TenantDataSourceRegistry registry,CollaborationAccess access,RefreshSignals signals,
               WatchService watches,@Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
         this.db=db; this.registry=registry; this.access=access; this.signals=signals; this.watches=watches;
-        this.log=log;
+        this.log=log; this.transfers=transfers;
         transaction=new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         executor.scheduleWithFixedDelay(this::recover,60,60,TimeUnit.SECONDS);
@@ -99,7 +100,7 @@ public class EventPump implements TransactionExecutionListener {
                         SELECT id,seq,next_retry_at,error_code FROM collab_event
                         WHERE processed_at IS NULL AND attempts<?
                           -- Personal reminders carry no stock transitions. Missing recipients cannot stall the watch queue.
-                          AND (kind NOT IN ('QUALITY_FAILED','SALES_BOOKING','SALES_SHORT_PACK')
+                          AND (kind NOT IN ('TRANSFER_SHORT','RELAY_READY','QUALITY_FAILED','SALES_BOOKING','SALES_SHORT_PACK')
                                OR next_retry_at<=statement_timestamp())
                     ), eligible AS MATERIALIZED (
                         SELECT id FROM pending WHERE next_retry_at<=statement_timestamp()
@@ -124,7 +125,7 @@ public class EventPump implements TransactionExecutionListener {
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
                     watches.invalidateDrops(id);
-                    if(!deliverQuality(id,users) || !deliverPacking(id,users)) continue;
+                    if(!transfers.deliver(id,users) || !deliverQuality(id,users) || !deliverPacking(id,users)) continue;
                     audit(id,users);
                     db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,

@@ -96,8 +96,8 @@ class ProjectGates(unittest.TestCase):
             gates.receipts(log, ["pg", "pg"])
 
     def test_node_reports(self):
-        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(51))]
-        tap = ("TAP version 13\nok 1 - example\n1..52\n# tests 853\n# suites 0\n# pass 853\n"
+        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(52))]
+        tap = ("TAP version 13\nok 1 - example\n1..53\n# tests 853\n# suites 0\n# pass 853\n"
                "# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1.2\n")
         rows = [dict(file=gates.HEALTH, success=True, scriptChecks=17)]
         for i, file in enumerate(files[1:]):
