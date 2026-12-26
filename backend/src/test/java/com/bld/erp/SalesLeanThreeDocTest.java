@@ -571,7 +571,11 @@ class SalesLeanThreeDocTest extends RebuildFixture {
 
     private void upgrade(org.springframework.jdbc.core.JdbcTemplate raw,org.flywaydb.core.Flyway latest) throws Exception {
         var name=firstTenant.get("databaseName").toString();
-        assertThat(latest.migrate().migrationsExecuted).isOne();
+        int pending=latest.info().pending().length;
+        var result=latest.migrate();
+        assertThat(result.success).isTrue();
+        assertThat(result.migrationsExecuted).isEqualTo(pending);
+        assertThat(result.migrations).extracting(m -> m.version).contains("16");
         raw.execute(new org.springframework.core.io.ClassPathResource("db/tenant-grants.sql")
             .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
             .replace(":\"runtime\"",name+"_rt").replace(":\"db\"",name));
