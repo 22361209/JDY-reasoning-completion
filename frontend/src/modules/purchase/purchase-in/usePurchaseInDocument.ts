@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
-import { accountRequest } from "../../system/business-params/businessParamsApi";
+import { accountRequest, policyUnavailable, sourceGuide, validatePurchaseSources } from "../../system/business-params/businessParamsApi";
 import { initialPurchaseInForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -8,14 +8,12 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
   const session = useSessionStore();
   const policy = ref<boolean>();
   const loadError = ref("");
-  const guide = "本账套须通过「选源单」选择采购订单，每行均需关联订单。";
   const document = useDocumentModule({
     validateSources(form, lines) {
-      if (form.redSourceBillNo) return "";
-      if (policy.value === undefined) return loadError.value || "正在读取采购入库规则，请稍候。";
-      if (!policy.value && lines.some(line => !(line.sourceOrderNo?.trim() || form.sourceOrderNo?.trim()) || !line.sourceLineNo))
-        return guide;
-      return "";
+      return validatePurchaseSources(form, lines, async () => {
+        if (policy.value === undefined) await refresh();
+        return policy.value;
+      });
     },
     documentType: "purchaseIn",
     saveType: "purchaseIn",
@@ -42,6 +40,7 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
   let controller: AbortController | undefined;
   async function refresh() {
     controller?.abort();
+    if (document.message.value === policyUnavailable) document.message.value = "";
     policy.value = undefined;
     loadError.value = "";
     const account = session.accountSetId.value;
@@ -53,13 +52,15 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
       if (!signal.aborted && session.accountSetId.value === account) policy.value = allowed;
     } catch (error) {
       if (!signal.aborted && session.accountSetId.value === account)
-        loadError.value = error instanceof Error ? error.message : "无法读取采购入库规则，请重新打开。";
+        loadError.value = error instanceof Error ? error.message : "无法读取采购入库规则，请重试保存。";
     }
   }
   watch([session.accountSetId,session.masterDataSessionKey,document.canCreate],refresh,{immediate:true,flush:"sync"});
   window.addEventListener("purchase-policy-changed",refresh);
   onBeforeUnmount(() => { controller?.abort(); window.removeEventListener("purchase-policy-changed",refresh); });
   const policyMessage = computed(() => document.isDraft.value && !document.form.redSourceBillNo
-    ? loadError.value || (policy.value === false ? guide : "") : "");
-  return {...document, policyMessage};
+    ? (loadError.value && document.message.value !== policyUnavailable ? loadError.value : "")
+      || (policy.value === false && document.message.value !== sourceGuide ? sourceGuide : "") : "");
+  const canRetryPolicy = computed(() => !!loadError.value && document.canEdit.value);
+  return {...document, policyMessage, canRetryPolicy, refreshPolicy: refresh};
 }

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useTabStore } from "../../../stores/tabs";
 import { accountRequest, AccountConflict, VersionConflict } from "./businessParamsApi";
-import type { BusinessParams } from "./businessParamsModel";
+import { ParameterInputError, type BusinessParams } from "./businessParamsModel";
 import BusinessParamsView from "./BusinessParamsView.vue";
 
 const props = defineProps<{ paused: boolean }>();
@@ -47,7 +47,7 @@ async function sync(input?: BusinessParams) {
         retry.value = !blocked.value;
         message.value = blocked.value ? "账套已切换，请刷新工作台。" : "版本冲突，读取最新参数失败。";
       }
-    } else retry.value = true;
+    } else retry.value = !(error instanceof ParameterInputError);
   } finally {
     if (tab && input) tab.pendingWrites = 0;
     busy.value = false;

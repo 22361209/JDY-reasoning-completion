@@ -99,10 +99,17 @@ class BusinessParamsTest extends HttpSecurityFixture {
     }
 
     @Test void ordinaryRoleEvenWithGrantsAndRetiredWarehouseKeys() throws Exception {
+        db.update("update md_warehouse set audit_status='DRAFT' where code='CK-001'");
+        var warehouse="/api/master-data/warehouse/CK-001";
+        var version=db.queryForObject("select version from md_warehouse where code='CK-001'",Long.class);
+        mvc.perform(patch(warehouse).session(session).header(HEADER,id).contentType("application/json").content("""
+            {"version":%d,"changes":{"manager":"仓管员"}}
+            """.formatted(version))).andExpect(status().isOk());
+        assertThat(db.queryForObject("select manager from md_warehouse where code='CK-001'",String.class)).isEqualTo("仓管员");
         for (String key:List.of("stockPolicy","allowNegativeStock")) {
             purchasePost("/api/master-data/warehouse","{\"code\":\"W1\",\"name\":\"W1\",\""+key+"\":true}",400);
-            mvc.perform(patch("/api/master-data/warehouse/CK-001").session(session).header(HEADER,id)
-                .contentType("application/json").content("{\"version\":0,\"changes\":{\""+key+"\":false}}")).andExpect(status().isBadRequest());
+            mvc.perform(patch(warehouse).session(session).header(HEADER,id)
+                .contentType("application/json").content("{\"version\":"+(version+1)+",\"changes\":{\""+key+"\":false}}")).andExpect(status().isBadRequest());
         }
         assertThatThrownBy(()->db.update("update md_warehouse set allow_negative_stock=true"))
             .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
@@ -133,10 +140,46 @@ class BusinessParamsTest extends HttpSecurityFixture {
             mvc.perform(write(policy(0,true,false).replace("expectedVersion","canManage\":true,\"expectedVersion")))
                 .andExpect(status().isForbidden());
             patchProduct("0",403);
+            material.put("code","PARAM-MEMBER");
+            for (var key:List.of("purchaseOverReceiptPctOverride","productionOverCompletionPctOverride")) {
+                var attempt=new HashMap<>(material);
+                attempt.remove(key);
+                purchasePost("/api/master-data/product",json.writeValueAsString(attempt),403);
+            }
+            material.remove("purchaseOverReceiptPctOverride");
+            material.remove("productionOverCompletionPctOverride");
+            purchasePost("/api/master-data/product",json.writeValueAsString(material),201);
         } finally {
             platform.update("update sys_user_role set role_id=? where user_id=? and role_id=?",original,actor,member);
             platform.update("update sys_user_account_set set role_id=?,role_code='ADMIN' where user_id=? and account_set_id=?::uuid",original,actor,id);
             for (var key:added) platform.update("delete from sys_permission where id=?",key);
+        }
+    }
+
+    @Test void platformAdminWithMemberAccountAndStaleHeaders() throws Exception {
+        var actor=platform.queryForObject("select id from sys_user where username=?",UUID.class,owner);
+        var member=platform.queryForObject("select id from sys_role where builtin_kind='MEMBER'",UUID.class);
+        try {
+            assertThat(platform.update("""
+                update sys_user_account_set set role_id=?,role_code=(select code from sys_role where id=?)
+                where user_id=? and account_set_id=?::uuid
+                """,member,member,actor,id)).isOne();
+            mvc.perform(get(API).session(session).header(HEADER,id)).andExpect(status().isOk());
+            change(0,true,false);
+            for (var req:List.of(get(API),put(API).contentType("application/json").content(policy(1,false,true)),get(IN+"policy/direct")))
+                mvc.perform(req.session(session).header(HEADER,firstId)).andExpect(status().isConflict())
+                    .andExpect(header().string("X-Account-Conflict","true"));
+            mvc.perform(get(IN+"policy/direct").session(session)).andExpect(status().isConflict())
+                .andExpect(header().string("X-Account-Conflict","true"));
+            // Platform parameter administration does not confer local purchase document privileges.
+            mvc.perform(get(IN+"policy/direct").session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(API).session(loginAccount("FIRST")).header(HEADER,firstId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(0));
+        } finally {
+            platform.update("""
+                update sys_user_account_set set role_code='ADMIN',role_id=(select id from sys_role where code='ADMIN')
+                where user_id=? and account_set_id=?::uuid
+                """,actor,id);
         }
     }
 
@@ -289,6 +332,34 @@ class BusinessParamsTest extends HttpSecurityFixture {
         action(RET,returned,"reverse",409);
     }
 
+    @Test void disabledDirectKeepsHistoricalCorrectionsAndFrozenDraftReductions() throws Exception {
+        var plain=line(PO,null,1,"10");
+        var reverse=save(IN,true,plain);
+        var offset=save(IN,true,plain);
+        var refund=save(IN,true,plain);
+        var order=save(PO,true,plain);
+        var receipt=save(IN,false,line(PO,order,1,"6"));
+        var freeze=command(PO,order);
+        freeze.put("lineId",db.queryForObject("select id from purchase_order_line where order_id=?::uuid",
+            String.class,freeze.path("id").asText()));
+        purchasePost("/api/document-lifecycle/purchaseOrder/"+order+"/lines/1/freeze",freeze.toString(),200);
+        change(0,false,false);
+        action(IN,reverse,"reverse",200);
+        action(IN,reverse,"audit",409);
+        action(IN,action(IN,offset,"red-reverse",201),"audit",200);
+        save(RET,true,line(IN,refund,1,"3"));
+        assertThat(db.queryForObject("select sum(qty_on_hand) from inv_stock_balance",BigDecimal.class)).isEqualByComparingTo("7");
+        purchasePost(IN+"draft",draft(line(PO,order,1,"1")),409);
+        for (int qty:List.of(6,5,7)) {
+            var edit=command(IN,receipt).put("billNo",receipt);
+            edit.setAll((ObjectNode)json.readTree(draft(line(PO,order,1,String.valueOf(qty)))));
+            purchasePost(IN+"draft",edit.toString(),qty==7 ? 409 : 200);
+        }
+        action(IN,receipt,"audit",409);
+        assertThat(db.queryForObject("select qty from purchase_in_line where bill_id=?::uuid",BigDecimal.class,
+            command(IN,receipt).path("id").asText())).isEqualByComparingTo("5");
+    }
+
     private void awaitBlocked(String table) throws Exception {
         long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(4);
         while (System.nanoTime()<deadline) {
@@ -303,6 +374,77 @@ class BusinessParamsTest extends HttpSecurityFixture {
 
     private MockHttpServletRequestBuilder auditRequest(String no) {
         return post(IN+no+"/audit").session(session).header(HEADER,id).contentType("application/json").content(command(IN,no).toString());
+    }
+
+    private static final String ISSUES="/api/production/material-issues/", RETURNS="/api/production/material-returns/";
+
+    private String supplement(int qty,int limit) throws Exception {
+        var body=json.createObjectNode().put("sourceOrderNo","BP").put("materialWarehouseCode","CK-001")
+            .put("issueType","SUPPLEMENT").put("supplementReason","整包称重").put("approvedSupplementLimit",String.valueOf(limit))
+            .put("requestId",UUID.randomUUID().toString());
+        body.putArray("lines").addObject().put("sourceLineNo",1).put("productCode","PJ-014").put("qty",qty);
+        var draft=purchasePost(ISSUES+"draft",body.toString(),201);
+        var no=draft.required("billNo").asText();
+        purchasePost(ISSUES+no+"/audit",issueCommand(no),200);
+        return no;
+    }
+
+    private String issueCommand(String no) {
+        return json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("reason","退回多领")
+            .put("expectedVersion",db.queryForObject("select version from production_material_issue where bill_no=?",Long.class,no))
+            .toString();
+    }
+
+    @Test void surplusIssuesAndReturnAfterOverCompletionAllowClose() throws Exception {
+        change(0,true,true);
+        db.update("update md_product set enabled=true,audit_status='AUDITED' where code='PJ-014'");
+        db.update("insert into prod_bom(code,product_id) select 'BP',id from md_product where code='CP-001'");
+        db.update("""
+            insert into production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,product_code_snapshot,department_name_snapshot)
+            select 'BP',b.id,b.product_id,w.id,100,'AUDITED','CP-001','焊接' from prod_bom b,md_warehouse w
+            where b.code='BP' and w.code='CK-001'
+            """);
+        db.update("""
+            insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issue_warehouse_id,
+                product_unit_snapshot,product_code_snapshot,product_name_snapshot,issue_warehouse_code_snapshot)
+            select t.id,1,p.id,1,100,t.warehouse_id,p.unit,p.code,p.name,'CK-001'
+            from production_task t,md_product p where p.code='PJ-014'
+            """);
+        db.update("""
+            insert into inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available)
+            select product_id,issue_warehouse_id,150,150 from production_task_material_snapshot
+            """);
+        var base=supplement(112,12);
+        var extra=supplement(3,3);
+        var body=json.createObjectNode().put("sourceOrderNo","BP").put("qty",110).put("requestId",UUID.randomUUID().toString());
+        var completed=purchasePost(OUTPUT+"draft",body.toString(),201).required("billNo").asText();
+        action(OUTPUT,completed,"audit",200);
+        change(1,false,true);
+        purchasePost(ISSUES+extra+"/reverse",issueCommand(extra),200);
+        assertThat(db.queryForObject("select issued_qty from production_task_material_snapshot",Integer.class)).isEqualTo(112);
+        // Reversal leaves a draft. Re-audit and offset it so close sees no pending documents.
+        purchasePost(ISSUES+extra+"/audit",issueCommand(extra),200);
+        var red=purchasePost(ISSUES+extra+"/red-reverse",issueCommand(extra),201).required("billNo").asText();
+        purchasePost(ISSUES+red+"/audit",issueCommand(red),200);
+        purchasePost(ISSUES+base+"/reverse",issueCommand(base),409);
+        var preview=mvc.perform(get(RETURNS+"preview").session(session).header(HEADER,id).param("sourceIssueNo",base))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.lines[0].remainingQty").value(2))
+            .andReturn().getResponse().getContentAsByteArray();
+        var back=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("sourceOrderNo",base);
+        var line=back.putArray("lines").addObject().put("sourceIssueLineId",json.readTree(preview).at("/lines/0/sourceIssueLineId").asText())
+            .put("productCode","PJ-014").put("warehouseCode","CK-001").put("qty",3);
+        purchasePost(RETURNS+"draft",back.toString(),409);
+        back.put("requestId",UUID.randomUUID().toString());
+        line.put("qty",2);
+        var returned=purchasePost(RETURNS+"draft",back.toString(),201);
+        purchasePost(RETURNS+returned.required("billNo").asText()+"/audit",
+            json.createObjectNode().put("expectedVersion",returned.required("version").asLong()).toString(),200);
+        assertThat(db.queryForObject("select issued_qty from production_task_material_snapshot",Integer.class)).isEqualTo(110);
+        assertThat(db.queryForObject("select qty_on_hand from inv_stock_balance where product_id=(select id from md_product where code='PJ-014')",Integer.class)).isEqualTo(40);
+        var close=json.createObjectNode().put("reason","已退余料")
+            .put("expectedVersion",db.queryForObject("select version from production_task",Long.class));
+        purchasePost("/api/document-lifecycle/productionTask/BP/close",close.toString(),200);
+        assertThat(db.queryForObject("select close_status from production_task",String.class)).isEqualTo("CLOSED");
     }
 
     @Test void processedOutputRequiresEveryNetMaterial() throws Exception {

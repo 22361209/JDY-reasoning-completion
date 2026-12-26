@@ -4,6 +4,7 @@ import type { MasterDataField } from "../modules/master-data/types";
 import { encodeAttachments } from "../modules/master-data/fileInput";
 import ProductMasterForm from "../modules/master-data/product/ProductMasterForm.vue";
 import { productMasterFields } from "../modules/master-data/product/fields";
+import { maySetOverrides, serializeCreateOverrides } from "../modules/master-data/product/overrides";
 import { createMasterData } from "../services/listApi";
 import { useSessionStore } from "../stores/session";
 const emit=defineEmits<{close:[]; created:[code:string]}>();
@@ -41,8 +42,11 @@ async function save() {
   for (const field of productMasterFields) {
     if (field.required && !form[field.name]?.trim()) { error.value="请填写"+field.label; return; }
   }
+  const payload = { ...form };
+  try { serializeCreateOverrides(payload, maySetOverrides(session)); }
+  catch (reason) { error.value = (reason as Error).message; return; }
   saving.value=true;
-  const result=await createMasterData("product",{...form});
+  const result=await createMasterData("product",payload);
   if (!active) return;
   saving.value=false;
   if (!result.ok) { error.value=result.message; return; }

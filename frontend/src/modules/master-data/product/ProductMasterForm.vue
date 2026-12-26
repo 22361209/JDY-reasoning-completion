@@ -19,11 +19,10 @@ import MasterDataFormDialog from "../MasterDataFormDialog.vue";
 import { productMasterFields } from "./fields";
 
 import { computed } from "vue";
-import { overrideAccess } from "./overrides";
+import { overrideAccess, maySetOverrides } from "./overrides";
 import { useSessionStore } from "../../../stores/session";
 const session = useSessionStore();
-const fields = computed(() => overrideAccess(productMasterFields, session.hasPermission("master.data.manage")
-  && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN")));
+const fields = computed(() => overrideAccess(productMasterFields, maySetOverrides(session)));
 
 defineProps<{
   open: boolean;

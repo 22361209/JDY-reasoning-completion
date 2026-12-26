@@ -129,3 +129,104 @@ test("ordinary defaults exclude tolerance and excess badges retain separate unit
   assert.equal(overReceiptLabel("10.0000 件、0 箱"),"+10 件、0 箱");
   assert.equal(overReceiptLabel("0.0001"),"+0.0001");
 });
+
+import { readFileSync } from "node:fs";
+import { serializeCreateOverrides, maySetOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
+import { ParameterInputError } from "../../frontend/src/modules/system/business-params/businessParamsModel.ts";
+import { validatePurchaseSources, sourceGuide } from "../../frontend/src/modules/system/business-params/businessParamsApi.ts";
+import { hasReceivableQuantity } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
+
+const source = path => readFileSync(new URL("../../frontend/src/" + path, import.meta.url), "utf8");
+
+test("quick and full creation omit inherited and unauthorized product overrides", () => {
+  const [purchase, production] = overrideFields;
+  const create = (role, first, second, platform = false, manage = true) => {
+    const payload = { code:"NEW", [purchase]:first, [production]:second };
+    serializeCreateOverrides(payload, maySetOverrides({
+      userRoleCode:{value:role}, isPlatformAdmin:{value:platform},
+      hasPermission: permission => permission === "master.data.manage" && manage
+    }));
+    return payload;
+  };
+  for (const path of ["app/App.vue","components/MaterialCreate.vue"])
+    assert.match(source(path), /serializeCreateOverrides\(payload,/);
+  assert.deepEqual(create("MEMBER","0","bad"), {code:"NEW"});
+  assert.deepEqual(create("ADMIN","0","9",false,false), {code:"NEW"});
+  assert.deepEqual(create("ADMIN",""," "), {code:"NEW"});
+  assert.deepEqual(create("ADMIN","0"," 7.25 "), {code:"NEW",[purchase]:"0",[production]:"7.25"});
+  assert.deepEqual(create("MEMBER","","0",true), {code:"NEW",[production]:"0"});
+  assert.throws(() => create("ADMIN","5","5.00000"), /四位小数/);
+});
+
+test("parameter button hover applies only when enabled and all states meet AA", () => {
+  const view = source("modules/system/business-params/BusinessParamsView.vue");
+  assert.match(view,/button\.primary:enabled:hover/);
+  assert.doesNotMatch(view,/button(?:\.primary)?:hover/);
+  const luminance = hex => hex.match(/../g).reduce((sum, pair, i) => {
+    const c = parseInt(pair,16)/255;
+    return sum + [0.2126,0.7152,0.0722][i] * (c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
+  },0);
+  for (const [fg,bg] of [["ffffff","135fae"],["ffffff","104883"],["42556c","edf1f6"]]) {
+    assert.ok(view.includes("#"+bg) && view.includes(fg==="ffffff" ? "color:white" : "#"+fg));
+    const [dark,light] = [luminance(fg),luminance(bg)].sort((a,b)=>a-b);
+    assert.ok((light+0.05)/(dark+0.05) >= 4.5);
+  }
+});
+
+test("literal validation rejects invalid drafts locally and normalizes valid strings before PUT", async t => {
+  const api=accountRequest("A",new AbortController().signal,()=>"A");
+  const fetch=t.mock.method(globalThis,"fetch",async()=>Response.json(saved));
+  for (const [field,values] of [["pieces",["10.0","10.",".0","0".repeat(15)," 10 "]],
+    ["percent",[".5","5.","5.00000","0".repeat(65),"100.0001","1e2"]]]) {
+    for (const value of values) {
+      const draft=copyParams(saved);
+      draft.production[field]=value;
+      assert.equal(isDirty(draft,saved),true);
+      assert.match(validationError(draft),field==="pieces" ? /生产固定件数/ : /生产比例/);
+      await assert.rejects(api.params(draft), ParameterInputError);
+    }
+  }
+  assert.equal(fetch.mock.callCount(),0);
+  const draft=copyParams(saved);
+  draft.purchase.percent="  "+"0".repeat(58)+"5.1000 ";
+  draft.production.pieces="00000000000010";
+  await api.params(draft);
+  const sent=JSON.parse(fetch.mock.calls[0].arguments[1].body);
+  assert.equal(sent.purchase.percent,"5.1");
+  assert.equal(sent.production.pieces,"10");
+  assert.equal(draft.production.pieces,"00000000000010");
+  fetch.mock.mockImplementation(async()=>new Response(null,{status:400}));
+  await assert.rejects(api.params(saved),ParameterInputError);
+  assert.match(source("modules/system/business-params/BusinessParamsPage.vue"),/retry.value = !\(error instanceof ParameterInputError\)/);
+});
+
+test("purchase order push accepts tolerance-only and mixed-unit availability without prefilling excess", () => {
+  assert.match(source("components/DataListPage.vue"),/hasReceivableQuantity\(row\)/);
+  for (const value of [10,"0 件、10 箱","0.0001 件、0 箱","1,200 件、0 箱"])
+    assert.equal(hasReceivableQuantity({remainingQty:"0",receivableWithTolerance:value}),true);
+  for (const value of [0,"0 件、0 箱","-1 件、0 箱"])
+    assert.equal(hasReceivableQuantity({remainingQty:5,receivableWithTolerance:value}),false);
+  assert.equal(hasReceivableQuantity({remainingQty:"0 件、1 箱"}),true);
+  assert.equal(defaultSourceQty(0,10),"");
+});
+
+test("failed direct policy read preserves drafts, permits sourced lines and retries mixed saves", async t => {
+  const api=accountRequest("A",new AbortController().signal,()=>"A");
+  const fetch=t.mock.method(globalThis,"fetch",async()=>new Response(null,{status:503}));
+  const read=()=>api.direct().catch(()=>undefined);
+  const draft={sourceOrderNo:"",lines:[{sourceOrderNo:"PO",sourceLineNo:1,qty:"2"},{qty:"4"}]};
+  const before=structuredClone(draft);
+  assert.equal(await read(),undefined);
+  assert.equal(await validatePurchaseSources(draft,draft.lines.slice(0,1),read),"");
+  assert.equal(await validatePurchaseSources({sourceOrderNo:"PO"},[{sourceLineNo:1}],read),"");
+  assert.equal(fetch.mock.callCount(),1);
+  assert.match(await validatePurchaseSources(draft,draft.lines,read),/重试保存/);
+  fetch.mock.mockImplementation(async()=>Response.json({directPurchaseIn:false}));
+  assert.equal(await validatePurchaseSources(draft,draft.lines,read),sourceGuide);
+  fetch.mock.mockImplementation(async()=>Response.json({directPurchaseIn:true}));
+  assert.equal(await validatePurchaseSources(draft,draft.lines,read),"");
+  assert.deepEqual(draft,before);
+  assert.equal(fetch.mock.callCount(),4);
+  assert.match(source("modules/purchase/purchase-in/PurchaseInForm.vue"), /@click="document.refreshPolicy\(\)"/);
+  assert.match(source("modules/purchase/purchase-in/usePurchaseInDocument.ts"),/if \(policy.value === undefined\) await refresh\(\)/);
+});

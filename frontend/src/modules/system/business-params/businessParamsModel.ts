@@ -42,13 +42,14 @@ function decimal(value: bigint): string {
 }
 
 function percentValue(text: string) {
-  const value = scaled(text, 3);
+  const literal = text.trim();
+  if (literal.length > 64 || !/^[0-9]+(?:\.[0-9]{1,4})?$/.test(literal)) return null;
+  const value = scaled(literal, 64);
   return value !== null && value <= hundredPercent ? value : null;
 }
 
 function pieceValue(text: string) {
-  const value = scaled(text);
-  return value !== null && value % scale === 0n ? value : null;
+  return /^[0-9]{1,14}$/.test(text) ? BigInt(text) * scale : null;
 }
 
 export function toleranceError(rule: Tolerance): string {
@@ -66,6 +67,19 @@ export function validationError(params: BusinessParams): string {
     if (error) return (domain === "purchase" ? "采购" : "生产") + error;
   }
   return "";
+}
+
+export class ParameterInputError extends Error {}
+
+export function normalizedParams(input: BusinessParams) {
+  const error = validationError(input);
+  if (error) throw new ParameterInputError(error);
+  const result = copyParams(input);
+  for (const rule of [result.purchase, result.production]) {
+    rule.percent = decimal(percentValue(rule.percent)!);
+    rule.pieces = decimal(pieceValue(rule.pieces)!);
+  }
+  return result;
 }
 
 // Only the purchasing caller supplies a material override. Explicit zero also cancels the fixed allowance.
@@ -93,16 +107,16 @@ export function receiptProgress(ordered: string, received: string) {
 }
 
 // A saved snapshot can normalize "5.00" to "5". Preserve distinct invalid draft strings.
-function sameNumber(left: string, right: string) {
-  const value = scaled(left);
-  return left === right || (value !== null && value === scaled(right));
+function sameNumber(left: string, right: string, parse: typeof percentValue) {
+  const value = parse(left);
+  return left === right || (value !== null && value === parse(right));
 }
 
 export function isDirty(draft: BusinessParams, saved: BusinessParams): boolean {
   return draft.directPurchaseIn !== saved.directPurchaseIn ||
     (["purchase", "production"] as const).some(domain => {
       const a = draft[domain], b = saved[domain];
-      return a.enabled !== b.enabled || !sameNumber(a.percent, b.percent) || !sameNumber(a.pieces, b.pieces);
+      return a.enabled !== b.enabled || !sameNumber(a.percent, b.percent, percentValue) || !sameNumber(a.pieces, b.pieces, pieceValue);
     });
 }
 

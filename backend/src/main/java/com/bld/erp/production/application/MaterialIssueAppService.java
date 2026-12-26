@@ -673,33 +673,6 @@ public class MaterialIssueAppService {
 	        if (!invalidLines.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "红冲数量不能超过生产任务已领套数");
 	        }
-	        var completionViolations = jdbcTemplate.queryForList("""
-	            SELECT 1
-	            FROM production_task t
-	            WHERE t.id = ?::uuid
-	              AND t.completed_qty > (
-	                  SELECT LEAST(
-	                      t.qty,
-	                      COALESCE(MIN(
-	                          CASE
-	                              WHEN s.required_qty > 0 THEN (s.issued_qty + COALESCE(red.qty, 0)) * t.qty / s.required_qty
-	                              ELSE t.qty
-	                          END
-	                      ), 0)
-	                  )
-	                  FROM production_task_material_snapshot s
-	                  LEFT JOIN (
-	                      SELECT line_no, SUM(qty) AS qty
-	                      FROM production_material_issue_line
-	                      WHERE issue_id = ?::uuid
-	                      GROUP BY line_no
-	                  ) red ON red.line_no = s.line_no
-	                  WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
-	              )
-	            """, taskId, issueId);
-	        if (!completionViolations.isEmpty()) {
-	            throw new ResponseStatusException(HttpStatus.CONFLICT, "红冲后完工套数会超过已领套数，请先处理下游产品入库单");
-	        }
 	    }
 
 
@@ -911,34 +884,6 @@ public class MaterialIssueAppService {
             """, Long.class, issueId, taskId);
         if (negativeLines != null && negativeLines > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产领料数量状态不一致，不能反审核");
-        }
-        var completionViolations = jdbcTemplate.queryForObject("""
-            SELECT COUNT(*)
-            FROM production_task task
-            WHERE task.id = ?::uuid
-              AND task.completed_qty > COALESCE((
-                  SELECT LEAST(
-                      task.qty,
-                      MIN(
-                          CASE
-                              WHEN snapshot.required_qty > 0
-                              THEN (snapshot.issued_qty - COALESCE(reversed.qty, 0)) * task.qty / snapshot.required_qty
-                              ELSE task.qty
-                          END
-                      )
-                  )
-                  FROM production_task_material_snapshot snapshot
-                  LEFT JOIN (
-                      SELECT line_no, SUM(qty) AS qty
-                      FROM production_material_issue_line
-                      WHERE issue_id = ?::uuid
-                      GROUP BY line_no
-                  ) reversed ON reversed.line_no = snapshot.line_no
-                  WHERE snapshot.task_id = task.id AND snapshot.issue_strategy='ISSUE'
-              ), 0)
-            """, Long.class, taskId, issueId);
-        if (completionViolations != null && completionViolations > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "反审核后完工套数会超过已领套数，请先处理下游产品入库单");
         }
     }
 

@@ -142,9 +142,9 @@ ul { margin-bottom: 0; padding-left: 18px; gap: 10px 36px; }
 .direct span { color:#44586c; }
 .business-params :deep(.document-command-actions) { display:flex; gap:10px; align-items:center; color:#394e64; }
 .business-params .document-command-actions button { background:#fff; color:#163955; border:1px solid #8ba4bc; border-radius:4px; min-height:32px; padding:0 18px; }
-.business-params .document-command-actions button:hover { background:#e3effb; }
+.business-params .document-command-actions button:enabled:hover { background:#e3effb; }
 .business-params .document-command-actions button.primary { color:white; background:#135fae; border-color:#135fae; }
-.business-params .document-command-actions button.primary:hover { background:#104883; }
+.business-params .document-command-actions button.primary:enabled:hover { background:#104883; }
 .business-params .document-command-actions button:disabled, .business-params input:disabled {
   color:#42556c; background:#edf1f6; border-color:#b5c4d4; opacity:1; cursor:not-allowed; }
 .business-params input::placeholder { color:#556579; }

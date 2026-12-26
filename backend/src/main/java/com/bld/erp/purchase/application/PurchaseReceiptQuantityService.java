@@ -170,7 +170,7 @@ public class PurchaseReceiptQuantityService {
         for (var entry : expectedProducts.entrySet()) {
             var source = resolveOrderSource(entry.getValue());
             demands.merge(text(source.get("id")),request.lines().get(entry.getKey()).qty(),BigDecimal::add);
-            if (Boolean.TRUE.equals(source.get("closed")) || !direct && Boolean.TRUE.equals(source.get("frozen"))) throw conflict("采购订单或来源行已关闭，不能收货");
+            if (Boolean.TRUE.equals(source.get("closed"))) throw conflict("采购订单或来源行已关闭，不能收货");
             if (Boolean.TRUE.equals(source.get("frozen"))) {
                 var available = retained.get(entry.getValue());
                 var match = available == null ? null : available.ceilingKey(request.lines().get(entry.getKey()).qty());

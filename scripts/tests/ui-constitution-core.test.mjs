@@ -1,3 +1,4 @@
+import { maySetOverrides, serializeCreateOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stripTypeScriptTypes } from 'node:module'
@@ -581,7 +582,9 @@ test('inline product attachments carry names and encoded payload, reject invalid
     const api=runInNewContext(stripTypeScriptTypes(create.slice(create.indexOf('async function fileInput('),
       create.indexOf('onMounted(()=>'))+create.slice(create.indexOf('async function save()'),create.indexOf('</script>'))+
       '\n;({ fileInput, save })'),{active:true,reading:{value:false},saving:{value:false},error:{value:''},
-      form:{code:'TEST'},encodeAttachments,session:{hasPermission:()=>true},productMasterFields:[],emit:()=>{},
+      form:{code:'TEST',purchaseOverReceiptPctOverride:'',productionOverCompletionPctOverride:''},encodeAttachments,
+      maySetOverrides,serializeCreateOverrides,session:{hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
+      productMasterFields:[],emit:()=>{},
       createMasterData:async(type,data)=>{ sent.push(data); return {ok:true} }})
     const pending=api.fileInput({...field,name:'drawingFileName',fileDataName:'drawingFileData'},{target:{files:[file]}})
     await api.save()
@@ -590,6 +593,7 @@ test('inline product attachments carry names and encoded payload, reject invalid
     await api.fileInput({label:'图片',name:'imageFileNames',fileDataName:'imageFileData',accept:'.png',multiple:true,maxFiles:5},
       {target:{files:[{...file,name:'one.png',type:'image/png'},{...file,name:'two.png',type:'image/png'}]}})
     await api.save()
+    assert.ok(!('purchaseOverReceiptPctOverride' in sent[0]) && !('productionOverCompletionPctOverride' in sent[0]))
     assert.equal(sent[0].drawingFileData,result.data)
     assert.equal(sent[0].drawingFileName,'a.pdf')
     assert.equal(sent[0].imageFileNames,'one.png; two.png')

@@ -1142,6 +1142,7 @@ const canPushDownSalesOut = computed(() => {
     hasPositiveQuantity(row?.remainingQty)
   );
 });
+import { hasReceivableQuantity } from "../shared/ui-constitution/numberFormat";
 const canPushDownPurchaseIn = computed(() => {
   const row = selectedRows.value[0];
   return Boolean(
@@ -1152,7 +1153,7 @@ const canPushDownPurchaseIn = computed(() => {
     isAuditedBillStatus(row) &&
     row?.closeStatus !== "CLOSED" &&
     row?.frozenStatus !== "FROZEN" &&
-    hasPositiveQuantity(row?.remainingQty)
+    hasReceivableQuantity(row)
   );
 });
 import {useProjection,useCost} from "../modules/master-data/costing/costApi"

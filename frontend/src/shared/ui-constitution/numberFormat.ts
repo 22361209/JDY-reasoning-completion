@@ -51,6 +51,12 @@ export function defaultSourceQty(remaining: unknown, capacity: unknown, allocate
   return isPositive(sumDecimals([ordinary, "-" + limit])) ? limit : ordinary;
 }
 
+export function hasReceivableQuantity(row: { receivableWithTolerance?: unknown; remainingQty?: unknown }) {
+  // The order list aggregates quantities per unit, e.g. "0 件、10 箱".
+  return String(row.receivableWithTolerance ?? row.remainingQty ?? "").split("、")
+    .some(part => isPositive(part.trim().split(/\s+/, 1)[0]));
+}
+
 export function overReceiptLabel(value: unknown) {
   return String(value ?? "").split("、").map(item =>
     item.replace(/^(\d+(?:\.\d+)?)(?=\s|$)/, qty => (isPositive(qty) ? "+" : "") + formatNumber(qty,"quantity",false))

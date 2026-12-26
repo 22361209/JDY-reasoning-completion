@@ -91,7 +91,8 @@ public class MaterialReturnAppService {
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.issue_strategy='ISSUE' AND s.line_no=l.line_no AND s.product_id=l.product_id
             CROSS JOIN LATERAL (SELECT t.completed_qty+%s AS effective, %s AS task_loss) output
-            LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND output.effective BETWEEN 0 AND t.qty
+            LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND output.effective BETWEEN 0 AND
+                CASE WHEN t.completion_policy_version IS NOT NULL THEN GREATEST(t.qty,t.completion_limit) ELSE t.qty END
                 AND s.required_qty>=0 AND s.issued_qty>=0
                 AND (s.issued_qty-output.task_loss)*t.qty>=s.required_qty*output.effective
                 AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other

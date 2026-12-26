@@ -992,7 +992,7 @@ import SalesReturnForm from "../modules/sales/sales-return/SalesReturnForm.vue";
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
-import { overrideFields, overrideAccess, overrideValue } from "../modules/master-data/product/overrides";
+import { overrideFields, overrideAccess, overrideValue, maySetOverrides, serializeCreateOverrides } from "../modules/master-data/product/overrides";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
@@ -1594,8 +1594,7 @@ watch(() => [
   Object.assign(printTemplateForm, defaultPrintTemplateForm);
 }, { flush: "sync" });
 const canManageRolePermissions = computed(() => session.hasPermission("system.role_permission.manage"));
-const canSetOverrides = computed(() => session.hasPermission("master.data.manage")
-  && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN"));
+const canSetOverrides = computed(() => maySetOverrides(session));
 const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
 const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
 const canManageNumberingRules = computed(() => session.hasPermission("system.numbering_rule.manage"));
@@ -3582,13 +3581,8 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   } else {
     const payload = buildMasterDataCreatePayload(record);
     if (record.type === "product") {
-      for (const name of overrideFields) {
-        try {
-          const value = canSetOverrides.value ? overrideValue(payload[name] ?? "") : null;
-          if (value === null) delete payload[name];
-          else payload[name] = value;
-        } catch (error) { record.error = (error as Error).message; return; }
-      }
+      try { serializeCreateOverrides(payload, canSetOverrides.value); }
+      catch (error) { record.error = (error as Error).message; return; }
       for (const field of record.fields.filter((candidate) => isProductReferencePriceField(candidate.name))) {
         const serialized = serializeMasterDataPatchValue(field, payload[field.name] ?? "", record.type);
         if (serialized.error) {

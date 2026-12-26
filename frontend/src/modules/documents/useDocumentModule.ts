@@ -93,7 +93,7 @@ export interface DocumentModuleOptions {
   sourceLockedLines?: boolean;
   reloadAfterLifecycle?: boolean;
   newLineDefaults?: (form: OrderForm) => Partial<OrderLineForm>;
-  validateSources?: (form: OrderForm, lines: OrderLineForm[]) => string;
+  validateSources?: (form: OrderForm, lines: OrderLineForm[]) => Promise<string>;
   saveDraft?: (form: OrderForm, lines: OrderLineForm[]) => Promise<{ ok: boolean; message: string; data?: unknown }>;
 }
 
@@ -872,8 +872,23 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       receipt.fail(preparedLines.message);
       return;
     }
-    const sourceProblem = config.validateSources?.(form, preparedLines.formLines);
-    if (sourceProblem) { receipt.fail(sourceProblem); return false; }
+    if (config.validateSources) {
+      const current = captureStockCountRequest("create", false);
+      const draft = JSON.stringify(form);
+      receipt.writing.value = true;
+      let sourceProblem: string;
+      try {
+        sourceProblem = await config.validateSources(form, preparedLines.formLines);
+      } finally {
+        receipt.writing.value = false;
+      }
+      if (!current() || !canSave.value) return false;
+      if (draft !== JSON.stringify(form)) {
+        receipt.fail("读取规则期间草稿已修改，请确认后再保存。");
+        return false;
+      }
+      if (sourceProblem) { receipt.fail(sourceProblem); return false; }
+    }
     if (config.saveType === "materialIssue" && form.issueType === "SUPPLEMENT") {
       if (!hasDocumentPermission(runtime.hasPermission, "materialIssue", "audit")) {
         receipt.fail("补料需要生产单据审核权限。");
