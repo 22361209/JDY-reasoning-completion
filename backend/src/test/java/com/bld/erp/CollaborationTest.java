@@ -713,19 +713,48 @@ class CollaborationTest extends HttpSecurityFixture {
         drain();
         assertThat(count("urgent_watch WHERE watch_state='ARRIVED'")).isOne();
         task("AUDIT");
-        raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+        String permission="UPDATE sys_permission_catalog SET enabled=? WHERE permission_code='quality.inspection.view'";
+        try {
+            assertThat(platform.update(permission,false)).isOne();
+            // Commit both events together so the pump sees the unassignable notification first.
+            new org.springframework.transaction.support.TransactionTemplate(
+                new org.springframework.jdbc.datasource.DataSourceTransactionManager(raw.getDataSource()))
+                .executeWithoutResult(tx->{
+                    raw.update("""
+                        INSERT INTO collab_event(kind,source_type,source_id,event_key)
+                        VALUES('QUALITY_FAILED','qualityInspection',gen_random_uuid(),'quality/missing')
+                        """);
+                    raw.update("UPDATE purchase_order SET status='AUDITED',version=version+1");
+                });
+            drain();
+            assertThat(count("collab_event WHERE error_code='NO_QUALITY_RECIPIENT' AND processed_at IS NULL AND next_retry_at IS NULL AND attempts=0")).isOne();
+            assertThat(count("collab_task WHERE summary_code='QUALITY_FAILED'")).isZero();
+            assertThat(count("collab_task WHERE completion_reason='AUTO_AUDIT'")).isOne();
+        } finally { platform.update(permission,true); }
         balance(1);
         drain();
         assertThat(count("collab_event WHERE error_code='UNASSIGNED'")).isOne();
-        assertThat(count("collab_event WHERE kind<>'UNASSIGNED' AND processed_at IS NULL")).isZero();
+        assertThat(count("collab_event WHERE kind NOT IN ('UNASSIGNED','QUALITY_FAILED') AND processed_at IS NULL")).isZero();
         assertThat(count("collab_task WHERE completion_reason='AUTO_AUDIT'")).isOne();
         assertThat(count("collab_task WHERE intent='ARRIVAL'")).isZero();
         raw.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('WH220','仓管甲','AUDITED')");
         raw.update("UPDATE md_warehouse SET manager='仓管甲' WHERE code='CK-001'");
         platform.update("UPDATE sys_user_account_set SET employee_code='WH220' WHERE user_id=? AND account_set_id=?::uuid",me,id);
+        // Replay the warehouse event and the parked notification together. Arrival must be delivered
+        // even while the account still has nobody with permission to see quality failures.
+        try {
+            platform.update(permission,false);
+            call(post(API+"events/replay"),Map.of(),200);
+            assertThat(count("sys_operation_log WHERE module_code='COLLAB' AND action_code='REPLAY'")).isOne();
+            drain();
+            assertThat(count("collab_event WHERE error_code='NO_QUALITY_RECIPIENT' AND next_retry_at IS NULL")).isOne();
+            assertThat(count("collab_task WHERE intent='ARRIVAL' AND status='OPEN'")).isOne();
+            assertThat(count("collab_task WHERE summary_code='QUALITY_FAILED'")).isZero();
+        } finally { platform.update(permission,true); }
         call(post(API+"events/replay"),Map.of(),200);
-        assertThat(count("sys_operation_log WHERE module_code='COLLAB' AND action_code='REPLAY'")).isOne();
         drain();
+        assertThat(count("collab_event WHERE kind='QUALITY_FAILED' AND processed_at IS NOT NULL AND error_code IS NULL")).isOne();
+        assertThat(count("collab_task WHERE summary_code='QUALITY_FAILED'")).isPositive();
         assertThat(call(get(API+"tasks?status=OPEN"),null,200).toString()).contains("ARRIVAL");
         var body=Map.of("type","purchase-in","ids",List.of(raw.queryForObject("SELECT id FROM purchase_in",UUID.class)));
         var priority=call(post(API+"priority"),body,200);

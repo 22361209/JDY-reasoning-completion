@@ -47,12 +47,7 @@ public class QualityController {
 
     @GetMapping("/products/{id}") @RequirePermission(value={"quality.inspection.view","quality.spec.manage","quality.drawing.view"},anyOf=true)
     public ObjectNode versions(@PathVariable UUID id) {
-        return quality.one("""
-            SELECT jsonb_build_object('drawingId',d.id,'version',d.version,'spec',s.definition)::text
-            FROM quality_drawing d LEFT JOIN LATERAL (SELECT definition FROM quality_spec
-              WHERE product_id=d.product_id AND stage='DAILY' ORDER BY version DESC LIMIT 1) s ON true
-            WHERE d.product_id=? AND d.status='PUBLISHED' ORDER BY d.version DESC LIMIT 1
-            """,id);
+        return quality.versions(id);
     }
 
     @GetMapping("/drawings/{owner}/files/{id}") @RequirePermission("quality.drawing.view")

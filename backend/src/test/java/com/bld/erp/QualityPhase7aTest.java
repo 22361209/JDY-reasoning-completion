@@ -59,6 +59,58 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         return mvc.perform(post(API+path).header(HEADER,id).session(session).contentType("application/json")
             .content(reading(1,1,"42.026").toString())).andReturn().getResponse().getStatus();
     }
+    long staging(Path root) throws Exception {
+        try(var entries=Files.list(root)) {
+            return entries.filter(Files::isDirectory).filter(p->p.getFileName().toString().startsWith(".render-")).count();
+        }
+    }
+    void blockedRender(ObjectNode upload,JsonNode drawing) throws Exception {
+        var root=Path.of(System.getenv("BLD_PRIVATE_ROOT"));
+        assertThat(staging(root)).isZero();
+        var invalid=upload.deepCopy().put("data","iVBORw0KGgo=").put("expectedRevision",drawing.path("version").asInt());
+        try(var pool=Executors.newVirtualThreadPerTaskExecutor()) {
+            var pending=new ArrayList<Future<JsonNode>>();
+            try(var channel=java.nio.channels.FileChannel.open(root.resolve(".render.lock"),StandardOpenOption.WRITE);
+                var lock=channel.lock()) {
+                for(int i=0;i<5;i++) pending.add(pool.submit(()->send("drawings",
+                    invalid.deepCopy().put("requestId",UUID.randomUUID().toString()),400)));
+                long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(staging(root)<5 && System.nanoTime()<until) Thread.sleep(20);
+                assertThat(staging(root)).isEqualTo(5);
+                assertThat(read("drawings/"+drawing.path("drawingId").asText())).isEqualTo(drawing);
+                assertThat(pending).noneMatch(Future::isDone);
+            }
+            for(var request:pending) request.get(15,TimeUnit.SECONDS);
+        }
+        assertThat(staging(root)).isZero();
+        assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing WHERE status='FAILED'",Integer.class)).isEqualTo(5);
+        assertThat(raw.queryForObject("SELECT count(*) FROM quality_file",Integer.class)).isEqualTo(4);
+        try(var paths=Files.walk(root.resolve(id))) {
+            assertThat(paths.filter(Files::isRegularFile).count()).isEqualTo(4);
+        }
+    }
+
+    JsonNode openActive(JsonNode baseline) throws Exception {
+        var active=baseline.get("activeInspection");
+        return send("inspections",cmd(active.get("specVersion").asInt()).put("productId",active.get("productId").asText())
+            .put("stage",active.get("stage").asText()).put("drawingId",active.get("drawingId").asText())
+            .put("specId",active.get("specId").asText()),200);
+    }
+
+    void compactReceipts(JsonNode draft) throws Exception {
+        var path="inspections/"+draft.get("id").asText()+"/measure";
+        var first=reading(0,0,"42.025");
+        var result=send(path,first,200);
+        for(int i=1;i<10;i++) send(path,reading(i,0,"42.025").put("sample",i+1),200);
+        var sizes=raw.queryForList("""
+            SELECT pg_column_size(r) FROM quality_receipt r WHERE result->>'inspectionId'=? ORDER BY (result->>'revision')::int
+            """,Integer.class,draft.get("id").asText());
+        assertThat(sizes).hasSize(10).allMatch(size->size<512);
+        assertThat(Collections.max(sizes)-Collections.min(sizes)).isLessThan(16);
+        assertThat(send(path,first,200)).isEqualTo(result);
+        send(path,first.deepCopy().put("value","42.023"),409);
+    }
+
     @Test void dailyContract() throws Exception {
         start();
         String stock=stock(),product=raw.queryForObject("SELECT id::text FROM md_product LIMIT 1",String.class);
@@ -67,10 +119,10 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         send("drawings",upload.deepCopy().put("name","../part.png"),400);
         for(String bad:List.of("<svg></svg>","<html></html>"))
             send("drawings",upload.deepCopy().put("data",Base64.getEncoder().encodeToString(bad.getBytes())),400);
-        send("drawings",upload.deepCopy().put("data","iVBORw0KGgo="),400);
-        assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing WHERE status='FAILED'",Integer.class)).isOne();
         upload.put("requestId",UUID.randomUUID().toString());
         var drawing=send("drawings",upload,200);
+        assertThat(send("drawings",upload,200)).isEqualTo(drawing);
+        assertThat(read("products/"+product).get("activeInspection").isNull()).isTrue();
         String did=drawing.path("drawingId").asText();
         var spec=cmd(0).put("productId",product).put("stage","DAILY").put("drawingId",did);
         spec.putArray("items").addObject().put("id","X").put("name","孔径").put("bubble",1).put("samples",1)
@@ -99,7 +151,8 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         }
         var first=reading(0,0,"42.004");
         var result=send(path+"/measure",first,200);
-        assertThat(result.path("readings").get(0).get("passed").asBoolean()).isFalse();
+        assertThat(result.get("passed").asBoolean()).isFalse();
+        assertThat(result.has("readings")).isFalse();
         assertThat(send(path+"/measure",first,200)).isEqualTo(result);
         send(path+"/measure",first.deepCopy().put("value","42.005"),409);
         send(path+"/measure",reading(1,0,"42.005"),409);
@@ -109,25 +162,42 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             var upgrade=pool.submit(()->{
                 var v2=send("drawings",upload.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedRevision",drawing.get("version").asInt()),200);
-                return send("specs",spec.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedRevision",1)
-                    .put("drawingId",v2.get("drawingId").asText()),200);
+                var bridge=read("products/"+product);
+                assertThat(bridge.get("activeInspection")).isEqualTo(published);
+                assertThat(bridge.get("latestDrawing")).isEqualTo(v2);
+                assertThat(openActive(bridge).get("snapshot")).isEqualTo(old.get("snapshot"));
+                var revised=spec.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedRevision",1)
+                    .put("drawingId",bridge.get("latestDrawing").get("drawingId").asText());
+                ((ObjectNode)revised.get("items").get(0)).put("samples",10);
+                return send("specs",revised,200);
             });
             assertThat(read(path).get("snapshot")).isEqualTo(old.get("snapshot"));
             assertThat(upgrade.get().path("specVersion").asInt()).isEqualTo(2);
         }
         send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),409);
         var latest=read("products/"+product);
-        var next=send("inspections",cmd(2).put("productId",product).put("stage","DAILY")
-            .put("drawingId",latest.path("drawingId").asText()).put("specId",latest.path("spec").path("specId").asText()),200);
+        var next=openActive(latest);
+        assertThat(next.get("snapshot").get("drawingId")).isEqualTo(latest.get("latestDrawing").get("drawingId"));
+        compactReceipts(next);
+        blockedRender(upload,read("drawings/"+latest.get("latestDrawing").get("drawingId").asText()));
         assertThat(next.get("snapshot").path("specVersion").asInt()).isEqualTo(2);
         assertThat(next.get("snapshot").path("drawingId")).isNotEqualTo(old.get("snapshot").path("drawingId"));
         send(path+"/measure",reading(2,4,"42.025"),400);
         send(path+"/photo",cmd(2).put("name","x.jpg").put("mime","image/jpeg").put("data",image("png")),400);
-        var photo=send(path+"/photo",cmd(2).put("name","现场.jpg").put("mime","image/jpeg").put("data",image("jpg")),200);
+        var photoBody=cmd(2).put("name","现场.jpg").put("mime","image/jpeg").put("data",image("jpg"));
+        var photo=send(path+"/photo",photoBody,200);
+        assertThat(photo.has("photos")).isFalse();
+        assertThat(send(path+"/photo",photoBody,200)).isEqualTo(photo);
+        send(path+"/photo",photoBody.deepCopy().put("name","changed.jpg"),409);
         var cancel=cmd(3);
         cancel.putArray("selected");
         send(path+"/submit",cancel,400);
-        var done=send(path+"/submit",cmd(3),200);
+        var submit=cmd(3);
+        var done=send(path+"/submit",submit,200);
+        assertThat(send(path+"/submit",submit,200)).isEqualTo(done);
+        assertThat(send("inspections",open,200)).isEqualTo(old);
+        assertThat(send("specs",spec,200)).isEqualTo(published);
+        assertThat(send(path+"/measure",first,200)).isEqualTo(result);
         assertThat(done.path("status").asText()).isEqualTo("FAILED");
         assertThat(done.get("snapshot")).isEqualTo(old.get("snapshot"));
         send(path+"/measure",reading(5,2,"42.005"),409);
@@ -140,7 +210,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         assertThat(stock()).isEqualTo(stock);
         String original=drawing.get("original").asText();
         var urls=List.of("drawings/"+did+"/files/"+original,"drawings/"+did+"/files/"+drawing.path("pages").get(0).get("id").asText(),
-            path+"/photos/"+photo.get("photos").get(0).asText());
+            path+"/photos/"+photo.get("photoId").asText());
         for(String url:urls) mvc.perform(get(API+url).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(header().string("Cache-Control","no-store")).andExpect(header().string("X-Content-Type-Options","nosniff"));
         var file=Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,account.get("databaseId").toString(),original,drawing.get("version").asText());

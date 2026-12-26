@@ -98,6 +98,8 @@ public class EventPump implements TransactionExecutionListener {
                     WITH pending AS MATERIALIZED (
                         SELECT id,seq,next_retry_at,error_code FROM collab_event
                         WHERE processed_at IS NULL AND attempts<?
+                          -- Quality notifications carry no stock transitions. Only claim them when due.
+                          AND (kind<>'QUALITY_FAILED' OR next_retry_at<=statement_timestamp())
                     ), eligible AS MATERIALIZED (
                         SELECT id FROM pending WHERE next_retry_at<=statement_timestamp()
                           AND NOT EXISTS (SELECT FROM pending
@@ -121,7 +123,7 @@ public class EventPump implements TransactionExecutionListener {
                         """,UUID.class,id);
                     if(!ended.isEmpty()) signals.notifyAfterCommit(new HashSet<>(ended));
                     watches.invalidateDrops(id);
-                    quality(id,users);
+                    if(!deliverQuality(id,users)) continue;
                     audit(id,users);
                     db.update("""
                         UPDATE collab_event SET processed_at=clock_timestamp(),attempts=attempts+1,next_retry_at=NULL,
@@ -160,9 +162,9 @@ public class EventPump implements TransactionExecutionListener {
             """,Integer.class,MAX_ATTEMPTS,id);
         return delays.isEmpty()?null:delays.getFirst();
     }
-    private void quality(UUID event,Map<UUID,CollaborationAccess.Person> users) {
+    private boolean deliverQuality(UUID event,Map<UUID,CollaborationAccess.Person> users) {
         var ids=db.queryForList("SELECT source_id FROM collab_event WHERE id=? AND kind='QUALITY_FAILED'",UUID.class,event);
-        if(ids.isEmpty()) return;
+        if(ids.isEmpty()) return true;
         var inspection=ids.getFirst();
         var recipients=new HashSet<UUID>();
         for(var user:users.values()) {
@@ -174,8 +176,18 @@ public class EventPump implements TransactionExecutionListener {
                 """,user.id(),user.name(),"/api/quality/inspections/"+inspection,"quality/"+inspection+"/"+user.id());
             recipients.add(user.id());
         }
-        if(recipients.isEmpty()) throw new IllegalStateException("无可接收质检待办人员");
+        if(recipients.isEmpty()) {
+            // Park for explicit replay after account permissions have been corrected.
+            db.update("""
+                UPDATE collab_event SET error_code='NO_QUALITY_RECIPIENT',next_retry_at=NULL,version=version+1
+                WHERE id=?
+                """,event);
+            LOG.warn("Quality notification {} parked for replay: no eligible recipient in account {}",
+                event,TenantContext.requireTenant().accountSetId());
+            return false;
+        }
         signals.notifyAfterCommit(recipients);
+        return true;
     }
 
     private void audit(UUID id,Map<UUID,CollaborationAccess.Person> users) {

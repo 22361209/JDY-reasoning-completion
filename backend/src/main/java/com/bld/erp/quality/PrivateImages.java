@@ -6,6 +6,8 @@ import java.nio.file.*;
 import java.security.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+import java.nio.channels.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.*;
 import static com.bld.erp.quality.QualityService.check;
@@ -48,28 +50,53 @@ class PrivateImages {
         catch(NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
     }
 
-    UUID save(UUID owner,int version,String kind,int ordinal,Image image) {
-        UUID id=UUID.randomUUID();
-        boolean photo=kind.equals("PHOTO");
-        try {
-            Path p=file(id,version,true);
-            Files.createFile(p);
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                public void afterCompletion(int status) {
-                    if(status==STATUS_ROLLED_BACK) try { Files.delete(p); Files.delete(p.getParent()); }
-                    catch(IOException failure) { throw new UncheckedIOException(failure); }
-                }
-            });
-            try(var out=java.nio.channels.FileChannel.open(p,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
+    record Staged(Path path,String mime,int bytes,String sha256,int width,int height) {}
+
+    // All byte writes, fsync and checksums happen before acquiring the publication transaction.
+    static final class Batch implements AutoCloseable {
+        final Path work;
+        final List<Staged> files=new ArrayList<>();
+
+        Batch() {
+            try { work=Files.createTempDirectory(root(),".render-"); }
+            catch(IOException e) { throw new UncheckedIOException(e); }
+        }
+        void stage(String name,Image image) throws IOException {
+            Path path=work.resolve(name);
+            try(var out=FileChannel.open(path,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)) {
                 var buf=java.nio.ByteBuffer.wrap(image.data);
                 while(buf.hasRemaining()) out.write(buf);
                 out.force(true);
             }
+            files.add(new Staged(path,image.mime,image.data.length,digest(image.data),image.width,image.height));
+        }
+        @Override public void close() {
+            try {
+                try(var entries=Files.newDirectoryStream(work)) {
+                    for(Path entry:entries) Files.delete(entry);
+                }
+                Files.delete(work);
+            } catch(IOException e) { throw new UncheckedIOException(e); }
+        }
+    }
+
+    UUID save(UUID owner,int version,String kind,int ordinal,Staged image) {
+        UUID id=UUID.randomUUID();
+        boolean photo=kind.equals("PHOTO");
+        try {
+            Path p=file(id,version,true);
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                public void afterCompletion(int status) {
+                    if(status==STATUS_ROLLED_BACK) try { Files.deleteIfExists(p); Files.delete(p.getParent()); }
+                    catch(IOException failure) { throw new UncheckedIOException(failure); }
+                }
+            });
+            Files.move(image.path,p,StandardCopyOption.ATOMIC_MOVE);
             db.update("""
                 INSERT INTO quality_file(id,version,drawing_id,inspection_id,kind,ordinal,mime,bytes,sha256,width,height)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)
-                """,id,version,photo?null:owner,photo?owner:null,kind,ordinal,image.mime,image.data.length,
-                digest(image.data),image.width,image.height);
+                """,id,version,photo?null:owner,photo?owner:null,kind,ordinal,image.mime,image.bytes,
+                image.sha256,image.width,image.height);
             return id;
         } catch(IOException error) { throw new UncheckedIOException(error); }
     }
@@ -91,18 +118,35 @@ class PrivateImages {
         return new Image(data,mime,0,0);
     }
 
-    // One OS lock across JVMs on the shared private root. No client paths or shell.
-    static synchronized List<Image> render(Image original) {
-        try(var channel=java.nio.channels.FileChannel.open(root().resolve(".render.lock"),
-                StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
-            var lock=channel.lock(); var script=PrivateImages.class.getResourceAsStream("/quality-render.py")) {
-            String code=new String(script.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
-            Path work=Files.createTempDirectory(root(),".render-");
+    private static final ReentrantLock RENDER=new ReentrantLock(true);
+
+    private static FileLock claim(FileChannel channel,long until) throws IOException,InterruptedException {
+        while(System.nanoTime()<until) {
             try {
-                Files.write(work.resolve("source"),original.data,StandardOpenOption.CREATE_NEW);
+                var lock=channel.tryLock();
+                if(lock!=null) return lock;
+            } catch(OverlappingFileLockException busy) { /* another context in the same JVM */ }
+            Thread.sleep(50);
+        }
+        throw QualityService.bad();
+    }
+
+    // One bounded queue across JVMs on the shared private root. Neither lock needs a DB lease.
+    static void render(Batch batch,Image original,boolean photo) {
+        if(TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("Cannot render inside a transaction");
+        Path work=batch.work;
+        try {
+            batch.stage("source",original);
+            long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
+            check(RENDER.tryLock(10,TimeUnit.SECONDS));
+            try(var channel=FileChannel.open(root().resolve(".render.lock"),
+                    StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
+                var lock=claim(channel,until); var script=PrivateImages.class.getResourceAsStream("/quality-render.py")) {
+                String code=new String(script.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
                 long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);
-                List<Image> pages=new ArrayList<>();
                 for(int i=0,count=1;i<count;i++) {
+                    check(System.nanoTime()<deadline);
                     var builder=new ProcessBuilder(System.getenv().getOrDefault("BLD_QUALITY_PYTHON","python3"),
                         "-I","-B","-c",code,"source",original.mime,Integer.toString(i)).directory(work.toFile());
                     builder.environment().clear();
@@ -115,13 +159,14 @@ class PrivateImages {
                     count=Integer.parseInt(size[0]);
                     var page=work.resolve("page");
                     check(count<=10 && Files.size(page)<=8388608);
-                    pages.add(new Image(Files.readAllBytes(page),"image/png",Integer.parseInt(size[1]),Integer.parseInt(size[2])));
+                    int width=Integer.parseInt(size[1]),height=Integer.parseInt(size[2]);
+                    if(photo) {
+                        check(Math.max(width,height)<=1600);
+                        var source=batch.files.getFirst();
+                        batch.files.set(0,new Staged(source.path,source.mime,source.bytes,source.sha256,width,height));
+                    } else batch.stage("page-"+i,new Image(Files.readAllBytes(page),"image/png",width,height));
                 }
-                return pages;
-            } finally {
-                for(String name:List.of("source","size","page")) Files.deleteIfExists(work.resolve(name));
-                Files.delete(work);
-            }
+            } finally { RENDER.unlock(); }
         } catch(IOException e) { throw new UncheckedIOException(e); }
         catch(InterruptedException e) { Thread.currentThread().interrupt(); throw QualityService.bad(); }
     }

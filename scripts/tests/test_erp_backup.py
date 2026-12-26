@@ -51,7 +51,7 @@ class PrivateImageTest(unittest.TestCase):
         root = Path(work.name).resolve()
         self.instance = 'source'
         self.files = [dict(fileUuid=str(uuid.uuid4()), version=2, mime='image/jpeg',
-                           size=3, sha256=backup.sha(b'abc'))]
+                           size=3, sha256=backup.sha(b'abc')) for _ in range(2)]
         account = dict(id=str(uuid.uuid4()), database_id=str(uuid.uuid4()))
         catalog = dict(mode='tenant', migrations=[], accountSets=[account], tables=[])
         self.run = self.run_dump
@@ -60,16 +60,47 @@ class PrivateImageTest(unittest.TestCase):
                 patch.object(backup.subprocess, 'run') as restore:
             restore.return_value.returncode = 0
             with self.snapshot() as (_, query):
-                item, = backup.private_refs(query, catalog)
+                item, second = backup.private_refs(query, catalog)
             src = backup.private_path(root, item)
             backup.private_parents(src.parent, root)
             with self.assertRaises(backup.BackupError):
                 backup.backup(self, root)
             backup.write_private(src, b'abc')
+            other = backup.private_path(root, second)
+            backup.private_parents(other.parent, root)
+            backup.write_private(other, b'abc')
             directory = Path(backup.backup(self, root)['directory'])
             self.instance = 'isolated'
             target = root / 'restore'
+            archived_second = backup.private_path(directory / 'images', second)
+
+            def corrupt_second(path, data):
+                write(path, data)
+                if item['fileUuid'] in path.parts:
+                    self.assertFalse(target.exists())
+                    archived_second.write_bytes(b'abd')
+
+            write = backup.write_private
+            with patch.object(backup, 'write_private', side_effect=corrupt_second), self.assertRaisesRegex(
+                    backup.BackupError, 'checksum'):
+                backup.restore(self, directory, self.database, target)
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob('*.staging-*')), [])
+            archived_second.write_bytes(b'abc')
+
+            def rename_error(sql):
+                if sql.startswith('ALTER DATABASE'):
+                    self.assertEqual(backup.private_path(target, second).read_bytes(), b'abc')
+                    raise backup.BackupError('rename refused')
+                return '0'
+
+            with patch.object(self, 'sql', side_effect=rename_error), self.assertRaisesRegex(
+                    backup.BackupError, 'rename refused'):
+                backup.restore(self, directory, self.database, target)
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob('*.staging-*')), [])
             backup.restore(self, directory, self.database, target)
+            self.assertEqual(backup.private_path(target, second).read_bytes(), b'abc')
             self.assertEqual(backup.private_path(target, item).read_bytes(), b'abc')
             account['database_id'] = str(uuid.uuid4())
             with self.assertRaisesRegex(backup.BackupError, 'account sets'):

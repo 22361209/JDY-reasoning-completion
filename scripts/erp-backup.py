@@ -355,7 +355,7 @@ def private_path(root, item):
 
 def copy_images(source, target, rows):
     private_directory(source)
-    target.mkdir(mode=0o700)
+    private_directory(target)
     for item in rows:
         path = private_path(source, item)
         require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size == item['size']
@@ -402,6 +402,7 @@ def backup(pg, destination):
                      else re.fullmatch(r'erp_t_[0-9a-f]{32}', pg.database)), 'Database mode/name mismatch')
             images = private_refs(query, catalog)
             if images:
+                (staging / 'images').mkdir(mode=0o700)
                 copy_images(Path(os.environ.get('BLD_PRIVATE_ROOT', '')), staging / 'images', images)
             attachments = []
             for item, data in attachment_rows(query, catalog):
@@ -493,6 +494,7 @@ def restore(pg, directory, database, private_root=None):
     require(pg.sql('SELECT count(*) FROM pg_database WHERE datname=' + literal(database) + ';') == '0', 'Target database already exists')
     staging = 'jdy_restore_' + uuid.uuid4().hex
     created = False
+    owned_images = None
     try:
         pg.sql('CREATE DATABASE ' + identifier(staging) + ' TEMPLATE template0;')
         created = True
@@ -514,19 +516,33 @@ def restore(pg, directory, database, private_root=None):
                     and '..' not in private_root.parts and not private_root.resolve().is_relative_to(directory.resolve()),
                     'New isolated private root required')
             private_directory(private_root.parent)
-            copy_images(directory / 'images', private_root, images)
+            scratch = private_root.with_name(private_root.name + '.staging-' + uuid.uuid4().hex)
+            scratch.mkdir(mode=0o700)
+            owned_images = scratch
+            image_identity = scratch.lstat()
+            copy_images(directory / 'images', scratch, images)
+            # Expose only complete images. Keep ownership until the DB rename succeeds.
+            require(not os.path.lexists(private_root), 'Private root already exists')
+            os.rename(scratch, private_root)
+            owned_images = private_root
         # Rename is atomic and refuses a concurrently-created target. No --clean/overwrite path exists.
         pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
         created = False
+        owned_images = None
         return {'ok': True, 'database': database, 'restoreSeconds': round(time.monotonic() - start, 3),
                 'tables': len(actual['tables']), 'attachments': len(attachments), 'snapshotAt': manifest['snapshotAt'],
                 'databaseRestoredAt': datetime.now(timezone.utc).isoformat(),
                 'recoveryPointAgeSeconds': round((datetime.now(timezone.utc) - timestamp(manifest['snapshotAt'])).total_seconds(), 3),
                 'applicationStarted': False, 'endToEndRtoMeasured': False}
     finally:
-        if created:
-            # Only this invocation's unpredictable name is eligible; existing databases are never dropped.
-            pg.sql('DROP DATABASE ' + identifier(staging) + ' WITH (FORCE);')
+        try:
+            if owned_images is not None:
+                require(os.path.samestat(image_identity, owned_images.lstat()), 'Restore image directory changed')
+                shutil.rmtree(owned_images)
+        finally:
+            if created:
+                # Only this invocation's unpredictable name is eligible; existing databases are never dropped.
+                pg.sql('DROP DATABASE ' + identifier(staging) + ' WITH (FORCE);')
 
 
 def timestamp(value):
