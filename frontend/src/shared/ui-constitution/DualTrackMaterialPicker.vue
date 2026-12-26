@@ -22,7 +22,18 @@ const emit = defineEmits<{
 const id = useId()
 const input = ref<HTMLInputElement>(), panel = ref<HTMLElement>()
 const text = ref(props.modelValue ?? '')
-watch(() => props.modelValue, value => { text.value = value ?? '' })
+let request = 0
+// Invalidate an outstanding create before notifying the host, even for an edit back to the same code.
+function setText(value: string) {
+  request++
+  text.value = value
+}
+watch(() => props.modelValue, value => setText(value ?? ''), { flush: 'sync' })
+function onInput(event: Event) {
+  setText((event.target as HTMLInputElement).value)
+  emit('update:modelValue', text.value)
+  open()
+}
 const expanded = ref(false), active = ref(0)
 const fields = ['code', 'name', 'barcode', 'spec', 'mnemonic'] as const
 const headers = ['编码', '名称', '条码', '规格', '助记码']
@@ -100,10 +111,9 @@ function dismiss() {
 }
 function choose(rows: Material[] | undefined) {
   if (props.disabled || !rows?.length || rows.some(x => x.disabled)) return
-  request++
+  setText(rows[0].code)
   close()
   dismiss()
-  text.value = rows[0].code
   emit('update:modelValue', text.value)
   emit('choose', rows.map(x => ({ ...x })))
   nextTick(() => emit('focusQuantity'))
@@ -144,7 +154,6 @@ function escapeDrawer(event: KeyboardEvent) {
     toggleDrawer()
   }
 }
-let request = 0
 function create() {
   if (!props.canCreate || props.disabled) return
   close()
@@ -169,7 +178,7 @@ onBeforeUnmount(() => { request++; close() })
     <input ref="input" role="combobox" aria-label="商品编码或名称" aria-autocomplete="list"
       :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
-      @input="text = ($event.target as HTMLInputElement).value; emit('update:modelValue', text); open()"
+      @input="onInput"
       @keydown="keyboard" @click="open">
     <button type="button" class="uc-link" aria-label="更多商品 F7" :disabled="disabled" @click="more">⋯</button>
     <div ref="panel" popover="manual" class="uc-suggest" @mousedown.prevent>

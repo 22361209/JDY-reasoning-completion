@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { stripTypeScriptTypes } from 'node:module'
+import { runInNewContext } from 'node:vm'
 import { readdirSync, readFileSync } from 'node:fs'
 import { checkConstitution } from '../ui-constitution-check.mjs'
 import { formatNumber, isPositive, sumDecimals } from '../../frontend/src/shared/ui-constitution/numberFormat.ts'
@@ -141,4 +143,65 @@ test('static guard handles optional calls, comments, adjacent and self-closing b
 })
 test('template save is distinct from printing', () => {
   assert.deepEqual(checkConstitution('App.vue', '<button class="primary-action" data-testid="print-template-save">保存草稿</button>'), [])
+})
+
+// Run the picker's actual setup and cell input handler without a DOM or installed frontend packages.
+function pendingCreation() {
+  const file = new URL('../../frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue', import.meta.url)
+  const source = readFileSync(file, 'utf8')
+  const setup = source.slice(source.indexOf('const props ='), source.indexOf('</script>'))
+  assert.match(source, /<input ref="input"[^]*?@input="onInput"/)
+  const props = { modelValue: 'OLD', canCreate: true, items: [material] }
+  const events = []
+  let accept, unmount, updateModel
+  const context = {
+    defineProps: () => props,
+    defineEmits: () => (event, argument) => {
+      if (event === 'create') accept = argument
+      else events.push([event, argument])
+    },
+    useId: () => 'picker', ref: value => ({ value }), computed: get => ({ get value() { return get() } }),
+    watch: (get, callback, options) => {
+      if (typeof get === 'function' && get() === props.modelValue) {
+        assert.equal(options?.flush, 'sync')
+        updateModel = callback
+      }
+    },
+    onBeforeUnmount: callback => { unmount = callback },
+    nextTick: queueMicrotask, resolveMaterials,
+    window: { addEventListener() {}, removeEventListener() {} }
+  }
+  const api = runInNewContext(stripTypeScriptTypes(setup + '\n;({ create, pick, text, onInput })'), context)
+  api.create()
+  return {
+    api, events, accept, unmount,
+    reset(value) { props.modelValue = value; updateModel(value) }
+  }
+}
+
+test('late create cannot replace new typing, host reset, another selection or an unmounted cell', async t => {
+  for (const [name, act, expected] of [
+    ['typing', x => x.api.onInput({ target: { value: 'NEW' } }), 'NEW'],
+    ['reset', x => x.reset(''), ''],
+    ['selection', x => x.api.pick(material), material.code],
+    ['unmount', x => x.unmount(), 'OLD']
+  ]) await t.test(name, async () => {
+    const picker = pendingCreation()
+    act(picker)
+    if (name === 'selection') await Promise.resolve() // allow the genuine selection's focus event
+    const before = picker.events.slice()
+    picker.accept({ ...other, code: 'LATE' })
+    await Promise.resolve()
+    assert.equal(picker.api.text.value, expected)
+    assert.deepEqual(picker.events, before)
+  })
+})
+
+test('a current create callback selects and requests focus only once', async () => {
+  const picker = pendingCreation()
+  picker.accept(material)
+  picker.accept({ ...other, code: 'LATE' })
+  await Promise.resolve()
+  assert.equal(picker.api.text.value, material.code)
+  assert.deepEqual(picker.events.map(([event]) => event), ['update:modelValue', 'choose', 'focusQuantity'])
 })
