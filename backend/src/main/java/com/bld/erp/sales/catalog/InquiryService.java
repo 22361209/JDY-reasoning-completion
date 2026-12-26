@@ -20,6 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 @Service
 public class InquiryService {
+    private static final int MAX_CONTRACTS=10000;
     private final TenantJdbc db;
     private final CatalogService catalog;
     private final OperationLogService logs;
@@ -49,10 +50,11 @@ public class InquiryService {
     }
     public record Input(int row,String number,List<String> warnings) {}
     public record Source(String digest,List<String> sheets,String sheet,int column,List<Input> rows) {}
-    public record Line(Input input,String status,List<Map<String,Object>> candidates,UUID productId,String bld,
+    public record Candidate(UUID productId,CatalogMatchEngine.Rule rule,int score) {}
+    public record Line(Input input,String status,List<Candidate> candidates,UUID productId,String bld,
                        Quote quote) {}
     public record Preview(String previewToken,List<String> sheets,String sheet,int column,List<Line> rows,
-                          boolean differentPrices) {
+                          Map<UUID,Map<String,Object>> materialRefs,boolean differentPrices) {
         Set<UUID> products() {
             Set<UUID> ids=new LinkedHashSet<>();
             for (var row:rows) if (row.productId!=null) ids.add(row.productId);
@@ -129,8 +131,9 @@ public class InquiryService {
                    p.tax_included AS "taxIncluded",p.tax_rate AS "taxRate"
                 FROM md_product_partner_code m JOIN md_product_partner_price p ON p.mapping_id=m.id
                 WHERE m.partner_type='CUSTOMER' AND m.customer_id=? AND m.enabled AND m.product_id=ANY(?::uuid[])
-                ORDER BY m.product_id,m.is_default DESC,m.id,p.currency_code
-                """,r.customerId,ids);
+                ORDER BY m.product_id,m.is_default DESC,m.id,p.currency_code LIMIT ?
+                """,r.customerId,ids,MAX_CONTRACTS+1);
+            check(contracts.size()<=MAX_CONTRACTS,"客户合同价超过 10000 条，请分批询价");
             contracts.stream().collect(java.util.stream.Collectors.groupingBy(row->(UUID)row.get("product_id")))
                 .forEach((id,prices)->items.get(id).put("customerContracts",prices));
             db.queryForList("""
@@ -181,13 +184,8 @@ public class InquiryService {
         var prices=new HashMap<UUID,BigDecimal>();
         boolean different=false;
         for (Hit hit:hits) {
-            var candidates=new ArrayList<Map<String,Object>>();
-            hit.matches.forEach((id,match)->{
-                var row=new LinkedHashMap<>(items.get(id));
-                row.put("rule",match.rule());
-                row.put("score",match.score());
-                candidates.add(row);
-            });
+            var candidates=new ArrayList<Candidate>();
+            hit.matches.forEach((id,match)->candidates.add(new Candidate(id,match.rule(),match.score())));
             var item=items.get(hit.selected);
             Quote quote=null;
             if (item!=null) {
@@ -204,8 +202,8 @@ public class InquiryService {
         }
         String token=sign(Arrays.asList(TenantContext.requireTenant().accountSetId(),rights.actor,source.digest,
             source.sheet,source.column,r.customerType,r.customerId,r.prospectId,r.tempCustomerNote,customerVersion,
-            r.mode,r.exchangeRate,new TreeMap<>(r.selections),new TreeMap<>(r.includedPrices),lines));
-        return new Preview(token,source.sheets,source.sheet,source.column,lines,different);
+            r.mode,r.exchangeRate,new TreeMap<>(r.selections),new TreeMap<>(r.includedPrices),lines,items));
+        return new Preview(token,source.sheets,source.sheet,source.column,lines,items,different);
     }
 
     private String json(Object data) {

@@ -39,9 +39,20 @@ public class ProspectService {
             """,manage,q.strip(),(page-1)*100);
     }
 
+    // Call under the same tenant lock used by customer creation and renaming.
+    private void rejectExistingCustomer(String name) {
+        if (Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (SELECT FROM md_customer
+                WHERE vehicle_key_v1(?) IN (vehicle_key_v1(name),vehicle_key_v1(short_name)))
+            """,Boolean.class,name)))
+            throw new ResponseStatusException(CONFLICT,"正式客户已存在同名或同简称记录，请核对客户资料");
+    }
+
     @TenantTransactional
     public Object save(UUID id,Edit edit,UUID owner) {
         String name=required(edit.shortName),country=required(edit.countryRegion),contact=required(edit.contactInfo);
+        FitmentWriteLock.acquire(db);
+        rejectExistingCustomer(name);
         if (id==null) {
             var row=db.queryForMap("""
                 INSERT INTO sales_prospect(short_name,country_region,contact_info,owner_user_id)
@@ -78,6 +89,7 @@ public class ProspectService {
         if (row.get("promoted_customer_id")!=null) return Map.of("customerId",row.get("promoted_customer_id"));
         current("ACTIVE".equals(row.get("status")) && Objects.equals(row.get("version"),change.expectedVersion));
         String name=(String)row.get("short_name");
+        rejectExistingCustomer(name);
         var customer=master.create("customer",Map.of("code","CUS-"+row.get("code"),"name",name,"shortName",name,
             "region",(String)row.get("country_region"),"contact",(String)row.get("contact_info"),
             "ownerName",required(owners.get(row.get("owner_user_id")))));

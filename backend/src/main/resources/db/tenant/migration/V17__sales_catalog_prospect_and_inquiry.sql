@@ -11,8 +11,11 @@ ALTER TABLE md_product
  ADD outer_box_spec varchar(60), ADD inner_bag_spec varchar(60),
  ADD unit_volume_cbm numeric(18,8) CHECK(unit_volume_cbm>=0 AND unit_volume_cbm<'NaN'),
  ADD CHECK(net_weight_kg>=0 AND net_weight_kg<'NaN'),
- ADD CHECK(gross_weight_kg>=0 AND gross_weight_kg<'NaN'),
- ADD CHECK(gross_weight_kg>=net_weight_kg);
+ ADD CHECK(gross_weight_kg>=0 AND gross_weight_kg<'NaN');
+
+-- Preserve inconsistent legacy measurements during upgrade, but enforce every future write.
+ALTER TABLE md_product ADD CONSTRAINT md_product_weight_order
+ CHECK(gross_weight_kg>=net_weight_kg) NOT VALID;
 
 ALTER TABLE md_product_oe ADD number_kind varchar(5) NOT NULL DEFAULT 'OE'
  CHECK(number_kind IN ('OE','BRAND'));

@@ -21,10 +21,10 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
     JdbcTemplate db;
     UUID product,actor;
     byte[] png;
-    String databaseId;
+    String databaseId,code;
 
     @BeforeEach void open() throws Exception {
-        String code="CAT"+UUID.randomUUID().toString().substring(0,8);
+        code="CAT"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
         var account=NativeFixture.create(lifecycle,platform,owner,code);
         id=account.get("id").toString();
         databaseId=account.get("databaseId").toString();
@@ -57,6 +57,118 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
     private ObjectNode preview(ObjectNode body) throws Exception {
         var result=send(post(I+"/preview"),body,200);
         return body.put("previewToken",result.required("previewToken").asText());
+    }
+
+    @Test void upgradePreservesLegacyWeightButRejectsNewViolations() throws Exception {
+        // Only reset this test's disposable tenant, after disabling its route from FIRST.
+        mvc.perform(patch("/api/system/account-sets/"+code+"/enabled").session(loginAccount("FIRST"))
+            .contentType("application/json").content("{\"enabled\":false}")).andExpect(status().isOk());
+        assertThat(db.queryForObject("SELECT account_set_id::text FROM tenant_runtime_state",String.class)).isEqualTo(id);
+        var old=org.flywaydb.core.Flyway.configure().dataSource(db.getDataSource())
+            .locations("classpath:db/tenant/migration").target("16").cleanDisabled(false).load();
+        old.clean();
+        assertThat(old.migrate().migrationsExecuted).isEqualTo(16);
+        assertThat(db.update("UPDATE md_product SET net_weight=2,gross_weight=1 WHERE code='CP-001'")).isOne();
+        var upgrade=org.flywaydb.core.Flyway.configure().dataSource(db.getDataSource())
+            .locations("classpath:db/tenant/migration").target("17").load();
+        assertThat(upgrade.migrate().migrationsExecuted).isOne();
+        assertThat(db.queryForObject("""
+            SELECT net_weight_kg=2 AND gross_weight_kg=1 FROM md_product WHERE code='CP-001'
+            """,Boolean.class)).isTrue();
+        assertThatThrownBy(()->db.update("""
+            INSERT INTO md_product(code,name,unit,product_category_id,unit_id,net_weight_kg,gross_weight_kg)
+            SELECT 'WRONG',name,unit,product_category_id,unit_id,2,1 FROM md_product WHERE code='CP-001'
+            """)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+            .hasMessageContaining("md_product_weight_order");
+        assertThatThrownBy(()->db.update("UPDATE md_product SET net_weight_kg=2,gross_weight_kg=1 WHERE code='CP-001'"))
+            .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class).hasMessageContaining("md_product_weight_order");
+        assertThat(db.update("UPDATE md_product SET gross_weight_kg=2 WHERE code='CP-001'")).isOne();
+    }
+
+    @Test void existingCustomerBlocksCreateRenameAndPromotion() throws Exception {
+        db.update("INSERT INTO md_customer(code,name,short_name) VALUES('FORMAL','Alpha GmbH','Ａlpha Co')");
+        var clash=Map.of("shortName"," alpha  co ","countryRegion","DE","contactInfo","Ann","expectedVersion",0);
+        assertThat(send(post(P),clash,409).path("message").asText()).contains("正式客户");
+        send(post(P),Map.of("shortName","ALPHA GMBH","countryRegion","DE","contactInfo","Ann"),409);
+        var prospect=send(post(P),Map.of("shortName","Other","countryRegion","DE","contactInfo","Ann"),200);
+        String pid=prospect.required("id").asText();
+        send(put(P+"/"+pid),clash,409);
+        var meta=preview(json.createObjectNode().put("text","CP-001").put("customerType","PROSPECT").put("prospectId",pid));
+        call(post(I+"/export-receipt").contentType("application/json").content(meta.toString()),200);
+        db.update("INSERT INTO md_customer(code,name,short_name) VALUES('LATE','New customer',' OTHER ')");
+        send(post(P+"/"+pid+"/promote"),Map.of("expectedVersion",0),409);
+        assertThat(db.queryForObject("""
+            SELECT count(*) FROM sales_prospect p JOIN sales_inquiry_record i ON i.prospect_id=p.id
+            WHERE p.id=?::uuid AND p.status='ACTIVE' AND p.version=0 AND p.short_name='Other'
+              AND i.customer_type='PROSPECT' AND i.customer_id IS NULL AND p.promoted_customer_id IS NULL
+            """,Integer.class,pid)).isOne();
+        assertThat(db.queryForObject("SELECT count(*) FROM md_customer WHERE name='Other'",Integer.class)).isZero();
+    }
+
+    @Test void largeRawWorkbookBypassesMultipartLimit() throws Exception {
+        String config=Files.readString(Path.of("../infra/nginx.prod.conf"));
+        assertThat(config).contains("client_max_body_size 15m;");
+        String route=config.substring(config.indexOf("location /api/sales/inquiries/ {"),config.indexOf("location /api/ {"));
+        assertThat(route).contains("client_max_body_size 256m;","proxy_request_buffering off;",
+            "proxy_http_version 1.1;","if ($request_origin != $expected_origin) { return 403; }");
+        assertThat(config.substring(config.indexOf("location /api/ {"))).doesNotContain("client_max_body_size 256m;");
+        assertThat(context.getEnvironment().getProperty("spring.servlet.multipart.max-file-size")).isEqualTo("10MB");
+        var small=new ByteArrayOutputStream();
+        try (var book=new XSSFWorkbook()) {
+            var sheet=book.createSheet("large");
+            sheet.createRow(0).createCell(0).setCellValue("OE");
+            sheet.createRow(1).createCell(0).setCellValue("CP-001");
+            book.write(small);
+        }
+        var bytes=new ByteArrayOutputStream(18*1024*1024);
+        try (var out=new ZipOutputStream(bytes);
+             var in=new ZipInputStream(new ByteArrayInputStream(small.toByteArray()))) {
+            for (ZipEntry e;(e=in.getNextEntry())!=null;) {
+                out.putNextEntry(new ZipEntry(e.getName()));
+                in.transferTo(out);
+                out.closeEntry();
+            }
+            out.setLevel(Deflater.NO_COMPRESSION);
+            out.putNextEntry(new ZipEntry("xl/media/image1.png"));
+            out.write(png);
+            byte[] block=new byte[65536];
+            for (int i=0;i<17*16;i++) out.write(block);
+            out.closeEntry();
+        }
+        assertThat(bytes.size()).isGreaterThan(16*1024*1024);
+        var result=json.readTree(upload("/preview",bytes.toByteArray(),json.createObjectNode(),200));
+        assertThat(result.at("/rows/0/productId").asText()).isEqualTo(product.toString());
+    }
+
+    @Test void materialReferencesAreSharedSignedAndBounded() throws Exception {
+        var customer=db.queryForObject("SELECT id FROM md_customer WHERE enabled LIMIT 1",UUID.class);
+        String insert="""
+            WITH mappings AS (
+              INSERT INTO md_product_partner_code(product_id,partner_type,customer_id,partner_product_code)
+              SELECT ?,'CUSTOMER',?,'CONTRACT-'||i FROM generate_series(?,?) AS i RETURNING id
+            )
+            INSERT INTO md_product_partner_price(mapping_id,currency_code,unit_price,tax_included,tax_rate,created_by,updated_by)
+            SELECT id,'CNY',65,true,10,?,? FROM mappings
+            """;
+        db.update(insert,product,customer,1,50,actor,actor);
+        var req=json.createObjectNode().put("text","CP-001\n".repeat(20000))
+            .put("customerType","CUSTOMER").put("customerId",customer.toString());
+        var result=send(post(I+"/preview"),req,200);
+        assertThat(result.required("materialRefs").size()).isOne();
+        var ref=result.required("materialRefs").required(product.toString());
+        assertThat(ref.required("customerContracts").size()).isEqualTo(50);
+        assertThat(result.required("rows").size()).isEqualTo(20000);
+        assertThat(result.findValues("customerContracts")).hasSize(1);
+        assertThat(result.findValues("available")).hasSize(1);
+        assertThat(result.at("/rows/19999/candidates/0/productId").asText()).isEqualTo(product.toString());
+        var token=result.required("previewToken").asText();
+        req.put("previewToken",token);
+        assertThat(send(post(I+"/check_preview"),req,200).required("previewToken").asText()).isEqualTo(token);
+        db.update(insert,product,customer,51,51,actor,actor);
+        send(post(I+"/check_preview"),req,409);
+        db.update(insert,product,customer,52,10001,actor,actor);
+        req.put("text","CP-001");
+        assertThat(send(post(I+"/preview"),req,400).path("message").asText()).contains("10000");
     }
 
     @Test void catalogAndFeedback() throws Exception {
@@ -204,7 +316,7 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             """,product,customer,actor,actor);
         var meta=json.createObjectNode().put("text","CP-001").put("customerType","CUSTOMER").put("customerId",customer);
         var full=send(post(I+"/preview"),meta,200);
-        var row=full.at("/rows/0/candidates/0");
+        var row=full.required("materialRefs").required(product.toString());
         assertThat(row.required("targetIncludedPrice").asInt()).isEqualTo(50);
         assertThat(row.at("/customerContracts/0/price").asInt()).isEqualTo(65);
         assertThat(row.at("/customerHistory/price").asInt()).isEqualTo(92);
