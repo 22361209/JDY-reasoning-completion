@@ -761,12 +761,12 @@ export async function fetchRolePermissions(): Promise<RolePermissionResult> {
   }
 }
 
-export async function saveRolePermissions(roleCode: string, permissionCodes: string[]): Promise<RolePermissionResult> {
+export async function saveRolePermissions(roleCode: string, permissionCodes: string[], expectedRoleId: string, expectedVersion: number): Promise<RolePermissionResult> {
   try {
     const response = await fetch(`/api/system/roles/${encodeURIComponent(roleCode)}/permissions`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ permissionCodes })
+      body: JSON.stringify({ permissionCodes, expectedRoleId, expectedVersion })
     });
     if (!response.ok) {
       const text = await response.text();

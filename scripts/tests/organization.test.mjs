@@ -1,15 +1,39 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { defaultBusinessGroup, missingReads, moduleSelection } from "../../frontend/src/modules/system/permission/usePermissionMatrixPage.ts";
+import { cycleRoleFocus, defaultBusinessGroup, missingReads, moduleSelection } from "../../frontend/src/modules/system/permission/usePermissionMatrixPage.ts";
 
 const source = path => readFileSync(new URL("../../frontend/src/"+path, import.meta.url),"utf8");
 
 test("权限组模块批选保留其他模块并提示缺失读权",()=>{
-  const group=code=>({code,id:code,enabled:true});
+  const group=code=>({code,id:code,enabled:true,builtIn:true});
   const core=[group("ADMIN"),{...group("MEMBER_1"),identityOnly:true}];
   assert.equal(defaultBusinessGroup([...core,group("FINANCE"),group("WAREHOUSE")]),"WAREHOUSE");
-  assert.equal(defaultBusinessGroup([...core,group("FINANCE")]),"FINANCE");
+  assert.equal(defaultBusinessGroup([...core,group("FINANCE")]),undefined);
+  assert.equal(defaultBusinessGroup([group("CUSTOM"),group("FINANCE")]),undefined);
+  assert.equal(defaultBusinessGroup([{...group("WAREHOUSE"),builtIn:false}]),undefined);
+  const doc={};
+  const buttons=[0,1,2].map(()=>({focus(){doc.activeElement=this;}}));
+  const root={ownerDocument:doc,querySelectorAll:()=>buttons};
+  function tab(shiftKey) {
+    let trapped=false;
+    cycleRoleFocus({key:"Tab",shiftKey,preventDefault(){trapped=true;}},root);
+    assert.ok(trapped);
+    return doc.activeElement;
+  }
+  buttons[0].focus();
+  assert.equal(tab(true),buttons[2]);
+  assert.equal(tab(false),buttons[0]);
+  assert.equal(tab(false),buttons[1]);
+  const matrix=source("modules/system/permission/PermissionMatrixPage.vue");
+  assert.match(matrix,/@click="saveSelectedRole">保存用户组/);
+  assert.match(matrix,/@submit.prevent="confirmRoleModal"/);
+  const save=matrix.split("function saveSelectedRole()")[1].split("function confirmRoleModal()")[0];
+  assert.match(save,/modalOpen.value/);
+  assert.match(save,/"PATCH"/);
+  assert.doesNotMatch(save,/DELETE|confirmRoleModal/);
+  assert.equal(matrix.match(/:inert="modalOpen" :aria-hidden="modalOpen \|\| undefined"/g)?.length,2);
+  assert.match(matrix,/cycleRoleFocus\(event,root\)/);
   assert.equal(defaultBusinessGroup([...core,{...group("WAREHOUSE"),enabled:false}]),undefined);
   const items=["purchase.order.read","purchase.order.audit"].map(permissionCode=>({permissionCode,permissionName:permissionCode}));
   const previous=["sales.order.create","purchase.order.audit"];
@@ -41,6 +65,8 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   assert.match(page,/draft.id && directory.platformAdmin/);
   assert.match(page,/chooseRequest\(p.userId\)/);
   const actions=source("modules/system/user/useUserManagementPage.ts");
+  assert.ok(actions.includes("defaultBusinessGroup(availableGroups.value)"));
+  assert.ok(actions.includes("请为每个已勾账套选择权限用户组"));
   assert.match(actions,/original.value.roleCode:identity.code/);
   assert.match(actions,/find\(g=>g.identityOnly && g.enabled\)/);
   assert.match(actions,/if\(result.selfRenamed\) return signOut\(result.username\)/);

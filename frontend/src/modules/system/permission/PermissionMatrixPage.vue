@@ -3,7 +3,7 @@ import { onBeforeUnmount,watch,computed, ref } from "vue";
 import {modalLayer} from "../../workspace/overlayStack";
 import type { Group } from "../user/useUserManagementPage";
 import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
-import { missingReads, moduleSelection } from "./usePermissionMatrixPage";
+import { cycleRoleFocus, missingReads, moduleSelection } from "./usePermissionMatrixPage";
 const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<void>}>();
 const controller=new AbortController();
 const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
@@ -28,6 +28,16 @@ const signature=(g:Group)=>JSON.stringify({...g,permissionCodes:[...g.permission
 const dirty=computed(()=>!!snapshot.value && snapshot.value!==signature(group.value));
 const action=ref<"新建用户组"|"复制当前组"|"删除用户组"|"放弃更改">();
 const form=ref<HTMLElement>(), name=ref(""), code=ref("");
+const modalOpen=computed(()=>!!action.value || !!members.value);
+watch(modalOpen,(opened,_,cleanup)=>{
+  if(!opened) return;
+  const trap=(event:KeyboardEvent)=>{
+    const root=form.value??dialog.value;
+    if(root?.getClientRects().length) cycleRoleFocus(event,root);
+  };
+  window.addEventListener("keydown",trap,true);
+  cleanup(()=>window.removeEventListener("keydown",trap,true));
+});
 let proceed:(()=>void)|undefined;
 function closeAction(){
   if(busy.value) return;
@@ -37,7 +47,7 @@ function closeAction(){
 }
 watch(form,(el,_,cleanup)=>{if(el)cleanup(modalLayer(el,closeAction));},{flush:"post"});
 function mayLeave(next:()=>void) {
-  if(busy.value || action.value) return;
+  if(busy.value || modalOpen.value) return;
   if(!dirty.value) return next();
   error.value="";
   proceed=next;
@@ -49,7 +59,7 @@ function open(mode:"新建用户组"|"复制当前组"|"删除用户组") {
     action.value=mode;
   });
 }
-defineExpose({mayLeave,dirty});
+defineExpose({mayLeave,dirty,modalOpen});
 function select(item=fresh(),force=false):void {
   if(!force) return mayLeave(()=>select(item,true));
   group.value={...item,permissionCodes:[...item.permissionCodes]};
@@ -71,8 +81,23 @@ function showMembers(n:number) {
     page.value=n;
   });
 }
-function save() {
-  if(busy.value) return;
+async function reloadGroup(target:string,remove=false) {
+  await props.reload();
+  select(props.roles.find(r=>r.code===target)||props.roles[0],true);
+  error.value=remove?"已删除":"已保存";
+}
+function saveSelectedRole() {
+  const g=group.value;
+  if(busy.value || modalOpen.value || !g.id) return;
+  void execute(async()=>{
+    const changed=JSON.stringify([...g.permissionCodes].sort())!==JSON.stringify([...(original.value?.permissionCodes??[])].sort());
+    await api("roles/"+g.code,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,expectedRoleId:g.id,
+      permissionCodes:changed?g.permissionCodes:undefined});
+    await reloadGroup(g.code);
+  });
+}
+function confirmRoleModal() {
+  if(busy.value || !action.value) return;
   if(action.value==="放弃更改") {
     const next=proceed;
     closeAction();
@@ -82,37 +107,32 @@ function save() {
   }
   const g=group.value;
   const remove=action.value==="删除用户组";
-  const create=action.value==="新建用户组" || action.value==="复制当前组";
-  const target=create?code.value.trim().toUpperCase():g.code;
+  const target=remove?g.code:code.value.trim().toUpperCase();
   void execute(async()=>{
-    const path="roles/"+g.code;
-    if(remove) await api(path+"?expectedVersion="+g.version,"DELETE");
-    else if(create) {
+    if(remove) {
+      if(!g.id || !g.deletable || g.memberCount>0) throw Error("当前用户组不可删除");
+      const query=new URLSearchParams({expectedVersion:String(g.version),expectedRoleId:g.id});
+      await api("roles/"+g.code+"?"+query,"DELETE");
+    } else {
       if(!name.value.trim()) throw Error("请输入用户组名称");
       if(!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(code.value.trim())) throw Error("编码须以英文字母开头，只能包含英文字母、数字、下划线和连字符");
       if(props.roles.some(r=>r.code===target)) throw Error("该编码已使用，请更换");
       await api("roles","POST",{name:name.value.trim(),code:target,permissionCodes:action.value==="复制当前组"?g.permissionCodes:[]});
-    } else {
-      const changed=JSON.stringify([...g.permissionCodes].sort())!==JSON.stringify([...(original.value?.permissionCodes??[])].sort());
-      await api(path,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,
-        permissionCodes:changed?g.permissionCodes:undefined});
     }
     action.value=undefined;
-    await props.reload();
-    select(props.roles.find(r=>r.code===target)||props.roles[0],true);
-    error.value=remove?"已删除":"已保存";
+    await reloadGroup(target,remove);
   });
 }
 </script>
 <template>
   <div class="layout">
-    <aside>
+    <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
       <div class="row"><button @click="open('新建用户组')">新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span>{{g.name}} <small>{{g.code}}</small></span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
     </aside>
-    <main>
+    <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">
       <fieldset :disabled="busy">
         <div class="row">
           <input v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称">
@@ -124,7 +144,7 @@ function save() {
             <small v-if="group.memberCount">本账套已绑定 {{group.memberCount}} 人，请先转移成员</small>
           </template>
           <small v-else>系统核心组不可删除或停用</small>
-          <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="save()">保存用户组</button>
+          <button class="primary" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
         <section v-for="[title,items] in modules" :key="title">
@@ -139,7 +159,7 @@ function save() {
       </fieldset>
     </main>
     <div v-if="action" class="modal-mask group-mask" @click.self="closeAction">
-      <form ref="form" class="dialog group-dialog" role="dialog" aria-modal="true" :aria-label="action" @submit.prevent="save">
+      <form ref="form" class="dialog group-dialog" tabindex="-1" role="dialog" aria-modal="true" :aria-label="action" @submit.prevent="confirmRoleModal">
         <h3>{{action}}</h3>
         <template v-if="action==='删除用户组'">
           <p>确认删除「{{group.name}}」（{{group.code}}）及其权限？删除后无法恢复。</p>
@@ -160,7 +180,7 @@ function save() {
       </form>
     </div>
     <div class="shade" v-if="members" @click.self="closeMembers">
-      <article ref="dialog" role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="closeMembers">关闭</button></div>
+      <article ref="dialog" aria-modal="true" tabindex="-1" role="dialog" aria-label="查看成员"><div class="row"><b>{{group.name}} · 成员</b><button @click="closeMembers">关闭</button></div>
         <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
         <p v-if="!members.length">本页暂无成员</p>
         <button :disabled="page===1" @click="showMembers(page-1)">上一页</button> {{page}} <button :disabled="members.length<100" @click="showMembers(page+1)">下一页</button>

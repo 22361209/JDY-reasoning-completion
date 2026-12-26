@@ -32,7 +32,7 @@ function switchTab(next:boolean) {
 </script>
 <template>
 <div v-if="canManage" class="organization">
-  <div class="row">
+  <div class="row" :inert="matrix?.modalOpen" :aria-hidden="matrix?.modalOpen || undefined">
     <button :class="{chosen:!groups}" @click="switchTab(false)">用户账户</button>
     <button :class="{chosen:groups}" @click="switchTab(true)">权限用户组</button>
     <span role="status" v-if="!modal">{{busy?'处理中…':message}}</span>

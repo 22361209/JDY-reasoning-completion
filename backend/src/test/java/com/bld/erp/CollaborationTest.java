@@ -81,6 +81,36 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(login.getResponse().getStatus()).isEqualTo(200);
         session=(org.springframework.mock.web.MockHttpSession)login.getRequest().getSession(false);
     }
+    private UUID roleId(String code) {
+        return platform.queryForObject("SELECT id FROM sys_role WHERE code=?",UUID.class,code);
+    }
+    private void recreatedFinance() throws Exception {
+        var create=Map.of("code","FINANCE","name","财务员","permissionCodes",List.of("purchase.order.read"));
+        String path=GROUPS+"FINANCE";
+        call(post(SYSTEM+"roles"),create,201);
+        var stale=roleId("FINANCE");
+        call(delete(path+"?expectedVersion=0&expectedRoleId="+stale),null,200);
+        call(post(SYSTEM+"roles"),create,201);
+        var fresh=roleId("FINANCE");
+        assertThat(fresh).isNotEqualTo(stale);
+        try {
+            var staleChange=Map.of("expectedVersion",0,"expectedRoleId",stale,"name","误改");
+            assertThat(call(delete(path+"?expectedVersion=0&expectedRoleId="+stale),null,409)
+                .path("message").asText()).contains("已被重建或变更");
+            call(patch(path),staleChange,409);
+            call(put(path+"/permissions"),Map.of("expectedVersion",0,"expectedRoleId",stale,"permissionCodes",List.of()),409);
+            call(delete(path+"?expectedVersion=0"),null,409);
+            call(patch(path),Map.of("expectedVersion",0,"name","误改"),409);
+            call(put(path+"/permissions"),Map.of("expectedVersion",0,"permissionCodes",List.of()),409);
+            assertThat(platform.queryForObject("""
+                SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
+                WHERE r.id=? AND r.code='FINANCE' AND r.name='财务员' AND r.version=0 AND r.enabled
+                  AND p.permission_code='purchase.order.read' AND p.enabled
+                """,Integer.class,fresh)).isOne();
+        } finally {
+            call(delete(path+"?expectedVersion=0&expectedRoleId="+fresh),null,200);
+        }
+    }
     private void presetGroups(org.springframework.mock.web.MockHttpSession delegate,UUID person,UUID alternative) throws Exception {
         var admin=session;
         var codes=List.of("FINANCE","WAREHOUSE");
@@ -102,7 +132,7 @@ class CollaborationTest extends HttpSecurityFixture {
                 var listed=call(get(SYSTEM+"role-permissions"),null,200).path("roles").findParents("code").stream()
                     .filter(r->code.equals(r.path("code").asText())).findFirst().orElseThrow();
                 assertThat(listed.path("deletable").asBoolean()).isTrue();
-                String url=GROUPS+code+"?expectedVersion=";
+                String url=GROUPS+code+"?expectedRoleId="+copy+"&expectedVersion=";
                 session=delegate;
                 call(delete(url+0),null,403);
                 session=admin;
@@ -112,7 +142,7 @@ class CollaborationTest extends HttpSecurityFixture {
                 platform.update("UPDATE sys_user_account_set SET role_id=?,enabled=false WHERE user_id=?",copy,person);
                 assertThat(call(delete(url+0),null,409).path("message").asText()).contains("绑定 1 人","转移");
                 platform.update("UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='ADMIN'),enabled=true WHERE user_id=?",person);
-                call(patch(GROUPS+code),Map.of("enabled",false,"expectedVersion",0),200);
+                call(patch(GROUPS+code),Map.of("expectedRoleId",copy,"enabled",false,"expectedVersion",0),200);
                 session=delegate;
                 call(delete(url+1),null,403);
                 session=admin;
@@ -122,6 +152,7 @@ class CollaborationTest extends HttpSecurityFixture {
             }
             assertThat(call(get(SYSTEM+"role-permissions"),null,200).path("roles").findValuesAsText("code"))
                 .doesNotContain("FINANCE","WAREHOUSE").contains("ADMIN","MEMBER");
+            recreatedFinance();
             var accountCode=account.get("code").toString();
             var created=call(post(SYSTEM+"managed-users"),Map.of("username","Member280","displayName","新成员",
                 "password","Safe280!"+UUID.randomUUID(),"roleCode","MEMBER","accountSetCodes",List.of(accountCode),
@@ -152,10 +183,10 @@ class CollaborationTest extends HttpSecurityFixture {
         call(put(USERS+UUID.randomUUID()),Map.of("displayName","不存在","roleCode","ADMIN"),404);
         call(put(departments+"/"+root),Map.of("name","事业部","parentId",child,"expectedVersion",0),409);
         call(delete(departments+"/"+root+"?expectedVersion=0"),null,409);
-        call(delete(GROUPS+"ADMIN?expectedVersion=0"),null,409);
-        call(patch(GROUPS+"ADMIN"),Map.of("enabled",false,"expectedVersion",0),409);
-        call(delete(GROUPS+"MEMBER?expectedVersion=0"),null,409);
-        call(patch(GROUPS+"MEMBER"),Map.of("enabled",false,"expectedVersion",0),409);
+        call(delete(GROUPS+"ADMIN?expectedVersion=0&expectedRoleId="+roleId("ADMIN")),null,409);
+        call(patch(GROUPS+"ADMIN"),Map.of("expectedRoleId",roleId("ADMIN"),"enabled",false,"expectedVersion",0),409);
+        call(delete(GROUPS+"MEMBER?expectedVersion=0&expectedRoleId="+roleId("MEMBER")),null,409);
+        call(patch(GROUPS+"MEMBER"),Map.of("expectedRoleId",roleId("MEMBER"),"enabled",false,"expectedVersion",0),409);
         var otherAdmins=platform.queryForList("""
             SELECT u.id FROM sys_user u JOIN sys_user_role ur ON ur.user_id=u.id JOIN sys_role r ON ur.role_id=r.id
             WHERE u.enabled AND r.code='ADMIN' AND u.id<>?
@@ -193,13 +224,13 @@ class CollaborationTest extends HttpSecurityFixture {
             otherAdmins.forEach(user->platform.update("UPDATE sys_user SET enabled=true WHERE id=?",user));
         }
         platform.update("UPDATE sys_role SET code='MEMBER_1' WHERE builtin_kind='MEMBER'");
-        call(delete(GROUPS+"MEMBER_1?expectedVersion=0"),null,409);
-        call(patch(GROUPS+"MEMBER_1"),Map.of("enabled",false,"expectedVersion",0),409);
+        call(delete(GROUPS+"MEMBER_1?expectedVersion=0&expectedRoleId="+roleId("MEMBER_1")),null,409);
+        call(patch(GROUPS+"MEMBER_1"),Map.of("expectedRoleId",roleId("MEMBER_1"),"enabled",false,"expectedVersion",0),409);
         var legacy=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES ('MEMBER','历史组') RETURNING id",UUID.class);
         var rights=List.of("system.role_permission.manage");
         for(var code:List.of("ORG268","COPY268"))
             call(post(SYSTEM+"roles"),Map.of("code",code,"name",code,"permissionCodes",rights),201);
-        call(delete(GROUPS+"COPY268?expectedVersion=0"),null,200);
+        call(delete(GROUPS+"COPY268?expectedVersion=0&expectedRoleId="+roleId("COPY268")),null,200);
         var group=platform.queryForObject("SELECT id FROM sys_role WHERE code='ORG268'",UUID.class);
         var first=UUID.randomUUID();
         var second=UUID.randomUUID();
@@ -223,7 +254,7 @@ class CollaborationTest extends HttpSecurityFixture {
         call(put(SYSTEM+"password-reset-requests/"+resetId),Map.of("userId",first,"status","REJECTED"),200);
         assertThat(call(get(SYSTEM+"managed-users?departmentId="+child+"&roleId="+group+"&enabled=true"),null,200)
             .get("users").toString()).contains(first.toString()).doesNotContain(second.toString());
-        call(delete(GROUPS+"ORG268?expectedVersion=0"),null,409);
+        call(delete(GROUPS+"ORG268?expectedVersion=0&expectedRoleId="+roleId("ORG268")),null,409);
         platform.update("UPDATE sys_user_role SET role_id=? WHERE user_id=?",legacy,first);
         call(put(USERS+first),Map.of("displayName","历史成员","roleCode","MEMBER","departmentId",child),200);
         assertThat(platform.queryForObject("SELECT role_id FROM sys_user_role WHERE user_id=?",UUID.class,first)).isEqualTo(legacy);
@@ -235,25 +266,25 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(call(get(people+"&docType=purchaseOrder&intent=AUDIT"),null,200).toString()).contains(second.toString()).doesNotContain(first.toString());
         call(put(departments+"/"+child),Map.of("name","库房","enabled",false,"expectedVersion",0),409);
         call(post(SYSTEM+"roles"),Map.of("code","HIGH268","name","高权限","permissionCodes",List.of("purchase.order.read")),201);
-        call(patch(GROUPS+"HIGH268"),Map.of("enabled",false,"expectedVersion",0),200);
+        call(patch(GROUPS+"HIGH268"),Map.of("expectedRoleId",roleId("HIGH268"),"enabled",false,"expectedVersion",0),200);
         signIn("U"+first);
         call(post(departments),Map.of("name","禁止创建"),403);
         call(put(departments+"/"+child),Map.of("name","禁止改名","expectedVersion",0),403);
         call(delete(departments+"/"+child+"?expectedVersion=0"),null,403);
         assertThat(call(get(departments),null,200).findValuesAsText("memberCount")).containsOnly("0");
-        call(patch(GROUPS+"HIGH268"),Map.of("enabled",true,"expectedVersion",1),403);
-        call(delete(GROUPS+"HIGH268?expectedVersion=1"),null,403);
+        call(patch(GROUPS+"HIGH268"),Map.of("expectedRoleId",roleId("HIGH268"),"enabled",true,"expectedVersion",1),403);
+        call(delete(GROUPS+"HIGH268?expectedVersion=1&expectedRoleId="+roleId("HIGH268")),null,403);
         call(put(USERS+first+"/username"),renameBody(first,"Other268"),403);
         var sub=session;
         session=admin;
         presetGroups(sub,second,group);
-        call(delete(GROUPS+"HIGH268?expectedVersion=1"),null,200);
-        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
+        call(delete(GROUPS+"HIGH268?expectedVersion=1&expectedRoleId="+roleId("HIGH268")),null,200);
+        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",roleId("ORG268"),"expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
         session=sub;
         call(get(API+"recipients"),null,401);
         session=admin;
-        call(patch(GROUPS+"ORG268"),Map.of("name","库管","enabled",false,"expectedVersion",1),200);
-        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2,"permissionCodes",List.of("invalid.permission")),400);
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"name","库管","enabled",false,"expectedVersion",1),200);
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",2,"permissionCodes",List.of("invalid.permission")),400);
         assertThat(platform.queryForObject("SELECT enabled FROM sys_role WHERE id=?",Boolean.class,group)).isFalse();
         var warehouse=platform.queryForObject("SELECT id FROM sys_role WHERE code='WAREHOUSE'",UUID.class);
         call(put(USERS+first),Map.of("roleCode","ORG268","displayName","仓管268","departmentId",child,
@@ -261,7 +292,7 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(platform.queryForObject("""
             SELECT r.builtin_kind FROM sys_user_role u JOIN sys_role r ON r.id=u.role_id WHERE u.user_id=?
             """,String.class,first)).isEqualTo("MEMBER");
-        call(patch(GROUPS+"ORG268"),Map.of("enabled",true,"expectedVersion",2,"permissionCodes",rights),200);
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",2,"permissionCodes",rights),200);
         assertThat(platform.queryForObject("SELECT count(*) FROM sys_permission WHERE role_id=? AND enabled",Integer.class,group)).isOne();
         String links=SYSTEM+"current-account-employee-links";
         var row=call(get(links),null,200).get("employeeLinks").findParents("userId").stream()

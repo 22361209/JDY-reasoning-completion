@@ -164,7 +164,7 @@ public class RolePermissionController {
         grants.lockAdministration();
         var normalizedRoleCode = roleCode == null ? "" : roleCode.trim();
         var roleRows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id, code, name, enabled,version,builtin_kind
+            SELECT id, code, name, enabled,version,builtin_kind
             FROM sys_role
             WHERE code = ? FOR UPDATE
             """, normalizedRoleCode);
@@ -191,7 +191,7 @@ public class RolePermissionController {
         if("ADMIN".equals(normalizedRoleCode) && !requestedCodes.contains("system.role_permission.manage"))
             throw conflict("系统管理员须保留用户与权限组管理权");
         if("MEMBER".equals(roleRows.getFirst().get("builtin_kind"))) throw conflict("普通成员身份不可授予平台权限");
-        checkVersion(roleRows.getFirst(),request.expectedVersion());
+        checkRoleRevision(roleRows.getFirst(),request.expectedRoleId(),request.expectedVersion());
         jdbcTemplate.update("UPDATE sys_role SET version=version+1 WHERE id=?::uuid",roleId);
         jdbcTemplate.update("UPDATE sys_permission SET enabled = FALSE WHERE role_id = ?::uuid", roleId);
         savePermissions(roleId, requestedCodes);
@@ -227,11 +227,15 @@ public class RolePermissionController {
     private static boolean coreIdentity(String code,Map<String,Object> role) {
         return "ADMIN".equals(code) || "MEMBER".equals(role.get("builtin_kind"));
     }
-    private Map<String,Object> lockedRole(String code,Long version) {
+    private static void checkRoleRevision(Map<String,Object> role,UUID expectedRoleId,Long version) {
+        if(!role.get("id").equals(expectedRoleId)) throw conflict("该用户组已被重建或变更，请刷新后重试");
+        checkVersion(role,version);
+    }
+    private Map<String,Object> lockedRole(String code,UUID expectedRoleId,Long version) {
         var rows=jdbcTemplate.queryForList("SELECT id,name,enabled,version,builtin_kind FROM sys_role WHERE code=? FOR UPDATE",code);
         if(rows.isEmpty()) throw conflict("用户组不存在");
         var role=rows.getFirst();
-        checkVersion(role,version);
+        checkRoleRevision(role,expectedRoleId,version);
         grants.checkRole(code,jdbcTemplate.queryForList("SELECT permission_code FROM sys_permission WHERE role_id=? AND enabled",String.class,role.get("id")));
         return role;
     }
@@ -248,19 +252,19 @@ public class RolePermissionController {
     private void log(String action,String type,UUID target,String name) {
         operationLogService.logPlatform(OperationLogCommand.success("SYSTEM",action,type,target,name,Map.of(),Map.of()));
     }
-    public record GroupChange(String name,Boolean enabled,Long expectedVersion,List<String> permissionCodes) {}
+    public record GroupChange(String name,Boolean enabled,Long expectedVersion,UUID expectedRoleId,List<String> permissionCodes) {}
     @PatchMapping("/roles/{roleCode}") @PlatformTransactional
     @RequirePermission("system.role_permission.manage")
     public Object changeGroup(@PathVariable String roleCode,@RequestBody GroupChange change) {
         grants.lockAdministration();
-        var role=lockedRole(roleCode,change.expectedVersion());
+        var role=lockedRole(roleCode,change.expectedRoleId(),change.expectedVersion());
         var members=membersOf(role.get("id"));
         checkGroupScope(members.size());
         boolean enabled=change.enabled()==null?(boolean)role.get("enabled"):change.enabled();
         if(!enabled && coreIdentity(roleCode,role)) throw conflict("系统身份不能停用");
         String name=change.name()==null?role.get("name").toString():required(change.name(),"用户组名",120);
         if(change.permissionCodes()!=null) {
-            saveRolePermissions(roleCode,new RolePermissionRequest(change.permissionCodes(),change.expectedVersion()));
+            saveRolePermissions(roleCode,new RolePermissionRequest(change.permissionCodes(),change.expectedVersion(),change.expectedRoleId()));
         }
         jdbcTemplate.update("UPDATE sys_role SET name=?,enabled=?,version=version+? WHERE id=?",
             name,enabled,change.permissionCodes()==null?1:0,role.get("id"));
@@ -271,9 +275,10 @@ public class RolePermissionController {
     }
     @DeleteMapping("/roles/{roleCode}") @PlatformTransactional
     @RequirePermission("system.role_permission.manage")
-    public Object deleteGroup(@PathVariable String roleCode,@RequestParam long expectedVersion) {
+    public Object deleteGroup(@PathVariable String roleCode,@RequestParam long expectedVersion,
+                              @RequestParam(required=false) UUID expectedRoleId) {
         grants.lockAdministration();
-        var role=lockedRole(roleCode,expectedVersion);
+        var role=lockedRole(roleCode,expectedRoleId,expectedVersion);
         if(coreIdentity(roleCode,role)) throw conflict("系统核心组不可删除");
         long bindings=jdbcTemplate.queryForObject("""
             SELECT count(*) FROM (
@@ -379,8 +384,8 @@ public class RolePermissionController {
         return Map.of("deleted",true);
     }
 
-    public record RolePermissionRequest(List<String> permissionCodes,Long expectedVersion) {
-        public RolePermissionRequest(List<String> codes) { this(codes,null); }
+    public record RolePermissionRequest(List<String> permissionCodes,Long expectedVersion,UUID expectedRoleId) {
+        public RolePermissionRequest(List<String> codes) { this(codes,null,null); }
     }
 
     public record RoleCreateRequest(String code, String name, List<String> permissionCodes) {

@@ -16,7 +16,16 @@ export function moduleSelection(chosen:string[], items:PermissionCatalogItem[], 
   return chosen.filter(k=>!keys.includes(k)).concat(keys.filter(k=>mode==="all" || (mode==="read" && /\.(read|view)$/.test(k))));
 }
 
-export function defaultBusinessGroup(groups: {id:string; code:string; enabled:boolean; identityOnly?:boolean}[]) {
-  const choices=groups.filter(g=>g.enabled && !g.identityOnly && g.code!=="ADMIN");
-  return (choices.find(g=>g.code==="WAREHOUSE") ?? choices[0])?.id;
+export function defaultBusinessGroup(groups: {id:string; code:string; enabled:boolean; builtIn:boolean; identityOnly?:boolean}[]) {
+  return groups.find(g=>g.builtIn && g.enabled && !g.identityOnly && g.code==="WAREHOUSE")?.id;
+}
+
+export function cycleRoleFocus(event:KeyboardEvent, root:HTMLElement) {
+  if(event.key!=="Tab" || event.defaultPrevented) return;
+  const controls=Array.from(root.querySelectorAll<HTMLElement>("input:enabled,button:enabled"));
+  const index=controls.findIndex(control=>control===root.ownerDocument.activeElement);
+  event.preventDefault();
+  const next=index<0 ? (event.shiftKey?controls.length-1:0)
+    : (index+(event.shiftKey?-1:1)+controls.length)%controls.length;
+  (controls[next]??root).focus();
 }
