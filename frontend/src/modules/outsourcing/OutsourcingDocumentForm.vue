@@ -14,7 +14,7 @@
     :can-save="canSave && !submitting"
     :can-audit="canAudit && !submitting"
     :can-reverse="canReverse && !submitting"
-    :can-void="false"
+    :can-void="canVoid && !submitting"
     :can-delete="false"
     :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(rawStatus)"
     :print-target="{type:printTypes[kind],billNo:form.billNo,version:String(version ?? '')+':'+rawStatus}"
@@ -23,7 +23,7 @@
     :show-save="canCreate"
     :show-create="canCreate"
     :show-red-reverse="false"
-    :show-void="false"
+    :show-void="canVoid"
     settlement
     :show-close="kind === 'workOrder' && hasAction('audit') && rawStatus === 'AUDITED' && !form.closed"
     :show-unclose="kind === 'workOrder' && hasAction('audit') && rawStatus === 'AUDITED' && form.closed"
@@ -51,6 +51,7 @@
     @save="save"
     @audit="audit"
     @reverse="reverse"
+    @void-document="voidDraft"
     @source-select="openSourcePicker"
     @push-down="primaryPush"
     @extra-action="secondaryPush"
@@ -115,7 +116,6 @@
       </section>
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
-      <button v-if="canVoid" :disabled="submitting" type="button" data-testid="outsourcing-void-draft" @click="voidDraft">作废草稿</button>
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
       <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">

@@ -66,8 +66,16 @@ test("only a persisted clean draft with void permission can be confirmed", () =>
   });
   assert.equal(api.canVoidDraft(true, "VOID", "B", false, 1), false);
   assert.match(form, /canVoidDraft\(hasAction\("delete"\)/);
-  assert.match(form, /v-if="canVoid"[^>]*@click="voidDraft">作废草稿/);
-  assert.match(form, /window.confirm/);
+  assert.match(form, /async function voidDraft\(\) \{\s*await submitOnce\(async \(\) => \{\s*if \(!canVoid\.value \|\| version\.value == null \|\| !window\.confirm/);
+});
+
+test("outsourcing void uses only the standard danger menu and disables during submission", () => {
+  const header = form.match(/<StandardDocument\b(?:[^">]|"[^"]*")*>/)?.[0] ?? "";
+  assert.match(header, /:show-void="canVoid"/);
+  assert.match(header, /:can-void="canVoid && !submitting"/);
+  assert.match(header, /@void-document="voidDraft"/);
+  assert.doesNotMatch(form, /@click="voidDraft"|outsourcing-void-draft/);
+  assert.match(frontendSource("components/ActionBar.vue"), /const critical = new Set\(\[[^\]]*"void"/);
 });
 
 import { stripTypeScriptTypes } from "node:module";
