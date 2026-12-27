@@ -34,8 +34,13 @@ public class WeldingSopCommands {
                 || !body.path("expectedVersion").isIntegralNumber() || !body.path("version").isIntegralNumber())
                 throw new IllegalArgumentException();
             var hash=MessageDigest.getInstance("SHA-256").digest(JSON.writeValueAsBytes(List.of(product,publish,body)));
+            var fingerprint=HexFormat.of().formatHex(hash);
+            var prior=service.preflight(product,actor,cmd,publish,fingerprint);
+            if (prior.isPresent()) return prior.get();
             cmd.uploads().forEach((key,file)->pending.put(key,photos.prepare(file)));
-            return service.write(product,actor,cmd,publish,HexFormat.of().formatHex(hash),pending);
+            return service.write(product,actor,cmd,publish,fingerprint,pending);
+        } catch (java.io.UncheckedIOException unavailable) {
+            throw PrivatePhotoStore.unavailable();
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         } catch (java.io.IOException | IllegalArgumentException invalid) {
@@ -43,7 +48,12 @@ public class WeldingSopCommands {
         } catch (org.springframework.dao.DuplicateKeyException conflict) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"版本或照片冲突，请重新核对");
         } finally {
-            pending.values().forEach(PrivatePhotoStore.Prepared::close);
+            for (var image:pending.values()) {
+                try { image.close(); }
+                catch (RuntimeException cleanup) {
+                    System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING,"SOP 临时图片清理失败");
+                }
+            }
         }
     }
 }

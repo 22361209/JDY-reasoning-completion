@@ -6,5 +6,6 @@ INSERT INTO sys_permission_catalog(permission_code,module_name,permission_name,s
 INSERT INTO sys_permission(id,role_id,permission_code,enabled)
 SELECT md5(r.id::text || p.permission_code)::uuid,r.id,p.permission_code,true
 FROM sys_role r CROSS JOIN sys_permission_catalog p
-WHERE r.code IN ('ADMIN','PRODUCTION_MANAGER') AND p.permission_code IN
- ('production.welding_sop.view','production.welding_sop.manage','production.welding_sop.publish');
+WHERE r.code = 'ADMIN' AND p.permission_code IN
+ ('production.welding_sop.view','production.welding_sop.manage','production.welding_sop.publish')
+ON CONFLICT DO NOTHING;

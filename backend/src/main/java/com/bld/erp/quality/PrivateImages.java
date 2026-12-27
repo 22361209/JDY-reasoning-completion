@@ -162,7 +162,7 @@ class PrivateImages {
                 for(int i=0,count=1;i<count;i++) {
                     if(System.nanoTime()>=deadline) throw new RenderBusy();
                     var builder=new ProcessBuilder(System.getenv().getOrDefault("BLD_QUALITY_PYTHON","python3"),
-                        "-I","-B","-c",code,"source",original.mime,Integer.toString(i)).directory(work.toFile());
+                        "-I","-B","-c",code,"source",original.mime,Integer.toString(i),photo?"photo":"drawing").directory(work.toFile());
                     builder.environment().clear();
                     var process=builder.redirectOutput(ProcessBuilder.Redirect.DISCARD)
                         .redirectError(ProcessBuilder.Redirect.DISCARD).start();

@@ -59,16 +59,22 @@ public class PrivatePhotoStore {
     public byte[] read(Stored file) {
         try {
             var path=PrivateImages.file(file.id,1,false);
-            if (!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS) || Files.size(path)!=file.bytes) throw invalid();
+            if (!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS) || Files.size(path)!=file.bytes) throw unavailable();
             try (var input=Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS)) {
                 var bytes=input.readNBytes(file.bytes+1);
-                if (bytes.length!=file.bytes || !PrivateImages.digest(bytes).equals(file.sha256)) throw invalid();
+                if (bytes.length!=file.bytes || !PrivateImages.digest(bytes).equals(file.sha256)) throw unavailable();
                 return bytes;
             }
         } catch(IOException ex) { throw new UncheckedIOException(ex); }
     }
 
+    public static final class Unavailable extends ResponseStatusException {
+        private Unavailable() { super(HttpStatus.SERVICE_UNAVAILABLE,"私图读写失败，请稍后重试"); }
+    }
+
+    public static Unavailable unavailable() { return new Unavailable(); }
+
     private static ResponseStatusException invalid() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"图片无效，请使用 400 KB 以内的 JPEG、PNG 或 WebP");
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"图片无效，请使用 长边不超过 1600 像素、400 KB 以内的 JPEG、PNG 或 WebP");
     }
 }

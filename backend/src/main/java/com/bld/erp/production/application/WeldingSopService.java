@@ -5,7 +5,7 @@ import com.bld.erp.production.weldingsopcore.WeldingSopPolicy.*;
 import com.bld.erp.quality.PrivatePhotoStore.*;
 import com.bld.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.*;
-import java.math.BigDecimal;
+import org.springframework.transaction.annotation.Isolation;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -15,15 +15,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class WeldingSopService {
     private final TenantJdbc db;
-    private final BomQueryService boms;
     private static final ObjectMapper JSON = new ObjectMapper()
         .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
         .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
 
-    public WeldingSopService(TenantJdbc db, BomQueryService boms) {
+    public WeldingSopService(TenantJdbc db) {
         this.db=db;
-        this.boms=boms;
     }
 
     public record Document(Content content, Map<String,UUID> childPhotos) {
@@ -87,72 +85,99 @@ public class WeldingSopService {
                 parse(rs.getString(5))),product,editing).stream().findFirst().orElse(null);
     }
 
-    @TenantTransactional(readOnly=true)
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Detail current(String productCode) {
+        var product=db.queryForList("SELECT id FROM md_product WHERE code=?",UUID.class,productCode)
+            .stream().findFirst().orElseThrow(WeldingSopService::conflict);
+        return load(product,false);
+    }
+
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Detail detail(UUID product,boolean editing) {
-        BomIntegrity.beginReference(db);
         return load(product,editing);
     }
 
-    private Detail load(UUID product,boolean editing) {
+    private Map<String,Object> header(UUID product) {
         var rows=db.queryForList("SELECT p.code,p.name,b.id,"+BomIntegrity.REVISION+"""
              AS signature FROM prod_bom b JOIN md_product p ON p.id=b.product_id
              WHERE b.product_id=? AND b.is_current AND b.enabled AND b.audit_status='AUDITED'
                AND p.enabled AND p.audit_status='AUDITED'
             """,product);
         if (rows.size()!=1) throw conflict();
-        var row=rows.getFirst();
+        return rows.getFirst();
+    }
+
+    private Detail load(UUID product,boolean editing) {
+        var row=header(product);
         String signature=(String)row.get("signature");
         var version=selected(product,editing);
         boolean stale=version!=null && !version.bomRevision.equals(signature);
         if (!editing && (version==null || stale)) throw conflict();
-        var parts=boms.query(false,null,product.toString(),null,"current",BigDecimal.ONE).nodes().stream()
-            .filter(n -> Integer.valueOf(1).equals(n.get("level")))
-            .map(n -> new Part((int)n.get("lineNo"),(String)n.get("childProductCode"),(String)n.get("childProductName"),
-                (String)n.get("childProductSpec"),(String)n.get("unitUsageText"),(String)n.get("unit"))).toList();
+        var parts=db.query("""
+            SELECT l.line_no,m.code,m.name,coalesce(m.spec,''),m.unit,l.material_qty,l.product_qty,
+                coalesce(l.unit_qty,l.qty),l.qty_numerator,l.qty_denominator
+            FROM prod_bom_line l JOIN md_product m ON m.id=l.material_id WHERE l.bom_id=? ORDER BY l.line_no
+            """,(rs,i)->new Part(rs.getInt(1),rs.getString(2),rs.getString(3),rs.getString(4),
+                BomQuantityPolicy.usage(rs.getBigDecimal(6),rs.getBigDecimal(7),rs.getBigDecimal(8),
+                    rs.getBigDecimal(9),rs.getBigDecimal(10)).ratio().display().toPlainString(),rs.getString(5)),
+            row.get("id"));
         if (parts.isEmpty()) throw conflict();
-        if (!editing) validateChildren(version.document,parts);
+        if (!editing) validateChildren(version.document,codes(parts));
         return new Detail(product,(String)row.get("code"),(String)row.get("name"),(UUID)row.get("id"),signature,parts,
             version==null?0:version.revision,version==null?1:version.version,version==null?"DRAFT":version.status,
             version==null?null:version.document,stale);
     }
 
-    private static Set<String> validateChildren(Document document,List<Part> parts) {
-        var codes=parts.stream().map(Part::childProductCode).collect(Collectors.toSet());
+    private static Set<String> codes(List<Part> parts) {
+        return parts.stream().map(Part::childProductCode).collect(Collectors.toSet());
+    }
+
+    private static void validateChildren(Document document,Set<String> codes) {
         require(codes.containsAll(document.childPhotos.keySet()));
         for (var photo:document.content.fixturePhotos())
             for (var marker:photo.markers()) require(codes.contains(marker.childCode()));
-        return codes;
     }
 
-    @TenantTransactional(readOnly=true)
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Stored photo(UUID product,UUID photo,long revision,boolean editing) {
-        var detail=detail(product,editing);
-        if (detail.document==null || detail.revision!=revision || !detail.document.photos().contains(photo))
-            throw conflict();
+        var version=selected(product,editing);
+        if (version==null || version.revision!=revision || !version.document.photos().contains(photo)) throw conflict();
+        var bom=header(product);
+        if (!editing) {
+            if (!version.bomRevision.equals(bom.get("signature"))) throw conflict();
+            var codes=db.queryForList("""
+                SELECT m.code FROM prod_bom_line l JOIN md_product m ON m.id=l.material_id WHERE l.bom_id=?
+                """,String.class,bom.get("id"));
+            if (codes.isEmpty()) throw conflict();
+            validateChildren(version.document,new HashSet<>(codes));
+        }
         return db.query("""
             SELECT id,mime,bytes,sha256 FROM welding_sop_file WHERE product_id=? AND photo_id=?
             """,(rs,i)->new Stored(rs.getObject(1,UUID.class),rs.getString(2),rs.getInt(3),rs.getString(4)),
             product,photo).stream().findFirst().orElseThrow(WeldingSopService::conflict);
     }
 
-    @TenantTransactional
-    public Receipt write(UUID product,UUID actor,Command cmd,boolean publish,String fingerprint,
-                         Map<UUID,Prepared> prepared) {
-        BomIntegrity.beginReference(db);
+    private Optional<Receipt> replay(UUID actor,Command cmd,String fingerprint) {
         var prior=db.queryForList("""
             SELECT edition,revision,published,fingerprint FROM welding_sop_revision WHERE actor=? AND request_id=?
             """,actor,cmd.requestId);
         if (!prior.isEmpty()) {
             var r=prior.getFirst();
             if (!fingerprint.equals(r.get("fingerprint"))) throw conflict();
-            return new Receipt((int)r.get("edition"),(long)r.get("revision"),(boolean)r.get("published"));
+            return Optional.of(new Receipt((int)r.get("edition"),(long)r.get("revision"),(boolean)r.get("published")));
         }
-        if (db.queryForList("SELECT id FROM md_product WHERE id=? FOR UPDATE",product).isEmpty()) throw conflict();
+        return Optional.empty();
+    }
+
+    private record Checked(Detail detail,Edition current) {}
+
+    private Checked validate(UUID product,Command cmd,boolean publish) {
         var detail=load(product,true);
         if (detail.revision!=cmd.expectedVersion || !detail.bomRevision.equals(cmd.bomRevision)) throw conflict();
         var current=selected(product,false);
         var doc=cmd.document;
-        var codes=validateChildren(doc,detail.parts);
+        var codes=codes(detail.parts);
+        validateChildren(doc,codes);
         Version base=current==null?null:WeldingSopPolicy.current(product,current.version,current.document.content);
         try {
             var draft=base==null?WeldingSopPolicy.draft(product,doc.content,codes):base.cloneDraft().edit(doc.content,codes);
@@ -160,9 +185,32 @@ public class WeldingSopService {
             if (publish) draft.publish(base,codes);
         } catch (IllegalArgumentException invalid) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,invalid.getMessage()); }
         var photos=doc.photos();
-        require(photos.size()<=6 && photos.containsAll(prepared.keySet()));
+        require(photos.size()<=6 && photos.containsAll(cmd.uploads.keySet()));
         var existing=detail.document==null?Set.<UUID>of():detail.document.photos();
-        for (var id:photos) require(existing.contains(id) != prepared.containsKey(id));
+        for (var id:photos) require(existing.contains(id) != cmd.uploads.containsKey(id));
+        return new Checked(detail,current);
+    }
+
+    // Do not queue retries or already stale edits behind the shared image decoder.
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Optional<Receipt> preflight(UUID product,UUID actor,Command cmd,boolean publish,String fingerprint) {
+        var prior=replay(actor,cmd,fingerprint);
+        if (prior.isEmpty()) validate(product,cmd,publish);
+        return prior;
+    }
+
+    @TenantTransactional
+    public Receipt write(UUID product,UUID actor,Command cmd,boolean publish,String fingerprint,
+                         Map<UUID,Prepared> prepared) {
+        BomIntegrity.beginReference(db);
+        var prior=replay(actor,cmd,fingerprint);
+        if (prior.isPresent()) return prior.get();
+        if (db.queryForList("SELECT id FROM md_product WHERE id=? FOR UPDATE",product).isEmpty()) throw conflict();
+        var checked=validate(product,cmd,publish);
+        var detail=checked.detail;
+        var current=checked.current;
+        var doc=cmd.document;
+        require(cmd.uploads.keySet().equals(prepared.keySet()));
         db.update("INSERT INTO welding_sop(product_id) VALUES(?) ON CONFLICT DO NOTHING",product);
         if (db.update("UPDATE welding_sop SET revision=revision+1 WHERE product_id=? AND revision=?",product,
                 cmd.expectedVersion)!=1) throw conflict();

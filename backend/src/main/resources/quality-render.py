@@ -32,7 +32,7 @@ def dimensions(w, h):
     if not (0 < max(w, h) <= 8192 and 0 < w*h <= 32_000_000):
         raise ValueError()
 
-source, mime, index = sys.argv[1:]
+source, mime, index, mode = sys.argv[1:]
 index = int(index)
 # Exit 2 is reserved for a rejected input. Sandbox, dependency and disk errors are retryable.
 try:
@@ -49,6 +49,8 @@ try:
         count = 1
         image = Image.open(source, formats=[{'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WEBP'}[mime]])
         dimensions(*image.size)
+        if mode == 'photo' and max(image.size) > 1600:
+            raise ValueError()
         if getattr(image, 'is_animated', False):
             raise ValueError()
         image.load()

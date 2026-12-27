@@ -36,6 +36,10 @@ public class WeldingSopController {
         return service.list(q,true,candidates);
     }
 
+    @GetMapping("/current")
+    @RequirePermission("production.welding_sop.view")
+    public Object byCode(@RequestParam String productCode) { return service.current(productCode); }
+
     @GetMapping("/{product}")
     @RequirePermission("production.welding_sop.view")
     public Object current(@PathVariable UUID product) { return service.detail(product,false); }
@@ -58,8 +62,13 @@ public class WeldingSopController {
 
     private ResponseEntity<byte[]> image(UUID product,UUID id,long revision,boolean editing) {
         var file=service.photo(product,id,revision,editing);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Content-Type-Options","nosniff")
-            .contentType(MediaType.parseMediaType(file.mime())).body(photos.read(file));
+        try {
+            return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL,"private, no-store")
+                .header(HttpHeaders.CONTENT_DISPOSITION,"inline").header("X-Content-Type-Options","nosniff")
+                .contentType(MediaType.parseMediaType(file.mime())).body(photos.read(file));
+        } catch (java.io.UncheckedIOException unavailable) {
+            throw PrivatePhotoStore.unavailable();
+        }
     }
 
     @PostMapping("/{product}/save")
