@@ -51,7 +51,9 @@ export const moduleCatalog = [
         { id: "stock-count-gain-form", label: "盘盈单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_gain.read" },
         { id: "stock-count-loss-form", label: "盘亏单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_loss.read" },
         { id: "other-in-form", label: "其他入库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_in.read" },
-        { id: "other-out-form", label: "其他出库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_out.read" }
+        { id: "other-out-form", label: "其他出库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_out.read" },
+        { id: "in-transit-receive", label: "跨厂扫码签收", module: "库存管理", mode: "shell", permission: "inventory.transfer.receive" },
+        { id: "in-transit", label: "跨厂在途调拨与差异", module: "库存管理", mode: "shell", permissions: ["inventory.stock_transfer.audit", "inventory.transfer.variance.manage"] }
       ] },
       { title: "报表查询", entries: [
         { id: "inventory-movement-detail", label: "商品收发明细", module: "库存管理", mode: "report", queryable: true, permission: "inventory.stock.view" }
@@ -84,7 +86,8 @@ export const moduleCatalog = [
         { id: "bom-list", label: "BOM维护", module: "生产管理", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "kit-analysis-list", label: "齐套分析", module: "生产管理", mode: "list", queryable: true, permission: "production.task.read" },
         { id: "task-track-report", label: "生产任务跟踪表", module: "生产管理", mode: "report", queryable: true, permission: "production.task.read" },
-        { id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production.document.read" }
+        { id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production.document.read" },
+        { id: "relay-kanban", label: "齐套接力看板", module: "生产管理", mode: "shell", permission: "production.relayKanban.read" }
       ] }
     ]
   },

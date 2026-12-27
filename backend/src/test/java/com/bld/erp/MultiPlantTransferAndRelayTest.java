@@ -268,6 +268,18 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
 
     @Test void expiredTicketReissue() throws Exception {
         var old=ship(3);
+        for(String endpoint:List.of("dispatches?billNo=ZT-1","options?keyword=CP-001")) {
+            var response=mvc.perform(get(API+endpoint).session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            var data=json.readTree(response.getContentAsByteArray());
+            if(endpoint.startsWith("dispatches")) {
+                assertThat(data.get(0).get("lineId")).isEqualTo(old.get("lineId"));
+                assertThat(data.get(0).has("ticket")).isFalse();
+            } else {
+                assertThat(data.at("/products/0/id").asText()).isEqualTo(product.toString());
+                assertThat(data.get("warehouses").size()).isGreaterThanOrEqualTo(2);
+            }
+        }
         var url=path(old)+"/reissue";
         var reissue=Map.of("requestId",UUID.randomUUID(),"expectedVersion",1);
         call(url,reissue,409);
@@ -284,7 +296,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         raw.update("UPDATE inv_transfer_scan_ticket SET account_id=gen_random_uuid()");
         call(url,reissue,409);
         raw.update("UPDATE inv_transfer_scan_ticket SET account_id=?::uuid",id);
-        var fresh=call(url,reissue,200);
+        var fresh=call(path(old)+"/reissue-ticket",reissue,200);
         assertThat(call(url,reissue,200)).isEqualTo(fresh);
         assertThat(fresh.get("version").asInt()).isEqualTo(2);
         assertThat(fresh.get("ticket")).isNotEqualTo(old.get("ticket"));

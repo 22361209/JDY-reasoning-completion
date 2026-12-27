@@ -80,6 +80,22 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "in-transit": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "in-transit-receive": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "inventory-movement-detail": {
     "featureId": "F042",
     "exposure": "published",
@@ -375,6 +391,14 @@ export const deliveryEntryPolicies = {
     "accessible": true,
     "label": "日常检验",
     "notice": "已发布图纸和规程保留历史版本。"
+  },
+  "relay-kanban": {
+    "featureId": "F056",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
   },
   "role-permission-settings": {
     "featureId": "F095",

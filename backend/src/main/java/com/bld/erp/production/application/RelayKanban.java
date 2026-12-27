@@ -79,7 +79,7 @@ public class RelayKanban {
             var head=parts.values().iterator().next().getFirst();
             var task=(BigDecimal)head.get("task_qty");
             var processed=(BigDecimal)head.get("processed");
-            var target=task.subtract(processed).setScale(0,RoundingMode.CEILING).toBigIntegerExact();
+            var target=BomQuantityPolicy.remainingSets(task,processed);
             if(target.signum()<=0) return;
             var boardRows=new ArrayList<FrozenRow>();
             var bottlenecks=new ArrayList<String>();

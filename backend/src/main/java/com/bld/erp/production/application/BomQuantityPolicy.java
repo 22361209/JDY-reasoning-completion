@@ -8,6 +8,11 @@ import java.math.RoundingMode;
 public final class BomQuantityPolicy {
     private BomQuantityPolicy() {}
 
+    /** Whole sets needed to cover all unfinished output, including a fractional last set. */
+    public static BigInteger remainingSets(BigDecimal task, BigDecimal processed) {
+        return task.subtract(processed).setScale(0,RoundingMode.CEILING).toBigIntegerExact();
+    }
+
     public static final class InvalidQuantity extends IllegalArgumentException {
         public InvalidQuantity(String message) { super(message); }
     }

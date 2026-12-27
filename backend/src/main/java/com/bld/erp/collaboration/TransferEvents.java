@@ -7,7 +7,17 @@ import org.springframework.stereotype.Component;
 
 /** Transactional outbox. The pump resolves the current manager only after commit. */
 @Component
-public record TransferEvents(TenantJdbc db, ObjectMapper json, RefreshSignals signals) {
+public class TransferEvents {
+    private final TenantJdbc db;
+    private final ObjectMapper json;
+    private final RefreshSignals signals;
+
+    public TransferEvents(TenantJdbc db, ObjectMapper json, RefreshSignals signals) {
+        this.db=db;
+        this.json=json;
+        this.signals=signals;
+    }
+
     public void enqueue(String kind, UUID subject, String key, Map<String,Object> params) {
         db.update("""
             INSERT INTO collab_event(kind,source_type,source_id,event_key,affected_keys)

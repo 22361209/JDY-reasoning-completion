@@ -115,3 +115,71 @@ test("HTTP handheld path needs no randomUUID or faded disabled controls", () => 
   }
   assert.doesNotMatch(read("MobileTransferReceiveView.vue"), /\bopacity\s*:/);
 });
+
+import { checkConstitution } from "../ui-constitution-check.mjs";
+import { transferApi, normalizeTicket, ScopeConflict } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
+import { matrix, selectPermissions } from "../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts";
+
+test("S2 follows the blue action and secure context constraints on every surface",()=>{
+  for(const file of ["MobileTransferReceiveView.vue","PlantRelayKanbanView.vue","TransitDesk.vue","RelayDesk.vue",
+    "ReceiveDesk.vue","DirectDispatch.vue","transferApi.ts","useTransfer.ts"]) {
+    assert.deepEqual(checkConstitution(file,read(file)),[]);
+  }
+  assert.match(read("TransitDesk.vue"),/<TableCore/);
+  assert.match(read("TransitDesk.vue"),/qrMatrix\(/);
+});
+
+test("account conflicts take priority and stop subsequent requests",async t=>{
+  const fetch=t.mock.method(globalThis,"fetch",async()=>new Response("",{status:409,headers:{"X-Account-Conflict":"true"}}));
+  const api=transferApi("a",new AbortController().signal,()=>"a");
+  await assert.rejects(api.pending(),ScopeConflict);
+  await assert.rejects(api.stations(),ScopeConflict);
+  assert.equal(fetch.mock.callCount(),1);
+});
+test("late reads and aborted writes do not cross the account boundary",async t=>{
+  let account="a";
+  const controller=new AbortController();
+  const api=transferApi(account,controller.signal,()=>account);
+  t.mock.method(globalThis,"fetch",async()=>({ok:true,text:async()=>{account="b";return "[]";}}));
+  await assert.rejects(api.pending(),{name:"AbortError"});
+  account="a";
+  controller.abort();
+  await assert.rejects(api.reissue({lineId:"7",version:3}),{name:"AbortError"});
+  const live=transferApi(account,new AbortController().signal,()=>account);
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(url,"/api/inventory/in-transit/7/reissue-ticket");
+    const {expectedVersion,requestId}=JSON.parse(init.body);
+    assert.equal(expectedVersion,3);
+    assert.match(requestId,/^[a-f0-9-]{36}$/);
+    return new Response("");
+  });
+  await live.reissue({lineId:"7",version:3});
+});
+test("opaque ticket adapters preserve quantities and bind the request to the line",async t=>{
+  const ticket=encodeTransferQr("a".repeat(43));
+  const row=normalizeTicket({ticket,lineId:"L",version:"2",dispatchQty:"500.0000"});
+  assert.equal(row.dispatchQty,"500");
+  assert.equal(normalizeTicket({ticket:null,expired:true,dispatchQty:"1"}).ticket,"");
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(url,"/api/inventory/in-transit/L/receive");
+    assert.equal(init.headers["X-Account-Set-Id"],"a");
+    assert.deepEqual(JSON.parse(init.body),{requestId:"r",ticket,version:"2",receivedQty:"485"});
+    return new Response('{"receivedQty":"485"}');
+  });
+  await transferApi("a",new AbortController().signal,()=>"a").receive({...row,receivedQty:"485"},"r");
+});
+test("threshold uses station version and not task revision",async t=>{
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(url,"/api/production/relay-kanban/threshold");
+    assert.deepEqual(JSON.parse(init.body),{taskId:"t",warehouseId:"w",expectedVersion:3,threshold:10});
+    return new Response("");
+  });
+  await transferApi("a",new AbortController().signal,()=>"a").threshold({taskId:"t",warehouseId:"w",revision:12,version:3},10);
+});
+test("matrix keeps three independent atomic grants and a read-only relay option",()=>{
+  const grants=["inventory.transfer.receive","inventory.transfer.variance.manage","production.relayKanban.read"];
+  const catalog=grants.map(permissionCode=>({moduleName:"生产",permissionName:"跨厂",permissionCode}));
+  assert.equal(matrix(catalog,grants)[0].rows.length,3);
+  assert.deepEqual(selectPermissions(catalog,grants,[],"read"),[grants[2]]);
+  for(const code of grants) assert.deepEqual(selectPermissions(catalog,grants,[],"toggle",{code}),[code]);
+});

@@ -963,7 +963,9 @@
       "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
-        "stock-transfer-form"
+        "stock-transfer-form",
+        "in-transit-receive",
+        "in-transit"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A87-其他出库与调拨-20260625.md"
@@ -1123,7 +1125,8 @@
       "catalogEntryIds": [
         "production-task-form",
         "production-plan-list",
-        "task-track-report"
+        "task-track-report",
+        "relay-kanban"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A114-生产计划与用料快照-20260628.md",

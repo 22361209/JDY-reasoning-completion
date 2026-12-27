@@ -19,6 +19,20 @@ public class TransitController {
         this.transfers=transfers; this.session=session;
     }
 
+    @GetMapping("/dispatches")
+    @RequirePermission(SEND)
+    public Object dispatches(@RequestParam(defaultValue="") String billNo) {
+        session.prepareTransfer(SEND);
+        return transfers.dispatches(billNo);
+    }
+
+    @GetMapping("/options")
+    @RequirePermission(SEND)
+    public Object options(@RequestParam(defaultValue="") String keyword) {
+        session.prepareTransfer(SEND);
+        return transfers.options(keyword);
+    }
+
     @PostMapping("/draft")
     @RequirePermission(SEND)
     public Object draft(@RequestBody Draft input) {
@@ -33,7 +47,7 @@ public class TransitController {
         return transfers.dispatch(id,input);
     }
 
-    @PostMapping("/{id}/reissue")
+    @PostMapping({"/{id}/reissue-ticket","/{id}/reissue"})
     @RequirePermission(SEND)
     public Object reissue(@PathVariable UUID id,@RequestBody Send input) {
         session.prepareTransfer(SEND);

@@ -6,13 +6,17 @@ import type { PendingTransfer, Receipt } from "./plantTransferModel";
 const props = defineProps<{
   scopeKey: string;
   pending: readonly PendingTransfer[];
+  verify: (row: PendingTransfer) => Promise<void>;
   receive: (receipt: Receipt) => Promise<void>;
+  cancel?: (row: PendingTransfer) => Promise<void>;
   refresh: () => Promise<void>;
 }>();
 
+defineEmits<{leave:[]}>();
 const code = ref("");
 const container = ref<HTMLElement>();
 const chosen = ref<PendingTransfer>();
+const returnDialog = ref<HTMLDialogElement>();
 const switchDialog = ref<HTMLDialogElement>();
 const switchTarget = ref<PendingTransfer>();
 const actual = ref("");
@@ -31,6 +35,7 @@ watch(() => props.scopeKey, () => {
   generation++;
   acceptScan = createScanGuard();
   completed.value.clear();
+  returnDialog.value?.close();
   busy.value = uncertain.value = false;
   cancelSwitch();
   chosen.value = undefined;
@@ -67,9 +72,23 @@ function confirmSwitch() {
   choose(target);
 }
 
-function scan() {
+async function scan() {
   if (busy.value || uncertain.value || switchTarget.value) return;
-  const row = parseTransferQr(code.value.trim(), rows.value);
+  const raw=code.value.trim();
+  let row = parseTransferQr(raw, rows.value);
+  if(!row && /^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw)) {
+    const current=generation;
+    busy.value=true;
+    try {
+      await props.refresh();
+      await nextTick();
+      if(current!==generation) return;
+      row=parseTransferQr(raw,rows.value);
+    } catch {
+      if(current===generation) message.value="无法更新待收清单，请核对网络";
+      return;
+    } finally { if(current===generation) busy.value=false; }
+  }
   code.value = "";
   const edited = chosen.value && actual.value !== chosen.value.dispatchQty;
   if (!row) {
@@ -78,7 +97,13 @@ function scan() {
     return;
   }
   if (acceptScan(row.ticket) || (edited && !sameReceiptLine(chosen.value, row))) {
-    choose(row);
+    const current=generation;
+    busy.value=true;
+    const scanned=row;
+    try { await props.verify(scanned); }
+    catch { if(current===generation) message.value="票据校验失败，请确认网络并刷新待收清单"; return; }
+    finally { if(current===generation) busy.value=false; }
+    if(current===generation && rows.value.some(item=>sameReceiptLine(item,scanned))) choose(scanned);
   } else if (!sameReceiptLine(selected.value, row)) {
     chosen.value = undefined;
     message.value = "刚扫过此码，请稍后重扫或从清单选择";
@@ -106,6 +131,27 @@ async function confirmReceipt() {
   }
 }
 
+async function confirmReturn() {
+  const row = selected.value;
+  returnDialog.value?.close();
+  if (!row || !props.cancel || busy.value || uncertain.value) return;
+  const current = generation;
+  busy.value = true;
+  try {
+    await props.cancel(row);
+    if (current !== generation) return;
+    completed.value.add(row.ticket);
+    chosen.value = undefined;
+    message.value = row.billNo + " 已撤销发运";
+  } catch {
+    if (current !== generation) return;
+    uncertain.value = true;
+    message.value = "撤销结果待核对，请刷新清单";
+  } finally {
+    if (current === generation) busy.value = false;
+  }
+}
+
 async function reload() {
   if (busy.value) return;
   const current = generation;
@@ -126,6 +172,7 @@ async function reload() {
 <template>
   <main ref="container" class="receive">
     <header>
+      <button type="button" :disabled="busy || uncertain" @click="$emit('leave')">返回</button>
       <h1>调拨签收</h1>
       <button type="button" :disabled="busy" @click="reload">刷新清单</button>
     </header>
@@ -158,7 +205,15 @@ async function reload() {
       <button type="button" class="confirm" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
       </button>
+      <button v-if="cancel" type="button" class="return" :disabled="busy || uncertain" @click="returnDialog?.showModal()">撤销发运</button>
+      <dialog ref="returnDialog" aria-label="核实实物归还">
+        <h2>撤销发运前请核实</h2>
+        <p>{{ selected.billNo }} · {{ selected.material }} {{ selected.dispatchQty }} {{ selected.unit }} 是否已全部退回 {{ selected.source }}？</p>
+        <button type="button" autofocus @click="returnDialog?.close()">继续核对</button>
+        <button type="button" class="warn" @click="confirmReturn">实物已全部归还，确认撤销</button>
+      </dialog>
     </article>
+    <slot />
     <h2>待签收 · {{ rows.length }}</h2>
     <p v-if="!rows.length">暂无待签收货物</p>
     <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
@@ -173,23 +228,23 @@ async function reload() {
 <style scoped>
 .receive, .receive * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
 .receive {
-  max-height: 100vh; max-height: 100dvh; overflow-y: auto;
+  max-height: 100%; overflow-y: auto;
   width: 100%; max-width: 30rem; margin: auto; padding: 16px; color: #142d3b;
   background: #f2f6f7; font: 16px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
 header, form { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 form, .card, h2 { margin: 14px 0 8px; }
-h1 { font-size: 24px; margin: 0; }
+h1 { font-size: 21px; margin: 0; }
 h2 { font-size: 19px; }
 button, input {
   font: inherit; min-height: 48px; color: inherit; background: white;
-  padding: 9px 12px; border: 1px solid #80959f; border-radius: 10px;
+  padding: 9px 10px; border: 1px solid #80959f; border-radius: 10px;
 }
 button { flex: none; font-weight: 650; cursor: pointer; white-space: normal; }
 input { width: 100%; }
 .card, .item { display: block; padding: 16px; border-radius: 14px; background: white; }
-.card { border: 2px solid #046b60; }
-.route { color: #046357; font-weight: 700; }
+.card { border: 2px solid #0958ad; }
+.route { color: #174f87; font-weight: 700; }
 small, .item span { font-size: 15px; color: #374f5c; }
 strong, label input { font-size: 26px; font-weight: 700; }
 label input { margin-top: 4px; }
@@ -197,10 +252,12 @@ label input { margin-top: 4px; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }
 dialog button { width: 100%; margin-top: 8px; }
+.return { width: 100%; margin-top: 8px; color: #174f87; }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
-.confirm, form button { background: #076554; color: white; border-color: #076554; }
+.confirm, form button { background: #0757af; color: white; border-color: #0757af; }
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #bacbd0; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
-.item[aria-pressed=true] { border-color: #046b60; background: #e1f4ed; }
+.item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }
 .receive :disabled { background: #dfe7eb; color: #334956; border-color: #83959e; cursor: default; }
+input::placeholder { color:#35465a; }
 </style>

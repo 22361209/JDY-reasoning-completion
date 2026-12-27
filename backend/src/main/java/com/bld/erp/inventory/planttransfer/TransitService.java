@@ -376,6 +376,33 @@ public class TransitService {
         });
     }
 
+    @TenantTransactional(readOnly=true)
+    public List<Map<String,Object>> dispatches(String billNo) {
+        transferActor(SEND);
+        return db.queryForList("""
+            SELECT h.id AS "dispatchId",h.bill_no AS "billNo",l.id AS "lineId",l.version,l.state,
+                p.code material,p.name,s.name source,t.name destination,l.qty::text AS "dispatchQty",
+                l.received::text AS "receivedQty",k.expires_at<=statement_timestamp() AS expired
+            FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON l.dispatch_id=h.id
+            JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id
+            JOIN md_warehouse t ON t.id=l.target_id
+            LEFT JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.account_id=? AND k.consumed_at IS NULL
+            WHERE ?='' OR h.bill_no=?
+            ORDER BY h.created_at DESC,h.id,l.id LIMIT 500
+            """,account(),billNo.strip(),billNo.strip());
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Map<String,Object> options(String keyword) {
+        transferActor(SEND);
+        return Map.of("warehouses",db.queryForList("""
+            SELECT id,code,name FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code
+            """),"products",db.queryForList("""
+            SELECT id,code,name,unit FROM md_product WHERE enabled AND audit_status='AUDITED' AND is_inventory
+            AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100
+            """,keyword.strip()));
+    }
+
     public List<Map<String,Object>> manifest(UUID header) {
         transferActor(SEND);
         return db.queryForList("""

@@ -14,6 +14,8 @@ export type Mode = 'all' | 'read' | 'none' | 'toggle'
 export interface Scope { module?: string; object?: string; code?: string }
 
 const permissionObjects = new Map([
+  ["inventory.transfer", "跨厂扫码签收"], ["inventory.transfer.variance", "在途差异处理"],
+  ["production.relayKanban", "齐套接力看板"],
   ["system.businessParams", "账套业务参数"],
   ["sales.catalog", "产品目录"], ["sales.catalogPrice", "标准目录价"],
   ["sales.inquiry", "询价处理"], ["sales.prospect", "潜在客户"]

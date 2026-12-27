@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { arrivalPercent, groupRelayRows, lights } from "./plantTransferModel";
 import type { Filter, RelayBoard } from "./plantTransferModel";
 
-const props = defineProps<{ board: RelayBoard; largeScreen?: boolean }>();
+const props = defineProps<{ board: RelayBoard; warehouse?:string; largeScreen?: boolean }>();
 const filter = ref<Filter>("ALL");
 const groups = computed(() => groupRelayRows(props.board.rows, props.largeScreen ? "ALL" : filter.value));
 const rows = computed(() => Object.values(groups.value).flat());
@@ -16,16 +16,16 @@ const bottlenecks = computed(() => {
 <template>
   <section class="relay" :class="{ screen: largeScreen }" aria-label="齐套接力看板">
     <header>
-      <div>冲压 <span>→</span> 焊接 <span>→</span> 装配</div>
+      <div>源厂备货 <span>→</span> 在途运输 <span>→</span> {{warehouse || "目标仓"}}</div>
       <h1>{{ board.parentCode }} · 齐套接力</h1>
     </header>
     <dl class="metrics">
       <div><dt>任务目标（套）</dt><dd>{{ board.targetSets }}</dd></div>
-      <div class="now"><dt>当前可焊（套）</dt><dd>{{ board.readySets }}</dd></div>
+      <div class="now"><dt>当前可开工（套）</dt><dd>{{ board.readySets }}</dd></div>
       <div><dt>含在途预计（套）</dt><dd>{{ board.projectedSets }}</dd></div>
     </dl>
     <p :class="{ blocked: bottlenecks.length }">
-      {{ !board.rows.length ? "暂无用料数据" : bottlenecks.length ? "卡脖子缺件 · " + bottlenecks.join("、") : "目标已齐套，可开焊" }}
+      {{ !board.rows.length ? "暂无用料数据" : bottlenecks.length ? "卡脖子缺件 · " + bottlenecks.join("、") : "目标已齐套，可开工" }}
     </p>
     <nav v-if="!largeScreen" aria-label="按齐套状态筛选">
       <button type="button" :aria-pressed="filter === 'ALL'" @click="filter = 'ALL'">全部</button>
@@ -39,13 +39,13 @@ const bottlenecks = computed(() => {
           <b>{{ lights[row.light] }}</b>
         </div>
         <dl>
-          <div><dt>冲压备货</dt><dd>{{ row.sourceWarehouseQty }}</dd></div>
+          <div><dt>源仓可用</dt><dd>{{ row.sourceWarehouseQty }}</dd></div>
           <div><dt>在途运送</dt><dd>{{ row.inTransitQty }}</dd></div>
-          <div><dt>焊接已收</dt><dd>{{ row.targetWarehouseQty }}</dd></div>
+          <div><dt>目标仓可用</dt><dd>{{ row.targetWarehouseQty }}</dd></div>
         </dl>
         <div class="track" role="progressbar" :aria-label="row.material + ' 到仓进度'"
-          :aria-valuenow="arrivalPercent(row.targetWarehouseQty, row.requiredQty)">
-          <div :style="{ width: arrivalPercent(row.targetWarehouseQty, row.requiredQty) + '%' }"></div>
+          :aria-valuenow="Number(row.requiredQty)===0 ? 100 : arrivalPercent(row.targetWarehouseQty, row.requiredQty)">
+          <div :style="{ width: (Number(row.requiredQty)===0 ? 100 : arrivalPercent(row.targetWarehouseQty, row.requiredQty)) + '%' }"></div>
         </div>
         <footer>
           <span>需求 {{ row.requiredQty }}</span>
@@ -60,7 +60,7 @@ const bottlenecks = computed(() => {
 <style scoped>
 .relay, .relay * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
 .relay {
-  max-height: 100vh; max-height: 100dvh; overflow-y: auto;
+  min-height: 0;
   padding: clamp(14px, 2vw, 36px); background: #f1f5f7; color: #182e40;
   font: 16px/1.4 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
@@ -68,14 +68,14 @@ const bottlenecks = computed(() => {
 header, .part, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
 header, .part, footer { justify-content: space-between; }
 header div { font-weight: bold; letter-spacing: .05em; }
-header span { color: #548194; margin: 0 .4em; }
+header span { color: #38617a; margin: 0 .4em; }
 h1, h2 { margin: 0; font-size: 1.3em; }
 dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em; margin: 1em 0; }
 .metrics div { padding: .9em; background: #20435d; border-radius: .7em; color: white; }
-.metrics .now { background: #006353; }
+.metrics .now { background: #0b539e; }
 dd { margin: .12em 0 0; font-size: 1.35em; font-weight: bold; }
 .metrics dd { font-size: 2em; }
-p { padding: .7em 1em; border-radius: .5em; background: #d5f5e8; color: #065941; font-weight: bold; }
+p { padding: .7em 1em; border-radius: .5em; background: #ecf5ff; color: #065941; font-weight: bold; }
 .blocked { background: #ffe5df; color: #922211; }
 nav { margin: 1em 0; }
 button {

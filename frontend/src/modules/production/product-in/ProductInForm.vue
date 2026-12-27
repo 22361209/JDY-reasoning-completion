@@ -112,6 +112,9 @@
     @add-line="document.addLine"
   >
     <template #headFields>
+      <DirectDispatch v-if="document.canAudit.value && !locked && !dirty && !document.form.redSourceBillNo && hasPermission('inventory.stock_transfer.audit')"
+        :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value,document.form.billNo,document.form.version])"
+        :form="document.form" @posted="bill => document.loadByBillNo(bill,'审核成功，已发运至在途')" />
       <button v-if="lastMold && !locked && document.canEdit.value && !document.form.redSourceBillNo"
         type="button" @click="document.form.moldNo=lastMold; document.markDirty()">沿用上次模具号 {{ lastMold }}</button>
       <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
@@ -168,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import DirectDispatch from "../../inventory/plant-transfer-core/DirectDispatch.vue";
 import { defaultSourceQty } from "../../../shared/ui-constitution/numberFormat";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";

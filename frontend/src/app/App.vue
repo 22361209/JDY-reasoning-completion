@@ -1,6 +1,8 @@
 <template>
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
+  <ReceiveDesk v-else-if="mobileReceive && !accountSetSwitching && session.hasPermission('inventory.transfer.receive')"
+    :key="steelCostingKey" active @leave="leaveMobileReceive" />
   <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
     :signal="qualitySignal" :paused="accountSetSwitching" mobile @desktop="setQualityMobile(false)" @logout="logoutCurrentUser" />
   <div
@@ -252,11 +254,16 @@
           :can-manage="canManageRolePermissions"
           :current-account-set-code="session.accountSetCode.value"
         />
+        <template v-for="entry in plantEntries" :key="entry.id">
+          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+            :is="plantPages.get(entry.id)" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
+            :active="activeEntryId === entry.id" @leave="tabs.closeNow(entry.id)" />
+        </template>
         <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="activeEntryId !== 'business-params' && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="activeEntryId !== 'business-params' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -1013,6 +1020,9 @@ import NotificationProviderSettingsPage from "../modules/system/notification/Not
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
+import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
+import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
+import RelayDesk from "../modules/inventory/plant-transfer-core/RelayDesk.vue";
 import BusinessParamsPage from "../modules/system/business-params/BusinessParamsPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
@@ -1363,6 +1373,12 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 });
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
+const mobileReceive=ref(window.location.pathname==="/inventory/in-transit-receive");
+function leaveMobileReceive() { history.replaceState(null,"","/"); mobileReceive.value=false; }
+const plantPages = new Map<string, import("vue").Component>([
+  ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk]
+]);
+const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));
 const salesPages = new Map<string, import("vue").Component>([
   ["sales-catalog", CatalogPage], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
 ]);
@@ -1408,6 +1424,7 @@ watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isA
     for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
   },{flush:"sync"});
 watch(session.permissionCodes,()=>{
+  for (const e of plantEntries) if (partnerTab(e.id) && !canOpenEntry(e)) tabs.closeNow(e.id);
   if (!session.hasPermission("system.businessParams.read") && partnerTab("business-params")) tabs.closeNow("business-params");
   for(const e of [...qualityEntries,...salesEntries]){
     const tab=partnerTab(e.id);

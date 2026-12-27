@@ -1,0 +1,70 @@
+import { clientUuid } from "../../../services/clientUuid.ts";
+import type { PendingTransfer, Receipt, Light } from "./plantTransferModel";
+
+export interface Option { id:string; code:string; name:string; unit?:string }
+export interface Options { warehouses:Option[]; products:Option[] }
+export interface Leg { productId:string; sourceId:string; targetId:string; qty:string; completionLineId?:string }
+export interface Shipment extends PendingTransfer { dispatchId:string; state:string; name:string; expired:boolean; receivedQty:string }
+export interface Variance extends Shipment { id:string; shortage:string; variancePending:string; lost:string }
+export interface Station {
+  taskId:string; taskNo:string; warehouseId:string; warehouse:string; operation:string; version:number; threshold:number;
+  board:{parentCode:string; targetSets:string; readySets:string; projectedSets:string; bottlenecks:string[];
+    rows:{component:{productId:string; sourceWarehouseQty:string|null; inTransitQty:string; targetWarehouseQty:string};
+      requiredQty:string; gapQty:string; projectedGapQty:string; light:Light}[]}
+}
+export class TransferError extends Error {
+  status:number;
+  constructor(status:number,message:string) { super(message); this.status=status; }
+}
+export class ScopeConflict extends TransferError {}
+export const quantity=(s:string)=>String(s).replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");
+export function normalizeTicket(row:Shipment) {
+  return {...row,dispatchQty:quantity(row.dispatchQty),ticket:row.expired?"":row.ticket.replace(/^BLD-PT:1:/,"")};
+}
+
+export function transferApi(account:string,signal:AbortSignal,current:()=>string) {
+  let blocked=false;
+  function check() {
+    if(signal.aborted || !account || current()!==account) throw new DOMException("账套请求已失效","AbortError");
+    if(blocked) throw new ScopeConflict(409,"账套已切换，请重新进入工作台");
+  }
+  async function request<T>(url:string,body?:object):Promise<T> {
+    check();
+    const response=await fetch(url,{method:body?"POST":"GET",signal,cache:"no-store",
+      headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},
+      body:body?JSON.stringify(body):undefined});
+    check();
+    if(response.status===409 && response.headers.get("X-Account-Conflict")==="true") {
+      blocked=true;
+      throw new ScopeConflict(409,"账套已切换，请重新进入工作台");
+    }
+    if(!response.ok) throw new TransferError(response.status,response.status===409?"版本、库存或票据已变化，请刷新重读":
+      response.status===403?"当前账号无权操作此仓库":response.status===404?"未找到回执":"操作未确认，请核对单据或数量");
+    const text=await response.text();
+    check();
+    return text ? JSON.parse(text,(key:string,val:unknown,ctx?:{source?:string})=>
+      typeof val==="number" && /(?:Qty|Sets)$/.test(key)?quantity(ctx?.source??String(val)):val) : undefined as T;
+  }
+  return {
+    pending:()=>request<Shipment[]>("/api/inventory/in-transit/pending"),
+    verify:(ticket:string)=>request<Shipment>("/api/inventory/in-transit/tickets/verify",{ticket}),
+    receive:(row:Receipt,requestId:string)=>request<{receivedQty:string}>(`/api/inventory/in-transit/${row.lineId}/receive`,
+      {requestId,version:row.version,ticket:"BLD-PT:1:"+row.ticket,receivedQty:row.receivedQty}),
+    receipt:(id:string)=>request<{receivedQty:string}>(`/api/inventory/in-transit/receipts/${id}`),
+    cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,{requestId:clientUuid(),version:row.version,returned:true}),
+    reissue:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/reissue-ticket`,{requestId:clientUuid(),expectedVersion:row.version}),
+    dispatches:(no="")=>request<Shipment[]>(`/api/inventory/in-transit/dispatches?billNo=${encodeURIComponent(no)}`),
+    options:(word="")=>request<Options>(`/api/inventory/in-transit/options?keyword=${encodeURIComponent(word)}`),
+    draft:(lines:Leg[],requestId:string)=>request<{dispatchId:string;billNo:string}>("/api/inventory/in-transit/draft",{requestId,lines}),
+    dispatch:(id:string)=>request(`/api/inventory/in-transit/${id}/dispatch`,{requestId:clientUuid(),expectedVersion:0}),
+    voidDraft:(id:string)=>request(`/api/inventory/in-transit/${id}/void`,{requestId:clientUuid(),expectedVersion:0}),
+    manifest:(id:string)=>request<Shipment[]>(`/api/inventory/in-transit/${id}/manifest`),
+    variances:()=>request<Variance[]>("/api/inventory/in-transit/variances"),
+    resolve:(row:Variance,kind:string,qty:string,reason:string)=>request<{closed:boolean}>(`/api/inventory/in-transit/variances/${row.id}/resolve`,
+      {requestId:clientUuid(),version:row.version,kind,qty,reason}),
+    stations:()=>request<Station[]>("/api/production/relay-kanban"),
+    threshold:(station:Station,threshold:number|null)=>request("/api/production/relay-kanban/threshold",
+      {taskId:station.taskId,warehouseId:station.warehouseId,expectedVersion:station.version,threshold}),
+    direct:(bill:string,body:object)=>request(`/api/production/product-ins/${encodeURIComponent(bill)}/audit`,body)
+  };
+}

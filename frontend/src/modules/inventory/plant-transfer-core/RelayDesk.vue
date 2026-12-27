@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import PlantRelayKanbanView from "./PlantRelayKanbanView.vue";
+import { useTransfer } from "./useTransfer";
+import { type Station, TransferError, ScopeConflict } from "./transferApi";
+
+const props=defineProps<{active:boolean}>();
+const {api,run,current,error,can,busy,blocked}=useTransfer();
+const stations=ref<Station[]>([]),key=ref(""),limit=ref(""),notice=ref("");
+const id=(s:Station)=>s.taskId+"/"+s.warehouseId;
+const selected=computed(()=>stations.value.find(s=>id(s)===key.value));
+const board=computed(()=>{
+  const b=selected.value?.board;
+  return b && {...b,rows:b.rows.map(({component,...row})=>({...row,...component,material:component.productId,
+    sourceWarehouseQty:component.sourceWarehouseQty??"—"}))};
+});
+async function refresh() {
+  const rows=await api.stations();
+  if(!current()) return;
+  stations.value=rows.sort((a,b)=>a.taskNo.localeCompare(b.taskNo)||a.warehouse.localeCompare(b.warehouse));
+  if(!selected.value) key.value=rows.length?id(rows[0]):"";
+  limit.value=String(selected.value?.threshold??"");
+}
+watch(()=>props.active,on=>{if(on)void run(refresh);},{immediate:true});
+watch(key,()=>{notice.value="";});
+watch(selected,s=>{limit.value=String(s?.threshold??"");});
+function save() {
+  void run(async()=>{
+    const station=selected.value;
+    if(!station) return;
+    notice.value="";
+    if(limit.value && (!/^[1-9]\d*$/.test(limit.value) || BigInt(limit.value)>BigInt(station.board.targetSets)))
+      throw new Error("开工阈值须为目标套数以内的正整数");
+    try {
+      await api.threshold(station,limit.value?Number(limit.value):null);
+      if(current()) notice.value="开工阈值已保存";
+    } catch(e) {
+      if(e instanceof ScopeConflict || !(e instanceof TransferError && e.status===409)) throw e;
+      if(current()) notice.value="工位版本冲突，已重新读取，请确认后再保存";
+    }
+    if(current()) await refresh();
+  });
+}
+</script>
+<template>
+  <section class="desk">
+    <header>
+      <h2>齐套接力看板</h2>
+      <select v-model="key" :disabled="busy||blocked" aria-label="任务与收料工位">
+        <option v-for="s in stations" :key="id(s)" :value="id(s)">{{s.taskNo}} · {{s.operation}} · {{s.warehouse}}</option>
+      </select>
+      <button @click="run(refresh)" :disabled="busy||blocked">刷新</button>
+      <form v-if="selected && !blocked" @submit.prevent="save">
+        <label>开工阈值 <input v-model.trim="limit" :placeholder="selected.board.targetSets" inputmode="numeric" :disabled="busy||!can('production.task.audit')"> 套</label>
+        <button v-if="can('production.task.audit')" :disabled="busy" class="blue">保存阈值</button>
+      </form>
+    </header>
+    <p v-if="error||notice" role="status">{{error||notice}}</p>
+    <nav v-if="!blocked && stations.length>1 && stations.length<=6" aria-label="工位可开工套数与目标套数">
+      <button v-for="s in stations" :key="id(s)" :disabled="busy" :aria-pressed="id(s)===key" @click="key=id(s)">
+        {{s.warehouse}} · {{s.taskNo}}　{{s.board.readySets}} / {{s.board.targetSets}} 套
+      </button>
+    </nav>
+    <PlantRelayKanbanView v-if="board && selected && !blocked" :key="key" :board="board" :warehouse="selected.warehouse"/>
+    <p v-else-if="!busy&&!error">暂无可执行任务的冻结用料</p>
+  </section>
+</template>
+<style scoped>
+.desk{height:100%;overflow:auto;background:#f1f5f7;color:#182e40}
+header,form,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header{background:white;border-bottom:1px solid #d2deed;padding:18px 28px}
+h2{margin:0 16px 0 0;font-size:21px}
+form{margin-left:auto}
+select,button,input{padding:8px 12px;border:1px solid #94aaca;border-radius:5px;background:white;color:#134a82;font:inherit;max-width:100%}
+input{width:95px}
+button{cursor:pointer}
+nav{padding:12px 28px 0}
+.blue,button[aria-pressed=true]{background:#0855ae;color:white}
+p{padding:0 28px}
+input::placeholder { color:#4b5c70; opacity:1; }
+</style>
