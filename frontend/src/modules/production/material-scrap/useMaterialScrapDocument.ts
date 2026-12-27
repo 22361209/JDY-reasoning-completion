@@ -3,6 +3,7 @@ import { useTabStore } from "../../../stores/tabs";
 import { resetProductionInteraction } from "../productionInteraction";
 import { resetProductionDraft } from "../../../services/productionRetry";
 import { askProductionReason, cleanProductionReason } from "../productionReason";
+import { readScope } from "../../../services/readScope";
 import { computed, onBeforeUnmount, watch, reactive, ref, type Ref } from "vue";
 import { documentLifecycleStatusLabel } from "../../../app/documentLifecyclePolicy";
 import { voidDocumentHardened, type DocumentDetail } from "../../../services/documentApi";
@@ -97,10 +98,16 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   let accessEpoch = 0;
   let operationAccessEpoch = 0;
   let detailRequestSeq = 0;
+  const detailRead = readScope();
+  function cancelDetail() {
+    detailRequestSeq++;
+    detailRead.cancel();
+    retrying.value = false;
+  }
   const retryBillNo = ref("");
   const canRetryDetail = computed(() => Boolean(retryBillNo.value && retryBillNo.value === state.document.billNo
-    && !dirty.value && !mutationInFlight.value && canRead.value && accountSetStillCurrent()));
-  const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value || retrying.value);
+    && !dirty.value && !mutationInFlight.value && !retrying.value && canRead.value && accountSetStillCurrent()));
+  const mutationInFlight = computed(() => saving.value || operationInFlight.value);
   const owner = useTabStore().activeTab.value;
   rememberForm({state,message,dirty,dirtyRevision,retryBillNo,versionConflict},()=>state.document.billNo,mutationInFlight);
   watch(dirty,value=>{ owner.dirty=value; },{flush:"sync"});
@@ -119,12 +126,12 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     message.value = "";
     saving.value = operationInFlight.value = previewing.value = retrying.value = false;
     accessEpoch += 1;
-    detailRequestSeq += 1;
+    cancelDetail();
     clearMaterialScrapActionState(shared);
   }, { flush: "sync" });
-  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
+  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelDetail(); });
 
-  const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
+  const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value && !retrying.value);
   const editable = computed(() => canCreate.value && draftActionable.value);
   const persisted = computed(() => Boolean(state.document.billNo));
   const canSave = computed(() => !saving.value && editable.value && canCreate.value);
@@ -142,7 +149,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const hasStockInLines = computed(() => state.lines.some((line) => line.isStockIn));
   const showStockAction = computed(() => state.document.status === "AUDITED" && hasStockInLines.value);
   const stockActionLabel = computed(() => state.document.stockInStatus === "STOCKED_IN" ? "撤销报废入库" : "报废入库");
-  const canStockAction = computed(() => showStockAction.value && hasAction(state.document.stockInStatus === "STOCKED_IN" ? "reverse" : "audit") && !runtime.isLocked() && !mutationInFlight.value);
+  const canStockAction = computed(() => showStockAction.value && hasAction(state.document.stockInStatus === "STOCKED_IN" ? "reverse" : "audit") && !runtime.isLocked() && !mutationInFlight.value && !retrying.value);
   const canConfirmPendingAction = computed(() => pendingActionAllowed(pendingAction.value));
   const statusLabel = computed(() => documentLifecycleStatusLabel(
     state.document.status,
@@ -167,7 +174,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   function startNew() {
     if (!canCreate.value || mutationInFlight.value) return;
     shared.epoch.value += 1;
-    detailRequestSeq += 1;
+    cancelDetail();
     resetProductionDraft("materialScrap");
     replaceState(blankState());
     clearMaterialScrapActionState(shared);
@@ -177,12 +184,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   async function retryDetail() {
     if (!canRetryDetail.value) return;
-    retrying.value = true;
-    try {
-      await loadByBillNo(retryBillNo.value);
-    } finally {
-      retrying.value = false;
-    }
+    await loadByBillNo(retryBillNo.value);
   }
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
@@ -193,10 +195,12 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     const requestSeq = ++detailRequestSeq;
     const normalized = billNo.trim();
     if (!normalized) return;
-    const result = await fetchMaterialScrapDetail(normalized);
+    retrying.value = true;
+    const result = await detailRead.run(signal => fetchMaterialScrapDetail(normalized,signal))
+      .finally(() => { if (requestSeq === detailRequestSeq) retrying.value = false; });
     if (revision !== dirtyRevision.value || requestOperation !== shared.epoch.value || !canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
-    if (!result.ok || !result.data) {
-      message.value = result.message || "材料报废单加载失败。";
+    if (!result?.ok || !result.data) {
+      message.value = result?.message || "材料报废单加载失败，请重试。";
       return;
     }
     applyDetail(result.data as MaterialScrapDetail, loadedMessage || `已打开材料报废单 ${normalized}`);
@@ -272,11 +276,16 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       setMaterialScrapDirty(shared, false);
       message.value = "材料报废草稿已保存。草稿数量可为 0，审核前须补齐正数数量和原因。";
 
-      const refreshed = await fetchMaterialScrapDetail(billNo);
+      const savedRevision = dirtyRevision.value;
+      saving.value = false;
+      retrying.value = true;
+      const refreshed = await detailRead.run(signal => fetchMaterialScrapDetail(billNo,signal))
+        .finally(() => { if (detailSeq === detailRequestSeq) retrying.value = false; });
+      if (savedRevision !== dirtyRevision.value) return;
       if (detailSeq !== detailRequestSeq || !operationStillCurrent(requestEpoch)) return;
-      if (!refreshed.ok || !refreshed.data) {
+      if (!refreshed?.ok || !refreshed.data) {
         retryBillNo.value = billNo;
-        message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。${refreshed.message || "请稍后从列表重新打开。"}`;
+        message.value = `单据已保存（单号 ${billNo}），但加载完整详情失败。${refreshed?.message || "请稍后从列表重新打开。"}`;
         return;
       }
       applyDetail(
@@ -307,6 +316,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
         message.value = result.message || "材料报废审核失败。";
         return;
       }
+      operationInFlight.value = false;
       await loadByBillNo(state.document.billNo, "审核成功；报废数量已进入统计，审核本身未重复扣减库存。");
     } finally {
       if (shared.epoch.value === requestEpoch) operationInFlight.value = false;
@@ -381,6 +391,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
         stockIn: "整单报废入库成功。",
         reverseStockIn: "整单撤销报废入库成功，现在可以反审核。"
       } as Record<string, string>)[action] ?? "操作成功。";
+      operationInFlight.value = false;
       await loadByBillNo(billNo, success);
     } finally {
       if (shared.epoch.value === requestEpoch) operationInFlight.value = false;
@@ -449,7 +460,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function beginPreviewOperation() {
-    if (!canSourceSelect.value || mutationInFlight.value) return 0;
+    if (!canSourceSelect.value || mutationInFlight.value || previewing.value) return 0;
     const epoch = beginOperationEpoch();
     previewing.value = true;
     return epoch;
@@ -595,7 +606,7 @@ function normalizedDecimalText(value: number | string) {
 
 function decimalValue(value: number | string) {
   const text = String(value ?? "").trim();
-  if (!text) return null;
-  const parsed = Number(text);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(text)) return null;
+  const [whole,fraction=""] = text.split(".");
+  return BigInt(whole+fraction.padEnd(4,"0"));
 }

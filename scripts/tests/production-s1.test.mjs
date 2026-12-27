@@ -121,7 +121,7 @@ test("six saves, plan task creation, pushes and both red reversals keep their re
     extract(dedicated,"async function requestJson","export async function fetchSelectableProductionTasks")
   ].join("\n");
   const calls=[];
-  const api={productionAttempt,productionResponse,
+  const api={productionAttempt,productionResponse,AbortSignal,useSessionStore:()=>({accountSetId:{value:"SCOPE"}}),
     endpointByType:{materialIssue:"/api/production/material-issues",materialReturn:"/api/production/material-returns",productIn:"/api/production/product-ins"},
     fetch:async(url,options)=>{
       calls.push({url,body:JSON.parse(options.body)});

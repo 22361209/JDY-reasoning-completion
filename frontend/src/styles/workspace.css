@@ -767,7 +767,7 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
   flex: none; display:inline-grid; place-items:center; box-sizing:border-box;
   width:26px; min-width:26px; height:26px; min-height:26px; padding:0 0 6px;
   border:0; border-radius:4px; background:transparent; box-shadow:none;
-  color:var(--uc-muted); font:600 16px/1 system-ui; cursor:pointer;
+  color:#51667b; font:600 16px/1 system-ui; cursor:pointer;
 }
 button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active) {
   background:transparent !important;

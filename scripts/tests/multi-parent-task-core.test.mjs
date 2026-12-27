@@ -226,3 +226,82 @@ test("picker distinguishes identical products and retains original issue line on
   }
   assert.equal(projectSourceRow(data,"material-issue","T").material,left.code);
 });
+
+import { productionResponse } from "../../frontend/src/services/productionResponse.ts";
+import { readScope } from "../../frontend/src/services/readScope.ts";
+const taskForm = readFileSync(new URL("../../frontend/src/modules/production/production-task/ProductionTaskForm.vue",import.meta.url),"utf8");
+
+test("task and scrap routes preserve decimal tokens before a query and prioritize account conflicts", async () => {
+  for (const path of ["tasks?parentLineId=p","material-scraps/S","tasks/T/material-issue-preview?parentLineId=p"]) {
+    const response = new Response('{"qty":99999999999999.9999,"remainingQty":99999999999999.9998,"scrapQty":0.0001}',
+      {headers:{"Content-Type":"application/json"}});
+    const result = await productionResponse(response,"/api/production/"+path);
+    assert.deepEqual(result.data,{qty:"99999999999999.9999",remainingQty:"99999999999999.9998",scrapQty:"0.0001"});
+  }
+  const conflict = await productionResponse(new Response("stale",{status:409,headers:{"X-Account-Conflict":"true"}}),"/api/production/tasks");
+  assert.equal(conflict.accountConflict,true);
+  assert.equal(conflict.versionConflict,false);
+});
+
+test("a replaced or timed-out read releases promptly even when a loader ignores abort", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const scope=readScope();
+  const signals=[];
+  const pending=signal=>{ signals.push(signal); return new Promise(()=>{}); };
+  const old=scope.run(pending);
+  const latest=scope.run(pending);
+  assert.equal(await old,undefined);
+  assert.ok(signals[0].aborted);
+  t.mock.timers.tick(14999);
+  assert.equal(signals[1].aborted,false);
+  t.mock.timers.tick(1);
+  assert.equal(await latest,undefined);
+  assert.ok(signals[1].aborted);
+  assert.equal(await scope.run(async()=>"next"),"next");
+});
+
+test("reloading keeps selection by ID only within a document and legacy tabs serialize a null grid", () => {
+  const form={billNo:"A",parentGrid:createGrid()}, materialLines={};
+  const body=taskForm.slice(taskForm.indexOf("function applyPreview("),taskForm.indexOf("async function loadByBillNo("));
+  const apply=Function("form","materialLines","frozenGrid",stripTypeScriptTypes(`
+    const taskHead={},productInfo={},draftId={};
+    function resetProductionDraft(){} function clearPreview(){} function applyLifecycleResult(){}
+    function normalizedOptionalInt(){}
+    ${body}
+  `)+"; return applyPreview;")(form,materialLines,frozenGrid);
+  const lines=["p1","p2"].map(parentLineId=>({parentLineId,managed:true,materials:[{
+    materialLineId:"m",warehouseName:"发料仓",unitWithLoss:"1.2410",lossRate:"1.1000",fixedLossQty:"0.1200"
+  }]}));
+  const detail=(billNo,parents)=>({document:{billNo,sourceKind:"MANUAL"},parentLines:parents,lines:[{productName:"完整快照"}]});
+  apply(detail("A",lines));
+  form.parentGrid=select(form.parentGrid,2);
+  apply(detail("A",lines.toReversed()));
+  assert.equal(form.parentGrid.selectedId,1);
+  const material=form.parentGrid.rows[0].details[0];
+  assert.deepEqual([material.warehouseName,material.unitWithLoss,material.lossRate,material.fixedLossQty],["发料仓","1.241","1.1","0.12"]);
+  apply(detail("B",lines));
+  assert.equal(form.parentGrid.selectedId,1);
+  apply(detail("OLD",[{managed:false}]));
+  const restored=Object.assign({parentGrid:createGrid()},JSON.parse(JSON.stringify(form)));
+  assert.equal(restored.parentGrid,null);
+  assert.equal(materialLines.value[0].productName,"完整快照");
+});
+
+test("task receipt releases the tab write lock before an independently cancellable detail reload", async () => {
+  const save=taskForm.slice(taskForm.indexOf("async function save()"),taskForm.indexOf("async function audit()"));
+  const gate=Promise.withResolvers();
+  const events=[];
+  const saving={value:false};
+  const run=Function("saving","events","gate",stripTypeScriptTypes(`
+    const form={billNo:"T",planNo:"",bomCode:"A",warehouseCode:"C",qty:"1"},productInfo={},message={},canSave={value:true},
+      accessEpoch=1,accessStillCurrent=()=>true,expectedVersion={},draftId={},versionConflict={},retryPreview={},hasError={},
+      emit=e=>events.push(e),applyLifecycleResult=()=>{},createProductionTask=async()=>({ok:true,data:{billNo:"T"}}),
+      loadPreview=()=>{events.push(saving.value);return gate.promise;};
+    ${save}
+  `)+"; return save;")(saving,events,gate);
+  const promise=run();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(events,["clearDirty",false]);
+  gate.resolve(true);
+  await promise;
+});

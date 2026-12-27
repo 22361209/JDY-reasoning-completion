@@ -132,7 +132,7 @@ watch(panel, (popup, _, cleanup) => {
 .form-head-fields .bill-date, .cash-transfer-grid .bill-date, td .bill-date, .column-bulk-popover .bill-date, .column-filter-popover .bill-date { width:100%; }
 .bill-date > input { width:100%; min-width:0; padding-right:24px !important; }
 .bill-date > input[aria-invalid=true] { border-bottom-color:#b42318 !important; color:#b42318; }
-.bill-date button.bill-date-icon { position:absolute; right:0; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:23px; height:24px; padding:0; color:#7387a0; border:0; background:transparent; }
+.bill-date button.bill-date-icon { position:absolute; right:0; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:23px; height:24px; padding:0; color:#51667b; border:0; background:transparent; }
 .bill-date-icon:enabled:hover { color:#2563eb; cursor:pointer; }
 .bill-date-icon:disabled { opacity:.45; }
 .entry-date-popover { inset:auto; margin:0; border-radius:10px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:13px/1.4 system-ui; color:#223956; }

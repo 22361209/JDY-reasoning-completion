@@ -19,7 +19,7 @@ export function directBom(code: string, ref: Data, nodes: Data[], warehouse = ""
     bomCode: str(ref.code), bomId: str(ref.bomId), revision: str(ref.revision), version: str(ref.versionNo),
     components: direct.map(n => ({
       lineNo: Number(n.lineNo), materialLineId: str(n.lineNo), code: str(n.childProductCode),
-      name: str(n.childProductName), unit: str(n.unit),
+      name: str(n.childProductName), unit: str(n.unit), warehouse: str(n.warehouseCode), warehouseName: str(n.warehouseName),
       materialQty: str(n.approximate ? n.unitUsageText : n.qtyText),
       productQty: str(n.approximate ? "1" : n.productQtyText),
       fixedLossQty: decimal(n.fixedLossQtyText), lossRate: decimal(n.lossRateText)
@@ -33,16 +33,19 @@ export function frozenGrid(lines: TaskParent[], selectedKey?: string): Grid {
     const id = index + 1;
     const details = p.materials.map((m): Detail => ({
       parentLineId: id, materialLineId: str(m.materialLineId), lineNo: Number(m.lineNo),
-      code: str(m.productCode), name: str(m.productName), unit: str(m.unit), warehouse: str(m.warehouseCode),
+      code: str(m.productCode), name: str(m.productName), unit: str(m.unit), warehouse: str(m.warehouseCode), warehouseName: str(m.warehouseName),
       requiredQty: decimal(m.requiredQty), netIssuedQty: decimal(m.netIssuedQty),
       confirmedLossQty: decimal(m.confirmedLossQty), consumedQty: decimal(m.consumedQty),
       shortageQty: decimal(m.shortageQty), issueStrategy: str(m.issueStrategy),
-      unitWithLoss: "", materialQty: "", productQty: "", fixedLossQty: "", lossRate: ""
+      unitWithLoss: m.unitWithLoss == null ? "" : decimal(m.unitWithLoss),
+      materialQty: str(m.materialQty), productQty: str(m.productQty),
+      fixedLossQty: decimal(m.fixedLossQty), lossRate: decimal(m.lossRate)
     }));
     return {
       id, parentLineId: p.parentLineId, code: str(p.productCode), qty: decimal(p.plannedQty),
       completedQty: decimal(p.completedQty), finalScrapQty: decimal(p.finalScrapQty), progress: str(p.progress),
       start: str(p.plannedStart), due: str(p.dueDate), remark: str(p.remark), warehouse: str(p.warehouseCode),
+      warehouseName: str(p.warehouseName), departmentName: str(p.departmentName),
       departmentCode: str(p.departmentCode), sourceLineId: str(p.planLineId), details, error: "",
       bom: { code: str(p.productCode), name: str(p.productName), unit: str(p.unit),
         version: str(p.expectedBomVersion), bomCode: str(p.bomCode), bomId: str(p.expectedBomId),

@@ -3,6 +3,7 @@ import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readScope } from "../../frontend/src/services/readScope.ts";
 import { runInNewContext } from "node:vm";
 import { stripTypeScriptTypes } from "node:module";
 
@@ -185,6 +186,7 @@ test("销售退货保留嵌套回执中的零版本，更新携带原单号和�
 test("生产任务快照失败不会清除回执或被成功提示覆盖", async () => {
   const src = read("modules/production/production-task/ProductionTaskForm.vue");
   const state = {
+    emit:noop,detailRead:readScope(),detailSeq:0,reading:ref(false),
     canSave:ref(true),canRead:ref(true),accessEpoch:1,accessStillCurrent:()=>true,saving:ref(false),
     form:{billNo:"",planNo:"",bomCode:"B",warehouseCode:"",qty:1},productInfo:{},
     crypto,versionConflict:ref(false),expectedVersion:ref(undefined),draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),
@@ -222,7 +224,7 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   assert.match(view, /@click="document.retryDetail\(\)"/);
   assert.match(view, /:editable="document.editable.value"/);
   const s = {
-    ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
+    readScope, ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
     hasDocumentPermission:()=>true, useSessionStore:()=>({}),
     rememberForm:noop,useTabStore:()=>({activeTab:ref({})}),crypto,resetProductionDraft:noop,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
     fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
@@ -247,7 +249,8 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   const retry = doc.retryDetail();
   await doc.retryDetail();
   assert.equal(requests,1);
-  assert.equal(s.busy.value,true);
+  assert.equal(doc.retrying.value,true);
+  assert.equal(s.busy.value,false);
   assert.equal(doc.editable.value,false);
   assert.equal(doc.canSave.value,false);
   assert.equal(doc.canAudit.value,false);

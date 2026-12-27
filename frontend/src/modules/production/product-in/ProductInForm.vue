@@ -128,13 +128,13 @@
       </div>
     </template>
   </DocumentForm>
-  <dialog ref="replenishDialog" aria-label="关联补产单" @cancel="replenishing && $event.preventDefault()">
+  <dialog ref="replenishDialog" aria-label="关联补产单" @cancel.prevent>
     <form @submit.prevent="replenish">
       <h3>关联补产单</h3>
       <label>补产数量 <input :disabled="replenishing" v-model.trim="requestedQty" inputmode="decimal" required /></label>
       <label>补产原因 <input :disabled="replenishing" v-model="requestedReason" maxlength="1000" required /></label>
       <p v-if="replenishMessage" role="alert">{{ replenishMessage }}</p>
-      <button type="button" :disabled="replenishing" @click="replenishDialog?.close()">取消</button>
+      <button type="button" :disabled="replenishing" @click="resetReplenishment">取消</button>
       <button type="submit" :disabled="replenishing || !canReplenish">生成补产草稿</button>
     </form>
   </dialog>
@@ -170,6 +170,8 @@
 </template>
 
 <script setup lang="ts">
+import { modalLayer } from "../../workspace/overlayStack";
+import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { taskRowKey } from "../multiparent/taskBinding";
 import DirectDispatch from "../../inventory/plant-transfer-core/DirectDispatch.vue";
 import { defaultSourceQty } from "../../../shared/ui-constitution/numberFormat";
@@ -237,10 +239,17 @@ const replenishMessage = ref("");
 const sourceLine = ref("");
 
 let contextSeq = 0;
-
+const replenishOpen = ref(false);
+let releaseReplenishment: (()=>void) | undefined;
+function closeReplenishment() {
+  replenishOpen.value = false;
+  replenishDialog.value?.close();
+  releaseReplenishment?.();
+  releaseReplenishment = undefined;
+}
 function resetReplenishment() {
   contextSeq++;
-  replenishDialog.value?.close();
+  closeReplenishment();
   sourceLine.value = requestedQty.value = requestedReason.value = replenishMessage.value = "";
   replenishing.value = false;
 }
@@ -254,7 +263,7 @@ function openReplenishment(lineId: string, scrap?: string) {
   sourceLine.value = lineId;
   requestedQty.value = scrap ?? "";
   requestedReason.value = replenishMessage.value = "";
-  replenishDialog.value?.showModal();
+  replenishOpen.value = true;
 }
 
 async function replenish() {
@@ -292,7 +301,8 @@ async function replenish() {
     // the supplied message after accepting fresh detail in its own request generation.
     const message = props.hasPermission("production.task.read") && result.data?.billNo
       ? `已生成补产草稿 ${result.data.billNo}，可在生产任务单列表查看。` : "已生成补产草稿。";
-    replenishDialog.value?.close();
+    closeReplenishment();
+    replenishing.value = false;
     const refresh = document.loadByBillNo(billNo, message);
     const refreshSeq = contextSeq;
     const loaded = await refresh;
@@ -481,13 +491,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
 }
 
 function formatQty(value: number | string | undefined) {
-  const parsed = numberValue(value);
-  return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
-}
-
-function numberValue(value: unknown) {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return formatNumber(String(value ?? "0"),"quantity",false);
 }
 
 function noop() {}
@@ -503,6 +507,13 @@ function startNew() {
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   return document.applyDetail(detail, message, sourceLineNo);
 }
+
+watch(replenishOpen, open => {
+  const dialog = replenishDialog.value;
+  if (!open || !dialog) return;
+  releaseReplenishment = modalLayer(dialog,() => { if (!replenishing.value) resetReplenishment(); });
+  dialog.showModal();
+}, {flush:"post"});
 
 watch([() => document.form.billNo, document.stockCountContextRevision, canReplenish],
   resetReplenishment, { flush: "sync" });

@@ -7,13 +7,6 @@ import './constitution.css'
 defineOptions({inheritAttrs:false})
 defineProps<{ title: string }>()
 const emit = defineEmits<{ dismiss: [] }>()
-function escape(event: KeyboardEvent) {
-  if (event.isComposing || event.keyCode===229 || event.defaultPrevented) return
-  // A populated search input otherwise consumes Escape to clear itself.
-  event.preventDefault()
-  event.stopPropagation()
-  if (!event.repeat) emit('dismiss')
-}
 const dialog = ref<HTMLDialogElement>()
 const full = ref(false)
 let release: (() => void) | undefined
@@ -29,7 +22,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
   <dialog v-bind="$attrs" ref="dialog" class="uc-modal" :class="{ 'uc-full': full }" :aria-label="title"
-    @keydown.esc="escape" @cancel.prevent="$emit('dismiss')">
+    @cancel.prevent>
     <header>
       <strong>{{ title }}</strong>
       <slot name="tabs" />

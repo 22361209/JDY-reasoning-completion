@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
+import { readScope } from "../services/readScope";
 import { isPositive, sumDecimals } from "../shared/ui-constitution/numberFormat";
 import { useSessionStore } from "../stores/session";
 import type { SourceSelectorQueryChange, SourceSelectorSummaryItem } from "../components/SourceSelectorDialog.vue";
@@ -38,6 +39,8 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   const selected = reactive<Record<string, boolean>>({});
   const selectedRows = reactive<Record<string, T>>({});
   let requestSeq = 0;
+  const queryRead = readScope();
+  const previewRead = readScope();
   let selectionRevision = 0;
   let unmounted = false;
   const allowed = () => !unmounted && (options.canUse?.() ?? true);
@@ -60,7 +63,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
       return true;
     }
     const key = options.rowKey(row);
-    return Boolean(selected[key]) || numberValue(fieldValue(row, options.quantityField)) > 0;
+    return Boolean(selected[key]) || isPositive(String(fieldValue(row, options.quantityField) ?? ""));
   }).filter((row, i) => displayedRowFilter.value?.(row, i) ?? true));
 
   const selectedRowList = computed<T[]>(() => Object.values(selectedRows));
@@ -101,14 +104,16 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     requestSeq = currentRequestSeq;
     keyword.value = query.keyword;
     loading.value = true;
-    const result = await options.fetchRows({ keyword: query.keyword, columnFilters: query.columnFilters });
+    previewRead.cancel();
+    const result = await queryRead.run(signal => options.fetchRows({ keyword: query.keyword, columnFilters: query.columnFilters, signal }))
+      .catch(() => undefined);
     if (!allowed() || !open.value || currentRequestSeq !== requestSeq) {
       return false;
     }
     loading.value = false;
-    if (!result.ok) {
+    if (!result?.ok) {
       rawRows.value = [];
-      message.value = result.message || options.loadErrorMessage;
+      message.value = result?.message || options.loadErrorMessage;
       return false;
     }
     rawRows.value = result.data;
@@ -117,13 +122,13 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   }
 
   // The list adapter drains server pages. Reload each selected bill independently of the last search.
-  async function refreshSelected(bills: string[]) {
+  async function refreshSelected(bills: string[], signal?: AbortSignal) {
     const current = captureContext();
     const result: T[] = [];
     for (const bill of new Set(bills)) {
-      if (!current()) return;
-      const response = await options.fetchRows({keyword: bill, columnFilters: {}});
-      if (!current()) return;
+      if (!current() || signal?.aborted) return;
+      const response = await options.fetchRows({keyword: bill, columnFilters: {}, signal});
+      if (!current() || signal?.aborted) return;
       if (!response.ok) throw new Error(options.loadErrorMessage);
       result.push(...response.data.filter(row => (row as { billNo?:string }).billNo === bill).map(adjustRowAvailability));
     }
@@ -131,6 +136,8 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   }
 
   function close() {
+    queryRead.cancel();
+    previewRead.cancel();
     requestSeq += 1;
     loading.value = false;
     displayedRowFilter.value = undefined;
@@ -205,6 +212,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     single: options.selectionMode === "single",
     quantityField: options.quantityField,
     refreshSelected,
+    previewRead,
     captureContext,
     openAndLoad,
     load,
@@ -229,7 +237,7 @@ export function numberValue(value: unknown) {
 }
 
 export function sumField<T extends object>(rows: T[], field: keyof T & string) {
-  return rows.reduce((sum, row) => sum + numberValue(fieldValue(row, field)), 0);
+  return sumDecimals(rows.map(row => String(fieldValue(row, field) ?? "").trim() || "0"));
 }
 
 function fieldValue<T extends object>(row: T, field: keyof T & string) {

@@ -161,7 +161,8 @@ import UnifiedSourcePickerModal from "../shared/ui-constitution/UnifiedSourcePic
 import { modalLayer } from "../modules/workspace/overlayStack";
 import { projectSourceRow } from "../shared/ui-constitution/sourceProjection";
 import { validateBasket, sourceKey, type SourceLine, type Guard } from "../shared/ui-constitution/sourcePickerModel";
-import { computed, inject, ref, watch, type Ref } from "vue";
+import { readScope } from "../services/readScope";
+import { computed, inject, ref, watch, onBeforeUnmount, type Ref } from "vue";
 import { useTableLayout, type LayoutColumn } from "./table/useTableLayout";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
@@ -195,6 +196,7 @@ export interface SourceSelectorPagination {
 }
 
 export interface SourceSelectorQueryChange {
+  signal?: AbortSignal;
   keyword: string;
   // Local source lists expose calculated values (e.g. remaining after allocations).
   displayedRowFilter?: (row: unknown, index: number) => boolean;
@@ -204,7 +206,7 @@ export interface SourceSelectorQueryChange {
 
 const props = withDefaults(defineProps<{
   picker?: { pickerRows:()=>object[]; single: boolean; quantityField?: string; clearSelection: () => void;
-    refreshSelected: (bills:string[])=>Promise<object[]|undefined>; captureContext:()=>()=>boolean };
+    refreshSelected: (bills:string[],signal?:AbortSignal)=>Promise<object[]|undefined>; captureContext:()=>()=>boolean };
   guard?: Guard;
   open: boolean;
   testPrefix: string;
@@ -255,6 +257,14 @@ const emit = defineEmits<{
 }>();
 
 const verifying = ref(false);
+const verification = readScope();
+let verificationSeq = 0;
+function abortVerification() {
+  ++verificationSeq;
+  verification.cancel();
+  verifying.value = false;
+}
+onBeforeUnmount(abortVerification);
 const verificationError = ref("");
 function projectSource(raw:unknown) {
   return projectSourceRow(raw as Record<string,unknown>, props.testPrefix, props.rowKey(raw), props.picker?.quantityField);
@@ -268,10 +278,12 @@ async function confirmFresh(selection: SourceLine[]) {
   const picker = props.picker;
   if (!picker || verifying.value || props.loading) return;
   const current = picker.captureContext();
+  const seq = ++verificationSeq;
   verifying.value = true;
   try {
-    const raw = await picker.refreshSelected(selection.map(row => row.billNo));
-    if (!current() || !raw) return;
+    const raw = await verification.run(signal => picker.refreshSelected(selection.map(row => row.billNo),signal));
+    if (seq !== verificationSeq || !current()) return;
+    if (!raw) { verificationError.value = "来源核对超时，请重试"; return; }
     const pool = raw.map(projectSource);
     verificationError.value = validateBasket(selection,pool,props.guard);
     if (verificationError.value) return;
@@ -280,9 +292,9 @@ async function confirmFresh(selection: SourceLine[]) {
     for (const row of selection) emit("toggle",live.get(sourceKey(row)),true);
     emit("confirm");
   } catch {
-    if (current()) verificationError.value = "无法核对来源，请重新查询";
+    if (seq === verificationSeq && current()) verificationError.value = "无法核对来源，请重新查询";
   } finally {
-    verifying.value = false;
+    if (seq === verificationSeq) verifying.value = false;
   }
 }
 
@@ -451,7 +463,7 @@ function changePageSize() {
 }
 
 const sourceDialog = ref<HTMLElement>();
-watch(() => props.open, () => { verificationError.value = ""; verifying.value = false; });
+watch(() => [props.open,props.loading], () => { verificationError.value = ""; abortVerification(); }, {flush:"sync"});
 watch(sourceDialog,(el,_,cleanup) => {
   if (el) cleanup(modalLayer(el, () => { if (!columnDialogOpen.value) emit("close"); }));
 },{flush:"post"});

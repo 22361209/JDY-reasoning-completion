@@ -1,4 +1,5 @@
 import type { TaskParent, parentPayload } from "../modules/production/multiparent/taskBinding";
+import { useSessionStore } from "../stores/session";
 import { productionResponse } from "./productionResponse";
 import { productionAttempt } from "./productionRetry";
 import { fetchListRows } from "./listApi";
@@ -15,6 +16,7 @@ export function resolveIssuePolicy(strategy: unknown, method: unknown): "ISSUE" 
 }
 
 export interface ProductionWriteResult {
+  accountConflict?: boolean;
   versionConflict?: boolean;
   ok: boolean;
   status: number;
@@ -297,18 +299,21 @@ export interface SelectableMaterialScrapSourceLine {
 }
 
 export interface ProductionSourceSelectorQuery {
+  signal?: AbortSignal;
   keyword: string;
   columnFilters?: SourceSelectorColumnFilters;
 }
 
-async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>, options?: {readOnly: true; signal?: AbortSignal}): Promise<ProductionWriteResult> {
+async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>, options?: {readOnly: true; signal?: AbortSignal; accountSetId?: string}): Promise<ProductionWriteResult> {
   try {
-    const attempt = !options?.readOnly && method === "POST" && payload && !path.startsWith("/api/production/boms")
+    const accountSetId = options?.accountSetId ?? useSessionStore().accountSetId.value;
+    const attempt = !options?.readOnly && method !== "GET" && payload && !path.startsWith("/api/production/boms")
       ? await productionAttempt(path,payload) : undefined;
     const response = await fetch(path, {
-      signal: options?.signal,
+      signal: method === "GET" || options?.readOnly
+        ? options?.signal ?? AbortSignal.timeout(15_000) : undefined,
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Account-Set-Id": accountSetId },
       body: payload == null ? undefined : JSON.stringify(attempt?.body ?? payload)
     });
     const result = await productionResponse(response,path);
@@ -342,12 +347,12 @@ export function saveBom(payload: BomPayload) {
   return postJson("/api/production/boms", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchCurrentBom(productCode: string, signal?: AbortSignal) {
-  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET", undefined, {readOnly:true, signal});
+export function fetchCurrentBom(productCode: string, signal?: AbortSignal, accountSetId?: string) {
+  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET", undefined, {readOnly:true, signal, accountSetId});
 }
 
-export function fetchTaskBomLines(id: string, signal: AbortSignal) {
-  return requestJson(`/api/production/boms/explosion?bomId=${encodeURIComponent(id)}&demandQty=1`, "GET", undefined, {readOnly:true, signal});
+export function fetchTaskBomLines(id: string, signal: AbortSignal, accountSetId?: string) {
+  return requestJson(`/api/production/boms/explosion?bomId=${encodeURIComponent(id)}&demandQty=1`, "GET", undefined, {readOnly:true, signal, accountSetId});
 }
 
 export function fetchBomDetail(id: string) {
@@ -378,8 +383,8 @@ export function createProductionPlan(payload: ProductionPlanPayload) {
   return postJson("/api/production/plans", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchProductionPlanDetail(billNo: string) {
-  return requestJson(`/api/production/plans/${encodeURIComponent(billNo)}`, "GET");
+export function fetchProductionPlanDetail(billNo: string, signal?: AbortSignal) {
+  return requestJson(`/api/production/plans/${encodeURIComponent(billNo)}`, "GET", undefined, {readOnly:true,signal});
 }
 
 export function auditProductionPlan(billNo: string, expectedVersion?: string | number, operationReason?: string) {
@@ -398,12 +403,12 @@ export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?:
   return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason, moldNo, parentLineId });
 }
 
-export function fetchMaterialScrapDetail(billNo: string) {
-  return requestJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}`, "GET");
+export function fetchMaterialScrapDetail(billNo: string, signal?: AbortSignal) {
+  return requestJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}`, "GET", undefined, {readOnly:true,signal});
 }
 
-export function fetchMaterialScrapPreview(issueBillNo: string) {
-  return requestJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/material-scrap-preview`, "GET");
+export function fetchMaterialScrapPreview(issueBillNo: string, signal?: AbortSignal) {
+  return requestJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/material-scrap-preview`, "GET", undefined, {readOnly:true,signal});
 }
 
 export function pushDownMaterialIssueScrap(issueBillNo: string, expectedVersion?: string | number, operationReason?: string, parentLineId?: string) {
@@ -437,9 +442,9 @@ export function reverseStockInMaterialScrap(billNo: string, expectedVersion?: st
   return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse-stock-in`, { expectedVersion, reason: operationReason });
 }
 
-export function fetchMaterialIssuePreviewFromTask(taskBillNo: string, parentLineId?: string) {
+export function fetchMaterialIssuePreviewFromTask(taskBillNo: string, parentLineId?: string, signal?: AbortSignal) {
   const query = parentLineId ? `?parentLineId=${encodeURIComponent(parentLineId)}` : "";
-  return requestJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/material-issue-preview${query}`, "GET");
+  return requestJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/material-issue-preview${query}`, "GET", undefined, {readOnly:true,signal});
 }
 
 export function pushDownProductionTaskMaterialIssue(taskBillNo: string, payload: {
@@ -451,8 +456,8 @@ export function pushDownProductionTaskMaterialIssue(taskBillNo: string, payload:
   return postJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/issue`, compactPayload(payload));
 }
 
-export function fetchProductionTaskDetail(billNo: string) {
-  return requestJson(`/api/production/tasks/${encodeURIComponent(billNo)}`, "GET");
+export function fetchProductionTaskDetail(billNo: string, signal?: AbortSignal) {
+  return requestJson(`/api/production/tasks/${encodeURIComponent(billNo)}`, "GET", undefined, {readOnly:true,signal});
 }
 
 export function auditProductionTask(billNo: string, expectedVersion?: string | number, operationReason?: string) {
@@ -490,15 +495,15 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
   return postJson("/api/production/tasks", body);
 }
 
-export function fetchMaterialReturnPreview(sourceIssueNo: string) {
-  return requestJson("/api/production/material-returns/preview?sourceIssueNo=" + encodeURIComponent(sourceIssueNo), "GET");
+export function fetchMaterialReturnPreview(sourceIssueNo: string, signal?: AbortSignal) {
+  return requestJson("/api/production/material-returns/preview?sourceIssueNo=" + encodeURIComponent(sourceIssueNo), "GET", undefined, {readOnly:true,signal});
 }
 
 export async function fetchSelectableProductionTasks(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
     listKey: "production-task-source-selector",
     keyword: query.keyword,
-    columnFilters: query.columnFilters,
+    signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
   return {
@@ -512,7 +517,7 @@ export async function fetchSelectableProductInTasks(query: ProductionSourceSelec
   const result = await fetchSourceSelectorRows({
     listKey: "product-in-task-source-selector",
     keyword: query.keyword,
-    columnFilters: query.columnFilters,
+    signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
   return {
@@ -526,7 +531,7 @@ export async function fetchSelectableMaterialScrapSources(query: ProductionSourc
   const result = await fetchSourceSelectorRows({
     listKey: "material-scrap-source-selector",
     keyword: query.keyword,
-    columnFilters: query.columnFilters,
+    signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
   return {
@@ -536,7 +541,7 @@ export async function fetchSelectableMaterialScrapSources(query: ProductionSourc
   };
 }
 
-export async function checkMaterialScrapPushEligibility(issueBillNo: string) {
+export async function checkMaterialScrapPushEligibility(issueBillNo: string, signal?: AbortSignal) {
   const billNo = issueBillNo.trim();
   if (!billNo) {
     return { ok: true, message: "", eligible: false };
@@ -547,7 +552,7 @@ export async function checkMaterialScrapPushEligibility(issueBillNo: string) {
     pageSize: 1,
     view: "detail",
     columnFilters: exactSourceFilter("billNo", billNo)
-  });
+  }, {signal});
   const eligible = Boolean(
     result.ok
     && (result.data?.total ?? 0) > 0
@@ -583,7 +588,7 @@ export interface SelectableMaterialReturnLine extends Omit<MaterialIssuePreviewL
 export async function fetchSelectableMaterialReturnSources(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
     listKey: "material-return-source-selector", keyword: query.keyword,
-    columnFilters: query.columnFilters, pageSize: 1000
+    signal: query.signal, columnFilters: query.columnFilters, pageSize: 1000
   });
   return { ok: result.ok, message: result.message, data: result.rows as unknown as SelectableMaterialReturnLine[] };
 }

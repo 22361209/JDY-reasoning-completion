@@ -212,10 +212,10 @@ test("task lookup accepts only latest request, resets on new and denies unauthor
   const pending=[],writes=[],taskNumber={value:"A"},fetchingTask={value:false};
   const source=ui(issue),start=source.indexOf("function resetTaskLoad"),end=source.indexOf("function noop()",start);
   assert.ok(start>0&&end>start);
-  const make=Function("taskNumber","fetchingTask","fetchMaterialIssuePreviewFromTask","applyMaterialIssuePreview",stripTypeScriptTypes(
+  const make=Function("taskRead","taskNumber","fetchingTask","fetchMaterialIssuePreviewFromTask","applyMaterialIssuePreview",stripTypeScriptTypes(
     "let loadTaskSeq=0;const loadingNumber={},canSupplement={value:false},wrapperActive=true,props={},sourceContextRevision={value:1},document={form:{},canEdit:{value:true},startNew(){}};\n"+
     source.slice(start,end))+"\nreturn {loadTask,startNew,changeIssueType,document};");
-  const api=make(taskNumber,fetchingTask,()=>new Promise(resolve=>pending.push(resolve)),v=>writes.push(v));
+  const api=make((await import("../../frontend/src/services/readScope.ts")).readScope(),taskNumber,fetchingTask,()=>new Promise(resolve=>pending.push(resolve)),v=>writes.push(v));
   const a=api.loadTask();taskNumber.value="B";const b=api.loadTask();
   pending[0]({ok:true,data:"A"});await a;assert.ok(fetchingTask.value);
   pending[1]({ok:true,data:"B"});await b;assert.deepEqual(writes,["B"]);
@@ -285,7 +285,7 @@ test("historical strategies agree with the method and gate task push-down",()=>{
   const computed=ui(task).match(/const canPushDown = computed\(\(\) => \(([\s\S]+?)\n\)\);/);
   assert.ok(computed);
   const push=Function("materialLines","resolveIssuePolicy",`
-    const saving={}, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
+    const saving={}, reading={}, issueLines=materialLines, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
       props={}, canRead={value:true}, session={}, hasDocumentPermission=()=>true;
     return (${computed[1]});`);
   const lineFromData=extract(bomForm,"lineFromData",{clientUuid,resolveIssuePolicy,text:v=>v??"",decimalText:()=> "1",calculatedUnitQty:()=>"1"});
@@ -411,7 +411,7 @@ test("welding form gates, cleanup and async generations", async () => {
 test("replenishment sends four fields, retries server failures and rotates on conflict",async()=>{
   const {productionAttempt}=await import("../../frontend/src/services/productionRetry.ts");
   const api="services/productionApi.ts", bodies=[];
-  const requestJson=extract(api,"requestJson",{productionResponse,productionAttempt,fetch:async(path,init)=>{
+  const requestJson=extract(api,"requestJson",{productionResponse,productionAttempt,AbortSignal,useSessionStore:()=>({accountSetId:{value:"SCOPE"}}),fetch:async(path,init)=>{
     assert.equal(path,"/api/production/product-ins/C/lines/L/replenish");
     bodies.push(JSON.parse(init.body));
     return Response.json({code:"PRODUCTION_VERSION_CONFLICT"},{status:bodies.length===1?503:409});

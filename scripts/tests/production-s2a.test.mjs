@@ -35,7 +35,7 @@ function load(src,names,state) {
 const ref=value=>({value});
 test("preview never acquires or sends a write key",async()=>{
   let sent;
-  const state={productionResponse,productionAttempt(){assert.fail("write attempt");},
+  const state={productionResponse,productionAttempt(){assert.fail("write attempt");},AbortSignal,useSessionStore:()=>({accountSetId:{value:"SCOPE"}}),
     fetch:async(url,options)=>{sent={url,...options};return Response.json({previewToken:"test"});}};
   load(api,["requestJson","previewPlanNetting"],state);
   assert.equal((await state.previewPlanNetting("p",{a:"2000"})).ok,true);
@@ -181,7 +181,7 @@ test("production views keep UUIDs internal and all state above watchers",()=>{
 test("confirmation separates request keys and reuses an unacknowledged command only",async()=>{
   const {productionAttempt}=await import("../../frontend/src/services/productionRetry.ts");
   const posted=[];
-  const state={productionAttempt,productionResponse,fetch:async(path,options)=>{
+  const state={productionAttempt,productionResponse,AbortSignal,useSessionStore:()=>({accountSetId:{value:"SCOPE"}}),fetch:async(path,options)=>{
     posted.push([path,JSON.parse(options.body)]);
     if (posted.length===1) throw new Error("timeout");
     if (posted.length===2) return Response.json({},{status:503});

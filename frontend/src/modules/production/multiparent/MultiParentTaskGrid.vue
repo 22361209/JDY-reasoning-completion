@@ -45,7 +45,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { useSessionStore } from "../../../stores/session";
+import { useTabStore } from "../../../stores/tabs";
+import { readScope } from "../../../services/readScope";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
@@ -84,6 +87,8 @@ const tables = computed(() => {
   ];
 });
 function display(row: Record<string,unknown>, key:string) {
+  if (key === "warehouse" && row.warehouseName) return String(row.warehouseName);
+  if (key === "departmentCode" && row.departmentName) return String(row.departmentName);
   const bom = row.bom as Parent["bom"];
   return String((key === "version" && bom ? "V"+bom.version : row[key] ?? bom?.[key as "name"|"unit"]) || "—");
 }
@@ -133,9 +138,14 @@ function picked(option:{code:string;defaultWarehouseCode?:string}) {
   if (key === "code") lookup(id,option.code,option.defaultWarehouseCode);
   else patch(id,key,option.code);
 }
-const requests = new Map<number,AbortController>();
+const session = useSessionStore();
+const tabs = useTabStore();
+const context = () => [session.accountSetId.value,session.accountSetCode.value,
+  session.masterDataSessionKey.value,props.editable,tabs.activeTab.value.id] as const;
+let sequence = 0;
+const requests = new Map<number,{seq:number; cancel:()=>void}>();
 function cancel(id:number) {
-  requests.get(id)?.abort();
+  requests.get(id)?.cancel();
   requests.delete(id);
 }
 function drop(id:number) {
@@ -148,30 +158,53 @@ function lookup(id:number,code:string,warehouse="") {
   change(patchRow(next,id,{error:"",pending:!!code.trim(),warehouse}));
   if (code.trim()) expand(id,code.trim());
 }
-function expand(id:number,code:string) {
+async function expand(id:number,code:string) {
   cancel(id);
-  const controller = new AbortController();
-  const {signal} = controller;
-  requests.set(id,controller);
-  const timer = window.setTimeout(async () => {
-    try {
-      const ref = await fetchCurrentBom(code,signal);
-      if (signal.aborted) return;
+  if (!props.editable) return;
+  const snapshot = context();
+  const account = snapshot[0];
+  const seq = ++sequence;
+  const scope = readScope();
+  requests.set(id,{seq,cancel:scope.cancel});
+  const currentRequest = () => requests.get(id)?.seq === seq && context().every((v,i) => v === snapshot[i])
+    && grid.value.rows.some(row => row.id === id && row.code.trim() === code);
+  try {
+    const bom = await scope.run(async signal => {
+      await new Promise<void>(resolve => {
+        const timer = window.setTimeout(resolve,150);
+        signal.addEventListener("abort",()=>{ window.clearTimeout(timer); resolve(); },{once:true});
+      });
+      if (signal.aborted || !currentRequest()) return;
+      const ref = await fetchCurrentBom(code,signal,account);
+      if (signal.aborted || !currentRequest()) return;
       if (!ref.ok || !ref.data?.bomId) throw new Error(ref.ok ? "未找到当前 BOM" : ref.message);
-      const lines = await fetchTaskBomLines(String(ref.data.bomId),signal);
-      if (signal.aborted) return;
+      const lines = await fetchTaskBomLines(String(ref.data.bomId),signal,account);
+      if (signal.aborted || !currentRequest()) return;
       if (!lines.ok || !Array.isArray(lines.data?.nodes)) throw new Error(lines.message || "BOM 展开失败");
-      grid.value = resolveRow(grid.value,id,directBom(code,ref.data,lines.data.nodes));
-    } catch (error) {
-      if (!signal.aborted) grid.value = patchRow(grid.value,id,{pending:false,error:error instanceof Error ? error.message : "请重新选择物料"});
-    } finally {
-      if (!signal.aborted) requests.delete(id);
-    }
-  },150);
-  signal.addEventListener("abort",()=>window.clearTimeout(timer),{once:true});
+      return directBom(code,ref.data,lines.data.nodes);
+    });
+    if (!currentRequest()) return;
+    if (!bom) throw new Error("BOM 查询超时，请重新选择物料");
+    grid.value = resolveRow(grid.value,id,bom);
+  } catch (error) {
+    if (currentRequest()) grid.value = patchRow(grid.value,id,{pending:false,error:error instanceof Error ? error.message : "请重新选择物料"});
+  } finally {
+    if (requests.get(id)?.seq === seq) requests.delete(id);
+  }
 }
-onMounted(()=>grid.value.rows.forEach(p => { if (p.pending) expand(p.id,p.code.trim()); }));
-onBeforeUnmount(()=>requests.forEach(c => c.abort()));
+function cancelAll() {
+  for (const id of requests.keys()) cancel(id);
+  picker.value = undefined;
+}
+function resumePending() {
+  if (props.editable) for (const p of grid.value.rows) if (p.pending) expand(p.id,p.code.trim());
+}
+watch(context, (next,previous) => {
+  cancelAll();
+  if (next[3] && next.every((value,i)=>i === 3 || value === previous[i])) resumePending();
+}, {flush:"sync"});
+onMounted(resumePending);
+onBeforeUnmount(cancelAll);
 </script>
 
 <style scoped>

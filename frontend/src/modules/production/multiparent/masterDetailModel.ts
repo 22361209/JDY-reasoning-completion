@@ -8,6 +8,7 @@ export interface Component {
   lineNo?: number;
   issueStrategy?: string;
   warehouse?: string;
+  warehouseName?: string;
   netIssuedQty?: string;
   confirmedLossQty?: string;
   shortageQty?: string;
@@ -53,6 +54,8 @@ export interface Fields {
 }
 
 export interface Parent extends Fields {
+  departmentName?: string;
+  warehouseName?: string;
   parentLineId?: string;
   completedQty?: string;
   finalScrapQty?: string;

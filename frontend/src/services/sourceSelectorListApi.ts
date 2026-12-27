@@ -4,6 +4,7 @@ import { fetchListRows, type ListQuery } from "./listApi";
 export type SourceSelectorColumnFilters = Record<string, { operator: string; value: string }>;
 
 export interface SourceSelectorListQueryOptions {
+  signal?: AbortSignal;
   listKey: string;
   editingBillNo?: string;
   keyword?: string;
@@ -24,7 +25,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
       ...(options.fixedFilters ?? {})
     }
   };
-  const result = await fetchListRows(options.listKey, query, {parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
+  const result = await fetchListRows(options.listKey, query, {signal:options.signal,parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
   if (!result.ok) {
     return {
       ok: result.ok,
@@ -37,7 +38,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
   const total = result.data?.total ?? rows.length;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   for (let page = 2; page <= pageCount; page += 1) {
-    const next = await fetchListRows(options.listKey, { ...query, page }, {parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
+    const next = await fetchListRows(options.listKey, { ...query, page }, {signal:options.signal,parseResponse:parseTradeJson,editingBillNo:options.editingBillNo});
     if (!next.ok) {
       return {
         ok: false,

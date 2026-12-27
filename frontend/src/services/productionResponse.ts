@@ -2,15 +2,17 @@
 export async function productionResponse(response: Response, path: string) {
   const status = response.status;
   const failure = (message: string, versionConflict = false) => ({ok:false,status,message,versionConflict,data:undefined});
+  if (status === 409 && response.headers.get("X-Account-Conflict") === "true")
+    return { ...failure("账套已切换，请重新打开单据。"), accountConflict:true };
   if (status === 401) return failure("登录已失效，请重新登录。");
   if (status === 403) return failure("无权执行此操作。");
   if (status >= 500) return failure("服务暂时不可用，请稍后再试。");
   const invalid = failure("响应格式异常，请核对单据状态。");
   if (!/\bjson\b/i.test(response.headers.get("content-type") ?? "")) return invalid;
   try {
-    const data = /\/(?:material-issues|material-returns|product-ins|material-issue-preview|materialIssue|materialReturn|productIn)(?:\/|$)/.test(path)
+    const data = /\/(?:tasks|material-scraps|material-issues|material-returns|product-ins|material-issue-preview|materialIssue|materialReturn|productIn)(?:\/|\?|$)/.test(path)
       ? JSON.parse(await response.text(), (key, value, context?: {source?: string}) =>
-          typeof value === "number" && ["stockAvailable", "qty", "scrapQty", "replenishedQty", "remainingReplenishQty", "taskQty", "remainingQty", "approvedSupplementLimit"].includes(key)
+          typeof value === "number" && /^(?:qty|.*Qty|stockAvailable|stockOnHand|stockReserved|stockInTransit|approvedSupplementLimit|unitWithLoss|lossRate)$/.test(key)
             ? context?.source ?? String(value) : value)
       : await response.json() as Record<string, unknown>;
     if (!data || typeof data !== "object" || Array.isArray(data)) return invalid;

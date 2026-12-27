@@ -53,7 +53,7 @@ function handlers(source, names, state) {
 function windowState() {
   const calls = [];
   const state = {
-    productionResponse, productionAttempt, calls, scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
+    productionResponse, productionAttempt, calls,AbortSignal,useSessionStore:()=>({accountSetId:{value:"SCOPE"}}), scaled, unitQuantity, editSeq: 0, formGeneration: 0, writing: {value:false}, form: { id: "key", revision: "rev", code: "shared", lines: [] },
     props: { dirty: false }, message: {}, hasError: {}, validationAttempt: {value:0},
     fetch: async (url, options) => {
       calls.push([url, options.method, JSON.parse(options.body ?? "{}")]);

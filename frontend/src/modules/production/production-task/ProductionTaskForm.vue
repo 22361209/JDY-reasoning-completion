@@ -104,7 +104,7 @@
           <label><span>母件行数</span><input :value="form.parentGrid.rows.length" readonly /></label>
           <label v-if="selected.progress"><span>当前母件进度</span><input :value="selected.progress === 'COMPLETED' ? '已完结' : selected.progress === 'PARTIAL' ? '部分完工' : '进行中'" readonly /></label>
           <label data-field="remark" class="task-remark">
-            <span>单据备注</span>
+            <span>当前母件行备注</span>
             <textarea rows="1" v-model="selected.remark" :disabled="!canSave" maxlength="500"
               placeholder="填写当前母件行备注" @input="markDirty" />
           </label>
@@ -318,6 +318,7 @@ import {
 } from "../../../services/productionApi";
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { readScope } from "../../../services/readScope";
 import { useSessionStore } from "../../../stores/session";
 const versionConflict = ref(false);
 const pushing = ref(false);
@@ -387,7 +388,7 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
+onBeforeUnmount(() => { cancelReads(); active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
 
 const message = ref("");
 const validationAttempt = ref(0);
@@ -401,13 +402,23 @@ useEntryGrid({rows:()=>materialLines.value,editable:()=>false,dirty:()=>{}});
 const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
 const draftId = ref<string>(productionDraftId());
 const saving = ref(false);
+const detailRead = readScope();
+const planRead = readScope();
+const reading = ref(false);
+let detailSeq = 0;
+function cancelReads() {
+  ++detailSeq;
+  reading.value = false;
+  detailRead.cancel();
+  planRead.cancel();
+}
 const retryPreview = ref(false);
 const lifecycleReason = ref("");
 const voidUsername = ref("");
 const voidPassword = ref("");
 const expectedVersion = ref<string>();
 const form = reactive({
-  parentGrid: createGrid() as Grid | undefined,
+  parentGrid: createGrid() as Grid | null,
   billNo: "",
   planNo: "",
   planLineNo: undefined as number | undefined,
@@ -448,7 +459,10 @@ const materialColumns: TableCoreColumn[] = [
 
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
-const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT"
+const issueLines = computed(() => selected.value
+  ? selected.value.details.map(m => ({issueStrategy:m.issueStrategy,issueMethod:undefined}))
+  : materialLines.value);
+const isEditableTask = computed(() => canCreate.value && !saving.value && !reading.value && form.status === "DRAFT"
   && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN");
 const canEditTaskQty = computed(() => false);
 const canEditTaskSource = computed(() => false);
@@ -458,22 +472,22 @@ const canEditProductLineRemark = computed(() => (
 const sourceKindLabel = computed(() => taskHead.sourceKind === "SCRAP_REPLENISH" ? "终废关联补产单"
   : taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => isEditableTask.value && !retryPreview.value && Boolean(form.parentGrid || form.billNo));
-const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
-const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
-const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
-const canClose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
-const canUnclose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus === "CLOSED" && hasAction("audit"));
-const canFreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
-const canUnfreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.frozenStatus === "FROZEN" && hasAction("audit"));
+const canAudit = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
+const canReverse = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
+const canVoid = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
+const canClose = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
+const canUnclose = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus === "CLOSED" && hasAction("audit"));
+const canFreeze = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
+const canUnfreeze = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.frozenStatus === "FROZEN" && hasAction("audit"));
 const canPushDown = computed(() => (
-  !saving.value &&
+  !saving.value && !reading.value &&
   Boolean(form.billNo.trim()) &&
   !props.dirty &&
   form.status === "AUDITED" &&
   form.closeStatus === "OPEN" &&
   form.frozenStatus === "NORMAL" &&
-  materialLines.value.every(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod)) &&
-  materialLines.value.some(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod) === "ISSUE") &&
+  issueLines.value.every(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod)) &&
+  issueLines.value.some(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod) === "ISSUE") &&
   canRead.value && hasDocumentPermission(session.hasPermission, "materialIssue", "create")
 ));
 
@@ -486,14 +500,12 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
-watch(selected, row => {
-  if (row) materialLines.value = row.details.map(m => ({issueStrategy:m.issueStrategy}));
-});
 
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
   if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) return;
+  cancelReads();
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   selectedPlan.value="";
   retryPreview.value = false;
@@ -513,11 +525,13 @@ async function selectPlan() {
   expectedVersion.value=undefined;
   if (!planNo) return;
   const epoch=accessEpoch;
-  const result=await fetchProductionPlanDetail(planNo);
+  const result=await planRead.run(signal => fetchProductionPlanDetail(planNo,signal));
+  if (!result) return;
   if (!accessStillCurrent(epoch) || planNo!==form.planNo.trim()) return;
   const rows=(result.data?.lines ?? []) as Record<string,unknown>[];
   const line=rows.find(row => Number(row.lineNo)===Number(form.planLineNo || 1));
   if (!result.ok || !line || result.data?.version==null) { applyError(result.message || "请选择有效计划行"); return; }
+  form.parentGrid = null;
   selectedPlan.value=planNo;
   expectedVersion.value=String(result.data.version);
   form.bomCode=String(line.bomCode ?? "");
@@ -525,7 +539,7 @@ async function selectPlan() {
 }
 
 function startNew() {
-  if (canCreate.value && !saving.value && !form.billNo) form.parentGrid = createGrid();
+  if (canCreate.value && !saving.value && !reading.value && !form.billNo) form.parentGrid = createGrid();
 }
 
 async function save() {
@@ -560,7 +574,7 @@ async function save() {
     });
     if (!accessStillCurrent(requestEpoch, "create")) return;
     versionConflict.value = Boolean(result.versionConflict);
-  if (!result.ok) {
+    if (!result.ok) {
       applyError(result.message);
       return;
     }
@@ -568,9 +582,8 @@ async function save() {
     draftId.value=String(saved?.id ?? draftId.value);
     form.billNo=String(saved?.billNo ?? form.billNo);
     applyLifecycleResult(saved);
-    retryPreview.value = false;
-    if (!await loadPreview(form.billNo)) return;
-    if (!accessStillCurrent(requestEpoch)) return;
+    if (result.data?.document) applyPreview(result.data as MaterialIssuePreview);
+    retryPreview.value = !result.data?.document;
     hasError.value = false;
     message.value = `生产任务草稿已保存：${form.billNo}`;
     emit("clearDirty");
@@ -581,6 +594,7 @@ async function save() {
   } finally {
     saving.value = false;
   }
+  if (accessStillCurrent(requestEpoch)) await loadPreview(form.billNo);
 }
 
 async function audit() {
@@ -617,40 +631,36 @@ async function reverse() {
 }
 
 async function retrySavedPreview() {
-  if (saving.value || !retryPreview.value) return;
-  saving.value = true;
-  try {
-    if (!await loadPreview(form.billNo)) return;
-    retryPreview.value = false;
-    hasError.value = false;
-    message.value = `已打开生产任务单 ${form.billNo}`;
-    emit("clearDirty");
-  } finally {
-    saving.value = false;
-  }
+  if (saving.value || reading.value || !retryPreview.value) return;
+  if (!await loadPreview(form.billNo)) return;
+  hasError.value = false;
+  message.value = `已打开生产任务单 ${form.billNo}`;
 }
 
-async function loadPreview(billNo: string) {
-  if (!canRead.value) return;
+async function loadPreview(billNo: string, saved = true) {
+  if (!canRead.value || !billNo) return false;
   const requestEpoch = accessEpoch;
-  if (!billNo) {
-    clearPreview();
-    return;
+  const seq = ++detailSeq;
+  reading.value = true;
+  try {
+    const result = await detailRead.run(signal => fetchProductionTaskDetail(billNo,signal));
+    if (seq !== detailSeq || !accessStillCurrent(requestEpoch)) return false;
+    if (!result?.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
+      const reason = result?.message || "详情查询超时，请重试。";
+      if (saved) retryPreview.value = true;
+      applyError(saved ? `单据已保存（单号 ${billNo}），但加载完整详情失败。${reason}` : reason);
+      return false;
+    }
+    applyPreview(result.data as MaterialIssuePreview);
+    retryPreview.value = false;
+    return true;
+  } finally {
+    if (seq === detailSeq) reading.value = false;
   }
-  const result = await fetchProductionTaskDetail(billNo);
-  if (!accessStillCurrent(requestEpoch)) return;
-  if (!result.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
-    // Keep a first-save receipt intact when no task detail was ever loaded.
-    if (productInfo.taskQty) clearPreview();
-    retryPreview.value = true;
-    applyError(`单据已保存（单号 ${billNo}），但加载完整详情失败。${result.message}`);
-    return;
-  }
-  applyPreview(result.data as MaterialIssuePreview | undefined);
-  return true;
 }
 
 function applyPreview(preview: MaterialIssuePreview | undefined) {
+  const previous = form.billNo && form.billNo === preview?.document?.billNo ? form.parentGrid : null;
   resetProductionDraft("productionTask");
   clearPreview();
   Object.assign(taskHead, {
@@ -667,10 +677,9 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
   form.warehouseCode = String(productInfo.warehouseCode ?? form.warehouseCode);
   form.qty = String(productInfo.taskQty ?? form.qty);
   const parents = preview?.parentLines;
-  const previous = form.parentGrid;
   const index = previous?.rows.findIndex(row => row.id === previous.selectedId) ?? -1;
   form.parentGrid = parents?.length && (parents.length > 1 || parents[0].managed && taskHead.sourceKind === "MANUAL")
-    ? frozenGrid(parents,parents[index]?.parentLineId) : undefined;
+    ? frozenGrid(parents,previous?.rows[index]?.parentLineId) : null;
   const previewLines = preview?.lines ?? [];
   materialLines.value = previewLines.map((line) => ({ ...line }));
 }
@@ -678,20 +687,9 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
 async function loadByBillNo(billNo: string) {
   if (!canRead.value) return false;
   retryPreview.value = false;
-  const requestEpoch = ++accessEpoch;
+  ++accessEpoch;
   cancelLifecycleAction();
-  if (!billNo) {
-    return false;
-  }
-  const result = await fetchProductionTaskDetail(billNo);
-  if (!accessStillCurrent(requestEpoch)) return false;
-  versionConflict.value = Boolean(result.versionConflict);
-  if (!result.ok) {
-    clearPreview();
-    applyError(result.message || "生产任务单详情加载失败。");
-    return false;
-  }
-  applyPreview(result.data as MaterialIssuePreview | undefined);
+  if (!await loadPreview(billNo,false)) return false;
   hasError.value = false;
   message.value = `已打开生产任务单 ${billNo}`;
   versionConflict.value = false;
@@ -767,7 +765,7 @@ async function confirmLifecycleAction() {
       : await lifecycleProductionTask(form.billNo, action, reason, expectedVersion.value);
     if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
     versionConflict.value = Boolean(result.versionConflict);
-    if (!result.ok) {
+      if (!result.ok) {
       applyError(result.message);
       return;
     }
@@ -944,7 +942,7 @@ function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
   return { "data-testid": `production-task-material-row-${index + 1}` };
 }
 
-rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, saving);
+rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, computed(() => saving.value || pushing.value));
 defineExpose({ startNew, loadByBillNo, selectParent });
 </script>
 

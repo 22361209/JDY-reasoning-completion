@@ -48,7 +48,7 @@
     @delete-document="document.requestAction('delete')"
     @override-lock="emit('overrideLock')"
   >
-    <section :inert="document.retrying.value" :aria-busy="document.retrying.value" class="form-layout material-scrap-form" data-testid="material-scrap-form">
+    <section :aria-busy="document.retrying.value" class="form-layout material-scrap-form" data-testid="material-scrap-form">
       <div class="material-scrap-head-card">
         <button v-if="document.canRetryDetail.value" type="button" @click="document.retryDetail()">重试加载详情</button>
         <div class="form-head-fields material-scrap-head-grid">
@@ -143,8 +143,8 @@
     @reset-columns="resetSourceColumns"
   />
 
-  <div v-if="document.pendingAction.value" class="modal-mask" data-testid="material-scrap-action-dialog">
-    <div class="dialog risky-action-dialog">
+  <dialog v-if="document.pendingAction.value" ref="actionDialog" class="dialog risky-action-dialog"
+    data-testid="material-scrap-action-dialog" :aria-label="document.pendingActionTitle.value" @cancel.prevent>
       <h3>{{ document.pendingActionTitle.value }}</h3>
       <p>{{ document.pendingActionSummary.value }}</p>
       <template v-if="document.pendingAction.value === 'void'">
@@ -166,17 +166,18 @@
         <button type="button" :disabled="document.mutationInFlight.value" @click="document.cancelAction">取消</button>
         <button class="danger-action" type="button" :disabled="!document.canConfirmPendingAction.value" data-testid="material-scrap-action-confirm" @click="document.confirmAction">确认执行</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
+import { modalLayer } from "../../workspace/overlayStack";
+import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { stockInStatusLabel } from "../../../components/list/displayLabels";
 import BillDate from "../../../components/BillDate.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { provide, ref } from "vue";
+import { provide, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import MaterialScrapEntryTable from "../../../components/MaterialScrapEntryTable.vue";
@@ -283,7 +284,7 @@ async function confirmSourceSelector() {
   if (!requestEpoch) return;
   const requestAccountSetKey = props.accountSetKey;
   try {
-    const result = await fetchMaterialScrapPreview(billNo);
+    const result = await sourceSelector.previewRead.run(signal => fetchMaterialScrapPreview(billNo,signal));
     const selectedBillNo = String(sourceSelector.selectedRowList.value[0]?.billNo ?? "");
     if (
       !current() || !document.operationStillCurrent(requestEpoch)
@@ -293,8 +294,8 @@ async function confirmSourceSelector() {
     ) {
       return;
     }
-    if (!result.ok || !result.data) {
-      sourceSelector.setMessage(result.message || "材料报废预览加载失败。 ");
+    if (!result?.ok || !result.data) {
+      sourceSelector.setMessage(result?.message || "材料报废预览加载失败。 ");
       return;
     }
     const preview = result.data as MaterialScrapDetail;
@@ -307,6 +308,20 @@ async function confirmSourceSelector() {
     document.finishPreviewOperation(requestEpoch);
   }
 }
+
+const actionDialog = ref<HTMLDialogElement>();
+let releaseAction: (()=>void) | undefined;
+watch(actionDialog, el => {
+  releaseAction?.();
+  releaseAction = undefined;
+  if (!el) return;
+  const release = modalLayer(el,() => {
+    if (!document.mutationInFlight.value) document.cancelAction();
+  });
+  releaseAction = () => { el.close(); release(); };
+  el.showModal();
+}, {flush:"post"});
+onBeforeUnmount(() => releaseAction?.());
 
 function resetSourceColumns() {
   sourceSelectorColumns.value = sourceSelectorColumns.value.map((column) => ({ ...column, visible: true }));
@@ -323,11 +338,8 @@ function formatSourceCell(row: unknown, key: string) {
 }
 
 function formatQuantity(value: unknown) {
-  const parsed = Number(value ?? 0);
-  if (!Number.isFinite(parsed)) return String(value ?? "");
-  return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  return formatNumber(String(value ?? "0"),"quantity",false);
 }
-
 
 function loadByBillNo(billNo: string) {
   return document.loadByBillNo(billNo);
@@ -357,6 +369,7 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
 </script>
 
 <style scoped>
+.risky-action-dialog::backdrop { background:#0c223c59; }
 .material-scrap-form {
   min-width: 0;
   overflow: hidden;

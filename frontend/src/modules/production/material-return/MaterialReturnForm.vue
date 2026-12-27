@@ -154,15 +154,9 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
-  <div
-    v-if="availabilityBasisOpen"
-    class="modal-mask"
-    data-testid="material-return-availability-basis-dialog"
-    @click.self="closeAvailabilityBasis"
-    @keydown.esc="closeAvailabilityBasis"
-    @keydown.tab.prevent="basisCloseButton?.focus()"
-  >
-    <section class="dialog material-return-basis-dialog" role="dialog" aria-modal="true" aria-labelledby="material-return-basis-title">
+  <dialog v-if="availabilityBasisOpen" ref="basisDialog" class="dialog material-return-basis-dialog"
+    data-testid="material-return-availability-basis-dialog" aria-labelledby="material-return-basis-title"
+    @cancel.prevent>
       <h3 id="material-return-basis-title">可退依据</h3>
       <p>最低保留按任务冻结用料和已审核完工量确定。以下是最近一次查询的数量，保存和审核时会重新核对。</p>
       <p class="material-return-basis-note" data-testid="material-return-quantity-warning">
@@ -204,8 +198,7 @@
       <div class="dialog-actions">
         <button ref="basisCloseButton" class="uc-btn" type="button" data-testid="material-return-close-availability-basis" @click="closeAvailabilityBasis">关闭</button>
       </div>
-    </section>
-  </div>
+  </dialog>
   <p v-if="document.canRead.value && document.form.status === 'AUDITED' && document.snapshotInfo.value">{{ document.snapshotInfo.value }}</p>
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.form.billNo)"
     type="materialReturn" :bill-no="document.form.billNo" :version="document.form.version" @reload="loadByBillNo(document.form.billNo)" />
@@ -213,9 +206,11 @@
 </template>
 
 <script setup lang="ts">
+import { modalLayer } from "../../workspace/overlayStack";
+import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch, onBeforeUnmount } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -253,6 +248,8 @@ const document = useMaterialReturnDocument({
 });
 
 const availabilityBasisOpen = ref(false);
+const basisDialog = ref<HTMLDialogElement>();
+let releaseBasis: (()=>void) | undefined;
 const basisCloseButton = ref<HTMLButtonElement | null>(null);
 let basisTrigger: HTMLButtonElement | null = null;
 type QuantityField = { key: keyof MaterialReturnQuantityFacts; label: string };
@@ -374,10 +371,10 @@ async function confirmSourceSelector() {
   if (rows.some(row => !/[1-9]/.test(String(row.remainingQty)))) {
     sourceSelector.setMessage("来源行已无可退数量，请重新查询。"); return;
   }
-  const preview = await fetchMaterialReturnPreview(source.billNo);
+  const preview = await sourceSelector.previewRead.run(signal => fetchMaterialReturnPreview(source.billNo!,signal));
   if (!current() || !document.canEdit.value || props.locked) return;
-  if (!preview.ok) {
-    sourceSelector.setMessage(preview.message);
+  if (!preview?.ok) {
+    sourceSelector.setMessage(preview?.message || "退料预览超时，请重试");
     return;
   }
   const parentLineId = String(preview.data?.parentLineId || source.parentLineId || "") || undefined;
@@ -396,7 +393,7 @@ async function confirmSourceSelector() {
     warehouseCode: row.warehouseCode || "", qty: String(row.remainingQty),
     taskQty: row.taskQty, completedQty: row.completedQty, taskNetIssuedQty: row.taskNetIssuedQty,
     minimumRetainedQty: row.minimumRetainedQty, sourceRemainingQty: row.sourceRemainingQty,
-    taskReturnableQty: row.taskReturnableQty, remainingQty: Number(row.remainingQty),
+    taskReturnableQty: row.taskReturnableQty, remainingQty: String(row.remainingQty),
     returnedQty: row.returnedQty, issueQty: row.issueQty, unitPrice: 0, lineRemark: ""
   }));
   document.message.value = `已选择领料单 ${source.billNo}，请填写本次退料数量`;
@@ -420,15 +417,8 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
 }
 
 function formatQty(value: number | string | null | undefined) {
-  const parsed = optionalNumber(value);
-  if (parsed === undefined) return "无法计算";
-  return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
-}
-
-function optionalNumber(value: unknown) {
-  if (value === undefined || value === null || String(value).trim() === "") return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
+  if (value == null || !String(value).trim()) return "无法计算";
+  return formatNumber(String(value ?? "0"),"quantity",false);
 }
 
 function quantityFact(line: MaterialReturnQuantityFacts, key: keyof MaterialReturnQuantityFacts) {
@@ -462,10 +452,20 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
   return document.applyDetail(detail, message, sourceLineNo);
 }
 
+watch(basisDialog, el => {
+  releaseBasis?.();
+  releaseBasis = undefined;
+  if (!el) return;
+  const release = modalLayer(el,closeAvailabilityBasis);
+  releaseBasis = () => { el.close(); release(); };
+  el.showModal();
+}, {flush:"post"});
+onBeforeUnmount(() => releaseBasis?.());
 defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
 
 <style scoped>
+.material-return-basis-dialog::backdrop { background:#0c223c59; }
 .material-return-source-actions {
   display: flex;
   flex-wrap: wrap;
@@ -475,7 +475,7 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 }
 
 .material-return-source-actions > span {
-  color: #64748b;
+  color: #475569;
   font-size: 12px;
 }
 
@@ -559,7 +559,7 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 }
 
 .material-return-basis-facts dt {
-  color: #64748b;
+  color: #475569;
   font-size: 12px;
 }
 
