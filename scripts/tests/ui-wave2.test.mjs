@@ -340,7 +340,8 @@ test("only the phone drawer uses modal controls and pending list reads cancel on
   assert.match(bell, /overlay.value && drawer.value\?"drawer"/);
   assert.match(bell, /overlay && close\(\)/);
   assert.match(bell, /cleanup\(\(\)=>controller.abort\(\)\)/);
-  assert.match(bell, /readWithin\(signal=>sectionPage<Task>/);
+  assert.match(bell, /readWithin\(signal=>c.read<Task\[\]>\(path,signal\),controller.signal\)/);
+  assert.match(bell, /sectionPage<Task>\(key,list.page,status.value,read\)/);
   assert.match(read("app/App.vue"), /collab.drawer.value && railWidth.value === 0/);
 });
 
@@ -1007,6 +1008,273 @@ test("master dialog releases a hung read at 15 seconds and accepts a fresh query
   assert.equal(s.rows.value[0].code, "retry");
   assert.equal(s.message.value, "");
   assert.equal(s.loading.value, false);
+});
+
+// Mount the real setup and request adapter with a no-DOM renderer. Let cancelled
+// fetches resolve late to exercise both the wire signal and the stale-result guard.
+function mountBell(t, list = () => []) {
+  const { scope, pointer, values } = railFixture(t);
+  const vue = require("vue");
+  const { ref, createRenderer } = vue;
+  const pending = [], jumps = [], failures = [];
+  const activeTabId = ref("home");
+  const co = read("modules/collaboration/collaboration.ts");
+  const transport = co.slice(co.indexOf("  async function request<"), co.indexOf("  function refresh()"));
+  const api = runInNewContext(stripTypeScriptTypes(transport + "\n;({request,read})"), {
+    controller: new AbortController(), account: "parts", AbortSignal, DOMException,
+    fetch(url, { method, signal }) {
+      if (url.includes("/tasks?")) return Promise.resolve(list(new URL(url,"http://127.0.0.1").searchParams,signal)).then(rows => Response.json(rows));
+      return new Promise(resolve => pending.push({ url, method, signal, finish: data => resolve(Response.json(data)) }));
+    }
+  });
+  const c = {
+    ...api, drawer: ref(false), compose: ref(false), candidates: ref([]), link: ref(), message: ref(""),
+    revision: ref(0), scope: ref(0), refresh() {}, fail(error) { failures.push(error.message); }
+  };
+  const source = read("modules/collaboration/Bell.vue");
+  const setup = source.slice(source.indexOf("const {count,drawer"), source.indexOf("</script>"));
+  const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {}, parentNode() {}, nextSibling() {} });
+  let state;
+  const app = renderer.createApp({
+    setup() {
+      state = runInNewContext(stripTypeScriptTypes(setup +
+        "\n;({jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
+        ...vue, c, activeTabId, useCollaborationRail, props: {user:"buyer",account:"parts"},
+        ...load("services/readWithin.ts"), sectionPage, taskSections, AbortController, URLSearchParams, setTimeout, clearTimeout,
+        purchaseRequestId: () => "test", qualityTarget: task => task.summaryCode === "QUALITY_FAILED",
+        emit(event, ...args) { if (event === "jump") jumps.push(args); }
+      });
+      return () => null;
+    }
+  });
+  app.mount({});
+  let mounted = true;
+  const unmount = () => { if (mounted) { mounted = false; app.unmount(); } };
+  scope.run(() => vue.onScopeDispose(unmount));
+  return { ...state, ...c, pending, jumps, failures, activeTabId, unmount, pointer, values };
+}
+
+test("all three rail sections show their page counts above independent scroll areas without tabs", async t => {
+  const bell = read("modules/collaboration/Bell.vue");
+  assert.match(bell, /<section v-for="\(list,section\) in panels"/);
+  assert.match(bell, /<h3>\{\{taskSections\[section\]\}\}.*本页条数.*list.rows.length/);
+  assert.match(bell, /\.co-sections\{[^}]*grid-template-rows:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(bell, /\.co-list\{[^}]*min-height:0;overflow:auto;overscroll-behavior:contain/);
+  assert.match(bell, /暂无关注动态/);
+  assert.doesNotMatch(bell, /:aria-pressed="box|v-if="box===/);
+  const calls = [];
+  const s = mountBell(t, q => {
+    calls.push(q.get("box"));
+    return {inbox:[{id:1,issuerDisplayName:"王",intent:"HANDLE"},{id:2,intent:"READY"}],
+      sent:[{id:3}], notices:[{id:4,intent:"ACK"}]}[q.get("box")];
+  });
+  await settleReads();
+  assert.deepEqual(calls.sort(), ["inbox","notices","sent"]);
+  assert.deepEqual(Object.keys(s.panels), ["inbox","sent","notices"]);
+  assert.deepEqual(Object.values(s.panels).map(list=>Array.from(list.rows,t=>t.id)), [[1],[3],[2,4]]);
+});
+
+test("rail page changes stay local, status resets all, and closing aborts every pending source", async t => {
+  const pending = [];
+  const s = mountBell(t, (q,signal) => {
+    if (q.get("status") === "DONE") return new Promise(resolve => pending.push({signal,resolve}));
+    return [{id:q.get("box")+q.get("page"),issuerDisplayName:"王",intent:"HANDLE"}];
+  });
+  await settleReads();
+  s.turn("sent",1);
+  await settleReads();
+  const lists = Object.values(s.panels);
+  assert.deepEqual(lists.map(list=>list.page), [1,2,1]);
+  assert.deepEqual(lists.map(list=>list.rows[0].id), ["inbox1","sent2","notices1"]);
+  s.status.value = "DONE";
+  await settleReads();
+  assert.deepEqual(lists.map(list=>list.page), [1,1,1]);
+  assert.equal(pending.length,3);
+  s.close();
+  await settleReads();
+  for(const {signal,resolve} of pending){
+    assert.equal(signal.aborted,true);
+    resolve([{id:"stale"}]);
+  }
+  await settleReads();
+  assert.deepEqual(lists.map(list=>list.rows.length), [0,0,0]);
+  assert.deepEqual(s.failures, []);
+});
+
+const planDetail = { id:"task", docType:"productionPlan", docId:"plan", docNo:"PL-01", planLineId:"line" };
+
+test("a hung jump cannot lock closing or composing, while task writes still serialize", async t => {
+  const s = mountBell(t);
+  const first = s.jump(planDetail);
+  assert.equal(s.pending[0].method, "GET");
+  assert.equal(s.busy.value, false);
+  s.close();
+  assert.equal(s.drawer.value, false);
+  assert.equal(s.pending[0].signal.aborted, true);
+  s.drawer.value = true;
+  const second = s.jump(planDetail);
+  s.compose.value = true;
+  assert.equal(s.pending[1].signal.aborted, true);
+  s.close();
+  s.change(planDetail,"read");
+  s.change(planDetail,"read");
+  assert.equal(s.pending.length, 3);
+  assert.equal(s.pending[2].method, "POST");
+  assert.equal(s.busy.value, true);
+  s.pending[2].finish({});
+  await Promise.all([first,second]);
+  await settleReads();
+  assert.equal(s.busy.value, false);
+  assert.deepEqual(s.failures, []);
+});
+
+test("changing sections aborts a plan-line lookup and suppresses a late jump after returning", async t => {
+  const s = mountBell(t);
+  const job = s.jump(planDetail);
+  s.pending[0].finish(planDetail);
+  await settleReads();
+  assert.match(s.pending[1].url, /plan-lines\?planId=plan/);
+  s.box.value = "sent";
+  s.box.value = "inbox";
+  assert.equal(s.pending[1].signal.aborted, true);
+  s.pending[1].finish([{planLineId:"line",lineNo:2}]);
+  await job;
+  assert.deepEqual(s.jumps, []);
+  assert.deepEqual(s.failures, []);
+});
+
+test("detail and plan line share a 15 second deadline, then a new jump succeeds", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const s = mountBell(t);
+  await settleReads(); // Allow the initial list response to finish before advancing the clock.
+  const detail = s.jump(planDetail);
+  t.mock.timers.tick(15000);
+  await detail;
+  assert.equal(s.pending[0].signal.aborted, true);
+  const plan = s.jump(planDetail);
+  t.mock.timers.tick(9000);
+  s.pending[1].finish(planDetail);
+  await settleReads();
+  t.mock.timers.tick(5999);
+  assert.equal(s.pending[2].signal.aborted, false);
+  t.mock.timers.tick(1);
+  await plan;
+  assert.equal(s.pending[2].signal.aborted, true);
+  assert.equal(s.failures.length, 2);
+  for (const failure of s.failures) assert.match(failure, /超时/);
+  const retry = s.jump(planDetail);
+  s.pending[3].finish(planDetail);
+  await settleReads();
+  s.pending[4].finish([{planLineId:"line",lineNo:5}]);
+  await retry;
+  assert.deepEqual(s.jumps, [[planDetail,5]]);
+  assert.equal(s.drawer.value, true);
+});
+
+test("superseding jumps, changing work tabs and unmounting abort their own detail GET", async t => {
+  const s = mountBell(t);
+  const first = s.jump(planDetail), second = s.jump({id:"next"});
+  assert.equal(s.pending[0].signal.aborted, true);
+  await first;
+  assert.equal(s.pending[1].signal.aborted, false);
+  s.activeTabId.value = "order";
+  assert.equal(s.pending[1].signal.aborted, true);
+  const last = s.jump(planDetail);
+  s.unmount();
+  assert.equal(s.pending[2].signal.aborted, true);
+  for (const req of s.pending) req.finish({summaryCode:"QUALITY_FAILED"});
+  await Promise.all([second,last]);
+  await settleReads();
+  assert.deepEqual(s.jumps, []);
+  assert.deepEqual(s.failures, []);
+});
+
+test("recipient search aborts in-flight GETs on query change, close and unmount", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const s = mountBell(t);
+  s.compose.value = true;
+  s.search.value = "old";
+  t.mock.timers.tick(200);
+  assert.match(s.pending[0].url, /recipients\?q=old/);
+  assert.equal(s.pending[0].method, "GET");
+  s.search.value = "new";
+  assert.equal(s.pending[0].signal.aborted, true);
+  t.mock.timers.tick(200);
+  s.pending[1].finish([{displayName:"new",roleId:"r",roleName:"业务员"}]);
+  s.pending[0].finish([{displayName:"old"}]);
+  await settleReads();
+  assert.equal(s.people.value[0].displayName, "new");
+  s.role.value = "r";
+  t.mock.timers.tick(200);
+  s.close();
+  assert.equal(s.pending[2].signal.aborted, true);
+  s.compose.value = true;
+  t.mock.timers.tick(200);
+  s.unmount();
+  assert.equal(s.pending[3].signal.aborted, true);
+  await settleReads();
+  assert.deepEqual(s.failures, []);
+});
+
+test("recipient debounce is cancellable and a timed-out GET leaves the form usable", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const s = mountBell(t);
+  s.compose.value = true;
+  t.mock.timers.tick(199);
+  s.close();
+  t.mock.timers.tick(200);
+  assert.equal(s.pending.length, 0);
+  s.compose.value = true;
+  t.mock.timers.tick(200);
+  t.mock.timers.tick(14999);
+  assert.equal(s.pending[0].signal.aborted, false);
+  t.mock.timers.tick(1);
+  await settleReads();
+  assert.equal(s.pending[0].signal.aborted, true);
+  assert.match(s.failures[0], /超时/);
+  assert.equal(s.busy.value, false);
+  s.close();
+  assert.equal(s.compose.value, false);
+});
+
+test("blur rolls back the drag and releases capture even when release throws, then allows retry", t => {
+  const s = mountBell(t);
+  const releases = [];
+  const currentTarget = { setPointerCapture() {}, releasePointerCapture(id) {
+    releases.push(id);
+    if (id === 7) throw Error("pointer no longer active");
+  }};
+  s.start({button:0,pointerId:7,clientX:900,currentTarget});
+  s.move({pointerId:7,clientX:800});
+  assert.equal(s.width.value, 340);
+  window.dispatchEvent(new Event("blur"));
+  assert.equal(s.drag.value, undefined);
+  s.finish({pointerId:7});
+  assert.equal(s.width.value, 240);
+  assert.equal(s.values.size, 0);
+  s.start({button:0,pointerId:8,clientX:900,currentTarget});
+  s.move({pointerId:8,clientX:810});
+  s.finish({pointerId:8});
+  s.cancelPointer({pointerId:8});
+  assert.deepEqual(releases, [7,8]);
+  assert.equal(railPreferences("buyer","parts").read().width, 330);
+});
+
+test("Bell unmount releases the captured pointer and detaches blur, resize and pointer media listeners", t => {
+  const s = mountBell(t);
+  const { getEventListeners } = require("node:events");
+  const events = [[window,"blur"],[window,"resize"],[s.pointer,"change"]];
+  const counts = () => events.map(([target,event]) => getEventListeners(target,event).length);
+  assert.deepEqual(counts(), [1,1,1]);
+  let released;
+  s.start({button:0,pointerId:9,clientX:900,currentTarget:{
+    setPointerCapture(){}, releasePointerCapture(id){released=id;}
+  }});
+  s.unmount();
+  assert.equal(released,9);
+  assert.equal(s.drag.value,undefined);
+  assert.deepEqual(counts(), [0,0,0]);
+  assert.equal(s.values.size,0);
 });
 
 const twoColumns = [{ key: "name", width: 140 }, { key: "note", width: 160 }];

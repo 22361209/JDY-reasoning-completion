@@ -2,32 +2,38 @@
 import { readWithin } from "../../services/readWithin";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import BillDate from "../../components/BillDate.vue";
-import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
+import {inject,reactive,ref,watch,computed,onBeforeUnmount} from "vue";
 import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboration";
 import {sectionPage,taskSections,type TaskSection} from "./taskSections";
+import {useTabStore} from "../../stores/tabs";
 import {purchaseRequestId} from "../../services/documentApi";
 import {modalLayer} from "../workspace/overlayStack";
 import { railSize, useCollaborationRail } from "./useCollaborationRail";
 const props=defineProps<{user:string;account:string}>();
 const emit=defineEmits<{jump:[task:Task,line?:number];railWidth:[width:number]}>();
 const c=inject(collaborationKey)!;
+const {activeTabId}=useTabStore();
 const {count,drawer,compose,link,message,candidates,pending}=c;
-const {desktop,overlay,showBell,occupiedWidth,width,drag,toggle,resize,start,move,finish}=useCollaborationRail(props.user,props.account,drawer);
+const {desktop,overlay,showBell,occupiedWidth,width,drag,toggle,resize,start,move,finish,cancelPointer}=useCollaborationRail(props.user,props.account,drawer);
 watch(occupiedWidth,value=>emit("railWidth",value),{immediate:true});
 type Person={userId:string;displayName:string;departmentId:string|null;departmentName:string|null;roleId:string;roleName:string};
-const more=ref(false), loadingList=ref(false);
-const box=ref<TaskSection>("inbox"), status=ref("OPEN"),page=ref(1), tasks=ref<Task[]>([]);
+function panel(){
+  return {page:1,rows:[] as Task[],more:false,loading:false,failed:false};
+}
+const panels=reactive({inbox:panel(),sent:panel(),notices:panel()});
+const sections=Object.keys(taskSections) as TaskSection[];
+// The last interacted section scopes an outstanding jump. All three stay visible.
+const box=ref<TaskSection>("inbox"), status=ref("OPEN");
+const page=computed(()=>panels[box.value].page);
 const selected=ref<string[]>([]),people=ref<Person[]>([]),search=ref(""),dept=ref(""),role=ref(""),p=ref(1);
 const departments=ref(new Map<string,string>()),groups=ref(new Map<string,string>());
 const busy=ref(false),remark=ref(""),due=ref(""),intent=ref("HANDLE");
 let key="", alive=true;
-let jumpRequest:AbortController|undefined;
-function cancelJump(){
-  jumpRequest?.abort();
-  jumpRequest=undefined;
-}
-watch([drawer,compose,box,status,page,c.scope,()=>props.account],cancelJump,{flush:"sync"});
-onBeforeUnmount(()=>{alive=false;cancelJump();});
+onBeforeUnmount(()=>{
+  alive=false;
+  cancelJump();
+  stopRecipients();
+});
 function close(){
   if(busy.value)return;
   cancelJump();
@@ -46,22 +52,46 @@ function reply(name:string) {
   search.value=name;
 }
 watch(drawer,open=>{if(open)c.refresh();});
-watch([box,status],()=>{page.value=1;});
-let listSequence=0;
-watch([drawer,box,status,page,c.revision],async(_,__,cleanup)=>{
+watch([status,c.scope,()=>props.account],()=>{
+  for(const key of sections)Object.assign(panels[key],panel());
+},{flush:"sync"});
+watch([drawer,status,c.revision,c.scope,()=>props.account,...sections.map(key=>()=>panels[key].page)],(_,__,cleanup)=>{
   if(!drawer.value || !props.account)return;
-  const seq=++listSequence, scope=c.scope.value, controller=new AbortController();
+  const controller=new AbortController();
   cleanup(()=>controller.abort());
-  const current=()=>seq===listSequence && scope===c.scope.value && !controller.signal.aborted;
-  loadingList.value=true;
-  try{
-    const result=await readWithin(signal=>sectionPage<Task>(box.value,page.value,status.value,
-      query=>c.request<Task[]>("collaboration/tasks?"+query,undefined,"GET",signal)),controller.signal);
-    if(current()){tasks.value=result.rows;more.value=result.more;}
-  }catch(e){if(current()){tasks.value=[];more.value=false;c.fail(e);}}
-  finally{if(current())loadingList.value=false;}
+  // Inbox tasks and system alerts share one source page within this refresh only.
+  const reads=new Map<string,Promise<Task[]>>();
+  function read(query:URLSearchParams){
+    const path="collaboration/tasks?"+query;
+    let result=reads.get(path);
+    if(!result){
+      result=readWithin(signal=>c.read<Task[]>(path,signal),controller.signal);
+      reads.set(path,result);
+    }
+    return result;
+  }
+  for(const key of sections){
+    const list=panels[key];
+    list.loading=true;
+    list.failed=false;
+    sectionPage<Task>(key,list.page,status.value,read).then(result=>{
+      if(!controller.signal.aborted)Object.assign(list,result);
+    }).catch(e=>{
+      if(controller.signal.aborted)return;
+      list.failed=true;
+      list.rows=[];
+      list.more=false;
+      c.fail(e);
+    }).finally(()=>{if(!controller.signal.aborted)list.loading=false;});
+  }
 },{immediate:true});
-watch([box,status,page],()=>{tasks.value=[];more.value=false;},{flush:"sync"});
+function turn(section:TaskSection,delta:number){
+  box.value=section;
+  const list=panels[section];
+  list.page+=delta;
+  list.rows=[];
+  list.more=false;
+}
 watch(compose,open=>{
   people.value=[];selected.value=[];dept.value=role.value=search.value=remark.value=due.value="";
   departments.value.clear();groups.value.clear();p.value=1;
@@ -69,35 +99,39 @@ watch(compose,open=>{
 },{flush:"sync"});
 watch(intent,()=>{selected.value=[];dept.value=role.value="";departments.value.clear();groups.value.clear();});
 watch([dept,role,search,intent],()=>{p.value=1;});
-watch([compose,dept,role,search,intent,p],(_,__,cleanup)=>{
+let recipientSequence=0;
+const stopRecipients=watch([compose,dept,role,search,intent,p,link,c.scope,activeTabId],(_,__,cleanup)=>{
   people.value=[];
   if(!compose.value)return;
-  const request=new AbortController();
+  const seq=++recipientSequence, controller=new AbortController();
+  const scope=c.scope.value, tab=activeTabId.value;
+  const current=()=>alive && compose.value && seq===recipientSequence && !controller.signal.aborted
+    && scope===c.scope.value && tab===activeTabId.value;
   const timer=setTimeout(async()=>{
     const q=new URLSearchParams({q:search.value,page:String(p.value),size:"30",intent:intent.value});
     if(link.value)q.set("docType",link.value.docType);
     if(dept.value)q.set("departmentId",dept.value);
     if(role.value)q.set("roleId",role.value);
     try{
-      const rows=await readWithin(signal=>c.request<Person[]>("collaboration/recipients?"+q,undefined,"GET",signal),request.signal);
-      if(request.signal.aborted)return;
+      const rows=await readWithin(signal=>c.read<Person[]>("collaboration/recipients?"+q,signal),controller.signal);
+      if(!current())return;
       people.value=rows;
       for(const u of rows){
         if(u.departmentId)departments.value.set(u.departmentId,u.departmentName!);
         groups.value.set(u.roleId,u.roleName);
       }
-    }catch(e){if(!request.signal.aborted)c.fail(e);}
+    }catch(e){if(current())c.fail(e);}
   },200);
-  cleanup(()=>{request.abort();clearTimeout(timer);});
-});
-async function run(work:()=>Promise<void>){
+  cleanup(()=>{clearTimeout(timer);controller.abort();});
+},{flush:"sync"});
+async function runWrite(work:()=>Promise<void>){
   if(busy.value)return;
   cancelJump();
   busy.value=true;
   try{await work();}catch(e){if(alive)c.fail(e);}finally{busy.value=false;}
 }
 function send(){
-  void run(async()=>{
+  void runWrite(async()=>{
     await c.request("collaboration/tasks",{requestId:key,taskType:intent.value==="ACK"?"NOTICE":"TODO",intent:intent.value,
       docType:link.value?.docType,docId:link.value?.docId,remark:remark.value,dueDate:due.value||null,recipients:selected.value});
     if(!alive)return;
@@ -105,35 +139,48 @@ function send(){
   });
 }
 function change(t:Task,action:string){
-  void run(async()=>{await c.request("collaboration/tasks/"+t.id+"/"+action,{expectedVersion:t.version});if(alive)c.refresh();});
+  void runWrite(async()=>{await c.request("collaboration/tasks/"+t.id+"/"+action,{expectedVersion:t.version});if(alive)c.refresh();});
 }
-async function jump(t:Task){
-  if(busy.value)return;
+let jumpRequest:AbortController|undefined, jumpSequence=0;
+function cancelJump(){
+  jumpRequest?.abort();
+  jumpRequest=undefined;
+}
+watch([drawer,compose,box,status,page,c.scope,()=>props.account,candidates,activeTabId],cancelJump,{flush:"sync"});
+
+async function jump(t:Task,origin:TaskSection=box.value){
+  if(!drawer.value || compose.value || candidates.value.length || busy.value)return;
+  box.value=origin;
   cancelJump();
-  const current=jumpRequest=new AbortController();
-  try {
-    const {task,line}=await readWithin(async signal=>{
-      const task=await c.request<Task>("collaboration/tasks/"+t.id,undefined,"GET",signal);
+  const seq=++jumpSequence, controller=new AbortController();
+  jumpRequest=controller;
+  const section=box.value, scope=c.scope.value, tab=activeTabId.value;
+  const current=()=>alive && jumpRequest===controller && seq===jumpSequence && !controller.signal.aborted && drawer.value
+    && section===box.value && scope===c.scope.value && tab===activeTabId.value;
+  try{
+    // One deadline for the entire jump, including an optional plan line lookup.
+    const result=await readWithin(async signal=>{
+      const task=await c.read<Task>("collaboration/tasks/"+t.id,signal);
       signal.throwIfAborted();
+      if(!current())return;
       if(qualityTarget(task))return {task,line:undefined};
       if(!task.docNo || !task.docType || task.status==="CANCELLED")throw Error("单据不可访问或提醒已失效");
       let line:number|undefined;
       if(task.planLineId){
-        const rows=await c.request<{planLineId:string;lineNo:number}[]>(
-          "collaboration/plan-lines?planId="+task.docId,undefined,"GET",signal);
+        const rows=await c.read<{planLineId:string;lineNo:number}[]>("collaboration/plan-lines?planId="+task.docId,signal);
+        signal.throwIfAborted();
+        if(!current())return;
         line=rows.find(l=>l.planLineId===task.planLineId)?.lineNo;
         if(!line)throw Error("计划行已变化，请刷新");
       }
       return {task,line};
-    },current.signal);
-    if(!alive || jumpRequest!==current)return;
+    },controller.signal);
+    if(!result || !current())return;
+    const {task,line}=result;
     if(!desktop.value) drawer.value=false;
     emit("jump",task,line);
-  } catch(e) {
-    if(alive && jumpRequest===current)c.fail(e);
-  } finally {
-    if(jumpRequest===current)jumpRequest=undefined;
-  }
+  }catch(e){if(current())c.fail(e);}
+  finally{if(jumpRequest===controller)jumpRequest=undefined;}
 }
 </script>
 <template>
@@ -155,7 +202,8 @@ async function jump(t:Task){
   </button>
   <div v-if="desktop && drawer" class="co-resizer" role="separator" tabindex="0" aria-label="调整协同待办宽度"
     aria-orientation="vertical" :aria-valuemin="railSize.min" :aria-valuemax="railSize.max" :aria-valuenow="width"
-    title="拖动调宽，双击重置" @pointerdown="start" @pointermove="move" @lostpointercapture="finish"
+    title="拖动调宽，双击重置" @pointerdown="start" @pointermove="move" @pointerup="finish"
+    @pointercancel="cancelPointer" @lostpointercapture="cancelPointer"
     @dblclick="resize()" @keydown.left.prevent="resize(width+10)" @keydown.right.prevent="resize(width-10)"></div>
   <aside ref="inbox" v-if="drawer" class="co-panel co-drawer" :inert="compose || !!candidates.length"
     :role="!overlay ? undefined : 'dialog'" :aria-modal="!overlay ? undefined : true" aria-label="协同待办">
@@ -167,35 +215,39 @@ async function jump(t:Task){
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 3 5 5-5 5M12 2v12"/></svg>
       </button>
     </header>
-    <div class="co-sections" role="group" aria-label="协同分区">
-      <button v-for="(title,k) in taskSections" :key="k" :aria-pressed="box===k" @click="box=k">
-        {{title}}<ControlIcon :name="box===k?'down':'right'" />
-      </button>
-    </div>
     <nav><span>任务状态</span>
       <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
     </nav>
-    <section :key="box+status+page" class="co-list">
-      <p v-if="!tasks.length" class="quiet">{{loadingList?'加载中…':more?'本页无匹配事项，请查看下一页':'本页暂无事项'}}</p>
-      <article v-for="t in tasks" :key="t.id" :class="{unread:box!=='sent' && t.status==='OPEN' && !t.readAt}">
-        <b :class="{hot:['READY','ARRIVAL'].includes(t.intent)}">{{t.summary}}</b>
-        <p>{{box==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}}</p>
-        <p v-if="t.dueDate">{{t.dueDate}} 到期</p>
-        <p v-if="t.remark && (box==='sent'||!t.docId)">{{t.remark}}</p>
-        <small v-if="t.intent==='AUDIT' && t.status==='OPEN'">待审核单据后自动办结</small>
-        <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t)">查看检验单 <ControlIcon name="external" /></button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} <ControlIcon name="external" /></button>
-          <span v-if="t.status==='OPEN'" class="co-actions">
-            <button v-if="box==='sent'" @click="change(t,'cancel')">撤销</button>
-            <template v-else>
-              <button v-if="t.issuerDisplayName" :disabled="busy" title="知会发起人，请核对接收人" @click="reply(t.issuerDisplayName)">回复</button>
-              <button v-if="!t.readAt" @click="change(t,'read')">标已读</button>
-              <button v-if="t.intent!=='AUDIT'" @click="change(t,'complete')">{{t.intent==='ACK'?'确认收到':'完成'}}</button>
-            </template>
-          </span>
-        </footer>
-      </article>
-      <footer><button :disabled="page===1 || loadingList" @click="page--">上一页</button>{{page}}<button :disabled="!more || loadingList" @click="page++">下一页</button></footer>
-    </section>
+    <div class="co-sections">
+      <section v-for="(list,section) in panels" :key="section" class="co-section" :aria-label="taskSections[section]"
+        @pointerdown.capture="box=section" @focusin.capture="box=section">
+        <h3>{{taskSections[section]}}<span title="本页条数">{{list.failed?'—':list.loading && !list.rows.length?'…':list.rows.length}}</span></h3>
+        <div :key="status+list.page" class="co-list" :aria-busy="list.loading">
+          <p v-if="!list.rows.length" class="quiet">{{list.loading?'加载中…':list.failed?'读取失败':list.more||list.page>1?'本页暂无事项':section==='notices'?'暂无关注动态':'暂无任务'}}</p>
+          <article v-for="t in list.rows" :key="t.id" :class="{unread:section!=='sent' && t.status==='OPEN' && !t.readAt}">
+            <b :class="{hot:['READY','ARRIVAL'].includes(t.intent)}">{{t.summary}}</b>
+            <p>{{section==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}}</p>
+            <p v-if="t.dueDate">{{t.dueDate}} 到期</p>
+            <p v-if="t.remark && (section==='sent'||!t.docId)">{{t.remark}}</p>
+            <small v-if="t.intent==='AUDIT' && t.status==='OPEN'">待审核单据后自动办结</small>
+            <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t,section)">查看检验单 <ControlIcon name="external" /></button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t,section)">{{t.docNo}} <ControlIcon name="external" /></button>
+              <span v-if="t.status==='OPEN'" class="co-actions">
+                <button v-if="section==='sent'" @click="change(t,'cancel')">撤销</button>
+                <template v-else>
+                  <button v-if="t.issuerDisplayName" :disabled="busy" title="知会发起人，请核对接收人" @click="reply(t.issuerDisplayName)">回复</button>
+                  <button v-if="!t.readAt" @click="change(t,'read')">标已读</button>
+                  <button v-if="t.intent!=='AUDIT'" @click="change(t,'complete')">{{t.intent==='ACK'?'确认收到':'完成'}}</button>
+                </template>
+              </span>
+            </footer>
+          </article>
+          <footer v-if="list.page>1 || list.more">
+            <button :disabled="list.page===1 || list.loading" @click="turn(section,-1)">上一页</button>{{list.page}}
+            <button :disabled="!list.more || list.loading" @click="turn(section,1)">下一页</button>
+          </footer>
+        </div>
+      </section>
+    </div>
   </aside>
 </div>
 <Teleport to="body">
@@ -273,13 +325,15 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-drawer header{height:var(--shell-height);box-sizing:border-box;flex:none;flex-wrap:nowrap;white-space:nowrap;gap:2px;padding:0 6px;background:white;border-bottom:var(--shell-line)}
 .co-panel.co-drawer header button{padding:0 3px;min-width:0;font-size:13px;border-color:transparent;font-weight:500;display:grid;place-items:center}
 .co-panel.co-drawer header strong{font-size:14px;margin:0 3px}
-.co-sections{display:grid;gap:2px;background:white;padding:5px 7px;border-bottom:var(--shell-line)}
-.co-panel.co-drawer .co-sections button{display:flex;justify-content:space-between;align-items:center;height:29px;border:0;padding:0 8px;white-space:nowrap}
-.co-panel.co-drawer .co-sections button[aria-pressed=true]{color:#164abe;background:#eaf2ff;font-weight:650}
+.co-sections{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}
+.co-section{min-height:0;min-width:0;display:flex;flex-direction:column;border-top:1px solid #cfdae8}
+.co-section h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:6px 10px;color:#203653;font-size:13px;background:white;border-bottom:var(--shell-line)}
+.co-section h3 span{background:#eaf2ff;color:#164abe;border-radius:10px;font-size:12px;min-width:12px;padding:0 5px;text-align:center}
+.co-list .quiet{padding:12px 4px;font-size:12px}
 .co-drawer header .blue{margin-left:auto;height:27px}
-.co-drawer nav{margin:7px 9px 0;justify-content:space-between;color:#455b77;font-size:12px}
+.co-drawer nav{margin:7px 9px;justify-content:space-between;color:#455b77;font-size:12px}
 .co-panel.co-drawer :is(nav,footer) :is(select,button){height:26px;padding-inline:6px;font-size:12px}
-.co-list{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}
+.co-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}
 .co-list article{padding:8px;margin:7px 0}
 .co-list article footer{margin-top:6px}
 .co-list article p{margin:4px 0;font-size:12px}

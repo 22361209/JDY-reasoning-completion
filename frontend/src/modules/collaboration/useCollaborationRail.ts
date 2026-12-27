@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, getCurrentInstance, onBeforeUnmount, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 
 export const railSize = { min: 200, compact: 224, initial: 240, max: 460, collapsed: 36 };
 export function clampWidth(value: number) {
@@ -45,23 +45,28 @@ export function useCollaborationRail(user: string, account: string, drawer: Ref<
   const preferredWidth = () => desktop.value ? saved.width ?? initialWidth() : railSize.compact;
   const width = ref(preferredWidth());
   const occupiedWidth = computed(() => showBell.value ? 0 : drawer.value ? width.value : railSize.collapsed);
-  const drag = ref<{ id: number; x: number; width: number }>();
+  const drag = shallowRef<{ id: number; x: number; width: number; target: HTMLElement }>();
   drawer.value = desktop.value && saved.open && !!account;
   function breakpoint() {
     const next = railMode(window.innerWidth, touch.matches);
     if (next !== mode.value) {
-      drag.value = undefined;
+      cancelDrag();
       mode.value = next;
       drawer.value = desktop.value && saved.open && !!account;
     }
     if (!drag.value) width.value = preferredWidth();
   }
   window.addEventListener("resize", breakpoint);
+  window.addEventListener("blur", cancelDrag);
   touch.addEventListener("change", breakpoint);
-  onScopeDispose(() => {
+  function dispose() {
+    cancelDrag();
     window.removeEventListener("resize", breakpoint);
+    window.removeEventListener("blur", cancelDrag);
     touch.removeEventListener("change", breakpoint);
-  });
+  }
+  if (getCurrentInstance()) onBeforeUnmount(dispose);
+  else onScopeDispose(dispose);
 
   // Only explicit desktop actions persist. Toggling alone keeps the responsive width.
   function toggle() {
@@ -78,19 +83,40 @@ export function useCollaborationRail(user: string, account: string, drawer: Ref<
     storage.write(saved.width, saved.open);
   }
   function start(event: PointerEvent) {
-    if (event.button !== 0 || drag.value || !desktop.value) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    drag.value = { id: event.pointerId, x: event.clientX, width: width.value };
+    if (event.button !== 0 || drag.value || !desktop.value || !drawer.value) return;
+    const target = event.currentTarget as HTMLElement | null;
+    if (!target) return;
+    try {
+      target.setPointerCapture(event.pointerId);
+    } catch {
+      return; // The pointer may already have been cancelled.
+    }
+    drag.value = { id: event.pointerId, x: event.clientX, width: width.value, target };
   }
   function move(event: PointerEvent) {
     const from = drag.value;
     if (from?.id === event.pointerId) width.value = clampWidth(from.width + from.x - event.clientX);
   }
-  function finish(event: PointerEvent) {
-    if (drag.value?.id !== event.pointerId) return;
+  function endDrag(commit: boolean) {
+    const from = drag.value;
+    if (!from) return;
+    // Clear first so a release-triggered lostpointercapture cannot finish twice.
     drag.value = undefined;
-    resize(width.value);
+    try {
+      if (from.target.hasPointerCapture?.(from.id) !== false) from.target.releasePointerCapture?.(from.id);
+    } catch { /* The element or pointer may already be gone. */ }
+    if (commit) resize(width.value);
+    else width.value = preferredWidth();
   }
-  watch(drawer, open => { if (!open) drag.value = undefined; });
-  return { desktop, overlay, showBell, occupiedWidth, width, drag, toggle, resize, start, move, finish };
+  function cancelDrag() {
+    endDrag(false);
+  }
+  function cancelPointer(event: PointerEvent) {
+    if (drag.value?.id === event.pointerId) cancelDrag();
+  }
+  function finish(event: PointerEvent) {
+    if (drag.value?.id === event.pointerId) endDrag(true);
+  }
+  watch(drawer, open => { if (!open) cancelDrag(); }, { flush: "sync" });
+  return { desktop, overlay, showBell, occupiedWidth, width, drag, toggle, resize, start, move, finish, cancelPointer };
 }

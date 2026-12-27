@@ -36,6 +36,9 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     if(!response.ok) throw new Error(response.status===404||response.status===403?"记录不可访问或权限已变更":response.status===409?"内容已更新，请核对后重试":data?.message||"操作失败，请重试");
     return data;
   }
+  function read<T>(path:string, signal:AbortSignal) {
+    return request<T>(path,undefined,"GET",signal);
+  }
   function refresh() {
     if(!account) return;
     const seq=++serial;
@@ -147,7 +150,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     finally {if(owner===scope.value)pending.value=false;}
   }
   const focused=computed(()=>tab.value.collaborationContext ? tab.value.sourceLineNo : undefined);
-  return {focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,begin,toggle,group,fail,
+  return {focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
     canWatch:computed(()=>session.hasPermission("production.task.create")&&session.hasPermission("production.task.read"))};
 }
 export const collaborationKey:InjectionKey<ReturnType<typeof createCollaboration>>=Symbol("collaboration");

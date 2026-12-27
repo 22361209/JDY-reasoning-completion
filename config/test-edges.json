@@ -1722,7 +1722,7 @@
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/workspace/workspaceEvents.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/EntryTable.vue", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/shell/useShellSession.ts", "frontend/src/modules/workspace/ReviewDrawer.vue"],
-    "frontend/src/stores/tabs.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/shell/homeNavigation.ts", "frontend/src/modules/shell/useShellSession.ts", "frontend/src/modules/system/business-params/BusinessParamsPage.vue", "frontend/src/modules/workspace/DocumentTabHost.vue", "frontend/src/modules/workspace/ReviewDrawer.vue", "frontend/src/modules/workspace/tabState.ts", "frontend/src/modules/workspace/workspaceEvents.ts"],
+    "frontend/src/stores/tabs.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/collaboration/collaboration.ts", "frontend/src/modules/documents/useDocumentModule.ts", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts", "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/modules/shell/homeNavigation.ts", "frontend/src/modules/shell/useShellSession.ts", "frontend/src/modules/system/business-params/BusinessParamsPage.vue", "frontend/src/modules/workspace/DocumentTabHost.vue", "frontend/src/modules/workspace/ReviewDrawer.vue", "frontend/src/modules/workspace/tabState.ts", "frontend/src/modules/workspace/workspaceEvents.ts"],
     "frontend/src/modules/shell/QuickHelp.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -17868,6 +17868,7 @@
         ["frontend/src/modules/collaboration/Bell.vue", "ts:../../components/ui/ControlIcon.vue"],
         ["frontend/src/modules/collaboration/Bell.vue", "ts:../../services/documentApi"],
         ["frontend/src/modules/collaboration/Bell.vue", "ts:../../services/readWithin"],
+        ["frontend/src/modules/collaboration/Bell.vue", "ts:../../stores/tabs"],
         ["frontend/src/modules/collaboration/Bell.vue", "ts:../workspace/overlayStack"],
         ["frontend/src/modules/collaboration/collaboration.ts", "ts:../../services/documentApi"],
         ["frontend/src/modules/collaboration/collaboration.ts", "ts:../../stores/tabs"],

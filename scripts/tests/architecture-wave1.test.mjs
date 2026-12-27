@@ -175,8 +175,9 @@ test("待办只读跳转超时可退，关闭和后来的选择使旧任务失�
   const jobs = [], events = [], errors = [];
   const state = runInNewContext(stripTypeScriptTypes(source+"\n({jump,cancelJump})"), {
     alive:true,busy:{value:false},desktop:{value:true},AbortController,readWithin,qualityTarget:()=>false,
-    emit:(_,task)=>events.push(task.id),c:{fail:e=>errors.push(e.message),
-      request:(_path,_body,_method,signal)=>new Promise(resolve=>jobs.push({resolve,signal}))}
+    drawer:{value:true},compose:{value:false},candidates:{value:[]},box:{value:"inbox"},activeTabId:{value:"home"},
+    emit:(_,task)=>events.push(task.id),c:{scope:{value:0},fail:e=>errors.push(e.message),
+      read:(_path,signal)=>new Promise(resolve=>jobs.push({resolve,signal}))}
   });
   const old = state.jump({id:1});
   const latest = state.jump({id:2});
