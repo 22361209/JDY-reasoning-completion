@@ -78,8 +78,8 @@
         {{ displayValue(line.remainingQty) }}
       </span>
       <input v-else-if="isDraft && mode==='requisition' && column.key==='warehouseCode'" v-model="line.warehouseCode" @input="emit('markDirty')" />
-      <input v-else-if="mode==='requisition' && column.key==='planDeliveryDate'" type="date" v-model="line.planDeliveryDate" :disabled="!isDraft" @input="emit('markDirty')" />
-      <input v-else-if="column.key==='needDate'" type="date" v-model="line.needDate" :disabled="!isDraft" @input="emit('markDirty')" />
+      <BillDate v-else-if="mode==='requisition' && column.key==='planDeliveryDate'" v-model="line.planDeliveryDate" :disabled="!isDraft" @input="emit('markDirty')" />
+      <BillDate v-else-if="column.key==='needDate'" v-model="line.needDate" :disabled="!isDraft" @input="emit('markDirty')" />
       <input v-else-if="column.key==='lineRemark'" v-model="line.lineRemark" maxlength="200" :disabled="!isDraft" @input="emit('markDirty')" />
       <span v-else-if="column.key==='sourceLimit'">{{ line.sourceLimit }}</span>
       <span v-else-if="column.key === 'warehouseCode'" class="entry-cell-value">{{ line.warehouseCode }}</span>
@@ -141,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { validQuantity } from "../../../app/requisition";
 import { validPrice, sumMoney, tradeAmounts } from "../../../app/tradeMath";

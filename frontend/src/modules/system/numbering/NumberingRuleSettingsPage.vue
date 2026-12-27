@@ -103,7 +103,7 @@
       </div>
 
     </section>
-    <p v-if="message" class="form-message settings-message" data-testid="numbering-message" role="status">{{ message }}</p>
+    <FeedbackToast :message="message" data-testid="numbering-message" />
 
     <div v-if="pendingDialog" class="modal-mask" data-testid="numbering-confirm-dialog">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="numbering-confirm-title">
@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";

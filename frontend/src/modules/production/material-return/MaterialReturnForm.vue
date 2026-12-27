@@ -79,8 +79,8 @@
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
     :source-actions-wide="true"
     @create="startNew"
-    @save="saveReturn"
-    @audit="auditReturn"
+    @save="document.save"
+    @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
     @red-reverse="document.openRiskyAction('redReverse')"
     @void-document="document.openLifecycleAction('void')"
@@ -127,7 +127,6 @@
           @click="openAvailabilityBasis"
         >查看可退依据</button>
         <span>部分完工可退余料，已关闭任务须先反关闭。</span>
-        <p v-if="actionError" class="form-error" role="alert" data-testid="material-return-action-error">{{ actionError }}</p>
       </div>
     </template>
   </DocumentForm>
@@ -256,7 +255,6 @@ const document = useMaterialReturnDocument({
 
 const availabilityBasisOpen = ref(false);
 const basisCloseButton = ref<HTMLButtonElement | null>(null);
-const actionError = ref("");
 let basisTrigger: HTMLButtonElement | null = null;
 type QuantityField = { key: keyof MaterialReturnQuantityFacts; label: string };
 const productQuantityFields: QuantityField[] = [
@@ -396,7 +394,6 @@ async function confirmSourceSelector() {
     taskReturnableQty: row.taskReturnableQty, remainingQty: Number(row.remainingQty),
     returnedQty: row.returnedQty, issueQty: row.issueQty, unitPrice: 0, lineRemark: ""
   }));
-  actionError.value = "";
   document.message.value = `已选择领料单 ${source.billNo}，请填写本次退料数量`;
   sourceSelector.close(); document.markDirty();
 }
@@ -445,33 +442,18 @@ function closeAvailabilityBasis() {
   basisTrigger?.focus();
 }
 
-async function saveReturn() {
-  actionError.value = "";
-  const saved = await document.save();
-  if (saved === false && !document.retryDraft.value) actionError.value = document.message.value;
-}
-
-async function auditReturn() {
-  actionError.value = "";
-  await document.audit();
-  if (document.isDraft.value) actionError.value = document.message.value;
-}
-
 async function loadByBillNo(billNo: string) {
   availabilityBasisOpen.value = false;
-  actionError.value = "";
   await document.loadByBillNo(billNo);
 }
 
 function startNew() {
   availabilityBasisOpen.value = false;
-  actionError.value = "";
   document.startNew();
 }
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   availabilityBasisOpen.value = false;
-  actionError.value = "";
   return document.applyDetail(detail, message, sourceLineNo);
 }
 

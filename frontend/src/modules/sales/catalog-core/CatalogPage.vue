@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
@@ -130,7 +131,6 @@ async function output(split=false) {
       <button class="uc-btn" :aria-pressed="!english" @click="english=false">中文版</button>
       <button class="uc-btn" :aria-pressed="english" @click="english=true">English</button>
       <small>共 {{ total }} 条 · 仅导出对应语言可见的产品</small>
-      <span class="push ok" role="status">{{ notice }}</span>
       <button class="uc-btn" :disabled="busy || !total" @click="edit='export';batch=1;error=''">分批导出</button>
       <button class="uc-btn" :disabled="busy || !total" @click="total>500 ? (edit='export',batch=1) : run(()=>output())">导出{{ english?'英文':'中文' }}目录 Excel</button>
     </header>
@@ -146,8 +146,8 @@ async function output(split=false) {
         {{ page }} / {{ Math.max(1,Math.ceil(total/100)) }}
         <button type="button" :disabled="busy||page*100>=total" @click="run(()=>load(page+1))">下一页</button></span>
     </form>
-    <div v-if="error && !edit" role="alert" class="uc-bar">{{ error }}</div>
-    <div v-else-if="!total" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>
+    <FeedbackToast v-if="!edit" :message="error || notice" />
+    <div v-if="!total && (!error || edit)" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>
     <TableCore :key="String(english)+prices" test-id="sales-catalog" :layout-key="'sales-catalog-'+english+prices+manage+packEdit+priceEdit"
       :columns="columns" :rows="rows" :row-key="r=>r.productId" :cell-title="(r,c)=>r[c.key] || ''">
       <template #cell="{row,column:{key}}">

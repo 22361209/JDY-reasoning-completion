@@ -10,12 +10,13 @@
         <slot name="actions" />
       </div>
     </section>
-    <p v-if="message" class="form-message" data-testid="print-template-message">{{ message }}</p>
+    <FeedbackToast :message="message" data-testid="print-template-message" />
     <PrintTemplateList v-show="!designing" v-bind="{templates,types,roles,busy}" @action="(a,t,n,r)=>emit('action',a,t,n,r)" />
     <slot v-if="designing" />
   </div>
 </template>
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
 import type {PrintTemplateConfig as Template} from "../../services/documentApi";
 import PrintTemplateList from "./PrintTemplateList.vue";
 import "./printControls.css";

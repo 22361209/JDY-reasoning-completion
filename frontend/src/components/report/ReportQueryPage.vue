@@ -20,11 +20,11 @@
       <div v-if="filtersExpanded" class="report-filter-grid">
         <label>
           <span>开始日期</span>
-          <input v-model="dateFrom" type="date" required data-testid="report-date-from" />
+          <BillDate v-model="dateFrom" required data-testid="report-date-from" />
         </label>
         <label>
           <span>结束日期</span>
-          <input v-model="dateTo" type="date" required data-testid="report-date-to" />
+          <BillDate v-model="dateTo" required data-testid="report-date-to" />
         </label>
         <label>
           <span>关键词</span>
@@ -60,8 +60,8 @@
       </div>
     </form>
 
-    <p v-if="dimensionNotice" role="status" class="report-export-message">{{ dimensionNotice }}</p>
-    <p v-if="exportMessage" class="report-export-message" data-testid="report-export-message">{{ exportMessage }}</p>
+    <FeedbackToast :message="dimensionNotice" />
+    <FeedbackToast :message="exportMessage" data-testid="report-export-message" />
 
     <section v-if="errorMessage" class="report-state-card report-state-card--error" :data-kind="errorKind" data-testid="report-error">
       <strong>{{ errorTitle }}</strong>
@@ -194,6 +194,8 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../FeedbackToast.vue";
+import BillDate from "../BillDate.vue";
 import { modalLayer } from "../../modules/workspace/overlayStack";
 import { scaled } from "../../app/tradeMath";
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { useTabStore } from "../../../stores/tabs";
@@ -58,14 +59,12 @@ onBeforeUnmount(() => controller.abort());
 </script>
 <template>
   <div class="params-page">
-    <div v-if="message || !params" role="status">{{ message || "正在读取账套参数…" }}
-      <button v-if="retry" type="button" :disabled="busy || paused" @click="sync()">重新读取</button>
-    </div>
+    <FeedbackToast :message="message || (!params ? '正在读取账套参数…' : '')" :persistent="retry || blocked" />
+    <button v-if="retry" class="doc-retry" type="button" :disabled="busy || paused" @click="sync()">重新读取</button>
     <BusinessParamsView v-if="params" :params="params" :can-manage="canManage && !blocked"
       :busy="busy || paused" @save="sync" @dirty-change="dirty" />
   </div>
 </template>
 <style scoped>
 .params-page { display:flex; flex-direction:column; height:100%; min-height:0; overflow:auto; }
-.params-page > [role=status] { background:#eef5ff; color:#194a79; padding:8px 16px; }
 </style>

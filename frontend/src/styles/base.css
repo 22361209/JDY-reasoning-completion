@@ -2744,19 +2744,22 @@ tr .entry-row-no__quick-actions {
   opacity: 0;
   pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  tr .entry-row-no__quick-actions { transition: opacity 100ms ease-out; }
+/* Only the number cell keeps desktop controls open. Touch hover can stick after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  tr:hover .entry-row-no:has(button:enabled),
+  tr .entry-row-no:focus-within:has(button:enabled) {
+    .entry-row-no__value { visibility: hidden; }
+    .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
+    @media (prefers-reduced-motion: no-preference) {
+      .entry-row-no__quick-actions { transition: opacity 100ms ease-out; }
+    }
+  }
 }
-tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__value {
-  visibility: hidden;
-}
-tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__quick-actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-@media (any-pointer: coarse) {
-  tr .entry-row-no:has(button:enabled) .entry-row-no__value { visibility: hidden; }
-  tr .entry-row-no:has(button:enabled) .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
+@media (hover: none), (pointer: coarse) {
+  tr:focus-within .entry-row-no:has(button:enabled) {
+    .entry-row-no__value { visibility: hidden; }
+    .entry-row-no__quick-actions { opacity: 1; pointer-events: auto; }
+  }
 }
 
 .entry-cell-text,
@@ -2794,54 +2797,6 @@ tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__qu
   text-align: right;
   font-variant-numeric: tabular-nums;
   padding-right: 9px !important;
-}
-
-.entry-date-cell {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 28px;
-  min-width: 0;
-}
-
-.entry-date-cell input {
-  padding-right: 24px;
-}
-
-.entry-date-picker-button {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  width: 18px;
-  height: 18px;
-  display: inline-grid;
-  place-items: center;
-  transform: translateY(-50%);
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: #7d91a8;
-  opacity: 0;
-  padding: 0;
-}
-
-.entry-date-picker-button::before {
-  content: "";
-  width: 12px;
-  height: 11px;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  box-shadow: inset 0 3px 0 rgba(125, 145, 168, 0.18);
-}
-
-.entry-date-cell:hover .entry-date-picker-button,
-.entry-date-cell:focus-within .entry-date-picker-button {
-  opacity: 1;
-}
-
-.entry-date-picker-button:hover:not(:disabled) {
-  background: var(--erp-accent-soft);
-  color: var(--erp-color-primary);
 }
 
 .column-bulk-popover {
@@ -2883,10 +2838,6 @@ tr:is(:hover, :focus-within) .entry-row-no:has(button:enabled) .entry-row-no__qu
   border-radius: 4px;
   background: var(--erp-color-primary);
   color: #ffffff;
-}
-
-.column-bulk-date-input {
-  min-width: 158px;
 }
 
 .column-bulk-number-input {

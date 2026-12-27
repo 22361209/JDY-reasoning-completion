@@ -14,7 +14,7 @@
       <button :class="{primary: view !== 'returns' || !can('create')}">查询</button>
       <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
     </form>
-    <p v-if="error" role="alert">{{ error }}</p>
+    <FeedbackToast :message="error" />
     <div class="pool-grid" :class="{ ledger: view === 'summary' }">
     <table>
       <thead><tr>
@@ -59,7 +59,7 @@
       <p v-if="flowError" role="alert">{{ flowError }}</p>
       <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
       <form @submit.prevent="drill(selected!,1)">
-        <input type="date" v-model="from" /> 至 <input type="date" v-model="to" /><button>查询</button>
+        <BillDate v-model="from" /> 至 <BillDate v-model="to" /><button>查询</button>
       </form>
       <table><thead><tr><th>业务日期</th><th>类型</th><th>来源单号</th><th>加工单号</th><th>增减</th><th>结余</th><th>备注</th></tr></thead>
         <tbody><tr v-for="(x,i) in flows" :key="i"><td>{{ x.bizDate }}</td><td>{{ flowLabel(x.txnType) }}</td><td>{{ x.sourceBillNo }}</td>
@@ -76,7 +76,7 @@
         <h3>{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</h3>
         <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ doc.qtyBalance }}</b></p>
         <fieldset :disabled="!editable || busy">
-          <label>日期 <input type="date" required v-model="doc.billDate" /></label>
+          <label>日期 <BillDate required v-model="doc.billDate" /></label>
           <div v-for="(line,i) in doc.lines" :key="i">
             <p>{{ line.productCode }} {{ line.productName }}</p>
             <label v-if="kind==='returns'">行备注 <input v-model="line.remark" /></label>
@@ -99,6 +99,8 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
+import BillDate from "../../components/BillDate.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { flowLabel, postJson, validQuantity } from "../../services/outsourcingApi";

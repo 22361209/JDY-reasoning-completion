@@ -6,12 +6,13 @@
   <div
     v-else
     class="erp-shell"
+    :style="{ '--collab-width': railWidth + 'px' }"
     :class="{ compact: preferences.compactDensity.value, 'nav-collapsed': navCollapsed }"
     @pointerdown.capture="dismissOutsideMenus"
     @focusin.capture="dismissOutsideMenus"
     @keydown.esc="closeShellMenus"
   >
-    <div class="navigation-zone" @mouseleave="closeNavigation">
+    <div class="navigation-zone" :inert="drawerOverlay" @mouseleave="closeNavigation">
       <aside class="primary-nav" aria-label="主模块导航">
         <div class="brand-toggle">
           <ShellBrand @mouseenter="closeNavigation" @focus="closeNavigation" @click="selectWorkTab('home')" />
@@ -67,21 +68,24 @@
           </template>
         </nav>
         <details ref="userMenu" class="user-menu" @mouseenter="closeNavigation">
-          <summary class="user-chip" data-testid="session-account-menu" :aria-label="`账号菜单，${session.userName.value}，${session.userRole.value}`">
-            <b class="user-avatar">{{ session.userName.value.slice(0, 1) }}</b>
+          <summary class="user-chip" data-testid="session-account-menu" :aria-label="`账号菜单，${session.userName.value}，${session.userRole.value}${accountBadge ? '，' + accountBadge : ''}`">
+            <b class="user-avatar" :title="accountBadge || undefined">{{ session.userName.value.slice(0, 1) }}</b>
+            <small v-if="navCollapsed && accountBadge" class="user-account user-account-short" :title="accountBadge">{{ shortAccount }}</small>
             <span>
               <strong data-testid="session-user-name">{{ session.userName.value }}</strong>
+              <small v-if="accountBadge" class="user-account" :title="accountBadge">{{ accountBadge }}</small>
               <small data-testid="session-user-role">{{ session.userRole.value }}</small>
             </span>
             <ShellIcon name="展开" :size="15" />
           </summary>
           <div class="global-menu account-menu">
             <div v-if="isAdminUser || accountSets.length > 1" class="account-menu__section">
-              <strong>账套</strong>
-              <select v-model="selectedAccountSetCode" data-testid="account-menu-account-set" aria-label="选择账套">
+              <strong v-if="accountBadge" class="user-account">当前账套 · {{ accountBadge }}</strong>
+              <select v-if="accountBadge" v-model="selectedAccountSetCode" :disabled="accountSetSwitching" data-testid="account-menu-account-set" aria-label="选择账套">
                 <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">{{ accountSet.name }}</option>
               </select>
-              <button type="button" data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
+              <button v-if="accountBadge" type="button" :disabled="accountSetSwitching || selectedAccountSetCode === session.accountSetCode.value"
+                data-testid="account-menu-switch-account-set" @click="switchAccountSetFromMenu">切换账套</button>
               <button v-if="isAdminUser" type="button" data-testid="account-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
               <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
             </div>
@@ -132,7 +136,7 @@
         <p v-if="!activeModule.excluded && !activeEntryGroups.length" class="module-empty">该模块暂无可用功能</p>
       </section>
     </div>
-    <main class="workbench">
+    <main class="workbench" :inert="drawerOverlay">
       <header class="global-bar">
         <nav class="work-tabs" aria-label="内部页签" data-testid="work-tabs">
           <div class="work-tab home-tab" :class="{ active: tabs.activeTabId.value === 'home' }">
@@ -177,36 +181,7 @@
         </nav>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
-        <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"><Bell :key="collab.scope.value" @jump="jumpCollab" /></div>
-        <details ref="tenantMenu" class="tenant-switcher">
-          <summary :title="session.tenantName.value" :aria-label="`当前账套，${session.tenantName.value}。切换账套`">
-            <ShellIcon name="账套" :size="16" />
-            <strong>{{ session.tenantName.value }}</strong>
-            <ShellIcon name="展开" :size="14" />
-          </summary>
-          <div class="global-menu tenant-menu" data-testid="tenant-switch-menu">
-            <strong>当前账套</strong>
-            <span>{{ currentAccountSet?.name || session.tenantName.value }}</span>
-            <em>{{ session.accountSetCode.value }} / {{ currentAccountSetStatus }}</em>
-            <div class="tenant-menu__list" data-testid="tenant-switch-list">
-              <button
-                v-for="accountSet in accountSets"
-                :key="accountSet.code"
-                type="button"
-                class="tenant-menu__row"
-                :class="{ active: accountSet.code === session.accountSetCode.value }"
-                :disabled="accountSet.status !== 'READY' || accountSet.code === session.accountSetCode.value || accountSetSwitching"
-                :data-testid="`tenant-switch-${accountSet.code}`"
-                @click="requestAccountSetSwitch(accountSet.code)"
-              >
-                <strong>{{ accountSet.name }}</strong>
-                <span>{{ accountSet.code }} / {{ accountSet.initialized ? "已初始化" : "未初始化" }}</span>
-              </button>
-            </div>
-            <button v-if="isAdminUser" type="button" data-testid="tenant-menu-open-account-set" @click="openAccountSetSettings">账套管理</button>
-            <small v-if="accountSetSwitchMessage" role="status">{{ accountSetSwitchMessage }}</small>
-          </div>
-        </details>
+        <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
       </header>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(entryNotice(activeEntryId)) }" data-testid="content-area">
         <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === activeEntryId && canOpenEntry(e))"
@@ -929,6 +904,8 @@
         </template>
       </section>
     </main>
+    <Bell :key="collab.scope.value" :user="session.authenticatedUsername.value"
+      :account="accountSetSwitching ? '' : session.accountSetId.value" @rail-width="railWidth = $event" @jump="jumpCollab" />
     <div v-if="tabs.overflowMessage.value" ref="overflowModal" class="modal-mask" data-testid="tab-overflow-modal">
       <div class="dialog">
         <h3>提示</h3>
@@ -1318,10 +1295,10 @@ provide("workspaceSwitching",accountSetSwitching);
 const accountSetSwitchMessage = ref("");
 const activeModuleName = ref("销售管理");
 const modulePanelOpen = ref(false);
+const railWidth = ref(0);
 const navCollapsed = ref(window.matchMedia("(max-width: 1060px)").matches);
 const modulePanel = ref<HTMLElement | null>(null);
 const userMenu = ref<HTMLDetailsElement | null>(null);
-const tenantMenu = ref<HTMLDetailsElement | null>(null);
 const workTabs = ref<HTMLElement | null>(null);
 const savedProductFilters = ref<ProductFilters>();
 const recentIds = ref<string[]>([]);
@@ -1636,6 +1613,13 @@ const canManageNotificationProviderSettings = computed(() => session.hasPermissi
 const canManageNumberingRules = computed(() => session.hasPermission("system.numbering_rule.manage"));
 const isAdminUser = computed(() => session.isPlatformAdmin.value || session.hasPermission("system.account_set.manage"));
 const currentAccountSet = computed(() => accountSets.value.find((accountSet) => accountSet.code === session.accountSetCode.value) ?? null);
+const accountBadge = computed(() => accountSets.value.length > 1
+  ? currentAccountSet.value?.name || session.tenantName.value || session.accountSetCode.value : "");
+const shortAccount = computed(() => {
+  const prefix = Array.from(accountBadge.value).slice(0, 8).join("");
+  const ambiguous = accountSets.value.some(a => a.code !== session.accountSetCode.value && a.name.startsWith(prefix));
+  return ambiguous ? session.accountSetCode.value : prefix;
+});
 const currentAccountSetStatus = computed(() => {
   const accountSet = currentAccountSet.value;
   const environment = accountSet?.environment || session.accountSetEnvironment.value || "未标记环境";
@@ -1794,13 +1778,11 @@ function entryPasteCandidateTestId(lineIndex: number, code: string) {
 function dismissOutsideMenus(event: Event) {
   const target = event.target as Element;
   if (!target.closest(".navigation-zone")) closeNavigation();
-  for (const menu of [tenantMenu.value, userMenu.value]) {
-    if (menu?.open && !menu.contains(target)) menu.open = false;
-  }
+  const menu = userMenu.value;
+  if (menu?.open && !menu.contains(target)) menu.open = false;
 }
 function closeShellMenus() {
   closeNavigation();
-  if (tenantMenu.value) tenantMenu.value.open = false;
   if (userMenu.value) userMenu.value.open = false;
 }
 function focusModulePanel(name: string) {
@@ -1815,7 +1797,6 @@ function selectModule(name: string) {
     return;
   }
   if (userMenu.value) userMenu.value.open = false;
-  if (tenantMenu.value) tenantMenu.value.open = false;
   activeModuleName.value = name;
   modulePanelOpen.value = true;
 }
@@ -4019,6 +4000,7 @@ import Bell from "../modules/collaboration/Bell.vue";
 import {createCollaboration,collaborationKey,type Task as CollabTask} from "../modules/collaboration/collaboration";
 const collab=createCollaboration(type=>captureDocumentAccess(type)(),()=>accountSetSwitching.value);
 provide(collaborationKey,collab);
+const drawerOverlay = computed(() => collab.drawer.value && railWidth.value === 0);
 async function jumpCollab(task:CollabTask,line?:number) {
   const inspection=qualityTarget(task);
   if(inspection){

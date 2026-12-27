@@ -16,7 +16,7 @@
 
 .erp-shell {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-columns: var(--rail) minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr);
   background: var(--erp-color-workspace);
 }
@@ -95,7 +95,6 @@
 .primary-nav__item span,
 .user-chip strong,
 .user-chip small,
-.tenant-switcher summary strong,
 .tab-open span {
   overflow: hidden;
   white-space: nowrap;
@@ -157,8 +156,7 @@
   padding-block: 10px 14px;
 }
 
-.user-chip,
-.tenant-switcher summary {
+.user-chip {
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -169,8 +167,7 @@
   font-size: 13px;
 }
 
-.user-chip::-webkit-details-marker,
-.tenant-switcher summary::-webkit-details-marker {
+.user-chip::-webkit-details-marker {
   display: none;
 }
 
@@ -187,6 +184,13 @@
   color: var(--nav-muted);
 }
 
+.user-chip .user-account, .account-menu .user-account {
+  color: var(--erp-color-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.account-menu .user-account { background: var(--shell-soft); padding: 6px; margin: 0; }
+
 .user-avatar {
   display: grid;
   place-items: center;
@@ -201,6 +205,18 @@
 
 .erp-shell.nav-collapsed { --rail: 64px; }
 .nav-collapsed .primary-nav { padding-inline: 9px; }
+.nav-collapsed .user-chip { flex-direction:column; gap:4px; }
+.user-chip .user-account-short {
+  white-space:normal;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  text-align:center;
+  line-height:1.3;
+  width:100%;
+  background:var(--shell-soft);
+  border-radius:4px;
+  padding-block:2px;
+}
 .nav-collapsed .primary-nav .user-chip,
 .erp-shell.nav-collapsed .primary-nav button.primary-nav__item {
   justify-content: center;
@@ -293,6 +309,8 @@
 }
 
 .workbench {
+  container: workbench / inline-size;
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -321,22 +339,8 @@
   flex: none;
 }
 
-.tenant-switcher {
-  min-width: 0;
-  border-left: var(--shell-line);
-  padding-left: 10px;
-  position: relative;
-}
-
-.tenant-switcher summary strong {
-  max-width: 20vw;
-  font-weight: 500;
-}
-
 .erp-shell .global-bar button.shell-icon-button:hover,
-.erp-shell .module-panel button.shell-icon-button:hover,
-.tenant-switcher summary:hover,
-.tenant-switcher[open] summary {
+.erp-shell .module-panel button.shell-icon-button:hover {
   color: var(--erp-color-text);
   background: #edf2f5;
 }
@@ -384,32 +388,6 @@
   border-radius: var(--erp-radius-md);
 }
 
-.tenant-menu {
-  top: calc(100% + 6px);
-  right: 0;
-  width: min(318px, calc(100vw - 32px));
-  padding: 14px;
-  overflow-wrap: anywhere;
-}
-
-.tenant-menu em,
-.tenant-period,
-.tenant-menu__row span {
-  font-size: 12px;
-  font-style: normal;
-  color: var(--erp-color-text-secondary);
-}
-
-.tenant-menu__list {
-  display: grid;
-  gap: 4px;
-  margin-top: 6px;
-  border-block: var(--shell-line);
-  padding-block: 8px;
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
 .erp-shell .global-menu button {
   display: flex;
   align-items: center;
@@ -419,14 +397,11 @@
   font-size: 13px;
 }
 
-.erp-shell .global-menu button.tenant-menu__row { display: grid; gap: 4px; }
-.erp-shell .global-menu button:enabled:hover,
-.erp-shell .global-menu button.tenant-menu__row.active {
+.erp-shell .global-menu button:enabled:hover {
   background: var(--shell-soft);
   color: var(--erp-color-primary);
 }
-.account-menu__section small,
-.tenant-menu > small {
+.account-menu__section small {
   font-size: 12px;
   color: var(--erp-color-warning);
 }
@@ -729,7 +704,7 @@
   .home-feature-search { width: min(190px, 32vw); }
 }
 @media (max-width: 680px) {
-  .global-search kbd, .tenant-switcher summary strong { display: none; }
+  .global-search kbd { display: none; }
   .global-bar { padding-inline: 6px; }
   .home-feature-search { width: auto; flex: 1; }
   .home-feature-search__results {
@@ -738,8 +713,6 @@
     inset: var(--shell-height) 6px auto 6px;
     z-index: 21;
   }
-  .tenant-menu { position: fixed; top: var(--shell-height); right: 6px; z-index: 21; }
-  .tenant-switcher summary { padding-inline: 0; }
   .quick-grid { grid-template-columns: 1fr; }
 }
 
@@ -753,14 +726,11 @@
 .global-bar .home-feature-search { margin-left: auto; flex: 0 0 240px; min-width: 100px; }
 .global-bar { gap: 6px; padding-inline: 6px; }
 .global-bar .work-tabs { padding: 0; gap: 2px; border: 0; }
-.global-bar .tenant-switcher strong { display: block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1180px) {
   .global-bar .home-feature-search { flex-basis: 172px; }
-  .global-bar .tenant-switcher strong { max-width: 8em; }
 }
 @media (max-width: 780px) {
   .global-bar .home-feature-search { flex-basis: 120px; min-width: 72px; }
-  .global-bar .tenant-switcher summary strong { display: none; }
   .global-bar { gap: 2px; }
 }
 
@@ -770,4 +740,18 @@
 @media (max-width: 1150px) {
   .business-tabs .work-tab { padding-inline:3px 1px; gap:2px; }
   .erp-shell .business-tabs button.tab-open { padding-inline:0; }
+}
+
+/* At 1280px with both rails open the workbench can be just 616px wide. */
+@container workbench (max-width: 800px) {
+  .workbench .global-bar .home-feature-search { flex-basis: 152px; }
+  .workbench > .content-area { padding-inline: 10px; }
+  .erp-shell .workbench .standard-doc .document-command-actions,
+  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 3px; }
+  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, .command-trigger, .detail-toggle, .output-menu > button) {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .workbench .standard-doc .uc-pager button { min-width: 21px; padding-inline: 3px; }
+  .workbench .standard-doc .document-command-actions .uc-stamp { font-size: 14px; padding-inline: 4px; margin-inline: 2px; }
 }

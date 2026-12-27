@@ -99,11 +99,12 @@
         </template>
       </TableCore>
     </div>
-    <p v-if="message" class="form-message settings-message" data-testid="opening-stock-message">{{ message }}</p>
+    <FeedbackToast :message="message" data-testid="opening-stock-message" />
   </section>
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";

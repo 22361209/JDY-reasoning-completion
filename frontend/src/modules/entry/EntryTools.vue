@@ -309,6 +309,14 @@ function beforeAction(event:MouseEvent){
   const id=button.dataset.testid??"";
   if(/^(save|audit)-/.test(id)){
     clearError();
+    const badDate = root.value?.querySelector<HTMLInputElement>(".bill-date input:invalid:not(:disabled)");
+    if (badDate) {
+      event.preventDefault();
+      event.stopPropagation();
+      reveal(badDate);
+      badDate.reportValidity();
+      return;
+    }
     requestAnimationFrame(() => firstInvalid());
   } else if(/insert|delete-line|remove|copy-line|add-line|line-copy|line-delete/.test(id) ||
       /插入|删除本行|删除行|移除|新增行|批量填充/.test(button.title+button.innerText)){

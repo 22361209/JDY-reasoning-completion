@@ -122,9 +122,7 @@
             >
               {{ importState.statusLabel.value }}
             </span>
-            <p v-if="importState.message.value" class="master-data-import-message" data-testid="master-data-import-message">
-              {{ importState.message.value }}
-            </p>
+            <FeedbackToast :message="importState.message.value" data-testid="master-data-import-message" />
           </div>
           <p v-if="!canImport" class="master-data-import-warning">当前账号无基础资料维护权限，不能执行导入。</p>
         </section>
@@ -455,6 +453,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";

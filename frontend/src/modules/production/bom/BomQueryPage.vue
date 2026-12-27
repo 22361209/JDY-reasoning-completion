@@ -26,7 +26,7 @@
     <nav v-if="!reverse" class="uc-tabs">
       <AppButton size="compact" class="view-tab" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</AppButton>
     </nav>
-    <p v-if="busy || message" role="status">{{ busy ? '查询中…' : message }}</p>
+    <FeedbackToast v-if="busy || message" :message="busy ? '查询中…' : message" />
     <TableCore v-else :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
       :filter-value="(row,column) => display(column.key,row[column.key])" filter-scope="本次查询"
       :row-visible="(_,index) => !hidden.has(index)" frame-class="results">
@@ -44,6 +44,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { displayField } from "../../shell/formatters";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";

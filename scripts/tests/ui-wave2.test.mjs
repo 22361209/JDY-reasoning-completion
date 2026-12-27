@@ -74,7 +74,7 @@ test("entry forms share the date binding and quantity footer", () => {
     assert.match(form, /<BillDate\s+v-model="[^"]+\.billDate"/);
   for (const table of [outsourcing, read("components/MaterialScrapEntryTable.vue")])
     assert.match(table, /#footer[^]*<EntryQuantityTotals/);
-  assert.match(read("components/BillDate.vue"), /type="date" v-model="value" v-bind="\$attrs"/);
+  assert.match(read("components/BillDate.vue"), /type="text" v-model="value"[^>]*v-bind="\$attrs"/);
 });
 
 test("mobile balloon hits stay larger than the artwork and qualitative measurements are hidden", () => {
@@ -84,9 +84,9 @@ test("mobile balloon hits stay larger than the artwork and qualitative measureme
   assert.match(read("modules/quality/QualityWorkbench.vue"), /item.kind === 'QUANTITATIVE' && 'nominal' in item/);
 });
 
-test("toast reserves space, only its dismiss button captures taps", () => {
+test("toast overlays the page, only its dismiss button captures taps", () => {
   const css = read("styles/workspace.css");
-  assert.match(css, /\.doc-toast \{[^}]*order: -10;[^}]*pointer-events: none/);
+  assert.match(css, /\.doc-toast \{[^}]*position:fixed;[^}]*pointer-events: none/);
   assert.match(css, /\.doc-toast button \{[^}]*pointer-events: auto/);
   assert.match(read("components/report/ReportQueryPage.vue"), /class="report-source-readonly" :title="sourceTraceNote\(row\)"/);
 });
@@ -94,7 +94,7 @@ test("toast reserves space, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<slot name="actions" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"[\s\S]+?<DocStamp v-if="!full && statusLabel"/);
+  assert.match(page, /<template #actions>\s*<slot name="actions" \/>\s*<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
@@ -146,4 +146,172 @@ test("signed deviations preserve decimal precision and do not duplicate signs", 
     assert.equal(signedDeviation(raw), expected);
   assert.match(read("modules/quality/MobileInspectionSheet.vue"), /signedDeviation\(item.upper\)/);
   assert.match(read("modules/collaboration/Bell.vue"), /<BillDate v-model="due"/);
+});
+
+const { useCollaborationRail, clampWidth, railPreferences } = load("modules/collaboration/useCollaborationRail.ts");
+
+function railFixture(t, viewport = 1280) {
+  const values = new Map();
+  const browser = Object.assign(new EventTarget(), { innerWidth: viewport });
+  const vue = require("vue");
+  const scope = vue.effectScope();
+  const drawer = vue.ref(false);
+  t.after(() => scope.stop());
+  for (const [key, value] of Object.entries({
+    window: browser,
+    localStorage: { getItem: k => values.get(k), setItem: (k, v) => values.set(k, v) }
+  })) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => old ? Object.defineProperty(globalThis, key, old) : Reflect.deleteProperty(globalThis, key));
+  }
+  const mount = () => scope.run(() => useCollaborationRail("buyer", "parts", drawer));
+  const screen = width => { browser.innerWidth = width; browser.dispatchEvent(new Event("resize")); };
+  return { mount, screen, values, drawer, scope };
+}
+
+test("shell exposes one account picker, identifies the current account only for multiple sets", () => {
+  const shell = read("app/App.vue");
+  assert.doesNotMatch(shell, /tenant-switcher|tenantMenu|tenant-switch-list/);
+  assert.match(shell, /accountBadge = computed\(\(\) => accountSets.value.length > 1/);
+  assert.match(shell, /class="user-avatar" :title="accountBadge/);
+  assert.match(shell, /<small v-if="accountBadge" class="user-account"/);
+  assert.match(shell, /<select v-if="accountBadge" v-model="selectedAccountSetCode"/);
+  assert.match(shell, /v-if="isAdminUser"[^>]+@click="openAccountSetSettings"/);
+  assert.match(shell, /requestAccountSetSwitch\(selectedAccountSetCode.value\)/);
+});
+
+test("rail starts at 300, tracks the captured pointer and persists the clamped result", t => {
+  const { mount, drawer } = railFixture(t);
+  const rail = mount();
+  assert.equal(drawer.value, true);
+  assert.equal(rail.width.value, 300);
+  let captured;
+  rail.start({button:0, pointerId:7, clientX:980, currentTarget:{setPointerCapture: id => captured = id}});
+  assert.equal(captured, 7);
+  rail.move({pointerId:1, clientX:910});
+  assert.equal(rail.width.value, 300);
+  rail.move({pointerId:7, clientX:860});
+  rail.finish({pointerId:7});
+  assert.deepEqual(railPreferences("buyer", "parts").read(), {width:420,open:true});
+  assert.deepEqual([0, 261.2, 600, NaN].map(clampWidth), [260, 261, 480, 300]);
+});
+
+test("mobile overlay never overwrites desktop visibility and unmount removes resize listener", t => {
+  const { mount, screen, drawer, scope } = railFixture(t, 1024);
+  const rail = mount();
+  assert.equal(drawer.value, false);
+  rail.toggle();
+  assert.equal(drawer.value, true);
+  screen(1280);
+  assert.equal(drawer.value, true);
+  rail.toggle();
+  screen(1279);
+  rail.toggle();
+  screen(1920);
+  assert.equal(drawer.value, false);
+  assert.equal(railPreferences("buyer", "parts").read().open, false);
+  scope.stop();
+  screen(1024);
+  assert.equal(rail.desktop.value, true);
+});
+
+test("rail preferences isolate user and account and tolerate corrupt or blocked storage", t => {
+  const { values } = railFixture(t);
+  const prefs = railPreferences("a:b", "c");
+  prefs.write(410, false);
+  assert.deepEqual(prefs.read(), {width:410,open:false});
+  for (const other of [railPreferences("a", "b:c"), railPreferences("a:b","d"), railPreferences("x","c")])
+    assert.deepEqual(other.read(), {width:300,open:true});
+  values.set([...values.keys()][0], "{");
+  assert.deepEqual(prefs.read(), {width:300,open:true});
+  Object.defineProperty(globalThis, "localStorage", {configurable:true, get(){ throw Error("blocked"); }});
+  assert.doesNotThrow(() => prefs.write(300,true));
+  assert.deepEqual(prefs.read(), {width:300,open:true});
+});
+
+test("bell, strip and keyboard control the same surface while desktop jumps keep it visible", () => {
+  const bell = read("modules/collaboration/Bell.vue");
+  assert.match(bell, /to="#shell-topbar-collab-slot"/);
+  assert.equal(bell.match(/@click="toggle"/g).length, 3);
+  assert.match(bell, /@dblclick="resize\(railSize.initial\)"/);
+  assert.match(bell, /@keydown.left.prevent="resize\(width\+10\)".*right.prevent="resize\(width-10\)"/);
+  assert.match(bell, /if\(!desktop.value\) drawer.value=false;\s*emit\("jump",task,line\)/);
+  assert.match(bell, /v-if="compose \|\| candidates.length" class="co-layer"/);
+  assert.match(bell, /role="separator".*tabindex="0"/);
+  assert.match(bell, /intent.value="ACK";\s*search.value=name/);
+});
+
+test("collapsed touch menu names the active account and desktop shows just one badge", () => {
+  const app = read("app/App.vue"), rail = read("modules/collaboration/Bell.vue");
+  assert.match(app, /v-if="navCollapsed && accountBadge" class="user-account user-account-short"[^>]*>{{ shortAccount }}/);
+  assert.match(app, /ambiguous \? session.accountSetCode.value : prefix/);
+  assert.match(read("styles/shell.css"), /\.user-chip \.user-account-short \{[^}]*white-space:normal/);
+  assert.match(rail, /<button v-if="!desktop"[^>]+data-testid="collab-bell"/);
+  assert.match(rail, /v-if="desktop && count" class="co-count"/);
+  assert.match(rail, /footer button.on\{width:fit-content;align-self:flex-start/);
+});
+
+test("lookup trigger has no hover box, dropdown aligns left and modal escapes shell geometry", () => {
+  const css = read("styles/workspace.css");
+  const hover = css.match(/button:is\(\.master-selector__open, \.selector-trigger\):is\(:hover, :focus, :active\) \{([^}]*)/)[1];
+  for (const rule of ["background:transparent","border:none","box-shadow:none","color:#2563eb"])
+    assert.ok(hover.includes(rule+" !important"));
+  assert.match(css, /\.master-lookup-control > \.master-lookup-menu \{ left:0; right:auto/);
+  assert.match(read("components/SourceSelectorDialog.vue"), /<Teleport v-else-if="open" to="body">/);
+  assert.match(css, /\.modal-mask.source-mask \{[^}]*position:fixed; inset:0;[^}]*justify-content:center; align-items:center/);
+  assert.match(read("shared/ui-constitution/constitution.css"), /\.uc-modal \{[^}]*position: fixed; inset: 0;[^}]*margin: auto/);
+});
+
+test("calendar normalizes local dates, rejects rollover and emits six Monday-first weeks", () => {
+  const { normalizeDateInput, monthDays, parseDateInput } = load("components/billCalendar.ts");
+  assert.equal(normalizeDateInput("2024/2/9"), "2024-02-09");
+  for (const text of ["2026-02-29","2026-04-31","2026-13-01","0000-01-01","2026-02", ""])
+    assert.equal(normalizeDateInput(text), "");
+  const days = monthDays(parseDateInput("2024-02-29"));
+  assert.equal(days.length, 42);
+  assert.equal(days[0].value, "2024-01-29");
+  assert.equal(days.filter(d => d.inMonth).at(-1).value, "2024-02-29");
+  assert.equal(monthDays(parseDateInput("2026-12-31")).at(-1).value, "2027-01-10");
+});
+
+test("date popup opens on click, stays in viewport and selection uses the editable input path", () => {
+  const { calendarPosition } = load("components/billCalendar.ts");
+  const panel = {width:272,height:305};
+  assert.deepEqual(calendarPosition({left:900,top:700,bottom:732},panel,1024,768),{left:744,top:391});
+  assert.deepEqual(calendarPosition({left:12,top:12,bottom:44},panel,1024,768),{left:12,top:48});
+  const date = read("components/BillDate.vue");
+  assert.match(date, /<input[^>]*@click="show"/);
+  assert.match(date, /@click="pick\(day.value\)"/);
+  assert.match(date, /function pick\(text: string\) \{\s*close\(\);\s*change\(text\)/);
+  assert.match(date, /el.value = text;\s*el.dispatchEvent\(new Event\("input"/);
+  assert.match(date, /pushOverlay\(close, popup\)/);
+  assert.match(date, /removeEventListener\("pointerdown", outside, true\)/);
+  assert.match(read("modules/entry/EntryTools.vue"), /\.bill-date input:invalid[^]*?event.stopPropagation\(\)/);
+});
+
+test("editable blank drafts keep primary save while locks and denied writes block it", () => {
+  const { buildDocumentActions } = load("components/actions/documentActionRules.ts");
+  const save = state => buildDocumentActions(state).find(a => a.key==="save");
+  assert.equal(save({canSave:true}).enabled, true);
+  assert.equal(save({canSave:true}).variant, "primary");
+  assert.equal(save({canSave:true,locked:true}).enabled, false);
+  assert.equal(save({canSave:false}).enabled, false);
+  const plan = read("modules/production/production-plan/ProductionPlanForm.vue");
+  assert.doesNotMatch(plan.match(/const canSave = computed[^;]+/)[0], /requestedLines|hasValidLine/);
+  assert.match(plan, /async function save\(\)[^]*?!requestedLines.value.length[^]*?validationAttempt.value\+\+[^]*?请选择生产计划母件[^]*?await createProductionPlan/);
+  assert.match(read("modules/production/material-scrap/useMaterialScrapDocument.ts"), /const canSave = computed\(\(\) => !saving.value && editable.value && canCreate.value\);/);
+  assert.match(read("modules/outsourcing/OutsourcingDocumentForm.vue"), /:can-save="canEdit && !submitting"/);
+  assert.match(read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"), /const invalid = quantityError.value \|\| \(!entryLines.value.length/);
+});
+
+test("same validation message can reopen without inserting a document banner", () => {
+  const doc = read("components/StandardDocument.vue"), toast = read("components/FeedbackToast.vue");
+  assert.match(doc, /<FeedbackToast :message="message" :attempt="validationAttempt" :persistent="persistent"/);
+  assert.doesNotMatch(doc, /document-message/);
+  assert.match(toast, /props.message, props.attempt, props.persistent/);
+  assert.match(toast, /if \(!visible.value \|\| props.persistent\) return;[^]*?setTimeout[^]*?clearTimeout/);
+  assert.match(toast, /aria-label="关闭提示" @click="visible = false"/);
+  for (const page of ["components/DataListPage.vue","components/report/ReportQueryPage.vue","modules/quality/QualityWorkbench.vue"])
+    assert.match(read(page), /<FeedbackToast/);
 });

@@ -201,9 +201,6 @@ const isDraft = computed(() => status.value === "DRAFT");
 const saving = ref(false);
 const canEdit = computed(() => !pushing.value && !saving.value && isDraft.value && canCreate.value);
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
-const hasValidLine = computed(() => requestedLines.value.length > 0
-  && requestedLines.value.every((line) => line.productId.trim() && /^\d{1,14}(\.\d{1,4})?$/.test(line.qty) && /[1-9]/.test(line.qty)));
-
 const planId=ref("");
 const legacySales=ref(false);
 const canSales=computed(()=>canRead.value && session.hasPermission("sales.order.read"));
@@ -252,8 +249,8 @@ const canPushDown = computed(() => false);
 const panel=ref<InstanceType<typeof ProductionPreviewPanel>>();
 const canTasks=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"productionTask","create"));
 const canBuy=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"purchaseRequisition","create"));
-const canSave=computed(()=>canEdit.value && hasValidLine.value && sourceIndex.value===null &&
-  (form.sourceType!=="SALES" || (canSales.value && requestedLines.value.every(line=>line.sourceSalesOrderLineId))));
+const canSave = computed(() => canEdit.value && sourceIndex.value === null &&
+  (form.sourceType !== "SALES" || canSales.value));
 let pushToken=0;
 function invalidateCommand() {
   pushToken++;
@@ -735,6 +732,14 @@ async function save() {
     message.value = "请从输入联想或完整物料选择器中选择生产计划母件。";
     return;
   }
+  const validQuantities = requestedLines.value.every(line => /^\d{1,14}(\.\d{1,4})?$/.test(line.qty) && /[1-9]/.test(line.qty));
+  if (!requestedLines.value.length || !validQuantities || (form.sourceType === "SALES" && requestedLines.value.some(line => !line.sourceSalesOrderLineId))) {
+    hasError.value = true;
+    validationAttempt.value++;
+    message.value = !requestedLines.value.length ? "第 1 行请选择生产计划母件。"
+      : !validQuantities ? "计划数量须为正数，最多十四位整数、四位小数。" : "请为每一行选择来源销售订单行。";
+    return;
+  }
   const lines = requestedLines.value
     .map((line) => ({
       sourceSalesOrderId:line.sourceSalesOrderId || undefined,sourceSalesOrderNo:line.sourceSalesOrderNo || undefined,
@@ -753,12 +758,6 @@ async function save() {
       generatePurchaseRequisition: line.generatePurchaseRequisition,
       lineRemark: line.lineRemark.trim()
     }));
-  if (lines.length === 0) {
-    hasError.value = true;
-    validationAttempt.value++;
-    message.value = "请至少选择一个生产计划母件。";
-    return;
-  }
   saving.value = true;
   try {
     const payload = {

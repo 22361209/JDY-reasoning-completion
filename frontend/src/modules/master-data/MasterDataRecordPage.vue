@@ -110,10 +110,10 @@
       </section>
     </div>
 
-    <p v-if="displayError" class="form-error" data-testid="master-record-error">{{ displayError }}</p>
-    <p v-else-if="dirty" class="form-message" data-testid="master-record-dirty-hint">存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。</p>
+    <FeedbackToast :message="displayError || (dirty ? '存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。' : '')"
+      :data-testid="displayError ? 'master-record-error' : 'master-record-dirty-hint'" />
     <footer v-if="!readOnly" class="master-record-foot" aria-label="主数据底部动作">
-      <button type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
+      <button type="button" class="primary-action" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
       <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
     </footer>
 
@@ -131,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
 import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ActionBar from "../../components/ActionBar.vue";

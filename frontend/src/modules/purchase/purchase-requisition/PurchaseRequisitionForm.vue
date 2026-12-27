@@ -60,9 +60,8 @@
         <label data-field="remark">单据备注 <textarea rows="1" v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
-      <div v-if="quantityError || generated.length">
-        <span role="alert" v-if="quantityError">{{ quantityError }}</span>
-        <details v-if="generated.length"><summary>本次生成 {{ generated.length }} 张订单</summary>
+      <div v-if="generated.length">
+        <details><summary>本次生成 {{ generated.length }} 张订单</summary>
           <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
         </details>
       </div>
@@ -260,9 +259,7 @@ const quantityError=computed(()=>{
   const cap=row.sourceLimit==null?"":`，不能超过来源上限 ${row.sourceLimit}`;
   return `第 ${entryLines.value.indexOf(row) + 1} 行数量须为正数，最多十二位整数、四位小数${cap}。`;
 });
-const hasValidLines = computed(() => entryLines.value.length > 0
-  && entryLines.value.every(line=>validEntry(line,manual.value)));
-const canSave = computed(() => (manual.value || Boolean(form.billNo)) && canEdit.value && hasValidLines.value);
+const canSave = computed(() => (manual.value || Boolean(form.billNo)) && canEdit.value);
 const canAudit = computed(() => !busy.value && tradeForm.fxStatus !== "LEGACY_UNKNOWN" && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
 const canReverse = computed(() => !busy.value && !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
@@ -544,7 +541,7 @@ async function save() {
   message.value = "";
   if (!canSave.value) return;
   const requestEpoch = ++accessEpoch;
-  const invalid=checkTrade(tradeForm);
+  const invalid = quantityError.value || (!entryLines.value.length ? "请至少添加一行请购物料。" : checkTrade(tradeForm));
   if (invalid) { validation.value++; message.value=invalid; return; }
   busy.value=true;
   const result = await savePurchaseRequisitionDraft({

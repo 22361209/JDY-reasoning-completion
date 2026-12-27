@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import {
@@ -80,8 +81,7 @@ defineExpose({ beforeLeave });
         <button type="submit" class="primary" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
       </template>
     </DocumentCommandHeader>
-    <p v-if="stale" role="alert">参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。</p>
-    <p v-else-if="error" role="alert">{{ error }}</p>
+    <FeedbackToast :persistent="stale" :message="stale ? '参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。' : error" />
 
     <div class="domains">
       <section v-for="card in cards" :key="card.key">

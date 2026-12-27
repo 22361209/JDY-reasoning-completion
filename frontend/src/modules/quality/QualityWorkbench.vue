@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useSessionStore } from "../../stores/session"
 import { clientUuid } from "../../services/clientUuid"
@@ -307,7 +308,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
 <template>
   <section class="qw" :inert="paused" :class="{hand:mobile}" :data-mode="mode">
     <h2 v-if="!mobile" class="semantic-title">{{ title }}</h2>
-    <div v-if="mobile || !engineering || source || message || busy" class="qw-top">
+    <div v-if="mobile || !engineering || source" class="qw-top">
       <h2 v-if="mobile">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
         <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}</strong>
@@ -318,8 +319,6 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
-      <span v-if="message" class="qw-ok" role="status">{{ message }}</span>
-      <span v-if="busy" class="qw-muted">处理中…</span>
       <div class="qw-actions">
         <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
         <button v-if="!engineering && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
@@ -330,7 +329,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         </template>
       </div>
     </div>
-    <div v-if="failure" role="alert" class="qw-error">{{ failure }}</div>
+    <FeedbackToast :message="failure || (busy ? '处理中…' : message)" />
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
       <form @submit.prevent="run(find)">
         <input aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>

@@ -76,7 +76,7 @@ watch(()=>[switching.value,open.value,props.line,props.line?.productCode,props.l
 },{flush:"sync"});
 </script>
 <style scoped>
-.line-panel{position:fixed;right:12px;bottom:112px;z-index:12;background:white;border-radius:8px;box-shadow:0 3px 18px #16355026}
+.line-panel{position:fixed;right:calc(12px + var(--collab-width, 0px));bottom:112px;z-index:12;background:white;border-radius:8px;box-shadow:0 3px 18px #16355026}
 .line-panel.expanded{width:min(340px,40vw);padding:12px;max-height:65vh;overflow:auto;overflow-wrap:anywhere}
 .line-panel button{height:32px;white-space:nowrap;flex-shrink:0;color:#175693}
 .line-panel strong{margin-left:12px}

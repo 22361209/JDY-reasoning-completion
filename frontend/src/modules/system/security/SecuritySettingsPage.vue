@@ -96,13 +96,14 @@
             <dd>无论策略如何，改密后旧会话全部失效</dd>
           </div>
         </dl>
-        <p v-if="page.securitySettingsMessage.value" class="form-message" data-testid="security-settings-message">{{ page.securitySettingsMessage.value }}</p>
+        <FeedbackToast :message="page.securitySettingsMessage.value" data-testid="security-settings-message" />
       </form>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";

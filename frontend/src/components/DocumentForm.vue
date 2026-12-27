@@ -63,13 +63,15 @@
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
   >
+    <template v-if="retryDraft" #retry>
+      <button type="button" @click="retryDraft()">重试加载详情</button>
+    </template>
     <template #collaboration>
       <button v-if="showStockColumns" type="button" data-testid="refresh-entry-stock" @click="emit('refreshStock')">更新库存</button>
       <slot name="collaboration" />
     </template>
     <div v-if="isDocumentForm" class="form-layout">
       <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
-        <button v-if="retryDraft" type="button" @click="retryDraft()">重试加载详情</button>
         <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
           {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
         </button>
@@ -550,7 +552,7 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
         readonly: true
       },
       {
-        name: "billDate",
+        name: "billDate", type: "date",
         label: props.billDateLabel,
         testId: `${props.testPrefix}-bill-date`
       }
@@ -601,14 +603,14 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
       readonly: true
     },
     {
-      name: "billDate",
+      name: "billDate", type: "date",
       label: props.billDateLabel,
       testId: `${props.testPrefix}-bill-date`
     }
   ];
   if (props.showValidUntil) {
     fields.push({
-      name: "validUntil",
+      name: "validUntil", type: "date",
       label: "报价有效期",
       testId: `${props.testPrefix}-valid-until`
     });

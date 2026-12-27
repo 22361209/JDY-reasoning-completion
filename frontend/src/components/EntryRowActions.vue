@@ -1,5 +1,5 @@
 <template>
-  <span class="line-controls entry-row-no entry-row-actions">
+  <span class="line-controls entry-row-no entry-row-actions" tabindex="-1">
     <span class="entry-row-no__value">{{ index + 1 }}</span>
     <span v-if="canAdd || canRemove" class="entry-row-no__quick-actions">
       <button v-if="canAdd" data-action="add" type="button" :title="addLabel ?? '在下方新增行'" :aria-label="addLabel ?? `在第 ${index + 1} 行下方新增行`"

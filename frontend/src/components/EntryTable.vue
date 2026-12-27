@@ -279,30 +279,11 @@
             <span v-else-if="column.key === 'amount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineAmountTestId(lineIndex)">{{ formatAmount(lineAmount(line)) }}</span>
             <span v-else-if="column.key === 'taxAmount'" class="entry-cell-value entry-cell-value--number" :data-testid="lineTaxAmountTestId(lineIndex)">{{ formatAmount(lineTaxAmount(line)) }}</span>
             <span v-else-if="column.key === 'priceTaxTotal'" class="entry-cell-value entry-cell-value--number" :data-testid="linePriceTaxTotalTestId(lineIndex)">{{ formatAmount(linePriceTaxTotal(line)) }}</span>
-            <span
-              v-else-if="column.key === 'planDeliveryDate'"
-              class="entry-date-cell"
-              :class="{ 'is-disabled': !isDraft || sourceLockedLines }"
-            >
-              <input
-                :value="line.planDeliveryDate || ''"
-                :disabled="!isDraft || sourceLockedLines"
-                :data-testid="linePlanDeliveryDateTestId(lineIndex)"
-                placeholder="2026-05-01"
-                @input="line.planDeliveryDate = ($event.target as HTMLInputElement).value; emit('markDirty')"
-                @keydown="handleLineDateKeydown($event, line, lineIndex)"
-                @blur="commitLineDate(line)"
-              />
-              <button
-                type="button"
-                class="entry-date-picker-button"
-                :disabled="!isDraft || sourceLockedLines"
-                :data-testid="`${linePlanDeliveryDateTestId(lineIndex)}-calendar`"
-                title="选择日期"
-                @mousedown.prevent
-                @click.stop="openLineDatePicker(line, $event)"
-              />
-            </span>
+            <BillDate v-else-if="column.key === 'planDeliveryDate'"
+              :model-value="line.planDeliveryDate" :disabled="!isDraft || sourceLockedLines"
+              :data-testid="linePlanDeliveryDateTestId(lineIndex)"
+              @update:model-value="updateLineDate(line, $event)"
+              @keydown="handleLineCellKeydown($event, lineIndex)" />
             <input
               v-else-if="column.key === 'remark'"
               v-model="line.lineRemark"
@@ -344,21 +325,7 @@
   >
     <template v-if="bulkFillColumnKey === 'planDeliveryDate'">
       <strong>批量填充日期</strong>
-      <span class="entry-date-cell column-bulk-date-input">
-        <input
-          v-model="bulkDateValue"
-          data-testid="entry-bulk-date-input"
-          placeholder="2026-05-01"
-          @keydown.enter.prevent="applyBulkDate"
-        />
-        <button
-          type="button"
-          class="entry-date-picker-button"
-          title="选择日期"
-          @mousedown.prevent
-          @click="openBulkDatePicker"
-        />
-      </span>
+      <BillDate v-model="bulkDateValue" data-testid="entry-bulk-date-input" @keydown.enter.prevent="applyBulkDate" />
       <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-date-ok" @click="applyBulkDate">确定</button>
     </template>
     <template v-else-if="bulkFillColumnKey === 'warehouse'">
@@ -423,38 +390,11 @@
       {{ bulkTargetIndexes.length ? `仅填充 ${bulkTargetIndexes.length} 条符合条件的可见分录` : "没有符合条件的可见分录" }}
     </small>
   </div>
-
-  <div
-    v-if="datePickerOpen"
-    class="entry-date-popover"
-    :style="{ left: `${datePickerLeft}px`, top: `${datePickerTop}px` }"
-    data-testid="entry-date-picker"
-    @click.stop
-    @mousedown.stop
-  >
-    <div class="entry-date-popover__head">
-      <button type="button" @click="shiftDatePickerMonth(-1)">‹</button>
-      <strong>{{ datePickerYear }}年 {{ datePickerMonth + 1 }}月</strong>
-      <button type="button" @click="shiftDatePickerMonth(1)">›</button>
-    </div>
-    <div class="entry-date-popover__week">
-      <span v-for="day in weekDays" :key="day">{{ day }}</span>
-    </div>
-    <div class="entry-date-popover__grid">
-      <button
-        v-for="day in datePickerDays"
-        :key="day.key"
-        type="button"
-        :class="{ muted: !day.inMonth, selected: day.value === activeDatePickerValue }"
-        @click="selectDatePickerDay(day.value)"
-      >
-        {{ day.label }}
-      </button>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
+import BillDate from "./BillDate.vue";
+import { normalizeDateInput } from "./billCalendar";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag} from "../modules/collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
@@ -718,14 +658,6 @@ const bulkPriceSourceKey = ref("defaultPrice");
 const bulkPriceOperator = ref("+");
 const bulkPriceFactor = ref("0");
 const bulkPriceMessage = ref("");
-const datePickerOpen = ref(false);
-type DatePickerTarget = { type: "line"; line: EntryLine } | { type: "bulk" };
-const datePickerTarget = shallowRef<DatePickerTarget | null>(null);
-const datePickerLeft = ref(0);
-const datePickerTop = ref(0);
-const datePickerYear = ref(new Date().getFullYear());
-const datePickerMonth = ref(new Date().getMonth());
-const weekDays = ["一", "二", "三", "四", "五", "六", "日"];
 const displayLineCloseStatus = computed(() => props.showLineCloseStatus !== false);
 
 const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColumns(props,props.tradeForm ? "OWN" : undefined)
@@ -768,29 +700,6 @@ const totalTaxAmount = computed(() => sumMoney(props.lines.map(line => entryLine
 const totalPriceTaxAmount = computed(() => sumMoney(props.lines.map(line => entryLinePriceTaxTotalValue(line, previewPriceAmounts.value))));
 const totalAmountColumnKey = computed<EntryColumnKey>(() => props.showTaxColumns ? "priceTaxTotal" : "amount");
 const partyCodeForLine = computed(() => props.partyCode ?? "");
-const activeDatePickerValue = computed(() => {
-  if (datePickerTarget.value?.type === "line") {
-    return normalizeDateInput(datePickerTarget.value.line.planDeliveryDate || "");
-  }
-  return normalizeDateInput(bulkDateValue.value);
-});
-const datePickerDays = computed(() => {
-  const first = new Date(datePickerYear.value, datePickerMonth.value, 1);
-  const startOffset = (first.getDay() + 6) % 7;
-  const start = new Date(datePickerYear.value, datePickerMonth.value, 1 - startOffset);
-  return Array.from({ length: 42 }, (_, index) => {
-    const current = new Date(start);
-    current.setDate(start.getDate() + index);
-    const value = formatDateValue(current);
-    return {
-      key: value,
-      value,
-      label: String(current.getDate()),
-      inMonth: current.getMonth() === datePickerMonth.value
-    };
-  });
-});
-
 watch([stockScope,stockKeys],([scope,keys],[prior],cleanup)=>{
   if (scope!==prior) available.value.clear();
   if (!scope || !stockSession.accountSetId.value) return;
@@ -993,8 +902,6 @@ function handleEntryRowDragend() {
 function closeFloatingPanels() {
   bulkPriceRequestSeq += 1;
   bulkFillColumnKey.value = "";
-  datePickerOpen.value = false;
-  datePickerTarget.value = null;
   document.removeEventListener("click", closeFloatingPanels);
 }
 
@@ -1191,93 +1098,11 @@ function isPriceSource(value: unknown): value is SalesUnitPriceSource {
   return Boolean(value && typeof value === "object" && "value" in value && "available" in value);
 }
 
-function commitLineDate(line: EntryLine) {
-  if (!line.planDeliveryDate || !props.isDraft || props.sourceLockedLines || !props.lines.includes(line)) {
-    return;
-  }
-  const normalized = normalizeDateInput(line.planDeliveryDate);
-  if (normalized) {
-    line.planDeliveryDate = normalized;
-    emit("markDirty");
-  }
-}
-
-function openLineDatePicker(line: EntryLine, event: MouseEvent) {
-  if (!props.isDraft || props.sourceLockedLines) {
-    return;
-  }
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  closeFloatingPanels();
-  openDatePicker({ type: "line", line }, line.planDeliveryDate, rect.left, rect.bottom + 4);
-}
-
-function openBulkDatePicker(event: MouseEvent) {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  openDatePicker({ type: "bulk" }, bulkDateValue.value, rect.left, rect.bottom + 4);
-}
-
-function openDatePicker(target: DatePickerTarget, value: string | undefined, left: number, top: number) {
-  const parsed = parseDateInput(value || "") ?? new Date();
-  datePickerTarget.value = target;
-  datePickerYear.value = parsed.getFullYear();
-  datePickerMonth.value = parsed.getMonth();
-  datePickerLeft.value = Math.max(8, Math.min(left, window.innerWidth - 290));
-  datePickerTop.value = Math.max(8, Math.min(top, window.innerHeight - 300));
-  datePickerOpen.value = true;
-  document.addEventListener("click", closeFloatingPanels, { once: true });
-}
-
-function shiftDatePickerMonth(delta: number) {
-  const next = new Date(datePickerYear.value, datePickerMonth.value + delta, 1);
-  datePickerYear.value = next.getFullYear();
-  datePickerMonth.value = next.getMonth();
-}
-
-function selectDatePickerDay(value: string) {
-  const target = datePickerTarget.value;
-  if (!target) {
-    return;
-  }
-  if (target.type === "line") {
-    const index = props.lines.indexOf(target.line);
-    if (index < 0 || !props.isDraft || props.sourceLockedLines || !table.value?.rowVisible(target.line, index)) {
-      closeFloatingPanels();
-      return;
-    }
-    target.line.planDeliveryDate = value;
-    emit("markDirty");
-  } else {
-    bulkDateValue.value = value;
-  }
-  datePickerOpen.value = false;
-  datePickerTarget.value = null;
-}
-
-function normalizeDateInput(value: string | undefined) {
-  const date = parseDateInput(value || "");
-  return date ? formatDateValue(date) : "";
-}
-
-function parseDateInput(value: string) {
-  const trimmed = value.trim();
-  const match = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-  if (!match) {
-    return null;
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-    return null;
-  }
-  return date;
-}
-
-function formatDateValue(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+function updateLineDate(line: EntryLine, value: string) {
+  const index = props.lines.indexOf(line);
+  if (index < 0 || !props.isDraft || props.sourceLockedLines || !table.value?.rowVisible(line, index)) return;
+  line.planDeliveryDate = value;
+  emit("markDirty");
 }
 
 function lineAmount(line: EntryLine) {
@@ -1385,14 +1210,6 @@ function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, selector
   } else {
     focusAdjacentEntryRow(input, 1, true);
   }
-}
-
-function handleLineDateKeydown(event: KeyboardEvent, line: EntryLine, lineIndex: number) {
-  if ((event.isComposing || event.keyCode===229)) return;
-  if (event.key === "Enter" || event.key === "ArrowDown" || event.key === "ArrowUp") {
-    commitLineDate(line);
-  }
-  handleLineCellKeydown(event, lineIndex);
 }
 
 function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>item.lineNo===no));}

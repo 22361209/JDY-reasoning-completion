@@ -25,7 +25,7 @@ export interface FieldDefinition {
   strictSuggestions?: boolean;
   lookup?: FieldLookupDefinition;
   section?: string;
-  type?: "text" | "number" | "textarea" | "checkbox" | "file";
+  type?: "text" | "date" | "number" | "textarea" | "checkbox" | "file";
   step?: string;
   min?: number;
   max?: number;

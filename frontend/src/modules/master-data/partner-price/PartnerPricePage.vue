@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -286,7 +287,7 @@ void load(1);
       <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
     </header>
-    <p v-if="error && !mode" role="alert">{{ error }}</p>
+    <FeedbackToast v-if="!mode" :message="error" />
     <PartnerPriceGrid :supplier="side==='supplier'" v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
       <template v-if="manage">
         <button :disabled="saving" @click="edit(row)">编辑</button>

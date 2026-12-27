@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizeDateInput } from "../../../components/billCalendar";
+import BillDate from "../../../components/BillDate.vue";
 import { ref, watch } from "vue";
 import { currencies, type Audit } from "../../../services/partnerMaterialPriceApi";
 const props = defineProps<{ history: Audit[]; batch: string; loading: boolean; more: boolean; error: string }>();
@@ -6,6 +8,7 @@ const emit = defineEmits<{ query: [params: string] }>();
 const source = ref(props.batch ? "BATCH" : ""), currencyCode = ref(""), batchId = ref(props.batch), fromDate = ref(""), toDate = ref("");
 const labels: Record<string,string> = { MANUAL: "手工", BATCH: "批量调价", IMPORT: "Excel 导入" };
 function load(cursor = "") {
+  if ([fromDate.value, toDate.value].some(date => date && date !== normalizeDateInput(date))) return;
   const params = { source: source.value, currencyCode: currencyCode.value, batchId: batchId.value, fromDate: fromDate.value, toDate: toDate.value, cursor };
   emit("query", new URLSearchParams(Object.entries(params).filter(([,v]) => v)).toString());
 }
@@ -13,7 +16,7 @@ watch([source,currencyCode,batchId,fromDate,toDate], () => load(), { immediate: 
 </script>
 <template>
   <fieldset>
-    <label>从 <input type="date" v-model="fromDate"></label><label>至 <input type="date" v-model="toDate"></label>
+    <label>从 <BillDate v-model="fromDate" /></label><label>至 <BillDate v-model="toDate" /></label>
     <select v-model="source"><option value="">全部来源</option><option v-for="(label,key) in labels" :key="key" :value="key">{{ label }}</option></select>
     <select v-model="currencyCode"><option value="">全部币种</option><option v-for="c in currencies" :key="c">{{ c }}</option></select>
     <button type="button" v-if="batchId" @click="batchId=''">清除批次筛选</button>

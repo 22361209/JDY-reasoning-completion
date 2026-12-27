@@ -41,11 +41,11 @@ onDeactivated(() => { full.value = false; });
     <DocumentCommandHeader compact-title :title="title" :subtitle="subtitle" :show-subtitle="showSubtitle">
       <template #actions>
         <slot name="actions" />
+        <DocStamp v-if="!full && statusLabel" :label="statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
         <button ref="toggle" type="button" class="uc-link uc-end detail-toggle" :aria-pressed="full"
           data-testid="entry-fullscreen" @click="toggleFull">⛶ {{ full ? "退出全屏" : "明细全屏" }}</button>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"
           :busy="!sequence?.current || sequence.busy" @change="turn" />
-        <DocStamp v-if="!full && statusLabel" :label="statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
       </template>
     </DocumentCommandHeader>
     <slot name="parent-lines" />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
+import BillDate from "../../components/BillDate.vue";
 import { documentLifecycleStatusLabel } from "../../app/documentLifecyclePolicy";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
@@ -182,12 +184,12 @@ onMounted(search);
         <option :value="undefined">{{ items[0] }}</option>
         <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
       </select>
-      <label v-for="(title,key) in dates" :key v-show="expanded">{{ title }} <input v-model="filters[key]" type="date"></label>
+      <label v-for="(title,key) in dates" :key v-show="expanded">{{ title }} <BillDate v-model="filters[key]" /></label>
       <button class="uc-btn" data-kind="primary" :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
       <button type="button" :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="clear();search()">重置</button>
       <button type="button" :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded ? "收起" : "展开" }}更多筛选（已生效 {{ applied }}）</button>
     </form>
-    <strong v-if="message" role="alert">{{ message }}</strong>
+    <FeedbackToast :message="message" />
     <form v-if="selected" @submit.prevent="changeLine(selected)">
       {{ selected.billNo }} 第 {{ selected.lineNo }} 行
       <input v-model="reason" placeholder="操作原因" required>

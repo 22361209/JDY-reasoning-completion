@@ -3,7 +3,8 @@
     :test-prefix="testPrefix" :keyword="keyword" :rows="picker.pickerRows().map(projectSource)" :guard="guard" :single="picker.single"
     :loading="loading || verifying" :message="verificationError || message" :description="description"
     @edit="picker.clearSelection(); verificationError=''" @search="searchSource" @close="emit('close')" @confirm="confirmFresh" />
-  <div v-else-if="open" class="modal-mask source-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
+  <Teleport v-else-if="open" to="body">
+  <div class="modal-mask source-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
     <div class="dialog source-selector-dialog">
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
@@ -120,6 +121,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 
   <Teleport to="body">
     <div v-if="reorder.draggingKey.value" class="column-drag-ghost"

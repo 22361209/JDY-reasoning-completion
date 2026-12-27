@@ -127,7 +127,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
   const editable = computed(() => canCreate.value && draftActionable.value);
   const persisted = computed(() => Boolean(state.document.billNo));
-  const canSave = computed(() => !saving.value && editable.value && canCreate.value && Boolean(state.document.sourceIssueNo) && state.lines.length > 0);
+  const canSave = computed(() => !saving.value && editable.value && canCreate.value);
   const canSourceSelect = computed(() => editable.value && !persisted.value);
   const canAudit = computed(() => draftActionable.value && persisted.value && hasAction("audit") && !dirty.value && !mutationInFlight.value);
   const canReverse = computed(() => (

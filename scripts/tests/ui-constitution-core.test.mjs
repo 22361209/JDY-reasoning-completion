@@ -295,8 +295,20 @@ test('row controls work in operation grids, legends and native table rows', () =
   ]) assert.match(sourceText('modules/master-data/' + file + '.vue'), host)
   assert.match(css, /^\.entry-row-no__quick-actions\s*\{[^}]*opacity: 1;[^}]*pointer-events: auto;/m)
   assert.match(css, /^tr \.entry-row-no__quick-actions\s*\{[^}]*opacity: 0;[^}]*pointer-events: none;/m)
-  assert.match(css, /^tr:is\(:hover, :focus-within\) [^{]+\.entry-row-no__quick-actions \{[^}]*opacity: 1;[^}]*pointer-events: auto;/m)
-  assert.match(css, /@media \(any-pointer: coarse\)[^@]*\.entry-row-no__quick-actions \{ opacity: 1; pointer-events: auto;/)
+  // Only the focused row may reveal actions on touch, even if a previous hover sticks.
+  const controls = css.split('tr .entry-row-no__quick-actions {')[1].split('.entry-cell-text,')[0]
+  const [desktop, touch] = controls.split('@media (hover: hover) and (pointer: fine) {')[1]
+    .split('@media (hover: none), (pointer: coarse) {')
+  assert.match(desktop, /^\s*tr:hover \.entry-row-no:has\(button:enabled\),\s*tr \.entry-row-no:focus-within:has\(button:enabled\) \{/)
+  assert.match(touch, /^\s*tr:focus-within \.entry-row-no:has\(button:enabled\) \{/)
+  assert.doesNotMatch(touch, /:hover/)
+  for (const rule of [desktop, touch]) {
+    assert.match(rule, /\.entry-row-no__value \{ visibility: hidden; \}/)
+    assert.match(rule, /\.entry-row-no__quick-actions \{ opacity: 1; pointer-events: auto; \}/)
+  }
+  assert.equal(css.match(/\.entry-row-no__value\s*\{[^}]*visibility:\s*hidden/g)?.length, 2)
+  assert.match(sourceText('components/table/TableCore.vue'), /<tr\s+[^>]*:tabindex="kind === 'entry' \? -1 : undefined"/)
+  assert.match(sourceText('components/EntryRowActions.vue'), /entry-row-actions" tabindex="-1"/)
   assert.match(css, /button\[data-action="add"\]::after \{\s*width: 2px;\s*height: 8px;/)
 })
 

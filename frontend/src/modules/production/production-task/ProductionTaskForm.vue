@@ -13,7 +13,7 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-save="canSave"
+    :can-save="isEditableTask"
     :can-audit="canAudit"
     :can-reverse="canReverse"
     :can-void="canVoid"
@@ -425,7 +425,8 @@ const materialColumns: TableCoreColumn[] = [
 
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
-const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT");
+const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT"
+  && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN");
 const canEditTaskQty = computed(() => false);
 const canEditTaskSource = computed(() => false);
 const canEditProductLineRemark = computed(() => (
@@ -433,7 +434,7 @@ const canEditProductLineRemark = computed(() => (
 ));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "SCRAP_REPLENISH" ? "终废关联补产单"
   : taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
-const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value && !saving.value);
+const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value);
 const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
 const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
 const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
@@ -502,7 +503,13 @@ function startNew() {
 
 async function save() {
   message.value = "";
-  if (!canSave.value) return;
+  if (!canSave.value) {
+    if (isEditableTask.value && !form.billNo) {
+      validationAttempt.value++;
+      applyError("请先从生产计划下推生产任务，再打开任务单保存修改。");
+    }
+    return;
+  }
   const requestEpoch = accessEpoch;
   if (saving.value) {
     return;

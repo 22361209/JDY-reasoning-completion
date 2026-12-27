@@ -27,11 +27,11 @@
       <div v-if="dateRangeOpen" class="column-filter-popover" :style="dateRangePopoverStyle" data-testid="list-date-range-popover">
         <label class="column-filter-input-row">
           开始日期
-          <AppInput v-model="draftDateFrom" size="compact" type="date" data-testid="list-date-from" />
+          <BillDate v-model="draftDateFrom" data-testid="list-date-from" />
         </label>
         <label class="column-filter-input-row">
           结束日期
-          <AppInput v-model="draftDateTo" size="compact" type="date" data-testid="list-date-to" />
+          <BillDate v-model="draftDateTo" data-testid="list-date-to" />
         </label>
         <div class="column-filter-actions">
           <AppButton size="compact" @click="clearDateRange">清除</AppButton>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../BillDate.vue";
 import { computed, ref, watch } from "vue";
 import AppButton from "../ui/AppButton.vue";
 import AppInput from "../ui/AppInput.vue";
@@ -158,6 +159,8 @@ function selectQuickDate(key: QuickDateRangeKey) {
 }
 
 function applyDateRange() {
+  const invalid = dateRangeButton.value?.querySelector<HTMLInputElement>("input:invalid");
+  if (invalid) return invalid.reportValidity();
   emit("update-date-range", { from: draftDateFrom.value, to: draftDateTo.value });
   dateRangeOpen.value = false;
 }

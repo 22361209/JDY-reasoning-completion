@@ -11,7 +11,7 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-save="canSave && !submitting"
+    :can-save="canEdit && !submitting"
     :can-audit="canAudit && !submitting"
     :can-reverse="canReverse && !submitting"
     :can-void="canVoid && !submitting"
@@ -98,9 +98,9 @@
         <span v-if="rawStatus === 'AUDITED'">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
       </div>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
-      <strong v-if="message.includes('在制余额')" role="alert" style="color:#bb291d">{{ message }}</strong>
+
       <section v-if="kind === 'receipt' && (rawStatus === 'AUDITED' || (rawStatus === 'DRAFT' && form.mode !== 'VENDOR_SUPPLIED' && form.consumptions.length))">
-        <b v-if="form.mode === 'VENDOR_SUPPLIED'">本单不扣减我方毛坯</b>
+        <b v-if="form.mode === 'VENDOR_SUPPLIED'">本单不扣减自有毛坯库存</b>
         <template v-else>
           <b>{{ rawStatus === 'AUDITED' ? '毛坯核销 / 倒冲明细' : '实际耗用录入' }}</b>
           <span v-if="form.recalc">　保存后按本次数量重算明细</span>
@@ -633,7 +633,17 @@ async function orderAction(action: string) {
 async function save() {
   message.value = "";
   await submitOnce(async () => {
-    if (!canSave.value) return;
+    if (!canSave.value) {
+      if (!canEdit.value) return;
+      validationAttempt.value++;
+      message.value = "请先选择来源单据。";
+      return;
+    }
+    if (props.kind === "workOrder" && !form.billNo && !form.supplierCode.trim() && !lines[0]?.productCode.trim()) {
+      validationAttempt.value++;
+      message.value = "请先填写供应商编码和加工产品编码。";
+      return;
+    }
     const requestEpoch = accessEpoch;
     if (props.kind === "issue" && batchEditable.value && lines.some(line => !validQuantity(line.qty))) {
       validationAttempt.value++;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import {modalLayer} from "../../workspace/overlayStack";
 import { ref,watch } from "vue";
 import { useUserManagementPage } from "./useUserManagementPage";
@@ -35,7 +36,7 @@ function switchTab(next:boolean) {
   <div class="row" :inert="matrix?.modalOpen" :aria-hidden="matrix?.modalOpen || undefined">
     <button :class="{chosen:!groups}" @click="switchTab(false)">用户账户</button>
     <button :class="{chosen:groups}" @click="switchTab(true)">权限用户组</button>
-    <span role="status" v-if="!modal">{{busy?'处理中…':message}}</span>
+    <FeedbackToast v-if="!modal" :message="busy ? '处理中…' : message" />
     <button v-if="!groups && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</button>
     <button v-if="!directory && !busy" @click="browse(1)">重试</button>
   </div>

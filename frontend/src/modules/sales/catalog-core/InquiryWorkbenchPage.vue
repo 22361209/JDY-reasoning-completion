@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, reactive, ref, shallowRef, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { clientUuid } from "../../../services/clientUuid"
@@ -223,11 +224,10 @@ async function records() {
       <span>未命中 {{ counts.UNMATCHED }}</span><span :class="{bad:counts.DISABLED_BLOCKED}">停用 {{ counts.DISABLED_BLOCKED }}</span>
       <mark v-if="counts.warning">安全提醒 {{ counts.warning }} 行 · 不加载外部图片</mark>
       <small v-else-if="!result">支持 20,000 行，自动跳过图片。多候选须手动指定。</small>
-      <span v-if="notice" class="ok" role="status">{{ notice }}</span>
       <span class="uc-pager"><button :disabled="page<=1" @click="page--">上一页</button>
         {{ page }} / {{ Math.max(1,Math.ceil(rows.length/100)) }}<button :disabled="page*100>=rows.length" @click="page++">下一页</button></span>
     </div>
-    <div v-if="error&&!dialog" role="alert" class="uc-bar">{{ error }}</div>
+    <FeedbackToast v-if="!dialog" :message="error || notice" />
     <TableCore fill-width :key="layout" test-id="inquiry-lines" :layout-key="layout" :columns="columns" :rows="visible" :row-key="r=>r.input.row">
       <template #cell="{row:r,column:{key}}">
         <span v-if="key==='row'">{{ r.input.row }}</span>

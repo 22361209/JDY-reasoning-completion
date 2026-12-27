@@ -127,7 +127,7 @@
             <button type="button" data-testid="operation-log-preset-save" @click="saveCurrentPreset">保存预设</button>
             <button type="button" :disabled="!selectedPresetId" data-testid="operation-log-preset-apply" @click="applySelectedPreset">应用预设</button>
             <button type="button" :disabled="!selectedPresetId || selectedPreset?.readOnly" data-testid="operation-log-preset-delete" @click="deleteSelectedPreset">删除预设</button>
-            <span v-if="presetMessage" class="filter-preset-message" data-testid="operation-log-preset-message">{{ presetMessage }}</span>
+            <FeedbackToast :message="presetMessage" data-testid="operation-log-preset-message" />
           </div>
         </div>
       </template>
@@ -155,8 +155,8 @@
       </label>
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
-      <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
-      <span v-if="batchMessage" class="list-export-message" style="white-space:normal;max-height:96px;overflow:auto;overflow-wrap:anywhere" data-testid="list-batch-message">{{ batchMessage }}</span>
+      <FeedbackToast :message="exportMessage" data-testid="list-export-message" />
+      <FeedbackToast :message="batchMessage" data-testid="list-batch-message" />
       <div v-if="!activePendingTodo && (documentPermissionTypeByListKey[listKey] || isBomList)" class="audit-switch" role="group" aria-label="审核快筛">
         <button type="button" :aria-pressed="!columnFilters.auditStatus && (isBomList || (!columnFilters.status && !query.status))" @click="filterDrafts(false)">全部</button>
         <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
@@ -543,6 +543,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "./FeedbackToast.vue";
 import { documentLifecycleStatusLabel } from "../app/documentLifecyclePolicy";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag,type Priority} from "../modules/collaboration/collaboration";

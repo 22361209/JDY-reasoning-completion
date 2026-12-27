@@ -122,12 +122,11 @@
         type="text" inputmode="decimal" maxlength="19"
         @input="emit('markDirty')"
       />
-      <input
+      <BillDate
         v-else-if="column.key === 'planDeliveryDate'"
-        v-model.trim="line.planDeliveryDate"
+        v-model="line.planDeliveryDate"
         :disabled="!isDraft"
         :data-testid="`production-plan-delivery-date-${rowIndex + 1}`"
-        placeholder="2026-08-31"
         @input="emit('markDirty')"
       />
       <input
@@ -144,6 +143,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "./BillDate.vue";
 import {inject as injectCo} from "vue";
 import {collaborationKey,stateName} from "../modules/collaboration/collaboration";
 const co=injectCo(collaborationKey,null);

@@ -13,7 +13,7 @@
     <div v-if="current" class="line identity">
       当前登录 <strong>{{ current.name }}</strong><span>{{ current.environment }}</span> · {{ state(current) }}
     </div>
-    <p v-if="message && !dialog?.open" class="notice" role="status">{{ message }}</p>
+    <FeedbackToast v-if="!dialog?.open" :message="message" />
     <article>
       <div class="line"><h3>账套列表</h3><AppButton size="compact" :disabled="busy || !canManage" @click="reload">刷新</AppButton></div>
       <div class="scroll">
@@ -141,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import LegacyPurchaseCleanup from "../../purchase/LegacyPurchaseCleanup.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";

@@ -266,9 +266,13 @@ defineExpose({ startNew, loadByBillNo });
 <style scoped>
 .cash-transfer-form { padding: 18px 22px 28px; }
 .cash-transfer-tip { margin: 0 0 16px; color: #5b6878; }
-.cash-transfer-account-state { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; color: #5b6878; }
+.cash-transfer-account-state {
+  position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:1300; pointer-events:none;
+  display:flex; align-items:center; gap:10px; margin:0; padding:4px 12px; max-width:90vw;
+  background:white; color:#5b6878; box-shadow:0 4px 16px #10334230; border-radius:8px;
+}
 .cash-transfer-account-state.is-error { color: #b42318; }
-.cash-transfer-account-state button { min-height: 28px; border: 1px solid #aeb9c6; border-radius: 3px; padding: 3px 10px; background: #fff; color: #2f5f92; cursor: pointer; }
+.cash-transfer-account-state button { pointer-events:auto; min-height: 28px; border: 1px solid #aeb9c6; border-radius: 3px; padding: 3px 10px; background: #fff; color: #2f5f92; cursor: pointer; }
 .cash-transfer-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 14px 18px; }
 .cash-transfer-grid label { display: grid; gap: 6px; color: #425466; font-size: 13px; }
 .cash-transfer-grid input, .cash-transfer-grid select { min-width: 0; min-height: 32px; border: 1px solid #ccd5df; border-radius: 3px; padding: 5px 8px; background: #fff; color: #1d2a38; }

@@ -74,19 +74,26 @@
 .uc-circles { left: 0; gap: 2px; justify-content: center; }
 .uc-circles button { height: 19px; width: 19px; padding: 0; border-radius: 50%; border: 0; color: white; background: var(--uc-primary); }
 .uc-circles button[data-action="remove"] { background: var(--uc-danger); }
-.uc-column:is(:hover,:focus-within) .uc-funnel, .uc-funnel[aria-pressed=true],
-:is(.uc-row,tr):is(:hover,:focus-within,.active) .uc-circles { opacity: 1; pointer-events: auto; }
-.uc-column:is(:hover,:focus-within) .uc-funnel, .uc-funnel[aria-pressed=true] { background: #f1f5fa; }
+.uc-column:is(:hover,:focus-within) .uc-funnel, .uc-funnel[aria-pressed=true] { opacity: 1; pointer-events: auto; background: #f1f5fa; }
 .uc-funnel[aria-pressed=true] { color: var(--uc-primary); }
-:is(.uc-row,tr):is(:hover,:focus-within,.active) .uc-index > .uc-ordinal { visibility: hidden; }
-@media (hover: none) {
-  .uc-funnel, .uc-circles { opacity: 1; pointer-events: auto; }
-  .uc-index > .uc-ordinal { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.uc-row,tr):hover .uc-index, .uc-index:focus-within {
+    > .uc-ordinal { visibility: hidden; }
+    .uc-circles { opacity: 1; pointer-events: auto; }
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .uc-funnel { opacity: 1; pointer-events: auto; }
+  :is(.uc-row,tr):focus-within .uc-index {
+    > .uc-ordinal { visibility: hidden; }
+    .uc-circles { opacity: 1; pointer-events: auto; }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .uc-funnel, .uc-circles { transition: opacity 120ms ease; }
 }
 .uc-modal {
+  position: fixed; inset: 0;
   color: var(--uc-ink); background: white; padding: 0; border: none; border-radius: 9px;
   width: min(1160px,96vw); height: min(680px,90vh); max-width: 100vw; max-height: 100vh;
   box-shadow: 0 20px 80px #0e294e40; font-size: 13px; margin: auto;

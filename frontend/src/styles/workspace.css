@@ -51,14 +51,18 @@
 .status-stamp.audited { background: #e3f5ec; color: #146644; }
 .status-stamp.draft { background: #fff1d7; color: #885410; }
 .dirty-tip { margin-left:0; font-size: 12px; color: #906017; margin-inline-end: 5px; }
-.document-page > .document-message, .lock-banner, .capability-boundary {
+.lock-banner {
+  position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:1300;
+  max-width:min(90vw,640px); pointer-events:none;
+}
+.lock-banner button { pointer-events:auto; }
+.lock-banner, .capability-boundary {
   flex: none;
   font-size: 13px;
   line-height: 1.6;
   padding: 6px 12px;
   border-radius: var(--erp-radius-sm);
 }
-.document-page > .document-message { margin: 0; color: #405973; background: #e6eef5; }
 .content-area > .capability-boundary { margin: 0 0 8px; }
 
 :is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .list-toolbar, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .selector-trigger, .list-cell-link, .report-source-link) {
@@ -505,14 +509,18 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .erp-shell .document-head:has(.semantic-title) {
   display: flex; align-items: center; justify-content: flex-start; min-height: 38px; padding-block: 2px; gap: 12px;
 }
-.document-head .document-command-actions > .status-stamp { margin-left:auto; white-space:nowrap; }
+.document-head .document-command-actions > .status-stamp { margin-left:5px; white-space:nowrap; }
 .document-head:has(.semantic-title) .document-command-actions { flex: 1; }
 .doc-toast {
-  order: -10; flex: none; align-self: flex-end; pointer-events: none; overflow-wrap: anywhere;
+  position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:1400;
+  display:flex; align-items:center; width:max-content; pointer-events: none; overflow-wrap: anywhere;
+  font: 14px/22px system-ui; white-space:normal;
   max-width: min(600px, 90vw); padding: 4px 12px; line-height: 22px; border-radius: 8px;
   color: white; background: #214052; box-shadow: 0 4px 16px #10334230;
 }
-.doc-toast button { pointer-events: auto; min-height:22px; height:22px; padding:0 6px; margin-left: 12px; background: transparent; color: inherit; border: 0; }
+.doc-toast ~ .doc-toast { top:48px; }
+.doc-retry { position:fixed; top:52px; right:16px; z-index:1399; }
+.doc-toast button { pointer-events: auto; flex:none; min-height:22px; height:22px; padding:0 6px; margin-left: 12px; background: transparent; color: inherit; border: 0; }
 .feedback-leave-active { transition: opacity .25s; }
 .feedback-leave-to { opacity: 0; }
 /* The settings cell is a sibling of the scrollport. All three tables share its remaining width. */
@@ -628,6 +636,8 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .view-pair button[aria-pressed=true] { opacity:1; color:var(--uc-primary); background:var(--uc-selected); cursor:default; }
 .erp-shell .standard-doc, .standard-doc .form-layout { gap:5px; }
 .standard-doc .document-command-actions { gap:5px; }
+.standard-doc .document-command-actions > .action-bar > .command-menu { order:1; }
+.standard-doc .document-command-actions > .action-bar > [data-slot="doc-collab-action-slot"] { margin-left:0; }
 .standard-doc .document-command-actions .uc-stamp { flex:none; white-space:nowrap; margin-inline:5px; }
 .erp-shell .standard-doc .document-command-actions,
 .erp-shell .standard-doc .document-command-actions > .action-bar { flex-wrap:nowrap; min-width:0; white-space:nowrap; }
@@ -733,7 +743,12 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 }
 
 
-.erp-shell .modal-mask.source-mask { z-index:1200; }
+.modal-mask.source-mask {
+  position:fixed; inset:0; z-index:1200; display:flex; justify-content:center; align-items:center;
+}
+.modal-mask.source-mask > .source-selector-dialog { margin:0; }
+.form-head-fields .master-lookup-control { position:relative; width:100%; }
+.form-head-fields .master-lookup-control > .master-lookup-menu { left:0; right:auto; margin:0; transform:none; }
 
 .entry-table .table-core-footer-wrapper .entry-total-row td { padding-inline:6px; }
 .entry-table .entry-number-cell :is(input,.entry-cell-value) { text-align:right; }
@@ -759,10 +774,15 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
   flex: none; display:inline-grid; place-items:center; box-sizing:border-box;
   width:26px; min-width:26px; height:26px; min-height:26px; padding:0 0 6px;
   border:0; border-radius:4px; background:transparent; box-shadow:none;
-  color:#405c78; font:600 16px/1 system-ui; cursor:pointer;
+  color:#718096; font:600 16px/1 system-ui; cursor:pointer;
 }
-.erp-shell button:is(.master-selector__open, .selector-trigger):enabled:hover { background:#edf2f6; }
-.erp-shell button:is(.master-selector__open, .selector-trigger):focus-visible { outline:2px solid var(--uc-primary); outline-offset:-2px; }
+button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active) {
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  outline:none !important;
+  color:#2563eb !important;
+}
 .erp-shell button:is(.master-selector__open, .selector-trigger):disabled { cursor:not-allowed; }
 .erp-shell .standard-doc .form-head-fields .master-selector:has(.master-selector__open) > input,
 .erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > input,

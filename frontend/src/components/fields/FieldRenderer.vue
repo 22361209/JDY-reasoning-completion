@@ -102,6 +102,9 @@
       />
     </span>
 
+    <BillDate v-else-if="field.type === 'date'" :model-value="value" :placeholder="field.placeholder"
+      :readonly="field.readonly" :disabled="disabled" :data-testid="field.testId" @update:model-value="emitValue" />
+
     <input
       v-else
       :value="value"
@@ -119,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../BillDate.vue";
 import { computed } from "vue";
 import { fieldOptionLabel, fieldOptionValue } from "./fieldOptions";
 import type { FieldDefinition, FieldLookupOption } from "./types";

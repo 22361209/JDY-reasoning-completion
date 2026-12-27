@@ -71,13 +71,14 @@
             <dd data-testid="notification-provider-secret-state">{{ page.notificationProviderSettings.value?.webhookSecretConfigured ? "已配置" : "未配置" }}</dd>
           </div>
         </dl>
-        <p v-if="page.notificationProviderMessage.value" class="form-message" data-testid="notification-provider-message">{{ page.notificationProviderMessage.value }}</p>
+        <FeedbackToast :message="page.notificationProviderMessage.value" data-testid="notification-provider-message" />
       </form>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
