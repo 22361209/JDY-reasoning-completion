@@ -3,7 +3,7 @@
 -- of truth for posting, including historical documents and plan releases.
 CREATE TABLE production_task_parent_line (
     id uuid PRIMARY KEY REFERENCES production_task(id) ON DELETE CASCADE,
-    task_id uuid NOT NULL REFERENCES production_task(id) ON DELETE RESTRICT,
+    task_id uuid NOT NULL REFERENCES production_task(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED,
     line_no integer NOT NULL CHECK (line_no BETWEEN 1 AND 100),
     planned_start date,
     closed boolean NOT NULL DEFAULT false,
@@ -15,6 +15,20 @@ CREATE TABLE production_task_parent_line (
 );
 INSERT INTO production_task_parent_line(id,task_id,line_no)
 SELECT id,id,1 FROM production_task;
+
+-- The self link disappears through the id cascade. Reject a live group immediately,
+-- independent of PostgreSQL's ordering of the two referential actions.
+CREATE FUNCTION public.guard_task_header_delete() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF EXISTS (SELECT FROM public.production_task_parent_line WHERE task_id=OLD.id AND id<>OLD.id) THEN
+        RAISE EXCEPTION 'cannot delete production task with siblings' USING ERRCODE='23503';
+    END IF;
+    RETURN OLD;
+END $$;
+REVOKE ALL ON FUNCTION public.guard_task_header_delete() FROM PUBLIC;
+CREATE TRIGGER guard_task_header_delete BEFORE DELETE ON production_task
+    FOR EACH ROW EXECUTE FUNCTION public.guard_task_header_delete();
 
 -- Serialize adoption with header changes. A child cannot itself own a chain.
 CREATE FUNCTION public.check_task_parent() RETURNS trigger

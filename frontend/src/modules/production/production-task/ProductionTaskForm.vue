@@ -290,6 +290,7 @@ import {useEntryGrid} from "../../entry/useEntryPaste";
 import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";
 import { createGrid, type Grid } from "../multiparent/masterDetailModel";
 import { frozenGrid, parentPayload } from "../multiparent/taskBinding";
+import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason, cleanProductionReason } from "../productionReason";
@@ -486,6 +487,7 @@ const canPushDown = computed(() => (
   form.status === "AUDITED" &&
   form.closeStatus === "OPEN" &&
   form.frozenStatus === "NORMAL" &&
+  selected.value?.closeStatus !== "CLOSED" && selected.value?.frozenStatus !== "FROZEN" &&
   issueLines.value.every(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod)) &&
   issueLines.value.some(line => resolveIssuePolicy(line.issueStrategy, line.issueMethod) === "ISSUE") &&
   canRead.value && hasDocumentPermission(session.hasPermission, "materialIssue", "create")
@@ -545,6 +547,7 @@ function startNew() {
 async function save() {
   message.value = "";
   if (!canSave.value) return;
+  let savedOk = false;
   const requestEpoch = accessEpoch;
   if (saving.value) {
     return;
@@ -587,14 +590,16 @@ async function save() {
     hasError.value = false;
     message.value = `生产任务草稿已保存：${form.billNo}`;
     emit("clearDirty");
+    savedOk = true;
   } catch (error) {
     if (!accessStillCurrent(requestEpoch)) return;
     validationAttempt.value++;
     applyError(error instanceof Error ? error.message : "请核对母件行");
+    return;
   } finally {
     saving.value = false;
   }
-  if (accessStillCurrent(requestEpoch)) await loadPreview(form.billNo);
+  if (savedOk && accessStillCurrent(requestEpoch)) await loadPreview(form.billNo);
 }
 
 async function audit() {
@@ -863,11 +868,7 @@ function isNumberColumn(key: string) {
 }
 
 function formatQty(value: unknown) {
-  const parsed = Number(value ?? 0);
-  if (!Number.isFinite(parsed)) {
-    return "";
-  }
-  return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+  return formatNumber(String(value ?? "0"), "quantity", false);
 }
 
 function defaultLifecycleReason(action: LifecycleDocumentAction) {

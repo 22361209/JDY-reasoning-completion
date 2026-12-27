@@ -1284,6 +1284,14 @@ class ProductionPreviewTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(()->raw.update(
             "UPDATE production_task_parent_line SET managed=false WHERE id=?::uuid",first))
             .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        assertThat(raw.queryForObject("""
+            SELECT condeferrable AND condeferred AND confdeltype='a' FROM pg_constraint
+            WHERE conrelid='production_task_parent_line'::regclass AND conname='production_task_parent_line_task_id_fkey'
+            """,Boolean.class)).isTrue();
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->raw.update(
+            "DELETE FROM production_task WHERE id=?::uuid",first))
+            .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+            .hasStackTraceContaining("cannot delete production task with siblings");
         var reject=command(saved.get("version").asLong()).put("reason","拦截第二行引用")
             .put("username",owner).put("password",System.getenv("BLD_BOOTSTRAP_PASSWORD"));
         raw.update("UPDATE production_task_material_snapshot SET line_frozen_status='FROZEN' WHERE task_id=?::uuid",second);

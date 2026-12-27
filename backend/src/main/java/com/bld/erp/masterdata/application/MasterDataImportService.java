@@ -375,7 +375,7 @@ public final class MasterDataImportService {
 
     private ConfirmOutcome confirmInTransaction(UUID id, int page, int pageSize,String mode,boolean replaced,boolean collisions,boolean high) {
         var scope = currentScope();
-        lockPriceBatch(scope,id);
+        lockImportBatch(scope,id);
         var row = ownedJob(scope, id, true);
         FitmentNormalizer.require(mode == null || mode.equals(row.get("fitmentMode")), "导入方式与预检不一致");
         var status = JobStatus.valueOf(String.valueOf(row.get("status")));
@@ -396,7 +396,6 @@ public final class MasterDataImportService {
             return new ConfirmOutcome(status, view(row, List.of(), page, pageSize, 0));
         }
         var definition = definitions.require(String.valueOf(row.get("type")));
-        if ("product".equals(definition.type())) FitmentWriteLock.acquire(jdbcTemplate);
         var storedRows = readRows(String.valueOf(row.get("rowsPayload")));
         if (definition.partner()) {
             var expected=partnerPlan(row);
@@ -483,9 +482,11 @@ public final class MasterDataImportService {
         return new ConfirmOutcome(definition.partner()?JobStatus.CONFIRMED:JobStatus.COMMITTED, view(committed, List.of(), page, pageSize, 0));
     }
 
-    private void lockPriceBatch(Scope scope,UUID id) {
-        if (definitions.require(ownedJob(scope,id,false).get("type").toString()).partner())
-            PartnerWriteLock.acquire(jdbcTemplate);
+    private void lockImportBatch(Scope scope,UUID id) {
+        // Read the immutable job type before taking the job or any target row lock.
+        var definition=definitions.require(ownedJob(scope,id,false).get("type").toString());
+        if (definition.partner()) PartnerWriteLock.acquire(jdbcTemplate);
+        else if (FitmentWriteLock.requiredFor(definition.type())) FitmentWriteLock.acquire(jdbcTemplate);
         else jdbcTemplate.execute("SET LOCAL lock_timeout = '5s'");
     }
 
@@ -500,7 +501,7 @@ public final class MasterDataImportService {
     private ConfirmOutcome markAfterRollback(UUID id, boolean stale, RuntimeException exception) {
         return Objects.requireNonNull(recovery.execute(ignored -> {
             var scope = currentScope();
-            lockPriceBatch(scope,id);
+            lockImportBatch(scope,id);
             var row = ownedJob(scope, id, true);
             var status = JobStatus.valueOf(String.valueOf(row.get("status")));
             if (status == JobStatus.COMMITTED || status == JobStatus.CONFIRMED) {

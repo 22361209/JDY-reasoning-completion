@@ -6,6 +6,10 @@ import com.bld.erp.system.tenant.TenantJdbc;
 public final class FitmentWriteLock {
     private FitmentWriteLock() {}
 
+    static boolean requiredFor(String type) {
+        return java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type);
+    }
+
     public static void acquire(TenantJdbc db) {
         db.execute("SET LOCAL lock_timeout = '5s'");
         db.queryForList("SELECT pg_advisory_xact_lock(71010, 1)");

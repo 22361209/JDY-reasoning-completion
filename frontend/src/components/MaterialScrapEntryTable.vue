@@ -111,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatNumber } from "../shared/ui-constitution/numberFormat";
 import { stockInStatusLabel } from "./list/displayLabels";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MaterialScrapLine } from "../services/productionApi";
@@ -241,7 +242,7 @@ function applyBulkFill() {
   const finish=beginUndo();
   if (key === "scrapQty" || key === "reissueQty") {
     const value = decimalValue(bulkFillValue.value);
-    if (value == null || value < 0) {
+    if (value == null || value < 0n) {
       bulkFillMessage.value = "请输入不小于 0 的数量。";
       return;
     }
@@ -252,7 +253,7 @@ function applyBulkFill() {
       bulkFillMessage.value = "已有报废重发数量大于本次报废数量，不能批量覆盖。";
       return;
     }
-    if (key === "reissueQty" && targets.some((line) => value > (decimalValue(line.scrapQty) ?? 0))) {
+    if (key === "reissueQty" && targets.some((line) => value > (decimalValue(line.scrapQty) ?? 0n))) {
       bulkFillMessage.value = "报废重发数量不能超过任一可见行的报废数量。";
       return;
     }
@@ -305,15 +306,14 @@ function columnValue(line: MaterialScrapLine, { key }: TableCoreColumn, rowIndex
 }
 
 function formatQuantity(value: number | string) {
-  const parsed = Number(value ?? 0);
-  if (!Number.isFinite(parsed)) return String(value ?? "");
-  return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  return formatNumber(String(value ?? "0"), "quantity", false);
 }
 
 function decimalValue(value: number | string) {
-  if (String(value ?? "").trim() === "") return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  const text = String(value ?? "").trim();
+  if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(text)) return null;
+  const [whole,fraction=""] = text.split(".");
+  return BigInt(whole+fraction.padEnd(4,"0"));
 }
 
 </script>

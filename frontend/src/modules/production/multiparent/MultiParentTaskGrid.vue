@@ -1,7 +1,7 @@
 <template>
   <section class="task-grids" @scroll.capture="sync">
     <template v-for="table in tables" :key="table.id">
-      <h3>{{ table.title }}
+      <h3><span v-if="!table.parent && rowStatus(current)" class="parent-status">{{ rowStatus(current) }}</span>{{ table.title }}
         <span v-if="table.parent && current.pending">正在展开 BOM…</span>
         <span v-else-if="table.parent && current.error" role="alert">{{ current.error }}</span>
       </h3>
@@ -27,6 +27,9 @@
           <input v-else-if="table.parent && editable && (key === 'qty' || key === 'departmentCode')"
             :aria-label="columnLabel(key,rowIndex)" :value="row[key]" :inputmode="key === 'qty' ? 'decimal' : 'text'"
             @input="input(row,key,$event)" @blur="key === 'qty' && normalize(row)" />
+          <span v-else-if="table.parent && key === 'name' && rowStatus(row)" class="entry-cell-value" :title="display(row,key)">
+            <span class="parent-status">{{ rowStatus(row) }}</span>{{ display(row,key) }}
+          </span>
           <span v-else class="entry-cell-value" :title="display(row,key)">{{ display(row,key) }}</span>
         </template>
         <template #footer="{ columns, cellStyle }">
@@ -86,6 +89,9 @@ const tables = computed(() => {
       columns:children,rows:details,total:totals(details.map(p => ({unit:p.unit,qty:p.requiredQty})))}
   ];
 });
+function rowStatus(row: Record<string,unknown> | Parent) {
+  return [row.closeStatus === "CLOSED" && "已关闭", row.frozenStatus === "FROZEN" && "已冻结"].filter(Boolean).join(" · ");
+}
 function display(row: Record<string,unknown>, key:string) {
   if (key === "warehouse" && row.warehouseName) return String(row.warehouseName);
   if (key === "departmentCode" && row.departmentName) return String(row.departmentName);
@@ -210,6 +216,7 @@ onBeforeUnmount(cancelAll);
 <style scoped>
 .task-grids { display:grid; min-width:0; min-height:330px; flex:1; grid-template-rows:28px minmax(128px, 2fr) 30px minmax(136px, 3fr); grid-template-columns:minmax(0,1fr); }
 h3 { margin:0; font-size:13px; line-height:28px; color:#223950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.parent-status { display:inline-block; padding:0 5px; margin:0 5px 0 0; color:#78350f; background:#fef3c7; border-radius:3px; font-size:12px; font-weight:500; line-height:18px; }
 h3 span { color:#b44427; font-weight:400; margin-left:12px; }
 .task-grids :deep(.task-lines) { height:100%; min-height:0; min-width:0; }
 .task-grids :deep(.table-core-inner) { scrollbar-gutter:stable; }

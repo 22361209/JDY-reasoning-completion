@@ -285,7 +285,7 @@ test("historical strategies agree with the method and gate task push-down",()=>{
   const computed=ui(task).match(/const canPushDown = computed\(\(\) => \(([\s\S]+?)\n\)\);/);
   assert.ok(computed);
   const push=Function("materialLines","resolveIssuePolicy",`
-    const saving={}, reading={}, issueLines=materialLines, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
+    const saving={}, reading={}, selected={}, issueLines=materialLines, form={billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
       props={}, canRead={value:true}, session={}, hasDocumentPermission=()=>true;
     return (${computed[1]});`);
   const lineFromData=extract(bomForm,"lineFromData",{clientUuid,resolveIssuePolicy,text:v=>v??"",decimalText:()=> "1",calculatedUnitQty:()=>"1"});

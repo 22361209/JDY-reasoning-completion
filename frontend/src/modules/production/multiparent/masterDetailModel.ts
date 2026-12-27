@@ -60,6 +60,8 @@ export interface Parent extends Fields {
   completedQty?: string;
   finalScrapQty?: string;
   progress?: string;
+  closeStatus?: string;
+  frozenStatus?: string;
   pending?: boolean;
   id: number;
   bom?: Bom;

@@ -43,6 +43,7 @@ export function frozenGrid(lines: TaskParent[], selectedKey?: string): Grid {
     }));
     return {
       id, parentLineId: p.parentLineId, code: str(p.productCode), qty: decimal(p.plannedQty),
+      closeStatus: str(p.closeStatus), frozenStatus: str(p.frozenStatus),
       completedQty: decimal(p.completedQty), finalScrapQty: decimal(p.finalScrapQty), progress: str(p.progress),
       start: str(p.plannedStart), due: str(p.dueDate), remark: str(p.remark), warehouse: str(p.warehouseCode),
       warehouseName: str(p.warehouseName), departmentName: str(p.departmentName),

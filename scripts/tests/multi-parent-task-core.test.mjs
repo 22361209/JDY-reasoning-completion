@@ -305,3 +305,235 @@ test("task receipt releases the tab write lock before an independently cancellab
   gate.resolve(true);
   await promise;
 });
+
+import { formatNumber } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
+import { sourceKey } from "../../frontend/src/shared/ui-constitution/sourcePickerModel.ts";
+
+const frontend = path => readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8");
+const production = path => frontend("modules/production/"+path);
+const gridView = production("multiparent/MultiParentTaskGrid.vue");
+function between(source,start,end) {
+  const a=source.indexOf(start), b=source.indexOf(end,a+1);
+  assert.ok(a>=0 && b>a, start);
+  return source.slice(a,b);
+}
+function execute(source,bindings,expression) {
+  return Function(...Object.keys(bindings),stripTypeScriptTypes(source)+"\nreturn "+expression)(...Object.values(bindings));
+}
+const box = value => ({value});
+const noop = () => {};
+const turn = () => new Promise(resolve=>setImmediate(resolve));
+
+test("production transport snapshots the account before awaiting write identity and accepts an explicit read account",async()=>{
+  const accountSetId=box("A"), gate=Promise.withResolvers(), calls=[];
+  const request=execute(between(frontend("services/productionApi.ts"),"async function requestJson","export function replenishProductIn"),
+    {useSessionStore:()=>({accountSetId}),productionAttempt:()=>gate.promise,productionResponse,
+      fetch:async(path,init)=>{ calls.push(init);return Response.json({}); }},"requestJson");
+  const result=request("/api/production/tasks","POST",{qty:"2"});
+  accountSetId.value="B";
+  gate.resolve({body:{qty:"2"},settle:noop});
+  assert.ok((await result).ok);
+  const signal=new AbortController().signal;
+  await request("/api/production/tasks/T","GET",undefined,{readOnly:true,accountSetId:"C",signal});
+  assert.deepEqual(calls.map(c=>c.headers["X-Account-Set-Id"]),["A","C"]);
+  assert.equal(calls[1].signal,signal);
+});
+
+function expansionHarness() {
+  const session={accountSetId:box("A"),accountSetCode:box("A1"),masterDataSessionKey:box("1")};
+  const tabs={activeTab:box({id:"task"})},props={editable:true};
+  const grid=box(patchRow(createGrid(),1,{code:left.code,qty:"3",pending:true}));
+  const requests=[], lines=[];
+  let changed,unmount;
+  const expand=execute(between(gridView,"const session = useSessionStore()","</script>"),{
+    grid,props,readScope,directBom,resolveRow,patchRow,picker:box(),window:globalThis,
+    useSessionStore:()=>session,useTabStore:()=>tabs,onMounted:noop,onBeforeUnmount:f=>unmount=f,
+    watch:(context,callback,options)=>{
+      assert.equal(options.flush,"sync");
+      changed=mutate=>{ const old=context(); mutate(); callback(context(),old); };
+    },
+    fetchCurrentBom:(code,signal,account)=>{
+      const gate=Promise.withResolvers(); requests.push({signal,account,gate}); return gate.promise;
+    },
+    fetchTaskBomLines:async(id,signal,account)=>{
+      lines.push({id,signal,account}); return {ok:true,data:{nodes:[edge]}};
+    }
+  },"expand");
+  return {session,tabs,props,grid,requests,lines,changed,unmount,start:()=>expand(1,left.code)};
+}
+
+test("150ms BOM debounce never follows account, account code or tab changes",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  for(const mutate of [h=>h.session.accountSetId.value="B",h=>h.session.accountSetCode.value="B1",h=>h.tabs.activeTab.value.id="other"]) {
+    const h=expansionHarness(), pending=h.start();
+    t.mock.timers.tick(149);
+    assert.equal(h.requests.length,0);
+    h.changed(()=>mutate(h));
+    t.mock.timers.tick(1);
+    await pending;
+    assert.equal(h.requests.length,0);
+    assert.equal(h.grid.value.rows[0].details.length,0);
+  }
+});
+
+test("same-code BOM reload ignores reordered replies and readonly transition aborts both lifecycle and transport",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const h=expansionHarness();
+  const begin=async()=>{ const pending=h.start(); t.mock.timers.tick(150); await turn(); return {pending}; };
+  const first=await begin(), second=await begin();
+  assert.equal(h.requests[0].signal.aborted,true);
+  h.requests[0].gate.resolve({ok:true,data:{...ref,bomId:"stale"}});
+  await first.pending;
+  assert.equal(h.lines.length,0);
+  h.requests[1].gate.resolve({ok:true,data:ref});
+  await second.pending;
+  assert.equal(h.lines[0].account,"A");
+  assert.equal(h.lines[0].signal,h.requests[1].signal);
+  assert.equal(h.grid.value.rows[0].details[0].code,"M");
+  const before=h.grid.value, third=await begin();
+  h.changed(()=>h.props.editable=false);
+  assert.equal(h.requests[2].signal.aborted,true);
+  h.requests[2].gate.resolve({ok:true,data:ref});
+  await third.pending;
+  assert.equal(h.lines.length,1);
+  assert.equal(h.grid.value,before);
+  h.unmount();
+  // Even before watcher cleanup, the awaited continuation must recheck the account.
+  const other=expansionHarness(), pending=other.start();
+  t.mock.timers.tick(150);
+  await turn();
+  other.session.accountSetId.value="B";
+  other.requests[0].gate.resolve({ok:true,data:ref});
+  await pending;
+  assert.equal(other.lines.length,0);
+  assert.equal(other.grid.value.rows[0].pending,true);
+});
+
+test("source verification cancellation cannot confirm or unlock a newer selection",async()=>{
+  const gates=[],events=[],raw={billNo:"T",remainingQty:"2",productCode:left.code,lineNo:1};
+  const props={testPrefix:"material-issue",rowKey:()=>"1",picker:{captureContext:()=>()=>true,
+    refreshSelected:(_,signal)=>{ const gate=Promise.withResolvers();gates.push({gate,signal});return gate.promise; },
+    clearSelection:()=>events.push("clear")}};
+  const h=execute(between(frontend("components/SourceSelectorDialog.vue"),"const verifying =","const columnDialogOpen ="),
+    {props,ref:box,readScope,onBeforeUnmount:noop,projectSourceRow,validateBasket,sourceKey,emit:e=>events.push(e)},
+    "({confirmFresh,abortVerification,verifying,projectSource})");
+  const selection=[h.projectSource(raw)];
+  const stale=h.confirmFresh(selection);
+  h.abortVerification();
+  assert.ok(gates[0].signal.aborted);
+  const latest=h.confirmFresh(selection);
+  gates[0].gate.resolve([raw]);
+  await stale;
+  assert.equal(h.verifying.value,true);
+  assert.deepEqual(events,[]);
+  gates[1].gate.resolve([raw]);
+  await latest;
+  assert.deepEqual(events,["clear","toggle","confirm"]);
+  assert.equal(h.verifying.value,false);
+});
+
+test("picker and three production dialogs defer Esc to the modal layer and close before releasing on teardown",()=>{
+  const picker=frontend("shared/ui-constitution/PickerDialog.vue");
+  assert.deepEqual(picker.match(/@cancel[^>\s]*/g),["@cancel.prevent"]);
+  const scrap=production("material-scrap/MaterialScrapForm.vue");
+  const returns=production("material-return/MaterialReturnForm.vue");
+  const product=production("product-in/ProductInForm.vue");
+  for (const [name,script] of [
+    ["picker",between(picker,"let release:","</script>")],
+    ["scrap",between(scrap,"let releaseAction:","function resetSourceColumns")],
+    ["return","let releaseBasis;"+between(returns,"watch(basisDialog","defineExpose")],
+    ["product",between(product,"let contextSeq =","function hasRemaining")+between(product,"watch(replenishOpen","defineExpose")]
+  ]) {
+    const events=[];
+    const el={showModal:()=>events.push("open"),close:()=>events.push("close")};
+    const dismiss=()=>events.push("dismiss");
+    let teardown,escape;
+    execute(script,{
+      dialog:box(el),actionDialog:box(el),basisDialog:box(el),replenishDialog:box(el),
+      document:{mutationInFlight:box(false),cancelAction:dismiss},closeAvailabilityBasis:dismiss,
+      canReplenish:box(true),replenishing:box(false),sourceLine:box(),requestedQty:box(),requestedReason:box(),replenishMessage:box(),
+      emit:dismiss,onMounted:f=>f(),onBeforeUnmount:f=>teardown=f,ref:box,
+      watch:(target,callback,options)=>{
+        if (Array.isArray(target)) return;
+        assert.equal(options.flush,"post");
+        callback(name==="product"?true:el);
+      },
+      modalLayer:(dialog,esc)=>{assert.equal(dialog,el);escape=esc;events.push("layer");return ()=>events.push("release");}
+    },"undefined");
+    assert.deepEqual(events,["layer","open"],name);
+    if(name!=="product") escape();
+    teardown();
+    assert.deepEqual(events.slice(-2),["close","release"],name);
+    if(name!=="product") assert.equal(events[2],"dismiss");
+  }
+});
+
+test("a saved task with invalid edits never reloads over the unsaved grid",async()=>{
+  const form={billNo:"T",parentGrid:createGrid()},before=structuredClone(form),saving=box(false),events=[];
+  const save=execute(between(taskForm,"async function save()","async function audit()"),{
+    form,saving,canSave:box(true),message:box(),accessEpoch:1,accessStillCurrent:()=>true,
+    validationAttempt:box(0),expectedVersion:box(1),draftId:box("draft"),parentPayload,
+    createProductionTask:()=>events.push("write"),applyError:msg=>events.push(msg),loadPreview:()=>events.push("reload")
+  },"save");
+  await save();
+  assert.equal(saving.value,false);
+  assert.equal(events.length,1);
+  assert.match(events[0],/请先选择有效物料/);
+  assert.deepEqual(form,before);
+});
+
+test("new scrap clears a pending preview and stale finally cannot release its successor",()=>{
+  const source=production("material-scrap/useMaterialScrapDocument.ts");
+  const doc=execute(source.slice(source.indexOf("type PendingAction")).replaceAll("export ",""),{
+    readScope,ref:box,computed:get=>({get value(){return get();}}),reactive:x=>x,watch:noop,onBeforeUnmount:noop,
+    hasDocumentPermission:()=>true,useSessionStore:()=>({}),rememberForm:noop,useTabStore:()=>({activeTab:box({})}),
+    resetProductionDraft:noop
+  },'useMaterialScrapDocument({accountSetKey:()=>"A",isLocked:()=>false})');
+  const epoch=doc.operationEpoch.value,old=doc.beginPreviewOperation();
+  assert.ok(doc.previewStillCurrent(old));
+  assert.equal(doc.operationEpoch.value,epoch);
+  assert.equal(doc.mutationInFlight.value,false);
+  doc.startNew();
+  assert.equal(doc.previewing.value,false);
+  const fresh=doc.beginPreviewOperation();
+  assert.ok(fresh>old);
+  doc.finishPreviewOperation(old);
+  assert.equal(doc.previewStillCurrent(old),false);
+  assert.ok(doc.previewStillCurrent(fresh));
+  doc.cancelPreview();
+  assert.equal(doc.previewing.value,false);
+  assert.equal(doc.previewStillCurrent(fresh),false);
+  const pending=doc.beginPreviewOperation();
+  doc.applyDetail({document:{billNo:"BF1"},lines:[]});
+  assert.equal(doc.previewing.value,false);
+  assert.equal(doc.previewStillCurrent(pending),false);
+});
+
+test("task and scrap quantities preserve the final ten-thousandth at NUMERIC(18,4) limit",()=>{
+  const table=frontend("components/MaterialScrapEntryTable.vue");
+  const {formatQuantity,decimalValue}=execute(between(table,"function formatQuantity(","</script>"),{formatNumber},"({formatQuantity,decimalValue})");
+  const formatQty=execute(between(taskForm,"function formatQty(","function defaultLifecycleReason"),{formatNumber},"formatQty");
+  const qty="99999999999999.9999";
+  for(const display of [formatQuantity,formatQty]){
+    assert.equal(display(qty),qty);
+    assert.equal(display("1.2300"),"1.23");
+  }
+  assert.equal(decimalValue(qty),999999999999999999n);
+  assert.equal(decimalValue(qty)-decimalValue("99999999999999.9998"),1n);
+  for(const invalid of ["1e200000","0.00001","100000000000000","-1",""]) assert.equal(decimalValue(invalid),null);
+});
+
+test("closed and frozen parent badges block only the selected execution, preserving legacy push",()=>{
+  const rows=frozenGrid(["OPEN","CLOSED","OPEN"].map((closeStatus,i)=>({
+    closeStatus,frozenStatus:i===2?"FROZEN":"NORMAL",parentLineId:"p"+i,materials:[]
+  }))).rows;
+  const label=execute(between(gridView,"function rowStatus(","function display("),{},"rowStatus");
+  assert.deepEqual(rows.map(label),["","已关闭","已冻结"]);
+  const condition=between(taskForm,"const canPushDown =","function markDirty");
+  const allowed=row=>execute(condition,{computed:get=>get(),selected:box(row),saving:box(false),reading:box(false),props:{},
+    form:{billNo:"T",status:"AUDITED",closeStatus:"OPEN",frozenStatus:"NORMAL"},
+    issueLines:box([{issueStrategy:"ISSUE"}]),resolveIssuePolicy:v=>v,canRead:box(true),hasDocumentPermission:()=>true,session:{}},
+    "canPushDown");
+  assert.deepEqual(rows.map(allowed),[true,false,false]);
+  assert.equal(allowed(undefined),true);
+});

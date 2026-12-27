@@ -97,6 +97,11 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const canCreate = computed(() => hasAction("create"));
   let accessEpoch = 0;
   let operationAccessEpoch = 0;
+  let previewSeq = 0;
+  function cancelPreview() {
+    ++previewSeq;
+    previewing.value = false;
+  }
   let detailRequestSeq = 0;
   const detailRead = readScope();
   function cancelDetail() {
@@ -124,12 +129,13 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     Object.assign(state,blankState());
     setMaterialScrapDirty(shared,false);
     message.value = "";
-    saving.value = operationInFlight.value = previewing.value = retrying.value = false;
+    cancelPreview();
+    saving.value = operationInFlight.value = retrying.value = false;
     accessEpoch += 1;
     cancelDetail();
     clearMaterialScrapActionState(shared);
   }, { flush: "sync" });
-  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelDetail(); });
+  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelPreview(); cancelDetail(); });
 
   const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value && !retrying.value);
   const editable = computed(() => canCreate.value && draftActionable.value);
@@ -174,6 +180,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   function startNew() {
     if (!canCreate.value || mutationInFlight.value) return;
     shared.epoch.value += 1;
+    cancelPreview();
     cancelDetail();
     resetProductionDraft("materialScrap");
     replaceState(blankState());
@@ -195,6 +202,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     const requestSeq = ++detailRequestSeq;
     const normalized = billNo.trim();
     if (!normalized) return;
+    cancelPreview();
     retrying.value = true;
     const result = await detailRead.run(signal => fetchMaterialScrapDetail(normalized,signal))
       .finally(() => { if (requestSeq === detailRequestSeq) retrying.value = false; });
@@ -208,6 +216,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function applyDetail(detail: MaterialScrapDetail | DocumentDetail, loadedMessage = "", _sourceLineNo: number | null = null) {
     if (!canRead.value || !accountSetStillCurrent()) return false;
+    cancelPreview();
     retryBillNo.value = "";
     const payload = detail as MaterialScrapDetail;
     const document = normalizeDocument(payload.document ?? {});
@@ -450,6 +459,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function beginOperationEpoch() {
+    cancelPreview();
     operationAccessEpoch = accessEpoch;
     shared.epoch.value += 1;
     return shared.epoch.value;
@@ -461,13 +471,16 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function beginPreviewOperation() {
     if (!canSourceSelect.value || mutationInFlight.value || previewing.value) return 0;
-    const epoch = beginOperationEpoch();
     previewing.value = true;
-    return epoch;
+    return ++previewSeq;
   }
 
-  function finishPreviewOperation(epoch: number) {
-    if (shared.epoch.value === epoch) previewing.value = false;
+  function previewStillCurrent(seq: number) {
+    return previewSeq === seq && previewing.value && accountSetStillCurrent() && canSourceSelect.value;
+  }
+
+  function finishPreviewOperation(seq: number) {
+    if (previewSeq === seq) previewing.value = false;
   }
 
   return {
@@ -490,7 +503,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     mutationInFlight,
     operationEpoch: shared.epoch,
     beginPreviewOperation,
-    operationStillCurrent,
+    previewStillCurrent,
+    cancelPreview,
     finishPreviewOperation,
     editable,
     canSave,

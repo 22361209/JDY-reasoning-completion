@@ -138,7 +138,7 @@
     :show-select-all="false"
     @query-change="sourceSelector.load"
     @toggle="sourceSelector.toggleRow"
-    @close="sourceSelector.close"
+    @close="closeSourceSelector"
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
@@ -251,6 +251,10 @@ const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialScrapSourceL
   formatQty: formatQuantity,
   selectionMode: "single"
 });
+function closeSourceSelector() {
+  document.cancelPreview();
+  sourceSelector.close();
+}
 const sourceSelectorOpen = sourceSelector.open;
 const sourceSelectorLoading = sourceSelector.loading;
 const sourceSelectorMessage = sourceSelector.message;
@@ -280,14 +284,14 @@ async function confirmSourceSelector() {
     return;
   }
   const current = sourceSelector.captureContext();
-  const requestEpoch = document.beginPreviewOperation();
-  if (!requestEpoch) return;
+  const previewSeq = document.beginPreviewOperation();
+  if (!previewSeq) return;
   const requestAccountSetKey = props.accountSetKey;
   try {
     const result = await sourceSelector.previewRead.run(signal => fetchMaterialScrapPreview(billNo,signal));
     const selectedBillNo = String(sourceSelector.selectedRowList.value[0]?.billNo ?? "");
     if (
-      !current() || !document.operationStillCurrent(requestEpoch)
+      !current() || !document.previewStillCurrent(previewSeq)
       || props.accountSetKey !== requestAccountSetKey
       || selectedBillNo !== billNo
       || !sourceSelectorOpen.value
@@ -305,7 +309,7 @@ async function confirmSourceSelector() {
     document.applyPreview(preview);
     sourceSelector.close();
   } finally {
-    document.finishPreviewOperation(requestEpoch);
+    document.finishPreviewOperation(previewSeq);
   }
 }
 
@@ -332,6 +336,10 @@ function sourceRowKey(row: SelectableMaterialScrapSourceLine | unknown) {
   return String(typed.id ?? `${typed.billNo ?? ""}-${typed.sourceIssueLineId ?? typed.lineNo ?? ""}`);
 }
 
+watch(document.previewing, pending => {
+  if (!pending) sourceSelector.previewRead.cancel();
+}, { flush: "sync" });
+
 function formatSourceCell(row: unknown, key: string) {
   const value = (row as Record<string, unknown>)[key];
   return ["issueQty", "availableScrapQty"].includes(key) ? formatQuantity(value) : String(value ?? "");
@@ -346,6 +354,7 @@ function loadByBillNo(billNo: string) {
 }
 
 function startNew() {
+  closeSourceSelector();
   document.startNew();
 }
 
