@@ -34,6 +34,21 @@ export function display(value: bigint) {
   const digits = value.toString().padStart(9, "0");
   return (digits.slice(0, -8) + "." + digits.slice(-8)).replace(/\.?0+$/, "");
 }
+
+// Project only business values, in field order independent of object or Map construction.
+// Quotes cannot invalidate a warehouse count. Stock outside this recipe is irrelevant.
+export function kitContent(kit: Kit, purpose: "edit" | "supply" | "packing", stock?: Stock) {
+  return JSON.stringify([kit.id, kit.code, kit.name, kit.parts.map(p => [
+    p.id, p.code, p.name, p.source, p.unit, decimal(p.perKit).toString(), p.position,
+    p.enabled, p.isKit, purpose === "supply" ? null : p.photo,
+    purpose === "packing" ? null : p.offers.map(o => [
+      o.id, o.code, o.name, o.preferred, o.price === "" ? null : decimal(o.price).toString(),
+      o.days, o.supplierPartNo, o.supplierPartName
+    ]),
+    stock ? decimal(stock.get(p.id) ?? "0", true).toString() : null
+  ])]);
+}
+
 function count(boxes: number) {
   if (!Number.isInteger(boxes) || boxes < 1 || boxes > 1_000_000)
     throw new Error("套数须为 1 至 1000000 的整数");

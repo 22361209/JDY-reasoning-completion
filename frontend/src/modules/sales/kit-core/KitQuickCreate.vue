@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import KitDialog from "./KitDialog.vue";
-import { addSupplier, cloneKit, piecesPerKit, type Kit, type QuickCreate, type Part } from "./kitModel";
+import { addSupplier, cloneKit, kitContent, piecesPerKit, type Kit, type QuickCreate, type Part } from "./kitModel";
 
 const props = defineProps<{ kit: Kit; access: QuickCreate; mode: "kit" | "product" | "supplier"; target?: Part }>();
 const emit = defineEmits<{ close: []; saved: [kit: Kit, focus?: string] }>();
@@ -15,10 +15,11 @@ const allowed = computed(() => props.mode === "supplier" ? props.access.canCreat
   : props.access.canCreateProduct && (props.mode === "kit" ? !!props.access.createKit : !!props.access.createProduct));
 let active = true;
 onBeforeUnmount(() => { active = false; });
-watch([allowed, () => props.kit, () => props.target, () => props.mode, () => props.access], () => {
+watch([allowed, () => kitContent(props.kit, "edit"), () => props.target?.id, () => props.mode], () => {
+  if (!active) return;
   active = false;
   emit("close");
-}, { deep: true, flush: "sync" });
+}, { flush: "sync" });
 
 async function save() {
   if (!active || !allowed.value || busy.value) return;

@@ -77,3 +77,136 @@ test("packing projections include box and small quantities without float drift",
   assert.equal(display(decimal("999999999999.12345678")), "999999999999.12345678");
   assert.equal(display(0n), "0");
 });
+
+// Run the real SFC setup functions inside Vue's component lifecycle without a DOM.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { compileScript, parse } from "vue/compiler-sfc";
+import { createRenderer, h, nextTick, reactive } from "vue";
+import * as model from "./kitModel.ts";
+
+function mount(t, name, initial) {
+  const file = name + ".vue";
+  const { descriptor } = parse(readFileSync(new URL(file, import.meta.url), "utf8"), { filename: file });
+  const { content } = compileScript(descriptor, { id: name });
+  const require = createRequire(import.meta.url);
+  const ts = require("typescript");
+  const { outputText } = ts.transpileModule(content, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  });
+  const exports = {};
+  Function("exports", "require", outputText)(exports, key =>
+    key === "./kitModel" ? model : key.endsWith(".vue") ? {} : require(key));
+  const renderer = createRenderer({ createElement: () => ({}), insert() {}, remove() {}, parentNode() {}, nextSibling() {} });
+  const props = reactive(initial), events = [];
+  let state;
+  const app = renderer.createApp({ setup() {
+    state = exports.default.setup(props, { expose() {}, emit: (...args) => events.push(args) });
+    return () => h("div");
+  } });
+  app.mount({});
+  t.after(() => app.unmount());
+  return { state, props, events, template: descriptor.template.content };
+}
+
+for (const mode of ["supplier", "product", "kit"]) {
+  test(mode + " keeps input and pending save across equivalent props", async t => {
+    const receipt = Promise.withResolvers();
+    const access = { canCreateSupplier: true, canCreateProduct: true, createSupplier: () => receipt.promise,
+      createKit: () => receipt.promise, createProduct: () => receipt.promise };
+    const { state, props, events } = mount(t, "KitQuickCreate", { kit, access, mode, target: boot });
+    Object.assign(state.product, { name: "新品", code: "X", position: "左前" });
+    state.supplier.name = "星海";
+    props.access = { ...access };
+    props.kit = structuredClone(kit);
+    props.target = structuredClone(boot);
+    await nextTick();
+    assert.deepEqual(events, []);
+    assert.equal(state.product.code, "X");
+    assert.equal(state.supplier.name, "星海");
+    const saving = state.save();
+    props.access = { ...access, canCreateSupplier: mode === "supplier", canCreateProduct: mode !== "supplier" };
+    await nextTick();
+    receipt.resolve({ id: "C", code: "X", name: "新档案", unit: "只" });
+    await saving;
+    assert.deepEqual(events.map(e => e[0]), ["saved"]);
+    const saved = events[0][1];
+    if (mode === "supplier") assert.equal(saved.parts[1].offers.at(-1).id, "C");
+    if (mode === "product") assert.equal(saved.parts.at(-1).id, "C");
+    if (mode === "kit") assert.equal(saved.id, "C");
+  });
+}
+
+test("revoking the relevant create permission invalidates a pending receipt", async t => {
+  const receipt = Promise.withResolvers();
+  const access = { canCreateSupplier: true, createSupplier: () => receipt.promise };
+  const { state, props, events } = mount(t, "KitQuickCreate", { kit, access, mode: "supplier", target: boot });
+  state.supplier.name = "星海";
+  const saving = state.save();
+  props.access = { ...access, canCreateSupplier: false };
+  await nextTick();
+  receipt.resolve({ id: "C", name: "星海", code: "X" });
+  await saving;
+  assert.deepEqual(events, [["close"]]);
+});
+
+test("equivalent line and stock refresh preserves supplier without emitting empty choices", async t => {
+  const stock = new Map([["boot", "1"], ["arm", "1"]]);
+  const { state, props, events } = mount(t, "KitSupplyPanel", { orderLineKey: "L", kit, stock, boxes: 2 });
+  state.switches.value.set("boot", "B");
+  await nextTick();
+  props.stock = new Map([["arm", "1"], ["boot", "1.00"]]);
+  props.kit = structuredClone(kit);
+  await nextTick();
+  assert.equal(state.plan.value.groups.get("B")?.[0].id, "boot");
+  assert.deepEqual(events, [["change", new Map([["boot", "B"]])]]);
+  props.stock.set("boot", "2");
+  await nextTick();
+  assert.deepEqual(events.at(-1), ["change", new Map()]);
+  state.switches.value.set("boot", "B");
+  await nextTick();
+  props.orderLineKey = "L2";
+  await nextTick();
+  assert.equal(state.switches.value.size, 0);
+});
+
+test("busy and submitting disable the selector and guard its handler", async t => {
+  const { state, props, events, template } = mount(t, "KitSupplyPanel", { orderLineKey: "L", kit, stock: new Map(), boxes: 1 });
+  assert.match(template, /<select[^>]*:disabled="locked \|\|/);
+  const gap = state.plan.value.groups.get("A")[0];
+  for (const flag of ["busy","submitting"]) {
+    props[flag] = true;
+    const target = { value: "B" };
+    state.choose(gap, { target });
+    await nextTick();
+    assert.equal(target.value, "A");
+    assert.deepEqual(events, []);
+    props[flag] = false;
+  }
+  state.choose(gap, { target: { value: "B" } });
+  await nextTick();
+  assert.deepEqual(events, [["change", new Map([["boot", "B"]])]]);
+});
+
+test("equivalent shipment retains checks and carton progress, new task or recipe resets", async t => {
+  const { state, props, events } = mount(t, "KitPackingCard", { shipmentKey: "S", kit: structuredClone(kit), boxes: 2 });
+  function checkAll() { for (const p of kit.parts) state.checked.value.add(p.id); }
+  checkAll();
+  state.confirm();
+  state.checked.value.add("boot");
+  props.kit = structuredClone(kit);
+  await nextTick();
+  assert.equal(state.completed.value, 1);
+  assert.ok(state.checked.value.has("boot"));
+  checkAll();
+  state.confirm();
+  assert.deepEqual(events.map(e => e[1]), [1, 2]);
+  props.shipmentKey = "S2";
+  await nextTick();
+  assert.equal(state.completed.value, 0);
+  checkAll();
+  props.kit.parts[0].perKit = "11";
+  await nextTick();
+  assert.equal(state.checked.value.size, 0);
+  assert.deepEqual(events.slice(2), [["reset"], ["reset"]]);
+});

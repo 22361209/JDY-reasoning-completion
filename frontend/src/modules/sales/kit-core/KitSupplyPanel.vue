@@ -1,14 +1,26 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import KitGrid from "./KitGrid.vue";
-import { split, type Kit, type Stock } from "./kitModel";
+import { kitContent, split, type Gap, type Kit, type Stock } from "./kitModel";
 
-const props = defineProps<{ kit: Kit; boxes: number; stock: Stock; orderLineKey: string }>();
+const props = defineProps<{
+  kit: Kit; boxes: number; stock: Stock; orderLineKey: string; busy?: boolean; submitting?: boolean;
+}>();
+const locked = computed(() => props.busy || props.submitting);
 const switches = ref(new Map<string, string>());
-watch(() => [props.orderLineKey, props.kit, props.boxes, props.stock], () => switches.value.clear(), { deep: true });
+watch([() => props.orderLineKey, () => props.boxes, () => kitContent(props.kit, "supply", props.stock)],
+  () => switches.value.clear());
 const plan = computed(() => split(props.kit, props.boxes, props.stock, switches.value));
 const emit = defineEmits<{ change: [choices: Map<string, string>] }>();
 watch(switches, () => emit("change", new Map(switches.value)), { deep: true });
+function choose(row: Gap, event: Event) {
+  const select = event.target as HTMLSelectElement;
+  if (locked.value || !row.offers.some(o => o.id === select.value)) {
+    select.value = row.selected?.id ?? "";
+    return;
+  }
+  switches.value.set(row.id, select.value);
+}
 </script>
 
 <template>
@@ -39,8 +51,8 @@ watch(switches, () => emit("change", new Map(switches.value)), { deep: true });
             :columns="[['code','物料编码',92],['name','物料名称',100],['available','可用',72],['shortage','净缺口',78],['offers','供应商 · 单价 · 交期',235]]">
             <template #cell="{ row, field, value }">
               <select v-if="field === 'offers'" class="kit-field" :aria-label="row.name + '供应商'"
-                :value="row.selected?.id ?? ''" :disabled="!row.offers.length"
-                @change="switches.set(row.id, ($event.target as HTMLSelectElement).value)">
+                :value="row.selected?.id ?? ''" :disabled="locked || !row.offers.length"
+                @change="choose(row, $event)">
                 <option disabled value="">请选择供应商</option>
                 <option v-for="o in row.offers" :key="o.id" :value="o.id">
                   {{ o.name }} · {{ o.price || '待报价' }} · {{ o.days == null ? '待定' : o.days + ' 天' }}{{ o.preferred ? '（首选）' : '' }}

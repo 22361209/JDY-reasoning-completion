@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import KitGrid from "./KitGrid.vue";
 import KitPhoto from "./KitPhoto.vue";
-import { pickRows, piecesPerKit, type Kit } from "./kitModel";
+import { kitContent, pickRows, piecesPerKit, type Kit } from "./kitModel";
 
 const props = defineProps<{ kit: Kit; boxes: number; preview?: boolean; shipmentKey?: string }>();
 const emit = defineEmits<{ checked: [box: number, counted: Map<string, string>]; reset: [] }>();
@@ -10,11 +10,11 @@ const rows = computed(() => pickRows(props.kit, props.boxes));
 const checked = ref(new Set<string>());
 const completed = ref(0);
 const done = computed(() => completed.value === props.boxes);
-watch([rows, () => props.shipmentKey, () => props.preview], () => {
+watch([() => props.shipmentKey, () => props.boxes, () => props.preview, () => kitContent(props.kit, "packing")], () => {
   checked.value.clear();
   completed.value = 0;
   emit("reset");
-}, { flush: "sync" });
+});
 function confirm() {
   if (props.preview || done.value || !rows.value.every(p => checked.value.has(p.id))) return;
   const counted = new Map(rows.value.map(p => [p.id, p.perKit]));
