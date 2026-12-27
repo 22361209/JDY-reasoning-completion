@@ -223,9 +223,54 @@ public class ProductionMaterialQuantityService {
             cap=limit.multiply(sign);
             if (head.get("red_source_bill_id")!=null) cap=cap.negate();
         } else if (!"MANUAL".equals(head.get("issue_type"))) throw conflict("不支持该领料方式");
+        if (managed(jdbc,taskId)) {
+            if (cap.signum()!=0 && cap.abs().compareTo(((BigDecimal)head.get("qty")).abs())!=0)
+                throw conflict("报废补领的核准量必须等于本次实领量");
+            var deltas=new LinkedHashMap<Integer,BigDecimal>();
+            for (var row:rows) deltas.merge(((Number)row.get("line_no")).intValue(),
+                ((BigDecimal)row.get("qty")).multiply(sign),BigDecimal::add);
+            checkReplacement(jdbc,taskId,deltas,cap.signum()!=0);
+        }
         check(state(taskId), rows.stream().map(row -> new MaterialDelta(
             ((Number) row.get("line_no")).intValue(), String.valueOf(row.get("product_id")),
             ((BigDecimal) row.get("qty")).multiply(sign))).toList(),cap);
+    }
+
+    private static boolean managed(TenantJdbc db,Object taskId) {
+        return Boolean.TRUE.equals(db.queryForObject(
+            "SELECT managed FROM production_task_parent_line WHERE id=?::uuid",Boolean.class,taskId));
+    }
+
+    // Keep source-specific returns in their original bucket. A return of ordinary
+    // material never replenishes the replacement allowance, or vice versa.
+    static void checkReplacement(TenantJdbc db,Object taskId) {
+        if (managed(db,taskId)) checkReplacement(db,taskId,Map.of(),false);
+    }
+
+    private static void checkReplacement(TenantJdbc db,Object taskId,Map<Integer,BigDecimal> deltas,boolean replacement) {
+        for (var row:db.queryForList("""
+            WITH movement AS (
+                SELECT l.line_no,h.issue_type,l.qty-coalesce((
+                    SELECT sum(r.qty) FROM production_material_return_line r
+                    JOIN production_material_return d ON d.id=r.return_id
+                    WHERE r.source_issue_line_id=l.id AND d.source_issue_id=h.id AND d.status='AUDITED'),0) qty
+                FROM production_material_issue h JOIN production_material_issue_line l ON l.issue_id=h.id
+                WHERE h.task_id=?::uuid AND h.status='AUDITED'
+            )
+            SELECT s.line_no,s.required_qty,%s AS loss,
+                coalesce(sum(m.qty) FILTER(WHERE m.issue_type='SUPPLEMENT'),0) AS supplement,
+                coalesce(sum(m.qty) FILTER(WHERE m.issue_type='MANUAL'),0) AS ordinary
+            FROM production_task_material_snapshot s LEFT JOIN movement m ON m.line_no=s.line_no
+            WHERE s.parent_line_id=?::uuid AND s.issue_strategy='ISSUE' GROUP BY s.id
+            """.formatted(lossSql("s")),taskId,taskId)) {
+            var delta=deltas.getOrDefault(row.get("line_no"),BigDecimal.ZERO);
+            var ordinary=(BigDecimal)row.get("ordinary");
+            var supplement=(BigDecimal)row.get("supplement");
+            if (replacement) supplement=supplement.add(delta); else ordinary=ordinary.add(delta);
+            if (ordinary.signum()<0 || ordinary.compareTo((BigDecimal)row.get("required_qty"))>0 ||
+                supplement.signum()<0 || supplement.compareTo((BigDecimal)row.get("loss"))>0)
+                throw conflict("普通净领不能超过应领量，补料净领不能超过本母件行已审核的子件报废量");
+        }
     }
 
     // Each approved line owns its exact rounded increment. Undo uses that frozen increment,

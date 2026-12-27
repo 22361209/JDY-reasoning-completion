@@ -29,8 +29,8 @@ public class MaterialReturnController {
     @RequireDocumentPermission(type = "materialReturn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> save(@RequestBody JsonNode body) {
-        var request = writes.parse(body, ReturnDraftRequest.class);
-        return writes.execute("materialReturn", null, "SAVE", body, () -> {
+        return writes.returnParents(body,input -> {
+            var request = writes.parse(input, ReturnDraftRequest.class);
             locks.assertWritable("materialReturn",request.billNo());
             var result=service.saveDraft(request);
             locks.releaseIfOwned("materialReturn",String.valueOf(result.get("billNo")));

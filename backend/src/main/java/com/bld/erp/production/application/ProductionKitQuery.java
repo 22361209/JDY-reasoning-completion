@@ -159,11 +159,12 @@ public final class ProductionKitQuery {
         var ids=tasks==null?null:tasks.toArray(java.util.UUID[]::new);
         var invalid = jdbc.queryForList("""
             WITH executable AS (
-                SELECT t.* FROM production_task t
-                WHERE t.bill_no=coalesce(nullif(?::text,''),t.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                SELECT t.*,doc.bill_no AS public_no FROM production_task t
+                JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
+                WHERE doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND (?::uuid[] IS NULL OR t.id=ANY(?::uuid[]))
             )
-            SELECT t.bill_no AS "taskNo",
+            SELECT t.public_no AS "taskNo",
                    CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
                         THEN 'MISSING' ELSE 'QUANTITY' END AS reason
             FROM executable t
@@ -220,10 +221,10 @@ public final class ProductionKitQuery {
     static String taskSourcesSql() {
         return ProductionSnapshotSql.read("""
             WITH task_sources AS (
-                SELECT s.id AS snapshot_id, t.id AS task_id, t.bill_no AS task_no, t.updated_at,
+                SELECT s.id AS snapshot_id, t.id AS task_id,doc.id AS document_id,link.line_no AS parent_line_no,doc.bill_no AS task_no, t.updated_at,
                        t.plan_id, COALESCE(plan.bill_no, '') AS plan_no, plan_line.line_no AS plan_line_no,
                        t.source_kind, t.source_level,
-                       COALESCE(root.bill_no, t.bill_no) AS root_task_no,
+                       CASE WHEN link.managed THEN doc.bill_no ELSE COALESCE(root.bill_no,doc.bill_no) END AS root_task_no,
                        COALESCE(parent.bill_no, '') AS parent_task_no,
                        {display:s.bom_code_snapshot} AS bom_code,
                        COALESCE(s.bom_version_no, t.bom_version_no) AS bom_version_no,
@@ -239,11 +240,12 @@ public final class ProductionKitQuery {
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '' ELSE {display:s.issue_warehouse_code_snapshot} END AS warehouse_code,
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS warehouse_name,
                        s.required_qty, s.issued_qty AS net_issued_qty,
-                       metrics.unissued AS unissued_qty, losses.loss, metrics.shortage, metrics.surplus,
+                       CASE WHEN link.managed THEN metrics.shortage ELSE metrics.unissued END AS unissued_qty, losses.loss, metrics.shortage, metrics.surplus,
                        t.qty AS task_qty,t.completed_qty+outp.scrap AS processed,
                        encode(sha256(convert_to(jsonb_build_array(current_database(),s.product_id,
                            s.issue_warehouse_id,material.unit_id,s.product_unit_snapshot)::text,'UTF8')),'hex') AS group_id
                 FROM production_task t
+                JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
                 JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
                 %s %s
                 LEFT JOIN production_plan plan ON plan.id = t.plan_id
@@ -253,7 +255,7 @@ public final class ProductionKitQuery {
                 LEFT JOIN md_product finished ON finished.id = t.product_id
                 LEFT JOIN md_product material ON material.id = s.product_id
                 LEFT JOIN md_warehouse warehouse ON warehouse.id = s.issue_warehouse_id
-                WHERE t.bill_no=coalesce(nullif(?::text,''),t.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                WHERE doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND s.line_close_status = 'OPEN' AND s.line_frozen_status = 'NORMAL'
             )
             """).formatted(ProductionMaterialQuantityService.materialJoin(),ProductionMaterialQuantityService.outputJoin("t"));
@@ -281,14 +283,18 @@ public final class ProductionKitQuery {
         BigDecimal minimum = null;
         var groups = new LinkedHashMap<String,List<ProductionMaterialQuantityService.KitLine>>();
         var stocks = new LinkedHashMap<String,BigDecimal>();
+        Object execution = null;
         BigDecimal task = BigDecimal.ZERO, processed = BigDecimal.ZERO;
         for (var row : db.queryForList(taskSourcesSql()+"""
             , stock AS (%s)
-            SELECT group_id, task_qty, processed, required_qty,
+            SELECT group_id, task_id, task_qty, processed, required_qty,
                    greatest(net_issued_qty-loss,0) effective_issued, coalesce(available_qty,0) available
             FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
             ORDER BY group_id,source_line_no
             """.formatted(STOCK), taskNo)) {
+            // A single supported-sets number is undefined for mixed products or delivery lines.
+            if (execution!=null && !execution.equals(row.get("task_id"))) return "{}";
+            execution=row.get("task_id");
             task = (BigDecimal)row.get("task_qty");
             processed = (BigDecimal)row.get("processed");
             var key = (String)row.get("group_id");
@@ -312,7 +318,7 @@ public final class ProductionKitQuery {
         if (detail) {
             return taskSourcesSql() + """
                 SELECT encode(sha256(convert_to(current_database()||snapshot_id::text,'UTF8')),'hex') AS id, group_id AS "groupKey", 'TASK' AS "analysisMode",
-                       task_no AS "taskNo", task_no AS "taskBillNo",
+                       parent_line_no AS "parentLineNo",task_no AS "taskNo", task_no AS "taskBillNo",
                        plan_no AS "planNo", plan_line_no AS "planLineNo", source_kind AS "sourceKind",
                        source_level AS "sourceLevel", root_task_no AS "rootTaskNo", parent_task_no AS "parentTaskNo",
                        bom_code AS "bomCode", bom_version_no AS "bomVersionNo", source_line_no AS "sourceLineNo",
@@ -325,7 +331,7 @@ public final class ProductionKitQuery {
                        %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
                        trim_scale(loss)::text AS "loss",trim_scale(shortage)::text AS "lossShortage",trim_scale(surplus)::text AS "unreconciled"
                 FROM task_sources
-                ORDER BY task_no, source_line_no, snapshot_id
+                ORDER BY task_no, parent_line_no, source_line_no, snapshot_id
                 """.formatted(taskQuantity("required_qty"), taskQuantity("net_issued_qty"), taskQuantity("unissued_qty"));
         }
         return taskSourcesSql() + """
@@ -341,7 +347,7 @@ public final class ProductionKitQuery {
                        string_agg(DISTINCT bom_code, '、' ORDER BY bom_code) AS bom_code,
                        string_agg(DISTINCT product_code, '、' ORDER BY product_code) AS product_code,
                        string_agg(DISTINCT product_name, '、' ORDER BY product_name) AS product_name,
-                       COUNT(DISTINCT task_id) AS task_count, COUNT(*) AS source_count,
+                       COUNT(DISTINCT document_id) AS task_count, COUNT(*) AS source_count,
                        SUM(required_qty) AS required_qty, SUM(net_issued_qty) AS net_issued_qty,
                        SUM(unissued_qty) AS unissued_qty,sum(loss) loss,sum(shortage) shortage,sum(surplus) surplus
                 FROM task_sources GROUP BY material_id, warehouse_id, group_id

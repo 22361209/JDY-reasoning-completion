@@ -39,7 +39,7 @@ public class RelayKanban {
                 .afterReceipt(previous,threshold);
         }
     }
-    public record Station(UUID taskId,String taskNo,String operation,UUID warehouseId,String warehouse,
+    public record Station(UUID taskId,String taskNo,int parentLineNo,String operation,UUID warehouseId,String warehouse,
             @JsonSerialize(using=ToStringSerializer.class) long revision,
             @JsonSerialize(using=ToStringSerializer.class) long version,
             @JsonSerialize(using=ToStringSerializer.class) BigInteger threshold,FrozenBoard board) {}
@@ -144,7 +144,7 @@ public class RelayKanban {
             }
             if(boardRows.isEmpty()) return;
             var board=new FrozenBoard(k.task.toString(),(String)head.get("product_code"),target,ready,projected,boardRows,bottlenecks);
-            result.add(new Station(k.task,(String)head.get("task_no"),k.operation,k.warehouse,
+            result.add(new Station(k.task,(String)head.get("task_no"),(Integer)head.get("parent_line_no"),k.operation,k.warehouse,
                 (String)head.get("warehouse_name"),k.revision,k.version,k.threshold==null?target:BigInteger.valueOf(k.threshold).min(target),board));
         });
         return result;

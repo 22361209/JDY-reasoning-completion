@@ -52,6 +52,18 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         var source = sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
             "product-master-list".equals(request.listKey()) && fitmentReads.allowed());
+        if (!request.exportMode() && List.of("production-task-list","production-task-form-list").contains(request.listKey())) {
+            var parents=com.bld.erp.production.application.ProductionParents.details(jdbcTemplate,
+                result.rows().stream().map(r->r.get("id").toString()).toList());
+            var rows=new java.util.ArrayList<Map<String,?>>();
+            for (var row:result.rows()) {
+                var item=new java.util.LinkedHashMap<String,Object>(row);
+                item.put("parentLines",parents.getOrDefault(row.get("id"),List.of()));
+                rows.add(item);
+            }
+            return new ListQueryResult(result.page(),result.pageSize(),result.view(),result.sortField(),
+                result.sortOrder(),result.total(),result.snapshotToken(),rows,result.totals());
+        }
         if ("product-master-list".equals(request.listKey())) {
             var baseRows = source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows();
             var data = fitmentReads.summaries(baseRows.stream().map(r -> r.get("id").toString()).toList(),false);
@@ -1753,7 +1765,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                              AND issue_progress.lost_short THEN '是' ELSE '' END AS "lossMissing",
                    CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
                              AND outp.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
-                   t.bill_no AS "billNo", t.version,
+                   doc.bill_no AS "billNo", doc.version, link.line_no AS "parentLineNo",
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
                    {display:t.department_name_snapshot} AS "departmentName",
@@ -1764,7 +1776,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE t.source_kind WHEN 'SCRAP_REPLENISH' THEN '报废补产' WHEN 'BOM_CHILD' THEN '多层子任务' WHEN 'PLAN_ROOT' THEN '计划根任务' ELSE '手工任务' END AS "sourceKindLabel",
                    t.source_level AS "sourceLevel",
                    COALESCE(parent.bill_no, '') AS "parentTaskNo",
-                   COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
+                   CASE WHEN link.managed THEN doc.bill_no ELSE COALESCE(root.bill_no,doc.bill_no) END AS "rootTaskNo",
                    {display:t.bom_code_snapshot} AS "bomCode",
                    {display:t.bom_version_no} AS "bomVersionNo",
                    {display:t.workshop_name_snapshot} AS "workshopName",
@@ -1786,13 +1798,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        WHEN t.status = 'VOID' THEN '已作废'
                        WHEN t.status = 'AUDITED' AND t.close_status = 'CLOSED' THEN '已关闭'
                        WHEN t.status = 'AUDITED' AND t.frozen_status = 'FROZEN' THEN '已冻结'
-                       WHEN t.status = 'AUDITED' AND t.completed_qty+outp.scrap >= t.qty THEN '已完工'
+                       WHEN t.status = 'AUDITED' AND NOT EXISTS (SELECT FROM production_task_parent_balance a WHERE a.%s=t.id AND a.completed_qty+a.scrap_qty<a.planned_qty) THEN '已完工'
                        WHEN t.status = 'AUDITED' AND COALESCE(issue_progress.all_issued, FALSE) THEN '完全领料'
                        WHEN t.status = 'AUDITED' AND COALESCE(issue_progress.any_issued, FALSE) THEN '部分领料'
                        WHEN t.status = 'AUDITED' THEN '未领料'
                        ELSE '草稿'
                    END AS status
             FROM production_task t %s
+            JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
@@ -1817,12 +1830,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL'
                                AND losses.loss>0 AND metrics.shortage>0) lost_short
                 FROM production_task_material_snapshot s %s
-                WHERE s.task_id = t.id AND s.issue_strategy='ISSUE'
+                WHERE s.task_id IN (SELECT id FROM production_task_parent_line WHERE %s=t.id) AND s.issue_strategy='ISSUE'
             ) issue_progress ON TRUE
-            ORDER BY t.updated_at DESC
+            WHERE %s ORDER BY doc.updated_at DESC,link.line_no
             """).formatted(tracking ? "encode(sha256(convert_to(current_database()||t.id::text,'UTF8')),'hex')" : "t.id::text",
                 documents,ProductionMaterialQuantityService.outputSql("t"),PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK),
-                ProductionMaterialQuantityService.outputJoin("t"),ProductionMaterialQuantityService.materialJoin()));
+                tracking?"id":"task_id",ProductionMaterialQuantityService.outputJoin("t"),ProductionMaterialQuantityService.materialJoin(),
+                tracking?"id":"task_id",tracking?"TRUE":"link.id=link.task_id"));
     }
 
     private ListSqlQuery.Source productionPlanRows() {
@@ -1896,7 +1910,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        JOIN md_product p ON p.id=l.product_id WHERE l.issue_id=i.id) AS "currentProductName",
                    (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_material_issue_line l
                        JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.issue_id=i.id) AS "currentWarehouseName",
-	                   t.bill_no AS "sourceOrderNo",
+	                   (SELECT h.bill_no FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id WHERE l.id=t.id) AS "sourceOrderNo",t.id::text AS "parentLineId",
 	                   to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   i.status AS "statusCode",
 	                   CASE
@@ -1938,7 +1952,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        JOIN md_product p ON p.id=l.product_id WHERE l.completion_id=c.id) AS "currentProductName",
                    (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_completion_line l
                        JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.completion_id=c.id) AS "currentWarehouseName",
-	                   t.bill_no AS "sourceOrderNo",
+	                   (SELECT h.bill_no FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id WHERE l.id=t.id) AS "sourceOrderNo",t.id::text AS "parentLineId",
 	                   to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   c.status AS "statusCode",
 	                   CASE

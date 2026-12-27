@@ -127,6 +127,7 @@ public class AccountSetInitializationService {
                 outsourcing_scrap,
                 production_plan_line,
                 production_plan,
+                production_task_parent_line,
                 production_task,
                 production_task_material_snapshot,
                 production_material_return_line,

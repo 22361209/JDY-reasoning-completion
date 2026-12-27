@@ -1263,6 +1263,172 @@ class ProductionPreviewTest {
         } finally { pool.shutdownNow(); }
     }
 
+    private JsonNode productionRead(String path) throws Exception {
+        var res=mvc.perform(get(path).session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
+        return json.readTree(res.getContentAsByteArray());
+    }
+
+    private com.fasterxml.jackson.databind.node.ObjectNode command(long version) {
+        return json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",version);
+    }
+
+    @Test void multiParentPosting() throws Exception {
+        var raw=fixture("MP296");
+        String tasks="/api/production/tasks";
+        var product=json.createObjectNode().put("productCode","MR-A").put("bomCode","MR-A")
+            .put("warehouseCode","CK-001").put("departmentCode","HJ").put("plannedQty","5");
+        var draft=json.createObjectNode().put("requestId",UUID.randomUUID().toString());
+        var lines=draft.putArray("parentLines");
+        for (int i=0;i<3;i++) lines.add(product.deepCopy().put("dueDate","2027-01-0"+(i+1)));
+        call(tasks,draft.deepCopy().set("parentLines",json.createArrayNode().add(product.deepCopy().put("plannedQty","1e200000"))),400);
+        var saved=call(tasks,draft,201);
+        var no=saved.get("billNo").asText();
+        var path=tasks+"/"+no;
+        assertThat(saved.path("parentLines").size()).isEqualTo(3);
+        assertThat(call(tasks,draft,201).get("billNo").asText()).isEqualTo(no);
+        var edit=command(saved.get("version").asLong()).put("billNo",no);
+        edit.putArray("parentLines").add(product).add(product.deepCopy().put("productCode","MR-B").put("bomCode","MR-B")
+            .put("departmentCode","CY").put("plannedQty","3"));
+        var reduced=call(tasks,edit,201);
+        assertThat(reduced.path("parentLines").size()).isEqualTo(2);
+        assertThat(reduced.at("/parentLines/1/materials/0/productCode").asText()).isEqualTo("MR-C");
+        assertThat(new java.math.BigDecimal(reduced.at("/parentLines/1/materials/0/requiredQty").asText())).isEqualByComparingTo("1.1265");
+        call(tasks,edit,409);
+        draft.put("billNo",no).put("expectedVersion",reduced.get("version").asLong());
+        var forged=draft.deepCopy();
+        var forgedParent=(com.fasterxml.jackson.databind.node.ObjectNode)forged.at("/parentLines/0");
+        forgedParent.put("parentLineId",reduced.at("/parentLines/0/parentLineId").asText());
+        forgedParent.set("materials",reduced.at("/parentLines/1/materials"));
+        call(tasks,forged,409);
+        var updated=call(tasks,draft,201);
+        var gate=new CyclicBarrier(2);
+        Callable<Integer> contender=()->{
+            gate.await(10,TimeUnit.SECONDS);
+            return mvc.perform(post(path+"/audit").session(session).header(HEADER,id).contentType("application/json")
+                .content(command(updated.get("version").asLong()).toString())).andReturn().getResponse().getStatus();
+        };
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            var left=pool.submit(contender);
+            var right=pool.submit(contender);
+            assertThat(List.of(left.get(20,TimeUnit.SECONDS),right.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(200,409);
+        }
+        var audited=productionRead(path).get("document");
+        var reversed=call(path+"/reverse",command(audited.get("version").asLong()).put("reason","复核"),200);
+        call(path+"/audit",command(reversed.get("version").asLong()),200);
+        var parents=productionRead(path).get("parentLines");
+        assertThat(parents.size()).isEqualTo(3);
+        var list=productionRead("/api/lists/production-task-form-list");
+        assertThat(list.path("total").asInt()).isEqualTo(1);
+        assertThat(list.at("/rows/0/parentLines/1/materials/0/productCode").asText()).isEqualTo("MR-B");
+        var choices=productionRead("/api/lists/production-task-source-selector");
+        assertThat(choices.at("/rows/1/parentLineId").asText()).isEqualTo(parents.at("/1/parentLineId").asText());
+        assertThat(choices.at("/rows/1/billNo").asText()).isEqualTo(no);
+        var kit=productionRead("/api/lists/kit-analysis-list?analysisMode=TASK");
+        assertThat(new java.math.BigDecimal(kit.at("/rows/0/requiredQty").asText())).isEqualByComparingTo("15");
+        var stations=productionRead("/api/production/relay-kanban");
+        assertThat(stations.size()).isEqualTo(3);
+        var numbers=new HashSet<Integer>();
+        for (var station:stations) {
+            assertThat(station.path("taskNo").asText()).isEqualTo(no);
+            numbers.add(station.path("parentLineNo").asInt());
+        }
+        assertThat(numbers).containsExactlyInAnyOrder(1,2,3);
+        String a=parents.get(0).get("parentLineId").asText(), b=parents.get(1).get("parentLineId").asText();
+        var part=parents.at("/0/materials/0/materialLineId").asText();
+        assertThat(productionRead(path+"/material-issue-preview?parentLineId="+a).at("/lines/0/materialLineId").asText()).isEqualTo(part);
+        java.util.function.LongSupplier version=()->raw.queryForObject("select version from production_task where bill_no=?",Long.class,no);
+        var issue=command(version.getAsLong());
+        var batch=issue.putArray("parentLines");
+        for (var parent:parents) batch.addObject().put("parentLineId",parent.path("parentLineId").asText());
+        var material=json.createObjectNode().put("lineNo",1).put("productCode","MR-B").put("qty","1")
+            .put("warehouseCode","CK-001").put("materialLineId",part);
+        var wrong=command(version.getAsLong()).put("parentLineId",b);
+        wrong.putArray("lines").add(material);
+        call(path+"/issue",wrong,409);
+        var issued=call(path+"/issue",issue,201).get("parentLines");
+        assertThat(issued.size()).isEqualTo(3);
+        for (var row:issued) call("/api/production/material-issues/"+row.get("billNo").asText()+"/audit",command(0),200);
+        var source=issued.at("/0/billNo").asText();
+        String sourceSql="select l.id from production_material_issue_line l join production_material_issue h on h.id=l.issue_id where h.bill_no=?";
+        var available=productionRead("/api/lists/product-in-task-source-selector");
+        assertThat(available.at("/rows/2/billNo").asText()).isEqualTo(no);
+        assertThat(available.at("/rows/2/parentLineId").asText()).isEqualTo(parents.at("/2/parentLineId").asText());
+        var second=issued.at("/1/billNo").asText();
+        var returns=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("sourceOrderNo",second);
+        var returnParent=returns.putArray("parentLines").addObject().put("parentLineId",a);
+        returnParent.putArray("materials").addObject().put("sourceIssueLineId",raw.queryForObject(sourceSql,String.class,second))
+            .put("productCode","MR-B").put("warehouseCode","CK-001").put("qty","1");
+        call("/api/production/material-returns/draft",returns,409);
+        returnParent.put("parentLineId",b);
+        var multiple=json.createObjectNode().put("requestId",UUID.randomUUID().toString());
+        var selected=multiple.putArray("parentLines");
+        selected.add(returnParent.deepCopy().put("sourceOrderNo",second));
+        String third=issued.at("/2/billNo").asText(), c=parents.at("/2/parentLineId").asText();
+        var last=returnParent.deepCopy().put("sourceOrderNo",third).put("parentLineId",c);
+        selected.add(last);
+        call("/api/production/material-returns/draft",multiple,409);
+        assertThat(raw.queryForObject("select count(*) from production_material_return",Integer.class)).isZero();
+        ((com.fasterxml.jackson.databind.node.ObjectNode)last.at("/materials/0"))
+            .put("sourceIssueLineId",raw.queryForObject(sourceSql,String.class,third));
+        var returned=call("/api/production/material-returns/draft",multiple,201).path("parentLines");
+        assertThat(returned.size()).isEqualTo(2);
+        for (var row:returned) call("/api/production/material-returns/"+row.get("billNo").asText()+"/audit",command(0),200);
+        var balances=productionRead(path);
+        assertThat(new java.math.BigDecimal(balances.at("/parentLines/0/materials/0/netIssuedQty").asText())).isEqualByComparingTo("5");
+        assertThat(new java.math.BigDecimal(balances.at("/parentLines/1/materials/0/netIssuedQty").asText())).isEqualByComparingTo("4");
+        for (var parent:List.of(b,c)) {
+            var replenish=call(path+"/issue",command(version.getAsLong()).put("parentLineId",parent),201);
+            call("/api/production/material-issues/"+replenish.get("billNo").asText()+"/audit",command(0),200);
+        }
+        var scrap=json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("sourceIssueNo",source)
+            .put("billDate",java.time.LocalDate.now().toString()).put("businessType","PRODUCTION_SCRAP").put("parentLineId",b);
+        scrap.putArray("lines").addObject().put("sourceIssueLineId",raw.queryForObject(sourceSql,String.class,source))
+            .put("scrapQty","1").put("scrapReason","焊接损耗").put("reissueQty","0").put("isStockIn",false);
+        call("/api/production/material-scraps/draft",scrap,409);
+        var loss=call("/api/production/material-scraps/draft",scrap.put("parentLineId",a),201);
+        call("/api/production/material-scraps/"+loss.get("billNo").asText()+"/audit",command(0),200);
+        var supplement=command(version.getAsLong()).put("parentLineId",a).put("issueType","SUPPLEMENT")
+            .put("supplementReason","焊接损耗").put("approvedSupplementLimit","2");
+        supplement.putArray("lines").add(material.deepCopy().put("qty","2"));
+        call(path+"/issue",supplement,409);
+        supplement.putArray("lines").add(material);
+        supplement.put("approvedSupplementLimit","1");
+        var extra=call(path+"/issue",supplement,201);
+        call("/api/production/material-issues/"+extra.get("billNo").asText()+"/audit",command(0),200);
+        var completion=command(version.getAsLong());
+        var outputs=completion.putArray("parentLines");
+        for (var parent:parents) outputs.addObject().put("parentLineId",parent.path("parentLineId").asText()).put("qty","5");
+        var finalOutput=(com.fasterxml.jackson.databind.node.ObjectNode)outputs.get(2);
+        finalOutput.remove("qty");
+        finalOutput.putArray("lines").addObject().put("lineNo",1).put("productCode","MR-A").put("warehouseCode","CK-001")
+            .put("qty","4").put("scrapQty","1").put("isFinalScrapOutput",true).put("scrapReason","终废");
+        var receipts=call(path+"/complete",completion,201).get("parentLines");
+        for (var row:receipts) call("/api/production/product-ins/"+row.get("billNo").asText()+"/audit",command(0),200);
+        var finished=productionRead(path);
+        assertThat(finished.at("/document/progress").asText()).isEqualTo("COMPLETED");
+        assertThat(new java.math.BigDecimal(finished.at("/parentLines/2/finalScrapQty").asText())).isEqualByComparingTo("1");
+        assertThat(new java.math.BigDecimal(finished.at("/parentLines/0/completedQty").asText())).isEqualByComparingTo("5");
+        var thirdReceipt=receipts.at("/2/billNo").asText();
+        var origin=raw.queryForMap("""
+            SELECT h.version,l.id FROM production_completion h JOIN production_completion_line l ON l.completion_id=h.id
+            WHERE h.bill_no=? AND l.is_final_scrap_output
+            """,thirdReceipt);
+        var route="/api/production/product-ins/"+thirdReceipt+"/lines/"+origin.get("id")+"/replenish";
+        var replacement=command(((Number)origin.get("version")).longValue()).put("reason","终废补产");
+        call(route,replacement.put("qty","2"),409);
+        var makeup=call(route,replacement.put("qty","1"),201);
+        var makeupPath=tasks+"/"+makeup.get("billNo").asText();
+        call(makeupPath+"/audit",command(makeup.get("version").asLong()),200);
+        returns.put("requestId",UUID.randomUUID().toString());
+        call("/api/production/material-returns/draft",returns,409);
+        call(path+"/reverse",command(version.getAsLong()).put("reason","已过账拦截"),409);
+        call("/api/document-lifecycle/productionTask/"+no+"/close",command(version.getAsLong()).put("reason","全部完工"),200);
+        assertThat(raw.queryForObject("select count(*) from production_task where close_status='CLOSED'",Integer.class)).isEqualTo(3);
+        var legacy=product.deepCopy().put("requestId",UUID.randomUUID().toString()).put("qty","2");
+        legacy.remove("plannedQty");
+        assertThat(call(tasks,legacy,201).path("parentLines").size()).isEqualTo(1);
+    }
+
     private JsonNode call(String path,JsonNode data,int expected) throws Exception {
         var response=mvc.perform(post(path).session(session).header(HEADER,id).contentType("application/json")
             .content(data.toString())).andReturn().getResponse();

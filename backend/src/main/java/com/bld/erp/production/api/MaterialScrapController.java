@@ -51,16 +51,18 @@ public class MaterialScrapController {
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushFromIssue(@PathVariable String billNo, @RequestBody JsonNode body) {
-        var request = writes.parse(body, ScrapDraftRequest.class);
-        return writes.execute("materialIssue", billNo, "PUSH_MATERIAL_SCRAP", body, () -> materialScrapAppService.pushFromIssue(billNo, request));
+        var input=ProductionWriteCoordinator.singleParent(body);
+        var request = writes.parse(input, ScrapDraftRequest.class);
+        return writes.execute("materialIssue", billNo, "PUSH_MATERIAL_SCRAP", input, () -> materialScrapAppService.pushFromIssue(billNo, request));
     }
 
     @PostMapping("/production/material-scraps/draft")
     @RequireDocumentPermission(type = "materialScrap", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody JsonNode body) {
-        var request = writes.parse(body, ScrapDraftRequest.class);
-        return writes.execute("materialScrap", null, "SAVE", body, () -> {
+        var input=ProductionWriteCoordinator.singleParent(body);
+        var request = writes.parse(input, ScrapDraftRequest.class);
+        return writes.execute("materialScrap", null, "SAVE", input, () -> {
             lockService.assertWritable("materialScrap", request.billNo());
             var result = materialScrapAppService.saveDraft(request);
             lockService.releaseIfOwned(

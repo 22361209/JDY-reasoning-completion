@@ -16,6 +16,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
 SELECT :'db' <> 'erp_platform' AS tenant
 \gset
 \if :tenant
+GRANT TRUNCATE ON production_task_parent_line TO :"runtime";
+GRANT SELECT ON production_task_parent_balance TO :"runtime";
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON production_task_parent_balance FROM :"runtime";
 GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO :"runtime";
 GRANT SELECT, INSERT, UPDATE ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station TO :"runtime";
 GRANT SELECT, INSERT ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge TO :"runtime";

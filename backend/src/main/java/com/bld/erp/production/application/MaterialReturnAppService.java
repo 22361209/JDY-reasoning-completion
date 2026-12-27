@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -73,7 +75,7 @@ public class MaterialReturnAppService {
     private static String sourceLinesSql(boolean display) {
         return ProductionSnapshotSql.project("""
             SELECT l.id::text AS id, l.id::text AS "sourceIssueLineId", i.id::text AS "sourceIssueId",
-                i.bill_no AS "billNo", i.bill_no AS "sourceOrderNo", t.bill_no AS "taskNo",
+                i.bill_no AS "billNo", i.bill_no AS "sourceOrderNo", (SELECT h.bill_no FROM production_task_parent_line x JOIN production_task h ON h.id=x.task_id WHERE x.id=t.id) AS "taskNo",t.id::text AS "parentLineId",
                 to_char(i.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS "billDate",
                 l.line_no AS "lineNo", l.line_no AS "sourceLineNo", l.product_id::text AS "productId",
                 l.warehouse_id::text AS "warehouseId", p.code AS "currentProductCode", w.code AS "currentWarehouseCode",
@@ -132,21 +134,21 @@ public class MaterialReturnAppService {
         var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
         if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行，已核销用料不能退回");
         for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
-        return Map.of("action","PREVIEW",
+        return Map.of("action","PREVIEW","parentLineId",source.get("parentLineId"),
             "document",DocumentSourceProjection.projectRow("material-return-preview-document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
                 "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
                 "status","DRAFT","department",source.get("department"))),
-            "productInfo",parentProduct(source.get("taskNo")),
+            "productInfo",parentProduct(source.get("parentLineId")),
             "lines",DocumentSourceProjection.projectRows("material-return-source-selector",rows));
     }
 
     public Map<String,Object> detail(String billNo) {
         TenantContext.requireTenant();
         var header=header(billNo,false);
-        return Map.of("action","DETAIL","document",header,"productInfo",parentProduct(header.get("taskNo")),"lines",lines(header.get("id")));
+        return Map.of("action","DETAIL","document",header,"productInfo",parentProduct(header.get("parentLineId")),"lines",lines(header.get("id")));
     }
 
-    private Map<String,Object> parentProduct(Object taskNo) {
+    private Map<String,Object> parentProduct(Object parentLineId) {
         return jdbc.queryForMap(ProductionSnapshotSql.read("""
             SELECT {display:t.product_code_snapshot} AS "productCode",{display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,{display:t.product_unit_snapshot} AS unit,
@@ -155,8 +157,8 @@ public class MaterialReturnAppService {
                    t.qty AS "taskQty",greatest(0,t.qty-t.completed_qty-%s) AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode",t.bom_version_no AS "bomVersionNo"
             FROM production_task t JOIN md_product p ON p.id=t.product_id JOIN md_warehouse w ON w.id=t.warehouse_id
-            WHERE t.bill_no=?
-            """.formatted(ProductionMaterialQuantityService.scrapSql("t"))),taskNo);
+            WHERE t.id=?::uuid
+            """.formatted(ProductionMaterialQuantityService.scrapSql("t"))),parentLineId);
     }
 
     @TenantTransactional
@@ -258,6 +260,7 @@ public class MaterialReturnAppService {
         adjustTask(source.get("taskId"),rows,true);
         post(locked,rows,true);
         jdbc.update("UPDATE production_material_return SET status='DRAFT',reversed_at=now(),updated_at=now(),version=version+1 WHERE id=?::uuid",locked.get("id"));
+        ProductionMaterialQuantityService.checkReplacement(jdbc,source.get("taskId"));
         log(String.valueOf(locked.get("id")),billNo,"REVERSE_MATERIAL_RETURN","DRAFT");
         return header(billNo,false);
     }
@@ -355,7 +358,7 @@ public class MaterialReturnAppService {
 
     private Map<String,Object> sourceByBillNo(String billNo) {
         var rows=jdbc.queryForList(ProductionSnapshotSql.read("""
-            SELECT i.id::text AS id,i.bill_no AS "billNo",i.task_id::text AS "taskId",t.bill_no AS "taskNo",
+            SELECT i.id::text AS id,i.bill_no AS "billNo",i.task_id::text AS "taskId",(SELECT h.bill_no FROM production_task_parent_line x JOIN production_task h ON h.id=x.task_id WHERE x.id=t.id) AS "taskNo",t.id::text AS "parentLineId",
                 {display:t.department_name_snapshot} AS department,(%s) AS eligible
             FROM production_material_issue i JOIN production_task t ON t.id=i.task_id WHERE i.bill_no=?
             """).formatted(eligibleSourceSql()),validation.required(billNo,"来源领料单号"));
@@ -370,7 +373,7 @@ public class MaterialReturnAppService {
     private Map<String,Object> header(String billNo,boolean lock) {
         var rows=jdbc.queryForList(ProductionSnapshotSql.read("""
             SELECT r.id::text AS id,r.bill_no AS "billNo",r.version,r.source_issue_id::text AS "sourceIssueId",
-                i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
+                i.bill_no AS "sourceOrderNo",(SELECT h.bill_no FROM production_task_parent_line x JOIN production_task h ON h.id=x.task_id WHERE x.id=t.id) AS "taskNo",t.id::text AS "parentLineId",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                 {display:r.workshop_name_snapshot} AS department,
                    (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",COALESCE(r.remark,'') AS remark,
                 r.status,r.close_status AS "closeStatus",r.frozen_status AS "frozenStatus",
@@ -411,7 +414,7 @@ public class MaterialReturnAppService {
     private static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,message); }
     private static ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT,message); }
     public record ReturnDraftRequest(String billNo,String sourceOrderNo,LocalDate billDate,String remark,List<ReturnLineRequest> lines) { }
-    public record ReturnLineRequest(String sourceIssueLineId,String productCode,String warehouseCode,BigDecimal qty,String lineRemark,
+    public record ReturnLineRequest(String sourceIssueLineId,String productCode,String warehouseCode,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,String lineRemark,
                                     String unit,String productId,String warehouseId) {
         public ReturnLineRequest(String id,String product,String warehouse,BigDecimal qty,String remark) {
             this(id,product,warehouse,qty,remark,null,null,null);

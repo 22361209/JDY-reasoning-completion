@@ -83,6 +83,7 @@ class FilterTest(unittest.TestCase):
             system.tenant.BackupFileTest PrintRoleOptionsTest
         """)
         transaction_rules = names("""
+            production.multiparent.MultiParentTaskEngineTest
             inventory.planttransfer.InTransitTransferPolicyTest inventory.planttransfer.PlantRelayKanbanCalculatorTest
             sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
             sales.lean3doc.ShortShipAndReturnPolicyTest
@@ -179,7 +180,8 @@ class FilterTest(unittest.TestCase):
         self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
-        self.assertEqual(len(names), 71)
+        self.assertIn("production_task_parent_line", names)
+        self.assertEqual(len(names), 72)
         self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
 
     def test_lexical_extensions(self):

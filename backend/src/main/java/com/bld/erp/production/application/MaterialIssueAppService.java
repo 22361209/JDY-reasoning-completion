@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -82,7 +84,7 @@ public class MaterialIssueAppService {
             SELECT i.id::text AS id,
                    i.bill_no AS "billNo", i.version, i.issue_type AS "issueType",
                    i.supplement_reason AS "supplementReason",i.approved_supplement_limit::text AS "approvedSupplementLimit",
-                   t.bill_no AS "sourceOrderNo",
+                   %s AS "sourceOrderNo",t.id::text AS "parentLineId",
                    'SC' AS "customerCode",
                    {display:t.product_name_snapshot} AS customer,
                    to_char(i.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
@@ -113,12 +115,12 @@ public class MaterialIssueAppService {
             LEFT JOIN production_material_issue_line l ON l.issue_id = i.id
             WHERE i.bill_no = ?
             GROUP BY i.id, t.id, t.bill_no, t.product_name_snapshot, task_product.name
-            """), billNo);
+            """).formatted(ProductionParents.PUBLIC_NUMBER), billNo);
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产领料单不存在");
         }
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT l.id::text AS "lineId", l.heat_lot_no AS "heatLotNo", l.line_no AS "lineNo",
+            SELECT s.id::text AS "materialLineId",l.id::text AS "lineId", l.heat_lot_no AS "heatLotNo", l.line_no AS "lineNo",
                    l.product_id::text AS "productId",
                    {display:l.product_code_snapshot} AS "productCode",
                    {display:l.product_name_snapshot} AS "productName",
@@ -289,6 +291,12 @@ public class MaterialIssueAppService {
     }
 
     public Map<String, Object> previewFromTask(String taskBillNo) {
+        return previewFromTask(taskBillNo,com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode());
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Map<String,Object> previewFromTask(String taskBillNo,com.fasterxml.jackson.databind.JsonNode request) {
+        var parent=ProductionParents.select(jdbcTemplate,taskBillNo,request);
         TenantContext.requireTenant();
         var taskRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT t.id::text AS id,
@@ -310,11 +318,13 @@ public class MaterialIssueAppService {
             LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
             WHERE t.bill_no = ?
               AND t.status <> 'VOID'
-            """), validationService.required(taskBillNo, "生产任务单号"));
+            """), validationService.required(parent.number(), "生产任务单号"));
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务不存在或已作废");
         }
         var task = taskRows.get(0);
+        task.put("billNo",taskBillNo);
+        task.put("sourceOrderNo",taskBillNo);
         var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
@@ -339,7 +349,7 @@ public class MaterialIssueAppService {
             WHERE t.id = ?::uuid
             """), task.get("id"));
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT s.line_no AS "lineNo",
+            SELECT s.id::text AS "materialLineId",s.line_no AS "lineNo",
                    s.line_no AS "sourceLineNo",
                    s.product_id::text AS "productId",
                    {display:s.product_code_snapshot} AS "productCode",
@@ -373,10 +383,11 @@ public class MaterialIssueAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + line.get("lineNo") + " 行子件发料仓库缺失、停用或未审核");
         }
         return Map.of(
+            "parentLineId",parent.id(),
             "action", "PREVIEW",
             "document", DocumentSourceProjection.projectRow("material-issue-preview-document", task),
             "productInfo", DocumentSourceProjection.projectRow("material-issue-preview-product", productRows.isEmpty() ? Map.of() : productRows.get(0)),
-            "lines", DocumentSourceProjection.projectRows("material-issue-preview-lines", lines)
+            "lines", DocumentSourceProjection.projectRows("material-issue-preview-lines",lines)
         );
     }
 
@@ -1045,7 +1056,7 @@ public class MaterialIssueAppService {
         }
     }
 
-    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty, String lineRemark,String heatLotNo,String unit,String productId,String warehouseId) {
+    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty, String lineRemark,String heatLotNo,String unit,String productId,String warehouseId) {
         public IssueLineRequest(Integer lineNo,Integer sourceLineNo,String code,String warehouse,BigDecimal qty,String remark,String lot,String unit) {
             this(lineNo,sourceLineNo,code,warehouse,qty,remark,lot,unit,null,null);
         }

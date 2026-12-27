@@ -54,6 +54,7 @@ public class ProductionWriteCoordinator {
         body.fields().forEachRemaining(entry -> {
             String key=entry.getKey().replaceAll("[^a-zA-Z]","").toLowerCase(java.util.Locale.ROOT);
             var v=entry.getValue();
+            if (v.isFloatingPointNumber() && !Double.isFinite(v.doubleValue())) throw invalid();
             if ("reworkpendingqty".equals(key) && !v.isNull() && !v.asText().matches("0+([.]0+)?"))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持待判数量");
             if (key.contains("backflush") || "BACKFLUSH".equalsIgnoreCase(v.asText("").strip()) && key.contains("issue") || (key.equals("issuestrategy") && !"ISSUE".equals(v.asText())))
@@ -132,6 +133,136 @@ public class ProductionWriteCoordinator {
         return execute("productIn",number,"REPLENISH",bound,()->plans.replenish(number,line,qty,reason(input)));
     }
 
+    private List<ProductionParents.Draft> drafts(JsonNode body) {
+        var input=body.has("parentLines")?body.get("parentLines"):audit.json().createArrayNode().add(body);
+        if (!input.isArray() || input.isEmpty() || input.size()>100) throw ProductionParents.bad();
+        int count=0;
+        var lines=new ArrayList<ProductionParents.Draft>();
+        for (var item:input) {
+            count+=item.path("materials").size();
+            if (!(item instanceof ObjectNode node) || count>5000 || item.hasNonNull("planNo") || item.hasNonNull("planLineId")
+                    || item.hasNonNull("sourceLineId") || item.path("materials").size()>500) throw ProductionParents.bad();
+            var row=node.deepCopy();
+            if (!row.has("plannedQty")) row.set("plannedQty",row.get("qty"));
+            if (!row.has("departmentCode")) row.set("departmentCode",body.get("departmentCode"));
+            if (!row.has("remark")) row.set("remark",row.get("productLineRemark"));
+            lines.add(parse(row,ProductionParents.Draft.class));
+        }
+        return lines;
+    }
+
+    public static ObjectNode singleParent(JsonNode body) {
+        if (!(body instanceof ObjectNode object)) throw invalid();
+        var request=object.deepCopy();
+        if (body.has("parentLines") && (body.has("parentLineId") || body.has("lines") || body.has("materials")))
+            throw ProductionParents.bad();
+        if (body.has("parentLines")) {
+            var items=body.get("parentLines");
+            if (!items.isArray() || items.size()!=1 || !(items.get(0) instanceof ObjectNode line))
+                throw ProductionParents.bad();
+            for (var field:List.of("billNo","requestId","expectedVersion","parentLines"))
+                if (line.has(field)) throw ProductionParents.bad();
+            request.remove("parentLines");
+            request.setAll(line);
+        }
+        if (request.has("materials") && request.has("lines")) throw ProductionParents.bad();
+        if (request.has("materials")) request.set("lines",request.remove("materials"));
+        return request;
+    }
+
+    /** The request and CAS belong to the document. Each generated draft owns one source parent. */
+    @TenantTransactional
+    public Map<String,Object> pushParents(String number,String action,JsonNode body,
+            BiFunction<String,JsonNode,Map<String,Object>> actionForRow) {
+        return execute("productionTask",number,action,body,()->{
+            var input=body.has("parentLines")?body.get("parentLines"):audit.json().createArrayNode().add(body);
+            if (!input.isArray() || input.isEmpty() || input.size()>100) throw ProductionParents.bad();
+            if (body.has("parentLines") && (body.has("parentLineId") || body.has("lines") || body.has("materials")))
+                throw ProductionParents.bad();
+            var shared=((ObjectNode)body).deepCopy();
+            shared.remove("parentLines");
+            int count=0;
+            var seen=new HashSet<UUID>();
+            var results=new ArrayList<Map<String,Object>>();
+            for (var node:input) {
+                if (!(node instanceof ObjectNode line) || line.hasNonNull("billNo") && !line.path("billNo").asText().isBlank())
+                    throw ProductionParents.bad();
+                if (line.has("materials") && line.has("lines") || line.has("parentLines")
+                        || body.has("parentLines") && (line.has("requestId") || line.has("expectedVersion"))) throw ProductionParents.bad();
+                int size=Math.max(line.path("materials").size(),line.path("lines").size());
+                count+=size;
+                if (size>500 || count>5000) throw ProductionParents.bad();
+                var data=shared.deepCopy();
+                data.setAll(line);
+                if (action.equals("ISSUE") && data.has("materials")) data.set("lines",data.remove("materials"));
+                var row=ProductionParents.select(db,number,data);
+                if (!seen.add(row.id())) throw ProductionParents.bad();
+                ProductionParents.verifyParent(row,data);
+                if (action.equals("ISSUE")) ProductionParents.verifyMaterialKeys(db,row,data);
+                var result=new LinkedHashMap<>(actionForRow.apply(row.number(),data));
+                result.put("parentLineId",row.id());
+                if (!results.isEmpty()) {
+                    var table=action.equals("ISSUE")?"production_material_issue":"production_completion";
+                    captureGenerated(table,db.queryForObject("SELECT id FROM "+table+" WHERE bill_no=?",UUID.class,result.get("billNo")));
+                }
+                results.add(result);
+            }
+            var result=new LinkedHashMap<>(results.getFirst());
+            result.put("parentLines",results);
+            return result;
+        });
+    }
+
+    /** Each return draft has one immutable source issue. The envelope commits or rolls back together. */
+    @TenantTransactional
+    public Map<String,Object> returnParents(JsonNode body,Function<JsonNode,Map<String,Object>> save) {
+        if (body.path("parentLines").size()<=1) {
+            var input=singleParent(body);
+            return execute("materialReturn",null,"SAVE",input,()->save.apply(input));
+        }
+        if (!(body instanceof ObjectNode object) || !body.path("parentLines").isArray()
+                || body.path("parentLines").size()>100 || body.has("expectedVersion") || body.has("billNo")
+                || body.has("sourceOrderNo") || body.has("parentLineId") || body.has("lines") || body.has("materials"))
+            throw ProductionParents.bad();
+        return execute("materialReturn",null,"SAVE",body,()->{
+            var shared=object.deepCopy();
+            shared.remove("parentLines");
+            var inputs=new ArrayList<ObjectNode>();
+            var seen=new HashSet<String>();
+            UUID document=null;
+            int count=0;
+            for (var line:body.path("parentLines")) {
+                var envelope=shared.deepCopy();
+                envelope.putArray("parentLines").add(line);
+                var input=singleParent(envelope);
+                count+=input.path("lines").size();
+                if (!seen.add(input.path("parentLineId").asText()) || !input.hasNonNull("parentLineId")
+                        || input.path("lines").size()>500 || count>5000) throw ProductionParents.bad();
+                ProductionGraph.lockParents(db,"production_material_return","",input);
+                var source=ProductionParents.verifySource(db,input,input.path("sourceOrderNo").asText().strip());
+                if (source==null || document!=null && !document.equals(source)) throw ProductionParents.conflict();
+                document=source;
+                inputs.add(input);
+            }
+            var drafts=new ArrayList<Map<String,Object>>();
+            for (var input:inputs) {
+                var saved=save.apply(input);
+                if (!drafts.isEmpty()) captureGenerated("production_material_return",UUID.fromString(saved.get("id").toString()));
+                drafts.add(saved);
+            }
+            var result=new LinkedHashMap<>(drafts.getFirst());
+            result.put("parentLines",drafts);
+            return result;
+        });
+    }
+
+    public String executionNo(JsonNode input,boolean material) {
+        var row=ProductionParents.select(db,input.path("sourceOrderNo").asText().strip(),input);
+        ProductionParents.verifyParent(row,input);
+        if (material) ProductionParents.verifyMaterialKeys(db,row,input);
+        return row.number();
+    }
+
     private void checkClose(UUID task) {
         if (db.queryForObject("""
             WITH own AS (SELECT id FROM production_material_issue WHERE task_id=?),
@@ -161,6 +292,11 @@ public class ProductionWriteCoordinator {
         String number=save ? body.path("billNo").asText("").strip() : source.strip();
         Long expected=version(body);
         boolean create=save && expected==null;
+        boolean task=type.equals("productionTask");
+        boolean parentSave=save && task && (body.has("parentLines") ||
+            create && number.isEmpty() && !body.hasNonNull("draftId") && !body.hasNonNull("planNo")
+                && body.hasNonNull("bomCode") && body.hasNonNull("qty"));
+        if (parentSave && (create && !number.isEmpty() || body.hasNonNull("planNo"))) throw ProductionParents.bad();
         if ((Set.of("TASKS","PUSH_DOWN").contains(action) || create && type.equals("productionTask"))
                 && (!body.hasNonNull("requestId") || !save && expected==null))
             throw ProductionConfirmationService.retired();
@@ -193,7 +329,7 @@ public class ProductionWriteCoordinator {
         var cmd=audit.command(table,action,request,number,body,reason);
         var prior=audit.replay(cmd);
         if (prior!=null) return prior;
-        if (Set.of("TASKS","PUSH_DOWN").contains(action) || create && type.equals("productionTask"))
+        if (Set.of("TASKS","PUSH_DOWN").contains(action) || create && task && !parentSave)
             throw ProductionConfirmationService.retired();
         if (!number.isEmpty()) locks.assertWritable(type,number);
 
@@ -210,7 +346,7 @@ public class ProductionWriteCoordinator {
         if (direct) db.queryForList("SELECT id FROM production_completion WHERE bill_no=? FOR UPDATE",number);
         if (confirmation) ProductionGraph.lockQueue(db,body);
         else ProductionGraph.lockParents(db,table,number,body);
-        if (save && type.equals("productionTask") && !Boolean.TRUE.equals(db.queryForObject("""
+        if (save && task && !parentSave && !Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS(SELECT FROM production_task WHERE bill_no=? AND bom_id::text=lower(trim(?))
               AND bom_version_no::text=? AND bom_revision IS NOT DISTINCT FROM ?::text)
             """,Boolean.class,number,body.path("expectedBomId").asText(""),body.path("expectedBomVersion").asText(""),
@@ -225,13 +361,27 @@ public class ProductionWriteCoordinator {
         if (action.equals("AUDIT") && !"DRAFT".equals(rows.getFirst().get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"只有草稿可以审核");
         UUID id=create ? null : (UUID)rows.getFirst().get("id");
+        var parents=task && !create ? ProductionParents.rows(db,number) : List.<ProductionParents.Row>of();
+        if (task && !create && (parents.isEmpty() || parents.size()>1 && save && !parentSave))
+            throw ProductionParents.conflict();
+        if (task && parents.size()>1 && action.startsWith("LINE_")) throw ProductionParents.conflict();
+        if (task && !save && !Set.of("ISSUE","COMPLETE").contains(action) && body.has("parentLines")) {
+            var lines=body.path("parentLines");
+            if (!lines.isArray() || lines.size()!=parents.size()) throw ProductionParents.conflict();
+            for (int i=0;i<parents.size();i++)
+                if (!parents.get(i).id().toString().equals(lines.get(i).path("parentLineId").asText())) throw ProductionParents.conflict();
+        }
+        if (save && (type.equals("materialReturn") || type.equals("materialScrap")))
+            ProductionParents.verifySource(db,body,body.path(type.equals("materialReturn")?"sourceOrderNo":"sourceIssueNo").asText().strip());
+        if (action.equals("PUSH_PRODUCT_IN") || action.equals("PUSH_MATERIAL_SCRAP"))
+            ProductionParents.verifySource(db,body,number);
         if (type.equals("productIn") && action.equals("RED_REVERSE") && db.queryForObject("""
             SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=? AND (scrap_qty>0 OR rework_pending_qty>0))
             """,Boolean.class,id))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"含报废或待判的完工单请使用反审");
         if (type.equals("productionTask") && Set.of("CLOSE","LINE_CLOSE").contains(action)) {
             if (reason.isBlank()) throw invalid();
-            checkClose(id);
+            for (var row:parents) checkClose(row.id());
         }
         if (!create && Set.of("SAVE","REVERSE","RED_REVERSE","VOID","DELETE").contains(action)) {
             if (!"OPEN".equals(rows.getFirst().get("close_status")) || !"NORMAL".equals(rows.getFirst().get("frozen_status")))
@@ -265,8 +415,20 @@ public class ProductionWriteCoordinator {
         if (!save && body.hasNonNull("billNo") && !body.get("billNo").asText().isBlank()
             && Set.of("TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"新单号由系统生成");
-        var snapshots=ProductionSnapshots.freeze(db,table,save && !historical ? id : null);
-        var result=new LinkedHashMap<>(historical ? ProductionHistory.remarks(db,table,id,number,body) : write.get());
+        if (task && action.equals("AUDIT") && db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_parent_line l JOIN production_task e ON e.id=l.id
+                JOIN prod_bom b ON b.id=e.bom_id WHERE l.task_id=? AND l.managed AND
+                (e.bom_revision IS DISTINCT FROM %s OR NOT b.enabled OR NOT b.is_current
+                    OR b.audit_status<>'AUDITED' OR b.product_id<>e.product_id OR b.version_no<>e.bom_version_no))
+            """.formatted(BomIntegrity.REVISION),Boolean.class,id)) throw ProductionParents.conflict();
+        for (var row:parents) {
+            if (row.id().equals(id)) continue;
+            if (action.equals("AUDIT")) plans.auditTask(row.number());
+            if (action.equals("REVERSE")) plans.reverseTask(row.number());
+            if (action.equals("VOID")) ProductionLinks.check(db,table,row.number());
+        }
+        var snapshots=ProductionSnapshots.freeze(db,table,save && !historical && !parentSave ? id : null);
+        var result=new LinkedHashMap<>(historical ? ProductionHistory.remarks(db,table,id,number,body) : parentSave ? plans.saveParents(number,drafts(body)) : write.get());
         if (action.equals("VOID") && type.equals("productionTask")) {
             ProductionConfirmationService.cancel(db,id);
             db.update("UPDATE production_completion SET version=version+1 WHERE id=(SELECT source_scrap_completion_id FROM production_task WHERE id=?)",id);
@@ -292,6 +454,19 @@ public class ProductionWriteCoordinator {
                     audit.session().currentDisplayName(),id);
             }
         }
+        if (task && (parentSave || parents.size()>1)) {
+            db.update("""
+                UPDATE production_task e SET status=h.status, close_status=h.close_status, frozen_status=h.frozen_status,
+                    close_reason=h.close_reason,closed_by=h.closed_by,closed_at=h.closed_at,
+                    frozen_reason=h.frozen_reason,frozen_by=h.frozen_by,frozen_at=h.frozen_at,
+                    voided_at=h.voided_at,void_reason=h.void_reason,void_verified_username=h.void_verified_username,
+                    void_verified_at=h.void_verified_at,operator_name_snapshot=h.operator_name_snapshot,
+                    operator_snapshot_origin=h.operator_snapshot_origin,auditor_name_snapshot=h.auditor_name_snapshot,
+                    auditor_snapshot_origin=h.auditor_snapshot_origin
+                FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id
+                WHERE h.id=? AND e.id=l.id AND l.id<>l.task_id
+                """,id);
+        }
         if (save && !historical && !type.equals("productionTask")) ProductionSnapshots.capture(db,table,id,create);
         for (var frozen:snapshots) frozen.restore(db,id);
         String generated=switch(action) {
@@ -310,10 +485,11 @@ public class ProductionWriteCoordinator {
             result.put("version",child.get("version"));
         }
         if (action.equals("GENERATE_TASKS") && result.get("productionTasks") instanceof List<?> tasks) {
-            for (var task:tasks) if (task instanceof Map<?,?> row)
+            for (var generatedTask:tasks) if (generatedTask instanceof Map<?,?> row)
                 captureGenerated("production_task",UUID.fromString(String.valueOf(row.get("id"))));
         }
-        if (save && type.equals("productionTask")) result.putAll(plans.taskDetail(number));
+        if (save && task) result.putAll(plans.taskDetail(number));
+        else if (task && generated==null && !action.equals("DELETE")) result.put("parentLines",ProductionParents.detail(db,id));
         if (save && type.equals("productionPlan")) result.putAll(plans.planDetail(number));
         if (!action.equals("DELETE")) {
             String receiptTable=generated==null ? table : generated;

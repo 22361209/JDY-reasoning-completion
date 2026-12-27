@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -67,7 +69,7 @@ public class ProductInAppService {
         var billRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT c.id::text AS id,
                    c.bill_no AS "billNo", c.version,c.close_status AS "closeStatus",c.frozen_status AS "frozenStatus",c.mold_no AS "moldNo",
-                   t.bill_no AS "sourceOrderNo",
+                   %s AS "sourceOrderNo",t.id::text AS "parentLineId",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
                    {display:c.workshop_name_snapshot} AS customer,
@@ -97,7 +99,7 @@ public class ProductInAppService {
             LEFT JOIN production_completion_line l ON l.completion_id = c.id
             WHERE c.bill_no = ?
             GROUP BY c.id, t.id, t.bill_no, source_issue.bill_no
-            """), billNo);
+            """).formatted(ProductionParents.PUBLIC_NUMBER), billNo);
         if (billRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "产品入库单不存在");
         }
@@ -215,7 +217,9 @@ public class ProductInAppService {
             """, totalQty, completionId);
         var row = new LinkedHashMap<String, Object>(completionRows.get(0));
         row.put("qty", totalQty);
-        row.put("sourceOrderNo", sourceTaskNo);
+        row.put("sourceOrderNo", jdbcTemplate.queryForObject("SELECT "+ProductionParents.PUBLIC_NUMBER+
+            " FROM production_task t WHERE t.id=?::uuid",String.class,taskId));
+        row.put("parentLineId",taskId);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "SAVE_COMPLETE_DRAFT", "production_completion",
             UUID.fromString(completionId), productInBillNo, Map.of(),
@@ -980,7 +984,7 @@ public class ProductInAppService {
         return value;
     }
 
-    public record CompleteRequest(String billNo, BigDecimal qty, List<CompleteLineRequest> lines,String moldNo) {
+    public record CompleteRequest(String billNo, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty, List<CompleteLineRequest> lines,String moldNo) {
         public CompleteRequest(String billNo,BigDecimal qty,List<CompleteLineRequest> lines) { this(billNo,qty,lines,null); }
     }
 
@@ -988,10 +992,10 @@ public class ProductInAppService {
         String productId,
         String productCode,
         String warehouseCode,
-        BigDecimal qty,
-        BigDecimal unitPrice,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal unitPrice,
         String lineRemark,
-        Integer lineNo, BigDecimal scrapQty, String scrapReason, Boolean isFinalScrapOutput, BigDecimal reworkPendingQty
+        Integer lineNo, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal scrapQty, String scrapReason, Boolean isFinalScrapOutput, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal reworkPendingQty
     ) {
         public CompleteLineRequest(String id,String code,String warehouse,BigDecimal qty,BigDecimal price,String remark,Integer no) {
             this(id,code,warehouse,qty,price,remark,no,null,null,null,null);
@@ -1005,7 +1009,7 @@ public class ProductInAppService {
         }
     }
 
-    public record ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, String remark, List<CompleteLineRequest> lines,String moldNo) {
+    public record ProductInDraftRequest(String billNo, String sourceOrderNo, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty, String remark, List<CompleteLineRequest> lines,String moldNo) {
         public ProductInDraftRequest(String billNo,String source,BigDecimal qty,String remark,List<CompleteLineRequest> lines) {
             this(billNo,source,qty,remark,lines,null);
         }

@@ -49,8 +49,12 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 122)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 123)
             if name != "erp_platform":
+                assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
+                    LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
+                    AND NOT EXISTS(SELECT FROM production_task_material_snapshot WHERE parent_line_id IS DISTINCT FROM task_id)
+                    AND to_regclass('production_task_parent_balance') IS NOT NULL""") == "t"
                 row = s.query(name, """SELECT r.account_set_id,r.database_id,f.id,f.version,f.sha256,f.bytes
                     FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id
                     WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")

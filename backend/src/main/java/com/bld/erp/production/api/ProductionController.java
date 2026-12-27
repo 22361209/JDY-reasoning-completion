@@ -274,11 +274,13 @@ public class ProductionController {
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> issue(@PathVariable String billNo, @RequestBody JsonNode body) {
-        ProductionWriteCoordinator.checkMaterialFields(body);
-        var request = writes.parse(body, IssueRequest.class);
-        if (supplementIntent(body, request.issueType()))
-            permissions.requirePermission("production.document.audit");
-        return writes.execute("productionTask", billNo, "ISSUE", body, () -> materialIssueAppService.issue(billNo, request));
+        if (supplementIntent(body,body.path("issueType").asText(null))) permissions.requirePermission("production.document.audit");
+        for (var line:body.path("parentLines"))
+            if (supplementIntent(line,line.path("issueType").asText(null))) permissions.requirePermission("production.document.audit");
+        return writes.pushParents(billNo,"ISSUE",body,(execution,data)->{
+            var request=writes.parse(data,IssueRequest.class);
+            return materialIssueAppService.issue(execution,request);
+        });
     }
 
     @GetMapping("/tasks/{billNo}/material-issue-preview")
@@ -287,7 +289,7 @@ public class ProductionController {
         var fields=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         parameters.forEach(fields::put);
         ProductionWriteCoordinator.checkMaterialFields(fields);
-        return materialIssueAppService.previewFromTask(billNo);
+        return materialIssueAppService.previewFromTask(billNo,fields);
     }
 
     private boolean supplementIntent(JsonNode body, String type) {
@@ -299,11 +301,13 @@ public class ProductionController {
     @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveIssueDraft(@RequestBody JsonNode body) {
-        if (supplementIntent(body, body.path("issueType").asText(null)))
+        var input=ProductionWriteCoordinator.singleParent(body);
+        if (supplementIntent(input, input.path("issueType").asText(null)))
             permissions.requirePermission("production.document.audit");
-        var request = writes.parse(body, IssueDraftRequest.class);
+        var request = writes.parse(input, IssueDraftRequest.class);
         materialIssueAppService.checkDraftPermission(request.billNo());
-        return writes.execute("materialIssue", null, "SAVE", body, () -> materialIssueAppService.saveDraft(request));
+        return writes.execute("materialIssue", null, "SAVE", input, () -> materialIssueAppService.saveDraft(
+            writes.parse(input.deepCopy().put("sourceOrderNo",writes.executionNo(input,true)),IssueDraftRequest.class)));
     }
 
     @PostMapping("/material-issues/{billNo}/audit")
@@ -352,8 +356,9 @@ public class ProductionController {
     }
 
     public Map<String, Object> saveProductInDraft(JsonNode body) {
-        var request = writes.parse(body, ProductInDraftRequest.class);
-        return writes.execute("productIn", null, "SAVE", body, () -> productInAppService.saveDraft(request));
+        var input=ProductionWriteCoordinator.singleParent(body);
+        return writes.execute("productIn", null, "SAVE", input, () -> productInAppService.saveDraft(
+            writes.parse(input.deepCopy().put("sourceOrderNo",writes.executionNo(input,false)),ProductInDraftRequest.class)));
     }
 
     // Bind legs while the parser still sees the original literal, before conversion to a JSON tree.
@@ -390,8 +395,8 @@ public class ProductionController {
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> complete(@PathVariable String billNo, @RequestBody JsonNode body) {
-        var request = writes.parse(body, CompleteRequest.class);
-        return writes.execute("productionTask", billNo, "COMPLETE", body, () -> productInAppService.complete(billNo, request));
+        return writes.pushParents(billNo,"COMPLETE",body,(execution,data)->
+            productInAppService.complete(execution,writes.parse(data,CompleteRequest.class)));
     }
 
     @PostMapping("/product-ins/{billNo}/reverse")

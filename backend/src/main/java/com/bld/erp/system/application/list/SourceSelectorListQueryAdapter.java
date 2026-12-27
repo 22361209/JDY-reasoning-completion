@@ -201,6 +201,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
         if (!"billNo".equals(field) && isAllowedField(spec, "billNo")) {
             fallback.add(rawFieldExpression(spec, "billNo") + " DESC");
         }
+        if (!"parentLineNo".equals(field) && isAllowedField(spec, "parentLineNo"))
+            fallback.add(rawFieldExpression(spec, "parentLineNo") + " ASC");
         if (!"lineNo".equals(field) && isAllowedField(spec, "lineNo")) {
             fallback.add(rawFieldExpression(spec, "lineNo") + " ASC");
         }
@@ -709,7 +711,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec productionTaskSpec() {
         return new SourceQuerySpec(ProductionSnapshotSql.read("""
-            SELECT t.bill_no AS "billNo",
+            SELECT doc.bill_no AS "billNo",t.id::text AS "parentLineId",link.line_no AS "parentLineNo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
@@ -728,7 +730,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    SUM(s.required_qty) AS "requiredQty",
                    SUM(s.issued_qty) AS "issuedQty",
                    SUM(GREATEST(s.required_qty - s.issued_qty,0)) AS "remainingQty"
-            FROM production_task t
+            FROM production_task t JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
@@ -738,10 +740,10 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND t.frozen_status = 'NORMAL'
               AND s.line_close_status = 'OPEN'
               AND s.line_frozen_status = 'NORMAL'
-            GROUP BY t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
+            GROUP BY doc.id,link.line_no,t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
             HAVING SUM(GREATEST(s.required_qty - s.issued_qty,0)) > 0
             """), List.of(), sourceFields(
-                "billNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
+                "billNo", "parentLineId", "parentLineNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
                 "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
                 "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
                 "requiredQty", "issuedQty", "remainingQty"
@@ -750,7 +752,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec productInTaskSpec() {
         return new SourceQuerySpec(ProductionSnapshotSql.read("""
-            SELECT t.bill_no AS "billNo",
+            SELECT doc.bill_no AS "billNo",t.id::text AS "parentLineId",link.line_no AS "parentLineNo",
                    COALESCE(plan.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
@@ -772,7 +774,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    TRUNC(GREATEST(LEAST(policy.maximum, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) AS "completableQty",
                    COALESCE(progress.required_qty, 0) AS "requiredQty",
                    COALESCE(progress.issued_qty, 0) AS "issuedQty"
-            FROM production_task t CROSS JOIN LATERAL (SELECT %s AS qty) discarded
+            FROM production_task t JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
+            CROSS JOIN LATERAL (SELECT %s AS qty) discarded
             LEFT JOIN production_plan plan ON plan.id = t.plan_id
             JOIN md_product product ON product.id = t.product_id
             JOIN md_warehouse warehouse ON warehouse.id = t.warehouse_id
@@ -798,7 +801,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND TRUNC(GREATEST(LEAST(policy.maximum, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) > 0
             """.formatted(com.bld.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.bld.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"),
                 com.bld.erp.shared.application.QuantityTolerance.PRODUCTION)), List.of(), sourceFields(
-                "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
+                "billNo", "parentLineId", "parentLineNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
                 "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
                 "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty",
                 "issuedSets", "remainingProductQty", "completableQty", "requiredQty", "issuedQty"

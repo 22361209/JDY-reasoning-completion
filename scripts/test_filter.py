@@ -315,6 +315,8 @@ TABLE_OWNER = {
     "production_plan": "F056",
     "production_plan_line": "F056",
     "production_task": "F056",
+    "production_task_parent_line": "F056",
+    "production_task_parent_balance": "F056",
     "production_relay_alert_edge": "F056",
     "production_relay_station": "F056",
     "production_task_material_snapshot": "F056",
@@ -391,7 +393,7 @@ def files(root, folders):
 # module pairs. A new caller of an already registered pair must also fail.
 JAVA_REF = re.compile(r"\bcom\.bld\.erp\.[\w.*]+")
 SQL_NAME = r'(?:public\.)?"?([a-z_]\w*)'
-CREATE = re.compile(r'(?i)\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?' + SQL_NAME)
+CREATE = re.compile(r'(?i)\bcreate\s+(?:table|view)\s+(?:if\s+not\s+exists\s+)?' + SQL_NAME)
 SQL_READ = re.compile(r'(?i)\b(?:from|join|references)\s+' + SQL_NAME)
 SQL_WRITE = re.compile(
     r'(?i)\b(?:insert\s+into|alter\s+table(?:\s+if\s+exists)?|delete\s+from|merge\s+into'

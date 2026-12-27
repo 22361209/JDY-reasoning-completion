@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -125,6 +127,7 @@ public class MaterialScrapAppService {
         }
         var document = new LinkedHashMap<String, Object>();
         document.put("sourceIssueNo", source.get("billNo"));
+        document.put("parentLineId",source.get("parentLineId"));
         document.put("billDate", LocalDate.now(BUSINESS_ZONE).toString());
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
@@ -315,8 +318,14 @@ public class MaterialScrapAppService {
                 OperationLogCommand.StateField.QUANTITY, totalScrapQty(lines)
             )
         ));
-        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,jdbcTemplate.queryForObject(
-            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId")),false);
+        var taskId=jdbcTemplate.queryForObject(
+            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId"));
+        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,taskId,false);
+        ProductionMaterialQuantityService.checkReplacement(jdbcTemplate,taskId);
+        jdbcTemplate.update("""
+            UPDATE production_task SET version=version+1,updated_at=now()
+            WHERE id=? AND EXISTS(SELECT FROM production_task_parent_line l WHERE l.id=? AND l.managed)
+            """,taskId,taskId);
         return updated;
     }
 
@@ -348,8 +357,14 @@ public class MaterialScrapAppService {
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "AUDITED"),
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "DRAFT")
         ));
-        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,jdbcTemplate.queryForObject(
-            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId")),false);
+        var taskId=jdbcTemplate.queryForObject(
+            "SELECT task_id FROM production_material_issue WHERE id=?::uuid",UUID.class,locked.get("sourceIssueId"));
+        ProductionMaterialQuantityService.checkBalance(jdbcTemplate,taskId,false);
+        ProductionMaterialQuantityService.checkReplacement(jdbcTemplate,taskId);
+        jdbcTemplate.update("""
+            UPDATE production_task SET version=version+1,updated_at=now()
+            WHERE id=? AND EXISTS(SELECT FROM production_task_parent_line l WHERE l.id=? AND l.managed)
+            """,taskId,taskId);
         return updated;
     }
 
@@ -617,7 +632,7 @@ public class MaterialScrapAppService {
                    i.close_status AS "closeStatus",
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
-                   t.close_status AS "taskClose",t.frozen_status AS "taskFreeze",t.status AS "taskStatus",
+                   i.task_id::text AS "parentLineId",t.close_status AS "taskClose",t.frozen_status AS "taskFreeze",t.status AS "taskStatus",
                    t.department_code AS "departmentCode",
                    {display:i.workshop_name_snapshot} AS "sourceWorkshopName",
                    EXISTS (SELECT 1 FROM production_material_return r WHERE r.source_issue_id=i.id AND r.status<>'VOID') AS "hasNonVoidReturn",
@@ -736,7 +751,7 @@ public class MaterialScrapAppService {
                    s.bill_date AS "billDate",
                    s.business_type AS "businessType",
                    s.source_issue_id::text AS "sourceIssueId",
-                   issue.bill_no AS "sourceIssueNo",
+                   issue.bill_no AS "sourceIssueNo",issue.task_id::text AS "parentLineId",
                    s.workshop_id::text AS "workshopId",
                    s.workshop_code_snapshot AS "workshopCode",
                    {display:s.workshop_name_snapshot} AS "workshopName",
@@ -757,7 +772,7 @@ public class MaterialScrapAppService {
             JOIN production_material_issue issue ON issue.id = s.source_issue_id
             LEFT JOIN production_material_scrap_line line ON line.scrap_id = s.id
             WHERE s.bill_no = ?
-            GROUP BY s.id, issue.bill_no
+            GROUP BY s.id, issue.bill_no, issue.task_id
             """), billNo);
         return rows.isEmpty() ? null : rows.getFirst();
     }
@@ -849,9 +864,9 @@ public class MaterialScrapAppService {
 
     public record ScrapLineRequest(
         String sourceIssueLineId,
-        BigDecimal scrapQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal scrapQty,
         String scrapReason,
-        BigDecimal reissueQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal reissueQty,
         Boolean isStockIn,
         String targetWarehouseCode
     ) {

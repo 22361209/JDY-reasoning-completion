@@ -122,6 +122,18 @@ final class ProductionGraph {
             db.queryForList("SELECT id FROM production_plan_line WHERE plan_id=? ORDER BY id FOR UPDATE",id);
         }
         for (var row:tasks) {
+            db.queryForList("""
+                SELECT t.id FROM production_task_parent_line source
+                JOIN production_task_parent_line l ON l.task_id=source.task_id
+                JOIN production_task t ON t.id=l.id WHERE source.id=? AND source.managed
+                ORDER BY l.line_no FOR UPDATE OF t,l
+                """,row.get("id"));
+            db.queryForList("""
+                SELECT m.id FROM production_task_parent_line source
+                JOIN production_task_parent_line l ON l.task_id=source.task_id
+                JOIN production_task_material_snapshot m ON m.parent_line_id=l.id
+                WHERE source.id=? AND source.managed ORDER BY l.line_no,m.line_no FOR UPDATE OF m
+                """,row.get("id"));
             var root=row.get("root");
             db.queryForList("""
                 SELECT id FROM production_task WHERE id=? OR root_task_id=? OR id=?

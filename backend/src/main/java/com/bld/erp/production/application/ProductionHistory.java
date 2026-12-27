@@ -26,7 +26,14 @@ final class ProductionHistory {
         String source=db.queryForObject("SELECT s.bill_no FROM "+table+" h JOIN "+
             (fromIssue ? "production_material_issue s ON s.id=h.source_issue_id" : "production_task s ON s.id=h.task_id")+
             " WHERE h.id=?",String.class,id);
-        if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
+        if (fromIssue) {
+            if (!source.equals(body.path(scrap?"sourceIssueNo":"sourceOrderNo").asText())) throw immutable();
+        } else {
+            var parent=ProductionParents.select(db,body.path("sourceOrderNo").asText(),body);
+            if (!source.equals(parent.number())) throw immutable();
+            ProductionParents.verifyParent(parent,body);
+            if (key.equals("issue_id")) ProductionParents.verifyMaterialKeys(db,parent,body);
+        }
         var head=db.queryForMap("SELECT * FROM "+table+" WHERE id=?",id);
         for (var entry:Map.of("moldNo","mold_no","issueType","issue_type","supplementReason","supplement_reason").entrySet()) {
             // Legacy manual drafts serialize their unspecified issue mode as null.

@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.bld.erp.masterdata.application.FitmentReads;
 import com.bld.erp.production.application.BomQuantityPolicy.Fraction;
 
@@ -884,7 +886,7 @@ public class ProductionTaskAppService {
 
     Map<String,Object> replenish(String number,UUID line,BigDecimal qty,String reason) {
         var rows=jdbcTemplate.queryForList("""
-            SELECT c.id AS "completionId",l.scrap_qty,t.plan_id AS "planId",t.plan_line_id AS "planLineId",
+            SELECT owner.managed,c.id AS "completionId",l.scrap_qty,t.plan_id AS "planId",t.plan_line_id AS "planLineId",
                 t.bom_id AS "bomId",t.bom_code_snapshot AS "bomCode",t.bom_version_no AS "bomVersionNo",
                 t.product_id AS "productId",t.product_code_snapshot AS "productCode",t.product_name_snapshot AS "productName",
                 t.product_unit_snapshot AS unit,t.product_spec_snapshot AS spec,t.net_weight_snapshot AS "netWeight",
@@ -892,17 +894,19 @@ public class ProductionTaskAppService {
                 t.due_date,t.bom_path AS "bomPath"
             FROM production_completion c JOIN production_completion_line l ON c.id=l.completion_id
             JOIN production_task t ON c.task_id=t.id JOIN prod_bom b ON b.id=t.bom_id AND b.product_id=t.product_id
-            JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
-            JOIN production_plan p ON p.id=pl.plan_id
+            JOIN production_task_parent_line owner ON owner.id=t.id
+            LEFT JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
+            LEFT JOIN production_plan p ON p.id=pl.plan_id
             JOIN md_warehouse w ON w.id=t.warehouse_id AND w.enabled AND w.audit_status='AUDITED'
             JOIN md_production_department d ON d.code=t.department_code AND d.enabled AND d.audit_status='AUDITED'
-            WHERE pl.line_close_status='OPEN' AND pl.line_frozen_status='NORMAL'
+            WHERE ((owner.managed AND t.plan_id IS NULL AND t.plan_line_id IS NULL)
+                OR (pl.line_close_status='OPEN' AND pl.line_frozen_status='NORMAL'
+                    AND p.status='AUDITED' AND p.close_status='OPEN' AND p.frozen_status='NORMAL'))
               AND c.bill_no=? AND l.id=? AND l.product_id=t.product_id AND c.status='AUDITED'
               AND c.red_source_bill_id IS NULL AND c.close_status='OPEN' AND c.frozen_status='NORMAL'
               AND l.is_final_scrap_output AND l.scrap_qty>0 AND l.rework_pending_qty=0
               AND NOT EXISTS(SELECT FROM production_completion r WHERE r.red_source_bill_id=c.id AND r.status<>'VOID')
               AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
-              AND p.status='AUDITED' AND p.close_status='OPEN' AND p.frozen_status='NORMAL'
               AND t.policy_version>=2 AND t.bom_version_no=b.version_no AND b.enabled AND b.audit_status='AUDITED'
               AND t.bom_revision=%s
             FOR UPDATE OF l
@@ -921,7 +925,10 @@ public class ProductionTaskAppService {
         source.put("productLineRemark",reason);
         source.put("exactRelease",BomQuantityPolicy.of(qty));
         var due=(java.sql.Date)source.get("due_date");
-        return releaseTask(new Release(source,due==null?null:due.toLocalDate()));
+        var released=releaseTask(new Release(source,due==null?null:due.toLocalDate()));
+        if (Boolean.TRUE.equals(source.get("managed")))
+            jdbcTemplate.update("UPDATE production_task_parent_line SET managed=true WHERE id=?::uuid",released.get("id"));
+        return released;
     }
 
     record Release(Map<String,Object> values,LocalDate due) {}
@@ -956,11 +963,117 @@ public class ProductionTaskAppService {
         return blockers;
     }
 
+    // Only manual drafts created by this API may change their parent collection.
+    // Signed plan releases and all historic task snapshots retain their original edit policy.
+    Map<String,Object> saveParents(String number, List<ProductionParents.Draft> lines) {
+        var old=ProductionParents.rows(jdbcTemplate,number);
+        UUID document=old.isEmpty()?null:old.getFirst().id();
+        ProductionParents.verifyDraftMaterials(jdbcTemplate,document,lines);
+        if (!number.isEmpty()) {
+            if (old.isEmpty()) throw ProductionParents.conflict();
+            if (jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT FROM production_task_parent_line l JOIN production_task t ON t.id=l.id
+                    WHERE l.task_id=? AND (NOT l.managed OR t.source_kind<>'MANUAL' OR t.status<>'DRAFT' OR t.close_status<>'OPEN' OR t.frozen_status<>'NORMAL'
+                    OR EXISTS(SELECT FROM production_material_issue WHERE task_id=l.id)
+                    OR EXISTS(SELECT FROM production_completion WHERE task_id=l.id)
+                    OR EXISTS(SELECT FROM purchase_requisition_line WHERE source_task_id=l.id)
+                    OR EXISTS(SELECT FROM production_task_material_snapshot WHERE task_id=l.id AND
+                         (issued_qty<>0 OR reconciled_qty<>0 OR line_close_status<>'OPEN' OR line_frozen_status<>'NORMAL'))))
+                """,Boolean.class,document)) throw ProductionParents.conflict();
+            // Draft slots may be compacted only before any posting or reservation exists.
+            var keys=new java.util.HashSet<UUID>();
+            for (var line:lines) if (line.parentLineId()!=null &&
+                    (!keys.add(line.parentLineId()) || old.stream().noneMatch(r->r.id().equals(line.parentLineId()))))
+                throw ProductionParents.conflict();
+            for (int i=lines.size();i<old.size();i++) {
+                var id=old.get(i).id();
+                jdbcTemplate.update("DELETE FROM production_task_material_snapshot WHERE task_id=?",id);
+                jdbcTemplate.update("DELETE FROM production_task WHERE id=?",id);
+            }
+        }
+        int count=0;
+        for (int i=0;i<lines.size();i++) {
+            var line=lines.get(i);
+            var qty=line.plannedQty();
+            if (qty==null || qty.signum()<=0 || qty.scale()>4 || qty.precision()-qty.scale()>14)
+                throw ProductionParents.bad();
+            if (line.plannedStart()!=null && line.dueDate()!=null && line.plannedStart().isAfter(line.dueDate()))
+                throw ProductionParents.bad();
+            if (line.remark()!=null && line.remark().length()>500) throw ProductionParents.bad();
+            var bom=resolveCurrentBomForPlan(null,line.productCode(),line.bomCode(),true);
+            var bomId=bom.get("id").toString();
+            if (line.expectedBomId()!=null && !line.expectedBomId().equals(bomId)
+                    || line.expectedBomVersion()!=null && !line.expectedBomVersion().equals(bom.get("bomVersionNo"))
+                    || line.expectedBomRevision()!=null && !line.expectedBomRevision().equals(bom.get("revision")))
+                throw ProductionParents.conflict();
+            int n=jdbcTemplate.queryForObject("SELECT count(*) FROM prod_bom_line WHERE bom_id=?::uuid",Integer.class,bomId);
+            count+=n;
+            if (n<1 || n>500 || count>5000) throw ProductionParents.bad();
+            ProductionIssuePolicy.requireTree(jdbcTemplate,bomId);
+            var warehouse=resolveWarehouseId(line.warehouseCode(),(String)bom.get("defaultWarehouseId"));
+            var department=resolveDepartmentCode(line.departmentCode(),(String)bom.get("defaultWorkshopCode"));
+            var exact=BomQuantityPolicy.of(qty);
+            UUID id;
+            if (i<old.size()) {
+                id=old.get(i).id();
+                productSnapshotService.resolveForReference(bom.get("productId").toString(),null,"生产母件",Capability.PRODUCE);
+                jdbcTemplate.update("""
+                    UPDATE production_task SET product_id=?::uuid,bom_id=?::uuid,warehouse_id=?::uuid,
+                        product_code_snapshot=?,product_name_snapshot=?,product_spec_snapshot=?,department_code=?,
+                        product_line_remark_snapshot=?,qty=?,due_date=?,product_unit_snapshot=?,
+                        net_weight_snapshot=?,gross_weight_snapshot=?,updated_at=now() WHERE id=?
+                    """,bom.get("productId"),bomId,warehouse,bom.get("productCode"),bom.get("productName"),bom.get("spec"),
+                        department,line.remark(),qty,line.dueDate(),bom.get("unit"),bom.get("netWeight"),bom.get("grossWeight"),id);
+                ProductionSnapshots.capture(jdbcTemplate,"production_task",id,false);
+                rebuildTaskMaterialSnapshot(id.toString(),exact);
+            } else {
+                if (old.isEmpty() && line.parentLineId()!=null) throw ProductionParents.conflict();
+                var source=new LinkedHashMap<>(bom);
+                source.put("bomId",bomId);
+                source.put("warehouseId",warehouse);
+                source.put("departmentCode",department);
+                source.put("taskQty",qty);
+                source.put("productLineRemark",line.remark());
+                source.put("exactRelease",exact);
+                var result=releaseTask(new Release(source,line.dueDate()),i==0?null:number+"~"+(i+1));
+                id=UUID.fromString(result.get("id").toString());
+                if (i==0) {
+                    document=id;
+                    number=result.get("billNo").toString();
+                }
+            }
+            jdbcTemplate.update("""
+                UPDATE production_task_parent_line SET task_id=?,line_no=?,planned_start=?,managed=true WHERE id=?
+                """,document,i+1,line.plannedStart(),id);
+            ProductionSnapshots.capture(jdbcTemplate,"production_task",id,true);
+            if (line.materials()!=null) {
+                var expected=jdbcTemplate.queryForList("""
+                    SELECT line_no,product_code_snapshot,required_qty FROM production_task_material_snapshot
+                    WHERE parent_line_id=? ORDER BY line_no
+                    """,id);
+                if (line.materials().size()!=expected.size()) throw ProductionParents.conflict();
+                for (int j=0;j<expected.size();j++) {
+                    var item=line.materials().get(j);
+                    var frozen=expected.get(j);
+                    if (item==null || !frozen.get("line_no").equals(item.lineNo())
+                        || !java.util.Objects.equals(frozen.get("product_code_snapshot"),item.productCode())
+                        || item.requiredQty()==null || item.requiredQty().compareTo((BigDecimal)frozen.get("required_qty"))!=0)
+                        throw ProductionParents.conflict();
+                }
+            }
+        }
+        return Map.of("billNo",number,"id",document,"status","DRAFT");
+    }
+
     @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
     Map<String,Object> releaseTask(Release command) {
+        return releaseTask(command,null);
+    }
+
+    private Map<String,Object> releaseTask(Release command,String executionNo) {
         var source=command.values();
         productSnapshotService.resolveForReference(String.valueOf(source.get("productId")), null, "生产母件", Capability.PRODUCE);
-        var billNo = numberingService.nextBillNo("productionTask");
+        var billNo = executionNo==null ? numberingService.nextBillNo("productionTask") : executionNo;
         var sourceKind = String.valueOf(source.getOrDefault("sourceKind", source.get("planId") == null ? "MANUAL" : "PLAN_ROOT"));
         var sourceLevel = source.get("sourceLevel") instanceof Number value ? value.intValue() : 0;
         var rows = jdbcTemplate.queryForList("""
@@ -1147,8 +1260,13 @@ public class ProductionTaskAppService {
             WHERE s.task_id = ?::uuid
             ORDER BY s.line_no
             """).formatted(ProductionMaterialQuantityService.materialJoin()), task.get("id"));
+        var parents=ProductionParents.detail(jdbcTemplate,task.get("id"));
+        if (parents.isEmpty()) throw ProductionParents.conflict();
+        task.put("progress",parents.stream().allMatch(r->"COMPLETED".equals(r.get("progress")))?"COMPLETED":
+            parents.stream().allMatch(r->"IN_PROGRESS".equals(r.get("progress")))?"IN_PROGRESS":"PARTIAL");
         return Map.of(
             "action", "DETAIL",
+            "parentLines",parents,
             "document", task,
             "productInfo", productRows.isEmpty() ? Map.of() : productRows.get(0),
             "lines", lines
@@ -1770,7 +1888,7 @@ public class ProductionTaskAppService {
         return value;
     }
 
-    public record BomRequest(String id, String expectedRevision, String code, String productCode, BigDecimal qty, String bomCategory, String remark, List<BomLineRequest> lines) {
+    public record BomRequest(String id, String expectedRevision, String code, String productCode, @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty, String bomCategory, String remark, List<BomLineRequest> lines) {
 
     }
 
@@ -1779,14 +1897,14 @@ public class ProductionTaskAppService {
 
     public record BomLineRequest(
         String materialCode,
-        BigDecimal qty,
-        BigDecimal productQty,
-        BigDecimal materialQty,
-        BigDecimal unitQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal productQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal materialQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal unitQty,
         String issueMethod,
         String issueWarehouseCode,
-        BigDecimal fixedLossQty,
-        BigDecimal lossRate,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal fixedLossQty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal lossRate,
         String childBomCode,
         String lineRemark,
         String childBomId,
@@ -1841,7 +1959,7 @@ public class ProductionTaskAppService {
         String productCode,
         String bomCode,
         String warehouseCode,
-        BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,
         String sourceType,
         String departmentCode,
         String planDeliveryDate,
@@ -1870,7 +1988,7 @@ public class ProductionTaskAppService {
         String productCode,
         String bomCode,
         String warehouseCode,
-        BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,
         String departmentCode,
         @com.fasterxml.jackson.annotation.JsonAlias({"dueDate","needDate"}) String planDeliveryDate,
         Boolean expandMultilevelTasks,
@@ -1937,7 +2055,7 @@ public class ProductionTaskAppService {
         String planNo,
         String bomCode,
         String warehouseCode,
-        BigDecimal qty,
+        @JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,
         Integer planLineNo,
         String draftId,
         String productLineRemark
