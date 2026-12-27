@@ -182,7 +182,7 @@ function display(row:Record<string,string>,key:string) {
       </fieldset>
       <footer><button :disabled="busy" @click="close">关闭</button>
         <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked" @click="printTickets">打印小票</button>
-        <button v-else class="blue primary-action" :disabled="busy||blocked||(action===actions[2]&&!returned)" @click="submit">{{selected?"确认"+action:"保存草稿"}}</button>
+        <button v-else :class="action===actions[1] || action===actions[2] ? 'danger-action' : 'blue primary-action'" :disabled="busy||blocked||(action===actions[2]&&!returned)" @click="submit">{{selected?"确认"+action:"保存草稿"}}</button>
       </footer>
     </dialog>
   </section>

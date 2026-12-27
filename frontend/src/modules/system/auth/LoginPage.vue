@@ -52,21 +52,21 @@
       </form>
     </section>
     <div v-if="auth.passwordResetRequestDialogOpen.value" class="modal-mask" data-testid="password-reset-request-dialog">
-      <form class="dialog password-dialog" @submit.prevent="auth.submitPasswordResetRequest">
-        <ModalClose layer @close="auth.closePasswordResetRequestDialog" />
+      <form class="dialog password-dialog" @submit.prevent="submitPasswordForm">
+        <ModalClose layer :disabled="writing" @close="auth.closePasswordResetRequestDialog" />
         <h3>找回密码</h3>
         <label>
           <span>账号</span>
-          <input v-model="auth.passwordResetRequestForm.username" data-testid="password-reset-username" autocomplete="username" />
+          <input :disabled="writing" v-model="auth.passwordResetRequestForm.username" data-testid="password-reset-username" autocomplete="username" />
         </label>
         <label>
           <span>联系方式/说明</span>
-          <input v-model="auth.passwordResetRequestForm.contactNote" data-testid="password-reset-contact" placeholder="手机号、班组或交接说明" />
+          <input :disabled="writing" v-model="auth.passwordResetRequestForm.contactNote" data-testid="password-reset-contact" placeholder="手机号、班组或交接说明" />
         </label>
         <p v-if="auth.passwordResetRequestMessage.value" class="form-message" data-testid="password-reset-message">{{ auth.passwordResetRequestMessage.value }}</p>
         <div class="dialog-actions">
-          <button type="button" data-testid="password-reset-cancel" @click="auth.closePasswordResetRequestDialog">取消</button>
-          <button class="primary-action" type="submit" data-testid="password-reset-submit">提交申请</button>
+          <button :disabled="writing" type="button" data-testid="password-reset-cancel" @click="auth.closePasswordResetRequestDialog">取消</button>
+          <button :disabled="writing" class="primary-action" type="submit" data-testid="password-reset-submit">提交申请</button>
         </div>
       </form>
     </div>
@@ -130,6 +130,13 @@ defineExpose({
   setUsername: auth.setUsername,
   setAccountSet: auth.setAccountSet
 });
+const writing = ref(false);
+async function submitPasswordForm() {
+  if (writing.value) return;
+  writing.value = true;
+  try { await auth.submitPasswordResetRequest(); }
+  finally { writing.value = false; }
+}
 </script>
 
 <style scoped>

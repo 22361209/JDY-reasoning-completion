@@ -9,7 +9,7 @@ const read = file => readFileSync(new URL("../../frontend/src/" + file, import.m
 const component = name => read("components/" + name + ".vue");
 const styles = read("styles/workspace.css");
 
-test("H1 create leads list actions, review retains first-record fallback in toolbar", () => {
+test("H1 create follows list actions, review retains first-record fallback in toolbar", () => {
   const list = component("DataListPage");
   for (const watch of ["watch([kitAnalysisMode,()=>props.listKey,displayedRows]", "watch([displayedRows,()=>props.listKey"]) {
     for (const dependency of ["listFilters", "isProductMasterList", "isBomList", "isDetailView"]) {
@@ -19,7 +19,7 @@ test("H1 create leads list actions, review retains first-record fallback in tool
   }
   assert.doesNotMatch(list,/business-head list-head/);
   assert.doesNotMatch(list, /query-create|#trailing/);
-  assert.match(list, /list-toolbar"[^>]*>\s*<ActionBar v-if="createAction\?\.visible"[\s\S]*displayedActions[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\]/);
+  assert.match(list, /list-toolbar"[^>]*>[\s\S]*displayedActions[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\][\s\S]*<ActionBar v-if="createAction\?\.visible"/);
 });
 
 test("H2 row actions only add and remove, settings and tools do not depend on cell focus", () => {
@@ -52,8 +52,9 @@ test("H4 action availability does not change color semantics, danger stays last"
     for (const compact of [false,true]) {
       state.compactActions.value=compact;
       const [main,more]=state.layout();
-      assert.deepEqual(main.map(a=>a.key),["save","create","sourceSelect","audit","pushDown"]);
-      assert.deepEqual(main.map(a=>a.variant),["primary","default","source","default","default"]);
+      assert.deepEqual(main.map(a=>a.key),["save","create","audit"]);
+      assert.deepEqual(main.map(a=>a.variant),["primary","default","default"]);
+      for (const key of ["sourceSelect","pushDown"]) assert.ok(more.some(a=>a.key===key));
       assert.equal(more.at(-1).key,"delete");
     }
   }

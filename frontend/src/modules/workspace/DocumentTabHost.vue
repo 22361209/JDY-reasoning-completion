@@ -79,12 +79,12 @@ function dismissBanner(){
 .document-tab-host {display:contents}
 /* Keep document geometry stable while collaboration and reload notices change. */
 .filled, .warning {
-  position:fixed; left:50%; transform:translateX(-50%); z-index:1300;
+  position:fixed; left:50%; position-anchor:--work-area; left:anchor(center,50%); transform:translateX(-50%); z-index:100;
   max-width:min(90vw,640px); border-radius:8px; box-shadow:0 4px 16px #10334230;
   pointer-events:none;
 }
 .filled { bottom:16px; }
-.warning { top:52px; }
+.warning { top:96px; top:calc(anchor(top,90px) + 6px); }
 .filled button, .warning button { pointer-events:auto; }
 [data-slot="collaboration-banner"]:empty {display:none}
 .filled {display:flex;align-items:center;gap:10px;height:32px;padding:0 12px;background:#e9f4ff;color:#154372;flex-shrink:0}

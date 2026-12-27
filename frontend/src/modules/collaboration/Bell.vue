@@ -302,7 +302,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .people label:hover{background:#edf4ff}
 .people small{margin-left:auto}
 .quiet{padding:24px;text-align:center}
-.co-toast{z-index:5200}
+.co-toast{z-index:110}
 [data-slot=doc-collab-action-slot] button,[data-slot=collaboration-banner] button,.watch-chip,.co-card button{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:5px;cursor:pointer;padding:3px 7px;font-size:12px}
 .watch-chip[aria-pressed=true],.urgent-flag{color:#9a3412;background:#ffedd5;border-radius:4px;padding:3px 5px;font-size:12px;font-weight:600}
 tr:has(.urgent-flag) td{background:#fff7ed!important}

@@ -268,7 +268,7 @@ defineExpose({ startNew, loadByBillNo });
 .cash-transfer-form { flex: 1; min-height: 0; overflow: auto; padding: 12px 18px; background: white; }
 .cash-transfer-tip { margin: 0 0 16px; color: #5b6878; }
 .cash-transfer-account-state {
-  position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:1300; pointer-events:none;
+  position:fixed; top:96px; top:calc(anchor(top,90px) + 6px); left:50%; position-anchor:--work-area; left:anchor(center,50%); transform:translateX(-50%); z-index:100; pointer-events:none;
   display:flex; align-items:center; gap:10px; margin:0; padding:4px 12px; max-width:90vw;
   background:white; color:#5b6878; box-shadow:0 4px 16px #10334230; border-radius:8px;
 }

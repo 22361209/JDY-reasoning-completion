@@ -8,6 +8,7 @@
 }
 
 .content-area {
+  anchor-name: --work-area;
   min-width: 0;
   min-height: 0;
   padding: 14px var(--shell-pad) 16px;
@@ -52,7 +53,7 @@
 .status-stamp.draft { background: #fff1d7; color: #885410; }
 .dirty-tip { margin-left:0; font-size: 12px; color: #906017; margin-inline-end: 5px; }
 .lock-banner {
-  position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:1300;
+  position:sticky; top:0; align-self:center; z-index:100;
   max-width:min(90vw,640px); pointer-events:none;
 }
 .lock-banner button { pointer-events:auto; }
@@ -219,7 +220,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   background: white;
 }
 .list-state-panel strong { font-weight: 600; }
-.list-state-panel::before { content: ""; width: 42px; height: 33px; border-radius: 5px; background: repeating-linear-gradient(#ecf1f6 0 4px, transparent 4px 9px); border: 2px solid #e2eaf1; }
+.list-state-panel::before, .table-viewport > .query-empty::before { content: ""; width: 42px; height: 33px; border-radius: 5px; background: repeating-linear-gradient(#ecf1f6 0 4px, transparent 4px 9px); border: 2px solid #e2eaf1; }
 .list-state-panel { pointer-events: none; }
 .list-state-panel button { pointer-events: auto; }
 .list-cell-link, .report-source-link { color: var(--erp-color-primary); }
@@ -369,7 +370,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .source-selector-dialog .source-selector-summary { font-size: 13px; }
 .source-selector-dialog .source-selector-summary .strong { color: var(--erp-color-primary); }
 .column-settings-mask.modal-mask {
-  position:fixed; inset:0; z-index:1500; display:grid; place-items:center; background:#14294355;
+  z-index:1500; background:#14294355;
 }
 .column-settings-mask .dialog.column-dialog {
   width:min(440px,94vw); height:auto; max-height:calc(100dvh - 64px);
@@ -512,14 +513,20 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .document-head .document-command-actions > .status-stamp { margin-left:5px; white-space:nowrap; }
 .document-head:has(.semantic-title) .document-command-actions { flex: 1; }
 .doc-toast {
-  position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:1400;
+  position:fixed; top:96px; left:50%; transform:translateX(-50%); z-index:100;
+  position-anchor:--work-area; top:calc(anchor(top, 90px) + 6px); left:anchor(center,50%);
   display:flex; align-items:center; width:max-content; pointer-events: none; overflow-wrap: anywhere;
   font: 14px/22px system-ui; white-space:normal;
   max-width: min(600px, 90vw); padding: 4px 12px; line-height: 22px; border-radius: 8px;
   color: white; background: #214052; box-shadow: 0 4px 16px #10334230;
 }
-.doc-toast ~ .doc-toast { top:48px; }
-.doc-retry { position:fixed; top:52px; right:16px; z-index:1399; }
+/* The form's commands stay clear even when a transient message arrives. */
+.standard-doc > .doc-toast {
+  position:sticky; top:0; left:auto; align-self:center; transform:none; flex:none; max-width:min(600px,95%);
+}
+body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask) :is(.doc-toast,.lock-banner,.doc-retry):not(dialog *,.modal-mask *,.kit-source-mask *) { visibility:hidden; }
+.doc-toast ~ .doc-toast { margin-top:38px; }
+.doc-retry { position:sticky; top:0; align-self:center; z-index:100; }
 .doc-toast button { pointer-events: auto; flex:none; min-height:22px; height:22px; padding:0 6px; margin-left: 12px; background: transparent; color: inherit; border: 0; }
 .feedback-leave-active { transition: opacity .25s; }
 .feedback-leave-to { opacity: 0; }
@@ -593,8 +600,10 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   order:10; margin-inline-start:auto; flex:none; white-space:nowrap;
 }
 .document-identity { display:flex; gap:4px; align-items:center; min-width:0; margin-inline-end:auto; }
-.document-identity strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--erp-color-text); font-size:13px; }
+.document-identity .dirty-tip { flex:none; }
+.document-identity > strong:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--erp-color-text); font-size:13px; }
 .erp-shell .standard-doc .detail-toggle + .uc-pager { margin-left:0; }
+body dialog button.primary-action:enabled { background:var(--uc-primary); color:white; border-color:var(--uc-primary); }
 body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-action,[data-kind="danger"]):enabled {
   background:#b42323; color:white; border-color:#b42323;
 }
@@ -846,8 +855,8 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .query-page .table-core-header-cell.has-filter .column-header-actions { min-width: 20px; }
 .query-page td.col--align-right { text-align: right; font-variant-numeric: tabular-nums; }
 .query-page td.col--align-center { text-align: center; }
-.query-page .table-viewport { position: relative; }
-.query-page .query-empty {
+.table-core-frame .table-viewport { position: relative; }
+.table-viewport > .query-empty {
   position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
   background: #ffffffed; padding: 6px 12px; color: var(--uc-muted);
 }
@@ -856,3 +865,8 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
   .query-tools .app-button { padding-inline: 7px; }
   .query-tools .view-pair button { min-width: 0; padding-inline: 6px; font-size: 12px; }
 }
+
+.table-viewport > .query-empty { display:grid; justify-items:center; gap:10px; text-align:center; }
+.pt-list .list-command-line > .erp-settings-toolbar { flex:1; }
+.pt-list .erp-settings-toolbar select { border-radius:14px; padding-inline:10px; }
+.form-head-fields.compact-fields:is(.production-task-head-fields,.outsourcing-head-fields) > :not(.field-collapse,label:first-of-type) { display:none; }

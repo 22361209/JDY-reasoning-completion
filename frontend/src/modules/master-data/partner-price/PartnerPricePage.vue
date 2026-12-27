@@ -38,7 +38,9 @@ watch(compare, active => {
 function findOwners() {
   sidebarError.value = "";
   owners.value = [];
-  void sidebar.get<Choice[]>("options?products=false&q=" + encodeURIComponent(search.value), list => owners.value = list);
+  void sidebar.get<Choice[]>("options?products=false&q=" + encodeURIComponent(search.value), list => {
+    owners.value = Array.isArray(list) ? list.filter(item => item?.id && (item.code || item.name)) : [];
+  });
 }
 function choose(id: string) {
   filter.value = id;
@@ -256,7 +258,7 @@ void load(1);
       <p v-if="sidebarLoading" role="status">加载中…</p>
       <p v-else-if="sidebarError" role="alert">{{ sidebarError }}</p>
       <p v-else-if="!owners.length">暂无{{ owner }}</p>
-      <button v-for="o in owners" :key="o.id" :title="o.code+' · '+o.name" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
+      <button v-for="o in owners" :key="o.id" :title="o.code+' · '+o.name" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ [o.code,o.name].filter(Boolean).join(" · ") }}</button>
     </aside>
     <StandardListPage class="query-page" :title="owner+'物料与价格对照'" :detail="false" :switchable="false"
       :busy="loading || saving" :page="page" :pages="page + Number(rows.length === 50)" :left-tree="false"
@@ -269,6 +271,7 @@ void load(1);
       </select>
       <input v-model="query" :disabled="saving" :placeholder="owner + '、物料、' + owner + '料号'" @keyup.enter="load(1)">
       <button class="uc-btn" :disabled="saving || loading" @click="load(1)">查询</button>
+      <button class="uc-btn" :disabled="saving || loading" @click="enabled=query=search='';findOwners();choose('')">重置</button>
       <button class="uc-btn" v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button class="uc-btn" v-if="manage && selected.length" :disabled="saving || loading" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button class="uc-link" v-if="batch" @click="audit()">批次审计</button>
@@ -344,12 +347,15 @@ void load(1);
 </template>
 
 <style scoped>
+/* Keep Save first in the form's implicit submission order. */
+.price-edit footer [data-kind="primary"] { order:1; }
 .maintenance { display:grid; grid-template-columns:clamp(148px,14vw,176px) minmax(0,1fr); flex:1; min-height:0 }
 aside { display:flex; flex-direction:column; padding:8px 6px; overflow:auto; border-right:1px solid var(--uc-border); background:var(--uc-sidebar) }
 aside input { border:1px solid var(--uc-border); padding:5px 8px; border-radius:14px; margin-bottom:6px; min-width:0; font:inherit }
 aside button { text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; font:inherit; background:none; color:inherit; border:0; padding:7px }
 aside button[aria-pressed=true] { color:#084f9e; background:var(--uc-selected); font-weight:600 }
-.maintenance .query-tools { flex-wrap:nowrap }
+.maintenance .query-tools { flex-wrap:wrap }
+.maintenance .query-tools :is(input,select) { border-radius:14px; padding-inline:10px }
 .maintenance .query-tools input { flex:1; max-width:320px }
 .maintenance .query-tools select { width:92px }
 .maintenance .query-tools button { padding-inline:7px }

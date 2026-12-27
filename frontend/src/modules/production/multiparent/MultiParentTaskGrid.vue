@@ -6,10 +6,9 @@
         <span v-else-if="table.parent && current.error" role="alert">{{ current.error }}</span>
       </h3>
       <TableCore kind="entry" frame-class="entry-table task-lines" table-class="entry-native-table"
-        :test-id="table.id" :columns="table.columns" :rows="table.rows" fill-last
+        :test-id="table.id" :table-label="table.title" :filter-value="(row,col) => display(row,col.key)" :columns="table.columns" :rows="table.rows" fill-last
         :row-key="row => row.id ?? row.materialLineId" :row-attrs="table.parent ? parentAttrs : undefined"
         :row-draggable="false">
-        <template #header-cell="{ column }"><span class="task-column">{{ column.title }}</span></template>
         <template #cell="{ row, column: {key}, rowIndex }">
           <EntryRowActions v-if="key === 'rowNo' && table.parent && editable" :index="rowIndex"
             :can-add="grid.rows.length < maxParents" :can-remove="grid.rows.length > 1"
@@ -34,8 +33,8 @@
         </template>
         <template #footer="{ columns, cellStyle }">
           <tr class="list-total-row">
-            <td v-for="(col,i) in columns" :key="col.key" :style="cellStyle(col)">
-              {{ i === 0 ? "合计" : i === 1 ? table.rows.length + " 行" : i === 3 ? table.total : "" }}
+            <td v-for="col in columns" :key="col.key" :style="cellStyle(col)" :class="{ quantity: col.key === (table.parent ? 'qty' : 'requiredQty') }">
+              {{ col.key === "rowNo" ? "合计" : col.key === "code" ? table.rows.length + " 行" : col.key === (table.parent ? "qty" : "requiredQty") ? table.total : "" }}
             </td>
           </tr>
         </template>
@@ -65,12 +64,15 @@ const props = defineProps<{editable:boolean}>();
 const emit = defineEmits<{change:[]}>();
 const picker = ref<{id:number; key:string}>();
 const current = computed(() => grid.value.rows.find(p => p.id === grid.value.selectedId)!);
-const widths = [48,128,168,94,62,100,130,130,114,104,104,110];
+// Let TableCore fill the last fully visible column without resizing saved columns.
+const widths = [48,142,164,100,76,120,132,132,114,110,110,110];
 function columns(spec: string[]): TableCoreColumn[] {
   return spec.map((pair,i) => {
     const [key,title] = pair.split(" ");
     const cls = i === 0 ? "entry-row-no-cell entry-frozen-cell" : i === 3 ? "entry-number-cell" : "";
-    return {key,title,width:widths[i],minWidth:widths[i],resizable:false,auxiliary:i===0,
+    return {key,title,width:widths[i],minWidth:i === 0 ? 48 : 72, auxiliary:i===0,
+      headerMinWidth:i ? Math.max(76,title.length * 13 + 36) : 48,
+      visibilityLocked:["code","qty","requiredQty"].includes(key),
       headerClass:cls,cellClass:cls,align:i===0 ? "center" : i===3 ? "right" : "left"};
   });
 }
@@ -101,11 +103,18 @@ function display(row: Record<string,unknown>, key:string) {
 function columnLabel(key:string,i:number) {
   return "第"+(i+1)+"行"+parents.find(c=>c.key===key)?.title;
 }
+const mirrored = new WeakMap<HTMLElement,number>();
 function sync(event:Event) {
   const source = event.target as HTMLElement;
   if (!source.matches(".table-core-inner")) return;
-  (event.currentTarget as HTMLElement).querySelectorAll(".table-core-inner").forEach(el => {
-    if (el !== source && el.scrollLeft !== source.scrollLeft) el.scrollLeft = source.scrollLeft;
+  // Each grid has its own visible columns. A clamped mirror must not pull the wider grid back.
+  if (mirrored.get(source) === source.scrollLeft) { mirrored.delete(source); return; }
+  (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(".table-core-inner").forEach(el => {
+    const target = Math.min(source.scrollLeft, el.scrollWidth - el.clientWidth);
+    if (el !== source && el.scrollLeft !== target) {
+      el.scrollLeft = target;
+      mirrored.set(el,el.scrollLeft);
+    }
   });
 }
 function parentAttrs(row:Parent) {
@@ -219,15 +228,13 @@ h3 { margin:0; font-size:13px; line-height:28px; color:#223950; white-space:nowr
 .parent-status { display:inline-block; padding:0 5px; margin:0 5px 0 0; color:#78350f; background:#fef3c7; border-radius:3px; font-size:12px; font-weight:500; line-height:18px; }
 h3 span { color:#b44427; font-weight:400; margin-left:12px; }
 .task-grids :deep(.task-lines) { height:100%; min-height:0; min-width:0; }
-.task-grids :deep(.table-core-inner) { scrollbar-gutter:stable; }
 .task-grids :deep(.entry-native-table :is(th,td)) { height:31px; font-size:12px; }
 .task-grids :deep(.selected-parent > td) { background:#e6f2ff !important; }
 .task-grids :deep(.list-total-row td) { background:#fff4ce; }
-.task-column { padding-inline:7px; }
 .task-grids :deep(.entry-table tbody tr > td) { padding:0; height:31px; }
 .task-grids :deep(.entry-table td input:not([type=checkbox])) {
   width:100%; font-size:12px; height:28px; background:transparent; border-color:transparent; box-shadow:none;
 }
 .task-grids :deep(.entry-table .master-selector) { width:100%; }
-.task-grids :deep(.entry-table tfoot td:nth-child(4)) { text-align:right; padding-right:7px; }
+.task-grids :deep(.entry-table tfoot td.quantity) { text-align:right; padding-right:7px; }
 </style>

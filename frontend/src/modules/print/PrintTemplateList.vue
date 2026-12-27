@@ -16,7 +16,9 @@
             <option v-if="inactive" :value="role" disabled>{{ roleLabel(roles,role) }}</option>
           </select>
         </label>
-        <span role="status">{{ rows.length ? '共 '+rows.length+' 个模板' : '当前范围暂无模板' }}</span>
+        <button class="uc-btn" :disabled="busy" @click="resetFilters">重置</button>
+        <span v-if="!busy && !builtin" role="status">缺少内置模板，暂时无法新建</span>
+        <span v-else-if="rows.length" role="status">共 {{ rows.length }} 个模板</span>
       </div>
     </template>
     <form v-if="target" class="erp-settings-toolbar pt-name" @submit.prevent="submit">
@@ -49,6 +51,9 @@
           <button v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</button>
         </div>
         <template v-else>{{ cell(row,column) }}</template>
+      </template>
+      <template #overlay>
+        <span v-if="!rows.length" class="query-empty" role="status">{{ busy ? "加载中…" : "当前范围暂无模板" }}</span>
       </template>
     </TableCore>
   </StandardListPage>
@@ -103,6 +108,19 @@ function submit(){
   emit("action",creating.value?"new":"rename",target.value,name.value.trim(),scope.value);
   target.value=undefined;
 }
+function resetFilters() {
+  const available = props.types.filter(t => props.templates.some(item => item.documentType === t.documentType && item.isBuiltin));
+  type.value = available.find(t => t.documentType === "sales-out")?.documentType
+    ?? available[0]?.documentType ?? props.types[0]?.documentType ?? "";
+  role.value = "*";
+}
+// Choose an actual clone source when the account does not offer the default bill type.
+watch(() => props.types, types => {
+  if (types.length && !types.some(t => t.documentType === type.value)) resetFilters();
+}, { immediate:true });
+watch(() => props.templates, (items, previous) => {
+  if (!previous.length && items.length && !items.some(t => t.documentType===type.value && t.isBuiltin)) resetFilters();
+});
 const all=computed(()=>props.templates.filter(t=>t.documentType===type.value));
 const rows=computed(()=>all.value.filter(t=>role.value==="*" || (t.roleCode||"")===role.value));
 const builtin=computed(()=>all.value.find(t=>t.isBuiltin));

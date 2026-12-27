@@ -3,10 +3,10 @@
 .cost.cost-panel { box-sizing:border-box; width:min(610px,94vw); max-height:94vh; overflow:auto; padding:0 14px 14px; border-radius:5px }
 .cost.cost-panel.wide { width:min(1460px,96vw); height:94vh; display:flex; flex-direction:column }
 .cost.cost-panel > .editor { flex:1 }
-.cost :is(.cost-bar,.cost-row) > button:not(.app-button,.uc-btn),button.cost-ref {
+.cost :is(.cost-bar,.cost-row) > button:not(.app-button,.uc-btn,.modal-close),button.cost-ref {
   font:inherit; border-radius:4px; height:28px; padding:0 9px; border:1px solid var(--uc-border); background:white; color:var(--uc-ink); cursor:pointer
 }
-.cost :is(.cost-bar,.cost-row) > button:disabled { opacity:1; color:var(--uc-muted) }
+.cost :is(.cost-bar,.cost-row) > button:not(.modal-close):disabled { opacity:1; color:var(--uc-muted) }
 .cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not([type=checkbox]),select) {
   font:inherit; height:28px; min-width:0; max-width:100%; background:transparent; border:0; border-bottom:1px solid var(--erp-color-border);
   border-radius:0; padding:0 4px; color:var(--uc-ink); opacity:1; box-sizing:border-box

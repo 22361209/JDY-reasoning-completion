@@ -29,6 +29,6 @@ function applyReference(){
       <p v-if="proposal">产品产量 {{rawLine?.productQty}}　建议材料用量 <strong>{{proposal}} kg</strong></p>
       <p v-else class="error">{{kgRows.length?'请核对产品产量，并清零固定损耗与损耗率，避免重复计损。':'请先选择以 kg 计量的原料行。'}}</p>
     </div>
-    <div class="cost-row"><button class="primary primary-action end" :disabled="!proposal" @click="applyReference">确认引用</button></div>
+    <div class="cost-row"><button type="button" class="uc-btn end" @click="referenceOpen=false">取消</button><button class="uc-btn" data-kind="primary" :disabled="!proposal" @click="applyReference">确认引用</button></div>
   </CostDialog>
 </template>

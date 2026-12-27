@@ -273,6 +273,7 @@ onBeforeUnmount(() => { request++; close() })
     </div>
     <footer class="uc-footer">
       <span v-if="!selection" role="alert" class="uc-urgent">物料已变更，请移除失效或禁用项</span>
+      <button type="button" class="uc-btn" @click="cancel">取消</button>
       <button type="button" class="uc-btn" data-kind="primary" :disabled="!selection?.length" @click="choose(selection)">
         确定带回（{{ ids.length }} 行）
       </button>

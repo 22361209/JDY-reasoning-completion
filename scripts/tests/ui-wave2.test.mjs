@@ -100,13 +100,13 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<\/div>\s*<slot name="actions" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
   assert.match(styles, /\.standard-doc \.document-command-actions > \.action-bar \{ flex-wrap:nowrap/);
   assert.doesNotMatch(styles, /\.entry-full [^{]*\.document-head/);
-  assert.match(read("modules/production/production-task/ProductionTaskForm.vue"), /production-task-head-fields">\s*<div [^>]*class="task-stats"/);
+  assert.match(read("modules/production/production-task/ProductionTaskForm.vue"), /production-task-head-fields"[^>]*>\s*<button class="field-collapse"[\s\S]*?<div [^>]*class="task-stats"/);
   assert.match(read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"), /class="requisition-tools">[\s\S]+?data-testid="paste-start"[\s\S]+?<PurchasePlanningEntryTable/);
 });
 
@@ -1358,3 +1358,24 @@ for (const { mode, initial, fillColumn, key, start, deltas, viewport = 1000 } of
     }
   });
 }
+
+test("预览超时中止读取，迟到结果不得覆盖重开后的数据", async t => {
+  const { useReadChannel } = load("modules/master-data/useReadChannel.ts");
+  const scope = require("vue").effectScope();
+  const channel = scope.run(() => useReadChannel(15_000));
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const pending = Promise.withResolvers();
+  const results = [];
+  let signal;
+  const done = channel.run(s => { signal=s; return pending.promise; }, v=>results.push(v), e=>results.push(e.message));
+  t.mock.timers.tick(14999);
+  assert.equal(signal.aborted,false);
+  t.mock.timers.tick(1);
+  assert.ok(signal.aborted);
+  assert.equal(channel.loading.value,false);
+  await channel.run(async () => "重开", v=>results.push(v), assert.fail);
+  pending.resolve("迟到");
+  await done;
+  assert.deepEqual(results,["读取超时，请重试。","重开"]);
+  scope.stop();
+});

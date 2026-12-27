@@ -711,7 +711,8 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
   const plan = read("modules/purchase/purchase-plan/PurchasePlanForm.vue");
   assert.match(plan, /fetchPurchasePlanDetail/);
   assert.match(plan, /历史只读/);
-  assert.equal(plan.match(/<button/g)?.length, 1);
+  assert.equal(plan.match(/<ModalClose inline @close="drawer\?\.close\(\)"/g)?.length, 1);
+  assert.doesNotMatch(plan, /<button\b/);
   assert.doesNotMatch(plan, /StandardDocument|keydown|saveDraft/);
 });
 
@@ -797,6 +798,7 @@ test("采购版本对照防重入，关闭后旧响应不能覆盖新请求", as
   const state = run(section(form, "const panel =", "function reload()") +
     "\n({ panel, compare, reset, loading, latest })", {
     ref, watch: noop, onBeforeUnmount: noop, props: { type: "purchaseOrder", billNo: "PO" },
+    releaseDialog: undefined, showLayer: el => { el.showModal(); return () => { el.open = false; }; },
     fetchDocumentDetail: () => new Promise(resolve => pending.push(resolve))
   });
   state.panel.value = dialog;

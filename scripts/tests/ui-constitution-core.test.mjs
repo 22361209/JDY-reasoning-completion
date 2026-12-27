@@ -639,7 +639,7 @@ test('list scope chips clear the parent context from the leading filter slot', (
 })
 
 test('empty rows use the data colgroup and sticky offsets, never a synthetic fixed pitch', () => {
-  assert.match(sourceText('components/table/TableCore.vue'), /<tbody ref="dataBody">[\s\S]*?<tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>\s*<tr v-for="n in blankRows"[^>]*>\s*<td v-for="column in rendered"[^>]*cellStyle\(column\)/)
+  assert.match(sourceText('components/table/TableCore.vue'), /<tbody ref="dataBody">[\s\S]*?<tbody v-if="blankRows && \(kind === 'entry' \|\| rows\.length\)" class="canvas-rows" aria-hidden="true" inert>\s*<tr v-for="n in blankRows"[^>]*>\s*<td v-for="column in rendered"[^>]*cellStyle\(column\)/)
   assert.equal(checkConstitution('grid.css','background:repeating-linear-gradient(90deg,white 0 109px,gray 110px)')[0].rule,'fake-columns')
 })
 

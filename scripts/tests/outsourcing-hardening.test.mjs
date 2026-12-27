@@ -765,7 +765,7 @@ test("挂起的只读流水可立即关闭，中止旧请求不清除新查询�
   assert.equal(s.flowError.value,"")
   assert.equal(timers.size,0)
   const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8")
-  assert.match(source,/<AppButton size="compact" @click="dismiss">关闭/)
+  assert.match(source,/<ModalClose inline @close="dismiss" \/>/)
   assert.match(source,/modalLayer\(element,dismiss\)/)
   assert.match(source,/@click.self="dismiss"/)
 })

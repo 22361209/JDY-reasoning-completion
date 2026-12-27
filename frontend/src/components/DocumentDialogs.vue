@@ -178,7 +178,7 @@
       </div>
       <div class="dialog-actions">
         <button type="button" data-testid="entry-paste-cancel" @click="emit('cancelPendingEntryPaste')">取消</button>
-        <button type="button" data-testid="entry-paste-confirm" :disabled="!entryPasteConflictsResolved" @click="emit('confirmPendingEntryPaste')">确定</button>
+        <button class="primary-action" type="button" data-testid="entry-paste-confirm" :disabled="!entryPasteConflictsResolved" @click="emit('confirmPendingEntryPaste')">确定</button>
       </div>
     </div>
   </div>

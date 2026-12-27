@@ -44,6 +44,7 @@ onDeactivated(() => { full.value = false; });
         <div class="document-identity">
           <strong :title="billNo">{{ billNo || "新单据" }}</strong>
           <DocStamp v-if="!full && statusLabel" :label="statusLabel === '未审核' ? '草稿' : statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
+          <span v-if="dirty" class="dirty-tip">未保存</span>
         </div>
         <slot name="actions" />
         <button ref="toggle" type="button" class="uc-link detail-toggle" :aria-pressed="full"

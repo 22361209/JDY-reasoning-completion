@@ -83,10 +83,10 @@ const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
 const icons = new Map([["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
-const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit", "pushDown"];
+const fixedOrder = ["save", "edit", "create", "audit"];
 const overflow = computed(() => {
   const keys = new Set(props.overflowKeys ?? (props.documentMode
-  ? ["reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
+  ? ["sourceSelect", "pushDown", "reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
   : []));
   for (const { key } of normalizedActions.value) {
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode

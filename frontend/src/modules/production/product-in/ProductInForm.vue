@@ -136,7 +136,7 @@
       <label>补产原因 <input :disabled="replenishing" v-model="requestedReason" maxlength="1000" required /></label>
       <p v-if="replenishMessage" role="alert">{{ replenishMessage }}</p>
       <button type="button" :disabled="replenishing" @click="resetReplenishment">取消</button>
-      <button type="submit" :disabled="replenishing || !canReplenish">生成补产草稿</button>
+      <button type="submit" class="primary-action" :disabled="replenishing || !canReplenish">生成补产草稿</button>
     </form>
   </dialog>
   <SourceSelectorDialog

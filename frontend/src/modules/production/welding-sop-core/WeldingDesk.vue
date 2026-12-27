@@ -229,13 +229,16 @@ function back(force=false) {
         <button class="uc-btn" :disabled="writeBusy">{{ reading?"查询中…":"查询" }}</button>
         <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
       </form>
-      <div v-if="error || (!reading && !rows.length)" role="status">{{ error || "未找到符合条件的物料" }}</div>
+      <div v-if="error || (mobile && !reading && !rows.length)" role="status">{{ error || "未找到符合条件的物料" }}</div>
       <div v-if="mobile" class="scroll">
         <button v-for="row in visible" :key="row.productId" class="pick" :disabled="writeBusy" @click="choose(row,false)">
           <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　现行版 V{{ row.version }}
         </button>
       </div>
       <TableCore v-else test-id="welding-list" layout-key="welding-sop" fill-width :columns="columns" :rows="visible" :row-key="r=>r.productId">
+        <template #overlay>
+          <span v-if="!error && !rows.length" class="query-empty" role="status">{{ reading ? "查询中…" : "未找到符合条件的物料" }}</span>
+        </template>
         <template #header-extra="{column}">
           <SortButton v-if="column.key!=='actions'" :title="column.title" :sort="sort" :field="column.key" @sort="order(column.key)"/>
         </template>

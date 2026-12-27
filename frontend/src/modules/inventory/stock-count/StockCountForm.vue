@@ -381,7 +381,7 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 .stock-count-baseline-help { margin-left: 12px; color: #667085; }
 .stock-count-baseline-details { margin: 0; }
 .stock-count-baseline-details summary { cursor: pointer; }
-.stock-count-recount-dialog { width: min(1552px, calc(100vw - 48px)); max-height: calc(100vh - 64px); overflow: auto; }
+.stock-count-recount-dialog { width: min(1080px, calc(100vw - 112px)); max-height: calc(100vh - 64px); overflow: auto; }
 .recount-grid { max-height: 46vh; }
 .recount-grid input { width: 100%; min-width: 0; height: 30px; padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
 </style>

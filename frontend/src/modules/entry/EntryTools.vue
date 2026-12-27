@@ -10,11 +10,11 @@
       <template #extra-sections="scope"><section v-if="co?.banner.value" class="co-card"><strong>单据协同</strong><p><ControlIcon v-if="co.urgent.value?.urgentPriority && co.dismissed.value !== co.urgent.value.id" name="urgent" />{{co.banner.value}}</p><button @click="co.drawer.value=true" type="button">查看待办</button></section><slot name="extra-sections" v-bind="scope" /></template>
     </LinePanel>
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent>
-      <ModalClose :disabled="busy" @close="close" />
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
         <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>
         <button type="button" :disabled="busy" @click="close">取消</button>
-        <button type="button" data-testid="apply-paste" :disabled="busy || !ready.length || !active() || !grid.grid?.editable()" @click="apply">确认粘贴 {{ ready.length }} 行</button>
+        <button class="primary-action" type="button" data-testid="apply-paste" :disabled="busy || !ready.length || !active() || !grid.grid?.editable()" @click="apply">确认粘贴 {{ ready.length }} 行</button>
+        <ModalClose inline :disabled="busy" @close="close" />
       </header>
       <p v-if="options?.hint">{{ options.hint }}</p>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>

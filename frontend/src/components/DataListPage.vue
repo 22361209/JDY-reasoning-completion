@@ -142,8 +142,6 @@
     </template>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
-      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions list-create"
-        :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span class="selected-count" role="status">
@@ -168,6 +166,8 @@
           :title="pageFilterLabels + '仅筛选本页。引出按服务端条件包含所有页。'">本页筛选不影响引出</span>
         <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
+      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions list-create"
+        :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
     </div>
 
     <MasterDataBatchResult
@@ -412,7 +412,7 @@
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
             已知净采购含税金额 {{ displayField('amount', purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—') }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
-          <span v-if="!loading && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
+          <span v-if="!loading && displayedRows.length && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
           <select :value="query.pageSize" :disabled="documentBatchBusy" @change="changePageSize">
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>

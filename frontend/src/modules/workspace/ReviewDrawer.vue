@@ -1,5 +1,5 @@
 <template>
-  <aside ref="drawer" tabindex="-1" class="review" data-testid="review" aria-label="单据速览" @keydown="move">
+  <aside ref="drawer" role="dialog" tabindex="-1" class="review" data-testid="review" aria-label="单据速览" @keydown="move">
     <header>
       <button type="button" :disabled="busy || index<=0" title="上一单 (上方向键)" @click="turn(-1)">上一单</button>
       <button type="button" :disabled="busy || index<0 || index>=numbers.length-1" title="下一单 (下方向键)" @click="turn(1)">下一单</button>
@@ -33,7 +33,7 @@ import {computed,ref,watch,onMounted,onBeforeUnmount} from "vue";
 import {auditDocument,previewDocument,type DocumentType} from "../../services/documentApi";
 import {runListWrite} from "../shell/useShellSession";
 import {emitDocumentMutated,onDocumentMutated} from "./workspaceEvents";
-import {pushOverlay,restoreFocus} from "./overlayStack";
+import {modalLayer} from "./overlayStack";
 import {nextReview} from "./assist";
 import type {WorkTab} from "../../stores/tabs";
 
@@ -70,14 +70,17 @@ watch(()=>[props.no,props.type,props.account,revision.value],async (_,__,cleanup
 },{immediate:true,flush:"sync"});
 
 const close=()=>{if(!props.busy) emit("select","");};
-const previous=document.activeElement;
-const pop=pushOverlay(close);
-onMounted(()=>drawer.value?.focus({preventScroll:true}));
+let release: (() => void) | undefined;
+onMounted(()=>{
+  if (!drawer.value) return;
+  release=modalLayer(drawer.value,close);
+  drawer.value.focus({preventScroll:true});
+});
 const unsubscribe=onDocumentMutated(event=>{
   if (!submitting.value && event.accountSetId===props.account && event.documentType===props.type && event.billNo===props.no)
     revision.value++;
 });
-onBeforeUnmount(()=>{++epoch;pop();unsubscribe();restoreFocus(previous);});
+onBeforeUnmount(()=>{++epoch;release?.();unsubscribe();});
 function turn(delta:number) {
   const target=props.numbers[index.value+delta];
   if(!props.busy && index.value>=0 && target) emit("select",target);

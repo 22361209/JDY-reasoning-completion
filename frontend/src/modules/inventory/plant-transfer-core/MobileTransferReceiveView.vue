@@ -206,7 +206,7 @@ async function reload() {
       <p>{{ chosen?.material }} 已填实收 <strong>{{ actual || "未填写" }}</strong> {{ chosen?.unit }}，尚未签收。</p>
       <p>切换到 {{ switchTarget?.billNo }} · {{ switchTarget?.material }} 后，当前修改会丢失。</p>
       <button type="button" autofocus @click="cancelSwitch">继续核对</button>
-      <button type="button" class="warn" @click="confirmSwitch">放弃修改并切换</button>
+      <button type="button" class="danger-action" @click="confirmSwitch">放弃修改并切换</button>
     </dialog>
     <article v-if="selected && !code" class="card">
       <div class="route">{{ selected.source }} → {{ selected.destination }}</div>
@@ -232,7 +232,7 @@ async function reload() {
         <h2>撤销发运前请核实</h2>
         <p>{{ selected.billNo }} · {{ selected.material }} {{ selected.dispatchQty }} {{ selected.unit }} 是否已全部退回 {{ selected.source }}？</p>
         <button type="button" autofocus :disabled="busy" @click="closeReturn">继续核对</button>
-        <button type="button" class="warn" :disabled="busy" @click="confirmReturn">实物已全部归还，确认撤销</button>
+        <button type="button" class="danger-action" :disabled="busy" @click="confirmReturn">实物已全部归还，确认撤销</button>
       </dialog>
     </article>
     <slot />

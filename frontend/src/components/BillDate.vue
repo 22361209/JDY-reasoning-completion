@@ -13,7 +13,7 @@ const open = ref(false);
 const days = computed(() => monthDays(month.value));
 const selected = computed(() => normalizeDateInput(value.value));
 const invalid = computed(() => !!value.value && !selected.value);
-const message = "请输入有效日期，格式为 YYYY-MM-DD";
+const message = "请输入有效日期，例如 2026-01-01";
 
 watch([input, invalid], ([element, bad]) => element?.setCustomValidity(bad ? message : ""));
 watch(() => [props.disabled, props.readonly], close);
@@ -97,7 +97,7 @@ watch(panel, (popup, _, cleanup) => {
 <template>
   <span class="bill-date">
     <input ref="input" type="text" v-model="value" :disabled="disabled" :readonly="readonly"
-      autocomplete="off" :placeholder="placeholder || 'YYYY-MM-DD'" :aria-invalid="invalid"
+      autocomplete="off" :placeholder="placeholder || '请选择日期'" :aria-invalid="invalid"
       :title="invalid ? message : undefined" aria-haspopup="dialog" :aria-expanded="open"
       @click="show" @keydown.alt.down.stop.prevent="show" @keydown.enter="enter" @blur="commit" v-bind="$attrs" />
     <button type="button" tabindex="-1" aria-label="选择日期" class="bill-date-icon" :disabled="disabled || readonly"

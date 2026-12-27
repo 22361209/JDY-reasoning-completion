@@ -35,7 +35,7 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         <strong class="tag">现行版 V{{ sop.version }}</strong>
         <h1>{{ sop.productCode }} · {{ sop.productName }}</h1>
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
-        <ModalClose v-if="expanded" inline aria-label="关闭全屏预览" @close="expanded = false" />
+        <ModalClose v-if="expanded" aria-label="关闭全屏预览" @close="expanded = false" />
         <button v-else type="button" @click="expanded = true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
@@ -114,8 +114,6 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
 header { position: sticky; top: 0; background: white; z-index: 2; padding-block: 8px; border-bottom: 1px solid #dce4ee; }
 h1 { flex: 1 1 240px; }
 .expanded header { padding-right: 52px; }
-.welding button.close { position:absolute; right:0; top:8px; width:44px; color:#24364d; display:grid; place-items:center; }
-.close svg { margin:0; }
 svg { vertical-align: middle; margin-right: 6px; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,350px),1fr)); }
 .parts { grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }

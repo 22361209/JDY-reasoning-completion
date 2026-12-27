@@ -93,7 +93,7 @@
               </tr>
               <slot name="body-extra" :columns="rendered" />
             </tbody>
-            <tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>
+            <tbody v-if="blankRows && (kind === 'entry' || rows.length)" class="canvas-rows" aria-hidden="true" inert>
               <tr v-for="n in blankRows" :key="n"
                 :style="n === blankRows ? { '--table-core-row-height': lastBlankHeight + 'px' } : undefined">
                 <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)" />
@@ -114,7 +114,9 @@
         </div>
       </div>
     </div>
-    <slot name="overlay" />
+    <slot name="overlay">
+      <span v-if="kind === 'list' && !rows.length" class="query-empty" role="status">暂无数据</span>
+    </slot>
     <Teleport v-if="managed" :to="overlayTarget ?? hostDocument.body">
       <div v-if="reorder.draggingKey.value" class="column-drag-ghost"
         :style="{ left: reorder.dragGhostLeft.value+'px', top: reorder.dragGhostTop.value+'px' }">

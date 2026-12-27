@@ -10,7 +10,6 @@
       <template v-if="$slots['parent-lines']" #parent-lines><slot name="parent-lines" /></template>
       <template v-if="$slots['child-lines']" #child-lines><slot name="child-lines" /></template>
       <template #actions>
-        <span v-if="dirty" class="dirty-tip">未保存</span>
         <TradeOutputMenu v-if="tradeForm" :form="tradeForm" :allowed="canOutput" />
         <ActionBar document-mode :actions="documentActions" @action="handleAction">
           <template #joint><slot name="joint" /></template>

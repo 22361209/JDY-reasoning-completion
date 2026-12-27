@@ -62,7 +62,10 @@
     </p>
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
-      <section class="form-head-fields production-task-head-fields">
+      <section class="form-head-fields production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
+          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
+        </button>
         <div v-if="form.billNo && !form.parentGrid" class="task-stats">
           <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
           <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
@@ -381,6 +384,7 @@ interface TaskHeadInfo {
 }
 
 const session = useSessionStore();
+const fieldsCollapsed = ref(false);
 const active = ref(true);
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));

@@ -63,7 +63,10 @@
         <button class="joint-issue" type="button" :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
     </template>
     <div class="form-layout outsourcing-document-form" :inert="submitting" :aria-busy="submitting">
-      <section class="form-head-fields outsourcing-head-fields">
+      <section class="form-head-fields outsourcing-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
+          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
+        </button>
         <label>
           单据编号
           <input v-model.trim="form.billNo" :data-testid="`${testPrefix}-bill-no`" readonly placeholder="保存后自动生成" />
@@ -77,7 +80,7 @@
           供应商编码
           <span class="master-selector">
             <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`"
-              :placeholder="kind === 'workOrder' ? '如 GYS001' : '随源单带入'" @input="markDirty" @keydown.f7.prevent="openLookup('supplier')" />
+              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="markDirty" @keydown.f7.prevent="openLookup('supplier')" />
             <button v-if="canSourceSelect || (kind === 'workOrder' && canEdit)" type="button" class="master-selector__open"
               :aria-label="canSourceSelect ? '从源单选择供应商' : '选择供应商'" @click="openLookup('supplier')">…</button>
           </span>
@@ -329,6 +332,7 @@ const emit = defineEmits<{
 }>();
 
 const session = useSessionStore();
+const fieldsCollapsed = ref(false);
 const active = ref(true);
 const documentType = computed(() => {
   switch (props.kind) {
