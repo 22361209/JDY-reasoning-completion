@@ -1,0 +1,33 @@
+.welding {
+  --blue: var(--uc-primary,#095dbd);
+  font: 17px/1.55 var(--erp-font-family,system-ui,sans-serif);
+  color: var(--uc-ink,#24364d);
+  background: white;
+  padding: clamp(12px,2vw,32px);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.welding, .welding * { box-sizing: border-box; }
+.welding :is(h1,h2,h3,p) { margin: 6px 0; }
+.welding :is(h1,h2) { font-size: 21px; }
+.welding h2 { color: #084f9e; padding-bottom: 6px; }
+.welding section { margin-top: 20px; }
+.welding img { display: block; width: 100%; border-radius: 5px; }
+.welding .panel { padding: 12px; border: 1px solid #cfdbe4; background: #f6f9fb; border-radius: 8px; }
+.welding .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 8px; }
+.welding .row > * { min-width: 0; }
+.welding .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
+.welding .tag { padding: 4px 10px; border-radius: 6px; background: #e7f3ff; color: #084f9e; }
+.welding :is(button,input,select) {
+  font: inherit; background: white; color: #24364d; border: 1px solid #788ca3; border-radius: 5px;
+  min-height: 44px; padding: 6px 10px; max-width: 100%; min-width: 0;
+}
+.welding button { cursor: pointer; white-space: normal; }
+.welding button.primary { background: var(--blue); color: white; border-color: var(--blue); }
+.welding button:disabled { color: #526579; background: #edf1f5; cursor: default; opacity: 1; }
+.welding :focus-visible { outline: 3px solid #154fa0; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .welding { font-size: 16px; }
+  .welding .pair { grid-template-columns: minmax(0,1fr); }
+  .welding :is(h1,h2) { font-size: 18px; }
+}
