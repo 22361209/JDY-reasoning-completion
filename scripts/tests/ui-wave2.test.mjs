@@ -722,7 +722,8 @@ test("group suggestions respect the code contract, avoid collisions and preserve
   const matrix=read("modules/system/permission/PermissionMatrixPage.vue");
   assert.match(matrix,/if\(!manualCode.value\) code.value=suggestGroupCode/);
   assert.match(matrix,/@input="manualCode=true"/);
-  assert.doesNotMatch(matrix,/{{g.code}}|v-model.trim="group.code"/);
+  assert.ok(matrix.includes("<code>{{g.code}}</code>"));
+  assert.doesNotMatch(matrix,/v-model(?:\.trim)?="(?:group|g)\.code"/);
 });
 
 test("建账确认和组织写入先结束表单，目录查询不延长写锁", async t => {

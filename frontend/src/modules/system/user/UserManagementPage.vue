@@ -25,7 +25,9 @@ function unavailable(code:string){
   if(!id || availableGroups.value.some(g=>g.id===id))return "";
   const group=roles.value.find(g=>g.id===id);
   const previous=original.value?.accountSetRoles?.find(g=>g.roleId===id);
-  return (group ? roleOption(group) : previous?.roleName || "原权限组")+"（已停用/不可选）";
+  const saved=previous && {name:previous.roleName,code:previous.roleCode};
+  const option=group ?? saved;
+  return (option ? roleOption(option) : "原权限组")+"（已停用/不可选）";
 }
 async function switchTab(next:boolean) {
   if(next===groups.value || busy.value || directoryLoading.value) return;
