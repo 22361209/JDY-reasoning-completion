@@ -464,11 +464,12 @@ function transport(row) {
   return { api, writes };
 }
 
-function editor(type, fields, editing = true) {
+function editor(type, fields, editing = true, overrides = {}) {
   const listKey = type === "product" ? "product-master-list" : "product-name-list";
   const id = editing ? listKey + ":record:A" : "new";
   const form = { name: "球销", code: "A", status: "启用", auditStatus: "草稿", category: "其他" };
   const target = vue.reactive({ id, listKey, editing, type, fields, form, originalForm: { ...form },
+    productId: "row-id", recordAccount: "tenant", recordSession: "login",
     sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
   const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id), closeNow() {} };
   const { api, writes } = transport({ code: "A", version: 0, status: "启用", auditStatus: "草稿" });
@@ -477,15 +478,16 @@ function editor(type, fields, editing = true) {
     section(app, "function masterRecordTabId", "function openCreateMasterData"),
     section(app, "async function saveActiveMasterRecord", "function markActiveDirty")
   ].join("\n"), {
-    ...api, tabs, watch: vue.watch, activeMasterRecord: vue.ref(target), masterRecords: { [id]: target },
+    ...api, tabs, session: { accountSetId: vue.ref("tenant"), masterDataSessionKey: vue.ref("login") },
+    watch: vue.watch, activeMasterRecord: vue.ref(target), masterRecords: { [id]: target },
     homeSessionContext: vue.ref("tenant"), documentPermissionRevision: 1, accountSetSwitching: vue.ref(false),
     canMaintainMasterRecord: () => true, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
     markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
     productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
-    overrideFields, overrideValue, serializeCreateOverrides, canSetOverrides:{value:true}
+    overrideFields, overrideValue, serializeCreateOverrides, canSetOverrides:{value:true}, ...overrides
   }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord");
-  return { actions, target, writes };
+  return { actions, target, writes, tabs };
 }
 
 test("App saves the displayed name version then uses each returned version for the next lifecycle action", async () => {
@@ -1259,4 +1261,72 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
   assert.match(urls[0],/displayMode=PARTNER/);
   assert.doesNotMatch(urls[0],/pageSize/);
   assert.deepEqual(Buffer.from(await saved.arrayBuffer()),Buffer.from(csv));
+});
+
+test("367 all ten master definitions share the saved draft guard, including version zero", () => {
+  const registry = read("modules/master-data/registry.ts");
+  const { canAuditMasterDraft } = compile(read("modules/master-data/auditedMaintenance.ts"));
+  const types = Array.from(registry.matchAll(/type: "(\w+)",\s*maintainPermission: MASTER_DATA_MAINTAIN_PERMISSION/g), m=>m[1]);
+  assert.equal(new Set(types).size, 10);
+  const record = { id:"row", code:"ABC", version:0, auditStatus:"草稿", canMaintain:true, dirty:false, busy:false,
+    attachmentBlocked:false, switching:false, sessionKey:"user", recordSession:"user", accountId:"account", recordAccount:"account" };
+  for (const auditStatus of ["DRAFT","未审核","草稿"]) assert.equal(canAuditMasterDraft({...record,auditStatus}),true);
+  for (const patch of [{id:" "},{code:""},{dirty:true},{busy:true},{attachmentBlocked:true},{canMaintain:false},
+    {switching:true},{recordSession:"prior"},{recordAccount:"other"},{accountId:"",recordAccount:""},
+    ...["已审核","REVERSED","陌生状态","",undefined,null].map(auditStatus=>({auditStatus})),
+    ...[undefined,null,"",false,-1,1.1,Number.MAX_SAFE_INTEGER+1].map(version=>({version}))]) {
+    assert.equal(canAuditMasterDraft({...record,...patch}),false,JSON.stringify(patch));
+  }
+});
+
+test("367 first save confirms identity-only replies in place and never audits automatically", async () => {
+  for (const patch of [{},{id:"different"},{version:1},{auditStatus:"unknown"}]) {
+    const row={id:"saved",code:"A",version:0,auditStatus:"未审核"};
+    const {actions,target,tabs,writes}=editor("product",[],false,{
+      createMasterData:async()=>({ok:true,data:{rows:[{id:row.id,code:row.code}]}}),
+      fetchListRows:async(key,query)=>{
+        assert.equal(key,"product-master-list");
+        assert.deepEqual(query.columnFilters.code,{operator:"等于",value:"A"});
+        return {ok:true,data:{total:1,rows:[{...row,...patch}]}};
+      }
+    });
+    target.productId="";
+    await actions.saveActiveMasterRecord();
+    assert.equal(target.productId,"saved");
+    assert.equal(target.editing,true);
+    assert.equal(tabs.activeTabId.value,target.id);
+    assert.equal(writes.length,0);
+    await actions.auditActiveMasterRecord();
+    assert.equal(writes.length,Object.keys(patch).length ? 0 : 1);
+  }
+});
+
+test("367 view audit writes once, preserves read-only fields and changes the status in place", async () => {
+  const { actions,target,writes,tabs } = editor("productName",[]);
+  Object.assign(target,{editing:false,readOnly:true});
+  tabs.tabs.value[0].dirty=false;
+  await actions.auditActiveMasterRecord();
+  assert.equal(writes.length,1);
+  assert.match(writes[0].url,/productName\/A\/audit\?expectedVersion=0$/);
+  assert.equal(target.form.auditStatus,"已审核");
+  assert.equal(target.readOnly,true);
+  assert.equal(target.editing,false);
+  await actions.auditActiveMasterRecord();
+  assert.equal(writes.length,1);
+});
+
+test("367 saved view rejects unrecognized status, stale owners, busy attachments and dirty drafts at dispatch", async () => {
+  const permissions = compile(read("modules/master-data/auditedMaintenance.ts"));
+  const {normalizeMasterAuditStatus} = drive(section(app,"function normalizeMasterAuditStatus","function normalizeMasterStatus"),
+    permissions,"normalizeMasterAuditStatus");
+  for (const status of [null,undefined,"","PENDING","已反审核"]) assert.equal(normalizeMasterAuditStatus(status),"状态未知");
+  for (const change of [{dirty:true},{attachmentBusy:true},{attachmentBlocked:true},{recordAccount:"B"},{recordSession:"B"},
+    {version:null},{statusUpdating:true},{saving:true},{auditStatus:"状态未知"}]) {
+    const { actions,target,writes,tabs } = editor("productName",[]);
+    Object.assign(target,{editing:false,readOnly:true},change);
+    tabs.tabs.value[0].dirty=!!change.dirty;
+    if (change.auditStatus) target.originalForm.auditStatus=target.form.auditStatus=change.auditStatus;
+    await actions.auditActiveMasterRecord();
+    assert.equal(writes.length,0,JSON.stringify(change));
+  }
 });

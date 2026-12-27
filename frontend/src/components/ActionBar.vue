@@ -91,7 +91,7 @@ const overflow = computed(() => {
   for (const { key } of normalizedActions.value) {
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
       ? !fixedOrder.includes(key)
-      : !["create", "save", "refresh", "export", "batchAudit"].includes(key)))) keys.add(key);
+      : !["create", "save", "refresh", "export", "batchAudit", "audit", "edit"].includes(key)))) keys.add(key);
   }
   return keys;
 });
@@ -99,8 +99,9 @@ const normalizedActions = computed(() => normalizeActions(props.actions, props.d
 const mainActions = computed(() => {
   const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
   if (!props.documentMode) return actions;
-  const rank = (key: string) => fixedOrder.includes(key) ? fixedOrder.indexOf(key) : fixedOrder.length;
-  return actions.sort((a, b) => rank(a.key) - rank(b.key));
+  const rank = (action: ActionBarItem) => action.variant === "primary" ? -1
+    : fixedOrder.includes(action.key) ? fixedOrder.indexOf(action.key) : fixedOrder.length;
+  return actions.sort((a, b) => rank(a) - rank(b));
 });
 const moreActions = computed(() => normalizedActions.value.filter(action => overflow.value.has(action.key))
   .sort((a, b) => Number(critical.has(a.key)) - Number(critical.has(b.key))));

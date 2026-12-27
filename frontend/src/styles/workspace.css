@@ -600,6 +600,17 @@ body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask
   order:10; margin-inline-start:auto; flex:none; white-space:nowrap;
 }
 .document-identity { display:flex; gap:4px; align-items:center; min-width:0; margin-inline-end:auto; }
+.erp-shell .master-record-page .document-command-actions,
+.erp-shell .master-record-page .document-command-actions > .action-bar {
+  min-width: 0; flex-wrap: nowrap; white-space: nowrap; gap: 6px;
+}
+.master-record-page .document-identity { flex: 1; }
+.master-record-page .document-identity .uc-stamp { flex: none; margin-inline: 5px; white-space: nowrap; font-size: 14px; }
+.master-record-page .document-command-actions > .action-bar { flex: none; width: auto; }
+@media (max-width: 1200px) {
+  .erp-shell .master-record-page .document-command-actions > .action-bar { gap: 4px; }
+  .erp-shell .master-record-page .action-bar > button { padding-inline: 8px; }
+}
 .document-identity .dirty-tip { flex:none; }
 .document-identity > strong:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--erp-color-text); font-size:13px; }
 .erp-shell .standard-doc .detail-toggle + .uc-pager { margin-left:0; }

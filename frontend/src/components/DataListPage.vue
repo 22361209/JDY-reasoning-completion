@@ -608,7 +608,7 @@ import {
   lifecyclePolicyFor
 } from "../app/documentLifecyclePolicy";
 import { useMasterDataMaintenance } from "../modules/master-data/useMasterDataMaintenance";
-import { isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
+import { isMasterDataAudited, isSavedMasterDraft } from "../modules/master-data/auditedMaintenance";
 import { masterDataImportListKeys } from "../modules/master-data/import/importRegistry";
 import OrderTracking from "../modules/purchase/OrderTracking.vue";
 import { useSessionStore } from "../stores/session";
@@ -938,6 +938,8 @@ const canViewOperationLogPlatformScopes = computed(() =>
 const isStockAlertList = computed(() => props.listKey === "stock-alert-list");
 const isInventoryList = computed(() => isStockAlertList.value || props.listKey === "inventory-query-list");
 const auditPermissionByListKey: Partial<Record<string, string>> = {
+  "production-plan-list": "production.task.audit",
+  "production-task-form-list": "production.task.audit",
   "sales-quote-form-list": "sales.order.audit",
   "sales-order-form-list": "sales.order.audit",
   "delivery-notice-form-list": "sales.out.audit",
@@ -1208,7 +1210,7 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    visible: supportsCreateCurrentList.value && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
+    visible: supportsCreateCurrentList.value && (!isMasterList.value || canMaintainCurrentList.value) && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
     enabled: canMaintainCurrentList.value,
     testId: "list-create"
   }),
@@ -1221,38 +1223,38 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("edit", {
     label: masterMaintenance.editLabel.value,
-    visible: isMasterList.value,
+    visible: isMasterList.value && canMaintainCurrentList.value,
     enabled: masterMaintenance.canEditSelected.value,
     testId: "master-edit"
   }),
   defineAction("copy", {
     label: "复制",
     order: 24,
-    visible: canCopyCurrentRecord.value,
+    visible: canCopyCurrentRecord.value && canMaintainCurrentList.value,
     enabled: canMaintainCurrentList.value && selectedRows.value.length === 1,
     testId: isBomList.value ? "bom-copy" : "master-copy"
   }),
   defineAction("audit", {
-    visible: isMasterList.value,
+    visible: isMasterList.value && canMaintainCurrentList.value,
     enabled: canMaintainCurrentList.value
       && selectedRows.value.length > 0
-      && (!usesSparseMasterPatch.value || selectedRows.value.every((row) => !isAuditedMasterRow(row))),
+      && isMasterList.value && selectedRows.value.every(isSavedMasterDraft),
     testId: "master-audit"
   }),
   defineAction("reverse", {
-    visible: isMasterList.value,
+    visible: isMasterList.value && canMaintainCurrentList.value,
     enabled: canMaintainCurrentList.value
       && selectedRows.value.length > 0
       && (!usesSparseMasterPatch.value || selectedRows.value.every(isAuditedMasterRow)),
     testId: "master-reverse-audit"
   }),
   defineAction("enable", {
-    visible: isMasterList.value || isBomList.value,
+    visible: (isMasterList.value || isBomList.value) && canMaintainCurrentList.value,
     enabled: isBomList.value ? canEnableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-enable" : "master-enable"
   }),
   defineAction("disable", {
-    visible: isMasterList.value || isBomList.value,
+    visible: (isMasterList.value || isBomList.value) && canMaintainCurrentList.value,
     enabled: isBomList.value ? canDisableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-disable" : "master-disable"
   }),
@@ -1265,12 +1267,14 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("audit", {
     key: "batchAudit",
+    label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量审核" : "审核",
     visible: supportsBatchAudit.value && hasListDocumentAction("audit"),
     enabled: canBatchAudit.value,
     testId: "batch-audit"
   }),
   defineAction("reverse", {
     key: "batchReverse",
+    label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量反审核" : "反审核",
     visible: isReverseableDocumentList.value && hasListDocumentAction("reverse"),
     enabled: canBatchReverse.value,
     testId: "batch-reverse"
@@ -1330,7 +1334,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
 })));
 const listMoreActions = computed<ActionBarItem[]>(() => [
   defineAction("importData", {
-    visible: supportsMasterDataImport.value,
+    visible: supportsMasterDataImport.value && canMaintainCurrentList.value,
     enabled: canMaintainCurrentList.value && !masterMaintenance.busy.value,
     testId: "list-import"
   }),
@@ -1342,7 +1346,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     key: "batchDelete",
     visible: documentPermissionTypeByListKey[props.listKey]
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
-      : !isMasterList.value || canDeleteMaster.value,
+      : isMasterList.value && canMaintainCurrentList.value && canDeleteMaster.value,
     enabled: isMasterList.value
       ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value
       : canBatchDelete.value,
@@ -1362,6 +1366,9 @@ const displayedActions = computed(() => {
   return [...listToolbarActions.value, ...listMoreActions.value].flatMap(action => {
     if (action.key === "create") return [];
     if (!empty || alwaysVisible.includes(action.key)) return [action];
+    if (isMasterList.value && action.key === "audit") {
+      return [{ ...action, enabled: false, title: "请先勾选未审核记录" }];
+    }
     if (documentPermissionTypeByListKey[props.listKey] && documentActions.includes(action.key)) {
       return [{ ...action, enabled: false, title: "请先勾选至少一条单据" }];
     }
@@ -2643,6 +2650,15 @@ async function submitPendingAction() {
       const billNo = String(row.billNo);
       return { billNo, ...purchaseMutation(type, billNo) };
     });
+    if ((type === "productionPlan" || type === "productionTask") && action === "审核") {
+      if (!session.accountSetId.value || props.masterContextSwitching || !targets.length || targets.length > 100
+        || selectedUniqueBillRows.value.some(row => typeof row.version === "number" && !Number.isSafeInteger(row.version))
+        || targets.some(target => !target.documentId?.trim() || !/^(0|[1-9]\d{0,18})$/.test(target.expectedVersion ?? "")
+          || BigInt(target.expectedVersion!) > 9223372036854775807n)) {
+        pendingActionMessage.value = "请在当前账套刷新后选择最多 100 张版本有效的单据。";
+        return;
+      }
+    }
     const serial = ++batchSerial;
     const controller = batchController = new AbortController();
     documentBatchBusy.value = true;

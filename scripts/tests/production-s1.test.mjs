@@ -209,7 +209,7 @@ test("production task and plan selections submit a single atomic batch and repor
   const src=ui("components/DataListPage.vue");
   for (const [listKey,type] of [["production-task-form-list","productionTask"],["production-plan-list","productionPlan"]]) {
     const calls=[];
-    const ctx={AbortController,props:{listKey},computed:fn=>({value:fn()}),documentBatchBusy:{value:false},
+    const ctx={AbortController,session:{accountSetId:{value:"account"}},props:{listKey},computed:fn=>({value:fn()}),documentBatchBusy:{value:false},
       pendingAction:{value:"反审核"},pendingReason:{value:" 复核 "},pendingActionRequiresReason:{value:true},
       pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionMessage:{},isMasterList:{value:false},
       pendingDocumentContext:1,masterListContext:()=>1,canSubmitDocumentAction:()=>true,listUnmounted:false,
@@ -240,6 +240,23 @@ test("production task and plan selections submit a single atomic batch and repor
     await ctx.submitPendingAction();
     assert.equal(ctx.selectedRows.value.length,0);
     assert.deepEqual(Array.from(events[0][2]),["A","B"]);
+    ctx.pendingAction.value="审核";
+    ctx.pendingReason.value="";
+    ctx.pendingActionRequiresReason.value=false;
+    ctx.purchaseBatch=async(...args)=>{calls.push(args);return {ok:true};};
+    ctx.props.masterContextSwitching=true;
+    await ctx.submitPendingAction();
+    ctx.props.masterContextSwitching=false;
+    for (const version of [undefined,-1,Number.MAX_SAFE_INTEGER+1,"9223372036854775808"]) {
+      ctx.selectedUniqueBillRows.value[0].version=version;
+      await ctx.submitPendingAction();
+    }
+    assert.equal(calls.length,1);
+    ctx.selectedUniqueBillRows.value[0].version=0;
+    await ctx.submitPendingAction();
+    assert.equal(calls.length,2);
+    assert.equal(calls[1][1],"audit");
+    assert.deepEqual(Array.from(calls[1][2],x=>x.expectedVersion),["0","5"]);
     assert.equal(ctx.documentBatchBusy.value,false);
   }
 });

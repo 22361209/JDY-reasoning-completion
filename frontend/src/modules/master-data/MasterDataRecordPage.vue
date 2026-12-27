@@ -10,17 +10,18 @@
     <DocumentCommandHeader
       :title="`${pageModeTitle}${title}`"
       :show-subtitle="false"
-      :status-label="statusLabel"
-      :status-class="statusClass"
     >
       <template #actions>
+        <div class="document-identity">
+          <strong :title="recordLabel">{{ recordLabel }}</strong>
+          <DocStamp :label="statusLabel" :tone="stampTone" data-testid="document-status" />
+          <span v-if="dirty" class="dirty-tip" data-testid="master-record-dirty-hint">未保存</span>
+        </div>
         <ActionBar document-mode :actions="recordActions" @action="handleAction" />
-        <span v-if="dirty" class="record-dirty" data-testid="master-record-dirty-hint">未保存</span>
-        <button v-if="canCost" type="button" class="uc-link" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
-        <span v-if="canCost && dirtyHint && dirty" role="status">请先保存或放弃主档修改。</span>
       </template>
     </DocumentCommandHeader>
 
+    <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
       此物料已审核，可维护参考价格、默认仓库、供应商、库存预警和附件。管理员还可调整采购超收与生产超产比例。保存后仍为已审核，历史单据和已冻结 BOM 保持不变。
     </p>
@@ -135,6 +136,7 @@ import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
+import DocStamp from "../../shared/ui-constitution/DocStamp.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import { type MaterialDictionary } from "./materialNavigation";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
@@ -143,7 +145,7 @@ import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup,
   validateProductAttachmentGroup, validateProductAttachmentTotal, type ProductAttachmentFile,
   type ProductAttachmentGroup, type ProductAttachmentUnavailable } from "./product/attachments";
 import { fetchCasefoldCandidateRows, fetchMasterCandidates } from "../../services/masterCandidateApi";
-import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
+import { canAuditMasterDraft, type MasterAuditState, isMasterDataDraft, canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
 
 const ProductPdfPreview = defineAsyncComponent({
@@ -163,6 +165,7 @@ interface LookupOption {
 }
 
 const props = defineProps<{
+  auditState: MasterAuditState;
   productId: string;
   account: string;
   recordId: string;
@@ -227,6 +230,7 @@ const emit = defineEmits<{
   editRecord: [];
   updateField: [name: string, value: string, categoryId?: string];
   updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
+  attachmentBlocked: [recordId: string, blocked: boolean];
   attachmentBusy: [recordId: string, busy: boolean];
   openDictionary: [id: MaterialDictionary];
   openStockAlert: [];
@@ -265,11 +269,23 @@ let attachmentAbort: AbortController | null = null;
 let attachmentLoadPromise: Promise<void> | null = null;
 let attachmentRecordId = props.recordId;
 
+const auditBlocked = computed(() => attachmentReading.drawing || attachmentReading.image
+  || attachmentLoading.value || attachmentVersionConflict.value);
+watch(() => [props.recordId, auditBlocked.value] as const, ([id, blocked]) => {
+  emit("attachmentBlocked", id, blocked);
+}, { immediate: true, flush: "sync" });
+const canAudit = computed(() => !auditBlocked.value && canAuditMasterDraft(props.auditState));
+const recordLabel = computed(() => {
+  if (!props.persisted) return `新建${props.title}`;
+  const name = props.form.name?.trim();
+  return name && name !== props.originalCode ? `${name} · ${props.originalCode}` : props.originalCode || props.title;
+});
 const statusText = computed(() => props.form.status || "启用");
-const auditStatusText = computed(() => props.form.auditStatus === "未审核" ? "草稿" : props.form.auditStatus || "草稿");
+const auditStatusText = computed(() => props.form.auditStatus || "状态未知");
 const canCost=computed(()=>props.persisted && props.masterType==="product" && props.productId && props.account && rights.value.read && auditStatusText.value==="已审核" && statusText.value==="启用")
 const statusLabel = computed(() => `${statusText.value} / ${auditStatusText.value}`);
-const statusClass = computed(() => auditStatusText.value === "已审核" ? "audited" : "draft");
+const stampTone = computed(() => statusText.value === "禁用" ? "danger" :
+  isMasterDataAudited(auditStatusText.value) ? "success" : isMasterDataDraft(auditStatusText.value) ? "pending" : "muted");
 const protectedAuditStatus = computed(() => props.persisted ? props.originalForm.auditStatus || props.form.auditStatus : "草稿");
 const isAuditedMaintenance = computed(() => props.masterType === "product" && isMasterDataAudited(protectedAuditStatus.value));
 const canEdit = computed(() => props.canMaintain && props.versionValid && canEditMasterDataRecord(props.masterType, protectedAuditStatus.value));
@@ -292,13 +308,19 @@ const recordActions = computed<ActionBarItem[]>(() => [
     label: isAuditedMaintenance.value ? "维护" : "编辑",
     visible: props.readOnly,
     enabled: canEdit.value,
+    title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
+      ? "已审核资料请先在更多中反审核" : undefined,
     testId: "master-record-edit"
   }),
   defineAction("save", { visible: !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
-  defineAction("audit", { visible: !props.readOnly, enabled: props.versionValid && props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
+  defineAction("audit", {
+    visible: props.canMaintain && (!props.readOnly || isMasterDataDraft(protectedAuditStatus.value)),
+    enabled: canAudit.value, testId: "master-record-audit"
+  }),
   defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
   defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),
+  defineAction("cost", { visible: Boolean(canCost.value), label: rights.value.prices ? "算重与核价" : "参数算重", order: 175 }),
   defineAction("stockAlert", {
     label: "库存预警", order: 180,
     visible: props.masterType === "product" && props.persisted,
@@ -395,6 +417,7 @@ function handleAction(key: string) {
     disable: () => emit("toggleStatus"),
     delete: () => emit("deleteRecord"),
     cancel: () => emit("cancel"),
+    cost: openCost,
     stockAlert: () => emit("openStockAlert")
   };
   handlers[key]?.();
@@ -1107,12 +1130,6 @@ watch(
 </script>
 
 <style scoped>
-.master-record-page :deep(.document-command-actions) { justify-content:flex-start; gap:6px }
-.master-record-page :deep(.document-command-actions > .action-bar) { flex:0 1 auto; width:auto }
-.master-record-page :deep(.document-command-actions > .status-stamp) { margin:0 4px }
-.master-record-page :deep(.document-command-actions .action-bar button[data-action="create"].app-button--default:enabled) {
-  color:var(--uc-ink); border-color:var(--uc-border)
-}
 .master-record-page--directory .master-record-section:not(.section-checkboxes) .master-record-fields {
   grid-template-columns:repeat(4,minmax(0,1fr))
 }

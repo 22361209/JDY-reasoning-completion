@@ -1941,7 +1941,7 @@
     "frontend/src/shared/ui-constitution/sourcePickerModel.ts": ["frontend/src/components/SourceSelectorDialog.vue", "frontend/src/modules/production/production-plan/ProductionPlanForm.vue", "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue", "frontend/src/shared/ui-constitution/sourceProjection.ts"],
     "frontend/src/components/table/useTableLayout.ts": ["frontend/src/components/SourceSelectorDialog.vue", "frontend/src/components/table/TableCore.vue"],
     "frontend/src/components/DocumentCommandHeader.vue": ["frontend/src/components/StandardDocPage.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/master-data/import/MasterDataImportPage.vue", "frontend/src/modules/print/PrintSettingsView.vue", "frontend/src/modules/system/business-params/BusinessParamsView.vue", "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue", "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue", "frontend/src/modules/system/security/SecuritySettingsPage.vue"],
-    "frontend/src/shared/ui-constitution/DocStamp.vue": ["frontend/src/components/StandardDocPage.vue", "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue"],
+    "frontend/src/shared/ui-constitution/DocStamp.vue": ["frontend/src/components/StandardDocPage.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue"],
     "frontend/src/shared/ui-constitution/RecordPager.vue": ["frontend/src/components/StandardDocPage.vue", "frontend/src/components/StandardListPage.vue", "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue", "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue"],
     "frontend/src/components/TradeOutputMenu.vue": [
       "frontend/src/components/StandardDocument.vue"
@@ -18593,6 +18593,7 @@
         ["frontend/src/modules/master-data/MasterDataRecordPage.vue", "ts:../../components/fields/FieldRenderer.vue"],
         ["frontend/src/modules/master-data/MasterDataRecordPage.vue", "ts:../../services/listApi"],
         ["frontend/src/modules/master-data/MasterDataRecordPage.vue", "ts:../../services/masterCandidateApi"],
+        ["frontend/src/modules/master-data/MasterDataRecordPage.vue", "ts:../../shared/ui-constitution/DocStamp.vue"],
         ["frontend/src/modules/master-data/MasterDataRecordPage.vue", "ts:../workspace/overlayStack"],
         ["frontend/src/modules/master-data/MasterDialog.vue", "ts:../workspace/overlayStack"],
         ["frontend/src/modules/master-data/fileInput.ts", "ts:../../components/fields/types"],

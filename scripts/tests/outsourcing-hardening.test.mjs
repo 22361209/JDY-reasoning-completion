@@ -623,12 +623,14 @@ test("pool navigation opens the catalog tab and loads the corresponding vendor v
   assert.equal(state.canOpenEntry(state.entries.find(e => e.id === tabs.activeTabId.value)), false);
 });
 
-test("selected rows use list permissions, document capabilities and the ActionBar overflow menu", () => {
+import { isSavedMasterDraft } from "../../frontend/src/modules/master-data/auditedMaintenance.ts";
+
+function listActionFixture() {
   const list = frontendSource("components/DataListPage.vue");
   const bar = frontendSource("components/ActionBar.vue");
   const disabled = {value:false};
   const state = {
-    compactActions:disabled, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
+    compactActions:{value:false}, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
     props:{}, session:{}, selectedRows:{value:[]}, query:{}, listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
@@ -659,6 +661,11 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   ].join("\n")),state);
   const grants = new Set(["production.document.read"]);
   state.session.hasPermission = code => grants.has(code);
+  return {state,grants};
+}
+
+test("selected rows use list permissions, document capabilities and the ActionBar overflow menu", () => {
+  const {state,grants}=listActionFixture();
   const draft = {billNo:"TEST",status:"DRAFT"};
   for (const [name,type] of Object.entries({
     "work-order":"outsourcingWorkOrder", issue:"outsourcingIssue", receipt:"outsourcingIn",
@@ -725,7 +732,8 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.isMasterList = {value:true};
   state.canDeleteMaster = {value:true};
   state.masterMaintenance.canStart = {value:true};
-  state.props.listKey = "product-list";
+  grants.add("master.data.manage");
+  state.props.listKey = "product-master-list";
   assert.deepEqual(keys(state.actions().more),[]);
   state.selectedRows.value = [draft];
   assert.deepEqual(keys(state.actions().more),["batchDelete"]);
@@ -835,4 +843,63 @@ test("warehouse timeout covers body decoding and reopening can retry without los
   assert.equal(s.warehouseLoading.value, false);
   assert.equal(s.message.value, "");
   assert.equal(s.submitting.value, true);
+});
+
+test("367 master audit stays on compact main bar, gated by selection and manage permission",()=>{
+  const {state:s,grants}=listActionFixture();
+  s.props.listKey="product-name-list";
+  s.isMasterList={value:true};
+  s.canDeleteMaster={value:true};
+  s.masterMaintenance.canStart={value:true};
+  s.supportsMasterDataImport={value:true};
+  s.compactActions.value=true;
+  const audit=()=>s.actions().main.find(a=>a.key==="audit");
+  const row={id:"a",code:"A",version:0,auditStatus:"未审核"};
+  grants.add("master.data.manage");
+  assert.equal(audit().enabled,false);
+  assert.equal(audit().title,"请先勾选未审核记录");
+  s.selectedRows.value=[row];
+  assert.equal(audit().enabled,true);
+  assert.equal(s.actions().create.variant,"create");
+  assert.ok(s.actions().main.some(a=>a.key==="edit"));
+  assert.ok(s.actions().more.some(a=>a.key==="reverse"));
+  for(const auditStatus of ["已审核","unknown"]) {
+    s.selectedRows.value=[row,{...row,id:"b",auditStatus}];
+    assert.equal(audit().enabled,false);
+  }
+  grants.clear();
+  assert.equal(s.actions().create.visible,false);
+  assert.deepEqual(Array.from([...s.actions().main,...s.actions().more],a=>a.key),["refresh","export"]);
+});
+
+test("367 selected BOM, log and query rows never offer disabled deletion",()=>{
+  const {state:s,grants}=listActionFixture();
+  grants.add("master.data.manage");
+  s.selectedRows.value=[{code:"A"}];
+  for (const listKey of ["bom-list","operation-log-list","stock-alert-list","inventory-query-list","purchase-summary-report","kit-analysis-list","task-track-report"]) {
+    s.props.listKey=listKey;
+    s.isBomList={value:listKey==="bom-list"};
+    s.canEnableSelectedBom=s.canDisableSelectedBom={value:false};
+    assert.ok(![...s.actions().main,...s.actions().more].some(a=>a.key==="batchDelete"),listKey);
+  }
+});
+
+test("367 production audit and reverse are independently permission gated on the actual plan and task keys",()=>{
+  for (const listKey of ["production-plan-list","production-task-form-list"]) {
+    const {state:s,grants}=listActionFixture();
+    s.props.listKey=listKey;
+    s.selectedRows.value=[{billNo:"A",status:"DRAFT"}];
+    const audit=()=>s.actions().main.find(a=>a.key==="batchAudit");
+    grants.add("production.task.audit");
+    assert.equal(audit(),undefined);
+    grants.add("production.task.read");
+    assert.equal(audit().enabled,true);
+    assert.equal(audit().label,"批量审核");
+    assert.ok(!s.actions().more.some(a=>a.key==="batchReverse"));
+    grants.add("production.task.reverse");
+    s.selectedRows.value[0].status="AUDITED";
+    assert.equal(audit().enabled,false);
+    assert.equal(s.actions().more.find(a=>a.key==="batchReverse").enabled,true);
+    assert.equal(s.actions().more.find(a=>a.key==="batchReverse").label,"批量反审核");
+  }
 });

@@ -447,6 +447,8 @@
         <MasterDataRecordPage
           v-else-if="activeMasterRecord"
           :record-id="activeMasterRecord.id"
+          :audit-state="masterAuditState(activeMasterRecord)"
+          @attachment-blocked="setMasterAttachmentBlocked"
           :product-id="activeMasterRecord.productId"
           :account="session.accountSetId.value"
           @cost-dirty="markRecordCostDirty"
@@ -1011,7 +1013,7 @@ import ProspectPoolDrawer from "../modules/sales/catalog-core/ProspectPoolDrawer
 import "../modules/sales/catalog-core/sales.css";
 import CostCenter from "../modules/master-data/costing/CostCenter.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
-import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
+import { canAuditMasterDraft, isMasterDataDraft, masterVersion, type MasterAuditState, canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
 import { masterDataImportDefinitionForList } from "../modules/master-data/import/importRegistry";
 import { reportDefinitionForEntryId } from "../modules/reports/reportRegistry";
@@ -1056,7 +1058,7 @@ import { validateDraftLayoutLocally } from "../modules/print/printPagination";
 import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoleOptions, type PrintRoleOption, fetchPrintTemplates, getPrintCapabilities, overrideDocumentLock, releaseDocumentLock, clonePrintTemplate, savePrintDraft, publishPrintTemplate, setPrintDefault, type PrintCapability, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
-import { auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
+import { fetchListRows, auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
 import { fetchSalesOrderDetail } from "../services/salesOrderApi";
 import { pushDownMaterialIssueScrap } from "../services/productionApi";
 import { switchCurrentAccountSet, type SystemAccountSet } from "../services/systemApi";
@@ -1097,6 +1099,9 @@ interface MasterRecordState {
   statusUpdating: boolean;
   saving: boolean;
   attachmentBusy: boolean;
+  attachmentBlocked: boolean;
+  recordSession: string;
+  recordAccount: string;
   attachmentDirtyGroups: ProductAttachmentGroup[];
   copiedWithoutAttachments: boolean;
   maintainPermission: string;
@@ -3429,7 +3434,7 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
   });
   if (definition.type === "product") form.categoryId = String(row?.categoryId ?? "");
   form.status = normalizeMasterStatus(row?.status ?? form.status ?? "启用");
-  form.auditStatus = normalizeMasterAuditStatus(row?.auditStatus ?? form.auditStatus ?? "草稿");
+  form.auditStatus = row ? normalizeMasterAuditStatus(row.auditStatus) : "草稿";
   if (options.copy) {
     form.systemNo = "";
     form.code = "";
@@ -3501,13 +3506,16 @@ function openMasterRecord(
     title,
     editing,
     readOnly,
-    productId: persisted ? String(payload.row?.id ?? "") : "",
+    productId: persisted && typeof payload.row?.id === "string" ? payload.row.id : "",
     originalCode: persisted ? code : "",
     version,
     sparsePatch: requiresVersion,
     statusUpdating: false,
     saving: false,
     attachmentBusy: false,
+    attachmentBlocked: false,
+    recordSession: session.masterDataSessionKey.value,
+    recordAccount: session.accountSetId.value,
     attachmentDirtyGroups: [],
     copiedWithoutAttachments: options.mode === "copy" && definition.type === "product",
     maintainPermission: definition.maintainPermission,
@@ -3613,6 +3621,11 @@ function updateActiveMasterField(name: string, value: string, categoryId?: strin
   clearInactiveMasterFields(record);
   record.error = "";
   markActiveDirty();
+}
+
+function setMasterAttachmentBlocked(recordId: string, blocked: boolean) {
+  const record = masterRecords[recordId];
+  if (record?.type === "product") record.attachmentBlocked = blocked;
 }
 
 function setMasterAttachmentBusy(recordId: string, busy: boolean) {
@@ -3778,6 +3791,21 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     record.error = "保存响应缺少匹配的资料编码，请刷新列表确认。";
     return;
   }
+  // Some create endpoints return identity only. Confirm the original draft before allowing audit.
+  if (!record.editing && record.sparsePatch && ["product", "customer", "supplier", "warehouse"].includes(record.type)
+    && savedRow.id && (savedRow.version === undefined || savedRow.auditStatus === undefined)) {
+    const check = await fetchListRows(record.listKey, {
+      page: 1, pageSize: 2, keyword: "", status: "",
+      columnFilters: { code: { operator: "等于", value: savedCode } }
+    }, { signal: AbortSignal.timeout(15_000) });
+    if (!target.valid()) return;
+    const row = check.data?.rows?.[0];
+    if (check.ok && check.data?.total === 1 && check.data.rows.length === 1 && row && row.id === savedRow.id && row.code === savedCode
+      && masterVersion(row.version) === 0 && isMasterDataDraft(row.auditStatus)) {
+      if (savedRow.version === undefined) savedRow.version = row.version;
+      if (savedRow.auditStatus === undefined) savedRow.auditStatus = row.auditStatus;
+    }
+  }
   const nextTabId = masterRecordTabId(record.listKey, savedCode);
   // The list can open the persisted record before the create response reaches this tab.
   if (target.tab.id !== nextTabId && (tabs.tabs.value.some(tab => tab !== target.tab && tab.id === nextTabId)
@@ -3788,12 +3816,13 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   }
   mergeMasterDataResponse(record, savedRow);
   record.attachmentDirtyGroups = [];
-  record.productId = String(savedRow.id ?? record.productId);
+  if (typeof savedRow.id === "string") record.productId = savedRow.id;
   record.originalCode = savedCode;
   record.editing = true;
   record.readOnly = false;
   record.originalForm = { ...record.form };
-  record.error = "";
+  record.error = record.version === null || record.form.auditStatus === "状态未知"
+    ? "资料已保存，状态或版本未确认，请刷新列表后查看。" : "";
   if (record.id !== nextTabId) {
     target.tab.id = nextTabId;
     target.tab.title = `编辑${record.title}`;
@@ -3823,6 +3852,20 @@ function buildMasterDataCreatePayload(record: MasterRecordState) {
   );
 }
 
+function masterAuditState(record: MasterRecordState): MasterAuditState {
+  return {
+    id: record.productId, code: record.originalCode, version: record.version,
+    auditStatus: record.originalForm.auditStatus,
+    canMaintain: canMaintainMasterRecord(record),
+    dirty: isMasterRecordDirty(record) || record.form.auditStatus !== record.originalForm.auditStatus,
+    busy: record.statusUpdating || record.saving,
+    attachmentBlocked: record.attachmentBusy || record.attachmentBlocked,
+    switching: accountSetSwitching.value,
+    sessionKey: session.masterDataSessionKey.value, accountId: session.accountSetId.value,
+    recordSession: record.recordSession, recordAccount: record.recordAccount
+  };
+}
+
 async function auditActiveMasterRecord() {
   const record = activeMasterRecord.value;
   if (record) await auditMasterRecord(record);
@@ -3831,11 +3874,8 @@ async function auditActiveMasterRecord() {
 async function auditMasterRecord(record: MasterRecordState) {
   const target = captureMasterTarget(record);
   if (!target.tab || !target.valid()) return;
-  if (!record.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
-    return;
-  }
-  if (isMasterRecordDirty(record)) {
-    record.error = "存在未保存修改，请先保存或放弃修改后再审核。";
+  if (!canAuditMasterDraft(masterAuditState(record))) {
+    if (isMasterRecordDirty(record)) record.error = "存在未保存修改，请先保存或放弃修改后再审核。";
     return;
   }
   record.statusUpdating = true;
@@ -3850,7 +3890,10 @@ async function auditMasterRecord(record: MasterRecordState) {
     record.error = result.message || "审核失败。";
     return;
   }
-  mergeMasterLifecycleResponse(record, result.data?.rows[0], { auditStatus: "已审核" });
+  mergeMasterLifecycleResponse(record, result.data?.rows[0]);
+  record.readOnly = true;
+  record.editing = false;
+  updateMasterTabTitle(record.id, record.title);
   record.originalForm = { ...record.form };
   record.error = "";
   target.tab.dirty = false;
@@ -3879,7 +3922,7 @@ async function reverseAuditActiveMasterRecord() {
     record.error = result.message || "反审核失败。";
     return;
   }
-  mergeMasterLifecycleResponse(record, result.data?.rows[0], { auditStatus: "草稿" });
+  mergeMasterLifecycleResponse(record, result.data?.rows[0]);
   record.editing = true;
   record.readOnly = false;
   record.originalForm = { ...record.form };
@@ -3909,7 +3952,7 @@ async function toggleActiveMasterStatus() {
     const responseVersion = parseMasterVersion(responseRow?.version);
     const baselineChanged = record.sparsePatch
       && (baselineVersion === null || responseVersion !== baselineVersion + 1 || record.version !== baselineVersion);
-    mergeMasterLifecycleResponse(record, responseRow, { status: nextEnabled ? "启用" : "禁用" });
+    mergeMasterLifecycleResponse(record, responseRow);
     record.originalForm = { ...record.form };
     if (baselineChanged) {
       // A status response is not a complete field snapshot. Never give stale fields a newer edit version.
@@ -4067,38 +4110,14 @@ function mergeMasterDataResponse(record: MasterRecordState, row: Record<string, 
       : String(value ?? "");
   });
   record.form.status = normalizeMasterStatus(record.form.status || "启用");
-  record.form.auditStatus = normalizeMasterAuditStatus(record.form.auditStatus || "草稿");
-  if (record.sparsePatch) {
-    const responseVersion = parseMasterVersion(row.version);
-    if (responseVersion !== null) {
-      record.version = responseVersion;
-    } else if (record.editing && record.version !== null) {
-      record.version += 1;
-    } else {
-      record.version = 0;
-    }
-  }
+  record.form.auditStatus = normalizeMasterAuditStatus(row.auditStatus);
+  if (record.sparsePatch) record.version = parseMasterVersion(row.version);
 }
 
-function mergeMasterLifecycleResponse(
-  record: MasterRecordState,
-  row: Record<string, unknown> | undefined,
-  fallback: { auditStatus?: string; status?: string }
-) {
-  if (row?.auditStatus !== undefined || fallback.auditStatus !== undefined) {
-    record.form.auditStatus = normalizeMasterAuditStatus(row?.auditStatus ?? fallback.auditStatus);
-  }
-  if (row?.status !== undefined || fallback.status !== undefined) {
-    record.form.status = normalizeMasterStatus(row?.status ?? fallback.status);
-  }
-  if (record.sparsePatch) {
-    const responseVersion = parseMasterVersion(row?.version);
-    if (responseVersion !== null) {
-      record.version = responseVersion;
-    } else if (record.version !== null) {
-      record.version += 1;
-    }
-  }
+function mergeMasterLifecycleResponse(record: MasterRecordState, row: Record<string, unknown> | undefined) {
+  record.form.auditStatus = normalizeMasterAuditStatus(row?.auditStatus);
+  if (row?.status !== undefined) record.form.status = normalizeMasterStatus(row.status);
+  if (record.sparsePatch) record.version = parseMasterVersion(row?.version);
 }
 
 function isMasterRecordDirty(record: MasterRecordState) {
@@ -4106,16 +4125,12 @@ function isMasterRecordDirty(record: MasterRecordState) {
 }
 
 function parseMasterVersion(value: unknown) {
-  if (value === null || value === undefined || value === "") {
-    return null;
-  }
-  const version = Number(value);
-  return Number.isInteger(version) && version >= 0 ? version : null;
+  return masterVersion(value);
 }
 
 function normalizeMasterAuditStatus(value: unknown) {
-  const status = String(value ?? "").trim();
-  return status === "AUDITED" || status === "已审核" ? "已审核" : "草稿";
+  if (isMasterDataAudited(value)) return "已审核";
+  return isMasterDataDraft(value) ? "草稿" : "状态未知";
 }
 
 function normalizeMasterStatus(value: unknown) {

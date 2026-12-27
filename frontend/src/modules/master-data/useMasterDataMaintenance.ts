@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch, type Ref } from "vue";
 import { auditMasterData, deleteMasterData, fetchListRows, reverseAuditMasterData, setMasterDataStatus } from "../../services/listApi";
 import { masterDataDefinitions } from "./registry";
-import { canEditMasterDataRecord, isMasterDataAudited } from "./auditedMaintenance";
+import { canEditMasterDataRecord, isMasterDataAudited, isSavedMasterDraft, masterVersion as version } from "./auditedMaintenance";
 
 export type MasterBatchAction = "audit" | "reverse" | "enable" | "disable" | "delete";
 export type MasterBatchState = "pending" | "running" | "success" | "fail" | "unknown";
@@ -111,6 +111,7 @@ export function useMasterDataMaintenance(
     if (!canStart.value || !definition.value) return blocked("请先处理或结束当前批次；执行期间不能重复提交。");
     if (action === "delete" && !canDelete.value) return blocked("当前资料不支持删除。");
     const targets = actionRows();
+    if (action === "audit" && !targets.every(isSavedMasterDraft)) return blocked("请只勾选版本有效的未审核记录。");
     if (!targets.length) return blocked(`请选择要${labels[action]}的资料。`);
     const batch = reactive<MasterBatchReceipt>({
       contextKey: contextKey.value, listKey: listKey.value, type: definition.value.type,
@@ -185,6 +186,9 @@ export function useMasterDataMaintenance(
           item.state = "success"; item.verified = true; item.reason = "只读核实：目标已达成，未重复提交"; continue;
         }
         if (!current) { item.state = "fail"; item.reason = "原资料已不存在，本项未提交"; continue; }
+        if (batch.action === "audit" && (!isSavedMasterDraft(current) || version(current.version) !== item.originalVersion)) {
+          item.state = "fail"; item.reason = "待审资料已变化，请刷新后重新选择"; continue;
+        }
         if (batch.type === "productName" && version(current.version) !== item.originalVersion) {
           item.state = "fail";
           item.reason = "物料名称已变化，请刷新后重新选择";
@@ -255,11 +259,4 @@ export function useMasterDataMaintenance(
     retryFailed: () => receipt.value ? execute(receipt.value, "fail", true) : Promise.resolve(blocked("没有本次结果。")),
     continuePending: () => receipt.value ? execute(receipt.value, "pending", true) : Promise.resolve(blocked("没有待执行项。"))
   };
-}
-
-function version(value: unknown): number | null {
-  if (typeof value !== "number" && typeof value !== "string") return null;
-  if (typeof value === "string" && !/^\d+$/.test(value)) return null;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
 }

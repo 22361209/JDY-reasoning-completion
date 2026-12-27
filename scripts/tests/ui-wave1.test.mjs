@@ -35,9 +35,20 @@ test("print menu starts at its trigger and clamps to both content edges", () => 
   assert.match(menu, /observer.disconnect\(\)/);
 });
 
-test("view mode keeps edit primary and hides unavailable save and audit", () => {
+test("367 master view prioritizes available audit, otherwise edit, with a single primary action", () => {
   const record = read("modules/master-data/MasterDataRecordPage.vue");
-  for (const key of ["save", "audit"]) assert.ok(record.includes('defineAction("' + key + '", { visible: !props.readOnly'));
+  assert.match(record,/defineAction\("save", \{ visible: !props.readOnly/);
+  assert.match(record,/class="document-identity"[^]*<DocStamp[^]*<ActionBar document-mode/);
+  assert.doesNotMatch(record,/button\[data-action="create"\]\.app-button--default:enabled/);
+  assert.match(workspace,/button\[data-action="create"\]\.app-button--default:enabled \{[^}]*border-color: var\(--uc-primary\)/);
+  assert.match(record,/canAuditMasterDraft\(props.auditState\)/);
+  assert.match(record,/defineAction\("audit",[^]*isMasterDataDraft\(protectedAuditStatus.value\)[^]*enabled: canAudit.value/);
+  assert.match(workspace,/\.master-record-page \.document-command-actions > \.action-bar \{[^}]*flex-wrap: nowrap/);
+  for (const [keys,primary] of [[["edit","create","audit"],"audit"],[["edit","create"],"edit"],[["save","create","audit"],"save"]]) {
+    const actions=normalizeActions(keys.map(key=>defineAction(key,{enabled:true})),true);
+    assert.deepEqual(actions.filter(item=>item.variant==="primary").map(item=>item.key),[primary]);
+    assert.equal(actions.find(item=>item.key==="create").variant,"default");
+  }
   assert.doesNotMatch(record, /master-record-foot|master-record-bottom-(save|delete)/);
   assert.match(record, /testId: "master-record-delete"/);
   assert.match(read("components/ActionBar.vue"), /fixedOrder = \[[^\]]*"edit"/);
