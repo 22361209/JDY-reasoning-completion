@@ -1,40 +1,48 @@
-.cost{color:#233550;font-size:13px;font-variant-numeric:tabular-nums;min-height:0;overflow:auto;background:#f3f5f9;padding:10px;line-height:1.45}
-.cost-mask{z-index:1500;display:flex;justify-content:flex-end}
-.cost.cost-panel{background:white;padding:16px;width:min(610px,94vw);max-height:92vh;box-shadow:0 14px 48px #16275130;border-radius:10px;margin:auto}
-.cost.cost-panel.wide{width:min(1460px,94vw);margin:auto 0 auto auto;height:100vh;max-height:100vh;border-radius:0}
-.cost :is(button,select,input:not([type=checkbox])),button.cost-ref{font:inherit;border-radius:5px;height:32px;padding:0 9px;border:1px solid #d5dfed;background:white;color:#233550;box-sizing:border-box;min-width:0}
-.cost button,button.cost-ref{cursor:pointer;color:#2455a0;font-weight:500;white-space:nowrap}
-.cost :is(button:hover,button.active),button.cost-ref:hover{background:#eef4ff;border-color:#96b9fd;color:#1756d3}
-.cost button:is(.primary,.primary-action),.cost button:is(.primary,.primary-action):hover{background:#2563eb;color:#fff;border-color:#2563eb;opacity:1}
-.cost button:is(.primary,.primary-action):disabled{background:#526681;color:#fff;border-color:#526681;opacity:1}
-.cost :disabled{opacity:.72;cursor:default}
-.cost :is(input,select):focus{outline:2px solid #2563eb55}
-.cost .end{margin-left:auto}
-.cost-bar,.cost-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cost-bar{margin-bottom:10px}
-.cost-box{padding:14px;background:white;border:1px solid #e0e6ef;margin-bottom:10px;border-radius:8px;min-width:0}
-.cost strong{font-size:15px;font-weight:600}
-.cost small,.cost label,.cost .muted{color:#556982;font-size:12px}
-.cost label{display:grid;gap:4px;min-width:0}
-.cost .fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
-.cost .metrics{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:14px;padding:12px;background:#f3f7ff;border-radius:6px}
-.cost .metrics b{display:block;font-size:17px;font-weight:600;color:#214678}
-.cost .metrics .key{color:#1757d8}
-.cost .over,.cost .error,.over-cost{color:#bb3f17;font-weight:600}
-.cost .scroll{overflow:auto}
-.cost table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:left;font-size:13px}
-.cost :is(td,th){border-bottom:1px solid #e9eef5;padding:8px 11px;text-align:left}
-.cost th{background:#f3f5f9;color:#4b607d;font-weight:500;position:sticky;top:0;z-index:1}
-.cost tr.pick{cursor:pointer}
-.cost tr.pick:hover{background:#eff6ff}
-.cost .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
-.cost .op{display:grid;grid-template-columns:68px minmax(0,1fr) 94px minmax(0,1fr);gap:6px;margin-bottom:5px}
-@media(max-width:1150px){.cost .split{display:block}}
-
-.cost .pinned { position:sticky; top:0; left:0; z-index:2; padding:6px; background:white }
+.cost { min-width:0; min-height:0; background:white; color:var(--uc-ink); font-size:var(--uc-font); font-variant-numeric:tabular-nums; line-height:1.45 }
+.modal-mask.cost-mask { position:fixed; inset:0; display:grid; place-items:center; z-index:1250 }
+.cost.cost-panel { box-sizing:border-box; width:min(610px,94vw); max-height:94vh; overflow:auto; padding:0 14px 14px; border-radius:5px }
+.cost.cost-panel.wide { width:min(1460px,96vw); height:94vh; display:flex; flex-direction:column }
+.cost.cost-panel > .editor { flex:1 }
+.cost :is(.cost-bar,.cost-row) > button:not(.app-button,.uc-btn),button.cost-ref {
+  font:inherit; border-radius:4px; height:28px; padding:0 9px; border:1px solid var(--uc-border); background:white; color:var(--uc-ink); cursor:pointer
+}
+.cost :is(.cost-bar,.cost-row) > button:disabled { opacity:1; color:var(--uc-muted) }
+.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not([type=checkbox]),select) {
+  font:inherit; height:28px; min-width:0; max-width:100%; background:transparent; border:0; border-bottom:1px solid var(--erp-color-border);
+  border-radius:0; padding:0 4px; color:var(--uc-ink); opacity:1; box-sizing:border-box
+}
+.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input,select):focus-visible { outline:2px solid var(--uc-primary) }
+.cost .cost-switch .error { overflow:hidden; text-overflow:ellipsis; white-space:normal; overflow-wrap:anywhere }
+.cost .end { margin-left:auto }
+.cost .cost-bar,.cost .cost-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 10px; min-width:0 }
+.cost .cost-switch button.uc-btn,.cost .cost-bar button.uc-btn,.cost .cost-row button.uc-btn { border-radius:4px; padding-inline:12px; min-height:28px; height:28px }
+.cost .cost-switch button.uc-btn[data-kind=primary],.cost .cost-bar button.uc-btn[data-kind=primary],.cost .cost-row button.uc-btn[data-kind=primary] {
+  background:var(--uc-primary); color:white; border:1px solid var(--uc-primary); opacity:1
+}
+.cost .cost-bar button.uc-btn[data-kind=primary]:disabled,.cost .cost-switch button.uc-btn[data-kind=primary]:disabled {
+  outline:1px dashed #fff; outline-offset:-3px; cursor:not-allowed
+}
+.cost .cost-box { border-bottom:1px solid var(--uc-border); padding:4px 10px 8px; min-width:0 }
+.cost .cost-box > .cost-bar { padding-inline:0 }
+.cost strong { font-size:13px; font-weight:600 }
+.cost small,.cost label,.cost .muted { color:var(--uc-muted); font-size:12px }
+.cost label { display:grid; gap:2px; min-width:0 }
+.cost .fields { display:grid; gap:6px 12px; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)) }
+.cost .metrics { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px }
+.cost .metrics b { display:block; font-size:14px; font-weight:600; color:var(--uc-ink) }
+.cost .metrics .key { color:var(--uc-primary) }
+.cost .over,.cost .error,.over-cost { color:#a13018; font-weight:600 }
+.cost tr.pick { cursor:pointer }
+.cost .split { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) }
+.cost .split > :last-child { border-left:1px solid var(--uc-border) }
+.cost .op { display:grid; grid-template-columns:68px minmax(0,1fr) 78px minmax(0,1fr); gap:6px; margin-bottom:3px }
+.cost.editor,.cost .market,.cost .card-body,.cost .cost-grid { display:flex; flex-direction:column; min-width:0 }
+.cost.editor { overflow:auto }
+.cost .market,.cost .card-body,.cost .cost-grid { flex:1 0 auto }
+.cost .cost-grid { min-height:195px; flex-basis:195px }
+.cost .cost-grid .master-grid { flex:1 1 0; height:0 }
+.cost .market > .cost-box .fields { grid-template-columns:1fr 1fr 2fr }
+.cost .pinned { position:sticky; top:0; z-index:6; background:white; border-bottom:1px solid var(--uc-border) }
 .cost-identity { flex:1; min-width:100px; overflow-wrap:anywhere }
 .cost-identity summary { cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.cost .impact { max-height:52vh }
-.cost .impact th { top:44px }
-.cost-panel .cost.editor { overflow:visible }
 .cost.editor [role=alert] { overflow-wrap:anywhere; margin-bottom:8px }

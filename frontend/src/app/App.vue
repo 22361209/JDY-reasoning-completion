@@ -193,7 +193,7 @@
             :is="entry.id === 'customer-material-price' ? CustomerMaterialPricePage : SupplierMaterialPricePage"
             v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partnerManage(entry.id)])"
-            :revision="importRevisions[entry.id]" :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
+            :active="activeEntryId === entry.id" :revision="importRevisions[entry.id]" :manage="partnerManage(entry.id)" :account="session.accountSetId.value"
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
@@ -216,7 +216,7 @@
           :key="steelCostingKey"/>
         <ProductFitmentPage
           v-if="fitmentTab && fitmentAllowed"
-          v-show="activeEntryId === 'product-fitment'"
+          v-show="activeEntryId === 'product-fitment'" :active="activeEntryId === 'product-fitment'"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.hasPermission(fitmentPermissions.manage)])"
           :account="session.accountSetId.value"
           :manage="session.hasPermission(fitmentPermissions.manage)"
@@ -987,6 +987,7 @@ import DeliveryNoticeForm from "../modules/sales/delivery-notice/DeliveryNoticeF
 import SalesOutForm from "../modules/sales/sales-out/SalesOutForm.vue";
 import SalesReturnForm from "../modules/sales/sales-return/SalesReturnForm.vue";
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
+import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
 import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { overrideFields, overrideAccess, overrideValue, maySetOverrides, serializeCreateOverrides } from "../modules/master-data/product/overrides";
@@ -3450,6 +3451,25 @@ function openMasterRecord(
     return;
   }
   masterRecords[tabId] = nextRecord;
+  if (options.mode === "create" && definition.type === "product") {
+    void preferPieceUnit(masterRecords[tabId]);
+  }
+}
+
+// Leave the configured default alone if this account has no approved 件, or the user has started editing it.
+const touchedUnits = new WeakSet<MasterRecordState>();
+async function preferPieceUnit(record: MasterRecordState) {
+  const account = session.accountSetId.value;
+  const identity = session.masterDataSessionKey.value;
+  const result = await fetchMasterCandidates("unit-master-list", {
+    keyword:"", page:1, pageSize:2, columnFilters:{code:{operator:"等于",value:"件"}}
+  });
+  if (account !== session.accountSetId.value || identity !== session.masterDataSessionKey.value ||
+      masterRecords[record.id] !== record || record.originalCode || record.saving || touchedUnits.has(record) ||
+      record.form.unit !== record.originalForm.unit) return;
+  if (result.ok && result.data?.rows.some(row => row.code === "件")) {
+    record.originalForm.unit = record.form.unit = "件";
+  }
 }
 
 function masterRecordTabId(listKey: string, code: string) {
@@ -3506,6 +3526,7 @@ function updateActiveMasterField(name: string, value: string, categoryId?: strin
     record.error = "已审核物料可维护参考价格、默认仓库和供应商、库存预警及附件。管理员还可调整超收和超产比例。";
     return;
   }
+  if (name === "unit") touchedUnits.add(record);
   record.form[name] = value;
   if (record.type === "product" && name === "category") record.form.categoryId = categoryId ?? "";
   if (!record.editing && record.type === "productName" && name === "name") {

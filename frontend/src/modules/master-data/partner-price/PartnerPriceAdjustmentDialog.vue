@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import MasterDialog from "../MasterDialog.vue";
+import TableCore from "../../../components/table/TableCore.vue";
+import { masterColumns } from "../masterGrid";
 import { formatAmount, formatQty } from "../../shell/formatters";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { priceReason, reasonPasteError, currencies, partnerMaterialPriceApi, type Preview, type Side } from "../../../services/partnerMaterialPriceApi";
-const props = defineProps<{ ids: string[]; side: Side; account: string }>();
+const props = defineProps<{ active?: boolean; ids: string[]; side: Side; account: string }>();
 const emit = defineEmits<{ close: []; saved: [batch: string]; dirty: [value: boolean] }>();
 const form = reactive({ currencyCode: "CNY", expectedTaxIncluded: false, mode: "PERCENT", delta: "", reason: "", confirmZeroPrice: false });
 const signature = computed(() => JSON.stringify([form.currencyCode,form.expectedTaxIncluded,form.mode,form.delta,form.reason]));
@@ -61,10 +64,23 @@ async function run() {
     }
   } finally { saving.value = false; }
 }
+const columns = masterColumns(
+  ["owner",props.side === "customer" ? "客户 / 客户料号" : "供应商 / 供应商料号",190],
+  ["basis","币种 / 税口径 / 税率",176], ["result","状态及原因",164],
+  ["price","原价 → 新价",144,"right"], ["change","差额",106,"right"], ["ratio","涨跌幅",128,"right"]
+);
+const rows = computed(() => preview.value?.details.map(d => ({
+  mappingId:d.mappingId, owner:d.partner + " / " + d.code,
+  basis:[d.currencyCode, d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税", d.taxRate === null ? "—" : formatQty(d.taxRate)+"%"].join(" / "),
+  result:d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价",
+  price:(formatAmount(d.oldPrice) || "—") + " → " + (formatAmount(d.newPrice) || "—"),
+  change:d.unchanged ? "未变更" : formatAmount(d.difference ?? "—"),
+  ratio:d.percent === null ? (d.oldZero ? "原价为零，不可比" : "—") : d.percent+"%"
+})) ?? []);
 </script>
 <template>
-  <div class="shade" role="dialog" aria-modal="true" aria-label="批量调价"><form @submit.prevent style="width:min(780px,100%)">
-    <strong>批量调价 · 已选 {{ ids.length }} 条</strong>
+  <MasterDialog :active="active" :title="'批量调价 · 已选 '+ids.length+' 条'" :busy="saving" @close="close">
+  <form class="price-form" @submit.prevent>
     <fieldset :disabled="saving">
       <select v-model="form.currencyCode"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
       <select v-model="form.expectedTaxIncluded"><option :value="false">未税</option><option :value="true">含税</option></select>
@@ -75,15 +91,13 @@ async function run() {
     </fieldset>
     <template v-if="preview">
       <strong>预览 · 变更 {{ preview.changedCount }} 条 · 未变更 {{ preview.unchangedCount }} 条 · 阻断 {{ preview.blockedCount }} 条</strong>
-      <div class="grid"><table><thead><tr><th>{{ side === "customer" ? "客户 / 客户料号" : "供应商 / 供应商料号" }}</th><th>币种 / 税口径 / 税率</th><th>状态及原因</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
-        <tbody><tr v-for="d in preview.details" :key="d.mappingId"><td>{{ d.partner }} / {{ d.code }}</td>
-          <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : formatQty(d.taxRate)+"%" }}</td>
-          <td>{{ d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价" }}</td>
-          <td>{{ (formatAmount(d.oldPrice) || "—") }} → {{ (formatAmount(d.newPrice) || "—") }}</td><td>{{ d.unchanged ? "未变更" : formatAmount(d.difference ?? "—") }}</td>
-          <td>{{ d.percent === null ? (d.oldZero ? "原价为零，不可比" : "—") : d.percent+"%" }}</td></tr></tbody></table></div>
+      <TableCore class="master-grid" test-id="adjustment-preview" fill-last :columns="columns" :rows="rows"
+        :row-key="row => row.mappingId" :cell-title="(row,col) => row[col.key]" style="flex:none;height:38vh">
+        <template #cell="{row,column}">{{ row[column.key] }}</template>
+      </TableCore>
     </template>
     <p v-if="error" role="alert">{{ error }}</p>
-    <footer><button type="button" :disabled="saving" @click="close">关闭</button>
-      <button class="primary" type="button" :disabled="saving || cannotConfirm" @click="run">{{ preview ? "确认调价" : "生成预览" }}</button></footer>
-  </form></div>
+    <footer><button class="uc-btn" type="button" :disabled="saving" @click="close">关闭</button>
+      <button class="uc-btn" data-kind="primary" type="button" :disabled="saving || cannotConfirm" @click="run">{{ preview ? "确认调价" : "生成预览" }}</button></footer>
+  </form></MasterDialog>
 </template>

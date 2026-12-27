@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import TableCore from "../../../components/table/TableCore.vue"
+import { masterColumns } from "../masterGrid"
+import "../masterGrid.css"
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import {computed,onMounted,reactive,toRefs,ref,watch,onBeforeUnmount} from "vue"
 import {useCost} from "./costApi"
@@ -81,6 +84,7 @@ watch([form,pricing],(_,__,cleanup)=>{
   cleanup(()=>clearTimeout(timer))
 },{flush:"sync",deep:true})
 async function save(){
+  if(!ready.value || busy.value || !dirty.value)return
   const {geometry:edit,manage}=rights.value
   busy.value=true;generation++
   try{
@@ -96,16 +100,20 @@ function addOperation(index: number) {
   if (!canEditPricing.value || p.value.operations.length >= 100) return;
   p.value.operations.splice(index + 1, 0, {name:"", mode:"PIECE", rate:""});
 }
+const offerColumns = masterColumns(["partnerName","供应商",192], ["includedPrice","含税现价",122,"right"],
+  ["excludedPrice","未税现价",122,"right"], ["difference","含税价差",122,"right"], ["rate","超标率",100,"right"], ["status","状态",108])
+const offerRows = computed(() => offers.value.map(o => ({...o, rate:o.percent==null ? "—" : o.percent+"%"})))
+defineExpose({busy})
 </script>
 <template>
-<div class="cost editor">
+<div class="cost editor query-page">
 <div class="cost-bar pinned">
 <details class="cost-identity"><summary>{{code}} · {{name}} · {{spec}}</summary><strong>{{name}}</strong> {{spec}}</details>
 <span class="end">{{dirty?"未保存":version<0?"未建卡":"已保存"}}</span>
 <button :disabled="busy" @click="(!dirty || windowConfirm()) && load()">刷新</button>
-<button v-if="rights.geometry || canEditPricing" class="primary primary-action" :disabled="!ready || busy || !dirty" @click="save">{{rights.manage?'保存核价卡':'保存算重'}}</button></div>
+<button v-if="rights.geometry || canEditPricing" class="uc-btn card-save" data-kind="primary" :disabled="!ready || busy || !dirty" :title="!dirty ? '暂无修改' : undefined" @click="save">{{rights.manage?'保存核价卡':'保存算重'}}</button></div>
 <div v-if="repair || error" role="alert"><span v-if="repair" class="error">算重参数异常，请修复</span><span v-if="error" class="error">{{error}}</span></div>
-<div v-if="ready" :inert="busy">
+<div v-if="ready" class="card-body" :inert="busy">
 <div class="cost-box">
   <div class="cost-bar"><strong>参数算重</strong><small>mm · kg/件</small>
     <select v-model="g.shape" aria-label="形态" :disabled="!rights.geometry"><option v-for="(text,id) in shapes" :key="id" :value="id">{{text}}</option></select>
@@ -139,10 +147,15 @@ function addOperation(index: number) {
     <input v-model.trim="op.rate" aria-label="加工费" :disabled="!canEditPricing">
   </div>
 <small v-if="!p.operations.length">暂无工序</small></div></div>
-<div class="cost-box scroll"><div class="cost-bar"><strong>供应商现价对照</strong><small>人民币 · 已保存核价</small></div>
-<table><thead><tr><th>供应商</th><th>含税现价</th><th>未税现价</th><th>含税价差</th><th>超标率</th><th>状态</th></tr></thead>
-<tbody><tr v-for="o in offers" :key="o.mappingId"><td>{{o.partnerName}}</td><td>{{o.includedPrice??'—'}}</td><td>{{o.excludedPrice??'—'}}</td><td :class="{over:high(o.difference)}">{{o.difference??'—'}}</td><td :class="{over:high(o.difference)}">{{o.percent==null?'—':o.percent+'%'}}</td><td>{{o.status}}</td></tr></tbody></table>
-<small v-if="!offers.length">暂无供应商现价</small></div>
+<div class="cost-grid"><div class="cost-bar"><strong>供应商现价对照</strong><small>人民币 · 已保存核价</small></div>
+<TableCore class="master-grid" test-id="cost-offers" fill-column="partnerName" :columns="offerColumns" :rows="offerRows"
+  :row-key="row=>row.mappingId" :cell-title="(row,col)=>String(row[col.key]??'—')">
+  <template #cell="{row,column}">
+    <span :class="{over:['difference','rate'].includes(column.key) && high(row.difference)}">{{row[column.key]??'—'}}</span>
+  </template>
+  <template #overlay><span v-if="!offers.length" class="query-empty">暂无供应商现价</span></template>
+</TableCore>
+</div>
 </template>
 </div>
 <GradeDialog v-if="adding" @saved="added" @close="adding=false"/>

@@ -9,7 +9,7 @@ defineProps<{
   page: number;
   pages: number;
   leftTree: boolean;
-  pagination?: { total: number; size: number; sizes: number[]; prefix: string };
+  pagination?: { total?: number; count?: number; unit?: string; size: number; sizes: number[]; prefix: string };
 }>();
 defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }>();
 </script>
@@ -30,13 +30,16 @@ defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }
     </div>
     <slot />
     <footer v-if="pagination" class="list-pagination" :data-testid="pagination.prefix + '-pagination'">
-      <span>共 {{ pagination.total }} 条</span>
-      <select :value="pagination.size" :disabled="busy" aria-label="每页条数" :data-testid="pagination.prefix + '-page-size'"
+      <span v-if="pagination.total != null">共 {{ pagination.total }} 条</span>
+      <span v-else>本页 {{ pagination.count }} {{ pagination.unit || '条' }}</span>
+      <span v-if="!pagination.sizes.length">{{ pagination.size }}{{ pagination.unit || '条' }}/页</span>
+      <select v-else :value="pagination.size" :disabled="busy" aria-label="每页条数" :data-testid="pagination.prefix + '-page-size'"
         @change="$emit('pageSize', Number(($event.target as HTMLSelectElement).value))">
         <option v-for="size in pagination.sizes" :key="size" :value="size">{{ size }}条/页</option>
       </select>
       <button type="button" :disabled="busy || page <= 1" :data-testid="pagination.prefix + '-prev-page'" @click="$emit('page',page - 1)">上一页</button>
-      <span>第 {{ page }} / {{ pages }} 页</span>
+      <span v-if="pagination.total != null">第 {{ page }} / {{ pages }} 页</span>
+      <span v-else>第 {{ page }} 页</span>
       <button type="button" :disabled="busy || page >= pages" :data-testid="pagination.prefix + '-next-page'" @click="$emit('page',page + 1)">下一页</button>
       <slot name="page-note" />
     </footer>

@@ -5,53 +5,44 @@
     <template v-if="draft">
       <p v-if="!draft.enabled">物料已停用，仅可查看。</p>
       <p v-else-if="!manage">仅可查看适配资料。</p>
-      <fieldset v-for="kind in kinds" :key="kind" :disabled="!editable || busy">
-        <legend>{{ kind === 'vehicles' ? '适配车型' : 'OE 互换码' }}</legend>
-        <div class="scroll">
-          <table>
-            <thead><tr>
-              <th class="sequence">序号</th><th class="short">主条</th>
-              <template v-if="kind === 'vehicles'"><th>中文车型</th><th>英文车型</th></template>
-              <th v-else>OE 号</th>
-              <th>备注</th>
-            </tr></thead>
-            <tbody>
-              <template v-for="(row,index) in draft[kind]" :key="row.id || index">
-                <tr>
-                  <td><EntryRowActions :index="index" :can-add="editable" :can-remove="editable"
-                    @add="add(kind,index)" @remove="remove(kind,index)" /></td>
-                  <td><input type="radio" :name="kind" aria-label="设为主条" :checked="row.primary" @change="setPrimary(kind,row)" /></td>
-                  <template v-if="kind === 'vehicles'">
-                    <td><input v-model="row.nameZh" aria-label="中文车型" maxlength="160" @input="search(row,'nameZh')" /></td>
-                    <td><input v-model="row.nameEn" aria-label="英文车型" maxlength="160" @input="search(row,'nameEn')" /></td>
-                  </template>
-                  <td v-else><input v-model="row.oeNo" aria-label="OE 号" maxlength="120" /></td>
-                  <td><input v-model="row.remark" aria-label="备注" maxlength="500" />
-                    <button v-if="kind === 'vehicles' && !row.modelId && row.nameZh && row.nameEn"
-                      @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</button>
-                  </td>
-                </tr>
-                <tr v-if="active === row && options.length">
-                  <td colspan="5"><button v-for="m in options" :key="m.id" @click="choose(row,m)">{{ m.nameZh }} · {{ m.nameEn }}</button></td>
-                </tr>
-              </template>
-              <tr v-if="!draft[kind].length"><td :colspan="kind === 'vehicles' ? 5 : 4">
-                <button v-if="editable" type="button" @click="add(kind,-1)">新增一行</button>
-                <span v-else>暂无记录</span>
-              </td></tr>
-            </tbody>
-          </table>
+      <section v-for="kind in kinds" :key="kind">
+        <header>{{ kind === 'vehicles' ? '适配车型' : 'OE 互换码' }}
+          <button v-if="editable && !draft[kind].length" type="button" class="uc-link" :disabled="busy" @click="add(kind,-1)">新增一行</button>
+        </header>
+        <TableCore :ref="element => registerGrid(kind,element)" fill-last class="master-grid" :test-id="'edit-'+kind" :columns="columns[kind]" :rows="draft[kind]"
+          :row-key="(row,index)=>row.id || index" :filter-value="(row,col)=>col.key==='primary' ? (row.primary?'是':'否') : row[col.key]">
+          <template #cell="{row,column,rowIndex:index}">
+            <EntryRowActions v-if="column.key==='sequence'" :index="index" :can-add="editable && !busy" :can-remove="editable && !busy"
+              @add="add(kind,index)" @remove="remove(kind,index)" />
+            <input v-else-if="column.key==='primary'" type="radio" :name="kind" aria-label="设为主条" :disabled="!editable || busy"
+              :checked="row.primary" @change="setPrimary(kind,row)" />
+            <input v-else-if="column.key==='nameZh'" v-model="row.nameZh" aria-label="中文车型" maxlength="160" :disabled="!editable || busy" @input="search(row,'nameZh')" />
+            <input v-else-if="column.key==='nameEn'" v-model="row.nameEn" aria-label="英文车型" maxlength="160" :disabled="!editable || busy" @input="search(row,'nameEn')" />
+            <input v-else-if="column.key==='oeNo'" v-model="row.oeNo" aria-label="OE 号" maxlength="120" :disabled="!editable || busy" />
+            <div v-else class="grid-actions">
+              <input v-model="row.remark" aria-label="备注" maxlength="500" :disabled="!editable || busy" />
+              <button v-if="editable && kind === 'vehicles' && !row.modelId && row.nameZh && row.nameEn" :disabled="busy"
+                @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</button>
+            </div>
+          </template>
+          <template #overlay><span v-if="!draft[kind].length" class="query-empty">暂无记录</span></template>
+        </TableCore>
+        <div class="suggestions" v-if="kind==='vehicles' && active && options.length">
+          第 {{ draft.vehicles.indexOf(active)+1 }} 行候选
+          <button class="uc-link" v-for="m in options" :key="m.id" :disabled="busy" @click="active && choose(active,m)">{{ m.nameZh }} · {{ m.nameEn }}</button>
         </div>
-      </fieldset>
-      <div v-if="editable">
-        <button class="primary-action" :disabled="busy" @click="save()">保存适配</button>
-        <button :disabled="busy" @click="reset">撤销修改</button>
-      </div>
+      </section>
+      <footer v-if="editable">
+        <button class="uc-btn" :disabled="busy" @click="reset">撤销修改</button>
+        <button class="uc-btn" data-kind="primary" :disabled="busy" @click="editable && !busy && save()">保存适配</button>
+      </footer>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
+import TableCore from "../../../components/table/TableCore.vue";
+import { masterColumns } from "../masterGrid";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { fitmentApi, type Fitment, type FitmentRow, type Model } from "../../../services/productFitmentApi";
@@ -60,6 +51,11 @@ const props = defineProps<{ account: string; product: string; manage: boolean }>
 const emit = defineEmits<{ saved: [version: number]; dirty: [value: boolean] }>();
 const controller = new AbortController();
 const api = fitmentApi(props.account, props.product, controller.signal);
+const grids = new Map<Kind, InstanceType<typeof TableCore>>();
+function registerGrid(kind: Kind, element: unknown) {
+  if (element) grids.set(kind, element as InstanceType<typeof TableCore>);
+  else grids.delete(kind);
+}
 const kinds = ["vehicles", "oes"] as const;
 type Kind = typeof kinds[number];
 let baseline: Fitment;
@@ -67,6 +63,11 @@ const draft = ref<Fitment>();
 watch(draft, value => emit("dirty", JSON.stringify(value) !== JSON.stringify(baseline)), { deep: true });
 const editable = computed(() => draft.value?.enabled && props.manage);
 const busy = ref(false);
+defineExpose({busy});
+const columns = {
+  vehicles: masterColumns(["sequence","序号",66],["primary","主条",80,"center"],["nameZh","中文车型",188],["nameEn","英文车型",188],["remark","备注",202]),
+  oes: masterColumns(["sequence","序号",66],["primary","主条",80,"center"],["oeNo","OE 号",220],["remark","备注",204])
+};
 const error = ref("");
 const active = ref<FitmentRow>();
 let activeSide: "nameZh" | "nameEn" = "nameZh";
@@ -96,6 +97,7 @@ api.load().then(data => {
 function add(kind: Kind, index: number) {
   cancel();
   const rows = draft.value![kind];
+  grids.get(kind)?.clearFilters();
   rows.splice(index + 1, 0, { primary: !rows.length, sortNo: index + 1 });
   rows.forEach((row, i) => { row.sortNo = i; });
 }
@@ -178,19 +180,9 @@ async function save(confirmation?: string): Promise<void> {
 </script>
 
 <style scoped>
-.fitment { padding: 18px; color: #243952; }
-fieldset { min-width: 0; margin: 0 0 20px; padding: 12px; border: 1px solid #dae3ee; border-radius: 6px; }
-legend { font-weight: 600; padding: 0 6px; }
-.scroll { overflow-x: auto; margin-bottom: 10px; }
-table { width: 100%; min-width: 740px; table-layout: fixed; border-collapse: collapse; }
-td, th { padding: 7px; border-bottom: 1px solid #e2eaf3; text-align: left; }
-th { background: #f3f7fc; }
-.short { width: 52px; }
-.sequence { width: 58px; }
-input:not([type=radio]) { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid #cddaea; padding: 5px; }
-button { margin-right: 6px; padding: 6px 10px; }
-[role=alert] { color: #b73726; }
-th.short:nth-child(2) { width:72px; }
-td:has(input[type=radio]) { text-align:center; padding:0; }
-td input[type=radio] { width:16px; height:16px; margin:0; vertical-align:middle; }
+.fitment header { display:flex; gap:10px; align-items:center; min-height:34px; font-weight:600 }
+.fitment .master-grid { height:clamp(140px,26vh,290px) }
+.fitment input:not([type=radio]) { width:100%; height:28px; box-sizing:border-box; border:0; font:inherit; background:none; color:inherit; opacity:1 }
+.fitment input[type=radio] { width:16px; height:16px; margin:0; vertical-align:middle }
+.suggestions { padding:6px; max-height:100px; overflow:auto }
 </style>

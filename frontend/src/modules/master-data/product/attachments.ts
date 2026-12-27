@@ -51,7 +51,7 @@ export function validateProductAttachment(value: unknown, group: ProductAttachme
   const file = value as Record<string, unknown>;
   if (typeof file.name !== "string" || typeof file.type !== "string" || typeof file.data !== "string"
     || typeof file.size !== "number" || !Number.isInteger(file.size) || file.size <= 0 || file.size > PRODUCT_ATTACHMENT_MAX_BYTES) {
-    throw new Error("附件不能为空，且每个文件不得超过10MiB。");
+    throw new Error("附件不能为空，且每个文件不得超过 10 MB。");
   }
   validateNameAndType(file.name, file.type, group);
   const prefix = `data:${file.type};base64,`;
@@ -81,7 +81,7 @@ export function validateProductAttachmentGroup(values: unknown, group: ProductAt
 
 export function validateProductAttachmentTotal(drawing: ProductAttachmentFile[], images: ProductAttachmentFile[]) {
   if ([...drawing, ...images].reduce((total, file) => total + file.size, 0) > PRODUCT_ATTACHMENTS_TOTAL_BYTES) {
-    throw new Error("图纸和图片合计不得超过11MiB。");
+    throw new Error("图纸和图片合计不得超过 11 MB。");
   }
 }
 
@@ -91,10 +91,10 @@ export async function readProductAttachmentFiles(files: File[], group: ProductAt
   }
   for (const file of files) {
     validateNameAndType(file.name, file.type, group);
-    if (!file.size || file.size > PRODUCT_ATTACHMENT_MAX_BYTES) throw new Error("附件不能为空，且每个文件不得超过10MiB。");
+    if (!file.size || file.size > PRODUCT_ATTACHMENT_MAX_BYTES) throw new Error("附件不能为空，且每个文件不得超过 10 MB。");
   }
   if (files.reduce((total, file) => total + file.size, 0) > PRODUCT_ATTACHMENTS_TOTAL_BYTES) {
-    throw new Error("图纸和图片合计不得超过11MiB。");
+    throw new Error("图纸和图片合计不得超过 11 MB。");
   }
   const results = await Promise.allSettled(files.map(file => new Promise<ProductAttachmentFile>((resolve, reject) => {
     const reader = new FileReader();

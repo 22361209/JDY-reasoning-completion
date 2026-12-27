@@ -45,7 +45,6 @@ textarea:focus-visible {
 
 .action-bar button,
 .master-record-toolbar button,
-.master-record-foot button,
 .primary-action,
 .danger-action {
   height: var(--erp-control-height-regular);
@@ -1778,8 +1777,7 @@ textarea:focus-visible {
 
 .global-actions button:disabled,
 .action-bar button:disabled,
-.master-record-toolbar button:disabled,
-.master-record-foot button:disabled {
+.master-record-toolbar button:disabled {
   border-color: var(--erp-color-border);
   background: var(--erp-color-disabled);
   color: var(--erp-color-text-disabled);
@@ -1878,18 +1876,6 @@ textarea:focus-visible {
 .master-record-fields textarea:disabled {
   background: #f3f6fa;
   color: #64748b;
-}
-
-.master-record-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 6;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 8px 12px 10px;
-  border-top: 1px solid #d8e1ec;
-  background: #fbfdff;
 }
 
 .master-record-page--product .master-record-body {

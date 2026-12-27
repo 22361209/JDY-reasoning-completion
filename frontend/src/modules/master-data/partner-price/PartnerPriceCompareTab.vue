@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { formatAmount, formatQty } from "../../shell/formatters";
-import { ref, watch, onBeforeUnmount } from "vue";
+import StandardListPage from "../../../components/StandardListPage.vue";
+import TableCore from "../../../components/table/TableCore.vue";
+import { masterColumns } from "../masterGrid";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { currencies, partnerMaterialPriceApi, type Choice, type CompareRow, type Side } from "../../../services/partnerMaterialPriceApi";
 const props = defineProps<{ side: Side; account: string }>();
 const items = ref<Choice[]>([]), rows = ref<CompareRow[]>([]);
@@ -13,6 +16,7 @@ async function load(search = false, n = 1) {
   const revision = ++serial, api = partnerMaterialPriceApi(props.side, props.account, controller.signal);
   error.value = "";
   rows.value = [];
+  page.value = n;
   loading.value = true;
   try {
     if (search) {
@@ -31,24 +35,35 @@ async function load(search = false, n = 1) {
 watch([currency,basis,sort,product], () => { if (product.value) void load(); });
 onBeforeUnmount(() => { serial++; controller?.abort(); });
 void load(true);
+const owner = props.side === "customer" ? "客户" : "供应商";
+const columns = computed(() => masterColumns(
+  ["partnerName",owner,190], ["partnerProductCode",owner+"料号",150], ["unit","单位",78],
+  ["original","原始单价",136,"right"], ["rate","税率",86,"right"],
+  ["price",(basis.value === "INCLUDED" ? "统一含税单价" : "统一未税单价")+"（"+currency.value+"）",184,"right"]
+));
+const display = computed(() => rows.value.map(r => ({
+  ...r, original: r.priceMissing ? "—" : formatAmount(r.unitPrice) + (r.taxIncluded ? " 含税" : " 未税"),
+  rate: r.priceMissing ? "—" : formatQty(r.taxRate) + "%",
+  price: r.priceMissing ? "缺价" : formatAmount(r.normalizedComparePrice)
+})));
 </script>
 <template>
-  <header>
+  <StandardListPage class="query-page" title="按物料比价" :detail="false" :switchable="false"
+    :busy="loading" :page="page" :pages="page + Number(rows.length === 50)" :left-tree="false"
+    :pagination="{prefix:side+'-compare',count:rows.length,size:50,sizes:[]}" @page="load(false,$event)">
+  <template #filters><header class="query-tools">
     <input v-model="q" placeholder="搜索物料后回车" @keyup.enter="load(true)">
     <select v-model="product"><option disabled value="">选择物料</option><option v-for="p in items" :key="p.id" :value="p.id">{{ p.code }} · {{ p.name }}</option></select>
     <select v-model="currency"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
     <select v-model="basis"><option value="EXCLUDED">未税</option><option value="INCLUDED">含税</option></select>
     <select v-model="sort"><option value="ASC">升序</option><option value="DESC">降序</option></select>
-  </header>
-  <p v-if="loading" role="status">加载中…</p>
-  <p v-else-if="error" role="alert">{{ error }}</p>
-  <p v-else-if="!product">请选择物料进行比价</p>
-  <div v-else-if="product" class="grid"><table>
-    <thead><tr><th>{{ side === "customer" ? "客户" : "供应商" }}</th><th>{{ side === "customer" ? "客户料号" : "供应商料号" }}</th><th>单位</th><th>原始单价</th><th>税率</th><th>{{ basis === "INCLUDED" ? "统一含税单价" : "统一未税单价" }}（{{ currency }}）</th></tr></thead>
-    <tbody><tr v-if="!rows.length"><td colspan="6">暂无比价对照</td></tr><tr v-for="r in rows" :key="r.mappingId"><td>{{ r.partnerName }}</td><td>{{ r.partnerProductCode }}</td><td>{{ r.unit }}</td>
-      <td>{{ r.priceMissing ? "—" : formatAmount(r.unitPrice) + (r.taxIncluded ? " 含税" : " 未税") }}</td>
-      <td>{{ r.priceMissing ? "—" : formatQty(r.taxRate) + "%" }}</td><td>{{ r.priceMissing ? "缺价" : formatAmount(r.normalizedComparePrice) }}</td></tr></tbody>
-  </table>
-  <footer><button :disabled="page===1" @click="load(false,page-1)">上一页</button>第 {{ page }} 页
-    <button :disabled="rows.length<50" @click="load(false,page+1)">下一页</button></footer></div>
+  </header></template>
+  <TableCore fill-last class="master-grid" :test-id="side+'-compare'" :columns="columns" :rows="display"
+    :row-key="r => r.mappingId" filter-scope="本页">
+    <template #cell="{row,column}">{{ row[column.key] }}</template>
+    <template #overlay><span v-if="!rows.length" class="query-empty" role="status">
+      {{ loading ? "加载中…" : error || (!product ? "请选择物料进行比价" : "暂无比价对照") }}
+    </span></template>
+  </TableCore>
+  </StandardListPage>
 </template>

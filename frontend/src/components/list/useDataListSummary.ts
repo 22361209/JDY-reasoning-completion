@@ -82,7 +82,7 @@ export function cellValue(row: Record<string, unknown>, column: ListColumn) {
   const value = row[column.field];
   if (typeof value === "string" && /At$/.test(column.field)) {
     // Display the wall time supplied by the account without browser timezone conversion.
-    return value.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?$/, "$1 $2");
+    return value.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)?(?:\[[A-Za-z_]+\/[A-Za-z_]+\])?$/, "$1 $2");
   }
   return value ?? "";
 }

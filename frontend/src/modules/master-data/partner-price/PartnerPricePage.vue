@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import StandardListPage from "../../../components/StandardListPage.vue";
+import MasterDialog from "../MasterDialog.vue";
+import "../masterGrid.css";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
@@ -10,7 +13,7 @@ import PartnerPriceCompareTab from "./PartnerPriceCompareTab.vue";
 import PartnerPriceAdjustmentDialog from "./PartnerPriceAdjustmentDialog.vue";
 import PartnerPriceAuditDrawer from "./PartnerPriceAuditDrawer.vue";
 
-const props = defineProps<{ side: Side; account: string; manage: boolean; revision?: number }>();
+const props = defineProps<{ active?: boolean; side: Side; account: string; manage: boolean; revision?: number }>();
 const emit = defineEmits<{ import: []; dirty: [value: boolean] }>();
 const owner = props.side === "customer" ? "客户" : "供应商";
 const rows = ref<Mapping[]>([]), partners = ref<Choice[]>([]), products = ref<Choice[]>([]), history = ref<Audit[]>([]);
@@ -215,7 +218,7 @@ function save(another = false) {
   if (!props.manage || saving.value || choosing.value) return;
   if (mode.value === "new") {
     void write(async () => {
-      if (!partner.value || !product.value) throw new Error("请选择往来方和物料");
+      if (!partner.value || !product.value) throw new Error("请选择"+owner+"和物料");
       if (!code.value.trim() || code.value.length > 120) throw new Error("请填写不超过 120 个字符的"+owner+"料号");
       const prices = Object.fromEntries(initial.value.map(line => [line.currency,
         priceBody(line.key, line, null, JSON.stringify([partner.value, product.value, code.value, line.currency]))]));
@@ -259,8 +262,8 @@ void load(1);
 </script>
 
 <template>
-  <section class="partner-page">
-    <nav :inert="adjusting || !!mode || saving">
+  <section class="partner-page master-workspace">
+    <nav class="master-tabs" :inert="adjusting || !!mode || saving">
       <button :aria-pressed="!compare" @click="compare=false">按{{ owner }}维护</button>
       <button :aria-pressed="compare" @click="compare=true">按物料比价</button>
     </nav>
@@ -268,25 +271,27 @@ void load(1);
     <div v-else class="maintenance" :inert="adjusting || !!mode || saving">
     <aside>
       <input v-model="search" :placeholder="'搜索'+owner" @input="findOwners">
-      <button :aria-pressed="!filter" @click="choose('')">全部往来方</button>
+      <button :aria-pressed="!filter" @click="choose('')">全部{{ owner }}</button>
       <p v-if="sidebarLoading" role="status">加载中…</p>
       <p v-else-if="sidebarError" role="alert">{{ sidebarError }}</p>
-      <p v-else-if="!owners.length">暂无往来方</p>
-      <button v-for="o in owners" :key="o.id" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
+      <p v-else-if="!owners.length">暂无{{ owner }}</p>
+      <button v-for="o in owners" :key="o.id" :title="o.code+' · '+o.name" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
     </aside>
-    <div style="min-width:0">
-    <header :aria-label="owner + '物料与价格'">
-      <small v-if="!manage">只读，仅可查询和查看审计</small>
+    <StandardListPage class="query-page" :title="owner+'物料与价格对照'" :detail="false" :switchable="false"
+      :busy="loading || saving" :page="page" :pages="page + Number(rows.length === 50)" :left-tree="false"
+      :pagination="{prefix:side+'-price', count:rows.length, size:50, sizes:[]}" @page="load($event)">
+    <template #filters>
+    <header class="query-tools" :aria-label="owner + '物料与价格'">
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
       <input v-model="query" :disabled="saving" :placeholder="owner + '、物料、' + owner + '料号'" @keyup.enter="load(1)">
-      <button :class="{primary: !manage}" :disabled="saving" @click="load(1)">查询</button>
+      <button class="uc-btn" :disabled="saving || loading" @click="load(1)">查询</button>
       <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
-      <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
-      <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
-      <button v-if="batch" @click="audit()">调价成功 · 查看批次审计</button>
-    </header>
+      <button class="uc-btn" v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
+      <button class="uc-btn" v-if="manage && selected.length" :disabled="saving || loading" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
+      <button class="uc-link" v-if="batch" @click="audit()">批次审计</button>
+    </header></template>
     <FeedbackToast v-if="!mode" :message="error" />
     <PartnerPriceGrid :supplier="side==='supplier'" v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
       <template v-if="manage">
@@ -303,14 +308,12 @@ void load(1);
       </template>
       <button v-else :disabled="saving" @click="audit(row)">审计</button>
     </PartnerPriceGrid>
-    <footer><button :disabled="saving || page === 1" @click="load(page - 1)">上一页</button> 第 {{ page }} 页
-      <button :disabled="saving || rows.length < 50" @click="load(page + 1)">下一页</button></footer>
-    </div></div>
-    <PartnerPriceAdjustmentDialog v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
+    </StandardListPage></div>
+    <PartnerPriceAdjustmentDialog :active="active" v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
       @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
-    <div v-if="mode" class="shade" role="dialog" aria-modal="true">
-      <form novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
-        <strong>{{ mode === "new" ? "新建对照" : (mode === "audit" ? "价格审计 · " : mode === "edit" ? "编辑 · " : "调价 · ") + (mode === "audit" && wholeBatch ? "整批" : current?.partner_product_code ?? "批次") }}</strong>
+    <MasterDialog v-if="mode" :active="active" :busy="saving || choosing || auditLoading" @close="close"
+      :title="mode === 'new' ? '新建对照' : (mode === 'audit' ? '价格审计 · ' : mode === 'edit' ? '编辑 · ' : '调价 · ') + (mode === 'audit' && wholeBatch ? '整批' : current?.partner_product_code ?? '批次')">
+      <form :class="mode==='audit' ? 'price-form' : 'price-edit'" novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">
         <template v-if="mode === 'new'">
           <input :placeholder="'搜索' + owner + '后按回车'" @keydown.enter.prevent="options(false, ($event.target as HTMLInputElement).value)">
@@ -350,52 +353,23 @@ void load(1);
         <PartnerPriceAuditDrawer v-else :history="history" :batch="current ? '' : batch" :loading="auditLoading" :more="more" :error="error" @query="queryAudit" />
         <p v-if="error" role="alert">{{ error }}</p>
         <footer>
-          <button type="button" :disabled="saving" @click="close">关闭</button>
-          <button v-if="mode !== 'audit'" class="primary" :disabled="saving || choosing || !manage">保存</button>
-          <button v-if="mode === 'new'" value="another" :disabled="saving || choosing || !manage">保存并继续加码</button>
+          <button class="uc-btn" type="button" :disabled="saving || choosing || auditLoading" @click="close">关闭</button>
+          <button v-if="mode !== 'audit'" class="uc-btn" data-kind="primary" :disabled="saving || choosing || !manage">保存</button>
+          <button v-if="mode === 'new'" class="uc-btn" value="another" :disabled="saving || choosing || !manage">保存并继续新增</button>
         </footer>
       </form>
-    </div>
+    </MasterDialog>
   </section>
 </template>
 
-<style>
-.partner-page {
-.maintenance { display:grid; grid-template-columns:260px minmax(0,1fr); gap:16px }
-aside { display:flex; flex-direction:column; gap:6px; padding:12px; background:#f3f7fc; overflow:auto; max-height:70vh; box-sizing:border-box }
-aside button { text-align:left; overflow-wrap:anywhere }
-nav { display:flex; gap:8px; margin-bottom:12px }
-header { flex-wrap:wrap }
-input,select { box-sizing:border-box }
-
-& { position:relative; padding:18px; background:white; min-width:0; height:100%; overflow:auto; font-size:14px; color:#23364b }
-header,footer { display:flex; align-items:center; gap:10px; padding:12px 0 }
-@media(max-width:1150px) {
-  .maintenance header { gap:6px; }
-  .maintenance header input { flex:1 1 135px; min-width:90px; }
-  .maintenance header button { white-space:nowrap; padding-inline:8px; }
-}
-button,input,select { font:inherit; padding:6px 10px; background:white; color:inherit; border:1px solid #d1dbe6; border-radius:4px; max-width:100% }
-button { cursor:pointer; color:#1569b4 }
-.primary { background:#166cbe; color:white; border-color:#166cbe }
-nav button { border: 0; border-radius: 0; background: transparent; }
-nav button[aria-pressed=true] { box-shadow: inset 0 -2px var(--uc-primary); color: #084f9e; }
-aside button[aria-pressed=true] { color: #084f9e; background: var(--uc-selected); border-color: transparent; }
-button:disabled { background:#eff2f6; color:var(--uc-muted); cursor:default }
-.grid :is(td,th) { font-size:var(--uc-font); height:var(--uc-row); padding:0 7px; border-right:1px solid var(--uc-border); }
-.grid tbody tr:is(:hover,:focus-within,:has(input:checked)) { background:var(--uc-selected); }
-.grid { overflow:auto }
-table { white-space:nowrap; width:100%; border-collapse:collapse; text-align:left }
-td,th,article { padding:12px 8px; border-bottom:1px solid #e3eaf0; overflow-wrap:anywhere }
-th { background:#f2f6fa; white-space:nowrap }
-td button { margin:2px; padding:5px 7px }
-.shade { position:fixed; inset:0; display:flex; justify-content:flex-end; background:#10243a33; z-index:1000 }
-fieldset { min-width:0; display:flex; gap:10px; flex-wrap:wrap; border:1px solid #d1dbe6; border-radius:6px }
-fieldset:not(.body) input:not([type=checkbox]) { width:130px }
-fieldset.body { border:0; padding:0; margin:0; flex-direction:column; flex-wrap:nowrap; min-width:0 }
-textarea { font:inherit; min-height:72px; padding:8px; border:1px solid #d1dbe6; border-radius:4px }
-form { box-sizing:border-box; width:min(460px,100%); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:24px; background:white; box-shadow:-4px 0 20px #10243a15 }
-[role=alert] { color:#ae2d23 }
-}
-@media(max-width:1150px) { .partner-page .maintenance { grid-template-columns:174px minmax(0,1fr); gap:8px; } }
+<style scoped>
+.maintenance { display:grid; grid-template-columns:clamp(148px,14vw,176px) minmax(0,1fr); flex:1; min-height:0 }
+aside { display:flex; flex-direction:column; padding:8px 6px; overflow:auto; border-right:1px solid var(--uc-border); background:var(--uc-sidebar) }
+aside input { border:1px solid var(--uc-border); padding:5px 8px; border-radius:14px; margin-bottom:6px; min-width:0; font:inherit }
+aside button { text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; font:inherit; background:none; color:inherit; border:0; padding:7px }
+aside button[aria-pressed=true] { color:#084f9e; background:var(--uc-selected); font-weight:600 }
+.maintenance .query-tools { flex-wrap:nowrap }
+.maintenance .query-tools input { flex:1; max-width:320px }
+.maintenance .query-tools select { width:92px }
+.maintenance .query-tools button { padding-inline:7px }
 </style>

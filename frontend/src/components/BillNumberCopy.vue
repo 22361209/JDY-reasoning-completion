@@ -1,6 +1,6 @@
 <template>
-  <AppButton class="bill-number-copy" :class="{'copy-inline': compact}" :title="hint || '复制'+(label || '单号')" :aria-label="'复制'+(label || '单号')" v-if="billNo.trim()" size="compact" type="button" aria-live="polite" @click.stop.prevent="copy">{{ compact ? "⧉" : hint || "复制单号" }}</AppButton>
-  <Teleport to="body" v-if="compact && hint"><span class="copy-feedback" role="status">{{ hint }}</span></Teleport>
+  <AppButton class="bill-number-copy" :class="{'copy-inline': compact, 'grid-link': !!$slots.default}" :title="hint || '复制'+(label || '单号')" :aria-label="'复制'+(label || '单号')" v-if="billNo.trim()" size="compact" type="button" aria-live="polite" @click.stop.prevent="copy"><slot>{{ compact ? "⧉" : hint || "复制单号" }}</slot></AppButton>
+  <Teleport to="body" v-if="(compact || $slots.default) && hint"><span class="copy-feedback" role="status">{{ hint }}</span></Teleport>
 </template>
 
 <script setup lang="ts">

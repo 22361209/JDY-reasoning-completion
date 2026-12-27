@@ -215,7 +215,7 @@
           row-class="vxe-body--row"
           :columns="listCoreColumns"
           :rows="displayedRows" :row-attrs="reviewAttrs"
-          :min-width="listTableMinWidth"
+          :min-width="listTableMinWidth" :fill-last="listKey === 'employee-master-list'"
           :row-key="rowKey"
           :cell-title="listCellTitle"
           @column-drag-start="startListColumnMouseDrag"

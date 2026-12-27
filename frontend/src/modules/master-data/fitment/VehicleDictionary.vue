@@ -1,18 +1,22 @@
 <template>
-  <div class="controls">
+  <StandardListPage class="query-page" title="车型字典" :switchable="false" :detail="false" :left-tree="false"
+    :busy="busy" :page="page" :pages="Math.max(1, Math.ceil(filtered.length / size))"
+    :pagination="{total:filtered.length,size,sizes:[20,50,100],prefix:'vehicle'}" @page="page=$event" @page-size="size=$event">
+  <template #filters>
+  <div class="query-tools">
     <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
-    <AppButton v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
-    <AppButton :disabled="busy" @click="reload">刷新</AppButton>
+    <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
+    <AppButton size="compact" :disabled="busy" @click="reload">刷新</AppButton>
   </div>
-  <form v-if="draft && manage" class="controls" @submit.prevent="save">
+  <form v-if="draft && manage" class="query-tools" @submit.prevent="save">
     <input :disabled="busy" v-model.trim="draft.nameZh" required maxlength="160" placeholder="中文车型" />
     <input :disabled="busy" v-model.trim="draft.nameEn" required maxlength="160" placeholder="英文车型" />
     <input :disabled="busy" v-model="draft.aliases" placeholder="别名，逗号分隔" />
-    <AppButton :disabled="busy" variant="primary" type="submit">保存车型</AppButton>
-    <AppButton type="button" :disabled="busy" @click="cancel">取消</AppButton>
+    <AppButton size="compact" :disabled="busy" variant="primary" type="submit">保存车型</AppButton>
+    <AppButton size="compact" type="button" :disabled="busy" @click="cancel">取消</AppButton>
   </form>
   <section v-if="source && manage">
-    <div class="controls">
+    <div class="query-tools">
       将 {{ source.nameZh }} / {{ source.nameEn }} 合并到
       <select v-model="target" :disabled="busy" @change="plan = undefined">
         <option :value="undefined">选择目标车型</option>
@@ -20,9 +24,9 @@
           {{ model.nameZh }} / {{ model.nameEn }}
         </option>
       </select>
-      <AppButton :disabled="busy || !target" @click="merge(false)">合并预览</AppButton>
-      <AppButton v-if="plan" :disabled="busy" variant="primary" @click="merge(true)">确认合并</AppButton>
-      <AppButton :disabled="busy" @click="cancel">取消</AppButton>
+      <AppButton size="compact" :disabled="busy || !target" @click="merge(false)">合并预览</AppButton>
+      <AppButton size="compact" v-if="plan" :disabled="busy" variant="primary" @click="merge(true)">确认合并</AppButton>
+      <AppButton size="compact" :disabled="busy" @click="cancel">取消</AppButton>
     </div>
     <template v-if="plan">
       <p>影响 {{ plan.affected.length }} 个物料，重复 {{ plan.duplicates }} 条。保留主条标记，合并备注及别名，停用来源车型。</p>
@@ -30,21 +34,25 @@
     </template>
   </section>
   <p v-if="error" role="alert">{{ error }}</p>
-  <TableCore fill-width test-id="vehicle-grid" :columns="columns" :rows="filtered" style="flex:1; min-height:200px">
+  </template>
+  <TableCore class="master-grid" fill-column="aliases" filter-scope="本页" :cell-title="(row,col)=>col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')" test-id="vehicle-grid" :columns="columns" :rows="filtered.slice((page-1)*size,page*size)">
     <template #cell="{row,column}">
       <template v-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
-      <template v-else-if="column.key === 'action'">
-        <AppButton size="compact" :disabled="locked" @click="edit(row)">编辑</AppButton>
-        <AppButton size="compact" :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</AppButton>
-        <AppButton size="compact" v-if="row.enabled" :disabled="locked" @click="source = row">合并</AppButton>
-      </template>
+      <div class="grid-actions" v-else-if="column.key === 'action'">
+        <button :disabled="locked" @click="edit(row)">编辑</button>
+        <button :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</button>
+        <button v-if="row.enabled" :disabled="locked" @click="source = row">合并</button>
+      </div>
       <template v-else-if="column.key === 'aliases'">{{ row.aliases || '—' }}</template>
       <template v-else>{{ row[column.key] }}</template>
     </template>
+    <template #overlay><span v-if="!filtered.length" class="query-empty">{{busy ? '加载中…' : '暂无车型'}}</span></template>
   </TableCore>
+  </StandardListPage>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import StandardListPage from "../../../components/StandardListPage.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import { fitmentApi } from "../../../services/productFitmentApi";
@@ -58,18 +66,21 @@ onBeforeUnmount(() => controller.abort());
 const { request } = fitmentApi(props.account, "", controller.signal);
 const models = ref<Model[]>([]);
 const keyword = ref("");
+const page = ref(1), size = ref(20);
+watch([keyword,size,models], () => { page.value = 1; });
 const source = ref<Model>();
 const target = ref<Model>();
 const draft = ref<Partial<Model>>();
 const plan = ref<Plan>();
 const busy = ref(false);
 const error = ref("");
+defineExpose({busy});
 const locked = computed(() => busy.value || !!draft.value || !!source.value);
 watch([draft,source], () => emit("dirty", !!draft.value || !!source.value));
 const filtered = computed(() => models.value.filter(m =>
   [m.nameZh,m.nameEn,m.aliases].join(" ").toLowerCase().includes(keyword.value.trim().toLowerCase())));
 const fields: [string,string,number][] = [["nameZh","中文车型",200],["nameEn","英文车型",240],["aliases","别名",200],["uses","引用物料数",120],["enabled","状态",90]];
-if (props.manage) fields.push(["action","操作",240]);
+if (props.manage) fields.push(["action","操作",148]);
 const columns = fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 
 function cancel() {

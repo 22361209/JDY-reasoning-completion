@@ -15,6 +15,7 @@
     >
       <template #actions>
         <ActionBar document-mode :actions="recordActions" @action="handleAction" />
+        <span v-if="dirty" class="record-dirty" data-testid="master-record-dirty-hint">未保存</span>
         <button v-if="canCost" type="button" class="uc-link" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
         <span v-if="canCost && dirtyHint && dirty" role="status">请先保存或放弃主档修改。</span>
       </template>
@@ -35,7 +36,7 @@
             三项价格均为参考值，最多保留六位小数；参考成本不参与成本核算，最低销售价不触发审批。
           </p>
           <template v-if="masterType === 'product' && section.title === '附件'">
-            <p class="form-message" data-testid="product-attachment-limits">图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过10MiB，全部附件合计不超过11MiB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。</p>
+            <p class="form-message" data-testid="product-attachment-limits">图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过 10 MB，全部附件合计不超过 11 MB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。</p>
             <p v-if="copiedWithoutAttachments" class="form-message" data-testid="copy-product-attachments-hint">复制物料不复制图纸和图片，请重新上传。</p>
             <p v-if="!canReadAttachments" class="form-message" data-testid="product-attachment-permission">没有附件查看权限，无法读取、预览或下载。</p>
             <p v-else-if="attachmentLoading" class="form-message" data-testid="product-attachment-loading">正在读取附件…</p>
@@ -78,6 +79,8 @@
               :field="fieldWithTestId(field)"
               :value="form[field.name]"
               :disabled="isFieldDisabled(field)"
+              :show-lookup-button="!!field.lookup" :lookup-button-title="'选择'+field.label"
+              @lookup-button-click="openLookup"
               :lookup-open="isLookupOpen(field)"
               :lookup-loading="Boolean(lookupLoading[field.name])"
               :lookup-options="filteredLookupOptions(field)"
@@ -110,15 +113,10 @@
       </section>
     </div>
 
-    <FeedbackToast :message="displayError || (dirty ? '存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。' : '')"
-      :data-testid="displayError ? 'master-record-error' : 'master-record-dirty-hint'" />
-    <footer v-if="!readOnly" class="master-record-foot" aria-label="主数据底部动作">
-      <button type="button" class="primary-action" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
-      <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
-    </footer>
+    <FeedbackToast :message="displayError" data-testid="master-record-error" />
 
     <div v-if="attachmentPreview" class="modal-mask" data-testid="product-attachment-preview" @click.self="attachmentPreview = null">
-      <div class="dialog product-attachment-preview-dialog">
+      <div ref="previewPanel" role="dialog" aria-modal="true" :aria-label="attachmentPreview.name" class="dialog product-attachment-preview-dialog">
         <header><h3>{{ attachmentPreview.name }}</h3><button type="button" data-testid="product-attachment-preview-close" @click="attachmentPreview = null">关闭</button></header>
         <ProductPdfPreview v-if="attachmentPreview.type === 'application/pdf'" :file="attachmentPreview" />
         <img v-else :src="attachmentPreview.url" :alt="attachmentPreview.name" />
@@ -190,6 +188,7 @@ const props = defineProps<{
   error: string;
 }>();
 
+import { modalLayer } from "../workspace/overlayStack";
 import CostCardEditor from "./costing/CostCardEditor.vue"
 import {useCost} from "./costing/costApi"
 const {rights,identity}=useCost()
@@ -253,6 +252,11 @@ const attachmentLoaded = ref(false);
 const attachmentError = ref("");
 const attachmentVersionConflict = ref(false);
 const attachmentPreview = ref<AttachmentView | null>(null);
+const previewPanel = ref<HTMLElement>();
+watch(previewPanel, (element, _, cleanup) => {
+  if (element) cleanup(modalLayer(element, () => { attachmentPreview.value = null; }));
+}, {flush:"post"});
+
 const attachmentRevision = { drawing: 0, image: 0 };
 let attachmentEpoch = 0;
 let attachmentLoadSequence = 0;
@@ -594,7 +598,7 @@ function unavailableFor(field: MasterDataField) {
 }
 
 function attachmentSize(size: number) {
-  return size < 1024 * 1024 ? `${Math.ceil(size / 1024)} KiB` : `${(size / (1024 * 1024)).toFixed(2)} MiB`;
+  return size < 1024 * 1024 ? `${Math.ceil(size / 1024)} KB` : `${(size / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 function attachmentInputDisabled(field: MasterDataField) {
@@ -1097,6 +1101,20 @@ watch(
 </script>
 
 <style scoped>
+.master-record-page :deep(.document-command-actions) { justify-content:flex-start; gap:6px }
+.master-record-page :deep(.document-command-actions > .action-bar) { flex:0 1 auto; width:auto }
+.master-record-page :deep(.document-command-actions > .status-stamp) { margin:0 4px }
+.record-dirty { color:var(--uc-pending); font-size:12px }
+.master-record-page :deep(.master-record-fields :is(input:not([type=checkbox],[type=file]),select,textarea)) {
+  border:0; border-bottom:1px solid var(--erp-color-border); border-radius:0; background:transparent;
+  padding-inline:2px; color:var(--uc-ink); opacity:1; font-size:13px; width:100%; max-width:100%
+}
+.master-record-page :deep(.master-record-fields :is(input,select,textarea):focus-visible) { border-color:var(--uc-primary); box-shadow:0 1px var(--uc-primary); outline:0 }
+.master-record-page :deep(.master-record-fields .master-lookup-control:has(.master-selector__open) > input) { padding-right:30px }
+.master-record-page :deep(.master-record-fields textarea) { resize:both }
+.master-record-page .product-category-actions button,.master-record-page .master-record-fields li button {
+  background:transparent; border:0; color:#084f9e; padding:2px 4px; font-size:12px
+}
 .master-record-maintenance-hint {
   margin: 0;
   padding: 10px 14px;

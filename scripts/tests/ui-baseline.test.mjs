@@ -305,8 +305,9 @@ test("fitment uses the shared grid and a viewport-limited drawer", async () => {
   for (const file of ["ProductFitmentPage.vue","VehicleDictionary.vue"])
     assert.match(await read(base + file), /<TableCore\b/);
   const page = await read(base + "ProductFitmentPage.vue");
-  assert.match(page, /min-width:340px/);
-  assert.match(page, /min\(860px,100vw\)/);
+  assert.match(page, /min-width:136px; max-width:340px/);
+  assert.match(page, /<MasterDialog[^>]+:busy="!!editor\?\.busy"/);
+  assert.match(await read("frontend/src/modules/master-data/MasterDialog.vue"), /min\(960px,96vw\); max-height:94vh/);
 });
 
 test("物料字段只允许在旧版模板输入匹配中使用旧称，批填和筛选共用线性图标", async () => {

@@ -215,12 +215,6 @@ import { normalizeActions } from '../../frontend/src/components/actions/actionRe
 // Each entry pins the actual source line per occurrence. No whole-file or directory bypass.
 const legacySites = new Map([
   ['modules/entry/EntryTools.vue', ['native-table:5ffbc78e91da5be9']],
-  ['modules/master-data/costing/CostCardEditor.vue', ['native-table:48c61ce5e394711b']],
-  ['modules/master-data/costing/CostCenter.vue', ['native-table:9e19dec3e279cbfa', 'native-table:a119d4079bd8e762', 'native-table:54d4dee8e1268749']],
-  ['modules/master-data/fitment/FitmentEditor.vue', ['native-table:92ad031534baf526']],
-  ['modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue', ['native-table:3933cb0dbe6f6ba9']],
-  ['modules/master-data/partner-price/PartnerPriceCompareTab.vue', ['native-table:5eacd96132fd5aac']],
-  ['modules/master-data/partner-price/PartnerPriceGrid.vue', ['native-table:3eab955478de1874']],
   ['modules/print/PrintMillimeterRenderer.vue', ['native-table:db469e194e79abfb']],
   ['modules/print/PrintRenderer.vue', ['native-table:73cdbfefadebaaad']],
   ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
@@ -280,13 +274,13 @@ import { isOpeningStockLine, openingDecimal, saveOpeningStockRows } from '../../
 const frontendRoot = new URL('../../frontend/src/', import.meta.url)
 const sourceText = path => readFileSync(new URL(path, frontendRoot), 'utf8')
 
-test('row controls work in operation grids, legends and native table rows', () => {
+test('row controls work in operation grids, legends and TableCore cells', () => {
   const css = sourceText('styles/base.css')
   assert.match(sourceText('components/EntryRowActions.vue'), /class="[^"]*entry-row-no entry-row-actions"/)
   for (const [file, host] of [
     ['costing/CostCardEditor', /<div [^>]*class="op">\s*<EntryRowActions/],
     ['partner-price/PartnerPricePage', /<legend>初始价格\s*<EntryRowActions/],
-    ['fitment/FitmentEditor', /<tr>\s*<td><EntryRowActions/]
+    ['fitment/FitmentEditor', /<TableCore[^]*?#cell[^]*?<EntryRowActions v-if="column.key==='sequence'"/]
   ]) assert.match(sourceText('modules/master-data/' + file + '.vue'), host)
   assert.match(css, /^\.entry-row-no__quick-actions\s*\{[^}]*opacity: 1;[^}]*pointer-events: auto;/m)
   assert.match(css, /^tr \.entry-row-no__quick-actions\s*\{[^}]*opacity: 0;[^}]*pointer-events: none;/m)

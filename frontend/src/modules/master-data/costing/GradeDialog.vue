@@ -18,8 +18,8 @@ async function save(){
 }
 </script>
 <template>
-<CostDialog :title="grade?'维护牌号':'新增牌号'" @close="!busy && emit('close')">
+<CostDialog :busy="busy" :title="grade?'维护牌号':'新增牌号'" @close="!busy && emit('close')">
 <div class="fields"><label>编码<input v-model.trim="form.code"></label><label>名称<input v-model.trim="form.name"></label><label>密度 g/cm³<input v-model.trim="form.density"></label></div>
-<div class="cost-row" style="margin-top:16px"><span class="error">{{error}}</span><button class="primary primary-action end" :disabled="busy" @click="save">保存牌号</button></div>
+<div class="cost-row" style="margin-top:16px"><span class="error">{{error}}</span><button class="uc-btn end" data-kind="primary" :disabled="busy" @click="save">保存牌号</button></div>
 </CostDialog>
 </template>

@@ -748,7 +748,6 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 .entry-table .entry-number-cell .entry-cell-value { justify-content:flex-end; }
 
 
-.master-record-page .master-record-body { padding-bottom:64px; }
 .master-record-page .master-record-fields label:has(textarea) { grid-column:1/-1; }
 .master-record-page .file-trigger { position:relative; overflow:hidden; padding:5px 12px; color:var(--uc-primary); border:1px solid var(--uc-primary); border-radius:4px; width:max-content; }
 .master-record-page .file-trigger input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }

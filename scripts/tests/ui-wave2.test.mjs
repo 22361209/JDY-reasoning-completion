@@ -390,3 +390,77 @@ test("现场检验保持手套触控、小数输入和图纸双指缩放，桌�
   assert.match(canvas,/transform\(Math\.exp\(.*local\(e\)\)/)
   assert.match(canvas,/transform\(after.span\/before.span, before.midpoint, after.midpoint\)/)
 })
+
+test("基础资料价格、核价与适配共用表格并保留列布局", () => {
+  for(const [name,count] of Object.entries({
+    "partner-price/PartnerPriceGrid":1,"partner-price/PartnerPriceCompareTab":1,
+    "partner-price/PartnerPriceAdjustmentDialog":1,"costing/CostCenter":3,
+    "costing/CostCardEditor":1,"fitment/FitmentEditor":1,"fitment/ProductFitmentPage":1,"fitment/VehicleDictionary":1
+  })) {
+    const path = "modules/master-data/"+name+".vue", source=read(path);
+    assert.deepEqual(checkConstitution(path,source),[]);
+    const tags=source.match(/<TableCore\b(?:[^>"]|"[^"]*")*>/g);
+    assert.equal(tags.length,count,name);
+    for (const tag of tags) assert.match(tag,/fill-(?:last|column)/);
+  }
+  const grid=read("modules/master-data/partner-price/PartnerPriceGrid.vue");
+  assert.match(grid,/owner.value\+"料号".*owner.value\+"品名"/);
+  assert.match(grid,/v-for="\(p,i\) in row.prices"/);
+  assert.match(grid,/grid.value\?\.rowVisible\(r,i\)/);
+  assert.match(grid,/String\(p.unit_price\)/);
+});
+
+test("无总数的价格和适配接口只报本页数量，撞码按组翻页", () => {
+  const page = read("components/StandardListPage.vue");
+  assert.match(page,/pagination.total != null[^]*?本页 {{ pagination.count }}/);
+  for(const name of ["partner-price/PartnerPricePage","partner-price/PartnerPriceCompareTab","fitment/ProductFitmentPage","fitment/VehicleDictionary"])
+    assert.match(read("modules/master-data/"+name+".vue"),/<StandardListPage[^]*?:pagination=/);
+  assert.match(read("modules/master-data/fitment/ProductFitmentPage.vue"),/grouped.value \? Number\(rows.value.at\(-1\)\?\.bucket/);
+});
+
+test("资料弹窗仅在当前页签注册并在保存时阻止关闭", () => {
+  for(const file of ["MasterDialog","costing/CostDialog"]) {
+    const dialog=read("modules/master-data/"+file+".vue");
+    assert.match(dialog,/if\s*\(!props.busy\)\s*emit\("close"\)/);
+    assert.match(dialog,/cleanup\(modalLayer\(element,\s*close\)\)/);
+  }
+  assert.match(read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue"),/:busy="saving"/);
+  assert.match(read("modules/master-data/partner-price/PartnerPricePage.vue"),/:busy="saving \|\| choosing \|\| auditLoading"/);
+  assert.match(read("modules/master-data/costing/CostCardEditor.vue"),/class="uc-btn card-save" data-kind="primary"[^>]+!dirty/);
+});
+
+test("新物料优先采用本账套的件，保留字典缺失、用户改动、关闭重开及跨账套时的原值", async () => {
+  const app=read("app/App.vue");
+  assert.match(app,/options.mode === "create" && definition.type === "product"[^]*?preferPieceUnit\(masterRecords\[tabId\]\)/);
+  const source=app.slice(app.indexOf("async function preferPieceUnit"),app.indexOf("function masterRecordTabId"))
+    .replace("record: MasterRecordState","record");
+  for(const scenario of ["approved","missing","changed","reopened","switch","saving"]) {
+    const record={id:"new",form:{unit:"PCS"},originalForm:{unit:"PCS"}};
+    const records={new:record}, touched=new WeakSet();
+    const session={accountSetId:{value:"a"},masterDataSessionKey:{value:"alice"}};
+    const lookup=async (list,query)=>{
+      assert.equal(list,"unit-master-list");
+      assert.deepEqual(query.columnFilters.code,{operator:"等于",value:"件"});
+      if(scenario==="changed") touched.add(record);
+      if(scenario==="reopened") records.new={...record};
+      if(scenario==="switch") session.accountSetId.value="b";
+      if(scenario==="saving") record.saving=true;
+      return {ok:true,data:{rows:scenario==="missing"?[]:[{code:"件"}]}};
+    };
+    const prefer=Function("session","masterRecords","touchedUnits","fetchMasterCandidates",source+";return preferPieceUnit")(session,records,touched,lookup);
+    await prefer(record);
+    assert.equal(record.form.unit,scenario==="approved"?"件":"PCS");
+    assert.equal(record.form.unit,record.originalForm.unit);
+  }
+});
+
+test("员工列表保留账套时间并填满宽屏，物料附件显示 MB 且保留字节上限", () => {
+  assert.match(read("components/DataListPage.vue"),/:fill-last="listKey === 'employee-master-list'"/);
+  assert.equal(cellValue({updatedAt:"2026-12-27T09:36:00.123456+08:00[Asia/Shanghai]"},{field:"updatedAt"}),"2026-12-27 09:36:00");
+  const record=read("modules/master-data/MasterDataRecordPage.vue");
+  assert.match(record,/10 MB.*11 MB/);
+  assert.doesNotMatch(record,/存在未保存修改|master-record-bottom|MiB/);
+  const attachments=read("modules/master-data/product/attachments.ts");
+  assert.match(attachments,/10 \* 1024 \* 1024/);
+  assert.match(attachments,/11 \* 1024 \* 1024/);
+});

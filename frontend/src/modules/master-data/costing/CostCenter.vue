@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import TableCore from "../../../components/table/TableCore.vue"
+import { masterColumns } from "../masterGrid"
+import "../masterGrid.css"
 import { clientUuid } from "../../../services/clientUuid.ts";
 import {computed,ref,provide,onMounted,onBeforeUnmount,watch} from "vue"
 import {StaleMarket,useCost} from "./costApi"
@@ -29,6 +32,36 @@ const rows=computed(()=>all.value.flatMap(({card:c,quote:q,suppliers})=>{
     ![c.name,c.code,c.spec].join(" ").toLowerCase().includes(keyword.value.toLowerCase()))return []
   return (suppliers.length?suppliers:[undefined]).map(o=>({c,q,o,label:c.needsRepair?"算重待修复":high(o?.difference)?"供应商超标":state(q)}))
 }).filter(x=>!status.value || status.value===x.label))
+const ruleColumns = computed(() => {
+  const columns = masterColumns(["shape","形态",136], ["state","工艺状态",180], ["range","适用范围",210],
+    ["price","加价（元/kg）",150,"right"], ["status","状态",92])
+  if (rights.value.manage) columns.push({key:"actions",title:"操作",width:86})
+  return columns
+})
+const ruleRows = computed(() => market.value?.rates.rules.map(r => ({
+  rule:r, shape:shapes[r.shape], state:r.stateCode, price:r.extraKg, status:r.enabled ? "启用" : "停用",
+  range:axes[r.axis] + (r.axis === "STATE" ? "" : " (" + r.lo + ", " + (r.hi ?? "∞") + "]")
+})) ?? [])
+const impactColumns = masterColumns(["code","物料编码",130], ["name","物料名称",170], ["spec","规格",124],
+  ["original","原含税目标",132,"right"], ["target","新含税目标",132,"right"], ["change","涨跌率",102,"right"])
+const impacts = computed(() => preview.value?.impacts.map(i => ({
+  ...i, original:i.before.includedPrice ?? state(i.before), target:i.after.includedPrice ?? state(i.after),
+  change:i.locked ? "已锁价" : i.percent == null ? "—" : i.percent + "%"
+})) ?? [])
+const bulkColumns = masterColumns(["code","物料编码",110], ["name","物料名称",150], ["spec","规格",120], ["grade","牌号",86],
+  ["weight","下料毛重 kg",126,"right"], ["price","目标含税单价",130,"right"], ["supplier","供应商",158],
+  ["offer","含税现价",114,"right"], ["difference","价差",90,"right"], ["rate","超标率",96,"right"], ["label","状态",126])
+const bulkRows = computed(() => rows.value.map(({c,q,o,label}) => ({
+  c, label, id:JSON.stringify([c.productId,o?.mappingId]), code:c.code, name:c.name, spec:c.spec, grade:c.gradeName,
+  weight:kg(c.weights?.effectiveGrossWeightKg), price:q.includedPrice ?? "—", supplier:o?.partnerName ?? "—",
+  offer:o?.includedPrice ?? "—", difference:o?.difference ?? "—", over:high(o?.difference),
+  rate:o?.percent != null ? o.percent+"%" : o?.status === "可比" ? "—" : o?.status ?? "—"
+})))
+function openCard(row:{c:Card}) {
+  const open = () => { selected.value = row.c }
+  return { tabindex:0, onClick:open, onKeydown:(event:KeyboardEvent) => { if(event.key==="Enter" && !event.isComposing) open() } }
+}
+const editor = ref<InstanceType<typeof CostCardEditor>>()
 function reset(){preview.value=undefined;request.value=undefined}
 watch([gradeId,rule,kilo,ton],reset,{deep:true,flush:"sync"})
 let pendingRefresh=false
@@ -121,16 +154,15 @@ function close(){if(!dirty.value || window.confirm("放弃未保存的修改？"
 function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh)}
 </script>
 <template>
-<section class="cost center" v-if="rights.prices">
-<div class="cost-bar">
-<button :class="{active:!bulk}" @click="bulk=false">钢材行情</button>
-<button :class="{active:bulk}" @click="bulk=true">全厂核价 · {{all.length}}</button>
+<section class="cost center master-workspace query-page" v-if="rights.prices">
+<div class="master-tabs cost-switch">
+<button :aria-pressed="!bulk" @click="bulk=false">钢材行情</button>
+<button :aria-pressed="bulk" @click="bulk=true">全厂核价 · {{all.length}}</button>
 <span class="error" role="status">{{error}}</span><span class="end">{{busy?'处理中…':''}}</span>
 <button :disabled="busy" @click="run(refresh)">刷新</button>
-<button v-if="rights.manage" @click="history(1)">调价审计</button>
-<button v-if="rights.manage && !bulk && market" class="primary primary-action" :disabled="busy || (!rule && (!kilo || !ton))" @click="run(plan)">预览全厂调价影响</button></div>
-<div v-if="!bulk" :inert="busy">
-<div class="split">
+<button v-if="rights.manage" :disabled="busy" @click="history(1)">调价审计</button>
+<button v-if="rights.manage && !bulk && market && !preview" class="uc-btn" data-kind="primary" :disabled="busy || (!rule && (!kilo || !ton))" @click="run(plan)">预览全厂调价影响</button></div>
+<div v-if="!bulk" class="market" :inert="busy">
 <div class="cost-box">
 <div class="cost-bar"><strong>牌号基价</strong>
 <select v-model="gradeId" aria-label="牌号" @change="run(rates)"><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}} · {{g.name}}</option></select>
@@ -146,35 +178,47 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <label>含税元/kg<input v-model.trim="kilo" :disabled="!rights.manage || !!rule" @input="ton=convert(($event.target as HTMLInputElement).value.trim(),false)"></label>
 <label v-if="rights.manage">调价原因<input v-model.trim="reason" maxlength="500"></label></div>
 </div>
-<div class="cost-box scroll"><div class="cost-bar"><strong>工艺与阶梯加价</strong><small>元/kg</small>
-<button class="end" v-if="rights.manage && market" @click="edit()">＋ 规则</button></div>
+<div class="cost-grid"><div class="cost-bar"><strong>工艺与阶梯加价</strong><small>元/kg</small>
+<button class="end" v-if="rights.manage && market" :disabled="!!rule || busy" @click="edit()">＋ 规则</button></div>
 <div v-if="rule" class="cost-row">
 <select v-model="rule.shape" @change="rule.axis='STATE'"><option v-for="s in Object.keys(shapes).slice(0,3)" :key="s" :value="s">{{shapes[s]}}</option></select>
 <input v-model.trim="rule.stateCode" placeholder="工艺状态" size="9">
 <select v-model="rule.axis"><option value="STATE">状态</option><option v-if="rule.shape==='ROUND_TUBE'" value="OD">外径</option><option v-if="rule.shape==='SHEET_STAMPING'" value="SHEET_THICKNESS">板厚</option><option v-else value="WALL_THICKNESS">壁厚</option></select>
 <template v-if="rule.axis!=='STATE'"><input v-model.trim="rule.lo" placeholder="大于" size="6"><input v-model.trim="rule.hi" placeholder="不超过" size="6"></template>
 <input v-model.trim="rule.extraKg" size="8" placeholder="加价"><span><input type="checkbox" v-model="rule.enabled"> 启用</span><button @click="rule=undefined">返回基价</button></div>
-<table v-else><tbody><tr v-for="r in market?.rates.rules" :key="r.id"><td>{{shapes[r.shape]}}</td><td>{{r.stateCode}}</td><td>{{axes[r.axis]}} {{r.axis==='STATE'?'':'('+r.lo+', '+(r.hi??'∞')+']'}}</td><td>＋{{r.extraKg}}</td><td>{{r.enabled?'启用':'停用'}}</td><td v-if="rights.manage"><button @click="edit(r)">调整</button></td></tr></tbody></table>
+<TableCore class="master-grid" test-id="steel-rules" fill-column="range" :columns="ruleColumns" :rows="ruleRows"
+  :row-key="row=>row.rule.id" :cell-title="(row,col)=>row[col.key]">
+  <template #cell="{row,column}">
+    <button v-if="column.key==='actions'" class="grid-link" :disabled="!!rule || busy" @click="edit(row.rule)">调整</button>
+    <template v-else>{{row[column.key]}}</template>
+  </template>
+  <template #overlay><span v-if="!ruleRows.length" class="query-empty">{{busy?'加载中…':'暂无加价规则'}}</span></template>
+</TableCore>
+</div>
+<div v-if="preview" class="cost-grid impact">
+<div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><button class="uc-btn end" data-kind="primary" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
+<TableCore class="master-grid" test-id="market-impact" fill-column="name" :columns="impactColumns" :rows="impacts"
+  :row-key="row=>row.productId" :cell-title="(row,col)=>row[col.key]">
+  <template #cell="{row,column}"><span :class="{over:column.key==='change' && high(row.percent)}">{{row[column.key]}}</span></template>
+  <template #overlay><span v-if="!impacts.length" class="query-empty">无受影响物料</span></template>
+</TableCore>
 </div></div>
-<div v-if="preview" class="cost-box scroll impact">
-<div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><button class="primary primary-action end" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
-<table><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>原含税目标</th><th>新含税目标</th><th>涨跌率</th></tr></thead>
-<tbody><tr v-for="i in preview.impacts" :key="i.productId"><td>{{i.code}}</td><td>{{i.name}}</td><td>{{i.spec}}</td><td>{{i.before.includedPrice??state(i.before)}}</td><td>{{i.after.includedPrice??state(i.after)}}</td><td :class="{over:high(i.percent)}">{{i.locked?'已锁价':i.percent==null?'—':i.percent+'%'}}</td></tr></tbody></table>
-</div></div>
-<div class="cost-box scroll">
-<div class="cost-bar"><strong>全厂核价与供应商异常</strong><input type="search" v-model.trim="keyword" placeholder="编码 / 名称 / 规格">
+<div v-else class="cost-grid">
+<div class="cost-bar"><strong>全厂核价与供应商异常</strong><input type="search" v-model.trim="keyword" placeholder="物料编码 / 物料名称 / 规格">
 <select v-model="shape"><option value="">全部形态</option><option v-for="(s,id) in shapes" :key="id" :value="id">{{s}}</option></select>
 <select v-model="filter"><option value="">全部牌号</option><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}}</option></select>
 <select v-model="status"><option value="">全部状态</option><option v-for="s in ['正常','待补行情','供应商超标','原核价异常','算重待修复']" :key="s">{{s}}</option></select><small class="end">人民币 · 元/件</small></div>
-<table><thead><tr><th>物料编码</th><th>名称</th><th>规格</th><th>牌号</th><th>下料毛重 kg</th><th>目标含税单价</th><th>供应商</th><th>含税现价</th><th>价差</th><th>超标率</th><th>状态</th></tr></thead>
-<tbody><tr v-for="{c,q,o,label} in rows" :key="c.productId+o?.mappingId" class="pick" @click="selected=c" tabindex="0" @keydown.enter="selected=c">
-<td>{{c.code}}</td><td>{{c.name}}</td><td>{{c.spec}}</td><td>{{c.gradeName}}</td><td>{{kg(c.weights?.effectiveGrossWeightKg)}}</td><td>{{q.includedPrice??'—'}}</td>
-<td>{{o?.partnerName??'—'}}</td><td>{{o?.includedPrice??'—'}}</td><td :class="{over:high(o?.difference)}">{{o?.difference??'—'}}</td><td :class="{over:high(o?.difference)}">{{o?.percent!=null?o.percent+'%':o?.status==='可比'?'—':o?.status??'—'}}</td><td :class="{over:label!=='正常'}">{{label}}</td></tr></tbody></table>
-<p v-if="!rows.length && !busy" class="muted">暂无匹配的物料卡</p>
+<TableCore class="master-grid" test-id="bulk-cost" fill-column="name" :columns="bulkColumns" :rows="bulkRows"
+  :row-key="row=>row.id" :row-attrs="openCard" row-class="pick" :cell-title="(row,col)=>String(row[col.key]??'')">
+  <template #cell="{row,column}">
+    <span :class="{over:column.key==='label' ? row.label!=='正常' : row.over && ['difference','rate'].includes(column.key)}">{{ row[column.key] }}</span>
+  </template>
+  <template #overlay><span v-if="!bulkRows.length" class="query-empty">{{busy?'加载中…':'暂无匹配的物料卡'}}</span></template>
+</TableCore>
 </div>
 <GradeDialog v-if="gradeDialog" :grade="gradeDialog==='edit'?market?.grade:undefined" @close="gradeDialog=''" @saved="savedGrade"/>
-<CostDialog v-if="selected" wide title="算重与核价" @close="close"><CostCardEditor :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
-<CostDialog v-if="audit && rights.manage" title="调价审计" @close="audit=undefined">
+<CostDialog v-if="selected" :busy="editor?.busy" wide title="算重与核价" @close="close"><CostCardEditor ref="editor" :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
+<CostDialog v-if="audit && rights.manage" title="调价审计" :busy="busy" @close="audit=undefined">
 <div v-for="e in audit" :key="e.revision" class="cost-box"><strong>{{e.reason}}</strong>　{{e.operator}} · {{new Date(e.operatedAt).toLocaleString()}}
 <div v-if="e.payload?.rule">调整 {{e.payload.rule.stateCode}} · {{axes[e.payload.rule.axis]}}　{{e.payload.rule.enabled?e.payload.rule.extraKg+' 元/kg':'停用'}}</div>
 <div v-else-if="e.action==='MARKET'">{{e.before?.baseKg??'—'}} → {{e.after?.baseKg??'—'}} 元/kg</div></div>

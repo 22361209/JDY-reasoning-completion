@@ -38,7 +38,8 @@ test("print menu starts at its trigger and clamps to both content edges", () => 
 test("view mode keeps edit primary and hides unavailable save and audit", () => {
   const record = read("modules/master-data/MasterDataRecordPage.vue");
   for (const key of ["save", "audit"]) assert.ok(record.includes('defineAction("' + key + '", { visible: !props.readOnly'));
-  assert.match(record, /<footer v-if="!readOnly" class="master-record-foot"/);
+  assert.doesNotMatch(record, /master-record-foot|master-record-bottom-(save|delete)/);
+  assert.match(record, /testId: "master-record-delete"/);
   assert.match(read("components/ActionBar.vue"), /fixedOrder = \[[^\]]*"edit"/);
   assert.equal(normalizeActions([defineAction("edit")], true)[0].variant, "primary");
   assert.equal(actionVariant("edit", false), "default");
