@@ -1,0 +1,51 @@
+.kit-surface {
+  min-width: 0;
+  color: var(--uc-ink);
+  font: var(--uc-font)/1.45 var(--erp-font-family);
+  background: white;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--uc-primary);
+  container-type: inline-size;
+}
+.kit-surface .kit-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
+  padding: 4px 10px; min-height: var(--uc-row); border-bottom: 1px solid var(--uc-border);
+}
+.kit-surface .kit-bar strong { color: var(--uc-primary); }
+.kit-surface .kit-end { margin-left: auto; }
+.kit-surface .kit-grid { font-size: var(--uc-font); --table-core-row-height: var(--uc-row); border-radius: 0; }
+.kit-grid .table-core-body-wrapper tr > td {
+  height: var(--uc-row); padding: 0 6px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; border: 0; border-right: 1px solid var(--uc-border); border-bottom: 1px solid var(--uc-border);
+}
+.kit-surface .kit-field {
+  width: 100%; min-width: 0; font: inherit; color: inherit; height: 25px;
+  border: none; border-bottom: 1px solid var(--uc-border); background: transparent;
+  border-radius: 0; padding: 0 4px;
+}
+.kit-surface .kit-field:focus { outline: 1px solid var(--uc-primary); outline-offset: -1px; }
+.kit-surface button.kit-link, .kit-surface .kit-grid td > button.kit-link {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 100%;
+  color: var(--uc-primary); background: transparent; border: none; border-radius: 0;
+  box-shadow: none; font: inherit; padding: 0 3px; min-height: 24px; cursor: pointer;
+}
+.kit-surface button.kit-link:hover:enabled { color: #003676; background: transparent; box-shadow: none; }
+.kit-surface button.kit-link:disabled { color: var(--uc-muted); cursor: default; }
+.kit-surface .kit-total { background: var(--uc-total); font-weight: 600; }
+.kit-surface .kit-badge { background: var(--uc-source); color: var(--uc-primary); padding: 2px 6px; border-radius: 3px; }
+.kit-surface .kit-photo { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
+.kit-surface .kit-dialog {
+  width: min(92vw, 490px); max-height: 85dvh; padding: 0; margin: auto;
+  font: inherit; color: inherit; border: 1px solid var(--uc-border); border-radius: 6px;
+  box-shadow: var(--erp-shadow-popover);
+}
+.kit-surface .kit-dialog.wide { width: min(94vw, 1100px); }
+.kit-surface .kit-dialog::backdrop { background: #182a3c44; }
+.kit-surface .kit-alert {
+  position: absolute; z-index: 5; bottom: 48px; left: 8px; right: 8px; padding: 6px;
+  background: white; color: var(--uc-danger); box-shadow: var(--erp-shadow-popover);
+}
+/* Keep the collapsed filter inside its column when the action slot is zero-width. */
+.kit-grid .column-header-actions > .column-filter-button { right: 0; }
+.kit-grid td > :is(button.kit-link, input, select) { vertical-align: middle; }
+.kit-grid td > button.kit-link { height: 26px; line-height: 1; }
