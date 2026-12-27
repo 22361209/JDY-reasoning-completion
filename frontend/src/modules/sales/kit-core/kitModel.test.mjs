@@ -4,9 +4,9 @@ import { addSupplier, cloneKit, decimal, display, pickRows, piecesPerKit, prefer
 
 const offer = (id, preferred = false) => ({ id, code: id, name: id, price: "1.25", days: 3, preferred });
 const part = (id, source, perKit) => ({ id, name: id, code: id, source, perKit, unit: "只", position: "左前上",
-  enabled: true, isKit: false, photo: "/image", offers: source === "made" ? [] : [offer("A", true), offer("B")] });
+  enabled: true, audited: true, isKit: false, photo: "/image", offers: source === "made" ? [] : [offer("A", true), offer("B")] });
 const arm = part("arm", "made", "10"), boot = part("boot", "purchased", "4");
-const liner = part("liner", "packaging", "0.10000001"), box = part("box", "carton", "1");
+const liner = part("liner", "packaging", "0.1001"), box = part("box", "carton", "1");
 const kit = { id: "k", code: "14", name: "套装", parts: [arm, boot, liner, box] };
 const identity = { id: "new", code: "10", name: "新套装" };
 
@@ -38,12 +38,12 @@ test("zero, negative, nested, inactive, duplicate and over-limit parts fail clos
 });
 
 test("split groups net needs with exact fractional limits and ties", () => {
-  const stock = new Map([["arm","19"],["boot","7"],["liner","0.30000002"],["box","10"]]);
+  const stock = new Map([["arm","19"],["boot","7"],["liner","0.3002"],["box","10"]]);
   const plan = split(kit, 3, stock, new Map());
   assert.equal(plan.ready, 1);
   assert.deepEqual(plan.bottlenecks.map(p => p.id), ["arm","boot"]);
   assert.equal(plan.production[0].shortage, "11");
-  assert.deepEqual(plan.groups.get("A").map(g => g.shortage), ["5","0.00000001"]);
+  assert.deepEqual(plan.groups.get("A").map(g => g.shortage), ["5","0.0001"]);
   const changed = split(kit, 3, stock, new Map([["boot","B"]]));
   assert.equal(changed.groups.get("A").length, 1);
   assert.equal(changed.groups.get("B")[0].selected.days, 3);
@@ -73,7 +73,7 @@ test("no default never selects the first supplier and ample stock caps at order"
 });
 
 test("packing projections include box and small quantities without float drift", () => {
-  assert.deepEqual(pickRows(kit, 3).map(p => p.total), ["30","12","0.30000003","3"]);
+  assert.deepEqual(pickRows(kit, 3).map(p => p.total), ["30","12","0.3003","3"]);
   assert.equal(display(decimal("999999999999.12345678")), "999999999999.12345678");
   assert.equal(display(0n), "0");
 });
@@ -209,4 +209,40 @@ test("equivalent shipment retains checks and carton progress, new task or recipe
   await nextTick();
   assert.equal(state.checked.value.size, 0);
   assert.deepEqual(events.slice(2), [["reset"], ["reset"]]);
+});
+
+test("清空零卖只数再归零，拆供重建后所选供应商与提交值一致", async t => {
+  const props = { orderLineKey: "L", kit, stock: new Map(), boxes: 1, choices: new Map() };
+  const first = mount(t, "KitSupplyPanel", props);
+  const gap = first.state.plan.value.groups.get("A")[0];
+  first.state.choose(gap, { target: { value: "B" } });
+  await nextTick();
+  const choices = first.events.at(-1)[1];
+  assert.throws(() => summarize([{ kit, boxes: 1 }], ""));
+  assert.equal(summarize([{ kit, boxes: 1 }], "0").totalProductPieces, "14");
+  const second = mount(t, "KitSupplyPanel", { ...props, choices });
+  const selected = second.state.plan.value.groups.get("B")[0].selected;
+  assert.equal(selected.id, "B");
+  assert.deepEqual(Object.fromEntries(choices), { boot: selected.id });
+  second.state.selectSupplier("boot", "A");
+  assert.deepEqual(second.events, [["change", new Map([["boot", "A"]])]]);
+});
+
+test("草稿可重存，数量四位、报价八位、交期空值和整数边界", () => {
+  const draft = structuredClone(kit);
+  const row = draft.parts[1], bid = row.offers[0];
+  row.audited = false;
+  row.perKit = "1.0001";
+  bid.price = "1.12345678";
+  bid.days = model.leadDays("");
+  assert.equal(bid.days, null);
+  assert.equal(piecesPerKit(draft), "11.0001");
+  bid.days = model.leadDays("2147483647");
+  assert.equal(summarize([{ kit: draft, boxes: 1 }], "0.0001").totalProductPieces, "11.0002");
+  assert.throws(() => summarize([], "0.00001"), /四位/);
+  bid.days++;
+  assert.throws(() => piecesPerKit(draft), /交期/);
+  bid.days = 0;
+  row.perKit = "1.00001";
+  assert.throws(() => piecesPerKit(draft), /四位/);
 });

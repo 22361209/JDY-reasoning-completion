@@ -10,8 +10,8 @@ import KitGrid from "./KitGrid.vue"
 import KitRecipe from "./KitRecipe.vue"
 import KitSupplyPanel from "./KitSupplyPanel.vue"
 import KitPackingCard from "./KitPackingCard.vue"
-import { piecesPerKit,summarize } from "./kitModel"
-import { kitApi,recipe,type Summary,type References,type Detail } from "./kitApi"
+import { leadDays,piecesPerKit,summarize } from "./kitModel"
+import { AccountConflict,kitApi,recipe,type Summary,type References,type Detail } from "./kitApi"
 import "./kit.css"
 
 const props=defineProps<{active:boolean}>()
@@ -27,6 +27,15 @@ const mode=ref<"recipe"|"supply"|"packing">("recipe")
 type SplitLine={id:string;code:string;supplierCode:string;supplierName:string;qty:string;amount:string;boxes:string}
 const previous=ref<SplitLine[]>([])
 const dialog=ref<"history"|"supplier"|"product"|"split"|"pack"|"discard">()
+const accountConflict=ref(false)
+const active=()=>props.active && !scope.signal.aborted && !accountConflict.value
+const locked=computed(()=>writing.value || accountConflict.value)
+function checkConflict(e:unknown) {
+  if(!(e instanceof AccountConflict)) return false
+  accountConflict.value=true
+  dialog.value=undefined
+  return true
+}
 const master=ref({code:"",name:"",unit:"",categoryId:""})
 const warehouse=ref(""),boxes=ref(1),standalone=ref("0"),saved=ref("")
 const checked=ref<Record<string,string>[]>([]),choices=ref(new Map<string,string>())
@@ -64,24 +73,27 @@ const totals=computed(()=>{
 let request:AbortController|undefined
 function stopRead() {request?.abort();reading.value=false}
 async function read(work:(signal:AbortSignal)=>Promise<void>) {
-  if(writing.value) return
+  if(writing.value || !active()) return
   stopRead()
   const current=request=new AbortController()
   reading.value=true
   try {await work(current.signal)}
-  catch(e) {if(!current.signal.aborted) notify((e as Error).message)}
+  catch(e) {
+    if(current.signal.aborted || !active() || checkConflict(e)) return
+    notify(e instanceof TypeError?"网络异常，请检查连接后重试":(e as Error).message)
+  }
   finally {if(request===current) reading.value=false}
 }
 function notify(message:string) {notice.value=message;attempt.value++}
 function list() {
   void read(async signal=>{
     const result=await api.read<Summary[]>("?q="+encodeURIComponent(search.value),signal)
-    if(!signal.aborted) rows.value=result
+    if(active() && !signal.aborted) rows.value=result
   })
 }
 function reset() {incomplete.value=false;checked.value=[];choices.value.clear();dialog.value=undefined;error.value=""}
 function back(force=false) {
-  if(writing.value) return
+  if(writing.value || !active()) return
   stopRead()
   if(dirty.value && !force) {dialog.value="discard";return}
   reset()
@@ -91,12 +103,13 @@ function back(force=false) {
 function open(target:typeof mode.value,row?:{id:string},wh?:string) {
   void read(async signal=>{
     const options=await api.read<References>("/references",signal)
+    if(!active() || signal.aborted) return
     const selected=wh || options.warehouses[0]?.id
     if(!selected) throw new Error("请先启用并审核仓库")
     const detail=row?await api.read<Detail>("/"+row.id+"?warehouse="+selected,signal):
       {id:clientUuid(),code:"",name:"",customerCode:"",published:false,parts:[],stock:{},version:0}
-    if(signal.aborted) return
-    if(target!=="recipe" && (!detail.published || detail.parts.some(p=>!p.enabled))) throw new Error("套装未发布或物料不可用")
+    if(!active() || signal.aborted) return
+    if(target!=="recipe" && (!detail.published || detail.parts.some(p=>!p.enabled || p.audited!==true))) throw new Error("套装未发布或物料不可用")
     refs.value=options
     warehouse.value=selected
     notice.value=""
@@ -113,7 +126,7 @@ function history() {
   if(!id) return
   void read(async signal=>{
     const result=await api.read<SplitLine[]>("/"+id+"/last-split?warehouse="+warehouse.value,signal)
-    if(signal.aborted) return
+    if(!active() || signal.aborted) return
     previous.value=result.map((line,i)=>({...line,id:String(i)}))
     dialog.value="history"
   })
@@ -128,13 +141,13 @@ function start(type:"product"|"supplier") {
   dialog.value=type
 }
 async function write(work:(current:Detail)=>Promise<void>) {
-  if(writing.value || !kit.value || !props.active) return
+  if(writing.value || !kit.value || !active()) return
   stopRead()
   writing.value=true
   error.value=""
   try {await work(kit.value)}
   catch(e) {
-    if(scope.signal.aborted) return
+    if(scope.signal.aborted || checkConflict(e)) return
     const message=e instanceof TypeError || e instanceof DOMException?"结果待核对，请保留原参数重试":(e as Error).message
     if(dialog.value) error.value=message
     else notify(message)
@@ -143,9 +156,11 @@ async function write(work:(current:Detail)=>Promise<void>) {
 function create() {
   const type=dialog.value
   void write(async ()=>{
+    if(type==="product" && !refs.value?.names.some(option=>option.name===master.value.name))
+      throw new Error("请输入已审核且启用的物料名称")
     const result=await api.write("/create",0,{...master.value,type})
     const item={id:result.id,name:result.name,code:result.code}
-    if(type==="product") editor.value?.add(result.id,{...item,unit:master.value.unit})
+    if(type==="product") editor.value?.add(result.id,{...item,unit:master.value.unit},false)
     else editor.value?.offer(result.id,item)
     dialog.value=undefined
     notify("已回填主档草稿，发布前请完成审核")
@@ -153,9 +168,11 @@ function create() {
 }
 function save(publish:boolean) {
   void write(async current=>{
+    for(const p of current.parts) for(const o of p.offers) o.days=leadDays(o.days)
     piecesPerKit(current)
     if(!current.code || !current.name) throw new Error("请填写物料编码和物料名称")
     for(const p of current.parts) {
+      if(publish && p.audited!==true) throw new Error("请先完成物料审核，再重新打开套装发布")
       if(p.offers.some(o=>!o.price)) throw new Error("请填写含税单价")
       if(publish && p.source==="purchased" && !p.offers.some(o=>o.preferred)) throw new Error("每种外购件需选定一家首选供应商")
     }
@@ -175,7 +192,7 @@ function confirm() {
     notify(packing?"已审核出库　"+receipt.billNo:"拆供已保存　已报价合计 ¥"+receipt.pricedSubtotal+"　待补报价 "+receipt.pending+" 项")
     reset()
     kit.value=undefined
-  }).then(()=>{if(!kit.value && !scope.signal.aborted) list()})
+  }).then(()=>{if(!kit.value && active()) list()})
 }
 function closeDialog(){if(!writing.value){dialog.value=undefined;error.value=""}}
 watch(()=>props.active,active=>{
@@ -186,11 +203,12 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
 </script>
 <template>
   <section class="kit-surface desk" aria-label="控制臂套装">
-    <template v-if="!kit">
+    <p v-if="accountConflict" role="alert">账套已切换，请关闭并重新打开套装</p>
+    <template v-if="!kit && !accountConflict">
       <form class="kit-bar tools" @submit.prevent="list">
         <input v-model="search" placeholder="物料编码、物料名称或客户料号" aria-label="搜索套装">
         <button class="uc-btn">{{ reading?"查询中…":"查询" }}</button><span>{{ rows.length }} 条</span>
-        <button v-if="manage" type="button" class="uc-btn primary kit-end" data-kind="primary" @click="open('recipe')">+ 新建套装</button>
+        <button v-if="manage" type="button" class="uc-btn primary kit-end" data-kind="primary" :disabled="locked" @click="open('recipe')">+ 新建套装</button>
       </form>
       <TableCore test-id="kit-list" layout-key="sales-kits" class="kit-grid list" fill-width :columns="columns" :rows="visible" :row-key="r=>r.id">
         <template #header-extra="{column}">
@@ -202,25 +220,28 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
             <button v-if="manage && row.published" class="kit-link" @click="open('supply',row)">比价拆供</button>
             <button v-if="pack && row.published" class="kit-link" @click="open('packing',row)">现配装箱</button>
           </template>
-          <span v-else-if="field==='state'" :class="{'kit-badge':row.published}">{{ row.state }}</span>
+          <span v-else-if="field==='state'" class="kit-badge" :class="{draft:!row.published}">{{ row.state }}</span>
           <span v-else>{{ row[field] }}</span>
         </template>
       </TableCore>
     </template>
-    <template v-else-if="refs">
+    <template v-else-if="kit && refs">
       <header class="kit-bar tools">
         <strong>{{ kit.name || '新建套装' }}</strong>
-        <span class="kit-badge">{{ kit.published?"已发布":"草稿" }}</span>
-        <button class="uc-btn kit-end" :disabled="writing" @click="back()">返回列表</button>
+        <span class="kit-badge" :class="{draft:!kit.published}">{{ kit.published?"已发布":"草稿" }}</span>
+        <button class="uc-btn kit-end" :disabled="locked" @click="back()">返回列表</button>
         <template v-if="mode==='recipe' && manage">
-          <button class="uc-btn" :disabled="writing" @click="save(true)">发布</button>
-          <button class="uc-btn primary" data-kind="primary" :disabled="writing" @click="save(false)">保存</button>
+          <button class="uc-btn" :disabled="locked" @click="save(true)">发布</button>
+          <button class="uc-btn primary" data-kind="primary" :disabled="locked" @click="save(false)">保存</button>
         </template>
-        <button v-else-if="mode==='supply'" class="uc-btn" :disabled="writing || reading" @click="history">上次拆供</button>
-        <button v-if="mode==='supply'" class="uc-btn primary" data-kind="primary" :disabled="writing || reading || !totals" @click="dialog='split'">确认拆供</button>
-        <button v-else-if="mode==='packing'" class="uc-btn primary" data-kind="primary" :disabled="writing || reading || !totals || checked.length!==boxes" @click="dialog='pack'">审核出库</button>
+        <button v-else-if="mode==='supply'" class="uc-btn" :disabled="locked || reading" @click="history">上次拆供</button>
+        <button v-if="mode==='supply'" class="uc-btn primary" data-kind="primary" :disabled="locked || reading || !totals" @click="dialog='split'">确认拆供</button>
+        <template v-else-if="mode==='packing'">
+          <button v-if="!totals || checked.length!==boxes" class="uc-btn" disabled>审核出库</button>
+          <button v-else class="uc-btn primary" data-kind="primary" :disabled="locked || reading" @click="dialog='pack'">审核出库</button>
+        </template>
       </header>
-      <fieldset :disabled="writing" class="scroll">
+      <fieldset :disabled="locked" class="scroll">
         <KitRecipe v-if="mode==='recipe'" ref="editor" :kit="kit" :refs="refs" :editable="manage" :quick="quick" @create="start" @copy="copy"/>
         <template v-else>
           <div class="kit-bar">
@@ -233,7 +254,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
             <span v-else>请核对套数及零卖只数</span>
           </div>
           <KitSupplyPanel v-if="mode==='supply' && totals" :kit="kit" :boxes="boxes" :stock="stock" :order-line-key="key" embedded
-            :submitting="writing" @change="choices=$event"/>
+            :choices="choices" :submitting="locked" @change="choices=$event"/>
           <KitPackingCard v-if="mode==='packing' && totals" :kit="kit" :boxes="boxes" :shipment-key="key" embedded
             @partial="incomplete=$event" @checked="(_,counts)=>checked.push(Object.fromEntries(counts))" @reset="checked=[]"/>
         </template>
@@ -246,24 +267,24 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
         <p v-else class="kit-bar">暂无已报价拆供明细</p>
       </template>
       <form v-else-if="dialog==='product' || dialog==='supplier'" class="master" @submit.prevent="create">
-        <fieldset :disabled="writing">
+        <fieldset :disabled="locked">
           <label>{{ dialog==='product'?'物料编码':'供应商编码' }}<input v-model.trim="master.code" required maxlength="80"></label>
           <template v-if="dialog==='product'">
-            <label>物料名称<select v-model="master.name" required><option v-for="n in refs?.names" :key="n">{{ n }}</option></select></label>
+            <label>物料名称<input type="text" v-model.trim="master.name" required maxlength="200" autocomplete="off" placeholder="请输入已审核的物料名称"></label>
             <label>物料类别<select v-model="master.categoryId" required><option v-for="c in refs?.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
-            <label>单位<select v-model="master.unit" required><option v-for="u in refs?.units" :key="u">{{ u }}</option></select></label>
+            <label>单位<select v-model="master.unit" required><option v-for="u in refs?.units" :key="u.code" :value="u.name">{{ u.name }}</option></select></label>
           </template>
           <label v-else>供应商名称<input v-model.trim="master.name" required maxlength="200"></label>
         </fieldset>
-        <footer class="kit-bar"><button type="button" class="uc-btn kit-end" :disabled="writing" @click="closeDialog">取消</button>
-          <button class="uc-btn primary" data-kind="primary" :disabled="writing">保存并回填</button></footer>
+        <footer class="kit-bar"><button type="button" class="uc-btn kit-end" :disabled="locked" @click="closeDialog">取消</button>
+          <button class="uc-btn primary" data-kind="primary" :disabled="locked">保存并回填</button></footer>
       </form>
       <div v-else class="kit-bar">
         <span v-if="dialog==='pack'">已核齐 {{ boxes }} 箱，审核后扣减各子件及包材库存。</span>
         <span v-if="dialog==='split'">{{ boxes }} 套 · 保存当前仓库的净缺口与供应商分组</span>
-        <button class="uc-btn kit-end" :disabled="writing" @click="closeDialog">取消</button>
+        <button class="uc-btn kit-end" :disabled="locked" @click="closeDialog">取消</button>
         <button v-if="dialog==='discard'" class="uc-btn" @click="back(true)">放弃</button>
-        <button v-else class="uc-btn primary" data-kind="primary" :disabled="writing" @click="confirm">确认</button>
+        <button v-else class="uc-btn primary" data-kind="primary" :disabled="locked" @click="confirm">确认</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
     </KitDialog>
@@ -285,8 +306,10 @@ fieldset { border:none; padding:0; margin:0; min-width:0; }
 .scroll :deep(.kit-bar input[type=number]) { width:88px; }
 .master fieldset { display:grid; gap:13px; padding:18px; }
 .master label { display:grid; grid-template-columns:85px 1fr; align-items:center; }
-.master footer { padding:10px; }
+.master footer { padding:10px 18px; }
+.tools input::placeholder,.master input::placeholder { color:#64748b; opacity:1; }
 [role=alert] { color:#a12323; padding:0 16px; }
-.desk :deep(.primary[data-kind=primary]) { background:#1263c4; color:white; border-color:#1263c4; }
+.desk :deep(.uc-btn:disabled) { background:#edf1f5; color:#64748b; border-color:#cbd5e1; }
+.desk :deep(.primary[data-kind=primary]:enabled) { background:#1263c4; color:white; border-color:#1263c4; }
 .desk :deep(.primary[data-kind=primary]:hover:enabled) { background:#084799; color:white; border-color:#084799; }
 </style>

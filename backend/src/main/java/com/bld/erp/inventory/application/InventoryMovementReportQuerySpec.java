@@ -54,6 +54,7 @@ public class InventoryMovementReportQuerySpec {
                        txn.normalized_source_type AS "sourceBillType",
                        CASE txn.normalized_source_type
                            WHEN 'SALES_OUT' THEN '销售出库单'
+                           WHEN 'KIT_DISPATCH' THEN '控制臂套装出库'
                            WHEN 'SALES_RETURN' THEN '销售退货单'
                            WHEN 'PURCHASE_IN' THEN '采购入库单'
                            WHEN 'PURCHASE_RETURN' THEN '采购退货单'

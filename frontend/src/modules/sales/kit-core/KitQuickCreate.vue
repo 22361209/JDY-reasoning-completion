@@ -46,7 +46,7 @@ async function save() {
       } else {
         if (!product.unit || kit.parts.some(p => p.code === code) || code === kit.code)
           throw new Error("请检查单位和物料编码");
-        const part: Part = { ...product, id: temporary, enabled: true, isKit: false, source: "purchased", offers: [] };
+        const part: Part = { ...product, id: temporary, enabled: true, audited: false, isKit: false, source: "purchased", offers: [] };
         piecesPerKit({ ...kit, parts: [...kit.parts, part] });
         const saved = await props.access.createProduct!({ ...product });
         next = { ...kit, parts: [...kit.parts, { ...part, ...saved }] };

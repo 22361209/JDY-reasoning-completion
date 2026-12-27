@@ -13,7 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.*;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -37,7 +37,7 @@ public class ControlArmKits {
     public enum Action { SAVE, SPLIT, PACK, CREATE }
     public record Offer(UUID id,String code,String name,String price,Integer days,boolean preferred) {}
     public record Part(UUID id,String code,String name,String unit,String source,String perKit,String position,
-                       boolean enabled,boolean isKit,List<Offer> offers) {}
+                       boolean enabled,boolean audited,boolean isKit,List<Offer> offers) {}
     public record Detail(UUID id,String code,String name,String customerCode,boolean published,long version,
                          List<Part> parts,Map<String,String> stock) {}
     private record Row(UUID id,String source,String perKit,String position,List<Bid> offers) {}
@@ -67,9 +67,9 @@ public class ControlArmKits {
         if (manage) {
             result.put("products",db.queryForList("SELECT id,code,name,unit FROM md_product WHERE enabled AND is_inventory AND audit_status='AUDITED' ORDER BY code"));
             result.put("suppliers",db.queryForList("SELECT id,code,name FROM md_supplier WHERE enabled AND audit_status='AUDITED' ORDER BY code"));
-            result.put("names",db.queryForList("SELECT name FROM md_product_name WHERE enabled AND audit_status='AUDITED' ORDER BY name",String.class));
+            result.put("names",db.queryForList("SELECT code,name FROM md_product_name WHERE enabled AND audit_status='AUDITED' ORDER BY name,code"));
             result.put("categories",db.queryForList("SELECT id,code,name FROM md_product_category WHERE enabled AND audit_status='AUDITED' ORDER BY code"));
-            result.put("units",db.queryForList("SELECT name FROM md_unit WHERE enabled AND audit_status='AUDITED' ORDER BY name",String.class));
+            result.put("units",db.queryForList("SELECT code,name FROM md_unit WHERE enabled AND audit_status='AUDITED' ORDER BY name,code"));
         }
         return result;
     }
@@ -96,15 +96,15 @@ public class ControlArmKits {
         var stock=new HashMap<String,String>();
         var parts=db.query("""
             SELECT p.id,p.code,p.name,p.unit,l.source,l.per_kit,l.position_name,
-                   p.enabled AND p.is_inventory AND p.audit_status='AUDITED',coalesce(b.qty_available,0)
+                   p.enabled AND p.is_inventory,p.audit_status='AUDITED',coalesce(b.qty_available,0)
             FROM sales_kit_part l JOIN md_product p ON p.id=l.product_id
             LEFT JOIN inv_stock_balance b ON b.product_id=p.id AND b.warehouse_id=?
             WHERE l.kit_id=? AND l.revision=? ORDER BY l.line_no
             """,(rs,n)->{
                 UUID key=rs.getObject(1,UUID.class);
-                stock.put(key.toString(),plain(rs.getBigDecimal(9)));
+                stock.put(key.toString(),plain(rs.getBigDecimal(10)));
                 return new Part(key,rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),
-                    plain(rs.getBigDecimal(6)),rs.getString(7),rs.getBoolean(8),false,offers.getOrDefault(key,List.of()));
+                    plain(rs.getBigDecimal(6)),rs.getString(7),rs.getBoolean(8),rs.getBoolean(9),false,offers.getOrDefault(key,List.of()));
             },warehouse,id,revision);
         return new Detail(id,(String)h.get("code"),(String)h.get("name"),(String)h.get("customer_code"),
             (boolean)h.get("published"),(long)h.get("version"),parts,stock);
@@ -182,7 +182,7 @@ public class ControlArmKits {
             db.update("INSERT INTO sales_kit_receipt(request_id,actor,fingerprint,result) VALUES(?,?,?,?::jsonb)",
                 request,actor,hash,response.toString());
             return response;
-        } catch (DataAccessException e) {
+        } catch (DuplicateKeyException e) {
             throw conflict();
         } catch (IllegalArgumentException | com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"套装参数或逐箱核对明细不正确");
@@ -329,7 +329,12 @@ public class ControlArmKits {
                 box.forEach((id,value)->counted.put(id,number(value,4)));
                 counts.add(counted);
             }
-            var deductions=KitEngine.deductions(kit,order.boxes,counts,available);
+            Map<String,BigDecimal> deductions;
+            try {
+                deductions=KitEngine.deductions(kit,order.boxes,counts,available);
+            } catch (KitEngine.InsufficientStock e) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"可用库存不足，请刷新核对");
+            }
             UUID dispatch=UUID.randomUUID();
             String bill="KT-"+dispatch.toString().replace("-","").substring(0,16).toUpperCase(Locale.ROOT);
             db.update("""

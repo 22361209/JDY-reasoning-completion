@@ -149,16 +149,12 @@ public final class KitEngine {
         return stock;
     }
 
+    public static final class InsufficientStock extends IllegalArgumentException {}
+
     /** Each element is one carton's counted quantities. Supply only stock eligible for this shipment. */
     public static Map<String, BigDecimal> deductions(KitDefinition kit, int boxes,
             Iterable<Map<String, BigDecimal>> checkedBoxes, Map<String, BigDecimal> eligible) {
         var required = picks(kit, boxes);
-        var deductions = new LinkedHashMap<String, BigDecimal>();
-        for (var pick : required) {
-            if (stockOf(eligible, pick.part).compareTo(pick.total) < 0)
-                throw new IllegalArgumentException("库存不足：" + pick.part.code());
-            deductions.put(pick.part.id(), pick.total);
-        }
         int count = 0;
         for (var checked : checkedBoxes) {
             if (++count > boxes || checked.size() != required.size())
@@ -171,6 +167,12 @@ public final class KitEngine {
             }
         }
         if (count != boxes) throw new IllegalArgumentException("箱数未核齐");
+        var deductions = new LinkedHashMap<String, BigDecimal>();
+        for (var pick : required) {
+            if (stockOf(eligible, pick.part).compareTo(pick.total) < 0)
+                throw new InsufficientStock();
+            deductions.put(pick.part.id(), pick.total);
+        }
         return Collections.unmodifiableMap(deductions);
     }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed,ref } from "vue"
 import KitGrid from "./KitGrid.vue"
-import { sources,type Part,type Supplier } from "./kitModel"
+import { leadDays,sources,type Part,type Supplier } from "./kitModel"
 import type { Detail,References } from "./kitApi"
 
 const props=defineProps<{kit:Detail; refs:References; editable:boolean; quick:boolean}>()
@@ -9,9 +9,9 @@ const emit=defineEmits<{create:[type:"supplier"|"product"];copy:[]}>()
 const product=ref(""),vendor=ref(""),focus=ref("")
 const selected=computed(()=>props.kit.parts.find(p=>p.id===focus.value && p.source!=="made"))
 const options=computed(()=>props.refs.products?.filter(p=>!props.kit.parts.some(row=>row.id===p.id)))
-function add(id:string,part=props.refs.products.find(p=>p.id===id)) {
+function add(id:string,part=props.refs.products.find(p=>p.id===id),audited=true) {
   if(!props.editable || !part || props.kit.parts.length>=64) return
-  props.kit.parts.push({...part,perKit:"1",position:"",source:"purchased",enabled:true,isKit:false,offers:[]})
+  props.kit.parts.push({...part,perKit:"1",position:"",source:"purchased",enabled:true,audited,isKit:false,offers:[]})
   product.value=""
   focus.value=part.id
 }
@@ -73,7 +73,8 @@ defineExpose({add,offer})
       ['code','供应商编码',128],['name','供应商名称',170],['price','含税单价',105],['days','交期（天）',95],['preferred','首选',90],['remove','操作',75]]">
       <template #cell="{row,field,value}">
         <input v-if="field==='price'" v-model.trim="row.price" aria-label="含税单价" class="kit-field">
-        <input v-else-if="field==='days'" v-model.number="row.days" aria-label="交期" type="number" min="0" class="kit-field">
+        <input v-else-if="field==='days'" :value="row.days" @input="row.days=leadDays(($event.target as HTMLInputElement).value)"
+          aria-label="交期" type="number" min="0" max="2147483647" class="kit-field">
         <button v-else-if="field==='preferred'" class="kit-link" @click="selected?.offers.forEach(o=>o.preferred=o.id===row.id)">{{ value }}</button>
         <button v-else-if="field==='remove'" class="kit-link" @click="selected?.offers.splice(selected.offers.indexOf(row),1)">移除</button>
         <span v-else>{{ value }}</span>

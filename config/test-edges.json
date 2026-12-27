@@ -1868,9 +1868,7 @@
     "frontend/src/components/ActionBar.vue": ["frontend/src/components/DataListPage.vue", "frontend/src/components/StandardDocument.vue", "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue", "frontend/src/modules/master-data/MasterDataRecordPage.vue", "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue", "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue", "frontend/src/modules/system/security/SecuritySettingsPage.vue"],
     "frontend/src/components/table/SortButton.vue": ["frontend/src/components/DataListPage.vue", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue", "frontend/src/modules/purchase/OrderTracking.vue", "frontend/src/modules/sales/kit-core/KitDesk.vue"],
     "frontend/src/components/ui/ControlIcon.vue": ["frontend/src/components/ActionBar.vue", "frontend/src/components/DataListPage.vue", "frontend/src/components/EntryTable.vue", "frontend/src/components/PartnerCandidateModal.vue", "frontend/src/components/StandardDocPage.vue", "frontend/src/components/list/ListQueryBar.vue", "frontend/src/components/report/ReportQueryPage.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/entry/EntryTools.vue", "frontend/src/modules/master-data/import/MasterDataImportPage.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue", "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "frontend/src/modules/production/bom/BomQueryPage.vue", "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue", "frontend/src/modules/shell/QuickHelp.vue", "frontend/src/modules/workspace/DocumentTabHost.vue", "frontend/src/shared/ui-constitution/ActionBar.vue", "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue", "frontend/src/shared/ui-constitution/PickerDialog.vue"],
-    "frontend/src/components/ui/ModalClose.vue": [
-      "frontend/src/main.ts"
-    ],
+    "frontend/src/components/ui/ModalClose.vue": ["frontend/src/main.ts", "frontend/src/modules/sales/kit-core/KitDialog.vue"],
     "frontend/src/components/table/TableCoreHeaderCell.vue": ["frontend/src/components/DataListPage.vue", "frontend/src/components/SourceSelectorDialog.vue", "frontend/src/components/table/TableCore.vue"],
     "frontend/src/components/table/columnWidths.ts": ["frontend/src/components/list/useDataListDefinition.ts", "frontend/src/components/table/TableCore.vue"],
     "frontend/src/components/table/useColumnFilters.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/components/MasterSelectorDialog.vue", "frontend/src/components/SourceSelectorDialog.vue", "frontend/src/components/list/auditQuickFilter.ts", "frontend/src/components/table/TableCore.vue", "frontend/src/components/table/useListColumnFilters.ts"],
@@ -4203,7 +4201,7 @@
     "backend/src/test/java/com/bld/erp/production/multiparent/MultiParentTaskEngineTest.java": "5262d19b1015b3a27f1e0eb9d270597a640c2fee755223f0bbf169afbe7dc69c",
     "backend/src/test/java/com/bld/erp/WeldingSopHttpTest.java": "8774946b7a69b9410ae1196d097e1608bd6639ced22a571952792e80bcd43e41",
     "backend/src/test/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicyTest.java": "37940df5782a178c00a5471fc49d10f784d7bc3c207fae972c6f4d5c7520764c",
-    "backend/src/test/java/com/bld/erp/ControlArmKitHttpTest.java": "0f333fa3f9184b4dfee37db1ecd513d040950a6b3cab6871d6a29f09c8bf0693",
+    "backend/src/test/java/com/bld/erp/ControlArmKitHttpTest.java": "bb7de89d5f366bcd94b1ac3384e33653ff93b75c9ee93eee4911e1d33022413b",
     "backend/src/test/java/com/bld/erp/sales/kitcore/KitEngineTest.java": "365170b0b88e290e18450587d766d5f7380d325176caae07dd002ed8925e28f1"
   },
   "edges": [
@@ -18816,6 +18814,7 @@
         ["frontend/src/modules/sales/kit-core/KitDesk.vue", "ts:../../../components/table/SortButton.vue"],
         ["frontend/src/modules/sales/kit-core/KitDesk.vue", "ts:../../../components/table/TableCore.vue"],
         ["frontend/src/modules/sales/kit-core/KitDesk.vue", "ts:../../../services/clientUuid"],
+        ["frontend/src/modules/sales/kit-core/KitDialog.vue", "ts:../../../components/ui/ModalClose.vue"],
         ["frontend/src/modules/sales/kit-core/KitDialog.vue", "ts:../../workspace/overlayStack"],
         ["frontend/src/modules/sales/kit-core/KitEditor.vue", "ts:../../../components/FeedbackToast.vue"],
         ["frontend/src/modules/sales/kit-core/KitGrid.vue", "ts:../../../components/table/TableCore.vue"],

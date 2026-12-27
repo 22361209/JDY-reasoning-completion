@@ -9,7 +9,7 @@ export interface Offer extends Supplier {
 export interface Part {
   id: string; code: string; name: string; unit: string; source: keyof typeof sources;
   perKit: string; position: string; photo?: string; offers: Offer[];
-  enabled: boolean; isKit: boolean;
+  enabled: boolean; audited: boolean; isKit: boolean;
 }
 export interface Kit { id: string; code: string; name: string; parts: Part[] }
 export interface OrderLine { id: string; kit: Kit; boxes: number }
@@ -30,6 +30,13 @@ export function decimal(value: string, stock = false) {
     throw new Error("请填写非负数，小数最多八位");
   return scaled(value, 8);
 }
+function quantity(value: string) {
+  if (!/^\d{1,12}(\.\d{1,4})?$/.test(value)) throw new Error("请填写非负数量，小数最多四位");
+  return scaled(value, 8);
+}
+export function leadDays(value: string | number | null) {
+  return value === null || value === "" ? null : Number(value);
+}
 export function display(value: bigint) {
   const digits = value.toString().padStart(9, "0");
   return (digits.slice(0, -8) + "." + digits.slice(-8)).replace(/\.?0+$/, "");
@@ -40,7 +47,7 @@ export function display(value: bigint) {
 export function kitContent(kit: Kit, purpose: "edit" | "supply" | "packing", stock?: Stock) {
   return JSON.stringify([kit.id, kit.code, kit.name, kit.parts.map(p => [
     p.id, p.code, p.name, p.source, p.unit, decimal(p.perKit).toString(), p.position,
-    p.enabled, p.isKit, purpose === "supply" ? null : p.photo,
+    p.enabled, p.audited, p.isKit, purpose === "supply" ? null : p.photo,
     purpose === "packing" ? null : p.offers.map(o => [
       o.id, o.code, o.name, o.preferred, o.price === "" ? null : decimal(o.price).toString(),
       o.days, o.supplierPartNo, o.supplierPartName
@@ -61,7 +68,7 @@ export function piecesPerKit(kit: Kit) {
   const seen = new Set([kit.id]);
   let pieces = 0n, cartons = 0;
   for (const p of kit.parts) {
-    const qty = decimal(p.perKit);
+    const qty = quantity(p.perKit);
     if (!qty || !p.position.trim() || !p.enabled || p.isKit || !p.id.trim() || p.id.trim() !== p.id || seen.has(p.id))
       throw new Error("请检查子件启用状态、嵌套、重复、安装位置及用量");
     seen.add(p.id);
@@ -74,7 +81,7 @@ export function piecesPerKit(kit: Kit) {
         || p.offers.filter(o => o.preferred).length > 1) throw new Error("供应商重复、超限或首选不唯一");
     for (const o of p.offers) {
       if (o.price !== "") decimal(o.price);
-      if (!o.id.trim() || (o.days !== null && (!Number.isSafeInteger(o.days) || o.days < 0)))
+      if (!o.id.trim() || (o.days !== null && (!Number.isSafeInteger(o.days) || o.days < 0 || o.days > 2147483647)))
         throw new Error("供应商或交期无效");
     }
   }
@@ -94,13 +101,13 @@ export function cloneKit(template: Kit, identity: Omit<Kit, "parts">, removed: S
 }
 
 export function summarize(lines: OrderLine[], standalonePieces = "0") {
-  let totalKits = 0n, total = decimal(standalonePieces);
+  let totalKits = 0n, total = quantity(standalonePieces);
   for (const { kit, boxes } of lines) {
     totalKits += count(boxes);
     total += decimal(piecesPerKit(kit), true) * count(boxes);
   }
   return { totalKits: totalKits.toString(), totalProductPieces: display(total),
-    standalonePieces: display(decimal(standalonePieces)) };
+    standalonePieces: display(quantity(standalonePieces)) };
 }
 
 export function pickRows(kit: Kit, boxes: number) {

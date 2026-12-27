@@ -31,7 +31,7 @@ function confirm() {
       <span>{{ boxes }} 套 · {{ boxes }} 箱</span>
       <template v-if="!preview">
         <strong role="status">{{ done ? "全部核齐" : "第 " + (completed + 1) + " 箱 · 已核 " + checked.size + " / " + rows.length + " 项" }}</strong>
-        <button type="button" class="uc-btn primary kit-end" data-kind="primary" :disabled="done || checked.size !== rows.length" @click="confirm">确认本箱</button>
+        <button v-if="!done" type="button" class="uc-btn primary kit-end" data-kind="primary" :disabled="checked.size !== rows.length" @click="confirm">确认本箱</button>
       </template>
     </header>
     <KitGrid label="装箱明细" :scope="preview ? 'preview' : 'packing'" :rows="rows"

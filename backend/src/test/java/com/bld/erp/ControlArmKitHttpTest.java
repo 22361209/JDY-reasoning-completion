@@ -82,7 +82,7 @@ class ControlArmKitHttpTest extends HttpSecurityFixture {
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         var counted=Map.of(product.get(0),"2",product.get(1),"1",product.get(2),"1");
         var pack=command(2,Map.of("id",kit,"warehouse",warehouse,"boxes",2,"standalonePieces","0","checked",List.of(counted,counted)));
-        var bad=pack.deepCopy();
+        var bad=pack.deepCopy().put("requestId",UUID.randomUUID().toString());
         ((ObjectNode)bad.at("/data/checked/1")).put(product.get(2),"0");
         send("pack",bad,400);
         var other=pack.deepCopy().put("requestId",UUID.randomUUID().toString());
@@ -101,7 +101,15 @@ class ControlArmKitHttpTest extends HttpSecurityFixture {
              WHERE t.source_bill_type='KIT_DISPATCH' AND t.qty_delta=-l.qty AND b.qty_available=5-l.qty AND b.qty_on_hand=b.qty_available
             """,Integer.class)).isEqualTo(3);
         assertThat(raw.queryForObject("SELECT sum(qty) FROM sales_kit_dispatch_line",Integer.class)).isEqualTo(8);
-        send("pack",other.put("requestId",UUID.randomUUID().toString()).put("expectedVersion",3),400);
+        // The competing dispatch already consumed four units. Use the live version to isolate stock from CAS.
+        var balances=raw.queryForList("SELECT * FROM inv_stock_balance ORDER BY product_id,warehouse_id");
+        var movements=raw.queryForList("SELECT * FROM inv_stock_txn ORDER BY id");
+        send("pack",bad.put("requestId",UUID.randomUUID().toString()).put("expectedVersion",3),400);
+        var shortage=send("pack",other.put("requestId",UUID.randomUUID().toString()).put("expectedVersion",3),409);
+        assertThat(shortage.path("message").asText()).isEqualTo("可用库存不足，请刷新核对");
+        assertThat(raw.queryForList("SELECT * FROM inv_stock_balance ORDER BY product_id,warehouse_id")).isEqualTo(balances);
+        assertThat(raw.queryForList("SELECT * FROM inv_stock_txn ORDER BY id")).isEqualTo(movements);
+        assertThat(raw.queryForObject("SELECT version FROM sales_kit WHERE id=?",Long.class,kit)).isEqualTo(3L);
         assertThat(raw.queryForObject("SELECT count(*) FROM sales_kit_dispatch",Integer.class)).isOne();
     }
 
@@ -120,14 +128,32 @@ class ControlArmKitHttpTest extends HttpSecurityFixture {
         }
         assertThat(send("create",quick,200)).isEqualTo(send("create",quick,200));
         assertThat(raw.queryForObject("SELECT audit_status FROM md_supplier WHERE code='SUP330'",String.class)).isEqualTo("DRAFT");
+        var refs=json.readTree(mvc.perform(get(API+"references").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        for(String key:List.of("names","units")) {
+            assertThat(refs.at("/"+key+"/0/code").asText()).isNotBlank();
+            assertThat(refs.at("/"+key+"/0/name").asText()).isNotBlank();
+        }
         var productDraft=command(0,Map.of("type","product","code","K330-P",
-            "name",raw.queryForObject("SELECT name FROM md_product_name WHERE enabled AND audit_status='AUDITED' LIMIT 1",String.class),
-            "unit",raw.queryForObject("SELECT name FROM md_unit WHERE enabled AND audit_status='AUDITED' LIMIT 1",String.class),
-            "categoryId",raw.queryForObject("SELECT id::text FROM md_product_category WHERE enabled AND audit_status='AUDITED' LIMIT 1",String.class)));
-        send("create",productDraft,200);
+            "name",refs.at("/names/0/name").asText(),"unit",refs.at("/units/0/name").asText(),
+            "categoryId",refs.at("/categories/0/id").asText()));
+        var created=send("create",productDraft,200);
         assertThat(raw.queryForObject("SELECT audit_status FROM md_product WHERE code='K330-P'",String.class)).isEqualTo("DRAFT");
+        var data=(ObjectNode)recipe.get("data");
+        ((ObjectNode)data.at("/parts/0")).put("id",created.get("id").asText());
+        data.put("published",false);
         send("save",recipe,200);
-        mvc.perform(get(API+kit+"?warehouse="+warehouse).session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(get(API+kit+"?warehouse="+warehouse).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.parts[0].enabled").value(true))
+            .andExpect(jsonPath("$.parts[0].audited").value(false));
+        send("save",command(1,data),200);
+        send("save",command(2,data.put("published",true)),409);
+        raw.update("UPDATE md_product SET audit_status='AUDITED' WHERE code='K330-P'");
+        send("save",command(2,data),200);
+        raw.update("UPDATE md_product SET audit_status='DRAFT' WHERE code='K330-P'");
+        var shipment=command(3,Map.of("id",kit,"warehouse",warehouse,"boxes",1,"standalonePieces","0"));
+        send("split",shipment,409);
+        send("pack",shipment,409);
         session=loginAccount("FIRST");
         id=first;
         mvc.perform(get(API+kit+"?warehouse="+warehouse).session(session).header(HEADER,id)).andExpect(status().isNotFound());

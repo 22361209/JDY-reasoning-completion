@@ -43,3 +43,8 @@ CREATE TABLE sales_kit_dispatch_line (
  product_id uuid NOT NULL REFERENCES md_product, qty numeric(18,4) NOT NULL CHECK(qty>0),
  UNIQUE(dispatch_id,product_id)
 );
+
+CREATE INDEX sales_kit_dispatch_kit ON sales_kit_dispatch(kit_id);
+CREATE INDEX sales_kit_receipt_last_split ON sales_kit_receipt
+    ((result->>'kit'), (result->>'warehouse'), ((result->>'version')::bigint) DESC)
+    WHERE result->>'groups' IS NOT NULL;
