@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { pushOverlay } from "../../workspace/overlayStack"
 import SopPhoto from "./SopPhoto.vue"
 import { linkedParts, requirements, toInspectionChecklist, validate, type Part, type Sop } from "./weldingSopModel"
 
@@ -7,6 +8,12 @@ import { linkedParts, requirements, toInspectionChecklist, validate, type Part, 
 const props = defineProps<{ allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
 const emit = defineEmits<{ sync: [items: ReturnType<typeof toInspectionChecklist>] }>()
 const expanded = ref(false)
+let release: (() => void) | undefined
+watch(expanded, open => {
+  release?.()
+  release = open ? pushOverlay(() => { expanded.value = false }) : undefined
+}, { flush: "post" })
+onBeforeUnmount(() => { release?.(); release = undefined })
 const expired = ref(false)
 watch(() => props.contextKey, () => {
   expired.value = true
@@ -21,17 +28,20 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
 </script>
 
 <template>
-  <article class="welding" :class="{ expanded }" @keydown.esc="expanded = false">
+  <article class="welding" :class="{ expanded }">
     <p v-if="!available" role="alert">暂无可用的现行作业指导书，请联系工艺人员核对。</p>
     <template v-else>
       <header class="row">
         <strong class="tag">现行版 V{{ sop.version }}</strong>
         <h1>{{ sop.productCode }} · {{ sop.productName }}</h1>
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
-        <button type="button" :aria-pressed="expanded" @click="expanded = !expanded">
+        <button v-if="expanded" type="button" class="close" aria-label="关闭全屏预览" @click="expanded = false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+        <button v-else type="button" @click="expanded = true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
-          </svg>{{ expanded ? "退出全屏" : "全屏" }}
+          </svg>全屏
         </button>
       </header>
       <p v-if="sop.changeReason">本版变更 · {{ sop.changeReason }}</p>
@@ -94,7 +104,7 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
             <span v-if="item.surfaceBubble">（成品图 {{ item.surfaceBubble }}）</span>
           </li>
         </ol>
-        <button v-if="allowSync" class="primary" type="button" @click="emit('sync', toInspectionChecklist(sop))">同步至手机日常检验</button>
+        <button v-if="allowSync" class="primary" data-kind="primary" type="button" @click="emit('sync', toInspectionChecklist(sop))">同步至手机日常检验</button>
       </section>
     </template>
   </article>
@@ -105,6 +115,9 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
 .expanded { position: fixed; inset: 0; z-index: 1000; overflow: auto; }
 header { position: sticky; top: 0; background: white; z-index: 2; padding-block: 8px; border-bottom: 1px solid #dce4ee; }
 h1 { flex: 1 1 240px; }
+.expanded header { padding-right: 52px; }
+.welding button.close { position:absolute; right:0; top:8px; width:44px; color:#24364d; display:grid; place-items:center; }
+.close svg { margin:0; }
 svg { vertical-align: middle; margin-right: 6px; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,350px),1fr)); }
 .parts { grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }

@@ -116,26 +116,39 @@ const frontend = createRequire(new URL("../../frontend/package.json", import.met
 const vue = frontend("vue")
 const { parse, compileScript } = frontend("vue/compiler-sfc")
 const ts = frontend("typescript")
-function setup(t, filename, initial) {
+import * as apiModule from "../../frontend/src/modules/production/welding-sop-core/weldingApi.ts"
+import * as overlay from "../../frontend/src/modules/workspace/overlayStack.ts"
+import { readWithin } from "../../frontend/src/services/readWithin.ts"
+
+function setup(t, filename, initial, overrides = {}) {
   const url = new URL("../../frontend/src/modules/production/welding-sop-core/" + filename, import.meta.url)
   const { descriptor } = parse(readFileSync(url, "utf8"), { filename })
   const script = compileScript(descriptor, { id: "sop" })
   const { outputText } = ts.transpileModule(script.content, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
   })
+  const unmount = []
   const modules = {
-    vue: { ...vue, onMounted() {}, onBeforeUnmount() {} }, "./weldingSopModel": model,
+    "./weldingApi": apiModule, "../../workspace/overlayStack": overlay,
+    "../../../services/readWithin": { readWithin },
+    vue: { ...vue, onMounted() {}, onBeforeUnmount(fn) { unmount.push(fn) } }, "./weldingSopModel": model,
     "../../quality/photoCompressor": { compressPhoto: async file => file, photoLimit: 6 },
-    "./SopPhoto.vue": {}, "./SopOrder.vue": {}
+    "../../../components/FeedbackToast.vue": {}, "../../../components/table/TableCore.vue": {},
+    "../../../components/table/SortButton.vue": {}, "./WeldingSopEditor.vue": {}, "./WeldingSopViewer.vue": {},
+    "./SopPhoto.vue": {}, "./SopOrder.vue": {}, ...overrides
   }
   const exports = {}
   Function("exports", "require", outputText)(exports, name => modules[name])
   const props = vue.reactive(initial)
   const events = []
   const scope = vue.effectScope()
+  function destroy() {
+    unmount.splice(0).forEach(fn => fn())
+    scope.stop()
+  }
   t.after(() => scope.stop())
   const state = scope.run(() => exports.default.setup(props, { expose() {}, emit: (...args) => events.push(args) }))
-  return { state, props, events, template: descriptor.template.content }
+  return { state, props, events, destroy, template: descriptor.template.content }
 }
 
 test("同上下文刷新引用不丢脏稿，错误版回执不清脏，真实冲突须显式重载", async t => {
@@ -264,4 +277,212 @@ test("会话切换后拒绝迟到响应及新请求", async t => {
   await assert.rejects(api.list("",true,false),{name:"AbortError"})
   await assert.rejects(api.detail("P",true),{name:"AbortError"})
   assert.equal(count,1)
+})
+
+const tick = () => new Promise(resolve=>setImmediate(resolve))
+function browser(t) {
+  const listeners = new Map(), calls = []
+  const previous = {window:globalThis.window,document:globalThis.document,HTMLElement:globalThis.HTMLElement}
+  globalThis.HTMLElement=class {}
+  const surface = {
+    hidden:false, querySelector:()=>null, querySelectorAll:()=>[],
+    addEventListener(key,fn) { calls.push("add "+key); listeners.set(key,fn) },
+    removeEventListener(key,fn) { if(listeners.get(key)===fn) { calls.push("remove "+key); listeners.delete(key) } }
+  }
+  globalThis.window=globalThis.document=surface
+  t.after(()=>{for(const [name,value] of Object.entries(previous)) {
+    if(value===undefined) delete globalThis[name]
+    else globalThis[name]=value
+  }})
+  const permissions=vue.ref(["view","manage","publish"])
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("U"),
+    hasPermission:key=>permissions.value.includes(key.split(".").at(-1))}
+  const modules={"../../../stores/session":{useSessionStore:()=>session}}
+  const desk=(props={})=>setup(t,"WeldingDesk.vue",{active:true,...props},modules)
+  const escape=()=>listeners.get("keydown")?.({key:"Escape",preventDefault(){},stopImmediatePropagation(){}})
+  return {calls,listeners,escape,session,permissions,desk,modules}
+}
+function response(code="CP-001") {
+  return new Response(JSON.stringify({productId:"P",productCode:code,version:1,status:"PUBLISHED",
+    parts:[],revision:1,document:{content:{fixturePhotos:[],steps:[]},childPhotos:{}}}))
+}
+
+test("直达按完整物料编码查询，链接随查看权限撤销，绕开模糊列表",async t=>{
+  const {permissions,desk,modules}=browser(t)
+  const code="A +/中文#9",encoded=encodeURIComponent(code)
+  const link=setup(t,"WeldingLink.vue",{code},modules)
+  assert.equal(link.state.href.value,"#welding-sop?code="+encoded)
+  const calls=[]
+  t.mock.method(globalThis,"fetch",async path=>{ calls.push(path); return response(code) })
+  const work=desk({mobile:true,initialCode:code})
+  await tick()
+  assert.deepEqual(calls,["/api/production/welding-sops/current?productCode="+encoded])
+  assert.equal(work.state.opened.value.sop.productCode,code)
+  permissions.value=["manage"]
+  assert.equal(link.state.href.value,"")
+  assert.equal(work.state.opened.value,undefined)
+  work.destroy()
+})
+
+test("读中切离、恢复、重查、返回会取消旧请求，迟到值不覆盖新结果",async t=>{
+  const {desk}=browser(t), requests=[]
+  t.mock.method(globalThis,"fetch",(path,{signal})=>new Promise(resolve=>requests.push({path,signal,resolve})))
+  const {state,props,destroy}=desk({mobile:true,initialCode:"X"})
+  assert.equal(state.reading.value,true)
+  assert.equal(state.writeBusy.value,false)
+  props.active=false
+  assert.equal(requests[0].signal.aborted,true)
+  props.active=true
+  assert.match(requests[1].path,/current\?productCode=X/)
+  requests[1].resolve(response("X"))
+  await tick()
+  props.active=false
+  props.active=true
+  assert.match(requests[2].path,/current\?productCode=X/)
+  state.back()
+  assert.equal(requests[2].signal.aborted,true)
+  state.search.value="新结果"
+  const latest=state.list()
+  assert.equal(requests[3].signal.aborted,true)
+  requests[4].resolve(new Response('[{"productCode":"新结果"}]'))
+  await latest
+  for(const r of requests.slice(0,4)) r.resolve(response("过期"))
+  await tick()
+  assert.equal(state.rows.value[0].productCode,"新结果")
+  assert.equal(state.opened.value,undefined)
+  assert.equal(state.reading.value,false)
+  destroy()
+})
+
+test("相同账号刷新及无关权限变动保留草稿，写时阻断返回，销毁复位",async t=>{
+  const {desk,permissions,session}=browser(t)
+  t.mock.method(globalThis,"fetch",async()=>response())
+  const {state,props,events,destroy}=desk()
+  await state.choose({productId:"P"},true)
+  state.dirty.value=true
+  const doc=state.opened.value
+  const key=apiModule.weldingIdentity(session)
+  props.active=false
+  permissions.value=["unrelated","manage","publish","view"]
+  props.active=true
+  assert.equal(apiModule.weldingIdentity(session),key)
+  assert.equal(state.opened.value,doc)
+  assert.equal(state.dirty.value,true)
+  state.editorBusy.value=true
+  state.back()
+  assert.equal(state.discardVisible.value,false)
+  assert.equal(state.opened.value,doc)
+  state.writing.value=true
+  destroy()
+  assert.equal(state.writeBusy.value,false)
+  assert.equal(state.opened.value,undefined)
+  assert.deepEqual(events.slice(-2),[["dirty",false],["writing",false]])
+  await assert.rejects(state.upload(new Blob(),new AbortController().signal),{name:"AbortError"})
+  await assert.rejects(state.commit("save",sample(),new AbortController().signal),{name:"AbortError"})
+})
+
+test("放弃弹窗先入栈再打开，Esc、异常与卸载均关闭后释放",async t=>{
+  const {desk,calls,escape,listeners}=browser(t)
+  const {state,destroy}=desk({active:false})
+  const dialog=vue.markRaw({open:false,querySelector:()=>null,showModal(){calls.push("show");this.open=true},
+    close(){calls.push("close");this.open=false}})
+  state.discard.value=dialog
+  state.dirty.value=true
+  state.back()
+  await vue.nextTick()
+  assert.deepEqual(calls.slice(-2),["add keydown","show"])
+  escape()
+  assert.deepEqual(calls.slice(-2),["close","remove keydown"])
+  await vue.nextTick()
+  const show=dialog.showModal
+  dialog.showModal=()=>{throw new Error("failed")}
+  state.back()
+  await vue.nextTick()
+  assert.equal(listeners.has("keydown"),false)
+  dialog.showModal=show
+  state.back()
+  await vue.nextTick()
+  destroy()
+  assert.deepEqual(calls.filter(x=>x!=="remove visibilitychange").slice(-2),["close","remove keydown"])
+})
+
+test("全屏仅由顶层 Escape 关闭并在卸载后移除监听",async t=>{
+  const {escape,listeners}=browser(t)
+  const {state,destroy}=setup(t,"WeldingSopViewer.vue",{sop:{...sample(),status:"PUBLISHED"},parts})
+  state.expanded.value=true
+  await vue.nextTick()
+  const pop=overlay.pushOverlay(()=>pop())
+  escape()
+  assert.equal(state.expanded.value,true)
+  escape()
+  await vue.nextTick()
+  assert.equal(state.expanded.value,false)
+  assert.equal(listeners.has("keydown"),false)
+  state.expanded.value=true
+  await vue.nextTick()
+  destroy()
+  assert.equal(listeners.has("keydown"),false)
+})
+
+test("仅 409 与 true 组合锁定账套，其他业务错误可区分",async t=>{
+  const api=weldingApi("A",new AbortController().signal)
+  const queue=[]
+  t.mock.method(globalThis,"fetch",async()=>queue.shift())
+  for(const [status,flag,reason] of [[403,"true",/无权/],[409,"false",/版本/],[413,"",/过大/],
+    [503,"",/私图/],[400,"",/长边/],[409,"true",apiModule.AccountConflict]]) {
+    queue.push(new Response('{"message":"长边超限"}',{status,headers:{"X-Account-Conflict":flag}}))
+    await assert.rejects(api.detail("P",true),reason)
+  }
+  let attempts=0
+  const {state}=setup(t,"WeldingSopEditor.vue",{sop:sample(),parts,commit:async()=>{
+    if(++attempts===1) throw new Error("图片压缩失败")
+    throw new apiModule.AccountConflict()
+  }})
+  state.submit("save")
+  await tick()
+  assert.equal(state.message.value,"图片压缩失败")
+  state.submit("save")
+  await tick()
+  assert.match(state.message.value,/账套已切换/)
+  assert.equal(state.disabled.value,true)
+  state.submit("save")
+  assert.equal(attempts,2)
+})
+
+test("15 秒只中止读取，切换上下文前后的上传和提交均核验信号",async t=>{
+  const {desk}=browser(t)
+  t.mock.timers.enable({apis:["setTimeout"]})
+  let signal
+  t.mock.method(globalThis,"fetch",(_,options)=>{
+    signal=options.signal
+    return new Promise(()=>{})
+  })
+  const {state,destroy}=desk()
+  t.mock.timers.tick(14999)
+  assert.equal(signal.aborted,false)
+  t.mock.timers.tick(1)
+  await tick()
+  assert.equal(signal.aborted,true)
+  assert.match(state.error.value,/超时/)
+  assert.equal(state.reading.value,false)
+  const aborted=new AbortController()
+  aborted.abort()
+  const blob={arrayBuffer(){assert.fail("aborted upload must not access bytes")}}
+  await assert.rejects(state.upload(blob,aborted.signal),{name:"AbortError"})
+  await assert.rejects(state.commit("save",sample(),aborted.signal),{name:"AbortError"})
+  const life=new AbortController()
+  state.opened.value={upload:async()=>{ life.abort();return "late" }}
+  await assert.rejects(state.upload(blob,life.signal),{name:"AbortError"})
+  assert.deepEqual(state.images.value,{})
+  const write=new AbortController()
+  let resolve
+  state.opened.value={commit:()=>new Promise(done=>{resolve=done})}
+  const saving=state.commit("save",sample(),write.signal)
+  t.mock.timers.tick(16000)
+  assert.equal(state.writeBusy.value,true)
+  assert.equal(write.signal.aborted,false)
+  destroy()
+  resolve({version:2})
+  await assert.rejects(saving,{name:"AbortError"})
+  assert.equal(state.writeBusy.value,false)
 })

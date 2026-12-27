@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
 import { readWithin } from "../../../services/readWithin"
+import FeedbackToast from "../../../components/FeedbackToast.vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SortButton from "../../../components/table/SortButton.vue"
 import { useSessionStore } from "../../../stores/session"
 import { modalLayer } from "../../workspace/overlayStack"
 import WeldingSopEditor from "./WeldingSopEditor.vue"
 import WeldingSopViewer from "./WeldingSopViewer.vue"
-import { documentSession, photoIds, weldingApi, type Row } from "./weldingApi"
+import { documentSession, photoIds, weldingApi, weldingIdentity, type Row } from "./weldingApi"
 import type { Part } from "./weldingSopModel"
 
 const props=defineProps<{active:boolean;mobile?:boolean;initialCode?:string}>()
-const emit=defineEmits<{dirty:[value:boolean];leave:[]}>()
+const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];leave:[]}>()
 const session=useSessionStore()
 const manage=!props.mobile && session.hasPermission("production.welding_sop.manage")
 const view=session.hasPermission("production.welding_sop.view")
 const canPublish=session.hasPermission("production.welding_sop.publish")
-const identity=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value])
+const identity=()=>weldingIdentity(session)
 const scope=identity(), controller=new AbortController()
 const api=weldingApi(session.accountSetId.value,controller.signal)
 const search=ref(props.initialCode ?? ""), rows=ref<Row[]>([]), error=ref("")
@@ -25,7 +26,7 @@ const images=ref<Record<string,string>>({}), parts=ref<Part[]>([]), editing=ref(
 const opened=shallowRef<ReturnType<typeof documentSession>>()
 const editorBusy=ref(false)
 const discard=ref<HTMLDialogElement>()
-const busy=computed(()=>reading.value || writing.value || editorBusy.value)
+const writeBusy=computed(()=>writing.value || editorBusy.value)
 const sort=ref({sortField:"",sortOrder:""})
 const columns=[
   {key:"actions",title:"操作",width:154,filterable:false},
@@ -45,98 +46,149 @@ function order(field:string) {
   const current=sort.value.sortField===field?sort.value.sortOrder:""
   sort.value=current==="desc"?{sortField:"",sortOrder:""}:{sortField:field,sortOrder:current?"desc":"asc"}
 }
+let release:(()=>void)|undefined
+const discardVisible=ref(false)
+function cancel() {
+  discardVisible.value=false
+  if(discard.value?.open) discard.value.close()
+  release?.()
+  release=undefined
+}
+watch([discardVisible,discard],([show,dialog])=>{
+  if(!show || !dialog || release) return
+  release=modalLayer(dialog,cancel)
+  try { dialog.showModal() }
+  catch { cancel(); error.value="无法打开确认窗口，请重试" }
+},{flush:"post"})
+
+let readSeq=0, readController:AbortController|undefined
+let currentCode=props.initialCode || ""
+const bomCode=ref("")
+function stopReading() {
+  ++readSeq
+  readController?.abort()
+  readController=undefined
+  reading.value=false
+}
 function clear() {
+  cancel()
   for(const url of Object.values(images.value)) URL.revokeObjectURL(url)
   images.value={}
+  parts.value=[]
   opened.value=undefined
   dirty.value=false
+  editing.value=false
 }
-function dispose() { controller.abort(); clear() }
-watch(identity,dispose,{flush:"sync"})
-onBeforeUnmount(dispose)
-watch(()=>dirty.value || writing.value || editorBusy.value,value=>emit("dirty",value),{flush:"sync"})
+function dispose() {
+  controller.abort()
+  stopReading()
+  clear()
+  writing.value=editorBusy.value=false
+  rows.value=[]
+}
+watch(identity,next=>{ if(next!==scope) dispose() },{flush:"sync"})
+watch(writeBusy,value=>emit("writing",value),{flush:"sync"})
+watch(()=>dirty.value || writeBusy.value,value=>emit("dirty",value),{flush:"sync"})
+onBeforeUnmount(()=>{
+  dispose()
+  emit("dirty",false)
+  emit("writing",false)
+})
 async function read(work:(signal:AbortSignal)=>Promise<void>) {
-  if(busy.value || controller.signal.aborted) return
+  if(writeBusy.value || controller.signal.aborted || !props.active) return
+  stopReading()
+  const seq=readSeq, request=readController=new AbortController()
   reading.value=true
   error.value=""
-  try { await readWithin(work,controller.signal) }
+  try { await readWithin(work,request.signal) }
   catch(e) {
-    if(!controller.signal.aborted) {
+    if(seq===readSeq && !request.signal.aborted) {
       clear()
       error.value=e instanceof Error && !(e instanceof TypeError || e instanceof DOMException)
         ? e.message : "读取超时或网络异常，请重试"
     }
-  } finally { reading.value=false }
-}
-async function open(row:Row,edit:boolean,signal:AbortSignal) {
-  const reader=weldingApi(session.accountSetId.value,signal)
-  const detail=await reader.detail(row.productId,edit)
-  const doc=documentSession(api,detail)
-  for(const id of photoIds(doc.sop)) {
-    const blob=await reader.photo(row.productId,edit,id,detail.revision)
-    signal.throwIfAborted()
-    images.value[id]=URL.createObjectURL(blob)
+  } finally {
+    if(seq===readSeq) { reading.value=false; readController=undefined }
   }
+}
+async function open(signal:AbortSignal,row?:Row,edit=false) {
+  const reader=weldingApi(session.accountSetId.value,signal)
+  const detail=row ? await reader.detail(row.productId,edit) : await reader.current(currentCode)
   signal.throwIfAborted()
+  const doc=documentSession(api,detail)
+  const loaded:Record<string,Blob>={}
+  for(const id of photoIds(doc.sop)) {
+    loaded[id]=await reader.photo(detail.productId,edit,id,detail.revision)
+    signal.throwIfAborted()
+  }
+  clear()
+  for(const [id,blob] of Object.entries(loaded)) images.value[id]=URL.createObjectURL(blob)
   parts.value=detail.parts.map(part=>{
     const id=doc.sop.childPhotos?.[part.childProductCode]
     return {...part,thumbnail:id?images.value[id]:undefined}
   })
   stale.value=detail.bomChanged
   editing.value=edit
+  bomCode.value=row?.bomCode || ""
   opened.value=doc
 }
-function list(newOnly=false,direct=false) {
+function choose(row:Row,edit:boolean) {
+  currentCode=edit?"":row.productCode
+  return read(signal=>open(signal,row,edit))
+}
+function list(newOnly=false) {
+  currentCode=""
+  choosing.value=newOnly
+  rows.value=[]
   return read(async signal=>{
     const result=await weldingApi(session.accountSetId.value,signal).list(search.value,manage,newOnly)
     signal.throwIfAborted()
     rows.value=result
-    choosing.value=newOnly
-    if(direct && props.initialCode) {
-      const row=result.find(r=>r.productCode===props.initialCode)
-      if(!row) throw new Error("此物料暂无现行焊接 SOP")
-      await open(row,false,signal)
-    }
   })
 }
 function refreshCurrent() {
-  if(!props.active || !opened.value || editing.value || busy.value || document.hidden) return
-  const row=rows.value.find(row=>row.productCode===opened.value?.sop.productCode)
-  clear()
-  if(row) void read(signal=>open(row,false,signal))
+  if(!props.active || document.hidden) {
+    stopReading()
+    cancel()
+    if(!editing.value) clear()
+    return
+  }
+  if(editing.value || writeBusy.value) return
+  if(currentCode) void read(signal=>open(signal))
+  else void list(choosing.value)
 }
 document.addEventListener("visibilitychange",refreshCurrent)
 onBeforeUnmount(()=>document.removeEventListener("visibilitychange",refreshCurrent))
-let initial=true
-watch(()=>props.active,on=>{
-  if(on && opened.value) refreshCurrent()
-  else if(on && !opened.value) { void list(choosing.value,initial); initial=false }
-},{immediate:true})
+watch(()=>props.active,refreshCurrent,{immediate:true,flush:"sync"})
 async function upload(blob:Blob,signal:AbortSignal) {
+  controller.signal.throwIfAborted()
+  signal.throwIfAborted()
   const id=await opened.value!.upload(blob,signal)
+  controller.signal.throwIfAborted()
   signal.throwIfAborted()
   images.value[id]=URL.createObjectURL(blob)
   return id
 }
 async function commit(...args:Parameters<NonNullable<typeof opened.value>["commit"]>) {
+  controller.signal.throwIfAborted()
+  args[2].throwIfAborted()
   writing.value=true
   try {
     const receipt=await opened.value!.commit(...args)
+    controller.signal.throwIfAborted()
+    args[2].throwIfAborted()
     stale.value=false
     return receipt
   } finally { writing.value=false }
 }
-let release:(()=>void)|undefined
-function cancel() { discard.value?.close();release?.();release=undefined }
-onBeforeUnmount(cancel)
 function back(force=false) {
-  if(busy.value) return
-  if(dirty.value && !force && discard.value) {
-    discard.value.showModal()
-    release=modalLayer(discard.value,cancel)
+  if(writeBusy.value) return
+  stopReading()
+  if(dirty.value && !force) {
+    error.value=""
+    discardVisible.value=true
     return
   }
-  cancel()
   clear()
   search.value=""
   void list()
@@ -146,37 +198,42 @@ function back(force=false) {
 <template>
   <section class="welding-desk" :class="{mobile}" aria-label="焊接图解 SOP">
     <template v-if="opened">
-      <div class="uc-bar">
-        <button class="uc-btn" :disabled="busy" @click="back()">返回列表</button>
-        <strong>{{ editing ? "焊接图解 SOP" : "车间作业指导书" }}</strong>
-        <span v-if="stale" role="alert">BOM 已变化，请核对后重新发布</span>
+      <div v-if="!editing" class="uc-bar">
+        <button class="uc-btn" :disabled="writeBusy" @click="back()">返回列表</button>
+        <strong>车间作业指导书</strong>
       </div>
       <div class="scroll">
         <WeldingSopEditor v-if="editing" :sop="opened.sop" :context-key="scope" :parts="parts"
-          :images="images" :upload="upload" :commit="commit" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
+          :bom-code="bomCode" :stale="stale" @back="back()" :images="images" :upload="upload" :commit="commit" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
         <WeldingSopViewer v-else :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
       </div>
-      <dialog ref="discard" @cancel.prevent="cancel">
-        <h3>放弃未保存的修改？</h3>
+      <FeedbackToast v-if="error" :message="error" />
+      <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent="cancel">
+        <header><h3 id="welding-discard">放弃未保存的修改？</h3>
+          <button type="button" class="uc-btn" aria-label="关闭确认窗口" @click="cancel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </header>
         <button class="uc-btn" @click="cancel">继续编辑</button>
         <button class="uc-btn" @click="back(true)">放弃修改</button>
       </dialog>
     </template>
     <template v-else>
       <form class="uc-bar" @submit.prevent="list(choosing)">
-        <button v-if="mobile" type="button" class="uc-btn" @click="emit('leave')">退出看图</button>
-        <button v-if="manage && !choosing" type="button" class="uc-btn" data-kind="create" :disabled="busy" @click="search='';list(true)">+ 新建 SOP</button>
+        <button v-if="mobile" type="button" class="uc-btn" @click="stopReading();emit('leave')">退出看图</button>
+        <button v-if="manage && !choosing" type="button" class="uc-btn" data-kind="create" :disabled="writeBusy" @click="search='';list(true)">+ 新建 SOP</button>
+        <button v-if="reading && !choosing && currentCode" type="button" class="uc-btn" @click="back()">返回列表</button>
         <template v-if="choosing">
-          <button type="button" class="uc-btn" :disabled="busy" @click="search='';list()">返回列表</button>
+          <button type="button" class="uc-btn" :disabled="writeBusy" @click="search='';list()">返回列表</button>
           <strong>选择待编制物料</strong>
         </template>
         <input v-model="search" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码">
-        <button class="uc-btn" :disabled="busy">{{ reading?"查询中…":"查询" }}</button>
+        <button class="uc-btn" :disabled="writeBusy">{{ reading?"查询中…":"查询" }}</button>
         <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
       </form>
       <div v-if="error || (!reading && !rows.length)" role="status">{{ error || "未找到符合条件的物料" }}</div>
       <div v-if="mobile" class="scroll">
-        <button v-for="row in visible" :key="row.productId" class="pick" :disabled="busy" @click="read(signal=>open(row,false,signal))">
+        <button v-for="row in visible" :key="row.productId" class="pick" :disabled="writeBusy" @click="choose(row,false)">
           <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　现行版 V{{ row.version }}
         </button>
       </div>
@@ -186,8 +243,8 @@ function back(force=false) {
         </template>
         <template #cell="{row,column:{key}}">
           <template v-if="key==='actions'">
-            <button v-if="manage" class="uc-link" :disabled="busy" @click="read(signal=>open(row,true,signal))">{{ choosing?"编制":row.status==="PUBLISHED"?"升版":"编辑" }}</button>
-            <button v-if="view && row.hasCurrent" class="uc-link" :disabled="busy" @click="read(signal=>open(row,false,signal))">车间看图</button>
+            <button v-if="manage" class="uc-link" :disabled="writeBusy" @click="choose(row,true)">{{ choosing?"编制":row.status==="PUBLISHED"?"升版":"编辑" }}</button>
+            <button v-if="view && row.hasCurrent" class="uc-link" :disabled="writeBusy" @click="choose(row,false)">车间看图</button>
           </template>
           <span v-else-if="key==='version'">{{ row.version?'V'+row.version:'—' }}</span>
           <span v-else>{{ row[key] || "—" }}</span>
@@ -210,6 +267,9 @@ input { font:inherit; width:248px; min-width:0; height:28px; padding:0 8px; bord
 input::placeholder { color:#526579; }
 .scroll { flex:1; min-height:0; overflow:auto; }
 [role=status] { padding:12px; }
+dialog header { display:flex; align-items:center; justify-content:space-between; gap:44px; margin-bottom:16px; }
+dialog header button { display:grid; place-items:center; padding:4px; color:#24364d; border:none; }
+dialog h3 { margin:0; font-size:15px; }
 dialog { border:1px solid #526579; color:#24364d; border-radius:6px; }
 .mobile { position:fixed; inset:0; font-size:16px; }
 .mobile .uc-bar { font-size:14px; }

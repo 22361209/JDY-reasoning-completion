@@ -94,7 +94,8 @@ class FilterTest(unittest.TestCase):
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
-            "collaboration": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
+            # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
+            "collaboration": security | transaction_rules,
             "costing": reporting - names("ArchitectureTest BusinessParamsTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
             "reporting": reporting, "bom": security | transaction_rules | names("BomQuantityPolicyTest"),

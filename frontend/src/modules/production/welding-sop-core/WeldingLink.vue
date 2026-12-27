@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import { useSessionStore } from "../../../stores/session"
-defineProps<{code?:string}>()
+const props=defineProps<{code?:string}>()
 const session=useSessionStore()
+const href=computed(()=>props.code && session.hasPermission("production.welding_sop.view")
+  ? "#welding-sop?code="+encodeURIComponent(props.code) : "")
 </script>
 <template>
-  <a v-if="code && session.hasPermission('production.welding_sop.view')" class="uc-link"
-    :href="'#welding-sop?code='+encodeURIComponent(code)" target="_blank" rel="noopener">现行焊接 SOP</a>
+  <a v-if="href" class="uc-link" :href="href" target="_blank" rel="noopener">现行焊接 SOP</a>
 </template>

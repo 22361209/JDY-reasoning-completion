@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { compressPhoto, photoLimit } from "../../quality/photoCompressor"
+import FeedbackToast from "../../../components/FeedbackToast.vue"
+import { AccountConflict } from "./weldingApi"
 import SopPhoto from "./SopPhoto.vue"
 import SopOrder from "./SopOrder.vue"
 import {
@@ -11,27 +13,29 @@ import {
 type Action = "save" | "publish"
 // The host owns authenticated image URLs and supplies a fresh key per session/account/document.
 const props = defineProps<{
-  canPublish?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
+  bomCode?: string; stale?: boolean; canPublish?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
   upload: (photo: Blob, signal: AbortSignal) => Promise<string>
   commit: (action: Action, snapshot: Sop, signal: AbortSignal) => Promise<{ version: number }>
 }>()
-const emit = defineEmits<{ dirty: [value: boolean]; busy: [value:boolean] }>()
+const emit = defineEmits<{ back: []; dirty: [value: boolean]; busy: [value:boolean] }>()
 const draft = ref(copy(props.sop))
 const baseline = ref(copy(props.sop))
 const child = ref("")
 const busy = ref(false)
 const confirming = ref(false)
 const message = ref("")
+const attempt = ref(0)
+const accountConflict = ref(false)
 // A previous context must never become live again, even on an A → B → A switch.
 const expired = ref(false)
 const conflict = ref(false)
 // run() holds busy during compression, upload, save and publish.
-const disabled = computed(() => expired.value || conflict.value || busy.value || confirming.value || draft.value.status !== "DRAFT")
+const disabled = computed(() => expired.value || accountConflict.value || conflict.value || busy.value || confirming.value || draft.value.status !== "DRAFT")
 const changed = computed(() => dirty(baseline.value, draft.value))
 const full = computed(() => photoCount(draft.value) >= photoLimit)
 const session = new AbortController()
 watch(busy, value => emit("busy",value), {flush:"sync"})
-watch(changed, value => emit("dirty", value))
+watch(changed, value => emit("dirty", value), {flush:"sync"})
 watch(() => props.contextKey, () => {
   expired.value = true
   session.abort()
@@ -69,19 +73,32 @@ async function run(operation: (signal: AbortSignal) => Promise<void>) {
   message.value = ""
   try {
     await operation(signal)
-  } catch {
-    if (!signal.aborted) message.value = "操作未完成，请核对网络和版本后重试。已保留本页修改。"
+  } catch (error) {
+    if (signal.aborted) return
+    accountConflict.value = error instanceof AccountConflict
+    message.value = error instanceof Error && !(error instanceof TypeError || error instanceof DOMException)
+      ? error.message : "操作未完成，请核对网络和版本后重试。已保留本页修改。"
   } finally {
     if (!signal.aborted) busy.value = false
   }
 }
-function upload(event: Event, target: "fixture" | "finished" | number | {code:string}) {
+function choosePhoto(event: MouseEvent) {
+  const input = (event.currentTarget as HTMLButtonElement).previousElementSibling
+  if (input instanceof HTMLInputElement) input.click()
+}
+function upload(event: Event, target: "fixture" | "finished" | number | {code:string} | {fixture:number}) {
   if (disabled.value) return
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ""
   if (!file) return
-  if (full.value || file.size > 10 * 1024 * 1024) {
+  attempt.value++
+  const replacing = typeof target === "object" && "fixture" in target
+  if (replacing && draft.value.fixturePhotos[target.fixture].markers.length) {
+    message.value = "更换装夹图前，请先移除原图标点"
+    return
+  }
+  if ((!replacing && full.value) || file.size > 10 * 1024 * 1024) {
     message.value = "每版最多六张照片，原图每张不得超过 10 MiB"
     return
   }
@@ -91,7 +108,8 @@ function upload(event: Event, target: "fixture" | "finished" | number | {code:st
     const id = await props.upload(blob, signal)
     if (signal.aborted) return
     if (!id.trim()) throw new Error()
-    if (typeof target === "object") draft.value.childPhotos = { ...draft.value.childPhotos, [target.code]:id }
+    if (replacing) draft.value.fixturePhotos[target.fixture].photoId = id
+    else if (typeof target === "object") draft.value.childPhotos = { ...draft.value.childPhotos, [target.code]:id }
     else if (target === "fixture") draft.value.fixturePhotos.push({ photoId: id, markers: [] })
     else if (target === "finished") draft.value.finishedPhotoId = id
     else draft.value.steps[target].photoId = id
@@ -117,7 +135,7 @@ function move(key: Parameters<typeof reorder>[1], index: number, target: number 
   }
 }
 function submit(action: Action) {
-  if (busy.value || expired.value || conflict.value) return
+  if (busy.value || expired.value || accountConflict.value || conflict.value) return
   const submitted = copy(draft.value)
   const snapshot = copy(submitted)
   snapshot.fixtureCode = snapshot.fixtureCode.trim()
@@ -144,30 +162,32 @@ function submit(action: Action) {
 
 <template>
   <p v-if="expired" role="alert">工作环境已切换，请重新打开作业指导书。</p>
-  <article v-else class="welding">
-    <h1>{{ draft.productCode }} · {{ draft.productName }} · V{{ draft.version }}</h1>
-    <p role="status">{{ message }}</p>
+  <FeedbackToast :message="message" :attempt="attempt" :persistent="accountConflict" />
+  <article v-if="!expired" class="welding">
+    <div class="row actions">
+      <button type="button" :disabled="busy" @click="emit('back')">返回列表</button>
+      <template v-if="draft.status === 'PUBLISHED'">
+        <button class="primary" data-kind="primary" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
+      </template>
+      <template v-else-if="confirming">
+        <strong>确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>
+        <button type="button" class="primary" data-kind="primary" @click="submit('publish')">确认发布</button>
+        <button type="button" @click="confirming = false">取消</button>
+      </template>
+      <template v-else-if="draft.status === 'DRAFT'">
+        <button type="button" class="primary" data-kind="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
+        <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
+      </template>
+      <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
+      <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
+    </div>
+    <h1>{{ draft.productCode }} · {{ draft.productName }} <span v-if="bomCode">BOM 编码　{{ bomCode }}</span></h1>
+    <p v-if="stale" role="alert">BOM 已变化，请核对后重新发布</p>
     <div v-if="conflict" role="alert" class="row">
       外部内容已变化，已保留本页修改。
-      <button type="button" :disabled="busy" @click="reload">放弃本页修改并重新载入</button>
+      <button type="button" :disabled="busy || accountConflict" @click="reload">放弃本页修改并重新载入</button>
     </div>
-    <div v-if="draft.status !== 'DRAFT'" class="row">
-      <strong>{{ draft.status === 'PUBLISHED' ? '现行版只读' : '已作废，只读' }}</strong>
-      <button v-if="draft.status === 'PUBLISHED'" class="primary" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
-    </div>
-    <template v-else>
-      <div class="row actions">
-        <template v-if="confirming">
-          <strong>确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>
-          <button type="button" class="primary" @click="submit('publish')">确认发布</button>
-          <button type="button" @click="confirming = false">取消</button>
-        </template>
-        <template v-else>
-          <button type="button" class="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
-          <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
-          <span>{{ busy ? "处理中…" : changed ? "有未保存修改" : "草稿" }}</span>
-        </template>
-      </div>
+    <template v-if="draft.status === 'DRAFT'">
       <fieldset :disabled="disabled">
         <label>变更原因（升版必填）<input v-model="draft.changeReason"></label>
         <section>
@@ -178,7 +198,10 @@ function submit(action: Action) {
               <div><strong>{{ p.childProductCode }} · {{ p.childProductName }}</strong>
                 <div>{{ p.childProductSpec }} · 单耗 {{ p.unitUsageText }} {{ p.unit }}</div>
                 <button v-if="draft.childPhotos?.[p.childProductCode]" type="button" @click="delete draft.childPhotos[p.childProductCode]">移除实物图</button>
-                <label v-else>实物图<input type="file" accept="image/*" :disabled="full" @change="upload($event,{code:p.childProductCode})"></label>
+                <template v-else>
+                  <input hidden type="file" accept="image/*" :disabled="full" @change="upload($event,{code:p.childProductCode})">
+                  <button type="button" :disabled="full" @click="choosePhoto">上传实物图</button>
+                </template>
               </div>
             </div>
           </div>
@@ -189,7 +212,10 @@ function submit(action: Action) {
         <section>
           <h2>02　焊具装夹</h2>
           <label>焊具编号<input v-model="draft.fixtureCode" required></label>
-          <label>装夹图（全版共 {{ photoCount(draft) }} / {{ photoLimit }} 张）<input type="file" accept="image/*" :disabled="full" @change="upload($event,'fixture')"></label>
+          <div class="picker">全版照片　{{ photoCount(draft) }} / {{ photoLimit }} 张
+            <input hidden type="file" accept="image/*" :disabled="full" @change="upload($event,'fixture')">
+            <button type="button" :disabled="full" @click="choosePhoto">上传装夹图</button>
+          </div>
           <label>选择子件后点图标记<select v-model="child">
             <option value="">请选择子件</option>
             <option v-for="p in parts" :key="p.lineNo" :value="p.childProductCode">{{ p.childProductCode }} · {{ p.childProductName }}</option>
@@ -203,7 +229,11 @@ function submit(action: Action) {
                 <span>{{ m.childCode }} · {{ parts.find(p=>p.childProductCode===m.childCode)?.childProductName }}</span>
                 <button type="button" @click="photo.markers.splice(n,1)">移除标点</button>
               </div>
-              <button type="button" @click="draft.fixturePhotos.splice(i,1)">移除装夹图</button>
+              <div class="row">
+                <input hidden type="file" accept="image/*" @change="upload($event,{fixture:i})">
+                <button type="button" @click="choosePhoto">替换装夹图</button>
+                <button type="button" @click="draft.fixturePhotos.splice(i,1)">移除装夹图</button>
+              </div>
             </div>
           </div>
         </section>
@@ -221,7 +251,10 @@ function submit(action: Action) {
                 <img :src="images[step.photoId]" alt="步骤照片">
                 <button type="button" @click="step.photoId = null">移除步骤照片</button>
               </div>
-              <label v-else>步骤实拍图<input type="file" accept="image/*" :disabled="full" @change="upload($event,i)"></label>
+              <div v-else class="picker">
+              <input hidden type="file" accept="image/*" :disabled="full" @change="upload($event,i)">
+              <button type="button" :disabled="full" @click="choosePhoto">上传步骤图</button>
+            </div>
             </div>
           </div>
           <button type="button" @click="draft.steps.push({ order: draft.steps.length+1, title: '', keyPoints: '', hint: '', photoId: null })">添加焊接步骤</button>
@@ -246,7 +279,10 @@ function submit(action: Action) {
               </div>
             </div>
           </template>
-          <label v-else>成品图<input type="file" accept="image/*" :disabled="full" @change="upload($event,'finished')"></label>
+          <div v-else class="picker">
+              <input hidden type="file" accept="image/*" :disabled="full" @change="upload($event,'finished')">
+              <button type="button" :disabled="full" @click="choosePhoto">上传成品图</button>
+            </div>
         </section>
         <section>
           <h2>05　焊后非尺寸检验</h2>
@@ -272,7 +308,7 @@ function submit(action: Action) {
 
 <style scoped src="./welding.css"></style>
 <style scoped>
-.welding { font-size: 14px; padding: 12px 20px; }
+.welding { font-size: 14px; padding: 0 16px 16px; }
 .welding :is(button,input,select) { min-height: 32px; padding: 4px 9px; }
 .welding :is(h1,h2) { font-size: 17px; }
 .welding section { margin-top: 14px; }
@@ -286,7 +322,7 @@ function submit(action: Action) {
 .part img { width:92px; height:78px; object-fit:contain; }
 .welding .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 @media(min-width:850px) {
-  fieldset > section:nth-of-type(2) { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  fieldset > section:nth-of-type(2) { display:grid; grid-template-columns: minmax(0,1fr) minmax(130px,0.72fr) minmax(0,1.4fr); gap: 8px; }
   fieldset > section:nth-of-type(2) :is(h2,.panel) { grid-column:1/-1; }
 }
 @media(max-width:700px) { .welding .pair { grid-template-columns: minmax(0,1fr); } }
@@ -294,6 +330,11 @@ fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 label { display: grid; gap: 4px; margin-block: 8px; }
 textarea { font: inherit; width: 100%; min-width: 0; color: inherit; background: white; resize: vertical; }
 .panel { margin-block: 10px; }
-.actions { position: sticky; top: 0; z-index: 2; padding: 8px 0; background: white; }
-[role=status]:not(:empty) { color: #084f9e; background: #e7f3ff; padding: 8px; }
+.welding .actions { position: sticky; top: 0; z-index: 3; flex-wrap: nowrap; margin:0; padding: 6px 0; background: white; border-bottom:1px solid #dce4ee; }
+.welding .actions :is(button,.tag) { flex:none; font-size:13px; }
+.welding .actions button { min-height:28px; padding:3px 10px; }
+.welding h1 { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:12px 0; }
+.welding h1 span { font-weight:400; font-size:14px; color:#42576c; }
+.picker { display:grid; justify-items:start; gap:4px; margin-block:8px; }
+.welding input[hidden] { display:none; }
 </style>

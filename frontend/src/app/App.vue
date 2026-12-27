@@ -1,8 +1,8 @@
 <template>
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
-  <WeldingDesk v-else-if="weldingMobile && !accountSetSwitching && session.hasPermission('production.welding_sop.view')"
-    :key="steelCostingKey" active mobile :initial-code="weldingMobile.code" @leave="leaveWelding" />
+  <WeldingDesk v-else-if="weldingMobile && session.hasPermission('production.welding_sop.view')"
+    :key="weldingKey" v-show="!accountSetSwitching" :active="!accountSetSwitching" mobile :initial-code="weldingMobile.code" @leave="leaveWelding" />
   <ReceiveDesk v-else-if="mobileReceive && !accountSetSwitching && session.hasPermission('inventory.transfer.receive')"
     :key="steelCostingKey" active @leave="leaveMobileReceive" />
   <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
@@ -255,7 +255,11 @@
           :current-account-set-code="session.accountSetCode.value"
         />
         <template v-for="entry in plantEntries" :key="entry.id">
-          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+          <WeldingDesk v-if="entry.id === 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry)"
+            :key="weldingKey" v-show="activeEntryId === entry.id && !accountSetSwitching"
+            :active="activeEntryId === entry.id && !accountSetSwitching"
+            @dirty="markPartnerDirty(entry.id,$event)" @writing="markWeldingWrite" />
+          <component v-else-if="entry.id !== 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
             :is="plantPages.get(entry.id)" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />
@@ -1027,6 +1031,7 @@ import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRule
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
 import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
 import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
+import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
 import WeldingDesk from "../modules/production/welding-sop-core/WeldingDesk.vue";
 import RelayDesk from "../modules/inventory/plant-transfer-core/RelayDesk.vue";
 import BusinessParamsPage from "../modules/system/business-params/BusinessParamsPage.vue";
@@ -1478,6 +1483,11 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
 });
 const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
 const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
+const weldingKey = computed(() => weldingIdentity(session));
+function markWeldingWrite(busy: boolean) {
+  const tab = partnerTab("welding-sop");
+  if (tab) tab.pendingWrites = busy ? 1 : 0;
+}
 const steelCostingKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value, session.permissionCodes.value]));
 function markSteelCostingDirty(value: boolean) {
   if (steelCostingTab.value) steelCostingTab.value.dirty = value;

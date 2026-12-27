@@ -1,12 +1,22 @@
 import { clientUuid } from "../../../services/clientUuid.ts"
 import type { Part, Sop } from "./weldingSopModel"
 
+export class AccountConflict extends Error {
+  constructor() { super("账套已切换，请刷新后重新打开指导书") }
+}
+
+export function weldingIdentity(session:ReturnType<typeof import("../../../stores/session").useSessionStore>) {
+  return JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,
+    session.hasPermission("production.welding_sop.view"),session.hasPermission("production.welding_sop.manage"),
+    session.hasPermission("production.welding_sop.publish")])
+}
+
 export type Row = {
   productId:string; productCode:string; productName:string; spec:string; version:number
   status:string; updatedAt:string; fixtureCode:string; bomCode:string; hasCurrent:boolean
 }
 type Content = Omit<Sop,"productCode"|"productName"|"version"|"status"|"childPhotos">
-type Detail = Pick<Sop,"productCode"|"productName"|"version"|"status"> & {
+export type Detail = Pick<Sop,"productCode"|"productName"|"version"|"status"> & {
   productId:string; parts:Part[]; revision:number; bomRevision:string; bomChanged:boolean
   document:{content:Content;childPhotos:Record<string,string>}|null
 }
@@ -24,15 +34,27 @@ export function weldingApi(account:string, scope:AbortSignal) {
     scope.throwIfAborted()
     const response=await fetch(base+path,{signal:scope,cache:"no-store",method:body?"POST":"GET",
       headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:body?JSON.stringify(body):undefined})
-    if(!response.ok) throw new Error(response.headers.has("X-Account-Conflict")?"账套已切换，请刷新":
-      response.status===403?"无权访问焊接指导书":response.status===409?"当前版本或 BOM 已变化，请核对":
-      "未能读取或提交指导书，请检查照片与网络")
+    scope.throwIfAborted()
+    if(response.status===409 && response.headers.get("X-Account-Conflict")==="true") throw new AccountConflict()
+    if(!response.ok) {
+      if(response.status===403) throw new Error("无权访问焊接指导书")
+      if(response.status===409) throw new Error("当前版本或 BOM 已变化，请核对")
+      if(response.status===413) throw new Error("照片或请求过大，请压缩后重试")
+      if(response.status===503) throw new Error("私图服务暂时不可用，请稍后重试")
+      if(response.status===400) {
+        const result=await response.json().catch(()=>null)
+        scope.throwIfAborted()
+        throw new Error(result?.message || "请核对 SOP 参数与照片")
+      }
+      throw new Error("未能读取或提交指导书，请检查照片与网络")
+    }
     const result=photo?await response.blob():await response.json()
     scope.throwIfAborted()
     return result
   }
   return {
     list:(q:string,edit:boolean,newOnly:boolean)=>request<Row[]>((edit?"/editor":"")+"?q="+encodeURIComponent(q)+"&candidates="+newOnly),
+    current:(code:string)=>request<Detail>("/current?productCode="+encodeURIComponent(code)),
     detail:(id:string,edit:boolean)=>request<Detail>((edit?"/editor/":"/")+id),
     photo:(id:string,edit:boolean,photo:string,revision:number)=>request<Blob>(
       (edit?"/editor/":"/")+id+"/photos/"+photo+"?revision="+revision,undefined,true),
@@ -48,6 +70,7 @@ export function documentSession(api:ReturnType<typeof weldingApi>, detail:Detail
   const pending=new Map<string,Upload>()
   let revision=detail.revision, last="", requestId=""
   async function upload(blob:Blob,signal:AbortSignal) {
+    signal.throwIfAborted()
     const bytes=new Uint8Array(await blob.arrayBuffer())
     signal.throwIfAborted()
     let binary=""
@@ -57,6 +80,7 @@ export function documentSession(api:ReturnType<typeof weldingApi>, detail:Detail
     return id
   }
   async function commit(action:"save"|"publish",snapshot:Sop,signal:AbortSignal) {
+    signal.throwIfAborted()
     const {productCode,productName,version,status,childPhotos,...content}=snapshot
     const uploads=Object.fromEntries(photoIds(snapshot).filter(id=>pending.has(id)).map(id=>[id,pending.get(id)]))
     const body={version,expectedVersion:revision,bomRevision,document:{content,childPhotos},uploads}
