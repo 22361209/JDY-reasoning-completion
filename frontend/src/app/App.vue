@@ -206,7 +206,14 @@
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">
-          <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
+          <CatalogWorkspace v-if="entry.id === 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+            :key="catalogScope" v-show="activeEntryId === entry.id" :active="activeEntryId === entry.id"
+            :account="session.accountSetId.value" :catalog="session.hasPermission('sales.catalog.read')"
+            :fitment="fitmentAllowed" :manage="session.hasPermission(fitmentPermissions.manage)"
+            :shortcut="fitmentRequest" :revision="importRevisions['product-fitment']"
+            @dirty="value => markPartnerDirty(entry.id, value)" @writing="markCatalogWriting"
+            @import="type => openMasterDataImport({listKey:'product-fitment', type})" />
+          <component v-else-if="entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
             @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             :is="salesPages.get(entry.id)" v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value, entry.id])" />
@@ -214,20 +221,11 @@
         <CostCenter v-if="steelCostingTab && steelCostingAllowed" v-show="activeEntryId === 'steel-costing'"
           :active="activeEntryId === 'steel-costing'" @dirty="markSteelCostingDirty"
           :key="steelCostingKey"/>
-        <ProductFitmentPage
-          v-if="fitmentTab && fitmentAllowed"
-          v-show="activeEntryId === 'product-fitment'" :active="activeEntryId === 'product-fitment'"
-          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.hasPermission(fitmentPermissions.manage)])"
-          :account="session.accountSetId.value"
-          :manage="session.hasPermission(fitmentPermissions.manage)"
-          ref="fitmentPage"
-          @import="type => openMasterDataImport({listKey:'product-fitment', type})"
-          @dirty="markFitmentDirty"
-        />
         <MasterDataImportPage
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess])"
           v-if="hasMasterDataImportTab && importAccess.some(Boolean)"
           v-show="activeEntryId === masterDataImportTabId"
+          :active="activeEntryId === masterDataImportTabId"
           ref="masterDataImportPageRef"
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
@@ -264,7 +262,7 @@
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="activeEntryId !== 'business-params' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== 'product-fitment' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="activeEntryId !== 'business-params' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -995,12 +993,11 @@ import { isProductReferencePriceField, normalizeProductReferencePrice } from "..
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
 import SupplierMaterialPricePage from "../modules/master-data/partner-price/SupplierMaterialPricePage.vue";
-import CatalogPage from "../modules/sales/catalog-core/CatalogPage.vue";
+import CatalogWorkspace from "../modules/shell/CatalogWorkspace.vue";
 import InquiryWorkbenchPage from "../modules/sales/catalog-core/InquiryWorkbenchPage.vue";
 import ProspectPoolDrawer from "../modules/sales/catalog-core/ProspectPoolDrawer.vue";
 import "../modules/sales/catalog-core/sales.css";
 import CostCenter from "../modules/master-data/costing/CostCenter.vue";
-import ProductFitmentPage from "../modules/master-data/fitment/ProductFitmentPage.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
@@ -1018,7 +1015,7 @@ import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/
 import QuickHelp from "../modules/shell/QuickHelp.vue";
 import RulesPage from "../modules/shell/RulesPage.vue";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
-import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
+import { fitmentBookmark, fitmentShortcut, implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
 import NotificationProviderSettingsPage from "../modules/system/notification/NotificationProviderSettingsPage.vue";
@@ -1395,7 +1392,7 @@ const plantPages = new Map<string, import("vue").Component>([
 ]);
 const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));
 const salesPages = new Map<string, import("vue").Component>([
-  ["sales-catalog", CatalogPage], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
+  ["sales-catalog", CatalogWorkspace], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
 ]);
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
@@ -1483,7 +1480,6 @@ watch(steelCostingAllowed, allowed => {
     tabs.closeNow("steel-costing");
   }
 }, { flush: "sync" });
-const fitmentTab = computed(() => tabs.tabs.value.find(tab => tab.id === "product-fitment"));
 const fitmentAllowed = computed(() => session.hasPermission(fitmentPermissions.read) || session.hasPermission(fitmentPermissions.manage));
 function markRecordCostDirty(recordId: string, value: boolean) {
   const tab = tabs.tabs.value.find(item => item.id === recordId);
@@ -1491,18 +1487,40 @@ function markRecordCostDirty(recordId: string, value: boolean) {
   tab.discardOnLeave = value ? "放弃未保存的物料分区修改？" : undefined;
   tab.dirty = value;
 }
-function markFitmentDirty(value: boolean) {
-  if (fitmentTab.value) fitmentTab.value.dirty = value;
+const catalogScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value]));
+const fitmentRequest = ref(0);
+function markCatalogWriting(value: boolean) {
+  const tab = partnerTab("sales-catalog");
+  if (tab) tab.pendingWrites = Number(value);
 }
-watch([fitmentTab, fitmentAllowed, session.accountSetId, session.masterDataSessionKey, () => session.hasPermission(fitmentPermissions.manage)], () => {
-  markFitmentDirty(false);
-  if (!fitmentAllowed.value && fitmentTab.value) tabs.closeNow("product-fitment");
+watch(catalogScope, () => {
+  fitmentRequest.value = 0;
+  markPartnerDirty("sales-catalog", false);
+  markCatalogWriting(false);
+}, { flush: "sync" });
+function openFitmentBookmark() {
+  if (!isAuthenticated.value || !session.accountSetId.value || accountSetSwitching.value) return;
+  const url = new URL(window.location.href);
+  if (!fitmentBookmark(url) || !canOpenEntry(fitmentShortcut)) return;
+  void openEntry(fitmentShortcut);
+  if (tabs.activeTabId.value !== "sales-catalog") return;
+  if (url.pathname === "/product-fitment") url.pathname = "/";
+  if (url.searchParams.get("entry") === "product-fitment") url.searchParams.delete("entry");
+  url.hash = "sales-catalog/fitment";
+  history.replaceState(history.state, "", url);
+}
+watch([isAuthenticated, session.accountSetId, accountSetSwitching], openFitmentBookmark, { flush: "post" });
+onMounted(() => window.addEventListener("hashchange", openFitmentBookmark));
+onBeforeUnmount(() => window.removeEventListener("hashchange", openFitmentBookmark));
+watch(activeEntryId, id => {
+  if (id !== "product-fitment") return;
+  tabs.closeNow(tabs.activeTabId.value);
+  if (!canOpenEntry(fitmentShortcut)) { tabs.activeTabId.value = "home"; return; }
+  void openEntry(fitmentShortcut);
 });
-const fitmentPage = ref<InstanceType<typeof ProductFitmentPage> | null>(null);
 const importRevisions = ref<Record<string,number>>({});
 function refreshImportedList(key:string) {
-  if (key === "product-fitment") fitmentPage.value?.refresh();
-  else importRevisions.value[key] = (importRevisions.value[key] ?? 0) + 1;
+  importRevisions.value[key] = (importRevisions.value[key] ?? 0) + 1;
 }
 const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage),
   partnerManage("customer-material-price"), partnerManage("supplier-material-price")]);
@@ -1555,6 +1573,7 @@ watch(homeSessionContext, () => {
 watch(session.masterDataSessionKey, closeShellMenus);
 watch(session.masterDataSessionKey, clearDocumentSessionState, { flush: "sync" });
 tabs.onBeforeClose((tab) => {
+  if (tab.id === "sales-catalog") fitmentRequest.value = 0;
   if (tab.id === "product-master-list") savedProductFilters.value = undefined;
   delete pendingTodosByList[tab.id];
 });
@@ -1940,6 +1959,12 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
+  const legacyFitment = entry.id === "product-fitment";
+  if (legacyFitment) {
+    const catalog = salesEntries.find(item => item.id === "sales-catalog");
+    if (!catalog || !canOpenEntry(catalog)) return;
+    entry = catalog;
+  }
   if (!canLeaveInspection(entry.id)) return;
   if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
     modulePanelOpen.value=false;
@@ -1969,6 +1994,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     kind: effectiveEntry.mode,
     dirty: effectiveEntry.mode === "form" ? effectiveEntry.dirty : false
   });
+  if (opened && legacyFitment) fitmentRequest.value++;
   if (!opened && effectiveEntry.mode === "list") {
     if (previousPendingTodo) pendingTodosByList[id] = previousPendingTodo;
     else delete pendingTodosByList[id];
@@ -2102,7 +2128,11 @@ function openMasterDataImport(payload: { listKey: string; type?: "productVehicle
   }
   activeModuleName.value = "基础资料";
   modulePanelOpen.value = false;
-  void nextTick(() => masterDataImportPageRef.value?.openForList(payload.listKey,payload.type));
+  const scope = catalogScope.value;
+  void nextTick(() => {
+    if (scope !== catalogScope.value || accountSetSwitching.value || activeEntryId.value !== masterDataImportTabId) return;
+    masterDataImportPageRef.value?.openForList(payload.listKey,payload.type);
+  });
 }
 
 function requestTabClose(tabId: string) {
@@ -2155,7 +2185,11 @@ function notifyMasterDataImportNavigationBlocked() {
 }
 
 function openMasterDataImportTargetList(listKey: string) {
-  if (listKey === "product-fitment" && fitmentAllowed.value || listKey.endsWith("-material-price") && partnerManage(listKey)) {
+  if (listKey === "product-fitment") {
+    void openEntry(fitmentShortcut);
+    return;
+  }
+  if (listKey.endsWith("-material-price") && partnerManage(listKey)) {
     const entry = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).find(e => e.id === listKey);
     if (entry) void openEntry(entry);
     return;
@@ -2638,6 +2672,7 @@ function openMaterialDictionary(id: MaterialDictionary) {
 function canOpenEntry(entry: ShellEntry) {
   const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
   if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
+  if (entry.id === "product-fitment") return fitmentAllowed.value;
   if (canonical.id === "account-set-settings") return isAdminUser.value;
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }

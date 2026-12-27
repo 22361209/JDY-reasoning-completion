@@ -12,6 +12,7 @@ const policies: Record<string, DeliveryEntryPolicy> = deliveryEntryPolicies;
 
 // Form and query tabs must retain the same boundary as their owning catalog entry.
 export function deliveryCatalogEntryId(entryId: string): string {
+  if (entryId === "product-fitment") return "sales-catalog";
   if (entryId === "user-management") return "user-role-list";
   if (entryId === "permission-matrix") return "role-permission-settings";
   if (policies[entryId]) return entryId;

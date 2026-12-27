@@ -1,6 +1,6 @@
 <template>
   <SettingsShell>
-  <section ref="pageRef" class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
+  <section class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
     <DocumentCommandHeader class="settings-command" title="Excel 导入">
       <template #actions>
         <span class="settings-caption">{{ importState.statusLabel.value }}</span>
@@ -213,7 +213,7 @@
               data-testid="master-data-import-open-list"
               @click="emit('openList', importState.selectedDefinition.value.listKey)"
             >
-              打开资料列表
+              {{ special ? "打开适配总表" : "打开资料列表" }}
             </button>
           </div>
         </section>
@@ -384,7 +384,7 @@
       </aside>
     </div>
 
-    <SettingsDialog v-if="importState.confirmDialogOpen.value" class="settings-modal" label="确认导入" :busy="importState.committing.value" @close="importState.closeConfirmDialog" data-testid="master-data-import-confirm-dialog">
+    <SettingsDialog v-if="active && importState.confirmDialogOpen.value" class="settings-modal" label="确认导入" :busy="importState.committing.value" @close="importState.closeConfirmDialog" data-testid="master-data-import-confirm-dialog">
       <div
         ref="confirmDialogRef"
         class="import-confirm erp-settings-fields"
@@ -406,7 +406,6 @@
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
         <div class="settings-actions">
           <button
-            ref="confirmCancelRef"
             type="button"
             :disabled="importState.workflowState.value === 'COMMITTING'"
             @click="importState.closeConfirmDialog"
@@ -426,7 +425,7 @@
       </div>
     </SettingsDialog>
 
-    <SettingsDialog v-if="importState.typeChangeDialogOpen.value" class="settings-modal" label="切换资料类型"  @close="importState.cancelTypeChange" data-testid="master-data-import-type-change-dialog">
+    <SettingsDialog v-if="active && importState.typeChangeDialogOpen.value" class="settings-modal" label="切换资料类型"  @close="importState.cancelTypeChange" data-testid="master-data-import-type-change-dialog">
       <div
         ref="typeChangeDialogRef"
         class="import-confirm erp-settings-fields"
@@ -438,7 +437,7 @@
         <h3 id="master-data-import-type-change-title">切换资料类型</h3>
         <p id="master-data-import-type-change-description">当前文件或预检结果将被清除，旧任务令牌不再用于本次操作。</p>
         <div class="settings-actions">
-          <button ref="typeChangeCancelRef" type="button" @click="importState.cancelTypeChange">取消</button>
+          <button type="button" @click="importState.cancelTypeChange">取消</button>
           <button class="danger-action" type="button" data-testid="master-data-import-type-change-confirm" @click="importState.confirmTypeChange">清除并切换</button>
         </div>
       </div>
@@ -460,6 +459,7 @@ import { isMasterDataImportType, masterDataImportDefinition, type MasterDataImpo
 import { useMasterDataImport, type MasterDataImportPreviewDisplayRow } from "./useMasterDataImport";
 
 const props = defineProps<{
+  active: boolean;
   tenantName: string;
   accountSetCode: string;
   canImport: boolean;
@@ -489,13 +489,8 @@ const plan = computed(() => importState.currentJob.value?.fitment);
 const available = computed(() => importState.definitions.filter(d =>
   d.type === "customerMaterialPrice" ? props.customerManage :
   d.type === "supplierMaterialPrice" ? props.supplierManage : d.listKey === "product-fitment" ? props.fitmentManage : props.general));
-const pageRef = ref<HTMLElement | null>(null);
 const confirmDialogRef = ref<HTMLElement | null>(null);
-const confirmCancelRef = ref<HTMLButtonElement | null>(null);
 const typeChangeDialogRef = ref<HTMLElement | null>(null);
-const typeChangeCancelRef = ref<HTMLButtonElement | null>(null);
-let confirmReturnFocus: HTMLElement | null = null;
-let typeChangeReturnFocus: HTMLElement | null = null;
 
 const previewColumns: TableCoreColumn[] = [
   // 一条 Excel 记录可能展开为多个错误，原始行号也可用于筛选。
@@ -522,40 +517,6 @@ watch(importState.committing, async (committing) => {
     if (importState.committing.value) confirmDialogRef.value?.focus();
   }
 }, { immediate: true, flush: "sync" });
-
-watch(importState.confirmDialogOpen, async (open, wasOpen) => {
-  if (open) {
-    confirmReturnFocus = activeElement();
-    await nextTick();
-    if (importState.confirmDialogOpen.value) {
-      (confirmCancelRef.value ?? confirmDialogRef.value)?.focus();
-    }
-    return;
-  }
-  if (wasOpen) {
-    const returnTarget = confirmReturnFocus;
-    confirmReturnFocus = null;
-    await nextTick();
-    restoreFocus(returnTarget, pageRef.value);
-  }
-});
-
-watch(importState.typeChangeDialogOpen, async (open, wasOpen) => {
-  if (open) {
-    typeChangeReturnFocus = activeElement();
-    await nextTick();
-    if (importState.typeChangeDialogOpen.value) {
-      (typeChangeCancelRef.value ?? typeChangeDialogRef.value)?.focus();
-    }
-    return;
-  }
-  if (wasOpen) {
-    const returnTarget = typeChangeReturnFocus;
-    typeChangeReturnFocus = null;
-    await nextTick();
-    restoreFocus(returnTarget, pageRef.value);
-  }
-});
 
 function handleFileSelected(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -618,19 +579,6 @@ function trapDialogFocus(event: KeyboardEvent, dialog: HTMLElement | null) {
     event.preventDefault();
     first.focus();
   }
-}
-
-function activeElement() {
-  return document.activeElement instanceof HTMLElement ? document.activeElement : null;
-}
-
-function restoreFocus(target: HTMLElement | null, fallback: HTMLElement | null) {
-  const targetDisabled = target instanceof HTMLButtonElement && target.disabled;
-  if (target?.isConnected && !targetDisabled) {
-    target.focus();
-    return;
-  }
-  fallback?.focus();
 }
 
 function definitionLabel(type: MasterDataImportType) {

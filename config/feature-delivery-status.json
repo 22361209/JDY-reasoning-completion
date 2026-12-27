@@ -282,8 +282,7 @@
       "catalogEntryIds": [
         "product-master-list",
         "product-name-list",
-        "product-category-list",
-        "product-fitment"
+        "product-category-list"
       ],
       "evidence": [
         "docs/验收报告/验收报告-F010-车型与OE适配复核.md",

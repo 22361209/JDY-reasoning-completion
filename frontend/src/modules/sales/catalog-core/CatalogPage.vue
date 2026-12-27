@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import FeedbackToast from "../../../components/FeedbackToast.vue";
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
 import { checkPrice, col, decimal, useSales } from "./salesApi"
 import { packagingError, packagingLabels, type Packaging } from "./catalogModel"
 
-const { api, picture, run, can, busy, error, notice, download }=useSales()
+const emit=defineEmits<{writing:[value:boolean]}>()
+const props=defineProps<{revision?:number}>()
+const { api, picture, run, can, busy, error, notice, requestsFor }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.data.manage") && can("sales.catalog.read")
 const path="sales/catalog"
@@ -47,7 +49,7 @@ function release() {
   pictures.forEach(url=>URL.revokeObjectURL(url))
   pictures.clear()
 }
-onBeforeUnmount(release)
+onBeforeUnmount(()=>{ ++seq; release() })
 async function images(list:Item[], current:number) {
   const queue=list.filter(r=>r.hasImage)
   async function next() {
@@ -61,9 +63,11 @@ async function images(list:Item[], current:number) {
   }
   await Promise.all(Array.from({length:4},next))
 }
-let applied=""
+let applied="", seq=0
 async function load(n=page.value, query=applied) {
+  const current=++seq
   const result=await api<Item[]>(path+"?"+query+"&page="+n+"&size=100")
+  if (current!==seq) return
   release()
   applied=query
   items.value=result
@@ -72,6 +76,14 @@ async function load(n=page.value, query=applied) {
 }
 function query() { void run(()=>load(1,new URLSearchParams(filters).toString())) }
 onMounted(query)
+let refreshPending=false
+watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
+  if (revision!==previous) refreshPending=true
+  if (!pending && refreshPending) {
+    refreshPending=false
+    void run(()=>load())
+  }
+})
 const edit=ref<"profile"|"packaging"|"price"|"photo"|"export">()
 const current=ref<Item>()
 const titles={profile:"编辑目录信息",packaging:"修改物料包装",price:"编辑标准目录价",photo:"产品首图",export:"分批导出目录"}
@@ -107,10 +119,21 @@ async function save() {
   } else if (edit.value==="profile" && manage) {
     payload={...draft.value,expectedVersion:row.profileVersion,catalogVisibleZh:zh.value,catalogVisibleEn:en.value}
   } else return
-  await api(url,payload,"PUT")
+  writing.value=true
+  try { await api(url,payload,"PUT") } finally { writing.value=false }
   edit.value=undefined
   notice.value=row.bld+" 已保存"
   await load()
+}
+let exporting: AbortController | undefined
+onBeforeUnmount(()=>exporting?.abort())
+const writing=ref(false)
+watch(writing,value=>emit("writing",value),{flush:"sync"})
+function closeDialog() {
+  if (writing.value) return
+  exporting?.abort()
+  edit.value=undefined
+  error.value=""
 }
 async function output(split=false) {
   const params=new URLSearchParams(applied)
@@ -120,8 +143,14 @@ async function output(split=false) {
     params.set("size",String(batchSize.value))
     params.set("page",String(batch.value))
   }
-  await download(path+"/export?"+params,(english.value?"Catalog":"产品目录")+(split?"-"+batch.value:"")+".xlsx")
-  edit.value=undefined
+  const request=new AbortController()
+  exporting=request
+  try {
+    await requestsFor(request.signal).download(path+"/export?"+params,(english.value?"Catalog":"产品目录")+(split?"-"+batch.value:"")+".xlsx")
+    edit.value=undefined
+  } catch (cause) {
+    if (!request.signal.aborted) throw cause
+  } finally { exporting=undefined }
 }
 </script>
 <template>
@@ -164,7 +193,7 @@ async function output(split=false) {
         <span v-else :class="{bad:key==='state' && !row.enabled}">{{ row[key] || '—' }}</span>
       </template>
     </TableCore>
-    <SalesDialog v-if="edit" :title="titles[edit]+(edit==='export'?'':' · '+current?.bld)" :busy="busy" :error="error" @close="edit=undefined;error=''">
+    <SalesDialog v-if="edit" :title="titles[edit]+(edit==='export'?'':' · '+current?.bld)" :busy="writing" :error="error" @close="closeDialog">
       <img v-if="edit==='photo'" :src="pictures.get(current!.productId)" :alt="current?.bld">
       <div v-else-if="edit==='export'" class="sales-form">
         <span class="span">每批最多 500 条，仅含{{ english?'英文':'中文' }}可见产品。图片较多时请调小每批条数。</span>
@@ -181,7 +210,7 @@ async function output(split=false) {
       </div>
       <div v-else class="sales-form"><label class="span">标准含税目录价（元）<input v-model.trim="amount" placeholder="最多 6 位小数，留空清除"></label></div>
       <template #actions>
-        <button class="uc-btn" :disabled="busy" @click="edit=undefined;error=''">关闭</button>
+        <button class="uc-btn" :disabled="writing" @click="closeDialog">关闭</button>
         <button v-if="edit==='export'" class="uc-btn" :disabled="busy" @click="run(()=>output(true))">导出本批</button>
         <button v-else-if="edit!=='photo'" class="uc-btn" data-kind="primary" :disabled="busy" @click="run(save)">保存</button>
       </template>

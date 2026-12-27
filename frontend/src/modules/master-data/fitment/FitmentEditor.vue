@@ -48,7 +48,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { fitmentApi, type Fitment, type FitmentRow, type Model } from "../../../services/productFitmentApi";
 
 const props = defineProps<{ account: string; product: string; manage: boolean }>();
-const emit = defineEmits<{ saved: [version: number]; dirty: [value: boolean] }>();
+const emit = defineEmits<{ saved: [version: number]; dirty: [value: boolean]; writing: [value: boolean] }>();
 const controller = new AbortController();
 const api = fitmentApi(props.account, props.product, controller.signal);
 const grids = new Map<Kind, InstanceType<typeof TableCore>>();
@@ -63,7 +63,9 @@ const draft = ref<Fitment>();
 watch(draft, value => emit("dirty", JSON.stringify(value) !== JSON.stringify(baseline)), { deep: true });
 const editable = computed(() => draft.value?.enabled && props.manage);
 const busy = ref(false);
-defineExpose({busy});
+const writing = ref(false);
+watch(writing, value => emit("writing", value), { flush: "sync" });
+defineExpose({busy: writing});
 const columns = {
   vehicles: masterColumns(["sequence","序号",66],["primary","主条",80,"center"],["nameZh","中文车型",188],["nameEn","英文车型",188],["remark","备注",202]),
   oes: masterColumns(["sequence","序号",66],["primary","主条",80,"center"],["oeNo","OE 号",220],["remark","备注",204])
@@ -162,6 +164,7 @@ async function save(confirmation?: string): Promise<void> {
       if (preview.sources.length && !confirmShared(preview.sources)) return;
       confirmation = preview.confirmation;
     }
+    writing.value = true;
     const data = await api.save(draft.value!, confirmation);
     if (controller.signal.aborted) return;
     baseline = data;
@@ -175,7 +178,7 @@ async function save(confirmation?: string): Promise<void> {
         await save(failure.confirmation);
       }
     } else error.value = failure.message || "保存失败，请刷新物料后重试。";
-  } finally { busy.value = false; }
+  } finally { writing.value = busy.value = false; }
 }
 </script>
 

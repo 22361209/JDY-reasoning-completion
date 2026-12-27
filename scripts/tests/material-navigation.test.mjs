@@ -559,15 +559,80 @@ test("record lookup passes the selected category identity through App create and
   }
 });
 
-test("fitment follows the three material entries and requires its own permission", () => {
-  const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries;
-  assert.deepEqual(entries.slice(0,4).map(e => e.id), ["product-master-list","product-name-list","product-category-list","product-fitment"]);
-  const entry = entries[3];
-  assert.equal(nav.showInNavigation(entry.id), true);
-  assert.equal(entry.mode, "shell");
-  for (const permission of ["master.fitment.read","master.fitment.manage","master.data.manage",""])
-    assert.equal(nav.hasEntryPermission(entry, code => code === permission), permission.startsWith("master.fitment."));
-  assert.match(app, /fitmentTab && fitmentAllowed/);
+const catalogEntry = moduleCatalog.find(m => m.name === "销售管理").groups.flatMap(g => g.entries).find(e => e.id === "sales-catalog");
+const homeNav = compile(read("modules/shell/homeNavigation.ts"), {
+  "../../components/list/useDataListDefinition": { hasDataListDefinition: () => false },
+  "../reports/reportRegistry": { isRegisteredReportEntry: () => false }
+});
+
+test("适配独立菜单已退役，只有目录或适配权限可以进入销售管理的产品目录", () => {
+  const entries = moduleCatalog.find(m => m.name === "基础资料").groups.flatMap(g => g.entries);
+  assert.equal(entries.some(e => e.id === "product-fitment" || e.label === "车型与 OE 适配"), false);
+  assert.equal(catalogEntry.label, "产品目录");
+  for (const permission of ["sales.catalog.read", "master.fitment.read", "master.fitment.manage", "master.data.manage", ""])
+    assert.equal(nav.hasEntryPermission(catalogEntry, code => code === permission),
+      permission.startsWith("master.fitment.") || permission === "sales.catalog.read");
+});
+
+test("历史收藏、功能搜索和导入回跳均复用产品目录页签并激活适配总表", async () => {
+  const policy = compile(read("app/deliveryEntryPolicy.ts"), {
+    "./deliveryEntryPolicy.generated": compile(read("app/deliveryEntryPolicy.generated.ts"))
+  });
+  assert.equal(policy.deliveryCatalogEntryId("product-fitment"), "sales-catalog");
+  for (const route of ["#product-fitment", "#/product-fitment", "/product-fitment", "?entry=product-fitment", "#sales-catalog/fitment"])
+    assert.equal(homeNav.fitmentBookmark(new URL(route, "http://erp.test")), true);
+  assert.equal(homeNav.fitmentBookmark(new URL("http://erp.test/#quality")), false);
+  const { setup } = compile(`export function setup(env) {
+    const {typedModuleCatalog, salesEntries, session, fitmentAllowed, tabs, fitmentRequest,
+      isImplementedHomeEntry, hasEntryPermission, deliveryCatalogEntryId, isDeliveryEntryAccessible, fitmentShortcut} = env;
+    const stockAlertListEntry={}, canLeaveInspection=()=>true, documentPermissionTypeByTabId=()=>null;
+    const pendingTodosByList={}, activeModuleName={}, modulePanelOpen={}, suppressNavigationUntil={};
+    ${app.slice(app.indexOf("function canOpenEntry("),app.indexOf("function templateFailure("))}
+    ${app.slice(app.indexOf("async function openEntry("),app.indexOf("function selectWorkTab("))}
+    ${app.slice(app.indexOf("function openMasterDataImportTargetList("),app.indexOf("  if (listKey.endsWith",app.indexOf("function openMasterDataImportTargetList(")))}
+    }
+    return {canOpenEntry,openEntry,openMasterDataImportTargetList};
+  }`);
+  const modules = [{name:"销售管理",groups:[{entries:[catalogEntry]}]}];
+  for (const permission of ["master.fitment.read","master.fitment.manage","sales.catalog.read","master.data.manage"]) {
+    const allowed = permission.startsWith("master.fitment.");
+    const fitmentRequest = vue.ref(0);
+    const tabs = compile(read("stores/tabs.ts"), { vue }).useTabStore();
+    const state = setup({...homeNav,...policy,...nav, typedModuleCatalog:modules,salesEntries:[catalogEntry],
+      fitmentAllowed:{value:allowed},session:{hasPermission:key=>key===permission},tabs,fitmentRequest});
+    for (const text of ["车型与 OE 适配", "product-fitment", "适配总表"]) {
+      const results = homeNav.searchHomeNavigation(modules, text, state.canOpenEntry);
+      assert.equal(results.length, Number(allowed));
+      if (allowed) await state.openEntry(results[0].entries[0]);
+    }
+    state.openMasterDataImportTargetList("product-fitment");
+    assert.equal(fitmentRequest.value, allowed ? 4 : 0);
+    assert.deepEqual(tabs.tabs.value.map(t=>t.id),allowed ? ["home","sales-catalog"] : ["home"]);
+    if (allowed) assert.equal(tabs.activeTab.value.module,"销售管理");
+  }
+});
+
+test("产品目录与适配视图独立授权，字典和两项导入限定维护权", async () => {
+  const { parse, compileScript } = requireFrontend("vue/compiler-sfc");
+  const { renderToString } = requireFrontend("vue/server-renderer");
+  const { descriptor } = parse(read("modules/shell/CatalogWorkspace.vue"));
+  const stub = name => ({setup:()=>()=>vue.h("section",name)});
+  const component = compile(compileScript(descriptor,{id:"workspace",inlineTemplate:true}).content,{
+    vue, "../sales/catalog-core/CatalogPage.vue":stub("目录数据"),
+    "../master-data/fitment/ProductFitmentPage.vue":stub("适配数据"),
+    "../master-data/fitment/VehicleDictionary.vue":stub("字典数据")
+  }).default;
+  for (const catalog of [true,false]) for (const access of ["none","read","manage"]) {
+    const manage = access === "manage", fitment = access !== "none";
+    for (const shortcut of [0,1]) {
+      const html = await renderToString(vue.createSSRApp(component,{catalog,fitment,manage,shortcut,active:true,account:"A"}));
+      const showFitment = fitment && (!catalog || shortcut === 1);
+      assert.equal(html.includes("目录数据"), catalog && !showFitment);
+      assert.equal(html.includes("适配数据"), showFitment);
+      for (const text of ["车型字典","批量导入适配车型","批量导入 OE 互换码"])
+        assert.equal(html.includes(text),manage);
+    }
+  }
 });
 
 test("unsaved record cost card guards the inner tab, workspace navigation and close", async () => {
@@ -763,7 +828,7 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
   globalThis.window = { confirm: () => discard };
   try {
     tabs.openTab({ id: "record" });
-    const handler = app.slice(app.indexOf("function markRecordCostDirty"), app.indexOf("function markFitmentDirty"));
+    const handler = app.slice(app.indexOf("function markRecordCostDirty"), app.indexOf("const catalogScope"));
     const guard = record.slice(record.indexOf("const showCost"), record.indexOf("watch(", record.indexOf("const showCost")));
     const build = compile(`export function setup(tabs, ref) {
       ${handler}
@@ -838,7 +903,7 @@ test("material records keep cost controls and independent fitment, entry rows an
     activate(vue.ref(active), hint);
     assert.equal(hint.value, !active);
   }
-  assert.match(app, /<ProductFitmentPage/);
+  assert.match(read("modules/shell/CatalogWorkspace.vue"), /<ProductFitmentPage/);
   const opening = read("modules/inventory/opening-stock/OpeningStockPage.vue");
   const { exercise } = compile(`export function exercise(rows, table, canEdit) {
     ${opening.slice(opening.indexOf("function addRow"), opening.indexOf("function updateAmount"))}
@@ -909,6 +974,7 @@ test("vehicle dictionary serializes submits and reports refresh errors separatel
   assert.equal(form.match(/<input :disabled="busy"/g)?.length, 3);
   const { setup } = compile(`export function setup(ref, request) {
     const controller = new AbortController();
+    let seq=0; const props={manage:true}, emit=()=>{};
     const [busy,error,source,target,plan,draft,models] = [false,"",null,null,null,{},[]].map(v => ref(v));
     ${source.slice(source.indexOf("function cancel"), source.indexOf("function merge"))}
     return { submit, save, refresh, busy, error };
@@ -931,7 +997,7 @@ test("vehicle dictionary serializes submits and reports refresh errors separatel
 test("cancelled collision preview clears the previous error", async () => {
   const source = read("modules/master-data/fitment/FitmentEditor.vue");
   const { attempt } = compile(`export async function attempt(ref) {
-    const error = ref("上次失败"), busy = ref(false), draft = ref({});
+    const error = ref("上次失败"), busy = ref(false), writing = ref(false), draft = ref({});
     const controller = new AbortController(), cancel = () => {}, confirmShared = () => false;
     const api = { preview: async () => ({ sources: [{}] }) };
     ${source.slice(source.indexOf("async function save"), source.indexOf("</script>"))}
@@ -965,7 +1031,7 @@ test("fitment aborts superseded pages and outstanding requests on account unmoun
 });
 
 test("partner material pages use separate permissions and are published", () => {
-  const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries.slice(4, 6);
+  const entries = moduleCatalog.find(m => m.name === "基础资料").groups[0].entries.slice(3, 5);
   const generated = compile(read("app/deliveryEntryPolicy.generated.ts"));
   const policy = compile(read("app/deliveryEntryPolicy.ts"), { "./deliveryEntryPolicy.generated": generated });
   for (const [index, side] of ["customer", "supplier"].entries()) {

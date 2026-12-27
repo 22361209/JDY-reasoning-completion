@@ -1,13 +1,6 @@
 <template>
   <section class="fitment-page master-workspace" data-testid="product-fitment">
-    <nav class="master-tabs" :inert="!!selected">
-      <button :disabled="dictionaryRef?.busy" :aria-pressed="!dictionary" @click="switchTab(false)">适配总表</button>
-      <button :disabled="dictionaryRef?.busy" :aria-pressed="dictionary" @click="switchTab(true)">车型字典</button>
-      <button v-if="manage" :disabled="dirty || dictionaryRef?.busy" @click="emit('import','productVehicle')">导入适配车型</button>
-      <button v-if="manage" :disabled="dirty || dictionaryRef?.busy" @click="emit('import','productOe')">导入 OE 互换码</button>
-    </nav>
-    <VehicleDictionary v-if="dictionary" ref="dictionaryRef" :account="account" :manage="manage" @dirty="change" />
-    <StandardListPage v-else class="query-page" title="车型与 OE 适配" :switchable="false" :detail="false"
+    <StandardListPage class="query-page" title="车型与 OE 适配" :switchable="false" :detail="false"
       :page="page" :pages="page + Number(count >= 20)" :busy="busy" :left-tree="false"
       :pagination="{ count, unit:grouped ? '组' : '条', size:20, sizes:[], prefix:'fitment' }" @page="load($event)">
       <template #filters>
@@ -40,7 +33,7 @@
       </TableCore>
       <div v-if="hint" class="details" role="tooltip" @mousedown.prevent>{{ hint }}</div>
       <MasterDialog v-if="selected" :active="active" :busy="!!editor?.busy" :title="'车型与 OE 适配 · '+selected.code" @close="close">
-        <FitmentEditor ref="editor" :key="selected.id" :account="account" :product="selected.id" :manage="manage" @dirty="change" @saved="load(page)" />
+        <FitmentEditor ref="editor" :key="selected.id" :account="account" :product="selected.id" :manage="manage" @dirty="change" @saved="emit('saved')" @writing="emit('writing', $event)" />
       </MasterDialog>
     </StandardListPage>
   </section>
@@ -53,36 +46,29 @@ import "../masterGrid.css";
 import AppButton from "../../../components/ui/AppButton.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import FitmentEditor from "./FitmentEditor.vue";
-import VehicleDictionary from "./VehicleDictionary.vue";
 import { issues, useFitment } from "./useFitment";
 
 type Selection = { id: string; code: string };
-const props = defineProps<{ account: string; active?: boolean; manage: boolean }>();
-const emit = defineEmits<{ dirty: [value: boolean]; import: [type: "productVehicle" | "productOe"] }>();
-const dictionary = ref(false);
+const props = defineProps<{ account: string; active?: boolean; manage: boolean; revision: number }>();
+const emit = defineEmits<{ dirty: [value: boolean]; writing: [value: boolean]; saved: [] }>();
 const selected = ref<Selection>();
 const dirty = ref(false);
 const { rows, q, enabled, missing, grouped, page, error, busy, hint, load, reset, show, pin, leave, hide } = useFitment(props.account, () => props.manage);
 const count = computed(() => grouped.value ? Number(rows.value.at(-1)?.bucket || 0) : rows.value.length);
 const editor = ref<InstanceType<typeof FitmentEditor>>();
-const dictionaryRef = ref<InstanceType<typeof VehicleDictionary>>();
 const visibleIssues = computed(() => Object.fromEntries(
   Object.entries(issues).filter(([key]) => key !== "collision" || props.manage)
 ));
 watch(() => props.manage, reset);
+watch(() => props.revision, () => load(page.value));
 function change(value: boolean) { dirty.value = value; emit("dirty", value); }
 function close() {
-  if (editor.value?.busy || dictionaryRef.value?.busy) return false;
+  if (editor.value?.busy) return false;
   if (dirty.value && !window.confirm("放弃未保存的适配修改？")) return false;
   hide();
   change(false);
   selected.value = undefined;
   return true;
-}
-function switchTab(value: boolean) {
-  if (dictionary.value === value || !close()) return;
-  dictionary.value = value;
-  if (!value) void load(page.value);
 }
 const columns = computed(() => {
   const fields: [string,string,number][] = grouped.value
@@ -91,7 +77,6 @@ const columns = computed(() => {
   fields.push(["enabled","状态",80],["action","操作",78]);
   return fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 });
-defineExpose({ refresh: () => load(page.value) });
 void load();
 </script>
 <style scoped>

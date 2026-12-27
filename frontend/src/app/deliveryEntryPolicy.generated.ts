@@ -272,14 +272,6 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
-  "product-fitment": {
-    "featureId": "F010",
-    "exposure": "published",
-    "decision": "build",
-    "accessible": true,
-    "label": "",
-    "notice": ""
-  },
   "product-in-form": {
     "featureId": "F059",
     "exposure": "published",

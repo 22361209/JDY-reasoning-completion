@@ -114,7 +114,9 @@ export function useSales() {
   const controller=new AbortController()
   const pending=ref(false), error=ref(""), notice=ref("")
   const busy=computed(()=>pending.value || switching.value)
-  const requests=transport(session.accountSetId.value,()=>session.accountSetId.value,controller.signal,()=>switching.value)
+  const account=session.accountSetId.value
+  const requestsFor=(signal:AbortSignal)=>transport(account,()=>session.accountSetId.value,signal,()=>switching.value)
+  const requests=requestsFor(controller.signal)
   onBeforeUnmount(()=>controller.abort())
   async function run(action:()=>Promise<void>) {
     if (busy.value) return
@@ -124,5 +126,5 @@ export function useSales() {
     catch(e) { if (!controller.signal.aborted) error.value=e instanceof Error ? e.message : "请求失败，请重试" }
     finally { pending.value=false }
   }
-  return {can:session.hasPermission, busy, error, notice, run, ...requests}
+  return {can:session.hasPermission, busy, error, notice, run, requestsFor, ...requests}
 }

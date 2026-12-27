@@ -5,7 +5,7 @@
   <template #filters>
   <div class="query-tools">
     <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
-    <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
+    <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="primary" @click="edit()">+ 新建车型</AppButton>
     <AppButton size="compact" :disabled="busy" @click="reload">刷新</AppButton>
   </div>
   <form v-if="draft && manage" class="query-tools" @submit.prevent="save">
@@ -59,8 +59,8 @@ import { fitmentApi } from "../../../services/productFitmentApi";
 
 type Model = { id: string; nameZh: string; nameEn: string; aliases: string; enabled: boolean; version: number; [key: string]: unknown };
 type Plan = { affected: unknown[]; duplicates: number; remarks: string[]; confirmation: string };
-const props = defineProps<{ account: string; manage: boolean }>();
-const emit = defineEmits<{ dirty: [value: boolean] }>();
+const props = defineProps<{ account: string; manage: boolean; revision?: number }>();
+const emit = defineEmits<{ dirty: [value: boolean]; writing: [value: boolean]; saved: [] }>();
 const controller = new AbortController();
 onBeforeUnmount(() => controller.abort());
 const { request } = fitmentApi(props.account, "", controller.signal);
@@ -74,12 +74,20 @@ const draft = ref<Partial<Model>>();
 const plan = ref<Plan>();
 const busy = ref(false);
 const error = ref("");
-defineExpose({busy});
+let seq = 0;
+let refreshPending = false;
+watch([() => props.revision, busy, draft, source], ([revision], [previous]) => {
+  if (revision !== previous) refreshPending = true;
+  if (refreshPending && !busy.value && !draft.value && !source.value) {
+    refreshPending = false;
+    void refresh();
+  }
+});
 const locked = computed(() => busy.value || !!draft.value || !!source.value);
 watch([draft,source], () => emit("dirty", !!draft.value || !!source.value));
 const filtered = computed(() => models.value.filter(m =>
   [m.nameZh,m.nameEn,m.aliases].join(" ").toLowerCase().includes(keyword.value.trim().toLowerCase())));
-const fields: [string,string,number][] = [["nameZh","中文车型",200],["nameEn","英文车型",240],["aliases","别名",200],["uses","引用物料数",120],["enabled","状态",90]];
+const fields: [string,string,number][] = [["nameZh","中文车型",164],["nameEn","英文车型",200],["aliases","别名",160],["uses","引用物料数",104],["enabled","状态",76]];
 if (props.manage) fields.push(["action","操作",148]);
 const columns = fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 
@@ -95,28 +103,41 @@ async function refresh() {
   if (busy.value) return;
   busy.value = true;
   cancel();
-  try { models.value = (await request<Model[]>("dictionary")).map(model => ({
-    ...model, aliases: Array.isArray(model.aliases) ? model.aliases.join("，") : model.aliases === "[]" ? "" : model.aliases
-  })); }
+  const current = ++seq;
+  try {
+    const rows = await request<Model[]>("dictionary");
+    if (controller.signal.aborted || current !== seq) return;
+    models.value = rows.map(model => ({
+      ...model, aliases: Array.isArray(model.aliases) ? model.aliases.join("，") : model.aliases === "[]" ? "" : model.aliases
+    }));
+  }
   catch (cause) { if ((cause as Error)?.name !== "AbortError") error.value = "车型读取失败，请刷新。"; }
   finally { busy.value = false; }
 }
 async function submit(path: string, body: unknown, method = "POST") {
-  if (busy.value) return;
+  if (busy.value || !props.manage) return;
+  const current = ++seq;
+  const writing = path !== "/merge-preview";
   busy.value = true;
+  if (writing) emit("writing", true);
   error.value = "";
   try {
     const result = await request<Plan>("models" + path, body, method);
-    if (path === "/merge-preview") {
+    if (controller.signal.aborted || current !== seq) return;
+    if (!writing) {
       plan.value = result;
       return;
     }
+    emit("saved");
   } catch (cause) {
     if ((cause as Error)?.name === "AbortError") return;
     plan.value = undefined;
     error.value = "操作失败，请检查重名、停用引用或并发修改，刷新后重试。";
     return;
-  } finally { busy.value = false; }
+  } finally {
+    if (writing) emit("writing", false);
+    busy.value = false;
+  }
   if (!controller.signal.aborted) await refresh();
 }
 function toggle(row: Model) {

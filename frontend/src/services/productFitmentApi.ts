@@ -1,3 +1,5 @@
+import { useSessionStore } from "../stores/session";
+
 export interface Model {
   id: string;
   nameZh: string;
@@ -26,13 +28,22 @@ export interface Fitment {
 }
 
 export function fitmentApi(account: string, id: string, signal: AbortSignal) {
+  const session = useSessionStore();
+  const scope = session.masterDataSessionKey.value;
+  function checkScope() {
+    if (signal.aborted || !account || session.accountSetId.value !== account || !scope || scope !== session.masterDataSessionKey.value)
+      throw new DOMException("适配工作区已关闭或账套已切换", "AbortError");
+  }
   async function request<T>(path: string, body?: unknown, method = body ? "PUT" : "GET"): Promise<T> {
+    checkScope();
     const response = await fetch("/api/master-data/fitment/" + path, {
       signal, method,
       headers: { "X-Account-Set-Id": account, "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined
     });
+    checkScope();
     const result = await response.json();
+    checkScope();
     if (!response.ok) throw result;
     return result;
   }

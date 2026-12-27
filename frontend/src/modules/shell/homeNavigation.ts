@@ -49,15 +49,30 @@ export function isImplementedHomeEntry(entry: HomeNavigationEntry): boolean {
   return hasDataListDefinition(listKey);
 }
 
+// Search and saved links share this alias. It never enters the module menu.
+export const fitmentShortcut: HomeNavigationEntry = {
+  id: "product-fitment", label: "产品目录 · 车型与 OE 适配", module: "销售管理", mode: "shell",
+  permissions: ["master.fitment.read", "master.fitment.manage"]
+};
+
+export function fitmentBookmark(url: URL) {
+  return /^#\/?(product-fitment|sales-catalog\/fitment)$/.test(url.hash)
+    || url.pathname === "/product-fitment" || url.searchParams.get("entry") === "product-fitment";
+}
+
 export function searchHomeNavigation(modules: readonly HomeNavigationModule[], keyword: string, canOpen: (entry: HomeNavigationEntry) => boolean) {
   const terms = keyword.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   return modules.filter((module) => !module.excluded).map((module) => ({
     module: module.name,
-    entries: module.groups.flatMap((group) => group.entries.filter((entry) => {
+    entries: module.groups.flatMap((group) => group.entries).flatMap((entry) => {
+      if (entry.id !== "sales-catalog" || !canOpen(entry)) return [entry];
+      const legacy = "车型与 适配 适配总表";
+      return terms.some(term => term === fitmentShortcut.id || term === "oe" || legacy.includes(term)) ? [fitmentShortcut] : [entry];
+    }).filter((entry) => {
       if (!isImplementedHomeEntry(entry) || !canOpen(entry)) return false;
-      const text = [entry.label, entry.id==="steel-costing"?"算重":"", entry.id, entry.module].join(" ").toLocaleLowerCase();
+      const text = [entry.label, entry.id==="steel-costing"?"算重":entry.id === fitmentShortcut.id ? "适配总表" : "", entry.id, entry.module].join(" ").toLocaleLowerCase();
       return terms.every((term) => text.includes(term));
-    }))
+    })
   })).filter((group) => group.entries.length > 0);
 }
