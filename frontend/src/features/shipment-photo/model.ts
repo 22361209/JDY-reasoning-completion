@@ -109,14 +109,44 @@ export function readLane(timeout = 15_000) {
   return { run, cancel, get busy() { return !!current } }
 }
 
-export function writeLock() {
-  let pending = false
+export function writeKey(props: Pick<PhotoProps, 'accountSetId' | 'shipmentId'>) {
+  return JSON.stringify([props.accountSetId, props.shipmentId])
+}
+
+export function writeLock(pending = new Set<string>()) {
   return {
-    get busy() { return pending },
-    async run<T>(save: () => Promise<T>) {
-      if (pending) return
-      pending = true
-      try { return await save() } finally { pending = false }
+    busy: (key: string) => pending.has(key),
+    async run<T>(key: string, save: () => Promise<T>) {
+      if (pending.has(key)) return
+      pending.add(key)
+      try { return await save() } finally { pending.delete(key) }
+    }
+  }
+}
+
+// Native dialog backdrop events target the dialog itself, as do clicks on its padding.
+export function dialogDismiss(close: () => void, busy: () => boolean = () => false) {
+  let pressed: EventTarget | null = null
+  function outside(event: MouseEvent) {
+    if (!event.currentTarget || event.target !== event.currentTarget || event.button !== 0) return false
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    return event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom
+  }
+  function dismiss() {
+    pressed = null
+    if (!busy()) close()
+  }
+  return {
+    close: dismiss,
+    pointerdown(event: PointerEvent) {
+      pressed = !busy() && outside(event) ? event.currentTarget : null
+    },
+    pointercancel() { pressed = null },
+    click(event: MouseEvent) {
+      const startedOutside = pressed && pressed === event.currentTarget
+      pressed = null
+      if (startedOutside && outside(event)) dismiss()
     }
   }
 }

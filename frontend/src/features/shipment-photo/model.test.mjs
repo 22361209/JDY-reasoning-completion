@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { contextKey, draftKey, gate, nextStatus, readLane, required, writeLock, groups } from './model.ts'
+import { contextKey, dialogDismiss, draftKey, gate, nextStatus, readLane, required, writeKey, writeLock, groups } from './model.ts'
 
 const doc = { id: 'A', required: true, isNewCustomer: false, slots: [
   { layer: 'ITEM', id: 'front', revision: 1, status: 'REJECTED' },
@@ -52,15 +52,68 @@ test('read deadline aborts a stalled adapter without freeing the write lock', as
   const lane = readLane(8)
   const lock = writeLock()
   let release, signal
-  const save = lock.run(() => new Promise(resolve => { release = resolve }))
+  const save = lock.run('A', () => new Promise(resolve => { release = resolve }))
   const read = lane.run(s => { signal = s; return new Promise(() => {}) })
-  assert(lane.busy && lock.busy)
+  assert(lane.busy && lock.busy('A'))
   await assert.rejects(read, /超时/)
-  assert(signal.aborted && !lane.busy && lock.busy)
-  assert.equal(await lock.run(() => assert.fail()), undefined)
+  assert(signal.aborted && !lane.busy && lock.busy('A'))
+  assert.equal(await lock.run('A', () => assert.fail()), undefined)
   release(3)
   assert.equal(await save, 3)
-  assert(!lock.busy)
+  assert(!lock.busy('A'))
+})
+
+test('pending writes block only the same shipment in the same account', async () => {
+  const lock = writeLock()
+  const props = { accountSetId: 'a', shipmentId: '1', role: 'r', tab: 't' }
+  const key = writeKey(props)
+  const otherBill = writeKey({ ...props, shipmentId: '2' })
+  const otherAccount = writeKey({ ...props, accountSetId: 'b' })
+  const first = Promise.withResolvers()
+  const second = Promise.withResolvers()
+  const old = lock.run(key, () => first.promise)
+  assert(lock.busy(key))
+  assert(!lock.busy(otherBill) && !lock.busy(otherAccount))
+  const current = lock.run(otherBill, () => second.promise)
+  assert.equal(await lock.run(otherAccount, async () => 'ok'), 'ok')
+  const same = writeKey({ ...props, role: 'changed', tab: 'new' })
+  assert.equal(await lock.run(same, () => assert.fail('duplicate write')), undefined)
+  first.resolve('late')
+  await old
+  assert(!lock.busy(key) && lock.busy(otherBill))
+  second.reject(new Error('conflict'))
+  await assert.rejects(current, /conflict/)
+  assert(!lock.busy(otherBill))
+})
+
+test('dialog requires a backdrop press and click on the same dialog and respects busy', () => {
+  let busy = false, closed = 0
+  const events = dialogDismiss(() => { closed++ }, () => busy)
+  const box = { getBoundingClientRect: () => ({ left: 50, top: 20, right: 350, bottom: 160 }) }
+  const outside = { target: box, currentTarget: box, button: 0, clientX: 10, clientY: 90 }
+  const padding = { ...outside, clientX: 51 }
+  const gesture = (down, up) => { events.pointerdown(down); events.click(up) }
+  events.click(outside)
+  gesture(padding, padding)
+  gesture(padding, outside)
+  gesture(outside, padding)
+  gesture({ ...outside, target: {} }, outside)
+  events.pointerdown(outside)
+  events.pointercancel()
+  events.click(outside)
+  events.pointerdown(outside)
+  busy = true
+  events.click(outside)
+  events.close()
+  gesture(outside, outside)
+  events.pointerdown(outside)
+  busy = false
+  events.click(outside)
+  assert.equal(closed, 0)
+  gesture(outside, { ...outside, clientX: 200, clientY: 180 })
+  assert.equal(closed, 1)
+  events.close()
+  assert.equal(closed, 2)
 })
 
 test('superseded reads cannot overwrite current results', async () => {

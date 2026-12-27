@@ -171,6 +171,37 @@ class ShipmentPhotosTest {
         return result;
     }
 
+    private Approved originalBudgetFixture(int extraBytes, boolean breakFirstImage) throws IOException {
+        // Repeated objects count per slot: 11 * 5 MiB + 9 MiB, plus the requested excess.
+        byte[] png = image("png");
+        byte[] small = Arrays.copyOf(png, 5 * 1024 * 1024);
+        byte[] large = Arrays.copyOf(png, 9 * 1024 * 1024 + extraBytes);
+        var slots = photos.slots();
+        for (Slot slot : slots) {
+            byte[] data = slot == slots.getLast() ? large : small;
+            // Keep only the PNG signature and IHDR to detect premature decoding of page one.
+            if (breakFirstImage && slot == slots.getFirst())
+                data = Arrays.copyOf(Arrays.copyOf(png, 33), small.length);
+            photos.upload(command(photos, Channel.MOBILE), slot.key(), "原图.png", data);
+            photos.review(command(photos, Channel.DESK), slot.key(), true, "");
+        }
+        return photos.approved();
+    }
+
+    @Test void bothFormatsAcceptExactly64MiBOfOriginals() throws IOException {
+        var snapshot = originalBudgetFixture(0, false);
+        for (var format : List.of(PDF, ZIP))
+            assertTrue(export.export(snapshot, format).length > 0);
+    }
+
+    @Test void bothFormatsCheckAllOriginalsBeforeDecoding() throws IOException {
+        var snapshot = originalBudgetFixture(1, true);
+        for (var format : List.of(PDF, ZIP)) {
+            var error = assertThrows(IOException.class, () -> export.export(snapshot, format));
+            assertEquals("货照原件合计超过 64 MiB", error.getMessage());
+        }
+    }
+
     @Test void roundTrip() throws IOException {
         for (Slot slot : photos.slots()) takeAndApprove(photos, slot.key(), slot.sequence() == 1 ? "jpg" : "png");
         var snapshot = photos.approved();

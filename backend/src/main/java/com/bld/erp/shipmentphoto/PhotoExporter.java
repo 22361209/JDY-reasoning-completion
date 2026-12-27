@@ -14,10 +14,24 @@ public final class PhotoExporter implements PhotoExportPort {
     public PhotoExporter(PhotoStoragePort storage) { this.storage = Objects.requireNonNull(storage); }
 
     @Override public byte[] export(Approved snapshot, Format format) throws IOException {
+        // Check the entire shipment before decoding even the first image. Count each
+        // slot, including repeated uses of the same immutable object.
+        Map<PhotoStoragePort.ObjectKey, byte[]> originals = new HashMap<>();
+        long total = 0;
+        for (Slot slot : snapshot.slots) {
+            Revision revision = slot.current();
+            byte[] bytes = originals.get(revision.object());
+            if (bytes == null) {
+                bytes = read(revision);
+                originals.put(revision.object(), bytes);
+            }
+            total += bytes.length;
+            if (total > LIMIT) throw new IOException("货照原件合计超过 64 MiB");
+        }
         var output = new LimitedOutput();
         switch (format) {
-            case ZIP -> zip(snapshot, output);
-            case PDF -> ConfirmationPdf.write(snapshot, this::read, output);
+            case ZIP -> zip(snapshot, originals, output);
+            case PDF -> ConfirmationPdf.write(snapshot, originals, output);
         }
         return output.toByteArray();
     }
@@ -30,7 +44,8 @@ public final class PhotoExporter implements PhotoExportPort {
         return bytes;
     }
 
-    private void zip(Approved snapshot, OutputStream output) throws IOException {
+    private void zip(Approved snapshot, Map<PhotoStoragePort.ObjectKey, byte[]> originals,
+                     OutputStream output) throws IOException {
         String root = PhotoFile.segment(snapshot.order.orderNo()) + "/";
         Map<String, String> folders = new HashMap<>();
         Set<String> used = new HashSet<>();
@@ -41,7 +56,6 @@ public final class PhotoExporter implements PhotoExportPort {
         used.clear();
         for (String container : snapshot.order.containers())
             containers.put(container, uniqueFolder(container, used));
-        long total = 0;
         try (var zip = new ZipOutputStream(output)) {
             for (Slot slot : snapshot.slots) {
                 String folder = slot.line() != null ? folders.get(slot.key().target()) : "_整批与装柜";
@@ -49,11 +63,8 @@ public final class PhotoExporter implements PhotoExportPort {
                     folder += "/" + containers.get(slot.key().target());
                 String file = String.format(Locale.ROOT, "%02d_%s.%s", slot.sequence(),
                         PhotoFile.segment(slot.label()), slot.current().extension());
-                byte[] bytes = read(slot.current());
-                total += bytes.length;
-                if (total > LIMIT) throw new IOException("货照包原件合计超过 64 MiB");
                 zip.putNextEntry(new ZipEntry(root + folder + "/" + file));
-                zip.write(bytes);
+                zip.write(originals.get(slot.current().object()));
                 zip.closeEntry();
             }
         }

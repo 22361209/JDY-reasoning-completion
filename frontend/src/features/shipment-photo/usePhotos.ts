@@ -1,17 +1,17 @@
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { clientUuid } from '../../services/clientUuid'
-import { contextKey, gate, groups, nextStatus, readLane, required, writeLock } from './model'
+import { contextKey, gate, groups, nextStatus, readLane, required, writeKey, writeLock } from './model'
 import type { Action, Format, PhotoProps, Shipment } from './model'
 
 export function usePhotos(props: PhotoProps) {
   const doc = shallowRef<Shipment>()
   const reading = ref(false)
-  const writing = ref(false)
   const downloading = ref(false)
   const error = ref('')
   const list = readLane()
   const downloads = readLane()
-  const lock = writeLock()
+  const lock = writeLock(reactive(new Set<string>()))
+  const writing = computed(() => lock.busy(writeKey(props)))
   const sections = computed(() => doc.value ? groups(doc.value) : [])
   const policy = computed(() => doc.value && gate(doc.value))
   let generation = 0
@@ -53,9 +53,9 @@ export function usePhotos(props: PhotoProps) {
 
   async function save(action: Action) {
     const snapshot = doc.value
-    if (!snapshot || lock.busy) return false
+    const key = writeKey(props)
+    if (!snapshot || lock.busy(key)) return false
     const ticket = generation
-    writing.value = true
     error.value = ''
     try {
       if (action.kind === 'switch') {
@@ -67,17 +67,15 @@ export function usePhotos(props: PhotoProps) {
         nextStatus(slot.status, action.kind === 'upload' ? 'upload' : action.approve ? 'approve' : 'reject')
         if (action.kind === 'review' && !action.approve && !action.reason.trim()) throw new Error('请填写驳回原因')
       }
-      const value = await lock.run(() => props.api.write(snapshot.id, {
+      const value = await lock.run(key, () => props.api.write(snapshot.id, {
         ...action, requestId: clientUuid(), expectedVersion: snapshot.version
       }))
-      if (ticket !== generation || !value) return false
+      if (ticket !== generation || key !== writeKey(props) || !value) return false
       accept(value, snapshot.id)
       return true
     } catch (e) {
-      if (ticket === generation) showError(e)
+      if (ticket === generation && key === writeKey(props)) showError(e)
       return false
-    } finally {
-      writing.value = false
     }
   }
 

@@ -53,7 +53,10 @@ async function upload() {
             <div class="sp-line"><strong>{{ g.title }}</strong><b>{{ g.count('APPROVED') }} / {{ g.slots.length }}</b></div>
             <div class="sp-track"><div :style="{ width: (100 * g.count('APPROVED') / (g.slots.length || 1)) + '%' }" /></div>
             <div class="sp-line">
-              <span v-for="(_, state) in labels" :key="state" :data-state="state">{{ labels[state] }} {{ g.count(state) }}</span>
+              <span v-for="(_, state) in labels" :key="state" :data-state="state"
+                :class="{ 'sp-no-rejections': state === 'REJECTED' && !g.count(state) }">
+                {{ labels[state] }} {{ g.count(state) }}
+              </span>
             </div>
           </section>
         </div>

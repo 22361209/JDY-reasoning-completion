@@ -10,17 +10,17 @@ import static com.bld.erp.shipmentphoto.ShipmentPhotos.*;
 
 /** PDF 1.4, one reviewed image per A4 page. Offsets always count bytes. */
 final class ConfirmationPdf {
-    interface Source { byte[] read(Revision revision) throws IOException; }
     private final PhotoExporter.LimitedOutput out;
     private final List<Integer> offsets = new ArrayList<>();
 
     private ConfirmationPdf(PhotoExporter.LimitedOutput out) { this.out = out; }
 
-    static void write(Approved snapshot, Source source, PhotoExporter.LimitedOutput out) throws IOException {
+    static void write(Approved snapshot, Map<PhotoStoragePort.ObjectKey, byte[]> originals,
+                      PhotoExporter.LimitedOutput out) throws IOException {
         var pdf = new ConfirmationPdf(out);
         pdf.header(snapshot.slots.size());
         for (Slot slot : snapshot.slots) {
-            pdf.page(snapshot.order, slot, source.read(slot.current()));
+            pdf.page(snapshot.order, slot, originals.get(slot.current().object()));
         }
         pdf.finish();
     }

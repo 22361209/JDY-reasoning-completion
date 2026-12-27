@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import SalesDialog from '../../modules/sales/catalog-core/SalesDialog.vue'
-import { canReview, contextKey, draftKey, labels, required, stages, type PhotoProps } from './model'
+import { canReview, contextKey, dialogDismiss, draftKey, labels, required, stages, type PhotoProps } from './model'
 import { usePhotoPreview } from './usePhotoPreview'
 import { usePhotos } from './usePhotos'
 import './photos.css'
@@ -18,6 +18,8 @@ const draft = computed({
 })
 const zoom = ref(false)
 const closing = ref(false)
+const zoomDialog = dialogDismiss(() => { zoom.value = false })
+const switchDialog = dialogDismiss(() => { closing.value = false }, () => writing.value)
 const comment = ref('')
 const loaded = ref(false)
 const { image, failed, retry } = usePhotoPreview(key, () => current.value?.imageUrl)
@@ -128,11 +130,11 @@ async function toggle(enabled: boolean) {
       </section>
     </div>
     <SalesDialog v-if="zoom && current" :title="current.label + ' · ' + current.target" class="sp-zoom uc-modal"
-      @click.self="zoom = false" @close="zoom = false">
+      v-on="zoomDialog">
       <div><img :src="image" :alt="current.label"></div>
     </SalesDialog>
     <SalesDialog v-if="closing && doc" title="关闭拍照要求" class="sp-switch uc-modal"
-      @click.self="closing = false" @close="closing = false">
+      :busy="writing" v-on="switchDialog">
       <form @submit.prevent="toggle(false)">
         <label>{{ stages[doc.stage] }} · 关闭原因<input v-model="comment" :disabled="writing" required maxlength="240"></label>
         <p v-if="error" role="alert" class="sp-alert">{{ error }}</p>

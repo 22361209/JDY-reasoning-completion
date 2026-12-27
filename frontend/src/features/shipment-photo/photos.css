@@ -113,5 +113,8 @@
 .sp-mobile article { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .sp-mobile article > :last-child { flex: none; }
 .sp-mobile article[data-state=REJECTED] { border: 2px solid #c32b37; }
+.sp-mobile .sp-progress .sp-no-rejections { color: #48596e; }
+.sp-mobile article[data-state=REJECTED] .uc-btn { padding-inline: 5px; }
+.sp-mobile article .sp-alert { text-wrap: balance; }
 .sp-mobile article strong { display: block; font-size: 15px; color: var(--uc-ink); }
 .sp-mobile small { font-size: 12px; }
