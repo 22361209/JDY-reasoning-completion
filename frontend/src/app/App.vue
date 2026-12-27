@@ -1336,9 +1336,11 @@ const tabsOverflow = ref(false);
 function clipTabClose() {
   const strip = workTabs.value;
   if (!strip) return;
-  const edge = strip.getBoundingClientRect().left;
-  strip.querySelectorAll<HTMLElement>(".work-tab").forEach(tab => {
-    tab.classList.toggle("clipped-start", tab.getBoundingClientRect().left < edge - 1);
+  const { left, right } = strip.getBoundingClientRect();
+  strip.querySelectorAll<HTMLElement>(".tab-close").forEach(button => {
+    const box = button.getBoundingClientRect();
+    // Keep a few title characters beside the close target at the scroll boundary.
+    button.classList.toggle("clipped-close", box.left < left + 26 || box.right > right + 1);
   });
 }
 function scrollTabs(direction: number) {

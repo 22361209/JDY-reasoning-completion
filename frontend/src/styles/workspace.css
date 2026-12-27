@@ -113,7 +113,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   max-height: min(410px, 54vh);
   overflow: auto;
 }
-.list-toolbar .command-panel { left: 0; right: auto; }
+.list-toolbar .command-panel, .standard-doc .command-panel { left: 0; right: auto; }
 .action-bar .command-panel button.app-button {
   justify-content: flex-start;
   background: transparent;
@@ -760,6 +760,7 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 
 .entry-table .table-core-footer-wrapper .entry-total-row td { padding-inline:6px; }
 .entry-table .entry-number-cell :is(input,.entry-cell-value) { text-align:right; }
+.entry-table .entry-number-cell .entry-cell-value { justify-content:flex-end; }
 
 
 .master-record-page .master-record-body { padding-bottom:64px; }

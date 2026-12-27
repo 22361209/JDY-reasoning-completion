@@ -228,7 +228,7 @@ async function records() {
         {{ page }} / {{ Math.max(1,Math.ceil(rows.length/100)) }}<button :disabled="page*100>=rows.length" @click="page++">下一页</button></span>
     </div>
     <div v-if="error&&!dialog" role="alert" class="uc-bar">{{ error }}</div>
-    <TableCore :key="layout" test-id="inquiry-lines" :layout-key="layout" :columns="columns" :rows="visible" :row-key="r=>r.input.row">
+    <TableCore fill-width :key="layout" test-id="inquiry-lines" :layout-key="layout" :columns="columns" :rows="visible" :row-key="r=>r.input.row">
       <template #cell="{row:r,column:{key}}">
         <span v-if="key==='row'">{{ r.input.row }}</span>
         <span v-else-if="key==='number'" :title="r.input.number">{{ r.input.number }}</span>

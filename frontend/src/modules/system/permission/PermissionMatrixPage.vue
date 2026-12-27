@@ -222,6 +222,10 @@ function confirmRoleModal() {
 @media(max-width:1150px) {
   .organization .layout.role-layout { grid-template-columns:215px minmax(0,1fr); }
   .role-layout aside,.role-layout main { padding:10px; }
+  .role-layout aside .row { margin-bottom:8px; }
   .role-layout aside .item { height:auto; min-height:36px; white-space:normal; }
+  .role-layout aside .item > small { white-space:nowrap; }
+  .role-layout fieldset > .row > input { flex:1 1 100px; width:100px; }
+  .role-layout fieldset > .row > button { white-space:nowrap; }
 }
 </style>

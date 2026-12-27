@@ -764,5 +764,10 @@
   .global-bar { gap: 2px; }
 }
 
-.business-tabs .clipped-start .tab-close { visibility:hidden; }
+.business-tabs .tab-close.clipped-close { visibility:hidden; }
 .erp-shell .work-tabs .tab-page { font-size:22px; width:24px; flex:none; color:var(--uc-primary); background:var(--uc-selected); }
+
+@media (max-width: 1150px) {
+  .business-tabs .work-tab { padding-inline:3px 1px; gap:2px; }
+  .erp-shell .business-tabs button.tab-open { padding-inline:0; }
+}

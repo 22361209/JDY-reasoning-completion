@@ -16,7 +16,7 @@
       </template>
     </DocumentCommandHeader>
     <div class="settings-table opening-stock-table">
-      <TableCore
+      <TableCore fill-width
         ref="table"
         kind="entry"
         test-id="opening-stock-table-core"

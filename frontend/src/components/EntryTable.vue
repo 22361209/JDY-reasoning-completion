@@ -1,6 +1,6 @@
 <template>
   <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
-  <TableCore
+  <TableCore :fill-width="/^(other-stock-|stock-count)/.test(testPrefix)"
     ref="table"
     kind="entry" table-label="物料明细"
     test-id="entry-table-core"

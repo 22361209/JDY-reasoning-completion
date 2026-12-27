@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useSessionStore } from "../../stores/session"
 import { clientUuid } from "../../services/clientUuid"
 import { qualityApi, type Baseline, type Fields, type Inspection, type PointItem, type Product, type Row, type Spec } from "./qualityApi"
-import { interval } from "./tolerance"
+import { interval, signedDeviation } from "./tolerance"
 import type { Balloon, Point, Rotation } from "./drawingCanvas"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
 import MobileInspectionSheet, { type InspectionRepository } from "./MobileInspectionSheet.vue"
@@ -306,8 +306,16 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
 
 <template>
   <section class="qw" :inert="paused" :class="{hand:mobile}" :data-mode="mode">
-    <div class="qw-top">
-      <h2>{{ mobile?'现场检验':title }}</h2>
+    <h2 v-if="!mobile" class="semantic-title">{{ title }}</h2>
+    <div v-if="mobile || !engineering || source || message || busy" class="qw-top">
+      <h2 v-if="mobile">现场检验</h2>
+      <div v-if="doc && shown" class="qw-summary">
+        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}</strong>
+        <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
+        <span v-for="(label,k) in labels" :key="k" v-show="doc.snapshot[k]">{{ label }}　{{ doc.snapshot[k] }}</span>
+        <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
+        <b :class="doc.status">{{ status[doc.status] }}</b>
+      </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <span v-if="message" class="qw-ok" role="status">{{ message }}</span>
@@ -364,13 +372,6 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
     </div>
     <template v-else>
-      <div v-if="doc" class="qw-summary">
-        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}</strong>
-        <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
-        <span v-for="(label,k) in labels" :key="k" v-show="doc.snapshot[k]">{{ label }}　{{ doc.snapshot[k] }}</span>
-        <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
-        <b :class="doc.status">{{ status[doc.status] }}</b>
-      </div>
       <MobileInspectionSheet v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
         :page="page" :page-number="pageNumber" :page-count="shown.pages.length" :src="src"
@@ -417,7 +418,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
                 <button v-if="editing" @click.stop="remove(item)">移除</button>
               </div>
               <div v-if="engineering && !editing && item.kind === 'QUANTITATIVE' && 'nominal' in item" class="qw-nominal">
-                名义值 {{ item.nominal }}　上偏差 {{ item.upper }}　下偏差 {{ item.lower }}
+                名义值 {{ item.nominal }}　上偏差 {{ signedDeviation(item.upper) }}　下偏差 {{ signedDeviation(item.lower) }}
               </div>
               <template v-if="doc">
                 <div v-for="r in doc.readings.filter(v=>v.id===item.id)" :key="r.sample+'-'+r.round" class="qw-reading">

@@ -118,3 +118,32 @@ test("settings share the compact header and lookup buttons have the same borderl
     assert.match(read(file), /class="selector-trigger"[^>]+>…<\/button>/);
   }
 });
+
+test("scrolled tabs keep reachable close targets and canvas cells inherit sticky column rules", () => {
+  const shell = read("app/App.vue");
+  assert.match(shell, /const box = button\.getBoundingClientRect\(\)/);
+  assert.match(shell, /box\.left < left \+ 26 \|\| box\.right > right/);
+  assert.doesNotMatch(read("styles/shell.css"), /clipped-start/);
+  const table = read("components/table/TableCore.vue");
+  assert.match(table, /class="canvas-rows"[^]*?:class="bodyCellClass\(column\)"\s+:style="cellStyle\(column\)"/);
+  assert.match(read("styles/workspace.css"), /\.standard-doc \.command-panel \{ left: 0; right: auto/);
+});
+
+test("inventory and return headings reserve room for fill and filter controls in saved layouts", () => {
+  const { buildDefaultEntryColumns } = load("components/entry-table/useEntryTableColumns.ts");
+  for (const testPrefix of ["stock-count", "material-return", "material-issue"]) {
+    const qty = buildDefaultEntryColumns({testPrefix}).find(c => c.key === "qty");
+    assert.ok(qty.headerMinWidth >= 116 && qty.width >= qty.headerMinWidth);
+  }
+  assert.match(read("components/table/useTableLayout.ts"), /Math.max\(c.headerMinWidth/);
+  assert.match(read("modules/reports/salesReports.ts"), /title: "单位", width: 110, headerMinWidth: 104/);
+  assert.match(read("styles/workspace.css"), /\.entry-number-cell \.entry-cell-value \{ justify-content:flex-end/);
+});
+
+test("signed deviations preserve decimal precision and do not duplicate signs", () => {
+  const { signedDeviation } = load("modules/quality/tolerance.ts");
+  for (const [raw, expected] of [["0.10","+0.10"],["-0.10","-0.10"],["+0.10","+0.10"],["0.000","0.000"],["",""]])
+    assert.equal(signedDeviation(raw), expected);
+  assert.match(read("modules/quality/MobileInspectionSheet.vue"), /signedDeviation\(item.upper\)/);
+  assert.match(read("modules/collaboration/Bell.vue"), /<BillDate v-model="due"/);
+});

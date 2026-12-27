@@ -92,7 +92,7 @@
             </tbody>
             <tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>
               <tr v-for="n in blankRows" :key="n">
-                <td v-for="column in rendered" :key="column.key" :style="cellStyle(column)" />
+                <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)" />
               </tr>
             </tbody>
           </table>
@@ -143,6 +143,8 @@ export interface TableCoreColumn {
   title: string;
   width?: number;
   minWidth?: number;
+  /** Space reserved for the header label and its controls even in a restored layout. */
+  headerMinWidth?: number;
   align?: "left" | "center" | "right";
   fixed?: "" | "left" | "right";
   auxiliary?: boolean;

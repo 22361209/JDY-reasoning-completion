@@ -97,3 +97,7 @@ export function summarize(items: Item[], selected: string[], samples: number, hi
   const incomplete = !selected.length || results.some(r => r.pending)
   return { results, incomplete, status: results.some(r => r.status === "FAIL") ? "FAIL" : incomplete ? "INCOMPLETE" : "PASS" } as const
 }
+
+export function signedDeviation(value: string) {
+  return /^(?:\d+\.?\d*|\.\d+)$/.test(value) && /[1-9]/.test(value) ? "+" + value : value
+}

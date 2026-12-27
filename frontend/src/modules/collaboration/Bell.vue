@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BillDate from "../../components/BillDate.vue";
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
 import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboration";
 import {purchaseRequestId} from "../../services/documentApi";
@@ -130,7 +131,7 @@ function jump(t:Task){
   <form ref="modal" v-if="compose" class="co-panel co-form" role="dialog" aria-label="发起任务" @submit.prevent="send">
     <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<button type="button" @click="close">关闭</button></header>
     <nav><select v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select>
-      <label>到期日 <input type="date" v-model="due"></label></nav>
+      <label>到期日 <BillDate v-model="due" placeholder="年-月-日" /></label></nav>
     <nav><input type="search" v-model="search" maxlength="100" placeholder="搜索接收人">
       <select v-model="dept" aria-label="部门"><option value="">全部部门</option><option v-for="[id,name] in departments" :key="id" :value="id">{{name}}</option></select>
       <select v-model="role" aria-label="权限用户组"><option value="">全部权限组</option><option v-for="[id,name] in groups" :key="id" :value="id">{{name}}</option></select></nav>

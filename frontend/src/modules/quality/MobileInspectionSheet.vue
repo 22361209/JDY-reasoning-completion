@@ -16,7 +16,7 @@ export interface InspectionRepository {
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
-import { appendReading, judge, summarize, interval, limits } from "./tolerance"
+import { appendReading, judge, summarize, interval, limits, signedDeviation } from "./tolerance"
 import { draftStore, recoverPhotos, validateDraftInputs } from "./mobileDraftStore"
 import { clientUuid } from "../../services/clientUuid"
 import { byteLimit, compressPhoto, photoLimit } from "./photoCompressor"
@@ -129,7 +129,7 @@ function describe(item: Item) {
   const { minVal, maxVal } = interval(item)
   if (minVal === null) return "≤ " + maxVal
   if (maxVal === null) return "≥ " + minVal
-  const prefix = "nominal" in item ? item.nominal+" "+item.upper+" / "+item.lower+" → " : ""
+  const prefix = "nominal" in item ? item.nominal+" "+signedDeviation(item.upper)+" / "+signedDeviation(item.lower)+" → " : ""
   return prefix+"["+minVal+", "+maxVal+"]"
 }
 function key(id: string, sample: number) {

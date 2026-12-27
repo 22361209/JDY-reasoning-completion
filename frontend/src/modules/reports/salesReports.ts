@@ -127,7 +127,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "productCode", sortField: "productCode", title: "商品编码", width: 132, minWidth: 108 },
       { key: "productName", title: "商品名称", width: 180, minWidth: 132, sortField: "productName" },
       { key: "specification", title: "规格型号", width: 150, minWidth: 112 },
-      { key: "unit", title: "单位", width: 82, minWidth: 68, align: "center", sortField: "unit" },
+      { key: "unit", title: "单位", width: 110, headerMinWidth: 104, align: "center", sortField: "unit" },
       { key: "qty", title: "数量", width: 112, minWidth: 94, align: "right", sortField: "qty", format: "quantity" },
       { key: "amount", title: "金额", width: 124, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },

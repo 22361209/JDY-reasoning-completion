@@ -296,7 +296,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "knownBaseOrderAmount", title: "已知本位币订单含税金额", width: 210, visible: true },
       { field: "knownBaseNetPurchaseAmount", title: "已知本位币净采购含税金额", width: 210, visible: true },
       { field: "missingFxCount", title: "缺汇率行数", width: 168, visible: true },
-      { field: "unit", title: "单位", width: 92, visible: true },
+      { field: "unit", title: "单位", width: 110, minWidth: 104, visible: true },
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: false },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: false },
       { field: "orderQty", title: "订单数量", width: 110, align: "right", visible: true },

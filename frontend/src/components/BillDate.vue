@@ -1,12 +1,13 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false });
+defineProps<{ placeholder?: string }>();
 const value = defineModel<string>({ required: true });
 </script>
 
 <template>
   <span class="bill-date">
     <input type="date" v-model="value" v-bind="$attrs" />
-    <span aria-hidden="true">{{ value || 'YYYY-MM-DD' }}</span>
+    <span aria-hidden="true">{{ value || placeholder || 'YYYY-MM-DD' }}</span>
   </span>
 </template>
 

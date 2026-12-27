@@ -63,11 +63,11 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
 .matrix-line > * { display: flex; align-items: center; justify-content: center; min-height: 31px; border-bottom: 1px solid #dfe6ed; padding-inline: 6px; }
 .matrix-line > :first-child { justify-content: start; overflow: auto; }
 .heading { position: sticky; top: 0; background: #f5f7fb; z-index: 1; }
-label { display: inline-flex; align-items: center; }
+.uc-matrix .matrix-line label { display:inline-flex; align-items:center; flex-wrap:nowrap; white-space:nowrap; gap:4px; }
 .matrix-tip { display:none; }
 @media(max-width:1150px) {
   .matrix-tip { display:block; color:#45617f; text-align:right; margin-block:4px; }
-  .uc-matrix { grid-template-columns:minmax(102px,1fr) repeat(6,minmax(62px,max-content)) minmax(172px,max-content); }
+  .uc-matrix { grid-template-columns:minmax(102px,1fr) repeat(5,minmax(54px,max-content)) minmax(86px,max-content) minmax(172px,max-content); }
   .matrix-line > * { padding-inline:3px; }
   .matrix-line > :last-child { gap:5px; padding-inline:5px; }
 }

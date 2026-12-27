@@ -177,7 +177,10 @@ function switchTab(next:boolean) {
 .organization .item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:36px;overflow-wrap:anywhere;gap:8px}
 .organization small{color:#526681;font-size:12px}
 .organization section{border-top:1px solid #e7ecf4;margin-top:14px;padding-top:14px}
-.organization .tree{max-height:34vh;overflow:auto;margin-top:8px;padding-bottom:12px;scrollbar-gutter:stable}
+.organization .tree{max-height:304px;overflow:auto;margin-top:8px;padding-bottom:12px;scrollbar-gutter:stable;scroll-snap-type:y proximity}
+.organization .tree > .row{margin-top:0;scroll-snap-align:start}
+.organization .tree::-webkit-scrollbar{width:8px}
+.organization .tree::-webkit-scrollbar-thumb{background:#9eafc2;border-radius:4px}
 .organization .grant{display:grid;gap:12px;grid-template-columns:1fr 1fr 112px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f6}
 .organization .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
 .organization .shade{position:fixed;inset:0;z-index:1200;background:#12203955;display:grid;place-items:center}

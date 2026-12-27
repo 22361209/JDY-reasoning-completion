@@ -13,6 +13,7 @@ export type ReportColumnFormat =
   | "source-link";
 
 export interface ReportColumnDefinition {
+  headerMinWidth?: number;
   key: string;
   title: string;
   width: number;

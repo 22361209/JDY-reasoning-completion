@@ -99,6 +99,7 @@ export type EntryColumnKey =
   | "remark";
 
 export interface EntryColumn {
+  headerMinWidth?: number;
   key: EntryColumnKey;
   title: string;
   width: number;

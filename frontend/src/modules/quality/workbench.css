@@ -138,7 +138,7 @@
 .qw-preview button { min-height: 44px; background: #fff; color: #334155; }
 
 .qw:not(.hand) .quality-sheet fieldset { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
-.qw:not(.hand) .q-readings { flex:1; min-height:0; overflow-y:auto; padding-bottom:16px; }
+.qw:not(.hand) .q-readings { flex:1; min-height:0; overflow-y:auto; padding-bottom:44px; scroll-padding-bottom:44px; margin-bottom:10px; }
 .qw:not(.hand) .quality-sheet footer { position:static; flex:none; flex-wrap:wrap; border-top:1px solid var(--line); }
 .hand .quality-sheet .quality-canvas svg { height:auto; max-height:42dvh; }
 
@@ -147,3 +147,7 @@
   .qw:not(.hand) .q-readings .q-sample { padding-top:4px; margin-top:4px; }
   .qw:not(.hand) .q-readings .q-sample > p { margin:2px 0; }
 }
+
+.qw:not(.hand) .qw-top > .qw-summary { flex:1; padding:7px 10px; gap:6px 12px; }
+.qw:not(.hand) .qw-top > .qw-actions { flex:none; }
+.hand .qw-top .qw-summary { order:1; width:100%; }

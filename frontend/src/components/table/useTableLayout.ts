@@ -31,7 +31,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     const side = c.title === "操作" || c.key === "actions" || c.key === "operation" ? "right" : "left";
     return {
       ...c, auxiliary,
-      minWidth: auxiliary ? c.minWidth : Math.max(c.bulkFillable ? 96 : 72, Math.min(c.minWidth ?? 72, 96)),
+      minWidth: auxiliary ? c.minWidth : Math.max(c.headerMinWidth ?? 0, c.bulkFillable ? 96 : 72, Math.min(c.minWidth ?? 72, 96)),
       fixed: auxiliary ? side : c.fixed ?? "",
       visibilityLocked: c.visibilityLocked || c.configurable === false,
       configurable: !auxiliary, resizable: !auxiliary, filterable: !auxiliary,

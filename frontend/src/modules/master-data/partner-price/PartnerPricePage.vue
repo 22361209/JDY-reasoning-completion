@@ -274,8 +274,7 @@ void load(1);
       <button v-for="o in owners" :key="o.id" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ o.code }} · {{ o.name }}</button>
     </aside>
     <div style="min-width:0">
-    <header>
-      <strong>{{ owner }}物料与价格</strong>
+    <header :aria-label="owner + '物料与价格'">
       <small v-if="!manage">只读，仅可查询和查看审计</small>
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
@@ -370,7 +369,11 @@ input,select { box-sizing:border-box }
 
 & { position:relative; padding:18px; background:white; min-width:0; height:100%; overflow:auto; font-size:14px; color:#23364b }
 header,footer { display:flex; align-items:center; gap:10px; padding:12px 0 }
-header strong { margin-right:18px }
+@media(max-width:1150px) {
+  .maintenance header { gap:6px; }
+  .maintenance header input { flex:1 1 135px; min-width:90px; }
+  .maintenance header button { white-space:nowrap; padding-inline:8px; }
+}
 button,input,select { font:inherit; padding:6px 10px; background:white; color:inherit; border:1px solid #d1dbe6; border-radius:4px; max-width:100% }
 button { cursor:pointer; color:#1569b4 }
 .primary { background:#166cbe; color:white; border-color:#166cbe }

@@ -34,6 +34,7 @@ export const bulkPriceSourceOptions = [
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const transfer = options.showTargetWarehouseColumn;
+  const quantityHeaderWidth = ["material-issue", "stock-count", "material-return"].includes(options.testPrefix ?? "") ? 120 : undefined;
   const inventory = /^(other-stock-|stock-count)/.test(options.testPrefix ?? "");
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
@@ -43,7 +44,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     { key: "unit", title: "单位", width: 68, visible: true },
     { key: "warehouse", title: "仓库", width: inventory ? 96 : transfer ? 98 : 108, visible: true, bulkFillable: true },
     { key: "targetWarehouse", title: "目标仓库", width: 100, visible: Boolean(options.showTargetWarehouseColumn) },
-    { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: options.testPrefix === "material-issue" ? 120 : 94, visible: true, numeric: true, bulkFillable: true },
+    { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: quantityHeaderWidth ?? 94, headerMinWidth: quantityHeaderWidth, visible: true, numeric: true, bulkFillable: true },
     ...(options.testPrefix === "product-in" ? [
       { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
       { key: "scrapReason", title: "报废原因", width: 170, visible: true }
