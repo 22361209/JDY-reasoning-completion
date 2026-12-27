@@ -465,29 +465,35 @@ function transport(row) {
 }
 
 function editor(type, fields, editing = true, overrides = {}) {
-  const listKey = type === "product" ? "product-master-list" : "product-name-list";
+  const listKey = type === "productName" ? "product-name-list" : type+"-master-list";
   const id = editing ? listKey + ":record:A" : "new";
   const form = { name: "球销", code: "A", status: "启用", auditStatus: "草稿", category: "其他" };
   const target = vue.reactive({ id, listKey, editing, type, fields, form, originalForm: { ...form },
-    productId: "row-id", recordAccount: "tenant", recordSession: "login",
+    productId: editing ? "row-id" : "", recordAccount: "tenant", recordSession: "login",
     sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
   const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id), closeNow() {} };
   const { api, writes } = transport({ code: "A", version: 0, status: "启用", auditStatus: "草稿" });
-  const actions = drive([
+  const scope = vue.effectScope();
+  const masterRecords = vue.reactive({ [id]: target });
+  const session = { accountSetId: vue.ref("tenant"), masterDataSessionKey: vue.ref("login"), permissionCodes: vue.ref(["master.data.manage"]) };
+  const accountSetSwitching = vue.ref(false);
+  const actions = scope.run(() => drive([
+    section(app, "const activeMasterRecord = ", "const activeReportDefinition"),
+    section(app, "const homeSessionContext =", "const { states: homePendingTodoStates"),
     section(app, "function updateActiveMasterField", "function setMasterAttachmentBusy"),
     section(app, "function masterRecordTabId", "function openCreateMasterData"),
-    section(app, "async function saveActiveMasterRecord", "function markActiveDirty")
+    section(app, "const masterDraftRead =", "function markActiveDirty")
   ].join("\n"), {
-    ...api, tabs, session: { accountSetId: vue.ref("tenant"), masterDataSessionKey: vue.ref("login") },
-    watch: vue.watch, activeMasterRecord: vue.ref(target), masterRecords: { [id]: target },
-    homeSessionContext: vue.ref("tenant"), documentPermissionRevision: 1, accountSetSwitching: vue.ref(false),
+    ...api, tabs, session, masterRecords, accountSetSwitching, isAuthenticated:vue.ref(true),
+    watch: vue.watch, computed: vue.computed, documentPermissionRevision: 1, documentAppUnmounted: false,
+    ...compile(read("modules/master-data/useReadChannel.ts"), {vue}),
     canMaintainMasterRecord: () => true, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
     markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
     productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
     overrideFields, overrideValue, serializeCreateOverrides, canSetOverrides:{value:true}, ...overrides
-  }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord");
-  return { actions, target, writes, tabs };
+  }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord"));
+  return { actions, target, writes, tabs, scope, session, masterRecords, accountSetSwitching };
 }
 
 test("App saves the displayed name version then uses each returned version for the next lifecycle action", async () => {
@@ -1299,6 +1305,137 @@ test("367 first save confirms identity-only replies in place and never audits au
     await actions.auditActiveMasterRecord();
     assert.equal(writes.length,Object.keys(patch).length ? 0 : 1);
   }
+});
+
+const createdDraft = {id:"saved",code:"A",version:0,auditStatus:"未审核"};
+const identityReply = {ok:true,data:{rows:[{id:"saved",code:"A"}]}};
+const draftReply = {ok:true,data:{total:1,rows:[createdDraft]}};
+function pendingCreate(type="product", reply=identityReply) {
+  const reads=[], creates=[];
+  const flow=editor(type,[],false,{
+    createMasterData:async (...args)=>{ creates.push(args); return reply; },
+    fetchListRows(key,query,{signal}) {
+      const read=deferred();
+      const {target,tabs}=flow;
+      reads.push({...read,signal,key,query,atStart:[target.saving,target.editing,target.productId,
+        target.originalCode,target.version,tabs.activeTabId.value,tabs.tabs.value[0].dirty]});
+      return read.promise;
+    }
+  });
+  return {...flow,reads,creates};
+}
+
+test("367 R2 every identity-only POST binds its tab and releases saving before the independent GET",async()=>{
+  for(const type of ["product","customer","supplier","warehouse"]) {
+    const {actions,target,reads,creates,writes,scope}=pendingCreate(type);
+    await actions.saveActiveMasterRecord();
+    const key=type+"-master-list";
+    assert.equal(reads.length,1);
+    assert.equal(reads[0].key,key);
+    assert.deepEqual(reads[0].query.columnFilters.code,{operator:"等于",value:"A"});
+    assert.deepEqual(reads[0].atStart,[false,true,"saved","A",null,key+":record:A",false]);
+    await actions.auditActiveMasterRecord();
+    await actions.saveActiveMasterRecord();
+    assert.equal(reads.length,1);
+    assert.equal(reads[0].signal.aborted,false);
+    assert.equal(writes.length,0);
+    reads[0].resolve(draftReply);
+    await vue.nextTick();
+    assert.equal(target.version,0);
+    assert.equal(creates.length,1);
+    assert.equal(writes.length,0);
+    await actions.auditActiveMasterRecord();
+    assert.equal(writes.length,1);
+    scope.stop();
+  }
+});
+
+test("367 R2 cancellation on close, replacement, switch, permissions or disposal ignores late responses",async()=>{
+  for (const change of ["close","replace","tab","switching","tenant","login","permission","unmount"]) {
+    const {actions,target,reads,creates,tabs,masterRecords,scope,session,accountSetSwitching}=pendingCreate();
+    await actions.saveActiveMasterRecord();
+    assert.equal(reads[0].signal.aborted,false);
+    if(change==="close") delete masterRecords[target.id];
+    if(change==="replace") masterRecords[target.id]={...target,draftCheckContext:undefined};
+    if(change==="tab") tabs.activeTabId.value="home";
+    if(change==="switching") accountSetSwitching.value=true;
+    if(change==="tenant") session.accountSetId.value="another";
+    if(change==="login") session.masterDataSessionKey.value="someone";
+    if(change==="permission") session.permissionCodes.value.push("inventory.stock.view");
+    if(change==="unmount") scope.stop();
+    assert.equal(reads[0].signal.aborted,true,change);
+    reads[0].resolve(draftReply);
+    await vue.nextTick();
+    assert.equal(target.version,null,change);
+    assert.equal(target.editing,true);
+    assert.equal(target.saving,false);
+    if(change==="permission") await actions.saveActiveMasterRecord();
+    assert.equal(creates.length,1);
+    scope.stop();
+  }
+});
+
+test("367 R2 refocus only accepts the current read and preserves newer dirty fields",async()=>{
+  const {actions,target,reads,tabs,writes,scope}=pendingCreate();
+  await actions.saveActiveMasterRecord();
+  tabs.activeTabId.value="home";
+  tabs.activeTabId.value=target.id;
+  assert.equal(reads.length,2);
+  assert.equal(reads[0].signal.aborted,true);
+  reads[0].resolve(draftReply);
+  await vue.nextTick();
+  assert.equal(target.version,null);
+  target.form.name="修改未保存";
+  tabs.tabs.value[0].dirty=true;
+  reads[1].resolve(draftReply);
+  await vue.nextTick();
+  assert.equal(target.version,0);
+  assert.equal(target.originalForm.name,"球销");
+  assert.equal(target.form.name,"修改未保存");
+  assert.equal(tabs.tabs.value[0].dirty,true);
+  await actions.auditActiveMasterRecord();
+  assert.equal(writes.length,0);
+  scope.stop();
+});
+
+test("367 R2 timeout at 15 seconds or non-unique, mismatched or unconfirmed data never enables audit",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  for (const result of ["timeout",{ok:false}, {ok:true,data:{total:0,rows:[]}},
+    {ok:true,data:{total:2,rows:[createdDraft]}}, {ok:true,data:{total:1,rows:[createdDraft,createdDraft]}},
+    ...[{id:"other"},{code:"B"},{version:1},{version:null},{auditStatus:"未知"},{auditStatus:"已审核"}]
+      .map(patch=>({ok:true,data:{total:1,rows:[{...createdDraft,...patch}]}}))]) {
+    const {actions,target,reads,writes,creates,scope}=pendingCreate();
+    await actions.saveActiveMasterRecord();
+    if(result==="timeout"){
+      t.mock.timers.tick(14999);
+      assert.equal(reads[0].signal.aborted,false);
+      t.mock.timers.tick(1);
+      assert.equal(reads[0].signal.aborted,true);
+    }
+    reads[0].resolve(result==="timeout"?draftReply:result);
+    await vue.nextTick();
+    assert.match(target.error,/资料已保存/);
+    assert.equal(target.version,null);
+    await actions.saveActiveMasterRecord();
+    await actions.auditActiveMasterRecord();
+    assert.equal(creates.length,1);
+    assert.equal(writes.length,0);
+    scope.stop();
+  }
+});
+
+test("367 R2 a permission revision during POST cannot reopen a successfully created record as new",async()=>{
+  const post=deferred();
+  const {actions,target,reads,creates,session,scope}=pendingCreate("warehouse",post.promise);
+  const saving=actions.saveActiveMasterRecord();
+  session.permissionCodes.value=[];
+  post.resolve(identityReply);
+  await saving;
+  assert.deepEqual([target.productId,target.originalCode,target.editing,target.readOnly,target.saving],["saved","A",true,true,false]);
+  assert.equal(reads.length,0);
+  await actions.saveActiveMasterRecord();
+  assert.equal(creates.length,1);
+  scope.stop();
 });
 
 test("367 view audit writes once, preserves read-only fields and changes the status in place", async () => {

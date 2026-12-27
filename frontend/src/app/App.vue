@@ -973,6 +973,7 @@ import type { SearchHit } from "../services/workspaceApi";
 import { isRoutableDocument } from "../services/documentApi";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
+import { useReadChannel } from "../modules/master-data/useReadChannel";
 import ReportQueryPage from "../components/report/ReportQueryPage.vue";
 import { fieldOptionValue } from "../components/fields/fieldOptions";
 import OtherStockInForm from "../modules/inventory/other-stock-in/OtherStockInForm.vue";
@@ -1102,6 +1103,7 @@ interface MasterRecordState {
   attachmentBlocked: boolean;
   recordSession: string;
   recordAccount: string;
+  draftCheckContext?: string;
   attachmentDirtyGroups: ProductAttachmentGroup[];
   copiedWithoutAttachments: boolean;
   maintainPermission: string;
@@ -3690,9 +3692,43 @@ function cancelActiveMasterRecord() {
   tabs.closeNow(tabId);
   tabs.activeTabId.value = record.listKey;
 }
+// Only the visible, saved record owns this read. Refocusing a suspended tab can resume it.
+const masterDraftRead = useReadChannel(15_000);
+watch(() => {
+  const record = activeMasterRecord.value;
+  return record?.draftCheckContext && !record.saving && record.draftCheckContext === homeSessionContext.value
+    ? record : null;
+}, record => {
+  masterDraftRead.cancel();
+  if (!record) return;
+  const target = captureMasterTarget(record);
+  if (!target.valid()) return;
+  const id = record.productId;
+  const current = () => target.valid() && activeMasterRecord.value === record && record.productId === id;
+  const fail = () => {
+    if (!current()) return;
+    record.draftCheckContext = undefined;
+    record.error = "资料已保存，状态或版本未确认，请刷新列表后查看。";
+  };
+  void masterDraftRead.run(signal => fetchListRows(record.listKey, {
+    page: 1, pageSize: 2, keyword: "", status: "",
+    columnFilters: { code: { operator: "等于", value: target.code } }
+  }, { signal }), check => {
+    if (!current()) return;
+    const row = check.data?.rows?.[0];
+    if (!check.ok || check.data?.total !== 1 || check.data.rows.length !== 1 || !row
+      || row.id !== id || row.code !== target.code || masterVersion(row.version) !== 0
+      || !isMasterDataDraft(row.auditStatus)) return fail();
+    // Do not replace field edits made while the version was loading.
+    record.originalForm.auditStatus = record.form.auditStatus = "草稿";
+    record.version = 0;
+    record.draftCheckContext = undefined;
+  }, fail);
+}, { flush: "sync" });
+
 async function saveActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.readOnly || record.statusUpdating || record.saving || !canMaintainMasterRecord(record)) {
+  if (!record || record.readOnly || record.statusUpdating || record.saving || record.draftCheckContext || !canMaintainMasterRecord(record)) {
     return;
   }
   if (record.attachmentBusy) {
@@ -3716,11 +3752,12 @@ function captureMasterTarget(record: MasterRecordState) {
   const tab = tabs.tabs.value.find(item => item.id === id);
   const account = homeSessionContext.value;
   const revision = documentPermissionRevision;
-  const valid = () => tab && tab.id === id && tabs.tabs.value.includes(tab)
+  const sameRecord = () => tab && tab.id === id && tabs.tabs.value.includes(tab)
     && masterRecords[id] === record && record.id === id && record.type === type
-    && record.originalCode === originalCode && homeSessionContext.value === account
+    && record.originalCode === originalCode;
+  const valid = () => sameRecord() && homeSessionContext.value === account
     && documentPermissionRevision === revision && !accountSetSwitching.value && canMaintainMasterRecord(record);
-  return { tab, type, code: originalCode, valid };
+  return { tab, type, code: originalCode, valid, sameRecord };
 }
 
 async function performMasterRecordSave(record: MasterRecordState, focused: () => boolean) {
@@ -3784,44 +3821,50 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     record.error = result.message;
     return;
   }
-  if (!target.valid()) return;
+  const identityCreate = !record.editing && record.sparsePatch
+    && ["product", "customer", "supplier", "warehouse"].includes(record.type);
+  const valid = target.valid();
+  // A permission refresh cannot turn a successful create back into a new submission.
+  if (!valid && (!identityCreate || !target.sameRecord() || documentAppUnmounted
+    || record.recordSession !== session.masterDataSessionKey.value || record.recordAccount !== session.accountSetId.value)) return;
   const savedRow = result.data?.rows[0] ?? {};
   const savedCode = String(savedRow.code ?? record.form.code ?? record.originalCode).trim();
   if (!savedCode || (target.type === "productName" && String(savedRow.code ?? "").trim() !== expectedNameCode)) {
+    if (identityCreate) record.readOnly = true;
     record.error = "保存响应缺少匹配的资料编码，请刷新列表确认。";
     return;
-  }
-  // Some create endpoints return identity only. Confirm the original draft before allowing audit.
-  if (!record.editing && record.sparsePatch && ["product", "customer", "supplier", "warehouse"].includes(record.type)
-    && savedRow.id && (savedRow.version === undefined || savedRow.auditStatus === undefined)) {
-    const check = await fetchListRows(record.listKey, {
-      page: 1, pageSize: 2, keyword: "", status: "",
-      columnFilters: { code: { operator: "等于", value: savedCode } }
-    }, { signal: AbortSignal.timeout(15_000) });
-    if (!target.valid()) return;
-    const row = check.data?.rows?.[0];
-    if (check.ok && check.data?.total === 1 && check.data.rows.length === 1 && row && row.id === savedRow.id && row.code === savedCode
-      && masterVersion(row.version) === 0 && isMasterDataDraft(row.auditStatus)) {
-      if (savedRow.version === undefined) savedRow.version = row.version;
-      if (savedRow.auditStatus === undefined) savedRow.auditStatus = row.auditStatus;
-    }
   }
   const nextTabId = masterRecordTabId(record.listKey, savedCode);
   // The list can open the persisted record before the create response reaches this tab.
   if (target.tab.id !== nextTabId && (tabs.tabs.value.some(tab => tab !== target.tab && tab.id === nextTabId)
     || masterRecords[nextTabId])) {
+    if (identityCreate) {
+      record.productId = typeof savedRow.id === "string" ? savedRow.id : "";
+      record.originalCode = savedCode;
+      record.editing = true;
+      record.readOnly = true;
+      record.version = null;
+    }
     record.error = `资料“${savedCode}”已保存，但正式记录已打开。请勿重复保存，请核对已打开的正式记录并关闭此新增页。`;
     tabs.overflowMessage.value = record.error;
     return;
   }
-  mergeMasterDataResponse(record, savedRow);
+  mergeMasterDataResponse(record, valid ? savedRow : {});
   record.attachmentDirtyGroups = [];
   if (typeof savedRow.id === "string") record.productId = savedRow.id;
   record.originalCode = savedCode;
   record.editing = true;
-  record.readOnly = false;
+  record.readOnly = !valid;
   record.originalForm = { ...record.form };
-  record.error = record.version === null || record.form.auditStatus === "状态未知"
+  if (identityCreate && (savedRow.version === undefined || savedRow.auditStatus === undefined)) {
+    record.version = null;
+    if (valid && record.productId.trim() && savedRow.code === savedCode
+      && (savedRow.version === undefined || masterVersion(savedRow.version) === 0)
+      && (savedRow.auditStatus === undefined || isMasterDataDraft(savedRow.auditStatus))) {
+      record.draftCheckContext = homeSessionContext.value;
+    }
+  }
+  record.error = !record.draftCheckContext && (record.version === null || record.form.auditStatus === "状态未知")
     ? "资料已保存，状态或版本未确认，请刷新列表后查看。" : "";
   if (record.id !== nextTabId) {
     target.tab.id = nextTabId;
