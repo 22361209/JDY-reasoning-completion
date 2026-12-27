@@ -108,12 +108,19 @@
         >
           <BillNumberCopy v-if="field.name === 'billNo'" :bill-no="form.billNo" />
         </FieldRenderer>
+        <slot v-if="!fieldsCollapsed" name="headFields" />
         <TradeBar v-if="form.tradeType" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
       </section>
 
       <slot name="productionFields" />
-      <section v-if="showProductInfoSection" class="master-record-section">
-        <h3>产品信息</h3>
+      <section v-if="showProductInfoSection" class="master-record-section production-info" :class="{ expanded: productExpanded }">
+        <h3>产品信息
+          <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
+            <span>{{ form.productInfo?.productCode }} {{ form.productInfo?.productName || '未选择产品' }}
+              · 任务 {{ form.productInfo?.taskQty ?? '—' }} · 剩余 {{ form.productInfo?.remainingQty ?? '—' }}</span>
+            {{ productExpanded ? '收起 ⌃' : '展开 ⌄' }}
+          </button>
+        </h3>
         <p v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">
           产品现名参考　{{ form.productInfo.currentProductName }}
         </p>
@@ -532,6 +539,7 @@ const partyLookupOptions = computed<FieldLookupOption[]>(() => props.selectorOpt
 })));
 
 const fieldsCollapsed = ref(false);
+const productExpanded = ref(false);
 const documentHeadFields = computed<FieldDefinition[]>(() => {
   if (!props.showPartyHeadFields) {
     const sourceFields: FieldDefinition[] = [

@@ -474,7 +474,7 @@ import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked, sourceLocked } from "../app/trade";
 import { displayField, formatAmount } from "../modules/shell/formatters";
 import { adjustedPrice, sumMoney, sumExact, validPrice } from "../app/tradeMath";
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { canReadHistory, historyPrices, bucket } from "../app/historyPrice";
 import { useSessionStore } from "../stores/session";
 import { type SalesUnitPriceSource } from "../services/documentApi";
@@ -661,7 +661,16 @@ function focusQuantity(line:EntryLine) {
   const index=props.lines.indexOf(line);
   if (index<0 || !props.isDraft) return;
   const input=table.value?.$el.querySelector('[data-testid="'+CSS.escape(lineQtyTestId(index))+'"]:enabled');
-  input?.focus(); input?.select();
+  if (!input) return;
+  input.focus({ preventScroll: true });
+  input.select();
+  // A custom layout may put quantity outside the scrollport.
+  const viewport = input.closest(".table-core-inner")?.getBoundingClientRect();
+  const cell = input.getBoundingClientRect();
+  if (viewport && (cell.right > viewport.right || cell.left < viewport.left ||
+      cell.top < viewport.top || cell.bottom > viewport.bottom)) {
+    input.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 }
 const stockRevision=ref(0);
 onBeforeUnmount(onDocumentMutated(event=>{
@@ -690,6 +699,11 @@ const businessMode=computed<DisplayMode>(() => {
 const beginUndo=useEntryGrid({rows:()=>props.lines,party:()=>props.tradeForm ?? {},editable:()=>props.isDraft,dirty:()=>emit("markDirty"),mode:()=>props.tradeForm ? businessMode.value : "BOTH",
   add:()=>{if(!props.sourceLockedLines && !props.sourceFixedQuantities && !table.value?.activeCount) appendLine();}});
 const table = ref<InstanceType<typeof TableCore> | null>(null);
+// Run before DocumentTabHost restores an existing tab's own scroll position.
+onMounted(() => {
+  const viewport = table.value?.$el.querySelector(".table-core-inner");
+  if (viewport) viewport.scrollLeft = 0;
+});
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
 const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);

@@ -708,7 +708,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 /* A disabled save keeps the same rank without implying that the draft can be submitted. */
 .erp-shell .action-bar button.app-button--primary[data-action="save"]:disabled,
 .uc-bar button.uc-btn[data-action="save"]:disabled {
-  background: var(--uc-primary); color: white; opacity: 1; border: 1px dashed white; cursor: not-allowed;
+  background: #eff2f6; color: var(--uc-muted); opacity: 1; border: 1px solid #dce4ee; cursor: not-allowed;
 }
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled {
   color: white; background: var(--uc-primary); border-color: var(--uc-primary);
@@ -730,4 +730,21 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .inline-help[popover] { white-space: normal; max-width: min(90vw, 360px); padding: 12px; border: 1px solid var(--erp-color-border); border-radius: 6px; color: var(--erp-color-text); }
 .erp-shell button:is(.app-button--create,.uc-btn[data-kind="create"]):disabled {
   background: #eff2f6; color: var(--uc-muted); border-color: #dce4ee; opacity: 1;
+}
+
+.production-info h3 > button { display: none; }
+.replenish-actions:empty { display: none; }
+@media (max-width: 1280px) {
+  .standard-doc .form-layout:has(.production-info) { overflow: auto; }
+  .standard-doc .production-info { flex: none; }
+  .standard-doc .production-info h3 { min-height: 32px; gap: 12px; white-space: nowrap; }
+  .production-info h3 > button {
+    display: flex; flex: 1; justify-content: space-between; min-width: 0; align-items: center;
+    border: 0; background: transparent; color: var(--uc-primary); cursor: pointer;
+  }
+  .production-info h3 > button span {
+    color: var(--uc-muted); font-weight: 400; text-overflow: ellipsis; overflow: hidden;
+  }
+  .production-info:not(.expanded) > :is(.form-head-fields,p) { display: none; }
+  .standard-doc.entry-full .production-info { display: none; }
 }

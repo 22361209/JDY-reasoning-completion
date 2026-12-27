@@ -41,11 +41,9 @@ export function entryNotice(entryId: string): string {
     case "notification-provider-settings":
     case "business-params":
     case "security-settings":
-      return "";
     case "delivery-notice-form":
-      return "发货通知审核后锁定库存，销售出库时消耗相应预留。";
     case "outsourcing-scrap-list":
-      return "审核报废会扣减母件库存，与委外退货共用可处理数量。";
+      return "";
     default:
       return policy.notice;
   }

@@ -103,7 +103,7 @@
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
             </colgroup>
             <tfoot>
-              <slot name="footer" :columns="rendered" :cell-style="cellStyle" />
+              <slot name="footer" :matching-count="matchingCount" :columns="rendered" :cell-style="cellStyle" />
             </tfoot>
           </table>
         </div>
@@ -170,6 +170,7 @@ const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId: string;
   tableLabel?: string;
+  fillWidth?: boolean;
   showTools?: boolean;
   externalSettings?: () => void;
   settingsId?: string;
@@ -358,7 +359,7 @@ const tableWidth = computed(() => Math.max(
   rendered.value.reduce((sum, column) => sum + columnWidth(column), 0)
 ));
 // Keep explicit widths in pixels even when a user hides all but a single column.
-const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: "0" }));
+const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: props.fillWidth ? "100%" : "0" }));
 
 onBeforeUnmount(cancelResize);
 

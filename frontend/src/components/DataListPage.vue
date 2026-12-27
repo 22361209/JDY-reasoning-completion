@@ -132,6 +132,10 @@
         </div>
       </template>
       <template #chips>
+        <span v-if="listKey === 'purchase-summary-report' && appliedReport && !filtersExpanded"
+          class="applied-chip" data-testid="purchase-summary-filters">
+          {{ purchaseFilterCount ? '已生效筛选 ' + purchaseFilterCount : '全部供应商及物料' }}
+        </span>
         <button v-for="(filter, field) in columnFilters" :key="field" class="applied-chip" type="button"
           @click="removeColumnFilters([String(field)])">{{ columns.find(c => c.field === field)?.title || '筛选' }} · {{ filter.value }} ×</button>
       </template>
@@ -719,6 +723,8 @@ const isStockReport = computed(() => ["purchase-summary-report", "inventory-quer
 const reportTotals = ref<Record<string, string | number>[]>([]);
 const purchaseBase=computed(()=>reportTotals.value.find(g=>g.filteredMissingFxCount!=null));
 const appliedReport = ref<import("../services/listApi").ListQuery | null>(null);
+const purchaseFilterCount = computed(() =>
+  Object.keys(appliedReport.value?.columnFilters ?? {}).length + Number(!!appliedReport.value?.keyword));
 const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";
 

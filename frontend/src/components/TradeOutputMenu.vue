@@ -22,6 +22,21 @@ const panel = ref<HTMLElement>();
 watch([key, () => props.form.billNo, () => props.allowed], () => { open.value = false; });
 watch(panel, (node, _, cleanup) => {
   if (!node) return;
+  const anchor = menu.value;
+  if (!anchor) return;
+  const align = () => {
+    const rect = anchor.getBoundingClientRect();
+    const bounds = anchor.closest(".content-area")?.getBoundingClientRect();
+    const left = Math.max(8, bounds?.left ?? 0);
+    const right = Math.min(document.documentElement.clientWidth - 8, bounds?.right ?? Infinity);
+    node.style.maxWidth = Math.max(0, right - left) + "px";
+    node.style.left = Math.max(left - rect.left, Math.min(0, right - rect.left - node.offsetWidth)) + "px";
+  };
+  const observer = new ResizeObserver(align);
+  observer.observe(anchor.closest(".document-head") ?? anchor);
+  observer.observe(node);
+  window.addEventListener("resize", align);
+  align();
   const prior = document.activeElement;
   const pop = pushOverlay(() => { open.value = false; }, node);
   function outside(event: PointerEvent) {
@@ -30,6 +45,8 @@ watch(panel, (node, _, cleanup) => {
   document.addEventListener("pointerdown", outside, true);
   cleanup(() => {
     document.removeEventListener("pointerdown", outside, true);
+    observer.disconnect();
+    window.removeEventListener("resize", align);
     pop();
     restoreFocus(prior);
   });
@@ -43,7 +60,7 @@ function output(path:string) {
   <div ref="menu" v-if="allowed && form.billNo" class="output-menu">
     <button type="button" :aria-expanded="open" @click="open = !open">打印导出</button>
     <div ref="panel" v-if="open" class="command-panel">
-      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}</option></select></label>
+      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}编码</option></select></label>
       <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="output(path)">{{ path.split('.')[1].toUpperCase() }}</button>
     </div>
   </div>
@@ -51,5 +68,7 @@ function output(path:string) {
 <style scoped>
 .output-menu { position: relative; }
 .output-menu > button { cursor:pointer; color:var(--uc-ink); background:white; border:1px solid #bccada; }
-.command-panel { min-width: 155px; }
+.output-menu .command-panel { left: 0; right: auto; width: max-content; min-width: min(175px, 90vw); gap: 5px; padding: 9px; }
+.output-menu select { min-width: 100px; }
+.command-panel label { display: flex; align-items: center; gap: 6px; }
 </style>

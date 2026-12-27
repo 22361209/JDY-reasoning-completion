@@ -109,7 +109,7 @@
 
     <p v-if="displayError" class="form-error" data-testid="master-record-error">{{ displayError }}</p>
     <p v-else-if="dirty" class="form-message" data-testid="master-record-dirty-hint">存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。</p>
-    <footer class="master-record-foot" aria-label="主数据底部动作">
+    <footer v-if="!readOnly" class="master-record-foot" aria-label="主数据底部动作">
       <button class="primary-action" type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
       <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
     </footer>
@@ -284,8 +284,8 @@ const recordActions = computed<ActionBarItem[]>(() => [
     enabled: canEdit.value,
     testId: "master-record-edit"
   }),
-  defineAction("save", { label: "保存", enabled: canSave.value, testId: "master-record-save" }),
-  defineAction("audit", { enabled: props.versionValid && props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
+  defineAction("save", { visible: !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
+  defineAction("audit", { visible: !props.readOnly, enabled: props.versionValid && props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
   defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
   defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),

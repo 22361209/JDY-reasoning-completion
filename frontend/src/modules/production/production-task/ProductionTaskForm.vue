@@ -54,11 +54,18 @@
     <template #retry>
       <button class="detail-retry" v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
     </template>
-    <p v-if="form.billNo">良品 {{ taskHead.goodQty }}　终废 {{ taskHead.scrapQty }}　已处理 {{ taskHead.processedQty }}　可报剩余 {{ taskHead.reportableRemaining }}　终废待补 {{ taskHead.pendingReplenishQty }}
-      <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
-        @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
-    </p>
-    <p v-if="form.status === 'AUDITED'">经办 {{ taskHead.ownerName || "历史未留存" }}　审核 {{ taskHead.auditorName ?? "历史未留存" }}</p>
+    <template #tools>
+      <div v-if="form.billNo" class="task-stats">
+        <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
+        <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
+        <span>终废待补 {{ taskHead.pendingReplenishQty }}</span>
+        <template v-if="form.status === 'AUDITED'">
+          <span>经办 {{ taskHead.ownerName || "历史未留存" }}</span><span>审核 {{ taskHead.auditorName ?? "历史未留存" }}</span>
+        </template>
+        <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
+          @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
+      </div>
+    </template>
     <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
       产品现名参考　{{ productInfo.currentProductName }}
     </p>
@@ -94,8 +101,13 @@
         </label>
       </section>
 
-      <section class="master-record-section">
-        <h3>母件信息</h3>
+      <section class="master-record-section production-info" :class="{ expanded: productExpanded }">
+        <h3>母件信息
+          <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
+            <span>{{ productInfo.productCode }} {{ productInfo.productName }} · 任务 {{ form.qty }} · 剩余 {{ productInfo.remainingQty ?? '—' }}</span>
+            {{ productExpanded ? '收起 ⌃' : '展开 ⌄' }}
+          </button>
+        </h3>
         <div class="form-head-fields production-task-product-fields">
           <label>
             <span>BOM 编码</span>
@@ -201,6 +213,13 @@
         <template v-if="materialLines.length === 0" #body-extra="{ columns }">
           <tr>
             <td class="production-task-empty" :colspan="columns.length">保存生产任务单后显示 BOM 子件/材料快照。</td>
+          </tr>
+        </template>
+        <template #footer="{ columns, cellStyle, matchingCount }">
+          <tr class="list-total-row">
+            <td v-for="column in columns" :key="column.key" :style="cellStyle(column)">
+              {{ column.key === 'rowNo' ? '合计' : column.key === columns[1]?.key ? matchingCount + ' 行' : '' }}
+            </td>
           </tr>
         </template>
       </TableCore>
@@ -361,6 +380,7 @@ provide("document-validation", validationAttempt);
 const hasError = ref(false);
 const productInfo = reactive<TaskProductInfo>({});
 const taskHead = reactive<TaskHeadInfo>({});
+const productExpanded = ref(false);
 const materialLines = ref<MaterialIssuePreviewLine[]>([]);
 useEntryGrid({rows:()=>materialLines.value,editable:()=>false,dirty:()=>{}});
 const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
@@ -891,6 +911,16 @@ defineExpose({ startNew, loadByBillNo });
 </script>
 
 <style scoped>
+.task-stats {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  padding-inline: 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.task-stats span { padding: 3px 6px; background: #eff5fc; border-radius: 4px; }
 .production-task-form {
   min-width: 0;
   overflow: auto;

@@ -15,7 +15,7 @@
       <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
     </form>
     <p v-if="error" role="alert">{{ error }}</p>
-    <div class="pool-grid">
+    <div class="pool-grid" :class="{ ledger: view === 'summary' }">
     <table>
       <thead><tr>
         <th v-if="view !== 'summary'">单号 / 日期</th>
@@ -27,7 +27,7 @@
         <th>操作</th>
       </tr></thead>
       <tbody><tr v-for="(row,i) in rows" :key="i">
-        <td v-if="view !== 'summary'">{{ row.billNo }} · {{ row.billDate }}</td>
+        <td v-if="view !== 'summary'">{{ row.billNo }}<br />{{ row.billDate }}</td>
         <td>{{ row.supplierName }}</td><td>{{ row.materialCode }}</td><td>{{ row.materialName }}</td><td>{{ row.spec }}</td><td>{{ row.unit }}</td>
         <template v-if="view === 'summary'">
           <td>{{ row.totalOpeningQty }}</td><td>{{ row.totalIssuedQty }}</td><td>{{ row.totalReturnedQty }}</td><td>{{ row.totalConsumedQty }}</td>
@@ -55,7 +55,7 @@
     <footer><button :disabled="page===1" @click="refresh(page-1)">上一页</button>第 {{ page }} 页 · 共 {{ total }} 条
       <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
     </footer>
-    <aside v-if="selected">
+    <dialog v-if="selected" ref="flowDialog" aria-label="明细流水" @cancel.prevent="closeFlow">
       <p v-if="flowError" role="alert">{{ flowError }}</p>
       <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
       <form @submit.prevent="drill(selected!,1)">
@@ -65,9 +65,12 @@
         <tbody><tr v-for="(x,i) in flows" :key="i"><td>{{ x.bizDate }}</td><td>{{ flowLabel(x.txnType) }}</td><td>{{ x.sourceBillNo }}</td>
           <td>{{ x.workOrderBillNo }}</td><td>{{ x.deltaQty }}</td><td>{{ x.balanceAfter }}</td><td>{{ x.remark }}</td></tr></tbody>
       </table>
-      <button :disabled="flowPage<=1" @click="drill(selected,flowPage-1)">上一页</button>
-      <button :disabled="flowPage*50>=flowTotal" @click="drill(selected,flowPage+1)">下一页</button>
-    </aside>
+      <footer class="flow-pages">
+        <button :disabled="flowPage<=1" @click="drill(selected,flowPage-1)">上一页</button>
+        第 {{ flowPage }} 页 · 共 {{ flowTotal }} 条
+        <button :disabled="flowPage*50>=flowTotal" @click="drill(selected,flowPage+1)">下一页</button>
+      </footer>
+    </dialog>
     <div v-if="doc" class="shade">
       <form class="sheet" @submit.prevent="save">
         <h3>{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</h3>
@@ -109,6 +112,8 @@ const titles={ summary:"委外商在制物料台账",returns:"委外毛坯退料
 type View=keyof typeof paths;
 type Row=Record<string,any>;
 const view=ref<View>("summary"), kind=ref<"returns"|"scraps">("returns");
+const flowDialog = ref<HTMLDialogElement>();
+watch(flowDialog, dialog => dialog?.showModal(), { flush: "post" });
 const selected=ref<Row|null>(null),doc=ref<Row|null>(null);
 const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
 const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
@@ -143,6 +148,7 @@ async function refresh(n:number, explicit=false) {
 }
 
 function closeFlow() {
+  flowDialog.value?.close();
   from.value=""; to.value=""; flowError.value="";
   detailRequestSeq++;
   selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
@@ -244,13 +250,31 @@ input,button,select { border:1px solid #d2dbe7; background:white; border-radius:
 button,a { color:#1666ae; cursor:pointer; }
 button:disabled { opacity:1; color:#576778; background:#f5f7f9; cursor:not-allowed; }
 .primary { color:white; background:#1166bc; }
-.pool-grid { overflow-x:auto; }
+
 table { width:100%; min-width:100%; table-layout:auto; white-space:nowrap; border-collapse:separate; border-spacing:0; margin-bottom:16px; }
 td button { height:26px; min-height:0; padding:0 8px; }
 td,th { height:var(--erp-table-row-entry); padding:0 9px; text-align:left; border-bottom:1px solid #edf0f5; }
 th { background:#f3f7fc; }
-aside,.shade { position:fixed; inset:0; z-index:500; }
-aside { left:auto; width:min(900px,85vw); overflow:auto; padding:24px; background:white; box-shadow:-10px 0 30px #172d4926; }
+.shade { position:fixed; inset:0; z-index:500; }
+.pool-grid { overflow-x:auto; min-width:0; max-width:100%; }
+.pool-grid :is(td,th):last-child {
+  position:sticky; right:0; z-index:1; background:white;
+  box-shadow:-1px 0 #d2dbe7, -5px 0 8px #172d490d;
+}
+.pool-grid th:last-child { background:#f3f7fc; }
+.pool-grid td button + button { margin-left:4px; }
+@media (max-width:1280px) {
+  .pool { padding:12px; }
+  .pool-grid :is(td,th) { padding:0 6px; }
+  .pool-grid td button { padding:0 5px; }
+  .pool-grid :is(td,th) { font-size:13px; }
+  .pool-grid:not(.ledger) td:nth-last-child(3) { white-space:normal; overflow-wrap:anywhere; max-width:120px; }
+  .pool-grid td:first-child { line-height:19px; }
+  .ledger td { min-width:60px; }
+}
+.flow-pages { gap:8px; }
+dialog::backdrop { background:rgba(15,23,42,.35); }
+dialog { margin:0 0 0 auto; height:100dvh; max-height:none; border:0; color:inherit; width:min(900px,85vw); overflow:auto; padding:24px; background:white; box-shadow:-10px 0 30px #172d4926; }
 .shade { display:grid; place-items:center; background:#102d4944; }
 .sheet { display:block; max-width:95vw; padding:24px; max-height:85vh; overflow:auto; background:white; border-radius:10px; }
 fieldset { display:grid; grid-template-columns:minmax(0,1fr); border:0; padding:0; min-width:0; }

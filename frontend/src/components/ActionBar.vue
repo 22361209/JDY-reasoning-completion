@@ -85,7 +85,7 @@ const icons = new Map([
   ["delete","−"], ["batchDelete","−"], ["pushDown","↓"], ["export","⇩"], ["print","⎙"], ["edit","✎"]
 ]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
-const fixedOrder = ["save", "create", "sourceSelect", "audit", "pushDown"];
+const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit", "pushDown"];
 const overflow = computed(() => {
   const keys = new Set(props.overflowKeys ?? (props.documentMode
   ? ["reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]

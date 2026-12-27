@@ -899,8 +899,8 @@ test("material records keep cost controls and independent fitment, entry rows an
     assert.equal(policy.deliveryEntryLabel(id),"");
     assert.equal(policy.isDeliveryEntryAccessible(id),true);
   }
-  assert.match(policy.entryNotice("delivery-notice-form-list"), /锁定库存/);
-  assert.match(policy.entryNotice("outsourcing-scrap-form"), /扣减母件库存/);
+  assert.equal(policy.entryNotice("delivery-notice-form-list"), "");
+  assert.equal(policy.entryNotice("outsourcing-scrap-form"), "");
 });
 
 test("vehicle dictionary serializes submits and reports refresh errors separately", async () => {

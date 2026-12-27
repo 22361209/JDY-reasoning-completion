@@ -613,7 +613,7 @@ test('iPad settings use the shared 15px stroke gear in a separate 34px column', 
   assert.equal(checkConstitution('Page.vue','<button>⚙️</button>')[0].rule, 'native-gear')
 })
 
-test('document save has exclusive priority in all states and create paint is never green', () => {
+test('document save keeps its rank, disabled save is muted and create paint is never green', () => {
   for (const enabled of [true,false]) {
     const actions = ['save','create','sourceSelect','print','export','audit','query','submit','confirm'].map((key,order)=>({key,order,enabled}))
     assert.deepEqual(normalizeActions(actions,true).map(a=>a.variant), ['primary','default','source',...Array(6).fill('default')])
@@ -622,7 +622,7 @@ test('document save has exclusive priority in all states and create paint is nev
   for (const color of ['#28b473','#36c281','#1f9d63','#16a34a','#10b981','rgb(0 173 80)','var(--uc-success)'])
     assert.equal(checkConstitution('buttons.css', '.btn-create { background: '+color+' }')[0]?.rule,'green-button',color)
   assert.deepEqual(checkConstitution('status.css','.ok { color: #16a34a }'),[])
-  assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]:disabled[^{}]*\{[^}]*background: var\(--uc-primary\)/)
+  assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]:disabled[^{}]*\{[^}]*background: #eff2f6/)
 })
 
 test('pinned home precedes a bounded business strip and active tab is revealed after resize', () => {

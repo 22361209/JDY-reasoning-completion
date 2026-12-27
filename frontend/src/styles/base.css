@@ -4522,8 +4522,13 @@ th {
   font-size: 11px;
 }
 
+.table-core-header-cell:has(.report-sort-button) .column-header-title {
+  flex: 0 1 auto;
+}
+
 .report-sort-button {
-  width: 100%;
+  flex: 0 0 18px;
+  width: 18px;
   min-height: 24px;
   display: flex;
   align-items: center;

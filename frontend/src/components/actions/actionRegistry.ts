@@ -72,12 +72,13 @@ export function defineAction(key: string, overrides: Partial<ActionBarItem> = {}
 }
 
 export function normalizeActions(actions: ActionBarItem[], documentMode = false): ActionBarItem[] {
-  return actions
-    .filter((action) => action.visible !== false)
+  const visible = actions.filter(action => action.visible !== false);
+  const viewMode = documentMode && !visible.some(action => action.key === "save");
+  return visible
     .map((action) => ({
       ...action,
       enabled: action.enabled !== false,
-      variant: actionVariant(action.key, documentMode)
+      variant: viewMode && action.key === "edit" ? "primary" : actionVariant(action.key, documentMode)
     }))
     .sort((left, right) => left.order - right.order);
 }

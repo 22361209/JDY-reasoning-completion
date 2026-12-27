@@ -111,17 +111,17 @@
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >
-    <template #productionFields>
-      <div class="form-head-fields">
-        <button v-if="lastMold && !locked && document.canEdit.value && !document.form.redSourceBillNo"
-          type="button" @click="document.form.moldNo=lastMold; document.markDirty()">沿用上次模具号 {{ lastMold }}</button>
-        <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
-          :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
-        <template v-if="canReplenish">
-          <template v-for="(line,index) in document.form.lines" :key="line.lineId ?? index">
-            <button v-if="line.isFinalScrapOutput && line.lineId && hasRemaining(line.remainingReplenishQty)" type="button" :disabled="replenishing"
-              @click="openReplenishment(line.lineId,line.remainingReplenishQty)">第 {{ index + 1 }} 行关联补产单</button>
-          </template>
+    <template #headFields>
+      <button v-if="lastMold && !locked && document.canEdit.value && !document.form.redSourceBillNo"
+        type="button" @click="document.form.moldNo=lastMold; document.markDirty()">沿用上次模具号 {{ lastMold }}</button>
+      <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
+        :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
+    </template>
+    <template v-if="canReplenish" #productionFields>
+      <div class="replenish-actions">
+        <template v-for="(line,index) in document.form.lines" :key="line.lineId ?? index">
+          <button v-if="line.isFinalScrapOutput && line.lineId && hasRemaining(line.remainingReplenishQty)" type="button" :disabled="replenishing"
+            @click="openReplenishment(line.lineId,line.remainingReplenishQty)">第 {{ index + 1 }} 行关联补产单</button>
         </template>
       </div>
     </template>

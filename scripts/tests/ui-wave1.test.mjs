@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { actionVariant, defineAction, normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
+
+const read = file => readFileSync(new URL("../../frontend/src/" + file, import.meta.url), "utf8");
+const workspace = read("styles/workspace.css");
+const pool = read("modules/outsourcing/VendorPool.vue");
+
+test("sortable query columns retain their Chinese labels and applied purchase filters", () => {
+  const definitions = read("components/list/useDataListDefinition.ts");
+  for (const [name, count] of [["inventory-query-list", 8], ["stock-alert-list", 11], ["purchase-summary-report", 26]]) {
+    const group = definitions.split('"' + name + '": {')[1].split("columns: [")[1].split("]")[0];
+    const columns = group.split("\n").filter(line => line.includes("visible: true"));
+    assert.equal(columns.length, count);
+    for (const column of columns) assert.match(column, /title: "[^"]*\p{Script=Han}/u);
+  }
+  assert.match(definitions, /field: "requiredQty", title: "任务总需"/);
+  const list = read("components/DataListPage.vue");
+  assert.match(list, /<TableCoreHeaderCell\s+v-else\s+:title="column.title"/);
+  assert.match(list, /purchase-summary-report' && appliedReport && !filtersExpanded/);
+  assert.match(list, /purchaseFilterCount = computed\([\s\S]*?appliedReport.value\?\.columnFilters/);
+  assert.match(read("styles/base.css"), /\.report-sort-button \{\s*flex: 0 0 18px;\s*width: 18px/);
+});
+
+test("print menu starts at its trigger and clamps to both content edges", () => {
+  const menu = read("components/TradeOutputMenu.vue");
+  assert.match(menu, /left: 0; right: auto/);
+  const expression = menu.match(/node.style.left = (.+) \+ "px";/)[1];
+  const place = Function("left", "right", "rect", "node", "return " + expression);
+  for (const [x, expected] of [[5, 76], [76, 76], [350, 350], [980, 830]]) {
+    assert.equal(x + place(76, 1012, {left:x}, {offsetWidth:182}), expected);
+  }
+  assert.match(menu, /observer.disconnect\(\)/);
+});
+
+test("view mode keeps edit primary and hides unavailable save and audit", () => {
+  const record = read("modules/master-data/MasterDataRecordPage.vue");
+  for (const key of ["save", "audit"]) assert.ok(record.includes('defineAction("' + key + '", { visible: !props.readOnly'));
+  assert.match(record, /<footer v-if="!readOnly" class="master-record-foot"/);
+  assert.match(read("components/ActionBar.vue"), /fixedOrder = \[[^\]]*"edit"/);
+  assert.equal(normalizeActions([defineAction("edit")], true)[0].variant, "primary");
+  assert.equal(actionVariant("edit", false), "default");
+  assert.deepEqual(normalizeActions([defineAction("edit"), defineAction("save")], true).map(a => a.variant),
+    ["primary", "default"]);
+  assert.match(workspace, /\[data-action="save"\]:disabled \{\s*background: #eff2f6/);
+  assert.doesNotMatch(workspace, /border: 1px dashed white/);
+});
+
+test("vendor actions and fitment actions stick to the inner edge of the scrollport", () => {
+  assert.match(pool, /\.pool-grid \{ overflow-x:auto/);
+  assert.match(pool, /:last-child \{\s*position:sticky; right:0; z-index:1; background:white/);
+  assert.match(read("modules/master-data/fitment/ProductFitmentPage.vue"), /\.col--right\) \{ right: 0;/);
+  assert.match(workspace, /with-settings \{ grid-template-columns: minmax\(0, 1fr\) 34px/);
+});
+
+test("transfer quantity fits after both warehouses without scrolling away the code", () => {
+  const require = createRequire(new URL("../../frontend/package.json", import.meta.url));
+  const { transformSync } = createRequire(require.resolve("vite"))("esbuild");
+  const source = read("components/entry-table/useEntryTableColumns.ts");
+  const module = {exports:{}};
+  Function("module", "require", transformSync(source, {loader:"ts", format:"cjs"}).code)(module, require);
+  const columns = module.exports.buildDefaultEntryColumns({showTargetWarehouseColumn:true, testPrefix:"stock-transfer"});
+  const visible = columns.filter(c => c.visible);
+  const beforeQuantity = visible.slice(0, visible.findIndex(c => c.key === "qty") + 1);
+  assert.deepEqual(beforeQuantity.map(c => c.key), ["rowNo","productCode","productName","spec","unit","warehouse","targetWarehouse","qty"]);
+  assert.ok(beforeQuantity.reduce((width,c) => width + Math.max(c.width, c.key === "unit" ? 72 : 0), 0) <= 790);
+  const entry = read("components/EntryTable.vue");
+  assert.match(entry, /onMounted\(\(\) => \{[^}]*viewport.scrollLeft = 0/);
+  assert.match(entry, /function focusQuantity[\s\S]*?input.focus\(\{ preventScroll: true \}\)/);
+});
+
+test("production forms share compact product details and preserve totals", () => {
+  const form = read("components/DocumentForm.vue");
+  const task = read("modules/production/production-task/ProductionTaskForm.vue");
+  const product = read("modules/production/product-in/ProductInForm.vue");
+  assert.match(product, /#headFields>[^]*?product-in-mold/);
+  assert.match(form, /name="headFields" \/>[^]*?<\/section>\s*<slot name="productionFields"/);
+  for (const source of [form, task]) assert.ok(source.includes(':aria-expanded="productExpanded"'));
+  assert.match(workspace, /@media \(max-width: 1280px\)[^]*?production-info:not\(\.expanded\)/);
+  assert.match(task, /#tools>[^]*?task-stats[^]*?#footer=[^]*?matchingCount \+ ' 行'/);
+  assert.match(read("modules/production/material-issue/MaterialIssueForm.vue"), /weighing-fields \{[^}]*max-height:[^}]*overflow:auto/);
+});
+
+test("scrap notices are suppressed and the flow dialog exposes page and total", () => {
+  assert.match(read("app/deliveryEntryPolicy.ts"), /case "outsourcing-scrap-list":\s*return ""/);
+  assert.match(pool, /dialog\?\.showModal\(\)/);
+  assert.match(pool, /dialog::backdrop \{ background:rgba\(15,23,42,.35\)/);
+  assert.match(pool, /\.flow-pages \{ gap:8px/);
+  assert.ok(pool.includes("第 {{ flowPage }} 页 · 共 {{ flowTotal }} 条"));
+});

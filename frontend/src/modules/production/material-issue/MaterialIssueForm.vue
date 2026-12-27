@@ -618,8 +618,11 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 </script>
 
 <style scoped>
-.weighing-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 0; padding: 6px 0; margin: 0; }
+.weighing-fields { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 0; padding: 6px 0; margin: 0; }
 .weighing-fields label, .weighing-row { display: inline-flex; gap: 6px; align-items: center; }
 .weighing-fields input, .weighing-fields select { width: 155px; height: 28px; border: 1px solid #c7d2df; border-radius: 3px; padding: 0 6px; }
 .weighing-fields span { color: #885010; }
+@media (max-width:1280px) {
+  .weighing-fields { max-height:108px; overflow:auto; flex:none; }
+}
 </style>

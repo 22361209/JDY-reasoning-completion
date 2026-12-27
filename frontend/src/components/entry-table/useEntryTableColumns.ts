@@ -33,14 +33,15 @@ export const bulkPriceSourceOptions = [
 ] as const;
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
+  const transfer = options.showTargetWarehouseColumn;
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
     { key: "productCode", title: "物料编码", width: 128, visible: true },
-    { key: "productName", title: "物料名称", width: 150, visible: true },
-    { key: "spec", title: "规格型号", width: 128, visible: true },
+    { key: "productName", title: "物料名称", width: transfer ? 126 : 150, visible: true },
+    { key: "spec", title: "规格型号", width: transfer ? 104 : 128, visible: true },
     { key: "unit", title: "单位", width: 68, visible: true },
-    { key: "warehouse", title: "仓库", width: 108, visible: true, bulkFillable: true },
-    { key: "targetWarehouse", title: "目标仓库", width: 112, visible: Boolean(options.showTargetWarehouseColumn) },
+    { key: "warehouse", title: "仓库", width: transfer ? 98 : 108, visible: true, bulkFillable: true },
+    { key: "targetWarehouse", title: "目标仓库", width: 100, visible: Boolean(options.showTargetWarehouseColumn) },
     { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: 94, visible: true, numeric: true, bulkFillable: true },
     ...(options.testPrefix === "product-in" ? [
       { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
