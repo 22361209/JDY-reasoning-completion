@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { computed } from 'vue'
 import { columns, matrix, selectPermissions, type Mode, type Permission, type Scope } from './permissionMatrixModel'
 import './constitution.css'
@@ -19,7 +20,7 @@ function apply(mode: Mode, scope: Scope = {}) {
 </script>
 
 <template>
-  <small class="matrix-tip">左右滚动查看其他权限与行操作 ↔</small>
+  <small class="matrix-tip">左右滚动查看其他权限与行操作 <ControlIcon name="horizontal" /></small>
   <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
     <div class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>

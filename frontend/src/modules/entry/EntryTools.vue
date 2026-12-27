@@ -7,7 +7,7 @@
     <LinePanel v-if="grid.grid && tab.documentType && !['bom','cashTransfer'].includes(tab.documentType)
         && !tab.loadingDetail && !tab.loadFailed && !tab.externalConflict && tabs.activeTab.value.id===tab.id"
       :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()">
-      <template #extra-sections="scope"><section v-if="co?.banner.value" class="co-card"><strong>单据协同</strong><p>{{co.banner.value}}</p><button @click="co.drawer.value=true" type="button">查看待办</button></section><slot name="extra-sections" v-bind="scope" /></template>
+      <template #extra-sections="scope"><section v-if="co?.banner.value" class="co-card"><strong>单据协同</strong><p><ControlIcon v-if="co.urgent.value?.urgentPriority && co.dismissed.value !== co.urgent.value.id" name="urgent" />{{co.banner.value}}</p><button @click="co.drawer.value=true" type="button">查看待办</button></section><slot name="extra-sections" v-bind="scope" /></template>
     </LinePanel>
     <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
@@ -30,6 +30,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import {inject as injectCo} from "vue";
 import {collaborationKey} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);

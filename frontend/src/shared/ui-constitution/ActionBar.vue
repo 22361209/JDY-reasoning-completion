@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { computed } from 'vue'
 import './constitution.css'
 import { actionVariant } from '../../components/actions/actionRegistry'
@@ -14,7 +15,6 @@ interface Action {
 }
 const props = defineProps<{ actions: readonly Action[]; selectedCount?: number }>()
 defineEmits<{ action: [key: string] }>()
-const icons = new Map([['audit','✓'], ['reverse','↶'], ['delete','−'], ['print','⎙'], ['pushDown','↓'], ['more','⋯']])
 const order = ['primary', 'create', 'source', 'default']
 const documentMode = computed(() => props.actions.some(a => a.key === 'save'))
 function kind(key: string) {
@@ -31,7 +31,7 @@ const actions = computed(() => props.actions.filter(a => a.visible !== false)
     <span v-if="selectedCount != null" role="status">已选中 {{ selectedCount }} 条</span>
     <button v-for="a in actions" :key="a.key" type="button" class="uc-btn" :data-kind="a.variant"
       :disabled="!a.enabled" :title="a.title" :data-testid="a.testId" :data-action="a.key" @click="$emit('action', a.key)">
-      <span v-if="selectedCount != null" class="uc-icon" aria-hidden="true">{{ a.icon ?? icons.get(a.key) ?? '◇' }}</span>
+      <span v-if="selectedCount != null" class="uc-icon" aria-hidden="true"><ControlIcon :name="a.icon ?? a.key" /></span>
       {{ a.key === 'create' ? '+ 新增' : a.label }}
     </button>
     <slot />

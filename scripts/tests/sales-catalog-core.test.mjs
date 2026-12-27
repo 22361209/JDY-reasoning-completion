@@ -33,6 +33,7 @@ const api = compile(read("salesApi.ts"),{
 })
 const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
 const dependencies = {
+  "../../../components/ui/ControlIcon.vue":component("../../../components/ui/ControlIcon.vue"),
   "../../../components/FeedbackToast.vue":{props:["message"],setup:props=>()=>h("div",props.message)},
   "./salesApi":api,"./inquiryModel":inquiry,"../../../services/clientUuid":{clientUuid:()=>"request"},
   "../../../components/table/TableCore.vue":{props:["columns"],setup:props=>()=>h("div",props.columns.map(c=>c.title).join("|"))},

@@ -163,7 +163,9 @@
           <BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
             :data-testid="testPrefix+'-date-' + (line.lineNo ?? rowIndex + 1)" aria-label="计划交货日期" @input="markDirty" />
           <span v-else class="entry-cell-value">
-            <span v-if="column.key === 'productName' && urgentLine(line.lineNo)" class="urgent-flag">{{ urgentLine(line.lineNo) }}</span>
+            <span v-if="column.key === 'productName' && flag(urgentLine(line.lineNo))" class="urgent-flag">
+              <ControlIcon v-if="urgentLine(line.lineNo)?.urgentPriority" name="urgent" />{{ flag(urgentLine(line.lineNo)) }}
+            </span>
             {{ line[column.key as keyof EntryLine] }}
           </span>
         </template>
@@ -232,6 +234,7 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import MasterSelectorDialog from "../../components/MasterSelectorDialog.vue";
 import BillDate from "../../components/BillDate.vue";
 import EntryRowActions from "../../components/EntryRowActions.vue";
@@ -1343,7 +1346,7 @@ useEntryGrid({rows:()=>lines,editable:()=>canEdit.value && !submitting.value && 
     items.forEach((item,i)=>lines[index+i].qty=String(item.qty));
     recalculate();
   }})});
-function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>item.lineNo===no));}
+function urgentLine(no:number){return co?.urgent.value?.lines.find(item=>item.lineNo===no);}
 </script>
 
 <style scoped>

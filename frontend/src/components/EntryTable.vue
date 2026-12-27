@@ -24,7 +24,9 @@
     @row-dragend="handleEntryRowDragend"
   >
     <template #cell="{ row: line, column, rowIndex: lineIndex }">
-      <span v-if="column.key==='productName' && urgentLine(line.lineNo??lineIndex+1)" class="urgent-flag">{{urgentLine(line.lineNo??lineIndex+1)}}</span>
+      <span v-if="column.key === 'productName' && flag(urgentLine(line.lineNo??lineIndex+1))" class="urgent-flag">
+        <ControlIcon v-if="urgentLine(line.lineNo??lineIndex+1)?.urgentPriority" name="urgent" />{{ flag(urgentLine(line.lineNo??lineIndex+1)) }}
+      </span>
             <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
             <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
               <input v-if="isDraft && !sourceLockedLines && !sourceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
@@ -229,7 +231,7 @@
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
             <span v-if="shortage(line.qty,0) && warnings.has(stockKey(line))" class="stock-hint" role="img" aria-label="超过当前仓可用量"
-              :title="warnings.get(stockKey(line))">⚠</span>
+              :title="warnings.get(stockKey(line))"><ControlIcon name="warning" /></span>
             </span>
             </template>
             <template v-else-if="column.key === 'executedQty'">
@@ -393,6 +395,7 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "./ui/ControlIcon.vue";
 import BillDate from "./BillDate.vue";
 import { normalizeDateInput } from "./billCalendar";
 import {inject as injectCo} from "vue";
@@ -1213,5 +1216,5 @@ function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, selector
   }
 }
 
-function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>item.lineNo===no));}
+function urgentLine(no:number){return co?.urgent.value?.lines.find(item=>item.lineNo===no);}
 </script>

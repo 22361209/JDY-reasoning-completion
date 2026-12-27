@@ -16,7 +16,23 @@ const plan = read("modules/production/production-plan/ProductionPlanForm.vue");
 
 test("BOM import shows the server summary once and keeps error rows in the statistics card", () => {
   const page = read("modules/master-data/import/MasterDataImportPage.vue");
-  assert.match(page, /{{ importState\.currentJob\.value\.bomSummary }}\s*<\/p>/);
+  assert.match(page, /<p v-if="importState\.currentJob\.value\?\.bomSummary"[^>]*'master-data-import-warning': bomWarning[^>]*>\s*<ControlIcon v-if="bomWarning" name="warning"\s*\/>\s*{{ bomSummary }}\s*<\/p>/);
+  assert.doesNotMatch(page, /{{\s*importState\.currentJob\.value\??\.bomSummary\s*}}/);
+  assert.match(read("components/ui/ControlIcon.vue"), /warning: "[^"]+"[\s\S]*<svg[^>]*fill="none"[^>]*stroke="currentColor"/);
+  const summaryCode = page.match(/const rawSummary = computed\([\s\S]*?const bomWarning = computed\([^\n]+/)[0];
+  for (const [bomSummary, batchError, expected, warning] of [
+    ["母件 2 · 新建 2", "", "母件 2 · 新建 2", false],
+    ["母件 2 · ⚠️批次错误", "", "母件 2 · 批次错误", true],
+    ["母件 2 · 错误 1", "超过层数限制", "母件 2 · 错误 1", true]
+  ]) {
+    const value = { bomSummary, batchError };
+    const result = runInNewContext(summaryCode + "\n({ text: bomSummary.value, warning: bomWarning.value })", {
+      importState: { currentJob: { value } }, computed: fn => ({ get value() { return fn(); } })
+    });
+    assert.equal(result.text, expected);
+    assert.equal(result.warning, warning);
+    assert.equal(value.bomSummary, bomSummary);
+  }
   assert.match(page, /data-testid="master-data-import-summary-errors">\s*<span>错误行<\/span>\s*<strong>{{ importState\.currentJob\.value\?\.errorRows \?\? 0 }}/);
 });
 

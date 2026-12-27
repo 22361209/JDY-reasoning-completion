@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "./ui/ControlIcon.vue";
 import { computed, onBeforeUnmount, ref, toRaw, watch } from "vue";
 import type { OrderForm } from "../app/documentModel";
 import { answerMapping, pendingChoices } from "../app/partnerCandidates";
@@ -30,7 +31,7 @@ onBeforeUnmount(()=>props.form.lines.forEach(invalidate));
       <h3>第 {{ index+1 }} 行 · {{ title }}</h3>
       <p>{{ line.productCode }}　{{ line.productName }}　{{ form.currency }}</p>
       <button v-for="c in choices" :key="c.mappingId" type="button" @click="answerMapping(line,c)">
-        <b>{{ c.isDefault?'★ ':'' }}{{ c.partnerProductCode }}</b>　{{ c.partnerProductName || '未维护' }}
+        <b><span v-if="c.isDefault" class="sr-only">默认</span><ControlIcon v-if="c.isDefault" name="star" />{{ c.partnerProductCode }}</b>　{{ c.partnerProductName || '未维护' }}
         <span>{{ c.unitPrice ?? '未取价' }}　{{ c.taxIncluded==null?'—':c.taxIncluded?'含税':'未税' }}　{{ c.taxRate==null?'—':c.taxRate+'%' }}</span>
       </button>
       <button type="button" @click="answerMapping(line)">取消</button>

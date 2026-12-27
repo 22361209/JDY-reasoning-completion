@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, reactive, ref, shallowRef, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
@@ -194,7 +195,7 @@ async function records() {
         <option v-for="(label,type) in parties" :key="type" :value="type">{{ label }}</option>
       </select>
       <input v-if="party.customerType==='TEMP'" v-model.trim="party.note" :disabled="busy" placeholder="客户临时备注" maxlength="500">
-      <button v-else class="uc-btn" :disabled="busy" @click="party.customerType==='CUSTOMER'?pick('选择正式客户'):prospects()">{{ party.name || '选择客户' }} ▾</button>
+      <button v-else class="uc-btn" :disabled="busy" @click="party.customerType==='CUSTOMER'?pick('选择正式客户'):prospects()">{{ party.name || '选择客户' }} <ControlIcon name="down" /></button>
       <button class="uc-btn" :disabled="busy" @click="prospects()">潜在客户池</button>
       <button v-if="can('sales.prospect.manage')" class="uc-btn" :disabled="busy" @click="prospects(true)">＋ 快速建档</button>
       <label>报价模式<select v-model="mode" :disabled="busy"><option v-for="(name,key) in modes" :key="key" :value="key">{{ name }}</option></select></label>
@@ -253,14 +254,14 @@ async function records() {
         <span v-else-if="key==='target'">{{ decimal(material(r)?.targetIncludedPrice) || '—' }}</span>
         <span v-else-if="key==='history'" :title="material(r)?.customerHistory?.date">{{ priceText(material(r)?.customerHistory) }}</span>
         <template v-else-if="key==='contract'">
-          <button v-if="material(r)?.customerContracts?.length" class="uc-link" @click="contracts(r)">{{ priceText(material(r)?.customerContracts?.[0]) }} ▾</button>
+          <button v-if="material(r)?.customerContracts?.length" class="uc-link" @click="contracts(r)">{{ priceText(material(r)?.customerContracts?.[0]) }} <ControlIcon name="down" /></button>
           <span v-else>—</span>
         </template>
         <input v-else-if="key==='price'" aria-label="含税单价" :disabled="busy || r.status!=='MATCHED'" :value="prices[r.input.row]?.value ?? decimal(material(r)?.standardCatalogPrice)"
           @input="revise(r,($event.target as HTMLInputElement).value)" @keydown.enter="run(preview)">
         <span v-else-if="key==='quote'" class="sales-result">{{ changed?'待预览':decimal(r.quote?.amount) || '—' }}</span>
         <span v-else-if="key==='action'">
-          <mark v-if="r.input.warnings.length" :title="warning(r.input.warnings)">{{ r.status==="UNMATCHED" && r.input.number?"⚠":warning(r.input.warnings) }}</mark>
+          <mark v-if="r.input.warnings.length" :title="warning(r.input.warnings)"><ControlIcon v-if="r.status==='UNMATCHED' && r.input.number" name="warning" /><template v-else>{{ warning(r.input.warnings) }}</template></mark>
           <template v-if="r.unmatchedNumbers.length">
             <button v-if="can('sales.catalog.manage')" class="uc-link" :disabled="busy" @click="pick('追加号码',r)">追加号码</button>
             <button class="uc-link" :disabled="busy||allIssued(r)" @click="pick('新品评估',r)">{{ allIssued(r)?'已发评估':'新品评估' }}</button>

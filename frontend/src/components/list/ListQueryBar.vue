@@ -13,7 +13,7 @@
       />
     </label>
     <div v-if="supportsQuickDateFilter" ref="quickDateButton" class="date-filter-control">
-      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用条件过滤 ▾</AppButton>
+      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用条件过滤 <ControlIcon name="down" /></AppButton>
       <div v-if="quickDateMenuOpen" class="column-filter-popover" :style="quickDatePopoverStyle" data-testid="list-quick-date-menu">
         <div class="filter-operator-list">
           <button v-for="option in quickDateOptions" :key="option.key" type="button" @click="selectQuickDate(option.key)">
@@ -56,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "../ui/ControlIcon.vue";
 import BillDate from "../BillDate.vue";
 import { computed, ref, watch } from "vue";
 import AppButton from "../ui/AppButton.vue";

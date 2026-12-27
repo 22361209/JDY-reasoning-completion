@@ -3,7 +3,7 @@
     <div v-if="tab.documentType" data-slot="collaboration-banner" :class="{filled:co?.banner.value}">
       <slot name="collaboration-banner" :context="tab.collaborationContext">
         <template v-if="co?.banner.value">
-          <span>{{ co.banner.value }}</span><button type="button" @click="co.drawer.value=true">查看待办</button>
+          <span><ControlIcon v-if="co.urgent.value?.urgentPriority && co.dismissed.value !== co.urgent.value.id" name="urgent" />{{ co.banner.value }}</span><button type="button" @click="co.drawer.value=true">查看待办</button>
           <button type="button" aria-label="关闭协同提示" @click="dismissBanner">×</button>
         </template>
       </slot>
@@ -16,6 +16,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import {inject as injectCo} from "vue";
 import {collaborationKey} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);

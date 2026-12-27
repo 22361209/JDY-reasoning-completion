@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SortButton from "../../components/table/SortButton.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import BillDate from "../../components/BillDate.vue";
 import { documentLifecycleStatusLabel } from "../../app/documentLifecyclePolicy";
@@ -202,10 +203,8 @@ onMounted(search);
       :columns="tableColumns" :rows="rows" :row-key="row => row.orderLineId" :cell-title="(row,column) => cell(row,column.key)"
       filter-scope="本页（合计与导出不变）">
       <template #header-extra="{ column }">
-        <button v-if="column.key !== 'actions'" type="button" class="report-sort-button" :disabled="busy"
-          :title="column.title + '排序'" @mousedown.stop @click.stop="sort(column.key)">
-          {{ query.sortField !== column.key ? '↕' : query.sortOrder === 'asc' ? '↑' : '↓' }}
-        </button>
+        <SortButton v-if="column.key !== 'actions'" :disabled="busy" :title="column.title"
+          :field="column.key" :sort="query" @sort="sort(column.key)" />
       </template>
       <template #cell="{ row:r, column:c }">
         <span v-if="c.key === 'actions'" class="line-actions">

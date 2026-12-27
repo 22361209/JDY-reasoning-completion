@@ -17,7 +17,7 @@ export type Line={planId:string;planLineId:string;planNo:string;lineNo:number;pr
   watching:boolean;watchState:string;sharedMaterialWarning:boolean;suspended:boolean};
 type Flag={urgentPriority:boolean;verifyWarehouse:boolean};
 export type Priority=Flag & {id:string;lines:(Flag & {lineNo:number})[]};
-export const flag=(x?:Flag)=>x?.urgentPriority?"🔥 计划急等":x?.verifyWarehouse?"计划急等 · 仓库待核":"";
+export const flag=(x?:Flag)=>x?.urgentPriority?"计划急等":x?.verifyWarehouse?"计划急等 · 仓库待核":"";
 export const stateName=(line:Line)=>line.watching?((line.suspended?"暂停":({SHORT:"缺料盯防",ARRIVED:"已到厂待入库",READY:"已齐套·可排产"} as Record<string,string>)[line.watchState]||"待核")+(line.sharedMaterialWarning?" · 共料":"")):"急产盯料";
 export function createCollaboration(allowed:(type:string)=>boolean,switching:()=>boolean) {
   const session=useSessionStore(), tabs=useTabStore(), tab=tabs.activeTab;

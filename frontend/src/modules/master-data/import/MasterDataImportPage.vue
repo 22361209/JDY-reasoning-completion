@@ -151,8 +151,8 @@
             <p v-for="item in plan.collisions" :key="item" class="master-data-import-warning">撞码 {{ item }}</p>
             <label v-if="plan.collisions.length && importState.currentJob.value?.canConfirm"><input type="checkbox" v-model="importState.collisionsConfirmed.value" />已核对以上跨物料撞码，确认保留</label>
           </div>
-          <p v-if="importState.currentJob.value?.bomSummary" :class="{ 'master-data-import-warning': importState.currentJob.value.bomSummary.includes('⚠') }">
-            {{ importState.currentJob.value.bomSummary }}
+          <p v-if="importState.currentJob.value?.bomSummary" :class="{ 'master-data-import-warning': bomWarning }">
+            <ControlIcon v-if="bomWarning" name="warning" />{{ bomSummary }}
           </p>
           <div class="master-data-import-summary">
             <div data-testid="master-data-import-summary-total">
@@ -402,7 +402,7 @@
           我已核对原价或未税价涨跌达到 20%、新设零价或零价转非零的记录，确认导入
         </label>
         <p v-if="summary">写入 {{ summary.added + summary.changed }} 条价格，修改 {{ summary.metadataChanged }} 条对照资料。</p>
-        <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
+        <p id="master-data-import-confirm-description">{{ bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
         <div class="settings-actions">
           <button
@@ -447,6 +447,7 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import { displayTime } from "../../../components/list/displayLabels";
@@ -482,6 +483,10 @@ const importState = useMasterDataImport({
   onImported: key => emit("imported",key),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)
 });
+// Older import responses embed a warning glyph in the summary.
+const rawSummary = computed(() => importState.currentJob.value?.bomSummary ?? "");
+const bomSummary = computed(() => rawSummary.value.replace(/\p{Extended_Pictographic}\p{Variation_Selector}*/gu, ""));
+const bomWarning = computed(() => Boolean(importState.currentJob.value?.batchError) || bomSummary.value !== rawSummary.value);
 const partner = importState.partner;
 const summary = computed(() => importState.currentJob.value?.partnerPrice);
 const special = importState.fitment;

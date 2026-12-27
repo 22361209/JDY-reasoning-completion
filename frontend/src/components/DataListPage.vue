@@ -265,16 +265,14 @@
               @filter="openListColumnFilter(column, $event)"
               @resize-start="startResize(column, $event)"
             >
-              <template v-if="isStockReport || (isKitAnalysisList && ['requiredQty','availableQty','shortageQty'].includes(column.key))" #extra>
-                <button type="button" class="report-sort-button" :title="column.title + '排序'"
-                  @mousedown.stop @click.stop="sortReport(column.key)">
-                  {{ reportSort.sortField !== column.key ? "↕" : reportSort.sortOrder === "asc" ? "↑" : "↓" }}
-                </button>
+              <template v-if="sortableColumn(column.key)" #extra>
+                <SortButton :title="column.title" :field="column.key" :sort="reportSort"
+                  @sort="sortReport(column.key)" />
               </template>
             </TableCoreHeaderCell>
           </template>
           <template #cell="{ row, column }">
-            <span v-if="column.key==='billNo' && flag(priorities[priorityId(row)])" class="urgent-flag">{{flag(priorities[priorityId(row)])}}</span>
+            <span v-if="column.key==='billNo' && flag(priorities[priorityId(row)])" class="urgent-flag"><ControlIcon v-if="priorities[priorityId(row)]?.urgentPriority" name="urgent" />{{flag(priorities[priorityId(row)])}}</span>
             <button v-if="isKitAnalysisList && kitAnalysisMode==='PLAN' && column.key==='planNo' && co?.canWatch.value"
               type="button" class="watch-chip" :disabled="co.pending.value" @click.stop="watchGroup(String(row.id))">急产盯料</button>
             <template v-if="column.key === '__selection'">
@@ -544,6 +542,8 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "./ui/ControlIcon.vue";
+import SortButton from "./table/SortButton.vue";
 import FeedbackToast from "./FeedbackToast.vue";
 import { documentLifecycleStatusLabel } from "../app/documentLifecyclePolicy";
 import {inject as injectCo} from "vue";
@@ -734,6 +734,10 @@ const purchaseFilterCount = computed(() =>
   Object.keys(appliedReport.value?.columnFilters ?? {}).length + Number(!!appliedReport.value?.keyword));
 const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";
+
+function sortableColumn(field: string) {
+  return isStockReport.value || (isKitAnalysisList.value && ["requiredQty", "availableQty", "shortageQty"].includes(field));
+}
 
 function sortReport(field: string) {
   if (documentBatchBusy.value) return;
@@ -1390,7 +1394,7 @@ const listCoreColumns = computed<TableCoreColumn[]>(() => [
     key: column.field,
     title: column.title,
     width: column.width ?? column.minWidth ?? 120,
-    minWidth: column.minWidth ?? 70,
+    minWidth: Math.max(column.minWidth ?? 70, sortableColumn(column.field) ? column.title.length * 12 + 54 : 0),
     align: column.align,
     filterable: true,
     resizable: true,

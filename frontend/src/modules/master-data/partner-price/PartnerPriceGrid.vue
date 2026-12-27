@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { masterColumns } from "../masterGrid";
@@ -70,7 +71,7 @@ watch(eligible, ids => {
         </div>
       </template>
       <div v-else-if="column.key==='actions'" class="grid-actions"><slot :row="row" /></div>
-      <template v-else>{{ column.key==='partner_product_code' && row.is_default ? "★ " : "" }}{{ row[column.key] }}</template>
+      <template v-else><template v-if="column.key==='partner_product_code' && row.is_default"><span class="sr-only">默认</span><ControlIcon name="star" /></template>{{ row[column.key] }}</template>
     </template>
     <template #overlay><span v-if="!rows.length" class="query-empty">{{ loading ? "加载中…" : "暂无对照" }}</span></template>
   </TableCore>

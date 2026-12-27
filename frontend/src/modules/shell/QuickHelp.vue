@@ -9,14 +9,15 @@
       <p>明细表 · 确认候选 <kbd>Enter</kbd></p>
       <p>明细表 · 右移 / 左移 <kbd>Enter / Shift+Enter</kbd></p>
       <p>行末换行，允许增行时在末行插入</p>
-      <p>明细表 · 同列上下移动 <kbd>↑ ↓</kbd></p>
+      <p>明细表 · 同列上下移动 <kbd>上 / 下方向键</kbd></p>
       <p>帮助 · 打开 / 关闭 <kbd>? / Esc</kbd></p>
-      <p>速览抽屉 · 上一单 / 下一单 <kbd>↑ ↓</kbd></p>
-      <button type="button" @click="open = false; $emit('rules')">功能 / 规则说明 →</button>
+      <p>速览抽屉 · 上一单 / 下一单 <kbd>上 / 下方向键</kbd></p>
+      <button type="button" @click="open = false; $emit('rules')">功能 / 规则说明 <ControlIcon name="right" /></button>
     </section>
   </div>
 </template>
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { pushOverlay, restoreFocus } from "../workspace/overlayStack";

@@ -96,23 +96,23 @@ class ProjectGates(unittest.TestCase):
             gates.receipts(log, ["pg", "pg"])
 
     def test_node_reports(self):
-        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(52))]
-        tap = ("TAP version 13\nok 1 - example\n1..53\n# tests 906\n# suites 0\n# pass 906\n"
+        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(53))]
+        tap = ("TAP version 13\nok 1 - example\n1..54\n# tests 909\n# suites 0\n# pass 909\n"
                "# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1.2\n")
         rows = [dict(file=gates.HEALTH, success=True, scriptChecks=17)]
         for i, file in enumerate(files[1:]):
-            n = 906 - (len(files) - 1) if not i else 1
+            n = 909 - (len(files) - 1) if not i else 1
             rows.append(dict(file=str(file), success=True, counts=dict(
                 tests=n, passed=n, topLevel=1, failed=0, cancelled=0, skipped=0, todo=0)))
 
         def parse(report=tap, entries=rows):
             return gates.node_result(report, "\n".join(map(json.dumps, entries)), files)
 
-        self.assertEqual(parse()["passed"], 906)
+        self.assertEqual(parse()["passed"], 909)
         for field in ("fail", "skipped", "cancelled", "todo"):
             with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(tap.replace(field+" 0", field+" 1"))
-        for forged in ("# tests 906\n", tap+"# tests 906\n", tap.replace("ok 1", "# tests 906\nok 1"),
+        for forged in ("# tests 909\n", tap+"# tests 909\n", tap.replace("ok 1", "# tests 909\nok 1"),
                        tap.replace("ok 1", "not ok 1"), tap.replace("TAP version 13", "stdout")):
             with self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(forged)

@@ -86,11 +86,8 @@
           </div>
         </template>
         <template #header-extra="{ column }">
-          <button v-if="columnSortField(column.key)" class="report-sort-button" type="button"
-            :title="column.title + '排序'" :data-testid="`report-sort-${column.key}`"
-            @mousedown.stop @click.stop="changeSort(columnSortField(column.key))">
-            {{ sortIndicator(columnSortField(column.key)) }}
-          </button>
+          <SortButton v-if="columnSortField(column.key)" :title="column.title" :field="columnSortField(column.key)"
+            :sort="appliedQuery" :data-testid="`report-sort-${column.key}`" @sort="changeSort(columnSortField(column.key))" />
         </template>
         <template #cell="{ row, column }">
           <div v-if="tracking && column.key === 'actions' && trustedSource(row)" class="tracking-links">
@@ -109,11 +106,11 @@
           </button>
           <span v-else-if="column.key === 'businessDate'" class="report-date-cell">
             <span>{{ displayText(row.businessDate) }}</span>
-            <small v-if="row.dateBasis === 'POSTING_FALLBACK'" title="历史记账日期（业务日期缺失）" aria-label="历史记账日期（业务日期缺失）">ⓘ</small>
+            <small v-if="row.dateBasis === 'POSTING_FALLBACK'" title="历史记账日期（业务日期缺失）" aria-label="历史记账日期（业务日期缺失）"><ControlIcon name="info" /></small>
           </span>
           <span v-else-if="isSourceBillColumn(column.key)" class="report-source-readonly" :title="sourceTraceNote(row)">
             <span>{{ displayText(row[column.key]) }}</span>
-            <small v-if="sourceTraceNote(row)" :aria-label="sourceTraceNote(row)">ⓘ</small>
+            <small v-if="sourceTraceNote(row)" :aria-label="sourceTraceNote(row)"><ControlIcon name="info" /></small>
           </span>
           <span v-else :class="cellValueClass(column.key, row[column.key])">{{ displayField(column.key, formatCell(row, column.key)) }}</span>
         </template>
@@ -159,6 +156,8 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "../ui/ControlIcon.vue";
+import SortButton from "../table/SortButton.vue";
 import StandardListPage from "../StandardListPage.vue";
 import AppButton from "../ui/AppButton.vue";
 import FeedbackToast from "../FeedbackToast.vue";
@@ -356,11 +355,6 @@ watch(() => props.accountSetKey, (next, previous) => {
 
 function columnSortField(key: string) {
   return props.definition.columns.find((column) => column.key === key)?.sortField ?? "";
-}
-
-function sortIndicator(field: string) {
-  if (appliedQuery.value.sortField !== field) return "↕";
-  return appliedQuery.value.sortOrder === "asc" ? "↑" : "↓";
 }
 
 function reportRowKey(row: ReportRow, index: number) {

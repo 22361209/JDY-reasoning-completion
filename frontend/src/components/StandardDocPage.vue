@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "./ui/ControlIcon.vue";
 import { computed, inject, nextTick, onDeactivated, ref, watch, type ComputedRef } from "vue";
 import { pushOverlay } from "../modules/workspace/overlayStack";
 import DocumentCommandHeader from "./DocumentCommandHeader.vue";
@@ -43,7 +44,7 @@ onDeactivated(() => { full.value = false; });
         <slot name="actions" />
         <DocStamp v-if="!full && statusLabel" :label="statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
         <button ref="toggle" type="button" class="uc-link uc-end detail-toggle" :aria-pressed="full"
-          data-testid="entry-fullscreen" @click="toggleFull">⛶ {{ full ? "退出全屏" : "明细全屏" }}</button>
+          data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" /> {{ full ? "退出全屏" : "明细全屏" }}</button>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"
           :busy="!sequence?.current || sequence.busy" @change="turn" />
       </template>

@@ -9,7 +9,7 @@
         :data-action="action.key" :data-testid="action.testId"
         @click="emit('action', action.key)"
       >
-        <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true">{{ icons.get(action.key) ?? "◇" }}</span>
+        <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true"><ControlIcon :name="icons.get(action.key) ?? action.key" /></span>
         {{ action.key === "create" && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
       </AppButton>
       <slot v-if="action.key === 'audit'" name="joint" />
@@ -17,7 +17,7 @@
     <div v-if="moreActions.length || (compactActions && hasCollaboration())" ref="menu" class="command-menu"
       @keydown.esc.stop="closeMenu" @focusout="closeWhenLeaving">
       <button ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
-        :aria-expanded="expanded" @click="expanded = !expanded">更多 <span aria-hidden="true">⌄</span></button>
+        :aria-expanded="expanded" @click="expanded = !expanded">更多 <ControlIcon name="down" /></button>
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
         <div v-if="compactActions && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
         <AppButton v-for="action in moreActions" :key="action.key"
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import ControlIcon from "./ui/ControlIcon.vue";
 import { inject, Comment, Fragment, Text, isVNode, useSlots, computed, ref, watch, onMounted, onBeforeUnmount } from "vue";
 import AppButton from "./ui/AppButton.vue";
 import type { ActionBarItem } from "./actions/actionRegistry";
@@ -80,10 +81,7 @@ onBeforeUnmount(() => observer?.disconnect());
 const menu = ref<HTMLElement>();
 const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
-const icons = new Map([
-  ["refresh","↻"], ["audit","✓"], ["batchAudit","✓"], ["batchReverse","↶"], ["reverse","↶"],
-  ["delete","−"], ["batchDelete","−"], ["pushDown","↓"], ["export","⇩"], ["print","⎙"], ["edit","✎"]
-]);
+const icons = new Map([["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
 const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit", "pushDown"];
 const overflow = computed(() => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import BillDate from "../../components/BillDate.vue";
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
 import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboration";
@@ -153,7 +154,7 @@ function jump(t:Task){
         <p>{{box==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}} {{t.dueDate?' · '+t.dueDate+' 到期':''}}</p>
         <p v-if="t.remark && (box==='sent'||!t.docId)">{{t.remark}}</p>
         <small v-if="t.intent==='AUDIT' && t.status==='OPEN'">待审核单据后自动办结</small>
-        <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t)">查看检验单 ↗</button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} ↗</button>
+        <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t)">查看检验单 <ControlIcon name="external" /></button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} <ControlIcon name="external" /></button>
           <span v-if="t.status==='OPEN'" class="co-actions">
             <button v-if="box==='sent'" @click="change(t,'cancel')">撤销</button>
             <template v-else>

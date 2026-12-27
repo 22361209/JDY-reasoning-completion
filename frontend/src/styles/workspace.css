@@ -213,7 +213,11 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .list-state-panel { pointer-events: none; }
 .list-state-panel button { pointer-events: auto; }
 .list-cell-link, .report-source-link { color: var(--erp-color-primary); }
-.report-result-table .report-sort-button { width: 18px; flex: none; justify-content: center; color: var(--erp-color-text-muted); }
+/* Keep space for the filter on sortable headers so the sort target never moves on hover. */
+.table-core-frame .table-core-header-cell.has-filter:has(.report-sort-button) {
+  --table-core-header-padding: 0 27px 0 4px;
+  gap: 2px;
+}
 
 /* One scroll container keeps the header, body and totals aligned at every scroll offset. */
 .table-core-frame {

@@ -37,7 +37,7 @@
       <template #cell="{ row,column,rowIndex }">
         <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
           <button v-if="row.hasChildBom" type="button" class="toggle list-cell-link" :aria-expanded="!collapsed.has(rowIndex)"
-            :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)">{{ collapsed.has(rowIndex) ? '▸' : '▾' }}</button>
+            :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)"><ControlIcon :name="collapsed.has(rowIndex) ? 'right' : 'down'" /></button>
           <span v-else>· </span>
         </span>
         {{ displayField(column.key, display(column.key,row[column.key])) }}
@@ -48,6 +48,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";

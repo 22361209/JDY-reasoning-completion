@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import './constitution.css'
 
@@ -31,7 +32,7 @@ onBeforeUnmount(() => {
     <header>
       <strong>{{ title }}</strong>
       <slot name="tabs" />
-      <button class="uc-link uc-end" type="button" :aria-label="full ? '退出全屏' : '全屏'" @click="full = !full">⛶</button>
+      <button class="uc-link uc-end" type="button" :aria-label="full ? '退出全屏' : '全屏'" @click="full = !full"><ControlIcon name="fullscreen" /></button>
       <button class="uc-link" type="button" aria-label="关闭" @click="$emit('dismiss')">✕</button>
     </header>
     <slot />
