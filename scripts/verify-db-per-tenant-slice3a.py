@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 128)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 135)
             if name != "erp_platform":
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
@@ -69,6 +69,12 @@ def restore(backups):
                     assert not entry.is_symlink() and entry.stat().st_uid == os.getuid()
                     assert stat.S_IMODE(entry.stat().st_mode) == (0o600 if entry == path else 0o700)
                 print("V15 private image row, SHA-256, bytes, UID and 0700/0600 restored")
+                assert s.query(name, """SELECT code,name,customer_code,published,count(*),sum(per_kit),max(price),bool_or(preferred)
+                    FROM sales_kit k JOIN sales_kit_revision r ON (k.id,k.revision)=(r.kit_id,r.revision)
+                    JOIN sales_kit_part p ON (k.id,k.revision)=(p.kit_id,p.revision)
+                    LEFT JOIN sales_kit_offer o ON (p.kit_id,p.revision,p.product_id)=(o.kit_id,o.revision,o.product_id)
+                    GROUP BY code,name,customer_code,published""") == 'RESTORE330|Control arm|C330|t|2|3.0000|3.12500000|t'
+                print("V22 kit recipe, packaging and preferred offer restored")
                 sop = s.query(name, """SELECT f.id,f.sha256 FROM welding_sop_version v
                     JOIN welding_sop_revision r USING(product_id,revision,edition)
                     JOIN welding_sop_step l USING(product_id,revision)
@@ -233,6 +239,13 @@ def verify(work):
         (private / '1').chmod(0o600)
         photo = uuid.uuid4()
         s.query(tenant, f"""
+            INSERT INTO sales_kit VALUES(gen_random_uuid(),'RESTORE330',1,1);
+            INSERT INTO sales_kit_revision SELECT id,1,'Control arm','C330',true FROM sales_kit;
+            INSERT INTO sales_kit_part SELECT k.id,1,p.id,p.n,CASE WHEN p.n=1 THEN 'purchased' ELSE 'carton' END,
+                CASE WHEN p.n=1 THEN 2 ELSE 1 END,'L' FROM sales_kit k
+                CROSS JOIN (SELECT id,row_number() OVER(ORDER BY code) n FROM md_product ORDER BY code LIMIT 2) p;
+            INSERT INTO sales_kit_offer SELECT kit_id,revision,product_id,(SELECT id FROM md_supplier LIMIT 1),1,3.125,4,true
+                FROM sales_kit_part WHERE line_no=1;
             INSERT INTO welding_sop SELECT product_id,1 FROM prod_bom WHERE code='RESTORE296';
             INSERT INTO welding_sop_revision
               SELECT product_id,1,1,gen_random_uuid(),gen_random_uuid(),repeat('a',64),true,id,'restore',

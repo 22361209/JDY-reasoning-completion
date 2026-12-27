@@ -67,6 +67,10 @@ public class AccountSetInitializationService {
 
     private void clearBusinessTables() {
         var route=com.bld.erp.system.tenant.TenantContext.requireTenant();
+        // Keep kit recipes, supplier references and their idempotency keys like other master data.
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM sales_kit_dispatch)",Boolean.class)))
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT,"已有套装发货审核记录，不能重置账套");
         // V21 welding_sop revisions, photos and publication history remain with BOM master data.
         // V19 clears transfer drafts, tickets and receipts under this same account lock.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
