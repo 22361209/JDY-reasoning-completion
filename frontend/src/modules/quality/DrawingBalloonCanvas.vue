@@ -51,7 +51,12 @@ function transform(factor: number, from = { x: svg.value!.clientWidth/2, y: svg.
   view.offsetY = to.y + (view.offsetY-from.y)*scale/view.scale
   view.scale = scale
 }
-function local(e: PointerEvent) {
+function wheel(e: WheelEvent) {
+  if (pointers.size || !e.deltaY) return
+  const pixels = e.deltaY * (e.deltaMode === 0 ? 1 : e.deltaMode === 1 ? 16 : 100)
+  transform(Math.exp(-Math.max(-200,Math.min(200,pixels))/500),local(e))
+}
+function local(e: PointerEvent | WheelEvent) {
   const rect = svg.value!.getBoundingClientRect()
   return { x: e.clientX-rect.left, y: e.clientY-rect.top }
 }
@@ -120,13 +125,13 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
 
 <template>
   <div class="quality-canvas">
-    <svg ref="svg" :style="{ aspectRatio: view.rotation % 180 ? view.naturalHeight+'/'+view.naturalWidth : view.naturalWidth+'/'+view.naturalHeight }" aria-label="检验图纸" @pointerdown="down" @pointermove="move" @pointerup="up"
+    <svg ref="svg" :style="{ aspectRatio: view.rotation % 180 ? view.naturalHeight+'/'+view.naturalWidth : view.naturalWidth+'/'+view.naturalHeight }" aria-label="检验图纸" @wheel.prevent="wheel" @pointerdown="down" @pointermove="move" @pointerup="up"
       @lostpointercapture="interaction.end($event.pointerId)" @pointercancel="interaction.end($event.pointerId)">
       <g :transform="'matrix(' + matrix(view).join(' ') + ')'">
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"
           :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
-          <circle :r="compact ? 10 : 15" stroke-width="2" stroke="#2563EB" :fill="selected === m.id ? '#2563EB' : 'white'" />
+          <circle :r="compact ? 10 : 15" stroke-width="2" stroke="var(--erp-color-primary)" :fill="selected === m.id ? 'var(--erp-color-primary)' : 'white'" />
           <text text-anchor="middle" dy=".35em" :font-size="compact ? 11 : 14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ m.bubble ?? i+1 }}</text>
         </g>
       </g>

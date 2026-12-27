@@ -63,7 +63,9 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
   let damaged: string | undefined
   let last: T | undefined
   const port = () => storage ?? window.localStorage
-  const plain = typeof window !== "undefined" && !window.navigator.locks
+  // The warning, storage listener and write path must agree on the same capability.
+  const { locks }: Partial<Navigator> = typeof window === "undefined" || window.isSecureContext === false ? {} : window.navigator
+  const plain = typeof window !== "undefined" && !locks
   function notify(next: typeof state,text: string) {
     state = next
     warn(text)
@@ -154,14 +156,14 @@ export function draftStore<T>(accountSetId: string, inspectionKey: string, warn:
     try {
       if (!repair) requireIntact()
       if (typeof window === "undefined" && storage) return commit()
-      if (window.navigator.locks) return await window.navigator.locks.request(key,commit)
+      if (locks) return await locks.request(key,commit)
       return await localQueue(key,commit)
     } catch { storageError(clearing) }
   }
 
   function flush() { return compareAndSet() }
   return {
-    flush, dispose,
+    flush, dispose, localOnly: plain,
     get state() { return state },
     get corrupt() { return damaged !== undefined },
     repair() { return compareAndSet(undefined,true) },

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue"
+import StandardListPage from "../../components/StandardListPage.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue";
-import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { useSessionStore } from "../../stores/session"
 import { clientUuid } from "../../services/clientUuid"
 import { qualityApi, type Baseline, type Fields, type Inspection, type PointItem, type Product, type Row, type Spec } from "./qualityApi"
@@ -69,13 +71,32 @@ const photoPreview=ref("")
 const preview=ref<HTMLElement>()
 watch(preview,(dialog,_,cleanup)=>{
   if(!dialog)return
-  const pop=modalLayer(dialog,()=>{photoPreview.value=""})
+  const pop=modalLayer(dialog,closePhoto)
   const app=document.getElementById("app")
   const inert=app?.inert??false
   if(app)app.inert=true
   cleanup(()=>{if(app)app.inert=inert;pop()})
 },{flush:"post"})
 const filterProduct=ref(false)
+const historyColumns:TableCoreColumn[]=[
+  {key:"code",title:"物料编码",width:118}, {key:"name",title:"物料名称",width:142},
+  {key:"status",title:"状态",width:88}, {key:"purpose",title:"检验类型",width:100},
+  {key:"mold",title:"模具号",width:110}, {key:"heat",title:"炉批号",width:110},
+  {key:"version",title:"规程",width:80}, {key:"openedAt",title:"开单时间",width:168},
+  {key:"actions",title:"操作",width:94,align:"center"}
+]
+function historyCell(row:Row,{key}:TableCoreColumn){
+  if(key==="status")return status[row.status]
+  if(key==="version")return "V"+row.version
+  if(key==="openedAt")return formatDate(row.openedAt)
+  if(key==="purpose")return row.purpose || "日常"
+  if(key==="actions")return ""
+  return String(row[key as keyof Row] || "—")
+}
+function historyAttrs(row:Row){
+  return {onClick:()=>run(()=>detail(row.id))}
+}
+function closePhoto(){if(!busy.value)photoPreview.value=""}
 const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验履历":mode.value==="detail"?"检验单详情":"日常检验工作台")
 const formatDate=(value?:string)=>value?new Date(value).toLocaleString("zh-CN",{hour12:false}):"历史记录"
 const error=(e:unknown)=>{ if(!scope.signal.aborted && !(e instanceof Error && e.name==="AbortError")) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
@@ -172,6 +193,11 @@ function edit(){
   archived.value=undefined
   editing.value=true;emit("dirty",true)
   if(items.value.length)focus(items.value[0])
+}
+const pointList=ref<HTMLElement>()
+function locate(id:string){
+  selected.value=id
+  void nextTick(()=>pointList.value?.querySelector(".qw-item.selected")?.scrollIntoView({block:"nearest"}))
 }
 function focus(item:PointItem){selected.value=item.id;pageNumber.value=item.page}
 function add(p:Point){
@@ -307,8 +333,8 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
 
 <template>
   <section class="qw" :inert="paused" :class="{hand:mobile}" :data-mode="mode">
-    <h2 v-if="!mobile" class="semantic-title">{{ title }}</h2>
-    <div v-if="mobile || !engineering || source" class="qw-top">
+    <h2 v-if="!mobile && mode!=='list'" class="semantic-title">{{ title }}</h2>
+    <div v-if="mobile || doc || source" class="qw-top">
       <h2 v-if="mobile">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
         <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}</strong>
@@ -321,8 +347,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <div class="qw-actions">
         <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
-        <button v-if="!engineering && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
-        <button v-if="!engineering && !mobile && mode==='start'" :disabled="busy" @click="emit('mobile')">手机模式</button>
+        <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <template v-if="mobile">
           <button :disabled="busy" @click="leave() && emit('desktop')">桌面</button>
           <button :disabled="busy" @click="leave() && emit('logout')">退出</button>
@@ -333,11 +358,15 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
       <form @submit.prevent="run(find)">
         <input aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>
-        <button>查询</button>
+        <button :class="{'qw-primary': !shown}" :data-kind="!shown ? 'primary' : undefined">查询</button>
       </form>
       <select v-if="products.length" aria-label="选择物料" :value="product?.id" @change="changeProduct">
         <option v-for="p in products" :key="p.id" :value="p.id">{{ p.code }}　{{ p.name }}　{{ p.spec }}</option>
       </select>
+      <div v-if="!engineering && !mobile" class="qw-actions">
+        <button @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
+        <button @click="emit('mobile')">手机模式</button>
+      </div>
       <template v-if="engineering && product">
         <select v-if="archive.length" aria-label="规程归档" :value="archived?.specId??''" @change="chooseArchive(($event.target as HTMLSelectElement).value)">
           <option value="">最新图版 V{{ latest?.version }}</option>
@@ -346,26 +375,45 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         <label v-if="can('drawing.manage')" class="qw-upload">上传新图版
           <input type="file" accept="application/pdf,image/png,image/jpeg" aria-label="上传图纸" @change="upload"/>
         </label>
-        <button v-if="latest && canSpec && canRead && !editing" class="qw-primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
+        <button v-if="latest && canSpec && canRead && !editing" class="qw-primary" data-kind="primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
         <template v-if="editing">
           <button @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">取消编制</button>
-          <button class="qw-primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
+          <button class="qw-primary" data-kind="primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
         </template>
       </template>
     </fieldset>
-    <div v-if="mode==='list'" class="qw-history">
-      <label v-if="product" class="qw-filter"><input v-model="filterProduct" type="checkbox" :disabled="busy" @change="run(()=>list())"/>只看 {{ product.code }}　{{ product.name }}</label>
-      <div class="qw-row qw-head"><span>物料</span><span>检验类型</span><span>模具号 / 炉批号</span><span>规程</span><span>开单时间</span><span>状态</span><span>操作</span></div>
-      <button v-for="r in rows.slice(0,30)" :key="r.id" class="qw-row" :disabled="busy" @click="run(()=>detail(r.id))">
-        <strong>{{ r.code }}　{{ r.name }}</strong><span>{{ r.purpose || '日常' }}</span>
-        <span>{{ r.mold || '—' }} / {{ r.heat || '—' }}</span><span>V{{ r.version }}</span>
-        <span>{{ formatDate(r.openedAt) }}</span><b :class="r.status">{{ status[r.status] }}</b>
-        <span>{{ r.status==='DRAFT' && canRecord?'继续录入':'查看详情' }} →</span>
-      </button>
-      <p v-if="!rows.length">暂无检验单</p>
-      <div class="qw-actions"><button :disabled="busy || historyPage===0" @click="run(()=>list(historyPage-1))">上一页</button>
-        第 {{ historyPage+1 }} 页<button :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button></div>
-    </div>
+    <StandardListPage v-if="mode==='list'" class="query-page qw-history" :title="canView?'检验履历':'我的草稿'"
+      :busy="busy" :switchable="false" :left-tree="false" :detail="false" :page="historyPage+1" :pages="historyPage+(rows.length>30?2:1)">
+      <template #filters>
+        <div class="query-tools">
+          <label v-if="product" class="qw-filter">
+            <input v-model="filterProduct" type="checkbox" :disabled="busy" @change="run(()=>list())"/>
+            <span>只看 {{ product.code }}　{{ product.name }}</span>
+          </label>
+          <button class="uc-btn" :disabled="busy" @click="run(()=>list())">刷新</button>
+          <button v-if="!mobile && canRecord" class="uc-btn" data-kind="create" :disabled="busy" @click="run(start)">+ 新建检验</button>
+        </div>
+      </template>
+      <TableCore fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验履历':'我的草稿'"
+        :rows="rows.slice(0,30)" :row-key="row=>row.id" :row-attrs="historyAttrs" filter-scope="本页"
+        :cell-title="historyCell" :filter-value="historyCell">
+        <template #cell="{row,column}">
+          <button v-if="column.key==='actions'" class="list-cell-link" :disabled="busy" @click.stop="run(()=>detail(row.id))">
+            {{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}
+          </button>
+          <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
+          <template v-else>{{ historyCell(row,column) }}</template>
+        </template>
+        <template #overlay><span v-if="!rows.length && !busy" class="query-empty">暂无检验单</span></template>
+      </TableCore>
+      <!-- 履历接口以第 31 条表示还有下一页，不返回总数。 -->
+      <footer class="list-pagination">
+        <span>30条/页</span>
+        <button :disabled="busy || historyPage===0" @click="run(()=>list(historyPage-1))">上一页</button>
+        <span>第 {{ historyPage+1 }} 页</span>
+        <button :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
+      </footer>
+    </StandardListPage>
     <div v-else-if="!shown" class="qw-empty">
       <strong>{{ busy?'正在读取物料…':!product?'请查询物料':engineering?'该物料尚未发布图纸':'该物料尚无生效的日常检验规程' }}</strong>
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
@@ -379,7 +427,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         <section class="qw-card qw-image">
           <div class="qw-line">
             <strong>图版 V{{ shown.version }}</strong>
-            <span v-if="editing">点击图纸添加气泡，拖动调整位置</span>
+            <span v-if="editing" title="点击图纸添加气泡，拖动调整位置">标注中</span>
             <span v-else-if="engineering">只读 · {{ archived?.specId===active?.specId && archived?'当前规程':'图纸存档' }}</span>
             <span v-else>日常规程 V{{ doc?.snapshot.specVersion || active?.specVersion }}</span>
             <select v-if="shown.pages.length>1" v-model.number="pageNumber" aria-label="图纸页">
@@ -388,7 +436,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
             <span v-else>第 1 / 1 页</span>
           </div>
           <DrawingBalloonCanvas v-if="src" :page="page" :src="src" :markers="currentMarkers"
-            :selected="selected" :editable="editing && !busy" @add="add" @move="move" @select="selected=$event" @rotate="rotate"/>
+            :selected="selected" :editable="editing && !busy" @add="add" @move="move" @select="locate" @rotate="rotate"/>
           <div v-else class="qw-empty">{{ canRead?'正在载入受控页图…':'查看页图需要图纸查看权限' }}</div>
         </section>
         <fieldset class="qw-card qw-side" :disabled="busy">
@@ -403,7 +451,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
             <label>检验类型<select v-model="fields.purpose"><option v-for="k in purposes" :key="k">{{ k }}</option></select></label>
             <label v-for="(label,k) in labels" :key="k">{{ label }}<input v-model.trim="fields[k]" maxlength="100" :aria-label="label" placeholder="选填"/></label>
           </div>
-          <div class="qw-items">
+          <div ref="pointList" class="qw-items">
             <div v-if="!points.length" class="qw-empty">{{ editing?'在左侧图纸上点选第一个检验位置':'当前图版尚未编制规程' }}</div>
             <div v-for="item in points" :key="item.id" class="qw-item" :class="{selected:item.id===selected}" @click="focus(item)">
               <div class="qw-line">
@@ -448,8 +496,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
             </div>
           </div>
           <div v-if="!engineering && !doc" class="qw-bottom">
-            <span>开单后锁定抽检范围和现场信息</span>
-            <button class="qw-primary" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
+            <button class="qw-primary" data-kind="primary" title="开单后锁定抽检范围和现场信息" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
           </div>
           <div v-if="doc" class="qw-bottom"><span>已保存 {{ doc.readings.length }} 条读数 · 现场照片 {{ doc.photos.length }} 张</span><span>只读</span></div>
         </fieldset>
@@ -457,9 +504,9 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
     </template>
     <Teleport to="body">
       <div v-if="photoPreview" ref="preview" class="qw-preview" role="dialog" aria-modal="true"
-        aria-label="现场照片预览" @click.self="photoPreview=''">
+        aria-label="现场照片预览" @click.self="closePhoto">
         <img :src="photoPreview" alt="现场照片大图"/>
-        <button type="button" @click="photoPreview=''">关闭</button>
+        <button type="button" :disabled="busy" @click="closePhoto">关闭</button>
       </div>
     </Teleport>
   </section>

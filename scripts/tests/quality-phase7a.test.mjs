@@ -452,3 +452,15 @@ test("撤销查看保留录入时立即隔离在途履历和详情，即使旧�
     assert.deepEqual(work.rows.value,[{id:"mine"}])
   }
 })
+
+test("明文 HTTP 不读取仅安全上下文可用的锁，提示与草稿写入使用相同能力", async t => {
+  globalThis.window = { isSecureContext:false, navigator:{ get locks(){throw Error("不可访问")} } }
+  t.after(()=>{delete globalThis.window})
+  let raw=null
+  const store=draftStore("A","plain-http",text=>assert.equal(text,""),{getItem:()=>raw,setItem:(_,value)=>{raw=value}})
+  assert.equal(store.localOnly,true)
+  store.save({value:"12.30"})
+  assert.equal(await store.flush(),1)
+  assert.equal(store.load().value,"12.30")
+  store.dispose()
+})

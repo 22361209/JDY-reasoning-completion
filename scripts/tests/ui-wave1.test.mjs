@@ -49,8 +49,9 @@ test("view mode keeps edit primary and hides unavailable save and audit", () => 
 });
 
 test("vendor actions and fitment actions stick to the inner edge of the scrollport", () => {
-  assert.match(pool, /\.pool-grid \{ overflow-x:auto/);
-  assert.match(pool, /:last-child \{\s*position:sticky; right:0; z-index:1; background:white/);
+  assert.match(pool, /col\("actions","操作"/);
+  assert.match(read("components/table/useTableLayout.ts"), /c.key === "actions".*\? "right"/);
+  assert.match(read("components/table/TableCore.vue"), /column.fixed === "right"[^]*?position: "sticky"[^]*?right: .*fixedOffsetRight/);
   assert.match(read("modules/master-data/fitment/ProductFitmentPage.vue"), /\.col--right\) \{ right: 0;/);
   assert.match(workspace, /with-settings \{ grid-template-columns: minmax\(0, 1fr\) 34px/);
 });
@@ -86,10 +87,11 @@ test("production forms share compact product details and preserve totals", () =>
 
 test("scrap notices are suppressed and the flow dialog exposes page and total", () => {
   assert.match(read("app/deliveryEntryPolicy.ts"), /case "outsourcing-scrap-list":\s*return ""/);
-  assert.match(pool, /dialog\?\.showModal\(\)/);
-  assert.match(pool, /dialog::backdrop \{ background:rgba\(15,23,42,.35\)/);
-  assert.match(pool, /\.flow-pages \{ gap:8px/);
-  assert.ok(pool.includes("第 {{ flowPage }} 页 · 共 {{ flowTotal }} 条"));
+  assert.match(pool, /role="dialog" aria-modal="true" aria-label="明细流水"/);
+  assert.match(pool, /modal-mask vendor-mask/);
+  assert.match(pool, /modalLayer\(element,dismiss\)/);
+  assert.match(pool, /:page="flowPage" :pages="pages\(flowTotal\)" :pagination="pagination\(flowTotal,'flow'\)"/);
+  assert.match(read("components/StandardListPage.vue"), /共 {{ pagination.total }} 条[^]*?第 {{ page }} \/ {{ pages }} 页/);
 });
 
 test("entry controls keep white strokes on keyboard focus, hover and press", async () => {

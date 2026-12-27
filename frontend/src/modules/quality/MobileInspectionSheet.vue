@@ -15,6 +15,7 @@ export interface InspectionRepository {
 </script>
 
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue"
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits, signedDeviation } from "./tolerance"
 import { draftStore, recoverPhotos, validateDraftInputs } from "./mobileDraftStore"
@@ -39,7 +40,6 @@ const corrupt = ref(false)
 const busy = ref(false)
 const done = ref(false)
 const expanded = ref(true)
-const localOnly = !navigator.locks
 const visible = computed(() => props.items.filter(i => i.page === props.pageNumber))
 const selected = ref<string>()
 const canvas = ref<InstanceType<typeof DrawingBalloonCanvas>>()
@@ -217,14 +217,13 @@ async function submit() {
       </div>
       <DrawingBalloonCanvas v-if="src" v-show="expanded" ref="canvas" :page="page" :src="src" :markers="visible"
         :selected="selected" @select="locate" />
-      <div v-if="message" role="status">{{ message }}</div>
-      <div v-if="warning" role="alert">{{ warning }}</div>
+      <FeedbackToast :message="warning || message" :persistent="!!warning" />
       <button v-if="corrupt && !conflict" type="button" @click="store.repair()">清理损坏草稿重试</button>
     </header>
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
       <div class="q-readings">
-      <p v-if="localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
+      <p v-if="store.localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
       <article v-for="(item,i) in items" :key="item.id"
         :ref="el => bindCard(item.id,el)"
         :class="{ active: selected === item.id }" @click="focusMarker(item.id)" @focusin="focusMarker(item.id)">
@@ -280,7 +279,7 @@ async function submit() {
         <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
         <strong :class="result.status">{{ statuses[result.status] }}</strong>
         <small v-if="openInputs">有未确认输入</small>
-        <button type="button" :disabled="!canSubmit" @click="submit">提交检验</button>
+        <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
       </footer>
     </fieldset>
   </section>

@@ -357,3 +357,36 @@ test("销售、收发和报废定义使用正式料号，报废业务类型采�
   assert.match(format, /filterSummaryValue/);
   assert.doesNotMatch(format, /serverColumnFilters/);
 });
+
+test("委外台账、流水和检验履历沿用共享网格及空白行，履历保留 31 条探页", () => {
+  const pool=read("modules/outsourcing/VendorPool.vue"), quality=read("modules/quality/QualityWorkbench.vue")
+  for(const page of [pool,quality]){
+    assert.doesNotMatch(page, /<table\b|type="date"|我方|对方|商品编码|qw-row/)
+    assert.match(page, /<StandardListPage/)
+    assert.match(page, /<TableCore [^>]*fill-last/)
+    assert.match(page, /#overlay>[^]*?class="query-empty"/)
+    assert.match(page, /物料编码[^]*?物料名称/)
+  }
+  assert.equal(pool.match(/<TableCore /g).length,2)
+  assert.equal(pool.match(/<BillDate /g).length,3)
+  assert.match(pool,/modalLayer\(element,dismiss\)/)
+  assert.match(quality,/rows\.slice\(0,30\)/)
+  assert.match(quality,/rows\.length<=30/)
+})
+
+test("现场检验保持手套触控、小数输入和图纸双指缩放，桌面滚轮围绕指针缩放", () => {
+  for(const file of ["workbench.css","quality.css"]){
+    const css=read("modules/quality/"+file)
+    assert.match(css,/var\(--erp-font-family\)/)
+    assert.doesNotMatch(css,/system-ui/)
+  }
+  const sheet=read("modules/quality/MobileInspectionSheet.vue"),css=read("modules/quality/quality.css")
+  assert.match(sheet,/inputmode="decimal"/)
+  assert.match(sheet,/capture="environment"/)
+  assert.match(css,/min-height: 44px/)
+  assert.match(css,/input:not\(\[type=checkbox\]\)[^}]*font-size: 18px/)
+  const canvas=read("modules/quality/DrawingBalloonCanvas.vue")
+  assert.match(canvas,/@wheel\.prevent="wheel"/)
+  assert.match(canvas,/transform\(Math\.exp\(.*local\(e\)\)/)
+  assert.match(canvas,/transform\(after.span\/before.span, before.midpoint, after.midpoint\)/)
+})

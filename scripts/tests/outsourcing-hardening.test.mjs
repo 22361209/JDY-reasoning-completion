@@ -347,7 +347,7 @@ function poolWindow(returns=false) {
   };
   runInNewContext(stripTypeScriptTypes(script+`
     Object.assign(globalThis,{open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
-      warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act,flowError,save,kind});`),state);
+      warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act,flowError,save,kind,dismiss,flowBusy,busy,display});`),state);
   return {state,calls};
 }
 
@@ -509,7 +509,8 @@ test("movement links dispatch to receipt form and material return detail",async(
 test("both settlement forms round-trip decimal text and keep inactive warehouse codes",async t=>{
   const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
   assert.match(source,/inputmode="decimal" v-model="line.qty"/);
-  assert.match(source,/!warehouses.some\(w=>w.id===line.warehouseId\)[\s\S]*?disabled>{{ line.warehouseCode/);
+  assert.match(source,/!warehouses.some\(w=>w.id===line.warehouseId\)[\s\S]*?disabled>原仓库（已停用或不可选）/);
+  assert.doesNotMatch(source,/\{\{[^}]*warehouseId/);
   const amount="10000000000000.0001",sent=[];
   t.mock.method(globalThis,"fetch",(_,options)=>{
     sent.push(JSON.parse(options.body));
@@ -725,3 +726,24 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.selectedRows.value = [draft];
   assert.deepEqual(keys(state.actions().more),["batchDelete"]);
 });
+
+test("流水与退料只在空闲时退出，仓库标识不进入列表标题或筛选值",async()=>{
+  const {state:s,calls}=poolWindow()
+  const pending=s.drill({supplierId:"p",materialId:"m"})
+  s.dismiss()
+  assert.equal(s.selected.value.materialId,"m")
+  calls.at(-1).resolve({rows:[],total:0})
+  await pending
+  s.dismiss()
+  assert.equal(s.selected.value,null)
+  s.doc.value={billNo:"W"}
+  s.busy.value=true
+  s.dismiss()
+  assert.equal(s.doc.value.billNo,"W")
+  s.busy.value=false
+  s.dismiss()
+  assert.equal(s.doc.value,null)
+  const warehouse="b35d2117-5a31-4f57-b0b2-cba52cc1b4c9"
+  assert.equal(s.display({warehouse},{key:"warehouse"}),"原仓库（已停用或不可选）")
+  assert.equal(s.display({warehouse:"三号库"},{key:"warehouse"}),"三号库")
+})

@@ -1,104 +1,110 @@
 <template>
-  <section v-if="can('read')" class="pool">
-    <header>
-      <h2>{{ titles[view] }}</h2>
-      <button v-if="view !== 'summary'" @click="open('summary')">在制台账</button>
-      <button v-if="view !== 'returns'" @click="open('returns')">毛坯退料记录</button>
-      <button v-if="view !== 'scraps'" @click="open('scraps')">历史核销记录</button>
-      <button v-if="view === 'returns' && can('create')" class="primary" @click="open('summary')">选择在制毛坯退料</button>
-    </header>
-    <form @submit.prevent="refresh(1,true)">
-      <input v-model.trim="supplier" placeholder="外协厂名称或编码" />
-      <input v-model.trim="keyword" placeholder="毛坯编码、名称或规格" />
-      <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" /> 仅看有余额</label>
-      <button :class="{primary: view !== 'returns' || !can('create')}">查询</button>
-      <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
-    </form>
-    <FeedbackToast :message="error" />
-    <div class="pool-grid" :class="{ ledger: view === 'summary' }">
-    <table>
-      <thead><tr>
-        <th v-if="view !== 'summary'">单号 / 日期</th>
-        <th>外协厂</th><th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th>
-        <template v-if="view === 'summary'">
-          <th>期初</th><th>累计发料</th><th>累计退料</th><th>累计核销</th><th>累计报废</th><th>在制余额</th><th>更新时间</th>
-        </template>
-        <template v-else><th>数量</th><th>{{ view==='returns'?'仓库':'报废原因' }}</th><th>状态</th></template>
-        <th>操作</th>
-      </tr></thead>
-      <tbody><tr v-for="(row,i) in rows" :key="i">
-        <td v-if="view !== 'summary'">{{ row.billNo }}<br />{{ row.billDate }}</td>
-        <td>{{ row.supplierName }}</td><td>{{ row.materialCode }}</td><td>{{ row.materialName }}</td><td>{{ row.spec }}</td><td>{{ row.unit }}</td>
-        <template v-if="view === 'summary'">
-          <td>{{ row.totalOpeningQty }}</td><td>{{ row.totalIssuedQty }}</td><td>{{ row.totalReturnedQty }}</td><td>{{ row.totalConsumedQty }}</td>
-          <td>{{ row.totalScrapQty }}</td><td><b>{{ row.qtyBalance }}</b></td><td>{{ new Date(row.updatedAt).toLocaleString() }}</td>
-          <td><button @click="drill(row)">明细流水</button>
-            <template v-if="can('create') && row.qtyBalance > 0">
-              <button @click="start(row,'scraps')">对账报废核销</button>
-              <button @click="start(row,'returns')">毛坯退料回仓</button>
+  <template v-if="can('read')">
+    <StandardListPage class="query-page vendor-page" :title="titles[view]" :left-tree="false" :switchable="false"
+      :detail="false" :busy="busy" :page="page" :pages="pages(total)" :pagination="pagination(total,view)" @page="refresh($event)">
+      <template #filters>
+        <form class="query-tools vendor-tools" @submit.prevent="refresh(1,true)">
+          <strong v-if="view!==(props.returns?'returns':'summary')" class="vendor-context">{{ titles[view] }}</strong>
+          <input v-model.trim="supplier" aria-label="外协厂" placeholder="外协厂名称或编码" />
+          <input v-model.trim="keyword" aria-label="物料" placeholder="物料编码、名称或规格" />
+          <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" />仅看有余额</label>
+          <AppButton type="submit" size="compact" :variant="creatingReturn ? 'default' : 'primary'" :disabled="busy">查询</AppButton>
+          <AppButton v-if="view !== 'scraps'" size="compact" :disabled="!appliedFilters || busy" @click="download">导出 CSV</AppButton>
+          <span class="vendor-views">
+            <AppButton v-if="view !== 'summary'" size="compact" :disabled="busy" @click="open('summary')">在制台账</AppButton>
+            <AppButton v-if="view !== 'returns'" size="compact" :disabled="busy" @click="open('returns')">毛坯退料记录</AppButton>
+            <AppButton v-if="view !== 'scraps'" size="compact" :disabled="busy" @click="open('scraps')">历史核销记录</AppButton>
+            <AppButton v-if="creatingReturn" size="compact" variant="create" :disabled="busy" @click="open('summary')">选择在制毛坯退料</AppButton>
+          </span>
+        </form>
+      </template>
+      <FeedbackToast v-if="!doc" :message="error" />
+      <TableCore :key="view" fill-last :test-id="'vendor-'+view" :table-label="titles[view]" :columns="columns"
+        :rows="rows" :cell-title="display" :filter-value="display" :filter-scope="view==='scraps'?'本页':'本页（导出不变）'">
+        <template #cell="{row,column}">
+          <span v-if="column.key==='actions'" class="vendor-actions">
+            <template v-if="view==='summary'">
+              <button @click="drill(row)">明细流水</button>
+              <template v-if="can('create') && row.qtyBalance > 0">
+                <button @click="start(row,'scraps')">对账报废核销</button>
+                <button @click="start(row,'returns')">毛坯退料回仓</button>
+              </template>
             </template>
-          </td>
+            <template v-else>
+              <button :disabled="busy" @click="detail(row)">详情</button>
+              <button v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</button>
+              <button v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</button>
+              <button v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</button>
+            </template>
+          </span>
+          <span v-else-if="column.key==='statusLabel'" class="uc-status"
+            :data-tone="row.status==='DRAFT'?'pending':row.status==='AUDITED'?'success':'danger'">{{ row.statusLabel }}</span>
+          <strong v-else-if="column.key==='qtyBalance'">{{ display(row,column) }}</strong>
+          <template v-else>{{ display(row,column) }}</template>
         </template>
-        <template v-else>
-          <td>{{ row.qty }}</td><td>{{ row.warehouse || row.reason }}</td><td>{{ row.statusLabel }}</td>
-          <td>
-            <button @click="detail(row)">详情</button>
-            <button v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</button>
-            <button v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</button>
-            <button v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</button>
-          </td>
-        </template>
-      </tr></tbody>
-    </table>
-    </div>
-    <p v-if="!rows.length">未查到符合条件的记录</p>
-    <footer><button :disabled="page===1" @click="refresh(page-1)">上一页</button>第 {{ page }} 页 · 共 {{ total }} 条
-      <button :disabled="page*50>=total" @click="refresh(page+1)">下一页</button>
-    </footer>
-    <dialog v-if="selected" ref="flowDialog" aria-label="明细流水" @cancel.prevent="closeFlow">
-      <p v-if="flowError" role="alert">{{ flowError }}</p>
-      <header><h3>{{ selected.supplierName }} · {{ selected.materialName }} 流水</h3><button @click="closeFlow">关闭</button></header>
-      <form @submit.prevent="drill(selected!,1)">
-        <BillDate v-model="from" /> 至 <BillDate v-model="to" /><button>查询</button>
-      </form>
-      <table><thead><tr><th>业务日期</th><th>类型</th><th>来源单号</th><th>加工单号</th><th>增减</th><th>结余</th><th>备注</th></tr></thead>
-        <tbody><tr v-for="(x,i) in flows" :key="i"><td>{{ x.bizDate }}</td><td>{{ flowLabel(x.txnType) }}</td><td>{{ x.sourceBillNo }}</td>
-          <td>{{ x.workOrderBillNo }}</td><td>{{ x.deltaQty }}</td><td>{{ x.balanceAfter }}</td><td>{{ x.remark }}</td></tr></tbody>
-      </table>
-      <footer class="flow-pages">
-        <button :disabled="flowPage<=1" @click="drill(selected,flowPage-1)">上一页</button>
-        第 {{ flowPage }} 页 · 共 {{ flowTotal }} 条
-        <button :disabled="flowPage*50>=flowTotal" @click="drill(selected,flowPage+1)">下一页</button>
-      </footer>
-    </dialog>
-    <div v-if="doc" class="shade">
-      <form class="sheet" @submit.prevent="save">
-        <h3>{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</h3>
-        <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ doc.qtyBalance }}</b></p>
-        <fieldset :disabled="!editable || busy">
-          <label>日期 <BillDate required v-model="doc.billDate" /></label>
-          <div v-for="(line,i) in doc.lines" :key="i">
-            <p>{{ line.productCode }} {{ line.productName }}</p>
-            <label v-if="kind==='returns'">行备注 <input v-model="line.remark" /></label>
-            <label>数量 <input required type="text" inputmode="decimal" v-model="line.qty" /></label>
-            <label v-if="kind==='returns'">回仓仓库 <select required v-model="line.warehouseId">
-              <option v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)"
-                      :value="line.warehouseId" disabled>{{ line.warehouseCode || line.warehouseId }}</option>
-              <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
-            </select></label>
-            <label v-else>报废原因 <input required v-model.trim="line.reason" /></label>
+        <template #overlay><span v-if="!rows.length" class="query-empty">未查到符合条件的记录</span></template>
+      </TableCore>
+    </StandardListPage>
+    <Teleport to="body">
+      <div v-if="selected || doc" class="modal-mask vendor-mask" @click.self="dismiss">
+        <aside v-if="selected" ref="panel" role="dialog" aria-modal="true" aria-label="明细流水" class="dialog vendor-flow">
+          <StandardListPage class="query-page vendor-page" title="明细流水" :left-tree="false" :switchable="false" :detail="false"
+            :busy="flowBusy" :page="flowPage" :pages="pages(flowTotal)" :pagination="pagination(flowTotal,'flow')" @page="drill(selected!,$event)">
+            <template #before>
+              <header>明细流水 · {{ selected.supplierName }} · {{ selected.materialCode }} {{ selected.materialName }}
+                <AppButton size="compact" :disabled="flowBusy" @click="dismiss">关闭</AppButton>
+              </header>
+            </template>
+            <template #filters>
+              <form class="query-tools" @submit.prevent="drill(selected!,1)">
+                <label>业务日期 <BillDate v-model="from" aria-label="开始日期" placeholder="开始日期" /></label>
+                <label>至 <BillDate v-model="to" aria-label="结束日期" placeholder="结束日期" /></label>
+                <AppButton type="submit" size="compact" variant="primary" :disabled="flowBusy">查询</AppButton>
+              </form>
+            </template>
+            <FeedbackToast :message="flowError" />
+            <TableCore fill-last test-id="vendor-flow" table-label="明细流水" :columns="flowColumns" :rows="flows"
+              :filter-value="display" :cell-title="display" filter-scope="本页">
+              <template #cell="{row,column}">{{ display(row,column) }}</template>
+              <template #overlay><span v-if="!flows.length && !flowBusy" class="query-empty">未查到符合条件的流水</span></template>
+            </TableCore>
+          </StandardListPage>
+        </aside>
+        <form v-else-if="doc" ref="panel" class="dialog vendor-sheet" role="dialog" aria-modal="true" aria-labelledby="vendor-title" @submit.prevent="save">
+          <header id="vendor-title">{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</header>
+          <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ formatNumber(doc.qtyBalance) }}</b></p>
+          <fieldset :disabled="!editable || busy">
+            <label>日期 <BillDate required v-model="doc.billDate" /></label>
+            <div v-for="(line,i) in doc.lines" :key="i" class="vendor-line">
+              <strong>{{ line.productCode }}　{{ line.productName }}</strong>
+              <label>数量 <input required type="text" inputmode="decimal" v-model="line.qty" /></label>
+              <label v-if="kind==='returns'">回仓仓库 <select required v-model="line.warehouseId">
+                <option v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)"
+                  :value="line.warehouseId" disabled>原仓库（已停用或不可选）</option>
+                <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
+              </select></label>
+              <label v-else>报废原因 <input required v-model.trim="line.reason" /></label>
+              <label v-if="kind==='returns'">行备注 <input v-model="line.remark" /></label>
+            </div>
+            <label data-field="remark">单据备注 <textarea rows="1" v-model="doc.remark" /></label>
+          </fieldset>
+          <FeedbackToast :message="error" :attempt="attempt" />
+          <div class="dialog-actions">
+            <AppButton :disabled="busy" @click="dismiss">关闭</AppButton>
+            <AppButton v-if="editable" type="submit" :disabled="busy" variant="primary">保存草稿</AppButton>
           </div>
-          <label data-field="remark">单据备注 <textarea rows="1" v-model="doc.remark" /></label>
-        </fieldset>
-        <p role="alert">{{ error }}</p>
-        <button type="button" :disabled="busy" @click="closeDetail">关闭</button>
-        <button v-if="editable" :disabled="busy" class="primary">保存草稿</button>
-      </form>
-    </div>
-  </section>
+        </form>
+      </div>
+    </Teleport>
+  </template>
 </template>
 
 <script setup lang="ts">
+import StandardListPage from "../../components/StandardListPage.vue";
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
+import AppButton from "../../components/ui/AppButton.vue";
+import { formatNumber } from "../../shared/ui-constitution/numberFormat";
+import { modalLayer } from "../workspace/overlayStack";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import BillDate from "../../components/BillDate.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
@@ -114,8 +120,55 @@ const titles={ summary:"委外商在制物料台账",returns:"委外毛坯退料
 type View=keyof typeof paths;
 type Row=Record<string,any>;
 const view=ref<View>("summary"), kind=ref<"returns"|"scraps">("returns");
-const flowDialog = ref<HTMLDialogElement>();
-watch(flowDialog, dialog => dialog?.showModal(), { flush: "post" });
+const panel=ref<HTMLElement>();
+const flowBusy=ref(false),attempt=ref(0);
+const creatingReturn=computed(()=>view.value==="returns" && can("create"));
+function dismiss() {
+  if (busy.value || flowBusy.value) return;
+  if (selected.value) closeFlow();
+  else closeDetail();
+}
+watch(panel,(element,_,cleanup)=>{
+  if(!element) return;
+  const app=document.getElementById("app");
+  const inert=app?.inert ?? false;
+  const release=modalLayer(element,dismiss);
+  if(app) app.inert=true;
+  cleanup(()=>{ if(app) app.inert=inert; release(); });
+},{flush:"post"});
+
+const pages=(count:number)=>Math.max(1,Math.ceil(count/50));
+const pagination=(total:number,key:string)=>({total,size:50,sizes:[50],prefix:"vendor-"+key});
+function download() {
+  if(!appliedFilters.value || view.value==="scraps") return;
+  const link=document.createElement("a");
+  link.href=base+paths[view.value]+"/export.csv?"+appliedFilters.value;
+  link.download="";
+  link.click();
+}
+const col=(key:string,title:string,width:number,align:TableCoreColumn["align"]="left"):TableCoreColumn=>
+  ({key,title,width,align,headerMinWidth:title.length*12+38});
+const material=[col("supplierName","外协厂",136),col("materialCode","物料编码",110),
+  col("materialName","物料名称",124),col("spec","规格",96),col("unit","单位",72)];
+const columns=computed<TableCoreColumn[]>(()=>view.value==="summary" ? [
+  ...material,col("qtyBalance","在制余额",94,"right"),col("totalOpeningQty","期初",76,"right"),
+  col("totalIssuedQty","累计发料",90,"right"),col("totalReturnedQty","累计退料",90,"right"),
+  col("totalConsumedQty","累计核销",90,"right"),col("totalScrapQty","累计报废",90,"right"),
+  col("updatedAt","更新时间",158),col("actions","操作",can("create")?238:84,"center")
+] : [
+  col("billNo","单号",148),col("billDate","日期",108),col("statusLabel","状态",84),...material,
+  col("qty","数量",96,"right"),view.value==="returns"?col("warehouse","仓库",150):col("reason","报废原因",150),
+  col("actions","操作",134,"center")
+]);
+const flowColumns=[col("bizDate","业务日期",106),col("txnType","类型",120),col("sourceBillNo","来源单号",140),
+  col("workOrderBillNo","加工单号",140),col("deltaQty","增减",96,"right"),col("balanceAfter","结余",96,"right"),col("remark","备注",140)];
+function display(row:Row,{key,align}:TableCoreColumn):string {
+  const value=row[key];
+  if(key==="txnType") return flowLabel(value);
+  if(key==="updatedAt" && value) return new Date(value).toLocaleString("zh-CN",{hour12:false});
+  if(key==="warehouse" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) return "原仓库（已停用或不可选）";
+  return align==="right" ? formatNumber(value) : String(value??"");
+}
 const selected=ref<Row|null>(null),doc=ref<Row|null>(null);
 const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
 const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
@@ -150,7 +203,7 @@ async function refresh(n:number, explicit=false) {
 }
 
 function closeFlow() {
-  flowDialog.value?.close();
+  flowBusy.value=false;
   from.value=""; to.value=""; flowError.value="";
   detailRequestSeq++;
   selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
@@ -190,10 +243,12 @@ onBeforeUnmount(()=>{ epoch++; accountEpoch++; query++; closeFlow(); closeDetail
 
 async function drill(row:Row,n=1) {
   const seq=++detailRequestSeq;
-  selected.value=row; flows.value=[]; flowTotal.value=0; flowError.value="";
+  selected.value=row; flows.value=[]; flowTotal.value=0; flowBusy.value=true; flowError.value="";
   const params=new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)});
   const data=await read("vendor-pool/txns?"+params,()=>seq===detailRequestSeq,flowError);
-  if(data && seq===detailRequestSeq) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
+  if(seq!==detailRequestSeq) return;
+  flowBusy.value=false;
+  if(data) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
 }
 function start(row:Row,target:"returns"|"scraps") {
   closeDetail();
@@ -213,6 +268,7 @@ async function detail(row:Row) {
 }
 async function save() {
   if(!editable.value || busy.value || !doc.value) return;
+  attempt.value++;
   const x=doc.value,token=epoch;
   if (x.lines.some((line:Row)=>typeof line.qty!=="string" || !validQuantity(line.qty))) {
     error.value="数量必须大于零，整数最多十四位、小数最多四位";
@@ -245,42 +301,32 @@ defineExpose({async openReturn(billNo:string, scrap=false) {
 </script>
 
 <style scoped>
-.pool { overflow:auto; padding:18px; background:white; height:100%; color:#23364d; }
-header,form,footer { display:flex; gap:12px; align-items:center; margin-bottom:16px; }
-h2,h3 { margin:0 auto 0 0; font-size:17px; }
-input,button,select { border:1px solid #d2dbe7; background:white; border-radius:5px; padding:6px 10px; }
-button,a { color:#1666ae; cursor:pointer; }
-button:disabled { opacity:1; color:#576778; background:#f5f7f9; cursor:not-allowed; }
-.primary { color:white; background:#1166bc; }
-
-table { width:100%; min-width:100%; table-layout:auto; white-space:nowrap; border-collapse:separate; border-spacing:0; margin-bottom:16px; }
-td button { height:26px; min-height:0; padding:0 8px; }
-td,th { height:var(--erp-table-row-entry); padding:0 9px; text-align:left; border-bottom:1px solid #edf0f5; }
-th { background:#f3f7fc; }
-.shade { position:fixed; inset:0; z-index:500; }
-.pool-grid { overflow-x:auto; min-width:0; max-width:100%; }
-.pool-grid :is(td,th):last-child {
-  position:sticky; right:0; z-index:1; background:white;
-  box-shadow:-1px 0 #d2dbe7, -5px 0 8px #172d490d;
-}
-.pool-grid th:last-child { background:#f3f7fc; }
-.pool-grid td button + button { margin-left:4px; }
-@media (max-width:1280px) {
-  .pool { padding:12px; }
-  .pool-grid :is(td,th) { padding:0 6px; }
-  .pool-grid td button { padding:0 5px; }
-  .pool-grid :is(td,th) { font-size:13px; }
-  .pool-grid:not(.ledger) td:nth-last-child(3) { white-space:normal; overflow-wrap:anywhere; max-width:120px; }
-  .pool-grid td:first-child { line-height:19px; }
-  .ledger td { min-width:60px; }
-}
-.flow-pages { gap:8px; }
-dialog::backdrop { background:rgba(15,23,42,.35); }
-dialog { margin:0 0 0 auto; height:100dvh; max-height:none; border:0; color:inherit; width:min(900px,85vw); overflow:auto; padding:24px; background:white; box-shadow:-10px 0 30px #172d4926; }
-.shade { display:grid; place-items:center; background:#102d4944; }
-.sheet { display:block; max-width:95vw; padding:24px; max-height:85vh; overflow:auto; background:white; border-radius:10px; }
-fieldset { display:grid; grid-template-columns:minmax(0,1fr); border:0; padding:0; min-width:0; }
-.sheet [data-field="remark"] { display:grid; min-width:0; grid-column:1 / -1; margin-inline:0; }
-label { display:inline-block; margin:6px; }
-[role=alert] { color:#bc3127; }
+.vendor-page { min-width:0; font-size:var(--uc-font); }
+.vendor-page .vendor-tools { flex-wrap:nowrap; }
+.vendor-tools input:not([type=checkbox]) { flex:0 1 168px; width:0; }
+.vendor-tools input::placeholder { color:var(--uc-muted); }
+.vendor-context { flex:none; color:var(--uc-ink); }
+.vendor-views { display:flex; gap:4px; margin-left:auto; }
+.vendor-actions { display:inline-flex; gap:6px; }
+.vendor-actions button { font:inherit; color:var(--uc-primary); padding:0 2px; height:26px; background:transparent; border:0; }
+.vendor-actions button:disabled { color:var(--uc-muted); }
+.vendor-mask { font:13px/1.5 var(--erp-font-family); color:var(--uc-ink); }
+.vendor-mask :deep(.bill-date button.bill-date-icon) { color:var(--erp-color-text-secondary); opacity:1; }
+.vendor-mask :deep(.entry-date-popover) { font-family:var(--erp-font-family); }
+.vendor-mask :deep(.entry-date-popover__grid button.muted:not(.selected)),
+.vendor-mask :deep(.entry-date-popover__week span),
+.vendor-mask :deep(.bill-date input::placeholder) { color:var(--erp-color-text-secondary); }
+.vendor-mask :deep(.entry-date-popover__grid button.selected:enabled:hover) { color:white; background:var(--erp-color-primary-hover); }
+.vendor-mask header { display:flex; align-items:center; gap:10px; font-weight:600; font-size:14px; overflow-wrap:anywhere; }
+.vendor-flow header { padding:10px; border-bottom:1px solid var(--uc-border); }
+.vendor-flow header :deep(button) { margin-left:auto; }
+.dialog.vendor-flow { justify-self:end; width:min(1100px,calc(100vw - 88px)); max-height:none; height:100dvh; padding:0; border-radius:0; overflow:hidden; }
+.dialog.vendor-sheet { width:560px; border-radius:6px; }
+.vendor-sheet fieldset { min-width:0; margin:0; border:none; padding:0; }
+.vendor-sheet label { display:grid; gap:4px; min-width:0; color:var(--erp-color-text-secondary); }
+.vendor-line { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; padding-top:10px; border-top:1px solid var(--uc-border); }
+.vendor-line strong,.vendor-line label:nth-child(4) { grid-column:1/-1; overflow-wrap:anywhere; }
+.vendor-sheet :is(input,select,textarea),.vendor-sheet :deep(.bill-date > input) { font:inherit; color:var(--erp-color-text); min-width:0; min-height:30px; border:1px solid var(--erp-color-border); padding:4px 7px; border-radius:4px; }
+.vendor-sheet [data-field="remark"] { margin:0; }
+.vendor-page :deep(.doc-toast),.vendor-sheet :deep(.doc-toast) { font-family:var(--erp-font-family); }
 </style>
