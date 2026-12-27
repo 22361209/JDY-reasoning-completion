@@ -42,6 +42,7 @@ public class AccountSetController {
         this.activationService = activationService;
     }
 
+    @RequirePermission(read = RequirePermission.Read.SESSION)
     @GetMapping("/current")
     public Map<String, Object> current() {
         return Map.of("current", AccountSetView.external(currentSessionService.currentAccountSet()));

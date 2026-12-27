@@ -19,6 +19,7 @@ public class CollaborationController {
     CollaborationController(CollaborationAccess access,TaskService tasks,WatchService watches,EventPump pump,RefreshSignals signals) {
         this.access=access;this.tasks=tasks;this.watches=watches;this.pump=pump;this.signals=signals;
     }
+    @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/recipients")
     public Object recipients(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page,
             @RequestParam(defaultValue="30") int size,@RequestParam(required=false) Document docType,
@@ -26,14 +27,17 @@ public class CollaborationController {
             @RequestParam(required=false) UUID roleId,@RequestParam(required=false) String roleCode) {
         return tasks.recipients(access.scope(),q,page,size,docType,intent,departmentId,roleId,roleCode);
     }
+    @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/tasks")
     public Object tasks(@RequestParam(defaultValue="inbox") String box,@RequestParam(required=false) String status,
             @RequestParam(required=false) Document docType,@RequestParam(required=false) UUID docId,
             @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="30") int size) {
         return tasks.list(access.scope(),box,status,docType,docId,page,size);
     }
+    @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/tasks/summary")
     public Object summary() { return tasks.summary(access.scope()); }
+    @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/tasks/{id}")
     public Object detail(@PathVariable UUID id) { return tasks.detail(access.scope(),id); }
     @PostMapping("/collaboration/tasks") @WriteAccess(CREATE_TASK)
@@ -48,6 +52,7 @@ public class CollaborationController {
     @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
     public void disconnected() {}
 
+    @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping(value="/collaboration/stream",produces="text/event-stream")
     public SseEmitter stream(jakarta.servlet.http.HttpServletRequest request) {
         var token=request.getSession(false).getAttribute(com.bld.erp.system.security.CurrentSessionService.SESSION_TOKEN);

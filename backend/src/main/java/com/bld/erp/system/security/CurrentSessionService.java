@@ -123,6 +123,7 @@ public class CurrentSessionService {
     }
 
     public static void finishTransfer(HttpServletRequest request) {
+        request.removeAttribute(TENANT_ACCESS);
         request.removeAttribute(TRANSFER);
         if (request.getAttribute(TRANSFER+".mirror") instanceof Runnable mirror) {
             request.removeAttribute(TRANSFER+".mirror");
@@ -157,6 +158,78 @@ public class CurrentSessionService {
         return p.employee;
     }
 
+    private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
+    private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
+                                String id, String username, String name, String role, java.util.Set<String> permissions,
+                                Map<String,Object> account, java.util.Set<String> printRoles) {
+        @Override public String toString() { return "TenantAccess[redacted]"; }
+    }
+
+    // One immutable snapshot per MVC invocation. Never share it across requests or sessions.
+    public void prepareTenantAccess(HttpServletRequest request, Map<String,Object> account, boolean printing) {
+        request.removeAttribute(TENANT_ACCESS);
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("须在租户事务外核对用户");
+        var route = TenantContext.requireTenant();
+        var session = request.getSession(false);
+        if (session == null) throw changedScope();
+        var token = session.getAttribute(SESSION_TOKEN);
+        var scope = session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN);
+        var generation = session.getAttribute(SESSION_GENERATION);
+        if (token == null || scope == null || !(generation instanceof Number)) throw changedScope();
+        if (!route.accountSetId().equals(String.valueOf(account.get("id")))) throw changedScope();
+        var username = currentUsername();
+        var rows = jdbcTemplate.queryForList("""
+            SELECT u.id::text id,u.display_name,r.code,p.permission_code
+            FROM sys_user u
+            JOIN sys_user_account_set g ON g.user_id=u.id AND g.enabled
+            JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
+            JOIN sys_role r ON r.id=g.role_id AND r.enabled
+            JOIN sys_session_account_scope s ON s.user_id=u.id AND s.account_set_id=a.id
+            LEFT JOIN sys_permission p ON p.role_id=r.id AND p.enabled AND EXISTS
+                (SELECT FROM sys_permission_catalog c WHERE c.permission_code=p.permission_code AND c.enabled)
+            WHERE u.enabled AND u.username=? AND a.id=?::uuid AND a.route_version=? AND u.session_generation=?
+              AND s.session_token::text=? AND s.scope_token::text=?
+            """, username, route.accountSetId(), route.routeVersion(), generation, token.toString(), scope.toString());
+        if (rows.isEmpty()) throw changedScope();
+        var first = rows.getFirst();
+        var codes = new java.util.HashSet<String>();
+        for (var row : rows) {
+            if (!first.get("code").equals(row.get("code"))) throw changedScope();
+            if (row.get("permission_code") instanceof String code) codes.add(code);
+        }
+        var roles = printing ? java.util.Set.copyOf(jdbcTemplate.queryForList(
+            "SELECT code FROM sys_role WHERE enabled", String.class)) : null;
+        request.setAttribute(TENANT_ACCESS, new TenantAccess(route, token, scope, generation,
+            first.get("id").toString(), username, first.get("display_name").toString(),
+            first.get("code").toString(), java.util.Set.copyOf(codes),
+            java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles));
+        checkedAccess(request);
+    }
+
+    private static TenantAccess checkedAccess(HttpServletRequest request) {
+        if (!(request.getAttribute(TENANT_ACCESS) instanceof TenantAccess access)) return null;
+        var session = request.getSession(false);
+        if (session == null || !access.route.equals(TenantContext.requireTenant())
+                || !access.username.equals(session.getAttribute(SESSION_USERNAME))
+                || !access.route.accountSetId().equals(session.getAttribute(SESSION_ACCOUNT_SET_ID))
+                || !access.generation.equals(session.getAttribute(SESSION_GENERATION))
+                || !access.scope.equals(session.getAttribute(SESSION_ACCOUNT_SET_SCOPE_TOKEN))
+                || !access.token.equals(session.getAttribute(SESSION_TOKEN))) throw changedScope();
+        return access;
+    }
+
+    private static TenantAccess transactionAccess() {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()
+                || !(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
+        return checkedAccess(attrs.getRequest());
+    }
+
+    static Boolean transactionPermission(String code) {
+        var access = transactionAccess();
+        return access == null ? null : access.permissions.contains(code);
+    }
+
     public String currentUsername() {
         var username = optionalCurrentUsername();
         if (username == null) {
@@ -173,6 +246,8 @@ public class CurrentSessionService {
     public String optionalCurrentUsername() {
         var actor=prepared();
         if (actor!=null) return actor.username;
+        var access = transactionAccess();
+        if (access != null) return access.username;
         var request = currentRequest();
         if (request == null) {
             return null;
@@ -233,6 +308,8 @@ public class CurrentSessionService {
     }
 
     public int currentSessionGeneration() {
+        var access = transactionAccess();
+        if (access != null) return ((Number) access.generation).intValue();
         var username = currentUsername();
         var request = currentRequest();
         var session = request == null ? null : request.getSession(false);
@@ -322,15 +399,21 @@ public class CurrentSessionService {
     }
 
     public boolean enabledRole(String code) {
+        var access = transactionAccess();
+        if (access != null && access.printRoles != null) return access.printRoles.contains(code);
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM sys_role WHERE code=? AND enabled)",Boolean.class,code));
     }
 
     public String currentRoleCode() {
+        var access = transactionAccess();
+        if (access != null) return access.role;
         return String.valueOf(currentUser().get("roleCode"));
     }
 
     public String currentUserId() {
+        var access = transactionAccess();
+        if (access != null) return access.id;
         var p=prepared();
         if (p!=null) return p.id;
         return userIdByUsername(currentUsername());
@@ -356,10 +439,14 @@ public class CurrentSessionService {
     }
 
     public Map<String, Object> currentAccountSet() {
+        var access = transactionAccess();
+        if (access != null) return new java.util.LinkedHashMap<>(access.account);
         return accountSetById(currentAccountSetId());
     }
 
     public String currentAccountSetId() {
+        var access = transactionAccess();
+        if (access != null) return access.route.accountSetId();
         var p=prepared();
         if (p!=null) return p.tenant.accountSetId();
         var accountSetId = optionalCurrentAccountSetId();
@@ -422,6 +509,8 @@ public class CurrentSessionService {
     }
 
     public String currentDisplayName() {
+        var access = transactionAccess();
+        if (access != null) return access.name;
         var p=prepared();
         if (p!=null) return p.name;
         return String.valueOf(currentUser().get("name"));

@@ -1,5 +1,6 @@
 package com.bld.erp.masterdata.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import com.bld.erp.masterdata.application.ProductAttachmentService;
 import com.bld.erp.system.security.CurrentPermissionService;
 import org.springframework.http.CacheControl;
@@ -23,6 +24,7 @@ public class ProductAttachmentController {
         this.permissions = permissions;
     }
 
+    @RequirePermission(value = {"master.data.manage", "inventory.stock.view"}, anyOf = true)
     @GetMapping("/{code}/attachments")
     public ResponseEntity<ProductAttachmentService.AttachmentResult> read(@PathVariable String code, @RequestParam long version) {
         if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("inventory.stock.view")) {

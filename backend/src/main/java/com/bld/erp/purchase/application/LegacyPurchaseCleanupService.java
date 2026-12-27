@@ -13,6 +13,7 @@ import static com.bld.erp.shared.application.PurchaseWriteCoordinator.conflict;
 
 @Service
 public class LegacyPurchaseCleanupService {
+    private final org.springframework.transaction.support.TransactionTemplate transaction;
     private final TenantJdbc db;
     private final CurrentPermissionService access;
     private final DocumentPermissionPolicy documents;
@@ -23,7 +24,10 @@ public class LegacyPurchaseCleanupService {
 
     public LegacyPurchaseCleanupService(TenantJdbc db, CurrentPermissionService access,
             DocumentPermissionPolicy documents, CurrentSessionService session, OperationLogService logs,
-            PurchaseWriteCoordinator writes, PurchaseAudit audit) {
+            PurchaseWriteCoordinator writes, PurchaseAudit audit,
+            @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager")
+            org.springframework.transaction.PlatformTransactionManager manager) {
+        this.transaction = new org.springframework.transaction.support.TransactionTemplate(manager);
         this.audit=audit;
         this.db=db;
         this.access=access;
@@ -100,13 +104,16 @@ public class LegacyPurchaseCleanupService {
         return db.queryForList(REPORT+" WHERE status<>'VOID' ORDER BY kind,bill_no,id LIMIT 30 OFFSET ?",(page-1)*30);
     }
 
-    public record Cleanup(String kind,UUID id,Long expectedVersion,String digest,String reason,String password,UUID requestId) {}
+    public record Cleanup(String kind,UUID id,Long expectedVersion,String digest,String reason,
+        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+        String password,UUID requestId) {
+        @Override public String toString() { return "Cleanup[redacted]"; }
+    }
 
     private ResponseStatusException invalid() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供单据、版本、预览摘要、当前密码和处理原因");
     }
 
-    @TenantTransactional
     public Map<String,Object> cleanup(Cleanup request) {
         authorize();
         if (request==null || request.requestId()==null || request.id()==null || request.expectedVersion()==null || request.digest()==null ||
@@ -118,6 +125,10 @@ public class LegacyPurchaseCleanupService {
         String table=plan?"purchase_plan":"purchase_order";
         documents.requirePermission(type,DocumentAction.DELETE);
         session.verifyCurrentPassword(request.password());
+        return transaction.execute(status -> apply(request, plan, type, table));
+    }
+
+    private Map<String,Object> apply(Cleanup request, boolean plan, String type, String table) {
         PurchaseWriteCoordinator.enter(db);
         var candidates=db.queryForList("SELECT bill_no,status FROM "+table+" WHERE id=?",request.id());
         if (candidates.isEmpty()) throw conflict("单据已失效");

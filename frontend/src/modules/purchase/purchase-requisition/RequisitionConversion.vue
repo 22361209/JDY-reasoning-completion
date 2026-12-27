@@ -22,11 +22,13 @@
     </template>
     <button v-for="order in result?.orders" :key="order.id" @click="emit('open',order.billNo);close()">{{ order.billNo }}</button>
     <p role="alert">{{ error }}</p>
-    <button :disabled="busy" @click="close">关闭</button>
+    <button :disabled="writing" @click="close">关闭</button>
   </dialog>
 </template>
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { modalLayer } from "../../workspace/overlayStack";
+import { readWithin } from "../../../services/readWithin";
 import { scaled } from "../../../app/tradeMath";
 import { validQuantity, canConfirm, retryKey } from "../../../app/requisition";
 import { convertOrders, type Conversion } from "../../../services/purchasePlanningApi";
@@ -37,7 +39,7 @@ const modal=ref<HTMLDialogElement>();
 let controller:AbortController|undefined;
 const result=ref<Conversion>();
 const error=ref("");
-const busy=ref(false);
+const busy=ref(false), writing=ref(false);
 const confirmDrafts=ref(false);
 const requestKey=retryKey();
 const rows=ref(props.lines.map(l=>({lineId:l.id,lineNo:l.lineNo,product:l.productName,
@@ -69,6 +71,7 @@ async function run(preview:boolean) {
     return;
   }
   busy.value=true;
+  writing.value=!preview;
   error.value="";
   controller?.abort();
   const current=controller=new AbortController();
@@ -76,8 +79,9 @@ async function run(preview:boolean) {
     && (!r.selected || scaled(r.qty,4)===scaled(r.remaining,4)));
   const lines=allRemaining?undefined:rows.value.filter(r=>r.selected).map(({lineId,qty})=>({lineId,qty}));
   try {
-    const res=await convertOrders(props.no,{id:props.id,expectedVersion:props.version,lines,allRemaining,
-      confirmDrafts:confirmDrafts.value,requestId:preview?undefined:requestKey.get()},preview,current.signal);
+    const submit=(signal:AbortSignal)=>convertOrders(props.no,{id:props.id,expectedVersion:props.version,lines,allRemaining,
+      confirmDrafts:confirmDrafts.value,requestId:preview?undefined:requestKey.get()},preview,signal);
+    const res=preview ? await readWithin(submit,current.signal) : await submit(current.signal);
     if(current.signal.aborted || current!==controller) return;
     if(res.ok) {
       result.value=res.data;
@@ -86,15 +90,27 @@ async function run(preview:boolean) {
       if(res.status===409) invalidate();
       error.value=res.message;
     }
-  } finally { if(current===controller) busy.value=false; }
+  } catch (e) {
+    if (!current.signal.aborted && current===controller)
+      error.value=e instanceof Error ? e.message : "请求失败，请重试";
+  } finally {
+    if(current===controller) busy.value=writing.value=false;
+  }
 }
 function close(){
-  if (busy.value) return;
+  if (writing.value) return;
   controller?.abort();
   emit("close");
 }
-onMounted(()=>{modal.value?.showModal();reset();});
-onBeforeUnmount(()=>controller?.abort());
+let release:(()=>void)|undefined;
+onMounted(()=>{
+  if(modal.value) {
+    release=modalLayer(modal.value,close);
+    modal.value.showModal();
+  }
+  reset();
+});
+onBeforeUnmount(()=>{controller?.abort();modal.value?.close();release?.();});
 </script>
 <style scoped>
 dialog { width:min(680px,90vw); max-height:80vh; overflow:auto; border:1px solid #cbd5e1; border-radius:8px; padding:24px }

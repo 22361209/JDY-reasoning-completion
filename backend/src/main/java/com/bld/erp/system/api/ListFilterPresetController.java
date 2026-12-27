@@ -1,5 +1,6 @@
 package com.bld.erp.system.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +41,7 @@ public class ListFilterPresetController {
         this.currentSessionService = currentSessionService;
     }
 
+    @RequirePermission(read = RequirePermission.Read.PERSONAL_PRESET)
     @GetMapping("/{listKey}")
     public List<Map<String, Object>> presets(@PathVariable String listKey) {
         var currentScope = accessPolicy.currentPersonalScope();

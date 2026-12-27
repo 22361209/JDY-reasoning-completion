@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readWithin } from "../../../services/readWithin";
 import { useReadChannel } from "../useReadChannel";
 import MasterDialog from "../MasterDialog.vue";
 import TableCore from "../../../components/table/TableCore.vue";
@@ -17,12 +18,17 @@ const cannotConfirm = computed(() => !!preview.value && (!preview.value.canConfi
   preview.value.blockedCount > 0 || !preview.value.changedCount || (preview.value.hasZeroPriceTarget && !form.confirmZeroPrice)));
 const dirty = computed(() => signature.value !== initial || saving.value);
 watch(dirty, v => emit("dirty",v));
-watch(signature, () => { preview.value = undefined; error.value = ""; form.confirmZeroPrice = false; });
 
 const previewRead = useReadChannel();
 const previewing = previewRead.loading;
+watch(() => [props.account, props.side, ...props.ids, signature.value], () => {
+  previewRead.cancel();
+  preview.value = undefined;
+  error.value = "";
+  form.confirmZeroPrice = false;
+}, { flush: "sync" });
 const controller = new AbortController();
-const request = partnerMaterialPriceApi(props.side,props.account,controller.signal);
+
 onBeforeUnmount(() => { controller.abort(); emit("dirty",false); });
 function close() {
   if (saving.value || (dirty.value && !window.confirm("放弃本次调价？"))) return;
@@ -50,7 +56,7 @@ async function run() {
     last = requestId = "";
     form.confirmZeroPrice = false;
     return previewRead.run(
-      signal => partnerMaterialPriceApi(props.side, props.account, signal)<Preview>("adjustments/preview","POST",body),
+      parent => readWithin(signal => partnerMaterialPriceApi(props.side, props.account, signal)<Preview>("adjustments/preview","POST",body), parent),
       result => { preview.value = result; }, failed);
   }
   saving.value = true;
@@ -59,6 +65,7 @@ async function run() {
       targets: preview.value.details.map(({mappingId,expectedVersion}) => ({mappingId,expectedVersion})) };
     const key = JSON.stringify(payload);
     if (last !== key) { last = key; requestId = clientUuid(); }
+    const request = partnerMaterialPriceApi(props.side,props.account,controller.signal);
     const result = await request<{ batchId: string }>("adjustments/confirm","POST",{ ...payload, requestId });
     if (!controller.signal.aborted) emit("saved",result.batchId);
   } catch (e) {

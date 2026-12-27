@@ -82,8 +82,8 @@
       <PrintRenderer v-if="preview && layout && (!validation || validation===widthWarning)" :allow-unbalanced-widths="true" :layout="preview.layout" :data="preview" :zoom="zoom"
         :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
     </section>
-    <SettingsDialog v-if="history" class="pt-overlay" label="修订历史" :busy="historyLoading" @close="closeHistory">
-      <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong><button class="erp-settings-button" :disabled="historyLoading" @click="closeHistory">关闭</button></div>
+    <SettingsDialog v-if="history" class="pt-overlay" label="修订历史" @close="closeHistory">
+      <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong><button class="erp-settings-button" @click="closeHistory">关闭</button></div>
       <div class="pt-bar erp-settings-toolbar">
         <button class="erp-settings-button" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
           V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
@@ -100,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import { readWithin } from "../../services/readWithin";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsDialog from "../../components/SettingsDialog.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
@@ -216,6 +217,7 @@ const historyError = ref("");
 let revisionRequest:AbortController | undefined;
 function closeHistory() {
   revisionRequest?.abort();
+  revisionRequest = undefined;
   historyLoading.value = false;
   history.value = historical.value = undefined;
   historyError.value = "";
@@ -227,16 +229,20 @@ async function compare(no?:number) {
   historical.value = undefined;
   historyError.value = "";
   historyLoading.value = true;
-  const result = await printRevisions(props.form.documentType,props.form.templateCode,no,signal);
-  if (signal.aborted) return;
-  historyLoading.value = false;
-  if (!result.ok) historyError.value = result.message;
-  else if (no) {
-    const snapshot = result.data?.find(r => r.revisionNo===no)?.layout;
-    historical.value = snapshot;
+  try {
+    const result = await readWithin(readSignal =>
+      printRevisions(props.form.documentType, props.form.templateCode, no, readSignal), signal);
+    if (signal.aborted) return;
+    if (!result.ok) historyError.value = result.message;
+    else if (no) historical.value = result.data?.find(r => r.revisionNo === no)?.layout;
+    else history.value = result.data?.filter(r => r.status === "PUBLISHED");
+  } catch (error) {
+    if (!signal.aborted) historyError.value = error instanceof Error ? error.message : "修订历史读取失败";
+  } finally {
+    if (revisionRequest?.signal === signal) historyLoading.value = false;
   }
-  else history.value = result.data?.filter(r => r.status==="PUBLISHED");
 }
+watch(() => [props.form.documentType, props.form.templateCode], closeHistory, {flush:"sync"});
 defineExpose({openHistory: () => { history.value=[]; void compare(); }});
 watch(() => props.canRead, () => { large.value=false; bill.value=""; closeHistory(); void load(""); }, {immediate:true,flush:"sync"});
 onBeforeUnmount(() => { request?.abort(); closeHistory(); });

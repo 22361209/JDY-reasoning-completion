@@ -1,5 +1,6 @@
 package com.bld.erp.masterdata.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -41,11 +42,13 @@ public class MasterDataImportController {
         this.importService = importService;
     }
 
+    @RequirePermission(read = RequirePermission.Read.IMPORT_TYPE)
     @GetMapping("/templates")
     public List<TemplateView> templates() {
         return importService.templates();
     }
 
+    @RequirePermission(read = RequirePermission.Read.IMPORT_TYPE)
     @GetMapping("/templates/{type}")
     public ResponseEntity<Resource> template(@PathVariable String type) {
         var definition = importService.template(type);
@@ -115,6 +118,7 @@ public class MasterDataImportController {
         }
     }
 
+    @RequirePermission(read = RequirePermission.Read.IMPORT_TYPE)
     @GetMapping("/jobs")
     public JobPage jobs(
         @RequestParam(required=false) String type,
@@ -124,6 +128,7 @@ public class MasterDataImportController {
         return importService.list(page, pageSize, type);
     }
 
+    @RequirePermission(read = RequirePermission.Read.IMPORT_TYPE)
     @GetMapping("/jobs/{jobId}")
     public JobView job(
         @PathVariable String jobId,
@@ -133,6 +138,7 @@ public class MasterDataImportController {
         return importService.get(jobId, page, pageSize);
     }
 
+    @RequirePermission(read = RequirePermission.Read.IMPORT_TYPE)
     @GetMapping("/jobs/{jobId}/error-receipt")
     public ResponseEntity<Resource> errorReceipt(@PathVariable String jobId) {
         var receipt = importService.errorReceipt(jobId);

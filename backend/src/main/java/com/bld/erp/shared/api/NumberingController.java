@@ -23,6 +23,7 @@ public class NumberingController {
         this.numberingService = numberingService;
     }
 
+    @RequirePermission(read = RequirePermission.Read.RETIRED)
     @GetMapping("/{documentType}/next")
     public Map<String, Object> nextBillNo(@PathVariable String documentType) {
         throw new ResponseStatusException(HttpStatus.GONE, "单据编号不支持预取号，请在首次保存草稿时由系统自动生成");

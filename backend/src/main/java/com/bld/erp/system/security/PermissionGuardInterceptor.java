@@ -66,6 +66,15 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口存在冲突的访问语义声明");
         }
         if (required != null) {
+            if (required.read() != RequirePermission.Read.NONE) {
+                var path = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+                if (required.value().length != 0 || required.anyOf()
+                        || !java.util.Set.of("GET", "HEAD").contains(request.getMethod())
+                        || !(path instanceof String pattern) || !required.read().paths.contains(pattern))
+                    throw denied(request, "读取策略与接口不符");
+                // SessionAuthInterceptor already verified the login. Keep the resource checks.
+                return true;
+            }
             if (required.value().length == 0) {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限声明不能为空");
             }
@@ -112,6 +121,11 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
         }
         if (WRITE_METHODS.contains(request.getMethod())) {
             throw denied(request, "写接口未声明访问语义");
+        }
+        if (java.util.Set.of("GET", "HEAD").contains(request.getMethod())
+                && handlerMethod.getBeanType().isAnnotationPresent(org.springframework.web.bind.annotation.RestController.class)
+                && !PublicSessionEndpointPolicy.isPublicRead(request)) {
+            throw denied(request, "读取接口未声明访问语义");
         }
         return true;
     }

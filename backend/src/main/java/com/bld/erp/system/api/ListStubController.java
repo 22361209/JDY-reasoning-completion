@@ -1,5 +1,6 @@
 package com.bld.erp.system.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -56,11 +57,13 @@ public class ListStubController {
         }
     }
 
+    @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/system/operation-logs")
     public Map<String,Object> operationLogs(@RequestParam(defaultValue="current") String scope) {
         return rows("operation-log-list","","",1,200,"header","","asc","","","","","","",scope,"","","","PLAN");
     }
 
+    @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/lists/{listKey}")
     public Map<String, Object> rows(
         @PathVariable String listKey,
@@ -175,6 +178,7 @@ public class ListStubController {
         );
     }
 
+    @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/lists/purchase-order-tracking/export.csv")
     public void trackingCsv(@RequestParam(defaultValue="") String keyword,
             @RequestParam(defaultValue="") String status,
@@ -202,6 +206,7 @@ public class ListStubController {
         }
     }
 
+    @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/lists/{listKey}/export.csv")
     public ResponseEntity<String> exportCsv(
         @PathVariable String listKey,
@@ -289,6 +294,7 @@ public class ListStubController {
         );
     }
 
+    @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/lists/operation-log-list/rows/{id}")
     public OperationLogRow operationLogDetail(
         @PathVariable String id,

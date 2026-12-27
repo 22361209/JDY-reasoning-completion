@@ -41,6 +41,24 @@ public final class TenantCredentialCipher {
         return "BLD-PT:1:" + TenantContext.requireTenant().accountSetId() + ":" + line + ":" + version;
     }
 
+    private static final String WEBHOOK = "enc:v1:";
+    private static final String WEBHOOK_ID = "BLD:platform:notification:webhook_secret:v1";
+
+    public String sealWebhook(String value) {
+        return WEBHOOK + encrypt(value, WEBHOOK_ID);
+    }
+
+    // Old rows have no envelope. Never reinterpret damaged ciphertext as a credential.
+    public String openWebhook(String stored) {
+        if (!stored.startsWith("enc:")) return stored;
+        if (!stored.startsWith(WEBHOOK)) throw new IllegalStateException("通知凭据版本无效");
+        try {
+            return decrypt(stored.substring(WEBHOOK.length()), WEBHOOK_ID);
+        } catch (IllegalArgumentException | IllegalStateException invalid) {
+            throw new IllegalStateException("通知凭据认证失败");
+        }
+    }
+
     String decrypt(String value, String identity) {
         byte[] bytes = Base64.getDecoder().decode(value);
         if (bytes.length <= 28) throw new IllegalArgumentException("凭据无效");

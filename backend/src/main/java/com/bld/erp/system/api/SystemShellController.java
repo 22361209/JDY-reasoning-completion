@@ -123,6 +123,7 @@ public class SystemShellController {
         return Map.of("ok", true);
     }
 
+    @RequirePermission(read = RequirePermission.Read.SESSION)
     @GetMapping("/period")
     public Map<String, Object> period() {
         var account = AccountSetView.external(currentSessionService.currentAccountSet());
@@ -133,6 +134,7 @@ public class SystemShellController {
         );
     }
 
+    @RequirePermission(read = RequirePermission.Read.SESSION)
     @GetMapping("/navigation")
     public Map<String, Object> navigation() {
         return Map.of(

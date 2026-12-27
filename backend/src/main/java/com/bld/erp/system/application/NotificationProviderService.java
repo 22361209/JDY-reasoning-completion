@@ -1,5 +1,6 @@
 package com.bld.erp.system.application;
 
+import com.bld.erp.system.tenant.TenantCredentialCipher;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +23,7 @@ public class NotificationProviderService {
     private static final String DRY_RUN_KEY = "notification.provider.dry_run";
     private static final String DEFAULT_PROVIDER_CODE = "LOCAL";
 
+    private final TenantCredentialCipher cipher;
     private final PlatformJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService operationLogService;
@@ -29,21 +31,23 @@ public class NotificationProviderService {
     public NotificationProviderService(
         @Qualifier("platformJdbcTemplate") PlatformJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
-        OperationLogService operationLogService
+        OperationLogService operationLogService,
+        TenantCredentialCipher cipher
     ) {
+        this.cipher = cipher;
         this.jdbcTemplate = jdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.operationLogService = operationLogService;
     }
 
     public Map<String, Object> settings() {
-        var webhookSecret = setting(WEBHOOK_SECRET_KEY, "");
+        var configured = !cipher.openWebhook(setting(WEBHOOK_SECRET_KEY, "")).isBlank();
         return Map.of(
             "providerCode", currentProviderCode(),
             "providerLabel", providerLabel(currentProviderCode()),
             "senderName", setting(SENDER_NAME_KEY, "本地通知"),
             "endpointUrl", setting(ENDPOINT_URL_KEY, ""),
-            "webhookSecretConfigured", !webhookSecret.isBlank(),
+            "webhookSecretConfigured", configured,
             "dryRun", Boolean.parseBoolean(setting(DRY_RUN_KEY, "true"))
         );
     }
@@ -65,7 +69,7 @@ public class NotificationProviderService {
         upsert(ENDPOINT_URL_KEY, normalizedEndpointUrl);
         upsert(DRY_RUN_KEY, String.valueOf(dryRun == null || dryRun));
         if (webhookSecret != null && !webhookSecret.isBlank()) {
-            upsert(WEBHOOK_SECRET_KEY, optionalLimited(webhookSecret, 160));
+            upsert(WEBHOOK_SECRET_KEY, cipher.sealWebhook(optionalLimited(webhookSecret, 160)));
         }
         operationLogService.logPlatform(OperationLogCommand.success(
             "SYSTEM",

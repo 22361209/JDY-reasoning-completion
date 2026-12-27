@@ -15,6 +15,7 @@ public class VehicleModelController {
         this.service=service;
     }
 
+    @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)
     @GetMapping
     public List<Model> suggest(@RequestParam(defaultValue="") String q) { return service.suggest(q); }
 

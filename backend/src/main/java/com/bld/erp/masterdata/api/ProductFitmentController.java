@@ -18,6 +18,7 @@ public class ProductFitmentController {
         this.service=service;
     }
 
+    @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)
     @GetMapping("/products")
     public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q,
         @RequestParam(defaultValue="") List<String> missing, @RequestParam(required=false) Boolean enabled,
@@ -25,14 +26,17 @@ public class ProductFitmentController {
         return query.products(q,missing,enabled,page,grouped);
     }
 
+    @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)
     @GetMapping("/details")
     public Map<String,Map<String,Object>> details(@RequestParam List<UUID> ids) {
         return query.details(ids);
     }
 
+    @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)
     @GetMapping("/dictionary")
     public List<Map<String,Object>> dictionary() { return query.dictionary(); }
 
+    @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)
     @GetMapping("/products/{id}")
     public Detail detail(@PathVariable UUID id) { return query.detail(id); }
 
@@ -46,11 +50,13 @@ public class ProductFitmentController {
         return service.preview(id,change);
     }
 
+    @RequirePermission("master.fitment.manage")
     @GetMapping("/oe-conflicts")
     public List<Map<String,Object>> conflicts(@RequestParam String oe,@RequestParam(required=false) UUID excludeProductId) {
         return query.conflicts(oe,excludeProductId);
     }
 
+    @RequirePermission("master.fitment.manage")
     @GetMapping("/inspection")
     public List<Map<String,Object>> inspect() { return query.inspect(); }
 }

@@ -850,12 +850,13 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
 test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>{
   const source=read("modules/purchase/purchase-requisition/RequisitionConversion.vue");
   assert.match(source,/@cancel.prevent="close"/);
-  assert.match(source,/:disabled="busy" @click="close"/);
+  assert.match(source,/:disabled="writing" @click="close"/);
   let resolve;
   const events=[];
   const state=run(read("app/tradeMath.ts")+"\n"+read("app/requisition.ts").replace(/^import .*$/gm,"")+
     "\n"+section(source,"const modal=ref","onMounted(()=>")+"\n({run,close,result,confirmDrafts,requestKey,error,rows})",
-    {ref,AbortController,clientUuid,props:{lines:[{lineNo:1,remainingQty:"1"}]},emit:e=>events.push(e),
+    {ref,AbortController,clientUuid,readWithin:run(read("services/readWithin.ts").replace("export ","")+"\nreadWithin",
+        {AbortController,setTimeout,clearTimeout}),props:{lines:[{lineNo:1,remainingQty:"1"}]},emit:e=>events.push(e),
       convertOrders:()=>new Promise(done=>resolve=done)});
   state.result.value={groups:[{}],drafts:[{}]};
   state.confirmDrafts.value=true;
@@ -871,8 +872,14 @@ test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>
   state.rows.value[0].qty="1e1";
   await state.run(true);
   assert.match(state.error.value,/第 1 行/);
+  state.rows.value[0].qty="1";
+  const preview=state.run(true);
   state.close();
   assert.deepEqual(events,["close"]);
+  await preview;
+  resolve({ok:true,data:{groups:[{}]}});
+  await Promise.resolve();
+  assert.equal(state.result.value,undefined);
 });
 
 test("采购规划接口保留重量精度、隐藏非 JSON 和权限、服务端错误，标记版本冲突",async()=>{

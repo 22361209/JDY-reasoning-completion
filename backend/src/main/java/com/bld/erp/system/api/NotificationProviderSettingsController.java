@@ -56,12 +56,13 @@ public class NotificationProviderSettingsController {
     }
 
     public record NotificationProviderSettingsRequest(
-        String currentPassword,
+        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY) String currentPassword,
         String providerCode,
         String senderName,
         String endpointUrl,
-        String webhookSecret,
+        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY) String webhookSecret,
         Boolean dryRun
     ) {
+        @Override public String toString() { return "NotificationProviderSettingsRequest[redacted]"; }
     }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readWithin } from "../../services/readWithin";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import BillDate from "../../components/BillDate.vue";
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
@@ -20,9 +21,16 @@ const selected=ref<string[]>([]),people=ref<Person[]>([]),search=ref(""),dept=re
 const departments=ref(new Map<string,string>()),groups=ref(new Map<string,string>());
 const busy=ref(false),remark=ref(""),due=ref(""),intent=ref("HANDLE");
 let key="", alive=true;
-onBeforeUnmount(()=>{alive=false;});
+let jumpRequest:AbortController|undefined;
+function cancelJump(){
+  jumpRequest?.abort();
+  jumpRequest=undefined;
+}
+watch([drawer,compose,box,status,page,c.scope,()=>props.account],cancelJump,{flush:"sync"});
+onBeforeUnmount(()=>{alive=false;cancelJump();});
 function close(){
   if(busy.value)return;
+  cancelJump();
   if(compose.value)compose.value=false;
   else if(candidates.value.length)candidates.value=[];
   else drawer.value=false;
@@ -41,11 +49,11 @@ watch(drawer,open=>{if(open)c.refresh();});
 watch([box,status],()=>{page.value=1;});
 watch([drawer,box,status,page,c.revision],async(_,__,cleanup)=>{
   if(!drawer.value || !props.account)return;
-  let stale=false;cleanup(()=>{stale=true;});
+  const request=new AbortController();cleanup(()=>request.abort());
   const params=new URLSearchParams({box:box.value,page:String(page.value),size:"30"});
   if(status.value)params.set("status",status.value);
-  try{const rows=await c.request<Task[]>("collaboration/tasks?"+params);if(!stale)tasks.value=rows;}
-  catch(e){if(!stale){tasks.value=[];c.fail(e);}}
+  try{const rows=await readWithin(signal=>c.request<Task[]>("collaboration/tasks?"+params,undefined,"GET",signal),request.signal);if(!request.signal.aborted)tasks.value=rows;}
+  catch(e){if(!request.signal.aborted){tasks.value=[];c.fail(e);}}
 },{immediate:true});
 watch([box,status,page],()=>{tasks.value=[];},{flush:"sync"});
 watch(compose,open=>{
@@ -58,26 +66,27 @@ watch([dept,role,search,intent],()=>{p.value=1;});
 watch([compose,dept,role,search,intent,p],(_,__,cleanup)=>{
   people.value=[];
   if(!compose.value)return;
-  let stale=false;
+  const request=new AbortController();
   const timer=setTimeout(async()=>{
     const q=new URLSearchParams({q:search.value,page:String(p.value),size:"30",intent:intent.value});
     if(link.value)q.set("docType",link.value.docType);
     if(dept.value)q.set("departmentId",dept.value);
     if(role.value)q.set("roleId",role.value);
     try{
-      const rows=await c.request<Person[]>("collaboration/recipients?"+q);
-      if(stale)return;
+      const rows=await readWithin(signal=>c.request<Person[]>("collaboration/recipients?"+q,undefined,"GET",signal),request.signal);
+      if(request.signal.aborted)return;
       people.value=rows;
       for(const u of rows){
         if(u.departmentId)departments.value.set(u.departmentId,u.departmentName!);
         groups.value.set(u.roleId,u.roleName);
       }
-    }catch(e){if(!stale)c.fail(e);}
+    }catch(e){if(!request.signal.aborted)c.fail(e);}
   },200);
-  cleanup(()=>{stale=true;clearTimeout(timer);});
+  cleanup(()=>{request.abort();clearTimeout(timer);});
 });
 async function run(work:()=>Promise<void>){
   if(busy.value)return;
+  cancelJump();
   busy.value=true;
   try{await work();}catch(e){if(alive)c.fail(e);}finally{busy.value=false;}
 }
@@ -92,26 +101,33 @@ function send(){
 function change(t:Task,action:string){
   void run(async()=>{await c.request("collaboration/tasks/"+t.id+"/"+action,{expectedVersion:t.version});if(alive)c.refresh();});
 }
-function jump(t:Task){
-  void run(async()=>{
-    const task=await c.request<Task>("collaboration/tasks/"+t.id);
-    if(!alive)return;
-    if(qualityTarget(task)){
-      if(!desktop.value) drawer.value=false;
-      emit("jump",task);
-      return;
-    }
-    if(!task.docNo || !task.docType || task.status==="CANCELLED")throw Error("单据不可访问或提醒已失效");
-    let line:number|undefined;
-    if(task.planLineId){
-      const rows=await c.request<{planLineId:string;lineNo:number}[]>("collaboration/plan-lines?planId="+task.docId);
-      line=rows.find(l=>l.planLineId===task.planLineId)?.lineNo;
-      if(!line)throw Error("计划行已变化，请刷新");
-    }
-    if(!alive)return;
+async function jump(t:Task){
+  if(busy.value)return;
+  cancelJump();
+  const current=jumpRequest=new AbortController();
+  try {
+    const {task,line}=await readWithin(async signal=>{
+      const task=await c.request<Task>("collaboration/tasks/"+t.id,undefined,"GET",signal);
+      signal.throwIfAborted();
+      if(qualityTarget(task))return {task,line:undefined};
+      if(!task.docNo || !task.docType || task.status==="CANCELLED")throw Error("单据不可访问或提醒已失效");
+      let line:number|undefined;
+      if(task.planLineId){
+        const rows=await c.request<{planLineId:string;lineNo:number}[]>(
+          "collaboration/plan-lines?planId="+task.docId,undefined,"GET",signal);
+        line=rows.find(l=>l.planLineId===task.planLineId)?.lineNo;
+        if(!line)throw Error("计划行已变化，请刷新");
+      }
+      return {task,line};
+    },current.signal);
+    if(!alive || jumpRequest!==current)return;
     if(!desktop.value) drawer.value=false;
     emit("jump",task,line);
-  });
+  } catch(e) {
+    if(alive && jumpRequest===current)c.fail(e);
+  } finally {
+    if(jumpRequest===current)jumpRequest=undefined;
+  }
 }
 </script>
 <template>

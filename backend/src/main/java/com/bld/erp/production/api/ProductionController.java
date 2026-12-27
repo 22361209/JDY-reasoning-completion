@@ -100,6 +100,7 @@ public class ProductionController {
         return taskAppService.taskBom(code);
     }
 
+    @RequirePermission(value = {"master.data.manage", "production.task.read", "production.task.create"}, anyOf = true)
     @GetMapping("/boms/current-lookup")
     public Map<String,Object> currentBom(@RequestParam String productCode) {
         if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("production.task.read"))

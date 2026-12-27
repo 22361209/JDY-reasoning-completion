@@ -9,5 +9,55 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequirePermission {
     boolean anyOf() default false;
-    String[] value();
+    String[] value() default {};
+    Read read() default Read.NONE;
+
+    // Authenticated reads with resource-specific checks in the handler or service.
+    // A policy cannot be reused on a new URL or on a write.
+    enum Read {
+        NONE(),
+        COLLABORATION(
+            "/api/collaboration/recipients",
+            "/api/collaboration/tasks",
+            "/api/collaboration/tasks/summary",
+            "/api/collaboration/tasks/{id}",
+            "/api/collaboration/stream"),
+        IMPORT_TYPE(
+            "/api/master-data/import/templates",
+            "/api/master-data/import/templates/{type}",
+            "/api/master-data/import/jobs",
+            "/api/master-data/import/jobs/{jobId}",
+            "/api/master-data/import/jobs/{jobId}/error-receipt"),
+        PRINT_DOCUMENT(
+            "/api/documents/print-capabilities",
+            "/api/documents/{documentType}/{billNo}/print-data",
+            "/api/documents/{documentType}/{billNo}/export.csv",
+            "/api/documents/{documentType}/{billNo}/print.html",
+            "/api/documents/{documentType}/print-template",
+            "/api/documents/print-templates",
+            "/api/documents/{documentType}/{billNo}/print.pdf"),
+        REPORT(
+            "/api/reports/{reportKey}",
+            "/api/reports/{reportKey}/export.csv"),
+        WORKSPACE(
+            "/api/workspace/line-context",
+            "/api/workspace/quick-search"),
+        RETIRED(
+            "/api/numbering/{documentType}/next"),
+        LIST(
+            "/api/system/operation-logs",
+            "/api/lists/{listKey}",
+            "/api/lists/purchase-order-tracking/export.csv",
+            "/api/lists/{listKey}/export.csv",
+            "/api/lists/operation-log-list/rows/{id}"),
+        PERSONAL_PRESET(
+            "/api/list-presets/{listKey}"),
+        SESSION(
+            "/api/system/account-sets/current",
+            "/api/system/period",
+            "/api/system/navigation");
+
+        public final java.util.Set<String> paths;
+        Read(String... paths) { this.paths = java.util.Set.of(paths); }
+    }
 }

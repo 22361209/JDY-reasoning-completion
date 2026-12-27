@@ -1,5 +1,6 @@
 package com.bld.erp.production.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import java.math.BigDecimal;
 import java.io.IOException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,6 +36,7 @@ public class BomQueryController {
         permissions.requirePermission("production.task.read");
     }
 
+    @RequirePermission(value = {"master.data.manage", "production.task.read"}, anyOf = true)
     @GetMapping("/{id}/diff")
     public Map<String,Object> diff(@PathVariable String id, @RequestParam String baseId) {
         check(false);
@@ -59,6 +61,7 @@ public class BomQueryController {
         return diffs.compare(baseId,null,draft);
     }
 
+    @RequirePermission(value = {"master.data.manage", "production.task.read", "inventory.stock.view", "production.task.create"}, anyOf = true)
     @GetMapping({"/explosion","/explosion/export.csv","/where-used","/where-used/export.csv"})
     public Object query(jakarta.servlet.http.HttpServletRequest request,
         @RequestParam(required=false) String bomId, @RequestParam(required=false) String productId,

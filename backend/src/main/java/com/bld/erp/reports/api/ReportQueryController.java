@@ -1,5 +1,6 @@
 package com.bld.erp.reports.api;
 
+import com.bld.erp.system.security.RequirePermission;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
@@ -47,6 +48,7 @@ public class ReportQueryController {
         }
     }
 
+    @RequirePermission(read = RequirePermission.Read.REPORT)
     @GetMapping("/{reportKey}")
     public ReportQueryResponse query(
         @PathVariable String reportKey,
@@ -56,6 +58,7 @@ public class ReportQueryController {
         return reportQueryService.query(reportKey, parameters);
     }
 
+    @RequirePermission(read = RequirePermission.Read.REPORT)
     @GetMapping(value = "/{reportKey}/export.csv", produces = "text/csv;charset=UTF-8")
     public void export(
         @PathVariable String reportKey,

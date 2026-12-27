@@ -27,11 +27,13 @@ public class DocumentOutputController {
 
     public enum DisplayMode { OWN, PARTNER, BOTH }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/print-capabilities")
     public List<PrintRegistry.PrintDocumentMeta> capabilities() {
         return registry.capabilities();
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print-data")
     public PrintRegistry.PrintDocumentPayload printDataHttp(@PathVariable String documentType, @PathVariable String billNo,
             @RequestParam(required=false) String displayMode, @RequestParam(required=false) String templateCode,
@@ -64,6 +66,7 @@ public class DocumentOutputController {
         return registry.exportCsv(documentType, billNo);
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/export.csv")
     public ResponseEntity<String> exportCsv(@PathVariable String documentType, @PathVariable String billNo,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
@@ -74,12 +77,14 @@ public class DocumentOutputController {
         return registry.printHtml(documentType, billNo);
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print.html")
     public ResponseEntity<String> printHtml(@PathVariable String documentType, @PathVariable String billNo,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
         return registry.printHtml(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/print-template")
     public Map<String,Object> config(@PathVariable String documentType,@RequestParam(required=false) String roleCode) {
         return registry.config(documentType,roleCode);
@@ -89,6 +94,7 @@ public class DocumentOutputController {
         return registry.printTemplateConfig(documentType);
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/print-templates")
     public List<Map<String,Object>> templates(@RequestParam(required=false) String documentType,
             @RequestParam(required=false) String roleCode) {
@@ -109,6 +115,7 @@ public class DocumentOutputController {
         return registry.printPdf(documentType, billNo);
     }
 
+    @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print.pdf")
     public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
