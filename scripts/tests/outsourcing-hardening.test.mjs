@@ -339,9 +339,9 @@ function poolWindow(returns=false) {
     validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),useSessionStore:()=>({hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
-    URLSearchParams,fetch:url=>{
+    URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:(url,{signal}={})=>{
       const request=Promise.withResolvers();
-      calls.push({url,resolve:(data,ok=true)=>request.resolve({ok,json:async()=>data})});
+      calls.push({url,signal,reject:request.reject,resolve:(data,ok=true)=>request.resolve({ok,json:async()=>data})});
       return request.promise;
     }
   };
@@ -727,15 +727,47 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   assert.deepEqual(keys(state.actions().more),["batchDelete"]);
 });
 
-test("流水与退料只在空闲时退出，仓库标识不进入列表标题或筛选值",async()=>{
+test("挂起的只读流水可立即关闭，中止旧请求不清除新查询忙态，超时后可重试",async()=>{
   const {state:s,calls}=poolWindow()
-  const pending=s.drill({supplierId:"p",materialId:"m"})
+  const row={supplierId:"p",materialId:"m"}
+  const timers=new Map()
+  s.setTimeout=(fn,ms)=>{assert.equal(ms,15000);timers.set(fn,ms);return fn}
+  s.clearTimeout=fn=>timers.delete(fn)
+  const pending=s.drill(row)
+  const first=calls.at(-1)
+  first.signal.addEventListener("abort",()=>first.reject(first.signal.reason),{once:true})
+  assert.equal(s.flowBusy.value,true)
   s.dismiss()
-  assert.equal(s.selected.value.materialId,"m")
-  calls.at(-1).resolve({rows:[],total:0})
-  await pending
-  s.dismiss()
+  assert.equal(first.signal.aborted,true)
   assert.equal(s.selected.value,null)
+  assert.equal(s.flowBusy.value,false)
+  const next=s.drill(row)
+  await pending
+  assert.equal(s.flowError.value,"")
+  assert.equal(s.flowBusy.value,true)
+  assert.equal(timers.size,1)
+  const second=calls.at(-1)
+  second.signal.addEventListener("abort",()=>second.reject(second.signal.reason),{once:true})
+  timers.keys().next().value()
+  await next
+  assert.equal(second.signal.aborted,true)
+  assert.equal(s.flowBusy.value,false)
+  assert.match(s.flowError.value,/超时/)
+  assert.equal(timers.size,0)
+  const retry=s.drill(row)
+  calls.at(-1).resolve({rows:["ok"],total:1})
+  await retry
+  assert.equal(s.flows.value[0],"ok")
+  assert.equal(s.flowError.value,"")
+  assert.equal(timers.size,0)
+  const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8")
+  assert.match(source,/<AppButton size="compact" @click="dismiss">关闭/)
+  assert.match(source,/modalLayer\(element,dismiss\)/)
+  assert.match(source,/@click.self="dismiss"/)
+})
+
+test("退料提交时禁止关闭，仓库标识不进入列表标题或筛选值",()=>{
+  const {state:s}=poolWindow()
   s.doc.value={billNo:"W"}
   s.busy.value=true
   s.dismiss()

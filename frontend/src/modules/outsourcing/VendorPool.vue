@@ -52,7 +52,7 @@
             :busy="flowBusy" :page="flowPage" :pages="pages(flowTotal)" :pagination="pagination(flowTotal,'flow')" @page="drill(selected!,$event)">
             <template #before>
               <header>明细流水 · {{ selected.supplierName }} · {{ selected.materialCode }} {{ selected.materialName }}
-                <AppButton size="compact" :disabled="flowBusy" @click="dismiss">关闭</AppButton>
+                <AppButton size="compact" @click="dismiss">关闭</AppButton>
               </header>
             </template>
             <template #filters>
@@ -124,9 +124,8 @@ const panel=ref<HTMLElement>();
 const flowBusy=ref(false),attempt=ref(0);
 const creatingReturn=computed(()=>view.value==="returns" && can("create"));
 function dismiss() {
-  if (busy.value || flowBusy.value) return;
   if (selected.value) closeFlow();
-  else closeDetail();
+  else if (!busy.value) closeDetail();
 }
 watch(panel,(element,_,cleanup)=>{
   if(!element) return;
@@ -175,15 +174,16 @@ const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from
 const flowError=ref("");
 const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
 const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
-let epoch=0, query=0, detailRequestSeq=0, documentSeq=0, accountEpoch=0;
+let epoch=0, query=0, documentSeq=0, accountEpoch=0;
+let flowRequest:AbortController | undefined;
 const appliedFilters=ref("");
 // Retain the last successful query for page retries even when export is disabled.
 let lastSuccessful="";
 const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
 
-async function read(path:string, current:()=>boolean, failure=error) {
+async function read(path:string, current:()=>boolean, failure=error, options?:RequestInit) {
   try {
-    const response=await fetch(base+path);
+    const response=await fetch(base+path,options);
     const data=await response.json();
     if(!current()) return;
     if(response.ok) return data;
@@ -203,9 +203,10 @@ async function refresh(n:number, explicit=false) {
 }
 
 function closeFlow() {
+  flowRequest?.abort();
+  flowRequest=undefined;
   flowBusy.value=false;
   from.value=""; to.value=""; flowError.value="";
-  detailRequestSeq++;
   selected.value=null; flows.value=[]; flowTotal.value=0; flowPage.value=1;
 }
 
@@ -242,13 +243,27 @@ watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId
 onBeforeUnmount(()=>{ epoch++; accountEpoch++; query++; closeFlow(); closeDetail(); });
 
 async function drill(row:Row,n=1) {
-  const seq=++detailRequestSeq;
+  flowRequest?.abort();
+  const request=new AbortController();
+  flowRequest=request;
+  const current=()=>flowRequest===request && !request.signal.aborted;
   selected.value=row; flows.value=[]; flowTotal.value=0; flowBusy.value=true; flowError.value="";
-  const params=new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)});
-  const data=await read("vendor-pool/txns?"+params,()=>seq===detailRequestSeq,flowError);
-  if(seq!==detailRequestSeq) return;
-  flowBusy.value=false;
-  if(data) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
+  const timer=setTimeout(()=>{
+    if(!current()) return;
+    request.abort();
+    flowError.value="流水查询超时，请重试";
+  },15000);
+  try {
+    const params=new URLSearchParams({supplierId:row.supplierId,materialId:row.materialId,dateFrom:from.value,dateTo:to.value,page:String(n)});
+    const data=await read("vendor-pool/txns?"+params,current,flowError,{signal:request.signal});
+    if(current() && data) { flows.value=data.rows; flowPage.value=n; flowTotal.value=data.total; }
+  } finally {
+    clearTimeout(timer);
+    if(flowRequest===request) {
+      flowRequest=undefined;
+      flowBusy.value=false;
+    }
+  }
 }
 function start(row:Row,target:"returns"|"scraps") {
   closeDetail();
