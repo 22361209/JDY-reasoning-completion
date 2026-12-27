@@ -627,12 +627,35 @@ test("建账确认和组织写入先结束表单，目录查询不延长写锁",
   assert.match(page.message.value,/部门已保存.*超时/);
 });
 
-test("设置弹窗只在点击遮罩且没有写入时发送关闭事件", () => {
+test("设置弹窗仅在非忙态且按下与松开均位于遮罩时关闭", () => {
   const template=read("components/SettingsDialog.vue");
-  const expression=template.match(/@click\.self="([^"]+)"/)[1];
-  const close=Function("props","emit",expression);
+  assert.match(template,/@pointerdown\.capture="startPress"/);
+  assert.match(template,/@click="finishPress"/);
+  const {transformSync}=createRequire(require.resolve("vite"))("esbuild");
+  const handlers=template.slice(template.indexOf("let backdropPressed"),template.indexOf("watch(dialog,"));
+  const {code}=transformSync(handlers,{loader:"ts"});
+  const el={getBoundingClientRect:()=>({left:100,top:50,right:500,bottom:200})};
+  const props={busy:false};
   const events=[];
-  for(const busy of [true,false]) close({busy},event=>events.push(event));
+  const [down,click]=Function("dialog","props","emit",code+";return [startPress,finishPress]")(
+    {value:el},props,event=>events.push(event));
+  const point=(clientX,clientY,target=el)=>({clientX,clientY,target,button:0});
+  const padding=point(105,55), input=point(180,100,{}), outside=point(50,100);
+  for(const [start,end] of [[padding,padding],[input,input],[input,outside],[padding,outside],[outside,padding]]) {
+    down(start);
+    click(end);
+    assert.deepEqual(events,[]);
+  }
+  down(outside);
+  props.busy=true;
+  click(outside);
+  down(outside);
+  click(outside);
+  props.busy=false;
+  assert.deepEqual(events,[]);
+  down(outside);
+  click(point(50,105));
+  click(outside);
   assert.deepEqual(events,["close"]);
 });
 
