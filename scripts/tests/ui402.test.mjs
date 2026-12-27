@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { columnWidths } from '../../frontend/src/components/table/columnWidths.ts'
 import { fieldRows } from '../../frontend/src/modules/master-data/fieldRows.ts'
-import { matrix, selectPermissions } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
+import { batchModes, matrix, selectPermissions, specialActionLabel } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
 import { orderedRoles, rankBadge } from '../../frontend/src/modules/system/permission/roleDisplay.ts'
 
 const source = path => readFileSync(new URL('../../frontend/src/' + path, import.meta.url), 'utf8')
@@ -37,9 +37,50 @@ test('rank ordering and administrator identity survive role display changes', ()
   assert.deepEqual(orderedRoles([...rows].reverse()).map(row=>row.name),names)
   assert.equal(rankBadge(rows[0]),'SSS')
   assert.equal(rankBadge({code:'ADMIN', name:'系统管理员'}),'SSS')
-  assert.match(source('shared/ui-constitution/PermissionMatrixTable.vue'), /v-if="row.cells.length > 1"/)
-  assert.match(source('modules/system/permission/PermissionMatrixPage.vue'), /g\.builtIn \|\| g\.name !== g\.code/)
+  assert.match(source('shared/ui-constitution/PermissionMatrixTable.vue'), /<div role="cell" class="row-actions">[\s\S]*row\.batchModes/)
+  assert.match(source('shared/ui-constitution/PermissionMatrixTable.vue'), /cell\.actionLabel/)
+  const page = source('modules/system/permission/PermissionMatrixPage.vue')
+  assert.match(page, /g\.builtIn \|\| g\.name !== g\.code/)
+  assert.doesNotMatch(page, /<small[^>]*>系统核心组不可删除或停用<\/small>/)
+  assert.match(page, /:title="enabledTip"/)
+  assert.match(page, /:title="deleteTip"/)
   assert.equal(rankBadge({code:'OTHER', name:'傲世宗师'}),'')
+})
+
+test('special pills remove duplicated phrases and hide meaningless batch controls', () => {
+  assert.equal(specialActionLabel('扫码签收跨厂扫码签收', '跨厂扫码签收'), '扫码签收')
+  assert.equal(specialActionLabel('查看库存查询', '库存查询'), '库存查询')
+  assert.equal(specialActionLabel('库存查询库存查询', '库存查询'), '库存查询')
+  assert.equal(specialActionLabel('维护维护用户组', '用户组'), '维护')
+  assert.equal(specialActionLabel('查看焊接图解', '焊接图解'), '查看')
+  assert.equal(specialActionLabel('维护焊接图解', '焊接图解'), '维护')
+  assert.equal(specialActionLabel('发布焊接图解', '焊接图解'), '发布')
+  assert.equal(specialActionLabel('查看现行焊接图解 SOP', '焊接图解 SOP'), '查看现行')
+  assert.equal(specialActionLabel('维护产品目录及反哺号码', '产品目录'), '维护及反哺号码')
+  assert.equal(specialActionLabel('维护车型与 OE 适配与车型字典', '车型与 OE 适配'), '维护与车型字典')
+  assert.equal(specialActionLabel('操作日志查看', '操作日志'), '查看')
+  assert.equal(specialActionLabel('在途差异处理与核损', '在途差异处理'), '在途差异处理与核损')
+
+  const catalog = [
+    { moduleName: '生产管理', permissionCode: 'production.welding_sop.view', permissionName: '查看现行焊接图解 SOP' },
+    { moduleName: '生产管理', permissionCode: 'production.welding_sop.manage', permissionName: '编制焊接图解 SOP' },
+    { moduleName: '生产管理', permissionCode: 'production.welding_sop.publish', permissionName: '发布焊接图解 SOP' },
+    { moduleName: '库存管理', permissionCode: 'inventory.transfer.receive', permissionName: '在途调拨签收' },
+    { moduleName: '库存管理', permissionCode: 'inventory.stock.view', permissionName: '库存查询' },
+    { moduleName: '系统设置', permissionCode: 'system.role_permission.manage', permissionName: '角色权限维护' },
+    { moduleName: '资金管理', permissionCode: 'finance.cash_transfer.audit', permissionName: '资金转账审核' }
+  ]
+  const assignable = catalog.map(p => p.permissionCode).filter(c => c !== 'system.role_permission.manage')
+  const groups = Object.fromEntries(matrix(catalog, assignable).map(g => [g.name, g.rows]))
+  assert.deepEqual(groups['生产管理'][0].cells.map(c => c.actionLabel), ['查看现行', '编制', '发布'])
+  assert.deepEqual(batchModes(groups['生产管理']), ['all', 'read', 'none'])
+  assert.deepEqual(batchModes(groups['库存管理']), ['all', 'none'])
+  assert.deepEqual(batchModes([groups['库存管理'][0]]), [])
+  assert.deepEqual(batchModes([groups['库存管理'][1]]), [])
+  assert.equal(groups['系统设置'][0].label, '角色权限')
+  assert.equal(groups['系统设置'][0].cells[0].actionLabel, '维护')
+  assert.deepEqual(batchModes(groups['系统设置']), [])
+  assert.deepEqual(batchModes(groups['资金管理']), [])
 })
 
 test('published welding editor uses the validated viewer and renders the process sections', () => {

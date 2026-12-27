@@ -17,6 +17,11 @@ const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
 const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
 const sortedRoles=computed(()=>orderedRoles(props.roles));
 const original=computed(()=>props.roles.find(g=>g.id===group.value.id));
+const enabledTip=computed(()=>group.value.id && (group.value.code==="ADMIN" || group.value.identityOnly)
+  ? "系统核心组不可删除或停用" : undefined);
+const deleteTip=computed(()=>!group.value.id ? undefined
+  : !group.value.deletable ? "系统核心组不可删除或停用"
+  : group.value.memberCount ? "本账套已绑定 "+group.value.memberCount+" 人，请先转移成员" : undefined);
 // Preserve the server-issued role editor catalog; never manufacture actions from object names.
 const assignable = computed(() => group.value.identityOnly || busy.value ? [] : props.permissions
   .map(p => p.permissionCode)
@@ -204,16 +209,13 @@ function confirmRoleModal() {
     </aside>
     <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">
       <fieldset :disabled="busy || refreshing">
-        <div class="row">
+        <div class="row role-toolbar">
           <label :title="'用户组编码 · '+group.code">用户组名称<input type="text" v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称"></label>
-          <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
+          <label :title="enabledTip"><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
           <button v-if="group.id" @click="showMembers(1)">查看成员</button>
-          <template v-if="group.deletable">
-            <span :title="group.memberCount ? '本账套已绑定 '+group.memberCount+' 人，请先转移成员' : undefined">
-              <button :disabled="group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
-            </span>
-          </template>
-          <small v-else>系统核心组不可删除或停用</small>
+          <span v-if="group.id" :title="deleteTip">
+            <button :disabled="!group.deletable || group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
+          </span>
           <button class="erp-settings-button" data-kind="confirm" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
@@ -267,7 +269,9 @@ function confirmRoleModal() {
 .codes .rank { color:#084886; background:#d8eaff; }
 .role-layout aside .item > small { white-space:nowrap; }
 .role-layout main > fieldset { display:flex; flex-direction:column; height:100%; gap:8px; }
-.role-layout main .row label:first-child { margin-right:auto; }
-.role-layout main .row input[type=text] { max-width:160px; }
+.role-layout main .role-toolbar { flex-wrap:nowrap; }
+.role-layout main .role-toolbar > :not(:first-child) { flex:none; white-space:nowrap; }
+.role-layout main .role-toolbar label:first-child { flex:1 1 130px; min-width:0; margin-right:auto; flex-wrap:nowrap; }
+.role-layout main .role-toolbar label:first-child input[type=text] { flex:1 1 80px; width:140px; min-width:72px; max-width:160px; }
 .role-layout .new-role { background:white; border:1px solid #095dbd; color:#095dbd }
 </style>

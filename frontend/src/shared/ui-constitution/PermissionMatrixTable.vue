@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { columns, matrix, selectPermissions, type Mode, type Permission, type Scope } from './permissionMatrixModel'
+import { batchModes, columns, matrix, selectPermissions, type BatchMode, type Mode, type Permission, type Scope } from './permissionMatrixModel'
 import './constitution.css'
 
 const props = defineProps<{
@@ -11,12 +11,21 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [string[]] }>()
 const groups = computed(() => matrix(props.catalog, props.assignable))
-const sections = computed(() => [true, false].map(standard => ({
-  standard, title: standard ? '标准单据权限' : '专项功能权限',
-  modules: groups.value.map(group => ({ ...group, rows: group.rows.filter(row => row.standard === standard) }))
-    .filter(group => group.rows.length)
-})).filter(section => section.modules.length))
-const modes = { all: '全选', read: '只读', none: '清空' }
+const allModes = computed(() => props.disabled ? [] : batchModes(groups.value.flatMap(group => group.rows)))
+const sections = computed(() => [true, false].map(standard => {
+  const modules = groups.value.map(group => {
+    const rows = group.rows.filter(row => row.standard === standard).map(row => ({
+      ...row,
+      batchModes: props.disabled ? [] : batchModes([row])
+    }))
+    return { ...group, rows, batchModes: props.disabled ? [] : batchModes(rows) }
+  }).filter(group => group.rows.length)
+  return {
+    standard, title: standard ? '标准单据权限' : '专项功能权限', modules,
+    batchModes: props.disabled ? [] : batchModes(modules.flatMap(group => group.rows))
+  }
+}).filter(section => section.modules.length))
+const modes: Record<BatchMode, string> = { all: '全选', read: '只读', none: '清空' }
 function apply(mode: Mode, scope: Scope = {}) {
   if (!props.disabled) emit('update:modelValue',
     selectPermissions(props.catalog, props.assignable, props.modelValue, mode, scope))
@@ -27,22 +36,22 @@ function apply(mode: Mode, scope: Scope = {}) {
   <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
     <section v-for="section in sections" :key="section.title" role="rowgroup">
     <div class="section-heading">{{ section.title }}
-      <button v-for="(label, mode) in modes" :key="mode" type="button" class="uc-link"
-        :disabled="disabled" @click="apply(mode, { standard: section.standard })">{{ label }}</button>
+      <button v-for="mode in section.batchModes" :key="mode" type="button" class="uc-link"
+        :disabled="disabled" @click="apply(mode, { standard: section.standard })">{{ modes[mode] }}</button>
     </div>
     <div v-if="section.standard" class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>
       <strong v-for="title in columns" :key="title" role="columnheader">{{ title }}</strong>
-      <div role="columnheader">全表
-        <button v-for="(label, mode) in modes" :key="mode" type="button" class="uc-link"
-          :disabled="disabled" @click="apply(mode)">{{ label }}</button>
+      <div role="columnheader" class="row-actions">全表
+        <button v-for="mode in allModes" :key="mode" type="button" class="uc-link"
+          :disabled="disabled" @click="apply(mode)">{{ modes[mode] }}</button>
       </div>
     </div>
     <section v-for="group in section.modules" :key="group.name" role="rowgroup">
       <div role="row" class="module">
         <div role="rowheader" aria-colspan="7">{{ group.name }}
-          <button v-for="(label, mode) in modes" :key="mode" class="uc-link" type="button"
-            :disabled="disabled" @click="apply(mode, { module: group.name, standard: section.standard })">{{ label }}</button>
+          <button v-for="mode in group.batchModes" :key="mode" class="uc-link" type="button"
+            :disabled="disabled" @click="apply(mode, { module: group.name, standard: section.standard })">{{ modes[mode] }}</button>
         </div>
       </div>
       <div v-for="row in group.rows" :key="row.object" class="matrix-line" role="row">
@@ -53,12 +62,12 @@ function apply(mode: Mode, scope: Scope = {}) {
             :class="{ 'action-card': !row.standard }">
             <input type="checkbox" :disabled="disabled || !cell.editable" :aria-label="cell.permissionName"
               :checked="modelValue.includes(cell.permissionCode)" @change="apply('toggle', { code: cell.permissionCode })">
-            <span v-if="!row.standard">{{ cell.permissionName }}</span>
+            <span v-if="!row.standard">{{ cell.actionLabel }}</span>
           </label>
         </div>
-        <div v-if="row.cells.length > 1" role="cell">
-          <button v-for="(label, mode) in modes" :key="mode" class="uc-link" type="button"
-            :disabled="disabled" @click="apply(mode, { module: group.name, object: row.object })">{{ label }}</button>
+        <div role="cell" class="row-actions">
+          <button v-for="mode in row.batchModes" :key="mode" class="uc-link" type="button"
+            :disabled="disabled" @click="apply(mode, { module: group.name, object: row.object })">{{ modes[mode] }}</button>
         </div>
       </div>
     </section>
@@ -79,7 +88,7 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
   min-width: 0; border-bottom: 1px solid #dfe6ed; padding-inline: 3px;
 }
 .matrix-line > :first-child { justify-content: start; padding-left: 10px; overflow-wrap: anywhere; }
-.matrix-line > :last-child { padding-inline: 6px; gap: 3px; }
+.matrix-line > .row-actions { padding-inline: 6px; gap: 3px; }
 .section-heading { grid-column:1/-1; font-weight:700; padding:6px 10px; color:#084886; background:#dcecff; position:sticky; top:0; z-index:2 }
 .heading { position: sticky; top: 36px; background: #f5f7fb; z-index: 1; }
 .matrix-line > .actions { grid-column: 2 / span 5; justify-content: start; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
@@ -96,7 +105,7 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
 .action-card:has(:disabled) { background: #eef1f5; border-color: #8796aa; border-style: dashed; }
 .uc-matrix label:has(:focus-visible) { outline: 2px solid #154fa0; outline-offset: 1px; }
 @container (max-width: 760px) {
-  .matrix-line > :last-child { gap: 0; padding-inline: 2px; }
+  .matrix-line > .row-actions { gap: 0; padding-inline: 2px; }
   .uc-link { padding-inline: 4px; }
   .module > div { padding-block: 1px; }
   .heading strong:not(:first-child) { padding-inline: 0; }

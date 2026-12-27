@@ -11,7 +11,57 @@ const actions = new Map<string, Column>([
   ['audit', '审核'], ['reverse', '反审红冲'], ['redReverse', '反审红冲'], ['red_reverse', '反审红冲'], ['delete', '删除']
 ])
 export type Mode = 'all' | 'read' | 'none' | 'toggle'
+export type BatchMode = Exclude<Mode, 'toggle'>
 export interface Scope { standard?: boolean; module?: string; object?: string; code?: string }
+
+export function specialActionLabel(permissionName: string, rowLabel: string) {
+  let name = permissionName.trim()
+  const label = rowLabel.trim()
+  if (!name) return ''
+  const dupVerb = name.match(/^([\u4e00-\u9fa5]{2,6})(.*\1)$/)
+  if (dupVerb) name = dupVerb[1]
+  else {
+    const dupLead = name.match(/^([\u4e00-\u9fa5]{2,4})\1(.+)$/)
+    if (dupLead) name = dupLead[1] + dupLead[2]
+    else {
+      const dupQuery = name.match(/^(?:查看|读取)(.+查询)$/)
+      if (dupQuery) name = dupQuery[1]
+    }
+  }
+  if (!label || name === label) return name
+  if (name.endsWith(label)) {
+    const prefix = name.slice(0, name.length - label.length).replace(/[\s·-]+$/, '')
+    if (prefix) return prefix
+  }
+  if (name.startsWith(label)) {
+    const suffix = name.slice(label.length).replace(/^[\s·-]+/, '')
+    if (suffix && !/^[与及和并、的]/.test(suffix)) return suffix
+  }
+  const index = name.indexOf(label)
+  if (index > 0 && index + label.length < name.length) {
+    const combined = (name.slice(0, index).trim() + name.slice(index + label.length).trim()).replace(/\s+/g, ' ').trim()
+    if (combined && !/^[与及和并、的]/.test(combined)) return combined
+  }
+  return name
+}
+
+export function batchModes(rows: readonly { cells: readonly { permissionCode: string; editable: boolean; column?: Column }[] }[]): readonly BatchMode[] {
+  const editableCodes = new Set<string>()
+  let hasReadWriteRow = false
+  for (const row of rows) {
+    const rowRead = new Set<string>()
+    const rowWrite = new Set<string>()
+    for (const cell of row.cells) {
+      if (!cell.editable) continue
+      editableCodes.add(cell.permissionCode)
+      if (cell.column === '读取') rowRead.add(cell.permissionCode)
+      else rowWrite.add(cell.permissionCode)
+    }
+    if (rowRead.size > 0 && rowWrite.size > 0) hasReadWriteRow = true
+  }
+  if (editableCodes.size <= 1) return []
+  return hasReadWriteRow ? ['all', 'read', 'none'] : ['all', 'none']
+}
 
 const permissionObjects = new Map([
   ["master.product", "物料资料"],
@@ -34,7 +84,7 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     if (seen.has(code)) duplicates.add(code)
     seen.add(code)
   }
-  type Cell = Permission & { editable: boolean; column: Column | undefined }
+  type Cell = Permission & { editable: boolean; column: Column | undefined; actionLabel: string }
   type Row = { object: string; label: string; cells: Cell[] }
   const modules = new Map<string, Map<string, Row>>()
   for (const item of catalog) {
@@ -44,13 +94,15 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     const column = split > 0 ? actions.get(code.slice(split + 1)) : undefined
     const rows = modules.get(moduleName) ?? new Map<string, Row>()
     modules.set(moduleName, rows)
-    const label = item.objectName || permissionObjects.get(object) || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')
-      .replace(/[\s·-]*(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)$/, '') || permissionName
+    const label = item.objectName || permissionObjects.get(object) || permissionName
+      .replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改|维护|管理|编制|发布)\s*/, '')
+      .replace(/[\s·-]*(读取|查看|录单|新增|审核|反审核|红冲|删除|修改|维护|设置|强制解锁)$/, '') || permissionName
     const row = rows.get(object) ?? { object, label, cells: [] }
     const editable = !!code.trim() && !duplicates.has(code) && allowed.has(code)
-    row.cells.push({ ...item, editable, column })
+    const actionLabel = specialActionLabel(permissionName, row.label)
+    row.cells.push({ ...item, editable, column, actionLabel })
     // Both columns operate the same catalog grant. Set-based selection keeps one code.
-    if (code === "master.product.audit") row.cells.push({ ...item, editable, column: "反审红冲" })
+    if (code === "master.product.audit") row.cells.push({ ...item, editable, column: "反审红冲", actionLabel })
     rows.set(object, row)
   }
   return Array.from(modules, ([name, rows]) => ({
