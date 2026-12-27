@@ -166,6 +166,74 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             .content(json.writeValueAsBytes(input))).andReturn().getResponse().getStatus();
     }
 
+    private List<Integer> race(String left,Object a,String right,Object b) throws Exception {
+        var gate=new CyclicBarrier(2);
+        try(var pool=Executors.newFixedThreadPool(2)) {
+            var first=pool.submit(()->attempt(left,a,gate));
+            var second=pool.submit(()->attempt(right,b,gate));
+            return List.of(first.get(30,TimeUnit.SECONDS),second.get(30,TimeUnit.SECONDS));
+        }
+    }
+
+    @Test void concurrentReplayAndResolution() throws Exception {
+        var dispatch=draft(20);
+        var send=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0);
+        var shipped=call(dispatch,send,200);
+        assertThat(call(dispatch,send,200)).isEqualTo(shipped);
+        var ticket=shipped.path("lines").get(0);
+        var url=path(ticket)+"/receive";
+        var input=receipt(ticket,15);
+        assertThat(race(url,input,url,input)).containsExactly(200,200);
+        var changed=new HashMap<>(input);
+        changed.put("receivedQty",14);
+        assertThat(race(url,input,url,changed)).containsExactly(200,409);
+        changed.put("receivedQty",15);
+        changed.put("ticket","BLD-PT:1:"+"a".repeat(43));
+        call(url,changed,409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal WHERE payload::text LIKE '%BLD-PT%' OR result::text LIKE '%BLD-PT%'")).isZero();
+        var resolve=API+"variances/"+uuid("SELECT id FROM inv_transfer_variance_case")+"/resolve";
+        var a=Map.of("requestId",UUID.randomUUID(),"version",0,"kind","RETURN","qty",5);
+        var b=Map.of("requestId",UUID.randomUUID(),"version",0,"kind","SUPPLEMENT","qty",5);
+        assertThat(race(resolve,a,resolve,b)).containsExactlyInAnyOrder(200,409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_variance_action")).isOne();
+        assertThat(stock(source)+stock(target)).isEqualTo(600);
+    }
+
+    @Test void literalGuardsBeforeJournal() throws Exception {
+        var ticket=ship(5);
+        for(var bad:List.of("1e200000","1e10","1".repeat(65))) {
+            var line=leg(2);
+            line.put("qty",bad);
+            var body=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(line));
+            call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",List.of(line)),400);
+            call("/api/production/product-ins/C230/audit",body,400);
+            if(bad.contains("e")) purchasePost("/api/production/product-ins/C230/audit",
+                json.writeValueAsString(body).replace("\""+bad+"\"",bad),400);
+            var input=receipt(ticket,2);
+            input.put("receivedQty",bad);
+            call(path(ticket)+"/receive",input,400);
+            call(API+"variances/"+UUID.randomUUID()+"/resolve",Map.of("requestId",UUID.randomUUID(),"version",0,"kind","RETURN","qty",bad),400);
+        }
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal")).isEqualTo(2);
+    }
+
+    @Test void fractionalRelayAndInvalidData() throws Exception {
+        var task=task(1);
+        raw.update("UPDATE production_task SET completed_qty=0.5 WHERE id=?",task);
+        var ticket=ship(9);
+        assertThat(board().path("projectedSets").textValue()).isEqualTo("10");
+        call(path(ticket)+"/receive",receipt(ticket,9),200);
+        var result=board();
+        assertThat(result.path("readySets").textValue()).isEqualTo(result.path("targetSets").textValue()).isEqualTo("10");
+        assertThat(result.at("/rows/0/gapQty").isTextual()).isTrue();
+        assertThat(n("SELECT count(*) FROM collab_event WHERE kind='RELAY_READY'")).isOne();
+        raw.update("UPDATE inv_stock_balance SET qty_available='NaN' WHERE warehouse_id=?",target);
+        mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isConflict());
+        raw.update("UPDATE inv_stock_balance SET qty_available=9 WHERE warehouse_id=?",target);
+        raw.update("UPDATE production_task_material_snapshot SET issued_qty=0 WHERE task_id=?",task);
+        mvc.perform(get(BOARD).session(session).header(HEADER,id)).andExpect(status().isConflict());
+    }
+
     @Test void competingReceiptsAndReturn() throws Exception {
         for(boolean cancel:List.of(false,true)) {
             var ticket=ship(20);
@@ -373,7 +441,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(board().at(staged).asInt()).isEqualTo(100);
         var last=ship(100);
         call(path(last)+"/receive",receipt(last,100),200);
-        assertThat(board().at(staged).isNumber()).isTrue();
+        assertThat(board().at(staged).isTextual()).isTrue();
         assertThat(board().at(staged).asInt()).isZero();
     }
 
@@ -424,11 +492,16 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(n("SELECT count(*) FROM collab_event WHERE kind IN ('RELAY_READY','TRANSFER_SHORT')")).isZero();
         leg.put("qty",5);
         var body=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(leg,leg));
+        var incoming=ship(1);
+        var receive=path(incoming)+"/receive";
+        assertThat(race(api+"audit",body,receive,receipt(incoming,1))).containsExactly(200,200);
         call(api+"audit",body,200);
-        call(api+"audit",body,200);
+        assertThat(n("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isZero();
         assertThat(n("SELECT sum(in_transit) FROM inv_transfer_dispatch_line")).isEqualTo(10);
-        assertThat(stock(target)).isZero();
-        assertThat(stock(source)).isEqualTo(600);
+        assertThat(stock(target)).isOne();
+        assertThat(stock(source)).isEqualTo(599);
+        call("/api/document-lifecycle/productIn/actions/batch/reverse",Map.of("reason","纠错",
+            "targets",List.of(Map.of("billNo","C230","expectedVersion",1))),409);
         for(String op:List.of("reverse","red-reverse"))
             call(api+op,Map.of("expectedVersion",1,"reason","纠错","requestId",UUID.randomUUID()),409);
         raw.update("INSERT INTO production_completion(bill_no,task_id,qty,red_source_bill_id) VALUES('RED230',?,-10,?)",task,head);
@@ -439,7 +512,11 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         String api="/api/stock-transfers/";
         var saved=call(api+"draft",Map.of("billDate","2026-12-27","lines",List.of(Map.of("productCode","CP-001",
             "warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7))),201);
-        call(api+saved.get("billNo").asText()+"/audit",Map.of("expectedVersion",0),200);
+        var task=task(0);
+        var threshold=Map.of("taskId",task,"warehouseId",target,"expectedVersion",0,"threshold","1");
+        assertThat(race(api+saved.get("billNo").asText()+"/audit",Map.of("expectedVersion",0),
+            BOARD+"/threshold",threshold)).containsExactly(200,200);
+        assertThat(n("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isZero();
         assertThat(stock(source)).isEqualTo(599);
         assertThat(stock(target)).isOne();
         assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();

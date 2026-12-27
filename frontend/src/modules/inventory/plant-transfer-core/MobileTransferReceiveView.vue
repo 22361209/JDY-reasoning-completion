@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch, type Ref } from "vue";
+import { useTransferDialog, useTransferDirty } from "./useTransfer";
 import { createScanGuard, parseTransferQr, receiptDifference, sameReceiptLine, selectReceipt } from "./plantTransferModel";
 import type { PendingTransfer, Receipt } from "./plantTransferModel";
 
 const props = defineProps<{
   scopeKey: string;
+  flow: {busy:Ref<boolean>;uncertain:Ref<boolean>};
   pending: readonly PendingTransfer[];
   verify: (row: PendingTransfer) => Promise<void>;
   receive: (receipt: Receipt) => Promise<void>;
@@ -12,7 +14,7 @@ const props = defineProps<{
   refresh: () => Promise<void>;
 }>();
 
-defineEmits<{leave:[]}>();
+const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
 const code = ref("");
 const container = ref<HTMLElement>();
 const chosen = ref<PendingTransfer>();
@@ -21,8 +23,25 @@ const switchDialog = ref<HTMLDialogElement>();
 const switchTarget = ref<PendingTransfer>();
 const actual = ref("");
 const message = ref("");
-const busy = ref(false);
-const uncertain = ref(false);
+const {busy,uncertain}=props.flow;
+function closeReturn(){ if(!busy.value) returning.value=false; }
+const returning=useTransferDialog(returnDialog,closeReturn);
+const switching=useTransferDialog(switchDialog,cancelSwitch);
+const edited=computed(()=>!!chosen.value && actual.value!==chosen.value.dispatchQty);
+useTransferDirty(()=>edited.value,emit);
+function leave(){
+  if(!edited.value || window.confirm("实收数量尚未提交，放弃修改并返回？")) emit("leave");
+}
+watch(uncertain,pending=>{
+  if(!pending) message.value="";
+});
+watch(()=>props.pending,rows=>{
+  if(chosen.value && !rows.some(r=>sameReceiptLine(chosen.value,r))) {
+    chosen.value=undefined;
+    returning.value=false;
+    if(!uncertain.value) message.value="";
+  }
+});
 const completed = ref(new Set<string>());
 let acceptScan = createScanGuard();
 let generation = 0;
@@ -35,7 +54,7 @@ watch(() => props.scopeKey, () => {
   generation++;
   acceptScan = createScanGuard();
   completed.value.clear();
-  returnDialog.value?.close();
+  returning.value=false;
   busy.value = uncertain.value = false;
   cancelSwitch();
   chosen.value = undefined;
@@ -48,7 +67,7 @@ function choose(row: PendingTransfer) {
   const selection = selectReceipt(chosen.value, actual.value, row);
   if (selection.confirmTarget) {
     switchTarget.value = selection.confirmTarget;
-    switchDialog.value?.showModal();
+    switching.value=true;
     return;
   }
   chosen.value = selection.row;
@@ -57,7 +76,7 @@ function choose(row: PendingTransfer) {
 }
 
 function cancelSwitch() {
-  switchDialog.value?.close();
+  switching.value=false;
   switchTarget.value = undefined;
 }
 
@@ -121,7 +140,7 @@ async function confirmReceipt() {
     if (current !== generation) return;
     completed.value.add(row.ticket);
     chosen.value = undefined;
-    message.value = row.material + " 已签收 " + qty.receivedQty + row.unit;
+    message.value = "";
   } catch {
     if (current !== generation) return;
     uncertain.value = true;
@@ -133,7 +152,7 @@ async function confirmReceipt() {
 
 async function confirmReturn() {
   const row = selected.value;
-  returnDialog.value?.close();
+  returning.value=false;
   if (!row || !props.cancel || busy.value || uncertain.value) return;
   const current = generation;
   busy.value = true;
@@ -159,8 +178,7 @@ async function reload() {
   try {
     await props.refresh();
     if (current !== generation) return;
-    uncertain.value = false;
-    message.value = "已更新待签收清单";
+    message.value = "";
   } catch {
     if (current === generation) message.value = "刷新失败，请检查网络后重试";
   } finally {
@@ -172,14 +190,14 @@ async function reload() {
 <template>
   <main ref="container" class="receive">
     <header>
-      <button type="button" :disabled="busy || uncertain" @click="$emit('leave')">返回</button>
+      <button type="button" :disabled="busy || uncertain" @click="leave">返回</button>
       <h1>调拨签收</h1>
       <button type="button" :disabled="busy" @click="reload">刷新清单</button>
     </header>
     <form @submit.prevent="scan">
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
-      <button type="submit" :disabled="busy || uncertain || !code.trim()">查找</button>
+      <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
     <p v-if="message" role="status">{{ message }}</p>
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent="cancelSwitch">
@@ -202,15 +220,15 @@ async function reload() {
       <p aria-live="polite" class="warn" v-else-if="result.shortage !== '0'">
         差异 <strong>{{ result.difference }}</strong> {{ selected.unit }}，签收后自动通知发出方核对
       </p>
-      <button type="button" class="confirm" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
+      <button type="button" class="confirm primary-action" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
       </button>
-      <button v-if="cancel" type="button" class="return" :disabled="busy || uncertain" @click="returnDialog?.showModal()">撤销发运</button>
-      <dialog ref="returnDialog" aria-label="核实实物归还">
+      <button v-if="cancel" type="button" class="return" :disabled="busy || uncertain" @click="returning=true">撤销发运</button>
+      <dialog ref="returnDialog" @cancel.prevent="closeReturn" aria-label="核实实物归还">
         <h2>撤销发运前请核实</h2>
         <p>{{ selected.billNo }} · {{ selected.material }} {{ selected.dispatchQty }} {{ selected.unit }} 是否已全部退回 {{ selected.source }}？</p>
-        <button type="button" autofocus @click="returnDialog?.close()">继续核对</button>
-        <button type="button" class="warn" @click="confirmReturn">实物已全部归还，确认撤销</button>
+        <button type="button" autofocus :disabled="busy" @click="closeReturn">继续核对</button>
+        <button type="button" class="warn" :disabled="busy" @click="confirmReturn">实物已全部归还，确认撤销</button>
       </dialog>
     </article>
     <slot />
@@ -252,9 +270,9 @@ label input { margin-top: 4px; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }
 dialog button { width: 100%; margin-top: 8px; }
-.return { width: 100%; margin-top: 8px; color: #174f87; }
+.return, .return:enabled:hover { width: 100%; margin-top: 18px; color: #a22419; border-color: #a22419; }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
-.confirm, form button { background: #0757af; color: white; border-color: #0757af; }
+.confirm, form button, button.primary-action:enabled:hover { background: #0757af; color: white; border-color: #0757af; }
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #bacbd0; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }

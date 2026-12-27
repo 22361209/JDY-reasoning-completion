@@ -356,9 +356,26 @@ public class ProductionController {
         return writes.execute("productIn", null, "SAVE", body, () -> productInAppService.saveDraft(request));
     }
 
+    // Bind legs while the parser still sees the original literal, before conversion to a JSON tree.
+    public static final class CompletionAudit {
+        private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
+        final com.fasterxml.jackson.databind.node.ObjectNode body=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        @com.fasterxml.jackson.annotation.JsonAnySetter
+        public void field(String name,JsonNode value) { body.set(name,value); }
+        @com.fasterxml.jackson.annotation.JsonSetter("directLines")
+        public void direct(TransitService.Leg[] lines) {
+            body.set("directLines",JSON.valueToTree(lines));
+        }
+    }
+
     @PostMapping("/product-ins/{billNo}/audit")
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.AUDIT)
-    public Map<String, Object> auditCompletion(@PathVariable String billNo, @RequestBody JsonNode body) {
+    public Map<String, Object> auditCompletion(@PathVariable String billNo, @RequestBody CompletionAudit input) {
+        return auditCompletion(billNo,input.body);
+    }
+
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.AUDIT)
+    public Map<String,Object> auditCompletion(String billNo,JsonNode body) {
         if (body.has("directLines")) {
             session.prepareTransfer(TransitService.COMPLETE,TransitService.SEND);
             var direct=writes.parse(body.get("directLines"),TransitService.Leg[].class);

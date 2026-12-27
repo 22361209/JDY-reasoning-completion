@@ -183,3 +183,62 @@ test("matrix keeps three independent atomic grants and a read-only relay option"
   assert.deepEqual(selectPermissions(catalog,grants,[],"read"),[grants[2]]);
   for(const code of grants) assert.deepEqual(selectPermissions(catalog,grants,[],"toggle",{code}),[code]);
 });
+
+test("relay quantities and thresholds survive a browser without JSON source metadata",async t=>{
+  const value="9007199254740993";
+  const station={taskId:"t",warehouseId:"w",version:value,threshold:value,board:{readySets:value,targetSets:value,
+    rows:[{requiredQty:value+".1250"}]}};
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    if(init.method==="GET")return Response.json([station]);
+    assert.deepEqual(JSON.parse(init.body),{taskId:"t",warehouseId:"w",expectedVersion:value,threshold:value});
+    return new Response("");
+  });
+  const api=transferApi("a",new AbortController().signal,()=>"a");
+  const [loaded]=await api.stations();
+  assert.equal(loaded.board.readySets,value);
+  assert.equal(loaded.board.rows[0].requiredQty,value+".125");
+  await api.threshold(loaded,loaded.threshold);
+  assert.doesNotMatch(read("RelayDesk.vue"),/Number\(limit/);
+});
+
+test("solid controls retain AA text on hover and the screen heading is legible",()=>{
+  function luminance(hex){
+    const rgb=hex.match(/../g).map(part=>parseInt(part,16)/255)
+      .map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+    return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
+  }
+  for(const file of ["MobileTransferReceiveView","DirectDispatch","TransitDesk","RelayDesk","PlantRelayKanbanView"]){
+    const source=read(file+".vue");
+    const hover=source.match(/:enabled:hover\s*\{\s*background:\s*#([0-9a-f]{6});\s*color:\s*white/);
+    assert.ok(hover,file);
+    assert.ok(1.05/(luminance(hover[1])+0.05)>=4.5,file);
+    if(file!=="PlantRelayKanbanView")assert.match(source,/class="[^"]*primary-action/);
+    if(file.includes("Relay"))assert.match(source,/button\[aria-pressed=true\]:enabled:hover/);
+  }
+  const screen=read("PlantRelayKanbanView.vue");
+  assert.match(screen,/\.screen header span \{ color: #9ec4dc/);
+  assert.match(screen,/\.screen \{[^}]+background: #0c2335/);
+  assert.ok((luminance("9ec4dc")+0.05)/(luminance("0c2335")+0.05)>=4.5);
+});
+
+test("a lost receive response can be checked and retried with the same request",async t=>{
+  const sent=[];
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    if(init.method==="GET"){
+      assert.match(url,/receipts\/original$/);
+      return new Response("",{status:404});
+    }
+    sent.push(init.body);
+    if(sent.length===1)throw new TypeError("offline");
+    return Response.json({receivedQty:"485"});
+  });
+  const api=transferApi("a",new AbortController().signal,()=>"a");
+  const row={lineId:"L",version:"1",ticket:"a".repeat(43),receivedQty:"485"};
+  await assert.rejects(api.receive(row,"original"),TypeError);
+  await assert.rejects(api.receipt("original"),{status:404});
+  assert.equal((await api.receive(row,"original")).receivedQty,"485");
+  assert.equal(sent[0],sent[1]);
+  const desk=read("ReceiveDesk.vue");
+  assert.match(desk,/api.receive\(request.row,request.id\)/);
+  assert.match(desk,/退出待核并返回工作台/);
+});

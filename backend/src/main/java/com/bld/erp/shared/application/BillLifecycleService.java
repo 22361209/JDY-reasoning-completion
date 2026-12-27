@@ -1187,6 +1187,10 @@ public class BillLifecycleService {
             """, id) > 0) {
             impacts.add("已下推");
         }
+        if ("production_completion".equals(target.headerTable())
+                && com.bld.erp.production.application.ProductionLinks.hasDirectDispatch(jdbcTemplate,id)) {
+            impacts.add("已完工直送");
+        }
         if ("production_completion".equals(target.headerTable()) && count("""
             SELECT COUNT(*)
             FROM outsourcing_work_order

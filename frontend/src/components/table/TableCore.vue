@@ -175,6 +175,7 @@ const props = withDefaults(defineProps<{
   tableLabel?: string;
   fillWidth?: boolean;
   fillLast?: boolean;
+  fillColumn?: string;
   showTools?: boolean;
   externalSettings?: () => void;
   settingsId?: string;
@@ -362,7 +363,7 @@ const latestResizeWidth = ref(0);
 
 // Allocate spare space only to the final data column. The gear is outside this viewport.
 const availableWidth = ref(0);
-watch([viewport, () => props.fillLast], ([element, enabled], _, cleanup) => {
+watch([viewport, () => props.fillLast || !!props.fillColumn], ([element, enabled], _, cleanup) => {
   if (!element || !enabled || typeof ResizeObserver === "undefined") return;
   const observer = new ResizeObserver(() => { availableWidth.value = element.clientWidth; });
   observer.observe(element);
@@ -378,6 +379,13 @@ function syncTotals() {
 watch([availableWidth, footer], syncTotals, { flush: "post" });
 
 const stretch = computed(() => {
+  // Named fill columns share the same measurement and widths across header, data and blank rows.
+  if (props.fillColumn) {
+    const columns = rendered.value;
+    const key = columns.find(c => c.key === props.fillColumn)?.key ?? columns.at(-1)?.key;
+    const base = columns.reduce((sum, c) => sum + baseWidth(c), 0);
+    return { key, extra: Math.max(0, availableWidth.value - base) };
+  }
   if (!props.fillLast) return;
   const pinned = rendered.value.filter(column => column.fixed);
   let extra = availableWidth.value - pinned.reduce((sum, column) => sum + baseWidth(column), 0);

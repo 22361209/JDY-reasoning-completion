@@ -7,7 +7,7 @@ export interface Leg { productId:string; sourceId:string; targetId:string; qty:s
 export interface Shipment extends PendingTransfer { dispatchId:string; state:string; name:string; expired:boolean; receivedQty:string }
 export interface Variance extends Shipment { id:string; shortage:string; variancePending:string; lost:string }
 export interface Station {
-  taskId:string; taskNo:string; warehouseId:string; warehouse:string; operation:string; version:number; threshold:number;
+  taskId:string; taskNo:string; warehouseId:string; warehouse:string; operation:string; version:string; threshold:string;
   board:{parentCode:string; targetSets:string; readySets:string; projectedSets:string; bottlenecks:string[];
     rows:{component:{productId:string; sourceWarehouseQty:string|null; inTransitQty:string; targetWarehouseQty:string};
       requiredQty:string; gapQty:string; projectedGapQty:string; light:Light}[]}
@@ -43,7 +43,7 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
     const text=await response.text();
     check();
     return text ? JSON.parse(text,(key:string,val:unknown,ctx?:{source?:string})=>
-      typeof val==="number" && /(?:Qty|Sets)$/.test(key)?quantity(ctx?.source??String(val)):val) : undefined as T;
+      /(?:Qty|Sets)$/.test(key) && (typeof val==="number" || typeof val==="string")?quantity(ctx?.source && typeof val==="number"?ctx.source:String(val)):val) : undefined as T;
   }
   return {
     pending:()=>request<Shipment[]>("/api/inventory/in-transit/pending"),
@@ -63,8 +63,8 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
     resolve:(row:Variance,kind:string,qty:string,reason:string)=>request<{closed:boolean}>(`/api/inventory/in-transit/variances/${row.id}/resolve`,
       {requestId:clientUuid(),version:row.version,kind,qty,reason}),
     stations:()=>request<Station[]>("/api/production/relay-kanban"),
-    threshold:(station:Station,threshold:number|null)=>request("/api/production/relay-kanban/threshold",
+    threshold:(station:Station,threshold:string|null)=>request("/api/production/relay-kanban/threshold",
       {taskId:station.taskId,warehouseId:station.warehouseId,expectedVersion:station.version,threshold}),
-    direct:(bill:string,body:object)=>request(`/api/production/product-ins/${encodeURIComponent(bill)}/audit`,body)
+    direct:(bill:string,body:object)=>request<{status:"AUDITED";version:string|number;billNo:string}>(`/api/production/product-ins/${encodeURIComponent(bill)}/audit`,body)
   };
 }

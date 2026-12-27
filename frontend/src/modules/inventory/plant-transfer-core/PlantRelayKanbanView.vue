@@ -82,7 +82,8 @@ button {
   color: inherit; font: inherit; background: white; border: 1px solid #92aab6;
   border-radius: .5em; padding: .55em .9em; cursor: pointer;
 }
-button[aria-pressed=true] { background: #20435d; color: white; }
+.screen header span { color: #9ec4dc; }
+button[aria-pressed=true], button[aria-pressed=true]:enabled:hover { background: #20435d; color: white; }
 .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); gap: 1em; }
 article { padding: 1em; border-radius: .65em; background: white; color: #182e40; border-top: .3em solid var(--lamp); }
 .SHORT { --lamp: #cf3526; --ink: #a12317; }

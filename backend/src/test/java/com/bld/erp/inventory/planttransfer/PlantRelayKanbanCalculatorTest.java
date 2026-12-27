@@ -63,6 +63,9 @@ class PlantRelayKanbanCalculatorTest {
     }
 
     @Test void fractionalUsageFloorsEachStageAndFindsTiesWithoutCountingSource() {
+        var processed = new BigDecimal("0.5");
+        assertEquals(TEN, supportedSets(TEN, BigDecimal.TEN, processed, true));
+        assertEquals(valueOf(9), supportedSets(TEN, new BigDecimal("9.9999"), processed, false));
         var board = calculate("T", "P", TEN, List.of(
                 part("甲", "0.25", "80", "0.5", "0.7499"),
                 part("乙", "0.1", "50", "0.1", "0.20")));

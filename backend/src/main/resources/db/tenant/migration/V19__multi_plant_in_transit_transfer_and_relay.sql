@@ -25,7 +25,8 @@ CREATE INDEX transfer_sources ON inv_transfer_dispatch_line(target_id,product_id
 
 CREATE TABLE inv_transfer_scan_ticket (
  line_id uuid PRIMARY KEY REFERENCES inv_transfer_dispatch_line, account_id uuid NOT NULL, target_id uuid NOT NULL,
- version bigint NOT NULL, ticket_token text NOT NULL UNIQUE CHECK(ticket_token ~ '^BLD-PT:1:[A-Za-z0-9_-]{43}$'),
+ version bigint NOT NULL, ticket_token text NOT NULL CHECK(ticket_token ~ '^BLD-PT:1:[A-Za-z0-9_-]{43}$'),
+ ticket_hash text NOT NULL UNIQUE CHECK(ticket_hash=encode(sha256(convert_to(ticket_token,'UTF8')),'hex')),
  expires_at timestamptz NOT NULL, consumed_at timestamptz
 );
 CREATE TABLE inv_transfer_variance_case (

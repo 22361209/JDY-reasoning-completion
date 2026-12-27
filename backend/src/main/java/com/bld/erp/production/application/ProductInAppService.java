@@ -478,10 +478,7 @@ public class ProductInAppService {
     }
 
     private void guardDirect(Object id) {
-        if(!jdbcTemplate.queryForList("""
-            SELECT 1 FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON l.dispatch_id=h.id
-            WHERE h.completion_id=?::uuid AND l.state<>'CANCELLED' LIMIT 1
-            """,id).isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"存在完工直送下游，不允许反审或红冲");
+        if(ProductionLinks.hasDirectDispatch(jdbcTemplate,id)) throw new ResponseStatusException(HttpStatus.CONFLICT,"存在完工直送下游，不允许反审或红冲");
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {

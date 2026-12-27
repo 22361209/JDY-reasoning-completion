@@ -4,7 +4,7 @@ import TableCore from "../../../components/table/TableCore.vue";
 import { clientUuid } from "../../../services/clientUuid";
 import { qrMatrix } from "../../print/printQr";
 import { receiptDifference } from "./plantTransferModel";
-import { useTransfer } from "./useTransfer";
+import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer";
 import { quantity, type Options, type Shipment, type Variance, type Leg } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
@@ -17,12 +17,17 @@ const action=ref(""), selected=ref<Shipment>(), resolution=ref<Variance>();
 const kind=ref("RETURN"),amount=ref(""),reason=ref(""),returned=ref(false);
 const blank=():Leg=>({productId:"",sourceId:"",targetId:"",qty:""});
 const legs=ref<Leg[]>([blank()]);
+const emit=defineEmits<{dirty:[value:boolean]}>();
+const visible=useTransferDialog(dialog,()=>{if(!busy.value) close();});
+useTransferDirty(()=>!blocked.value && (legs.value.some(line=>Object.values(line).some(Boolean)) ||
+  (visible.value && action.value==="差异核销" && (kind.value!=="RETURN" || !!reason.value ||
+    amount.value!==quantity(resolution.value?.variancePending??"")))),emit);
 let draftKey="", draftId="";
 const labels:Record<string,string>={DRAFT:"草稿",DISPATCHED_IN_TRANSIT:"在途",CANCELLED:"已撤销",RECEIVED:"已签收",RECEIVED_WITH_VARIANCE:"差异签收"};
-const columns=(extra:Record<string,string>)=>Object.entries({billNo:"发运单号",material:"物料编码",source:"源仓",destination:"目标仓",dispatchQty:"实发",receivedQty:"实收",...extra,tools:"操作"})
-  .map(([key,title])=>({key,title,width:key==="tools"?290:key.endsWith("Qty")?115:155,visible:true,filterable:key!=="tools"}));
-const shipmentCols=columns({name:"物料名称",stage:"流转状态"});
-const caseCols=columns({shortage:"短少",variancePending:"待核数量",lost:"已核损"});
+const columns=(extra:Record<string,string>,toolsWidth:number)=>Object.entries({billNo:"发运单号",material:"物料编码",source:"源仓",destination:"目标仓",dispatchQty:"实发",receivedQty:"实收",...extra,tools:"操作"})
+  .map(([key,title])=>({key,title,width:key==="tools"?toolsWidth:key.endsWith("Qty")?115:155,visible:true,filterable:key!=="tools"}));
+const shipmentCols=columns({name:"物料名称",stage:"流转状态"},290);
+const caseCols=columns({shortage:"短少",variancePending:"待核数量",lost:"已核损"},155);
 const shipments=computed(()=>records.value.map(r=>({...r,stage:r.expired?"票据过期":labels[r.state]})));
 const actions=["审核发运","作废草稿","撤销发运","换发跟车票"];
 const inFlight="DISPATCHED_IN_TRANSIT";
@@ -52,10 +57,10 @@ function open(title:string,row?:Shipment) {
       resolution.value=row as Variance; amount.value=quantity(resolution.value.variancePending);
       reason.value=""; kind.value="RETURN";
     }
-    if(current()) dialog.value?.showModal();
+    if(current()) visible.value=true;
   });
 }
-function close() {dialog.value?.close();action.value="";manifest.value=[];}
+function close() {visible.value=false;action.value="";manifest.value=[];}
 function submit() {
   void run(async()=>{
     const r=selected.value;
@@ -94,7 +99,7 @@ function display(row:Record<string,string>,key:string) {
   <section class="transit" aria-label="跨厂在途调拨与差异">
     <header><h1>跨厂在途调拨与差异</h1>
       <button @click="run(load)" :disabled="busy||blocked">刷新</button>
-      <button v-if="send" class="blue" :disabled="busy||blocked" @click="open('新建发运草稿')">新建发运草稿</button>
+      <button v-if="send" class="blue primary-action" :disabled="busy||blocked" @click="open('新建发运草稿')">新建发运草稿</button>
     </header>
     <p v-if="error || message" role="status" :class="{warn:error}">{{error || message}}</p>
     <template v-if="!blocked">
@@ -102,23 +107,23 @@ function display(row:Record<string,string>,key:string) {
         <form @submit.prevent="run(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
           <input v-model.trim="bill" placeholder="完整发运单号" aria-label="发运单号" /><button :disabled="busy">查询</button>
         </form>
-        <TableCore test-id="transfer-lines" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
+        <TableCore test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
           <template #cell="{row,column}">
             <span v-if="column.key==='tools'" class="links">
               <button @click="open('跟车小票',row)" :disabled="busy">跟车小票</button>
               <template v-for="(name,i) in actions" :key="name">
-                <button v-if="i<2?row.state==='DRAFT':row.state===inFlight && (i===2||row.expired)" :disabled="busy" @click="open(name,row)">{{name}}</button>
+                <button v-if="i<2?row.state==='DRAFT':row.state===inFlight && (i===2||row.expired)" :class="{destructive:i===1||i===2}" :disabled="busy" @click="open(name,row)">{{name}}</button>
               </template>
             </span>
-            <strong v-else-if="column.key==='stage'" :class="{warn:row.expired||row.state==='RECEIVED_WITH_VARIANCE'}">{{row.stage}}</strong>
+            <strong v-else-if="column.key==='stage'" :class="[row.state,{warn:row.expired}]">{{row.stage}}</strong>
             <template v-else>{{display(row,column.key)}}</template>
           </template>
         </TableCore>
         <p v-if="!records.length">暂无发运记录</p>
       </section>
-      <section v-if="manage" class="panel">
+      <section v-if="manage" class="panel variance">
         <h2>差异核销台 <small>待处理 {{cases.length}} 笔</small></h2>
-        <TableCore test-id="transfer-cases" :columns="caseCols" :rows="cases" :row-key="r=>r.id">
+        <TableCore test-id="transfer-cases" fill-column="tools" :columns="caseCols" :rows="cases" :row-key="r=>r.id">
           <template #cell="{row,column}">
             <span v-if="column.key==='tools'" class="links"><button :disabled="busy" @click="open('差异核销',row)">处理差异</button></span>
             <strong v-else-if="column.key==='variancePending'" class="warn">{{quantity(row.variancePending)}}</strong>
@@ -172,7 +177,7 @@ function display(row:Record<string,string>,key:string) {
       </fieldset>
       <footer><button :disabled="busy" @click="close">关闭</button>
         <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked" @click="printTickets">打印小票</button>
-        <button v-else class="blue" :disabled="busy||blocked||(action===actions[2]&&!returned)" @click="submit">{{selected?"确认"+action:"保存草稿"}}</button>
+        <button v-else class="blue primary-action" :disabled="busy||blocked||(action===actions[2]&&!returned)" @click="submit">{{selected?"确认"+action:"保存草稿"}}</button>
       </footer>
     </dialog>
   </section>
@@ -186,14 +191,19 @@ small{margin-left:14px;font-weight:400;color:#435b77;font-size:14px}
 button,input,select{font:inherit;background:white;color:#144b86;border:1px solid #9eb7d5;border-radius:5px;padding:6px 12px;max-width:100%}
 button{cursor:pointer;font-weight:600}
 button:hover{background:#e7f2ff}
-button.blue{background:#0855ae;color:white;border-color:#0855ae}
+button.blue,button.blue:enabled:hover{background:#0855ae;color:white;border-color:#0855ae}
 button:disabled{background:#e7edf4;color:#44546a;cursor:default}
 .panel{margin:16px 0;background:white;border:1px solid #d7e2ef;border-radius:8px;padding:0 18px 18px;min-width:0}
 .panel :deep(.table-core-frame){height:clamp(155px,30vh,430px)}
 .panel :deep(td){padding:5px 10px;color:#193452;font-size:14px}
 .links button{border:0;padding:3px 8px;color:#0756ab;font-size:14px}
-strong{color:#0756ab}
-.warn{color:#a12412}
+.variance :deep(.table-core-frame){height:191px}
+.panel :deep(.canvas-rows td){padding:0}
+.links button.destructive,.links button.destructive:enabled:hover,strong.RECEIVED_WITH_VARIANCE{color:#a12412}
+strong{color:#475569}
+strong.DISPATCHED_IN_TRANSIT{color:#0756ab}
+strong.RECEIVED{color:#11603b}
+strong.warn,.warn{color:#a12412}
 dialog{border:none;color:inherit;border-radius:10px;padding:16px 24px;max-width:94vw;max-height:85vh}
 dialog::backdrop{background:#112c4859}
 fieldset{border:0;padding:0;margin:0;min-width:0}

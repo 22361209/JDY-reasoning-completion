@@ -9,6 +9,12 @@ import com.bld.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.*;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+import com.bld.erp.masterdata.application.FitmentWriteLock;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.*;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
@@ -22,13 +28,13 @@ import static org.springframework.http.HttpStatus.*;
 public class TransitService {
     public static final String SEND="inventory.stock_transfer.audit", RECEIVE="inventory.transfer.receive",
         MANAGE="inventory.transfer.variance.manage", COMPLETE="production.document.audit";
-    public record Leg(UUID productId,UUID sourceId,UUID targetId,BigDecimal qty,UUID completionLineId) {}
+    public record Leg(UUID productId,UUID sourceId,UUID targetId,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,UUID completionLineId) {}
     public record Draft(UUID requestId,List<Leg> lines) {}
     public record Send(UUID requestId,Long expectedVersion) {}
-    public record Receipt(UUID requestId,Long version,String ticket,BigDecimal receivedQty) {}
+    public record Receipt(UUID requestId,Long version,String ticket,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal receivedQty) {}
     public record Cancel(UUID requestId,Long version,boolean returned) {}
     public enum Kind { RETURN,SUPPLEMENT,LOSS }
-    public record Resolution(UUID requestId,Long version,Kind kind,BigDecimal qty,String reason) {}
+    public record Resolution(UUID requestId,Long version,Kind kind,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,String reason) {}
     private final TenantJdbc db;
     private final PostingPipeline pipeline;
     private final ObjectMapper json;
@@ -51,13 +57,38 @@ public class TransitService {
     }
     private static UUID account() { return UUID.fromString(TenantContext.requireTenant().accountSetId()); }
 
+    private static String digest(String token) {
+        if(token==null) return null;
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+        } catch(java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+
+    // Only the current ticket table can supply a printable token. Never substitute a replacement on replay.
+    private JsonNode journalTickets(JsonNode node,boolean restore) {
+        if(node instanceof ObjectNode row && row.hasNonNull("ticket")) {
+            String value=row.path("ticket").asText();
+            if(restore) {
+                var tokens=db.queryForList("""
+                    SELECT ticket_token FROM inv_transfer_scan_ticket
+                    WHERE line_id=?::uuid AND account_id=? AND ticket_hash=? AND version=?
+                    """,String.class,row.path("lineId").asText(),account(),value,row.path("version").asLong());
+                current(tokens.size()==1);
+                row.put("ticket",tokens.getFirst());
+            } else row.put("ticket",digest(value));
+        }
+        node.path("lines").forEach(line->journalTickets(line,restore));
+        return node;
+    }
+
     private JsonNode execute(UUID request,String permission,String action,UUID subject,Object body,Supplier<Object> change) {
+        FitmentWriteLock.acquire(db);
         UUID actor=transferActor(permission);
         valid(request!=null);
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,230))",request.toString());
         // Production and opening/reset also acquire the account fence before document and stock locks.
         db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
-        var payload=json.valueToTree(body).toString();
+        var payload=journalTickets(json.valueToTree(body),false).toString();
         var prior=db.queryForList("""
             SELECT actor=? AND action=? AND subject=? AND payload=?::jsonb matches,result::text receipt
             FROM inv_transfer_journal WHERE request_id=?
@@ -69,7 +100,7 @@ public class TransitService {
                 transferActor(RECEIVE);
                 requireKeeper(load(db.queryForObject("SELECT line_id FROM inv_transfer_variance_case WHERE id=?",UUID.class,subject),false).target);
             }
-            try { return json.readTree((String)prior.getFirst().get("receipt")); }
+            try { return journalTickets(json.readTree((String)prior.getFirst().get("receipt")),true); }
             catch(java.io.IOException e) { throw new IllegalStateException(e); }
         }
         JsonNode result;
@@ -78,7 +109,7 @@ public class TransitService {
         db.update("""
             INSERT INTO inv_transfer_journal(request_id,actor,action,subject,payload,result)
             VALUES(?,?,?,?,?::jsonb,?::jsonb)
-            """,request,actor,action,subject,payload,result.toString());
+            """,request,actor,action,subject,payload,journalTickets(result.deepCopy(),false).toString());
         return result;
     }
 
@@ -227,9 +258,9 @@ public class TransitService {
             post(f,false,f.qty.negate(),"TRANSFER_DISPATCH",f.id);
             String token=newToken();
             db.update("""
-                INSERT INTO inv_transfer_scan_ticket(line_id,account_id,target_id,version,ticket_token,expires_at)
-                VALUES(?,?,?,1,?,clock_timestamp()+interval '7 days')
-                """,f.id,account(),f.target,token);
+                INSERT INTO inv_transfer_scan_ticket(line_id,account_id,target_id,version,ticket_token,ticket_hash,expires_at)
+                VALUES(?,?,?,1,?,?,clock_timestamp()+interval '7 days')
+                """,f.id,account(),f.target,token,digest(token));
             tickets.add(Map.of("lineId",f.id,"ticket",token,"version",1,"dispatchQty",f.qty.toPlainString()));
         }
         return Map.of("dispatchId",header,"billNo",lines.getFirst().number,"lines",tickets);
@@ -248,11 +279,11 @@ public class TransitService {
             f.flying(input.expectedVersion);
             var token=newToken();
             current(db.update("""
-                UPDATE inv_transfer_scan_ticket SET ticket_token=?,version=version+1,
+                UPDATE inv_transfer_scan_ticket SET ticket_token=?,ticket_hash=?,version=version+1,
                   expires_at=clock_timestamp()+interval '7 days'
                 WHERE line_id=? AND account_id=? AND target_id=? AND version=?
                   AND consumed_at IS NULL AND expires_at<=clock_timestamp()
-                """,token,id,account(),f.target,f.version)==1);
+                """,token,digest(token),id,account(),f.target,f.version)==1);
             current(db.update("""
                 UPDATE inv_transfer_dispatch_line SET version=version+1
                 WHERE id=? AND version=? AND state='DISPATCHED_IN_TRANSIT'
@@ -293,9 +324,9 @@ public class TransitService {
             JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.target_id=l.target_id AND k.version=l.version
             WHERE l.state='DISPATCHED_IN_TRANSIT' AND k.account_id=? AND k.consumed_at IS NULL
               AND (?::text IS NULL OR k.expires_at>statement_timestamp())
-              AND k.ticket_token=coalesce(?,k.ticket_token) AND p.enabled AND p.audit_status='AUDITED'
+              AND k.ticket_hash=coalesce(?,k.ticket_hash) AND p.enabled AND p.audit_status='AUDITED'
               AND s.enabled AND s.audit_status='AUDITED' AND ?=(%s) ORDER BY h.created_at,l.id
-            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),token,token,transferEmployee());
+            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),digest(token),digest(token),transferEmployee());
     }
 
     @TenantTransactional(readOnly=true)
@@ -321,8 +352,8 @@ public class TransitService {
             var result=f.flying(input.version).receive(input.receivedQty);
             current(db.update("""
                 UPDATE inv_transfer_scan_ticket SET consumed_at=clock_timestamp() WHERE line_id=? AND account_id=?
-                AND target_id=? AND version=? AND ticket_token=? AND expires_at>clock_timestamp() AND consumed_at IS NULL
-                """,id,account(),f.target,f.version,input.ticket)==1);
+                AND target_id=? AND version=? AND ticket_hash=? AND expires_at>clock_timestamp() AND consumed_at IS NULL
+                """,id,account(),f.target,f.version,digest(input.ticket))==1);
             var before=prepareArrival(f,tasks);
             post(f,true,input.receivedQty,"TRANSFER_RECEIVE",id);
             transition(f,result);

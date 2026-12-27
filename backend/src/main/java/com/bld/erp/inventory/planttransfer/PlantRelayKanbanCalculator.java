@@ -59,6 +59,11 @@ public final class PlantRelayKanbanCalculator {
         }
     }
 
+    /** Count only whole sets until the full demand, including its final fraction, is covered. */
+    public static BigInteger supportedSets(BigInteger target,BigDecimal supported,BigDecimal processed,boolean full) {
+        return full ? target : supported.subtract(processed).max(ZERO).toBigInteger().min(target);
+    }
+
     public static Board calculate(String taskId, String parentCode, BigInteger targetSets, List<Component> components) {
         if (taskId == null || taskId.isBlank() || parentCode == null || parentCode.isBlank()
                 || targetSets == null || targetSets.signum() <= 0 || components == null || components.isEmpty()) {
@@ -81,8 +86,8 @@ public final class PlantRelayKanbanCalculator {
             var light = gap.signum() == 0 ? Light.READY : projectedGap.signum() == 0 ? Light.IN_TRANSIT : Light.SHORT;
             rows.add(new Row(part, required, gap, projectedGap, light));
 
-            var now = arrived.divideToIntegralValue(part.bomUsage()).toBigIntegerExact();
-            var soon = expected.divideToIntegralValue(part.bomUsage()).toBigIntegerExact();
+            var now = supportedSets(targetSets,arrived.divideToIntegralValue(part.bomUsage()),ZERO,gap.signum()==0);
+            var soon = supportedSets(targetSets,expected.divideToIntegralValue(part.bomUsage()),ZERO,projectedGap.signum()==0);
             if (ready == null || now.compareTo(ready) < 0) {
                 ready = now;
                 bottlenecks.clear();

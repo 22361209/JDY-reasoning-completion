@@ -152,10 +152,16 @@ public final class ProductionKitQuery {
 
     /** Call inside the same read-only repeatable-read transaction as taskSql. */
     public static void validateTaskData(TenantJdbc jdbc, String taskNo) {
+        validateTaskData(jdbc,taskNo,null);
+    }
+
+    static void validateTaskData(TenantJdbc jdbc,String taskNo,List<java.util.UUID> tasks) {
+        var ids=tasks==null?null:tasks.toArray(java.util.UUID[]::new);
         var invalid = jdbc.queryForList("""
             WITH executable AS (
                 SELECT t.* FROM production_task t
                 WHERE t.bill_no=coalesce(nullif(?::text,''),t.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                  AND (?::uuid[] IS NULL OR t.id=ANY(?::uuid[]))
             )
             SELECT t.bill_no AS "taskNo",
                    CASE WHEN NOT EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id = t.id AND s.issue_strategy='ISSUE')
@@ -184,7 +190,7 @@ public final class ProductionKitQuery {
             ORDER BY t.bill_no LIMIT 1
             """.formatted(ProductionMaterialQuantityService.scrapSql("t"),ProductionMaterialQuantityService.SUPPLEMENT_CAP,
                 ProductionMaterialQuantityService.lossSql("s"),ProductionMaterialQuantityService.scrapSql("t"),
-                ProductionMaterialQuantityService.lossSql("s")),taskNo);
+                ProductionMaterialQuantityService.lossSql("s")),taskNo,ids,ids);
         if (!invalid.isEmpty()) {
             var row = invalid.getFirst();
             var message = "MISSING".equals(row.get("reason"))
@@ -199,10 +205,11 @@ public final class ProductionKitQuery {
                 AND balance.warehouse_id = source.warehouse_id
             JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
                 AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-            WHERE balance.qty_available IS NULL OR balance.qty_available < 0
-                OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity')
+            WHERE (?::uuid[] IS NULL OR source.task_id=ANY(?::uuid[]))
+              AND (balance.qty_available IS NULL OR balance.qty_available < 0
+                OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity'))
             HAVING COUNT(*) > 0
-            """,taskNo);
+            """,taskNo,ids,ids);
         if (!invalidStock.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "生产任务对应仓库的可用库存异常，请先检查库存数据");

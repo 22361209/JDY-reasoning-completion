@@ -8,7 +8,17 @@ import org.springframework.web.server.ResponseStatusException;
 public final class ProductionLinks {
     private ProductionLinks() {}
 
+    public static boolean hasDirectDispatch(TenantJdbc db,Object completion) {
+        return db.queryForObject("""
+            SELECT EXISTS(SELECT FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON l.dispatch_id=h.id
+                WHERE h.completion_id=?::uuid AND l.state<>'CANCELLED')
+            """,Boolean.class,completion);
+    }
+
     public static void check(TenantJdbc db, String table, String number) {
+        if ("production_completion".equals(table) && hasDirectDispatch(db,db.queryForObject(
+                "SELECT id FROM production_completion WHERE bill_no=?",java.util.UUID.class,number)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"存在完工直送下游，不允许反审或红冲");
         String references = switch (table) {
             case "sales_order" -> """
                 SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id

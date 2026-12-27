@@ -648,6 +648,34 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     receipt.needsDetail.value = false;
   }
 
+  async function acceptDirectDispatch(billNo:string, version:string, status:"AUDITED") {
+    if (config.saveType !== "productIn" || form.billNo !== billNo || receipt.blocked) return;
+    invalidateStockCountContext();
+    invalidateLineTargets();
+    form.status = status;
+    form.version = version;
+    receipt.needsDetail.value = true;
+    const success = "审核成功，已发运至在途";
+    message.value = success;
+    const current = captureStockCountRequest("read", false);
+    await receipt.runLifecycle(async () => {
+      await receipt.refresh(billNo, current, () => JSON.stringify(form), async () => {
+        try {
+          const result = await fetchDocumentDetail(config.documentType, billNo);
+          const head = result.data?.document;
+          const incoming = normalizeDocumentVersion(head?.version);
+          if (!incoming || BigInt(incoming) < BigInt(version) || head?.status !== status || !result.data?.lines.length)
+            return {ok:false, message:"详情不完整或版本已变化。"};
+          return result;
+        } catch { return {ok:false, message:"网络异常。"}; }
+      }, detail => {
+        fillFromDetail(detail);
+        clearDocumentDirty();
+        receipt.needsDetail.value = false;
+      }, success, success + "，请重试加载详情。");
+    });
+  }
+
   async function loadByBillNo(billNo: string, loadedMessage = "") {
     clearConflict();
     if (!canRead.value) {
@@ -2200,6 +2228,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     writing: receipt.writing,
     runLifecycle: receipt.runLifecycle,
     invalidateDocumentRequest: () => { clearConflict(); invalidateStockCountContext(); },
+    acceptDirectDispatch,
     loadByBillNo,
     refreshStock,
     applyDetail,

@@ -257,7 +257,8 @@
         <template v-for="entry in plantEntries" :key="entry.id">
           <component v-if="partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
             :is="plantPages.get(entry.id)" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
-            :active="activeEntryId === entry.id" @leave="tabs.closeNow(entry.id)" />
+            :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
+            @leave="tabs.closeNow(entry.id)" />
         </template>
         <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"

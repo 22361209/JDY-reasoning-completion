@@ -2,6 +2,7 @@ package com.bld.erp.outsourcing.application;
 
 import java.math.BigDecimal;
 import com.bld.erp.production.application.BomIntegrity;
+import com.bld.erp.masterdata.application.FitmentWriteLock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -291,6 +292,7 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String, Object> auditIssue(String billNo, Long version) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, true);
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_ISSUE");
@@ -326,6 +328,7 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String, Object> reverseIssue(String billNo, Long version) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, false);
         var source = single("""
@@ -543,24 +546,28 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String, Object> auditReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         return auditReceiptAdjustment("return", billNo, expectedVersion);
     }
 
     @TenantTransactional
     public Map<String, Object> auditScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         return auditReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 
     @TenantTransactional
     public Map<String, Object> reverseReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         return reverseReceiptAdjustment("return", billNo, expectedVersion);
     }
 
     @TenantTransactional
     public Map<String, Object> reverseScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
         return reverseReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 

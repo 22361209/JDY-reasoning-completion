@@ -5,6 +5,9 @@ import com.bld.erp.inventory.planttransfer.PlantRelayKanbanCalculator;
 import com.bld.erp.inventory.planttransfer.PlantRelayKanbanCalculator.*;
 import com.bld.erp.system.tenant.*;
 import java.math.*;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.bld.erp.masterdata.application.FitmentWriteLock;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,18 +20,29 @@ public class RelayKanban {
     private final TransferEvents events;
     public RelayKanban(TenantJdbc db,TransferEvents events) { this.db=db; this.events=events; }
 
-    public record FrozenPart(String productId,BigDecimal usageNumerator,BigDecimal usageDenominator,
-                             BigDecimal sourceWarehouseQty,BigDecimal inTransitQty,BigDecimal targetWarehouseQty) {}
-    public record FrozenRow(FrozenPart component,BigDecimal requiredQty,BigDecimal gapQty,BigDecimal projectedGapQty,Light light) {}
-    public record FrozenBoard(String taskId,String parentCode,BigInteger targetSets,BigInteger readySets,
-                              BigInteger projectedSets,List<FrozenRow> rows,List<String> bottlenecks) {
+    public record FrozenPart(String productId,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal usageNumerator,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal usageDenominator,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal sourceWarehouseQty,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal inTransitQty,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal targetWarehouseQty) {}
+    public record FrozenRow(FrozenPart component,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal requiredQty,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal gapQty,
+            @JsonSerialize(using=ToStringSerializer.class) BigDecimal projectedGapQty,Light light) {}
+    public record FrozenBoard(String taskId,String parentCode,
+            @JsonSerialize(using=ToStringSerializer.class) BigInteger targetSets,
+            @JsonSerialize(using=ToStringSerializer.class) BigInteger readySets,
+            @JsonSerialize(using=ToStringSerializer.class) BigInteger projectedSets,List<FrozenRow> rows,List<String> bottlenecks) {
         Optional<ReadyNotice> afterReceipt(BigInteger previous,BigInteger threshold) {
             return new Board(taskId,parentCode,targetSets,readySets,projectedSets,List.of(),bottlenecks)
                 .afterReceipt(previous,threshold);
         }
     }
     public record Station(UUID taskId,String taskNo,String operation,UUID warehouseId,String warehouse,
-                          long revision,long version,BigInteger threshold,FrozenBoard board) {}
+            @JsonSerialize(using=ToStringSerializer.class) long revision,
+            @JsonSerialize(using=ToStringSerializer.class) long version,
+            @JsonSerialize(using=ToStringSerializer.class) BigInteger threshold,FrozenBoard board) {}
     private record Key(UUID task,String operation,UUID warehouse,long revision,long version,Long threshold) {}
 
     // Lock every executable task using this material here, before locking the dispatch or balances.
@@ -41,8 +55,10 @@ public class RelayKanban {
             """,UUID.class,product,warehouse);
     }
 
+    @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Station> stations(String taskNo,List<UUID> tasks,UUID warehouse) {
         if(tasks!=null && tasks.isEmpty()) return List.of();
+        ProductionKitQuery.validateTaskData(db,taskNo,tasks);
         var rows=db.queryForList(ProductionKitQuery.taskSourcesSql()+"""
             , stock AS (%s), arrivals AS (
                 SELECT product_id,target_id,sum(in_transit) qty FROM inv_transfer_dispatch_line
@@ -50,17 +66,19 @@ public class RelayKanban {
             )
             SELECT s.*,coalesce(t.department_code,'') operation,t.version,coalesce(c.version,0) station_version,c.threshold,
                 greatest(net_issued_qty-loss,0) effective_issued,coalesce(b.available_qty,0) available,
-                coalesce(a.qty,0) travelling,src.qty staged
+                coalesce(a.qty,0) travelling,src.qty staged,src.invalid invalid_source
             FROM task_sources s JOIN production_task t ON t.id=s.task_id
             LEFT JOIN production_relay_station c ON c.task_id=t.id AND c.warehouse_id=s.warehouse_id
             LEFT JOIN stock b ON b.product_id=s.material_id AND b.warehouse_id=s.warehouse_id
             LEFT JOIN arrivals a ON a.product_id=s.material_id AND a.target_id=s.warehouse_id
             LEFT JOIN LATERAL (
                 -- A known route without a balance has zero stock. No route has unknown stock.
-                SELECT sum(coalesce(v.available_qty,0)) qty
+                SELECT sum(coalesce(v.available_qty,0)) qty,
+                    bool_or(raw.qty_available<0 OR raw.qty_available::text IN ('NaN','Infinity','-Infinity')) invalid
                 FROM (SELECT DISTINCT source_id FROM inv_transfer_dispatch_line d
                       WHERE d.target_id=s.warehouse_id AND d.product_id=s.material_id AND d.state<>'CANCELLED') routes
                 LEFT JOIN stock v ON v.product_id=s.material_id AND v.warehouse_id=routes.source_id
+                LEFT JOIN inv_stock_balance raw ON raw.product_id=s.material_id AND raw.warehouse_id=routes.source_id
             ) src ON true
             WHERE s.warehouse_id IS NOT NULL AND (?::uuid IS NULL OR s.warehouse_id=?)
               AND (?::uuid[] IS NULL OR s.task_id=ANY(?::uuid[]))
@@ -69,6 +87,13 @@ public class RelayKanban {
             tasks==null?null:tasks.toArray(UUID[]::new),tasks==null?null:tasks.toArray(UUID[]::new));
         var groups=new LinkedHashMap<Key,Map<UUID,List<Map<String,Object>>>>();
         for(var r:rows) {
+            if(Boolean.TRUE.equals(r.get("invalid_source"))) throw new ResponseStatusException(CONFLICT,"来源仓可用库存异常");
+            for(String column:List.of("available","travelling","staged","processed","loss","effective_issued")) {
+                var value=r.get(column);
+                if(value==null && column.equals("staged")) continue;
+                if(!(value instanceof BigDecimal decimal) || decimal.signum()<0)
+                    throw new ResponseStatusException(CONFLICT,"任务或调拨库存数量异常");
+            }
             var key=new Key((UUID)r.get("task_id"),(String)r.get("operation"),(UUID)r.get("warehouse_id"),
                 (Long)r.get("version"),(Long)r.get("station_version"),(Long)r.get("threshold"));
             groups.computeIfAbsent(key,k->new LinkedHashMap<>())
@@ -96,8 +121,11 @@ public class RelayKanban {
                 var available=(BigDecimal)r.get("available");
                 var transit=(BigDecimal)r.get("travelling");
                 // Reuse the exact frozen-line simulation. Never round a recurring usage ratio into a new BOM.
-                var now=ProductionMaterialQuantityService.supportedByStock(task,demand,available).subtract(processed).max(ZERO).toBigInteger();
-                var soon=ProductionMaterialQuantityService.supportedByStock(task,demand,available.add(transit)).subtract(processed).max(ZERO).toBigInteger();
+                var now=PlantRelayKanbanCalculator.supportedSets(target,
+                    ProductionMaterialQuantityService.supportedByStock(task,demand,available),processed,available.compareTo(required)>=0);
+                var expected=available.add(transit);
+                var soon=PlantRelayKanbanCalculator.supportedSets(target,
+                    ProductionMaterialQuantityService.supportedByStock(task,demand,expected),processed,expected.compareTo(required)>=0);
                 if(now.compareTo(ready)<0) { ready=now; bottlenecks.clear(); }
                 projected=projected.min(soon);
                 var gap=required.subtract(available).max(ZERO);
@@ -124,6 +152,7 @@ public class RelayKanban {
 
     @TenantTransactional
     public void threshold(UUID task,UUID warehouse,Long expectedVersion,Long threshold) {
+        FitmentWriteLock.acquire(db);
         com.bld.erp.system.security.CurrentSessionService.transferActor("production.task.audit");
         com.bld.erp.system.security.CurrentSessionService.transferActor("production.relayKanban.read");
         if(expectedVersion==null || expectedVersion<0)
