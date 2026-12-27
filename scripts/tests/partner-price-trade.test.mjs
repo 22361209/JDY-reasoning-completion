@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as displayMode from "../../frontend/src/app/displayMode.ts";
 import { stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 
@@ -8,7 +9,8 @@ function load(name,imports={}) {
   const source=stripTypeScriptTypes(read("app/"+name+".ts"));
   const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
   const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
-  return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},...imports});
+  return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},
+    "./displayMode":displayMode,"../../app/displayMode":displayMode,...imports});
 }
 const math = load("tradeMath");
 test("six-place price and HALF_UP for both tax bases", () => {
@@ -355,6 +357,11 @@ test("currency groups, independent columns and unmapped fallback",()=>{
   assert.deepEqual(groups.map(g=>[g.currency,g.totals.amount]),[["USD","999999999999.13"],["JPY","2.00"]]);
   assert.equal(summary.cellValue({unitPrice:"1.123456",taxRate:0},{field:"taxInclusiveUnitPrice"}),"1.123456");
   const {buildDefaultEntryColumns}=load("../components/entry-table/useEntryTableColumns");
+  for (const [tradeType,code,name] of [["salesOrder","客户料号","客户品名"],["deliveryNotice","客户料号","客户品名"],
+    ["purchaseOrder","供应商料号","供应商品名"],["outsourcing-receipt","供应商料号","供应商品名"],["","往来料号","往来品名"]]) {
+    const columns=buildDefaultEntryColumns({tradeForm:{tradeType}},"BOTH");
+    assert.deepEqual(columns.slice(1,5).map(c=>c.title),["物料编码","物料名称",code,name]);
+  }
   for(const mode of ["OWN","PARTNER","BOTH"]){
     const columns=buildDefaultEntryColumns({},mode);
     assert.equal(columns.filter(c=>["productCode","productName","partnerMaterialCode","partnerMaterialName"].includes(c.key)).length,4);

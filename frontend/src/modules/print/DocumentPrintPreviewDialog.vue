@@ -20,7 +20,7 @@
         </label>
         <span v-if="!validRows" role="alert">请输入 0 至 50 的整数</span>
         <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
-          <option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option>
+          <option v-for="(label,key) in modes(type)" :key="key" :value="key">{{ label }}</option>
         </select>
         <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
         <button @click="clean=!clean">{{ clean?'退出全屏':'全屏白底' }}</button>
@@ -34,7 +34,7 @@
         <button @click="close">关闭</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-if="missing" class="pt-warning">部分物料的对方编码未维护，请核对后打印。</p>
+      <p v-if="missing" class="pt-warning">部分物料的{{ partnerLabels(type).code }}未维护，请核对后打印。</p>
       <PrintMillimeterRenderer v-if="data && layout" ref="modern" :layout="layout" :data="data" :zoom="zoom" :selected="selected" />
       <PrintRenderer v-else-if="data?.layout.schemaVersion===1" ref="renderer" :max-rows="validRows ? rowsPerSheet : 0" :layout="data.layout" :data="data" :zoom="zoom" />
     </section>
@@ -45,7 +45,7 @@
 import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
-import { modes, type DisplayMode } from "../../app/displayMode";
+import { modes, partnerLabels, type DisplayMode } from "../../app/displayMode";
 import { buildPrintExportFilename } from "./printLayout";
 import {modeColumns,widths} from "./printMillimeters";
 import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
@@ -81,7 +81,7 @@ function manage(design: boolean) {
 const layout=computed(()=>{
   const l=data.value?.layout;
   if(l?.schemaVersion!==2) return;
-  return {...l,codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available)}};
+  return {...l,codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available,props.type)}};
 });
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
 const printing = ref(false);

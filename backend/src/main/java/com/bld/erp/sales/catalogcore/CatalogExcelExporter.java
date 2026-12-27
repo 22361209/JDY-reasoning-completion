@@ -20,7 +20,7 @@ public final class CatalogExcelExporter {
             Sheet sheet = book.createSheet("产品目录");
             sheet.createFreezePane(0,1);
             Drawing<?> drawing = sheet.createDrawingPatriarch();
-            cells(sheet.createRow(0),"BLD NO.","品牌","品名","适用车型","OE NO.1","OE NO.2","产品图");
+            cells(sheet.createRow(0),"物料编码","品牌","物料名称","适用车型","OE NO.1","OE NO.2","产品图");
             for (int col=0; col<=6; col++) sheet.setColumnWidth(col,(col >= 3 ? 36 : 22)*256);
             int index = 0;
             for (Product p : products) {

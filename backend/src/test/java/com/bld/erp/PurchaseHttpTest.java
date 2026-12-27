@@ -639,7 +639,7 @@ class PurchaseHttpTest extends HttpSecurityFixture {
             var records=body.lines().toList();
             assertThat(records.size()).isEqualTo(306);
             assertThat(records.getFirst()).startsWith("\ufeff");
-            assertThat(records.getFirst().contains("对方料号")).isEqualTo(!mode.equals("OWN"));
+            assertThat(records.getFirst().contains("供应商料号")).isEqualTo(!mode.equals("OWN"));
             assertThat(records.getFirst().contains("物料编码")).isEqualTo(!mode.equals("PARTNER"));
             for(int k=0;k<5;k++) assertThat(records.get(301+k)).contains(totals.get(k).path("billNo").asText());
         }

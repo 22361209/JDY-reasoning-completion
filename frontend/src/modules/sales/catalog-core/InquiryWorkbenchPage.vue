@@ -103,7 +103,7 @@ function revise(r:Line,v:string) {
   else delete prices.value[r.input.row]
   changed.value=true
 }
-const rules:Record<string,string>={BLD:"本厂号",EXACT:"精准",PREFIX:"前缀",SUFFIX:"后缀",PSA:"PSA",ZERO_O:"零与 O"}
+const rules:Record<string,string>={BLD:"物料编码",EXACT:"精准",PREFIX:"前缀",SUFFIX:"后缀",PSA:"PSA",ZERO_O:"零与 O"}
 function basis(r:Line) {
   const hit=r.candidates.find(c=>c.productId===r.productId)
   return hit?(rules[hit.rule] || "其他")+" · "+hit.score:"—"
@@ -204,7 +204,7 @@ async function records() {
     <div class="uc-bar sales-filters">
       <button class="uc-btn" :aria-pressed="source==='text'" :disabled="busy" @click="source='text'">粘贴文本</button>
       <button class="uc-btn" :aria-pressed="source==='file'" :disabled="busy" @click="source='file'">上传 Excel</button>
-      <textarea v-if="source==='text'" v-model="text" :disabled="busy" placeholder="粘贴 BLD、OE 或品牌号，每行一个" />
+      <textarea v-if="source==='text'" v-model="text" :disabled="busy" placeholder="粘贴物料编码、OE 或品牌号，每行一个" />
       <template v-else>
         <input type="file" :disabled="busy" accept=".xlsx" @change="run(() => selectFile(($event.target as HTMLInputElement).files?.[0]))">
         <small v-if="!sheets.length">.xlsx · 最大 256 MiB</small>
@@ -297,7 +297,7 @@ async function records() {
             </option>
           </select>
         </label>
-        <label v-if="current">客户号码<input :disabled="busy" v-model.trim="number" maxlength="120"></label>
+        <label v-if="current">客户料号<input :disabled="busy" v-model.trim="number" maxlength="120"></label>
         <label v-if="dialog==='追加号码'">号码类型<select v-model="kind"><option value="OE">OE 号</option><option value="BRAND">品牌号</option></select></label>
         <label v-if="dialog==='新品评估'">评估说明<input v-model.trim="remark" maxlength="300"></label>
         <form class="uc-bar span" @submit.prevent="run(search)">

@@ -5,6 +5,7 @@ import type { Mapping } from "../../../services/partnerMaterialPriceApi";
 import {useProjection} from "../costing/costApi"
 import {high,type Benchmark} from "../costing/model"
 const props = defineProps<{ supplier:boolean; rows: Mapping[]; manage: boolean; loading: boolean }>();
+const owner = computed(() => props.supplier ? "供应商" : "客户");
 const data=useProjection<Benchmark>("benchmarks",()=>props.supplier?props.rows.map(r=>r.product_code):[])
 const selected = defineModel<string[]>({ required: true });
 const eligible = computed(() => props.rows.filter(r => r.enabled && r.prices.length).map(r => r.id));
@@ -23,7 +24,7 @@ async function copy(value: string) {
   <div class="grid price-grid">
     <table :class="{ managing: manage }">
       <thead><tr><th v-if="manage"><input aria-label="全选当前页可调行" type="checkbox"
-        :checked="all" :indeterminate="!!selected.length && !all" :disabled="loading || !eligible.length" @change="toggleAll"></th><th>我方码</th><th>币种</th><th>单价</th><th>往来方</th><th>我方名称</th><th>对方码</th><th>对方名称</th>
+        :checked="all" :indeterminate="!!selected.length && !all" :disabled="loading || !eligible.length" @change="toggleAll"></th><th>物料编码</th><th>币种</th><th>单价</th><th>{{ owner }}</th><th>物料名称</th><th>{{ owner }}料号</th><th>{{ owner }}品名</th>
         <th>规格</th><th>税口径</th><th>税率</th><th>状态</th><th>操作</th></tr></thead>
       <tbody>
         <tr v-for="row in rows" :key="row.id">

@@ -236,8 +236,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "productName", title: "物料名称", width: 132, visible: true },
       { field: "currentProduct", title: "物料现名", width: 132, visible: true },
       { field: "spec", title: "规格", width: 132, visible: true },
-      { field: "partnerMaterialCode", title: "对方料号", width: 132, visible: true },
-      { field: "partnerMaterialName", title: "对方名称", width: 132, visible: true },
+      { field: "partnerMaterialCode", title: "供应商料号", width: 132, visible: true },
+      { field: "partnerMaterialName", title: "供应商品名", width: 132, visible: true },
       { field: "unit", title: "单位", width: 132, visible: true },
       { field: "orderQty", title: "订购量", width: 132, visible: true },
       { field: "grossReceivedQty", title: "已收含红冲", width: 132, visible: true },
@@ -291,8 +291,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "spec", title: "规格型号", width: 150, visible: true },
       { field: "currency", title: "币种", width: 92, visible: true },
       { field: "exchangeRates", title: "汇率", width: 168, visible: true },
-      { field: "partnerMaterialCode", title: "对方物料编码", width: 168, visible: true },
-      { field: "partnerMaterialName", title: "对方物料名称", width: 168, visible: true },
+      { field: "partnerMaterialCode", title: "供应商料号", width: 168, visible: true },
+      { field: "partnerMaterialName", title: "供应商品名", width: 168, visible: true },
       { field: "knownBaseOrderAmount", title: "已知本位币订单含税金额", width: 210, visible: true },
       { field: "knownBaseNetPurchaseAmount", title: "已知本位币净采购含税金额", width: 210, visible: true },
       { field: "missingFxCount", title: "缺汇率行数", width: 168, visible: true },
@@ -545,8 +545,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "sourceIssueNo", title: "来源生产领料单", width: 176, visible: true },
       { field: "workshopCode", title: "车间编码", width: 120, visible: true },
       { field: "workshopName", title: "生产车间", width: 128, visible: true },
-      { field: "productCode", title: "商品编码", width: 144, visible: true },
-      { field: "productName", title: "商品名称", width: 158, visible: true },
+      { field: "productCode", title: "物料编码", width: 144, visible: true },
+      { field: "productName", title: "物料名称", width: 158, visible: true },
       { field: "spec", title: "规格型号", width: 128, visible: true },
       { field: "scrapQty", title: "报废数量", width: 116, align: "right", visible: true },
       { field: "reissueQty", title: "报废重发数量", width: 132, align: "right", visible: true },
@@ -1123,8 +1123,8 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "workshopName", title: "生产车间", width: 150, visible: true },
         { field: "status", title: "状态", width: 100, visible: true },
         { field: "lineNo", title: "行号", width: 80, align: "right", visible: true },
-        { field: "productCode", title: "商品编码", width: 144, visible: true },
-        { field: "productName", title: "商品名称", width: 180, visible: true },
+        { field: "productCode", title: "物料编码", width: 144, visible: true },
+        { field: "productName", title: "物料名称", width: 180, visible: true },
         { field: "spec", title: "规格型号", width: 150, visible: true },
         { field: "unit", title: "单位", width: 80, visible: true },
         { field: "sourceWarehouseName", title: "来源仓名称", width: 140, visible: true },
@@ -1163,14 +1163,14 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
       : [];
     const customerOnlyColumns: ListColumn[] = isSales
       ? [
-          { field: "customerMaterialCode", title: "客户物料编码", width: 150, visible: true },
+          { field: "customerMaterialCode", title: "客户料号", width: 150, visible: true },
           { field: "customerOrderNo", title: "客户订单号", width: 150, visible: true },
           { field: "planDeliveryDate", title: "预计交期", width: 120, visible: true }
         ]
       : [];
     const supplierOnlyColumns: ListColumn[] = listKey() === "purchase-order-form-list"
       ? [
-          { field: "supplierMaterialCode", title: "供应商物料编码", width: 150, visible: true },
+          { field: "supplierMaterialCode", title: "供应商料号", width: 150, visible: true },
           { field: "planDeliveryDate", title: "预计交期", width: 120, visible: true }
         ]
       : [];

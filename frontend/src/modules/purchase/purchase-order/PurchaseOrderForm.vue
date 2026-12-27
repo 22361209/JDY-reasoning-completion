@@ -297,7 +297,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "billDate", title: "单据日期", width: 120, visible: true },
   { key: "planDeliveryDate", title: "预计交期", width: 120, visible: true },
   { key: "productCode", title: "物料编码", width: 130, visible: true },
-  { key: "supplierMaterialCode", title: "供应商物料编码", width: 150, visible: true },
+  { key: "supplierMaterialCode", title: "供应商料号", width: 150, visible: true },
   { key: "productName", title: "物料名称", width: 180, visible: true },
   { key: "spec", title: "规格型号", width: 148, visible: true },
   { key: "unit", title: "单位", width: 80, visible: true },

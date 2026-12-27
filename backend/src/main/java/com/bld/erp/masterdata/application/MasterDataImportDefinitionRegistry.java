@@ -81,8 +81,8 @@ public final class MasterDataImportDefinitionRegistry {
             String type = customer ? "customerMaterialPrice" : "supplierMaterialPrice";
             String label = customer ? "客户" : "供应商";
             register(ordered,definition(type,label+"物料与价格",type+".xlsx",List.of(
-                text("code",label+"编码",true,80,true), text("product","我方物料编码",true,80,true),
-                text("external","对方编码",true,120,true), text("name","对方名称",false,240,false),
+                text("code",label+"编码",true,80,true), text("product","物料编码",true,80,true),
+                text("external",label+"料号",true,120,true), text("name",label+"品名",false,240,false),
                 text("preferred","是否默认",true,5,false), text("currency","币种",true,3,false),
                 text("price","单价",true,32,false), text("included","是否含税",true,5,false),
                 text("rate","税率",true,16,false), text("reason","调价原因",true,MAX_CELL_CHARACTERS,false)

@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, ref, toRaw, watch } from "vue";
 import type { OrderForm } from "../app/documentModel";
 import { answerMapping, pendingChoices } from "../app/partnerCandidates";
 import { invalidate } from "../app/trade";
+import { partnerLabels } from "../app/displayMode";
 const props=defineProps<{form:OrderForm}>();
+const title = computed(() => "选择" + partnerLabels(props.form.tradeType).code);
 const index=computed(()=>props.form.lines.findIndex(line=>pendingChoices.has(toRaw(line))));
 const line=computed(()=>props.form.lines[index.value]);
 const choices=computed(()=>pendingChoices.get(toRaw(line.value))??[]);
@@ -22,10 +24,10 @@ function move(step:number) {
 onBeforeUnmount(()=>props.form.lines.forEach(invalidate));
 </script>
 <template>
-  <dialog ref="modal" aria-label="选择对方编码" @cancel.prevent="answerMapping(line)"
+  <dialog ref="modal" :aria-label="title" @cancel.prevent="answerMapping(line)"
     @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)">
     <template v-if="line">
-      <h3>第 {{ index+1 }} 行 · 选择对方编码</h3>
+      <h3>第 {{ index+1 }} 行 · {{ title }}</h3>
       <p>{{ line.productCode }}　{{ line.productName }}　{{ form.currency }}</p>
       <button v-for="c in choices" :key="c.mappingId" type="button" @click="answerMapping(line,c)">
         <b>{{ c.isDefault?'★ ':'' }}{{ c.partnerProductCode }}</b>　{{ c.partnerProductName || '未维护' }}

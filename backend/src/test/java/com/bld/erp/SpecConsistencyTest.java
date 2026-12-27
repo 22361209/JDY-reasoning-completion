@@ -312,11 +312,14 @@ class SpecConsistencyTest {
             assertThat(csv).startsWith("\ufeff").contains("汇率","0.051234","含税录入","原始单价","单位","含税单价","税率","税额","本位币含税金额").doesNotContain("P / =CODE");
             assertThat(html).contains("本位币含税金额","0.051234","原始单价","含税单价");
             assertThat(pdf).contains(hex.formatHex("含税金额".getBytes(StandardCharsets.UTF_16BE)));
-            for (var side:List.of("我方","对方")) {
-                boolean visible=mode==DisplayMode.BOTH || side.equals("我方")== (mode==DisplayMode.OWN);
-                assertThat(csv.contains(side+"物料编码,"+side+"物料名称")).isEqualTo(visible);
-                assertThat(html.contains("<th>"+side+"物料编码</th>")).isEqualTo(visible);
-                assertThat(pdf.contains(hex.formatHex((side+"物料编码").getBytes(StandardCharsets.UTF_16BE)))).isEqualTo(visible);
+            var partner = type.startsWith("purchase-") ? "供应商" : "客户";
+            for (boolean own : List.of(true, false)) {
+                boolean visible = mode==DisplayMode.BOTH || own==(mode==DisplayMode.OWN);
+                String code = own ? "物料编码" : partner+"料号";
+                String name = own ? "物料名称" : partner+"品名";
+                assertThat(csv.contains(code+","+name)).isEqualTo(visible);
+                assertThat(html.contains("<th>"+code+"</th>")).isEqualTo(visible);
+                assertThat(pdf.contains(hex.formatHex(code.getBytes(StandardCharsets.UTF_16BE)))).isEqualTo(visible);
             }
             if (mode!=DisplayMode.OWN) {
                 assertThat(csv).contains("'=CODE");

@@ -14,7 +14,7 @@
           <label>纸张<select v-model="layout.page.size" data-testid="print-template-paper-size"><option>A4</option><option>A5</option></select></label>
           <label>方向<select v-model="layout.page.orientation" data-testid="print-template-orientation"><option value="PORTRAIT">纵向</option><option value="LANDSCAPE">横向</option></select></label>
           <label>联次<input type="number" min="1" max="5" v-model.number="layout.page.copies" data-testid="print-template-copies" /></label>
-          <label>编码<select v-model="layout.codeMode" @change="switchMode" :disabled="!trade"><option v-for="(label,key) in modes" :key="key" :value="key">{{ label }}</option></select></label>
+          <label>编码<select v-model="layout.codeMode" @change="switchMode" :disabled="!trade"><option v-for="(label,key) in modes(form.documentType)" :key="key" :value="key">{{ label }}</option></select></label>
           <label v-for="(label,i) in ['上','右','下','左']" :key="label">{{ label }}边距 mm<input v-model.number="layout.page.marginMm[i]" type="number" min="0" max="50" step="0.01" /></label>
         </div>
       </details>

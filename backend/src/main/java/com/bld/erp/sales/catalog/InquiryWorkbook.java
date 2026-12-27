@@ -122,7 +122,7 @@ final class InquiryWorkbook implements AutoCloseable {
     }
 
     void receipt(Preview preview,OutputStream out) throws IOException,XMLStreamException {
-        var headers=new ArrayList<>(List.of("BLD NO."));
+        var headers=new ArrayList<>(List.of("物料编码"));
         switch (request.mode()) {
             case TAX_INCLUDED -> headers.addAll(List.of("含税单价","备注"));
             case TAX_EXCLUDED -> headers.add("未税单价");

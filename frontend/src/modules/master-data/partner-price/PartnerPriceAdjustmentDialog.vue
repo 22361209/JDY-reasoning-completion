@@ -75,7 +75,7 @@ async function run() {
     </fieldset>
     <template v-if="preview">
       <strong>预览 · 变更 {{ preview.changedCount }} 条 · 未变更 {{ preview.unchangedCount }} 条 · 阻断 {{ preview.blockedCount }} 条</strong>
-      <div class="grid"><table><thead><tr><th>往来方 / 对方码</th><th>币种 / 税口径 / 税率</th><th>状态及原因</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
+      <div class="grid"><table><thead><tr><th>{{ side === "customer" ? "客户 / 客户料号" : "供应商 / 供应商料号" }}</th><th>币种 / 税口径 / 税率</th><th>状态及原因</th><th>原价 → 新价</th><th>差额</th><th>涨跌幅</th></tr></thead>
         <tbody><tr v-for="d in preview.details" :key="d.mappingId"><td>{{ d.partner }} / {{ d.code }}</td>
           <td>{{ d.currencyCode }} / {{ d.taxIncluded === null ? "—" : d.taxIncluded ? "含税" : "未税" }} / {{ d.taxRate === null ? "—" : formatQty(d.taxRate)+"%" }}</td>
           <td>{{ d.status === "BLOCKED" ? "阻断 · "+d.blockReason : d.unchanged ? "未变更" : "可调价" }}</td>

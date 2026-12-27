@@ -183,7 +183,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
                     error(errors,no,"preferred","已有默认编码，请在文件中明确取消原默认",p);
                 var mapping=mappings.get(List.of(p.get("_code"),norm));
                 if (mapping!=null && (!mapping.get("product_id").toString().equals(p.get("_product")) || !Boolean.TRUE.equals(mapping.get("enabled"))))
-                    error(errors,no,"external","对方编码已绑定其他物料或已停用",p);
+                    error(errors,no,"external",(side.equals("CUSTOMER")?"客户料号":"供应商料号")+"已绑定其他物料或已停用",p);
                 if (mapping!=null && errors.isEmpty()) {
                     tag(p,"mapping",mapping.get("id"));
                     tag(p,"version",mapping.get("version"));
@@ -254,7 +254,7 @@ public record PartnerPriceImportService(TenantJdbc db) {
             case FAILED -> "导入失败";
             default -> "待确认";
         };
-        var out=new StringBuilder("\ufeff"+title+"编码,我方物料编码,对方编码,对方名称,是否默认,币种,单价,是否含税,税率,调价原因,行号,批次状态,结果,错误\r\n");
+        var out=new StringBuilder("\ufeff"+title+"编码,物料编码,"+title+"料号,"+title+"品名,是否默认,币种,单价,是否含税,税率,调价原因,行号,批次状态,结果,错误\r\n");
         for (var row:plan.rows()) {
             for (int i=0;i<KEYS.size();i++) out.append(csv(row.payload().getOrDefault("_raw."+KEYS.get(i),row.payload().get(KEYS.get(i))),i<3)).append(',');
             String result=switch (row.payload().get("kind")) {

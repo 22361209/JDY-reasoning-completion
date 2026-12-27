@@ -214,8 +214,8 @@ function save(another = false) {
   if (!props.manage || saving.value || choosing.value) return;
   if (mode.value === "new") {
     void write(async () => {
-      if (!partner.value || !product.value) throw new Error("请选择往来方和我方物料");
-      if (!code.value.trim() || code.value.length > 120) throw new Error("请填写不超过 120 个字符的对方编码");
+      if (!partner.value || !product.value) throw new Error("请选择往来方和物料");
+      if (!code.value.trim() || code.value.length > 120) throw new Error("请填写不超过 120 个字符的"+owner+"料号");
       const prices = Object.fromEntries(initial.value.map(line => [line.currency,
         priceBody(line.key, line, null, JSON.stringify([partner.value, product.value, code.value, line.currency]))]));
       if (Object.keys(prices).length !== initial.value.length) throw new Error("同一编码不能重复录入同币种的价格");
@@ -279,7 +279,7 @@ void load(1);
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
-      <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
+      <input v-model="query" :disabled="saving" :placeholder="owner + '、物料、' + owner + '料号'" @keyup.enter="load(1)">
       <button :class="{primary: !manage}" :disabled="saving" @click="load(1)">查询</button>
       <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
@@ -314,10 +314,10 @@ void load(1);
         <template v-if="mode === 'new'">
           <input :placeholder="'搜索' + owner + '后按回车'" @keydown.enter.prevent="options(false, ($event.target as HTMLInputElement).value)">
           <select v-model="partner" required><option value="">选择{{ owner }}</option><option v-for="x in partners" :key="x.id" :value="x.id">{{ x.code }} · {{ x.name }}</option></select>
-          <input placeholder="搜索我方物料后按回车" @keydown.enter.prevent="options(true, ($event.target as HTMLInputElement).value)">
-          <select v-model="product" required><option value="">选择我方物料</option><option v-for="x in products" :key="x.id" :value="x.id">{{ x.code }} · {{ x.name }}</option></select>
-          <input v-model="code" required maxlength="120" placeholder="对方编码">
-          <input v-model="name" maxlength="240" placeholder="对方名称">
+          <input placeholder="搜索物料后按回车" @keydown.enter.prevent="options(true, ($event.target as HTMLInputElement).value)">
+          <select v-model="product" required><option value="">选择物料</option><option v-for="x in products" :key="x.id" :value="x.id">{{ x.code }} · {{ x.name }}</option></select>
+          <input v-model="code" required maxlength="120" :placeholder="owner + '料号'">
+          <input v-model="name" maxlength="240" :placeholder="owner + '品名'">
           <textarea v-model="remark" placeholder="备注" />
           <fieldset v-for="(line, index) in initial" :key="line.key">
             <legend>初始价格
@@ -342,7 +342,7 @@ void load(1);
           <input v-model="reason" required placeholder="调价原因" maxlength="1000" @paste="error = reasonPasteError($event)">
         </template>
         <template v-else-if="mode === 'edit'">
-          <input v-model="name" maxlength="240" placeholder="对方名称">
+          <input v-model="name" maxlength="240" :placeholder="owner + '品名'">
           <textarea v-model="remark" placeholder="备注" />
         </template>
         </fieldset>

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
@@ -158,7 +158,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   const salesKey = "form:sales-order/bld:entry-columns:sales-order:codes-v3";
   const legacyKey = "form:sales-order/bld:entry-columns:sales-order:PARTNER";
   const createLayout = () => makeLayout(()=>salesKey,()=>[
-    {key:"productCode",title:"我方编码",visible:true},{key:"partnerMaterialCode",title:"对方编码",visible:false}
+    {key:"productCode",title:"物料编码",visible:true},{key:"partnerMaterialCode",title:"客户料号",visible:false}
   ],()=>legacyKey);
   const bomKey = "form:bom/bld:bom-entry-columns:v1";
   const oldBomKey = "form:bom/jdy:bom-entry-columns:v1";
@@ -299,4 +299,28 @@ test("fitment uses the shared grid and a viewport-limited drawer", async () => {
   const page = await read(base + "ProductFitmentPage.vue");
   assert.match(page, /min-width:340px/);
   assert.match(page, /min\(860px,100vw\)/);
+});
+
+test("物料字段只允许在旧版模板输入匹配中使用旧称，批填和筛选共用线性图标", async () => {
+  const legacy = /[我对]方(?:物料)?(?:编码|名称|料号|品名|码)/;
+  const violations = [];
+  for (const folder of ["frontend/src", "backend/src/main"]) {
+    const files = await readdir(new URL(folder, root), { recursive:true });
+    for (const file of files.filter(f => /\.(vue|[cm]?[jt]sx?|css|html|java|json|properties|xml)$/.test(f))) {
+      const path = folder + "/" + file;
+      let source = await read(path);
+      // Allow only exact comparisons, never an output string, even in the adapter files.
+      if (path === "frontend/src/app/displayMode.ts")
+        source = source.replaceAll(/label === "[我对]方(?:物料)?(?:编码|名称)"/g, "");
+      if (path.endsWith("/reports/application/PrintRegistry.java"))
+        source = source.replaceAll(/label\.equals\("[我对]方(?:物料)?(?:编码|名称)"\)/g, "");
+      if (path.endsWith("/masterdata/application/MasterDataImportWorkbookService.java"))
+        source = source.replace('actual.subList(1,4).equals(List.of("我方物料编码","对方编码","对方名称"))', "");
+      if (legacy.test(source) || /["'][我对]方["']|>\s*[我对]方\s*</.test(source)) violations.push(path);
+    }
+  }
+  assert.deepEqual(violations, []);
+  const header = await read("frontend/src/components/table/TableCoreHeaderCell.vue");
+  assert.equal(header.match(/<svg [^>]*width="14" height="14"[^>]*stroke="currentColor"/g)?.length, 2);
+  assert.doesNotMatch(baseCss + await read("frontend/src/styles/workspace.css"), /column-bulk-button::(?:before|after)/);
 });

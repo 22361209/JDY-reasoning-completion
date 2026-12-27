@@ -500,7 +500,7 @@ public class InventoryPostingService {
         if (command == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "库存过账命令不能为空");
         }
-        requireText(command.productCode(), "商品编码");
+        requireText(command.productCode(), "物料编码");
         requireText(command.warehouseCode(), "仓库编码");
         requireText(command.txnType(), "库存事务类型");
         requireText(command.sourceBillType(), "来源单据类型");

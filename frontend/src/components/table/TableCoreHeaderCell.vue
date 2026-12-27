@@ -19,6 +19,10 @@
         @mousedown.stop
         @click.stop="emit('bulkFill', $event)"
       >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 2h10 M7 5v7 M3.5 8.5 7 12l3.5-3.5" />
+        </svg>
         <span class="sr-only">{{ bulkFillTitle || `${title}批量填充` }}</span>
       </button>
       <button
@@ -34,6 +38,10 @@
         @mousedown.stop
         @click.stop="emit('filter', $event)"
       >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 2h11L8.5 7v4L5.5 12V7Z" />
+        </svg>
         <span class="sr-only">{{ filterTitle || `${title}筛选` }}</span>
       </button>
     </span>

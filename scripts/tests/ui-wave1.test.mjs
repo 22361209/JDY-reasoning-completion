@@ -60,7 +60,8 @@ test("transfer quantity fits after both warehouses without scrolling away the co
   const { transformSync } = createRequire(require.resolve("vite"))("esbuild");
   const source = read("components/entry-table/useEntryTableColumns.ts");
   const module = {exports:{}};
-  Function("module", "require", transformSync(source, {loader:"ts", format:"cjs"}).code)(module, require);
+  Function("module", "require", transformSync(source, {loader:"ts", format:"cjs"}).code)(module,
+    id => id === "../../app/displayMode" ? require("./src/app/displayMode.ts") : require(id));
   const columns = module.exports.buildDefaultEntryColumns({showTargetWarehouseColumn:true, testPrefix:"stock-transfer"});
   const visible = columns.filter(c => c.visible);
   const beforeQuantity = visible.slice(0, visible.findIndex(c => c.key === "qty") + 1);

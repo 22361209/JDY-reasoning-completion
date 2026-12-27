@@ -19,8 +19,8 @@ export interface Preview {
 export function inquiryColumns(can:(name:string)=>boolean, formal:boolean, mode:Mode) {
   const history=formal && can("master.customerMaterialPrice.read")
   const costing=can("master.supplierMaterialPrice.read") || can("master.supplierMaterialPrice.manage")
-  return [col("row","行号",62,"right"),col("number","客户号码",135),col("status","匹配结果",94),
-    col("product","BLD NO. / 指定候选",195),col("match","依据",100),col("brand","品牌系列",96),
+  return [col("row","行号",62,"right"),col("number","客户料号",135),col("status","匹配结果",94),
+    col("product","物料编码 / 指定候选",195),col("match","依据",100),col("brand","品牌系列",96),
     col("stock","可发库存",90,"right"),
     ...(can("sales.catalogPrice.read")?[col("catalog","含税目录价",98,"right")]:[]),
     ...(history?[col("contract","客户合同价",148),col("history","历史单价",114)]:[]),

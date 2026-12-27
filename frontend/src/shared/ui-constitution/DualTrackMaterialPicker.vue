@@ -208,7 +208,7 @@ onBeforeUnmount(() => { request++; close() })
 <template>
   <div v-if="!dialogOnly" class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
     <input ref="input" :data-entry-selector="selectorId" :data-testid="testId" @focus="emit('load')" @paste="emit('paste',$event)"
-      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" aria-label="商品编码或名称" aria-autocomplete="list"
+      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" aria-label="物料编码或名称" aria-autocomplete="list"
       :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"

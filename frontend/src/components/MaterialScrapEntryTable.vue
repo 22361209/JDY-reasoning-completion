@@ -129,11 +129,11 @@ const emit = defineEmits<{
 
 const defaultColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
-  { key: "productCode", title: "商品编码", width: 140, minWidth: 104, visible: true },
+  { key: "productCode", title: "物料编码", width: 140, minWidth: 104, visible: true },
   { key: "currentProductName", title: "物料现名参考", width: 150, minWidth: 100, visible: true },
   { key: "sourceWarehouseName", title: "来源仓名称", width: 150, minWidth: 100, visible: true },
   { key: "currentWarehouseName", title: "来源仓现名参考", width: 150, minWidth: 100, visible: true },
-  { key: "productName", title: "商品名称", width: 180, minWidth: 120, visible: true },
+  { key: "productName", title: "物料名称", width: 180, minWidth: 120, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 104, visible: true },
   { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center", visible: true },
   { key: "sourceWarehouseCode", title: "来源仓库", width: 118, minWidth: 96, visible: true },

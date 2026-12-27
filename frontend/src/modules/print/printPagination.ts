@@ -1,3 +1,4 @@
+import { printColumnLabel } from "../../app/displayMode";
 import type { PrintCapability, PrintData, PrintLayout } from "../../services/documentApi";
 
 type Column = PrintLayout["table"]["columns"][number];
@@ -70,8 +71,8 @@ export function validateDraftLayoutLocally(layout: PrintLayout, capability?:Prin
   return "";
 }
 
-function displayColumns(layout: PrintLayout, mode: PrintData["displayMode"]) {
-  const columns = layout.table.columns.map(c => ({...c}));
+function displayColumns(layout: PrintLayout, mode: PrintData["displayMode"], type: string) {
+  const columns = layout.table.columns.map(c => ({...c,label:printColumnLabel(type,c.key,c.label)}));
   for (const suffix of ["Code","Name"]) {
     const own = columns.find(c => c.key==="own"+suffix);
     const partner = columns.find(c => c.key==="partner"+suffix);
@@ -109,7 +110,7 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   if (!data.lines.every(validRow)) throw new Error("打印明细格式错误");
   const box = paperBox(layout.page);
   const {innerWidth:w,innerHeight:h} = box;
-  const columns = displayColumns(layout,data.displayMode);
+  const columns = displayColumns(layout,data.displayMode,data.documentType ?? data.template.documentType ?? layout.documentType);
   const fields = layout.header.fields.filter(f => f.visible).map(f => f.label+"："+(data.header[f.key] ?? ""));
   if (layout.header.showPrintTime) fields.push("打印时间：0000/00/00 00:00:00");
   const grid = w>=130 ? 3 : 2;

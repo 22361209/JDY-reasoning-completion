@@ -34,8 +34,8 @@ public class ListExportColumnProvider {
                 new ListExportColumn("productName", "物料名称"),
                 new ListExportColumn("currentProduct", "物料现名"),
                 new ListExportColumn("spec", "规格"),
-                new ListExportColumn("partnerMaterialCode", "对方料号"),
-                new ListExportColumn("partnerMaterialName", "对方名称"),
+                new ListExportColumn("partnerMaterialCode", "供应商料号"),
+                new ListExportColumn("partnerMaterialName", "供应商品名"),
                 new ListExportColumn("unit", "单位"),
                 new ListExportColumn("orderQty", "订购量"),
                 new ListExportColumn("grossReceivedQty", "已收含红冲"),
@@ -98,8 +98,8 @@ public class ListExportColumnProvider {
                 new ListExportColumn("knownBaseOrderAmount", "已知本位币订单含税金额"),
                 new ListExportColumn("knownBaseNetPurchaseAmount", "已知本位币净采购含税金额"),
                 new ListExportColumn("exchangeRates", "汇率"),
-                new ListExportColumn("partnerMaterialCode", "对方物料编码"),
-                new ListExportColumn("partnerMaterialName", "对方物料名称"),
+                new ListExportColumn("partnerMaterialCode", "供应商料号"),
+                new ListExportColumn("partnerMaterialName", "供应商品名"),
                 new ListExportColumn("missingFxCount", "缺汇率行数"));
             case "inventory-query-list" -> List.of(
                 new ListExportColumn("code", "物料编码"),

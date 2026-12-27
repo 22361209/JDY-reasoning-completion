@@ -1260,6 +1260,10 @@ public final class MasterDataImportWorkbookService {
             for (int column = 0; column < expected.size(); column++) {
                 actual.add(normalized(headerCells.get(column)));
             }
+            // Accept only the original partner template at the original column positions.
+            if (definition.partner() && actual.subList(1,4).equals(List.of("我方物料编码","对方编码","对方名称"))) {
+                for (int i=1; i<=3; i++) actual.set(i, expected.get(i));
+            }
             var extra = headerCells.entrySet().stream()
                 .filter(entry -> entry.getKey() >= expected.size())
                 .map(Map.Entry::getValue)

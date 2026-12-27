@@ -1,21 +1,23 @@
 import type { PrintLayoutV2 as Layout } from "./printLayout";
+import { partnerLabels, printColumnLabel } from "../../app/displayMode";
 import type { PrintData } from "../../services/documentApi";
 
 type Style=Layout["styles"]["title"];
 type Column=Layout["table"]["columns"][number];
 const round=(x:number)=>Math.round(x*100)/100;
-export function modeColumns(columns:Column[],mode:Layout["codeMode"],availableMm?:number) {
-  const result=columns.map(c=>({...c}));
+export function modeColumns(columns:Column[],mode:Layout["codeMode"],availableMm?:number,type = "") {
+  const result=columns.map(c=>({...c,label:printColumnLabel(type,c.key,c.label)}));
+  const labels=partnerLabels(type);
   for(const suffix of ["Name","Code"]) {
     let own=result.find(c=>c.key==="own"+suffix),partner=result.find(c=>c.key==="partner"+suffix);
     if(!own?.visible && !partner?.visible) continue;
     const label=suffix==="Code"?"物料编码":"物料名称";
     if(!own && partner && mode!=="PARTNER") {
-      own={...partner,key:"own"+suffix,label:"我方"+label,visible:false};
+      own={...partner,key:"own"+suffix,label,visible:false};
       result.splice(result.indexOf(partner),0,own);
     }
     if(!partner && own && mode!=="OWN") {
-      partner={...own,key:"partner"+suffix,label:"对方"+label,visible:false};
+      partner={...own,key:"partner"+suffix,label:suffix==="Code"?labels.code:labels.name,visible:false};
       result.splice(result.indexOf(own)+1,0,partner);
     }
     if(!own || !partner) continue;
@@ -111,7 +113,7 @@ export function paginateMm(l:Layout,data:PrintData,selected:number[],qr:boolean,
   const labels=copyOptions(p);
   const copies=labels.map((label,index)=>({label,index})).filter(c=>selected.includes(c.index));
   if(!copies.length) throw new Error("请至少选择一联");
-  const columns=t.columns.filter(c=>c.visible);
+  const columns=t.columns.filter(c=>c.visible).map(c=>({...c,label:printColumnLabel(l.documentType,c.key,c.label)}));
   let wrapped=0;
   const cache=new Map<string,number>();
   function wrap(text:string,style:Style,width:number,truncate=false) {

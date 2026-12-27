@@ -18,7 +18,7 @@ const preference = preferenceKey(session.authenticatedUsername.value, account, "
 const outputMode = () => readMode(preference + ":output");
 const summaryFields = new Set(["matched","orders","missingFxCount","missingFxOrders"]);
 const columnsKey=preference+":tracking-columns-v2";
-const columnTitles:Record<string,string>={productCode:"我方编码",productName:"我方名称",partnerMaterialCode:"对方编码",partnerMaterialName:"对方名称"};
+const columnTitles:Record<string,string>={productCode:"物料编码",productName:"物料名称",partnerMaterialCode:"供应商料号",partnerMaterialName:"供应商品名"};
 function defaults() {
   return props.columns.filter(c => !summaryFields.has(c.field)).map(c=>({...c,title:columnTitles[c.field] || c.title,visible:trackingFieldVisible(c.field,"OWN")}));
 }
@@ -45,7 +45,7 @@ function reset() {
 }
 const expanded = ref(false), applied = ref(0);
 const basic = new Set(["supplier","material","billNo","status"]);
-const textFields = {supplier:"供应商",material:"物料或对方料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
+const textFields = {supplier:"供应商",material:"物料或供应商料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
 const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
 const labels:Row = {OPEN:"开放",CLOSED:"关闭",NORMAL:"正常",FROZEN:"冻结"};
 const choices = {

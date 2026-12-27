@@ -378,7 +378,7 @@ public class PrintRegistry {
         if (trade) header.add(new Column("currency","币种"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
-        var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null));
+        var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null, category));
         if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
         columns.add(new Column("netWeight","净重",true));
         columns.add(new Column("grossWeight","毛重",true));
@@ -757,7 +757,7 @@ public class PrintRegistry {
             LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
             """.formatted(price, tax, table, fk), historical, historical, billNo.trim());
-        return new DocumentPayload(header.getFirst(), lines, mode);
+        return new DocumentPayload(header.getFirst(), lines, mode, columns(false, mode, purchase ? "采购" : "销售"));
     }
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo, boolean historical) {
@@ -948,7 +948,7 @@ public class PrintRegistry {
             ORDER BY l.line_no
             """).formatted(lineTable, table, billColumn), billNo);
         if (table.equals("production_material_issue")) {
-            var fields = new ArrayList<>(columns(true,null));
+            var fields = new ArrayList<>(columns(true,null,"生产"));
             fields.add(new Column("heatLotNo","炉批号"));
             return new DocumentPayload(header.get(0),lines,null,fields);
         }
@@ -1092,7 +1092,7 @@ public class PrintRegistry {
             for (var stage:List.of("published","draft")) {
                 if (stage.equals("draft") && !all) continue;
                 if (row.get(stage+"RevisionNo")!=null)
-                    row.put(stage,checkedLayout(row.get(stage),row.get(stage+"Schema"),standard));
+                    row.put(stage,checkedLayout(type,row.get(stage),row.get(stage+"Schema"),standard));
             }
         }
         return result;
@@ -1108,11 +1108,39 @@ public class PrintRegistry {
         };
     }
 
-    private static ObjectNode checkedLayout(Object raw, Object version, boolean standard) {
+    private static String partnerPrefix(String category) {
+        return switch (category) {
+            case "销售" -> "客户";
+            case "采购", "委外" -> "供应商";
+            default -> "往来";
+        };
+    }
+
+    private ObjectNode checkedLayout(String type, Object raw, Object version, boolean standard) {
         conflict(raw!=null && version!=null);
         var layout = stored(raw.toString());
         var schema = layout.path("schemaVersion");
         conflict(schema.isInt() && version.equals(schema.intValue()));
+        // Only rewrite known defaults on a freshly parsed layout, never the stored revision.
+        var prefix = partnerPrefix(entry(type).category());
+        for (var node : layout.path("table").path("columns")) {
+            if (!(node instanceof ObjectNode column)) continue;
+            String label = column.path("label").asText();
+            switch (column.path("key").asText()) {
+                case "ownCode", "productCode" -> {
+                    if (label.equals("我方编码") || label.equals("我方物料编码")) column.put("label","物料编码");
+                }
+                case "ownName", "productName" -> {
+                    if (label.equals("我方名称") || label.equals("我方物料名称")) column.put("label","物料名称");
+                }
+                case "partnerCode" -> {
+                    if (label.equals("对方编码") || label.equals("对方物料编码")) column.put("label",prefix+"料号");
+                }
+                case "partnerName" -> {
+                    if (label.equals("对方名称") || label.equals("对方物料名称")) column.put("label",prefix+"品名");
+                }
+            }
+        }
         if (standard && layout.get("footer") instanceof ObjectNode footer) {
             String field = schema.intValue() == 2 ? "leftText" : "footerNote";
             if (ORIGINAL_FOOTER.equals(footer.path(field).textValue())) footer.put(field,DEFAULT_FOOTER);
@@ -1452,7 +1480,7 @@ public class PrintRegistry {
         }
         for (var item:history) {
             conflict(item.get("schemaVersion").toString().equals(item.remove("jsonVersion")));
-            if (no!=null) item.put("layout",checkedLayout(item.get("layout"),item.get("schemaVersion"),seededTemplate(type,code)));
+            if (no!=null) item.put("layout",checkedLayout(type,item.get("layout"),item.get("schemaVersion"),seededTemplate(type,code)));
         }
         return history;
     }
@@ -1726,18 +1754,19 @@ public class PrintRegistry {
 
         List<Column> columns() {
             if (custom != null) return custom;
-            return PrintRegistry.columns(header.containsKey("auditorName"), mode);
+            return PrintRegistry.columns(header.containsKey("auditorName"), mode, "");
         }
     }
 
-    private static List<Column> columns(boolean production, DisplayMode mode) {
+    private static List<Column> columns(boolean production, DisplayMode mode, String category) {
         var result = new ArrayList<>(List.of(new Column("lineNo","行号",true),new Column("sourceOrderNo","源单号")));
         if (mode == null) result.addAll(List.of(new Column("productCode","物料编码"),new Column("productName","物料名称")));
         else {
             if (mode != DisplayMode.PARTNER)
-                result.addAll(List.of(new Column("ownCode","我方物料编码"),new Column("ownName","我方物料名称")));
+                result.addAll(List.of(new Column("ownCode","物料编码"),new Column("ownName","物料名称")));
             if (mode != DisplayMode.OWN)
-                result.addAll(List.of(new Column("partnerCode","对方物料编码"),new Column("partnerName","对方物料名称")));
+                result.addAll(List.of(new Column("partnerCode",partnerPrefix(category)+"料号"),
+                    new Column("partnerName",partnerPrefix(category)+"品名")));
         }
         result.addAll(List.of(new Column("spec","规格型号"),new Column("warehouse","仓库")));
         if (production) result.addAll(List.of(

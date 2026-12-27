@@ -127,7 +127,7 @@ public abstract class PartnerMappingRepository {
         } catch (DuplicateKeyException ex) {
             var message=Objects.toString(ex.getMostSpecificCause().getMessage(),"");
             throw new ResponseStatusException(HttpStatus.CONFLICT,message.contains("partner_default")?"重复默认映射":
-                message.contains("partner_active_code")?"重复对方编码":"重复请求");
+                message.contains("partner_active_code")?(side.equals("CUSTOMER")?"重复客户料号":"重复供应商料号"):"重复请求");
         } catch (PessimisticLockingFailureException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"资料被占用，请重试");
         }
@@ -147,7 +147,7 @@ public abstract class PartnerMappingRepository {
             if (partner==null || product==null || create && (code==null || code.length()>120 ||
                 MasterCodePolicy.externalKey(db, code).isEmpty())
                 || name!=null && name.length()>240)
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请检查往来方、物料和对方编码、名称");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,side.equals("CUSTOMER")?"请检查客户、物料、客户料号和客户品名":"请检查供应商、物料、供应商料号和供应商品名");
             PartnerWriteLock.group(db,side,partner,product,active);
             if (!create && !Objects.equals(old.get("version"),version))
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"对照已变更，请刷新");

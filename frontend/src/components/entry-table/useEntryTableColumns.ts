@@ -1,3 +1,4 @@
+import { partnerLabels } from "../../app/displayMode";
 import { ref, watch } from "vue";
 import type TableCore from "../table/TableCore.vue";
 import type { EntryColumn, EntryColumnKey, EntryColumnOptions } from "./types";
@@ -61,8 +62,8 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     { key: "priceTaxTotal", title: "含税金额", width: 124, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "remark", title: "行备注", width: 210, visible: true },
     { key: "partyCode", title: options.partyCodeLabel || "客户编码", width: 118, visible: options.showPartyCodeColumn !== false },
-    { key: "customerMaterialCode", title: "客户物料编码", width: 150, visible: Boolean(options.showCustomerMaterialCodeColumn) },
-    { key: "supplierMaterialCode", title: "供应商物料编码", width: 150, visible: Boolean(options.showSupplierMaterialCodeColumn) },
+    { key: "customerMaterialCode", title: "客户料号", width: 150, visible: Boolean(options.showCustomerMaterialCodeColumn) },
+    { key: "supplierMaterialCode", title: "供应商料号", width: 150, visible: Boolean(options.showSupplierMaterialCodeColumn) },
     { key: "customerOrderNo", title: "客户订单号", width: 150, visible: Boolean(options.showCustomerOrderNoColumn) },
     { key: "executedQty", title: options.executionQtyLabel || "已执行", width: 104, visible: options.showExecutionColumns && options.showExecutedQtyColumn !== false, numeric: true },
     { key: "remainingQty", title: options.remainingQtyLabel || "剩余", width: 104, visible: options.showExecutionColumns, numeric: true },
@@ -75,12 +76,11 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
   ];
   if (display) {
     columns.splice(3,0,{key:"priceSource",title:"价格来源",width:250,visible:true});
-    columns[1].title="我方编码";
-    columns[2].title="我方名称";
+    const labels = partnerLabels(options.tradeForm?.tradeType ?? options.testPrefix);
     columns[1].visible=columns[2].visible=display!=="PARTNER";
     columns.splice(3,0,
-      {key:"partnerMaterialCode",title:"对方编码",width:176,visible:display!=="OWN"},
-      {key:"partnerMaterialName",title:"对方名称",width:174,visible:display!=="OWN"});
+      {key:"partnerMaterialCode",title:labels.code,width:176,visible:display!=="OWN"},
+      {key:"partnerMaterialName",title:labels.name,width:174,visible:display!=="OWN"});
   }
   const requiredVisibleKeys = new Set(options.requiredVisibleColumnKeys ?? []);
   return columns.map((column) => requiredVisibleKeys.has(column.key)

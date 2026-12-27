@@ -35,7 +35,7 @@
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
-              <button v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
+              <button v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择{{ partnerLabels(tradeForm.tradeType).code }}</button>
               <span v-else>{{ line.priceHint || labels[line.priceSource || (line.unitPrice == null ? 'UNPRICED' : 'MANUAL')] }}</span>
               <template v-if="line.productCode && isDraft && !sourceLockedLines && !priceLocked(line)">
                 <button class="entry-inline-pill" type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</button>
@@ -311,8 +311,8 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
-      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="物料编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" :label="partnerLabels(tradeForm.tradeType).code" compact />
     </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row">
@@ -469,7 +469,7 @@ import type { Material } from "../shared/ui-constitution/materialPickerModel";
 import type { ProductSelection } from "../services/masterCandidateApi";
 import BillNumberCopy from "./BillNumberCopy.vue";
 import TradeBar from "./TradeBar.vue";
-import { preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
+import { partnerLabels, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { canLookup, manual, clearPrice, lookup, labels, bulkEligible, priceLocked, sourceLocked } from "../app/trade";
 import { displayField, formatAmount } from "../modules/shell/formatters";

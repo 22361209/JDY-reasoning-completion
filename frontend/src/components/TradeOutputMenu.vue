@@ -60,7 +60,7 @@ function output(path:string) {
   <div ref="menu" v-if="allowed && form.billNo" class="output-menu">
     <button type="button" :aria-expanded="open" @click="open = !open">打印导出</button>
     <div ref="panel" v-if="open" class="command-panel">
-      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in modes" :key="k" :value="k">{{ title }}编码</option></select></label>
+      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in modes(form.tradeType)" :key="k" :value="k">{{ title }}</option></select></label>
       <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="output(path)">{{ path.split('.')[1].toUpperCase() }}</button>
     </div>
   </div>

@@ -46,7 +46,7 @@
       <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
       <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
       <span v-else-if="column.key==='priceSource'">{{ line.priceHint || labels[line.priceSource || 'UNPRICED'] }}
-        <button v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择对方编码</button>
+        <button v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择供应商料号</button>
         <button v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</button>
       </span>
       <button v-else-if="column.key === 'productCode' && manualEntry && isDraft" title="更换物料"
@@ -130,8 +130,8 @@
         class="entry-cell-value"
         :data-testid="`purchase-requisition-supplier-name-${rowIndex + 1}`"
       >{{ line.supplierName }}</span>
-      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
-      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="物料编码" compact />
+      <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="供应商料号" compact />
     </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
@@ -242,8 +242,8 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
           { key: "sourceBomCode", title: "来源 BOM", width: 140, minWidth: 110, visible: true },
           { key: "sourceBomLineNo", title: "BOM 行号", width: 96, minWidth: 82, align: "right" as const, visible: true }
         ]),
-    { key: "productCode", title: "我方编码", width: 150, minWidth: 120, visible: true },
-    { key: "productName", title: "我方名称", width: 180, minWidth: 120, visible: true },
+    { key: "productCode", title: "物料编码", width: 150, minWidth: 120, visible: true },
+    { key: "productName", title: "物料名称", width: 180, minWidth: 120, visible: true },
     { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
     { key: "unit", title: "单位", width: 72, minWidth: 60, visible: true },
     { key: "qty", title: currentMode === "requisition" ? "申请数量" : "历史数量", width: 108, minWidth: 88, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -268,8 +268,8 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
   ];
   const index=common.findIndex(c=>c.key==="productCode");
   common.splice(index+2,0,
-    {key:"partnerMaterialCode",title:"对方编码",width:170,visible:false},
-    {key:"partnerMaterialName",title:"对方名称",width:170,visible:false});
+    {key:"partnerMaterialCode",title:"供应商料号",width:170,visible:false},
+    {key:"partnerMaterialName",title:"供应商品名",width:170,visible:false});
   common.push({key:"unitPrice",title:"单价",width:190,visible:true},
     {key:"taxIncluded",title:"税口径",width:92,visible:true,cellClass:"entry-number-cell"},
     {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},

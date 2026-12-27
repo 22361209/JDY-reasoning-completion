@@ -9,7 +9,7 @@ const { api, picture, run, can, busy, error, notice, download }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.data.manage") && can("sales.catalog.read")
 const path="sales/catalog"
-const search={q:"关键词",number:"BLD / OE / 品牌号",brand:"品牌系列",item:"品名",model:"适用车型",state:"产品状态"}
+const search={q:"关键词",number:"物料编码 / OE / 品牌号",brand:"品牌系列",item:"物料名称",model:"适用车型",state:"产品状态"}
 const languages={visibleZh:"中文",visibleEn:"英文"}
 const fields={brandSeries:"品牌系列",brandSeriesEn:"品牌系列 · 英文",itemNameZh:"中文品名",itemNameEn:"英文品名",productState:"产品状态",productStateEn:"产品状态 · 英文"}
 const packaging={netKg:"netWeightKg",grossKg:"grossWeightKg",unitsPerBox:"packQty",carton:"outerBoxSpec",bag:"innerBagSpec",volume:"unitVolumeCbm"} as const
@@ -25,8 +25,8 @@ const total=computed(()=>items.value[0]?.total || 0)
 const pictures=reactive(new Map<string,string>())
 const columns=computed(()=>{
   const en=english.value
-  return [col("photo",en?"Photo":"首图",62,"center"),col("bld","BLD NO.",104),
-    col("brand",en?"Brand":"品牌系列",86),col("item",en?"Item":"品名",en?125:95),
+  return [col("photo",en?"Photo":"首图",62,"center"),col("bld",en?"BLD NO.":"物料编码",104),
+    col("brand",en?"Brand":"品牌系列",86),col("item",en?"Item":"物料名称",en?125:95),
     col("oeNo1","OE NO.1",116),col("oeNo2",en?"Brand NO.2":"品牌号 NO.2",103),
     col("models",en?"Application":"适用车型",140),col("state",en?"Status":"产品状态",80),
     ...(prices?[col("price",en?"Price (CNY)":"目录价（含税）",110,"right")]:[]),

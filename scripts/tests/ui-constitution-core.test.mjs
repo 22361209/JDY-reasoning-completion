@@ -218,7 +218,7 @@ const legacySites = new Map([
   ['modules/master-data/costing/CostCardEditor.vue', ['native-table:48c61ce5e394711b']],
   ['modules/master-data/costing/CostCenter.vue', ['native-table:9e19dec3e279cbfa', 'native-table:a119d4079bd8e762', 'native-table:54d4dee8e1268749']],
   ['modules/master-data/fitment/FitmentEditor.vue', ['native-table:92ad031534baf526']],
-  ['modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue', ['native-table:9f89a4e1fed7c779']],
+  ['modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue', ['native-table:3933cb0dbe6f6ba9']],
   ['modules/master-data/partner-price/PartnerPriceCompareTab.vue', ['native-table:5eacd96132fd5aac']],
   ['modules/master-data/partner-price/PartnerPriceGrid.vue', ['native-table:3eab955478de1874']],
   ['modules/outsourcing/VendorPool.vue', ['native-table:92ad031534baf526', 'native-table:78c7cd9ad0e9b1de']],

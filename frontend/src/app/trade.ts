@@ -1,4 +1,5 @@
 import { toRaw } from "vue";
+import { partnerLabels } from "./displayMode";
 import { chooseMapping } from "./partnerCandidates";
 import { historyPrices } from "./historyPrice";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
@@ -53,7 +54,7 @@ export function checkTrade(form: OrderForm) {
     if (!l.productCode) continue;
     if (!validPrice(l.qty)) return "第"+(i+1)+"行数量无效，最多六位小数";
     if (priceLocked(l)) continue;
-    if (l.mappingRequired) return "第"+(i+1)+"行请选择对方编码";
+    if (l.mappingRequired) return "第"+(i+1)+"行请选择"+partnerLabels(form.tradeType).code;
     if (form.tradeType==="purchaseRequisition" && (l.unitPrice==null || l.unitPrice==="")) continue;
     if (!validPrice(l.unitPrice)) return "第"+(i+1)+"行未取价或单价无效，请填写非负单价，最多六位小数";
     if (!/^(?:100(?:\.0{1,4})?|\d{1,2}(?:\.\d{1,4})?)$/.test(String(l.taxRate ?? 13))) return "第"+(i+1)+"行税率无效";
@@ -129,7 +130,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
       params.set("partnerCode",reverse.trim());
       const result = await api<ReverseResult>("reverse?"+params);
       if (!current()) return;
-      if (!result.found) { line.priceHint="未找到该对方编码"; return; }
+      if (!result.found) { line.priceHint="未找到该"+partnerLabels(form.tradeType).code; return; }
       selected=result.candidate;
     } else {
       if (!line.productId) return;
@@ -141,13 +142,13 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
         line.mappingRequired=true;
         selected=await chooseMapping(line,list,controller.signal);
         if (!current()) return;
-        if (!selected) {line.priceHint="请选择对方编码";return;}
+        if (!selected) {line.priceHint="请选择"+partnerLabels(form.tradeType).code;return;}
       } else selected=result.candidates[0];
     }
     if (!selected || !current()) return;
     const c=selected;
     if ((form.tradeType==="purchaseRequisition" || sourceLocked(line)) && line.productId!==c.productId) {
-      line.priceHint="对方编码与申请物料不符";
+      line.priceHint=partnerLabels(form.tradeType).code+"与申请物料不符";
       return;
     }
     if (reverse!==undefined) Object.assign(line,{productId:c.productId,productCode:c.productCode,productName:c.productName,spec:c.spec??"",unit:c.unit,netWeight:"",grossWeight:""});

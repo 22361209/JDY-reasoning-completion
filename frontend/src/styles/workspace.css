@@ -73,7 +73,7 @@
 }
 .action-bar button, .dialog-actions button { padding-inline: 13px; border-radius: var(--erp-radius-sm); font-size: 13px; }
 .dialog .dialog-actions > button { min-height: var(--erp-control-height-regular); padding-inline: 16px; }
-:is(.dialog, .content-area, .column-filter-popover, .command-menu) button:not(:disabled, .primary-action, .danger-action, .app-button--primary, .app-button--create, .app-button--danger, :where(.entry-row-no__quick-actions > button), [data-kind="primary"], [data-kind="create"]):hover {
+:is(.dialog, .content-area, .column-filter-popover, .command-menu) button:not(:disabled, .primary-action, .danger-action, .app-button--primary, .app-button--create, .app-button--danger, :where(.entry-row-no__quick-actions > button), :where(.column-header-actions > button), [data-kind="primary"], [data-kind="create"]):hover {
   border-color: var(--erp-accent-border);
   color: var(--erp-color-primary-hover);
 }
@@ -280,7 +280,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   border-bottom-color: #d2dee6;
 }
 .table-core-frame .table-core-header-cell {
-  --table-core-header-action-space: 0px;
   --table-core-header-padding: 0 calc(var(--table-core-header-action-space) + 9px) 0 9px;
   --table-core-header-actions-right: 7px;
   --table-core-header-resizer-right: 0px;
@@ -288,33 +287,18 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   cursor: default;
   user-select: none;
 }
-.table-core-frame .table-core-header-cell.has-filter { --table-core-header-action-space: 0px; cursor: grab; }
-.table-core-frame .table-core-header-cell.has-bulk { --table-core-header-action-space: 18px; }
-.table-core-frame .table-core-header-cell:not(:hover,:focus-within,.filter-active) .column-filter-button {
-  position: absolute; opacity: 0; pointer-events: none;
-}
-.table-core-frame .table-core-header-cell.has-filter:is(:hover,:focus-within,.filter-active) { --table-core-header-action-space: 18px; }
-.table-core-frame .table-core-header-cell.has-filter.has-bulk:is(:hover,:focus-within,.filter-active) { --table-core-header-action-space: 36px; }
-@media (any-pointer: coarse) {
-  .table-core-frame .table-core-header-cell.has-filter { --table-core-header-action-space: 18px; }
-  .table-core-frame .table-core-header-cell.has-filter.has-bulk { --table-core-header-action-space: 36px; }
-  .table-core-frame .table-core-header-cell:not(:hover,:focus-within,.filter-active) .column-filter-button {
-    position: relative; opacity: 1; pointer-events: auto;
+.table-core-frame .table-core-header-cell.has-filter { cursor: grab; }
+.table-core-frame .table-core-header-cell.has-bulk { padding-left: 4px; }
+@media not all and (any-pointer: coarse) {
+  .table-core-frame .table-core-header-cell.has-filter:not(.has-bulk,:hover,:focus-within,.filter-active) {
+    --table-core-header-action-space: 0px;
+  }
+  .table-core-frame .table-core-header-cell:not(.has-bulk,:hover,:focus-within,.filter-active) .column-filter-button {
+    position: absolute; opacity: 0; pointer-events: none;
   }
 }
 .table-core-header-cell.has-filter:hover { background: #e9eff3; }
 .table-core-frame .column-header-cell.drag-over { background: var(--erp-accent-soft); box-shadow: inset 3px 0 var(--erp-color-primary); }
-.table-core-frame .column-filter-button, .table-core-frame .column-bulk-button {
-  display: grid;
-  opacity: 1;
-  width: 18px;
-  height: 21px;
-  border: none;
-  background: transparent;
-  color: #526579;
-}
-.table-core-frame .column-bulk-button { color: var(--erp-color-primary); }
-.table-core-frame .column-header-cell button:is(.active, :hover) { background: var(--erp-accent-soft); color: var(--erp-color-primary-hover); }
 .table-core-header-cell:has(.column-filter-button.active) { color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); }
 .table-core-frame .table-core-column-resizer { width: 7px; }
 .table-core-frame .table-core-column-resizer::after { left: auto; right: 0; }
@@ -464,11 +448,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 }
 .command-panel .app-button { text-align: left; }
 .table-core-frame .column-header-cell:not(.has-filter) { text-align: center; }
-.table-core-frame .column-header-cell:has(.column-filter-button.active) .column-filter-button {
-  color: white;
-  background: var(--erp-color-primary);
-}
-.table-core-frame .column-header-cell:has(.column-filter-button.active) .column-filter-button:hover { color: #fff; }
 .entry-paste-candidates tbody tr:focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: -2px; }
 
 /* Keep command labels intact. Wrap groups instead of individual glyphs. */
@@ -701,8 +680,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 }
 .erp-shell .document-page.standard-doc.entry-full { position:fixed; inset:0; z-index:90; padding:5px; background:#f3f6fa; overflow:auto; }
 .standard-doc.entry-full :is(.form-head-fields,.trade-bar) { display:none; }
-.erp-shell .table-core-frame .column-bulk-button::before { content:"✓"; border:0; color:#06703f; font:700 15px/1 sans-serif; background:none; transform:none; position:static; display:inline; }
-.erp-shell .table-core-frame .column-bulk-button::after { display:none; }
 
 .entry-table .uc-lookup > input { min-width:0; width:100%; }
 @media(max-width:850px) { .list-command-line { flex-wrap:wrap; } }

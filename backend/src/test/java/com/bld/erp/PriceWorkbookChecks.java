@@ -25,6 +25,9 @@ record PriceWorkbookChecks(MockMvc mvc,MockHttpSession user,String account,JdbcT
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
         try(var book=new XSSFWorkbook(new ByteArrayInputStream(bytes));var out=new ByteArrayOutputStream()) {
             var sheet=book.getSheetAt(0);
+            assertThat(sheet.getRow(1).getCell(1).getStringCellValue()).isEqualTo("物料编码");
+            assertThat(sheet.getRow(1).getCell(2).getStringCellValue()).isEqualTo("客户料号");
+            assertThat(sheet.getRow(1).getCell(3).getStringCellValue()).isEqualTo("客户品名");
             for(int c:List.of(0,1,2,6,8)) assertThat(sheet.getColumnStyle(c).getDataFormatString()).isEqualTo("@");
             int n=2;
             for(var values:rows) {

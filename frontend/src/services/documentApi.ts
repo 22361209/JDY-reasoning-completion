@@ -1,7 +1,7 @@
 import { clientUuid } from "./clientUuid.ts";
 import { isPrintLayoutV2, type PrintLayout as VersionedLayout } from "../modules/print/printLayout";
 import {businessReason} from "../modules/workspace/assist";
-import type { DisplayMode } from "../app/displayMode";
+import { printColumnLabel, type DisplayMode } from "../app/displayMode";
 import { useSessionStore } from "../stores/session";
 import { productionResponse } from "./productionResponse";
 import { productionAttempt } from "./productionRetry";
@@ -165,6 +165,17 @@ function queryString(params: Record<string,string | undefined>, prefix = "?") {
 function printObject(value: unknown): value is Record<string,unknown> {
   return !!value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype && Object.keys(value).length > 0;
 }
+// Normalize fresh response objects only. Never rewrite the outgoing draft or user-entered text.
+function normalizePrintLabels(value: unknown, type: string) {
+  if (!printObject(value)) return;
+  const layout = value.editLayout ?? value.layout;
+  const columns = printObject(layout) && printObject(layout.table) ? layout.table.columns : value.lineColumns;
+  if (!Array.isArray(columns)) return;
+  for (const column of columns) {
+    if (printObject(column) && typeof column.key === "string" && typeof column.label === "string")
+      column.label = printColumnLabel(type, column.key, column.label);
+  }
+}
 function validTemplate(value: unknown) {
   if (!printObject(value) || typeof value.documentType !== "string" || typeof value.templateCode !== "string") return false;
   const layout = value.editLayout;
@@ -185,6 +196,7 @@ async function templateRequest<T>(type: string, path: string, method: string, bo
     : path.endsWith("/archive") ? printObject(data) && data.archived===true && validTemplate(data)
     : path.startsWith("print-sample-data") ? printObject(data) : validTemplate(data);
   if (result.ok && !valid) return { ...result, ok: false, message: "打印模板响应格式异常。", data: undefined };
+  if (result.ok) for (const item of Array.isArray(data) ? data : [data]) normalizePrintLabels(item, type);
   return { ...result, data: result.ok ? data as T : undefined };
 }
 export function clonePrintTemplate(type: string, body: { templateCode: string; sourceTemplateCode: string; templateName: string; roleCode?: string }, signal?: AbortSignal) {
@@ -666,9 +678,10 @@ export interface PrintData {
 }
 export async function getPrintCapabilities(signal?: AbortSignal): Promise<PrintCapability[] | null> {
   const result = await callDocument("/api/documents/print-capabilities", "GET", undefined, signal, useSessionStore().accountSetId.value);
-  return result.ok && Array.isArray(result.data) && result.data.every(item =>
-    printObject(item) && typeof item.documentType === "string" && typeof item.label === "string")
-    ? result.data as PrintCapability[] : null;
+  if (!result.ok || !Array.isArray(result.data) || !result.data.every(item =>
+    printObject(item) && typeof item.documentType === "string" && typeof item.label === "string")) return null;
+  for (const item of result.data) normalizePrintLabels(item, item.documentType);
+  return result.data as PrintCapability[];
 }
 
 export async function getDocumentPrintData(type: string, billNo: string, displayMode: DisplayMode | null = "OWN", signal?: AbortSignal, options?: PreviewOptions) {
@@ -680,6 +693,7 @@ export async function getDocumentPrintData(type: string, billNo: string, display
   if (result.ok && (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length)) {
     return { ...result, ok: false, data: undefined, message: "打印数据格式异常。" };
   }
+  if (result.ok) normalizePrintLabels(data, type);
   return { ...result, data: result.ok ? data as PrintData : undefined };
 }
 
@@ -689,6 +703,7 @@ export async function fetchPrintTemplates(signal?: AbortSignal, documentType?: s
     return { ok: false, message: result.message || "打印模板加载失败。", data: [] };
   }
   const data = result.data.filter(validTemplate) as PrintTemplateConfig[];
+  for (const item of data) normalizePrintLabels(item, item.documentType);
   const invalid = result.data.length-data.length;
   return {ok:!invalid || data.length>0,message:invalid ? "已跳过 "+invalid+" 个格式异常的打印模板，请联系管理员核查。" : "",data};
 }
@@ -698,6 +713,7 @@ export async function savePrintTemplate(documentType: string, payload: Omit<Prin
   if (!result.ok || !validTemplate(result.data)) {
     return { ok: false, message: result.message || "打印模板保存失败。" };
   }
+  normalizePrintLabels(result.data, documentType);
   return { ok: true, message: "", data: result.data as PrintTemplateConfig };
 }
 

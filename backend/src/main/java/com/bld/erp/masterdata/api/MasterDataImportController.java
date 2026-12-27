@@ -53,18 +53,29 @@ public class MasterDataImportController {
         if (!resource.exists()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "导入模板资源缺失");
         }
-        if ("customer".equals(type) || "supplier".equals(type)) {
+        if (definition.partner() || "customer".equals(type) || "supplier".equals(type)) {
             // Keep the original workbooks readable. Extend only the downloaded partner templates.
             try (var input = resource.getInputStream();
                  var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(input);
                  var bytes = new java.io.ByteArrayOutputStream()) {
                 var sheet = book.getSheet(com.bld.erp.masterdata.application.MasterDataImportDefinitionRegistry.DATA_SHEET);
                 var header = sheet.getRow(1);
-                int column = definition.fields().size() - 1;
-                var cell = header.createCell(column);
-                cell.setCellStyle(header.getCell(column - 1).getCellStyle());
-                cell.setCellValue(definition.headers().getLast());
-                sheet.setColumnWidth(column, 16 * 256);
+                var labels = definition.headers();
+                if (definition.partner()) {
+                    // Recreate changed inline-string cells so POI does not retain their old <is> values.
+                    for (int i = 1; i <= 3; i++) {
+                        var style = header.getCell(i).getCellStyle();
+                        var cell = header.createCell(i);
+                        cell.setCellStyle(style);
+                        cell.setCellValue(labels.get(i));
+                    }
+                } else {
+                    int column = labels.size() - 1;
+                    var cell = header.createCell(column);
+                    cell.setCellStyle(header.getCell(column - 1).getCellStyle());
+                    cell.setCellValue(labels.getLast());
+                    sheet.setColumnWidth(column, 16 * 256);
+                }
                 book.write(bytes);
                 resource = new ByteArrayResource(bytes.toByteArray());
             } catch (IOException e) {

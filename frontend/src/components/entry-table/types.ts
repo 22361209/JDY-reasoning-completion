@@ -114,6 +114,7 @@ export interface EntryColumn {
 }
 
 export interface EntryColumnOptions {
+  tradeForm?: { tradeType?: string };
   partyCodeLabel?: string;
   showPartyCodeColumn?: boolean;
   showCustomerMaterialCodeColumn?: boolean;

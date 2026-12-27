@@ -524,7 +524,6 @@ function filterSummaryValue(parameter: string, value: ReportScalar) {
 
 <style scoped>
 .tracking-grid :deep(.column-header-cell) { font-size: 12px; padding-inline: 4px; gap: 2px; }
-.tracking-grid :deep(.column-header-actions) { gap: 0; }
 :deep(tr.overdue td) { background: #fff5e7 !important; }
 :deep(tr.overdue td:first-child) { box-shadow: inset 3px 0 #cf6013; }
 .tracking-links { display: flex; justify-content: space-evenly; gap: 5px; }

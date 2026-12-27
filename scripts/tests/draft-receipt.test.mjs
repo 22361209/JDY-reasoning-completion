@@ -19,6 +19,7 @@ function run(src, state) {
   return runInNewContext(stripTypeScriptTypes(src.replace(/^export /gm,"")),state);
 }
 const tradeDependencies = [
+  read("app/displayMode.ts"),
   read("services/tradeJson.ts"),
   read("app/tradeMath.ts"),
   section(read("services/partnerMaterialPriceApi.ts"),"const codes =","export type CompareRow"),

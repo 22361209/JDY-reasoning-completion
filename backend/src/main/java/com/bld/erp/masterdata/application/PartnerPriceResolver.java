@@ -17,7 +17,7 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
         if(partner!=null) active(table,partner);
         if(product!=null) active("md_product",product);
         if(code!=null && MasterCodePolicy.externalKey(db, code).isEmpty())
-            throw new ResponseStatusException(BAD_REQUEST,"对方编码不能为空");
+            throw new ResponseStatusException(BAD_REQUEST,side.equals("CUSTOMER")?"客户料号不能为空":"供应商料号不能为空");
         if(!Set.of("EXCLUDED","INCLUDED").contains(basis)||!Set.of("ASC","DESC").contains(order)||page<1||size<1||size>500)
             throw new ResponseStatusException(BAD_REQUEST,"比价参数错误");
         if(partner==null) return compare(new UUID[]{product},currency,basis,order,page,size);

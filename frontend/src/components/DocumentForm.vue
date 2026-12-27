@@ -129,11 +129,11 @@
         </p>
         <div class="form-head-fields">
           <label>
-            <span>产品编码</span>
+            <span>物料编码</span>
             <input :value="form.productInfo?.productCode || ''" disabled />
           </label>
           <label>
-            <span>产品名称</span>
+            <span>物料名称</span>
             <input :value="form.productInfo?.productName || ''" disabled />
           </label>
           <label>

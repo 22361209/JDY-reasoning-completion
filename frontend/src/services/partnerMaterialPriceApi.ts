@@ -64,7 +64,7 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
       if (response.status === 400 && (result?.message === emptyReason || result?.message === longReason)) {
         throw Object.assign(new Error(result.message), { status: 400 });
       }
-      const safeConflicts = ["重复对方编码", "重复默认映射", "停用对照不能设为默认", "对照已停用",
+      const safeConflicts = [side === "customer" ? "重复客户料号" : "重复供应商料号", "重复默认映射", "停用对照不能设为默认", "对照已停用",
         "往来方或物料不存在、未审核或已停用", "资料被占用，请重试", "价格已变更，请刷新", "对照已变更，请刷新"];
       if (response.status === 409 && safeConflicts.includes(result?.message)) throw Object.assign(new Error(result.message), { status: response.status });
       throw Object.assign(new Error(messages[response.status] || "服务暂时不可用，请稍后重试"), {status: response.status});

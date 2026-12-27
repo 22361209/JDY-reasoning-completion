@@ -35,16 +35,16 @@ void load(true);
 <template>
   <header>
     <input v-model="q" placeholder="搜索物料后回车" @keyup.enter="load(true)">
-    <select v-model="product"><option disabled value="">选择我方物料</option><option v-for="p in items" :key="p.id" :value="p.id">{{ p.code }} · {{ p.name }}</option></select>
+    <select v-model="product"><option disabled value="">选择物料</option><option v-for="p in items" :key="p.id" :value="p.id">{{ p.code }} · {{ p.name }}</option></select>
     <select v-model="currency"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
     <select v-model="basis"><option value="EXCLUDED">未税</option><option value="INCLUDED">含税</option></select>
     <select v-model="sort"><option value="ASC">升序</option><option value="DESC">降序</option></select>
   </header>
   <p v-if="loading" role="status">加载中…</p>
   <p v-else-if="error" role="alert">{{ error }}</p>
-  <p v-else-if="!product">请选择我方物料进行比价</p>
+  <p v-else-if="!product">请选择物料进行比价</p>
   <div v-else-if="product" class="grid"><table>
-    <thead><tr><th>往来方</th><th>对方码</th><th>单位</th><th>原始单价</th><th>税率</th><th>{{ basis === "INCLUDED" ? "统一含税单价" : "统一未税单价" }}（{{ currency }}）</th></tr></thead>
+    <thead><tr><th>{{ side === "customer" ? "客户" : "供应商" }}</th><th>{{ side === "customer" ? "客户料号" : "供应商料号" }}</th><th>单位</th><th>原始单价</th><th>税率</th><th>{{ basis === "INCLUDED" ? "统一含税单价" : "统一未税单价" }}（{{ currency }}）</th></tr></thead>
     <tbody><tr v-if="!rows.length"><td colspan="6">暂无比价对照</td></tr><tr v-for="r in rows" :key="r.mappingId"><td>{{ r.partnerName }}</td><td>{{ r.partnerProductCode }}</td><td>{{ r.unit }}</td>
       <td>{{ r.priceMissing ? "—" : formatAmount(r.unitPrice) + (r.taxIncluded ? " 含税" : " 未税") }}</td>
       <td>{{ r.priceMissing ? "—" : formatQty(r.taxRate) + "%" }}</td><td>{{ r.priceMissing ? "缺价" : formatAmount(r.normalizedComparePrice) }}</td></tr></tbody>

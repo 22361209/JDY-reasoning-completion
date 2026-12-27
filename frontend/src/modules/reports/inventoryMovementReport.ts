@@ -44,7 +44,7 @@ export const inventoryMovementReport: ReportDefinition = {
   filters: [
     { parameter: "sourceType", label: "来源类型", placeholder: "如 SALES_OUT" },
     { parameter: "sourceBillNo", label: "来源单号", placeholder: "输入完整或部分单号" },
-    { parameter: "product", label: "商品", placeholder: "商品编码、名称或规格" },
+    { parameter: "product", label: "商品", placeholder: "物料编码、名称或规格" },
     { parameter: "warehouse", label: "仓库", placeholder: "仓库编码或名称" }
   ],
   totals: {
@@ -53,8 +53,8 @@ export const inventoryMovementReport: ReportDefinition = {
   },
   columns: [
     { key: "businessDate", title: "业务日期", width: 128, minWidth: 112, fixed: "left", configurable: false, sortField: "businessDate", format: "date-basis" },
-    { key: "productCode", title: "商品编码", width: 132, minWidth: 108, fixed: "left", sortField: "productCode" },
-    { key: "productName", title: "商品名称", width: 180, minWidth: 130 },
+    { key: "productCode", title: "物料编码", width: 132, minWidth: 108, fixed: "left", sortField: "productCode" },
+    { key: "productName", title: "物料名称", width: 180, minWidth: 130 },
     { key: "productSpec", title: "规格型号", width: 150, minWidth: 110 },
     { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center" },
     { key: "warehouseCode", title: "仓库编码", width: 112, minWidth: 96, sortField: "warehouseCode" },

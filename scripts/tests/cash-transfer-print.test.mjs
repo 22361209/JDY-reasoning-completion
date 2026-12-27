@@ -1,3 +1,4 @@
+import { printColumnLabel } from "../../frontend/src/app/displayMode.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -160,7 +161,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const callsSeen = [];
   const replies = [Response.json({}),Response.json({header:{billNo:"S"}}),
     Response.json({message:" Failed to convert value of type java.lang.String "},{status:400})];
-  const getData = execute(client + "\nreturn getDocumentPrintData;", {
+  const getData = execute(client + "\nreturn getDocumentPrintData;", {printColumnLabel,
     useSessionStore:()=>({accountSetId:{value:"ACCOUNT"}}),
     fetch:async (url,init)=>{callsSeen.push({url,init});return replies.shift();}
   });
@@ -172,7 +173,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.doesNotMatch((await getData("sales-order","S")).message,/convert|java/);
   const actions = api.slice(api.indexOf("async function templateRequest"),api.indexOf("export interface PrintTemplateConfig"))
     .replaceAll("export function", "function");
-  const governance = execute(actions + client + "\nreturn {clonePrintTemplate,savePrintDraft,publishPrintTemplate,setPrintDefault,printRevisions,getPrintSampleData};", {
+  const governance = execute(actions + client + "\nreturn {clonePrintTemplate,savePrintDraft,publishPrintTemplate,setPrintDefault,printRevisions,getPrintSampleData};", {printColumnLabel,
     useSessionStore:()=>({accountSetId:{value:"ACCOUNT"}}),
     fetch:async (url,init)=>{callsSeen.push({url,init});return Response.json({});}
   });
@@ -306,9 +307,9 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     assert.equal(printTemplates.value,rows);
     assert.match(printTemplateMessage.value,{account:/账套已切换/,version:/模板版本或状态冲突/,refresh:/操作已完成，列表刷新失败/}[scenario]);
   }
-  const src = read("modules/print/printPagination.ts").replace(/^import type.*$/gm,"").replaceAll("export function","function").replace("export const widthWarning","const widthWarning");
+  const src = read("modules/print/printPagination.ts").replace(/^import .*$/gm,"").replaceAll("export function","function").replace("export const widthWarning","const widthWarning");
   const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
-    execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{});
+    execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{printColumnLabel});
   const layout = {
     page:{size:"A4",orientation:"PORTRAIT",marginMm:[10,10,10,10],copies:1},
     header:{fields:[],headerNote:"",companyName:"",titleOverride:""},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},
@@ -347,7 +348,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const requests=[];
   const responses=[Response.json(row),Response.json([row,{...row,editLayout:{schemaVersion:2}}]),
     Response.json(row),Response.json(row),Response.json({...row,archived:true}),Response.json({message:"冲突"},{status:409})];
-  const lifecycle=execute(actions+client+listing+"\nreturn {savePrintDraft,fetchPrintTemplates,renamePrintTemplate,archivePrintTemplate};",{
+  const lifecycle=execute(actions+client+listing+"\nreturn {savePrintDraft,fetchPrintTemplates,renamePrintTemplate,archivePrintTemplate};",{printColumnLabel,
     isPrintLayoutV2:v2.isPrintLayoutV2,useSessionStore:()=>({accountSetId:{value:"A"}}),businessReason:s=>s,
     fetch:async(url,init)=>{requests.push({url,init});return responses.shift();}
   });
@@ -411,8 +412,25 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     ({key,label:key,visible:i<4,widthPct:[3,3,3,80,80,80][i]}));
   assert.throws(()=>v2.upgradeV1LayoutToV2(tiny,"sales-out"),/1.00mm/);
   const loadModule=async file=>import("data:text/javascript;base64,"+
-    Buffer.from(stripTypeScriptTypes(read("modules/print/"+file+".ts"))).toString("base64"));
+    Buffer.from(stripTypeScriptTypes(read("modules/print/"+file+".ts").replace('"../../app/displayMode"',
+      JSON.stringify(new URL("../../frontend/src/app/displayMode.ts",import.meta.url).href)))).toString("base64"));
   const mm=await loadModule("printMillimeters");
+  const legacyColumns = ["我方编码","我方物料名称","对方物料编码","对方名称"].map((label,i)=>({
+    key:["ownCode","ownName","partnerCode","partnerName"][i], label, visible:true, widthMm:20
+  }));
+  for (const [type,prefix] of [["sales-order","客户"],["delivery-notice","客户"],["purchase-order","供应商"],["outsourcing-return","供应商"]]) {
+    const expected=["物料编码","物料名称",prefix+"料号",prefix+"品名"];
+    assert.deepEqual(mm.modeColumns(legacyColumns,"BOTH",undefined,type).map(c=>c.label),expected);
+    assert.equal(mm.modeColumns(legacyColumns.slice(0,1),"BOTH",undefined,type)[1].label,expected[2]);
+    assert.equal(printColumnLabel(type,"partnerName","对方名称（外文）"),"对方名称（外文）");
+    assert.equal(printColumnLabel(type,"partnerCode"," 对方编码")," 对方编码");
+    assert.equal(printColumnLabel(type,"spec","我方名称"),"我方名称");
+    const payload={layout:{schemaVersion:1,table:{columns:legacyColumns}}};
+    replies.push(Response.json(payload));
+    const loaded=(await getData(type,"S")).data.layout.table.columns;
+    assert.deepEqual(loaded.map(c=>c.label),expected);
+    assert.deepEqual(loaded.map(c=>c.key),legacyColumns.map(c=>c.key));
+  }
   const spec=structuredClone(upgraded);
   Object.assign(spec.page,{copyMode:"PLAIN_MULTI",copies:3,copyLabels:["包装","核对","分拣"]});
   spec.table.fixedRowsPerPage=2;
@@ -584,7 +602,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.equal(widths[4].widthPct,23);
   assert.equal(widths.slice(0,4).reduce((s,c)=>s+Math.round(c.widthPct*100),0),10000);
   edge.table.columns[0].key="ownCode";
-  edge.table.columns.push({key:"partnerCode",label:"对方",visible:false,widthPct:50});
+  edge.table.columns.push({key:"partnerCode",label:"对方编码",visible:false,widthPct:50});
   for(const displayMode of ["OWN","PARTNER","BOTH"]) {
     const keys=paginate(edge,{...blank,displayMode}).columns.map(c=>c.key);
     assert.equal(keys.includes("ownCode"),displayMode!=="PARTNER");
