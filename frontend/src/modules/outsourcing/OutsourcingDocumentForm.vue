@@ -122,7 +122,7 @@
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
-      <TableCore fill-column="productName" number-blank-rows kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+      <TableCore fill-last kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">

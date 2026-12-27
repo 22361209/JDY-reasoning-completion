@@ -3,6 +3,7 @@
     :left-tree="false" :busy="busy" :page="1" :pages="1">
     <template #filters>
       <div class="erp-settings-toolbar">
+        <button class="uc-btn" data-kind="create" :disabled="busy || !builtin || inactive" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
         <label class="erp-settings-field">单据类型
           <select v-model="type" data-testid="print-template-document-type" :disabled="busy">
             <option v-for="doc in types" :key="doc.documentType" :value="doc.documentType">{{ doc.documentTitle }}</option>
@@ -15,7 +16,6 @@
             <option v-if="inactive" :value="role" disabled>{{ roleLabel(roles,role) }}</option>
           </select>
         </label>
-        <button class="uc-btn" data-kind="create" :disabled="busy || !builtin || inactive" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
         <span role="status">{{ rows.length ? '共 '+rows.length+' 个模板' : '当前范围暂无模板' }}</span>
       </div>
     </template>

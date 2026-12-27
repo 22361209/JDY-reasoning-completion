@@ -23,6 +23,7 @@
       :date-from="query.dateFrom"
       :date-to="query.dateTo"
       :expanded="filtersExpanded"
+      :has-create="createAction?.visible"
       :has-expanded-filters="true"
       :applied-keyword="appliedKeyword"
       @update-date-range="applyQueryBarDateRange"
@@ -59,9 +60,6 @@
             <template v-else>用于投产前查看每张计划的总需求。不同计划分别估算，不代表同时可领；执行中的未领数量请查看“任务净未领”。</template>
           </details>
         </section>
-      </template>
-      <template v-if="createAction?.visible" #trailing>
-        <ActionBar size="compact" class="query-create" bar-class="list-toolbar-actions" :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
       </template>
       <template #expanded-fields="{ expanded }">
         <label v-if="expanded && isOperationLogList">
@@ -144,6 +142,10 @@
     </template>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
+      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions"
+        :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
+      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
+        :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <span class="selected-count" role="status">
         已选中 {{ selectedRows.length }} 条<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
       </span>
@@ -154,8 +156,6 @@
         <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
         {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
       </label>
-      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
-        :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <FeedbackToast :message="exportMessage" data-testid="list-export-message" />
       <FeedbackToast :message="batchMessage" data-testid="list-batch-message" />
       <div v-if="showAuditSwitch" class="audit-switch" role="group" aria-label="审核快筛">
@@ -222,7 +222,6 @@
           :cell-title="listCellTitle"
           @column-drag-start="startListColumnMouseDrag"
           @column-filter="openListColumnFilter"
-          @column-resize="resizeListColumn"
           @column-resize-end="finishListColumnResize"
         >
           <template #header-cell="{ column, startResize }">
@@ -1417,6 +1416,7 @@ const listCoreColumns = computed<TableCoreColumn[]>(() => [
     key: column.field,
     title: column.title,
     width: column.width ?? column.minWidth ?? 120,
+    manualWidth: column.manualWidth,
     minWidth: Math.max(column.minWidth ?? 70, sortableColumn(column.field) ? column.title.length * 12 + 54 : 0),
     align: column.align,
     filterable: true,
@@ -1761,6 +1761,7 @@ function resetColumns() {
     defaultByField.delete(current.field);
     restored.push({
       ...current,
+      manualWidth: Number.isFinite(savedColumn.width) && (savedColumn.manualWidth ?? savedColumn.width !== current.width),
       width: Number.isFinite(savedColumn.width) ? Math.min(9999, Math.max(current.minWidth ?? 70, savedColumn.width!)) : current.width,
       visible: savedColumn.visible !== false
     });
@@ -3063,16 +3064,11 @@ function openListColumnFilter(column: TableCoreColumn, event: MouseEvent) {
   }
 }
 
-function resizeListColumn({ column, width }: { column: TableCoreColumn; width: number }) {
+function finishListColumnResize({ column, width }: { column: TableCoreColumn; width: number }) {
   const target = columns.value.find((item) => item.field === column.key);
   if (target) {
     target.width = Math.max(target.minWidth ?? 70, width);
-  }
-}
-
-function finishListColumnResize({ column, width }: { column: TableCoreColumn; width: number }) {
-  resizeListColumn({ column, width });
-  if (column.key !== "__selection") {
+    target.manualWidth = true;
     saveColumnPreferences();
   }
 }

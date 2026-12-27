@@ -30,7 +30,7 @@
 .qw-history tr[data-grid-index] { cursor: pointer; }
 .qw-history .qw-filter span { overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
 .qw-history .query-tools { flex-wrap: nowrap; }
-.qw-history .query-tools button[data-kind=create] { margin-left: auto; }
+.qw-history .qw-filter { margin-left: auto; min-width: 0; }
 .qw-history .list-cell-link { font: inherit; color: var(--uc-primary); }
 .qw-top,.qw-tools,.qw-line,.qw-actions,.qw-bottom,.qw-summary,.qw-photos,.qw-reading,.qw-tools form {
   display: flex;

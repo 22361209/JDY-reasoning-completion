@@ -22,6 +22,7 @@
 .cost :is(.cost-switch,.cost-bar,.cost-row) button.uc-btn[data-kind=primary]:enabled:hover { background:var(--erp-color-primary-hover) }
 .cost .cost-box { border-bottom:1px solid var(--uc-border); padding:4px 10px 8px; min-width:0 }
 .cost .cost-box > .cost-bar { padding-inline:0 }
+.cost .market .cost-box > .cost-bar { flex-wrap:nowrap; white-space:nowrap }
 .cost strong { font-size:13px; font-weight:600 }
 .cost small,.cost label,.cost .muted { color:var(--uc-muted); font-size:12px }
 .cost label { display:grid; gap:2px; min-width:0 }

@@ -12,6 +12,7 @@ export interface ListColumn {
   field: string;
   title: string;
   width?: number;
+  manualWidth?: boolean;
   minWidth?: number;
   fixed?: "" | "left" | "right";
   locked?: boolean;

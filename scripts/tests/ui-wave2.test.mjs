@@ -63,7 +63,12 @@ test("tablet stock entry includes the whole price column before the settings rai
 test("secondary actions cannot compete with save, confirm or preview", () => {
   for (const file of ["modules/system/permission/PermissionMatrixPage.vue","modules/system/user/UserManagementPage.vue",
     "modules/sales/catalog-core/InquiryWorkbenchPage.vue","shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
-    assert.doesNotMatch(read(file), /data-kind="create"/);
+    if (file.startsWith("modules/system/")) {
+      const page = read(file);
+      assert.match(page, /class="row(?: account-search)?">\s*<button class="uc-btn" data-kind="create"[^>]*>\+ 新/);
+      assert.equal(page.match(/data-kind="create"/g).length, 1);
+      assert.doesNotMatch(page.slice(page.indexOf("<main")), /data-kind="create"/);
+    } else assert.doesNotMatch(read(file), /data-kind="create"/);
     assert.deepEqual(checkConstitution(file, read(file)), []);
   }
   assert.match(read("components/ActionBar.vue"), /"refresh", "export"/);
@@ -747,7 +752,10 @@ test("empty draft validation retries use the shared floating message and the can
   assert.match(form, /:can-save="canEdit && !submitting"/);
   assert.match(form, /if \(!canSave.value\)[^]*?validationAttempt.value\+\+[^]*?请先选择来源单据[^]*?validationAttempt.value\+\+[^]*?请先填写供应商编码/);
   assert.match(form, /<BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit"/);
-  assert.match(read("components/table/TableCore.vue"), /class="canvas-rows" aria-hidden="true" inert[^]*?numberBlankRows && column.key === 'rowNo' && !activeCount[^]*?rows.length \+ n/);
+  const table = read("components/table/TableCore.vue");
+  assert.match(table, /class="canvas-rows" aria-hidden="true" inert[^]*?<td v-for="column in rendered"[^>]+\/>/);
+  assert.doesNotMatch(table, /numberBlankRows|rows.length \+ n/);
+  assert.doesNotMatch(form, /number-blank-rows|fill-column="productName"/);
   assert.match(read("components/StandardDocument.vue"), /<FeedbackToast :message="message" :attempt="validationAttempt"/);
 });
 
@@ -866,3 +874,54 @@ test("master dialog releases a hung read at 15 seconds and accepts a fresh query
   assert.equal(s.message.value, "");
   assert.equal(s.loading.value, false);
 });
+
+for (const mode of ["fillColumn", "fillLast"]) {
+  test(mode + " resizes from visible pixels in both directions and restores the saved width", async t => {
+    const { computed, ref, createSSRApp, h } = require("vue");
+    const { renderToString } = require("vue/server-renderer");
+    const { columnWidths } = load("components/table/columnWidths.ts");
+    const { useTableLayout } = load("components/table/useTableLayout.ts");
+    const source = read("components/table/TableCore.vue");
+    const prefs = new Map();
+    for (const [key, value] of Object.entries({
+      window: new EventTarget(),
+      localStorage: { getItem: k => prefs.get(k) ?? null, setItem: (k, v) => prefs.set(k, v) }
+    })) {
+      const old = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, { configurable: true, value });
+      t.after(() => old ? Object.defineProperty(globalThis, key, old) : Reflect.deleteProperty(globalThis, key));
+    }
+    const initial = [{ key: "name", width: 140 }, { key: "note", width: 160 }];
+    const props = { fillColumn: mode === "fillColumn" ? "name" : undefined, fillLast: mode === "fillLast", maxResizeWidth: 9999 };
+    const key = props.fillColumn ?? "note";
+    const mount = async () => {
+      let layout;
+      await renderToString(createSSRApp({ setup() {
+        layout = useTableLayout(() => mode, () => initial);
+        return () => h("div");
+      } }));
+      const rendered = layout.columns;
+      const hostWindow = new EventTarget();
+      const code = source.slice(source.indexOf("const sizing ="), source.indexOf("function headerCellClass"))
+        + source.slice(source.indexOf("function startColumnResize"), source.lastIndexOf("</script>"));
+      return runInNewContext(stripTypeScriptTypes(code) + "\n({sizing,startColumnResize,trackColumnResize,finishColumnResize,rendered})", {
+        hostWindow, managed: true, layout, rendered, props, computed, columnWidths, onBeforeUnmount() {},
+        resizingColumn: ref(null), latestResizeWidth: ref(0), resizeStartWidth: ref(0), resizeStartX: ref(0),
+        fillsViewport: ref(true), availableWidth: ref(1000)
+      });
+    };
+    let grid = await mount();
+    let expected = initial.find(c => c.key === key).width + 700;
+    for (const dx of [-60, 35, 80]) {
+      assert.equal(grid.sizing.value.widths.get(key), expected);
+      grid.startColumnResize(grid.rendered.value.find(c => c.key === key), { clientX: 400 });
+      grid.trackColumnResize({ clientX: 400 + dx });
+      expected += dx;
+      assert.equal(grid.sizing.value.widths.get(key), expected);
+      assert.equal(grid.sizing.value.filler, Math.max(0, 1000 - expected - (key === "name" ? 160 : 140)));
+      grid.finishColumnResize();
+      grid = await mount();
+      assert.equal(grid.sizing.value.widths.get(key), expected);
+    }
+  });
+}

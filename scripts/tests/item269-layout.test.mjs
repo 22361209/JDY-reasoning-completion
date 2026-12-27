@@ -9,7 +9,7 @@ const read = file => readFileSync(new URL("../../frontend/src/" + file, import.m
 const component = name => read("components/" + name + ".vue");
 const styles = read("styles/workspace.css");
 
-test("H1 create follows query, review retains first-record fallback in toolbar", () => {
+test("H1 create leads list actions, review retains first-record fallback in toolbar", () => {
   const list = component("DataListPage");
   for (const watch of ["watch([kitAnalysisMode,()=>props.listKey,displayedRows]", "watch([displayedRows,()=>props.listKey"]) {
     for (const dependency of ["listFilters", "isProductMasterList", "isBomList", "isDetailView"]) {
@@ -18,8 +18,8 @@ test("H1 create follows query, review retains first-record fallback in toolbar",
     }
   }
   assert.doesNotMatch(list,/business-head list-head/);
-  assert.match(component("list/ListQueryBar"), /list-query"[\s\S]*slot name="trailing"/);
-  assert.match(list, /#trailing>[\s\S]*createAction[\s\S]*list-toolbar"[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\]/);
+  assert.doesNotMatch(list, /query-create|#trailing/);
+  assert.match(list, /list-toolbar"[^>]*>\s*<ActionBar v-if="createAction\?\.visible"[\s\S]*displayedActions[\s\S]*toggle-review[\s\S]*reviewNumbers\[0\]/);
 });
 
 test("H2 row actions only add and remove, settings and tools do not depend on cell focus", () => {

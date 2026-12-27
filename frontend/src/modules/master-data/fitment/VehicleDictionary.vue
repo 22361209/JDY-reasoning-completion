@@ -4,9 +4,9 @@
     :pagination="{total:filtered.length,size,sizes:[20,50,100],prefix:'vehicle'}" @page="page=$event" @page-size="size=$event">
   <template #filters>
   <div class="query-tools">
-    <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
-    <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="primary" @click="edit()">+ 新建车型</AppButton>
+    <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
     <AppButton size="compact" :disabled="busy" @click="reload">刷新</AppButton>
+    <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
   </div>
   <form v-if="draft && manage" class="query-tools" @submit.prevent="save">
     <input :disabled="busy" v-model.trim="draft.nameZh" required maxlength="160" placeholder="中文车型" />

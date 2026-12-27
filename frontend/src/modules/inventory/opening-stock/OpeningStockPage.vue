@@ -16,7 +16,7 @@
       </template>
     </DocumentCommandHeader>
     <div class="opening-stock-table">
-      <TableCore fill-column="remark" number-blank-rows
+      <TableCore fill-column="remark"
         ref="table"
         kind="entry"
         test-id="opening-stock-table-core"

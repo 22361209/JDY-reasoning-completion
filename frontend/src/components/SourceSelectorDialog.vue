@@ -42,7 +42,6 @@
             :row-key="rowKey"
             :row-attrs="sourceRowAttrs"
             :cell-title="sourceSelectorCellTitle"
-            @column-resize="resizeSourceColumn"
             @column-resize-end="finishResize"
           >
             <template #header-cell="{ column, startResize }">
@@ -311,7 +310,6 @@ const layout = useTableLayout(
 const { reorder } = layout;
 const columnDraft = ref<LayoutColumn[]>([]);
 const visibleColumns = computed(() => layout.columns.value.filter(c => c.visible));
-const resizing = ref<{ key: string; width: number }>();
 const selectedCount = computed(() => Object.values(props.selected).filter(Boolean).length);
 const {
   columnFilters,
@@ -355,7 +353,8 @@ const effectiveSummaryItems = computed<SourceSelectorSummaryItem[]>(() => {
 const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map((column) => ({
   key: column.key,
   title: column.title,
-  width: resizing.value?.key === column.key ? resizing.value.width : column.width,
+  width: column.width,
+  manualWidth: column.manualWidth,
   minWidth: column.key === props.selectionKey ? 48 : 84,
   align: column.align,
   fixed: column.fixed,
@@ -497,16 +496,11 @@ watch(() => Object.keys(columnFilters).join("|"), () => {
 watch(layout.storageKey, () => {
   columnDialogOpen.value = false;
   reorder.reset();
-  resizing.value = undefined;
   clearAllColumnFilters();
 });
 
-function resizeSourceColumn({ column, width }: { column: TableCoreColumn; width: number }) {
-  resizing.value = { key: column.key, width };
-}
 function finishResize({ column, width }: { column: TableCoreColumn; width: number }) {
-  layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width } : c));
-  resizing.value = undefined;
+  layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width, manualWidth: true } : c));
 }
 
 function clearAllColumnFilters() {

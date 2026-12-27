@@ -43,6 +43,7 @@ export function saveColumnPreferences(key: string, columns: ListColumn[]) {
   const preference = columns.map((column) => ({
     field: column.field,
     width: column.width,
+    manualWidth: column.manualWidth,
     visible: column.visible
   }));
   try { localStorage.setItem(key, JSON.stringify(preference)); } catch { /* session only */ }

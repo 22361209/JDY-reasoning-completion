@@ -346,7 +346,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <div class="qw-actions">
-        <button v-if="!engineering && canRecord && mode!=='start'" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
+        <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
         <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <template v-if="mobile">
           <button :disabled="busy" @click="leave() && emit('desktop')">桌面</button>
@@ -386,12 +386,12 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       :busy="busy" :switchable="false" :left-tree="false" :detail="false" :page="historyPage+1" :pages="historyPage+(rows.length>30?2:1)">
       <template #filters>
         <div class="query-tools">
+          <button v-if="!mobile && canRecord" class="uc-btn" data-kind="create" :disabled="busy" @click="run(start)">+ 新建检验</button>
+          <button class="uc-btn" :disabled="busy" @click="run(()=>list())">刷新</button>
           <label v-if="product" class="qw-filter">
             <input v-model="filterProduct" type="checkbox" :disabled="busy" @change="run(()=>list())"/>
             <span>只看 {{ product.code }}　{{ product.name }}</span>
           </label>
-          <button class="uc-btn" :disabled="busy" @click="run(()=>list())">刷新</button>
-          <button v-if="!mobile && canRecord" class="uc-btn" data-kind="create" :disabled="busy" @click="run(start)">+ 新建检验</button>
         </div>
       </template>
       <TableCore fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验履历':'我的草稿'"

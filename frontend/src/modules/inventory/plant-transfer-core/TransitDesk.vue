@@ -100,9 +100,10 @@ function display(row:Record<string,string>,key:string) {
 </script>
 <template>
   <section class="transit" aria-label="跨厂在途调拨与差异">
-    <header><h1>跨厂在途调拨与差异</h1>
+    <header>
+      <button v-if="send" class="blue primary-action" :disabled="busy||blocked" @click="open('新建发运草稿')">+ 新建发运草稿</button>
       <button @click="run(load)" :disabled="busy||blocked">刷新</button>
-      <button v-if="send" class="blue primary-action" :disabled="busy||blocked" @click="open('新建发运草稿')">新建发运草稿</button>
+      <h1>跨厂在途调拨与差异</h1>
     </header>
     <FeedbackToast v-if="!visible" :message="error || message" :attempt="attempt" :persistent="blocked" />
     <template v-if="!blocked">

@@ -74,9 +74,9 @@ async function toggle(row:Row) {
 <template>
   <section class="sales-pane" aria-label="潜在客户池">
     <form class="uc-bar sales-filters" @submit.prevent="run(()=>load(1,q))">
+      <button v-if="manage" type="button" class="uc-btn" data-kind="create" :disabled="busy" @click="open()">＋ 快速建档</button>
       <input v-model.trim="q" placeholder="编码 / 简称 / 地区" aria-label="搜索潜客" type="search">
       <button class="uc-btn" :disabled="busy">查询</button>
-      <button v-if="manage" type="button" class="uc-btn" data-kind="create" :disabled="busy" @click="open()">＋ 快速建档</button>
       <span v-if="notice" class="ok" role="status">{{ notice }}</span>
       <span v-if="error&&!dialog" role="alert">{{ error }}</span>
       <small v-else-if="!rows.length&&!busy">暂无潜在客户</small>

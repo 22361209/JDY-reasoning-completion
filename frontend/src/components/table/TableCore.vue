@@ -7,11 +7,12 @@
         <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
     </template>
     <div ref="viewport" class="table-core-inner" :class="innerClass" @scroll="syncTotals">
-      <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
+      <div class="table-core-native-table" :data-filler="sizing.filler || undefined" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
           <table :aria-label="tableLabel" :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-if="sizing.filler" :style="{ width: sizing.filler + 'px' }" />
             </colgroup>
             <thead>
               <tr :class="headerRowClass">
@@ -54,6 +55,7 @@
           <table :aria-label="tableLabel" :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-if="sizing.filler" :style="{ width: sizing.filler + 'px' }" />
             </colgroup>
             <tbody ref="dataBody">
               <tr
@@ -92,10 +94,9 @@
               <slot name="body-extra" :columns="rendered" />
             </tbody>
             <tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>
-              <tr v-for="n in blankRows" :key="n">
-                <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)">
-                  <span v-if="numberBlankRows && column.key === 'rowNo' && !activeCount" class="entry-row-no">{{ rows.length + n }}</span>
-                </td>
+              <tr v-for="n in blankRows" :key="n"
+                :style="n === blankRows ? { '--table-core-row-height': lastBlankHeight + 'px' } : undefined">
+                <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)" />
               </tr>
             </tbody>
           </table>
@@ -104,6 +105,7 @@
           <table :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
+              <col v-if="sizing.filler" :style="{ width: sizing.filler + 'px' }" />
             </colgroup>
             <tfoot>
               <slot name="footer" :matching-count="matchingCount" :columns="rendered" :cell-style="cellStyle" />
@@ -137,6 +139,7 @@ import TableCoreHeaderCell from "./TableCoreHeaderCell.vue";
 import ColumnFilterPopover from "./ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./ColumnSettingsDialog.vue";
 import { useColumnFilters, tableFilterOperators } from "./useColumnFilters";
+import { columnWidths } from "./columnWidths";
 import { useTableLayout, type LayoutColumn } from "./useTableLayout";
 
 type ClassValue = string | string[] | Record<string, boolean> | Array<string | Record<string, boolean>>;
@@ -145,6 +148,7 @@ export interface TableCoreColumn {
   key: string;
   title: string;
   width?: number;
+  manualWidth?: boolean;
   minWidth?: number;
   /** Space reserved for the header label and its controls even in a restored layout. */
   headerMinWidth?: number;
@@ -177,7 +181,6 @@ const props = withDefaults(defineProps<{
   tableLabel?: string;
   fillWidth?: boolean;
   fillLast?: boolean;
-  numberBlankRows?: boolean;
   fillColumn?: string;
   showTools?: boolean;
   externalSettings?: () => void;
@@ -220,7 +223,6 @@ const emit = defineEmits<{
   columnDragStart: [column: TableCoreColumn, event: MouseEvent];
   columnFilter: [column: TableCoreColumn, event: MouseEvent];
   columnBulkFill: [column: TableCoreColumn, event: MouseEvent];
-  columnResize: [payload: { column: TableCoreColumn; width: number }];
   columnResizeEnd: [payload: { column: TableCoreColumn; width: number }];
   rowContextmenu: [row: Row, rowIndex: number, event: MouseEvent];
   rowDragstart: [row: Row, rowIndex: number, event: DragEvent];
@@ -245,6 +247,7 @@ watch(footer, (element, _, cleanup) => {
 // so extra rows never feed back into the next measurement.
 const dataBody = ref<HTMLTableSectionElement>();
 const blankRows = ref(0);
+const lastBlankHeight = ref(0);
 watch([viewport, dataBody, footer], ([root, body, totals], _, cleanup) => {
   if (!root || !body || typeof ResizeObserver === "undefined") return;
   const head = root.querySelector(".table-core-header-wrapper");
@@ -252,7 +255,8 @@ watch([viewport, dataBody, footer], ([root, body, totals], _, cleanup) => {
     const rowHeight = parseFloat(getComputedStyle(body).getPropertyValue("--table-core-row-height"));
     const free = root.clientHeight - (head?.getBoundingClientRect().height ?? 0)
       - body.getBoundingClientRect().height - (totals?.offsetHeight ?? 0);
-    blankRows.value = rowHeight > 0 ? Math.max(0, Math.floor(free / rowHeight)) : 0;
+    blankRows.value = rowHeight > 0 ? Math.max(0, Math.ceil(Math.floor(free) / rowHeight)) : 0;
+    lastBlankHeight.value = blankRows.value ? Math.floor(free) - (blankRows.value - 1) * rowHeight : 0;
   });
   for (const element of [root, head, body, totals]) if (element) observer.observe(element);
   cleanup(() => observer.disconnect());
@@ -365,9 +369,10 @@ const resizeStartX = ref(0);
 const resizeStartWidth = ref(0);
 const latestResizeWidth = ref(0);
 
-// Allocate spare space only to the final data column. The gear is outside this viewport.
+// The gear is outside the measured viewport.
 const availableWidth = ref(0);
-watch([viewport, () => props.fillLast || !!props.fillColumn], ([element, enabled], _, cleanup) => {
+const fillsViewport = computed(() => props.fillLast || !!props.fillColumn || props.fillWidth);
+watch([viewport, fillsViewport], ([element, enabled], _, cleanup) => {
   if (!element || !enabled || typeof ResizeObserver === "undefined") return;
   const observer = new ResizeObserver(() => { availableWidth.value = element.clientWidth; });
   observer.observe(element);
@@ -382,50 +387,18 @@ function syncTotals() {
 }
 watch([availableWidth, footer], syncTotals, { flush: "post" });
 
-const stretch = computed(() => {
-  // Named fill columns share the same measurement and widths across header, data and blank rows.
-  if (props.fillColumn) {
-    const columns = rendered.value;
-    const key = columns.find(c => c.key === props.fillColumn)?.key ?? columns.at(-1)?.key;
-    const base = columns.reduce((sum, c) => sum + baseWidth(c), 0);
-    return { key, extra: Math.max(0, availableWidth.value - base) };
-  }
-  if (!props.fillLast) return;
-  const pinned = rendered.value.filter(column => column.fixed);
-  let extra = availableWidth.value - pinned.reduce((sum, column) => sum + baseWidth(column), 0);
-  let last: TableCoreColumn | undefined;
-  // Leave the next header wholly in the scrollable area instead of showing a fragment
-  // under the gear. Never persist this adjustment as a user width.
-  for (const column of rendered.value) {
-    if (column.fixed) continue;
-    const width = baseWidth(column);
-    if (width > extra) {
-      if (!last || extra > baseWidth(last)) return;
-      break;
-    }
-    extra -= width;
-    last = column;
-  }
-  last ??= pinned.filter(column => !column.auxiliary).at(-1);
-  if (last && extra > 0) return { key: last.key, extra };
-});
-
-const tableWidth = computed(() => Math.max(
-  managed ? 0 : props.minWidth,
-  rendered.value.reduce((sum, column) => sum + columnWidth(column), 0)
+const sizing = computed(() => columnWidths(
+  rendered.value,
+  Math.max(managed ? 0 : props.minWidth, fillsViewport.value ? availableWidth.value : 0),
+  props.fillColumn, Boolean(props.fillLast || props.fillWidth),
+  resizingColumn.value ? { key: resizingColumn.value.key, width: latestResizeWidth.value } : undefined
 ));
-// Keep explicit widths in pixels even when a user hides all but a single column.
-const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: props.fillWidth ? "100%" : "0" }));
+const tableStyle = computed(() => ({ width: sizing.value.total + "px", minWidth: "0" }));
 
 onBeforeUnmount(cancelResize);
 
 function columnWidth(column: TableCoreColumn) {
-  return baseWidth(column) + (stretch.value?.key === column.key ? stretch.value.extra : 0);
-}
-
-function baseWidth(column: TableCoreColumn) {
-  if (managed && resizingColumn.value?.key === column.key) return latestResizeWidth.value;
-  return Math.max(column.minWidth ?? 48, Number(column.width ?? column.minWidth ?? 120));
+  return sizing.value.widths.get(column.key)!;
 }
 
 function headerCellClass(column: TableCoreColumn) {
@@ -531,7 +504,7 @@ function startColumnResize(column: TableCoreColumn, event: MouseEvent) {
     return;
   }
   resizeStartX.value = event.clientX;
-  resizeStartWidth.value = baseWidth(column);
+  resizeStartWidth.value = columnWidth(column);
   latestResizeWidth.value = resizeStartWidth.value;
   resizingColumn.value = column;
   hostWindow.addEventListener("mousemove", trackColumnResize);
@@ -548,16 +521,16 @@ function trackColumnResize(event: MouseEvent) {
     column.minWidth ?? 64,
     Math.min(props.maxResizeWidth, Math.round(resizeStartWidth.value + event.clientX - resizeStartX.value))
   );
+  if (width === latestResizeWidth.value) return;
   latestResizeWidth.value = width;
-  if (!managed) emit("columnResize", { column, width });
 }
 
 function finishColumnResize() {
   const column = resizingColumn.value;
   cancelResize();
-  if (column) {
+  if (column && latestResizeWidth.value !== resizeStartWidth.value) {
     if (managed) {
-      layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width: latestResizeWidth.value } : c));
+      layout.persist(layout.columns.value.map(c => c.key === column.key ? { ...c, width: latestResizeWidth.value, manualWidth: true } : c));
     } else emit("columnResizeEnd", { column, width: latestResizeWidth.value });
   }
 }

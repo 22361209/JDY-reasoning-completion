@@ -185,7 +185,7 @@ function confirmRoleModal() {
 <template>
   <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button class="uc-btn" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button></div>
+      <div class="row"><button class="uc-btn" data-kind="create" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span :title="'用户组编码 · '+g.code">{{g.name}}</span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>

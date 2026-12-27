@@ -4,6 +4,7 @@
       :detail="false" :busy="busy" :page="page" :pages="pages(total)" :pagination="pagination(total,view)" @page="refresh($event)">
       <template #filters>
         <form class="query-tools vendor-tools" @submit.prevent="refresh(1,true)">
+          <AppButton v-if="creatingReturn" size="compact" variant="create" :disabled="busy" @click="open('summary')">选择在制毛坯退料</AppButton>
           <strong v-if="view!==(props.returns?'returns':'summary')" class="vendor-context">{{ titles[view] }}</strong>
           <input v-model.trim="supplier" aria-label="外协厂" placeholder="外协厂名称或编码" />
           <input v-model.trim="keyword" aria-label="物料" placeholder="物料编码、名称或规格" />
@@ -14,7 +15,6 @@
             <AppButton v-if="view !== 'summary'" size="compact" :disabled="busy" @click="open('summary')">在制台账</AppButton>
             <AppButton v-if="view !== 'returns'" size="compact" :disabled="busy" @click="open('returns')">毛坯退料记录</AppButton>
             <AppButton v-if="view !== 'scraps'" size="compact" :disabled="busy" @click="open('scraps')">历史核销记录</AppButton>
-            <AppButton v-if="creatingReturn" size="compact" variant="create" :disabled="busy" @click="open('summary')">选择在制毛坯退料</AppButton>
           </span>
         </form>
       </template>

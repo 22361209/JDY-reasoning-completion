@@ -263,12 +263,12 @@ void load(1);
       :pagination="{prefix:side+'-price', count:rows.length, size:50, sizes:[]}" @page="load($event)">
     <template #filters>
     <header class="query-tools" :aria-label="owner + '物料与价格'">
+      <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
       <input v-model="query" :disabled="saving" :placeholder="owner + '、物料、' + owner + '料号'" @keyup.enter="load(1)">
       <button class="uc-btn" :disabled="saving || loading" @click="load(1)">查询</button>
-      <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <button class="uc-btn" v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button class="uc-btn" v-if="manage && selected.length" :disabled="saving || loading" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <button class="uc-link" v-if="batch" @click="audit()">批次审计</button>

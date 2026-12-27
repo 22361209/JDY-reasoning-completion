@@ -1,5 +1,5 @@
 <template>
-  <TableCore fill-last number-blank-rows
+  <TableCore fill-last
     ref="table"
     kind="entry"
     test-id="bom-entry-table-core"

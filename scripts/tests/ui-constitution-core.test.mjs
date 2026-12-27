@@ -633,7 +633,7 @@ test('pinned home precedes a bounded business strip and active tab is revealed a
 })
 
 test('list scope chips clear the parent context from the leading filter slot', () => {
-  assert.match(sourceText('components/DataListPage.vue'), /#leading>[\s\S]*context-chip[\s\S]*clearPendingTodo[\s\S]*clearStockAlertProduct[\s\S]*#trailing/)
+  assert.match(sourceText('components/DataListPage.vue'), /#leading>[\s\S]*context-chip[\s\S]*clearPendingTodo[\s\S]*clearStockAlertProduct[\s\S]*#expanded-fields/)
   assert.match(sourceText('app/App.vue'), /@clear-pending-todo="delete pendingTodosByList\[tabs.activeTabId.value\]"/)
   assert.equal(checkConstitution('List.vue','<p v-if="activePendingTodo">说明</p>')[0].rule,'list-banner')
 })

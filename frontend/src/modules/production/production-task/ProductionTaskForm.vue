@@ -198,7 +198,7 @@
         </div>
       </section>
 
-      <TableCore fill-last number-blank-rows
+      <TableCore fill-last
         :key="form.billNo"
         kind="entry"
         test-id="production-task-material-table-core"

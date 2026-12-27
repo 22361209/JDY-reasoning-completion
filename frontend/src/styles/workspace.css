@@ -587,7 +587,16 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 
 .fx-total:not(:has(td > *)) { display: none; }
 
-.list-filter .query-create { margin-left:auto; flex:0 0 auto }
+/* Keep creation outside batch styling and let the audit group hug the trailing edge. */
+.erp-shell .list-toolbar:has(.list-toolbar-actions) { gap: 6px; }
+.list-toolbar .audit-switch { margin-left: auto; }
+.list-toolbar .audit-switch + .list-toolbar-utilities { margin-left: 0; }
+.list-toolbar-utilities:empty { display: none; }
+@media (max-width: 1150px) {
+  .erp-shell .list-toolbar:has(.list-toolbar-actions) { gap: 4px; padding-inline: 6px; }
+  .list-toolbar .list-toolbar-actions.action-bar { gap: 2px; }
+  .list-toolbar .audit-switch button { padding-inline: 7px; }
+}
 .document-page .detail-retry { align-self:flex-start; width:fit-content; flex:none }
 .document-page .action-bar .joint-issue { border:1px solid #2563eb; background:white; color:#174bb7 }
 .source-selector-footer > .dialog-actions { margin:0 0 0 auto; padding:0; flex:none }
@@ -606,6 +615,11 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .content-area .list-toolbar .batch-actions button:enabled:hover { background: var(--uc-source); color: #084f9e; }
 .batch-icon { font-size: 14px; margin-right: 4px; }
 .table-core-frame td:has(.entry-row-no) { padding-inline: 2px; text-align: center; }
+/* Painted cells occupy the spare colgroup track without adding data or focus targets. */
+.table-core-native-table[data-filler] > div > table > :is(thead,tbody,tfoot) > tr::after {
+  content: ""; display: table-cell; border-bottom: 1px solid var(--erp-grid-line);
+}
+.table-core-native-table[data-filler] > div > table > tfoot > tr::after { background: var(--uc-total); }
 .table-core-frame .canvas-rows { pointer-events: none; }
 .table-core-frame .canvas-rows td {
   box-sizing: border-box; padding: 0; height: var(--table-core-row-height);

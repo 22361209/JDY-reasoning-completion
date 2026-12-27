@@ -47,7 +47,7 @@ async function switchTab(next:boolean) {
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
   <fieldset class="layout" v-else-if="directory" :disabled="busy || directoryLoading">
     <aside>
-      <div class="row"><b>公司部门</b><button v-if="directory.platformAdmin" class="uc-btn" @click="editDepartment()">+ 新建部门</button></div>
+      <div class="row"><button v-if="directory.platformAdmin" class="uc-btn" @click="editDepartment()">+ 新建部门</button><b>公司部门</b></div>
       <div class="tree">
         <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
         <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
@@ -57,7 +57,7 @@ async function switchTab(next:boolean) {
         </div>
       </div>
       <section>
-        <div class="row"><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button><button class="uc-btn" @click="choose()">+ 新增账户</button></div>
+        <div class="row account-search"><button class="uc-btn" data-kind="create" @click="choose()">+ 新增账户</button><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button></div>
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
           <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in roles" :key="g.id" :value="g.id">{{g.name}}</option></select>
@@ -185,6 +185,8 @@ async function switchTab(next:boolean) {
   height:28px;box-sizing:border-box;border:1px solid #dfe6ed;border-radius:3px;color:#263953;
   background:white;padding:0 7px;font:inherit;min-width:0;max-width:100%
 }
+.organization .account-search,.organization .role-layout aside > .row{flex-wrap:nowrap;white-space:nowrap}
+.organization .role-layout aside > .row button{padding-inline:4px;font-size:12px}
 .organization input[type=search]{flex:1;width:100px}
 .organization input::placeholder{color:#526579}
 .organization :is(input[type=checkbox],input[type=radio]){width:15px;height:15px;margin:0}

@@ -5,13 +5,13 @@
       :pagination="{total:rows.length,size,sizes:[20,50,100],prefix:'account-sets'}">
       <template #filters>
         <div class="erp-settings-toolbar account-tools">
-          <span v-if="current" class="identity" :title="target">当前登录 · <strong>{{ current.name }}</strong> · {{ purposeLabel(current.environment) }} · {{ state(current) }}</span>
+          <AppButton size="compact" v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
           <AppButton size="compact" :disabled="busy || !canManage" @click="reload">刷新</AppButton>
+          <span v-if="current" class="identity" :title="target">当前登录 · <strong>{{ current.name }}</strong> · {{ purposeLabel(current.environment) }} · {{ state(current) }}</span>
           <select aria-label="快捷切换账套" :disabled="busy || !canManage" @change="quickSwitch">
             <option value="">快捷切换</option>
             <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ purposeLabel(row.environment) }}</option>
           </select>
-          <AppButton size="compact" v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
         </div>
       </template>
       <TableCore test-id="account-grid" table-label="账套列表" layout-key="settings:accounts" fill-width
@@ -504,7 +504,7 @@ function create() {
 .accounts .standard-list { flex:1; min-height:170px; height:auto; }
 .accounts :deep(.list-pagination) { justify-content:flex-start; border-radius:0; }
 .account-tools { width:100%; flex-wrap:nowrap; }
-.identity { overflow:hidden; text-overflow:ellipsis; margin-right:auto; }
+.identity { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-left:auto; }
 .account-tools select { max-width:160px; }
 .line { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .actions { flex-wrap:nowrap; gap:4px; }

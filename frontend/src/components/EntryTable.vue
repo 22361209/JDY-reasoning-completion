@@ -1,6 +1,6 @@
 <template>
   <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
-  <TableCore :fill-last="fillEntry" :number-blank-rows="fillEntry"
+  <TableCore :fill-last="fillEntry"
     ref="table"
     kind="entry" table-label="物料明细"
     test-id="entry-table-core"
@@ -12,7 +12,7 @@
     :filter-value="entryColumnValue"
     :rows="lines"
     :row-key="entryRowKey"
-    :max-resize-width="420"
+    :max-resize-width="fillEntry ? undefined : 420"
     :row-class="entryRowClass"
     :row-attrs="entryRowAttrs"
     :row-draggable="false"

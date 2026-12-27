@@ -4,7 +4,7 @@ import type { TableCoreColumn } from "./TableCore.vue";
 import { columnScope } from "./columnScope";
 import { useColumnReorder } from "./useColumnReorder";
 
-type Setting = Pick<TableCoreColumn, "key" | "width" | "fixed" | "visible">;
+type Setting = Pick<TableCoreColumn, "key" | "width" | "manualWidth" | "fixed" | "visible">;
 export type LayoutColumn = TableCoreColumn & { visible: boolean };
 
 function previousKey(scope: string) {
@@ -75,6 +75,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
       available.delete(item.key);
       result.push({
         ...c, visible: c.visibilityLocked || item.visible !== false,
+        manualWidth: Number.isFinite(item.width) && (item.manualWidth ?? item.width !== c.width),
         width: Number.isFinite(item.width) ? Math.min(9999, Math.max(c.minWidth ?? 64, item.width!)) : c.width,
         fixed: item.fixed === "left" || item.fixed === "right" ? item.fixed : ""
       });
@@ -94,7 +95,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     ];
   });
   function persist(next: LayoutColumn[]) {
-    saved.value = next.filter(c => !c.auxiliary).map(({key, width, visible, fixed}) => ({key, width, visible, fixed}));
+    saved.value = next.filter(c => !c.auxiliary).map(({key, width, manualWidth, visible, fixed}) => ({key, width, manualWidth, visible, fixed}));
     try { localStorage.setItem(storageKey.value, JSON.stringify(saved.value)); } catch { /* session only */ }
   }
   function reset() {

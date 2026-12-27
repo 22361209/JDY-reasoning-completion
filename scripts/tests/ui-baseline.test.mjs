@@ -248,7 +248,7 @@ test("共享动作栏使用公共按钮且保留动作协议", () => {
 });
 
 test("通用列表和单据组件的控件尺寸", () => {
-  assert((dataList.match(/<ActionBar size="compact"/g) ?? []).length >= 2);
+  assert((dataList.match(/<ActionBar\b[^>]*\bsize="compact"/g) ?? []).length >= 2);
   assert(dataList.includes("computed<ActionBarItem[]>"));
   assert(documentForm.includes("<StandardDocument"));
   assert(!actionBar.includes("size: \"compact\""), "单据动作栏默认应保持 regular");
