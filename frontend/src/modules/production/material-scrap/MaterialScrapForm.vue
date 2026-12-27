@@ -106,17 +106,11 @@
         </div>
       </div>
 
-      <section class="material-scrap-entry-section">
-        <div class="material-scrap-entry-title">
-          <h3>材料报废分录</h3>
-          <span>{{ document.state.lines.length }} 行</span>
-        </div>
-        <MaterialScrapEntryTable
-          :lines="document.state.lines"
-          :editable="document.editable.value"
-          @mark-dirty="document.markDirty"
-        />
-      </section>
+      <MaterialScrapEntryTable
+        :lines="document.state.lines"
+        :editable="document.editable.value"
+        @mark-dirty="document.markDirty"
+      />
     </section>
   </StandardDocument>
 
@@ -127,7 +121,7 @@
     title="选择生产领料单"
     description="只显示已审核、未关闭/冻结、非红字且仍有可报废数量的生产领料行。"
     v-model:keyword="sourceSelectorKeyword"
-    search-placeholder="领料单号、车间、商品、仓库"
+    search-placeholder="领料单号、车间、物料、仓库"
     :loading="sourceSelectorLoading || document.previewing.value"
     :rows="sourceSelectorRows"
     :columns="sourceSelectorColumns"
@@ -360,16 +354,6 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
   overflow: hidden;
 }
 
-.material-scrap-head-card,
-.material-scrap-entry-section {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #dbe3ec;
-  border-radius: 8px;
-  background: #fff;
-}
-
 .material-scrap-head-grid {
   display: grid;
   border:0;
@@ -393,22 +377,4 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
   box-sizing: border-box;
 }
 
-.material-scrap-entry-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding:4px 12px;
-}
-
-.material-scrap-entry-title h3 {
-  margin: 0;
-  font-size: 13px;
-}
-
-.material-scrap-entry-title span {
-  color: #64748b;
-  font-size: 12px;
-}
-.material-scrap-entry-section { flex:1; min-height:0; display:flex; flex-direction:column; }
 </style>

@@ -13,7 +13,7 @@ const props = defineProps<{
 const totals = computed(() => {
   const groups = new Map<string, typeof props.rows>();
   for (const row of props.rows) {
-    const unit = row.unit?.trim() || "—";
+    const unit = row.unit?.trim() ?? "";
     if (!groups.has(unit)) groups.set(unit, []);
     groups.get(unit)!.push(row);
   }

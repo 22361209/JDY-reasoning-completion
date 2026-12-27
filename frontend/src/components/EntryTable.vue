@@ -1,6 +1,6 @@
 <template>
   <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
-  <TableCore :fill-width="/^(other-stock-|stock-count)/.test(testPrefix)"
+  <TableCore :fill-last="fillEntry" :number-blank-rows="fillEntry"
     ref="table"
     kind="entry" table-label="物料明细"
     test-id="entry-table-core"
@@ -616,6 +616,7 @@ const stockRevision=ref(0);
 onBeforeUnmount(onDocumentMutated(event=>{
   if(event.accountSetId===stockSession.accountSetId.value) stockRevision.value++;
 }));
+const fillEntry = computed(() => /^(other-stock-|stock-count|stock-transfer|material-issue|material-return|product-in)/.test(props.testPrefix));
 const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission("inventory.stock.view")
   ? JSON.stringify([stockRevision.value,stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
       [...stockSession.permissionCodes.value].sort()]) : "");

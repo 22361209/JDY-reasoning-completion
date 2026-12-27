@@ -94,7 +94,7 @@ const sourceColumns: TableCoreColumn[] = [
   { key: "sourceLineNo", title: "用料行号", width: 104, align: "right" },
   { key: "materialName", title: "子件名称", width: 168 },
   { key: "spec", title: "子件规格型号", width: 150 },
-  { key: "requiredQty", title: "任务总需", width: 112, align: "right" },
+  { key: "requiredQty", title: "任务总需", width: 142, align: "right" },
   { key: "netIssuedQty", title: "净已领", width: 104, align: "right" },
   { key: "unissuedQty", title: "净未领", width: 104, align: "right" }
 ];

@@ -75,7 +75,12 @@
         </label>
         <label>
           供应商编码
-          <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`" placeholder="如 GYS001" @input="markDirty" />
+          <span class="master-selector">
+            <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`"
+              :placeholder="kind === 'workOrder' ? '如 GYS001' : '随源单带入'" @input="markDirty" @keydown.f7.prevent="openLookup('supplier')" />
+            <button v-if="canSourceSelect || (kind === 'workOrder' && canEdit)" type="button" class="master-selector__open"
+              :aria-label="canSourceSelect ? '从源单选择供应商' : '选择供应商'" @click="openLookup('supplier')">…</button>
+          </span>
         </label>
         <label>
           业务日期
@@ -108,7 +113,7 @@
             {{ item.productCode }} {{ item.productName }}　理论耗用 {{ item.theoreticalQty }}
             <label>实际耗用 <input type="text" inputmode="decimal" :disabled="!canEdit" v-model="item.actualQty" @input="item.manualActual=true; markDirty()" /></label>
             <select v-if="form.mode === 'BACKFLUSH_WAREHOUSE'" :disabled="!canEdit" v-model="item.warehouseId" @change="markDirty">
-              <option disabled v-if="item.warehouseId && !warehouses.some(w=>w.id===item.warehouseId)" :value="item.warehouseId">{{ item.warehouseCode || item.warehouseId }}</option>
+              <option disabled v-if="item.warehouseId && !warehouses.some(w=>w.id===item.warehouseId)" :value="item.warehouseId">{{ item.warehouseCode || '原仓库不可用' }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select>
           </div>
@@ -117,7 +122,7 @@
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
-      <TableCore fill-width kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+      <TableCore fill-column="productName" number-blank-rows kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">
@@ -133,6 +138,7 @@
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
               @input="handleMasterInput('product', line.productCode, 'parent-product')"
               @blur="invalidateLineTargets" @keydown="handleSelectorKeydown($event, 'parent-product')" />
+            <button type="button" class="master-selector__open" aria-label="选择母件物料" @click="openLookup('product')">…</button>
             <span v-if="activeSelector && selectorOptions.length" class="master-selector__menu master-selector__menu--product">
               <button v-for="(option, index) in selectorOptions" :key="option.code" type="button"
                 :class="{ active: index === selectorCursorIndex }" @mousedown.prevent="selectLineProduct(option)">
@@ -140,14 +146,22 @@
               </button>
             </span>
           </span>
-          <select v-else-if="column.key === 'warehouseCode' && batchEditable" :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @change="markDirty">
-            <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || line.warehouseId }}</option>
-            <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
-          </select>
+          <span v-else-if="canSourceSelect && ['productCode', 'warehouseCode'].includes(column.key)" class="master-selector in-cell">
+            <span class="source-value">{{ column.key === 'productCode' ? line.productCode : line.warehouseCode }}</span>
+            <button class="master-selector__open" type="button" :aria-label="column.key === 'productCode' ? '从源单选择物料' : '从源单选择仓库'"
+              @click="openSourcePicker">…</button>
+          </span>
+          <span v-else-if="column.key === 'warehouseCode' && batchEditable" class="master-selector in-cell">
+            <select :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @change="markDirty" aria-label="仓库">
+              <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || '原仓库不可用' }}</option>
+              <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
+            </select>
+            <button class="master-selector__open" type="button" aria-label="选择仓库" @click="openLookup('warehouse', line)">…</button>
+          </span>
           <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model="line.qty"
             type="text" inputmode="decimal" :data-testid="testPrefix+'-qty-' + line.lineNo" aria-label="数量" @input="recalculate" />
           <BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
-            :data-testid="testPrefix+'-date-' + line.lineNo" aria-label="计划交货日期" @input="markDirty" />
+            :data-testid="testPrefix+'-date-' + (line.lineNo ?? rowIndex + 1)" aria-label="计划交货日期" @input="markDirty" />
           <span v-else class="entry-cell-value">
             <span v-if="column.key === 'productName' && urgentLine(line.lineNo)" class="urgent-flag">{{ urgentLine(line.lineNo) }}</span>
             {{ line[column.key as keyof EntryLine] }}
@@ -164,7 +178,7 @@
           <strong>子件需求明细</strong>
           <span>按当前已审核 BOM 固化，后续 BOM 修改不影响本单快照。</span>
         </div>
-        <TableCore
+        <TableCore fill-last
           kind="entry"
           test-id="outsourcing-component-demand-table"
           :row-attrs="()=>({ 'data-entry-kind': 'outsourcing-component', 'data-testid': 'outsourcing-component-entry-row' })"
@@ -183,8 +197,11 @@
         </TableCore>
       </section>
 
+      <MasterSelectorDialog v-if="lookup" open :type="lookup.type" :label="lookup.label"
+        :title="'选择' + lookup.label" keyword="" :options="lookup.type === 'batchWarehouse' ? warehouses : undefined"
+        @close="lookup = undefined" @select="applyLookup" />
       <SourceSelectorDialog
-    :picker="sourceSelector"
+        :picker="sourceSelector"
         :open="sourcePickerOpen"
         :test-prefix="testPrefix"
         title="选择源单"
@@ -213,6 +230,7 @@
 </template>
 
 <script setup lang="ts">
+import MasterSelectorDialog from "../../components/MasterSelectorDialog.vue";
 import BillDate from "../../components/BillDate.vue";
 import EntryRowActions from "../../components/EntryRowActions.vue";
 import { clientUuid } from "../../services/clientUuid.ts";
@@ -366,7 +384,7 @@ type Consumption = {
   lineNo:number; materialId:string; warehouseId:string|null; warehouseCode?:string;
   manualActual?:boolean; actualQty:string; theoreticalQty:string; productName:string; productCode:string;
 };
-const warehouses = ref<{id:string;name:string}[]>([]);
+const warehouses = ref<{id:string;code:string;name:string}[]>([]);
 const form = reactive({
   mode: "VENDOR_POOL", closed: false, received: 0, over: false, recalc: false, consumptions: [] as Consumption[],
   billNo: "",
@@ -425,6 +443,30 @@ function removeIssueLine(index: number) {
   lines.splice(index, 1);
   markDirty();
 }
+type LookupLine = typeof lines[number];
+const lookup = ref<{ type: "supplier" | "product" | "batchWarehouse"; label: string; line: LookupLine }>();
+function openLookup(field: "product" | "supplier" | "warehouse", line = lines[0]) {
+  if (!canEdit.value || submitting.value || !line) return;
+  if (canSourceSelect.value) return openSourcePicker();
+  if (field === "warehouse" ? !batchEditable.value : props.kind !== "workOrder") return;
+  invalidateLineTargets();
+  const label = { product: "物料", supplier: "供应商", warehouse: "仓库" }[field];
+  lookup.value = { type: field === "warehouse" ? "batchWarehouse" : field, label, line };
+}
+function applyLookup(option: MasterOption) {
+  const target = lookup.value;
+  lookup.value = undefined;
+  if (!target || !lines.includes(target.line) || !canEdit.value || submitting.value) return;
+  if (target.type === "batchWarehouse") {
+    if (!batchEditable.value || !warehouses.value.some(w => w.id === option.id)) return;
+    target.line.warehouseId = option.id;
+  } else {
+    if (props.kind !== "workOrder" || !option.code) return;
+    if (target.type === "product") return selectLineProduct(option);
+    form.supplierCode = option.code;
+  }
+  markDirty();
+}
 const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", auxiliary: true, align: "center", resizable: false, configurable: false, headerClass: "entry-row-no-cell", cellClass: "entry-row-no-cell" },
   { key: "productCode", title: "物料编码", width: 144, configurable: props.kind !== "workOrder" },
@@ -434,7 +476,7 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "warehouseCode", title: "仓库", width: 98 },
   ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150, align:"right" as const, cellClass:"entry-number-cell" }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 112, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
+  ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 156 }] : [])
 ]);
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "", width: 48, visible: true, align: "center", configurable: false },
@@ -1013,6 +1055,7 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
 
 onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
+  lookup.value = undefined;
   cancelSearch(form);
   activeSelector.value = "";
   selectorOptions.value = [];
@@ -1048,6 +1091,11 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
 
 function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
   if (event.isComposing || event.keyCode===229 || !canEdit.value) return;
+  if (event.key === "F7") {
+    event.preventDefault();
+    openLookup("product");
+    return;
+  }
   if (event.key === "Escape") {
     activeSelector.value = "";
     return;
@@ -1288,7 +1336,10 @@ function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>it
 .outsourcing-document-form :deep(.entry-table .master-selector.in-cell) {
   display: flex;
   align-items: center;
+  min-height: 28px;
 }
+.master-selector.in-cell select { appearance: none; padding-right: 28px; }
+.master-selector .source-value { padding-right: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .outsourcing-document-form input[inputmode="decimal"] { text-align: right; }
 .component-demand-panel {
   display: flex;
@@ -1312,7 +1363,7 @@ function urgentLine(no:number){return flag(co?.urgent.value?.lines.find(item=>it
 }
 
 .component-demand-title span {
-  color: #718196;
+  color: var(--uc-muted);
   font-size: 12px;
 }
 

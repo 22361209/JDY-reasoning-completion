@@ -213,15 +213,15 @@ onBeforeUnmount(() => { request++; close() })
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
       @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">
-    <button type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多商品 F7" :disabled="disabled" @click="more">…</button>
+    <button type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
     <div ref="panel" popover="manual" class="uc-suggest" @mousedown.prevent>
-      <div :id="id" role="listbox" aria-label="商品候选" class="options">
+      <div :id="id" role="listbox" aria-label="物料候选" class="options">
         <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>
         <div v-for="(item, i) in suggestions" :id="id + '-' + i" :key="item.id"
           role="option" :aria-selected="active === i" class="uc-row" @click="pick(item)">
           <span v-for="field in fields" :key="field" :title="item[field]">{{ item[field] }}</span>
         </div>
-        <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到商品' }}</p>
+        <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到物料' }}</p>
       </div>
       <footer class="uc-footer">
         <button type="button" class="uc-link" :disabled="!canCreate" @click="create">⊕ 新增</button>
@@ -229,9 +229,9 @@ onBeforeUnmount(() => { request++; close() })
       </footer>
     </div>
   </div>
-  <PickerDialog v-if="batch" title="选择商品" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
+  <PickerDialog v-if="batch" title="选择物料" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
     <div class="uc-tools">
-      <input v-model="query" type="search" autofocus aria-label="查找商品" placeholder="编码、名称、条码、规格、助记码">
+      <input v-model="query" type="search" autofocus aria-label="查找物料" placeholder="编码、名称、条码、规格、助记码">
       <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
       <label><input v-model="showDisabled" type="checkbox">显示禁用</label>
       <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
@@ -244,7 +244,7 @@ onBeforeUnmount(() => { request++; close() })
         <label><input v-model="available" type="checkbox">仅显示可用类别</label>
         <button type="button" class="uc-btn" :disabled="!canCreate" @click="create">+ 新增</button>
       </aside>
-      <div class="uc-grid products" role="table" aria-label="商品列表">
+      <div class="uc-grid products" role="table" aria-label="物料列表">
         <div class="uc-row uc-head" role="row">
           <span v-for="h in ['选', ...headers, '可用量']" :key="h" role="columnheader">{{ h }}</span>
         </div>
@@ -256,7 +256,7 @@ onBeforeUnmount(() => { request++; close() })
           </span>
           <span role="cell" class="uc-num" :title="item.stock">{{ formatNumber(item.stock) }}</span>
         </div>
-        <p v-if="!visible.length" class="uc-empty">没有符合条件的商品</p>
+        <p v-if="!visible.length" class="uc-empty">没有符合条件的物料</p>
       </div>
       <button ref="drawerTrigger" class="uc-btn drawer-trigger" data-kind="source" :aria-expanded="drawer"
         type="button" @click="toggleDrawer">已选 [{{ ids.length }}]</button>
@@ -272,7 +272,7 @@ onBeforeUnmount(() => { request++; close() })
       </aside>
     </div>
     <footer class="uc-footer">
-      <span v-if="!selection" role="alert" class="uc-urgent">商品已变更，请移除失效或禁用项</span>
+      <span v-if="!selection" role="alert" class="uc-urgent">物料已变更，请移除失效或禁用项</span>
       <button type="button" class="uc-btn" data-kind="primary" :disabled="!selection?.length" @click="choose(selection)">
         确定带回（{{ ids.length }} 行）
       </button>

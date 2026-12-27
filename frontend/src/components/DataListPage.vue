@@ -45,14 +45,14 @@
             :aria-pressed="trackingMode === key" @click="applyProductionFilter(key)">{{ title }}</button>
         </section>
         <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
-          <div class="kit-analysis-mode-buttons" role="group" aria-label="分析口径">
+          <div class="kit-analysis-mode-buttons view-pair" role="group" aria-label="分析口径">
             <button type="button" :aria-pressed="kitAnalysisMode === 'TASK'" data-testid="kit-mode-task" @click="switchKitAnalysisMode('TASK')">任务净未领</button>
             <button type="button" :aria-pressed="kitAnalysisMode === 'PLAN'" data-testid="kit-mode-plan" @click="switchKitAnalysisMode('PLAN')">计划总需求估算</button>
           </div>
           <form v-if="kitAnalysisMode === 'TASK'" @submit.prevent="applyProductionFilter('all')">
             <label>任务单号 <input v-model.trim="kitInput" maxlength="128" placeholder="留空查看全部" /></label>
-            <button type="submit">现货模拟</button>
-            <button type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</button>
+            <button class="uc-btn" type="submit">现货模拟</button>
+            <button class="uc-btn" type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</button>
           </form>
           <details data-testid="kit-analysis-scope"><summary>{{ kitAnalysisMode === "TASK" ? "模拟不锁料" : "分计划估算" }}</summary>
             <template v-if="kitAnalysisMode === 'TASK'"><strong v-if="kitTask">仅按本单当前可用现货模拟，不代表跨批锁料；多批交期排队试算请前往生产计划净缺口试算。</strong>仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
@@ -216,7 +216,7 @@
           row-class="vxe-body--row"
           :columns="listCoreColumns"
           :rows="displayedRows" :row-attrs="reviewAttrs"
-          :min-width="listTableMinWidth" :fill-last="listKey === 'employee-master-list'"
+          :min-width="listTableMinWidth" :fill-column="listFillColumn" :fill-last="listKey === 'employee-master-list'"
           :row-key="rowKey"
           :cell-title="listCellTitle"
           @column-drag-start="startListColumnMouseDrag"
@@ -1362,6 +1362,13 @@ const columnReorder = useColumnReorder<ListColumn>({
   }
 });
 const draggingColumnTitle = columnReorder.draggingTitle;
+const listFillColumn = computed(() => {
+  if (props.listKey === "unit-master-list") return "code";
+  if (props.listKey === "kit-analysis-list") return "materialName";
+  if (["product-name-list", "product-category-list", "supplier-master-list",
+    "warehouse-master-list", "production-department-list", "inventory-query-list"].includes(props.listKey)) return "name";
+  if (["stock-alert-list", "material-scrap-form-list"].includes(props.listKey)) return "productName";
+});
 const listTableMinWidth = computed(() => {
   const utilityColumnsWidth = 42;
   const contentWidth = visibleColumns.value.reduce((sum, column) => sum + (column.width ?? column.minWidth ?? 120), utilityColumnsWidth);
@@ -3106,11 +3113,11 @@ function normalizeListRow(row: Record<string, unknown>) {
 
 <style scoped>
 .kit-analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.kit-analysis-mode-buttons { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid #d8e1eb; border-radius: 6px; background: #f5f7fa; }
-.kit-analysis-mode-buttons button { padding: 7px 14px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #526277; font: inherit; cursor: pointer; }
-.kit-analysis-mode-buttons button[aria-pressed="true"] { border-color: #bed6f1; background: #fff; color: #1767b6; font-weight: 600; }
+.kit-analysis-controls form input { width: 122px; height: 28px; border: 0; border-bottom: 1px solid #bbc8d7; border-radius: 0; }
+.kit-analysis-controls form button { height: 28px; min-height: 28px; padding-inline: 9px; }
+.kit-analysis-controls .view-pair button { white-space: nowrap; }
 .kit-analysis-mode-buttons button:focus-visible { outline: 2px solid #1767b6; outline-offset: 2px; }
 .kit-shortage-filter { display: inline-flex; align-items: center; gap: 7px; color: #34465d; font-size: 13px; }
 .kit-shortage-filter input { width: 15px; height: 15px; margin: 0; }
-.kit-analysis-controls details { cursor: pointer; margin: 0; color: #64748b; font-size: 12px; line-height: 1.65; }
+.kit-analysis-controls details { cursor: pointer; margin: 0; color: var(--uc-muted); font-size: 12px; line-height: 1.65; }
 </style>

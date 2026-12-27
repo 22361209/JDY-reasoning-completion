@@ -1,6 +1,6 @@
 <template>
   <nav v-if="nodes" aria-label="商品分类">
-    <button type="button" class="uc-link" data-testid="product-category-all" :aria-pressed="!selectedCategory" @click="emit('select','')">全部商品</button>
+    <button type="button" class="uc-link" data-testid="product-category-all" :aria-pressed="!selectedCategory" @click="emit('select','')">全部物料</button>
     <button v-for="node in nodes" :key="node.id" class="uc-link" type="button"
       :style="{ paddingLeft: 8 + node.ancestors.length * 14 + 'px' }"
       :aria-pressed="selectedCategory === node.id" @click="emit('select',node.id)">{{ node.name }}{{ node.disabled ? '（禁用）' : '' }}</button>

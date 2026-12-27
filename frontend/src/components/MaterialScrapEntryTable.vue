@@ -1,5 +1,5 @@
 <template>
-  <TableCore
+  <TableCore fill-last number-blank-rows
     ref="table"
     kind="entry"
     test-id="material-scrap-entry-table-core"

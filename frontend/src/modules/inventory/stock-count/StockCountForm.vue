@@ -107,8 +107,10 @@
   >
     <template #sourceActions>
       <div v-if="countDocument" class="stock-count-baseline-note" data-testid="stock-count-baseline-note">
-        <strong>账面基准在首次保存时固定</strong>
-        <p>保存备注、调整顺序或删除后加回同一商品和仓库，都沿用原基准。审核前会核对库存；库存变化或历史基准未知时，须明确重新盘点。</p>
+        <details class="baseline-chip">
+          <summary>首次保存锁定账面基准</summary>
+          <p>改备注、调顺序或删后加回同一物料和仓库，均沿用原基准。审核前会核对库存，库存变化或历史基准未知时须重新盘点。</p>
+        </details>
         <p v-if="document.form.hasDownstream" class="stock-count-baseline-warning" data-testid="stock-count-downstream-note">已有历史盘盈或盘亏单（含已作废单据），不能原地重新盘点或反审核，请保留原单并新增盘点单。</p>
         <ul v-if="countDocument.baselineWarnings.value.length" class="stock-count-baseline-warning" data-testid="stock-count-baseline-warnings">
           <li v-for="warning in countDocument.baselineWarnings.value" :key="warning">{{ warning }}</li>
@@ -127,7 +129,7 @@
       </div>
       <div v-else-if="sourceAdjustment" class="stock-count-baseline-note" data-testid="stock-count-source-adjustment-note">
         <strong>来源盘点差异已固定</strong>
-        <p>商品、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。</p>
+        <p>物料、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。</p>
       </div>
     </template>
   </DocumentForm>
@@ -369,11 +371,14 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
 
 <style scoped>
-.stock-count-baseline-note { width: 100%; font-size: 13px; line-height: 1.6; }
+.stock-count-baseline-note { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; line-height: 1.5; }
+.baseline-chip summary { cursor: pointer; color: #214f83; background: var(--uc-source); padding: 4px 10px; border-radius: 14px; }
+.stock-count-baseline-note button { height: 28px; padding-inline: 10px; border: 1px solid var(--uc-border); background: white; border-radius: 4px; color: var(--uc-primary); }
+.stock-count-baseline-note button:disabled { color: var(--uc-muted); }
 .stock-count-baseline-note p { margin: 4px 0 8px; }
 .stock-count-baseline-warning { color: #a44c15; }
 .stock-count-baseline-help { margin-left: 12px; color: #667085; }
-.stock-count-baseline-details { margin: 6px 0 10px; }
+.stock-count-baseline-details { margin: 0; }
 .stock-count-baseline-details summary { cursor: pointer; }
 .stock-count-recount-dialog { width: min(1552px, calc(100vw - 48px)); max-height: calc(100vh - 64px); overflow: auto; }
 .recount-grid { max-height: 46vh; }

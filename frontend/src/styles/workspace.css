@@ -298,7 +298,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
     --table-core-header-action-space: 0px;
   }
   .table-core-frame .table-core-header-cell:not(.has-bulk,:hover,:focus-within,.filter-active) .column-filter-button {
-    position: absolute; opacity: 0; pointer-events: none;
+    position: absolute; right: 0; opacity: 0; pointer-events: none;
   }
 }
 .table-core-header-cell.has-filter:hover { background: #e9eff3; }
@@ -436,15 +436,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   background: var(--erp-accent-soft);
 }
 
-.content-area :is(.cash-transfer-form, .material-scrap-head-card, .material-scrap-entry-section) {
-  background: white;
-  border-radius: var(--erp-radius-md);
-  border: 1px solid var(--erp-color-border-subtle);
-}
-.content-area :is(.cash-transfer-grid, .material-scrap-head-grid) :is(select, input) {
-  border-radius: var(--erp-radius-sm);
-  height: var(--erp-control-height-regular);
-}
 .command-panel .app-button { text-align: left; }
 .table-core-frame .column-header-cell:not(.has-filter) { text-align: center; }
 .entry-paste-candidates tbody tr:focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: -2px; }
@@ -636,7 +627,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .erp-shell .standard-doc .document-command-actions > .action-bar { flex-wrap:nowrap; min-width:0; white-space:nowrap; }
 .standard-doc .detail-toggle { color:var(--uc-primary); }
 .standard-doc .document-command-actions > .action-bar { flex:none; }
-.standard-doc .detail-toggle + .uc-pager { margin-left:0; }
+.standard-doc:not(:has(.cash-transfer-form)) .detail-toggle + .uc-pager { margin-left:0; }
 @media (max-width:1200px) {
   .erp-shell .standard-doc .action-bar > button,
   .erp-shell .standard-doc .command-trigger { padding-inline:8px; }
@@ -718,6 +709,12 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
   background: #eff2f6; color: var(--uc-muted); border-color: #dce4ee; opacity: 1;
 }
 
+.standard-doc :is(.production-info, .bom-form .master-record-section) {
+  border: 0; border-radius: 0; box-shadow: none;
+}
+.standard-doc :is(.production-info, .bom-form) h3 {
+  min-height: 26px; height: 26px; border: 0; border-radius: 0; background: white; font-size: 13px;
+}
 .production-info h3 > button { display: none; }
 .replenish-actions:empty { display: none; }
 @media (max-width: 1280px) {
@@ -765,7 +762,7 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
   flex: none; display:inline-grid; place-items:center; box-sizing:border-box;
   width:26px; min-width:26px; height:26px; min-height:26px; padding:0 0 6px;
   border:0; border-radius:4px; background:transparent; box-shadow:none;
-  color:#718096; font:600 16px/1 system-ui; cursor:pointer;
+  color:var(--uc-muted); font:600 16px/1 system-ui; cursor:pointer;
 }
 button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active) {
   background:transparent !important;

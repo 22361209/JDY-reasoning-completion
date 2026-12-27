@@ -15,8 +15,8 @@
         </details>
       </template>
     </DocumentCommandHeader>
-    <div class="settings-table opening-stock-table">
-      <TableCore fill-width
+    <div class="opening-stock-table">
+      <TableCore fill-column="remark" number-blank-rows
         ref="table"
         kind="entry"
         test-id="opening-stock-table-core"
@@ -342,6 +342,12 @@ async function saveRows() {
 }
 .opening-stock-table :deep(.table-core-footer-wrapper) { max-height: 25vh; overflow-y: auto; }
 .opening-stock-table :deep(.table-core-footer-wrapper td.col--align-right) { text-align:right; padding-inline:7px; }
+.opening-stock-table { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.opening-stock-table input {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 28px; padding-inline: 6px;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; color: inherit; font: inherit;
+}
+.opening-stock-table input:focus { background: var(--uc-source); outline: none; }
 .opening-stock-table input[type="number"] { text-align:right; padding-inline:6px; appearance:textfield; }
 .opening-stock-table input[type="number"]::-webkit-inner-spin-button { appearance:none; }
 </style>

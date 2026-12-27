@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
+import { createRequire, stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 import { checkConstitution } from "../ui-constitution-check.mjs";
 import { documentLifecycleStatusLabel } from "../../frontend/src/app/documentLifecyclePolicy.ts";
@@ -683,4 +684,81 @@ test("只读超时主动中止，忽略取消的请求也会释放，写入无�
     assert.match(text,/await readWithin\(/);
     assert.ok(text.replace(/\s/g,"").includes("finally{if("+identity+")"));
   }
+});
+
+test("outsourcing lookup follows the source and rejects stale warehouse or product targets", () => {
+  const source = read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  const state = {
+    props: { kind: "issue" }, lines: [{}], form: {}, lookup: {}, warehouses: { value: [{id:"A"}] },
+    batchEditable: { value: false }, canSourceSelect: { value: true }, canEdit: { value: true },
+    submitting: { value: false }, invalidateLineTargets() {}, markDirty() {},
+    openSourcePicker: () => "source", selectLineProduct: item => { state.lines[0].productCode = item.code; }
+  };
+  const sourceCode = source.slice(source.indexOf("function openLookup("), source.indexOf("const lineColumns ="));
+  const { openLookup, applyLookup } = runInNewContext(stripTypeScriptTypes(sourceCode + "\n;({ openLookup, applyLookup })"), state);
+  for (const field of ["supplier","product","warehouse"]) assert.equal(openLookup(field), "source");
+  state.canSourceSelect.value = false;
+  state.batchEditable.value = true;
+  openLookup("warehouse");
+  applyLookup({id:"foreign"});
+  assert.deepEqual(state.lines[0], {});
+  openLookup("warehouse");
+  applyLookup({id:"A"});
+  assert.equal(state.lines[0].warehouseId, "A");
+  state.props.kind = "workOrder";
+  state.batchEditable.value = false;
+  openLookup("product");
+  state.lines[0] = {};
+  applyLookup({code:"old"});
+  assert.deepEqual(state.lines[0], {});
+  openLookup("supplier");
+  state.canEdit.value = false;
+  applyLookup({code:"revoked"});
+  assert.deepEqual(state.form, {});
+  assert.match(read("components/MasterSelectorDialog.vue"), /watch\(\(\) => props.open,[^]*?void loadRows\(\);\s*}, \{ immediate: true }\)/);
+});
+
+test("missing units stay empty and separate from real units when quantities are totaled", () => {
+  const source = read("components/EntryQuantityTotals.vue");
+  const rows = [{qty:"1"}, {qty:"2",unit:" "}, {qty:"5",unit:"件"}];
+  const code = source.slice(source.indexOf("const totals ="), source.indexOf("</script>"));
+  const totals = runInNewContext(stripTypeScriptTypes(code + "\n;totals"), {
+    computed: fn => fn(), props: {rows, fields:["qty"]}, sumExact: load("app/tradeMath.ts").sumExact
+  });
+  assert.deepEqual(Array.from(totals, row => [row.unit, Number(row.qty)]), [["",3],["件",5]]);
+});
+
+test("narrow lists expand their business column while unrelated lists preserve explicit widths", () => {
+  const page = read("components/DataListPage.vue");
+  const code = page.slice(page.indexOf("const listFillColumn ="),page.indexOf("const listTableMinWidth"));
+  for (const [column,keys] of [
+    ["name", ["product-name-list","product-category-list","warehouse-master-list","supplier-master-list","production-department-list","inventory-query-list"]],
+    ["code", ["unit-master-list"]], ["materialName", ["kit-analysis-list"]],
+    ["productName", ["stock-alert-list","material-scrap-form-list"]], [undefined, ["sales-order-form-list"]]
+  ]) for (const listKey of keys) {
+    assert.equal(runInNewContext(code + "\n;listFillColumn", {props:{listKey},computed: fn => fn()}),column);
+  }
+  assert.match(page, /:fill-column="listFillColumn"/);
+  assert.match(read("styles/workspace.css"), /\.column-filter-button\s*\{\s*position: absolute; right: 0; opacity: 0;/);
+});
+
+test("empty draft validation retries use the shared floating message and the canvas never adds data", () => {
+  const form = read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  assert.match(form, /:can-save="canEdit && !submitting"/);
+  assert.match(form, /if \(!canSave.value\)[^]*?validationAttempt.value\+\+[^]*?请先选择来源单据[^]*?validationAttempt.value\+\+[^]*?请先填写供应商编码/);
+  assert.match(form, /<BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit"/);
+  assert.match(read("components/table/TableCore.vue"), /class="canvas-rows" aria-hidden="true" inert[^]*?numberBlankRows && column.key === 'rowNo' && !activeCount[^]*?rows.length \+ n/);
+  assert.match(read("components/StandardDocument.vue"), /<FeedbackToast :message="message" :attempt="validationAttempt"/);
+});
+
+test("flat production and inventory surfaces keep business warnings and editable cells", () => {
+  assert.doesNotMatch(read("components/DocumentForm.vue"),/showSectionTitles/);
+  assert.doesNotMatch(read("modules/production/material-scrap/MaterialScrapForm.vue"),/材料报废分录|商品编码|商品名称/);
+  const scrap = read("components/MaterialScrapEntryTable.vue");
+  assert.match(scrap,/物料编码[^]*?物料名称/);
+  const opening = read("modules/inventory/opening-stock/OpeningStockPage.vue");
+  assert.doesNotMatch(opening,/settings-table/);
+  assert.match(opening,/\.opening-stock-table input:focus \{ background: var\(--uc-source\)/);
+  assert.match(read("modules/inventory/stock-count/StockCountForm.vue"), /首次保存锁定账面基准[^]*?stock-count-baseline-warnings[^]*?stock-count-recount-open/);
+  assert.match(read("modules/finance/CashTransferForm.vue"), /\.cash-transfer-form \{ flex: 1;[^}]*background: white/);
 });

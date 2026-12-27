@@ -41,7 +41,6 @@
   >
     <div class="master-record-body bom-form" data-testid="bom-form" :inert="writing" :aria-busy="writing">
       <section class="master-record-section">
-        <h3>基本信息</h3>
         <div class="form-head-fields bom-fields">
           <label>
             <span>BOM 编码</span>
@@ -64,7 +63,6 @@
       </section>
 
       <section class="master-record-section bom-product-section">
-        <h3>产品信息</h3>
         <div class="form-head-fields bom-product-fields">
           <label class="required">
             <span>母件物料编码</span>
@@ -140,7 +138,7 @@
         </div>
         <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
           <p v-if="diffMessage" role="status">{{ diffMessage }}</p>
-          <TableCore v-else test-id="bom-version-diff" :columns="diffColumns" :rows="differences" style="height:178px">
+          <TableCore v-else fill-last test-id="bom-version-diff" :columns="diffColumns" :rows="differences" style="height:178px">
             <template #cell="{row,column}">{{ row[column.key] || '—' }}</template>
           </TableCore>
         </div>
@@ -1001,6 +999,9 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
   flex: 1 1 auto;
   flex-direction: column;
   overflow: auto;
+  gap: 0;
+  padding: 0;
+  background: white;
 }
 
 .bom-form .master-record-section {

@@ -93,7 +93,9 @@
             </tbody>
             <tbody v-if="blankRows" class="canvas-rows" aria-hidden="true" inert>
               <tr v-for="n in blankRows" :key="n">
-                <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)" />
+                <td v-for="column in rendered" :key="column.key" :class="bodyCellClass(column)" :style="cellStyle(column)">
+                  <span v-if="numberBlankRows && column.key === 'rowNo' && !activeCount" class="entry-row-no">{{ rows.length + n }}</span>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -175,6 +177,7 @@ const props = withDefaults(defineProps<{
   tableLabel?: string;
   fillWidth?: boolean;
   fillLast?: boolean;
+  numberBlankRows?: boolean;
   fillColumn?: string;
   showTools?: boolean;
   externalSettings?: () => void;

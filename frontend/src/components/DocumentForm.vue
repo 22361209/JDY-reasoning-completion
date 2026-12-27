@@ -165,9 +165,6 @@
         </div>
       </section>
 
-      <section v-if="showSectionTitles" class="master-record-section">
-        <h3>{{ entrySectionTitle }}</h3>
-      </section>
       <EntryTable
         :product-selection="productSelection"
         :can-output="canOutput"
@@ -389,7 +386,6 @@ const props = withDefaults(defineProps<{
   requiredVisibleColumnKeys?: EntryColumnKey[];
   showPriceAmountColumns?: boolean;
   showProductInfoSection?: boolean;
-  showSectionTitles?: boolean;
   showPartyHeadFields?: boolean;
   showSourceOrderNoHeadField?: boolean;
   sourceOrderNoHeadReadonly?: boolean;
@@ -397,7 +393,6 @@ const props = withDefaults(defineProps<{
   billDateLabel?: string;
   departmentLabel?: string;
   sourceOrderNoLabel?: string;
-  entrySectionTitle?: string;
   entryTableColspan: number;
   entryTotalColspan: number;
   totalAmount: string;
@@ -454,7 +449,6 @@ const props = withDefaults(defineProps<{
   showLineCloseStatus: true,
   enableSalesPriceBulk: false,
   showProductInfoSection: false,
-  showSectionTitles: false,
   showPartyHeadFields: true,
   showSourceOrderNoHeadField: false,
   sourceOrderNoHeadReadonly: false,
@@ -473,8 +467,7 @@ const props = withDefaults(defineProps<{
   sourceActionsWide: false,
   billDateLabel: "业务日期",
   departmentLabel: "部门",
-  sourceOrderNoLabel: "源单号",
-  entrySectionTitle: "分录表体"
+  sourceOrderNoLabel: "源单号"
 });
 
 const emit = defineEmits<{

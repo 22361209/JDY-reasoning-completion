@@ -261,7 +261,7 @@ watch(() => props.open, (open) => {
   page.value = 1;
 
   void loadRows();
-});
+}, { immediate: true });
 
 watch(() => props.type, () => {
   if (props.open) {

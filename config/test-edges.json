@@ -18608,6 +18608,7 @@
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/EntryQuantityTotals.vue"],
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/EntryRowActions.vue"],
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/EntryTable.vue"],
+        ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/MasterSelectorDialog.vue"],
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/SourceSelectorDialog.vue"],
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/StandardDocument.vue"],
         ["frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue", "ts:../../components/table/TableCore.vue"],

@@ -435,10 +435,6 @@ textarea:focus-visible {
   margin: 0 12px 12px;
 }
 
-.opening-stock-table table {
-  min-width: 1280px;
-}
-
 .role-permission-body {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -2837,7 +2833,7 @@ tr .entry-row-no__quick-actions {
 }
 
 .entry-date-popover__grid button.muted {
-  color: #b0bdca;
+  color: var(--uc-muted);
 }
 
 .entry-date-popover__grid button.selected {

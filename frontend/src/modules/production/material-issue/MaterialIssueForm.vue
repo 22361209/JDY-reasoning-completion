@@ -20,7 +20,6 @@
     bill-date-label="单据日期"
     department-label="领料车间"
     source-order-no-label="选源单"
-    entry-section-title="子件信息"
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
@@ -65,7 +64,6 @@
     :stock-available-label="document.stockAvailableLabel"
     :show-price-amount-columns="document.showPriceAmountColumns"
     :show-product-info-section="document.showProductInfoSection"
-    :show-section-titles="document.showProductInfoSection"
     :entry-table-colspan="document.entryTableColspan.value"
     :entry-total-colspan="document.entryTotalColspan.value"
     :total-amount="document.totalAmount.value"
@@ -142,7 +140,7 @@
           <span>仅限一行，填写超出应领量的额度，审核后生效。</span>
         </template>
         <template v-if="!document.form.billNo">
-          <input v-model.trim="taskNumber" placeholder="足额后再领，输入任务单号" aria-label="按任务单号领料" />
+          <input v-model.trim="taskNumber" placeholder="输入任务单号" title="足额后再领，输入任务单号" aria-label="按任务单号领料" />
           <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask">加载任务</button>
         </template>
         <div class="weighing-row" v-for="(line,index) in document.form.lines" :key="index"><label>
@@ -618,9 +616,12 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 </script>
 
 <style scoped>
-.weighing-fields { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 0; padding: 6px 0; margin: 0; }
+.weighing-fields { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; background: white; border: 0; padding: 3px 12px; margin: 0; }
 .weighing-fields label, .weighing-row { display: inline-flex; gap: 6px; align-items: center; }
-.weighing-fields input, .weighing-fields select { width: 155px; height: 28px; border: 1px solid #c7d2df; border-radius: 3px; padding: 0 6px; }
+.weighing-fields input, .weighing-fields select { width: 155px; height: 26px; border: 0; border-bottom: 1px solid #bbc8d7; border-radius: 0; padding: 0 4px; background: transparent; color: var(--uc-ink); }
+.weighing-fields :is(input,select):focus { outline: 2px solid var(--uc-primary); }
+.weighing-fields button { border: 1px solid var(--uc-border); border-radius: 4px; background: white; color: var(--uc-primary); }
+.weighing-fields button:disabled { color: var(--uc-muted); }
 .weighing-fields span { color: #885010; }
 @media (max-width:1280px) {
   .weighing-fields { max-height:82px; overflow:auto; flex:none; }

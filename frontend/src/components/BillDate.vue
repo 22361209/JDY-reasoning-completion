@@ -138,6 +138,7 @@ watch(panel, (popup, _, cleanup) => {
 .entry-date-popover { inset:auto; margin:0; border-radius:10px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:13px/1.4 system-ui; color:#223956; }
 .entry-date-popover button { white-space:nowrap; display:grid; place-items:center; padding:0; min-width:0; height:28px; font:inherit; cursor:pointer; }
 .entry-date-popover__head button { font-size:20px; }
+.entry-date-popover__grid button.selected:enabled:hover { color:white; background:var(--erp-color-primary-hover); }
 .bill-date-actions { display:flex; justify-content:space-between; border-top:1px solid #e1e7ef; padding-top:6px; margin-top:6px; }
 .bill-date-actions button { padding-inline:8px; border:0; border-radius:4px; background:transparent; color:#1853bc; }
 .bill-date-actions button:hover { background:#eef5ff; }

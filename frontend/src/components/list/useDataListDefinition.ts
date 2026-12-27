@@ -539,7 +539,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   "material-scrap-form-list": {
     title: "材料报废单",
     subtitle: "",
-    keywordPlaceholder: "报废单号、来源领料单、生产车间、商品、报废原因",
+    keywordPlaceholder: "报废单号、来源领料单、生产车间、物料、报废原因",
     statuses: ["草稿", "已审核", "已作废"],
     columns: [
       { field: "billNo", title: "报废单号", width: 146, fixed: "left", visible: true },
@@ -921,7 +921,7 @@ const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
     { field: "spec", title: "子件规格型号", width: 138, visible: true },
     { field: "unit", title: "单位", width: 72, visible: true },
     { field: "issueWarehouse", title: "发料仓库", width: 136, visible: true },
-    { field: "requiredQty", title: "任务总需", width: 114, align: "right", visible: true },
+    { field: "requiredQty", title: "任务总需", width: 142, align: "right", visible: true },
     { field: "netIssuedQty", title: "净已领", width: 112, align: "right", visible: true },
     { field: "unissuedQty", title: "净未领", width: 110, align: "right", visible: true },
       { field: "loss", title: "独立损耗", width: 136, align: "right", visible: true },
