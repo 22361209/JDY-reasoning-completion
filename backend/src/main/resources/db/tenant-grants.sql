@@ -57,6 +57,10 @@ GRANT UPDATE (initialized, initialized_at, inventory_opening_locked, inventory_o
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
 GRANT SELECT, INSERT ON sales_packing_report TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_packing_report FROM :"runtime";
+GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO :"runtime";
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM :"runtime";
+GRANT UPDATE(version,status) ON shipment_photo_task TO :"runtime";
+GRANT UPDATE(enabled,revision,status) ON shipment_photo_slot TO :"runtime";
 GRANT SELECT, INSERT ON sales_export_consignee, sales_export_terms, sales_export_doc, sales_export_receipt, sales_export_doc_line TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_export_consignee, sales_export_terms, sales_export_doc, sales_export_receipt, sales_export_doc_line FROM :"runtime";
 GRANT UPDATE(version,details) ON sales_export_consignee TO :"runtime";

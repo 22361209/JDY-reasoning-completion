@@ -67,6 +67,9 @@ public class AccountSetInitializationService {
 
     private void clearBusinessTables() {
         var route=com.bld.erp.system.tenant.TenantContext.requireTenant();
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM shipment_photo_task)", Boolean.class)))
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT,"已有出货货照任务，不能重置账套");
         jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(331,23)");
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sales_export_doc) OR EXISTS(SELECT FROM sales_export_terms)

@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 140)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 144)
             if name != "erp_platform":
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
@@ -80,6 +80,12 @@ def restore(backups):
                       JOIN sales_export_terms t ON t.bank=d.bank JOIN sales_export_receipt r ON r.doc_id=d.id AND r.version=d.version
                       JOIN sales_export_doc_line l ON l.doc_id=d.id AND l.version=d.version""") == 'CI331|LOCKED|SELF_USD|00123|West|4|2'
                 print("V23 locked CI, bank, consignee, quantity and carton receipt restored")
+                restored_id, digest = s.query(name, """SELECT f.file_id,f.sha256 FROM shipment_photo_task t
+                    JOIN shipment_photo_slot l ON l.task_id=t.id JOIN shipment_photo_file f USING(task_id,ordinal,revision)
+                    JOIN shipment_photo_receipt r ON r.task_id=t.id AND r.version=t.version
+                    WHERE t.bill_no='CH342' AND t.status='RELEASED' AND l.status='APPROVED' AND r.action='RELEASE'""").split('|')
+                assert hashlib.sha256((root / account / database / restored_id / '1').read_bytes()).hexdigest() == digest
+                print("V24 shipment task, slot, file, release receipt and private bytes restored")
                 sop = s.query(name, """SELECT f.id,f.sha256 FROM welding_sop_version v
                     JOIN welding_sop_revision r USING(product_id,revision,edition)
                     JOIN welding_sop_step l USING(product_id,revision)
@@ -242,8 +248,18 @@ def verify(work):
             private.mkdir(mode=0o700)
         (private / '1').write_bytes(PNG)
         (private / '1').chmod(0o600)
+        shipment = uuid.uuid4()
+        shipment_file = uuid.uuid4()
         photo = uuid.uuid4()
         s.query(tenant, f"""
+            INSERT INTO shipment_photo_task(id,bill_no,customer_id,is_new_customer,specification)
+                SELECT '{shipment}','CH342',id,false,jsonb_build_object('customer',name) FROM md_customer LIMIT 1;
+            INSERT INTO shipment_photo_slot(task_id,ordinal,status,revision) VALUES('{shipment}',1,'APPROVED',1);
+            INSERT INTO shipment_photo_file(task_id,ordinal,revision,file_id,mime,bytes,sha256,photographer)
+                VALUES('{shipment}',1,1,'{shipment_file}','image/png',{len(PNG)},'{hashlib.sha256(PNG).hexdigest()}','capture');
+            UPDATE shipment_photo_task SET status='RELEASED',version=2 WHERE id='{shipment}';
+            INSERT INTO shipment_photo_receipt(request_id,task_id,version,action,stage,actor,operator_name,reason,fingerprint,result)
+                VALUES(gen_random_uuid(),'{shipment}',2,'RELEASE','BEFORE_SHIPMENT',gen_random_uuid(),'reviewer','',repeat('f',64),jsonb_build_object('status','RELEASED'));
             INSERT INTO sales_export_consignee SELECT gen_random_uuid(),id,'NY',jsonb_build_object('name','West'),1 FROM md_customer LIMIT 1;
             INSERT INTO sales_export_doc(id,bill_no,consignee_id,owner_code,bank,status,version)
               SELECT gen_random_uuid(),'CI331',id,'SELF_USD',jsonb_build_object('number','00123'),'LOCKED',1 FROM sales_export_consignee;
@@ -269,6 +285,10 @@ def verify(work):
                 {len(PNG)},'{hashlib.sha256(PNG).hexdigest()}' FROM welding_sop;
             INSERT INTO welding_sop_step SELECT product_id,1,1,'W318','check',null,'{photo}' FROM welding_sop
             """,s.MAINT)
+        directory = private.parent / str(shipment_file)
+        directory.mkdir(mode=0o700)
+        (directory / '1').write_bytes(PNG)
+        (directory / '1').chmod(0o600)
         directory = private.parent / str(photo)
         directory.mkdir(mode=0o700)
         (directory / '1').write_bytes(PNG)

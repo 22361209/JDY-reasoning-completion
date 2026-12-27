@@ -338,11 +338,13 @@ def private_refs(query, catalog):
     if catalog['mode'] != 'tenant':
         return []
     account, = catalog['accountSets']
-    rows = json.loads(query("""SELECT coalesce(jsonb_agg(jsonb_build_object(
+    shipment = (' UNION ALL SELECT file_id,1,mime,bytes,sha256 FROM public.shipment_photo_file'
+                if any(t['table'] == 'shipment_photo_file' for t in catalog['tables']) else '')
+    rows = json.loads(query(f"""SELECT coalesce(jsonb_agg(jsonb_build_object(
         'fileUuid',id,'version',version,'mime',mime,'size',bytes,'sha256',sha256)
         ORDER BY id),'[]') FROM (
           SELECT id,version,mime,bytes,sha256 FROM public.quality_file
-          UNION ALL SELECT id,1,mime,bytes,sha256 FROM public.welding_sop_file
+          UNION ALL SELECT id,1,mime,bytes,sha256 FROM public.welding_sop_file{shipment}
         ) files;"""))
     for row in rows:
         row.update(accountSetId=account['id'], databaseId=account['database_id'])

@@ -189,6 +189,16 @@ public final class ShipmentPhotos {
         }
     }
 
+    // Rebuild a sealed export view from the repeatable-read task snapshot.
+    Approved approvedSnapshot(long storedVersion, Map<Key, Revision> photos, Set<Key> waived) {
+        if (order.isNewCustomer() && !waived.isEmpty()) throw new IllegalStateException("新客户必须拍货照");
+        for (Key key : waived) slots.remove(key);
+        slots.replaceAll((key, slot) -> new Slot(key,slot.label(),slot.sequence(),slot.line(),
+                photos.containsKey(key) ? List.of(photos.get(key)) : List.of()));
+        version = storedVersion;
+        return approved();
+    }
+
     public synchronized Approved approved() {
         if (matching(Status.APPROVED).size() != slots.size()) throw new IllegalStateException("货照未全部通过，不可导出");
         return new Approved(this);
