@@ -256,11 +256,12 @@ test("单证按钮与筛选图标满足对比度，工作区悬停排除主按�
   assert.match(moduleFile("workbench.css"),/\.switch button:enabled:hover/)
 })
 
-test("外贸单证维护权限归录单，收款字段去空白后校验，放弃操作受写锁保护",()=>{
+test("外贸单证维护权限采用独立标签卡，收款字段去空白后校验，放弃操作受写锁保护",()=>{
   const permissionCode="sales.export_doc.manage"
   const [group]=matrix([{permissionCode,moduleName:"销售管理",permissionName:"维护与锁定外贸单证"}],[permissionCode])
   assert.equal(group.rows[0].label,"外贸单证")
-  assert.equal(group.rows[0].cells[0].column,"录单")
+  assert.equal(group.rows[0].standard,false)
+  assert.equal(group.rows[0].fields[0][0].permissionName,"维护与锁定外贸单证")
   assert.match(moduleFile("ExportSource.vue"),/Object.values\(current.value\).every\(value => value.trim\(\).length > 0\)/)
   const footer=moduleFile("ExportDocPage.vue").split('title="放弃未保存的更改？"')[1].split("</footer>")[0]
   assert.equal(footer.match(/<button type="button"[^>]*:disabled="!!writing"/g)?.length,2)

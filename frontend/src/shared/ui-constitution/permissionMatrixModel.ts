@@ -4,7 +4,7 @@ export interface Permission {
   permissionName: string
   objectName?: string
 }
-export const columns = ['读取', '录单', '审核', '反审红冲', '删除', '其他'] as const
+export const columns = ['读取', '录单', '审核', '反审红冲', '删除'] as const
 type Column = typeof columns[number]
 const actions = new Map<string, Column>([
   ['read', '读取'], ['view', '读取'], ['create', '录单'], ['write', '录单'], ['update', '录单'],
@@ -33,14 +33,14 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     if (seen.has(code)) duplicates.add(code)
     seen.add(code)
   }
-  type Cell = Permission & { editable: boolean; column: Column }
+  type Cell = Permission & { editable: boolean; column: Column | undefined }
   type Row = { object: string; label: string; cells: Cell[] }
   const modules = new Map<string, Map<string, Row>>()
   for (const item of catalog) {
     const { moduleName, permissionCode: code, permissionName } = item
     const split = code.lastIndexOf('.')
     const object = split > 0 ? code.slice(0, split) : code
-    const column = (code === "sales.kit.pack" || code === "sales.shipment_photo.review") ? "审核" : (code === "sales.kit.manage" || code === "sales.export_doc.manage" || code === "sales.shipment_photo.capture") ? "录单" : split > 0 ? actions.get(code.slice(split + 1)) ?? '其他' : '其他'
+    const column = split > 0 ? actions.get(code.slice(split + 1)) : undefined
     const rows = modules.get(moduleName) ?? new Map<string, Row>()
     modules.set(moduleName, rows)
     const label = item.objectName || permissionObjects.get(object) || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')
@@ -50,7 +50,16 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     row.cells.push({ ...item, editable, column })
     rows.set(object, row)
   }
-  return Array.from(modules, ([name, rows]) => ({ name, rows: [...rows.values()] }))
+  return Array.from(modules, ([name, rows]) => ({
+    name,
+    rows: Array.from(rows.values(), row => {
+      // Partial, extra or repeated actions need visible labels, even in a familiar column.
+      const standard = row.cells.length === columns.length &&
+        columns.every(column => row.cells.some(cell => cell.column === column))
+      const fields = standard ? columns.map(column => row.cells.filter(cell => cell.column === column)) : [row.cells]
+      return { ...row, standard, fields }
+    })
+  }))
 }
 
 // Only mutate the intersection of catalog, server-supplied grant scope and UI scope.

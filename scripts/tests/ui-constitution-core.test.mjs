@@ -8,7 +8,7 @@ import { checkConstitution } from '../ui-constitution-check.mjs'
 import { formatNumber, isPositive, sumDecimals } from '../../frontend/src/shared/ui-constitution/numberFormat.ts'
 import { sourcePool, toggleSource, validateBasket, summarize, sourceKey } from '../../frontend/src/shared/ui-constitution/sourcePickerModel.ts'
 import { matches, categoryTree, filterMaterials, lookupKey, toggleMaterial, resolveMaterials } from '../../frontend/src/shared/ui-constitution/materialPickerModel.ts'
-import { matrix, selectPermissions } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
+import { columns, matrix, selectPermissions } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
 
 test('display preserves exact units, monetary floors and rates without implicit scaling', () => {
   assert.equal(formatNumber('120.0000'), '120')
@@ -103,6 +103,7 @@ const allowed = catalog.map(p => p.permissionCode).filter(code => code !== 'orde
 test('matrix preserves multiple actions in one column and scopes bulk changes', () => {
   const groups = matrix(catalog, allowed)
   assert.deepEqual(groups.map(g => g.rows.length), [2, 1])
+  assert.equal(groups[0].rows[0].standard, false)
   assert.deepEqual(groups[0].rows[0].cells.map(x => x.column), ['读取','录单','审核','反审红冲','反审红冲','删除'])
   assert.deepEqual(selectPermissions(catalog, allowed, [], 'all'), allowed)
   assert.deepEqual(selectPermissions(catalog, allowed, allowed, 'read'), ['order.read','stock.view','other.read'])
@@ -110,6 +111,31 @@ test('matrix preserves multiple actions in one column and scopes bulk changes', 
   assert.deepEqual(selectPermissions(catalog, allowed, allowed, 'none', { module: '甲', object: 'order' }),
     ['stock.view','stock.special','other.read'])
 })
+test('五个标准动作各占一列，缺项、额外动作、重复码和非标准对象改为独立卡', () => {
+  assert.deepEqual(columns, ['读取','录单','审核','反审红冲','删除'])
+  const base=['sales.order.audit','sales.order.delete','sales.order.create','sales.order.read','sales.order.reverse']
+  const row=codes=>matrix(codes.map(permissionCode=>({moduleName:'销售',permissionCode,permissionName:permissionCode})),codes)[0].rows[0]
+  assert.equal(row(base).standard,true)
+  assert.deepEqual(row(base).fields.map(field=>field.map(x=>x.column)),columns.map(c=>[c]))
+  for (const codes of [base.slice(1),[...base,'sales.order.export'],[...base,base[0]],['finance.cash_transfer.audit'],
+    ['sales.kit.view','sales.kit.manage','sales.kit.pack'],['quality.drawing.view','quality.drawing.manage']]) {
+    assert.equal(row(codes).standard,false)
+    assert.deepEqual(row(codes).fields.map(field=>field.map(x=>x.permissionName)),[codes])
+  }
+})
+
+test('专项卡只读批选仅保留 read 和 view，行与模块不互相覆盖', () => {
+  const codes=['sales.shipment_photo.view','sales.shipment_photo.capture','sales.shipment_photo.review',
+    'sales.shipment_photo.export','sales.export_doc.manage','sales.export_doc.export','production.welding_sop.view',
+    'production.welding_sop.manage','production.welding_sop.publish','sales.catalog.read']
+  const items=codes.map(permissionCode=>({moduleName:permissionCode.split('.')[0],permissionCode,permissionName:permissionCode}))
+  assert.ok(matrix(items,codes).every(group=>group.rows.every(row=>!row.standard)))
+  assert.deepEqual(selectPermissions(items,codes,codes,'read'),[codes[0],codes[6],codes[9]])
+  assert.deepEqual(selectPermissions(items,codes,codes,'read',{module:'sales',object:'sales.shipment_photo'}),[codes[0],...codes.slice(4)])
+  assert.deepEqual(selectPermissions(items,codes,codes,'read',{module:'sales'}),[codes[0],...codes.slice(6)])
+  assert.deepEqual(selectPermissions(items,[],[],'all'),[])
+})
+
 test('no grants outside the allowlist or catalog, ambiguous codes locked, no implicit read escalation', () => {
   for (const code of ['order.audit','invented','__proto__']) {
     assert.deepEqual(selectPermissions(catalog, [...allowed, 'invented'], [], 'toggle', { code }), [])

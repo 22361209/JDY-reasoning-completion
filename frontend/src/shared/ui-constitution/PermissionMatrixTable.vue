@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { computed } from 'vue'
 import { columns, matrix, selectPermissions, type Mode, type Permission, type Scope } from './permissionMatrixModel'
 import './constitution.css'
@@ -20,7 +19,6 @@ function apply(mode: Mode, scope: Scope = {}) {
 </script>
 
 <template>
-  <small class="matrix-tip">左右滚动查看其他权限与行操作 <ControlIcon name="horizontal" /></small>
   <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
     <div class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>
@@ -32,19 +30,20 @@ function apply(mode: Mode, scope: Scope = {}) {
     </div>
     <section v-for="group in groups" :key="group.name" role="rowgroup">
       <div role="row" class="module">
-        <div role="rowheader" aria-colspan="8">{{ group.name }}
+        <div role="rowheader" aria-colspan="7">{{ group.name }}
           <button v-for="(label, mode) in modes" :key="mode" class="uc-link" type="button"
             :disabled="disabled" @click="apply(mode, { module: group.name })">{{ label }}</button>
         </div>
       </div>
       <div v-for="row in group.rows" :key="row.object" class="matrix-line" role="row">
         <span role="rowheader" :title="row.label">{{ row.label }}</span>
-        <div v-for="title in columns" :key="title" role="cell">
-          <label v-for="(cell, i) in row.cells.filter(x => x.column === title)" :key="i" :title="cell.permissionName">
-            <input type="checkbox" :disabled="disabled || !cell.editable"
-              :aria-label="cell.permissionName" :checked="modelValue.includes(cell.permissionCode)"
-              @change="apply('toggle', { code: cell.permissionCode })">
-            <span v-if="title === '其他' || row.cells.filter(x => x.column === title).length > 1">{{ cell.permissionName }}</span>
+        <div v-for="(field, index) in row.fields" :key="index" role="cell"
+          :class="{ actions: !row.standard }" :aria-colspan="row.standard ? undefined : columns.length">
+          <label v-for="(cell, i) in field" :key="cell.permissionCode + ':' + i" :title="cell.permissionName"
+            :class="{ 'action-card': !row.standard }">
+            <input type="checkbox" :disabled="disabled || !cell.editable" :aria-label="cell.permissionName"
+              :checked="modelValue.includes(cell.permissionCode)" @change="apply('toggle', { code: cell.permissionCode })">
+            <span v-if="!row.standard">{{ cell.permissionName }}</span>
           </label>
         </div>
         <div role="cell">
@@ -57,19 +56,39 @@ function apply(mode: Mode, scope: Scope = {}) {
 </template>
 
 <style scoped>
-.uc-matrix { overflow: auto; color: #233550; font-size: 12px; white-space: nowrap; display: grid; grid-template-columns: minmax(145px,1fr) repeat(6,minmax(85px,max-content)) minmax(220px,max-content); }
-.matrix-line > :last-child { gap: 10px; padding-inline: 14px; }
+.uc-matrix {
+  container-type: inline-size; overflow: auto; min-width: 0; min-height: 0; color: #233550; font-size: 12px;
+  display: grid; grid-template-columns: clamp(112px, 14%, 180px) repeat(5, minmax(0, 1fr)) max-content;
+  align-content: start; scroll-padding-top: 36px; border: 1px solid #dfe6ed; border-radius: 5px;
+}
 section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; grid-column: 1/-1; }
-.module > div { grid-column: 1/-1; background: #ecf5ff; padding: 4px 10px; font-weight: bold; }
-.matrix-line > * { display: flex; align-items: center; justify-content: center; min-height: 31px; border-bottom: 1px solid #dfe6ed; padding-inline: 6px; }
-.matrix-line > :first-child { justify-content: start; overflow: auto; }
+.module > div { grid-column: 1/-1; background: #ecf5ff; padding: 3px 10px; font-weight: bold; }
+.matrix-line > * {
+  display: flex; align-items: center; justify-content: center; min-height: 34px;
+  min-width: 0; border-bottom: 1px solid #dfe6ed; padding-inline: 3px;
+}
+.matrix-line > :first-child { justify-content: start; padding-left: 10px; overflow-wrap: anywhere; }
+.matrix-line > :last-child { padding-inline: 6px; gap: 3px; }
 .heading { position: sticky; top: 0; background: #f5f7fb; z-index: 1; }
-.uc-matrix .matrix-line label { display:inline-flex; align-items:center; flex-wrap:nowrap; white-space:nowrap; gap:4px; }
-.matrix-tip { display:none; }
-@media(max-width:1150px) {
-  .matrix-tip { display:block; color:#45617f; text-align:right; margin-block:4px; }
-  .uc-matrix { grid-template-columns:minmax(102px,1fr) repeat(5,minmax(54px,max-content)) minmax(86px,max-content) minmax(172px,max-content); }
-  .matrix-line > * { padding-inline:3px; }
-  .matrix-line > :last-child { gap:5px; padding-inline:5px; }
+.matrix-line > .actions { grid-column: 2 / span 5; justify-content: start; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
+.uc-matrix label { cursor: pointer; min-height: 32px; justify-content: center; min-width: 32px; }
+.uc-matrix input { accent-color: #095dbd; flex: none; cursor: inherit; }
+.uc-matrix .action-card {
+  box-sizing: border-box; border: 1px solid #bacadb; border-radius: 5px; padding: 5px 9px;
+  flex-wrap: nowrap; gap: 7px; max-width: 100%; background: #f8fafc; color: #24364d;
+  line-height: 1.5; white-space: normal; overflow-wrap: anywhere;
+}
+.action-card:has(:checked) { background: #e8f1fc; color: #084886; border-color: #095dbd; }
+.action-card:has(:enabled):hover { border-color: #095dbd; }
+.uc-matrix label:has(:disabled) { cursor: not-allowed; color: #475569; }
+.action-card:has(:disabled) { background: #eef1f5; border-color: #8796aa; border-style: dashed; }
+.uc-matrix label:has(:focus-visible) { outline: 2px solid #154fa0; outline-offset: 1px; }
+@container (max-width: 760px) {
+  .matrix-line > :last-child { gap: 0; padding-inline: 2px; }
+  .uc-link { padding-inline: 4px; }
+  .module > div { padding-block: 1px; }
+  .heading strong:not(:first-child) { padding-inline: 0; }
+  .matrix-line > .actions { padding-block: 3px; }
+  .uc-matrix .action-card { padding-inline: 7px; }
 }
 </style>

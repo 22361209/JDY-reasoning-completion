@@ -2,7 +2,8 @@
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
-import { ref,watch } from "vue";
+import { orderedRoles, roleOption } from "../permission/roleDisplay";
+import { computed,ref,watch } from "vue";
 import { useUserManagementPage } from "./useUserManagementPage";
 import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
@@ -11,6 +12,8 @@ const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
 const {directoryLoading,question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
   editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
+const sortedRoles=computed(()=>orderedRoles(roles.value));
+const sortedAvailable=computed(()=>orderedRoles(availableGroups.value));
 function closeModal(){
   if(busy.value) return;
   password.value="";
@@ -20,7 +23,9 @@ watch(()=>groups.value?!!matrix.value?.dirty:dirty.value,value=>emit("dirty-chan
 function unavailable(code:string){
   const id=draft.value.grants[code];
   if(!id || availableGroups.value.some(g=>g.id===id))return "";
-  return (roles.value.find(g=>g.id===id)?.name||original.value?.accountSetRoles?.find(g=>g.roleId===id)?.roleName||"原权限组")+"（已停用/不可选）";
+  const group=roles.value.find(g=>g.id===id);
+  const previous=original.value?.accountSetRoles?.find(g=>g.roleId===id);
+  return (group ? roleOption(group) : previous?.roleName || "原权限组")+"（已停用/不可选）";
 }
 async function switchTab(next:boolean) {
   if(next===groups.value || busy.value || directoryLoading.value) return;
@@ -60,7 +65,7 @@ async function switchTab(next:boolean) {
         <div class="row account-search"><button class="uc-btn" data-kind="create" @click="choose()">+ 新增账户</button><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button></div>
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
-          <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in roles" :key="g.id" :value="g.id">{{g.name}}</option></select>
+          <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in sortedRoles" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
         </div>
         <button class="item" v-for="u in filtered" :key="u.id" :class="{chosen:u.id===draft.id}" @click="choose(u)">
           <span>{{u.displayName}} <small>{{u.username}}</small></span><small>{{u.departmentName||'未分配'}} · {{u.enabled?'启用':'停用'}}</small>
@@ -98,7 +103,7 @@ async function switchTab(next:boolean) {
       </section>
       <section>
         <div class="row"><b>账套与权限用户组</b>
-          <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in availableGroups" :key="g.id" :value="g.id">{{g.name}}</option></select>
+          <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in sortedAvailable" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
           <button :disabled="!batch" @click="applyGroup">套用到已勾账套</button>
         </div>
         <div class="grant" v-for="a in directory.accountSets" :key="a.code">
@@ -106,7 +111,7 @@ async function switchTab(next:boolean) {
           <select :aria-label="a.name+'权限组'" :disabled="!draft.accountSetCodes.includes(a.code)" v-model="draft.grants[a.code]">
             <option :value="undefined">请选择权限组</option>
             <option v-if="unavailable(a.code)" disabled :value="draft.grants[a.code]">{{unavailable(a.code)}}</option>
-            <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{g.name}}</option>
+            <option v-for="g in sortedAvailable" :key="g.id" :value="g.id">{{roleOption(g)}}</option>
           </select>
           <label><input type="radio" v-model="draft.defaultAccountSetCode" :disabled="!draft.accountSetCodes.includes(a.code)" :value="a.code">默认账套</label>
         </div>

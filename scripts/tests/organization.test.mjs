@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { orderedRoles, rankBadge, roleOption } from "../../frontend/src/modules/system/permission/roleDisplay.ts";
 import { cycleRoleFocus, defaultBusinessGroup, missingReads, moduleSelection } from "../../frontend/src/modules/system/permission/usePermissionMatrixPage.ts";
 
 const source = path => readFileSync(new URL("../../frontend/src/"+path, import.meta.url),"utf8");
@@ -72,7 +73,7 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   assert.match(actions,/if\(result.selfRenamed\) return signOut\(result.username\)/);
   assert.match(actions,/if\(!force && dirty.value && !await mayLeave\(\)\) return/);
   assert.match(actions,/roles.value=latest.roles;[\s\S]*availableGroups.value.some[\s\S]*batch.value="";[\s\S]*draft.value.grants/);
-  assert.equal(page.match(/g in availableGroups/g).length,2);
+  assert.equal(page.match(/g in sortedAvailable/g).length,2);
   assert.match(actions,/userId:target,status:"REJECTED"/);
   assert.match(source("modules/shell/useShellSession.ts"),/accountChanged[\s\S]*clearLocalSession[\s\S]*setUsername\(username\)/);
 });
@@ -139,4 +140,36 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   await first;
   assert.equal(writes,0);
   assert.equal(pending.value,false);
+});
+
+test("六段位兼容改名前后，重名核心在前，历史 MEMBER 自建组与未知码不丢失",()=>{
+  const group=(code,name,identityOnly=false)=>({code,name,identityOnly,id:code,builtIn:identityOnly||code==="ADMIN",enabled:true});
+  const admin=group("ADMIN","系统管理员"), member=group("MEMBER_1","普通成员",true);
+  const roles=Object.freeze([group("Z","其他"),group("SSS","傲世宗师"),group("B","英勇黄铜"),
+    member,group("A","流光翡翠"),group("D","坚韧黑铁"),group("AA","璀璨钻石"),
+    group("MEMBER","旧自建组"),group("AAA","超凡大师"),admin].map(x=>Object.freeze(x)));
+  const expected=["ADMIN","SSS","AAA","AA","A","B","MEMBER_1","D","MEMBER","Z"];
+  assert.deepEqual(orderedRoles(roles).map(g=>g.code),expected);
+  const renamed=roles.map(g=>g===admin?{...g,name:"傲世宗师"}:g===member?{...g,name:"坚韧黑铁"}:g);
+  assert.deepEqual(orderedRoles(renamed).map(g=>g.code),expected);
+  assert.deepEqual(orderedRoles(renamed.filter(g=>!["D","SSS","MEMBER","Z"].includes(g.code))).map(g=>g.code),
+    ["ADMIN","AAA","AA","A","B","MEMBER_1"]);
+  assert.equal(defaultBusinessGroup(orderedRoles(roles)),undefined);
+});
+
+test("SSS 仅供核心展示，选择与保存始终用真实身份，账套授权排除身份组",()=>{
+  const admin=Object.freeze({name:"傲世宗师",code:"ADMIN"});
+  assert.equal(rankBadge(admin),"SSS");
+  assert.equal(rankBadge({name:"系统管理员",code:"OLD",builtinKind:"ADMIN"}),"SSS");
+  assert.equal(rankBadge({name:"傲世宗师",code:"SSS"}),"");
+  assert.equal(roleOption(admin),"傲世宗师（ADMIN）");
+  assert.equal(roleOption({name:"超凡大师",code:"AAA"}),"超凡大师（AAA）");
+  const page=source("modules/system/permission/PermissionMatrixPage.vue");
+  assert.ok(page.includes('api("roles/"+g.code,"PATCH"'));
+  assert.ok(page.includes("select(sortedRoles.value[0])") && page.includes("r.code===target"));
+  assert.ok(page.includes("{{rankBadge(g)}}") && page.includes("{{g.code}}"));
+  assert.match(page,/group\.value\.identityOnly \|\| busy\.value \? \[\]/);
+  assert.ok(page.includes('group.value.code === "ADMIN" && code === "system.role_permission.manage"'));
+  assert.match(source("modules/system/user/useUserManagementPage.ts"),/filter\(g=>g.enabled && !g.identityOnly\)/);
+  assert.equal(source("modules/system/user/UserManagementPage.vue").match(/{{roleOption\(g\)}}/g).length,3);
 });

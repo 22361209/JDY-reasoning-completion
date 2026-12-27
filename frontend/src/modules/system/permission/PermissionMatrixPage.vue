@@ -4,6 +4,7 @@ import { readWithin } from "../../../services/readWithin";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
 import {restoreFocus} from "../../workspace/overlayStack";
 import PermissionMatrixTable from "../../../shared/ui-constitution/PermissionMatrixTable.vue";
+import { orderedRoles, rankBadge } from "./roleDisplay";
 import type { Group } from "../user/useUserManagementPage";
 import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
 import { cycleRoleFocus, missingReads, suggestGroupCode } from "./usePermissionMatrixPage";
@@ -14,9 +15,13 @@ onBeforeUnmount(()=>controller.abort());
 const fresh=():Group=>({id:"",code:"",name:"",enabled:true,version:0,builtIn:false,deletable:false,memberCount:0,permissionCodes:[]});
 const group=ref(fresh()), snapshot=ref(""), busy=ref(false), error=ref("");
 const members=ref<{displayName:string;departmentName:string;accounts:string}[]>(), page=ref(1);
+const sortedRoles=computed(()=>orderedRoles(props.roles));
 const original=computed(()=>props.roles.find(g=>g.id===group.value.id));
 // Preserve the server-issued role editor catalog; never manufacture actions from object names.
-const assignable = computed(() => group.value.identityOnly || busy.value ? [] : props.permissions.map(p => p.permissionCode));
+const assignable = computed(() => group.value.identityOnly || busy.value ? [] : props.permissions
+  .map(p => p.permissionCode)
+  .filter(code => !(group.value.code === "ADMIN" && code === "system.role_permission.manage"
+    && original.value?.permissionCodes.includes(code))));
 const missing=computed(()=>missingReads(props.permissions,group.value.permissionCodes));
 const dialog=ref<HTMLElement>();
 let memberQuery:AbortController | undefined;
@@ -87,7 +92,7 @@ function select(item=fresh(),force=false):void {
   snapshot.value=signature(group.value);
   error.value="";
 }
-select(props.roles[0]);
+select(sortedRoles.value[0]);
 async function execute(work:()=>Promise<void>) {
   if(busy.value) return;
   busy.value=true;
@@ -129,7 +134,7 @@ async function reloadGroup(target:string,message="已保存") {
     }
     await nextTick();
     if(controller.signal.aborted) return;
-    select(props.roles.find(r=>r.code===target)||props.roles[0],true);
+    select(props.roles.find(r=>r.code===target)||sortedRoles.value[0],true);
     error.value=message;
   } finally {
     refreshing.value=false;
@@ -186,8 +191,15 @@ function confirmRoleModal() {
   <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
       <div class="row"><button class="uc-btn" data-kind="create" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
-      <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
-        <span :title="'用户组编码 · '+g.code">{{g.name}}</span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
+      <button class="item" v-for="g in sortedRoles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
+        <span class="group-info" :title="'真实用户组编码 · '+g.code">
+          <strong>{{g.name}}</strong>
+          <span class="codes">
+            <code v-if="rankBadge(g)" class="rank" title="段位代号" :aria-label="'段位代号 '+rankBadge(g)">{{rankBadge(g)}}</code>
+            <code>{{g.code}}</code>
+          </span>
+        </span>
+        <small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
     </aside>
     <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">
@@ -247,6 +259,11 @@ function confirmRoleModal() {
 .group-dialog .dialog-field { display:grid; gap:6px; }
 .group-dialog [role=alert], .group-dialog button[data-kind=danger]:enabled { color:#a12821; }
 .role-layout aside .row { margin-bottom:8px; }
+.group-info { display:grid; min-width:0; gap:4px; padding-block:5px; }
+.codes { display:flex; flex-wrap:wrap; gap:4px; }
+.codes code { font:600 12px/18px ui-monospace, monospace; padding-inline:5px; border-radius:4px;
+  background:#edf0f5; color:#34445a; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; white-space:normal; }
+.codes .rank { color:#084886; background:#d8eaff; }
 .role-layout aside .item > small { white-space:nowrap; }
 .role-layout main > fieldset { display:flex; flex-direction:column; height:100%; gap:8px; }
 .role-layout main .row label:first-child { margin-right:auto; }
