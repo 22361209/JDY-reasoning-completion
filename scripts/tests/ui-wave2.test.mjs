@@ -103,3 +103,18 @@ test("shared document commands keep fullscreen beside pager and stamp with Escap
   assert.match(read("modules/production/production-task/ProductionTaskForm.vue"), /production-task-head-fields">\s*<div [^>]*class="task-stats"/);
   assert.match(read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"), /class="requisition-tools">[\s\S]+?data-testid="paste-start"[\s\S]+?<PurchasePlanningEntryTable/);
 });
+
+test("settings share the compact header and lookup buttons have the same borderless hit area", () => {
+  const header = read("components/DocumentCommandHeader.vue");
+  assert.match(header, /compactTitle: true/);
+  assert.match(header, /<slot name="actions" \/>\s*<div v-if="statusLabel" class="status-stamp"/);
+  assert.match(read("modules/inventory/opening-stock/OpeningStockPage.vue"), /#actions>[\s\S]+?opening-stock-activation[\s\S]+?<\/DocumentCommandHeader>/);
+  assert.match(read("modules/print/PrintSettingsView.vue"), /v-if="!designing" class="semantic-title"/);
+  const css = read("styles/workspace.css");
+  assert.match(css, /button:is\(\.master-selector__open, \.selector-trigger\) \{[^}]*min-width:26px;[^}]*min-height:26px;[^}]*border:0;[^}]*background:transparent;/);
+  assert.doesNotMatch(read("styles/base.css"), /\.master-selector__open::before/);
+  assert.match(read("components/fields/FieldRenderer.vue"), /lookupButtonLabel: "…"/);
+  for (const file of ["components/EntryTable.vue", "shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
+    assert.match(read(file), /class="selector-trigger"[^>]+>…<\/button>/);
+  }
+});

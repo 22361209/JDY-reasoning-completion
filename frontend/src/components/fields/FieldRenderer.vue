@@ -156,7 +156,7 @@ const props = withDefaults(defineProps<{
   showLookupButton: false,
   lookupButtonTestId: "",
   lookupButtonTitle: "整列表选择",
-  lookupButtonLabel: "..."
+  lookupButtonLabel: "…"
 });
 
 const emit = defineEmits<{

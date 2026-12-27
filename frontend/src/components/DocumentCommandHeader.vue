@@ -1,14 +1,12 @@
 <template>
   <div class="business-head document-head">
-    <div class="document-title-row">
-      <div :class="{ 'semantic-title': compactTitle }">
-        <h2>{{ title }}</h2>
-        <p v-if="showSubtitle && subtitle">{{ subtitle }}</p>
-      </div>
-      <div v-if="statusLabel" class="status-stamp" :class="statusClass" data-testid="document-status">{{ statusLabel }}</div>
+    <div :class="{ 'semantic-title': compactTitle && !showSubtitle }">
+      <h2>{{ title }}</h2>
+      <p v-if="showSubtitle && subtitle">{{ subtitle }}</p>
     </div>
-    <div v-if="$slots.actions" class="document-command-actions">
+    <div v-if="$slots.actions || statusLabel" class="document-command-actions">
       <slot name="actions" />
+      <div v-if="statusLabel" class="status-stamp" :class="statusClass" data-testid="document-status">{{ statusLabel }}</div>
     </div>
   </div>
 </template>
@@ -22,6 +20,7 @@ withDefaults(defineProps<{
   statusLabel?: string;
   statusClass?: string;
 }>(), {
+  compactTitle: true,
   subtitle: "",
   showSubtitle: false,
   statusLabel: "",

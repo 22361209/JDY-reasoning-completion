@@ -1,10 +1,11 @@
 <template>
   <div class="print-template-page" :class="{ designing }">
-    <section class="print-template-head">
+    <h2 v-if="!designing" class="semantic-title">打印模板</h2>
+    <section v-else class="print-template-head">
       <div>
-        <h2>{{ designing?title+' · 版式设计':'打印模板' }}</h2>
+        <h2>{{ title }} · 版式设计</h2>
       </div>
-      <div v-if="designing" class="print-template-head__actions pt-bar">
+      <div class="print-template-head__actions pt-bar">
         <button :disabled="busy" @click="back">返回列表</button>
         <slot name="actions" />
       </div>

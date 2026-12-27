@@ -105,7 +105,7 @@
           aria-label="整列表选择"
           @mousedown.prevent
           @click="emit('openSupplierSelector', rowIndex)"
-        >...</button>
+        >…</button>
         <span
           v-if="activeSupplierLookupIndex === rowIndex"
           class="master-selector__menu"

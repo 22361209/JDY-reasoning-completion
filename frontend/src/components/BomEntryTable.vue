@@ -55,7 +55,7 @@
           aria-label="整列表选择"
           @mousedown.prevent
           @click="emit('openMaterialSelector', rowIndex, line.materialCode)"
-        >...</button>
+        >…</button>
         <span v-if="activeMaterialLookupIndex === rowIndex" class="master-selector__menu master-selector__menu--product">
           <button
             v-for="(option, optionIndex) in filteredMaterialOptions(line.materialCode)"

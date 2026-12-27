@@ -71,7 +71,7 @@
           aria-label="整列表选择"
           @mousedown.prevent
           @click="emit('openProductSelector', rowIndex)"
-        >...</button>
+        >…</button>
         <span
           v-if="activeProductLookupIndex === rowIndex"
           class="master-selector__menu master-selector__menu--product"

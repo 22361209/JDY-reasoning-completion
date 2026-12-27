@@ -1,6 +1,6 @@
 <template>
   <section class="master-record-page" :class="pageClasses" data-testid="master-record-page">
-    <nav v-if="canCost" class="record-tabs">
+    <nav v-if="canCost && showCost" class="record-tabs">
       <button type="button" :class="{selected: !showCost}" @click="returnToRecord">物料资料</button>
       <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
       <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : "请先保存或放弃主档修改。"}}</span>
@@ -15,6 +15,8 @@
     >
       <template #actions>
         <ActionBar document-mode :actions="recordActions" @action="handleAction" />
+        <button v-if="canCost" type="button" class="uc-link" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
+        <span v-if="canCost && dirtyHint && dirty" role="status">请先保存或放弃主档修改。</span>
       </template>
     </DocumentCommandHeader>
 

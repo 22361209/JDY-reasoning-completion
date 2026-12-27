@@ -88,7 +88,7 @@
                 :disabled="Boolean(form.id) || writing"
                 @mousedown.prevent
                 @click="openParentMaterialSelector"
-              >...</button>
+              >…</button>
               <span v-if="parentMaterialLookupOpen" class="master-selector__menu">
                 <button
                   v-for="(option, optionIndex) in filteredParentMaterialOptions"

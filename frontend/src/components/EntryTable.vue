@@ -31,7 +31,7 @@
                 @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
               <button v-if="businessMode==='PARTNER' && isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line)" type="button"
-                title="选择物料" @mousedown.prevent @click="emit('openMasterSelectorDialog','product',selectorIdForLine(lineIndex,'product'),line.productCode)">…</button>
+                class="selector-trigger" aria-label="选择物料" title="选择物料" @mousedown.prevent @click="emit('openMasterSelectorDialog','product',selectorIdForLine(lineIndex,'product'),line.productCode)">…</button>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
@@ -122,7 +122,7 @@
                   aria-label="整列表选择"
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'warehouse'), line.warehouseCode)"
-                >...</button>
+                >…</button>
                 <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'warehouse')" class="master-selector__menu">
                   <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button
@@ -158,7 +158,7 @@
                   aria-label="整列表选择"
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'target-warehouse'), line.targetWarehouseCode || '')"
-                >...</button>
+                >…</button>
                 <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'target-warehouse')" class="master-selector__menu">
                   <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button

@@ -79,7 +79,7 @@ test("production forms share compact product details and preserve totals", () =>
   assert.match(form, /name="headFields" \/>[^]*?<\/section>\s*<slot name="productionFields"/);
   for (const source of [form, task]) assert.ok(source.includes(':aria-expanded="productExpanded"'));
   assert.match(workspace, /@media \(max-width: 1280px\)[^]*?production-info:not\(\.expanded\)/);
-  assert.match(task, /#tools>[^]*?task-stats[^]*?#footer=[^]*?matchingCount \+ ' 行'/);
+  assert.match(task, /production-task-head-fields[^]*?task-stats[^]*?#footer=[^]*?matchingCount \+ ' 行'/);
   assert.match(read("modules/production/material-issue/MaterialIssueForm.vue"), /weighing-fields \{[^}]*max-height:[^}]*overflow:auto/);
 });
 

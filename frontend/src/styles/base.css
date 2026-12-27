@@ -96,14 +96,6 @@ textarea:focus-visible {
   gap: 7px;
 }
 
-.document-title-row {
-  min-height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--erp-space-5);
-}
-
 .business-head h2,
 .panel-page h2 {
   margin: 0;
@@ -2387,40 +2379,14 @@ textarea:focus-visible {
 .master-selector > input {
   width: 100%;
   min-width: 0;
-  padding-right: 22px;
 }
 
 .master-selector__open {
   position: absolute;
   z-index: 2;
   top: 50%;
-  right: 4px;
-  width: 14px;
-  height: 14px;
-  display: inline-grid;
-  place-items: center;
+  right: 1px;
   transform: translateY(-50%);
-  border: 1px solid #9fb3c8;
-  border-radius: 50%;
-  background: #f8fbff;
-  padding: 0;
-  color: #2f5f8f;
-  font-weight: 700;
-  font-size: 0;
-  line-height: 0;
-}
-
-.master-selector__open::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: -4px 0 0 currentColor, 4px 0 0 currentColor;
-  transform: translate(-50%, -50%);
 }
 
 .master-selector__menu {
@@ -2553,16 +2519,6 @@ textarea:focus-visible {
 
 .master-selector.in-cell > input {
   height: 28px;
-}
-
-.master-selector.in-cell .master-selector__open {
-  opacity: 0;
-  pointer-events: auto;
-}
-
-.master-selector.in-cell:hover .master-selector__open,
-.master-selector.in-cell:focus-within .master-selector__open {
-  opacity: 1;
 }
 
 .entry-tools {
@@ -4261,10 +4217,16 @@ th {
   color: #26394c;
 }
 
+.report-query-header > div:first-child {
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+}
+
 .report-query-header {
   min-width: 0;
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   border-bottom: 1px solid #d7e0e9;

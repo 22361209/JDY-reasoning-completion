@@ -213,7 +213,7 @@ onBeforeUnmount(() => { request++; close() })
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
       @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">
-    <button type="button" class="uc-link" :data-testid="testId+'-open-selector'" aria-label="更多商品 F7" :disabled="disabled" @click="more">⋯</button>
+    <button type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多商品 F7" :disabled="disabled" @click="more">…</button>
     <div ref="panel" popover="manual" class="uc-suggest" @mousedown.prevent>
       <div :id="id" role="listbox" aria-label="商品候选" class="options">
         <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>
@@ -225,7 +225,7 @@ onBeforeUnmount(() => { request++; close() })
       </div>
       <footer class="uc-footer">
         <button type="button" class="uc-link" :disabled="!canCreate" @click="create">⊕ 新增</button>
-        <button type="button" class="uc-link uc-end" @click="more">⋯ 更多 (F7)</button>
+        <button type="button" class="uc-link uc-end" @click="more">… 更多 (F7)</button>
       </footer>
     </div>
   </div>
