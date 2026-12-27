@@ -359,9 +359,9 @@ export async function deleteListPreset(listKey: string, presetId: string): Promi
   }
 }
 
-export async function fetchStockAlertSettings(): Promise<{ ok: boolean; status: number; message: string; data: StockAlertSetting[] }> {
+export async function fetchStockAlertSettings(signal: AbortSignal): Promise<{ ok: boolean; status: number; message: string; data: StockAlertSetting[] }> {
   try {
-    const response = await fetch("/api/inventory/stock-alert-settings", {signal:AbortSignal.timeout(15000)});
+    const response = await fetch("/api/inventory/stock-alert-settings", { signal });
     if (!response.ok) {
       return { ok: false, status: response.status, message: "安全库存设置加载失败。", data: [] };
     }

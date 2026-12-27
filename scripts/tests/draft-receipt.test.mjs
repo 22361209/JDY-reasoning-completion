@@ -711,7 +711,7 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
   const plan = read("modules/purchase/purchase-plan/PurchasePlanForm.vue");
   assert.match(plan, /fetchPurchasePlanDetail/);
   assert.match(plan, /历史只读/);
-  assert.equal(plan.match(/<ModalClose inline @close="drawer\?\.close\(\)"/g)?.length, 1);
+  assert.equal(plan.match(/<ModalClose inline @close="close"/g)?.length, 1);
   assert.doesNotMatch(plan, /<button\b/);
   assert.doesNotMatch(plan, /StandardDocument|keydown|saveDraft/);
 });
@@ -795,9 +795,11 @@ test("采购版本对照防重入，关闭后旧响应不能覆盖新请求", as
   const form = read("modules/purchase/PurchaseConflict.vue");
   const pending = [];
   const dialog = { open: false, showModal() { this.open = true; } };
-  const state = run(section(form, "const panel =", "function reload()") +
+  const channel = read("modules/master-data/useReadChannel.ts").replace(/^import .*$/gm,"");
+  const state = run(channel + section(form, "const panel =", "function reload()") +
     "\n({ panel, compare, reset, loading, latest })", {
-    ref, watch: noop, onBeforeUnmount: noop, props: { type: "purchaseOrder", billNo: "PO" },
+    ref, watch: noop, onBeforeUnmount: noop, onScopeDispose: noop, AbortController, setTimeout, clearTimeout,
+    props: { type: "purchaseOrder", billNo: "PO" },
     releaseDialog: undefined, showLayer: el => { el.showModal(); return () => { el.open = false; }; },
     fetchDocumentDetail: () => new Promise(resolve => pending.push(resolve))
   });

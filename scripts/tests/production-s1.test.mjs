@@ -258,7 +258,8 @@ test("redacted task blockers and six latest-version projections",async()=>{
       type==="materialScrap"?{scrapQty:2,scrapReason:"备注",sourceWarehouseCode:"W"}:{qty:2,lineRemark:"备注",warehouseCode:"W"};
     const data=type==="productionPlan"?{version:8,lines:[line]}:{document:{version:8},[type==="productionTask"?"materialLines":"lines"]:[line]};
     const fetch=async()=>({ok:true,data});
-    const ctx={props:{type,billNo:"B"},loading:{},panel:{value:{open:true}},latest:{},message:{},serial:0,
+    const ctx={props:{type,billNo:"B"},loading:{},panel:{value:{open:true}},latest:{},message:{},
+      comparison:{run:async (load,apply)=>apply(await load(new AbortController().signal))},
       fetchProductionPlanDetail:fetch,fetchProductionTaskDetail:fetch,fetchMaterialScrapDetail:fetch,fetchDocumentDetail:fetch};
     runInNewContext(stripTypeScriptTypes(compare),ctx);
     await ctx.compare();

@@ -485,7 +485,7 @@ test("kit drilldown retains exact task, rejects stale pages and uses opaque key"
   const props={source:{groupKey:"a".repeat(64)},taskBillNo:"A",contextKey:"one"};
   let resolve,query;
   const rows={value:[]}, flag=()=>({value:false});
-  const load=extract(file,"loadSources",{props,requestSerial:0,rows,page:{value:1},pageSize:{value:10},
+  const load=extract(file,"loadSources",{props,sources:{run:async(load,apply)=>apply(await load(new AbortController().signal))},rows,page:{value:1},pageSize:{value:10},
     loading:flag(),forbidden:flag(),message:flag(),total:flag(),fetchListRows:(_,q)=>{query=q;return new Promise(r=>resolve=r)}});
   const first=load();
   assert.deepEqual(query.columnFilters.taskBillNo,{operator:"等于",value:"A"});
@@ -493,7 +493,7 @@ test("kit drilldown retains exact task, rejects stale pages and uses opaque key"
   props.taskBillNo="B";
   resolve({ok:true,data:{rows:[1],total:1}});await first;assert.deepEqual(rows.value,[]);
   const current=load();resolve({ok:true,data:{rows:[2],total:1}});await current;assert.deepEqual(rows.value,[2]);
-  assert.match(ui(file),/onBeforeUnmount\(\(\) => \{\s*requestSerial/);
+  assert.match(ui(file),/onBeforeUnmount\(\(\) => \{\s*sources\.cancel\(\)/);
 });
 
 test("tracking changes reset page and close old sources",()=>{

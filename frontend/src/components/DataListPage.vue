@@ -464,7 +464,7 @@
 
     <div v-if="stockAlertSettingsOpen" class="modal-mask" data-testid="stock-alert-settings-dialog">
       <div class="dialog stock-alert-settings-dialog">
-        <ModalClose layer :disabled="stockAlertSettingsBusy" @close="stockAlertSettingsOpen = false" />
+        <ModalClose layer :disabled="stockAlertSettingsBusy" @close="closeStockAlertSettings" />
         <h3>安全库存设置</h3>
         <p v-if="!canMaintainStockAlert" class="form-message" data-testid="stock-alert-readonly-hint">当前仅可查看按仓设置，没有库存预警维护权限。</p>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
@@ -485,7 +485,7 @@
             <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-max-qty" />
           </label>
           <div class="dialog-actions">
-            <button type="button" :disabled="stockAlertSettingsBusy" @click="stockAlertSettingsOpen = false">关闭</button>
+            <button type="button" :disabled="stockAlertSettingsBusy" @click="closeStockAlertSettings">关闭</button>
             <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
           </div>
           <p v-if="stockAlertSettingsMessage" class="form-message" data-testid="stock-alert-settings-message">{{ stockAlertSettingsMessage }}</p>
@@ -598,6 +598,7 @@ import {
   type ListFilterPreset,
   type OperationLogDetail
 } from "../services/listApi";
+import { useReadChannel } from "../modules/master-data/useReadChannel";
 import {modalLayer} from "../modules/workspace/overlayStack";
 import { previewDocument, purchaseBatch, auditDocument, deleteDocument, lifecycleDocument, reverseDocument, voidDocumentHardened, type DocumentType } from "../services/documentApi";
 import { setBomEnabled } from "../services/productionApi";
@@ -726,7 +727,7 @@ const operationLogDetailMessage = ref("");
 const operationLogDetail = ref<OperationLogDetail | null>(null);
 const stockAlertSettings = ref<StockAlertSetting[]>([]);
 const stockAlertSettingsBusy = ref(false);
-let stockAlertSettingsSerial = 0;
+const stockAlertRead = useReadChannel(15_000);
 const activeStockAlertProduct = computed(() => props.listKey === "stock-alert-list" ? props.stockAlertProduct ?? null : null);
 const visibleStockAlertSettings = computed(() => activeStockAlertProduct.value
   ? stockAlertSettings.value.filter((setting) => setting.productCode === activeStockAlertProduct.value?.productCode)
@@ -1492,7 +1493,7 @@ function invalidateListState() {
   closeOperationLogDetail();
   batchMessage.value = "";
   exportMessage.value = "";
-  stockAlertSettingsSerial += 1;
+  stockAlertRead.cancel();
   stockAlertSettingsOpen.value = false;
   stockAlertSettingsBusy.value = false;
   stockAlertSettingsMessage.value = "";
@@ -1628,6 +1629,7 @@ const unsubscribeMutation = onDocumentMutated(event => {
 });
 onBeforeUnmount(() => {
   rowsQuery?.abort();
+  stockAlertRead.cancel();
   closeOperationLogDetail();
   unsubscribeMutation();
   invalidateBatch();
@@ -1981,6 +1983,12 @@ async function exportCurrentList() {
   exportMessage.value = localFilters ? "已引出服务端查询结果，未应用本页筛选。" : "引出文件已生成";
 }
 
+function closeStockAlertSettings() {
+  if (stockAlertSettingsBusy.value) return;
+  stockAlertRead.cancel();
+  stockAlertSettingsOpen.value = false;
+}
+
 async function openStockAlertSettings() {
   if (!isStockAlertList.value || !canReadCurrentList.value || props.masterContextSwitching || stockAlertSettingsBusy.value) return;
   stockAlertSettingsOpen.value = true;
@@ -1995,13 +2003,16 @@ async function openStockAlertSettings() {
 
 async function loadStockAlertSettings() {
   if (!stockAlertSettingsOpen.value || !isStockAlertList.value || !canReadCurrentList.value || props.masterContextSwitching) return;
-  const serial = ++stockAlertSettingsSerial;
   const context = masterListContext();
-  const result = await fetchStockAlertSettings();
-  if (listUnmounted || serial !== stockAlertSettingsSerial || context !== masterListContext()
-    || !stockAlertSettingsOpen.value || !canReadCurrentList.value || props.masterContextSwitching) return;
-  stockAlertSettings.value = result.data;
-  if (!result.ok) stockAlertSettingsMessage.value = result.message;
+  const current = () => !listUnmounted && context === masterListContext() && stockAlertSettingsOpen.value
+    && canReadCurrentList.value && !props.masterContextSwitching;
+  await stockAlertRead.run(signal => fetchStockAlertSettings(signal), result => {
+    if (!current()) return;
+    stockAlertSettings.value = result.data;
+    if (!result.ok) stockAlertSettingsMessage.value = result.message;
+  }, () => {
+    if (current()) stockAlertSettingsMessage.value = "读取安全库存设置超时，请关闭后重试。";
+  });
 }
 
 async function submitStockAlertSetting() {
@@ -2024,6 +2035,7 @@ async function submitStockAlertSetting() {
 async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; message: string }>, successMessage: string) {
   const context = masterListContext();
   const current = () => !listUnmounted && context === masterListContext() && canMaintainStockAlert.value;
+  stockAlertRead.cancel();
   stockAlertSettingsBusy.value = true;
   try {
     const result = await change();

@@ -1,10 +1,10 @@
 <template>
-  <dialog @cancel.prevent ref="drawer" aria-label="历史采购计划" @close="emit('close')">
+  <dialog @cancel.prevent ref="drawer" aria-label="历史采购计划" @close="onClosed">
     <header>
       <h2>采购计划 {{ billNo }}（历史只读）</h2>
       <BillNumberCopy :bill-no="billNo" />
       <DocStamp label="历史只读" tone="muted" />
-      <ModalClose inline @close="drawer?.close()" />
+      <ModalClose inline @close="close" />
     </header>
     <p v-if="message" role="status">{{ message }}</p>
     <template v-else-if="detail">
@@ -24,12 +24,13 @@
 </template>
 
 <script setup lang="ts">
+import { useReadChannel } from "../../master-data/useReadChannel";
 import { showLayer } from "../../workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import DocStamp from "../../../shared/ui-constitution/DocStamp.vue";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { fetchPurchasePlanDetail, type PurchasePlanDetail } from "../../../services/purchasePlanningApi";
 
 const props = defineProps<{ billNo: string }>();
@@ -37,19 +38,31 @@ const emit = defineEmits<{ close: [] }>();
 const drawer = ref<HTMLDialogElement>();
 const detail = ref<PurchasePlanDetail>();
 const message = ref("正在读取历史采购计划…");
-const controller = new AbortController();
-onBeforeUnmount(() => {
-  controller.abort();
+const historyRead = useReadChannel(15_000);
+function close() {
+  historyRead.cancel();
   releaseDialog?.();
+  releaseDialog = undefined;
+}
+function onClosed() {
+  if (drawer.value?.open) return;
+  close();
+  emit("close");
+}
+function loadPlan() {
+  if (!drawer.value?.open) return;
   detail.value = undefined;
-  message.value = "";
-});
-onMounted(async () => {
-  if (drawer.value) releaseDialog = showLayer(drawer.value, () => drawer.value?.close());
-  const result = await fetchPurchasePlanDetail(props.billNo, controller.signal);
-  if (controller.signal.aborted) return;
-  detail.value = result.data;
-  message.value = result.ok ? "" : result.message;
+  message.value = "正在读取历史采购计划…";
+  void historyRead.run(signal => fetchPurchasePlanDetail(props.billNo, signal), result => {
+    detail.value = result.data;
+    message.value = result.ok ? "" : result.message;
+  }, () => { message.value = "读取历史采购计划超时，请关闭后重试。"; });
+}
+onBeforeUnmount(close);
+watch(() => props.billNo, loadPlan, { flush: "sync" });
+onMounted(() => {
+  if (drawer.value) releaseDialog = showLayer(drawer.value, close);
+  loadPlan();
 });
 </script>
 

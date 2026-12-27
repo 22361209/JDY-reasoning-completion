@@ -572,8 +572,8 @@ export async function auditDocument(type: DocumentType, billNo: string, mutation
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation, undefined, account);
 }
 
-export async function fetchDocumentDetail(type: RoutableDocumentType, billNo: string): Promise<{ ok: boolean; message: string; data?: DocumentDetail }> {
-  const result = await callDocument(`${detailEndpointByType[type]}/${encodeURIComponent(billNo)}`, "GET");
+export async function fetchDocumentDetail(type: RoutableDocumentType, billNo: string, signal?: AbortSignal): Promise<{ ok: boolean; message: string; data?: DocumentDetail }> {
+  const result = await callDocument(`${detailEndpointByType[type]}/${encodeURIComponent(billNo)}`, "GET", undefined, signal);
   if (!result.ok || !result.data) {
     return { ok: false, message: result.message };
   }

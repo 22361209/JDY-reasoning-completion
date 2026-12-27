@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="kit-source-mask" @click.self="emit('close')">
+    <div class="kit-source-mask" @click.self="close">
       <section
         ref="dialog"
         class="kit-source-dialog"
@@ -16,7 +16,7 @@
             <h3 id="kit-demand-sources-title">需求来源</h3>
             <p class="kit-source-context" data-testid="kit-demand-sources-context">{{ displayValue(source, 'materialCode') }} · {{ displayValue(source, 'materialName') }} · {{ displayValue(source, 'issueWarehouse') }} · 单位：{{ displayValue(source, 'unit') }}</p>
           </div>
-          <ModalClose inline data-testid="kit-demand-sources-close" @close="emit('close')" />
+          <ModalClose inline data-testid="kit-demand-sources-close" @close="close" />
         </header>
         <p class="kit-source-note">按任务审核时的用料逐行列出。净已领已扣除已审核退料；下表不分配库存或缺料数量。</p>
         <div v-if="loading" class="kit-source-state" role="status" data-testid="kit-demand-sources-loading">正在加载需求来源…</div>
@@ -49,16 +49,16 @@
           <span v-if="!loading && !message">共 {{ total }} 条用料分录</span>
           <label>
             每页
-            <select v-model.number="pageSize" :disabled="loading" data-testid="kit-demand-sources-page-size" @change="changePageSize">
+            <select v-model.number="pageSize" data-testid="kit-demand-sources-page-size" @change="changePageSize">
               <option :value="1">1条</option>
               <option :value="10">10条</option>
               <option :value="20">20条</option>
               <option :value="50">50条</option>
             </select>
           </label>
-          <button type="button" :disabled="loading || page === 1 || Boolean(message)" data-testid="kit-demand-sources-prev" @click="goPage(page - 1)">上一页</button>
+          <button type="button" :disabled="page === 1 || forbidden" data-testid="kit-demand-sources-prev" @click="goPage(page - 1)">上一页</button>
           <span data-testid="kit-demand-sources-page">第 {{ page }} / {{ Math.max(1, Math.ceil(total / pageSize)) }} 页</span>
-          <button type="button" :disabled="loading || page * pageSize >= total || Boolean(message)" data-testid="kit-demand-sources-next" @click="goPage(page + 1)">下一页</button>
+          <button type="button" :disabled="page * pageSize >= total || forbidden" data-testid="kit-demand-sources-next" @click="goPage(page + 1)">下一页</button>
         </footer>
       </section>
     </div>
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { useReadChannel } from "../../master-data/useReadChannel";
 import { modalLayer } from "../../workspace/overlayStack";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
@@ -79,10 +80,10 @@ const rows = ref<Record<string, unknown>[]>([]);
 const page = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
-const loading = ref(false);
+const sources = useReadChannel(15_000);
+const { loading } = sources;
 const message = ref("");
 const forbidden = ref(false);
-let requestSerial = 0;
 let release: (() => void) | undefined;
 
 const sourceColumns: TableCoreColumn[] = [
@@ -117,42 +118,49 @@ function sourceCellTitle(row: Record<string, unknown>, column: TableCoreColumn) 
 }
 
 async function loadSources() {
-  const serial = ++requestSerial;
   const context = props.contextKey;
   const taskBillNo=props.taskBillNo;
   const groupKey = String(props.source.groupKey);
-  loading.value = true;
   message.value = "";
   forbidden.value = false;
   rows.value = [];
-  total.value = 0;
-  const response = await fetchListRows("kit-analysis-list", {
+  const current = () => taskBillNo === props.taskBillNo && context === props.contextKey
+    && groupKey === String(props.source.groupKey);
+  await sources.run(signal => fetchListRows("kit-analysis-list", {
     keyword: "",
     page: page.value,
     pageSize: pageSize.value,
     view: "detail",
     analysisMode: "TASK",
     columnFilters: { ...(taskBillNo ? { taskBillNo:{operator:"等于" as const,value:taskBillNo} } : {}), groupKey: { operator: "等于", value: groupKey } }
+  }, { signal }), response => {
+    if (!current()) return;
+    if (response.ok && response.data) {
+      rows.value = response.data.rows;
+      total.value = response.data.total;
+    } else {
+      forbidden.value = response.forbidden;
+      message.value = response.message;
+    }
+  }, () => {
+    if (current()) message.value = "读取需求来源超时，请重试。";
   });
-  if (taskBillNo !== props.taskBillNo || serial !== requestSerial || context !== props.contextKey || groupKey !== String(props.source.groupKey)) return;
-  if (response.ok && response.data) {
-    rows.value = response.data.rows;
-    total.value = response.data.total;
-  } else {
-    forbidden.value = response.forbidden;
-    message.value = response.message;
-  }
-  loading.value = false;
+}
+
+function close() {
+  sources.cancel();
+  emit("close");
 }
 
 function goPage(nextPage: number) {
-  if (loading.value || nextPage < 1 || nextPage === page.value) return;
+  if (nextPage < 1 || nextPage === page.value) return;
   page.value = nextPage;
   void loadSources();
 }
 
 function changePageSize() {
   page.value = 1;
+  total.value = 0;
   void loadSources();
 }
 
@@ -170,14 +178,15 @@ function handleKeydown(event: KeyboardEvent) {
 
 watch(() => [props.source.groupKey, props.contextKey, props.taskBillNo], () => {
   page.value = 1;
+  total.value = 0;
   void loadSources();
 }, { immediate: true });
 
 onMounted(() => {
-  if (dialog.value) release = modalLayer(dialog.value, () => emit("close"));
+  if (dialog.value) release = modalLayer(dialog.value, close);
 });
 onBeforeUnmount(() => {
-  requestSerial += 1;
+  sources.cancel();
   release?.();
 });
 </script>

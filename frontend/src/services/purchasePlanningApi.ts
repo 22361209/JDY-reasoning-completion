@@ -121,10 +121,10 @@ export interface PurchasePlanDetail {
   lines: PurchasePlanLine[];
 }
 
-export function fetchPurchaseRequisitionDetail(billNo: string) {
+export function fetchPurchaseRequisitionDetail(billNo: string, signal?: AbortSignal) {
   return requestJson<PurchaseRequisitionDetail>(
     `/api/purchase-requisitions/${encodeURIComponent(billNo)}`,
-    "GET"
+    "GET", undefined, signal
   );
 }
 

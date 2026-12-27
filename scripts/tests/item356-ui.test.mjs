@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 
 const root = new URL("../../frontend/src/", import.meta.url);
@@ -73,4 +73,196 @@ test("single master lookup hides multi-line controls and empty tables have no mi
   assert.match(read("components/DataListPage.vue"), /displayedRows.length && !isStockReport && hasListSummary/);
   assert.match(read("modules/master-data/partner-price/PartnerPricePage.vue"), /Array.isArray\(list\) \? list.filter/);
   assert.match(read("modules/print/PrintTemplateList.vue"), /data-kind="create" :disabled="busy \|\| !builtin \|\| inactive"/);
+});
+
+// Run the component handlers, shared channel and API adapters against a transport
+// that deliberately completes after abort. Only the DOM and HTTP are simulated.
+const vue = createRequire(new URL("../package.json", root))("vue");
+function evaluate(source, bindings, result) {
+  const code = stripTypeScriptTypes(source.replace(/^import .*$/gm, "").replace(/^export /gm, ""));
+  return Function(...Object.keys(bindings), code + "\nreturn {" + result + "};")(...Object.values(bindings));
+}
+const { useReadChannel } = evaluate(read("modules/master-data/useReadChannel.ts"), {
+  ref:vue.ref, onScopeDispose:vue.onScopeDispose
+}, "useReadChannel");
+
+function mountRead(t, type) {
+  const scope = vue.effectScope(), requests = [], beforeUnmount = [];
+  const props = vue.reactive({ type, billNo:"ABC", source:{groupKey:"G"}, taskBillNo:"T", contextKey:"C" });
+  const session = { accountSetId:vue.ref("A"), masterDataSessionKey:vue.ref("s"), permissionCodes:vue.ref([]) };
+  let mount, escape;
+  const bindings = {
+    ref:vue.ref, computed:vue.computed, reactive:vue.reactive, watch:vue.watch,
+    useReadChannel, useSessionStore:()=>session,
+    defineProps:()=>props, defineEmits:()=>()=>{},
+    onMounted:fn=>{mount=fn;}, onBeforeUnmount:fn=>beforeUnmount.push(fn),
+    showLayer:(el,close)=>{ escape=close; el.open=true; return ()=>{ el.open=false; }; },
+    modalLayer:(_,close)=>{ escape=close; return ()=>{}; },
+    fetch:(url, init)=>{
+      const {promise, resolve}=Promise.withResolvers();
+      requests.push({url, signal:init.signal, method:init.method ?? "GET",
+        finish:value=>resolve(Response.json(value))});
+      return promise;
+    }
+  };
+  const api = (file,names)=>Object.assign(bindings,evaluate(read("services/"+file+".ts"),bindings,names));
+  api("tradeJson","parseTradeJson");
+  api("productionResponse","productionResponse");
+  api("listApi","fetchListRows,fetchStockAlertSettings");
+  api("documentApi","fetchDocumentDetail");
+  api("purchasePlanningApi","fetchPurchasePlanDetail,fetchPurchaseRequisitionDetail");
+  api("productionApi","fetchProductionPlanDetail,fetchProductionTaskDetail,fetchMaterialScrapDetail");
+  const kit = type==="kit", history = type==="history", stock = type==="stock";
+  const file = kit ? "modules/production/kit-analysis/KitDemandSourcesDialog.vue"
+    : history ? "modules/purchase/purchase-plan/PurchasePlanForm.vue"
+    : stock ? "components/DataListPage.vue"
+    : type.startsWith("purchase") ? "modules/purchase/PurchaseConflict.vue" : "modules/production/ProductionConflict.vue";
+  const source=read(file);
+  let code=parse(source).descriptor.scriptSetup.content;
+  let result="panel,open:compare,close:reset,message,loading,value:()=>latest.value?.document.version";
+  if (kit) {
+    assert.match(source, /@click\.self="close"/);
+    assert.match(source, /<ModalClose inline [^>]*@close="close"/);
+    result="dialog,open:loadSources,close,message,loading,goPage,changePageSize,value:()=>rows.value[0]?.id";
+  } else if (history) {
+    assert.match(source, /<ModalClose inline @close="close"/);
+    result="drawer,open:loadPlan,close,message,loading:historyRead.loading,value:()=>detail.value?.document.version";
+  } else if (stock) {
+    assert.match(source, /<ModalClose layer [^>]*@close="closeStockAlertSettings"/);
+    assert.match(source, /@click="closeStockAlertSettings">关闭/);
+    const part=(a,b)=>code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
+    code=part("const stockAlertSettings =", "const columnFilterSnapshots")+
+      part("function closeStockAlertSettings()", "function editStockAlertSetting(");
+    Object.assign(bindings, { props, isStockAlertList:vue.ref(true), canReadCurrentList:vue.ref(true),
+      canMaintainStockAlert:vue.ref(true), listUnmounted:false, masterListContext:()=>props.contextKey, reload:()=>{} });
+    result="open:openStockAlertSettings,close:closeStockAlertSettings,message:stockAlertSettingsMessage,"+
+      "loading:stockAlertRead.loading,value:()=>stockAlertSettings.value[0]?.id,changeStockAlertSetting,stockAlertSettingsOpen";
+  } else {
+    assert.match(source, /<ModalClose @close="reset"/);
+    assert.match(source, /@click="reset">保留编辑并关闭/);
+  }
+  const state=scope.run(()=>evaluate(code, bindings, result));
+  if (stock) {
+    const buttonScript = parse(read("components/ui/ModalClose.vue")).descriptor.scriptSetup.content;
+    const {button} = evaluate(buttonScript, {
+      ref:vue.ref, onMounted:bindings.onMounted, onBeforeUnmount:bindings.onBeforeUnmount,
+      modalLayer:bindings.modalLayer, defineProps:()=>({layer:true}), defineEmits:()=>state.close
+    }, "button");
+    button.value={parentElement:{}};
+    mount();
+    mount=undefined;
+  }
+  let firstOpen=true; // Kit demand starts in its immediate watcher, before onMounted.
+  function open() {
+    if (mount) {
+      (state.drawer ?? state.dialog).value={open:false};
+      mount();
+      if (kit && !firstOpen) void state.open();
+      firstOpen=false;
+    } else {
+      if (state.panel) state.panel.value={open:false};
+      void state.open();
+    }
+  }
+  function dispose() {
+    if (!scope.active) return;
+    beforeUnmount.forEach(fn=>fn());
+    scope.stop();
+  }
+  t.after(dispose);
+  return { ...state, open, requests, props, session, dispose, escape:()=>escape() };
+}
+
+const endpoints = {
+  kit:"lists/kit-analysis-list", stock:"inventory/stock-alert-settings", history:"purchase-plans",
+  purchaseRequisition:"purchase-requisitions", purchaseOrder:"purchase-orders", purchaseIn:"purchase-ins",
+  purchaseReturn:"purchase-returns", productionPlan:"production/plans", productionTask:"production/tasks",
+  materialScrap:"production/material-scraps", materialIssue:"production/material-issues",
+  materialReturn:"production/material-returns", productIn:"production/product-ins"
+};
+for (const [type,path] of Object.entries(endpoints)) {
+  test(type+" 读取透传信号，关闭和卸载即中止，15 秒超时可重试且忽略迟到响应", async t=>{
+    t.mock.timers.enable({apis:["setTimeout"]});
+    const s=mountRead(t,type);
+    const body=id=>type==="stock" ? [{id}] : type==="kit" ? {rows:[{id}],total:50} : {document:{version:id},lines:[]};
+    const start=()=>{
+      const count=s.requests.length;
+      const alreadyStarted=type==="kit" && s.loading.value;
+      s.open();
+      assert.equal(s.requests.length,alreadyStarted ? count : count+1);
+      const req=s.requests.at(-1);
+      assert.equal(req.method,"GET");
+      assert.equal(req.url.split("?")[0],"/api/"+path+(["kit","stock"].includes(type)?"":"/ABC"));
+      assert.equal(req.signal.aborted,false);
+      return req;
+    };
+    const first=start();
+    s.close();
+    assert.equal(first.signal.aborted,true);
+    const timed=start();
+    first.finish(body(1));
+    await new Promise(setImmediate);
+    assert.equal(s.value(),undefined);
+    assert.equal(s.loading.value,true);
+    t.mock.timers.tick(14999);
+    assert.equal(timed.signal.aborted,false);
+    t.mock.timers.tick(1);
+    assert.equal(timed.signal.aborted,true);
+    assert.equal(s.loading.value,false);
+    assert.match(s.message.value,/重试/);
+    s.close();
+    const retry=start();
+    retry.finish(body(3));
+    await new Promise(setImmediate);
+    assert.equal(s.value(),3);
+    timed.finish(body(2));
+    await new Promise(setImmediate);
+    assert.equal(s.value(),3);
+    s.close();
+    const esc=start();
+    s.escape();
+    assert.equal(esc.signal.aborted,true);
+    const pending=start();
+    if (type==="kit") {
+      pending.finish(body(4));
+      await new Promise(setImmediate);
+      s.goPage(2);
+      assert.match(s.requests.at(-1).url,/page=2/);
+      const second=s.requests.at(-1);
+      s.goPage(3);
+      assert.equal(second.signal.aborted,true);
+      const third=s.requests.at(-1);
+      s.changePageSize();
+      assert.equal(third.signal.aborted,true);
+      assert.match(s.requests.at(-1).url,/page=1/);
+    } else if (type==="history") {
+      s.props.billNo="DEF";
+      assert.equal(pending.signal.aborted,true);
+      assert.match(s.requests.at(-1).url,/\/DEF$/);
+    } else if (s.panel) {
+      s.session.accountSetId.value="B";
+      assert.equal(pending.signal.aborted,true);
+      start();
+    }
+    const current=s.requests.at(-1);
+    assert.equal(current.signal.aborted,false);
+    s.dispose();
+    assert.equal(current.signal.aborted,true);
+  });
+}
+
+test("安全库存保存期间保持写锁，保存后重读可立即关闭", async t=>{
+  const s=mountRead(t,"stock");
+  s.open();
+  const save=Promise.withResolvers();
+  const write=s.changeStockAlertSetting(()=>save.promise,"已保存");
+  assert.equal(s.requests[0].signal.aborted,true);
+  s.close();
+  assert.equal(s.stockAlertSettingsOpen.value,true);
+  save.resolve({ok:true});
+  await write;
+  assert.equal(s.requests.length,2);
+  s.close();
+  assert.equal(s.requests[1].signal.aborted,true);
+  assert.equal(s.stockAlertSettingsOpen.value,false);
 });
