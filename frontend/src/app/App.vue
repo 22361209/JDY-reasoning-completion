@@ -1,12 +1,9 @@
 <template>
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
-  <WeldingDesk v-else-if="weldingMobile && session.hasPermission('production.welding_sop.view')"
-    :key="weldingKey" v-show="!accountSetSwitching" :active="!accountSetSwitching" mobile :initial-code="weldingMobile.code" @leave="leaveWelding" />
-  <ReceiveDesk v-else-if="mobileReceive && !accountSetSwitching && session.hasPermission('inventory.transfer.receive')"
-    :key="steelCostingKey" active @leave="leaveMobileReceive" />
-  <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
-    :signal="qualitySignal" :paused="accountSetSwitching" mobile @desktop="setQualityMobile(false)" @logout="logoutCurrentUser" />
+  <MobileWorkspace v-else-if="mobileMode && session.masterDataSessionKey.value && session.accountSetId.value && !accountSetSwitching"
+    :key="session.masterDataSessionKey.value + session.accountSetId.value" :signal="qualitySignal"
+    :initial="mobileStart" @desktop="switchWorkspace(false)" @logout="logoutCurrentUser" />
   <div
     v-else
     class="erp-shell"
@@ -94,6 +91,7 @@
               <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
             </div>
             <button type="button" data-testid="session-password-change" @click="closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()"><ShellIcon name="密码" :size="16" />修改密码</button>
+            <button type="button" :disabled="accountSetSwitching" @click="switchWorkspace(true)">手机工作台</button>
             <button type="button" data-testid="session-logout" @click="logoutCurrentUser"><ShellIcon name="退出" :size="16" />退出登录</button>
           </div>
         </details>
@@ -204,7 +202,7 @@
             v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal" :paused="accountSetSwitching"
             :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
             :published-product="qualityPublication" @published="id=>qualityPublication={id}"
-            @consumed="qualityLink=undefined" @mobile="setQualityMobile(true)"
+            @consumed="qualityLink=undefined" @mobile="switchWorkspace(true,'quality')"
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">
@@ -954,6 +952,8 @@ import { clientUuid } from "../services/clientUuid.ts";
 import { snapshot as tradeSnapshot, sourceFx } from "./trade";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
 import "../styles/shell.css";
+import MobileWorkspace from "../modules/mobile/MobileWorkspace.vue";
+import { initialWorkspace, rememberWorkspace, type MobilePage } from "../modules/mobile/mobileModel";
 import ShellBrand from "../modules/shell/ShellBrand.vue";
 import ShellIcon from "../modules/shell/ShellIcon.vue";
 import {
@@ -1408,8 +1408,6 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 });
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
-const mobileReceive=ref(window.location.pathname==="/inventory/in-transit-receive");
-function leaveMobileReceive() { history.replaceState(null,"","/"); mobileReceive.value=false; }
 const plantPages = new Map<string, import("vue").Component>([
   ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk], ["welding-sop",WeldingDesk]
 ]);
@@ -1421,20 +1419,24 @@ const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.ent
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const qualityLink=ref<{id:string;summary:string}>();
 const qualityPublication=ref<{id:string}>();
-const weldingMobile=ref(location.hash.split("?")[0]==="#welding-sop"
-  ? {code:new URLSearchParams(location.hash.split("?")[1]).get("code") || ""}:undefined);
-function leaveWelding() {
-  weldingMobile.value=undefined;
-  history.replaceState(null,"","#desktop");
-}
-const qualityMobile=ref(location.hash==="#quality" || (!location.hash && matchMedia("(max-width: 600px)").matches));
-function setQualityMobile(mobile:boolean) {
-  if(mobile && tabs.tabs.value.some(t=>t.dirty)) {
-    window.alert("请先保存或关闭有未保存修改的页签。");
+const mobileStart=ref<MobilePage>("home");
+const mobileMode=ref(false);
+watch(session.authenticatedUsername,user=>{
+  const mode=initialWorkspace(user,window.innerWidth,location);
+  mobileStart.value=mode.page;
+  mobileMode.value=mode.mobile;
+},{immediate:true});
+function switchWorkspace(mobile:boolean, page:MobilePage="home") {
+  if (accountSetSwitching.value) return;
+  if (mobile && (masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling))) {
+    window.alert("请先完成保存或关闭有未保存修改的页签。");
     return;
   }
-  qualityMobile.value=mobile;
-  history.replaceState(null,"",mobile?"#quality":"#desktop");
+  closeShellMenus();
+  mobileStart.value=page;
+  mobileMode.value=mobile;
+  rememberWorkspace(session.authenticatedUsername.value,mobile);
+  history.replaceState(history.state,"","/");
 }
 function qualityAllowed(id:string) {
   return isAuthenticated.value && !shellSession.endingSession.value &&

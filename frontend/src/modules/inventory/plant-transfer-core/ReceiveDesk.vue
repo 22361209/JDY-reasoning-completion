@@ -9,11 +9,12 @@ import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
 const props=defineProps<{active:boolean}>();
 const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
-const {api,can,scope,current,error,blocked,run,busy}=useTransfer();
+const {api,can,scope,current,error,blocked,run,busy}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
 const uncertain=ref(false),forbidden=ref(false),edited=ref(false);
 const flow={busy,uncertain};
+defineExpose({busy,uncertain,edited});
 const notice=ref("");
 useTransferDirty(()=>!blocked.value && (edited.value || uncertain.value || !!recovery.value),emit);
 function fail(e:unknown):never {

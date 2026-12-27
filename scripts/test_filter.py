@@ -90,6 +90,7 @@ DIRECTORIES = {
     "frontend/src/modules/sales/": "F022",
     "frontend/src/modules/entry/": "F098",
     "frontend/src/modules/workspace/": "F098",
+    "frontend/src/modules/mobile/": "F098",
     "frontend/src/modules/shell/": "F098",
     "frontend/src/modules/system/business-params/": "F101",
     "frontend/src/modules/system/": "infra.security",

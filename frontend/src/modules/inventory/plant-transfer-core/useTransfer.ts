@@ -3,9 +3,11 @@ import { modalLayer } from "../../workspace/overlayStack";
 import { useSessionStore } from "../../../stores/session";
 import { transferApi, ScopeConflict } from "./transferApi";
 
-export function useTransfer() {
+export function useTransfer(receiving=false) {
   const session=useSessionStore();
-  const key=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value]);
+  const key=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,receiving
+    ? [session.hasPermission("inventory.transfer.receive"),session.hasPermission("inventory.stock_transfer.audit")]
+    : session.permissionCodes.value]);
   const scope=key(), account=session.accountSetId.value;
   const controller=new AbortController();
   watch(key,()=>controller.abort(),{flush:"sync"});

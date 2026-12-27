@@ -1,0 +1,145 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
+import { useSessionStore } from "../../stores/session"
+import { mobileRights, mobileScope, safePage, type MobilePage } from "./mobileModel"
+import { pushOverlay, restoreFocus } from "../workspace/overlayStack"
+import QualityWorkbench from "../quality/QualityWorkbench.vue"
+import WeldingDesk from "../production/welding-sop-core/WeldingDesk.vue"
+import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
+import ReceiveDesk from "../inventory/plant-transfer-core/ReceiveDesk.vue"
+import MobileCatalogView from "./MobileCatalogView.vue"
+import "./mobile.css"
+
+const props = defineProps<{signal:AbortSignal; initial:MobilePage}>()
+const emit = defineEmits<{desktop:[]; logout:[]}>()
+const session = useSessionStore()
+const rights = computed(()=>mobileRights(session.hasPermission,isDeliveryEntryAccessible))
+const scope = computed(()=>mobileScope(session.masterDataSessionKey.value, session.accountSetId.value, rights.value))
+const page = ref(safePage(props.initial,rights.value))
+const visited = ref(page.value === "quality")
+const dirty = ref(false)
+const locked = ref(false)
+const quality = ref<InstanceType<typeof QualityWorkbench>>()
+const receive = ref<InstanceType<typeof ReceiveDesk>>()
+const weldingCode = ref(props.initial === "welding" ? new URLSearchParams(location.hash.split("?")[1]).get("code") || "" : "")
+const keyword = ref("")
+const entries = computed(()=>[
+  {id:"home", label:"工作台", title:"工作台", hint:""},
+  {id:"catalog", label:"查看目录（号码查询）", title:"查看产品目录", hint:"查号码、车型与包装规格"},
+  {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验履历"},
+  {id:"welding", label:"焊接图解 SOP", title:"焊接图解 SOP", hint:"按物料查看现行作业指导书"},
+  {id:"receive", label:"跨厂扫码签收", title:"跨厂扫码签收", hint:"扫跟车码、核对实收数量"}
+] as const)
+const allowed = computed(()=>entries.value.filter(item=>rights.value[item.id]))
+const menu = ref<HTMLElement>()
+const toggle = ref<HTMLButtonElement>()
+const expanded = ref(false)
+function reload() { window.location.reload() }
+function closeMenu() { expanded.value=false }
+watch(menu,(el,_,cleanup)=>{
+  if (!el) return
+  const release=pushOverlay(closeMenu)
+  cleanup(()=>{release();restoreFocus(toggle.value ?? null)})
+  el.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
+},{flush:"post"})
+function cycle(event:KeyboardEvent) {
+  const buttons=menu.value?.querySelectorAll("button")
+  if (!buttons?.length || event.isComposing) return
+  const end=buttons[buttons.length-1]
+  if (event.target === (event.shiftKey ? buttons[0] : end)) {
+    event.preventDefault()
+    const next=event.shiftKey ? end : buttons[0]
+    next.focus()
+  }
+}
+watch(scope,()=>{
+  closeMenu()
+  if (!rights.value.catalog) keyword.value=""
+  if (!rights.value.quality || !rights.value.record) dirty.value=false
+  if (!rights.value.quality) visited.value=false
+  page.value=safePage(page.value,rights.value)
+},{flush:"sync"})
+function protect(event:BeforeUnloadEvent) {
+  if (dirty.value) { event.preventDefault(); event.returnValue="" }
+}
+window.addEventListener("beforeunload",protect)
+onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
+function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
+  closeMenu()
+  if (locked.value || page.value===target) return
+  if (!confirmed && receive.value) {
+    if (receive.value.busy || receive.value.uncertain) return window.alert("请先完成签收核对。")
+    if (receive.value.edited && !window.confirm("实收数量尚未提交，放弃修改并返回？")) return
+  }
+  if (target==="desktop" || target==="logout") {
+    if (quality.value?.busy) return window.alert("请等待检验操作完成。")
+    if (quality.value && !quality.value.leave()) return
+    if (target==="desktop") emit("desktop")
+    else emit("logout")
+    return
+  }
+  weldingCode.value=""
+  if (props.initial!=="home") history.replaceState(history.state,"","/")
+  page.value=safePage(target,rights.value)
+  if (page.value==="quality") visited.value=true
+}
+</script>
+
+<template>
+  <main class="mw" :data-page="page">
+    <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
+    <template v-else>
+      <div v-if="page==='home'" class="mw-home">
+        <header class="mw-row">
+          <div class="mw-identity"><strong>{{ session.tenantName.value || session.accountSetCode.value }}</strong>
+            <span>{{ session.userName.value }}</span></div>
+          <button class="mw-link" @click="navigate('desktop')">切回电脑版</button>
+        </header>
+        <h1>工作台</h1>
+        <form v-if="rights.catalog" class="mw-quick" @submit.prevent="navigate('catalog')">
+          <label for="quick-number">号码快查</label>
+          <div class="mw-row">
+            <input id="quick-number" v-model="keyword" type="search" enterkeyhint="search" maxlength="120"
+              :placeholder="rights.customer?'OE 号、客户料号、物料':'OE 号、物料编码或名称'" />
+            <button class="mw-primary">查询</button>
+          </div>
+        </form>
+        <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
+            <path v-else-if="item.id==='quality'" d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6"/>
+            <path v-else-if="item.id==='welding'" d="M3 18l7-7 3 3-7 7zM11.5 12.5l4-4M15 3v2M19 9h2M18 6l2-2M11 20h10"/>
+            <path v-else d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5M3 12h18M8 8v8M12 8v8M16 8v8"/>
+          </svg>
+          <span><strong>{{ item.title }}</strong><small>{{ item.hint }}</small></span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
+        <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
+        <button class="mw-link" @click="navigate('logout')">退出登录</button>
+      </div>
+      <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
+        v-model="keyword" :rights="rights" @conflict="locked=true" />
+      <QualityWorkbench v-if="visited && rights.quality" v-show="page==='quality'" ref="quality"
+        :key="String(rights.record)" :signal="signal" mobile embedded @dirty="dirty=$event" />
+      <div v-if="page==='welding' || page==='receive'" class="mw-shop">
+        <button class="mw-link" @click="navigate('home')">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+          返回工作台
+        </button>
+        <WeldingDesk v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
+          :initial-code="weldingCode" @leave="navigate('home')" />
+        <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
+          active @leave="navigate('home',true)" />
+      </div>
+      <button ref="toggle" class="mw-fab" :aria-expanded="expanded" @click="expanded=true">导航</button>
+      <div v-if="expanded" class="mw-shade" @click.self="closeMenu">
+        <nav ref="menu" aria-label="手机导航" @keydown.tab="cycle">
+          <button v-for="entry in allowed" :key="entry.id" :aria-current="entry.id===page?'page':undefined"
+            @click="navigate(entry.id)">{{ entry.label }}</button>
+          <button @click="navigate('desktop')">切回电脑版</button>
+        </nav>
+      </div>
+    </template>
+  </main>
+</template>

@@ -13,7 +13,7 @@ import MobileInspectionSheet, { type InspectionRepository } from "./MobileInspec
 import { modalLayer } from "../workspace/overlayStack"
 import "./workbench.css"
 
-const props=defineProps<{ paused?:boolean; engineering?:boolean; mobile?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
+const props=defineProps<{ paused?:boolean; engineering?:boolean; mobile?:boolean; embedded?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
 const emit=defineEmits<{ desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean] }>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
@@ -51,6 +51,7 @@ const rows=ref<Row[]>([]),historyPage=ref(0),doc=ref<Inspection>(),source=ref(""
 const checked=ref<string[]>([]),items=ref<PointItem[]>([]),selected=ref("")
 const selectedItem=computed(()=>items.value.find(i=>i.id===selected.value))
 const pageNumber=ref(1),message=ref(""),busy=ref(false),failure=ref("")
+defineExpose({busy,leave})
 const status={DRAFT:"录入中",PASSED:"合格",FAILED:"不合格"}
 const emptyFields=():Fields=>({purpose:"首件",mold:"",heat:"",location:"",task:""})
 const fields=ref(emptyFields())
@@ -348,7 +349,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <div class="qw-actions">
         <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
         <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
-        <template v-if="mobile">
+        <template v-if="mobile && !embedded">
           <button :disabled="busy" @click="leave() && emit('desktop')">桌面</button>
           <button :disabled="busy" @click="leave() && emit('logout')">退出</button>
         </template>
@@ -382,7 +383,24 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         </template>
       </template>
     </fieldset>
-    <StandardListPage v-if="mode==='list'" class="query-page qw-history" :title="canView?'检验履历':'我的草稿'"
+    <section v-if="embedded && mode==='list'" class="mw-history">
+      <div class="mw-row"><strong>{{ canView?'检验履历':'我的草稿' }}</strong>
+        <button class="mw-link" :disabled="busy" @click="run(()=>list())">刷新</button>
+      </div>
+      <button v-for="row in rows.slice(0,30)" :key="row.id" class="mw-card" :disabled="busy" @click="run(()=>detail(row.id))">
+        <span><strong>{{ row.code }}　{{ row.name }}</strong>
+          <small>{{ formatDate(row.openedAt) }} · {{ row.purpose || '日常' }} · {{ status[row.status] }}</small>
+          <small>{{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}</small>
+        </span>
+      </button>
+      <p v-if="!rows.length && !busy">暂无检验单</p>
+      <div class="mw-row">
+        <button :disabled="busy || !historyPage" @click="run(()=>list(historyPage-1))">上一页</button>
+        第 {{ historyPage+1 }} 页
+        <button :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
+      </div>
+    </section>
+    <StandardListPage v-else-if="mode==='list'" class="query-page qw-history" :title="canView?'检验履历':'我的草稿'"
       :busy="busy" :switchable="false" :left-tree="false" :detail="false" :page="historyPage+1" :pages="historyPage+(rows.length>30?2:1)">
       <template #filters>
         <div class="query-tools">
