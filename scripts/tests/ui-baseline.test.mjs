@@ -322,5 +322,7 @@ test("物料字段只允许在旧版模板输入匹配中使用旧称，批填�
   assert.deepEqual(violations, []);
   const header = await read("frontend/src/components/table/TableCoreHeaderCell.vue");
   assert.equal(header.match(/<svg [^>]*width="14" height="14"[^>]*stroke="currentColor"/g)?.length, 2);
+  assert.match(baseCss, /\.column-header-actions > button\s*\{[^}]*\bcolor:\s*var\(--erp-color-text-muted\)/);
+  assert.match(tokens, /--erp-color-text-muted:\s*#526579;/);
   assert.doesNotMatch(baseCss + await read("frontend/src/styles/workspace.css"), /column-bulk-button::(?:before|after)/);
 });

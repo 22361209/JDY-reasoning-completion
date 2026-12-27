@@ -142,7 +142,7 @@ const defaultColumns: TableCoreColumn[] = [
   { key: "scrapQty", title: "报废数量", width: 112, minWidth: 94, align: "right", bulkFillable: true, visible: true },
   { key: "scrapReason", title: "报废原因", width: 190, minWidth: 130, bulkFillable: true, visible: true },
   { key: "reissueQty", title: "报废重发数量", width: 132, minWidth: 110, align: "right", bulkFillable: true, visible: true },
-  { key: "isStockIn", title: "是否入库", width: 102, minWidth: 88, align: "center", bulkFillable: true, visible: true },
+  { key: "isStockIn", title: "是否入库", width: 112, minWidth: 108, headerMinWidth: 108, align: "center", bulkFillable: true, visible: true },
   { key: "targetWarehouseCode", title: "目标报废仓", width: 142, minWidth: 110, bulkFillable: true, visible: true },
   { key: "targetWarehouseName", title: "目标仓名称", width: 150, minWidth: 100, visible: true },
   { key: "currentTargetWarehouseName", title: "目标仓现名参考", width: 150, minWidth: 100, visible: true },

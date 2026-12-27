@@ -35,7 +35,7 @@ export const bulkPriceSourceOptions = [
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const transfer = options.showTargetWarehouseColumn;
-  const quantityHeaderWidth = ["material-issue", "stock-count", "material-return"].includes(options.testPrefix ?? "") ? 120 : undefined;
+  const quantityHeaderWidth = ["material-issue", "stock-count", "material-return", "sales-out"].includes(options.testPrefix ?? "") ? 120 : undefined;
   const inventory = /^(other-stock-|stock-count)/.test(options.testPrefix ?? "");
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },

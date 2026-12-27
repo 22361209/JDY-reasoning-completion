@@ -1546,7 +1546,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #64748b;
+  color: var(--erp-color-text-muted);
 }
 
 .column-header-actions > button:is(:hover, :focus-visible, :active, .active) {
