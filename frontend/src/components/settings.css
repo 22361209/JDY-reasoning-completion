@@ -1,0 +1,55 @@
+/* Explicit opt-in on control groups. Slotted workspaces, tables and paper keep their own metrics. */
+.erp-settings-shell, .erp-settings-dialog {
+  min-width: 0;
+  min-height: 0;
+  background: #fff;
+  color: #26364a;
+  font: 12px/1.5 var(--erp-font-family);
+}
+.erp-settings-shell, .erp-settings-dialog[open] { display: flex; flex-direction: column; }
+.erp-settings-shell { height: 100%; flex: 1; overflow: hidden; }
+.erp-settings-dialog { padding: 0; border: 1px solid #dfe6ed; border-radius: 5px; }
+.erp-settings-dialog::backdrop { background: rgb(22 39 59 / 32%); }
+.erp-settings-toolbar, .erp-settings-field, .erp-settings-fields label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.erp-settings-toolbar { gap: 8px; flex-wrap: wrap; }
+.erp-settings-section { border-bottom: 1px solid #dfe6ed; padding: 0 0 6px; }
+.erp-settings-section > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 2px; font-weight: 600; }
+.erp-settings-section > summary::-webkit-details-marker { display: none; }
+.erp-settings-section > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+}
+.erp-settings-section[open] > summary::before { transform: rotate(45deg) translateY(-2px); }
+:is(.erp-settings-toolbar,.erp-settings-fields) :is(select,input:not([type=checkbox],[type=radio]),textarea),
+button.erp-settings-button, .erp-settings-fields button {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid #dfe6ed;
+  border-radius: 3px;
+  color: #26364a;
+  background: #fff;
+  font: 12px/1.4 var(--erp-font-family);
+}
+:is(.erp-settings-toolbar,.erp-settings-fields) textarea { height: auto; padding-block: 4px; resize: vertical; }
+:is(.erp-settings-toolbar,.erp-settings-fields) :is(select,input,textarea):focus-visible,
+button.erp-settings-button:focus-visible { outline: 1px solid var(--uc-primary); outline-offset: 1px; }
+button.erp-settings-button, .erp-settings-fields button { cursor: pointer; white-space: nowrap; }
+button.erp-settings-button:enabled:hover, .erp-settings-fields button:enabled:hover { border-color: var(--uc-primary); color: var(--uc-primary); }
+button.erp-settings-button[data-kind=confirm]:enabled { background: var(--uc-primary); color: #fff; border-color: var(--uc-primary); }
+button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fields) :is(input,textarea,select,button):disabled {
+  background: #f6f8fa;
+  color: #778698;
+  cursor: not-allowed;
+}

@@ -1,7 +1,7 @@
 <template>
-  <Teleport to="body">
-    <section class="pt-overlay" :class="{clean}" role="dialog" aria-modal="true" aria-label="单据打印预览">
-      <div class="pt-bar">
+  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" @close="close">
+      <button class="erp-settings-button pt-exit" v-if="clean" @click="clean=false">退出全屏</button>
+      <div v-show="!clean" class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ billNo }}</strong>
         <select v-model="code" aria-label="打印模板" :disabled="printing" @change="load(null)">
           <option v-for="row in templates" :key="row.templateCode" :value="row.templateCode">
@@ -9,39 +9,41 @@
           </option>
         </select>
         <template v-if="openSettings && session.hasPermission('system.print_template.manage') && !initialCode">
-          <button type="button" :disabled="!data || printing" @click="manage(true)">
+          <button class="erp-settings-button" type="button" :disabled="!data || printing" @click="manage(true)">
             {{ currentTemplate?.isBuiltin ? '查看预置模板' : '修改模板' }}
           </button>
-          <button type="button" :disabled="!data || printing" @click="manage(false)">模板管理</button>
+          <button class="erp-settings-button" type="button" :disabled="!data || printing" @click="manage(false)">模板管理</button>
         </template>
         <label>每张打印分录数
           <input type="number" v-model.number="rowsPerSheet" min="0" max="50" step="1" style="width:66px"
             :disabled="printing || !data" title="0 自动分页，1 至 50 仅本次生效" :aria-invalid="!validRows">
         </label>
-        <span v-if="!validRows" role="alert">请输入 0 至 50 的整数</span>
         <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
           <option v-for="(label,key) in modes(type)" :key="key" :value="key">{{ label }}</option>
         </select>
-        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
-        <button @click="clean=!clean">{{ clean?'退出全屏':'全屏白底' }}</button>
+        <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
+        <button class="erp-settings-button" @click="clean=true">全屏白底</button>
         <template v-if="layout?.page.copyMode==='PLAIN_MULTI'">
-          <button :disabled="printing" @click="selected=layout.page.copyLabels.map((_,i)=>i)">全选连打</button>
+          <button class="erp-settings-button" :disabled="printing" @click="selected=layout.page.copyLabels.map((_,i)=>i)">全选连打</button>
           <label class="pt-chip" v-for="(label,i) in layout.page.copyLabels" :key="i"><input type="checkbox" v-model="selected" :value="i" :disabled="printing" />{{ label }}</label>
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
-        <button type="button" :disabled="!validRows || !active?.model || printing" @click="print">确定并打印</button>
-        <button v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
-        <button @click="close">关闭</button>
+        <div class="pt-preview-actions">
+          <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
+          <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing" data-kind="confirm" @click="print">确定并打印</button>
+          <button class="erp-settings-button" @click="close">关闭</button>
+        </div>
       </div>
-      <p v-if="error" role="alert">{{ error }}</p>
-      <p v-if="missing" class="pt-warning">部分物料的{{ partnerLabels(type).code }}未维护，请核对后打印。</p>
+      <FeedbackToast :message="!validRows ? '请输入 0 至 50 的整数' : error" persistent />
+      <FeedbackToast v-if="missing" :message="'部分物料的'+partnerLabels(type).code+'未维护，请核对后打印。'" persistent />
       <PrintMillimeterRenderer v-if="data && layout" ref="modern" :layout="layout" :data="data" :zoom="zoom" :selected="selected" />
       <PrintRenderer v-else-if="data?.layout.schemaVersion===1" ref="renderer" :max-rows="validRows ? rowsPerSheet : 0" :layout="data.layout" :data="data" :zoom="zoom" />
-    </section>
-  </Teleport>
+  </SettingsDialog>
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
+import SettingsDialog from "../../components/SettingsDialog.vue";
 import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
@@ -100,9 +102,7 @@ watch(() => JSON.stringify([props.billNo,props.type,props.version,session.master
   session.accountSetId.value,session.accountSetCode.value,session.userRoleCode.value,
   [...new Set(session.permissionCodes.value)].sort()]),close,{flush:"sync"});
 onDeactivated(close);
-function escape(event:KeyboardEvent) { if (event.key==="Escape") close(); }
-window.addEventListener("keydown",escape);
-onBeforeUnmount(() => { window.removeEventListener("keydown",escape); reset(); });
+onBeforeUnmount(reset);
 async function load(requested: DisplayMode | null) {
   reset();
   request = new AbortController();

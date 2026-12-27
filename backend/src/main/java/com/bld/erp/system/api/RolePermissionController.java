@@ -60,6 +60,12 @@ public class RolePermissionController {
         return jdbcTemplate.queryForList("SELECT code FROM sys_role WHERE enabled ORDER BY code", String.class);
     }
 
+    @GetMapping("/print-template-role-options")
+    @RequirePermission("system.print_template.manage")
+    public List<Map<String, Object>> printTemplateRoleOptions() {
+        return jdbcTemplate.queryForList("SELECT code, name FROM sys_role WHERE enabled ORDER BY code");
+    }
+
     @GetMapping("/role-permissions")
     @RequirePermission("system.role_permission.manage")
     public Map<String, Object> rolePermissions() {

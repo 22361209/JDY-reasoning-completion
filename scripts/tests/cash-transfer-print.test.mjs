@@ -96,14 +96,14 @@ test("管理页动态角色含当前及已选角色，仅角色模板与空单�
   const ref = value => ({ value });
   const manager = ref(true);
   const state = execute(code + "\nreturn { enabledPrintRoles, printRoleOptions, selectPrintTemplate };", {
-    printSaveEpoch: 0, ref, computed: fn => ({ get value() { return fn(); } }), printTemplateForm,
+    printSaveEpoch: 0, ref, roleChoices, computed: fn => ({ get value() { return fn(); } }), printTemplateForm,
     session: { userRoleCode: ref("MGR") }, defaultPrintTemplateForm: defaults,
     canManagePrintTemplates: manager, printTemplateMessage: ref(""), printTemplateEdited: ref(true),
     printTemplateDocumentTypes: [{documentType: "sales-order"}, {documentType: "sales-out"}],
     printTemplates: ref([{ ...defaults, documentType: "sales-order", roleCode: "SALES", companyName: "Sales", templateCode: "S" }])
   });
-  state.enabledPrintRoles.value = ["FINANCE", "SALES", "MGR"];
-  assert.deepEqual(state.printRoleOptions.value, ["FINANCE", "SALES", "MGR", "OLD"]);
+  state.enabledPrintRoles.value = [{code:"SALES",name:"销售组"}];
+  assert.deepEqual(state.printRoleOptions.value, [{code:"SALES",label:"销售组"}]);
   state.selectPrintTemplate("sales-order");
   assert.equal(printTemplateForm.templateCode, "S");
   assert.equal(printTemplateForm.companyName, "Sales");
@@ -196,6 +196,12 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   assert.deepEqual(controls.map(([,name])=>name),["roleCode","templateName","isDefault"]);
   const designer = read("modules/print/PrintTemplateDesigner.vue");
   const dialog = read("modules/print/DocumentPrintPreviewDialog.vue");
+  const v2Editor = read("modules/print/PrintLayoutEditor.vue");
+  assert.match(designer, /in modes\(form.documentType\)/);
+  assert.match(v2Editor, /in modes\(l.documentType\)/);
+  assert.match(dialog, /in modes\(type\)/);
+  for (const file of [designer, v2Editor, dialog]) assert.doesNotMatch(file, /我方|对方|商品编码|产品名称/);
+  for (const file of [designer, dialog, read("modules/print/PrintSettingsView.vue")]) assert.match(file, /<FeedbackToast /);
   assert.match(designer, /<fieldset[^>]+form.isBuiltin[^>]+@input="edited" @change="edited"/);
   for (const field of ["page.size","page.orientation","page.marginMm[i]","page.copies","header.companyName",
     "header.headerNote","footer.footerNote","signatures.visible","signatures.showSeal","codeMode","table.repeatHead"])
@@ -611,7 +617,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   layout.table.columns.forEach(c=>c.visible=false);
   assert.match(validate(layout),/至少/);
   for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);
-  assert.equal(app.match(/<button[^>]*:disabled="printBusy [^"]*!printTemplatesReady/g).length,6);
+  assert.equal(app.match(/<button[^>]*:disabled="printBusy [^"]*!printTemplatesReady/g).length,4);
+  assert.equal(app.match(/enabled:!printBusy && printTemplatesReady && !printTemplateForm.isBuiltin/g).length,2);
   assert.equal(read("modules/print/PrintTemplateList.vue").match(/<select[^>]+:disabled="busy"/g).length,2);
   assert.match(saves,/restore \? current\?\.version/);
   assert.match(saves,/fresh\.ok \? fresh\.data : \[\]/);
@@ -641,7 +648,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
       ref, computed:fn=>({get value(){return fn();}}), accountSetSwitching:ref(false), onBeforeUnmount() {}, session, printCapabilities: ref([]), printTypes: ref([]), printTemplateDocumentTypes: [], getPrintCapabilities: async () => [], canManagePrintTemplates: ref(true), printTemplates: ref(["old"]), enabledPrintRoles: ref(["old"]),
       printTemplateForm: { companyName: "旧账套" }, defaultPrintTemplateForm: { companyName: "", documentType: "sales-order", templateCode: "STANDARD" },
       printTemplateEdited: ref(true), printTemplateMessage: ref("旧提示"),
-      fetchPrintTemplates: () => pending, fetchPrintTemplateRoles: async () => ["OLD"],
+      fetchPrintTemplates: () => pending, roleLabel, printRoleOptions: ref([{code:"WAREHOUSE",label:"仓库组"}]), inactivePrintRole: ref(false),
       selectPrintTemplate: () => assert.fail("迟到响应不得回填"),
       watch(read, clear, options) {
         assert.equal(options.flush, "sync");
@@ -685,7 +692,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     await persist("restore");
     assert.deepEqual(restored,{roleCode:"WAREHOUSE",templateCode:"BUILTIN_STANDARD",expectedVersion:9});
     assert.deepEqual(bindings.printTemplates.value,[common,{...scopeDefault,isDefault:false}]);
-    assert.match(bindings.printTemplateMessage.value,/WAREHOUSE/);
+    assert.match(bindings.printTemplateMessage.value,/仓库组/);
     delete bindings.printTemplateForm.version;
     delete bindings.printTemplateForm.isDefault;
     delete bindings.printTemplateForm.roleCode;
@@ -700,7 +707,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     assert.equal(current.current(),false);
     assert.equal(current.signal.aborted,true);
     assert.deepEqual(bindings.printTemplates.value, []);
-    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, null);
     assert.deepEqual(bindings.printTemplateForm, bindings.defaultPrintTemplateForm);
     assert.equal(bindings.printTemplateEdited.value, false);
     assert.equal(bindings.printTemplateMessage.value, "");
@@ -709,6 +716,84 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     finish({ ok: true, data: ["stale"] });
     await request;
     assert.deepEqual(bindings.printTemplates.value, []);
-    assert.deepEqual(bindings.enabledPrintRoles.value, []);
+    assert.deepEqual(bindings.enabledPrintRoles.value, null);
   }
+});
+
+const { roleChoices, roleLabel } = await import("data:text/javascript;base64," +
+  Buffer.from(stripTypeScriptTypes(read("modules/print/printRoles.ts"))).toString("base64"));
+
+test("打印角色名称只用于展示，重名、未命名、历史停用及加载失败分别处理", async () => {
+  const options = roleChoices([
+    {code:"AAA",name:"销售"}, {code:"SSS",name:"销售"}, {code:"WAREHOUSE",name:"仓库组"},
+    {code:"NONE",name:""}, {code:"RAW",name:"RAW"}
+  ]);
+  assert.deepEqual(options.map(r=>r.label),["销售（AAA）","销售（SSS）","仓库组","未命名角色（NONE）","未命名角色（RAW）"]);
+  assert.equal(roleLabel(options,""),"通用");
+  assert.equal(roleLabel(options,"OLD"),"原角色（OLD，已停用）");
+  assert.equal(roleLabel(null,"OLD"),"角色名称暂不可用");
+  assert.equal(options.some(r=>r.code==="OLD"),false);
+  assert.equal(roleLabel(roleChoices([{code:"SSS",name:"销售主管"}]),"SSS"),"销售主管");
+
+  // Simulate a late request after a scope change, and a rename when the window regains focus.
+  const app = read("app/App.vue");
+  const roles = {value:null}, allowed = {value:true}, requests = [];
+  let activate, cleanup, focus;
+  execute(app.slice(app.indexOf("watch(() => [activeEntryId.value, canManagePrintTemplates.value"), app.indexOf("const canManageRolePermissions =")), {
+    enabledPrintRoles:roles, canManagePrintTemplates:allowed, accountSetSwitching:{value:false},
+    activeEntryId:{value:"print-template-settings"},
+    watch:(_,callback)=>{ activate=()=>callback(null,null,fn=>{cleanup=fn;}); },
+    window:{ addEventListener:(_,fn)=>{focus=fn;},removeEventListener:()=>{focus=null;},setInterval(){},clearInterval(){} },
+    fetchPrintTemplateRoleOptions:signal=>new Promise(resolve=>requests.push({signal,resolve}))
+  });
+  activate();
+  cleanup();
+  assert(requests[0].signal.aborted);
+  activate();
+  requests[1].resolve([{code:"AAA",name:"销售组"}]);
+  await Promise.resolve();
+  requests[0].resolve([{code:"AAA",name:"旧账套"}]);
+  await Promise.resolve();
+  assert.equal(roles.value[0].name,"销售组");
+  const refreshed=focus();
+  requests[2].resolve([{code:"AAA",name:"销售一组"}]);
+  await refreshed;
+  assert.equal(roles.value[0].name,"销售一组");
+  cleanup();
+  allowed.value=false;
+  activate();
+  assert.equal(roles.value,null);
+  assert.equal(focus,null);
+  assert.equal(requests.length,3);
+});
+
+test("V1 缺少签字项及 V2 打开后直接返回均不升级、不补项、不改变 JSON 字节", async () => {
+  const app = read("app/App.vue");
+  const view = read("modules/print/PrintSettingsView.vue");
+  const v1 = {
+    documentType:"sales-out",schemaVersion:1,codeMode:"OWN",
+    page:{size:"A4",orientation:"PORTRAIT",marginMm:[12,12,12,12],copies:1},
+    header:{fields:[],headerNote:"",companyName:"",titleOverride:"",showPrintTime:true},
+    footer:{footerNote:"备注",showPageNumber:true},summary:{visible:true,fields:[],showInWords:false},
+    signatures:{visible:true,slots:[{key:"auditor",label:"审核",visible:true}],showSeal:true},
+    table:{repeatHead:true,columns:[{key:"qty",label:"数量",widthPct:50,visible:true},{key:"spec",label:"规格",widthPct:50,visible:true}]}
+  };
+  const engine = await import("data:text/javascript;base64,"+
+    Buffer.from(stripTypeScriptTypes(read("modules/print/printLayout.ts"))).toString("base64"));
+  for (const layout of [v1,engine.upgradeV1LayoutToV2(v1,"sales-out")]) {
+    const original = JSON.stringify(layout);
+    const form = {};
+    const events = [];
+    const apply = app.slice(app.indexOf("function applyPrintTemplateToForm("),app.indexOf("let printSaveEpoch ="));
+    const back = view.slice(view.indexOf("function back()"),view.indexOf("</script>"));
+    execute(apply + back + "\napplyPrintTemplateToForm(row); back();",{
+      row:{editLayout:layout,roleCode:"OLD"},printTemplateForm:form,props:{dirty:false,busy:false},emit:event=>events.push(event)
+    });
+    assert.deepEqual(events,["back"]);
+    assert.equal(form.roleCode,"OLD");
+    assert.notEqual(form.editLayout,layout);
+    assert.equal(JSON.stringify(form.editLayout),original);
+    assert.equal(JSON.stringify(layout),original);
+  }
+  assert.doesNotMatch(app,/upgradeV1LayoutToV2/);
 });

@@ -655,6 +655,19 @@ export async function printDocument(type: OutputDocumentType, billNo: string, di
   return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf${displayMode ? "?displayMode="+displayMode : ""}`);
 }
 
+export interface PrintRoleOption { code: string; name: string }
+
+export async function fetchPrintTemplateRoleOptions(signal: AbortSignal): Promise<PrintRoleOption[] | null> {
+  const result = await callDocument("/api/system/print-template-role-options", "GET", undefined, signal, useSessionStore().accountSetId.value);
+  if (!result.ok || !Array.isArray(result.data)) return null;
+  const options: PrintRoleOption[] = [];
+  for (const row of result.data) {
+    if (!row || typeof row.code !== "string" || !row.code.trim()) return null;
+    options.push({ code: row.code, name: typeof row.name === "string" ? row.name.trim() : "" });
+  }
+  return options;
+}
+
 export async function fetchPrintTemplateRoles(signal?: AbortSignal): Promise<string[]> {
   const result = await callDocument("/api/system/print-template-roles", "GET", undefined, signal, useSessionStore().accountSetId.value);
   return result.ok && Array.isArray(result.data)

@@ -415,7 +415,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   .form-head-fields:has(.currency-field):has(> :nth-child(9):last-child) .document-field-span-2 { grid-column: auto; }
 }
 .table-core-frame .table-core-body-wrapper .empty-table { text-align: center; padding: 12px; }
-.role-permission-page, .master-record-page, .master-data-import-card, .print-template-page {
+.role-permission-page, .master-record-page, .master-data-import-card {
   border-radius: var(--erp-radius-md);
   border-color: var(--erp-color-border-subtle);
 }
@@ -760,7 +760,6 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
   .standard-list .kit-analysis-controls .kit-analysis-mode-buttons button { padding-inline:9px; }
   [data-testid="purchase-summary-filters"] { padding-block:5px; line-height:18px; height:auto; }
 }
-.pt-list :is(em,td:nth-child(3)) { white-space:nowrap; }
 
 /* Keep the same tap target for absolutely positioned and inline lookup controls. */
 .erp-shell button:is(.master-selector__open, .selector-trigger) {

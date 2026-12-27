@@ -224,7 +224,6 @@ const legacySites = new Map([
   ['modules/outsourcing/VendorPool.vue', ['native-table:92ad031534baf526', 'native-table:78c7cd9ad0e9b1de']],
   ['modules/print/PrintMillimeterRenderer.vue', ['native-table:db469e194e79abfb']],
   ['modules/print/PrintRenderer.vue', ['native-table:73cdbfefadebaaad']],
-  ['modules/print/PrintTemplateList.vue', ['native-table:92ad031534baf526']],
   ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
   ['modules/production/production-plan/ProductionPreviewPanel.vue', ['native-table:92ad031534baf526']],
   ['modules/purchase/LegacyPurchaseCleanup.vue', ['native-table:92ad031534baf526']],

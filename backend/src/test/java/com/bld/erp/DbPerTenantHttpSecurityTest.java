@@ -457,6 +457,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         String config="/api/documents/sales-order/print-template";
         mvc.perform(get(list)).andExpect(status().isUnauthorized());
         String roles="/api/system/print-template-roles";
+        String options="/api/system/print-template-role-options";
         mvc.perform(get(roles)).andExpect(status().isUnauthorized());
         String capabilities="/api/documents/print-capabilities";
         mvc.perform(get(capabilities)).andExpect(status().isUnauthorized());
@@ -552,13 +553,17 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             mvc.perform(post("/api/documents/sales-order/print-templates/clone").session(session).header(HEADER,id)
                 .contentType("application/json").content("{\"templateCode\":\"PRIVATE_DRAFT\"}")).andExpect(status().isOk());
             platform.update("insert into sys_role(code,name,enabled) values ('PRINT_DISABLED','停用',false)");
-            for (String endpoint:List.of(roles,list)) {
+            for (String endpoint:List.of(roles,options,list)) {
                 mvc.perform(get(endpoint).session(session)).andExpect(status().is(endpoint.equals(list) ? 409 : 200));
                 mvc.perform(get(endpoint).session(session).header(HEADER,UUID.randomUUID())).andExpect(status().isConflict());
             }
             mvc.perform(get(roles).session(session).header(HEADER,id))
                 .andExpect(jsonPath("$").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("PRINT_DISABLED"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$").value(org.hamcrest.Matchers.hasItem("SALES")));
+            var enabledRoles=platform.queryForList("select code,name from sys_role where enabled order by code");
+            mvc.perform(get(options).session(session).header(HEADER,id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(org.hamcrest.Matchers.equalTo(enabledRoles)));
             for (String role:List.of("ADMIN","SALES")) {
                 var body="""
                     {"templateCode":"QA%s","templateName":"测试","roleCode":"%s","isDefault":true}
@@ -582,6 +587,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
                 .andExpect(status().isForbidden());
             platform.update("insert into sys_permission(role_id,permission_code,enabled) select id,'sales.order.read',true from sys_role where code='SALES'");
             mvc.perform(get(roles).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(get(options).session(session).header(HEADER,id)).andExpect(status().isForbidden());
             mvc.perform(get(list).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QAADMIN"))));
             mvc.perform(get(config).session(session).header(HEADER,id)).andExpect(jsonPath("$.templateCode").value("QASALES"));

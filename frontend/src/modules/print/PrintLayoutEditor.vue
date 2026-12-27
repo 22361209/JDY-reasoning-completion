@@ -4,7 +4,7 @@
       已用 {{ space.used.toFixed(2) }} / 可打印 {{ space.available.toFixed(2) }} mm　{{ space.warning }}
       <progress :value="space.used" :max="Math.max(space.available,1)" />
     </div>
-    <details open>
+    <details class="erp-settings-section" open>
       <summary>纸张与联次 · {{ p.widthMm }} × {{ p.heightMm }} mm</summary>
       <div class="pt-row">
         <button v-for="(pair,key) in paperPresets" :key="key" @click="preset(key)">{{ key==='A4'||key==='A5'?key:pair.join('×') }}</button>
@@ -32,18 +32,18 @@
       </template>
       <label><input type="checkbox" v-model="p.qrCode.enabled" />右上角单据二维码</label>
     </details>
-    <details>
+    <details class="erp-settings-section">
       <summary>字体与配色 · 八区独立设置</summary>
-      <div v-for="(label,key) in names" :key="key" class="pt-row">
+      <div v-for="(label,key) in names" :key="key" class="pt-row pt-style">
         {{ label }}
-        <select v-model="l.styles[key].fontId"><option value="SANS">默认</option><option value="SONG">宋体</option><option value="HEI">黑体</option><option value="MONO">等宽</option></select>
-        <input type="number" min="6" max="36" step=".5" v-model.number="l.styles[key].sizePt" />pt
+        <select v-model="l.styles[key].fontId" :aria-label="label+'字体'"><option value="SANS">默认</option><option value="SONG">宋体</option><option value="HEI">黑体</option><option value="MONO">等宽</option></select>
+        <input type="number" min="6" max="36" step=".5" v-model.number="l.styles[key].sizePt" :aria-label="label+'字号'" />pt
         <label><input type="checkbox" v-model="l.styles[key].bold" />粗</label>
-        <input type="color" v-model="l.styles[key].color" />
-        <select v-model="l.styles[key].align"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
+        <input type="color" v-model="l.styles[key].color" :aria-label="label+'颜色'" />
+        <select v-model="l.styles[key].align" :aria-label="label+'对齐'"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
       </div>
     </details>
-    <details>
+    <details class="erp-settings-section">
       <summary>公司抬头与表头字段</summary>
       <label>公司名称<input v-model="l.header.companyName" maxlength="200" placeholder="留空使用账套名称" /></label>
       <label>单据标题<input v-model="l.header.titleOverride" maxlength="120" /></label>
@@ -55,7 +55,7 @@
         <input type="checkbox" v-model="field.visible" /><input v-model="field.label" maxlength="24" />
       </div>
     </details>
-    <details open>
+    <details class="erp-settings-section" open>
       <summary>明细列与行高 · 拖动表头右边线调宽</summary>
       <div class="pt-grid">
         <label>表头高 mm<input v-model.number="t.headMinHeightMm" type="number" /></label>
@@ -67,13 +67,13 @@
       </div>
       <div v-for="(c,i) in t.columns" :key="c.key" class="pt-row pt-column" v-bind="drop(t.columns,i)">
         <button v-bind="handle(t.columns,i)">⋮⋮</button>
-        <input type="checkbox" v-model="c.visible" :disabled="excluded(c.key)" @change="if(c.visible&&!(c.widthMm>=1))c.widthMm=12;" />
-        <input v-model="c.label" maxlength="40" />
-        <select :value="c.align||''" @change="align(c,$event)"><option value="">随区</option><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
+        <input type="checkbox" :aria-label="'显示'+c.label" v-model="c.visible" :disabled="excluded(c.key)" @change="if(c.visible&&!(c.widthMm>=1))c.widthMm=12;" />
+        <input aria-label="明细列名称" v-model="c.label" maxlength="40" />
+        <select aria-label="明细对齐" :value="c.align||''" @change="align(c,$event)"><option value="">随区</option><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
         <input type="number" aria-label="列宽毫米" v-model.number="c.widthMm" step=".01" />mm
       </div>
     </details>
-    <details>
+    <details class="erp-settings-section">
       <summary>合计与页脚</summary>
       <div class="pt-grid">
         <label v-for="(label,key) in sums" :key="key"><input type="checkbox" v-model="l.summary[key]" />{{ label }}</label>
@@ -82,7 +82,7 @@
       </div>
       <label>左侧页脚<textarea v-model="l.footer.leftText" maxlength="120" /></label>
     </details>
-    <details>
+    <details class="erp-settings-section">
       <summary>签章与手写留白</summary>
       <div class="pt-grid">
         <label><input v-model="s.visible" type="checkbox" />签章栏</label>
@@ -116,7 +116,7 @@ const l=computed(()=>props.layout),p=computed(()=>l.value.page),s=computed(()=>l
 const space=computed(()=>widths(l.value));
 const names={company:"公司抬头",title:"单据标题",header:"表头信息",tableHead:"明细表头",tableBody:"明细正文",summary:"合计栏",footer:"页脚",signature:"签章"};
 const margins={topMm:"上",rightMm:"右",bottomMm:"下",leftMm:"左"};
-const sums={showTotalQty:"总合计 (sum) · 数量",showTotalAmount:"总合计 (sum) · 金额",showPageSubtotal:"每页小计 (pageSum)",showAmountUpper:"人民币大写"};
+const sums={showTotalQty:"总合计 · 数量",showTotalAmount:"总合计 · 金额",showPageSubtotal:"每页小计",showAmountUpper:"人民币大写"};
 function setMode(value:string) {
   const {size,widthMm,heightMm,margins,offset,preset,qrCode,orientation}=p.value;
   const common={size,widthMm,heightMm,margins,offset,preset,qrCode,orientation};

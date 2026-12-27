@@ -1,14 +1,14 @@
 <template>
-  <div class="pt-designer">
-    <div class="pt-sidebar">
-      <div v-if="form.isBuiltin" class="pt-bar">预置模板只读
+  <div class="pt-designer" :class="{collapsed}">
+    <div v-show="!collapsed" id="pt-settings-panel" class="pt-sidebar erp-settings-fields">
+      <div v-if="form.isBuiltin" class="pt-bar erp-settings-toolbar">预置模板只读
         <button type="button" :disabled="busy" @click="emit('copy')">复制为可编辑副本</button>
       </div>
-      <details open><summary>模板信息</summary><slot name="metadata" /></details>
+      <details class="erp-settings-section" open><summary>模板信息</summary><slot name="metadata" /></details>
     <fieldset v-if="layout" :disabled="busy || form.isBuiltin || !form.editLayout" @input="edited" @change="edited"
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
       <div v-if="editable()" class="pt-row"><button @click="upgrade">升级为 V2 毫米版式</button></div>
-      <details open>
+      <details class="erp-settings-section" open>
         <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
         <div class="pt-grid">
           <label>纸张<select v-model="layout.page.size" data-testid="print-template-paper-size"><option>A4</option><option>A5</option></select></label>
@@ -18,7 +18,7 @@
           <label v-for="(label,i) in ['上','右','下','左']" :key="label">{{ label }}边距 mm<input v-model.number="layout.page.marginMm[i]" type="number" min="0" max="50" step="0.01" /></label>
         </div>
       </details>
-      <details>
+      <details class="erp-settings-section">
         <summary>抬头与页眉</summary>
         <label>公司名称<input v-model="layout.header.companyName" maxlength="200" placeholder="留空时按当前账套真实名称打印" /></label>
         <label>标题覆写<input v-model="layout.header.titleOverride" maxlength="120" /></label>
@@ -26,10 +26,10 @@
         <label><input v-model="layout.header.showPrintTime" type="checkbox" />打印时间</label>
         <div v-for="(f,i) in layout.header.fields" :key="f.key" class="pt-row" v-bind="drop(layout.header.fields,i)">
           <button v-bind="handle(layout.header.fields,i)">⋮⋮</button>
-          <input v-model="f.visible" type="checkbox" /><input v-model="f.label" maxlength="40" :aria-label="f.key" />
+          <input v-model="f.visible" type="checkbox" /><input v-model="f.label" maxlength="40" :aria-label="'表头名称 · '+f.label" />
         </div>
       </details>
-      <details open>
+      <details class="erp-settings-section" open>
         <summary>明细列 · 可见合计 {{ total.toFixed(2) }}%</summary>
         <div class="pt-row">
           <label><input v-model="layout.table.repeatHead" type="checkbox" />重复表头</label>
@@ -39,15 +39,15 @@
         <div v-for="(c,i) in layout.table.columns" :key="c.key" class="pt-row pt-column" v-bind="drop(layout.table.columns,i)">
           <button v-bind="handle(layout.table.columns,i)">⋮⋮</button>
           <input v-model="c.visible" type="checkbox" :aria-label="'显示'+c.label" />
-          <input v-model="c.label" maxlength="40" :aria-label="c.key" />
-          <select v-model="c.align"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
+          <input v-model="c.label" maxlength="40" :aria-label="'明细列名称 · '+c.label" />
+          <select v-model="c.align" aria-label="明细对齐"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select>
           <input type="number" v-model.number="c.widthPct" step="0.01" max="80" min="0" aria-label="列宽百分比" />%
         </div>
       </details>
-      <details>
+      <details class="erp-settings-section">
         <summary>汇总、签章与页脚</summary>
-        <label><input type="checkbox" v-model="layout.summary.visible" />总合计 (sum)</label>
-        <small>每页小计 (pageSum) 请复制后升级为 V2 毫米版式设置。</small>
+        <label><input type="checkbox" v-model="layout.summary.visible" />总合计</label>
+        <small>每页小计 请复制后升级为 V2 毫米版式设置。</small>
         <div v-for="f in layout.summary.fields" :key="f.key" class="pt-row">
           <input type="checkbox" v-model="f.visible" /><input v-model="f.label" maxlength="40" />
         </div>
@@ -57,6 +57,7 @@
           <button v-bind="handle(layout.signatures.slots,i)">⋮⋮</button>
           <input type="checkbox" v-model="slot.visible" /><input v-model="slot.label" maxlength="24" />
         </div>
+        <button v-if="missingSignatures.length" @click="addSignatures">补齐缺少的签字项</button>
         <label>页脚备注<textarea v-model="layout.footer.footerNote" maxlength="240" /></label>
         <label><input type="checkbox" v-model="layout.footer.showPageNumber" />显示页码</label>
       </details>
@@ -65,39 +66,42 @@
     <div v-else>正在加载版式</div>
     </div>
     <section class="pt-view">
-      <div class="pt-bar">
+      <div class="pt-bar erp-settings-toolbar">
+        <button class="erp-settings-button" aria-controls="pt-settings-panel" :aria-expanded="!collapsed" @click="collapsed=!collapsed">{{ collapsed?'展开配置':'收起配置' }}</button>
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
-        <button @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</button>
-        <button :disabled="!current" @click="bill=''; load('')">脱敏样例</button>
-        <select v-model="zoom"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
-        <button v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</button>
+        <button class="erp-settings-button" @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</button>
+        <button class="erp-settings-button" :disabled="!current" @click="bill=''; load('')">脱敏样例</button>
+        <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
+        <button class="erp-settings-button" v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</button>
         <span v-if="v2">毫米标尺 · {{ dirty||form.hasDraft?'草稿':'已发布' }}</span>
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
-      <p v-if="error || validation" role="alert">{{ error || validation }}</p>
+      <FeedbackToast :message="error || validation" persistent />
       <DocumentPrintPreviewDialog v-if="large && data && real" :type="form.documentType" :bill-no="data.header.billNo" :initial-code="form.templateCode" @close="large=false" />
       <PrintMillimeterRenderer v-if="data && v2 && view" :layout="view" :data="data" :zoom="zoom" :design="editable()" @resize="resize" data-testid="print-template-preview" />
       <PrintRenderer v-if="preview && layout && (!validation || validation===widthWarning)" :allow-unbalanced-widths="true" :layout="preview.layout" :data="preview" :zoom="zoom"
         :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
     </section>
-    <div v-if="history" class="pt-overlay" role="dialog" aria-label="修订历史">
-      <div class="pt-bar"><strong>修订历史 · 只读</strong><button @click="closeHistory">关闭</button></div>
-      <div class="pt-bar">
-        <button v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
+    <SettingsDialog v-if="history" class="pt-overlay" label="修订历史" @close="closeHistory">
+      <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong><button class="erp-settings-button" @click="closeHistory">关闭</button></div>
+      <div class="pt-bar erp-settings-toolbar">
+        <button class="erp-settings-button" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
           V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
         </button>
         <span v-if="historyLoading">正在加载修订…</span>
         <span v-else-if="!history.length && !historyError">尚无发布修订</span>
       </div>
       <p v-if="!data">预演数据不可用，请关闭历史并切回脱敏样例。</p>
-      <p v-if="historyError">{{ historyError }}</p>
+      <FeedbackToast :message="historyError" persistent />
       <PrintMillimeterRenderer v-if="historical?.schemaVersion===2 && data" :layout="historical" :data="data" :zoom=".75" />
       <PrintRenderer v-else-if="historical?.schemaVersion===1 && data" :layout="historical" :data="{...data,displayMode:historical.codeMode}" :zoom=".75" />
-    </div>
+    </SettingsDialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue";
+import SettingsDialog from "../../components/SettingsDialog.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { modes } from "../../app/displayMode";
@@ -126,12 +130,22 @@ function edited() {
   if (!editable()) return;
   emit("edit");
 }
+const collapsed = ref(false);
 const bill = ref("");
 const zoom = ref(0);
 const data = ref<PrintData>();
 const error = ref("");
 const current = computed(() => props.form.editLayout ?? data.value?.layout);
 const layout = computed(() => current.value?.schemaVersion===1 ? current.value : undefined);
+const signatureLabels = { maker:"制单", auditor:"审核", finance:"财务", warehouse:"仓管", receiver:"签收" };
+const missingSignatures = computed(() => (Object.keys(signatureLabels) as (keyof typeof signatureLabels)[])
+  .filter(key => !layout.value?.signatures.slots.some(slot => slot.key === key)));
+function addSignatures() {
+  if (!editable() || !layout.value) return;
+  for (const key of missingSignatures.value)
+    layout.value.signatures.slots.push({ key, label: signatureLabels[key], visible: false });
+  edited();
+}
 const box = computed(() => layout.value && paperBox(layout.value.page));
 const validation = computed(() => layout.value && validateDraftLayoutLocally(layout.value,props.capability));
 const total = computed(() => layout.value?.table.columns.reduce((s,c) => s+(c.visible ? Number(c.widthPct) : 0),0) ?? 0);

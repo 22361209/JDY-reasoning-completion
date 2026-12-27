@@ -1,56 +1,95 @@
 <template>
-  <div class="pt-list">
-    <div class="pt-bar">
-      <label>单据类型 <select v-model="type" data-testid="print-template-document-type" :disabled="busy">
-        <option v-for="doc in types" :key="doc.documentType" :value="doc.documentType">{{ doc.documentTitle }}</option>
-      </select></label>
-      <label>适用角色 <select v-model="role" :disabled="busy"><option value="*">全部角色</option><option value="">通用</option>
-        <option v-for="r in roles" :key="r">{{ r }}</option>
-      </select></label>
-      <button class="uc-btn" data-kind="create" :disabled="busy || !builtin" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
-      <span>共 {{ rows.length }} 个模板</span>
-    </div>
-    <form v-if="target" class="pt-bar pt-name" @submit.prevent="submit">
-      <span v-if="creating">适用角色 · {{ role==="*"||!role?"通用":role }}</span>
-      <label>{{ creating?'新模板名称':'重命名模板' }}<input ref="nameInput" v-model="name" maxlength="120" required /></label>
-      <button type="button" @click="target=undefined">取消</button>
-      <button class="primary-action" :disabled="busy || !name.trim()">确定</button>
+  <StandardListPage class="pt-list" title="打印模板" :detail="false" :switchable="false"
+    :left-tree="false" :busy="busy" :page="1" :pages="1">
+    <template #filters>
+      <div class="erp-settings-toolbar">
+        <label class="erp-settings-field">单据类型
+          <select v-model="type" data-testid="print-template-document-type" :disabled="busy">
+            <option v-for="doc in types" :key="doc.documentType" :value="doc.documentType">{{ doc.documentTitle }}</option>
+          </select>
+        </label>
+        <label class="erp-settings-field">适用角色
+          <select v-model="role" :disabled="busy" data-testid="print-template-filter-role">
+            <option value="*">全部角色</option><option value="">通用</option>
+            <option v-for="r in roles" :key="r.code" :value="r.code">{{ r.label }}</option>
+            <option v-if="inactive" :value="role" disabled>{{ roleLabel(roles,role) }}</option>
+          </select>
+        </label>
+        <button class="uc-btn" data-kind="create" :disabled="busy || !builtin || inactive" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
+        <span role="status">{{ rows.length ? '共 '+rows.length+' 个模板' : '当前范围暂无模板' }}</span>
+      </div>
+    </template>
+    <form v-if="target" class="erp-settings-toolbar pt-name" @submit.prevent="submit">
+      <span v-if="creating">适用角色 · {{ roleLabel(roles,scope) }}</span>
+      <label class="erp-settings-field">{{ creating?'新模板名称':'重命名模板' }}<input ref="nameInput" v-model="name" maxlength="120" required /></label>
+      <button type="button" class="erp-settings-button" @click="target=undefined">取消</button>
+      <button class="erp-settings-button" data-kind="confirm" :disabled="busy || !name.trim() || (creating && inactive)">确定</button>
     </form>
-    <table>
-      <colgroup><col style="width:24%" /><col style="width:15%" /><col style="width:16%" /><col style="width:17%" /><col /></colgroup>
-      <thead><tr><th>模板名称</th><th>纸张规格 · mm</th><th>适用角色</th><th>版本状态</th><th>操作</th></tr></thead>
-      <tbody>
-        <tr v-for="row in rows" :key="row.templateCode">
-          <td><strong>{{ row.isBuiltin?'系统内置标准版':row.templateName }}</strong> <em v-if="row.isDefault">默认</em></td>
-          <td>{{ paper(row) }}</td><td>{{ row.roleCode || '通用' }}</td>
-          <td>{{ row.isBuiltin?'只读':row.enabled?(row.publishedRevisionNo?'已发布 V'+row.publishedRevisionNo:'已发布 · 旧版'):'' }} {{ row.hasDraft?'草稿':'' }}</td>
-          <td><div class="pt-bar">
-            <button :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看版式':'进入设计' }}</button>
-            <button :disabled="busy" @click="emit('action','clone',row)">复制</button>
-            <AppButton v-if="!row.isBuiltin">
-              <template #menu>
-                <button :disabled="busy" @click="startName(row,false)">重命名</button>
-                <button :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</button>
-                <button :disabled="busy" @click="emit('action','history',row)">查看历史</button>
-                <hr>
-                <button :disabled="busy" @click="emit('action','archive',row)">删除</button>
-              </template>
-            </AppButton>
-            <button v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</button>
-          </div></td>
-        </tr>
-      </tbody>
-    </table>
-    <p v-if="!rows.length">当前范围暂无模板，可新建或切换角色。</p>
-  </div>
+    <TableCore test-id="print-template-grid" table-label="打印模板" layout-key="settings:print-templates"
+      :columns="columns" :rows="rows" :row-key="row=>row.templateCode" :filter-value="cell" fill-width :min-width="780">
+      <template #cell="{ row, column }">
+        <template v-if="column.key==='name'">
+          {{ cell(row,column) }} <span v-if="row.isDefault" class="pt-default">默认</span>
+        </template>
+        <span v-else-if="column.key==='state'" :class="{ 'pt-published':row.enabled && !row.isBuiltin }">
+          {{ state(row) }} <span v-if="row.hasDraft" class="pt-draft">草稿</span>
+        </span>
+        <div v-else-if="column.key==='actions'" class="pt-links">
+          <button :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看':'设计' }}</button>
+          <button :disabled="busy || !canCopy(row)" @click="emit('action','clone',row)">复制</button>
+          <AppButton v-if="!row.isBuiltin" :disabled="busy || row.archived">
+            <template #menu>
+              <button :disabled="busy" @click="startName(row,false)">重命名</button>
+              <button :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</button>
+              <button :disabled="busy" @click="emit('action','history',row)">查看历史</button>
+              <hr>
+              <button :disabled="busy" @click="emit('action','archive',row)">删除</button>
+            </template>
+          </AppButton>
+          <button v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</button>
+        </div>
+        <template v-else>{{ cell(row,column) }}</template>
+      </template>
+    </TableCore>
+  </StandardListPage>
 </template>
 <script setup lang="ts">
 import {computed,ref,nextTick,watch} from "vue";
 import type {PrintTemplateConfig as Template} from "../../services/documentApi";
+import StandardListPage from "../../components/StandardListPage.vue";
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
+import { roleLabel, type RoleChoice } from "./printRoles";
 import {paperPresets} from "./printLayout";
-const props=defineProps<{templates:Template[];types:Template[];roles:string[];busy:boolean}>();
+const props=defineProps<{templates:Template[];types:Template[];roles:RoleChoice[] | null;busy:boolean}>();
 const emit=defineEmits<{action:[action:string,template:Template,name?:string,scope?:string]}>();
 const type=ref("sales-out"),role=ref("*");
+const scope=computed(()=>role.value==="*" ? "" : role.value);
+const inactive=computed(()=>!!scope.value && !props.roles?.some(item=>item.code===scope.value));
+const columns: TableCoreColumn[] = [
+  { key:"name", title:"模板名称", width:200, visibilityLocked:true },
+  { key:"paper", title:"纸张规格 · mm", width:145 },
+  { key:"role", title:"适用角色", width:130 },
+  { key:"state", title:"版本状态", width:130 },
+  { key:"actions", title:"操作", width:175, minWidth:175, filterable:false, visibilityLocked:true }
+];
+function canCopy(row:Template) {
+  return !row.roleCode || props.roles?.some(item=>item.code===row.roleCode);
+}
+function state(row:Template & { archived?: boolean }) {
+  if (row.archived) return "已归档";
+  if (row.isBuiltin) return "只读";
+  if (row.enabled) return row.publishedRevisionNo ? "已发布 V"+row.publishedRevisionNo : "已发布 · 旧版";
+  return row.hasDraft ? "" : "未启用";
+}
+function cell(row:Template, column:TableCoreColumn) {
+  switch (column.key) {
+    case "name": return row.isBuiltin ? "系统内置标准版" : row.templateName;
+    case "paper": return paper(row);
+    case "role": return roleLabel(props.roles,row.roleCode);
+    case "state": return state(row)+(row.hasDraft ? " 草稿" : "");
+    default: return "";
+  }
+}
 const target=ref<Template>(),creating=ref(false),name=ref(""),nameInput=ref<HTMLInputElement>();
 watch([type,role,()=>props.templates],()=>{target.value=undefined;});
 function startName(row:Template,create:boolean) {
@@ -60,8 +99,8 @@ function startName(row:Template,create:boolean) {
   void nextTick(()=>nameInput.value?.select());
 }
 function submit(){
-  if(!target.value || !name.value.trim() || props.busy) return;
-  emit("action",creating.value?"new":"rename",target.value,name.value.trim(),role.value==="*"?"":role.value);
+  if(!target.value || !name.value.trim() || props.busy || (creating.value && inactive.value)) return;
+  emit("action",creating.value?"new":"rename",target.value,name.value.trim(),scope.value);
   target.value=undefined;
 }
 const all=computed(()=>props.templates.filter(t=>t.documentType===type.value));

@@ -73,7 +73,7 @@ test("M7 audit is direct for readers and in a top-layer menu for managers", () =
 });
 
 test("M10 metadata is shared across layout versions and publishing retains dirty guard", () => {
-  assert.match(read("app/App.vue"),/printTemplateEdited" data-testid="print-template-publish"[\s\S]*<template #menu>[\s\S]*#metadata>[\s\S]*print-template-name/);
+  assert.match(read("app/App.vue"),/!printTemplateEdited, testId:'print-template-publish'[\s\S]*<template #menu>[\s\S]*#metadata>[\s\S]*print-template-name/);
   assert.match(read("modules/print/PrintTemplateDesigner.vue"), /pt-sidebar[\s\S]*slot name="metadata"[\s\S]*<PrintLayoutEditor/);
   assert.doesNotMatch(read("modules/print/printControls.css"), /100vh - 292px/);
 });

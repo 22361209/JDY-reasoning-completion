@@ -1,6 +1,6 @@
 {
-  "expectedClasses": 56,
-  "expectedTests": 477,
+  "expectedClasses": 57,
+  "expectedTests": 478,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -4881,6 +4881,21 @@
             "precision"
           ],
           "edges": ["f011-to-f041", "f011-to-f056", "f031-to-f041", "f033-to-f041", "f041-to-f056", "f056-to-reader.f005", "f056-to-reader.f008", "f056-to-reader.f009", "f056-to-reader.f010", "f056-to-reader.f011", "f056-to-reader.f022", "f056-to-reader.f029", "f056-to-reader.f031", "f056-to-reader.f033", "f056-to-reader.f034", "f056-to-reader.f035", "f056-to-reader.f041", "f056-to-reader.f071", "f056-to-reader.f093", "f056-to-reader.f098", "f056-to-reader.f101", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f093-to-f056", "f098-to-f056"]
+        }
+      ]
+    },
+    {
+      "fqcn": "com.bld.erp.PrintRoleOptionsTest",
+      "expectedTests": 1,
+      "cases": [
+        {
+          "caseId": "PrintRoleOptionsTest.onlyPrintManagersReceiveEnabledCodesAndNames",
+          "method": "onlyPrintManagersReceiveEnabledCodesAndNames",
+          "invocation": 1,
+          "capability": "F009",
+          "layer": "pure",
+          "risk": ["acl"],
+          "edges": ["f005-to-reader.infra.security", "f008-to-reader.infra.security", "f009-to-reader.f022", "f009-to-reader.f031", "f009-to-reader.f033", "f009-to-reader.f041", "f009-to-reader.f056", "f009-to-reader.f098", "f009-to-reader.infra.dbpt", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.infra.security", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.infra.security", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.infra.security", "f035-to-reader.infra.security", "f041-to-reader.infra.security", "f056-to-reader.infra.security", "f071-to-reader.infra.security", "f087-to-reader.infra.security", "f093-to-reader.infra.security", "f098-to-reader.infra.security", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f098"]
         }
       ]
     }
