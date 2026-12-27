@@ -112,7 +112,7 @@
           <div class="pool-actions" v-for="item in form.consumptions" :key="item.lineNo">
             {{ item.productCode }} {{ item.productName }}　理论耗用 {{ item.theoreticalQty }}
             <label>实际耗用 <input type="text" inputmode="decimal" :disabled="!canEdit" v-model="item.actualQty" @input="item.manualActual=true; markDirty()" /></label>
-            <select v-if="form.mode === 'BACKFLUSH_WAREHOUSE'" :disabled="!canEdit" v-model="item.warehouseId" @change="markDirty">
+            <select v-if="form.mode === 'BACKFLUSH_WAREHOUSE'" :disabled="!canEdit" v-model="item.warehouseId" @focus="ensureWarehouses" @change="markDirty">
               <option disabled v-if="item.warehouseId && !warehouses.some(w=>w.id===item.warehouseId)" :value="item.warehouseId">{{ item.warehouseCode || '原仓库不可用' }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select>
@@ -152,7 +152,7 @@
               @click="openSourcePicker">…</button>
           </span>
           <span v-else-if="column.key === 'warehouseCode' && batchEditable" class="master-selector in-cell">
-            <select :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @change="markDirty" aria-label="仓库">
+            <select :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @focus="ensureWarehouses" @change="markDirty" aria-label="仓库">
               <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || '原仓库不可用' }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select>
@@ -199,7 +199,9 @@
 
       <MasterSelectorDialog v-if="lookup" open :type="lookup.type" :label="lookup.label"
         :title="'选择' + lookup.label" keyword="" :options="lookup.type === 'batchWarehouse' ? warehouses : undefined"
-        @close="lookup = undefined" @select="applyLookup" />
+        :options-loading="lookup.type === 'batchWarehouse' && warehouseLoading"
+        :options-message="lookup.type === 'batchWarehouse' ? warehouseMessage : ''"
+        @close="closeLookup" @select="applyLookup" />
       <SourceSelectorDialog
         :picker="sourceSelector"
         :open="sourcePickerOpen"
@@ -239,7 +241,7 @@ import {collaborationKey,flag} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
 import { pendingIssue } from "../workspace/lineHints";
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
-import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
+import { cancelSearch, createCandidateRead, masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";
@@ -339,6 +341,14 @@ const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
 const intent=ref<{key:ReturnType<typeof clientUuid>;source:string;kind:string;billNo?:string}>();
 let accessEpoch = 0;
+const warehouseLoading = ref(false);
+const warehouseMessage = ref("");
+const warehouseRead = createCandidateRead(warehouseLoading);
+function advanceAccessEpoch() {
+  warehouseRead.cancel();
+  warehouseMessage.value = "";
+  return ++accessEpoch;
+}
 let editRevision = 0;
 const submitting = ref(false);
 
@@ -360,14 +370,14 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 }
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("production.document.")))].sort(), props.kind]), () => {
   intent.value=undefined;
-  accessEpoch += 1;
+  advanceAccessEpoch();
   editRevision++;
   invalidateLineTargets();
   warehouses.value = [];
   if (batch.value && canRead.value) void loadWarehouses();
   closeSourcePicker();
 }, { flush: "sync" });
-onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); closeSourcePicker(); });
+onBeforeUnmount(() => { active.value = false; advanceAccessEpoch(); invalidateLineTargets(); closeSourcePicker(); });
 
 const printTypes = { workOrder:"outsourcing-work-order", issue:"outsourcing-material-issue",
   receipt:"outsourcing-receipt", return:"outsourcing-return", scrap:"outsourcing-scrap" };
@@ -450,6 +460,7 @@ function openLookup(field: "product" | "supplier" | "warehouse", line = lines[0]
   if (canSourceSelect.value) return openSourcePicker();
   if (field === "warehouse" ? !batchEditable.value : props.kind !== "workOrder") return;
   invalidateLineTargets();
+  if (field === "warehouse" && !warehouses.value.length) ensureWarehouses();
   const label = { product: "物料", supplier: "供应商", warehouse: "仓库" }[field];
   lookup.value = { type: field === "warehouse" ? "batchWarehouse" : field, label, line };
 }
@@ -560,7 +571,7 @@ function markDirty() {
 function startNew() {
   if (!canCreate.value) return;
   intent.value=undefined;
-  accessEpoch += 1;
+  advanceAccessEpoch();
   editRevision++;
   invalidateLineTargets();
   Object.assign(form,{mode:"VENDOR_POOL",closed:false,received:0,over:false,recalc:false,consumptions:[]});
@@ -583,7 +594,7 @@ async function loadDocument(billNo: string) {
   if (!canRead.value) return false;
   const revision = ++editRevision;
   intent.value=undefined;
-  const requestEpoch = ++accessEpoch;
+  const requestEpoch = advanceAccessEpoch();
   invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
   if (revision !== editRevision || !accessStillCurrent(requestEpoch)) return false;
@@ -642,16 +653,28 @@ async function refreshSourceBalance() {
   }
 }
 
+function ensureWarehouses() {
+  if (canRead.value && !warehouseLoading.value && !warehouses.value.length) void loadWarehouses();
+}
+
 async function loadWarehouses() {
   const epoch = accessEpoch;
-  try {
-    warehouses.value=[];
-    const response = await fetch("/api/outsourcing/warehouses");
+  warehouses.value = [];
+  if (message.value === warehouseMessage.value) message.value = "";
+  warehouseMessage.value = "";
+  await warehouseRead.run(async signal => {
+    const response = await fetch("/api/outsourcing/warehouses", { signal });
     if (!response.ok) throw Error("仓库加载失败");
     const data = await response.json();
     if (!Array.isArray(data)) throw Error("仓库数据无效");
+    return data;
+  }, data => {
     if (accessStillCurrent(epoch)) warehouses.value = data;
-  } catch { if (accessStillCurrent(epoch)) message.value = "仓库加载失败，请刷新。"; }
+  }, timedOut => {
+    if (!accessStillCurrent(epoch)) return;
+    warehouseMessage.value = timedOut ? "仓库查询超时，请重新选择仓库。" : "仓库加载失败，请重新选择仓库。";
+    message.value = warehouseMessage.value;
+  });
 }
 
 function recalculate() {
@@ -771,7 +794,7 @@ async function voidDraft() {
     const result = await voidOutsourcingDraft(path, form.billNo, version.value);
     if (!accessStillCurrent(epoch, "delete")) return;
     if (result.ok) {
-      ++accessEpoch;
+      advanceAccessEpoch();
       for (const line of lines) line.sourceBalance=undefined;
       rawStatus.value = "VOID";
       if (result.data?.version != null) version.value = safeVersion(result.data.version);
@@ -859,7 +882,7 @@ async function selectSource(source: SourceOption) {
   const current = sourceSelector.captureContext();
   if (!current() || !canSourceSelect.value) return;
   intent.value=undefined;
-  const requestEpoch = ++accessEpoch;
+  const requestEpoch = advanceAccessEpoch();
   const revision = ++editRevision;
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
@@ -1055,8 +1078,13 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
 
 onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
-  lookup.value = undefined;
+  closeLookup();
   closeSuggestions();
+}
+
+function closeLookup() {
+  if (lookup.value?.type === "batchWarehouse") warehouseRead.cancel();
+  lookup.value = undefined;
 }
 
 // F7 moves focus into the picker. Blur only ends inline search.
@@ -1294,7 +1322,7 @@ function backendStatusLabel(status: string) {
 }
 
 
-onMounted(()=>{ if (batch.value && canRead.value && !warehouses.value.length) void loadWarehouses(); if (!lines.some(line=>line.sourceBalance)) void refreshSourceBalance(); });
+onMounted(()=>{ if (batch.value) ensureWarehouses(); if (!lines.some(line=>line.sourceBalance)) void refreshSourceBalance(); });
 rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 defineExpose({ startNew, loadDocument });
 

@@ -12,12 +12,12 @@
     description="点击行即回填当前字段。"
     :keyword="keyword"
     :search-placeholder="`${label}编码、名称`"
-    :loading="loading"
+    :loading="busy"
     :rows="rows"
     :columns="selectorColumns"
     :selected="selectedRows"
     :count-label="`共 ${total} 条`"
-    :message="message"
+    :message="optionsMessage || message"
     :row-key="selectorRowKey"
     :format-cell="formatSelectorCell"
     empty-text="暂无可选资料"
@@ -32,7 +32,7 @@
     @row-click="selectRow"
     @toggle="selectRow"
     @confirm="confirmSelected"
-    @close="emit('close')"
+    @close="closeDialog"
   >
     <template #sidebar>
         <button
@@ -57,6 +57,7 @@ import { matchesColumnFilter } from "./table/useColumnFilters";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MasterOption } from "./EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn, type SourceSelectorQueryChange } from "./SourceSelectorDialog.vue";
+import { createCandidateRead } from "../modules/entry/useMasterTypeahead";
 import { masterSelectorDefinition } from "../modules/master-data/registry";
 import { buildApprovedEnabledFilters, fetchMasterCandidates, type ProductSelection } from "../services/masterCandidateApi";
 
@@ -69,6 +70,8 @@ const props = defineProps<{
   label: string;
   keyword: string;
   options?: MasterOption[];
+  optionsLoading?: boolean;
+  optionsMessage?: string;
   productSelection?: ProductSelection;
 }>();
 
@@ -82,11 +85,12 @@ const total = ref(0);
 const page = ref(1);
 const pageSize = ref(100);
 const loading = ref(false);
+const busy = computed(() => loading.value || !!props.optionsLoading);
 const message = ref("");
 const draftKeyword = ref(props.keyword);
 const selectedCode = ref("");
 const columnFilters = ref<Record<string, { operator: string; value: string }>>({});
-let requestSeq = 0;
+const candidateRead = createCandidateRead(loading);
 
 const selectorDefinition = computed(() => masterSelectorDefinition(props.type));
 const usesInjectedOptions = computed(() => props.options !== undefined && !selectorDefinition.value);
@@ -147,30 +151,34 @@ function changePageSize(nextPageSize: number) {
 }
 
 function selectRow(row: unknown) {
-  if (loading.value) return;
+  if (busy.value) return;
   const option = row as SelectorRow;
   selectedCode.value = option.code;
   emit("select", option);
 }
 
 function confirmSelected() {
-  if (loading.value) return;
+  if (busy.value) return;
   const row = rows.value.find((item) => item.code === selectedCode.value);
   if (row) {
     emit("select", row);
     return;
   }
+  closeDialog();
+}
+
+function closeDialog() {
+  candidateRead.cancel();
   emit("close");
 }
 
 async function loadRows() {
+  candidateRead.cancel();
   if (props.type==="product") return;
   if (!props.open || !props.type) {
     return;
   }
   if (usesInjectedOptions.value) {
-    requestSeq += 1;
-    loading.value = false;
     message.value = "";
     const keyword = draftKeyword.value.trim().toLowerCase();
     const matchedRows = (props.options ?? []).filter(option =>
@@ -183,16 +191,11 @@ async function loadRows() {
     return;
   }
   if (!selectorDefinition.value || !listKey.value) {
-    requestSeq += 1;
-    loading.value = false;
     rows.value = [];
     total.value = 0;
     message.value = "该资料选择器不可用。";
     return;
   }
-  const seq = requestSeq + 1;
-  requestSeq = seq;
-  loading.value = true;
   rows.value = [];
   selectedCode.value = "";
   message.value = "";
@@ -201,7 +204,6 @@ async function loadRows() {
   const required = buildApprovedEnabledFilters();
   if (Object.entries(required).some(([key, condition]) =>
     filters[key] && !matchesColumnFilter(condition.value, filters[key]))) {
-    loading.value = false;
     total.value = 0;
     message.value = "当前列筛选与可选资料范围没有交集。";
     return;
@@ -213,19 +215,17 @@ async function loadRows() {
     pageSize: pageSize.value,
     columnFilters: Object.keys(filters).length ? filters : undefined
   };
-  const result = await fetchMasterCandidates(listKey.value, query);
-  if (seq !== requestSeq) {
-    return;
-  }
-  loading.value = false;
-  if (!result.ok || !result.data) {
-    rows.value = [];
-    total.value = 0;
-    message.value = result.message || "主数据列表加载失败。";
-    return;
-  }
-  rows.value = result.data.rows.map(masterRowToOption);
-  total.value = result.data.total;
+  total.value = 0;
+  await candidateRead.run(signal => fetchMasterCandidates(listKey.value, query, signal), result => {
+    if (!result.ok || !result.data) {
+      message.value = result.message || "主数据列表加载失败。";
+      return;
+    }
+    rows.value = result.data.rows.map(masterRowToOption);
+    total.value = result.data.total;
+  }, timedOut => {
+    message.value = timedOut ? "主数据查询超时，请重新查询。" : "主数据列表加载失败。";
+  });
 }
 
 function masterRowToOption(row: Record<string, unknown>): SelectorRow {
@@ -246,9 +246,8 @@ function masterRowToOption(row: Record<string, unknown>): SelectorRow {
 
 watch(() => props.open, (open) => {
   if (!open) {
-    requestSeq += 1;
+    candidateRead.cancel();
     rows.value = [];
-    loading.value = false;
     return;
   }
   rows.value = [];
@@ -263,8 +262,9 @@ watch(() => props.open, (open) => {
   void loadRows();
 }, { immediate: true });
 
-watch(() => props.type, () => {
-  if (props.open) {
+watch([() => props.open, () => props.type, () => props.keyword], ([open], [wasOpen]) => {
+  if (open && wasOpen) {
+    draftKeyword.value = props.keyword;
     rows.value = [];
     total.value = 0;
     selectedCode.value = "";
@@ -283,5 +283,5 @@ watch(() => props.options, () => {
   }
 }, { deep: true });
 
-onBeforeUnmount(() => { requestSeq += 1; });
+onBeforeUnmount(candidateRead.cancel);
 </script>

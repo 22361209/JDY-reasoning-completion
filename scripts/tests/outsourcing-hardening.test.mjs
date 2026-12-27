@@ -1,3 +1,4 @@
+import { createCandidateRead } from "../../frontend/src/modules/entry/useMasterTypeahead.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -85,14 +86,17 @@ import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outs
 
 // Execute the form handlers against the actual API, with only the Vue context stubbed.
 function workOrderWindow() {
+  const warehouseLoading = { value: false };
   const state = {
+    warehouseLoading, warehouseRead: createCandidateRead(warehouseLoading), warehouseMessage: {value:""},
+    warehouses: {value:[]}, lookup: {value:undefined},
     ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
     remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "safeVersion", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -779,3 +783,56 @@ test("退料提交时禁止关闭，仓库标识不进入列表标题或筛选�
   assert.equal(s.display({warehouse},{key:"warehouse"}),"原仓库（已停用或不可选）")
   assert.equal(s.display({warehouse:"三号库"},{key:"warehouse"}),"三号库")
 })
+
+test("warehouse reads abort on replacement, picker close and access change without overwriting a newer read", async () => {
+  const s = workOrderWindow(), pending = [];
+  s.fetch = (url, { signal }) => new Promise(resolve => pending.push({ url, signal, resolve }));
+  const first = s.loadWarehouses();
+  const second = s.loadWarehouses();
+  assert.equal(pending[0].signal.aborted, true);
+  await first;
+  assert.equal(s.warehouseLoading.value, true);
+  s.lookup.value = { type: "batchWarehouse" };
+  s.closeLookup();
+  assert.equal(pending[1].signal.aborted, true);
+  await second;
+  assert.equal(s.warehouseLoading.value, false);
+  const prior = s.loadWarehouses();
+  s.advanceAccessEpoch();
+  assert.equal(pending[2].signal.aborted, true);
+  const latest = s.loadWarehouses();
+  pending[3].resolve(Response.json([{ id: "new" }]));
+  await Promise.all([prior, latest]);
+  for (const request of pending.slice(0, 3)) request.resolve(Response.json([{ id: "old" }]));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(s.warehouses.value[0].id, "new");
+  assert.equal(s.message.value, "");
+  assert.equal(s.warehouseLoading.value, false);
+});
+
+test("warehouse timeout covers body decoding and reopening can retry without losing the write lock", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const s = workOrderWindow();
+  let signal, finish;
+  s.submitting.value = true;
+  s.fetch = async (_, init) => {
+    signal = init.signal;
+    return { ok: true, json: () => new Promise(resolve => { finish = resolve; }) };
+  };
+  const read = s.loadWarehouses();
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(15000);
+  await read;
+  assert.equal(signal.aborted, true);
+  assert.match(s.message.value, /超时/);
+  assert.equal(s.warehouseLoading.value, false);
+  s.fetch = async () => Response.json([{ id: "retry" }]);
+  s.ensureWarehouses();
+  await new Promise(resolve => setImmediate(resolve));
+  finish([{ id: "late" }]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(s.warehouses.value[0].id, "retry");
+  assert.equal(s.warehouseLoading.value, false);
+  assert.equal(s.message.value, "");
+  assert.equal(s.submitting.value, true);
+});

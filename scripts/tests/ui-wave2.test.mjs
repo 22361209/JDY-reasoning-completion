@@ -790,3 +790,79 @@ test("outsourcing F7 retains the parent picker across focus transfer but not doc
   api.invalidateLineTargets();
   assert.equal(state.lookup.value, undefined);
 });
+
+function masterDialog(t) {
+  const source = read("components/MasterSelectorDialog.vue");
+  const setup = source.slice(source.indexOf("const rows ="), source.indexOf("</script>"));
+  const { ref, reactive, computed, watch } = require("vue");
+  const props = reactive({ open: true, type: "supplier", keyword: "" });
+  const pending = [];
+  t.mock.method(globalThis, "fetch", (url, { signal }) => new Promise(resolve => {
+    pending.push({ url, signal, finish(code) {
+      resolve(Response.json({ total: 1, rows: [{ code, status: "启用", auditStatus: "已审核" }] }));
+    } });
+  }));
+  let unmount;
+  const state = runInNewContext(stripTypeScriptTypes(setup +
+    "\n;({ handleQueryChange, closeDialog, rows, total, loading, message })"), {
+    props, ref, computed, watch, onBeforeUnmount(fn) { unmount = fn; },
+    emit(event) { if (event === "close") props.open = false; },
+    masterSelectorDefinition: () => ({ listKey: "supplier-master-selector" }),
+    useMaterialCatalog: () => ({ scope: ref("") }),
+    ...load("modules/entry/useMasterTypeahead.ts"), ...load("services/masterCandidateApi.ts")
+  });
+  return { ...state, props, pending, unmount };
+}
+
+const settleReads = () => new Promise(resolve => setImmediate(resolve));
+
+test("master dialog aborts the actual list fetch on query, close, type change and unmount", async t => {
+  const s = masterDialog(t);
+  s.handleQueryChange({ keyword: "second", columnFilters: {} });
+  assert.equal(s.pending[0].signal.aborted, true);
+  assert.match(s.pending[1].url, /keyword=second/);
+  await settleReads();
+  assert.equal(s.loading.value, true);
+  s.closeDialog();
+  assert.equal(s.pending[1].signal.aborted, true);
+  await settleReads();
+  assert.equal(s.loading.value, false);
+  s.props.open = true;
+  await settleReads();
+  s.pending[2].finish("current");
+  await settleReads();
+  s.pending[0].finish("stale");
+  s.pending[1].finish("closed");
+  await settleReads();
+  assert.equal(s.rows.value[0].code, "current");
+  assert.equal(s.total.value, 1);
+  s.handleQueryChange({ keyword: "another", columnFilters: {} });
+  s.props.type = "warehouse";
+  await settleReads();
+  assert.equal(s.pending[3].signal.aborted, true);
+  s.props.keyword = "external";
+  await settleReads();
+  assert.equal(s.pending[4].signal.aborted, true);
+  assert.match(s.pending[5].url, /keyword=external/);
+  s.unmount();
+  assert.equal(s.pending[5].signal.aborted, true);
+  assert.equal(s.loading.value, false);
+});
+
+test("master dialog releases a hung read at 15 seconds and accepts a fresh query", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const s = masterDialog(t);
+  t.mock.timers.tick(14999);
+  assert.equal(s.pending[0].signal.aborted, false);
+  t.mock.timers.tick(1);
+  await settleReads();
+  assert.equal(s.pending[0].signal.aborted, true);
+  assert.equal(s.loading.value, false);
+  assert.match(s.message.value, /超时/);
+  s.handleQueryChange({ keyword: "retry", columnFilters: {} });
+  s.pending[1].finish("retry");
+  await settleReads();
+  assert.equal(s.rows.value[0].code, "retry");
+  assert.equal(s.message.value, "");
+  assert.equal(s.loading.value, false);
+});
