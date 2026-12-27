@@ -15,6 +15,7 @@ const task=read("frontend/src/modules/production/production-task/ProductionTaskF
 const shell=read("frontend/src/app/App.vue");
 const dir="frontend/src/modules/production/production-plan/";
 const form=read(dir+"ProductionPlanForm.vue");
+import { readScope } from "../../frontend/src/services/readScope.ts";
 const panel=read(dir+"ProductionPreviewPanel.vue");
 const table=read("frontend/src/components/ProductionPlanEntryTable.vue");
 const api=read("frontend/src/services/productionApi.ts");
@@ -50,7 +51,7 @@ test("preview never acquires or sends a write key",async()=>{
     assert.equal((await productionResponse(Response.json({message},{status:409}),"/")).message,message);
 });
 test("panel invalidates in-flight edits and A/B/A switches, clears all failure states",async()=>{
-  const s={generation:0,props:{planId:"A"},previewToken:ref("old"),busy:ref(false),error:ref(""),result:ref(),
+  const s={previewRead:readScope(),generation:0,props:{planId:"A"},previewToken:ref("old"),busy:ref(false),error:ref(""),result:ref(),
     overrides:ref({}),watch(get,fn){s.change=fn;}};
   load(panel,["invalidate","clear","edit","restore","releaseValue","run"],s);
   runInNewContext(between(panel,"watch(",";"),s);
@@ -58,9 +59,11 @@ test("panel invalidates in-flight edits and A/B/A switches, clears all failure s
   const edit=value=>s.edit(row.path,{target:{value}});
   for (const action of [()=>edit("2000"),()=>{for(const id of ["B","A"]) {s.props.planId=id;s.change();}}]) {
     const deferred=Promise.withResolvers();
-    s.previewPlanNetting=()=>deferred.promise;
+    let request;
+    s.previewPlanNetting=(_,__,signal)=>{request=signal;return deferred.promise;};
     const pending=s.run();
     action();
+    assert.equal(request.aborted,true);
     deferred.resolve({ok:true,data:{previewToken:"late"}});
     await pending;
     assert.equal(s.result.value,undefined);

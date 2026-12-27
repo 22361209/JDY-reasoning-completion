@@ -1561,16 +1561,30 @@ class ProductionPreviewTest {
 
     @Test void multiRowNettingAndDraftDeletion() throws Exception {
         var raw=fixture("MR391");
+        raw.execute("""
+            INSERT INTO md_product(code,name,unit,unit_id,product_category_id,audit_status,default_warehouse_id,
+                default_warehouse_code,is_produce,is_subcontract,default_workshop_id)
+            SELECT 'MR-D','委外成品',unit,unit_id,product_category_id,'AUDITED',default_warehouse_id,
+                default_warehouse_code,false,true,default_workshop_id FROM md_product WHERE code='MR-A';
+            INSERT INTO prod_bom(code,product_id) SELECT code,id FROM md_product WHERE code='MR-D';
+            INSERT INTO prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_warehouse_id)
+            SELECT b.id,1,p.id,1,1,1,1,p.default_warehouse_id FROM prod_bom b,md_product p
+            WHERE b.code='MR-D' AND p.code='MR-A';
+            """);
         var task=json.createObjectNode().put("requestId",UUID.randomUUID().toString());
         var parents=task.putArray("parentLines");
         for(int i=0;i<2;i++) parents.addObject().put("productCode","MR-A").put("bomCode","MR-A")
             .put("warehouseCode","CK-001").put("departmentCode","HJ").put("plannedQty","1");
+        var beforeTasks=raw.queryForObject("SELECT count(*) FROM production_task",Integer.class);
         var savedTask=call("/api/production/tasks",task,201);
         deleteDraft("/api/production/tasks/"+savedTask.path("billNo").asText(),savedTask.path("version").asLong(),200);
+        // A delayed retry may receive the original receipt but cannot recreate either parent.
+        assertThat(call("/api/production/tasks",task,201).path("billNo")).isEqualTo(savedTask.path("billNo"));
+        assertThat(raw.queryForObject("SELECT count(*) FROM production_task",Integer.class)).isEqualTo(beforeTasks);
         raw.update("UPDATE purchase_order_line SET plan_delivery_date=null WHERE order_id=(SELECT id FROM purchase_order WHERE bill_no='MR-PO')");
         var draft=json.createObjectNode().put("sourceType","SELF").put("planReason","三行试算");
         var lines=draft.putArray("lines");
-        for (String code:List.of("MR-B","MR-A","MR-A")) {
+        for (String code:List.of("MR-B","MR-A","MR-D")) {
             var bom=productionRead("/api/production/boms/current-lookup?productCode="+code);
             lines.addObject().put("productId",raw.queryForObject("select id::text from md_product where code=?",String.class,code))
                 .put("productCode",code).put("qty",40-lines.size()*10).put("warehouseCode","CK-001")
@@ -1594,6 +1608,7 @@ class ProductionPreviewTest {
         assertThat(preview.path("blockers").size()).isZero();
         var generate=command(audited.path("version").asLong()).put("previewToken",preview.path("previewToken").asText());
         generate.set("preview",input);
-        assertThat(call(plan+"/generate-tasks",generate,200).path("productionTasks").size()).isEqualTo(3);
+        assertThat(preview.path("outsourced").toString()).contains("MR-D");
+        assertThat(call(plan+"/generate-tasks",generate,200).path("productionTasks").size()).isEqualTo(2);
     }
 }

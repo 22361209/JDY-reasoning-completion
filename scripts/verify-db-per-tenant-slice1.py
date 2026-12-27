@@ -535,7 +535,17 @@ def platform_upgrade():
     migration=(DB/'platform/migration/V4__org_departments_and_username_registry.sql').read_text()
     query(db,'BEGIN;'+migration+'COMMIT;',MAINT,'V4 登录名忽略大小写后重复')
     query(db,"UPDATE sys_user SET username='other268' WHERE username='case268'",MAINT)
+    # The legacy custom group happens to own the code MEMBER. Only the built-in
+    # identity is excluded from V13, even when the generated code is different.
+    run('java', '-cp', classpath, OPS / 'DbptFlyway.java', db, MAINT, 'platform/migration', '12',
+        PGPASSWORD=KEYS[MAINT])
+    query(db, """INSERT INTO sys_permission(id,role_id,permission_code,enabled)
+        SELECT gen_random_uuid(),id,'master.data.manage',true FROM sys_role
+        WHERE code='MEMBER' OR builtin_kind='MEMBER'""", MAINT)
     migrate(db, MAINT, 'platform/migration')
+    assert query(db, """SELECT r.code,count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
+        WHERE p.enabled AND p.permission_code LIKE 'master.product.%'
+        GROUP BY r.code ORDER BY r.code""", MAINT) == 'ADMIN|4\nMEMBER|4'
     assert query(db,"SELECT count(*) FROM sys_role WHERE code='MEMBER' AND builtin_kind IS NULL AND name='旧自建组'",MAINT)=='1'
     assert query(db,"SELECT count(*) FROM sys_role WHERE builtin_kind='MEMBER' AND code<>'MEMBER'",MAINT)=='1'
     assert query(db,"SELECT count(*) FROM sys_username_reservation WHERE is_current",MAINT)=='2'

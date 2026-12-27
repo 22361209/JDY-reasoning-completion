@@ -1,4 +1,5 @@
 <template>
+  <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionPlan" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadPlan(form.billNo)" />
   <StandardDocument
@@ -111,12 +112,12 @@
 </template>
 
 <script setup lang="ts">
+import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
 import { deleteProductionDraft } from "../../../services/productionApi";
 import { rememberForm } from "../../workspace/tabState";
 
-import { askProductionReason } from "../productionReason";
 import { resetProductionInteraction } from "../productionInteraction";
 import { productionDraftId, resetProductionDraft } from "../../../services/productionRetry";
 import { showProductionConflict } from "../productionInteraction";
@@ -147,6 +148,7 @@ const planGrid = ref<InstanceType<typeof ProductionPlanEntryTable>>();
 const versionConflict = ref(false);
 const pushing = ref(false);
 
+const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
   title: string;
   dirty: boolean;
@@ -251,7 +253,7 @@ const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving
 async function deleteDraft() {
   if (!canDeleteDraft.value) return;
   const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
-  const reason=await askProductionReason("确认删除草稿 "+no+"？删除后无法恢复。");
+  const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true);
   if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
   saving.value=true;
   try {
@@ -828,7 +830,7 @@ async function reverse() {
   }
   saving.value = true;
   try {
-    const reason = await askProductionReason("反审核将退回草稿，已有下游引用时请先处理关联单据。");
+    const reason = await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。", true);
     if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
     const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
     if (!accessStillCurrent(requestEpoch, "reverse")) return;

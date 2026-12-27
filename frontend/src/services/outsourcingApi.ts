@@ -56,7 +56,7 @@ export async function postJson(path: string, payload: Record<string, unknown>, m
 
 async function getJson(path: string, signal?: AbortSignal): Promise<OutsourcingWriteResult> {
   try {
-    const response = await fetch(path, {signal: signal ?? AbortSignal.timeout(15_000)});
+    const response = await fetch(path, {signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000)});
     if (response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true") {
       return { ok: false, status: 409, accountConflict: true, message: "账套已切换，请刷新后重试。" };
     }
@@ -107,13 +107,13 @@ export function saveOutsourcingWorkOrder(payload: OutsourcingWorkOrderPayload) {
   return postJson("/api/outsourcing/work-orders/draft", payload as unknown as Record<string, unknown>);
 }
 
-async function transitionWorkOrder(billNo: string, expectedVersion: number | undefined, action: "audit" | "reverse"): Promise<OutsourcingWriteResult> {
+async function transitionWorkOrder(billNo: string, expectedVersion: number | undefined, action: "audit" | "reverse", signal?:AbortSignal): Promise<OutsourcingWriteResult> {
   const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/${action}`, { expectedVersion });
   if (!result.ok) {
     if (result.status === 409 && !result.accountConflict) result.message = "加工单版本、状态或下游单据已变化，请刷新后重新核对。";
     return result;
   }
-  const detail = await fetchOutsourcingWorkOrder(billNo);
+  const detail = await fetchOutsourcingWorkOrder(billNo,signal);
   const data = detail.data;
   if (detail.accountConflict) return detail;
   if (!detail.ok || !data || data.billNo !== billNo || !Number.isSafeInteger(data.version)
@@ -124,12 +124,12 @@ async function transitionWorkOrder(billNo: string, expectedVersion: number | und
   return detail;
 }
 
-export function auditOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined) {
-  return transitionWorkOrder(billNo, expectedVersion, "audit");
+export function auditOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
+  return transitionWorkOrder(billNo, expectedVersion, "audit",signal);
 }
 
-export function reverseOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined) {
-  return transitionWorkOrder(billNo, expectedVersion, "reverse");
+export function reverseOutsourcingWorkOrder(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
+  return transitionWorkOrder(billNo, expectedVersion, "reverse",signal);
 }
 
 export function fetchOutsourcingWorkOrder(billNo: string, signal?: AbortSignal) {
@@ -159,7 +159,7 @@ export function voidOutsourcingDraft(kind: string, billNo: string, expectedVersi
 }
 
 async function pushDetail(path: string, payload: Record<string, unknown>,
-                          fetchDetail: (no: string) => Promise<OutsourcingWriteResult>, key?:string): Promise<OutsourcingWriteResult> {
+                          fetchDetail: (no: string,signal?:AbortSignal) => Promise<OutsourcingWriteResult>, key?:string,signal?:AbortSignal): Promise<OutsourcingWriteResult> {
   if ("qty" in payload && !validQuantity(payload.qty)) {
     return { ok: false, status: 400, message: "数量必须大于 0 且最多四位小数。" };
   }
@@ -167,7 +167,7 @@ async function pushDetail(path: string, payload: Record<string, unknown>,
   if (!pushed.ok) return pushed;
   const no = String(pushed.data?.billNo || "");
   if (!no) return { ok: false, status: 0, message: "下推未返回单号，请查列表核对。" };
-  const detail = await fetchDetail(no);
+  const detail = await fetchDetail(no,signal);
   if (detail.accountConflict) return detail;
   if (!detail.ok || !detail.data || detail.data.billNo !== no || !Array.isArray(detail.data.lines) || !detail.data.lines.length) {
     return { ok: false, status: detail.status, pendingBillNo:no, message: `单据 ${no} 已存在，详情读取失败，请重试加载详情或从列表重新打开。` };
@@ -175,28 +175,28 @@ async function pushDetail(path: string, payload: Record<string, unknown>,
   return { ...detail, message: pushed.data?.reused ? `已复用同一来源的有效单据 ${no}，未重复生成。` : "" };
 }
 
-export function pushOutsourcingIssue(billNo: string,key=clientUuid()) {
-  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue,key);
+export function pushOutsourcingIssue(billNo: string,key=clientUuid(),signal?:AbortSignal) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-issue`, {}, fetchOutsourcingIssue,key,signal);
 }
 
-export function pushOutsourcingReceipt(billNo: string, qty: number|string,key=clientUuid()) {
-  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt,key);
+export function pushOutsourcingReceipt(billNo: string, qty: number|string,key=clientUuid(),signal?:AbortSignal) {
+  return pushDetail(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}/push-receipt`, { qty }, fetchOutsourcingReceipt,key,signal);
 }
 
-export async function auditOutsourcingIssue(billNo: string, expectedVersion: number | undefined) {
+export async function auditOutsourcingIssue(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
   const result = await postJson(`/api/outsourcing/issues/${encodeURIComponent(billNo)}/audit`, { expectedVersion });
   if (!result.ok) return result;
-  const detail = await fetchOutsourcingIssue(billNo);
+  const detail = await fetchOutsourcingIssue(billNo,signal);
   if (detail.accountConflict) return detail;
   if (!detail.ok || detail.data?.version !== result.data?.version || !Array.isArray(detail.data?.lines))
     return { ok: false, status: 409, data: undefined, message: "操作已成功，请重新打开单据核对最新明细。" };
   return detail;
 }
 
-export async function reverseOutsourcingIssue(billNo: string, expectedVersion: number | undefined) {
+export async function reverseOutsourcingIssue(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
   const result = await postJson(`/api/outsourcing/issues/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
   if (!result.ok) return result;
-  const detail = await fetchOutsourcingIssue(billNo);
+  const detail = await fetchOutsourcingIssue(billNo,signal);
   if (detail.accountConflict) return detail;
   if (!detail.ok || detail.data?.version !== result.data?.version || !Array.isArray(detail.data?.lines))
     return { ok: false, status: 409, data: undefined, message: "操作已成功，请重新打开单据核对最新明细。" };
@@ -207,20 +207,20 @@ export function fetchOutsourcingIssue(billNo: string, signal?: AbortSignal) {
   return getJson(`/api/outsourcing/issues/${encodeURIComponent(billNo)}`,signal);
 }
 
-export async function auditOutsourcingReceipt(billNo: string, expectedVersion: number | undefined) {
+export async function auditOutsourcingReceipt(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
   const result = await postJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/audit`, { expectedVersion });
   if (!result.ok) return result;
-  const detail = await fetchOutsourcingReceipt(billNo);
+  const detail = await fetchOutsourcingReceipt(billNo,signal);
   if (detail.accountConflict) return detail;
   if (!detail.ok || detail.data?.version !== result.data?.version || !Array.isArray(detail.data?.lines))
     return { ok: false, status: 409, data: undefined, message: "操作已成功，请重新打开单据核对最新明细。" };
   return detail;
 }
 
-export async function reverseOutsourcingReceipt(billNo: string, expectedVersion: number | undefined) {
+export async function reverseOutsourcingReceipt(billNo: string, expectedVersion: number | undefined, signal?:AbortSignal) {
   const result = await postJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
   if (!result.ok) return result;
-  const detail = await fetchOutsourcingReceipt(billNo);
+  const detail = await fetchOutsourcingReceipt(billNo,signal);
   if (detail.accountConflict) return detail;
   if (!detail.ok || detail.data?.version !== result.data?.version || !Array.isArray(detail.data?.lines))
     return { ok: false, status: 409, data: undefined, message: "操作已成功，请重新打开单据核对最新明细。" };
@@ -235,12 +235,12 @@ export function fetchOutsourcingReceiptSources(target: "return" | "scrap") {
   return getJson(`/api/outsourcing/receipts/sources?target=${encodeURIComponent(target)}`);
 }
 
-export function pushOutsourcingReturn(billNo: string, qty: number|string) {
-  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-return`, { qty }, fetchOutsourcingReturn);
+export function pushOutsourcingReturn(billNo: string, qty: number|string,signal?:AbortSignal) {
+  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-return`, { qty }, fetchOutsourcingReturn,undefined,signal);
 }
 
-export function pushOutsourcingScrap(billNo: string, qty: number|string) {
-  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, { qty }, fetchOutsourcingScrap);
+export function pushOutsourcingScrap(billNo: string, qty: number|string,signal?:AbortSignal) {
+  return pushDetail(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}/push-scrap`, { qty }, fetchOutsourcingScrap,undefined,signal);
 }
 
 export function auditOutsourcingReturn(billNo: string, expectedVersion: number | undefined) {

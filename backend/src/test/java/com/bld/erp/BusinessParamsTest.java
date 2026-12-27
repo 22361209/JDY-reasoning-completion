@@ -130,7 +130,7 @@ class BusinessParamsTest extends HttpSecurityFixture {
         var added=platform.queryForList("""
             insert into sys_permission(id,role_id,permission_code,enabled)
             select gen_random_uuid(),?,permission_code,true from sys_permission_catalog
-            where permission_code in ('system.businessParams.manage','master.data.manage')
+            where permission_code in ('system.businessParams.manage','master.data.manage','master.product.write')
             on conflict do nothing returning id
             """,UUID.class,member);
         try {

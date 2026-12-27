@@ -50,7 +50,13 @@ def restore(backups):
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
             assert len(s.tables(name)) == (20 if name == "erp_platform" else 145)
-            if name != "erp_platform":
+            if name == "erp_platform":
+                assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
+                    JOIN sys_permission_catalog c USING(permission_code)
+                    WHERE r.builtin_kind='ADMIN' AND p.enabled AND c.enabled
+                      AND p.permission_code LIKE 'master.product.%'""") == "4"
+                print("Platform V13 material grants restored")
+            else:
                 assert s.query(name,"""SELECT count(*) FROM md_product_name_category x
                     JOIN md_product_name n ON n.id=x.name_id JOIN md_product_category c ON c.id=x.category_id
                     WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='YCL'

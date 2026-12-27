@@ -48,7 +48,9 @@ export async function fetchProductCandidates(query: ListQuery, selection: Produc
     ...query, status: "启用", columnFilters: buildProductCandidateFilters(selection, query.columnFilters)
   },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核"
-    || capabilityFields[selection].some(field => row[field] !== "是"))) {
+    || capabilityFields[selection].some(field => field === "bomParent"
+      ? row.isProduce !== "是" && row.isSubcontract !== "是"
+      : row[field] !== "是"))) {
     return candidateFailure("物料候选状态与当前用途不一致，请重新查询。");
   }
   return result;

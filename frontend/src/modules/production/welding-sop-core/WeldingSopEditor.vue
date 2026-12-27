@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { compressPhoto, photoLimit } from "../../quality/photoCompressor"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
@@ -12,6 +13,7 @@ import {
 
 type Action = "save" | "publish"
 // The host owns authenticated image URLs and supplies a fresh key per session/account/document.
+const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
   bomCode?: string; stale?: boolean; canPublish?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
   upload: (photo: Blob, signal: AbortSignal) => Promise<string>
@@ -138,7 +140,7 @@ function move(key: Parameters<typeof reorder>[1], index: number, target: number 
 }
 async function discardDraft() {
   if (!props.discard || !props.hasDraft?.() || disabled.value || changed.value ||
-      !window.confirm("删除未发布的焊接指导书草稿？现行版和历史版将保留。")) return
+      !await actionConfirm.value?.ask("删除未发布的焊接指导书草稿？现行版和历史版将保留。") || disabled.value || changed.value) return
   let removed=false
   await run(async signal => { await props.discard!(signal); removed=true })
   if (removed && !session.signal.aborted) emit("back")
@@ -170,6 +172,7 @@ function submit(action: Action) {
 </script>
 
 <template>
+  <ActionConfirm ref="actionConfirm" />
   <p v-if="expired" role="alert">工作环境已切换，请重新打开作业指导书。</p>
   <FeedbackToast :message="message" :attempt="attempt" :persistent="accountConflict" />
   <article v-if="!expired" class="welding">

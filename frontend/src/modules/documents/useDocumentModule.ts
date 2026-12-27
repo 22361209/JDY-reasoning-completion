@@ -372,10 +372,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     restoreSnapshot(snapshot);
     applyConfiguredParty();
-    if (config.documentType==="purchaseOrder" && form.billNo && !hasUnsavedChanges.value && !receipt.blocked) {
+    if (config.documentType==="purchaseOrder" && form.billNo && !hasUnsavedChanges.value && !receipt.blocked
+        && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling) {
       const no=form.billNo, saved=JSON.stringify(form), current=captureStockCountRequest();
       void activationRead.run(signal=>fetchDocumentDetail("purchaseOrder",no,signal)).then(result=>{
-        if (!current() || hasUnsavedChanges.value || receipt.blocked || JSON.stringify(form)!==saved) return;
+        if (!current() || ownerTab.pendingWrites || ownerTab.settling || hasUnsavedChanges.value || receipt.blocked || JSON.stringify(form)!==saved) return;
         if (result?.ok && result.data?.document.billNo===no) applyDetail(result.data,"已刷新采购订单");
         else if (result) message.value=result.message || "采购订单详情刷新失败";
       });

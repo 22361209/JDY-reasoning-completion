@@ -173,7 +173,7 @@ record PriceWorkbookChecks(MockMvc mvc,MockHttpSession user,String account,JdbcT
         save(retry);
     }
     void permissions() throws Exception {
-        String grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code IN ('master.data.manage','master.fitment.manage','master.supplierMaterialPrice.manage','master.customerMaterialPrice.manage','master.customerMaterialPrice.read','master.supplierMaterialPrice.read')";
+        String grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code IN ('master.data.manage','master.product.write','master.fitment.manage','master.supplierMaterialPrice.manage','master.customerMaterialPrice.manage','master.customerMaterialPrice.read','master.supplierMaterialPrice.read')";
         String one="UPDATE sys_permission SET enabled=true WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
         try {
             platform.update(grant,false);

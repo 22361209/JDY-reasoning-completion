@@ -1,4 +1,5 @@
 <template>
+  <ActionConfirm ref="actionConfirm" />
   <StandardDocument
     :confirmation-context="() => form.billNo"
     v-if="canRead"
@@ -237,6 +238,7 @@
 </template>
 
 <script setup lang="ts">
+import ActionConfirm from "../../components/ActionConfirm.vue";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import MasterSelectorDialog from "../../components/MasterSelectorDialog.vue";
 import BillDate from "../../components/BillDate.vue";
@@ -322,6 +324,7 @@ interface SourceOption {
   lineRemark: string;
 }
 
+const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
   title: string;
   dirty: boolean;
@@ -354,8 +357,14 @@ const warehouseLoading = ref(false);
 const warehouseMessage = ref("");
 const warehouseRead = createCandidateRead(warehouseLoading);
 const detailRead = readScope();
+const sourceRead = readScope();
+// Only the follow-up GET uses this signal. A dispatched write must still settle.
+let receiptReads = new AbortController();
 function advanceAccessEpoch() {
+  receiptReads.abort();
+  receiptReads = new AbortController();
   detailRead.cancel();
+  sourceRead.cancel();
   warehouseRead.cancel();
   warehouseMessage.value = "";
   return ++accessEpoch;
@@ -366,6 +375,7 @@ const submitting = ref(false);
 async function submitOnce(action: () => Promise<void>) {
   if (submitting.value) return;
   detailRead.cancel();
+  sourceRead.cancel();
   submitting.value = true;
   editRevision++; // Invalidate any pending source preview before committing.
   try {
@@ -653,9 +663,9 @@ function applyDetail(data: Record<string, unknown>) {
 async function refreshSourceBalance() {
   const {sourceBillNo,supplierCode,billNo}=form;
   if (!batch.value || !sourceBillNo || !billNo || rawStatus.value!=="DRAFT" || !canRead.value) return;
-  const epoch=accessEpoch, target=lines[0];
-  const result=await fetchOutsourcingWorkOrder(sourceBillNo);
-  if (!accessStillCurrent(epoch) || rawStatus.value!=="DRAFT" || target!==lines[0] || form.sourceBillNo!==sourceBillNo || form.billNo!==billNo ||
+  const epoch=accessEpoch, target=lines[0], revision=editRevision;
+  const result=await sourceRead.run(signal=>fetchOutsourcingWorkOrder(sourceBillNo,signal));
+  if (!result || revision!==editRevision || !accessStillCurrent(epoch) || rawStatus.value!=="DRAFT" || target!==lines[0] || form.sourceBillNo!==sourceBillNo || form.billNo!==billNo ||
       !result.ok || result.data?.billNo!==sourceBillNo || result.data.supplierCode!==supplierCode) return;
   const rows=props.kind==="issue" ? result.data.components : result.data.lines;
   if (!Array.isArray(rows)) return;
@@ -802,7 +812,10 @@ async function save() {
 
 const ownerTab=useTabStore().activeTab.value;
 async function removeDraft() {
-  if (props.kind!=="workOrder" || !canVoid.value || submitting.value || !window.confirm("确认删除委外加工单草稿 "+form.billNo+"？删除后无法恢复。")) return;
+  const current=accessEpoch, no=form.billNo, expected=version.value;
+  if (props.kind!=="workOrder" || !canVoid.value || submitting.value ||
+      !await actionConfirm.value?.ask("确认删除委外加工单草稿 "+no+"？删除后无法恢复。")) return;
+  if (!accessStillCurrent(current,"delete") || no!==form.billNo || expected!==version.value) return;
   await submitOnce(async () => {
     if (!canVoid.value || version.value==null) return;
     const epoch=accessEpoch;
@@ -860,8 +873,9 @@ async function reverse() {
     if (!form.billNo) {
       return;
     }
-    if (!window.confirm(props.kind==="workOrder" ? "反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？"
+    if (!await actionConfirm.value?.ask(props.kind==="workOrder" ? "反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？"
       : "反审核将冲销相关库存流水并回退源单数量。确认反审核？")) return;
+    if (!accessStillCurrent(requestEpoch,"reverse") || !canReverse.value) return;
     const result = await reverseByKind();
     if (!accessStillCurrent(requestEpoch, "reverse")) return;
     if (!result.ok) {
@@ -917,8 +931,8 @@ async function selectSource(source: SourceOption) {
   selectorRequestSeq = requestSeq;
   let componentSourceLines: EntryLine[] = [];
   if (props.kind === "issue") {
-    const detail = await fetchOutsourcingWorkOrder(source.billNo);
-    if (!current() || !accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
+    const detail = await sourceRead.run(signal=>fetchOutsourcingWorkOrder(source.billNo,signal));
+    if (!detail || !current() || !accessStillCurrent(requestEpoch, "create") || revision !== editRevision || requestSeq !== selectorRequestSeq) {
       return;
     }
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
@@ -964,7 +978,7 @@ async function retryDetail() {
   await submitOnce(async()=>{
     const current=intent.value;
     if (!current?.billNo) return;
-    const result=await (current.kind==="issue"?fetchOutsourcingIssue:fetchOutsourcingReceipt)(current.billNo);
+    const result=await (current.kind==="issue"?fetchOutsourcingIssue:fetchOutsourcingReceipt)(current.billNo,receiptReads.signal);
     if (intent.value!==current) return;
     if (!result.ok || result.data?.billNo!==current.billNo || !Array.isArray(result.data.lines) || !result.data.lines.length) { message.value="详情读取失败，请重试"; return; }
     if (props.kind!=="workOrder") { applyDetail(result.data); emit("clearDirty"); }
@@ -978,7 +992,7 @@ async function pushBatch(kind:string,source:string,qty:number|string=0) {
     intent.value={key:clientUuid(),source,kind};
   const current=intent.value;
   if (current.billNo) return {ok:false,message:"请重试加载详情 "+current.billNo,data:undefined};
-  const result=kind==="issue"?await pushOutsourcingIssue(source,current.key):await pushOutsourcingReceipt(source,qty,current.key);
+  const result=kind==="issue"?await pushOutsourcingIssue(source,current.key,receiptReads.signal):await pushOutsourcingReceipt(source,qty,current.key,receiptReads.signal);
   if (intent.value===current) {
     if (result.pendingBillNo) current.billNo=result.pendingBillNo;
     else if (result.ok || (result.status>0 && result.status<500)) intent.value=undefined;
@@ -997,7 +1011,7 @@ async function primaryPush() {
       return;
     }
     if (props.kind === "receipt") {
-      const result = await pushOutsourcingReturn(form.billNo, remainingQty.value);
+      const result = await pushOutsourcingReturn(form.billNo, remainingQty.value,receiptReads.signal);
       if (!accessStillCurrent(requestEpoch, "create")) return;
       handlePushResult(result, "已下推生成委外产品退货单");
     }
@@ -1015,7 +1029,7 @@ async function secondaryPush() {
       return;
     }
     if (props.kind === "receipt") {
-      const result = await pushOutsourcingScrap(form.billNo, remainingQty.value);
+      const result = await pushOutsourcingScrap(form.billNo, remainingQty.value,receiptReads.signal);
       if (!accessStillCurrent(requestEpoch, "create")) return;
       handlePushResult(result, "已下推生成委外产品报废单");
     }
@@ -1031,20 +1045,20 @@ async function generateFromSource() {
     return pushBatch("receipt",form.sourceBillNo.trim(), lines[0]?.qty);
   }
   if (props.kind === "return") {
-    return pushOutsourcingReturn(form.sourceBillNo.trim(), lines[0]?.qty);
+    return pushOutsourcingReturn(form.sourceBillNo.trim(), lines[0]?.qty,receiptReads.signal);
   }
-  return pushOutsourcingScrap(form.sourceBillNo.trim(), lines[0]?.qty);
+  return pushOutsourcingScrap(form.sourceBillNo.trim(), lines[0]?.qty,receiptReads.signal);
 }
 
 async function auditByKind() {
   if (props.kind === "workOrder") {
-    return auditOutsourcingWorkOrder(form.billNo, version.value);
+    return auditOutsourcingWorkOrder(form.billNo, version.value,receiptReads.signal);
   }
   if (props.kind === "issue") {
-    return auditOutsourcingIssue(form.billNo,version.value);
+    return auditOutsourcingIssue(form.billNo,version.value,receiptReads.signal);
   }
   if (props.kind === "receipt") {
-    return auditOutsourcingReceipt(form.billNo,version.value);
+    return auditOutsourcingReceipt(form.billNo,version.value,receiptReads.signal);
   }
   if (props.kind === "return") {
     return auditOutsourcingReturn(form.billNo, version.value);
@@ -1054,13 +1068,13 @@ async function auditByKind() {
 
 async function reverseByKind() {
   if (props.kind === "workOrder") {
-    return reverseOutsourcingWorkOrder(form.billNo, version.value);
+    return reverseOutsourcingWorkOrder(form.billNo, version.value,receiptReads.signal);
   }
   if (props.kind === "issue") {
-    return reverseOutsourcingIssue(form.billNo,version.value);
+    return reverseOutsourcingIssue(form.billNo,version.value,receiptReads.signal);
   }
   if (props.kind === "receipt") {
-    return reverseOutsourcingReceipt(form.billNo,version.value);
+    return reverseOutsourcingReceipt(form.billNo,version.value,receiptReads.signal);
   }
   if (props.kind === "return") {
     return reverseOutsourcingReturn(form.billNo, version.value);
@@ -1356,11 +1370,13 @@ function backendStatusLabel(status: string) {
 
 onMounted(()=>{ if (batch.value) ensureWarehouses(); if (!lines.some(line=>line.sourceBalance)) void refreshSourceBalance(); });
 const restored = rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
-onMounted(() => {
-  if (restored && props.kind==="workOrder" && form.billNo && !props.dirty && !submitting.value && !intent.value)
-    void loadDocument(form.billNo);
-});
-defineExpose({ startNew, loadDocument });
+function refreshExecution() {
+  if (props.kind==="workOrder" && form.billNo && !props.dirty && !submitting.value && !intent.value
+      && !ownerTab.loadingDetail && !ownerTab.stale && !ownerTab.pendingWrites && !ownerTab.externallyDeleted)
+    return loadDocument(form.billNo);
+}
+onMounted(() => { if (restored) void refreshExecution(); });
+defineExpose({ startNew, loadDocument, refreshExecution });
 
 import { useEntryGrid } from "../entry/useEntryPaste";
 useEntryGrid({rows:()=>lines,editable:()=>canEdit.value && !submitting.value && (props.kind!=="issue" || batchEditable.value),dirty:markDirty,

@@ -420,6 +420,12 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         var result = lists.query(new ListQueryRequest("product-master-list", "", "", 1, 20, "header", "", "",
             filters, "", "", "", "", "", "", "", "", false), rows);
         assertThat(result.rows()).extracting(row -> row.get("code").toString()).containsExactlyInAnyOrder("MAN", "IM");
+        db.update("update md_product set is_produce=false,is_subcontract=(code='IM') where code in ('MAN','IM')");
+        var parents = lists.query(new ListQueryRequest("product-master-list", "", "", 1, 1, "header", "", "",
+            filters.trim().replace("}}", "},\"bomParent\":{\"operator\":\"等于\",\"value\":\"是\"}}"),
+            "", "", "", "", "", "", "", "", false), rows);
+        assertThat(parents.total()).isEqualTo(1);
+        assertThat(parents.rows().getFirst().get("code")).isEqualTo("IM");
         tenant();
         rejects(400, () -> product("MAN"));
         assertThat(preview().errorRows()).isOne();
@@ -582,9 +588,15 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.audit("productCategory","CAT391",0L,id(row));
         rejects(409,()->master.delete("productCategory","CAT391",1L));
         master.reverseAudit("productCategory","CAT391",1L);
+        master.create("warehouse",Map.of("code","W391","name","测试仓391"));
+        db.update("UPDATE md_product_category SET default_warehouse_code='W391' WHERE code='CAT391'");
+        assertThatThrownBy(()->master.delete("warehouse","W391",0L)).isInstanceOfSatisfying(
+            org.springframework.web.server.ResponseStatusException.class, failure->{
+                assertThat(failure.getStatusCode().value()).isEqualTo(409);
+                assertThat(failure.getReason()).contains("该资料已被业务引用，无法删除，请改用停用");
+            });
         master.delete("productCategory","CAT391",2L);
         assertThat(str("SELECT count(*) FROM md_product_category WHERE code='CAT391'")).isEqualTo("0");
-        master.create("warehouse",Map.of("code","W391","name","测试仓391"));
         master.delete("warehouse","W391",0L);
         assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("0");
     }

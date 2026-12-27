@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+import { dialogDismiss, showLayer } from "../modules/workspace/overlayStack";
+import { cleanProductionReason } from "../modules/production/productionReason";
+
+const panel = ref<HTMLDialogElement>();
+const message = ref("");
+const withReason = ref(false);
+const reason = ref("");
+const error = ref("");
+let pending: ((answer: string) => void) | undefined;
+let release: (() => void) | undefined;
+function finish(answer = "") {
+  const resolve = pending;
+  pending = undefined;
+  release?.();
+  release = undefined;
+  resolve?.(answer);
+}
+const dismiss = dialogDismiss(() => finish());
+onBeforeUnmount(() => finish());
+function ask(text: string, requireReason = false): Promise<string> {
+  if (!panel.value || pending) return Promise.resolve("");
+  message.value = text;
+  reason.value = error.value = "";
+  withReason.value = requireReason;
+  release = showLayer(panel.value, dismiss.close);
+  return new Promise(resolve => { pending = resolve; });
+}
+function confirm() {
+  const value = withReason.value ? cleanProductionReason(reason.value) : "确认";
+  if (!value || value.length > 1000) {
+    error.value = "请填写操作原因，最多1000字。";
+    return;
+  }
+  finish(value);
+}
+defineExpose({ ask });
+</script>
+
+<template>
+  <Teleport to="body">
+    <dialog ref="panel" aria-label="确认操作" class="action-confirm" @cancel.prevent
+      @pointerdown="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
+      <header><strong>确认操作</strong><ModalClose inline @close="dismiss.close" /></header>
+      <p>{{ message }}</p>
+      <label v-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <footer>
+        <button type="button" autofocus @click="dismiss.close">取消</button>
+        <button type="button" @click="confirm">确认</button>
+      </footer>
+    </dialog>
+  </Teleport>
+</template>
+
+<style scoped>
+.action-confirm { width:min(400px,90vw); box-sizing:border-box; padding:16px; border:1px solid #a2afbf; border-radius:6px; background:white; color:#1b324a; overflow-wrap:anywhere; }
+.action-confirm header,.action-confirm footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.action-confirm footer { justify-content:flex-end; margin-top:14px; }
+.action-confirm textarea { display:block; width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
+.action-confirm footer button { padding:6px 14px; background:white; color:#16477f; border:1px solid #657b94; border-radius:4px; }
+.action-confirm footer button:last-child { background:#174e8b; color:white; }
+.action-confirm [role=alert] { color:#942417; }
+</style>

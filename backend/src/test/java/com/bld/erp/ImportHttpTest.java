@@ -10,6 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ImportHttpTest extends HttpSecurityFixture {
     @Test void legacyDictionarySheetsAndUniversalConflict() throws Exception {
         String base="/api/master-data/import/";
+        assertThat(platform.queryForObject("""
+            SELECT count(*) FROM sys_permission_catalog WHERE enabled AND permission_code IN
+                ('master.product.read','master.product.write','master.product.audit','master.product.delete')
+            """,Integer.class)).isEqualTo(4);
         var target=NativeFixture.create(lifecycle,platform,owner,"R2IMPORT");
         var account=target.get("id").toString();
         var active=loginAccount("R2IMPORT");
@@ -598,7 +602,13 @@ class ImportHttpTest extends HttpSecurityFixture {
             platform.update(general,false);
             mvc.perform(get(api+"templates/productOe").session(other).header(HEADER,targetId)).andExpect(status().isOk());
             mvc.perform(get(api+"jobs").param("type",car).session(other).header(HEADER,targetId)).andExpect(status().isOk());
-            mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isOk());
+            mvc.perform(get(api+"templates/warehouse").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            String productGrant=grant.replace("master.fitment.manage","master.product.write");
+            try {
+                platform.update(productGrant,false);
+                mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            } finally { platform.update(productGrant,true); }
             var only=h.preview(car,"MERGE",true,b+"|另一车型");
             mvc.perform(post(only+"/confirm").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         } finally { platform.update(general,true); }

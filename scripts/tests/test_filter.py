@@ -98,7 +98,7 @@ class FilterTest(unittest.TestCase):
             "collaboration": security | transaction_rules,
             "costing": reporting - names("ArchitectureTest BusinessParamsTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
-            "reporting": reporting, "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
+            "reporting": reporting | names("CollaborationTest"), "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
             "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,
             "dbpt": security | transaction_rules, "security": security | transaction_rules, "migration": security | transaction_rules,
         })

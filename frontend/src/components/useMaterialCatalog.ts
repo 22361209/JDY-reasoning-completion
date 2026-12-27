@@ -50,7 +50,13 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
     if (controller && !force) return;
     reset();
     controller=new AbortController();
-    const {signal}=controller;
+    const request=controller;
+    const {signal}=request;
+    const timeout=setTimeout(()=>{
+      if (controller!==request) return;
+      reset();
+      message.value="物料查询超时，请重试";
+    },15_000);
     const purpose=selection() ?? "all";
     const query={keyword:"",pageSize:200,sortField:"code",sortOrder:"asc" as const};
     const filters=buildProductCandidateFilters(purpose);
@@ -92,6 +98,8 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
       if (signal.aborted) return;
       message.value=error instanceof Error ? error.message : "商品加载失败";
       controller=undefined;
+    } finally {
+      clearTimeout(timeout);
     }
   }
   async function created(code:string) {

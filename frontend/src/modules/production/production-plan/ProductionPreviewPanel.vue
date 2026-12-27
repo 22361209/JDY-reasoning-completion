@@ -29,11 +29,13 @@
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { readScope } from "../../../services/readScope";
+import { useSessionStore } from "../../../stores/session";
 import { previewPlanNetting } from "../../../services/productionApi";
 const props=defineProps<{planId:string;canTasks:boolean;canBuy:boolean;pending:boolean}>();
 const emit=defineEmits<{generate:[kind:"tasks"|"requisition",payload:Record<string,unknown>]}>();
 function send(kind:"tasks"|"requisition") {
-  if (busy.value || props.pending || !previewToken.value) return;
+  if (busy.value || props.pending || !previewToken.value || result.value?.blockers?.length) return;
   const releaseOverrides=Object.fromEntries(Object.entries(overrides.value).filter(([,v])=>v!==""));
   if (kind==="tasks"?!props.canTasks:!props.canBuy || result.value?.requisitionStatus!=="NONE") return;
   const token=kind==="tasks"?previewToken.value:result.value?.requisitionToken;
@@ -55,9 +57,12 @@ const busy=ref(false);
 const error=ref("");
 const overrides=ref<Record<string,string>>({});
 const slot=computed(()=>result.value?.requisitionStatus==="NONE"?"未占用":result.value?.requisitionStatus==="DRAFT"?"草稿占用":result.value?.requisitionStatus==="AUDITED"?"已审占用":"待核");
+const session=useSessionStore();
+const previewRead=readScope();
 let generation=0;
 function invalidate() {
   generation++;
+  previewRead.cancel();
   previewToken.value="";
   busy.value=false;
   error.value="";
@@ -84,12 +89,13 @@ async function run() {
   invalidate();
   const epoch=generation;
   busy.value=true;
-  const response=await previewPlanNetting(props.planId,Object.fromEntries(Object.entries(overrides.value).filter(([,v])=>v!=="")));
+  const releases=Object.fromEntries(Object.entries(overrides.value).filter(([,v])=>v!==""));
+  const response=await previewRead.run(signal=>previewPlanNetting(props.planId,releases,signal));
   if (epoch!==generation) return;
   busy.value=false;
-  if (!response.ok || !response.data) {
+  if (!response?.ok || !response.data) {
     clear();
-    error.value=response.message;
+    error.value=response?.message || "试算超时，请重试";
     return;
   }
   const {previewToken:token,...payload}=response.data;
@@ -97,6 +103,7 @@ async function run() {
   result.value=payload as Preview;
 }
 watch(()=>props.planId,clear,{flush:"sync"});
+watch(()=>[session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value.join("|")],clear,{flush:"sync"});
 onBeforeUnmount(clear);
 </script>
 <style scoped>

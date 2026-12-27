@@ -1,3 +1,4 @@
+import { readScope } from "../../frontend/src/services/readScope.ts";
 import { createCandidateRead } from "../../frontend/src/modules/entry/useMasterTypeahead.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
@@ -93,10 +94,10 @@ function workOrderWindow() {
     ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
-    detailRead: {cancel(){}}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
+    AbortController, receiptReads:new AbortController(), actionConfirm:{value:{ask:async()=>"确认"}}, sourceRead: readScope(), detailRead: readScope(), ownerTab:{}, closeSourcePicker(){}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["refreshExecution","loadDocument","fetchDetailByKind","advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "safeVersion", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -905,29 +906,38 @@ test("367 production audit and reverse are independently permission gated on the
   }
 });
 
-test("391 activation refresh applies the new work order and ignores dirty or writing tabs", async () => {
+test("391 activation refresh applies the new work order and ignores dirty, writing and superseded tabs", async t => {
   const state=workOrderWindow();
-  state.restored=true;
-  state.intent={value:undefined};
-  state.props.kind="workOrder";
-  state.props.dirty=false;
   state.form.billNo="W";
-  const calls=[];
-  state.loadDocument=no=>calls.push(no);
-  const source=form.slice(form.indexOf("  if (restored && props.kind"),form.indexOf("defineExpose({ startNew, loadDocument"));
-  const activate=()=>runInNewContext(source.slice(0,source.indexOf("}"+");")),state);
-  activate();
-  state.props.dirty=true;
-  activate();
-  state.props.dirty=false;
-  state.submitting.value=true;
-  activate();
-  assert.deepEqual(calls,["W"]);
-  const abort=new AbortController();
-  const read=api.fetchOutsourcingWorkOrder;
-  assert.equal(typeof read,"function");
-  assert.match(form,/detailRead\.run\(signal => fetchDetailByKind/);
-  abort.abort();
+  const pending=[];
+  t.mock.method(globalThis,"fetch",(url,{signal})=>new Promise(resolve=>{
+    assert.equal(url,"/api/outsourcing/work-orders/W");
+    pending.push({signal,reply:version=>resolve(Response.json({billNo:"W",version,status:"AUDITED",
+      lines:[{lineNo:1,qty:10,receivedQty:version,remainingQty:10-version}],components:[{lineNo:1,qty:20,issuedQty:version}]}))});
+  }));
+  assert.match(form,/if \(restored\) void refreshExecution\(\)/);
+  const stale=state.refreshExecution();
+  const fresh=state.refreshExecution();
+  assert.equal(pending[0].signal.aborted,true);
+  pending[1].reply(6);
+  assert.equal(await fresh,true);
+  pending[0].reply(2);
+  assert.equal(await stale,false);
+  assert.equal(state.version.value,6);
+  assert.equal(state.form.received,6);
+  assert.equal(state.remainingQty.value,4);
+  assert.equal(Number(state.componentLines[0].issuedQty),6);
+  for (const [object,key] of [[state.props,"dirty"],[state.submitting,"value"],[state.ownerTab,"pendingWrites"]]) {
+    object[key]=true;
+    assert.equal(state.refreshExecution(),undefined);
+    object[key]=false;
+  }
+  assert.equal(pending.length,2);
+  const editing=state.refreshExecution();
+  state.editRevision++;
+  pending[2].reply(8);
+  assert.equal(await editing,false);
+  assert.equal(state.version.value,6);
 });
 
 test("391 material grants occupy five columns with one shared audit grant", async () => {

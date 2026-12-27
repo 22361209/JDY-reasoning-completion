@@ -365,9 +365,23 @@ class CollaborationTest extends HttpSecurityFixture {
         call(get("/api/lists/product-master-list"),null,200);
         call(get("/api/lists/inventory-query-list"),null,403);
         call(post("/api/master-data/product"),Map.of(),403);
+        var grants=List.of("master.product.read","master.product.write","master.product.audit");
         session=admin;
-        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"name","库管","enabled",false,"expectedVersion",1),200);
-        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",2,"permissionCodes",List.of("invalid.permission")),400);
+        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",group,"expectedVersion",1,"permissionCodes",grants),200);
+        session=sub;
+        assertThat(call(get(SYSTEM+"session"),null,200).path("user").path("permissionCodes").toString())
+            .contains("master.product.write","master.product.audit").doesNotContain("master.product.delete");
+        call(post("/api/master-data/product"),Map.of(),400);
+        session=admin;
+        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",group,"expectedVersion",2,"permissionCodes",List.of("purchase.order.read")),200);
+        session=sub;
+        call(post("/api/master-data/product"),Map.of(),403);
+        call(get("/api/lists/product-master-list"),null,403);
+        assertThat(call(get(SYSTEM+"session"),null,200).path("user").path("permissionCodes").toString())
+            .doesNotContain("master.product.");
+        session=admin;
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"name","库管","enabled",false,"expectedVersion",3),200);
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",4,"permissionCodes",List.of("invalid.permission")),400);
         assertThat(platform.queryForObject("SELECT enabled FROM sys_role WHERE id=?",Boolean.class,group)).isFalse();
         var warehouse=platform.queryForObject("SELECT id FROM sys_role WHERE code='WAREHOUSE'",UUID.class);
         call(put(USERS+first),Map.of("roleCode","ORG268","displayName","仓管268","departmentId",child,
@@ -375,7 +389,7 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(platform.queryForObject("""
             SELECT r.builtin_kind FROM sys_user_role u JOIN sys_role r ON r.id=u.role_id WHERE u.user_id=?
             """,String.class,first)).isEqualTo("MEMBER");
-        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",2,"permissionCodes",rights),200);
+        call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",4,"permissionCodes",rights),200);
         assertThat(platform.queryForObject("SELECT count(*) FROM sys_permission WHERE role_id=? AND enabled",Integer.class,group)).isOne();
         String links=SYSTEM+"current-account-employee-links";
         var row=call(get(links),null,200).get("employeeLinks").findParents("userId").stream()

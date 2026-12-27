@@ -601,8 +601,8 @@ export function fetchPlanSalesSources(page: number, keyword: string) {
   return requestJson("/api/production/plans/sales-sources?page="+page+"&keyword="+encodeURIComponent(keyword),"GET");
 }
 
-export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>) {
-  return requestJson("/api/production/plans/netting-preview","POST",{targetPlanId,releaseOverrides},{readOnly:true});
+export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>,signal?:AbortSignal) {
+  return requestJson("/api/production/plans/netting-preview","POST",{targetPlanId,releaseOverrides},{readOnly:true,signal});
 }
 
 export function confirmProductionPlan(no:string,action:"tasks"|"requisition",body:Record<string,unknown>) {

@@ -253,7 +253,9 @@ function handleLookupKeydown(event: KeyboardEvent) {
 .preset-switch button + button { margin-left: -1px; }
 .preset-switch button:first-child { border-radius: 4px 0 0 4px; }
 .preset-switch button:last-child { border-radius: 0 4px 4px 0; }
-.preset-switch button[aria-pressed=true] { background: #174d91; color: #fff; border-color: #174d91; z-index: 1; }
+.preset-switch button[aria-pressed=false]:enabled:hover { background: #eaf2ff; color: #123d74; }
+.preset-switch button[aria-pressed=true],
+.preset-switch button[aria-pressed=true]:enabled:hover { background: #174d91; color: #fff; border-color: #174d91; z-index: 1; }
 .preset-switch button:focus-visible { outline: 2px solid #102d50; outline-offset: 2px; z-index: 2; }
 .preset-switch button:disabled { opacity: 1; cursor: default; }
 </style>

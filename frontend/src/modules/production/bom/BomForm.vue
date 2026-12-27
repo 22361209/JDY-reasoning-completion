@@ -224,6 +224,8 @@ import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
+import { readScope } from "../../../services/readScope";
+import { useSessionStore } from "../../../stores/session";
 import { fetchMasterCandidates, fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import { resolveIssuePolicy, auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
@@ -287,6 +289,8 @@ const parentMaterialLookupCursor = ref(0);
 const parentMaterialLookupOptions = ref<BomMaterialOption[]>([]);
 const parentMaterialLookupLoading = ref(false);
 let parentMaterialLookupRequestSeq = 0;
+const parentRead=readScope();
+const session=useSessionStore();
 let parentMaterialLookupTimer: number | undefined;
 const form = reactive({
   baseBomId: "",
@@ -835,6 +839,9 @@ function handleParentMaterialInput(event: Event) {
   scheduleParentMaterialLookup(keyword);
 }
 
+watch(() => [session.masterDataSessionKey.value,session.accountSetId.value,session.permissionCodes.value.join("|")],
+  resetParentMaterialLookup,{flush:"sync"});
+
 function scheduleParentMaterialLookup(keywordSource: string) {
   if (disposed) return;
   if (parentMaterialLookupTimer != null) {
@@ -842,6 +849,7 @@ function scheduleParentMaterialLookup(keywordSource: string) {
     parentMaterialLookupTimer = undefined;
   }
   const keyword = keywordSource.trim();
+  parentRead.cancel();
   const requestSeq = ++parentMaterialLookupRequestSeq;
   parentMaterialLookupOptions.value = [];
   parentMaterialLookupCursor.value = 0;
@@ -853,6 +861,7 @@ function scheduleParentMaterialLookup(keywordSource: string) {
 }
 
 function resetParentMaterialLookup() {
+  parentRead.cancel();
   if (parentMaterialLookupTimer != null) {
     window.clearTimeout(parentMaterialLookupTimer);
     parentMaterialLookupTimer = undefined;
@@ -865,14 +874,14 @@ function resetParentMaterialLookup() {
 
 async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq: number) {
   const keyword = keywordSource.trim();
-  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "bomParent");
+  const generation=formGeneration, revision=editSeq;
+  const result = await parentRead.run(signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "bomParent",signal));
   if (disposed || requestSeq !== parentMaterialLookupRequestSeq) {
     return;
   }
-  if (keyword !== form.productCode.trim()) {
-    return;
-  }
   parentMaterialLookupLoading.value = false;
+  if (keyword !== form.productCode.trim() || writing.value || generation!==formGeneration || revision!==editSeq) return;
+  if (!result) { parentMaterialLookupMessage.value="物料查询超时，请重试"; return; }
   parentMaterialLookupMessage.value = result.ok && result.data
     ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
   if (!result.ok || !result.data) {

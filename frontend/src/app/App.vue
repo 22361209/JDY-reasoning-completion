@@ -1035,6 +1035,7 @@ import PasswordChangeDialog from "../modules/system/auth/PasswordChangeDialog.vu
 import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/formatters";
 import { useShellSession } from "../modules/shell/useShellSession";
 import DocumentTabHost from "../modules/workspace/DocumentTabHost.vue";
+import { readScope } from "../services/readScope";
 import { observeDocumentWrite, onDocumentMutated } from "../modules/workspace/workspaceEvents";
 import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/tabs";
 import QuickHelp from "../modules/shell/QuickHelp.vue";
@@ -1164,6 +1165,12 @@ watch(dirtyModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.cancelCl
 onBeforeUnmount(bindProductionOwner(() => tabs.activeTab.value));
 const stopMutations = onDocumentMutated(event => {
   if (event.accountSetId !== session.accountSetId.value) return;
+  if (["outsourcingIssue","outsourcingIn","outsourcingReturn","outsourcingScrap"].includes(event.documentType)
+      && ["approved","unapproved"].includes(event.action)) {
+    const active=tabs.activeTab.value;
+    if (active.documentType==="outsourcingWorkOrder" && !active.dirty && !active.pendingWrites && !active.settling)
+      outsourcingWorkOrderFormRef.value?.refreshExecution();
+  }
   const tab = tabs.tabs.value.find(t=>t.documentType===event.documentType && t.billNo===event.billNo);
   if (!tab) return;
   if (["approved","voided","deleted"].includes(event.action)) {
@@ -1790,9 +1797,12 @@ const currentAccountSetStatus = computed(() => {
 });
 let documentPermissionRevision = 0;
 let documentAppUnmounted = false;
+const tabDetailRead=readScope();
+watch(tabs.activeTabId, () => tabDetailRead.cancel(), { flush:"sync" });
 const documentOpenSerials = new Map<string, number>();
 const documentAcquireSerials = new Map<string, number>();
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value)].sort()]), () => {
+  tabDetailRead.cancel();
   documentPermissionRevision += 1;
 }, { flush: "sync" });
 watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, before) => {
@@ -1827,7 +1837,7 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
     if (restricted || (sensitive && (tab.documentType || tab.kind==="list" || tab.kind==="report"))) tabs.closeNow(tab.id);
   }
 }, {flush:"sync"});
-onBeforeUnmount(() => { documentAppUnmounted = true; documentPermissionRevision += 1; });
+onBeforeUnmount(() => { tabDetailRead.cancel(); documentAppUnmounted = true; documentPermissionRevision += 1; });
 function documentPermissionTypeByTabId(tabId: string): string {
   const existing = documentTypeByFormTabId(tabId) || documentTypeByListTabId(tabId);
   if (existing) return existing;
@@ -2484,7 +2494,7 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
 
 watch(tabs.activeTabId,()=>{
   const tab=tabs.activeTab.value;
-  if (tab.stale && !tab.loadingDetail) void refreshTab(tab);
+  if (tab.stale && !tab.loadingDetail && !tab.dirty && !tab.pendingWrites && !tab.settling) void refreshTab(tab);
 },{flush:"post"});
 
 async function refreshTab(tab:WorkTab) {
@@ -2502,8 +2512,8 @@ async function refreshTab(tab:WorkTab) {
     let loaded=false;
     if (type) {
       const access=captureDocumentAccess(type);
-      const result=await fetchDocumentDetail(type,no);
-      if (!current() || !access() || !result.ok || result.data?.document.billNo!==no) return;
+      const result=await tabDetailRead.run(signal=>fetchDocumentDetail(type,no,signal));
+      if (!current() || !access() || !result?.ok || result.data?.document.billNo!==no) return;
       if (!await applyDocumentLock(tab.id,type,no,()=>current() && access(),result.data) || !current()) return;
       const form=openableDocumentTarget(type).ref.value;
       loaded=!!form && form.applyDetail(result.data,"已刷新最新单据",tab.sourceLineNo)!==false;

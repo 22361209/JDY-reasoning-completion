@@ -16,6 +16,7 @@ export interface InspectionRepository {
 </script>
 
 <script setup lang="ts">
+import ActionConfirm from "../../components/ActionConfirm.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits, signedDeviation } from "./tolerance"
@@ -26,6 +27,7 @@ import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
 import "./quality.css"
 
 // Parent mounts a fresh instance per immutable inspection snapshot and operator.
+const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
   accountSetId: string; inspectionKey: string; items: (Item & Balloon & { page: number })[]
   samples: number; page: Page; src: string; repository: InspectionRepository
@@ -189,7 +191,7 @@ function removePhoto(index: number) {
 }
 async function discard() {
   if (busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
-      !window.confirm("确认删除未提交检验草稿及本机未提交读数和照片？")) return
+      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || props.signal.aborted) return
   busy.value=true
   try {
     const saved=await store.flush()
@@ -222,6 +224,7 @@ async function submit() {
 </script>
 
 <template>
+  <ActionConfirm ref="actionConfirm" />
   <section class="quality-sheet" :class="{ collapsed: !expanded }">
     <header v-if="!blocked">
       <div class="q-line">

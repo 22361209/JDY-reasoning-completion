@@ -60,6 +60,14 @@ public class ResponseStatusExceptionHandler {
             ? ResponseEntity.ok().build() : ResponseEntity.status(503).build();
     }
 
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<?> constraint(org.springframework.dao.DataIntegrityViolationException failure, HttpServletRequest request) {
+        if ("DELETE".equals(request.getMethod()) && failure.getMostSpecificCause() instanceof java.sql.SQLException sql
+            && "23503".equals(sql.getSQLState()))
+            return ResponseEntity.status(409).body(Map.of("status",409,"message","已有下游引用，无法删除，请先处理关联单据"));
+        return unexpected(failure);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> unexpected(Exception failure) {
         if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())

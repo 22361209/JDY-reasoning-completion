@@ -632,7 +632,7 @@ public class MasterDataCreateService {
         var table = MasterDataFields.DEFINITIONS.get(type).table();
         if ("productName".equals(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM md_product_name WHERE name = ? LIMIT 1", name).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套已存在相同物料名称，请到物料名称中调整适用类别");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "名称“" + name + "”已存在，请到物料名称中调整适用类别");
         }
         if (!jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE code = ? LIMIT 1", code).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,

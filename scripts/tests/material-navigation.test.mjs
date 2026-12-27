@@ -1872,6 +1872,24 @@ test("material read deadline aborts the request at 15 seconds without submitting
   scope.stop();
 });
 
+test("BOM parent OR filter applies before paging and rechecks both real flags", async () => {
+  const row={status:"启用",auditStatus:"已审核",isProduce:"否",isSubcontract:"是"};
+  let sent;
+  const api=compile(read("services/masterCandidateApi.ts"),{"./listApi":{fetchListRows:async (_,query)=>{
+    sent=query;return {ok:true,data:{rows:[row]}};
+  }}});
+  const get=async selection=>(await api.fetchProductCandidates({page:2,pageSize:20,keyword:"P"},selection)).ok;
+  assert.equal(await get("bomParent"),true);
+  assert.equal(sent.columnFilters.bomParent.value,"是");
+  assert.equal(sent.page,2);
+  assert.equal(await get("produce"),false);
+  row.isSubcontract="否";
+  assert.equal(await get("bomParent"),false);
+  row.isProduce="是";
+  assert.equal(await get("bomParent"),true);
+  assert.equal(await get("subcontract"),false);
+});
+
 test("outsourcing parent search and picker require subcontract eligibility before pagination", async () => {
   let sent;
   const api=compile(read("services/masterCandidateApi.ts"),{"./listApi":{fetchListRows:async (_,query)=>{

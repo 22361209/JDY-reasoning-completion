@@ -1646,12 +1646,19 @@ public class ProductionTaskAppService {
 
     @TenantTransactional
     public Map<String,Object> deletePlanDraft(String no) {
-        guardPlanHasNoDownstream(no);
-        if (jdbcTemplate.update("""
-            DELETE FROM production_plan p WHERE bill_no=? AND status='DRAFT'
+        var plans=jdbcTemplate.queryForList("""
+            SELECT p.id FROM production_plan p WHERE bill_no=? AND status='DRAFT'
               AND NOT EXISTS(SELECT FROM production_task WHERE plan_id=p.id)
               AND NOT EXISTS(SELECT FROM purchase_requisition WHERE source_plan_id=p.id)
-            """, no)!=1) throw deleteDraftConflict();
+              AND NOT EXISTS(SELECT FROM purchase_requisition_line l LEFT JOIN production_plan_line pl
+                  ON pl.id=l.source_plan_line_id WHERE p.id IN (l.source_plan_id,pl.plan_id))
+              FOR UPDATE OF p
+            """, UUID.class,no);
+        if (plans.size()!=1) throw deleteDraftConflict();
+        // V8 protects headers while any owned detail still exists.
+        jdbcTemplate.update("DELETE FROM production_plan_line WHERE plan_id=?",plans.getFirst());
+        if (jdbcTemplate.update("DELETE FROM production_plan WHERE id=? AND status='DRAFT'",plans.getFirst())!=1)
+            throw deleteDraftConflict();
         return Map.of("billNo",no,"deleted",true);
     }
 
@@ -1671,6 +1678,7 @@ public class ProductionTaskAppService {
         }
         for (var row:rows) {
             ProductionConfirmationService.cancel(jdbcTemplate,row.id());
+            jdbcTemplate.update("DELETE FROM production_task_material_snapshot WHERE task_id=?",row.id());
             jdbcTemplate.update("UPDATE production_completion SET version=version+1 WHERE id=(SELECT source_scrap_completion_id FROM production_task WHERE id=?)",row.id());
             if (!row.number().equals(no) && jdbcTemplate.update("DELETE FROM production_task WHERE id=? AND status='DRAFT'",row.id())!=1)
                 throw deleteDraftConflict();

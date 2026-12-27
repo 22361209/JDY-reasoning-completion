@@ -145,7 +145,7 @@ function setup(t, filename, initial, overrides = {}) {
     "../../../services/readWithin": { readWithin },
     vue: { ...vue, onMounted() {}, onBeforeUnmount(fn) { unmount.push(fn) } }, "./weldingSopModel": model,
     "../../quality/photoCompressor": { compressPhoto: async file => file, photoLimit: 6 },
-    "../../../components/FeedbackToast.vue": {}, "../../../components/table/TableCore.vue": {},
+    "../../../components/ActionConfirm.vue": {}, "../../../components/FeedbackToast.vue": {}, "../../../components/table/TableCore.vue": {},
     "../../../components/table/SortButton.vue": {}, "./WeldingSopEditor.vue": {}, "./WeldingSopViewer.vue": {},
     "./SopPhoto.vue": {}, "./SopOrder.vue": {}, ...overrides
   }

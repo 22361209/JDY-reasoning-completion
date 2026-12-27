@@ -1,4 +1,5 @@
 <template>
+  <ActionConfirm ref="actionConfirm" />
   <StandardDocument :trade-form="tradeForm"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
@@ -110,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import TradeBar from "../../../components/TradeBar.vue";
 import RequisitionConversion from "./RequisitionConversion.vue";
@@ -136,6 +138,7 @@ import PurchasePlanningEntryTable, { type PurchasePlanningEntryLine } from "./Pu
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
 import { useSessionStore } from "../../../stores/session";
 
+const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
   cache:{value:string;available:()=>boolean;settling:(busy:boolean)=>void};
   title: string;
@@ -589,7 +592,9 @@ async function audit() {
 }
 
 async function reverse() {
-  if (!canReverse.value || !window.confirm("反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？")) return;
+  const current=accessEpoch;
+  if (!canReverse.value || !await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？")) return;
+  if (!accessStillCurrent(current,"reverse") || !canReverse.value) return;
   const requestEpoch = ++accessEpoch;
   busy.value=true;
   const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
