@@ -1,11 +1,11 @@
 import { fetchListRows, type ListFetchResult, type ListQuery } from "./listApi";
 
-export type ProductSelection = "all" | "sale" | "purchase" | "inventory" | "produce"
+export type ProductSelection = "all" | "sale" | "purchase" | "inventory" | "produce" | "subcontract"
   | "sale-inventory" | "purchase-inventory" | "produce-inventory";
 
 type ColumnFilters = NonNullable<ListQuery["columnFilters"]>;
 const capabilityFields: Record<ProductSelection, readonly string[]> = {
-  all: [], sale: ["isSale"], purchase: ["isPurchase"], inventory: ["isInventory"], produce: ["isProduce"],
+  all: [], subcontract: ["isSubcontract"], sale: ["isSale"], purchase: ["isPurchase"], inventory: ["isInventory"], produce: ["isProduce"],
   "sale-inventory": ["isSale", "isInventory"],
   "purchase-inventory": ["isPurchase", "isInventory"],
   "produce-inventory": ["isProduce", "isInventory"]
@@ -80,14 +80,14 @@ function exactLookupFilters(listKey: string, lookup: CandidateLookup): ColumnFil
 }
 
 /** Every page is fetched with the same mandatory server-side eligibility predicates. */
-async function collectCandidateRows(listKey: string, columnFilters: ColumnFilters, selection: ProductSelection) {
+async function collectCandidateRows(listKey: string, columnFilters: ColumnFilters, selection: ProductSelection, signal?: AbortSignal) {
   const rows: Record<string, unknown>[] = [];
   const seen = new Set<string>();
   let expectedTotal: number | null = null;
   for (let page = 1; ; page += 1) {
     const query: ListQuery = { keyword: "", page, pageSize: 100, sortField: "code", sortOrder: "asc", columnFilters };
     const result = listKey === "product-master-list"
-      ? await fetchProductCandidates(query, selection) : await fetchMasterCandidates(listKey, query);
+      ? await fetchProductCandidates(query, selection, signal) : await fetchMasterCandidates(listKey, query, signal);
     if (!result.ok || !result.data) throw new Error(result.message || "引用资料查询失败。");
     const data = result.data;
     if (!Number.isSafeInteger(data.total) || data.total < 0 || data.page !== page || data.pageSize !== 100
@@ -106,13 +106,13 @@ async function collectCandidateRows(listKey: string, columnFilters: ColumnFilter
 }
 
 /** Exact lookup remains the fast path, even when the eligible domain exceeds 500 rows. */
-export async function fetchCasefoldCandidateRows(listKey: string, lookups: CandidateLookup[], selection: ProductSelection = "all") {
+export async function fetchCasefoldCandidateRows(listKey: string, lookups: CandidateLookup[], selection: ProductSelection = "all", signal?: AbortSignal) {
   const terms = lookups.filter(lookup => lookup.value.trim());
   const hasCase = (value: string) => value.toLowerCase() !== value.toUpperCase();
   if (!terms.some(lookup => hasCase(lookup.value) || hasCase(lookup.spec ?? ""))) return [];
   const fold = (value: unknown) => String(value ?? "").trim().toLowerCase();
   // Do not narrow this scan by a case-sensitive keyword, field or spec predicate.
-  const rows = await collectCandidateRows(listKey, {}, selection);
+  const rows = await collectCandidateRows(listKey, {}, selection, signal);
   for (const lookup of terms) {
     const matches = rows.filter(row => fold(row[lookup.field]) === fold(lookup.value)
       && (!lookup.spec || listKey !== "product-master-list" || fold(row.spec) === fold(lookup.spec)));
@@ -121,7 +121,7 @@ export async function fetchCasefoldCandidateRows(listKey: string, lookups: Candi
     if (!match) continue;
     const canonical = { field: lookup.field, value: String(match[lookup.field] ?? ""),
       spec: lookup.spec ? String(match.spec ?? "") : "" };
-    const verified = await collectCandidateRows(listKey, exactLookupFilters(listKey, canonical), selection);
+    const verified = await collectCandidateRows(listKey, exactLookupFilters(listKey, canonical), selection, signal);
     if (verified.length !== 1 || String(verified[0]?.id ?? "") !== String(match.id)
       || fold(verified[0]?.[lookup.field]) !== fold(lookup.value)
       || (lookup.spec && listKey === "product-master-list" && fold(verified[0]?.spec) !== fold(lookup.spec))) {

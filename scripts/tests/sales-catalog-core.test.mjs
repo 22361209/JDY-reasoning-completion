@@ -17,7 +17,9 @@ function compile(source, deps = {}) {
   Function("module","exports","require",code)(module,module.exports,key => deps[key] ?? frontend(key))
   return module.exports
 }
-const model = compile(read("catalogModel.ts"))
+const model = compile(read("catalogModel.ts"), {
+  "../../master-data/product/validation": compile(read("../../master-data/product/validation.ts"))
+})
 function component(file, deps = {}) {
   const { descriptor, errors } = parse(read(file),{ filename:file })
   assert.deepEqual(errors,[])

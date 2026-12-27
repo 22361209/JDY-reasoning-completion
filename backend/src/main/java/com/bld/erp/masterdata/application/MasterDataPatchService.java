@@ -288,6 +288,7 @@ public class MasterDataPatchService {
                        trim_scale(purchase_over_receipt_pct_override)::text AS "purchaseOverReceiptPctOverride",
                        trim_scale(production_over_completion_pct_override)::text AS "productionOverCompletionPctOverride",
                        trim_scale(gross_weight_kg)::text AS "grossWeight",
+                       trim_scale(unit_volume_cbm)::text AS "unitVolumeCbm",
                        COALESCE(oe_no, '') AS "oeNo",
                        COALESCE(position_name, '') AS "positionName",
                        COALESCE(surface_treatment, '') AS "surfaceTreatment",
@@ -306,8 +307,8 @@ public class MasterDataPatchService {
                        COALESCE(default_supplier_code, '') AS "defaultSupplierCode",
                        COALESCE(issue_warehouse_code, '') AS "issueWarehouseCode",
                        issue_method AS "issueMethod",
-                       trim(to_char(tax_rate, 'FM9999999990.####')) AS "taxRate",
-                       trim(to_char(default_sale_price, 'FM9999999990.00')) AS "defaultSalePrice",
+                       trim_scale(tax_rate)::text AS "taxRate",
+                       default_sale_price::text AS "defaultSalePrice",
                        cost_price::text AS "costPrice",
                        min_sale_price::text AS "minSalePrice",
                        purchase_price::text AS "purchasePrice",
@@ -500,12 +501,14 @@ public class MasterDataPatchService {
             }
             return null;
         }
+        if ("unit_volume_cbm".equals(spec.column()))
+            return MasterDataFields.validateVolume(measurementValue(node, spec.label()));
         if (spec.column().endsWith("_pct_override")) return BusinessParamsService.percent(node.asText());
         return switch (spec.type()) {
             case TEXT -> normalizedText(node, spec, true);
             case RAW_TEXT -> normalizedText(node, spec, false);
             case DECIMAL -> ("net_weight_kg".equals(spec.column()) || "gross_weight_kg".equals(spec.column()))
-                ? weightValue(node) : decimalValue(node, spec.label());
+                ? measurementValue(node, spec.label()) : decimalValue(node, spec.label());
             case REFERENCE_PRICE -> {
                 if (node.isTextual()) {
                     yield ProductReferencePrice.parse(node.textValue(), spec.label());
@@ -561,12 +564,12 @@ public class MasterDataPatchService {
     private BigDecimal weight(Map<String,JsonNode> changes,Map<String,Object> current,String field,String column) {
         if (!changes.containsKey(field)) return (BigDecimal)current.get(column);
         var node=changes.get(field);
-        return node==null || node.isNull()?null:weightValue(node);
+        return node==null || node.isNull()?null:measurementValue(node, "重量");
     }
 
-    private BigDecimal weightValue(JsonNode node) {
-        if (!node.isTextual()) return decimalValue(node,"重量");
-        if (!PartnerPriceWriter.DecimalLiteral.ordinary(node.textValue())) throw badRequest("重量必须为普通非负十进制数");
+    private BigDecimal measurementValue(JsonNode node, String label) {
+        if (!node.isTextual()) return decimalValue(node,label);
+        if (!PartnerPriceWriter.DecimalLiteral.ordinary(node.textValue())) throw badRequest(label + "必须为普通非负十进制数");
         return new BigDecimal(node.textValue());
     }
 

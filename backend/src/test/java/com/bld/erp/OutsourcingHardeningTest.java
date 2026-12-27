@@ -27,8 +27,58 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
     @Autowired PermissionGuardInterceptor guard;
 
     @Test
+    void subcontractParentRequiredOnSaveEditAndAudit() throws Exception {
+        bom();
+        var mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        for (var mode : List.of("VENDOR_POOL", "BACKFLUSH_WAREHOUSE", "VENDOR_SUPPLIED")) {
+            var w = make("P", 1, mode); // Q is an ordinary stock component.
+            db.update("update md_product set is_subcontract=false where code='P'");
+            var response = mvc.perform(post("/api/outsourcing/work-orders/draft").contentType("application/json").content("""
+                {"supplierCode":"S","productCode":"P","qty":1,"supplyMode":"%s"}
+                """.formatted(mode))).andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(400);
+            assertThat(response.getErrorMessage()).contains("可委外");
+            fails(400, () -> service.saveWorkOrder(new WorkOrderRequest(w,"S","P",ONE,null,null,null,null,0L,mode)));
+            fails(400, () -> service.auditWorkOrder(w,0L));
+            assertThat(service.workOrderDetail(w)).containsEntry("status","DRAFT").containsEntry("version",0L);
+            db.update("update md_product set is_subcontract=true where code='P'");
+            service.auditWorkOrder(w,0L);
+        }
+        assertThat(str("select count(*) from outsourcing_work_order")).isEqualTo("3");
+    }
+
+    @Test
+    void inventoryFlagsRollBackForwardPostings() {
+        var w = order();
+        var issue = no(service.pushIssue(w));
+        db.update("update md_product set is_inventory=false where code='Q'");
+        fails(400, () -> service.auditIssue(issue,0L));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("0");
+        stock("Q",10);
+        db.update("update md_product set is_inventory=true where code='Q'");
+        service.auditIssue(issue,0L);
+        var receipt = no(service.pushReceipt(w,qty(4)));
+        db.update("update md_product set is_inventory=false where code='P'");
+        fails(400, () -> service.auditReceipt(receipt,0L));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("1");
+        stock("P",10);
+        db.update("update md_product set is_inventory=true where code='P'");
+        service.auditReceipt(receipt,0L);
+        var back = make("P",1,"BACKFLUSH_WAREHOUSE");
+        service.auditWorkOrder(back,0L);
+        var r = no(service.pushReceipt(back,null));
+        service.saveBatch(r,new Batch(0L,null,null,"BACKFLUSH_WAREHOUSE",warehouse(),ONE,null,null),false);
+        db.update("update md_product set is_inventory=false where code='Q'");
+        fails(400, () -> service.auditReceipt(r,1L));
+        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("2");
+        stock("Q",2);
+        stock("P",14);
+    }
+
+    @Test
     void postingAndRollbackChain() throws Exception {
         var w = order();
+        db.update("update md_product set is_subcontract=false where code='P'");
         var i = no(service.pushIssue(w));
         service.auditIssue(i,0L);
         stock("Q",2);
@@ -36,6 +86,7 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         var r = no(service.pushReceipt(w,qty(4)));
         service.auditReceipt(r,0L);
         stock("P",14);
+        db.update("update md_product set is_inventory=false where code in ('P','Q')");
         var a = no(service.pushReturn(r,qty(1)));
         var b = no(service.pushScrap(r,qty(3)));
         for (Long stale : java.util.Arrays.asList(null,99L)) {

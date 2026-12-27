@@ -1,5 +1,5 @@
 <template>
-  <MasterDataFormDialog :embedded="embedded"
+  <MasterDataFormDialog product :embedded="embedded" :busy="busy" :saving="saving"
     :open="open"
     :editing="editing"
     :title="title"
@@ -10,7 +10,9 @@
     @save="emit('save')"
     @file-input="(field, event) => emit('fileInput', field, event)"
     @update-field="(name, value) => emit('updateField', name, value)"
-  />
+  >
+    <template #close><slot name="close" /></template>
+  </MasterDataFormDialog>
 </template>
 
 <script setup lang="ts">
@@ -27,6 +29,8 @@ const fields = computed(() => overrideAccess(productMasterFields, maySetOverride
 defineProps<{
   open: boolean;
   embedded?: boolean;
+  busy?: boolean;
+  saving?: boolean;
   editing: boolean;
   title: string;
   form: Record<string, string>;

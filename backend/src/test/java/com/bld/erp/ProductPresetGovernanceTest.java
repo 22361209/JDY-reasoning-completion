@@ -136,10 +136,22 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             rejects(400,()->master.create("product",payload));
         }
         payload.put("netWeight","0.00125");
+        payload.put("unitVolumeCbm","0.123456789");
+        rejects(400,()->master.create("product",payload));
+        payload.put("unitVolumeCbm","0.12345678");
+        payload.put("defaultSalePrice","100.000001");
+        payload.put("taxRate","0");
+        payload.put("remark","原样保留");
         master.create("product",payload);
+        assertThat(str("SELECT remark FROM md_product WHERE code='WEIGHT' AND tax_rate=0 AND unit_volume_cbm=0.12345678 AND default_sale_price=100.000001"))
+            .isEqualTo("原样保留");
         for (String bad:List.of("1e99999999","0.123456789","0.001"))
             rejects(400,()->master.patch("product","WEIGHT",mapper.valueToTree(Map.of("version",0,"changes",Map.of("grossWeight",bad)))));
         master.patch("product","WEIGHT",mapper.readTree("{\"version\":0,\"changes\":{\"netWeight\":\"0.00000001\"}}"));
+        master.patch("product","WEIGHT",mapper.valueToTree(Map.of("version",1,"changes",
+            Map.of("unitVolumeCbm","0.00000001","remark","调整体积","defaultSalePrice","0.000001"))));
+        assertThat(str("SELECT remark FROM md_product WHERE code='WEIGHT' AND unit_volume_cbm=0.00000001 AND default_sale_price=0.000001"))
+            .isEqualTo("调整体积");
         assertThat(str("SELECT net_weight_kg::text FROM md_product WHERE code='WEIGHT'")).isEqualTo("0.00000001");
         try (var in=getClass().getResourceAsStream("/master-data-import/product.xlsx");
              var book=new XSSFWorkbook(in); var out=new ByteArrayOutputStream()) {

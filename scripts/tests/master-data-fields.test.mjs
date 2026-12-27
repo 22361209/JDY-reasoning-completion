@@ -63,7 +63,7 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
       const spec = specs.get(key);
       assert.ok(spec, key);
       assert.equal(Boolean(field.readonlyWhenEditing), spec.startsWith("createOnlyText"), key);
-      assert.equal(Boolean(field.required), !field.hidden && /^(createOnlyText|requiredText|categoryReference|requiredReference)\(/.test(spec)
+      assert.equal(Boolean(field.required), !field.hidden && /^(createOnlyText|requiredText|categoryReference|requiredReference|requiredDecimal)\(/.test(spec)
         && !/statusColumn|partnerCurrency/.test(spec), key);
       if (field.fileDataName) {
         assert.match(specs.get(field.fileDataName), /^optionalRawText/);
@@ -81,6 +81,9 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
         assert.match(spec, /^optionalDecimal\(/);
         assert.equal(field.type, "number");
         assert.deepEqual([field.min,field.max,field.step,field.defaultValue],[0,100,"0.0001",undefined]);
+      } else if (/^(optionalDecimal|optionalReferencePrice)\(/.test(spec) && !spec.includes("decimalColumn(")) {
+        assert.equal(field.type, "number");
+        assert.equal(field.step, key === "unitVolumeCbm" ? "0.00000001" : "0.000001");
       } else if (spec.includes("decimalColumn(")) {
         assert.equal(field.type, "number");
         assert.equal(field.defaultValue, spec.match(/decimalColumn\(\d+, \d+, "(\d+)"/)?.[1]);
@@ -114,7 +117,7 @@ test("integer defaults and null handling stay in the field contract", () => {
 });
 
 test("record save distinguishes create defaults, required edits and resettable category order", async () => {
-  const page = read(front, "MasterDataRecordPage.vue");
+  const page = read(front, "MasterDataRecordPage.vue") + read(front, "useMasterLookups.ts");
   function section(start, end) {
     const from = page.indexOf("function " + start + "(");
     const to = page.indexOf("function " + end + "(", from);
@@ -123,7 +126,7 @@ test("record save distinguishes create defaults, required edits and resettable c
   }
   // Execute the page's actual required and save branches with only the surrounding Vue state stubbed.
   const save = Function("props", "localError", "emit", `
-    const canSave = { value: true }, protectedAuditStatus = { value: "草稿" };
+    const canSave = () => true, save = () => emit("save");
     const activeLookupField = { value: "" };
     let saveValidationSeq = 0;
     const clearInactiveFields = () => {}, isFieldDisabled = () => false, isMasterDataFieldEditable = () => true;

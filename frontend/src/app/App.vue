@@ -483,6 +483,7 @@
           :error="activeMasterRecord.error"
           @cancel="cancelActiveMasterRecord"
           @new-record="openNewActiveMasterRecord"
+          @copy-record="copyActiveProduct"
           @save="saveActiveMasterRecord"
           @audit="auditActiveMasterRecord"
           @reverse-audit="reverseAuditActiveMasterRecord"
@@ -3614,6 +3615,13 @@ function openCopyMasterData(payload: { listKey: string; row: Record<string, unkn
   openMasterRecord(payload, { mode: "copy" });
 }
 
+function copyActiveProduct() {
+  const record = activeMasterRecord.value;
+  if (!record?.originalCode || record.type !== "product" || activeMasterRecordDirty.value
+    || record.saving || record.statusUpdating || record.attachmentBusy || !canMaintainMasterRecord(record)) return;
+  openCopyMasterData({ listKey: record.listKey, row: { ...record.form } });
+}
+
 function editActiveMasterRecord() {
   const record = activeMasterRecord.value;
   if (!record || record.statusUpdating || record.saving || record.attachmentBusy || !canMaintainMasterRecord(record)) {
@@ -3638,7 +3646,7 @@ function updateActiveMasterField(name: string, value: string, categoryId?: strin
     return;
   }
   if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, name)) {
-    record.error = "已审核物料可维护参考价格、默认仓库和供应商、库存预警及附件。管理员还可调整超收和超产比例。";
+    record.error = "已审核物料可维护参考价格、默认仓库、供应商及附件。库存预警请从库存预警入口按仓设置。管理员还可调整超收和超产比例。";
     return;
   }
   if (name === "unit") touchedUnits.add(record);
@@ -4174,6 +4182,10 @@ function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string,
   if (masterType === "product" && overrideFields.includes(field.name)) {
     try { return { value: overrideValue(value), error: "" }; }
     catch (error) { return { value:null, error:field.label + (error as Error).message }; }
+  }
+  if (masterType === "product" && field.name === "unitVolumeCbm") {
+    return /^\d{1,10}(\.\d{1,8})?$/.test(value)
+      ? { value, error: "" } : { value: null, error: "单件体积须为非负数，最多 10 位整数、8 位小数。" };
   }
   if (masterType === "product" && ["netWeight","grossWeight"].includes(field.name)) {
     return /^\d{1,16}(\.\d{1,8})?$/.test(value)

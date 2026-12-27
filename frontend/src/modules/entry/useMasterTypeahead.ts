@@ -10,6 +10,7 @@ export async function masterSearch<T>(owner:object, query:(signal:AbortSignal)=>
   cancelSearch(owner);
   const controller=new AbortController();
   requests.set(owner,controller);
+  const timeout = setTimeout(() => controller.abort(), 15_000);
   try {
     await new Promise<void>(resolve=>{
       const timer=setTimeout(resolve,120);
@@ -17,10 +18,11 @@ export async function masterSearch<T>(owner:object, query:(signal:AbortSignal)=>
     });
     if (controller.signal.aborted) return;
     const result=await query(controller.signal);
-    if (requests.get(owner)===controller) return result;
+    if (!controller.signal.aborted && requests.get(owner)===controller) return result;
   } catch (error) {
     if (!controller.signal.aborted) throw error;
   } finally {
+    clearTimeout(timeout);
     if (requests.get(owner)===controller) requests.delete(owner);
   }
 }

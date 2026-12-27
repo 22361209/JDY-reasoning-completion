@@ -202,7 +202,7 @@
         </TableCore>
       </section>
 
-      <MasterSelectorDialog v-if="lookup" open :type="lookup.type" :label="lookup.label"
+      <MasterSelectorDialog v-if="lookup" open product-selection="subcontract" :type="lookup.type" :label="lookup.label"
         :title="'选择' + lookup.label" keyword="" :options="lookup.type === 'batchWarehouse' ? warehouses : undefined"
         :options-loading="lookup.type === 'batchWarehouse' && warehouseLoading"
         :options-message="lookup.type === 'batchWarehouse' ? warehouseMessage : ''"
@@ -246,7 +246,7 @@ import {inject as injectCo} from "vue";
 import {collaborationKey,flag} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
 import { pendingIssue } from "../workspace/lineHints";
-import { fetchMasterCandidates } from "../../services/masterCandidateApi";
+import { fetchMasterCandidates, fetchProductCandidates } from "../../services/masterCandidateApi";
 import { cancelSearch, createCandidateRead, masterSearch } from "../entry/useMasterTypeahead";
 import { rememberForm } from "../workspace/tabState";
 
@@ -1119,7 +1119,10 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
   const accountAtSearch=session.accountSetId.value;
-    const result=await masterSearch(form,signal=>fetchMasterCandidates(type==="warehouse"?"warehouse-master-selector":"product-master-list",{keyword,page:1,pageSize:20},signal));
+    const query = { keyword, page: 1, pageSize: 20 };
+    const result = await masterSearch(form, signal => type === "warehouse"
+      ? fetchMasterCandidates("warehouse-master-selector", query, signal)
+      : fetchProductCandidates(query, "subcontract", signal));
   if(accountAtSearch!==session.accountSetId.value) return;
   if(!result) return;
   if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {

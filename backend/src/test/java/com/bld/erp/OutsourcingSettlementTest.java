@@ -104,7 +104,9 @@ class OutsourcingSettlementTest extends OutsourcingFixture {
 
     @Test void settlements() throws Exception {
         var w=order();
+        db.update("update md_product set is_subcontract=false where code='P'");
         service.auditIssue(no(service.pushIssue(w)),0L);
+        db.update("update md_product set is_inventory=false where code='Q'");
         var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
         for(boolean scrap:List.of(false,true)) {
             var big=no(service.saveSettlement(scrap,null,new Settlement(null,supplier,null,null,null,List.of(item(9)))));

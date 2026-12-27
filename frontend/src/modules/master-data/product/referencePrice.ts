@@ -1,4 +1,4 @@
-export const productReferencePriceFields = ["purchasePrice", "costPrice", "minSalePrice"] as const;
+export const productReferencePriceFields = ["defaultSalePrice", "purchasePrice", "costPrice", "minSalePrice"] as const;
 
 export function isProductReferencePriceField(name: string): boolean {
   return productReferencePriceFields.some((field) => field === name);

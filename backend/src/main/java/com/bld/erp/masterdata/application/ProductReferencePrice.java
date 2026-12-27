@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Exact NUMERIC(18,6) input for the three product reference prices only. */
+/** Exact NUMERIC(18,6) input for product reference prices. */
 public final class ProductReferencePrice {
     private static final BigDecimal MAXIMUM = new BigDecimal("999999999999.999999");
 

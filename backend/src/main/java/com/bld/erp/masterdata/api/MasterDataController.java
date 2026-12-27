@@ -152,7 +152,7 @@ public class MasterDataController {
                 // Read the original tokens before Jackson canonicalizes numeric exponents.
                 try (var parser=CREATE_REQUEST_MAPPER.createParser(raw)) {
                     while (parser.nextToken()!=null)
-                        if (parser.currentToken().isNumeric() && (parser.currentName()!=null && MasterDataFields.OVERRIDES.contains(parser.currentName()) || "netWeight".equals(parser.currentName()) || "grossWeight".equals(parser.currentName()))
+                        if (parser.currentToken().isNumeric() && (parser.currentName()!=null && MasterDataFields.OVERRIDES.contains(parser.currentName()) || "netWeight".equals(parser.currentName()) || "grossWeight".equals(parser.currentName()) || "unitVolumeCbm".equals(parser.currentName()))
                             && !com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral.ordinary(parser.getText()))
                             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"重量和比例必须为普通非负十进制数");
                 }

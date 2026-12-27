@@ -1879,14 +1879,66 @@ textarea:focus-visible {
   padding: 8px;
 }
 
-.master-record-page--product .master-record-fields {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+.master-record-page--product .master-record-fields,
+.product-dialog .master-create-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px 10px;
   padding: 9px 10px;
 }
 
-.master-record-page--product .master-record-fields .field-wide {
-  grid-column: 1 / -1;
+.dialog.product-dialog {
+  width: min(1060px, 94vw);
+  max-height: 90dvh;
+  padding: 0 12px;
+  overflow: auto;
+}
+
+.product-dialog .master-dialog-head,
+.master-record-page--product > .business-head {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  align-items: center;
+  padding-block: 8px;
+  background: white;
+}
+
+.product-dialog .master-dialog-head h3 { margin: 0 }
+.product-dialog .master-dialog-status { margin-right: auto }
+.product-dialog .master-dialog-head button.modal-close-inline { margin-inline-start: 0 }
+.product-dialog .master-create-fields .master-selector__open { flex: none }
+.product-dialog .master-create-fields label { position: relative }
+.product-dialog .master-lookup-control:has(.master-selector__open) > input { padding-right: 30px }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-section,.master-create-section) { min-width: 0; border-radius: 6px }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) { align-items: start }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) > label {
+  min-width: 0;
+  color: #364b63;
+  scroll-margin-top: 66px;
+}
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) > label > span:first-child { white-space: nowrap }
+:is(.product-dialog,.master-record-page--product) :is(input,textarea,select) { max-width: 100%; box-sizing: border-box }
+:is(.product-dialog,.master-record-page--product) :is(input,textarea)::placeholder { color: #526378; opacity: 1 }
+:is(.product-dialog,.master-record-page--product) :is(.form-message,small,.master-lookup-menu em) { color: #41566e }
+:is(.product-dialog,.master-record-page--product) .form-message { padding: 3px 10px; margin: 0; line-height: 1.5; font-size: 12px }
+:is(.product-dialog,.master-record-page--product) .master-lookup-menu { width: 100%; box-sizing: border-box }
+:is(.product-dialog,.master-record-page--product) .master-lookup-menu button { grid-template-columns: minmax(0,auto) minmax(0,1fr); overflow-wrap: anywhere }
+:is(.product-dialog,.master-record-page--product) .master-lookup-menu .preset-add { display: block }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) .field-wide { grid-column: span 2 }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) label:has(textarea) { grid-column: span 3 }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) textarea { min-height: 34px; height: 36px; resize: vertical }
+:is(.product-dialog,.master-record-page--product) :is(.master-record-body,.master-create-sections) { container-type: inline-size }
+@container (max-width: 810px) {
+  :is(.product-dialog,.master-record-page--product) :is(.master-record-section,.master-create-section):not(.section-checkboxes) :is(.master-record-fields,.master-create-fields) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) label:has(textarea) { grid-column: 1 / -1 }
+}
+@container (max-width: 430px) {
+  :is(.product-dialog,.master-record-page--product) :is(.master-record-section,.master-create-section):not(.section-checkboxes) :is(.master-record-fields,.master-create-fields) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) .field-wide { grid-column: 1 / -1 }
 }
 
 .master-record-page--product .master-record-fields input,

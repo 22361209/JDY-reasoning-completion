@@ -605,9 +605,12 @@ test('inline product attachments carry names and encoded payload, reject invalid
     assert.deepEqual(JSON.parse(result.data),[{...file,data:'data:application/pdf;base64,YWJjZA=='}])
     const create=sourceText('components/MaterialCreate.vue'),sent=[]
     const api=runInNewContext(stripTypeScriptTypes(create.slice(create.indexOf('async function fileInput('),
-      create.indexOf('onMounted(()=>'))+create.slice(create.indexOf('async function save()'),create.indexOf('</script>'))+
+      create.indexOf('watch(dialog,'))+create.slice(create.indexOf('async function save()'),create.indexOf('</script>'))+
       '\n;({ fileInput, save })'),{active:true,reading:{value:false},saving:{value:false},error:{value:''},
-      form:{code:'TEST',purchaseOverReceiptPctOverride:'',productionOverCompletionPctOverride:''},encodeAttachments,
+      form:{code:'TEST',purchaseOverReceiptPctOverride:'',productionOverCompletionPctOverride:''},
+      productAttachmentGroup: name=>name==='drawingFileName'?'drawing':'image',
+      readProductAttachmentFiles: async files=>JSON.parse((await encodeAttachments({label:'附件',multiple:true},files)).data),
+      validateProductAttachmentTotal: (drawing,images)=>assert.ok(drawing.length<=1 && images.length<=5),
       maySetOverrides,serializeCreateOverrides,session:{hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
       productMasterFields:[],emit:()=>{},
       createMasterData:async(type,data)=>{ sent.push(data); return {ok:true} }})

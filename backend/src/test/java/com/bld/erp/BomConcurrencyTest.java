@@ -129,6 +129,7 @@ class BomConcurrencyTest extends BomTestFixture {
     }
 
     @Test void outsourcing() {
+        db.update("update md_product set is_subcontract=true where code='P'");
         var b = audit(app.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line("Q",ONE,null),line("R",ONE,null)))));
         var request = new WorkOrderRequest(null,"S","P",ONE,null,null,null,null,null);
         db.update("update md_product set enabled=false where code='Q'");
@@ -172,6 +173,7 @@ class BomConcurrencyTest extends BomTestFixture {
     }
 
     @Test void referenceRacesReverse() throws Exception {
+        db.update("update md_product set is_subcontract=true where code='P'");
         var b = audit(save("P","Q",1));
         parallel(i -> {
             try {

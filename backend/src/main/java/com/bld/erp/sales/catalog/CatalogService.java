@@ -170,8 +170,7 @@ public class CatalogService {
     public long packaging(UUID id,Packaging p,UUID actor) {
         MasterDataFields.validateWeights(p.netWeightKg,p.grossWeightKg);
         check(cleanLength(p.outerBoxSpec,60) && cleanLength(p.innerBagSpec,60),"包装规格不能超过 60 字符");
-        var volume=p.unitVolumeCbm;
-        check(volume==null || volume.signum()>=0 && volume.scale()<=8 && (long)volume.precision()-volume.scale()<=10,"体积无效");
+        MasterDataFields.validateVolume(p.unitVolumeCbm);
         check(p.expectedVersion!=null && (p.packQty==null || p.packQty>0),"版本或装箱数无效");
         current(db.update("""
             UPDATE md_product SET net_weight_kg=?,gross_weight_kg=?,pack_qty=?,outer_box_spec=?,inner_bag_spec=?,

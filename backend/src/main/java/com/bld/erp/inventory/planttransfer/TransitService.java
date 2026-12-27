@@ -181,7 +181,7 @@ public class TransitService {
             current(db.update("""
                 INSERT INTO inv_transfer_dispatch_line(id,dispatch_id,completion_line_id,product_id,source_id,target_id,qty)
                 SELECT ?,?,?,p.id,s.id,t.id,? FROM md_product p,md_warehouse s,md_warehouse t
-                WHERE p.id=? AND s.id=? AND t.id=? AND p.enabled AND p.audit_status='AUDITED'
+                WHERE p.id=? AND s.id=? AND t.id=? AND p.enabled AND p.is_inventory AND p.audit_status='AUDITED'
                 AND s.enabled AND s.audit_status='AUDITED' AND t.enabled AND t.audit_status='AUDITED'
                 """,id,header.get("dispatchId"),leg.completionLineId,leg.qty,leg.productId,leg.sourceId,leg.targetId)==1);
             ids.add(id);

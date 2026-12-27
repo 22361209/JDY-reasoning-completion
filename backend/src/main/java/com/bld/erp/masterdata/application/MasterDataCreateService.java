@@ -142,6 +142,7 @@ public class MasterDataCreateService {
         }
         if ("product".equals(type)) {
             MasterDataFields.validateWeights((BigDecimal)values.get("netWeight"),(BigDecimal)values.get("grossWeight"));
+            MasterDataFields.validateVolume((BigDecimal)values.get("unitVolumeCbm"));
             ProductAttachmentValidator.validateCreate(effectivePayload);
             ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, lockReferences);
         }
@@ -298,7 +299,7 @@ public class MasterDataCreateService {
         var defaultWorkshop = reference(values, "defaultWorkshop");
         var created = jdbcTemplate.queryForMap("""
             INSERT INTO md_product (
-                code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight_kg, gross_weight_kg,
+                code, name, short_name, barcode, brand, spec, category, product_category_id, product_type, unit, unit_id, net_weight_kg, gross_weight_kg, unit_volume_cbm,
                 purchase_over_receipt_pct_override, production_over_completion_pct_override, oe_no, position_name, surface_treatment,
                 is_purchase, is_sale, is_inventory, is_produce, is_subcontract,
                 default_warehouse_code, default_warehouse_id, default_workshop, default_workshop_id, sale_unit, purchase_unit, bom_unit,
@@ -306,7 +307,7 @@ public class MasterDataCreateService {
                 tax_rate, default_sale_price, cost_price, min_sale_price, purchase_price, max_purchase_price, subcontract_price, wholesale_price, retail_price,
                 min_stock_qty, safety_stock_qty, max_stock_qty, remark, drawing_file_name, drawing_file_data, image_file_names, image_file_data, enabled
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, system_no::text AS "systemNo", code, name,
                       product_category_id::text AS "categoryId", category,
                       purchase_price::text AS "purchasePrice", cost_price::text AS "costPrice",
@@ -327,6 +328,7 @@ public class MasterDataCreateService {
             unit.id(),
             values.get("netWeight"),
             values.get("grossWeight"),
+            values.get("unitVolumeCbm"),
             values.get("purchaseOverReceiptPctOverride"),
             values.get("productionOverCompletionPctOverride"),
             null,

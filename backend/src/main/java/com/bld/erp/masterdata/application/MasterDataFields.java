@@ -20,6 +20,13 @@ public final class MasterDataFields {
                 HttpStatus.BAD_REQUEST,"毛重不能小于净重");
     }
 
+    public static BigDecimal validateVolume(BigDecimal volume) {
+        if (volume != null && (volume.signum() < 0 || volume.scale() > 8
+            || (long) volume.precision() - volume.scale() > 10))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "单件体积须为非负数，最多 10 位整数、8 位小数");
+        return volume;
+    }
+
     private MasterDataFields() {}
 
     static final String ENABLED = "启用";
@@ -48,6 +55,7 @@ public final class MasterDataFields {
             field("unit", requiredReference("unit", "unit_id", "md_unit", "计量单位", ReferenceDisplay.CODE), textColumn("计量单位编码", true)),
             field("netWeight", optionalDecimal("net_weight_kg", "净重"), decimalColumn(24, 8, null)),
             field("grossWeight", optionalDecimal("gross_weight_kg", "毛重"), decimalColumn(24, 8, null)),
+            field("unitVolumeCbm", optionalDecimal("unit_volume_cbm", "单件体积")),
             field("surfaceTreatment", optionalText("surface_treatment", "表面处理", 120), textColumn(null, false)),
             field("isSale", requiredBoolean("is_sale", "可销售"), flagColumn(true)),
             field("isPurchase", requiredBoolean("is_purchase", "可采购"), flagColumn(false)),
@@ -77,7 +85,7 @@ public final class MasterDataFields {
             field("bomUnit", optionalText("bom_unit", "BOM 单位", 80)),
             field("issueWarehouseCode", optionalText("issue_warehouse_code", "发料仓库", 80)),
             field("issueMethod", requiredText("issue_method", "发料方式", 80)),
-            field("defaultSalePrice", optionalDecimal("default_sale_price", "默认销售价")),
+            field("defaultSalePrice", optionalReferencePrice("default_sale_price", "标准销售价")),
             field("maxPurchasePrice", optionalDecimal("max_purchase_price", "最高采购价")),
             field("subcontractPrice", optionalDecimal("subcontract_price", "委外价")),
             field("wholesalePrice", optionalDecimal("wholesale_price", "批发价")),

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { showLayer } from "../modules/workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
-import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, reactive, ref } from "vue";
 import type { MasterDataField } from "../modules/master-data/types";
-import { encodeAttachments } from "../modules/master-data/fileInput";
+import { productAttachmentGroup, readProductAttachmentFiles, validateProductAttachmentTotal } from "../modules/master-data/product/attachments";
 import ProductMasterForm from "../modules/master-data/product/ProductMasterForm.vue";
 import { productMasterFields } from "../modules/master-data/product/fields";
 import { maySetOverrides, serializeCreateOverrides } from "../modules/master-data/product/overrides";
@@ -24,7 +24,13 @@ async function fileInput(field: MasterDataField, event: Event) {
   reading.value = true;
   error.value = "";
   try {
-    const { names, data } = await encodeAttachments(field, files);
+    const group = productAttachmentGroup(field.name);
+    if (!group) return;
+    const encoded = await readProductAttachmentFiles(files, group);
+    if (group === "drawing") validateProductAttachmentTotal(encoded, JSON.parse(form.imageFileData || "[]"));
+    else validateProductAttachmentTotal(JSON.parse(form.drawingFileData || "[]"), encoded);
+    const names = encoded.map(file => file.name).join("; ");
+    const data = JSON.stringify(encoded);
     if (!active) return;
     form[field.name] = names;
     form[field.fileDataName] = data;
@@ -36,7 +42,9 @@ async function fileInput(field: MasterDataField, event: Event) {
     reading.value = false;
   }
 }
-onMounted(()=>{ if(dialog.value) releaseDialog=showLayer(dialog.value,close); });
+watch(dialog, element => {
+  if (element) releaseDialog = showLayer(element, close);
+}, { flush: "post" });
 onBeforeUnmount(()=>{active=false; releaseDialog?.();});
 function close() { if (!saving.value) emit("close"); }
 async function save() {
@@ -59,10 +67,11 @@ async function save() {
 <template>
   <Teleport to="body">
   <dialog ref="dialog" aria-label="新增物料" @cancel.prevent>
-    <ModalClose :disabled="saving" @close="close" />
-    <ProductMasterForm embedded open :editing="false" title="物料资料" :form="form" :error="error" :inert="saving || reading || undefined" @file-input="fileInput"
-      @update-field="(name,value)=>form[name]=value" @close="close" @save="save" />
+    <ProductMasterForm embedded open :editing="false" title="物料资料" :form="form" :error="error" :busy="saving || reading" :saving="saving" @file-input="fileInput"
+      @update-field="(name,value)=>form[name]=value" @close="close" @save="save">
+      <template #close><ModalClose inline :disabled="saving" @close="close" /></template>
+    </ProductMasterForm>
   </dialog>
   </Teleport>
 </template>
-<style scoped>dialog { border:0; padding:0; overflow:auto; max-width:96vw; max-height:94dvh } dialog::backdrop { background:#13274355 }</style>
+<style scoped>dialog { border:0; padding:0; overflow:visible; max-width:96vw; max-height:94dvh } dialog::backdrop { background:#13274355 }</style>

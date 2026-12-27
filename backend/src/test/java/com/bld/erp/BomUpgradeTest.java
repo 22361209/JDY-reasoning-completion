@@ -61,6 +61,7 @@ class BomUpgradeTest extends BomTestFixture {
     }
 
     @Test void upgradePreservesHistoricalSnapshots() throws Exception {
+        db.update("update md_product set is_subcontract=true where code='P'");
         audit(save("P","Q",1));
         var plan=app.createPlan(planFor(app.currentBom("P")));
         var planNo=plan.get("billNo").toString();

@@ -12,6 +12,7 @@ const read = path => readFileSync(new URL("../../frontend/src/" + path, import.m
 const app = read("app/App.vue");
 const list = read("components/DataListPage.vue");
 const record = read("modules/master-data/MasterDataRecordPage.vue");
+const lookups = read("modules/master-data/useMasterLookups.ts");
 
 function compile(source, dependencies = {}) {
   const exports = {};
@@ -158,7 +159,7 @@ test("both material forms use the inline preset field and keep verification befo
     assert.match(field, /strict: true/);
     assert.doesNotMatch(field, /createListKey|suggestions:/);
   }
-  assert.match(record, /await resolveLookupOptionExactly\(field, value\)[\s\S]*?if \(!result.option\)[\s\S]*?return;/);
+  assert.match(lookups, /await resolveLookupOptionExactly\(field, value\)[\s\S]*?if \(!result.option\)[\s\S]*?return;/);
 });
 
 // Exercise the production Vue setup functions with controlled transports and real synchronous watchers.
@@ -408,8 +409,8 @@ test("a delayed preset lookup must resolve both fields before save, including un
     const fields = Object.keys(form).map(name => ({ name, label: name, lookup: { strict: true } }));
     const events = [], requests = [];
     const { requestSave } = drive(
-      "let saveValidationSeq = 0;\n" + section(record, "function isStrictLookup", "function cancelPendingLookupQueries"),
-      { canSave: vue.ref(true), localError: vue.ref(""), props: { masterType: "product", fields, form, originalForm: { ...form } },
+      "let saveValidationSeq = 0;\n" + section(lookups, "function isStrictLookup", "function cancelPendingLookupQueries"),
+      { canSave: () => true, save: () => events.push("save"), productFormError: () => "", isFieldDisabled: () => false, localError: vue.ref(""), props: { masterType: "product", fields, form, originalForm: { ...form } },
         activeLookupField: vue.ref(""), protectedAuditStatus: vue.ref("草稿"), lookupValidationSeq: {},
         isFieldVisible: () => true, isFieldRequired: () => true, isMasterDataFieldEditable: () => true,
         cancelLookupQueryTimer() {}, clearInactiveFields() {}, updateField() {}, emit: event => events.push(event),
@@ -570,13 +571,13 @@ test("record lookup passes the selected category identity through App create and
     const { target, actions, writes } = editor("product", [field], editing);
     const form = drive([
       "let saveValidationSeq = 0;",
-      section(record, "function rowToLookupOption", "function allLookupOptions"),
-      section(record, "function updateField", "function openLookup"),
-      section(record, "function selectLookupOption", "function resolveLookupOption("),
-      section(record, "async function resolveLookupOptionExactly", "function lookupOptionMatchesExactly")
+      section(lookups, "function rowToLookupOption", "function allLookupOptions"),
+      section(record, "function updateField", "function isProductAttachmentField"),
+      section(lookups, "function selectLookupOption", "function resolveLookupOption("),
+      section(lookups, "async function resolveLookupOptionExactly", "function lookupOptionMatchesExactly")
     ].join("\n"), {
       props: { masterType: "product", fields: [field], form: target.form }, protectedAuditStatus: vue.ref("草稿"),
-      lookupValidationSeq: {}, activeLookupField: vue.ref(""), lookupHighlightIndex: vue.ref(0), localError: vue.ref(""),
+      cancelLookupQueryTimer() {}, lookupValidationSeq: {}, activeLookupField: vue.ref(""), lookupHighlightIndex: vue.ref(0), localError: vue.ref(""),
       isFieldDisabled: () => false, isMasterDataFieldEditable: () => true, normalizeLookupText: v => v.trim(),
       emit(event, ...args) { assert.equal(event, "updateField"); actions.updateActiveMasterField(...args); },
       async queryLookupOptions(field, text, { exactField }) {
@@ -1736,4 +1737,138 @@ test("account conflicts abort candidate, creation and audit, including a session
     }
     assert.equal(calls, stage === "audit" ? 2 : 1);
   }
+});
+
+const materialFields = compile(read("modules/master-data/product/fields.ts"), {
+  "../fieldContract": compile(read("modules/master-data/fieldContract.ts"))
+}).productMasterFields;
+const validation = compile(read("modules/master-data/product/validation.ts"));
+
+test("material cards, four-column layout and editable fields share one ordered definition", () => {
+  assert.deepEqual([...new Set(materialFields.map(f => f.section))], ["基本资料","特性与默认项","价格与附件备注"]);
+  assert.deepEqual(materialFields.slice(0,2).map(f => f.name), ["category","name"]);
+  const byName = Object.fromEntries(materialFields.map(field => [field.name, field]));
+  assert.equal(byName.remark.type, "textarea");
+  assert.equal(byName.defaultSalePrice.step,"0.000001");
+  assert.equal(byName.unitVolumeCbm.step,"0.00000001");
+  assert.equal(byName.taxRate.required,true);
+  assert.equal(byName.taxRate.defaultValue,"13");
+  assert.equal(compile(read("modules/master-data/auditedMaintenance.ts")).isMasterDataFieldEditable("product","已审核","remark"),false);
+  assert.match(read("styles/base.css"),/\.master-record-page--product \.master-record-fields,\s*\.product-dialog \.master-create-fields\s*\{\s*grid-template-columns: repeat\(4,/);
+});
+
+test("material weight and tax validation preserves decimal precision and untouched historical anomalies", () => {
+  const check = validation.productFormError;
+  const form = { netWeight:"9999999999999999.00000002",grossWeight:"9999999999999999.00000001",taxRate:"0" };
+  assert.match(check(form),/毛重/);
+  assert.equal(check({...form,remark:"只改备注"},form),"");
+  assert.match(check({...form,netWeight:"9999999999999999.00000003"},form),/毛重/);
+  assert.equal(check({...form,grossWeight:form.netWeight}),"");
+  assert.equal(check({...form,netWeight:""}),"");
+  for (const taxRate of ["", "-1", "1.00001", "1e4"]) assert.match(check({taxRate}),/税率/);
+  for (const netWeight of ["-1","0.123456789","10000000000000000"]) assert.match(check({taxRate:"13",netWeight}),/重量/);
+});
+
+test("copy from product details starts a separate draft without identity or attachment bytes", () => {
+  const source = { code:"P", systemNo:"42", category:"成品", categoryId:"cat", name:"球销", remark:"保留",
+    defaultWorkshop:"冲压",defaultWorkshopCode:"CY",drawingFileName:"a.pdf",imageFileNames:"b.png",
+    drawingFileData:"pdf",imageFileData:"png",auditStatus:"已审核" };
+  const {newMasterForm}=drive(section(app,"function newMasterForm","function openMasterRecord"),{
+    masterDataDefinitions:{"product-master-list":{type:"product",fields:materialFields}},
+    normalizeMasterStatus: v=>v,normalizeMasterAuditStatus:v=>v,
+    productAttachmentFields: compile(read("modules/master-data/product/attachments.ts")).productAttachmentFields
+  },"newMasterForm");
+  const draft=newMasterForm("product-master-list",source,{copy:true});
+  for(const key of ["systemNo","code","drawingFileData","drawingFileName","imageFileData","imageFileNames"]) assert.equal(draft[key],"");
+  assert.equal(draft.categoryId,"cat");
+  assert.equal(draft.remark,"保留");
+  assert.equal(draft.defaultWorkshop,"CY");
+  assert.equal(draft.auditStatus,"草稿");
+  assert.match(record,/defineAction\("copy"[^]*?props.persisted && props.canMaintain[^]*?!props.dirty/);
+  assert.match(app,/function copyActiveProduct\(\)[^]*?openCopyMasterData\(/);
+});
+
+function referenceForm(fetchMasterCandidates) {
+  const scope=vue.effectScope();
+  const session={accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("session")};
+  const form=vue.reactive({taxRate:"13",unit:"PCS",defaultWorkshop:"车间",defaultWarehouseCode:"仓库",defaultSupplierCode:"供应商"});
+  const fields=materialFields.filter(field => field.name in form && field.lookup);
+  const api=compile(lookups, {vue,"../../stores/session":{useSessionStore:()=>session},
+    "../../services/masterCandidateApi":{fetchMasterCandidates}, "./product/validation":validation});
+  const writes=[];
+  const state=scope.run(()=>api.useMasterLookups({form,fields,originalForm:{},masterType:"product"},{
+    isFieldDisabled:()=>false,isFieldVisible:()=>true,isFieldRequired:()=>false,canSave:()=>true,
+    clearInactiveFields(){},updateField(name,value){form[name]=value;},save(){writes.push({...form});}
+  }));
+  return {scope,session,form,fields,state,writes};
+}
+
+test("quick create and details resolve unit, department, warehouse and supplier to exact codes before saving", async () => {
+  for(const view of [record, read("modules/master-data/MasterDataFormDialog.vue")]) {
+    assert.match(view,/useMasterLookups\(/);
+    assert.match(view,/<MasterLookupDialog/);
+    assert.match(view,/@lookup-confirm="confirmLookupHighlight"/);
+  }
+  const data={"unit-master-list":["PCS","件"],"production-department-list":["CY","车间"],
+    "warehouse-master-selector":["WH","仓库"],"supplier-master-selector":["S","供应商"]};
+  const testForm=referenceForm(async (list,query,signal)=>{
+    assert.ok(signal instanceof AbortSignal);
+    const [code,name]=data[list];
+    const row={code,name};
+    const rows=Object.entries(query.columnFilters).every(([k,v])=>row[k]===v.value)?[row]:[];
+    return {ok:true,data:{rows,total:rows.length}};
+  });
+  await testForm.state.requestSave();
+  assert.deepEqual(testForm.writes,[{taxRate:"13",unit:"PCS",defaultWorkshop:"CY",defaultWarehouseCode:"WH",defaultSupplierCode:"S"}]);
+  testForm.scope.stop();
+});
+
+test("closing or switching accounts aborts material lookups and ignores late exact matches", async () => {
+  for (const leave of ["close","switch"]) {
+    const wait=deferred();
+    let active;
+    const {state,scope,session,writes,form}=referenceForm((_,query,signal)=>{active=signal;return wait.promise;});
+    const saving=state.requestSave();
+    if(leave==="close") scope.stop();
+    else session.accountSetId.value="another";
+    assert.equal(active.aborted,true);
+    wait.resolve({ok:true,data:{total:1,rows:[{code:"X",name:"PCS"}]}});
+    await saving;
+    assert.equal(form.unit,"PCS");
+    assert.deepEqual(writes,[]);
+    scope.stop();
+  }
+});
+
+test("material read deadline aborts the request at 15 seconds without submitting", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const wait=deferred();
+  let active;
+  const {state,scope,writes}=referenceForm((_,query,signal)=>{active=signal;return wait.promise;});
+  const saving=state.requestSave();
+  t.mock.timers.tick(14999);
+  assert.equal(active.aborted,false);
+  t.mock.timers.tick(1);
+  assert.equal(active.aborted,true);
+  await saving;
+  assert.match(state.localError.value,/超时/);
+  wait.resolve({ok:true,data:{total:1,rows:[{code:"PCS"}]}});
+  await Promise.resolve();
+  assert.deepEqual(writes,[]);
+  scope.stop();
+});
+
+test("outsourcing parent search and picker require subcontract eligibility before pagination", async () => {
+  let sent;
+  const api=compile(read("services/masterCandidateApi.ts"),{"./listApi":{fetchListRows:async (_,query)=>{
+    sent=query;
+    return {ok:true,data:{rows:[{status:"启用",auditStatus:"已审核",isSubcontract:"否"}]}};
+  }}});
+  const result=await api.fetchProductCandidates({page:2,pageSize:20,keyword:"P"},"subcontract");
+  assert.equal(sent.columnFilters.isSubcontract.value,"是");
+  assert.equal(sent.page,2);
+  assert.equal(result.ok,false);
+  const view=read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  assert.match(view,/product-selection="subcontract"/);
+  assert.match(view,/fetchProductCandidates\(query, "subcontract", signal\)/);
 });

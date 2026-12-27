@@ -71,6 +71,14 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         finally { TenantContext.clear(); }
     }
 
+    @Test void nonStockDraftRejectedBeforeDispatch() throws Exception {
+        raw.update("UPDATE md_product SET is_inventory=false WHERE id=?",product);
+        call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",List.of(leg(1))),409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch")).isZero();
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
+        assertThat(stock(source)).isEqualTo(600);
+    }
+
     @Test void varianceConservationAndReplay() throws Exception {
         var ticket=ship(500);
         assertThat(stock(source)).isEqualTo(100);

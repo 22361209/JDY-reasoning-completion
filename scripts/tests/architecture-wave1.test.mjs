@@ -101,7 +101,6 @@ test("整块 inert 的来源、位置和次数保持受控，读忙态不得扩�
     "components/DataListPage.vue|ListQueryBar|documentBatchBusy",
     "components/DataListPage.vue|div|documentBatchBusy",
     "components/DataListPage.vue|div|documentBatchBusy",
-    "components/MaterialCreate.vue|ProductMasterForm|saving || reading || undefined",
     "components/table/TableCore.vue|tbody|static",
     "modules/collaboration/Bell.vue|aside|compose || !!candidates.length",
     "modules/master-data/costing/CostCardEditor.vue|div|busy",

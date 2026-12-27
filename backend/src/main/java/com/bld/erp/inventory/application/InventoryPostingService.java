@@ -218,7 +218,8 @@ public class InventoryPostingService {
             case "SALES_OUT", "DELIVERY_NOTICE" -> new Capability[] { Capability.SALE, Capability.INVENTORY };
             case "PURCHASE_IN" -> new Capability[] { Capability.PURCHASE, Capability.INVENTORY };
             case "PRODUCTION_COMPLETION" -> new Capability[] { Capability.PRODUCE, Capability.INVENTORY };
-            case "IN_TRANSIT_TRANSFER", "PRODUCTION_MATERIAL_ISSUE", "OTHER_STOCK_IN", "OTHER_STOCK_OUT", "STOCK_TRANSFER",
+            case "OUTSOURCING_MATERIAL_ISSUE", "OUTSOURCING_RECEIPT", "OUTSOURCING_BACKFLUSH", "KIT_DISPATCH",
+                 "IN_TRANSIT_TRANSFER", "PRODUCTION_MATERIAL_ISSUE", "OTHER_STOCK_IN", "OTHER_STOCK_OUT", "STOCK_TRANSFER",
                  "STOCK_COUNT_GAIN", "STOCK_COUNT_LOSS" -> new Capability[] { Capability.INVENTORY };
             default -> new Capability[0];
         };

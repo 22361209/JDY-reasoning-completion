@@ -57,7 +57,7 @@ class OutsourcingBaselineIT {
                 assertThat(db.queryForObject("select bool_and(not pool_posted and not consumption_posted) from outsourcing_material_issue,outsourcing_receipt",Boolean.class)).isTrue();
                 var user=org.mockito.Mockito.mock(CurrentSessionService.class);
                 org.mockito.Mockito.when(user.currentUsername()).thenReturn("outsourcing_baseline");
-                var documents=new OutsourcingDocumentAppService(db,null,null,null,null,user,null);
+                var documents=new OutsourcingDocumentAppService(db,null,null,null,null,user,null,null);
                 assertThatThrownBy(()->documents.auditReceipt("NEW",0L)).hasMessageContaining("历史发料");
                 var material=db.queryForObject("select id from md_product where code='CP-001'",java.util.UUID.class);
                 var item=new OutsourcingDocumentAppService.Item(1,null,java.math.BigDecimal.ONE,null,material,null,null,null);

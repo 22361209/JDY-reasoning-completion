@@ -104,7 +104,7 @@ class WeldLossTest extends RebuildFixture {
         issues.audit(no(issues.saveDraft(weighing("37.55",null,null))));
         String bill=no(productIns.complete("TASK",null));
         productIns.audit(bill);
-        db.update("update md_product set default_warehouse_id=(select id from md_warehouse where code='CK-001'),default_warehouse_code='CK-001' where code='R'");
+        db.update("update md_product set is_subcontract=true,default_warehouse_id=(select id from md_warehouse where code='CK-001'),default_warehouse_code='CK-001' where code='R'");
         Runnable wo=()->workshop.saveWorkOrder(new com.bld.erp.outsourcing.application.OutsourcingDocumentAppService
             .WorkOrderRequest(null,"S","R",ONE,null,null,bill,null,null,"VENDOR_SUPPLIED"));
         Runnable red=()->productionWrites.execute("productIn",bill,"RED_REVERSE",json.createObjectNode()

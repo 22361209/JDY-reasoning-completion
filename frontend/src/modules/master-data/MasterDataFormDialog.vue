@@ -1,13 +1,19 @@
 <template>
   <div v-if="open" :class="{ 'modal-mask': !embedded }" data-testid="master-create-dialog">
-    <div class="dialog master-create-dialog">
+    <div class="dialog master-create-dialog" :class="{ 'product-dialog': product }">
       <ModalClose v-if="!embedded" layer @close="emit('close')" />
       <header class="master-dialog-head">
         <div>
           <h3>{{ editing ? "编辑" : "新增" }}{{ title }}</h3>
         </div>
         <span class="master-dialog-status">{{ form.status || "启用" }}</span>
+        <template v-if="product">
+          <button type="button" :disabled="saving" @click="emit('close')">取消</button>
+          <button class="primary-action" type="button" :disabled="busy" data-testid="master-create-save" @click="requestSave">保存</button>
+          <slot v-if="embedded" name="close" />
+        </template>
       </header>
+      <p v-if="product && (localError || error)" role="alert" class="form-error" data-testid="master-create-error">{{ localError || error }}</p>
       <div class="master-create-sections">
         <section
           v-for="section in fieldSections"
@@ -16,28 +22,38 @@
           :class="sectionClasses(section)"
         >
           <h4>{{ section.title }}</h4>
+          <p v-if="section.title === '特性与默认项'" class="form-message">库存预警请从库存预警入口按仓设置。</p>
+          <p v-if="section.title === '价格与附件备注'" class="form-message">图纸限 1 份 PDF，图片限 5 张 PNG 或 JPEG，单件最多 10 MB，合计最多 11 MB。</p>
           <div class="master-create-fields">
             <template v-for="field in section.fields" :key="field.name">
               <ProductPresetField v-if="isProductPreset(field)" :field="field" :value="form[field.name]"
-                :disabled="!!field.readonly || !!(editing && field.readonlyWhenEditing)"
-                @input="updatePreset(field.name, $event)"
-                @select="updatePreset(field.name, String($event.name), String($event.id ?? ''))" />
+                :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)" @blur="closeLookupLater(field)"
+                @input="updateField(field.name, $event)"
+                @select="selectLookupOption(field, rowToLookupOption(field, $event))" />
               <FieldRenderer v-else
                 :field="field"
                 :value="form[field.name]"
-                :disabled="field.readonly || (editing && field.readonlyWhenEditing)"
+                :disabled="isFieldDisabled(field)"
                 :file-text="form[field.name] || field.placeholder || '选择文件'"
                 @file-input="(definition, event) => emit('fileInput', definition, event)"
-                lookup-mode="datalist"
+                :lookup-mode="product ? 'menu' : 'datalist'"
+                :show-lookup-button="product && !!field.lookup" :lookup-button-title="'选择' + field.label"
+                :lookup-open="isLookupOpen(field)" :lookup-loading="Boolean(lookupLoading[field.name])"
+                :lookup-options="filteredLookupOptions(field)" :lookup-message="lookupMessage(field)"
+                :lookup-highlight-index="lookupHighlightIndex" @lookup-button-click="openPicker"
+                @lookup-open="openLookup" @lookup-input="handleLookupInput" @lookup-blur="closeLookupLater"
+                @lookup-move="moveLookupHighlight" @lookup-confirm="confirmLookupHighlight"
+                @lookup-select="selectLookupOption"
                 id-prefix="master-dialog"
-                @update-value="(name, value) => emit('updateField', name, value)"
+                @update-value="(name, value) => { invalidateSave(); updateField(name, value) }"
               />
             </template>
           </div>
         </section>
       </div>
-      <p v-if="error" class="form-error" data-testid="master-create-error">{{ error }}</p>
-      <div class="dialog-actions">
+      <MasterLookupDialog v-if="picker" :field="picker" @select="pickRow" @close="picker = undefined" />
+      <p v-if="!product && error" class="form-error" data-testid="master-create-error">{{ error }}</p>
+      <div v-if="!product" class="dialog-actions">
         <button type="button" @click="emit('close')">取消</button>
         <button class="primary-action" type="button" data-testid="master-create-save" @click="emit('save')">保存</button>
       </div>
@@ -47,6 +63,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import MasterLookupDialog from "./MasterLookupDialog.vue";
+import { useMasterLookups } from "./useMasterLookups";
 import ProductPresetField from "./product/ProductPresetField.vue";
 import { isProductPreset } from "./product/presets";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
@@ -55,6 +73,9 @@ import type { MasterDataField } from "./types";
 const props = defineProps<{
   open: boolean;
   embedded?: boolean;
+  product?: boolean;
+  saving?: boolean;
+  busy?: boolean;
   editing: boolean;
   title: string;
   fields: MasterDataField[];
@@ -69,10 +90,30 @@ const emit = defineEmits<{
   updateField: [name: string, value: string];
 }>();
 
-function updatePreset(field: string, value: string, id = "") {
-  emit("updateField", field, value);
-  if (field === "category") emit("updateField", "categoryId", id);
+function isFieldDisabled(field: MasterDataField) {
+  return Boolean(props.busy || field.readonly || (props.editing && field.readonlyWhenEditing));
 }
+
+function updateField(field: string, value: string, id = "") {
+  emit("updateField", field, value);
+  if (props.product && field === "category") emit("updateField", "categoryId", id);
+}
+
+const {
+  localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
+  selectLookupOption, isLookupOpen, lookupLoading, filteredLookupOptions, lookupMessage, lookupHighlightIndex,
+  openLookup, handleLookupInput, moveLookupHighlight, confirmLookupHighlight, requestSave, invalidateSave
+} = useMasterLookups({
+  get open() { return props.open; },
+  get form() { return props.form; },
+  get fields() { return props.fields; },
+  masterType: props.product ? "product" : "",
+  originalForm: {}
+}, {
+  updateField, isFieldDisabled, isFieldVisible: field => !field.hidden,
+  isFieldRequired: field => Boolean(field.required), clearInactiveFields() {},
+  canSave: () => props.open && !props.busy, save: () => emit("save")
+});
 
 const fieldSections = computed(() => {
   const groups: { title: string; fields: MasterDataField[] }[] = [];

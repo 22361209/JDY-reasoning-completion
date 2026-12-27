@@ -11,6 +11,8 @@ import java.util.UUID;
 import com.bld.erp.inventory.application.InventoryPostingCommand;
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.bld.erp.shared.application.DocumentSourceProjection;
+import com.bld.erp.shared.application.ProductSnapshotService;
+import com.bld.erp.shared.application.ProductSnapshotService.Capability;
 import com.bld.erp.shared.application.LookupService;
 import com.bld.erp.shared.application.NumberingService;
 import com.bld.erp.shared.application.OperationLogCommand;
@@ -31,6 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class OutsourcingDocumentAppService {
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
+    private final ProductSnapshotService products;
     private final ValidationService validationService;
     private final NumberingService numberingService;
     private final PostingPipeline postingPipeline;
@@ -44,9 +47,11 @@ public class OutsourcingDocumentAppService {
         NumberingService numberingService,
         PostingPipeline postingPipeline,
         com.bld.erp.system.security.CurrentSessionService session,
-        OperationLogService operationLogService
+        OperationLogService operationLogService,
+        ProductSnapshotService products
     ) {
         this.session = session;
+        this.products = products;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -64,6 +69,7 @@ public class OutsourcingDocumentAppService {
         var supplier = supplier(request.supplierCode());
         var mode = mode(request.supplyMode());
         var bom = product(request.productCode(), mode.equals("VENDOR_SUPPLIED"));
+        requireSubcontractParent(bom);
         var qty = positive(request.qty(), "委外数量");
         var planDeliveryDate = parseOptionalDate(request.planDeliveryDate());
         var sourceCompletion = sourceCompletion(request.sourceCompletionId(), request.sourceBillNo(),
@@ -128,6 +134,7 @@ public class OutsourcingDocumentAppService {
             JOIN outsourcing_work_order w ON w.id=l.work_order_id
             WHERE w.bill_no=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED' AND b.product_id=l.product_id
             """,billNo)!=1) throw bad("加工单物料清单已失效，请重新保存草稿");
+        requireSubcontractParent(workOrderLine(locked.get("id").toString()));
         var warehouses = jdbcTemplate.queryForList("""
             SELECT warehouse_id::text FROM outsourcing_work_order_line WHERE work_order_id=?::uuid
             UNION SELECT warehouse_id::text FROM outsourcing_work_order_component WHERE work_order_id=?::uuid
@@ -1276,6 +1283,11 @@ public class OutsourcingDocumentAppService {
             line.get("warehouseCode"),
             qty
         );
+    }
+
+    // Only a new commitment needs this flag. Downstream documents use the audited snapshot.
+    private void requireSubcontractParent(Map<String, Object> line) {
+        products.resolveForReference(line.get("productId").toString(), null, "委外母件", Capability.SUBCONTRACT);
     }
 
     private Map<String, Object> product(String productCode, boolean supplied) {

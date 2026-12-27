@@ -23,7 +23,7 @@
 
     <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
-      此物料已审核，可维护参考价格、默认仓库、供应商、库存预警和附件。管理员还可调整采购超收与生产超产比例。保存后仍为已审核，历史单据和已冻结 BOM 保持不变。
+      此物料已审核，可维护参考价格、默认仓库、供应商和附件。库存预警请从库存预警入口按仓设置。管理员还可调整采购超收与生产超产比例。保存后仍为已审核，历史单据和已冻结 BOM 保持不变。
     </p>
     <div class="master-record-body">
       <section
@@ -33,10 +33,11 @@
         :class="sectionClasses(section)"
         >
           <h3>{{ section.title }}</h3>
-          <p v-if="masterType === 'product' && section.title === '价格设置'" class="form-message" data-testid="product-reference-price-hint">
-            三项价格均为参考值，最多保留六位小数；参考成本不参与成本核算，最低销售价不触发审批。
+          <p v-if="section.title === '特性与默认项' && !isAuditedMaintenance" class="form-message">库存预警请从库存预警入口按仓设置。</p>
+          <p v-if="masterType === 'product' && section.title === '价格与附件备注'" class="form-message" data-testid="product-reference-price-hint">
+            价格均为参考值，最多保留六位小数。参考成本不参与成本核算，最低销售价不触发审批。
           </p>
-          <template v-if="masterType === 'product' && section.title === '附件'">
+          <template v-if="masterType === 'product' && section.title === '价格与附件备注'">
             <p class="form-message" data-testid="product-attachment-limits">图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过 10 MB，全部附件合计不超过 11 MB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。</p>
             <p v-if="copiedWithoutAttachments" class="form-message" data-testid="copy-product-attachments-hint">复制物料不复制图纸和图片，请重新上传。</p>
             <p v-if="!canReadAttachments" class="form-message" data-testid="product-attachment-permission">没有附件查看权限，无法读取、预览或下载。</p>
@@ -89,7 +90,7 @@
               :value="form[field.name]"
               :disabled="isFieldDisabled(field)"
               :show-lookup-button="!!field.lookup" :lookup-button-title="'选择'+field.label"
-              @lookup-button-click="openLookup"
+              @lookup-button-click="masterType === 'product' ? openPicker(field) : openLookup(field)"
               :lookup-open="isLookupOpen(field)"
               :lookup-loading="Boolean(lookupLoading[field.name])"
               :lookup-options="filteredLookupOptions(field)"
@@ -97,7 +98,7 @@
               :lookup-highlight-index="lookupHighlightIndex"
               :file-text="fileFieldText(field)"
               id-prefix="master-record"
-              @update-value="updateField"
+              @update-value="(name, value) => { invalidateSave(); updateField(name, value) }"
               @lookup-open="openLookup"
               @lookup-input="handleLookupInput"
               @lookup-blur="closeLookupLater"
@@ -111,6 +112,7 @@
       </section>
     </div>
 
+    <MasterLookupDialog v-if="picker" :field="picker" @select="pickRow" @close="picker = undefined" />
     <FeedbackToast :message="displayError" data-testid="master-record-error" />
 
     <div v-if="attachmentPreview" class="modal-mask" data-testid="product-attachment-preview" @click.self="attachmentPreview = null">
@@ -141,7 +143,8 @@ import { fetchProductAttachments } from "../../services/listApi";
 import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
   validateProductAttachmentGroup, validateProductAttachmentTotal, type ProductAttachmentFile,
   type ProductAttachmentGroup, type ProductAttachmentUnavailable } from "./product/attachments";
-import { fetchCasefoldCandidateRows, fetchMasterCandidates } from "../../services/masterCandidateApi";
+import { useMasterLookups } from "./useMasterLookups";
+import MasterLookupDialog from "./MasterLookupDialog.vue";
 import { canAuditMasterDraft, type MasterAuditState, isMasterDataDraft, canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
 
@@ -152,14 +155,6 @@ const ProductPdfPreview = defineAsyncComponent({
   loadingComponent: { render: () => h("p", { "data-testid": "product-pdf-loading", role: "status" }, "正在加载图纸预览…") },
   errorComponent: { render: () => h("p", { "data-testid": "product-pdf-error", role: "alert" }, "图纸预览加载失败，请下载原文件查看。") }
 });
-
-interface LookupOption {
-  categoryId?: string;
-  value: string;
-  label: string;
-  secondary: string;
-  searchText: string;
-}
 
 const props = defineProps<{
   auditState: MasterAuditState;
@@ -219,6 +214,7 @@ const emit = defineEmits<{
   costDirty: [recordId: string, value: boolean];
   cancel: [];
   newRecord: [];
+  copyRecord: [];
   save: [];
   toggleStatus: [];
   audit: [];
@@ -232,17 +228,14 @@ const emit = defineEmits<{
   openStockAlert: [];
 }>();
 
-const lookupOptions = reactive<Record<string, LookupOption[]>>({});
-const lookupTotals = reactive<Record<string, number>>({});
-const lookupLoading = reactive<Record<string, boolean>>({});
-const activeLookupField = ref("");
-const lookupHighlightIndex = ref(0);
-const localError = ref("");
-const lookupRequestSeq: Record<string, number> = {};
-const lookupLoadingRequestSeq: Record<string, number | undefined> = {};
-const lookupValidationSeq: Record<string, number> = {};
-const lookupQueryTimers: Record<string, number | undefined> = {};
-let saveValidationSeq = 0;
+const {
+  localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
+  selectLookupOption, isLookupOpen, lookupLoading, filteredLookupOptions, lookupMessage, lookupHighlightIndex,
+  openLookup, handleLookupInput, moveLookupHighlight, confirmLookupHighlight, requestSave, invalidateSave
+} = useMasterLookups(props, {
+  updateField, isFieldDisabled, isFieldVisible, isFieldRequired, clearInactiveFields,
+  canSave: () => canSave.value, save: () => emit("save")
+});
 
 interface AttachmentView extends ProductAttachmentFile { url: string }
 const attachmentFiles = reactive<Record<ProductAttachmentGroup, AttachmentView[]>>({ drawing: [], image: [] });
@@ -300,6 +293,9 @@ const pageClasses = computed(() => ({
 }));
 const recordActions = computed<ActionBarItem[]>(() => [
   defineAction("create", { enabled: props.canMaintain, testId: "master-record-new" }),
+  defineAction("copy", { label: "复制新建", order: 16, testId: "master-record-copy",
+    visible: props.masterType === "product" && props.persisted && props.canMaintain,
+    enabled: !props.dirty && props.versionValid }),
   defineAction("edit", {
     label: isAuditedMaintenance.value ? "维护" : "编辑",
     visible: props.readOnly,
@@ -319,7 +315,7 @@ const recordActions = computed<ActionBarItem[]>(() => [
   defineAction("cost", { visible: Boolean(canCost.value), label: rights.value.prices ? "算重与核价" : "参数算重", order: 175 }),
   defineAction("stockAlert", {
     label: "库存预警", order: 180,
-    visible: props.masterType === "product" && props.persisted,
+    visible: props.masterType === "product" && props.persisted && props.canViewStockAlert === true,
     enabled: props.canViewStockAlert === true,
     testId: "master-record-stock-alert"
   }),
@@ -345,24 +341,6 @@ const fieldSections = computed(() => {
     const remarkOnly = group.fields.length === 1 && group.fields[0].name === "remark";
     return { ...group, remarkOnly, title: remarkOnly ? "备注" : group.title };
   });
-});
-
-watch(
-  () => props.fields.map((field) => `${field.name}:${field.lookup?.listKey ?? ""}`).join("|"),
-  () => {
-    void loadLookupOptions();
-  },
-  { immediate: true }
-);
-
-watch(() => props.recordId, () => {
-  cancelPendingLookupQueries();
-  for (const name of Object.keys(lookupOptions)) delete lookupOptions[name];
-  for (const name of Object.keys(lookupTotals)) delete lookupTotals[name];
-  activeLookupField.value = "";
-  lookupHighlightIndex.value = 0;
-  localError.value = "";
-  void loadLookupOptions();
 });
 
 function sectionClasses(section: { remarkOnly: boolean; fields: MasterDataField[] }) {
@@ -405,6 +383,7 @@ function handleAction(key: string) {
   }
   const handlers: Record<string, () => void> = {
     create: () => emit("newRecord"),
+    copy: () => emit("copyRecord"),
     edit: () => emit("editRecord"),
     save: requestSave,
     audit: () => emit("audit"),
@@ -416,133 +395,8 @@ function handleAction(key: string) {
     cost: openCost,
     stockAlert: () => emit("openStockAlert")
   };
+  if (key !== "save") invalidateSave();
   handlers[key]?.();
-}
-
-function isLookupField(field: MasterDataField) {
-  return Boolean(field.lookup || field.suggestions?.length);
-}
-
-async function loadLookupOptions() {
-  if (props.masterType === "product" && !props.canMaintain) return;
-  const lookupFields = props.fields.filter((field) => field.lookup && !(props.masterType === "product" && isProductPreset(field)));
-  await Promise.all(lookupFields.map((field) => queryLookupOptions(field, "", {
-    showLoading: true,
-    updateCache: true
-  })));
-}
-
-async function queryLookupOptions(
-  field: MasterDataField,
-  keyword: string,
-  options: { showLoading: boolean; updateCache: boolean; exactField?: string }
-): Promise<{ options: LookupOption[]; total: number; error: string; stale: boolean }> {
-  const lookup = field.lookup;
-  if (!lookup) {
-    return { options: [], total: 0, error: "", stale: false };
-  }
-  const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
-  lookupRequestSeq[field.name] = requestSeq;
-  lookupLoadingRequestSeq[field.name] = requestSeq;
-  lookupLoading[field.name] = options.showLoading;
-  try {
-    const result = await fetchMasterCandidates(lookup.listKey, {
-      keyword: options.exactField ? "" : keyword,
-      page: 1,
-      pageSize: options.exactField ? 2 : lookup.pageSize ?? 24,
-      columnFilters: options.exactField ? { [options.exactField]: { operator: "等于", value: keyword } } : undefined
-    });
-    if (requestSeq !== lookupRequestSeq[field.name]) {
-      return { options: [], total: 0, error: "", stale: true };
-    }
-    if (!result.ok || !result.data) {
-      if (options.updateCache) {
-        lookupOptions[field.name] = [];
-        lookupTotals[field.name] = 0;
-      }
-      return { options: [], total: 0, error: result.message || `${field.label}资料加载失败。`, stale: false };
-    }
-    const fetchedOptions = result.data.rows.map((row) => rowToLookupOption(field, row));
-    if (options.updateCache) {
-      lookupOptions[field.name] = fetchedOptions;
-      lookupTotals[field.name] = result.data.total;
-    }
-    return { options: fetchedOptions, total: result.data.total, error: "", stale: false };
-  } finally {
-    if (lookupLoadingRequestSeq[field.name] === requestSeq && lookupRequestSeq[field.name] === requestSeq) {
-      lookupLoadingRequestSeq[field.name] = undefined;
-      lookupLoading[field.name] = false;
-    }
-  }
-}
-
-function rowToLookupOption(field: MasterDataField, row: Record<string, unknown>): LookupOption {
-  const lookup = field.lookup;
-  const valueField = lookup?.valueField ?? "code";
-  const displayFields = lookup?.displayFields ?? ["code", "name"];
-  const searchFields = lookup?.searchFields ?? [];
-  const value = String(row[valueField] ?? "").trim();
-  const displayValues = displayFields
-    .map((name) => String(row[name] ?? "").trim())
-    .filter(Boolean);
-  const uniqueDisplays = Array.from(new Set(displayValues));
-  const label = uniqueDisplays.filter((item) => item !== value).join(" / ");
-  const secondary = searchFields
-    .map((name) => String(row[name] ?? "").trim())
-    .filter(Boolean)
-    .join(" / ");
-  return {
-    categoryId: lookup?.listKey === "product-category-list" ? String(row.id ?? "") : undefined,
-    value,
-    label,
-    secondary,
-    searchText: normalizeLookupText([value, ...uniqueDisplays, secondary].join(" "))
-  };
-}
-
-function allLookupOptions(field: MasterDataField) {
-  const dynamicOptions = lookupOptions[field.name] ?? [];
-  if (field.lookup) return dynamicOptions;
-  const staticOptions = (field.suggestions ?? []).map((suggestion) => ({
-    value: suggestion,
-    label: "",
-    secondary: "",
-    searchText: normalizeLookupText(suggestion)
-  }));
-  const deduped = new Map<string, LookupOption>();
-  staticOptions.forEach((option) => {
-    const key = normalizeLookupText(option.value);
-    if (option.value && !deduped.has(key)) {
-      deduped.set(key, option);
-    }
-  });
-  return Array.from(deduped.values());
-}
-
-function filteredLookupOptions(field: MasterDataField) {
-  const keyword = normalizeLookupText(props.form[field.name] ?? "");
-  const options = allLookupOptions(field);
-  if (field.lookup) return options.slice(0, 24);
-  if (!keyword) {
-    return options.slice(0, 24);
-  }
-  return options.filter((option) => option.searchText.includes(keyword)).slice(0, 24);
-}
-
-function lookupMessage(field: MasterDataField) {
-  if (!field.lookup) return "";
-  if (lookupLoading[field.name]) return "正在查询可选资料…";
-  const total = lookupTotals[field.name] ?? 0;
-  const shown = filteredLookupOptions(field).length;
-  return total > shown ? `当前显示 ${shown} 条，共 ${total} 条；请输入更精确的编码或名称。` : "";
-}
-
-function normalizeLookupText(value: string) {
-  return value.trim().toLowerCase();
-}
-
-function isLookupOpen(field: MasterDataField) {
-  return activeLookupField.value === field.name && !isFieldDisabled(field);
 }
 
 function isFieldDisabled(field: MasterDataField) {
@@ -557,64 +411,6 @@ function updateField(name: string, value: string, categoryId?: string) {
     return;
   }
   emit("updateField", name, value, categoryId);
-}
-
-function beginPresetLookup(field: MasterDataField) {
-  activeLookupField.value = "";
-  lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
-  saveValidationSeq += 1;
-  localError.value = "";
-}
-
-function openLookup(field: MasterDataField) {
-  if (isFieldDisabled(field)) {
-    return;
-  }
-  activeLookupField.value = field.name;
-  lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
-  lookupHighlightIndex.value = 0;
-  localError.value = "";
-  if (field.lookup) scheduleLookupQuery(field, String(props.form[field.name] ?? ""));
-}
-
-function handleLookupInput(field: MasterDataField, value: string) {
-  if (isFieldDisabled(field)) {
-    return;
-  }
-  updateField(field.name, value);
-  saveValidationSeq += 1;
-  openLookup(field);
-  scheduleLookupQuery(field, value);
-}
-
-function scheduleLookupQuery(field: MasterDataField, keyword: string) {
-  if (!field.lookup) {
-    return;
-  }
-  const pendingTimer = lookupQueryTimers[field.name];
-  if (pendingTimer !== undefined) {
-    window.clearTimeout(pendingTimer);
-  }
-  lookupRequestSeq[field.name] = (lookupRequestSeq[field.name] ?? 0) + 1;
-  lookupOptions[field.name] = [];
-  lookupTotals[field.name] = 0;
-  lookupLoading[field.name] = true;
-  lookupQueryTimers[field.name] = window.setTimeout(async () => {
-    lookupQueryTimers[field.name] = undefined;
-    const result = await queryLookupOptions(field, keyword, {
-      showLoading: true,
-      updateCache: true
-    });
-    if (result.stale) {
-      return;
-    }
-    if (activeLookupField.value === field.name) {
-      lookupHighlightIndex.value = result.options.length > 0 ? 0 : -1;
-      if (result.error) {
-        localError.value = result.error;
-      }
-    }
-  }, 180);
 }
 
 function isProductAttachmentField(field: MasterDataField) {
@@ -770,7 +566,7 @@ async function selectProductAttachments(field: MasterDataField, event: Event) {
   const recordId = props.recordId;
   const version = props.version;
   const loadPromise = attachmentLoadPromise;
-  saveValidationSeq += 1;
+  invalidateSave();
   attachmentReading[group] = true;
   emit("attachmentBusy", recordId, true);
   try {
@@ -796,7 +592,7 @@ function removeProductAttachment(field: MasterDataField, index: number) {
   const group = attachmentGroupFor(field);
   if (attachmentInputDisabled(field) || attachmentReading[group] || !attachmentLoaded.value) return;
   attachmentRevision[group] += 1;
-  saveValidationSeq += 1;
+  invalidateSave();
   commitProductAttachmentGroup(group, attachmentFiles[group].filter((_, position) => position !== index)
     .map(({ name, type, size, data }) => ({ name, type, size, data })));
 }
@@ -805,7 +601,7 @@ function clearUnavailableAttachments(field: MasterDataField) {
   const group = attachmentGroupFor(field);
   if (attachmentInputDisabled(field) || attachmentReading[group] || !attachmentLoaded.value) return;
   attachmentRevision[group] += 1;
-  saveValidationSeq += 1;
+  invalidateSave();
   commitProductAttachmentGroup(group, []);
 }
 
@@ -870,259 +666,6 @@ function fileFieldText(field: MasterDataField) {
   return String(props.form[field.name] ?? "").trim() || field.placeholder || "选择文件";
 }
 
-function closeLookupLater(field: MasterDataField) {
-  if (isFieldDisabled(field)) {
-    return;
-  }
-  cancelLookupQueryTimer(field.name);
-  const rawValue = String(props.form[field.name] ?? "");
-  const validationSeq = (lookupValidationSeq[field.name] ?? 0) + 1;
-  lookupValidationSeq[field.name] = validationSeq;
-  window.setTimeout(async () => {
-    if (isFieldDisabled(field) || validationSeq !== lookupValidationSeq[field.name]
-      || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
-      return;
-    }
-    // Older records may carry only a department name. Focusing and leaving an
-    // unchanged value must not guess its identity or turn it into a new edit.
-    if (props.persisted && props.masterType === "product" && field.name === "defaultWorkshop"
-      && rawValue === String(props.originalForm[field.name] ?? "")) {
-      if (activeLookupField.value === field.name) activeLookupField.value = "";
-      return;
-    }
-    const result = await resolveLookupOptionExactly(field, rawValue);
-    if (isFieldDisabled(field) || validationSeq !== lookupValidationSeq[field.name]
-      || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
-      return;
-    }
-    if (result.stale) {
-      return;
-    }
-    const resolved = result.option;
-    if (resolved) {
-      updateField(field.name, resolved.value, resolved.categoryId);
-      localError.value = "";
-    } else if (result.error) {
-      localError.value = result.error;
-    } else if (isStrictLookup(field) && String(props.form[field.name] ?? "").trim()) {
-      localError.value = `${field.label}需要从已维护资料中选择。`;
-    }
-    if (activeLookupField.value === field.name) {
-      activeLookupField.value = "";
-    }
-  }, 120);
-}
-
-function moveLookupHighlight(field: MasterDataField, offset: number) {
-  const options = filteredLookupOptions(field);
-  if (!options.length) {
-    lookupHighlightIndex.value = 0;
-    return;
-  }
-  lookupHighlightIndex.value = (lookupHighlightIndex.value + offset + options.length) % options.length;
-}
-
-function confirmLookupHighlight(field: MasterDataField) {
-  const option = filteredLookupOptions(field)[lookupHighlightIndex.value];
-  if (option) {
-    selectLookupOption(field, option);
-    return;
-  }
-  const resolved = resolveLookupOption(field, props.form[field.name] ?? "");
-  if (resolved) {
-    selectLookupOption(field, resolved);
-  }
-}
-
-function selectLookupOption(field: MasterDataField, option: LookupOption) {
-  if (isFieldDisabled(field)) {
-    return;
-  }
-  lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
-  saveValidationSeq += 1;
-  updateField(field.name, option.value, option.categoryId);
-  activeLookupField.value = "";
-  lookupHighlightIndex.value = 0;
-  localError.value = "";
-}
-
-function resolveLookupOption(field: MasterDataField, rawValue: string) {
-  const value = normalizeLookupText(rawValue);
-  if (!value) {
-    return null;
-  }
-  return allLookupOptions(field).find((option) => lookupOptionMatchesExactly(option, value)) ?? null;
-}
-
-async function resolveLookupOptionExactly(field: MasterDataField, rawValue: string) {
-  const value = normalizeLookupText(rawValue);
-  if (!value) {
-    return { option: null, error: "", stale: false };
-  }
-  if (!field.lookup) {
-    return { option: resolveLookupOption(field, rawValue), error: "", stale: false };
-  }
-  if (field.lookup.listKey === "product-category-list" && props.masterType === "product") {
-    const id = props.form.categoryId;
-    const matches = new Map<string, LookupOption>();
-    for (const exactField of id ? ["id"] : ["name", "code"]) {
-      const result = await queryLookupOptions(field, id || rawValue.trim(), { showLoading: false, updateCache: false, exactField });
-      if (result.stale || result.error) return { option: null, error: result.error, stale: result.stale };
-      for (const option of result.options) {
-        if (option.categoryId) matches.set(option.categoryId, option);
-      }
-    }
-    const option = matches.values().next().value;
-    if (matches.size > 1 || (id && (option?.categoryId !== id || option.value !== rawValue.trim()))) {
-      return { option: null, error: "物料类别有歧义或已变更，请从列表重新选择。", stale: false };
-    }
-    return { option: option ?? null, error: "", stale: false };
-  }
-  const exactFields = [...new Set([field.lookup.valueField ?? "code",
-    ...[...(field.lookup.displayFields ?? ["code", "name"]), ...(field.lookup.searchFields ?? [])]
-      .filter(name => name === "code" || name === "name")])];
-  for (const exactField of exactFields) {
-    const result = await queryLookupOptions(field, rawValue.trim(), { showLoading: false, updateCache: false, exactField });
-    if (result.stale) return { option: null, error: "", stale: true };
-    if (result.error) return { option: null, error: result.error, stale: false };
-    if (result.total > 1) return { option: null, error: `${field.label}存在同名资料，请使用唯一编码。`, stale: false };
-    const option = result.options.find((candidate) => lookupOptionMatchesExactly(candidate, value)) ?? null;
-    if (option) return { option, error: "", stale: false };
-  }
-  const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
-  lookupRequestSeq[field.name] = requestSeq;
-  lookupLoadingRequestSeq[field.name] = requestSeq;
-  lookupLoading[field.name] = true;
-  try {
-    const rows = await fetchCasefoldCandidateRows(field.lookup.listKey,
-      exactFields.map(exactField => ({ field: exactField, value: rawValue.trim() })));
-    if (requestSeq !== lookupRequestSeq[field.name]) return { option: null, error: "", stale: true };
-    const option = rows[0] ? rowToLookupOption(field, rows[0]) : null;
-    return { option, error: "", stale: false };
-  } catch (error) {
-    if (requestSeq !== lookupRequestSeq[field.name]) return { option: null, error: "", stale: true };
-    return { option: null, error: error instanceof Error ? error.message : `${field.label}资料查询失败。`, stale: false };
-  } finally {
-    if (lookupLoadingRequestSeq[field.name] === requestSeq && lookupRequestSeq[field.name] === requestSeq) {
-      lookupLoadingRequestSeq[field.name] = undefined;
-      lookupLoading[field.name] = false;
-    }
-  }
-}
-
-function lookupOptionMatchesExactly(option: LookupOption, normalizedValue: string) {
-  const labelParts = option.label.split(" / ").map(normalizeLookupText);
-  return normalizeLookupText(option.value) === normalizedValue
-    || labelParts.includes(normalizedValue)
-    || normalizeLookupText(option.secondary) === normalizedValue;
-}
-
-function isStrictLookup(field: MasterDataField) {
-  if (field.lookup) {
-    return field.lookup.strict !== false;
-  }
-  return Boolean(field.strictSuggestions);
-}
-
-async function requestSave() {
-  if (!canSave.value) {
-    return;
-  }
-  localError.value = "";
-  clearInactiveFields();
-  const missingField = props.fields.find((field) => isFieldVisible(field)
-    && isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)
-    && isFieldRequired(field)
-    && !String(props.form[field.name] ?? "").trim());
-  if (missingField) {
-    localError.value = `${missingField.label}不能为空。`;
-    return;
-  }
-  for (const field of props.fields) {
-    if (!field.nonNegativeInteger || !isFieldVisible(field) || isFieldDisabled(field)) continue;
-    const value = String(props.form[field.name] ?? "").trim();
-    if (value && (!/^\d+$/.test(value) || Number(value) > 2147483647)) {
-      localError.value = `${field.label}必须为非负整数。`;
-      return;
-    }
-  }
-  const validationSeq = saveValidationSeq + 1;
-  saveValidationSeq = validationSeq;
-  const strictFields = props.fields.filter((field) => {
-    if (field.name === "status" || !isFieldVisible(field) || !isStrictLookup(field)
-      || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)) {
-      return false;
-    }
-    const value = String(props.form[field.name] ?? "").trim();
-    if (!value) {
-      return false;
-    }
-    if (props.masterType === "product" && (field.name === "name" || field.name === "category")) return true;
-    if (String(props.originalForm[field.name] ?? "") === String(props.form[field.name] ?? "")) {
-      return false;
-    }
-    return true;
-  });
-  for (const field of strictFields) {
-    cancelLookupQueryTimer(field.name);
-    lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
-    const value = String(props.form[field.name] ?? "").trim();
-    const result = await resolveLookupOptionExactly(field, value);
-    if (validationSeq !== saveValidationSeq) {
-      return;
-    }
-    if (result.stale) {
-      return;
-    }
-    if (result.error) {
-      localError.value = result.error;
-      activeLookupField.value = field.name;
-      return;
-    }
-    if (!result.option) {
-      localError.value = `${field.label}需要从已维护资料中选择。`;
-      activeLookupField.value = field.name;
-      return;
-    }
-    updateField(field.name, result.option.value, result.option.categoryId);
-  }
-  if (canSave.value && validationSeq === saveValidationSeq) {
-    activeLookupField.value = "";
-    emit("save");
-  }
-}
-
-function cancelPendingLookupQueries() {
-  const fieldNames = new Set([
-    ...Object.keys(lookupQueryTimers),
-    ...Object.keys(lookupRequestSeq),
-    ...Object.keys(lookupValidationSeq)
-  ]);
-  fieldNames.forEach((fieldName) => {
-    const timer = lookupQueryTimers[fieldName];
-    if (timer !== undefined) {
-      window.clearTimeout(timer);
-      lookupQueryTimers[fieldName] = undefined;
-    }
-    lookupRequestSeq[fieldName] = (lookupRequestSeq[fieldName] ?? 0) + 1;
-    lookupLoadingRequestSeq[fieldName] = undefined;
-    lookupValidationSeq[fieldName] = (lookupValidationSeq[fieldName] ?? 0) + 1;
-    lookupLoading[fieldName] = false;
-  });
-  saveValidationSeq += 1;
-}
-
-function cancelLookupQueryTimer(fieldName: string) {
-  const timer = lookupQueryTimers[fieldName];
-  if (timer !== undefined) {
-    window.clearTimeout(timer);
-    lookupQueryTimers[fieldName] = undefined;
-    lookupLoading[fieldName] = false;
-  }
-}
-
-onBeforeUnmount(cancelPendingLookupQueries);
-
 watch(
   () => props.fields
     .filter((field) => field.clearWhenHidden && field.visibleWhen)
@@ -1167,9 +710,6 @@ watch(
 </style>
 
 <style scoped>
-.master-record-page--product .master-record-section:first-child .master-record-fields {
-  grid-template-columns: repeat(auto-fill, minmax(min(110px, 100%), 1fr));
-}
 .master-record-page:has(> .cost.editor) { display:flex; flex-direction:column; height:100%; min-height:0 }
 .master-record-page > .cost.editor { flex:1 }
 .record-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
