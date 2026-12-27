@@ -1255,6 +1255,7 @@ tabs.onBeforeClose((tab) => {
     void releaseDocumentLock(type, tab.lockedObjectId);
   }
   if (masterRecords[tab.id]) {
+    masterRecords[tab.id].draftCheckContext = undefined;
     delete masterRecords[tab.id];
   }
 });
@@ -2357,6 +2358,7 @@ async function requestAccountSetSwitch(accountSetCode: string) {
     return;
   }
   if (result.ok) {
+    invalidateMasterDraftChecks();
     try { localStorage.setItem("erp.account.changed", clientUuid()); } catch { /* focus check */ }
     reloadAfterAccountSetSwitch();
     return;
@@ -3692,14 +3694,36 @@ function cancelActiveMasterRecord() {
   tabs.closeNow(tabId);
   tabs.activeTabId.value = record.listKey;
 }
-// Only the visible, saved record owns this read. Refocusing a suspended tab can resume it.
 const masterDraftRead = useReadChannel(15_000);
+const masterMaintenanceContext = computed(() => {
+  const user = session.masterDataSessionKey.value;
+  const account = session.accountSetId.value;
+  return isAuthenticated.value && user && account && session.hasPermission("master.data.manage")
+    ? JSON.stringify([user, account]) : "";
+});
+// Reject in-flight receipts even if the original account or grant returns later.
+let masterMaintenanceRevision = 0;
+function invalidateMasterDraftChecks() {
+  masterMaintenanceRevision++;
+  masterDraftRead.cancel();
+  for (const record of Object.values(masterRecords)) {
+    if (!record.draftCheckContext) continue;
+    record.draftCheckContext = undefined;
+    record.error = "资料已保存，状态或版本未确认，请刷新列表后查看。";
+  }
+}
+watch(masterMaintenanceContext, invalidateMasterDraftChecks, { flush: "sync" });
+onBeforeUnmount(invalidateMasterDraftChecks);
+
+// Only the visible, saved record owns this read. Refocusing a suspended tab can resume it.
 watch(() => {
   const record = activeMasterRecord.value;
-  return record?.draftCheckContext && !record.saving && record.draftCheckContext === homeSessionContext.value
+  return record?.draftCheckContext && !record.saving && !accountSetSwitching.value
+    && record.draftCheckContext === masterMaintenanceContext.value
     ? record : null;
-}, record => {
+}, (record, previous) => {
   masterDraftRead.cancel();
+  if (previous && masterRecords[previous.id] !== previous) previous.draftCheckContext = undefined;
   if (!record) return;
   const target = captureMasterTarget(record);
   if (!target.valid()) return;
@@ -3750,13 +3774,14 @@ async function saveActiveMasterRecord() {
 function captureMasterTarget(record: MasterRecordState) {
   const { id, type, originalCode } = record;
   const tab = tabs.tabs.value.find(item => item.id === id);
-  const account = homeSessionContext.value;
-  const revision = documentPermissionRevision;
+  const context = masterMaintenanceContext.value;
+  const revision = masterMaintenanceRevision;
   const sameRecord = () => tab && tab.id === id && tabs.tabs.value.includes(tab)
     && masterRecords[id] === record && record.id === id && record.type === type
     && record.originalCode === originalCode;
-  const valid = () => sameRecord() && homeSessionContext.value === account
-    && documentPermissionRevision === revision && !accountSetSwitching.value && canMaintainMasterRecord(record);
+  const valid = () => sameRecord() && !documentAppUnmounted && !!context && masterMaintenanceContext.value === context
+    && masterMaintenanceRevision === revision && !accountSetSwitching.value && canMaintainMasterRecord(record)
+    && record.recordSession === session.masterDataSessionKey.value && record.recordAccount === session.accountSetId.value;
   return { tab, type, code: originalCode, valid, sameRecord };
 }
 
@@ -3861,7 +3886,7 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     if (valid && record.productId.trim() && savedRow.code === savedCode
       && (savedRow.version === undefined || masterVersion(savedRow.version) === 0)
       && (savedRow.auditStatus === undefined || isMasterDataDraft(savedRow.auditStatus))) {
-      record.draftCheckContext = homeSessionContext.value;
+      record.draftCheckContext = masterMaintenanceContext.value;
     }
   }
   record.error = !record.draftCheckContext && (record.version === null || record.form.auditStatus === "状态未知")

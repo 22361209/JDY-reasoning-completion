@@ -182,6 +182,7 @@ function nameFlow() {
   const masterRecords = vue.reactive({
     source,
     new: { id: "new", listKey: "product-name-list", type: "productName", originalCode: "", fields: [],
+      recordSession: "login", recordAccount: "账套一",
       form: { code: "A", name: "A", status: "启用" } },
     B: { id: "B", type: "productName", originalCode: "B", editing: true, form: { remark: "未保存" } }
   });
@@ -199,8 +200,9 @@ function nameFlow() {
     section(app, "async function saveActiveMasterRecord", "async function reverseAuditActiveMasterRecord"),
     section(app, "function isMasterRecordDirty", "function parseMasterVersion")
   ].join("\n"), {
-    tabs, masterRecords, watch: vue.watch, computed: vue.computed, homeSessionContext: account,
-    documentPermissionRevision: 1, accountSetSwitching: vue.ref(false), canMaintainMasterRecord: () => true,
+    tabs, masterRecords, watch: vue.watch, computed: vue.computed, masterMaintenanceContext: account,
+    session: {accountSetId:account,masterDataSessionKey:vue.ref("login")}, documentAppUnmounted:false,
+    masterMaintenanceRevision: 1, accountSetSwitching: vue.ref(false), canMaintainMasterRecord: () => true,
     canEditMasterDataRecord: () => true, isMasterDataFieldEditable: () => true, clearInactiveMasterFields() {},
     createMasterData: write, updateMasterData: write,
     mergeMasterDataResponse(record, row) { Object.assign(record.form, row); },
@@ -453,8 +455,8 @@ function transport(row) {
       if (!request) return Response.json({ rows: [row], total: 1 });
       const body = request.body && JSON.parse(request.body);
       writes.push({ url, method: request.method, body });
-      if (url.includes("/audit?")) row.auditStatus = "已审核";
-      if (url.includes("/reverse?")) row.auditStatus = "草稿";
+      if (url.split("?")[0].endsWith("/audit")) row.auditStatus = "已审核";
+      if (url.split("?")[0].endsWith("/reverse")) row.auditStatus = "草稿";
       if (body?.status) row.status = body.status;
       if (request.method === "DELETE") row.status = "禁用";
       row.version++;
@@ -465,29 +467,35 @@ function transport(row) {
 }
 
 function editor(type, fields, editing = true, overrides = {}) {
+  const session = compile(read("stores/session.ts"), {vue}).useSessionStore();
+  session.authenticatedUsername.value="operator";
+  session.accountSetId.value="tenant";
+  session.permissionCodes.value=["master.data.manage"];
   const listKey = type === "productName" ? "product-name-list" : type+"-master-list";
   const id = editing ? listKey + ":record:A" : "new";
   const form = { name: "球销", code: "A", status: "启用", auditStatus: "草稿", category: "其他" };
   const target = vue.reactive({ id, listKey, editing, type, fields, form, originalForm: { ...form },
-    productId: editing ? "row-id" : "", recordAccount: "tenant", recordSession: "login",
+    productId: editing ? "row-id" : "", recordAccount: "tenant", recordSession: session.masterDataSessionKey.value,
+    maintainPermission:"master.data.manage",
     sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
-  const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id), closeNow() {} };
+  const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id),
+    onBeforeClose(handler) { this.closeNow=tabId=>handler({id:tabId}); } };
   const { api, writes } = transport({ code: "A", version: 0, status: "启用", auditStatus: "草稿" });
   const scope = vue.effectScope();
   const masterRecords = vue.reactive({ [id]: target });
-  const session = { accountSetId: vue.ref("tenant"), masterDataSessionKey: vue.ref("login"), permissionCodes: vue.ref(["master.data.manage"]) };
   const accountSetSwitching = vue.ref(false);
   const actions = scope.run(() => drive([
     section(app, "const activeMasterRecord = ", "const activeReportDefinition"),
-    section(app, "const homeSessionContext =", "const { states: homePendingTodoStates"),
+    section(app, "tabs.onBeforeClose((tab) => {\n  const type = documentTypeByFormTabId", "const salesOrderFormRef"),
+    section(app, "function canMaintainMasterRecord", "function newMasterForm"),
     section(app, "function updateActiveMasterField", "function setMasterAttachmentBusy"),
     section(app, "function masterRecordTabId", "function openCreateMasterData"),
     section(app, "const masterDraftRead =", "function markActiveDirty")
   ].join("\n"), {
     ...api, tabs, session, masterRecords, accountSetSwitching, isAuthenticated:vue.ref(true),
-    watch: vue.watch, computed: vue.computed, documentPermissionRevision: 1, documentAppUnmounted: false,
+    watch: vue.watch, computed: vue.computed, onBeforeUnmount: vue.onScopeDispose, documentAppUnmounted: false,
     ...compile(read("modules/master-data/useReadChannel.ts"), {vue}),
-    canMaintainMasterRecord: () => true, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
+    documentTypeByFormTabId: () => undefined, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
     markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
     productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
@@ -1312,7 +1320,7 @@ const identityReply = {ok:true,data:{rows:[{id:"saved",code:"A"}]}};
 const draftReply = {ok:true,data:{total:1,rows:[createdDraft]}};
 function pendingCreate(type="product", reply=identityReply) {
   const reads=[], creates=[];
-  const flow=editor(type,[],false,{
+  const flow=editor(type,[{name:"remark"}],false,{
     createMasterData:async (...args)=>{ creates.push(args); return reply; },
     fetchListRows(key,query,{signal}) {
       const read=deferred();
@@ -1350,29 +1358,129 @@ test("367 R2 every identity-only POST binds its tab and releases saving before t
   }
 });
 
-test("367 R2 cancellation on close, replacement, switch, permissions or disposal ignores late responses",async()=>{
-  for (const change of ["close","replace","tab","switching","tenant","login","permission","unmount"]) {
+test("367 R3 owner loss clears pending checks and ignores late responses, tab changes only suspend them",async()=>{
+  for (const change of ["close","replace","tab","switching","tenant","login","epoch","revoke","unmount"]) {
     const {actions,target,reads,creates,tabs,masterRecords,scope,session,accountSetSwitching}=pendingCreate();
     await actions.saveActiveMasterRecord();
     assert.equal(reads[0].signal.aborted,false);
-    if(change==="close") delete masterRecords[target.id];
+    if(change==="close") tabs.closeNow(target.id);
     if(change==="replace") masterRecords[target.id]={...target,draftCheckContext:undefined};
     if(change==="tab") tabs.activeTabId.value="home";
     if(change==="switching") accountSetSwitching.value=true;
     if(change==="tenant") session.accountSetId.value="another";
-    if(change==="login") session.masterDataSessionKey.value="someone";
-    if(change==="permission") session.permissionCodes.value.push("inventory.stock.view");
+    if(change==="login") session.authenticatedUsername.value="someone";
+    if(change==="epoch") session.loginEpoch.value++;
+    if(change==="revoke") session.permissionCodes.value=["inventory.stock.view"];
     if(change==="unmount") scope.stop();
     assert.equal(reads[0].signal.aborted,true,change);
+    assert.equal(Boolean(target.draftCheckContext),["tab","switching"].includes(change),change);
     reads[0].resolve(draftReply);
     await vue.nextTick();
     assert.equal(target.version,null,change);
     assert.equal(target.editing,true);
     assert.equal(target.saving,false);
-    if(change==="permission") await actions.saveActiveMasterRecord();
+    if(change==="revoke") {
+      session.permissionCodes.value=["master.data.manage"];
+      await actions.saveActiveMasterRecord();
+      assert.equal(reads.length,1);
+      assert.match(target.error,/版本缺失/);
+    }
     assert.equal(creates.length,1);
     scope.stop();
   }
+});
+
+test("367 R3 unrelated grant changes during POST and GET preserve the same read, PATCH and audit",async()=>{
+  const manage="master.data.manage", stock="inventory.stock.view", sales="sales.order.read";
+  for(const type of ["product","customer","supplier","warehouse"]) {
+    const post=deferred();
+    const {actions,target,tabs,reads,creates,writes,session,scope}=pendingCreate(type,post.promise);
+    const saving=actions.saveActiveMasterRecord();
+    session.permissionCodes.value=[manage,sales];
+    post.resolve(identityReply);
+    await saving;
+    assert.equal(reads.length,1);
+    const context=target.draftCheckContext;
+    assert.ok(context);
+    assert.equal(context.includes(sales),false);
+    for(const codes of [[manage,sales,stock],[stock,manage,sales],[stock,manage],[manage]]) {
+      session.permissionCodes.value=codes;
+      assert.equal(target.draftCheckContext,context);
+      assert.equal(reads[0].signal.aborted,false);
+      assert.equal(reads.length,1);
+    }
+    reads[0].resolve(draftReply);
+    await vue.nextTick();
+    assert.equal(target.draftCheckContext,undefined);
+    assert.equal(target.version,0);
+    actions.updateActiveMasterField("remark","回查后修改");
+    tabs.tabs.value[0].dirty=true;
+    const patch=actions.saveActiveMasterRecord();
+    session.permissionCodes.value=[stock,manage];
+    await patch;
+    assert.equal(target.version,1);
+    assert.equal(tabs.tabs.value[0].dirty,false);
+    const audit=actions.auditActiveMasterRecord();
+    session.permissionCodes.value=[manage,stock];
+    await audit;
+    assert.equal(creates.length,1);
+    assert.deepEqual(writes.map(w=>w.method),["PATCH","POST"]);
+    assert.deepEqual(writes[0].body,{version:0,changes:{remark:"回查后修改"}});
+    assert.equal(writes[1].url,"/api/master-data/"+type+"/A/audit");
+    assert.equal(target.form.auditStatus,"已审核");
+    assert.equal(target.version,2);
+    scope.stop();
+  }
+});
+
+test("367 R3 a suspended record loses its marker on real owner changes or close, even if the owner returns",async()=>{
+  for(const change of ["close","revoke","tenant","login"]) {
+    const {actions,target,tabs,reads,session,scope}=pendingCreate();
+    await actions.saveActiveMasterRecord();
+    tabs.activeTabId.value="home";
+    assert.ok(target.draftCheckContext);
+    if(change==="close") tabs.closeNow(target.id);
+    if(change==="tenant") session.accountSetId.value="other";
+    if(change==="login") session.authenticatedUsername.value="other";
+    if(change==="revoke") session.permissionCodes.value=[];
+    assert.equal(target.draftCheckContext,undefined,change);
+    session.permissionCodes.value=["master.data.manage"];
+    session.accountSetId.value="tenant";
+    session.authenticatedUsername.value="operator";
+    tabs.activeTabId.value=target.id;
+    assert.equal(reads.length,1);
+    reads[0].resolve(draftReply);
+    await vue.nextTick();
+    assert.equal(target.version,null);
+    scope.stop();
+  }
+});
+
+test("367 R3 cancelled account switch resumes only the same account, revoked and regranted POST stays blocked",async()=>{
+  const flow=pendingCreate();
+  await flow.actions.saveActiveMasterRecord();
+  flow.accountSetSwitching.value=true;
+  assert.equal(flow.reads[0].signal.aborted,true);
+  flow.accountSetSwitching.value=false;
+  assert.equal(flow.reads.length,2);
+  flow.reads[1].resolve(draftReply);
+  await vue.nextTick();
+  assert.equal(flow.target.version,0);
+  assert.equal(flow.target.draftCheckContext,undefined);
+  flow.scope.stop();
+
+  const post=deferred();
+  const {actions,target,reads,session,scope}=pendingCreate("supplier",post.promise);
+  const saving=actions.saveActiveMasterRecord();
+  session.permissionCodes.value=[];
+  session.permissionCodes.value=["master.data.manage"];
+  post.resolve(identityReply);
+  await saving;
+  assert.equal(reads.length,0);
+  assert.equal(target.draftCheckContext,undefined);
+  assert.equal(target.readOnly,true);
+  assert.equal(target.version,null);
+  scope.stop();
 });
 
 test("367 R2 refocus only accepts the current read and preserves newer dirty fields",async()=>{
