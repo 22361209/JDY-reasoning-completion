@@ -45,6 +45,43 @@ test("all native dialogs and business modal panels provide a wired SVG close but
   assert.match(close, /background: transparent; border: 0;/);
 });
 
+test("collaboration rail and drawer share a title, one compose row, then the three panels", () => {
+  const { descriptor } = parse(read("modules/collaboration/Bell.vue"));
+  const drawer = [...elements(descriptor.template.ast)].find(node => node.tag === "aside");
+  const [header, row, sections, filter] = drawer.children;
+  assert.equal(header.tag, "header");
+  assert.deepEqual(header.children.map(node => node.tag), ["strong", "b", "ModalClose", "button"]);
+  assert.equal(header.children[0].children[0].content, "协同待办");
+  assert.match(header.children[1].loc.source, /v-if="!overlay && count"/);
+  assert.match(header.children[2].loc.source, /v-if="overlay".*@close="close"/);
+  assert.match(header.children[3].loc.source, /v-else.*aria-label="收起协同待办".*@click="toggle"/);
+  assert.deepEqual(row.children.map(node => node.tag), ["button"]);
+  const button = row.children[0];
+  assert.equal(button.children[0].content, "+ 发起任务");
+  assert.match(button.loc.source, /class="uc-btn compose-trigger" data-kind="default"/);
+  assert.match(button.loc.source, /:disabled="busy" @click="c.begin\(\)"/);
+  assert.match(sections.loc.source, /class="co-sections">\s*<section v-for="\(list,section\) in panels"/);
+  assert.match(filter.loc.source, /<select v-model="status" aria-label="任务状态"/);
+});
+
+test("compose uses a full-width white outline with 5.8:1 contrast at rest and on hover", () => {
+  const css = parse(read("modules/collaboration/Bell.vue")).descriptor.styles[0].content;
+  const tokens = read("shared/ui-constitution/constitution.css");
+  const brand = tokens.match(/--uc-primary:\s*#([\da-f]{6});/i)[1];
+  assert.match(css, /\.co-drawer \.compose-trigger\{width:100%;white-space:nowrap\}/);
+  assert.match(css, /\.compose-trigger:enabled\{background:white;color:var\(--uc-primary\);border:1px solid currentColor\}/);
+  const hover = css.match(/\.compose-trigger:enabled:is\(:hover,:focus-visible\)\{background:#(\w{6});color:#(\w{6});border-color:currentColor\}/);
+  assert.ok(hover);
+  function luminance(hex) {
+    return hex.match(/../g).reduce((total, pair, index) => {
+      const c = parseInt(pair, 16) / 255;
+      return total + [0.2126, 0.7152, 0.0722][index] * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    }, 0);
+  }
+  assert.ok(1.05 / (luminance(brand) + .05) >= 5.8);
+  assert.ok((luminance(hover[1]) + .05) / (luminance(hover[2]) + .05) >= 5.8);
+});
+
 test("preview and inquiry use cancellable reads without locking close during loading", () => {
   const stock = read("modules/inventory/stock-count/useStockCountDocument.ts");
   const inquiry = read("modules/sales/catalog-core/InquiryWorkbenchPage.vue");

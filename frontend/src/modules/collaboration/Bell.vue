@@ -210,15 +210,15 @@ async function jump(t:Task,origin:TaskSection=box.value){
     <header>
       <strong>协同待办</strong>
       <b v-if="!overlay && count" class="co-count">{{count>99?'99+':count}}</b>
-      <button class="compose-trigger" title="发起任务 / 知会" :disabled="busy" @click="c.begin()">+ 发起</button>
       <ModalClose v-if="overlay" inline :disabled="busy" @close="close" />
-      <button v-else aria-label="收起协同待办" title="收起协同待办" @click="toggle">
+      <button v-else type="button" class="co-collapse" aria-label="收起协同待办" title="收起协同待办" @click="toggle">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 3 5 5-5 5M12 2v12"/></svg>
       </button>
     </header>
-    <nav><span>任务状态</span>
-      <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
-    </nav>
+    <div class="co-compose">
+      <button type="button" class="uc-btn compose-trigger" data-kind="default" title="发起任务 / 知会"
+        :disabled="busy" @click="c.begin()">+ 发起任务</button>
+    </div>
     <div class="co-sections">
       <section v-for="(list,section) in panels" :key="section" class="co-section" :aria-label="taskSections[section]"
         @pointerdown.capture="box=section" @focusin.capture="box=section">
@@ -249,6 +249,9 @@ async function jump(t:Task,origin:TaskSection=box.value){
         </div>
       </section>
     </div>
+    <nav><span>任务状态</span>
+      <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
+    </nav>
   </aside>
 </div>
 <Teleport to="body">
@@ -324,15 +327,18 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-rail .co-drawer{min-width:0;position:absolute;inset:0 0 0 auto}
 .co-overlay .co-drawer{width:min(344px,calc(100vw - 24px));box-shadow:-6px 0 24px #17355722}
 .co-drawer header{height:var(--shell-height);box-sizing:border-box;flex:none;flex-wrap:nowrap;white-space:nowrap;gap:2px;padding:0 6px;background:white;border-bottom:var(--shell-line)}
-.co-panel.co-drawer header button{padding:0 3px;min-width:0;font-size:13px;border-color:transparent;font-weight:500;display:grid;place-items:center}
+.co-drawer header .co-collapse{margin-left:auto;padding:0;width:30px;border-color:transparent;display:grid;place-items:center}
 .co-panel.co-drawer header strong{font-size:14px;margin:0 3px}
+.co-compose{flex:none;padding:7px 9px;background:white}
+.co-drawer .compose-trigger{width:100%;white-space:nowrap}
+.co-drawer .compose-trigger:enabled{background:white;color:var(--uc-primary);border:1px solid currentColor}
+.co-drawer .compose-trigger:enabled:is(:hover,:focus-visible){background:#edf4ff;color:#084f9e;border-color:currentColor}
 .co-sections{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}
 .co-section{min-height:0;min-width:0;display:flex;flex-direction:column;border-top:1px solid #cfdae8}
 .co-section h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:6px 10px;color:#203653;font-size:13px;background:white;border-bottom:var(--shell-line)}
 .co-section h3 span{background:#eaf2ff;color:#164abe;border-radius:10px;font-size:12px;min-width:12px;padding:0 5px;text-align:center}
 .co-list .quiet{padding:12px 4px;font-size:12px}
-.co-panel.co-drawer header .compose-trigger{margin-left:auto;height:27px;padding-inline:7px;background:white;color:var(--uc-primary);border-color:currentColor}
-.co-drawer nav{margin:7px 9px;justify-content:space-between;color:#455b77;font-size:12px}
+.co-drawer nav{flex:none;margin:0;padding:7px 9px;border-top:var(--shell-line);background:white;justify-content:space-between;color:#455b77;font-size:12px}
 .co-panel.co-drawer :is(nav,footer) :is(select,button){height:26px;padding-inline:6px;font-size:12px}
 .co-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}
 .co-list article{padding:8px;margin:7px 0}
