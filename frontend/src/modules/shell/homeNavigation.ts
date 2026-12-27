@@ -27,7 +27,7 @@ export const implementedShellEntryIds = new Set([
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "business-params", "notification-provider-settings",
   "quality-drawing", "quality-daily",
   "sales-catalog", "sales-inquiries", "sales-prospects",
-  "in-transit-receive", "in-transit", "relay-kanban"
+  "in-transit-receive", "in-transit", "relay-kanban", "welding-sop"
 ]);
 
 // purchase-order-tracking is discovered through the list definition only.

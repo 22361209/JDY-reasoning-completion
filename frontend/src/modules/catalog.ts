@@ -87,6 +87,7 @@ export const moduleCatalog = [
         { id: "kit-analysis-list", label: "齐套分析", module: "生产管理", mode: "list", queryable: true, permission: "production.task.read" },
         { id: "task-track-report", label: "生产任务跟踪表", module: "生产管理", mode: "report", queryable: true, permission: "production.task.read" },
         { id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production.document.read" },
+        { id: "welding-sop", label: "焊接图解 SOP", module: "生产管理", mode: "shell", permissions: ["production.welding_sop.view", "production.welding_sop.manage"] },
         { id: "relay-kanban", label: "齐套接力看板", module: "生产管理", mode: "shell", permission: "production.relayKanban.read" }
       ] }
     ]

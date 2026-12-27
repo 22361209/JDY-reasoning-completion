@@ -60,6 +60,7 @@
     <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
+    <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
       <section class="form-head-fields production-task-head-fields">
         <div v-if="form.billNo && !form.parentGrid" class="task-stats">
@@ -286,6 +287,7 @@
 </template>
 
 <script setup lang="ts">
+import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import {useEntryGrid} from "../../entry/useEntryPaste";
 import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";
 import { createGrid, type Grid } from "../multiparent/masterDetailModel";

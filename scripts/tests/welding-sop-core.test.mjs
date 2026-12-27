@@ -216,3 +216,52 @@ test("气泡锚点从边界到中心按真实百分比定位，缩放不改变�
     }
   }
 })
+
+import { documentSession, weldingApi } from "../../frontend/src/modules/production/welding-sop-core/weldingApi.ts"
+
+test("实物图计入六张上限且必须匹配当前子件", () => {
+  const s = sample()
+  s.childPhotos = {A:"a",B:"b"}
+  assert.equal(photoCount(s),4)
+  assert.equal(validate(s,parts),"")
+  assert.match(validate(s,[parts[0]]),/子件图/)
+  s.steps.forEach(step=>step.photoId=String(step.order))
+  assert.match(validate(s,parts),/六张/)
+})
+
+test("断网重试复用请求号，落库后递增 CAS 并停止重传私图", async () => {
+  const calls = []
+  const api = {async submit(product,action,body) {
+    calls.push({product,action,body})
+    if (calls.length===1) throw new Error("断网")
+    return {version:1,revision:body.expectedVersion+1,published:action==="publish"}
+  }}
+  const doc = documentSession(api,{productId:"P",revision:0,bomRevision:"abc",version:1,status:"DRAFT"})
+  const {signal}=new AbortController()
+  const photo = await doc.upload(new Blob(["fixture"],{type:"image/jpeg"}),signal)
+  doc.sop.childPhotos.A=photo
+  await assert.rejects(doc.commit("save",doc.sop,signal),/断网/)
+  await doc.commit("save",doc.sop,signal)
+  await doc.commit("publish",doc.sop,signal)
+  assert.deepEqual(calls[0],calls[1])
+  assert.equal(calls[0].body.uploads[photo].data,"Zml4dHVyZQ==")
+  assert.notEqual(calls[2].body.requestId,calls[1].body.requestId)
+  assert.equal(calls[2].body.expectedVersion,1)
+  assert.deepEqual(calls[2].body.uploads,{})
+})
+
+test("会话切换后拒绝迟到响应及新请求", async t => {
+  const scope=new AbortController()
+  let count=0
+  t.mock.method(globalThis,"fetch",async (_,options)=>{
+    count++
+    assert.equal(options.headers["X-Account-Set-Id"],"A")
+    assert.equal(options.cache,"no-store")
+    scope.abort()
+    return new Response("[]")
+  })
+  const api=weldingApi("A",scope.signal)
+  await assert.rejects(api.list("",true,false),{name:"AbortError"})
+  await assert.rejects(api.detail("P",true),{name:"AbortError"})
+  assert.equal(count,1)
+})

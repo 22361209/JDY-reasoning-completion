@@ -23,7 +23,7 @@ function anchor(p: Point) {
 </script>
 
 <template>
-  <div v-if="src && !broken" class="map">
+  <div v-if="src && !broken" class="map sop-photo">
     <img :src="src" :alt="alt" :class="{ marking: editable && !disabled }" @click="mark" @error="broken = true">
     <button v-for="(p,i) in points" :key="i" type="button" :aria-label="alt+'标点 '+(i+1)"
       :aria-pressed="selected === i" :disabled="disabled" :style="anchor(p)" @click="select(i)">{{ i+1 }}</button>
@@ -33,14 +33,14 @@ function anchor(p: Point) {
 
 <style scoped>
 /* Keep the photo and marker coordinate systems identical. Reserve space outside both. */
-.map { position: relative; align-self: start; margin: 20px; }
+.map { position: relative; align-self: start; margin: 21px; }
 img { display: block; width: 100%; border-radius: 6px; }
 .marking { cursor: crosshair; }
-.map button {
+.map.sop-photo button[aria-pressed] {
   position: absolute; transform: translate(-50%,-50%); border-radius: 50%; padding: 0;
-  width: 38px; height: 38px; border: 2px solid white; background: var(--uc-primary,#095dbd);
+  width: 40px; height: 40px; min-height: 40px; border: 2px solid white; background: var(--uc-primary,#095dbd);
   color: white; font: bold 17px/1 sans-serif; box-shadow: 0 0 0 1px #24364d; cursor: pointer;
 }
-.map button[aria-pressed=true] { background: #fffbe6; color: #24364d; border-color: #24364d; z-index: 1; }
+.map.sop-photo button[aria-pressed=true] { background: #fffbe6; color: #24364d; border-color: #24364d; z-index: 1; }
 .map button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 </style>

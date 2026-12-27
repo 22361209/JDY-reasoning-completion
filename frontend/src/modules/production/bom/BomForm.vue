@@ -134,6 +134,7 @@
           <AppButton size="compact" v-if="form.baseBomId || issuePolicyWarning()" type="button" :disabled="writing" @click="toggleDiff">版本差异对比</AppButton>
           <BomWeightReference v-if="!isAudited && !writing && form.productCode && form.enabled" :key="form.productCode"
             :code="form.productCode" :lines="form.lines" @apply="applyReference" />
+          <WeldingLink v-if="form.id && !dirty" :code="form.productCode" />
           <AppButton size="compact" title="保存后可查询当前版本" type="button" :disabled="writing || dirty || !form.productCode" @click="emit('queryBom', {id:form.id, productCode:form.productCode})">BOM 正向/反查</AppButton>
         </div>
         <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
@@ -204,6 +205,7 @@
 </template>
 
 <script setup lang="ts">
+import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import BomWeightReference from "./BomWeightReference.vue"
 import {suggested} from "../../master-data/costing/model"

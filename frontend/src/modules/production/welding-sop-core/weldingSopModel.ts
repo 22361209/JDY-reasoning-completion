@@ -20,6 +20,7 @@ export type Inspection = {
 }
 export type Sop = {
   productCode: string; productName: string; version: number; status: "DRAFT" | "PUBLISHED" | "OBSOLETE"
+  childPhotos?: Record<string,string>
   fixtureCode: string; fixturePhotos: { photoId: string; markers: (Point & { childCode: string })[] }[]
   steps: Step[]; finishedPhotoId: string | null; surfaceRequirements: Surface[]
   inspectionItems: Inspection[]; changeReason: string
@@ -47,7 +48,7 @@ export function linkedParts(parts: Part[], code: string) {
 }
 
 export function photoCount(sop: Sop) {
-  return sop.fixturePhotos.length + Number(!!sop.finishedPhotoId) + sop.steps.filter(s => s.photoId).length
+  return Object.keys(sop.childPhotos ?? {}).length + sop.fixturePhotos.length + Number(!!sop.finishedPhotoId) + sop.steps.filter(s => s.photoId).length
 }
 
 export function validate(s: Sop, parts: Part[], publishing = false): string {
@@ -55,6 +56,7 @@ export function validate(s: Sop, parts: Part[], publishing = false): string {
   if (!Number.isSafeInteger(s.version) || s.version < 1) return "版本号无效"
   if (!s.fixtureCode.trim()) return "请填写焊具编号"
   if (photoCount(s) > 6) return "每版最多六张照片"
+  if (Object.keys(s.childPhotos ?? {}).some(code => !linkedParts(parts,code).length)) return "请移除不在当前 BOM 中的子件图"
   for (const photo of s.fixturePhotos) {
     if (!photo.photoId.trim()) return "缺少装夹图"
     for (const m of photo.markers)

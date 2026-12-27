@@ -11,11 +11,11 @@ import {
 type Action = "save" | "publish"
 // The host owns authenticated image URLs and supplies a fresh key per session/account/document.
 const props = defineProps<{
-  contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
+  canPublish?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
   upload: (photo: Blob, signal: AbortSignal) => Promise<string>
   commit: (action: Action, snapshot: Sop, signal: AbortSignal) => Promise<{ version: number }>
 }>()
-const emit = defineEmits<{ dirty: [value: boolean] }>()
+const emit = defineEmits<{ dirty: [value: boolean]; busy: [value:boolean] }>()
 const draft = ref(copy(props.sop))
 const baseline = ref(copy(props.sop))
 const child = ref("")
@@ -30,6 +30,7 @@ const disabled = computed(() => expired.value || conflict.value || busy.value ||
 const changed = computed(() => dirty(baseline.value, draft.value))
 const full = computed(() => photoCount(draft.value) >= photoLimit)
 const session = new AbortController()
+watch(busy, value => emit("busy",value), {flush:"sync"})
 watch(changed, value => emit("dirty", value))
 watch(() => props.contextKey, () => {
   expired.value = true
@@ -74,7 +75,7 @@ async function run(operation: (signal: AbortSignal) => Promise<void>) {
     if (!signal.aborted) busy.value = false
   }
 }
-function upload(event: Event, target: "fixture" | "finished" | number) {
+function upload(event: Event, target: "fixture" | "finished" | number | {code:string}) {
   if (disabled.value) return
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -90,7 +91,8 @@ function upload(event: Event, target: "fixture" | "finished" | number) {
     const id = await props.upload(blob, signal)
     if (signal.aborted) return
     if (!id.trim()) throw new Error()
-    if (target === "fixture") draft.value.fixturePhotos.push({ photoId: id, markers: [] })
+    if (typeof target === "object") draft.value.childPhotos = { ...draft.value.childPhotos, [target.code]:id }
+    else if (target === "fixture") draft.value.fixturePhotos.push({ photoId: id, markers: [] })
     else if (target === "finished") draft.value.finishedPhotoId = id
     else draft.value.steps[target].photoId = id
   })
@@ -151,7 +153,7 @@ function submit(action: Action) {
     </div>
     <div v-if="draft.status !== 'DRAFT'" class="row">
       <strong>{{ draft.status === 'PUBLISHED' ? '现行版只读' : '已作废，只读' }}</strong>
-      <button v-if="draft.status === 'PUBLISHED'" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
+      <button v-if="draft.status === 'PUBLISHED'" class="primary" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
     </div>
     <template v-else>
       <div class="row actions">
@@ -162,7 +164,7 @@ function submit(action: Action) {
         </template>
         <template v-else>
           <button type="button" class="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
-          <button type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
+          <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
           <span>{{ busy ? "处理中…" : changed ? "有未保存修改" : "草稿" }}</span>
         </template>
       </div>
@@ -170,7 +172,19 @@ function submit(action: Action) {
         <label>变更原因（升版必填）<input v-model="draft.changeReason"></label>
         <section>
           <h2>01　待焊子件</h2>
-          <p v-for="p in parts" :key="p.lineNo">{{ p.childProductCode }} · {{ p.childProductName }} {{ p.childProductSpec }} · 单耗 {{ p.unitUsageText }} {{ p.unit }}</p>
+          <div class="components">
+            <div v-for="p in parts" :key="p.lineNo" class="part panel">
+              <img v-if="draft.childPhotos?.[p.childProductCode]" :src="images[draft.childPhotos[p.childProductCode]]" :alt="p.childProductName">
+              <div><strong>{{ p.childProductCode }} · {{ p.childProductName }}</strong>
+                <div>{{ p.childProductSpec }} · 单耗 {{ p.unitUsageText }} {{ p.unit }}</div>
+                <button v-if="draft.childPhotos?.[p.childProductCode]" type="button" @click="delete draft.childPhotos[p.childProductCode]">移除实物图</button>
+                <label v-else>实物图<input type="file" accept="image/*" :disabled="full" @change="upload($event,{code:p.childProductCode})"></label>
+              </div>
+            </div>
+          </div>
+          <template v-for="(_,code) in draft.childPhotos" :key="code">
+            <button v-if="!parts.some(p => p.childProductCode === code)" type="button" @click="delete draft.childPhotos![code]">移除失效子件图 · {{ code }}</button>
+          </template>
         </section>
         <section>
           <h2>02　焊具装夹</h2>
@@ -180,11 +194,15 @@ function submit(action: Action) {
             <option value="">请选择子件</option>
             <option v-for="p in parts" :key="p.lineNo" :value="p.childProductCode">{{ p.childProductCode }} · {{ p.childProductName }}</option>
           </select></label>
-          <div v-for="(photo,i) in draft.fixturePhotos" :key="i" class="pair panel">
+          <div v-for="(photo,i) in draft.fixturePhotos" :key="i" class="pair panel fixture-panel">
             <SopPhoto :src="images[photo.photoId]" alt="装夹图" :points="photo.markers" editable :disabled="disabled"
               @mark="markFixture(i,$event)" @select="!disabled && (child = photo.markers[$event].childCode)"/>
             <div class="row">
-              <button v-for="(m,n) in photo.markers" :key="n" type="button" @click="photo.markers.splice(n,1)">移除标点 {{ n+1 }} · {{ m.childCode }}</button>
+              <div class="marker" v-for="(m,n) in photo.markers" :key="n">
+                <b>{{ n+1 }}</b>
+                <span>{{ m.childCode }} · {{ parts.find(p=>p.childProductCode===m.childCode)?.childProductName }}</span>
+                <button type="button" @click="photo.markers.splice(n,1)">移除标点</button>
+              </div>
               <button type="button" @click="draft.fixturePhotos.splice(i,1)">移除装夹图</button>
             </div>
           </div>
@@ -254,6 +272,24 @@ function submit(action: Action) {
 
 <style scoped src="./welding.css"></style>
 <style scoped>
+.welding { font-size: 14px; padding: 12px 20px; }
+.welding :is(button,input,select) { min-height: 32px; padding: 4px 9px; }
+.welding :is(h1,h2) { font-size: 17px; }
+.welding section { margin-top: 14px; }
+.components { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 10px; }
+.part { display:flex; align-items:center; gap:12px; min-width:0; }
+.fixture-panel > .row { display:grid; align-content:start; }
+.marker { display:flex; gap:8px; align-items:center; padding-block:6px; border-bottom:1px solid #cfdbe4; }
+.marker b { flex:none; display:grid; place-items:center; color:white; background:#095dbd; width:26px; height:26px; border-radius:50%; }
+.marker button { margin-left:auto; flex:none; }
+.part > div { min-width:0; }
+.part img { width:92px; height:78px; object-fit:contain; }
+.welding .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media(min-width:850px) {
+  fieldset > section:nth-of-type(2) { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  fieldset > section:nth-of-type(2) :is(h2,.panel) { grid-column:1/-1; }
+}
+@media(max-width:700px) { .welding .pair { grid-template-columns: minmax(0,1fr); } }
 fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 label { display: grid; gap: 4px; margin-block: 8px; }
 textarea { font: inherit; width: 100%; min-width: 0; color: inherit; background: white; resize: vertical; }

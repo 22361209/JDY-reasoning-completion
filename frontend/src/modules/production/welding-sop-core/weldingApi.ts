@@ -1,0 +1,76 @@
+import { clientUuid } from "../../../services/clientUuid.ts"
+import type { Part, Sop } from "./weldingSopModel"
+
+export type Row = {
+  productId:string; productCode:string; productName:string; spec:string; version:number
+  status:string; updatedAt:string; fixtureCode:string; bomCode:string; hasCurrent:boolean
+}
+type Content = Omit<Sop,"productCode"|"productName"|"version"|"status"|"childPhotos">
+type Detail = Pick<Sop,"productCode"|"productName"|"version"|"status"> & {
+  productId:string; parts:Part[]; revision:number; bomRevision:string; bomChanged:boolean
+  document:{content:Content;childPhotos:Record<string,string>}|null
+}
+type Upload = {name:string;mime:string;data:string}
+type Receipt = {version:number;revision:number;published:boolean}
+export function photoIds(s:Sop) {
+  const ids=[...Object.values(s.childPhotos ?? {}),...s.fixturePhotos.map(p=>p.photoId),
+    ...s.steps.map(p=>p.photoId),s.finishedPhotoId]
+  return [...new Set(ids.filter((id):id is string=>!!id))]
+}
+
+export function weldingApi(account:string, scope:AbortSignal) {
+  const base="/api/production/welding-sops"
+  async function request<T>(path:string,body?:object,photo=false):Promise<T> {
+    scope.throwIfAborted()
+    const response=await fetch(base+path,{signal:scope,cache:"no-store",method:body?"POST":"GET",
+      headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:body?JSON.stringify(body):undefined})
+    if(!response.ok) throw new Error(response.headers.has("X-Account-Conflict")?"账套已切换，请刷新":
+      response.status===403?"无权访问焊接指导书":response.status===409?"当前版本或 BOM 已变化，请核对":
+      "未能读取或提交指导书，请检查照片与网络")
+    const result=photo?await response.blob():await response.json()
+    scope.throwIfAborted()
+    return result
+  }
+  return {
+    list:(q:string,edit:boolean,newOnly:boolean)=>request<Row[]>((edit?"/editor":"")+"?q="+encodeURIComponent(q)+"&candidates="+newOnly),
+    detail:(id:string,edit:boolean)=>request<Detail>((edit?"/editor/":"/")+id),
+    photo:(id:string,edit:boolean,photo:string,revision:number)=>request<Blob>(
+      (edit?"/editor/":"/")+id+"/photos/"+photo+"?revision="+revision,undefined,true),
+    submit:(id:string,action:string,body:object)=>request<Receipt>("/"+id+"/"+action,body)
+  }
+}
+
+export function documentSession(api:ReturnType<typeof weldingApi>, detail:Detail) {
+  const {productId,productCode,productName,version,status,document,bomRevision}=detail
+  const sop:Sop={productCode,productName,version,status,childPhotos:document?.childPhotos ?? {},
+    ...(document?.content ?? {fixtureCode:"",fixturePhotos:[],steps:[],finishedPhotoId:null,
+      surfaceRequirements:[],inspectionItems:[],changeReason:""})}
+  const pending=new Map<string,Upload>()
+  let revision=detail.revision, last="", requestId=""
+  async function upload(blob:Blob,signal:AbortSignal) {
+    const bytes=new Uint8Array(await blob.arrayBuffer())
+    signal.throwIfAborted()
+    let binary=""
+    for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
+    const id=clientUuid()
+    pending.set(id,{name:"photo.jpg",mime:blob.type,data:btoa(binary)})
+    return id
+  }
+  async function commit(action:"save"|"publish",snapshot:Sop,signal:AbortSignal) {
+    const {productCode,productName,version,status,childPhotos,...content}=snapshot
+    const uploads=Object.fromEntries(photoIds(snapshot).filter(id=>pending.has(id)).map(id=>[id,pending.get(id)]))
+    const body={version,expectedVersion:revision,bomRevision,document:{content,childPhotos},uploads}
+    const key=JSON.stringify([action,body])
+    if(last!==key) { last=key; requestId=clientUuid() }
+    signal.throwIfAborted()
+    const result=await api.submit(productId,action,{...body,requestId})
+    signal.throwIfAborted()
+    if(result.version!==version || result.revision!==revision+1 || result.published!==(action==="publish"))
+      throw new Error("版本回执不一致")
+    revision=result.revision
+    pending.clear()
+    last=""
+    return result
+  }
+  return {sop,upload,commit}
+}

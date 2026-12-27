@@ -1125,7 +1125,8 @@
         "production-task-form",
         "production-plan-list",
         "task-track-report",
-        "relay-kanban"
+        "relay-kanban",
+        "welding-sop"
       ],
       "evidence": [
         "docs/验收报告/验收报告-A114-生产计划与用料快照-20260628.md",

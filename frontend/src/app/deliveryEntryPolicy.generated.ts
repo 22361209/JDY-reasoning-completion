@@ -583,5 +583,13 @@ export const deliveryEntryPolicies = {
     "accessible": true,
     "label": "",
     "notice": ""
+  },
+  "welding-sop": {
+    "featureId": "F056",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
   }
 } as const;

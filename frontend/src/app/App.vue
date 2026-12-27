@@ -1,6 +1,8 @@
 <template>
   <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
+  <WeldingDesk v-else-if="weldingMobile && !accountSetSwitching && session.hasPermission('production.welding_sop.view')"
+    :key="steelCostingKey" active mobile :initial-code="weldingMobile.code" @leave="leaveWelding" />
   <ReceiveDesk v-else-if="mobileReceive && !accountSetSwitching && session.hasPermission('inventory.transfer.receive')"
     :key="steelCostingKey" active @leave="leaveMobileReceive" />
   <QualityWorkbench v-else-if="qualityMobile && qualityAllowed('quality-daily')" :key="qualityScope"
@@ -1025,6 +1027,7 @@ import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRule
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
 import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
 import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
+import WeldingDesk from "../modules/production/welding-sop-core/WeldingDesk.vue";
 import RelayDesk from "../modules/inventory/plant-transfer-core/RelayDesk.vue";
 import BusinessParamsPage from "../modules/system/business-params/BusinessParamsPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
@@ -1388,7 +1391,7 @@ const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const mobileReceive=ref(window.location.pathname==="/inventory/in-transit-receive");
 function leaveMobileReceive() { history.replaceState(null,"","/"); mobileReceive.value=false; }
 const plantPages = new Map<string, import("vue").Component>([
-  ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk]
+  ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk], ["welding-sop",WeldingDesk]
 ]);
 const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));
 const salesPages = new Map<string, import("vue").Component>([
@@ -1398,6 +1401,12 @@ const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.ent
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const qualityLink=ref<{id:string;summary:string}>();
 const qualityPublication=ref<{id:string}>();
+const weldingMobile=ref(location.hash.split("?")[0]==="#welding-sop"
+  ? {code:new URLSearchParams(location.hash.split("?")[1]).get("code") || ""}:undefined);
+function leaveWelding() {
+  weldingMobile.value=undefined;
+  history.replaceState(null,"","#desktop");
+}
 const qualityMobile=ref(location.hash==="#quality" || (!location.hash && matchMedia("(max-width: 600px)").matches));
 function setQualityMobile(mobile:boolean) {
   if(mobile && tabs.tabs.value.some(t=>t.dirty)) {

@@ -4,7 +4,7 @@ import SopPhoto from "./SopPhoto.vue"
 import { linkedParts, requirements, toInspectionChecklist, validate, type Part, type Sop } from "./weldingSopModel"
 
 // Mount a new keyed instance for each authenticated context.
-const props = defineProps<{ contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
+const props = defineProps<{ allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
 const emit = defineEmits<{ sync: [items: ReturnType<typeof toInspectionChecklist>] }>()
 const expanded = ref(false)
 const expired = ref(false)
@@ -94,7 +94,7 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
             <span v-if="item.surfaceBubble">（成品图 {{ item.surfaceBubble }}）</span>
           </li>
         </ol>
-        <button class="primary" type="button" @click="emit('sync', toInspectionChecklist(sop))">同步至手机日常检验</button>
+        <button v-if="allowSync" class="primary" type="button" @click="emit('sync', toInspectionChecklist(sop))">同步至手机日常检验</button>
       </section>
     </template>
   </article>
