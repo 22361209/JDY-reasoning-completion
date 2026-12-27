@@ -58,7 +58,12 @@ export interface OperationLogDetail {
 
 export type MasterDataWriteOutcome = "success" | "rejected" | "unknown";
 
+function accountConflict(response: Response) {
+  return response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true";
+}
+
 export interface ListFetchResult {
+  accountConflict?: boolean;
   /** Only master-data writes populate this; a missing response never proves rejection. */
   writeOutcome?: MasterDataWriteOutcome;
   ok: boolean;
@@ -149,7 +154,8 @@ export async function fetchListRows(listKey: string, query: ListQuery, options: 
         ok: false,
         status: response.status,
         forbidden: response.status === 403,
-        message: response.status === 403
+        accountConflict: accountConflict(response),
+        message: accountConflict(response) ? "账套已切换，请刷新后重试。" : response.status === 403
           ? "当前账号无权查看该列表。"
           : response.status === 404
             ? "该列表未定义或尚未开放。"
@@ -542,15 +548,19 @@ export async function deleteMasterData(type: string, code: string, version?: num
   return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}${nameVersion(type, version)}`, "DELETE", {});
 }
 
-async function writeMasterData(url: string, method: string, payload: object): Promise<ListFetchResult> {
+async function writeMasterData(url: string, method: string, payload: object, account?: string): Promise<ListFetchResult> {
   let status = 0;
   try {
     const response = await fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(account ? { "X-Account-Set-Id": account } : {}) },
       body: method === "DELETE" ? undefined : JSON.stringify(payload)
     });
     status = response.status;
+    if (accountConflict(response)) {
+      return { ok: false, status, accountConflict: true, forbidden: false, data: null,
+        writeOutcome: "rejected", message: "账套已切换，请刷新后重试。" };
+    }
     if (!response.ok) {
       const message = await masterDataErrorMessage(response, "资料保存失败，请检查必填项和状态。");
       const rejected = [400, 401, 403, 404, 405, 409, 413, 415, 422].includes(status);
@@ -574,6 +584,14 @@ async function writeMasterData(url: string, method: string, payload: object): Pr
       message: "请求或响应未完成，结果未确认；请先核实，不要重复提交。", data: null
     };
   }
+}
+
+export function writeProductPreset(type: "productName" | "productCategory", account: string,
+  request: { create: Record<string, string> } | { code: string; version: number }) {
+  const base = `/api/master-data/${type}`;
+  return "create" in request
+    ? writeMasterData(base, "POST", request.create, account)
+    : writeMasterData(`${base}/${encodeURIComponent(request.code)}/audit?expectedVersion=${request.version}`, "POST", {}, account);
 }
 
 async function masterDataErrorMessage(response: Response, fallback: string) {

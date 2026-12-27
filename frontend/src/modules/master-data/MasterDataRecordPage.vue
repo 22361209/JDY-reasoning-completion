@@ -75,6 +75,13 @@
               </ul>
               <p v-if="attachmentLoaded && !attachmentFiles[attachmentGroupFor(field)].length && !unavailableFor(field).length" class="form-message">暂无附件</p>
             </div>
+            <ProductPresetField
+              v-else-if="masterType === 'product' && isProductPreset(field)"
+              :key="recordId + field.name" :field="fieldWithTestId(field)" :value="form[field.name]"
+              :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)"
+              @input="updateField(field.name, $event)" @blur="closeLookupLater(field)"
+              @select="selectLookupOption(field, rowToLookupOption(field, $event))"
+            />
             <FieldRenderer
               v-else
               :class="{ 'record-address': field.name === 'address', 'record-system-no': field.name === 'systemNo' }"
@@ -99,17 +106,6 @@
               @lookup-select="selectLookupOption"
               @file-input="handleFileInput"
             />
-            <div v-if="masterType === 'product' && (field.name === 'name' || field.name === 'category')"
-              class="product-category-actions">
-              <template v-if="canMaintain">
-                <button type="button" @mousedown.prevent
-                  @click="emit('openDictionary', field.name === 'name' ? 'product-name-list' : 'product-category-list')">
-                  {{ field.name === 'name' ? '管理名称' : '管理类别' }}
-                </button>
-                <small>维护并审核后返回选择</small>
-              </template>
-              <small v-else>请联系管理员预设并审核</small>
-            </div>
             </template>
         </div>
       </section>
@@ -138,7 +134,8 @@ import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocStamp from "../../shared/ui-constitution/DocStamp.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
-import { type MaterialDictionary } from "./materialNavigation";
+import ProductPresetField from "./product/ProductPresetField.vue";
+import { isProductPreset } from "./product/presets";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import { fetchProductAttachments } from "../../services/listApi";
 import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
@@ -232,7 +229,6 @@ const emit = defineEmits<{
   updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
   attachmentBlocked: [recordId: string, blocked: boolean];
   attachmentBusy: [recordId: string, busy: boolean];
-  openDictionary: [id: MaterialDictionary];
   openStockAlert: [];
 }>();
 
@@ -429,7 +425,7 @@ function isLookupField(field: MasterDataField) {
 
 async function loadLookupOptions() {
   if (props.masterType === "product" && !props.canMaintain) return;
-  const lookupFields = props.fields.filter((field) => field.lookup);
+  const lookupFields = props.fields.filter((field) => field.lookup && !(props.masterType === "product" && isProductPreset(field)));
   await Promise.all(lookupFields.map((field) => queryLookupOptions(field, "", {
     showLoading: true,
     updateCache: true
@@ -561,6 +557,13 @@ function updateField(name: string, value: string, categoryId?: string) {
     return;
   }
   emit("updateField", name, value, categoryId);
+}
+
+function beginPresetLookup(field: MasterDataField) {
+  activeLookupField.value = "";
+  lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
+  saveValidationSeq += 1;
+  localError.value = "";
 }
 
 function openLookup(field: MasterDataField) {
@@ -1149,7 +1152,7 @@ watch(
 .master-record-page :deep(.master-record-fields :is(input,select,textarea):focus-visible) { border-color:var(--uc-primary); box-shadow:0 1px var(--uc-primary); outline:0 }
 .master-record-page :deep(.master-record-fields .master-lookup-control:has(.master-selector__open) > input) { padding-right:30px }
 .master-record-page :deep(.master-record-fields textarea) { resize:both }
-.master-record-page .product-category-actions button,.master-record-page .master-record-fields li button {
+.master-record-page .master-record-fields li button {
   background:transparent; border:0; color:#084f9e; padding:2px 4px; font-size:12px
 }
 .master-record-maintenance-hint {
@@ -1164,6 +1167,9 @@ watch(
 </style>
 
 <style scoped>
+.master-record-page--product .master-record-section:first-child .master-record-fields {
+  grid-template-columns: repeat(auto-fill, minmax(min(110px, 100%), 1fr));
+}
 .master-record-page:has(> .cost.editor) { display:flex; flex-direction:column; height:100%; min-height:0 }
 .master-record-page > .cost.editor { flex:1 }
 .record-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }

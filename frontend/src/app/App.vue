@@ -492,7 +492,6 @@
           @update-field="updateActiveMasterField"
           @update-attachment="updateActiveMasterAttachment"
           @attachment-busy="setMasterAttachmentBusy"
-          @open-dictionary="openMaterialDictionary"
           @open-stock-alert="openActiveProductStockAlert"
         />
         <SalesOrderForm

@@ -50,6 +50,7 @@
             <small v-if="option.secondary">{{ option.secondary }}</small>
           </button>
           <em v-if="lookupOptions.length === 0 && !lookupMessage">{{ lookupLoading ? '正在查询可选资料…' : '没有匹配资料' }}</em>
+          <slot name="lookup-footer" />
         </span>
       </span>
     </template>

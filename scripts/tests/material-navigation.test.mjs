@@ -146,10 +146,12 @@ test("account switch invalidates both pending page and exact category responses"
   assert.match(list, /watch\(listContext,[\s\S]*?resetCategories\(\);\s*categoryCollapsed.value = false/);
 });
 
-test("product form permits only verified presets and does not create or audit a name", () => {
-  assert.doesNotMatch(record + app, /lookupCreateReturn|createLookup|新增并审核|nameCreationRequest|autoAudit/);
-  assert.match(record, /请联系管理员预设并审核/);
-  assert.match(record, /v-if="canMaintain"[\s\S]*?product-name-list[\s\S]*?product-category-list/);
+test("both material forms use the inline preset field and keep verification before saving", () => {
+  for (const source of [record, read("modules/master-data/MasterDataFormDialog.vue")]) {
+    assert.doesNotMatch(source, /管理名称|管理类别|维护并审核后返回选择|请联系管理员预设并审核|product-category-actions/);
+    assert.match(source, /<ProductPresetField/);
+  }
+  assert.match(read("components/ProductPresetSidebar.vue"), /管理类别.*管理名称/);
   const fields = read("modules/master-data/product/fields.ts");
   for (const key of ["name", "category"]) {
     const field = fields.split("\n").find(line => line.includes(`name: "${key}"`));
@@ -1573,5 +1575,128 @@ test("367 saved view rejects unrecognized status, stale owners, busy attachments
     if (change.auditStatus) target.originalForm.auditStatus=target.form.auditStatus=change.auditStatus;
     await actions.auditActiveMasterRecord();
     assert.equal(writes.length,0,JSON.stringify(change));
+  }
+});
+
+const presetField = read("modules/master-data/product/ProductPresetField.vue");
+const presetDialog = read("modules/master-data/product/ProductPresetDialog.vue");
+function presetApi(transport) {
+  const list = compile('const fetch = require("transport");\n' + read("services/listApi.ts"), { transport });
+  return compile(read("modules/master-data/product/presets.ts"), {
+    "../../../services/listApi": list,
+    "../../../services/masterCandidateApi": compile(read("services/masterCandidateApi.ts"), { "./listApi": list })
+  });
+}
+const draftPreset = { id: "new-id", name: "球头", code: "球头", version: 0, status: "启用", auditStatus: "未审核" };
+const presetForm = { name: " 球头 ", code: "QT", remark: " 备注 " };
+
+test("preset footer needs management permission and a successful non-exact lookup", async () => {
+  const manage = vue.ref(false);
+  const gate = drive(section(presetField, "const allowed =", "const options ="), {
+    ...vue, props: { disabled: false }, useReadChannel: () => ({}),
+    session: { hasPermission: key => key === "master.data.manage" && manage.value }
+  }, "offer,matches");
+  const row = { ...draftPreset, code: "QT", auditStatus: "已审核" };
+  const api = presetApi(url => {
+    const params = new URL(url, "http://local").searchParams;
+    const filters = JSON.parse(params.get("columnFilters"));
+    assert.equal(filters.status.value, "启用");
+    assert.equal(filters.auditStatus.value, "已审核");
+    const rows = params.get("keyword") === "新" ? [] : [row];
+    return Response.json({ rows, total: rows.length });
+  });
+  for (const [category, text, show] of [[false,"球头",false],[true," qt ",false],[true,"球",true],[false,"新",true]]) {
+    manage.value = false;
+    gate.matches.value = await api.findPresets(category, text, new AbortController().signal);
+    assert.equal(gate.offer.value, false);
+    manage.value = true;
+    assert.equal(gate.offer.value, show);
+  }
+  assert.match(presetField, /@lookup-button-click="search\(\)"/);
+  assert.match(presetField, /#lookup-footer>\s*<button v-if="offer"/);
+  assert.match(read("components/fields/FieldRenderer.vue"), /没有匹配资料[^]*<slot name="lookup-footer"/);
+});
+
+test("an exact name on a later page prevents duplicate creation", async () => {
+  const row = { ...draftPreset, auditStatus: "已审核" };
+  const api = presetApi(url => Response.json({ total: 30, rows: [url.includes("keyword=&") ? row : { ...row, name: "球头总成" }] }));
+  const result = await api.findPresets(false, "球头", new AbortController().signal);
+  assert.equal(result.canCreate, false);
+  assert.equal(result.rows[0].name, "球头");
+});
+
+test("native inline preset dialog uses the shared layer, bare IME cancel and write-only close guard", () => {
+  assert.match(presetDialog, /<dialog [^>]*@cancel\.prevent>/);
+  assert.match(presetDialog, /<ModalClose :disabled="writing" @close="close"/);
+  assert.match(presetDialog, /watch\(dialog,[^]*showLayer\(element, close\)[^]*flush: "post"/);
+  assert.match(presetDialog, /onBeforeUnmount\(\(\) => \{[^]*release\?\.\(\)/);
+  assert.match(read("modules/workspace/overlayStack.ts"), /release = modalLayer\(dialog, close\)[^]*try \{ dialog.showModal\(\)[^]*dialog.close\(\); release\(\)/);
+  assert.doesNotMatch(presetDialog + presetField, /:inert/);
+  assert.match(presetDialog, /name: props.initial.trim\(\)/);
+  assert.match(presetDialog, /if \(!active \|\| writing.value \|\| locked.value\) return/);
+});
+
+test("create then audit uses returned version and account, updating only the selected preset on the draft", async () => {
+  const { actions, target, scope } = editor("product", [], false);
+  Object.assign(target.form, { spec: "左", unit: "件" });
+  for (const category of [false, true]) {
+    const code = category ? "QT" : "球头";
+    const version = category ? 7 : 0;
+    const base = "/api/master-data/" + (category ? "productCategory" : "productName");
+    const calls = [];
+    const api = presetApi((url, options) => {
+      calls.push([url, options.method, options.headers["X-Account-Set-Id"], JSON.parse(options.body)]);
+      return Response.json({ ...draftPreset, code, version: version + calls.length - 1, auditStatus: calls.length === 1 ? "未审核" : "已审核" });
+    });
+    const result = await api.createPreset(category, "tenant", () => true, presetForm);
+    assert.deepEqual(calls, [[base, "POST", "tenant", { name: "球头", code, remark: "备注" }],
+      [base + "/" + encodeURIComponent(code) + "/audit?expectedVersion=" + version, "POST", "tenant", {}]]);
+    const creating = vue.ref(true);
+    const view = drive(section(presetField, "function finish(", "</script>"), {
+      creating, matches: vue.ref(), allowed: vue.ref(true), nextTick: vue.nextTick,
+      emit(event, row) {
+        assert.equal(event, "select");
+        actions.updateActiveMasterField(category ? "category" : "name", row.name, category ? row.id : undefined);
+      }
+    }, "finish");
+    assert.match(presetDialog, /if \(result.row\) emit\("created", result.row\)/);
+    view.finish(result.row);
+    assert.equal(creating.value, false);
+  }
+  assert.deepEqual({ ...target.form }, { name: "球头", category: "球头", categoryId: "new-id",
+    code: "A", unit: "件", spec: "左", status: "启用", auditStatus: "草稿" });
+  scope.stop();
+});
+
+test("a failed audit locks the created draft and never publishes a selection", async () => {
+  for (const status of [403, 409, 0, 200]) {
+    const api = presetApi(url => {
+      if (!url.includes("/audit")) return Response.json(draftPreset);
+      if (!status) throw Error("offline");
+      return Response.json({ ...draftPreset, status: "禁用", auditStatus: "已审核" }, { status });
+    });
+    const result = await api.createPreset(false, "tenant", () => true, presetForm);
+    assert.match(result.error, status === 200 ? /审核结果与新建资料不一致/ : /已创建草稿，审核未完成，请稍后审核/);
+    assert.equal(result.row, undefined);
+    assert.equal(result.locked, true);
+  }
+});
+
+test("account conflicts abort candidate, creation and audit, including a session change between writes", async () => {
+  for (const stage of ["read", "create", "audit", "changed"]) {
+    let calls = 0;
+    const api = presetApi(() => {
+      calls++;
+      if (calls === 1 && ["audit", "changed"].includes(stage)) return Response.json(draftPreset);
+      return Response.json({}, { status: 409, headers: { "X-Account-Conflict": "true" } });
+    });
+    if (stage === "read") await assert.rejects(api.findPresets(true, "球头", new AbortController().signal), /账套已切换/);
+    else {
+      const result = await api.createPreset(false, "tenant", () => stage !== "changed" || !calls, presetForm);
+      assert.equal(result.row, undefined);
+      assert.equal(result.locked, true);
+      assert.match(result.error, stage === "changed" ? /已创建草稿/ : /账套已切换/);
+    }
+    assert.equal(calls, stage === "audit" ? 2 : 1);
   }
 });

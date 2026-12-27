@@ -1665,7 +1665,7 @@ textarea:focus-visible {
   color: #31455a;
 }
 
-.master-create-fields label.required > span::before {
+.master-create-fields label.required > span:first-child::before {
   content: "*";
   margin-right: 2px;
   color: #d53f3a;
@@ -2252,7 +2252,6 @@ textarea:focus-visible {
 }
 
 .category-sidebar-actions,
-.product-category-actions,
 .product-name-actions {
   display: flex;
   align-items: end;

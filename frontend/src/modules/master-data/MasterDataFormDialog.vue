@@ -17,18 +17,22 @@
         >
           <h4>{{ section.title }}</h4>
           <div class="master-create-fields">
-            <FieldRenderer
-              v-for="field in section.fields"
-              :key="field.name"
-              :field="field"
-              :value="form[field.name]"
-              :disabled="field.readonly || (editing && field.readonlyWhenEditing)"
-              :file-text="form[field.name] || field.placeholder || '选择文件'"
-              @file-input="(definition, event) => emit('fileInput', definition, event)"
-              lookup-mode="datalist"
-              id-prefix="master-dialog"
-              @update-value="(name, value) => emit('updateField', name, value)"
-            />
+            <template v-for="field in section.fields" :key="field.name">
+              <ProductPresetField v-if="isProductPreset(field)" :field="field" :value="form[field.name]"
+                :disabled="!!field.readonly || !!(editing && field.readonlyWhenEditing)"
+                @input="updatePreset(field.name, $event)"
+                @select="updatePreset(field.name, String($event.name), String($event.id))" />
+              <FieldRenderer v-else
+                :field="field"
+                :value="form[field.name]"
+                :disabled="field.readonly || (editing && field.readonlyWhenEditing)"
+                :file-text="form[field.name] || field.placeholder || '选择文件'"
+                @file-input="(definition, event) => emit('fileInput', definition, event)"
+                lookup-mode="datalist"
+                id-prefix="master-dialog"
+                @update-value="(name, value) => emit('updateField', name, value)"
+              />
+            </template>
           </div>
         </section>
       </div>
@@ -43,6 +47,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import ProductPresetField from "./product/ProductPresetField.vue";
+import { isProductPreset } from "./product/presets";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import type { MasterDataField } from "./types";
 
@@ -62,6 +68,11 @@ const emit = defineEmits<{
   fileInput: [field: MasterDataField, event: Event];
   updateField: [name: string, value: string];
 }>();
+
+function updatePreset(field: string, value: string, id = "") {
+  emit("updateField", field, value);
+  if (field === "category") emit("updateField", "categoryId", id);
+}
 
 const fieldSections = computed(() => {
   const groups: { title: string; fields: MasterDataField[] }[] = [];
