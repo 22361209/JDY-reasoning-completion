@@ -6,8 +6,8 @@ import com.bld.erp.system.tenant.TenantJdbc;
 public final class FitmentWriteLock {
     private FitmentWriteLock() {}
 
-    static boolean requiredFor(String type) {
-        return java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type);
+    public static boolean requiredFor(String type) {
+        return java.util.Set.of("product","productCategory","productName","customer","supplier","warehouse","productionDepartment").contains(type);
     }
 
     public static void acquire(TenantJdbc db) {

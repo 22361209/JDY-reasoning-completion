@@ -68,6 +68,31 @@ public final class ListSqlQuery {
             }
         }
         for (var entry : support.columnFilters(request).entrySet()) {
+            // Keep the category predicate in the filtered CTE, before total, paging and export.
+            boolean names = "product-name-list".equals(request.listKey());
+            boolean tree = "categoryTreeId".equals(entry.getKey());
+            if ((tree && (names || "product-master-list".equals(request.listKey())))
+                || (names && "categoryId".equals(entry.getKey()))) {
+                String descendants = tree ? """
+                    UNION SELECT child.id,child.code FROM md_product_category child
+                    JOIN branch parent ON child.parent_code=parent.code
+                    WHERE child.enabled AND child.audit_status='AUDITED'
+                    """ : "";
+                String matches = names ? """
+                    source."isUniversal" OR EXISTS (SELECT 1 FROM md_product_name_category link
+                        WHERE link.name_id::text=source.id AND link.category_id IN (SELECT id FROM branch))
+                    """ : """
+                    source."categoryId" IN (SELECT id::text FROM branch)
+                    """;
+                clauses.add("""
+                    (WITH RECURSIVE branch(id,code) AS (
+                        SELECT id,code FROM md_product_category WHERE id::text=? AND enabled AND audit_status='AUDITED'
+                        %s
+                    ) SELECT EXISTS (SELECT 1 FROM branch) AND (%s))
+                    """.formatted(descendants,matches));
+                args.add(entry.getValue().getOrDefault("value",""));
+                continue;
+            }
             var expression = field(args, entry.getKey());
             var filter = entry.getValue();
             var value = filter.getOrDefault("value", "");

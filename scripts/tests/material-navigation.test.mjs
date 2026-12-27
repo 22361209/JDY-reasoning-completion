@@ -71,10 +71,12 @@ function facet(name = false) {
   const facets = compile(read("components/useProductCategoryFacet.ts"), {
     vue: { ...vue, onBeforeUnmount() {} },
     "../modules/master-data/materialNavigation": nav,
+    "../modules/master-data/useReadChannel": compile(read("modules/master-data/useReadChannel.ts"),
+      {vue:{...vue,onScopeDispose(){}}}),
     "../services/masterCandidateApi": {
-      fetchMasterCandidates: (key, query) => new Promise(resolve => pending.push({ key, query,
+      fetchMasterCandidates: (key, query,signal) => new Promise(resolve => pending.push({ key, query,signal,
         finish(names, total = names?.length) {
-          resolve(names ? { ok: true, data: { total, rows: names.map(name => ({ name, code: name })) } } : { ok: false });
+          resolve(names ? { ok: true, data: { total, rows: names.map(name => ({ id:name,name,code:name })) } } : { ok: false });
         }
       }))
     }
@@ -104,10 +106,10 @@ test("return refresh preserves valid filters and clears a disabled or renamed se
   assert.match(list, /watch\(listContext, loadCurrentList\)/);
   assert.match(list, /onMounted\(loadCurrentList\)/);
 
-  assert.match(list, /function selectProductPreset[^}]+reload\(\)/);
+  assert.match(list, /function selectProductPreset[^]+?reload\(\)/);
 });
 
-test("a selection past page one gets exact verification, network failure does not clear it", async () => {
+test("a selection past page one gets full paged verification, network failure does not clear it", async () => {
   for (const name of [false, true]) for (const names of [["其他"], null, []]) {
     const state = facet(name);
     let cleared = false;
@@ -116,12 +118,12 @@ test("a selection past page one gets exact verification, network failure does no
     await Promise.resolve();
     const exact = state.pending.shift();
     assert.equal(exact.key, name ? "product-name-list" : "product-category-list");
-    assert.deepEqual(exact.query.columnFilters.name, { operator: "等于", value: "其他" });
-    exact.finish(names);
+    assert.equal(exact.query.page,2);
+    exact.finish(names,1+(names?.length ?? 0));
     await load;
     assert.equal(cleared, names?.length === 0);
-    assert.deepEqual(state.pinnedCategory.value, !names ? { name: "其他", code: "", pending: true }
-      : names.length ? { name: "其他", code: "其他" } : undefined);
+    assert.deepEqual(state.pinnedCategory.value, !names ? { name: "其他", id:"", code: "", pending: true } : undefined);
+    if(names?.length) assert.equal(state.categories.value[1].name,"其他");
   }
 });
 
@@ -152,7 +154,7 @@ test("both material forms use the inline preset field and keep verification befo
     assert.doesNotMatch(source, /管理名称|管理类别|维护并审核后返回选择|请联系管理员预设并审核|product-category-actions/);
     assert.match(source, /<ProductPresetField/);
   }
-  assert.match(read("components/ProductPresetSidebar.vue"), /管理类别.*管理名称/);
+  assert.match(read("components/ProductPresetSidebar.vue"), /管理类别[^]*管理名称/);
   const fields = read("modules/master-data/product/fields.ts");
   for (const key of ["name", "category"]) {
     const field = fields.split("\n").find(line => line.includes(`name: "${key}"`));
@@ -260,18 +262,20 @@ test("return checks the category before one query, preserving keyword, status, c
     const props = { savedProductFilters: { context: "tenant:list", category: "其他", name: "球销", activeFacet: active, keyword: "部件", status: "启用", columns } };
     const noop = () => {};
     const { loadCurrentList, reload } = drive(
-      "let pendingProductRestore, productContext;\n" + section(list, "async function loadCurrentList", "watch(listContext, loadCurrentList)") +
+      "let pendingProductRestore, productContext;\n" + section(list, "function refreshNames()", "\n}\n").concat("}\n") +
+      section(list, "async function loadCurrentList", "watch(listContext, loadCurrentList)") +
       section(list, "async function reload()", "  appliedReport.value = null;") +
       "calls.push({ ...query, category: selectedProductCategory.value, name: selectedProductName.value }); }",
       { isKitAnalysisList: vue.ref(false), isProductMasterList: vue.ref(true), props, query, calls,
         selectedProductCategory: selected, selectedProductName, activeFacet, loadNames: names.loadNames, listContext: vue.ref("tenant:list"), listUnmounted: false,
+        selectedBranch:vue.computed(()=>state.categories.value.find(x=>x.name===selected.value)),resetNames:names.resetCategories,
         loadProductCategories: state.loadCategories, loadDetailViewPreference: noop, resetColumns: noop,
         resetQuery: noop, loadOperationLogPresets: noop, replaceColumnFilters(value) { query.columns = value; }
       }, "loadCurrentList, reload");
     const action = loadCurrentList();
     assert.equal(activeFacet.value, active);
-    names.pending.shift().finish(["螺丝"], 501);
-    state.pending.shift().finish(["五金"], 501);
+    assert.equal(names.pending.length,0);
+    state.pending.shift().finish(["五金"], 2);
     await Promise.resolve();
     if (outcome === "changed") {
       selected.value = "五金";
@@ -279,18 +283,21 @@ test("return checks the category before one query, preserving keyword, status, c
       await reload();
     }
     assert.equal(calls.length, 0);
-    state.pending.shift().finish(outcome === "valid" ? ["其他"] : outcome === "offline" ? null : []);
-    await Promise.resolve();
-    assert.equal(calls.length, 0);
-    names.pending.shift().finish(outcome === "invalid" ? [] : ["球销"]);
+    state.pending.shift().finish(outcome==="offline"?null:outcome==="invalid"?["其他类别"]:["其他"],2);
+    await new Promise(resolve=>setImmediate(resolve));
+    if(outcome!=="offline") {
+      assert.equal(calls.length,0);
+      const request=names.pending.shift();
+      assert.equal(request.query.columnFilters.categoryTreeId?.value,outcome==="invalid"?undefined:selected.value);
+      request.finish(outcome==="invalid"?["螺丝"]:["球销"]);
+    }
     await action;
     assert.deepEqual(calls, [{ name: outcome === "invalid" ? "" : "球销", category: outcome === "invalid" ? "" : outcome === "changed" ? "五金" : "其他",
       keyword: outcome === "changed" ? "更新" : "部件", status: "启用", columns }]);
-    if (outcome === "valid") assert.deepEqual(state.pinnedCategory.value, { name: "其他", code: "其他" });
-    if (outcome === "offline") assert.deepEqual(state.pinnedCategory.value, { name: "其他", code: "", pending: true });
+    if (outcome === "valid") assert.equal(state.categories.value[1].name,"其他");
+    if (outcome === "offline") assert.deepEqual(state.pinnedCategory.value, { name: "其他", id:"", code: "", pending: true });
   }
-  const sidebar = read("components/ProductPresetSidebar.vue");
-  assert.match(sidebar, /pinned.name === selected[\s\S]*?emit\('select', active, ''\)[\s\S]*?待核验[\s\S]*?清除筛选/);
+  assert.match(read("components/ProductPresetSidebar.vue"), /pinned.*pending[^]*待核验/);
 });
 
 test("a delayed create cannot replace an opened record or duplicate its tab ID", async () => {
@@ -330,12 +337,13 @@ test("a delayed create cannot replace an opened record or duplicate its tab ID",
   }
 });
 
-test("switching tabs preserves same-text AND filters; each chip and all button clears its own dimension", async () => {
+const treeApi = compile(read("modules/master-data/product/categoryTree.ts"));
+test("tree and name preserve same-text AND filters; each chip and all button clears its own dimension", async () => {
   const { parse, compileScript } = requireFrontend("@vue/compiler-sfc");
   const { descriptor } = parse(read("components/ProductPresetSidebar.vue"));
   const buttonDescriptor = parse(read("components/ui/AppButton.vue")).descriptor;
   const AppButton = compile(compileScript(buttonDescriptor, { id: "button", inlineTemplate: true }).content, { vue });
-  const component = compile(compileScript(descriptor, { id: "preset", inlineTemplate: true }).content, { vue }).default;
+  const component = compile(compileScript(descriptor, { id: "preset", inlineTemplate: true }).content, { vue, "../modules/master-data/product/categoryTree": treeApi }).default;
   const selectedProductCategory = vue.ref("");
   const selectedProductName = vue.ref("");
   const active = vue.ref("category");
@@ -344,10 +352,10 @@ test("switching tabs preserves same-text AND filters; each chip and all button c
     section(list, "const listFilters = computed", "const pageFilterLabels") +
     section(list, "function selectProductPreset", "function migratePresetStatusFilter") +
     "function reload() { calls.push(listFilters.value.request); }",
-    { computed: vue.computed, selectedProductCategory, selectedProductName, query: {}, calls,
+    { computed: vue.computed, selectedProductCategory, selectedProductName, query: {}, calls, pendingProductRestore:undefined, refreshNames(){}, selectedBranch:vue.computed(()=>selectedProductCategory.value?{id:"P"}:undefined),
       snapshotColumnFilters: () => ({}), activePendingTodo: vue.ref(null), activeStockAlertProduct: vue.ref(null),
       isProductMasterList: vue.ref(true), isBomList: vue.ref(false) }, "selectProductPreset");
-  const options = [{ code: "P", name: "球销" }, { code: "S", name: "螺丝" }];
+  const options = [{ id:"P",code: "P", name: "球销" }, { id:"S",code: "S", name: "螺丝" }];
   const manage = vue.ref(false);
   const opened = [];
   const root = { children: [] };
@@ -373,7 +381,7 @@ test("switching tabs preserves same-text AND filters; each chip and all button c
   mounted.mount(root);
   const flatten = el => [el, ...el.children.flatMap(flatten)];
   const label = el => flatten(el).map(n => n.text).join("").trim();
-  const button = text => flatten(root).find(el => el.type === "button" && label(el).startsWith(text));
+  const button = text => flatten(root).find(el => el.type === "button" && (el.props["aria-label"]===text || label(el).startsWith(text)));
   async function click(text) {
     assert.ok(button(text), text);
     button(text).props.onClick();
@@ -381,15 +389,14 @@ test("switching tabs preserves same-text AND filters; each chip and all button c
   }
   assert.equal(button("管理类别"), undefined);
   await click("球销");
-  await click("物料名称");
   assert.equal(button("管理名称"), undefined);
-  assert.match(label(button("物料类别")), /●/);
-  await click("球销");
+  const nameButton = flatten(root).filter(el=>el.type==="button" && label(el)==="球销").at(-1);
+  nameButton.props.onClick();
+  await vue.nextTick();
   assert.ok(button("类别：球销") && button("名称：球销"));
-  const equal = { operator: "等于", value: "球销" };
-  assert.deepEqual(calls, [{ category: equal }, { category: equal, name: equal }]);
-  await click("物料类别");
-  assert.match(label(button("物料名称")), /●/);
+  const equal = { operator:"等于", value:"球销" };
+  const branch = {operator:"等于",value:"P"};
+  assert.deepEqual(calls,[{categoryTreeId:branch},{categoryTreeId:branch,name:equal}]);
   await click("全部类别");
   assert.deepEqual(calls.at(-1), { name: equal });
   await click("名称：球销");
@@ -397,7 +404,6 @@ test("switching tabs preserves same-text AND filters; each chip and all button c
   manage.value = true;
   await vue.nextTick();
   await click("管理类别");
-  await click("物料名称");
   await click("管理名称");
   assert.deepEqual(opened, ["product-category-list", "product-name-list"]);
   mounted.unmount();
@@ -571,6 +577,9 @@ test("record lookup passes the selected category identity through App create and
     const { target, actions, writes } = editor("product", [field], editing);
     const form = drive([
       "let saveValidationSeq = 0;",
+      "const touched = new WeakMap(); function invalidateSave() { saveValidationSeq++; }",
+      section(lookups, "function categoryDefaults", "export function useMasterLookups"),
+      section(lookups, "function manualUpdate", "function nameScope"),
       section(lookups, "function rowToLookupOption", "function allLookupOptions"),
       section(record, "function updateField", "function isProductAttachmentField"),
       section(lookups, "function selectLookupOption", "function resolveLookupOption("),
@@ -1871,4 +1880,75 @@ test("outsourcing parent search and picker require subcontract eligibility befor
   const view=read("modules/outsourcing/OutsourcingDocumentForm.vue");
   assert.match(view,/product-selection="subcontract"/);
   assert.match(view,/fetchProductCandidates\(query, "subcontract", signal\)/);
+});
+
+test("category tree keeps orphan and cyclic branches once and reveals ancestors when searching", () => {
+  const items = [["A"],["B","A"],["C","missing"],["X","Y"],["Y","X"]].map(([code,parentCode])=>({id:code,name:code,code,parentCode}));
+  const tree = (closed,search="")=>treeApi.categoryTree(items,new Set(closed),search).map(node=>[node.row.code,node.depth]);
+  assert.deepEqual(tree([]),[["A",0],["B",1],["C",0],["X",0],["Y",1]]);
+  assert.deepEqual(tree(["A","X"]),[["A",0],["C",0],["X",0]]);
+  assert.deepEqual(tree(["A"],"b"),[["A",0],["B",1]]);
+});
+
+test("category defaults respect explicit false, null, manual choices, copies and existing products", () => {
+  const {categoryDefaults} = compile(lookups,{vue});
+  const row={defaultIsPurchase:false,defaultIsSale:true,defaultIsProduce:null,defaultIsInventory:false,
+    defaultIsSubcontract:true,defaultUnitCode:"件",defaultWarehouseCode:"CK"};
+  const touched=new Set(["isSale","defaultWarehouseCode"]);
+  assert.deepEqual(categoryDefaults(row,touched),{isPurchase:"false",isInventory:"false",isSubcontract:"true",unit:"件"});
+  assert.deepEqual(categoryDefaults(row,touched,true),{});
+  assert.deepEqual(categoryDefaults(row,touched,false,true),{});
+  assert.deepEqual(categoryDefaults({...row,defaultUnitCode:null},new Set(["isPurchase"])).defaultWarehouseCode,"CK");
+});
+
+test("scoped name search and precise fallback keep the category and reject duplicate creation outside scope", async () => {
+  const calls=[];
+  const api=presetApi(url=>{
+    const filters=JSON.parse(new URL(url,"http://local").searchParams.get("columnFilters"));
+    calls.push(filters);
+    return Response.json(filters.categoryId ? {rows:[{...draftPreset,name:"球头总成",auditStatus:"已审核"}],total:30} : {rows:[{...draftPreset,auditStatus:"已审核"}],total:1});
+  });
+  const result=await api.findPresets(false,"球头",new AbortController().signal,"category-a");
+  assert.deepEqual(calls.map(x=>x.categoryId?.value),["category-a","category-a",undefined]);
+  assert.equal(calls[1].name.value,"球头");
+  assert.equal(result.canCreate,false);
+  assert.match(result.message,/调整适用类别/);
+});
+
+test("inline name creation starts scoped and submits multiple bindings, category defaults are tri-state",async()=>{
+  assert.match(presetDialog,/isUniversal: !props.categoryId, categoryIds: props.categoryId/);
+  const calls=[];
+  const api=presetApi((url,options)=>{
+    calls.push(JSON.parse(options.body));
+    return Response.json({...draftPreset,version:calls.length-1,auditStatus:calls.length===1?"未审核":"已审核"});
+  });
+  const result=await api.createPreset(false,"tenant",()=>true,{...presetForm,isUniversal:false,categoryIds:"a,b"});
+  assert.equal(result.row.version,1);
+  assert.equal(calls[0].categoryIds,"a,b");
+  assert.equal(calls[0].isUniversal,"false");
+  const fields=compile(read("modules/master-data/product-category/fields.ts"),{
+    "../fieldContract":compile(read("modules/master-data/fieldContract.ts")),"../product/fields":{}
+  }).productCategoryFields.filter(field=>field.name.startsWith("defaultIs"));
+  assert.equal(fields.length,5);
+  for (const field of fields) assert.deepEqual(field.options.map(item=>item.value),["","true","false"]);
+});
+
+test("dictionary facet aborts after 15 seconds or reset and ignores late tree responses",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const state=facet(true);
+  const request=state.loadCategories("",undefined,"branch");
+  const old=state.pending[0];
+  assert.equal(old.query.columnFilters.categoryTreeId.value,"branch");
+  t.mock.timers.tick(14999);
+  assert.equal(old.signal.aborted,false);
+  t.mock.timers.tick(1);
+  assert.equal(old.signal.aborted,true);
+  old.finish(["过期"]);
+  await request;
+  const next=state.loadCategories();
+  state.resetCategories();
+  assert.equal(state.pending[1].signal.aborted,true);
+  state.pending[1].finish(["旧账套"]);
+  await next;
+  assert.deepEqual(state.categories.value,[]);
 });

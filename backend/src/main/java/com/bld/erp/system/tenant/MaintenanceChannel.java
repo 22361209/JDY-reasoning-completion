@@ -86,6 +86,8 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT, DELETE ON md_product_name_category TO %1$s;
+            REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON md_product_name_category FROM %1$s;
             GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM %1$s;
             GRANT UPDATE(version,status) ON shipment_photo_task TO %1$s;

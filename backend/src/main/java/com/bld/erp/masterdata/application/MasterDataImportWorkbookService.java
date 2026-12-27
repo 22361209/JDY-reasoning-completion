@@ -1188,6 +1188,9 @@ public final class MasterDataImportWorkbookService {
                 int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : column;
                 var original = cells.getOrDefault(index,"");
                 var raw = normalized(original);
+                if (("productName".equals(definition.type()) || "productCategory".equals(definition.type()))
+                        && !raw.isBlank() && normalized(headerCells.get(index)).isEmpty())
+                    throw badRequest("数据行包含无表头的预设列");
                 if (definition.bomImport() || definition.fitment() || definition.partner()) {
                     // Keep the original value for the receipt only. Never use a display format as a key.
                     if (nonTextCells.contains(index) && (!raw.isBlank() || errorCells.contains(index))) {
@@ -1270,6 +1273,10 @@ public final class MasterDataImportWorkbookService {
                 .map(MasterDataImportWorkbookService::normalized)
                 .filter(value -> !value.isBlank())
                 .findFirst();
+            // V24 dictionary downloads may omit the whole optional suffix. Never accept an unlabelled value.
+            int legacy = switch(definition.type()) { case "productName" -> 2; case "productCategory" -> 6; default -> 0; };
+            if (legacy>0 && extra.isEmpty() && actual.subList(0,legacy).equals(expected.subList(0,legacy))
+                    && actual.subList(legacy,actual.size()).stream().allMatch(String::isBlank)) return;
             // Pre-currency customer and supplier templates omit only the final optional field.
             if (expected.getLast().equals("默认币种") && actual.getLast().isBlank() && extra.isEmpty()
                     && actual.subList(0,actual.size()-1).equals(expected.subList(0,expected.size()-1))) return;

@@ -1,6 +1,7 @@
 <template>
   <MaterialCreate v-if="accept && canCreate" @close="accept=undefined" @created="created" />
   <DualTrackMaterialPicker v-if="open && type==='product'" :key="catalog.scope.value" dialog-only
+    :picker-title="productSelection === 'subcontract' ? '选择物料 · 仅可委外' : undefined"
     :items="catalog.items.value" :categories="catalog.categories.value" :model-value="keyword"
     :message="catalog.message.value" :can-stock="catalog.canStock.value" :can-create="canCreate"
     @create="accept=$event" @choose="pickProducts" @cancel="emit('close')" />

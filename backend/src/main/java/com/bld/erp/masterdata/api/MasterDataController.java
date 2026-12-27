@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.bld.erp.masterdata.application.FitmentWriteLock;
+import com.bld.erp.masterdata.application.ProductPresetRules;
 import com.bld.erp.masterdata.application.MasterDataCreateService;
 import com.bld.erp.masterdata.application.MasterDataFields;
 import com.bld.erp.masterdata.application.MasterDataPatchService;
@@ -82,7 +83,8 @@ public class MasterDataController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求体必须为 JSON 对象");
             }
             // Keep the previous Map<String,String> scalar conversion for every other field.
-            payload = CREATE_REQUEST_MAPPER.readValue(requestBody, new TypeReference<Map<String, String>>() {});
+            payload = "productName".equals(type) ? legacyPayload(node)
+                : CREATE_REQUEST_MAPPER.readValue(requestBody, new TypeReference<Map<String, String>>() {});
             if ("product".equals(type)) {
                 for (var field : PRODUCT_REFERENCE_PRICES) {
                     var value = node.get(field);
@@ -253,6 +255,8 @@ public class MasterDataController {
         request.set("version", body.has("expectedVersion") ? body.get("expectedVersion") : body.get("version"));
         var changes = request.putObject("changes");
         changes.set("name", body.get("name"));
+        for (String key : java.util.List.of("categoryIds","isUniversal"))
+            if (body.has(key)) changes.set(key,body.get(key));
         if (body.has("remark")) changes.set("remark", body.get("remark"));
         return patch("productName", code, request);
     }
@@ -262,6 +266,7 @@ public class MasterDataController {
         if (expectedVersion == null || expectedVersion < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供物料名称版本 expectedVersion");
         }
+        FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
         if (((Number) current.get("version")).longValue() != expectedVersion) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "物料名称已变化，请刷新后重试");
@@ -269,6 +274,9 @@ public class MasterDataController {
     }
 
     private Map<String, Object> updateUnit(String code, String name, Map<String, String> payload, boolean enabled) {
+        lockMasterData("unit",code);
+        if (!jdbcTemplate.queryForList("SELECT 1 FROM md_product_category WHERE default_unit_code=? LIMIT 1",code).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料类别模板引用，请先移除默认单位");
         return updateAndReturn("""
             UPDATE md_unit
             SET name = ?, decimal_places = ?, sort_no = ?, remark = ?, enabled = ?, audit_status = 'DRAFT', updated_at = now(), version = version + 1
@@ -322,6 +330,14 @@ public class MasterDataController {
             return;
         }
         var id = String.valueOf(rows.get(0).get("id"));
+        var inPreset = switch (type) {
+            case "productCategory" -> "SELECT 1 FROM md_product_name_category WHERE category_id=?::uuid LIMIT 1";
+            case "warehouse" -> "SELECT 1 FROM md_product_category WHERE default_warehouse_code=? LIMIT 1";
+            case "unit" -> "SELECT 1 FROM md_product_category WHERE default_unit_code=? LIMIT 1";
+            default -> null;
+        };
+        if (inPreset != null && !jdbcTemplate.queryForList(inPreset,"productCategory".equals(type) ? id : code).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料类别模板或名称范围引用，不能"+action);
         var count = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM md_product WHERE " + referenceColumn + " = ?::uuid",
             Long.class,
@@ -359,7 +375,7 @@ public class MasterDataController {
     }
 
     private Map<String, Object> setEnabled(String type, String code, boolean enabled) {
-        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
         var beforeEnabled = Boolean.TRUE.equals(current.get("enabled"));
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
@@ -385,7 +401,7 @@ public class MasterDataController {
 
     private Map<String, Object> setAuditStatus(String type, String code, String auditStatus,
         Long expectedVersion, String expectedId) {
-        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
         // Legacy category actions pass neither precondition. A bound request must include its version.
         if ("productCategory".equals(type) && (expectedVersion != null || expectedId != null)) {
@@ -645,6 +661,10 @@ public class MasterDataController {
         var payload = new LinkedHashMap<String, String>();
         requestBody.fields().forEachRemaining(entry -> {
             var value = entry.getValue();
+            if ("categoryIds".equals(entry.getKey()) && value.isArray()) {
+                payload.put("categoryIds",ProductPresetRules.ids(value));
+                return;
+            }
             if (value != null && !value.isNull() && !value.isValueNode()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, entry.getKey() + " 必须为标量");
             }

@@ -95,6 +95,118 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         assertThat(str("select name from md_product where code='MAT04'")).isEqualTo("球销");
     }
 
+    private String category(String code, String parent) {
+        var created=master.create("productCategory", Map.of("code",code,"name","类别"+code,"parentCode",parent));
+        master.audit("productCategory",code,0L,id(created));
+        return id(created);
+    }
+
+    @Test void categoryTemplateKeepsFalseNullAndReferences() throws Exception {
+        var data=Map.of("code","T25","name","专用模板","defaultIsSale","false","defaultIsPurchase","true",
+            "defaultUnitCode","PCS","defaultWarehouseCode","CK-001");
+        var row=master.create("productCategory",data);
+        assertThat(row).containsEntry("defaultIsSale",false).containsEntry("defaultIsPurchase",true)
+            .containsEntry("defaultIsProduce",null).containsEntry("defaultUnitCode","PCS");
+        var changed=master.patch("productCategory","T25",mapper.readTree("""
+            {"version":0,"changes":{"remark":"保留旧模板","defaultIsProduce":false,"defaultUnitCode":null}}
+            """));
+        assertThat(changed).containsEntry("defaultIsSale",false).containsEntry("defaultIsProduce",false)
+            .containsEntry("defaultWarehouseCode","CK-001").containsEntry("defaultUnitCode",null);
+        for (var key : List.of("defaultUnitCode","defaultWarehouseCode")) {
+            rejects(400,()->master.create("productCategory",Map.of("code","BAD","name","错误",key,"MISSING")));
+            rejects(400,()->master.patch("productCategory","T25",mapper.valueToTree(Map.of("version",1,"changes",Map.of(key,"MISSING")))));
+        }
+        rejects(409,()->master.audit("productCategory","T25",0L,id(row)));
+        master.audit("productCategory","T25",1L,id(row));
+    }
+
+    @Test void restrictedNamesProtectExistingProductsAndOldRequests() throws Exception {
+        presets();
+        var a=str("select id from md_product_category where code='CAT'");
+        var b=category("CATB","CAT");
+        product("LEGACY");
+        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,
+            "changes",Map.of("isUniversal",false,"categoryIds",List.of(b))))));
+        var row=master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,
+            "changes",Map.of("isUniversal",false,"categoryIds",List.of(a,b)))));
+        assertThat(row).containsEntry("isUniversal",false);
+        assertThat(row.get("categoryIds").toString().split(",")).containsExactlyInAnyOrder(a,b);
+        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("categoryIds",List.of(b))))));
+        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",Map.of("isUniversal",true)))));
+        master.patch("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("isUniversal",true))));
+        assertThat(str("select count(*) from md_product_name_category")).isEqualTo("0");
+        master.create("productName",Map.of("code","OLD","name","兼容档","isUniversal","false","categoryIds",b));
+        var kept=master.patch("productName","OLD",mapper.valueToTree(Map.of("version",0,"changes",Map.of("remark","仅改备注"))));
+        assertThat(kept).containsEntry("categoryIds",b).containsEntry("isUniversal",false);
+        rejects(400,()->master.create("productName",Map.of("code","BAD","name","无范围","isUniversal","false")));
+        rejects(400,()->master.create("productName",Map.of("code","BAD","name","错误类别","isUniversal","false","categoryIds",UUID.randomUUID().toString())));
+    }
+
+    @Test void scopeRecheckedOnCreatePatchAndImport() throws Exception {
+        presets();
+        var a=str("select id from md_product_category where code='CAT'");
+        var b=category("CATB","CAT");
+        var pending=preview("CATB");
+        assertThat(pending.validRows()).as(pending.rows().toString()).isOne();
+        master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",
+            Map.of("isUniversal",false,"categoryIds",List.of(a)))));
+        rejects(409,()->imports.confirm(pending.id(),1,20));
+        assertThat(preview("CATB").errorRows()).isOne();
+        rejects(400,()->master.create("product",Map.of("code","BAD","unit","PCS","categoryId",b,"category","类别CATB","name","球销")));
+        product("GOOD");
+        rejects(400,()->master.patch("product","GOOD",mapper.valueToTree(Map.of("version",0,"changes",
+            Map.of("categoryId",b,"category","类别CATB")))));
+        assertThat(str("select category from md_product where code='GOOD'")).isEqualTo("球销");
+    }
+
+    @Test void scopeFiltersBeforePagingAndTreeIncludesChildren() throws Exception {
+        var a=category("V25A","");
+        var b=category("V25B","V25A");
+        master.create("productName",Map.of("name","V25专属","code","N1","isUniversal","false","categoryIds",b));
+        master.create("productName",Map.of("name","V25通用","code","N2"));
+        for (String key : List.of("N1","N2")) master.audit("productName",key,0L);
+        master.create("product",Map.of("code","V25SKU","unit","PCS","name","V25专属","category","类别V25B","categoryId",b));
+        for (var key : List.of("categoryId","categoryTreeId")) {
+            var filter=mapper.writeValueAsString(Map.of(key,Map.of("operator","等于","value",a)));
+            var result=lists.query(new ListQueryRequest("product-name-list","V25","",1,1,"header","","",
+                filter,"","","","","","","","",false),rows);
+            assertThat(result.total()).isEqualTo(key.equals("categoryId")?1:2);
+            assertThat(result.rows()).hasSize(1);
+            if (key.equals("categoryId")) assertThat(result.rows().getFirst().get("name")).isEqualTo("V25通用");
+            else assertThat(lists.query(new ListQueryRequest("product-master-list","V25SKU","",1,1,"header","","",
+                filter,"","","","","","","","",false),rows).total()).isOne();
+        }
+    }
+
+    @Autowired com.bld.erp.masterdata.api.MasterDataImportController downloads;
+
+    @Test void dictionaryWorkbookRoundTrip() throws Exception {
+        for (String type : List.of("productCategory","productName")) {
+            try (var input=downloads.template(type).getBody().getInputStream();
+                 var book=new XSSFWorkbook(input); var bytes=new ByteArrayOutputStream()) {
+                var row=book.getSheet("导入数据").createRow(2);
+                if (type.equals("productCategory")) {
+                    row.createCell(0).setCellValue("IMP25");
+                    row.createCell(1).setCellValue("导入模板专用");
+                    row.createCell(6).setCellValue("否");
+                    row.createCell(11).setCellValue("PCS");
+                    row.createCell(12).setCellValue("CK-001");
+                } else {
+                    row.createCell(0).setCellValue("导入专属名称");
+                    row.createCell(2).setCellValue("否");
+                    row.createCell(3).setCellValue("IMP25,YCL");
+                }
+                book.write(bytes);
+                var job=imports.preview(type,type+".xlsx",bytes.size(),new ByteArrayInputStream(bytes.toByteArray()),1,20);
+                assertThat(job.validRows()).as(job.rows().toString()).isOne();
+                assertThat(imports.confirm(job.id(),1,20).committedRows()).isOne();
+                if (type.equals("productCategory")) master.audit(type,"IMP25",null);
+            }
+        }
+        assertThat(str("select count(*) from md_product_category where code='IMP25' and not default_is_purchase and default_is_sale is null and default_unit_code='PCS'")).isEqualTo("1");
+        assertThat(str("select count(*) from md_product_name_category")).isEqualTo("2");
+    }
+
     void presets() {
         master.create("productCategory", Map.of("code", "CAT", "name", "球销"));
         master.audit("productCategory", "CAT", null);

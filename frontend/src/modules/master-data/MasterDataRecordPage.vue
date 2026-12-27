@@ -17,13 +17,13 @@
           <DocStamp :label="statusLabel" :tone="stampTone" data-testid="document-status" />
           <span v-if="dirty" class="dirty-tip" data-testid="master-record-dirty-hint">未保存</span>
         </div>
-        <ActionBar document-mode :actions="recordActions" @action="handleAction" />
+        <ActionBar document-mode :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
 
     <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
-      此物料已审核，可维护参考价格、默认仓库、供应商和附件。库存预警请从库存预警入口按仓设置。管理员还可调整采购超收与生产超产比例。保存后仍为已审核，历史单据和已冻结 BOM 保持不变。
+      可维护参考价格、默认仓库、供应商和附件。管理员可调整超收与超产比例。库存预警请从库存预警入口按仓设置。
     </p>
     <div class="master-record-body">
       <section
@@ -38,7 +38,7 @@
             价格均为参考值，最多保留六位小数。参考成本不参与成本核算，最低销售价不触发审批。
           </p>
           <template v-if="masterType === 'product' && section.title === '价格与附件备注'">
-            <p class="form-message" data-testid="product-attachment-limits">图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过 10 MB，全部附件合计不超过 11 MB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。</p>
+            <p class="form-message" data-testid="product-attachment-limits">图纸限 1 份 PDF，图片限 5 张 PNG 或 JPEG（2500 万像素以内，单边 ≤ 16384 像素）。单件最多 10 MB，合计最多 11 MB。</p>
             <p v-if="copiedWithoutAttachments" class="form-message" data-testid="copy-product-attachments-hint">复制物料不复制图纸和图片，请重新上传。</p>
             <p v-if="!canReadAttachments" class="form-message" data-testid="product-attachment-permission">没有附件查看权限，无法读取、预览或下载。</p>
             <p v-else-if="attachmentLoading" class="form-message" data-testid="product-attachment-loading">正在读取附件…</p>
@@ -79,10 +79,12 @@
             <ProductPresetField
               v-else-if="masterType === 'product' && isProductPreset(field)"
               :key="recordId + field.name" :field="fieldWithTestId(field)" :value="form[field.name]"
-              :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)"
+              :category-id="form.categoryId" :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)"
               @input="updateField(field.name, $event)" @blur="closeLookupLater(field)"
               @select="selectLookupOption(field, rowToLookupOption(field, $event))"
             />
+            <CategoryBindings v-else-if="masterType === 'productName' && field.name === 'categoryIds'"
+              :value="form.categoryIds" :disabled="isFieldDisabled(field)" @change="manualUpdate(field.name, $event)" />
             <FieldRenderer
               v-else
               :class="{ 'record-address': field.name === 'address', 'record-system-no': field.name === 'systemNo' }"
@@ -90,7 +92,7 @@
               :value="form[field.name]"
               :disabled="isFieldDisabled(field)"
               :show-lookup-button="!!field.lookup" :lookup-button-title="'选择'+field.label"
-              @lookup-button-click="masterType === 'product' ? openPicker(field) : openLookup(field)"
+              @lookup-button-click="['product','productCategory'].includes(masterType) ? openPicker(field) : openLookup(field)"
               :lookup-open="isLookupOpen(field)"
               :lookup-loading="Boolean(lookupLoading[field.name])"
               :lookup-options="filteredLookupOptions(field)"
@@ -98,7 +100,7 @@
               :lookup-highlight-index="lookupHighlightIndex"
               :file-text="fileFieldText(field)"
               id-prefix="master-record"
-              @update-value="(name, value) => { invalidateSave(); updateField(name, value) }"
+              @update-value="manualUpdate"
               @lookup-open="openLookup"
               @lookup-input="handleLookupInput"
               @lookup-blur="closeLookupLater"
@@ -136,6 +138,7 @@ import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocStamp from "../../shared/ui-constitution/DocStamp.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
+import CategoryBindings from "./product/CategoryBindings.vue";
 import ProductPresetField from "./product/ProductPresetField.vue";
 import { isProductPreset } from "./product/presets";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
@@ -229,7 +232,7 @@ const emit = defineEmits<{
 }>();
 
 const {
-  localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
+  manualUpdate, localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
   selectLookupOption, isLookupOpen, lookupLoading, filteredLookupOptions, lookupMessage, lookupHighlightIndex,
   openLookup, handleLookupInput, moveLookupHighlight, confirmLookupHighlight, requestSave, invalidateSave
 } = useMasterLookups(props, {

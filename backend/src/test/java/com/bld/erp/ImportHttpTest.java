@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -101,6 +101,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             if (baseline==17) assertThat(raw.update("update md_warehouse set allow_negative_stock=true where code='CK-001'")).isOne();
             raw.execute(grants.lines()
+                .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
                 .filter(line -> baseline>=24 || !line.contains("shipment_photo_"))
                 .filter(line -> baseline>=23 || !line.contains("sales_export_"))
                 .filter(line -> baseline>=22 || !line.contains("sales_kit"))
@@ -122,6 +123,19 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                if (baseline==24) {
+                    assertThat(raw.queryForObject("SELECT bool_and(is_universal) FROM md_product_name",Boolean.class)).isTrue();
+                    assertThat(raw.queryForObject("SELECT count(*) FROM md_product_name_category",Integer.class)).isZero();
+                    assertThat(raw.queryForObject("""
+                        SELECT bool_and(num_nonnulls(default_is_purchase,default_is_sale,default_is_inventory,
+                            default_is_produce,default_is_subcontract,default_unit_code,default_warehouse_code)=0)
+                        FROM md_product_category
+                        """,Boolean.class)).isTrue();
+                    assertThat(raw.queryForList("""
+                        SELECT privilege_type FROM information_schema.role_table_grants
+                        WHERE grantee=? AND table_name='md_product_name_category'
+                        """,String.class,runtime)).containsExactlyInAnyOrder("SELECT","INSERT","DELETE");
+                }
                 if (baseline==19) {
                     assertThat(raw.queryForObject("""
                         SELECT count(*) FROM production_task_parent_balance b JOIN production_task t ON b.task_id=t.id
@@ -145,7 +159,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("24");
+                    String.class)).isEqualTo("25");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -199,7 +213,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("24");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("25");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

@@ -8,7 +8,7 @@ import type { MasterDataField } from "../types";
 import { findPresets } from "./presets";
 import ProductPresetDialog from "./ProductPresetDialog.vue";
 
-const props = defineProps<{ field: MasterDataField; value: string; disabled: boolean }>();
+const props = defineProps<{ field: MasterDataField; categoryId?: string; value: string; disabled: boolean }>();
 const emit = defineEmits<{ start: []; input: [text: string]; blur: []; select: [row: Record<string, unknown>] }>();
 const session = useSessionStore();
 const category = computed(() => props.field.name === "category");
@@ -40,6 +40,10 @@ watch([session.accountSetId, session.masterDataSessionKey, allowed], () => {
 }, { flush: "sync" });
 onBeforeUnmount(hide);
 
+watch(() => props.categoryId, () => {
+  if (!category.value) { hide(); matches.value = undefined; creating.value = false; }
+}, { flush: "sync" });
+
 function search(text = props.value) {
   if (props.disabled || creating.value || restoring) return;
   hide();
@@ -48,9 +52,9 @@ function search(text = props.value) {
   matches.value = undefined;
   message.value = "正在查询可选资料…";
   highlight.value = 0;
-  timer = setTimeout(() => read.run(signal => findPresets(category.value, text, signal), result => {
+  timer = setTimeout(() => read.run(signal => findPresets(category.value, text, signal, props.categoryId), result => {
     matches.value = result;
-    message.value = candidateLimitMessage(result.total, result.rows.length);
+    message.value = result.message || candidateLimitMessage(result.total, result.rows.length);
   }, error => { message.value = error instanceof Error ? error.message : "查询失败，请重试。"; }), 180);
 }
 
@@ -101,7 +105,7 @@ function finish(row?: Record<string, unknown>) {
         @mousedown.prevent @click="choose(options.length)">+ 新建{{ field.label }}</button>
     </template>
   </FieldRenderer>
-  <ProductPresetDialog v-if="creating" :category="category" :initial="value" :account="session.accountSetId.value"
+  <ProductPresetDialog v-if="creating" :category-id="categoryId" :category="category" :initial="value" :account="session.accountSetId.value"
     :current="() => creating && allowed" @close="finish()" @created="finish" />
 </template>
 

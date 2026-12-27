@@ -49,8 +49,14 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 144)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 145)
             if name != "erp_platform":
+                assert s.query(name,"""SELECT count(*) FROM md_product_name_category x
+                    JOIN md_product_name n ON n.id=x.name_id JOIN md_product_category c ON c.id=x.category_id
+                    WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='YCL'
+                    AND c.default_is_inventory IS FALSE AND c.default_is_sale IS NULL
+                    AND c.default_unit_code='PCS' AND c.default_warehouse_code='CK-001'""") == "1"
+                print("V25 nonempty scope and false/null defaults restored")
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
                     AND NOT EXISTS(SELECT FROM production_task_material_snapshot WHERE parent_line_id IS DISTINCT FROM task_id)
@@ -218,6 +224,13 @@ def verify(work):
             WHERE code='CP-001'""",s.MAINT)
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
+        s.query(tenant,"""
+            UPDATE md_product_category SET default_is_inventory=false,default_unit_code='PCS',
+                default_warehouse_code='CK-001' WHERE code='YCL';
+            INSERT INTO md_product_name(code,name,is_universal) VALUES ('V25-ROUNDTRIP','还原演练专用',false);
+            INSERT INTO md_product_name_category SELECT n.id,c.id FROM md_product_name n,md_product_category c
+                WHERE n.code='V25-ROUNDTRIP' AND c.code='YCL';
+            """,s.MAINT)
         s.cost_fixture(tenant,s.MAINT)
         s.query(tenant,"""
             INSERT INTO prod_bom(code,product_id) SELECT 'RESTORE296',id FROM md_product LIMIT 1;

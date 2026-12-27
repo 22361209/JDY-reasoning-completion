@@ -6,6 +6,7 @@ import type { MasterDataField } from "./types";
 
 interface LookupOption {
   categoryId?: string;
+  template?: Record<string, unknown>;
   value: string;
   label: string;
   secondary: string;
@@ -18,6 +19,7 @@ interface LookupForm {
   masterType: string;
   canMaintain?: boolean;
   persisted?: boolean;
+  copiedWithoutAttachments?: boolean;
   fields: MasterDataField[];
   form: Record<string, string>;
   originalForm: Record<string, string>;
@@ -33,8 +35,34 @@ interface FormActions {
   save(): void;
 }
 
+// Keep user intent with the draft, including when its tab is temporarily unmounted.
+const touched = new WeakMap<object, Set<string>>();
+export function categoryDefaults(row: Record<string, unknown>, manual: ReadonlySet<string>, persisted = false, copy = false) {
+  const patch: Record<string,string> = {};
+  if (persisted || copy) return patch;
+  for (const key of ["isPurchase","isSale","isInventory","isProduce","isSubcontract","unit","defaultWarehouseCode"]) {
+    const source = key === "unit" ? "defaultUnitCode" : key === "defaultWarehouseCode" ? key
+      : "default" + key[0].toUpperCase() + key.slice(1);
+    if (!manual.has(key) && row[source] != null && row[source] !== "") patch[key] = String(row[source]);
+  }
+  return patch;
+}
+
 export function useMasterLookups(props: LookupForm, actions: FormActions) {
   const { updateField, isFieldDisabled, isFieldVisible, isFieldRequired, clearInactiveFields, canSave, save } = actions;
+  function manualUpdate(name: string, value: string, id?: string) {
+    invalidateSave();
+    if (props.masterType === "product") {
+      const fields = touched.get(props.form) ?? new Set<string>();
+      fields.add(name);
+      touched.set(props.form,fields);
+    }
+    updateField(name,value,id);
+  }
+  function nameScope(field: MasterDataField): Record<string,{operator:string;value:string}> {
+    return field.lookup?.listKey === "product-name-list" && props.form.categoryId
+      ? { categoryId: {operator:"等于",value:props.form.categoryId} } : {};
+  }
   const picker = shallowRef<MasterDataField>();
   const blurTimers: Record<string, number> = {};
   const reads = new Map<string, AbortController>();
@@ -100,7 +128,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
         keyword: options.exactField ? "" : keyword,
         page: 1,
         pageSize: options.exactField ? 2 : lookup.pageSize ?? 24,
-        columnFilters: options.exactField ? { [options.exactField]: { operator: "等于", value: keyword } } : undefined
+        columnFilters: options.exactField ? { ...nameScope(field), [options.exactField]: { operator: "等于", value: keyword } } : nameScope(field)
       }, read.signal));
       if (requestSeq !== lookupRequestSeq[field.name]) {
         return { options: [], total: 0, error: "", stale: true };
@@ -147,6 +175,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
       .filter(Boolean)
       .join(" / ");
     return {
+      template: lookup?.listKey === "product-category-list" ? row : undefined,
       categoryId: lookup?.listKey === "product-category-list" ? String(row.id ?? "") : undefined,
       value,
       label,
@@ -223,8 +252,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
     if (isFieldDisabled(field)) {
       return;
     }
-    updateField(field.name, value);
-    saveValidationSeq += 1;
+    manualUpdate(field.name, value);
     openLookup(field, value);
   }
 
@@ -332,7 +360,16 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
     lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
     saveValidationSeq += 1;
     cancelLookupQueryTimer(field.name);
-    updateField(field.name, option.value, option.categoryId);
+    manualUpdate(field.name, option.value, option.categoryId);
+    if (props.masterType === "product" && option.template && option.categoryId) {
+      const defaults = categoryDefaults(option.template,touched.get(props.form) ?? new Set(),
+        props.persisted,props.copiedWithoutAttachments);
+      for (const [key,value] of Object.entries(defaults)) {
+        cancelLookupQueryTimer(key);
+        lookupValidationSeq[key] = (lookupValidationSeq[key] ?? 0) + 1;
+        updateField(key,value);
+      }
+    }
     activeLookupField.value = "";
     lookupHighlightIndex.value = 0;
     localError.value = "";
@@ -381,6 +418,8 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
       const option = result.options.find((candidate) => lookupOptionMatchesExactly(candidate, value)) ?? null;
       if (option) return { option, error: "", stale: false };
     }
+    if (field.lookup.listKey === "product-name-list" && props.form.categoryId)
+      return { option: null, error: "物料名称不在当前类别的可选范围，请重新选择或调整该名称的适用类别。", stale: false };
     const read = startRead(field.name);
     const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
     lookupRequestSeq[field.name] = requestSeq;
@@ -552,7 +591,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
   onScopeDispose(cancelPendingLookupQueries);
 
   return {
-    localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
+    manualUpdate, localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
     selectLookupOption, isLookupOpen, lookupLoading, filteredLookupOptions, lookupMessage, lookupHighlightIndex,
     openLookup, handleLookupInput, moveLookupHighlight, confirmLookupHighlight, requestSave, invalidateSave
   };

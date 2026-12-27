@@ -924,6 +924,15 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source realProductCategoryRows() {
         return source("""
             SELECT id::text AS id,
+                   default_is_purchase AS "defaultIsPurchase",
+                   default_is_sale AS "defaultIsSale",
+                   default_is_inventory AS "defaultIsInventory",
+                   default_is_produce AS "defaultIsProduce",
+                   default_is_subcontract AS "defaultIsSubcontract",
+                   (SELECT u.code FROM md_unit u WHERE u.code=md_product_category.default_unit_code
+                       AND u.enabled AND u.audit_status='AUDITED') AS "defaultUnitCode",
+                   (SELECT h.code FROM md_warehouse h WHERE h.code=md_product_category.default_warehouse_code
+                       AND h.enabled AND h.audit_status='AUDITED') AS "defaultWarehouseCode",
                    code,
                    version,
                    name,
@@ -941,6 +950,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source realProductNameRows() {
         return source("""
             SELECT id::text AS id,
+                   is_universal AS "isUniversal",
+                   COALESCE((SELECT string_agg(x.category_id::text,',' ORDER BY x.category_id)
+                       FROM md_product_name_category x WHERE x.name_id=md_product_name.id),'') AS "categoryIds",
+                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.sort_no,c.code)
+                       FROM md_product_name_category x JOIN md_product_category c ON c.id=x.category_id
+                       WHERE x.name_id=md_product_name.id),'') AS "categoryNames",
+                   CASE WHEN is_universal THEN '通用' ELSE '限定类别' END AS "scopeLabel",
                    code,
                    name,
                    COALESCE(remark, '') AS remark,

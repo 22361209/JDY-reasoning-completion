@@ -49,7 +49,7 @@ public class MasterDataCreateService {
 
     ValidatedCreate validateImportRow(String type, Map<String, String> payload, CreateOptions options, boolean confirming) {
         // An old preview without a category snapshot must be uploaded again, never rebound.
-        return prepare(type, payload, options, confirming && "product".equals(type)).validated();
+        return prepare(type, payload, options, confirming && Set.of("product","productCategory","productName").contains(type)).validated();
     }
 
     @TenantTransactional
@@ -124,8 +124,15 @@ public class MasterDataCreateService {
             case "customer" -> customerValues(effectivePayload);
             case "supplier" -> supplierValues(effectivePayload);
             case "warehouse" -> Map.<String,Object>of();
-            case "productName" -> Map.<String, Object>of();
-            case "productCategory" -> productCategoryValues(effectivePayload);
+            case "productName" -> {
+                var universal=ProductPresetRules.flag(effectivePayload.get("isUniversal"));
+                if (effectivePayload.containsKey("isUniversal") && universal==null)
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请指定物料名称是否通用");
+                var scope = ProductPresetRules.scope(jdbcTemplate, universal == null || universal,
+                    effectivePayload.get("categoryIds"),effectivePayload.get("categoryCodes"),lockReferences);
+                yield Map.<String,Object>of("scope",scope);
+            }
+            case "productCategory" -> productCategoryValues(effectivePayload,lockReferences);
             case "unit" -> unitValues(effectivePayload);
             case "productionDepartment" -> productionDepartmentValues(effectivePayload);
             case "employee" -> employeeValues(effectivePayload, code, name);
@@ -144,7 +151,7 @@ public class MasterDataCreateService {
             MasterDataFields.validateWeights((BigDecimal)values.get("netWeight"),(BigDecimal)values.get("grossWeight"));
             MasterDataFields.validateVolume((BigDecimal)values.get("unitVolumeCbm"));
             ProductAttachmentValidator.validateCreate(effectivePayload);
-            ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, lockReferences);
+            ProductPresetRules.requireAuditedProductName(jdbcTemplate, name, reference(values,"category").id(), lockReferences);
         }
         if ("customer".equals(type)) rejectProspect(jdbcTemplate,name,effectivePayload.get("shortName"),
             effectivePayload.get("contact"),effectivePayload.get("phone"),promoting);
@@ -221,8 +228,18 @@ public class MasterDataCreateService {
         return Map.of();
     }
 
-    private Map<String, Object> productCategoryValues(Map<String, String> payload) {
-        return Map.of("sortNo", MasterDataFields.integerValue("productCategory", payload, "sortNo"));
+    private Map<String, Object> productCategoryValues(Map<String, String> payload, boolean lock) {
+        var values = new LinkedHashMap<String,Object>();
+        values.put("sortNo",MasterDataFields.integerValue("productCategory",payload,"sortNo"));
+        for (var field : ProductPresetRules.DEFAULTS) {
+            var raw = optional(payload,field);
+            if (field.startsWith("defaultIs")) values.put(field,ProductPresetRules.flag(raw));
+            else {
+                ProductPresetRules.checkReference(jdbcTemplate,field,raw,lock);
+                values.put(field,raw);
+            }
+        }
+        return values;
     }
 
     private Map<String, Object> unitValues(Map<String, String> payload) {
@@ -280,7 +297,7 @@ public class MasterDataCreateService {
             case "customer" -> insertCustomer(validated, prepared.values());
             case "supplier" -> insertSupplier(validated);
             case "warehouse" -> insertWarehouse(validated, prepared.values());
-            case "productName" -> insertProductName(validated);
+            case "productName" -> insertProductName(validated,(ProductPresetRules.Scope)prepared.values().get("scope"));
             case "productCategory" -> insertProductCategory(validated, prepared.values());
             case "unit" -> insertUnit(validated, prepared.values());
             case "productionDepartment" -> insertProductionDepartment(validated);
@@ -374,19 +391,23 @@ public class MasterDataCreateService {
         return created;
     }
 
-    private Map<String, Object> insertProductName(ValidatedCreate validated) {
+    private Map<String, Object> insertProductName(ValidatedCreate validated, ProductPresetRules.Scope scope) {
         var payload = validated.normalizedPayload();
-        return jdbcTemplate.queryForMap("""
-            INSERT INTO md_product_name (code, name, remark, enabled)
-            VALUES (?, ?, ?, ?)
+        var row = jdbcTemplate.queryForMap("""
+            INSERT INTO md_product_name (code, name, remark, enabled, is_universal)
+            VALUES (?, ?, ?, ?, ?)
             RETURNING id::text AS id, code, name, version, '未审核' AS "auditStatus",
                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status
             """,
             validated.code(),
             validated.name(),
             optional(payload, "remark"),
-            validated.enabled()
+            validated.enabled(), scope.universal()
         );
+        scope.replace(jdbcTemplate,row.get("id").toString());
+        row.put("isUniversal",scope.universal());
+        row.put("categoryIds",scope.csv());
+        return row;
     }
 
     private Map<String, Object> insertCustomer(ValidatedCreate validated, Map<String, Object> values) {
@@ -527,10 +548,18 @@ public class MasterDataCreateService {
     private Map<String, Object> insertProductCategory(ValidatedCreate validated, Map<String, Object> values) {
         var payload = validated.normalizedPayload();
         return jdbcTemplate.queryForMap("""
-            INSERT INTO md_product_category (code, name, parent_code, sort_no, remark, enabled)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO md_product_category (code, name, parent_code, sort_no, remark, enabled,
+                default_is_purchase, default_is_sale, default_is_inventory, default_is_produce, default_is_subcontract, default_unit_code, default_warehouse_code)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, code, name, version,
                       COALESCE(parent_code, '') AS "parentCode", sort_no AS "sortNo",
+                   default_is_purchase AS "defaultIsPurchase",
+                   default_is_sale AS "defaultIsSale",
+                   default_is_inventory AS "defaultIsInventory",
+                   default_is_produce AS "defaultIsProduce",
+                   default_is_subcontract AS "defaultIsSubcontract",
+                   default_unit_code AS "defaultUnitCode",
+                   default_warehouse_code AS "defaultWarehouseCode",
                       COALESCE(remark, '') AS remark,
                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
@@ -540,7 +569,14 @@ public class MasterDataCreateService {
             optional(payload, "parentCode"),
             values.get("sortNo"),
             optional(payload, "remark"),
-            validated.enabled()
+            validated.enabled(),
+            values.get("defaultIsPurchase"),
+            values.get("defaultIsSale"),
+            values.get("defaultIsInventory"),
+            values.get("defaultIsProduce"),
+            values.get("defaultIsSubcontract"),
+            values.get("defaultUnitCode"),
+            values.get("defaultWarehouseCode")
         );
     }
 
@@ -593,7 +629,7 @@ public class MasterDataCreateService {
         var table = MasterDataFields.DEFINITIONS.get(type).table();
         if ("productName".equals(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM md_product_name WHERE name = ? LIMIT 1", name).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套已存在相同物料名称");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套已存在相同物料名称，请到物料名称中调整适用类别");
         }
         if (!jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE code = ? LIMIT 1", code).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,

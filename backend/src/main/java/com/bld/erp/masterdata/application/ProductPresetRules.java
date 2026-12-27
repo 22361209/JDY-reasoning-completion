@@ -1,17 +1,19 @@
 package com.bld.erp.masterdata.application;
 
 import com.bld.erp.system.tenant.TenantJdbc;
+import java.util.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Name dictionary and category invariants shared by write and lifecycle operations. */
-final class ProductPresetRules {
+public final class ProductPresetRules {
     private ProductPresetRules() {}
 
-    static void requireAuditedProductName(TenantJdbc jdbcTemplate, String name, boolean lockReferences) {
+    static void requireAuditedProductName(TenantJdbc jdbcTemplate, String name, String categoryId, boolean lockReferences) {
         var lockClause = lockReferences ? " FOR SHARE" : "";
         var rows = jdbcTemplate.queryForList("""
-            SELECT id
+            SELECT id, is_universal
             FROM md_product_name
             WHERE name = ?
               AND enabled = TRUE
@@ -21,6 +23,95 @@ final class ProductPresetRules {
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料名称不存在、未审核或已禁用");
         }
+        var row = rows.getFirst();
+        // Read bindings in a second statement, after any concurrent scope writer has released the name.
+        if (!Boolean.TRUE.equals(row.get("is_universal")) && jdbcTemplate.queryForList("""
+            SELECT 1 FROM md_product_name_category WHERE name_id=? AND category_id=?::uuid
+            """, row.get("id"), categoryId).isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "该名称不适用于所选物料类别，请调整名称的适用类别");
+    }
+
+    static final Set<String> SCOPE = Set.of("isUniversal", "categoryIds");
+    static final Set<String> DEFAULTS = Set.of("defaultIsPurchase","defaultIsSale","defaultIsInventory",
+        "defaultIsProduce","defaultIsSubcontract","defaultUnitCode","defaultWarehouseCode");
+
+    static Boolean flag(String value) {
+        if (value == null || value.isBlank()) return null;
+        return switch (value.trim()) {
+            case "true","是" -> true;
+            case "false","否" -> false;
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"预设特性与通用标记只能填写是或否");
+        };
+    }
+
+    static void checkReference(TenantJdbc db, String field, String code, boolean lock) {
+        if (code == null || code.isBlank()) return;
+        boolean unit = field.equals("defaultUnitCode");
+        String sql = unit
+            ? "SELECT id FROM md_unit WHERE code=? AND enabled AND audit_status='AUDITED'"
+            : "SELECT id FROM md_warehouse WHERE code=? AND enabled AND audit_status='AUDITED'";
+        if (db.queryForList(sql + (lock ? " FOR SHARE" : ""), code.trim()).isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,(unit ? "默认单位" : "默认仓库")+"必须是已审核且启用的编码");
+    }
+
+    record Scope(boolean universal, List<UUID> ids) {
+        String csv() { return String.join(",",ids.stream().map(UUID::toString).toList()); }
+        void replace(TenantJdbc db, String nameId) {
+            db.update("DELETE FROM md_product_name_category WHERE name_id=?::uuid", nameId);
+            for (var id : ids) db.update("INSERT INTO md_product_name_category(name_id,category_id) VALUES (?::uuid,?)",nameId,id);
+        }
+    }
+
+    static Scope scope(TenantJdbc db, Boolean universal, String ids, String codes, boolean lock) {
+        if (Boolean.TRUE.equals(universal)) return new Scope(true,List.of());
+        boolean byCode = codes != null && !codes.isBlank();
+        if (byCode && ids != null && !ids.isBlank()) throw invalidScope();
+        var selected = new TreeSet<UUID>();
+        for (String raw : Objects.toString(byCode ? codes : ids, "").split("[,，;；]")) {
+            if (raw.isBlank()) continue;
+            var key = raw.trim();
+            var rows = db.queryForList((byCode
+                ? "SELECT id FROM md_product_category WHERE code=?"
+                : "SELECT id FROM md_product_category WHERE id::text=?")
+                + " AND enabled AND audit_status='AUDITED'" + (lock ? " FOR SHARE" : ""),key);
+            if (rows.size()!=1) throw invalidScope();
+            selected.add((UUID) rows.getFirst().get("id"));
+        }
+        if (selected.isEmpty()) throw invalidScope();
+        return new Scope(false,List.copyOf(selected));
+    }
+
+    private static ResponseStatusException invalidScope() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"限定名称须选择至少一个已审核且启用的物料类别");
+    }
+
+    public static String ids(JsonNode node) {
+        if (node == null || node.isNull()) return "";
+        if (node.isTextual()) return node.textValue();
+        if (!node.isArray()) throw invalidScope();
+        var parts = new ArrayList<String>();
+        for (var child : node) {
+            if (!child.isTextual() || child.textValue().isBlank()) throw invalidScope();
+            parts.add(child.textValue());
+        }
+        return String.join(",",parts);
+    }
+
+    // The caller owns FOR UPDATE on the name, acquired before any membership changes.
+    static Scope replaceScope(TenantJdbc db, Map<String,Object> current, Map<String,JsonNode> changes) {
+        var flag = changes.get("isUniversal");
+        if (flag != null && !flag.isBoolean()) throw invalidScope();
+        boolean universal = flag == null ? Boolean.TRUE.equals(current.get("is_universal")) : flag.booleanValue();
+        var id = current.get("id").toString();
+        var keys = changes.containsKey("categoryIds") ? ids(changes.get("categoryIds"))
+            : db.queryForObject("SELECT string_agg(category_id::text,',') FROM md_product_name_category WHERE name_id=?::uuid",String.class,id);
+        var scope = scope(db,universal,keys,null,true);
+        if (!universal && !db.queryForList("""
+            SELECT 1 FROM md_product WHERE name=? AND NOT (product_category_id=ANY(string_to_array(?,',')::uuid[])) LIMIT 1
+            """, current.get("name"), scope.csv()).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"该名称已被范围外的物料引用，不能移除其适用类别");
+        scope.replace(db,id);
+        return scope;
     }
 
     // Caller holds the name row FOR UPDATE, which serializes this check with product writes.
@@ -34,15 +125,18 @@ final class ProductPresetRules {
     }
 
     static void requireProductPresets(TenantJdbc jdbcTemplate, String code) {
-        if (jdbcTemplate.queryForList("""
-            SELECT p.id FROM md_product p
+        var presets = jdbcTemplate.queryForList("""
+            SELECT p.id,p.name,c.id::text AS category FROM md_product p
             JOIN md_product_category c ON c.id = p.product_category_id AND c.name = p.category
             JOIN md_product_name n ON n.name = p.name
             WHERE p.code = ? AND c.enabled AND c.audit_status = 'AUDITED'
               AND n.enabled AND n.audit_status = 'AUDITED'
             FOR SHARE OF c, n
-            """, code).isEmpty()) {
+            """, code);
+        if (presets.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "请重新选择已审核且启用的物料类别和物料名称");
         }
+        var row = presets.getFirst();
+        requireAuditedProductName(jdbcTemplate,row.get("name").toString(),row.get("category").toString(),true);
     }
 }

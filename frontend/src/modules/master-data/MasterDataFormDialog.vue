@@ -27,7 +27,7 @@
           <div class="master-create-fields">
             <template v-for="field in section.fields" :key="field.name">
               <ProductPresetField v-if="isProductPreset(field)" :field="field" :value="form[field.name]"
-                :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)" @blur="closeLookupLater(field)"
+                :category-id="form.categoryId" :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)" @blur="closeLookupLater(field)"
                 @input="updateField(field.name, $event)"
                 @select="selectLookupOption(field, rowToLookupOption(field, $event))" />
               <FieldRenderer v-else
@@ -45,7 +45,7 @@
                 @lookup-move="moveLookupHighlight" @lookup-confirm="confirmLookupHighlight"
                 @lookup-select="selectLookupOption"
                 id-prefix="master-dialog"
-                @update-value="(name, value) => { invalidateSave(); updateField(name, value) }"
+                @update-value="manualUpdate"
               />
             </template>
           </div>
@@ -100,7 +100,7 @@ function updateField(field: string, value: string, id = "") {
 }
 
 const {
-  localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
+  manualUpdate, localError, picker, openPicker, pickRow, beginPresetLookup, closeLookupLater, rowToLookupOption,
   selectLookupOption, isLookupOpen, lookupLoading, filteredLookupOptions, lookupMessage, lookupHighlightIndex,
   openLookup, handleLookupInput, moveLookupHighlight, confirmLookupHighlight, requestSave, invalidateSave
 } = useMasterLookups({

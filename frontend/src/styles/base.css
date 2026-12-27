@@ -1874,6 +1874,11 @@ textarea:focus-visible {
   color: #64748b;
 }
 
+.master-record-page--product .master-record-section > h3 { min-height: 28px; height: 28px }
+.master-record-page--product .master-record-body .master-record-fields { padding-block: 6px; row-gap: 5px }
+.master-record-page--product .master-record-fields > label:not(.checkbox-field) { gap: 2px }
+.master-record-page--product .master-record-fields input:not([type=checkbox],[type=file]) { height: 27px; min-height: 27px }
+.master-record-page--product .master-record-maintenance-hint { font-size:12px; padding:5px 10px; line-height:1.5 }
 .master-record-page--product .master-record-body {
   gap: 8px;
   padding: 8px;
@@ -1928,7 +1933,7 @@ textarea:focus-visible {
 :is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) label:has(textarea) { grid-column: span 3 }
 :is(.product-dialog,.master-record-page--product) :is(.master-record-fields,.master-create-fields) textarea { min-height: 34px; height: 36px; resize: vertical }
 :is(.product-dialog,.master-record-page--product) :is(.master-record-body,.master-create-sections) { container-type: inline-size }
-@container (max-width: 810px) {
+@container (max-width: 710px) {
   :is(.product-dialog,.master-record-page--product) :is(.master-record-section,.master-create-section):not(.section-checkboxes) :is(.master-record-fields,.master-create-fields) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -575,7 +575,12 @@ public final class MasterDataImportService {
         if (definition.bomImport()) return processBom(definition, inputRows, false);
         var rows = inputRows.stream().sorted(Comparator.comparingInt(StoredRow::rowNo)).map(MutableRow::new).toList();
         if ("productName".equals(definition.type())) {
-            rows.forEach(row -> row.payload.put("code", normalized(row.payload.get("name"))));
+            rows.forEach(row -> {
+                row.payload.put("code", normalized(row.payload.get("name")));
+                // Workbooks use stable, visible category codes. Do not expose internal IDs in the template.
+                if (row.payload.containsKey("categoryIds"))
+                    row.payload.put("categoryCodes",row.payload.remove("categoryIds"));
+            });
             addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内物料名称重复");
         } else {
             addFileDuplicateErrors(rows, "code", "DUPLICATE_FILE_CODE", "工作簿内编码重复");

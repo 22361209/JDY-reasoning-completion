@@ -192,12 +192,17 @@
         :categories="productCategories"
         :names="names"
         :pinned="activeFacet === 'category' ? pinnedCategory : pinnedName"
-        :loading="activeFacet === 'category' ? loadingProductCategories : loadingNames"
-        :message="activeFacet === 'category' ? productCategoryMessage : nameMessage"
+        :loading="loadingProductCategories || loadingNames"
+        :message="productCategoryMessage || nameMessage"
+        @create="openPresetCreate"
         @toggle="categoryCollapsed = !categoryCollapsed"
         @manage="emit('openDictionary', $event)"
         @select="selectProductPreset"
       />
+      <ProductPresetDialog v-if="presetCreate && categoryUI.manage" :category="presetCreate === 'category'"
+        initial="" :account="session.accountSetId.value" :category-id="selectedBranch?.id"
+        :parent-code="selectedBranch?.code" :current="() => Boolean(presetCreate && categoryUI.manage)"
+        @close="presetCreate = undefined" @created="refreshPreset" />
 
       <div class="data-list-main" :inert="documentBatchBusy">
         <TableCore
@@ -630,6 +635,7 @@ import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
+import ProductPresetDialog from "../modules/master-data/product/ProductPresetDialog.vue";
 import ProductPresetSidebar from "./ProductPresetSidebar.vue";
 import { useProductNameFacet } from "./useProductNameFacet";
 import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
@@ -871,7 +877,10 @@ const listFilters = computed(() => {
   if (activePendingTodo.value) Object.assign(required, pendingTodoColumnFilters());
   if (activeStockAlertProduct.value) required.productCode = { operator: "等于", value: activeStockAlertProduct.value.productCode };
   if (isProductMasterList.value && selectedProductName.value) required.name = { operator: "等于", value: selectedProductName.value };
-  if (isProductMasterList.value && selectedProductCategory.value) required.category = { operator: "等于", value: selectedProductCategory.value };
+  if (isProductMasterList.value && selectedProductCategory.value) {
+    if (selectedBranch.value) required.categoryTreeId = {operator:"等于",value:selectedBranch.value.id};
+    else required.category = {operator:"等于",value:selectedProductCategory.value};
+  }
   if (isBomList.value && query.status) required.status = { operator: "等于", value: query.status };
   // A request can carry only one operator per field. Intersect user filters with mandatory equalities first.
   const conflict = Object.entries(required).find(([field, filter]) => request[field] && !matchesColumnFilter(filter.value, request[field]));
@@ -1384,6 +1393,31 @@ const {
   loadCategories: loadProductCategories
 } = useProductCategoryFacet();
 const { names, loadingNames, nameMessage, pinnedName, loadNames, resetNames } = useProductNameFacet();
+const presetCreate = ref<"category" | "name">();
+const selectedBranch = computed(() => productCategories.value.find(item=>item.name===selectedProductCategory.value));
+function openPresetCreate(facet: "category" | "name") {
+  if (categoryUI.value.manage && session.accountSetId.value && (!selectedProductCategory.value || selectedBranch.value))
+    presetCreate.value = facet;
+}
+async function refreshPreset() {
+  const context = listContext.value;
+  const category = selectedProductCategory.value;
+  const created = presetCreate.value;
+  presetCreate.value = undefined;
+  if (created === "category") await loadProductCategories(category);
+  if (context === listContext.value && !listUnmounted) await refreshNames();
+}
+function refreshNames() {
+  const name = selectedProductName.value;
+  const category = selectedProductCategory.value;
+  if (category && !selectedBranch.value) { resetNames(); return; }
+  return loadNames(name, () => {
+    if (selectedProductName.value === name && selectedProductCategory.value === category) {
+      selectedProductName.value = "";
+      if (!pendingProductRestore) void reload();
+    }
+  },selectedBranch.value?.id);
+}
 const columnReorder = useColumnReorder<ListColumn>({
   getColumns: () => columns.value,
   setColumns: (nextColumns) => {
@@ -1555,6 +1589,7 @@ watch(listContext, () => {
   operationLogPresets.value = [];
   selectedPresetId.value = "";
   presetName.value = "";
+  presetCreate.value = undefined;
   resetNames();
   activeFacet.value = "category";
   resetCategories();
@@ -1691,16 +1726,12 @@ async function loadCurrentList() {
     }
     productContext = listContext.value;
     const category = selectedProductCategory.value;
-    const name = selectedProductName.value;
     const token = pendingProductRestore = Symbol();
-    await Promise.all([
-      loadProductCategories(category, () => {
-        if (pendingProductRestore === token && selectedProductCategory.value === category) selectedProductCategory.value = "";
-      }),
-      loadNames(name, () => {
-        if (pendingProductRestore === token && selectedProductName.value === name) selectedProductName.value = "";
-      })
-    ]);
+    await loadProductCategories(category, () => {
+      if (pendingProductRestore === token && selectedProductCategory.value === category) selectedProductCategory.value = "";
+    });
+    if (pendingProductRestore !== token || listUnmounted) return;
+    await refreshNames();
     if (pendingProductRestore !== token || listUnmounted) return;
     pendingProductRestore = undefined;
   }
@@ -2329,8 +2360,10 @@ function resetQuery(shouldReload = true) {
   const previousScope = query.scope;
   query.keyword = "";
   query.status = defaultListStatus();
+  const hadBranch = !!selectedProductCategory.value;
   selectedProductCategory.value = "";
   selectedProductName.value = "";
+  if (hadBranch && isProductMasterList.value) void refreshNames();
   query.module = "";
   query.action = "";
   query.operator = "";
@@ -2358,8 +2391,10 @@ function defaultListStatus() {
 }
 
 function selectProductPreset(field: "category" | "name", value: string) {
-  if (field === "category") selectedProductCategory.value = value;
-  else selectedProductName.value = value;
+  if (field === "category") {
+    selectedProductCategory.value = value;
+    if (!pendingProductRestore) void refreshNames();
+  } else selectedProductName.value = value;
   query.page = 1;
   reload();
 }

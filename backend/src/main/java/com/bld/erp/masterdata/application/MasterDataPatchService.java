@@ -66,7 +66,7 @@ public class MasterDataPatchService {
             CurrentPermissionService.requirePreparedAdmin("master.data.manage");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
-        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";
@@ -74,7 +74,8 @@ public class MasterDataPatchService {
         var attachmentColumns = attachmentChange
             ? ", drawing_file_name, drawing_file_data, image_file_names, image_file_data"
             : "";
-        var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg":"";
+        var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg":
+            "productName".equals(type)?", is_universal":"";
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, version, audit_status, enabled%s
             FROM %s
@@ -100,7 +101,9 @@ public class MasterDataPatchService {
                     "已审核物料只允许维护参考价格、默认仓库/供应商、库存预警和附件；不允许更新字段: "
                         + String.join(",", protectedFields));
             }
-        } else if (!"DRAFT".equals(auditStatus)) {
+        } else if (!"DRAFT".equals(auditStatus)
+            && !("productName".equals(type) && ProductPresetRules.SCOPE.containsAll(changes.keySet()))
+            && !("productCategory".equals(type) && ProductPresetRules.DEFAULTS.containsAll(changes.keySet()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
         }
         if ("financialAccount".equals(type)) {
@@ -134,7 +137,14 @@ public class MasterDataPatchService {
             assignments.add(new Assignment("category = ?", category.name()));
             assignments.add(new Assignment("product_category_id = ?::uuid", category.id()));
         }
+        if ("productName".equals(type) && !Collections.disjoint(changes.keySet(),ProductPresetRules.SCOPE)) {
+            var scope = ProductPresetRules.replaceScope(jdbcTemplate,current,changes);
+            assignments.add(new Assignment("is_universal = ?",scope.universal()));
+        }
         changes.forEach((field, node) -> {
+            if ("productName".equals(type) && ProductPresetRules.SCOPE.contains(field)) return;
+            if ("productCategory".equals(type) && Set.of("defaultUnitCode","defaultWarehouseCode").contains(field))
+                ProductPresetRules.checkReference(jdbcTemplate,field,node == null ? null : node.asText(null),true);
             if (hasOe && "oeNo".equals(field)) {
                 if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("OE 号必须为文本");
                 fitment.legacy(UUID.fromString(current.get("id").toString()),node==null?null:node.textValue(),confirmation);
@@ -391,14 +401,31 @@ public class MasterDataPatchService {
                 WHERE code = ?
                 """;
             case "productName" -> """
-                SELECT id::text AS id, code, name, COALESCE(remark, '') AS remark, version,
+                SELECT id::text AS id,
+                   is_universal AS "isUniversal",
+                   COALESCE((SELECT string_agg(x.category_id::text,',' ORDER BY x.category_id)
+                       FROM md_product_name_category x WHERE x.name_id=md_product_name.id),'') AS "categoryIds",
+                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.sort_no,c.code)
+                       FROM md_product_name_category x JOIN md_product_category c ON c.id=x.category_id
+                       WHERE x.name_id=md_product_name.id),'') AS "categoryNames",
+                   CASE WHEN is_universal THEN '通用' ELSE '限定类别' END AS "scopeLabel",
+                   code, name, COALESCE(remark, '') AS remark, version,
                        CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                        CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
                 FROM md_product_name WHERE code = ?
                 """;
             case "productCategory" -> """
                 SELECT id::text AS id,
-                       code,
+                   default_is_purchase AS "defaultIsPurchase",
+                   default_is_sale AS "defaultIsSale",
+                   default_is_inventory AS "defaultIsInventory",
+                   default_is_produce AS "defaultIsProduce",
+                   default_is_subcontract AS "defaultIsSubcontract",
+                   (SELECT u.code FROM md_unit u WHERE u.code=md_product_category.default_unit_code
+                       AND u.enabled AND u.audit_status='AUDITED') AS "defaultUnitCode",
+                   (SELECT h.code FROM md_warehouse h WHERE h.code=md_product_category.default_warehouse_code
+                       AND h.enabled AND h.audit_status='AUDITED') AS "defaultWarehouseCode",
+                   code,
                        name,
                        COALESCE(parent_code, '') AS "parentCode",
                        sort_no AS "sortNo",

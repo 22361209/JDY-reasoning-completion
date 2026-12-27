@@ -44,6 +44,7 @@ const props = withDefaults(defineProps<{
   selectedCount?: number;
   documentMode?: boolean;
   overflowKeys?: string[];
+  keepVisible?: string[];
   moreTestId?: string;
   size?: "compact" | "regular";
 }>(), {
@@ -90,7 +91,7 @@ const overflow = computed(() => {
   : []));
   for (const { key } of normalizedActions.value) {
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
-      ? !fixedOrder.includes(key)
+      ? !fixedOrder.includes(key) && !props.keepVisible?.includes(key)
       : !["create", "save", "refresh", "export", "batchAudit", "audit", "edit"].includes(key)))) keys.add(key);
   }
   return keys;

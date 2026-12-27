@@ -16,6 +16,7 @@ const props = defineProps<{
   message?: string
   dialogOnly?: boolean
   canStock?: boolean
+  pickerTitle?: string
   canCreate?: boolean
   disabled?: boolean
 }>()
@@ -229,7 +230,7 @@ onBeforeUnmount(() => { request++; close() })
       </footer>
     </div>
   </div>
-  <PickerDialog v-if="batch" title="选择物料" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
+  <PickerDialog v-if="batch" :title="pickerTitle || '选择物料'" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
     <div class="uc-tools">
       <input v-model="query" type="search" autofocus aria-label="查找物料" placeholder="编码、名称、条码、规格、助记码">
       <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
@@ -282,6 +283,7 @@ onBeforeUnmount(() => { request++; close() })
 </template>
 
 <style scoped>
+input[type="search"]::placeholder { color:#465e76; opacity:1 }
 .uc-lookup { display: flex; min-width: 0; }
 .uc-lookup input { flex: 1; min-width: 0; }
 .uc-suggest {

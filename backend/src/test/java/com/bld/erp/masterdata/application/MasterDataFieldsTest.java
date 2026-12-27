@@ -60,9 +60,9 @@ class MasterDataFieldsTest {
     @Test void workbookColumnsAreOrderedCreateFieldsWithCompatiblePatchTypes() {
         var registry = new MasterDataImportDefinitionRegistry();
         var keys = Map.of(
-            "productCategory", "code name parentCode sortNo status remark",
+            "productCategory", "code name parentCode sortNo status remark defaultIsPurchase defaultIsSale defaultIsInventory defaultIsProduce defaultIsSubcontract defaultUnitCode defaultWarehouseCode",
             "unit", "code decimalPlaces sortNo status remark",
-            "productName", "name remark",
+            "productName", "name remark isUniversal categoryIds",
             "customer", "code name contact phone region address status remark defaultCurrencyCode",
             "supplier", "code name contact phone address status remark defaultCurrencyCode",
             "product", "code name category spec unit netWeight grossWeight surfaceTreatment isSale isPurchase "

@@ -274,6 +274,7 @@ TABLE_OWNER = {
     "md_product": "F010",
     "md_product_category": "F010",
     "md_product_name": "F010",
+    "md_product_name_category": "F010",
     "md_product_oe": "F010",
     "md_product_partner_code": "F020",
     "md_product_partner_price": "F020",

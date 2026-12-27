@@ -29,6 +29,8 @@ GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
 REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
+GRANT SELECT, INSERT, DELETE ON md_product_name_category TO :"runtime";
+REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON md_product_name_category FROM :"runtime";
 GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM :"runtime";
 GRANT UPDATE(version,status) ON shipment_photo_task TO :"runtime";

@@ -10,11 +10,13 @@ export function isProductPreset(field: MasterDataField) {
 type Row = Record<string, unknown>;
 const normalize = (value: unknown) => String(value ?? "").trim().toLowerCase();
 
-export async function findPresets(category: boolean, text: string, signal: AbortSignal) {
+export async function findPresets(category: boolean, text: string, signal: AbortSignal, categoryId = "") {
+  const scope: Record<string,{operator:string;value:string}> = !category && categoryId
+    ? {categoryId:{operator:"等于",value:categoryId}} : {};
   const list = category ? "product-category-list" : "product-name-list";
   const keyword = text.trim();
   const keys = category ? ["name", "code"] : ["name"];
-  const result = await fetchMasterCandidates(list, { keyword, page: 1, pageSize: 24 }, signal);
+  const result = await fetchMasterCandidates(list, { keyword, page: 1, pageSize: 24, ...(Object.keys(scope).length ? {columnFilters:scope} : {}) }, signal);
   if (!result.ok || !result.data) throw Error(result.message);
   const { rows, total } = result.data;
   const exact = (row: Row) => keys.some(key => normalize(row[key]) === normalize(keyword));
@@ -22,7 +24,7 @@ export async function findPresets(category: boolean, text: string, signal: Abort
   if (keyword && total > rows.length && !rows.some(exact)) {
     for (const key of keys) {
       const match = await fetchMasterCandidates(list, { keyword: "", page: 1, pageSize: 1,
-        columnFilters: { [key]: { operator: "等于", value: keyword } } }, signal);
+        columnFilters: { ...scope, [key]: { operator: "等于", value: keyword } } }, signal);
       if (!match.ok || !match.data) throw Error(match.message);
       const row = match.data.rows.find(exact);
       if (row) {
@@ -31,17 +33,34 @@ export async function findPresets(category: boolean, text: string, signal: Abort
       }
     }
   }
+  if (!category && keyword && categoryId && !rows.some(exact)) {
+    const global = await fetchMasterCandidates(list, {keyword:"",page:1,pageSize:1,
+      columnFilters:{name:{operator:"等于",value:keyword}}},signal);
+    if (!global.ok || !global.data) throw Error(global.message);
+    if (global.data.rows.some(exact)) return {rows,total,canCreate:false,
+      message:"已有该名称，请在物料名称中调整适用类别。"};
+  }
   return { rows, total, canCreate: !keyword || !rows.some(exact) };
 }
 
 export async function createPreset(category: boolean, account: string, current: () => boolean,
-  form: { name: string; code: string; remark: string }) {
+  form: { name: string; code: string; remark: string; isUniversal?: boolean; categoryIds?: string; parentCode?: string; defaults?: Record<string,string> }) {
   const type = category ? "productCategory" : "productName";
   const name = form.name.trim();
   const code = category ? form.code.trim() : name;
   if (!name || !code) return { error: "请填写必填项。", locked: false };
   if (!account || !current()) return { error: "账套或权限已变更，请重新打开。", locked: true };
-  const created = await writeProductPreset(type, account, { create: { code, name, remark: form.remark.trim() } });
+  const create: Record<string,string> = { code, name, remark: form.remark.trim() };
+  if (category && form.defaults) for (const [key,value] of Object.entries(form.defaults)) {
+    if (key.startsWith("default") && value) create[key] = value;
+  }
+  if (category && form.parentCode) create.parentCode = form.parentCode;
+  if (!category && form.isUniversal !== undefined) {
+    if (!form.isUniversal && !form.categoryIds) return {error:"请至少选择一个适用类别。",locked:false};
+    create.isUniversal = String(form.isUniversal);
+    if (!form.isUniversal) create.categoryIds = form.categoryIds!;
+  }
+  const created = await writeProductPreset(type, account, { create });
   if (!created.ok) return { error: created.message, locked: !!created.accountConflict || created.writeOutcome !== "rejected" };
 
   const draft = created.data?.rows[0];
@@ -58,5 +77,5 @@ export async function createPreset(category: boolean, account: string, current: 
     || row.version !== draft.version + 1 || row.auditStatus !== "已审核" || row.status !== "启用") {
     return { error: "审核结果与新建资料不一致，请核实后重新选择。", locked: true };
   }
-  return { row };
+  return { row: category && form.defaults ? { ...form.defaults, ...row } : row };
 }

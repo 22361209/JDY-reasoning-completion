@@ -27,11 +27,14 @@ export function isMasterDataAudited(auditStatus: unknown) {
 }
 
 export function canEditMasterDataRecord(type: string, auditStatus: unknown) {
-  return !isMasterDataAudited(auditStatus) || type === "product";
+  return !isMasterDataAudited(auditStatus) || ["product","productCategory","productName"].includes(type);
 }
 
 export function isMasterDataFieldEditable(type: string, auditStatus: unknown, fieldName: string) {
   return !isMasterDataAudited(auditStatus)
+    || (type === "productCategory" && ["defaultIsPurchase","defaultIsSale","defaultIsInventory",
+      "defaultIsProduce","defaultIsSubcontract","defaultUnitCode","defaultWarehouseCode"].includes(fieldName))
+    || (type === "productName" && ["isUniversal","categoryIds"].includes(fieldName))
     || (type === "product" && auditedProductMaintenanceFields.has(fieldName));
 }
 

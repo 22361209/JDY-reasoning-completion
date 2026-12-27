@@ -56,8 +56,8 @@ public class MasterDataImportController {
         if (!resource.exists()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "导入模板资源缺失");
         }
-        if (definition.partner() || "customer".equals(type) || "supplier".equals(type)) {
-            // Keep the original workbooks readable. Extend only the downloaded partner templates.
+        if (definition.partner() || java.util.Set.of("customer","supplier","productCategory","productName").contains(type)) {
+            // Keep the original workbooks readable. Append optional fields only to downloads.
             try (var input = resource.getInputStream();
                  var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(input);
                  var bytes = new java.io.ByteArrayOutputStream()) {
@@ -72,17 +72,16 @@ public class MasterDataImportController {
                         cell.setCellStyle(style);
                         cell.setCellValue(labels.get(i));
                     }
-                } else {
-                    int column = labels.size() - 1;
+                } else for (int column = header.getLastCellNum(); column < labels.size(); column++) {
                     var cell = header.createCell(column);
                     cell.setCellStyle(header.getCell(column - 1).getCellStyle());
-                    cell.setCellValue(labels.getLast());
+                    cell.setCellValue(labels.get(column));
                     sheet.setColumnWidth(column, 16 * 256);
                 }
                 book.write(bytes);
                 resource = new ByteArrayResource(bytes.toByteArray());
             } catch (IOException e) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "生成往来方导入模板失败", e);
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "生成导入模板失败", e);
             }
         }
         return ResponseEntity.ok()

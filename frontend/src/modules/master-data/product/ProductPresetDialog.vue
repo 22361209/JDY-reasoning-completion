@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, ref, watch } from "vue";
 import { showLayer } from "../../workspace/overlayStack";
+import CategoryBindings from "./CategoryBindings.vue";
+import { productCategoryFields } from "../product-category/fields";
 import { createPreset } from "./presets";
 
-const props = defineProps<{ category: boolean; initial: string; account: string; current: () => boolean }>();
+const props = defineProps<{ category: boolean; categoryId?: string; parentCode?: string; initial: string; account: string; current: () => boolean }>();
 const emit = defineEmits<{ close: []; created: [row: Record<string, unknown>] }>();
 const title = props.category ? "新建物料类别" : "新建物料名称";
-const form = reactive({ code: "", name: props.initial.trim(), remark: "" });
+const defaults = productCategoryFields.filter(field => field.name.startsWith("default"));
+const form = reactive({ defaults: {} as Record<string,string>, code: "", name: props.initial.trim(), remark: "", parentCode: props.parentCode ?? "",
+  isUniversal: !props.categoryId, categoryIds: props.categoryId ?? "" });
 const dialog = ref<HTMLDialogElement>();
 const writing = ref(false);
 const locked = ref(false);
@@ -26,6 +30,10 @@ onBeforeUnmount(() => {
 
 async function save() {
   if (!active || writing.value || locked.value) return;
+  if (!props.category && props.categoryId && !form.isUniversal && !form.categoryIds.split(",").includes(props.categoryId)) {
+    error.value = "请保留当前物料类别或选择通用。";
+    return;
+  }
   writing.value = true;
   error.value = "";
   try {
@@ -53,6 +61,27 @@ async function save() {
           <label><span>{{ category ? "类别名称" : "物料名称" }}</span>
             <input v-model="form.name" required :maxlength="category ? 120 : 200" :autofocus="!category" />
           </label>
+          <label v-if="category">上级类别编码<input v-model.trim="form.parentCode" maxlength="80" placeholder="留空为一级类别" /></label>
+          <details v-if="category">
+            <summary>新建物料默认项</summary>
+            <div class="defaults">
+              <label v-for="field in defaults" :key="field.name">{{field.label}}
+                <select v-if="field.options" :value="form.defaults[field.name] ?? ''"
+                  @change="form.defaults[field.name] = ($event.target as HTMLSelectElement).value">
+                  <option v-for="item in field.options" :key="typeof item === 'string' ? item : item.value"
+                    :value="typeof item === 'string' ? item : item.value">{{typeof item === 'string' ? item : item.label}}</option>
+                </select>
+                <input v-else v-model.trim="form.defaults[field.name]" maxlength="80" :placeholder="field.label + '编码（选填）'" />
+              </label>
+            </div>
+          </details>
+          <template v-else>
+            <label>适用范围<select v-model="form.isUniversal">
+              <option :value="true">通用</option><option :value="false">限定适用类别</option>
+            </select></label>
+            <CategoryBindings v-if="!form.isUniversal" :disabled="writing || locked" :value="form.categoryIds"
+              @change="form.categoryIds = $event" />
+          </template>
           <label>备注<textarea v-model="form.remark" rows="3" placeholder="选填" /></label>
         </fieldset>
         <p v-if="error" role="alert">{{ error }}</p>
@@ -75,9 +104,11 @@ async function save() {
 .preset-dialog::backdrop { background: #13274355 }
 h3 { margin: 0; padding: 14px 20px; font-size: 16px; border-bottom: 1px solid var(--uc-border) }
 fieldset { margin: 0; padding: 20px; border: 0; display: grid; gap: 16px; min-width: 0 }
-label { display: grid; gap: 6px }
+label { display: grid; gap: 6px; min-width:0 }
+summary { color:#1751a5; cursor:pointer }
+.defaults { margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px }
 label span::before { content: "*"; color: var(--uc-danger); margin-right: 4px }
-input,textarea { font: inherit; color: inherit; border: 1px solid #a6b4c5; border-radius: 4px; padding: 7px 9px; min-width: 0; resize: vertical }
+input,textarea,select { font: inherit; color: inherit; border: 1px solid #a6b4c5; border-radius: 4px; padding: 7px 9px; min-width: 0; resize: vertical }
 :is(input,textarea):focus { outline: 1px solid var(--uc-primary); border-color: var(--uc-primary) }
 p { margin: 0 20px 16px; color: var(--uc-danger); overflow-wrap: anywhere }
 footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--uc-border) }

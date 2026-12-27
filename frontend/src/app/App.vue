@@ -4166,7 +4166,8 @@ function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string,
   if (!value && !field.required) {
     return { value: null, error: "" };
   }
-  if (field.type === "checkbox") {
+  if (field.type === "checkbox" || (masterType === "productCategory" && field.name.startsWith("defaultIs"))
+    || (masterType === "productName" && field.name === "isUniversal")) {
     if (value !== "true" && value !== "false") {
       return { value: false, error: `${field.label}格式不正确。` };
     }

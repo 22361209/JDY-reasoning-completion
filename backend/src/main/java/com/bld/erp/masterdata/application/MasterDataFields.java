@@ -140,6 +140,8 @@ public final class MasterDataFields {
         "productName", master("md_product_name",
             field("name", requiredText("name", "物料名称", 200), textColumn(null, false)),
             field("remark", optionalText("remark", "备注", 0), textColumn(null, false)),
+            field("isUniversal", requiredBoolean("is_universal", "是否通用"), flagColumn(true)),
+            field("categoryIds", optionalText(null, "适用类别编码（逗号分隔）", 0), textColumn(null, true)),
             field("code", createOnlyText("物料名称编码", 200))
         ),
         "productCategory", master("md_product_category",
@@ -148,7 +150,14 @@ public final class MasterDataFields {
             field("parentCode", optionalText("parent_code", "上级类别", 80), textColumn("上级类别编码", true)),
             field("sortNo", resettableInteger("sort_no", "排序"), integerColumn()),
             field("status", createOnlyText("状态", 0), statusColumn()),
-            field("remark", optionalText("remark", "备注", 0), textColumn(null, false))
+            field("remark", optionalText("remark", "备注", 0), textColumn(null, false)),
+            field("defaultIsPurchase", new FieldSpec("default_is_purchase", "默认可采购", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
+            field("defaultIsSale", new FieldSpec("default_is_sale", "默认可销售", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
+            field("defaultIsInventory", new FieldSpec("default_is_inventory", "默认可库存", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
+            field("defaultIsProduce", new FieldSpec("default_is_produce", "默认可自制", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
+            field("defaultIsSubcontract", new FieldSpec("default_is_subcontract", "默认可委外", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
+            field("defaultUnitCode", optionalText("default_unit_code","默认单位编码",80), textColumn(null,true)),
+            field("defaultWarehouseCode", optionalText("default_warehouse_code","默认仓库编码",80), textColumn(null,true))
         ),
         "unit", master("md_unit",
             field("code", createOnlyText("单位名称/编码", 80), textColumn(null, true)),
@@ -371,7 +380,7 @@ public final class MasterDataFields {
         }
 
         boolean patchable(String key) {
-            return fields.containsKey(key) || (table.equals("md_product") && CATEGORY_FIELDS.contains(key));
+            return fields.containsKey(key) || (table.equals("md_product_name") && key.equals("categoryIds")) || (table.equals("md_product") && CATEGORY_FIELDS.contains(key));
         }
     }
 
