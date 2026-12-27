@@ -1295,7 +1295,7 @@
     "frontend/src/modules/shell/CatalogWorkspace.vue": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/services/readWithin.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue", "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue", "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue", "frontend/src/modules/sales/kit-core/kitApi.ts", "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "frontend/src/modules/system/permission/PermissionMatrixPage.vue", "frontend/src/modules/system/user/useUserManagementPage.ts"],
+    "frontend/src/services/readWithin.ts": ["frontend/src/components/DataListPage.vue", "frontend/src/modules/collaboration/Bell.vue", "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/print/PrintTemplateDesigner.vue", "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue", "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue", "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue", "frontend/src/modules/quality/qualityApi.ts", "frontend/src/modules/sales/kit-core/kitApi.ts", "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "frontend/src/modules/system/permission/PermissionMatrixPage.vue", "frontend/src/modules/system/user/useUserManagementPage.ts"],
     "frontend/src/modules/master-data/useReadChannel.ts": ["frontend/src/app/App.vue", "frontend/src/components/DataListPage.vue", "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/fitment/VehicleDictionary.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue", "frontend/src/modules/mobile/MobileCatalogView.vue", "frontend/src/modules/mobile/useProduct.ts", "frontend/src/modules/production/ProductionConflict.vue", "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue", "frontend/src/modules/purchase/PurchaseConflict.vue", "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue", "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue"],
     "frontend/src/modules/master-data/MasterDialog.vue": ["frontend/src/modules/master-data/fitment/ProductFitmentPage.vue", "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue", "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue"],
     "frontend/src/modules/master-data/masterGrid.css": ["frontend/src/modules/master-data/costing/CostCardEditor.vue", "frontend/src/modules/master-data/costing/CostCenter.vue", "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue", "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue", "frontend/src/modules/shell/CatalogWorkspace.vue"],
@@ -18510,7 +18510,8 @@
         ["frontend/src/modules/quality/QualityWorkbench.vue", "ts:../../components/table/TableCore.vue"],
         ["frontend/src/modules/quality/QualityWorkbench.vue", "ts:../../services/clientUuid"],
         ["frontend/src/modules/quality/QualityWorkbench.vue", "ts:../workspace/overlayStack"],
-        ["frontend/src/modules/quality/qualityApi.ts", "ts:../../services/clientUuid"]
+        ["frontend/src/modules/quality/qualityApi.ts", "ts:../../services/clientUuid.ts"],
+        ["frontend/src/modules/quality/qualityApi.ts", "ts:../../services/readWithin.ts"]
       ],
       "upstreamTestIds": ["BomPurchaseFlowTest.commandReplayAndLogInsertFailureAreAtomic", "ErpTestRebuildTest.staleDraftAndConcurrentAudit", "ErpTestRebuildTest.versionRace", "WeldLossTest.identifierLimitCountsCodePoints"],
       "downstreamTestIds": ["CollaborationTest.accountBoundaries", "CollaborationTest.arrivalAndReadiness", "CollaborationTest.lifecycleAndRollback", "CollaborationTest.personalAndAudit", "DbPerTenantHttpSecurityTest.legacyFxHttpGuards", "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup", "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking", "DbPerTenantHttpSecurityTest.preciseHistory", "DbPerTenantHttpSecurityTest.purchaseLegacyIsolationAndCleanup", "DbPerTenantHttpSecurityTest.redCreator", "DbPerTenantHttpSecurityTest.requisitionConversion", "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation", "MultiPlantTransferAndRelayTest.competingReceiptsAndReturn", "MultiPlantTransferAndRelayTest.concurrentReplayAndResolution", "MultiPlantTransferAndRelayTest.directRollbackAndDownstream", "MultiPlantTransferAndRelayTest.encryptedTicketLifecycle", "MultiPlantTransferAndRelayTest.expiredTicketReissue", "MultiPlantTransferAndRelayTest.fractionalRelayAndInvalidData", "MultiPlantTransferAndRelayTest.literalGuardsBeforeJournal", "MultiPlantTransferAndRelayTest.lossAffectsGapAndLight", "MultiPlantTransferAndRelayTest.permissionsScopeAndTicketBinding", "MultiPlantTransferAndRelayTest.purchaseAndTransferFenceBeforeSharedStock", "MultiPlantTransferAndRelayTest.relayCrossingOnlyAfterCommit", "MultiPlantTransferAndRelayTest.reservationsAndSplitLines", "MultiPlantTransferAndRelayTest.resetDiscardsDraftAndReceipt", "MultiPlantTransferAndRelayTest.sourceSurvivesLastReceipt", "MultiPlantTransferAndRelayTest.stockTransferStillPostsBothLegs", "MultiPlantTransferAndRelayTest.thresholdCompareAndSet", "MultiPlantTransferAndRelayTest.varianceConservationAndReplay", "QualityPhase7aTest.dailyContract", "QualityPhase7aTest.privateMediaAndAccountBoundary", "QualityPhase7aTest.workbenchHistory", "SalesLeanThreeDocTest.closeReleasesBothStagesAndShortPackReleasesOnlyRemainder", "SalesLeanThreeDocTest.consolidationKeepsPricesAndRejectsWrongBucket", "SalesLeanThreeDocTest.exactWeightsAcrossSalesDocumentsAndLists", "SalesLeanThreeDocTest.firstNoticeWaitsForOpeningBeforeTakingBalance", "SalesLeanThreeDocTest.fullyShippedNoticeRemainsReversible", "SalesLeanThreeDocTest.historicalDirectSalesNeverConsumeNoticeReservations", "SalesLeanThreeDocTest.mixedPartyCurrencyRateAndDuplicateSourceRejected", "SalesLeanThreeDocTest.nextContainerReshipAndConsumedCredit", "SalesLeanThreeDocTest.previewCannotCrossActorOrTenant", "SalesLeanThreeDocTest.restoreChecksAllNoticesAgainstOneOrderLine", "SalesLeanThreeDocTest.separateSalesCostAndTargetPermissions", "SalesLeanThreeDocTest.shortageReplayCloseAndDefaultReturn", "SalesLeanThreeDocTest.trackingCountsOnlyOpenRootOutputNetOfScrap", "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece", "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger", "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade"]
@@ -19305,6 +19306,7 @@
         ["frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue", "ts:../../../services/clientUuid"],
         ["frontend/src/modules/inventory/plant-transfer-core/plantTransferModel.ts", "ts:../../../app/tradeMath"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "ts:../../../services/clientUuid.ts"],
+        ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "ts:../../../services/readWithin.ts"],
         ["frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts", "ts:../../workspace/overlayStack"],
         ["frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "ts:../../../app/documentModel"],
         ["frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts", "ts:../../documents/useDocumentModule"],
@@ -24548,11 +24550,11 @@
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:4a191cc740fd27d29e3e152c7e6d775a1411efb519f0cd28f9b312ffe2a9daa8"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:7e7ef807dd850ca2a3ee3342be4b6407d9c5eee48af15b8325c22e3ca523bdc4"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:8375cf59732f9a95ecd45bb326f250eb1006c39d3bb10d1a880681a48c6ebb5a"],
-        ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:8a243a1ea2f99bd09e2b4f7861bef5a033553fb50cc46b233420233a5277786a"],
+        ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:8506a0eefbe9df3a4028c86390548921ba3be344c0ac9e25c5df540b8e558e2d"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:8d73116294a8c365e54b78e37e8fbf3cdeba0de25071eb0bedb96f6e0a896f40"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:c29b21592c22d6e8fe5d8a76dde58abbc1eeb7fffed47ba095a859183a6af7e6"],
+        ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:c55c3d6a7bdf8ba7517a85e75ad80c7086b27989fb90b1c34cb89a47c2714950"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:df67832613ed571f917dc0e4f255fe0d560fa6986e40e53c45600793155f836b"],
-        ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:e816f6b050c4b38ef960202cadfb701159137fbcdbeeb0d75fc3c355c1e83390"],
         ["frontend/src/modules/inventory/plant-transfer-core/transferApi.ts", "dynamic:e82cc9c3ecf4c2c0cbeefc8177f987ae7c1bbb65f392a7b6cf76ee83d14bc470"],
         ["frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts", "ts:../../../stores/session"],
         ["frontend/src/modules/inventory/stock-count/useStockCountDocument.ts", "ts:../../../stores/session"],
@@ -30856,8 +30858,8 @@
     },
     {
       "path": "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
-      "expression": "/api/inventory/in-transit/receipts/${id}`), cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,",
-      "sha256": "e816f6b050c4b38ef960202cadfb701159137fbcdbeeb0d75fc3c355c1e83390",
+      "expression": "/api/inventory/in-transit/receipts/${id}`,local), cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,",
+      "sha256": "8506a0eefbe9df3a4028c86390548921ba3be344c0ac9e25c5df540b8e558e2d",
       "occurrence": 1,
       "producers": [
         "infra.security"
@@ -30872,7 +30874,7 @@
     {
       "path": "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
       "expression": "/api/inventory/in-transit/${row.lineId}/cancel`,",
-      "sha256": "8a243a1ea2f99bd09e2b4f7861bef5a033553fb50cc46b233420233a5277786a",
+      "sha256": "c55c3d6a7bdf8ba7517a85e75ad80c7086b27989fb90b1c34cb89a47c2714950",
       "occurrence": 1,
       "producers": [
         "infra.security"

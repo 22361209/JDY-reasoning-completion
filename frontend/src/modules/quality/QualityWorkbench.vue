@@ -30,15 +30,8 @@ function renew(){
   stop()
   scope=new AbortController()
   api=qualityApi(account,scope.signal)
-  busy.value=false
+  reading.value=writing.value=false
 }
-watch(()=>props.paused,paused=>{
-  if(paused)stop()
-  else if(!props.signal.aborted){
-    renew()
-    if(refreshHistory)reloadHistory()
-  }
-},{flush:"sync",immediate:props.paused})
 const sheetDirty=ref(false)
 function dirty(value:boolean){sheetDirty.value=value;emit("dirty",value)}
 function leave(){return !sheetDirty.value || window.confirm("有未提交读数或照片，离开后照片需要补拍。确认离开？")}
@@ -50,8 +43,10 @@ const mode=ref<"start"|"list"|"sheet"|"detail">(!props.engineering && !canRecord
 const rows=ref<Row[]>([]),historyPage=ref(0),doc=ref<Inspection>(),source=ref("")
 const checked=ref<string[]>([]),items=ref<PointItem[]>([]),selected=ref("")
 const selectedItem=computed(()=>items.value.find(i=>i.id===selected.value))
-const pageNumber=ref(1),message=ref(""),busy=ref(false),failure=ref("")
-defineExpose({busy,leave})
+const pageNumber=ref(1),message=ref(""),failure=ref("")
+const reading=ref(false),writing=ref(false)
+const busy=computed(()=>reading.value || writing.value)
+defineExpose({busy,writing,leave})
 const status={DRAFT:"录入中",PASSED:"合格",FAILED:"不合格"}
 const emptyFields=():Fields=>({purpose:"首件",mold:"",heat:"",location:"",task:""})
 const fields=ref(emptyFields())
@@ -101,6 +96,19 @@ function closePhoto(){if(!busy.value)photoPreview.value=""}
 const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验履历":mode.value==="detail"?"检验单详情":"日常检验工作台")
 const formatDate=(value?:string)=>value?new Date(value).toLocaleString("zh-CN",{hour12:false}):"历史记录"
 const error=(e:unknown)=>{ if(!scope.signal.aborted && !(e instanceof Error && e.name==="AbortError")) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
+// Mobile navigation keeps the inspection sheet mounted. The draft uses props.signal,
+// while these transient requests belong only to the visible workbench.
+watch(()=>props.paused,paused=>{
+  if(paused){
+    stop()
+    reading.value=false
+    return
+  }
+  if(props.signal.aborted)return
+  renew()
+  if(refreshHistory || (props.embedded && mode.value==="list"))reloadHistory()
+  else if(props.embedded && mode.value==="start" && !baseline.value)void run(find)
+},{flush:"sync",immediate:props.paused})
 watch([shown,pageNumber,canRead,()=>props.paused],async([drawing,n],_,cleanup)=>{
   const local=new AbortController()
   let stale=false,url=""
@@ -129,11 +137,11 @@ watch([doc,canView,()=>props.paused],async([d],_,cleanup)=>{
     }
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
-async function run(work:()=>Promise<void>){
+async function run(work:()=>Promise<void>,lock=reading){
   if(props.paused || busy.value)return
   const owner=scope
-  busy.value=true;message.value="";failure.value=""
-  try{await work()}catch(e){if(owner===scope)error(e)}finally{if(owner===scope)busy.value=false}
+  lock.value=true;message.value="";failure.value=""
+  try{await work()}catch(e){if(owner===scope)error(e)}finally{if(owner===scope)lock.value=false}
 }
 function resetView(){
   dirty(false)
@@ -157,17 +165,24 @@ async function loadProduct(p?:Product){
   fields.value=emptyFields();checked.value=[];openPayload=""
   baseline.value=undefined;archive.value=[];product.value=p;loadSpec()
   if(!p)return
+  const signal=scope.signal
   const info=await api.versions(p.id)
+  signal.throwIfAborted()
   baseline.value=info
   checked.value=info.activeInspection?.items.map(i=>i.id)??[]
   if(props.engineering && (canSpec.value||canRead.value)){
-    archive.value=await api.archive(p.id)
+    const archivedSpecs=await api.archive(p.id)
+    signal.throwIfAborted()
+    archive.value=archivedSpecs
     loadSpec(info.activeInspection?.drawingId===info.latestDrawing?.drawingId?info.activeInspection??undefined:undefined)
   }
 }
 async function find(){
   if(!discard())return
-  products.value=await api.products(search.value)
+  const signal=scope.signal
+  const results=await api.products(search.value)
+  signal.throwIfAborted()
+  products.value=results
   await loadProduct(products.value[0])
   if(!product.value)message.value="没有匹配的物料"
 }
@@ -185,7 +200,7 @@ function upload(event:Event){
     await loadProduct(product.value)
     if(canSpec.value&&canRead.value)edit()
     message.value="图版 V"+drawing.version+" 已发布"
-  })
+  },writing)
 }
 function edit(){
   message.value=""
@@ -243,7 +258,7 @@ function publish(){
     emit("published",spec.productId)
     await loadProduct(product.value)
     message.value="规程 V"+spec.specVersion+" 已发布，后续开单自动使用"
-  })
+  },writing)
 }
 function show(d:Inspection,summary=""){
   dirty(false)
@@ -262,14 +277,14 @@ function openSheet(){
     signal.throwIfAborted()
     show(opened)
     openPayload=""
-  })
+  },writing)
 }
 const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.snapshot.specId,doc.value?.revision]))
 const repository:InspectionRepository={
   async submit(tenant,key,data,files){
     if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
     const owner=scope
-    busy.value=true
+    writing.value=true
     try{
       const d=doc.value
       const submitted=await api.submit(d,data.requestId,data.readings.slice(d.readings.length),files)
@@ -281,7 +296,7 @@ const repository:InspectionRepository={
           message.value="检验单已提交 · "+status[submitted.status]
         }
       }
-    }finally{if(owner===scope)busy.value=false}
+    }finally{if(owner===scope)writing.value=false}
   }
 }
 async function detail(id:string,summary=""){
@@ -338,20 +353,20 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
     <div v-if="mobile || doc || source" class="qw-top">
       <h2 v-if="mobile">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
-        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}</strong>
+        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}<b v-if="embedded" :class="doc.status">{{ status[doc.status] }}</b></strong>
         <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
         <span v-for="(label,k) in labels" :key="k" v-show="doc.snapshot[k]">{{ label }}　{{ doc.snapshot[k] }}</span>
         <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
-        <b :class="doc.status">{{ status[doc.status] }}</b>
+        <b v-if="!embedded" :class="doc.status">{{ status[doc.status] }}</b>
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <div class="qw-actions">
-        <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验</button>
+        <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">{{ embedded && mode==='sheet' ? '+ 新建' : '+ 新建检验' }}</button>
         <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <template v-if="mobile && !embedded">
-          <button :disabled="busy" @click="leave() && emit('desktop')">桌面</button>
-          <button :disabled="busy" @click="leave() && emit('logout')">退出</button>
+          <button :disabled="writing" @click="leave() && emit('desktop')">桌面</button>
+          <button :disabled="writing" @click="leave() && emit('logout')">退出</button>
         </template>
       </div>
     </div>

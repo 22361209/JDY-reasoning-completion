@@ -6,6 +6,9 @@ import { initialWorkspace, rememberWorkspace, mobileRights, mobileScope, safePag
 import { AccountConflict, catalogRead, numberKey, readMessage } from "../../frontend/src/modules/mobile/catalogRead.ts"
 import { useReadChannel } from "../../frontend/src/modules/master-data/useReadChannel.ts"
 
+import { qualityApi } from "../../frontend/src/modules/quality/qualityApi.ts"
+import { transferApi, normalizeTicket, TransferError, ScopeConflict } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts"
+
 const root=new URL("../../frontend/src/modules/mobile/",import.meta.url)
 const read=file=>readFileSync(new URL(file,root),"utf8")
 const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue")
@@ -196,9 +199,154 @@ test("mobile palette has AA contrast, no solid green control, pictographs, nativ
   assert.doesNotMatch(css,/background[^;}]*(green|#0[89a-f]([0-9a-f])?[0-7][0-9a-f]{0,2}\b)/i)
   const lum=color=>color.match(/../g).map(s=>parseInt(s,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
     .reduce((n,c,i)=>n+c*[.2126,.7152,.0722][i],0)
-  for (const [fg,bg] of [["162d49","f2f6fb"],["475d76","ffffff"],["104fa8","e9f2ff"],["ffffff","104fa8"],["623400","ffedb0"],["214875","deebfc"]]) {
+  for (const [fg,bg] of [["0f172a","ffffff"],["162d49","f2f6fb"],["475d76","ffffff"],["104fa8","e9f2ff"],["ffffff","104fa8"],["623400","ffedb0"],["214875","deebfc"]]) {
     assert.ok(css.includes("#"+fg)||fg==="ffffff")
     assert.ok((Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05)>=4.5)
   }
   assert.match(css,/min-height:44px/)
+})
+
+// Exercise the real component setup and HTTP adapters with a transport that ignores abort.
+const turn=()=>new Promise(resolve=>setImmediate(resolve))
+const transferRoot="../inventory/plant-transfer-core/"
+function mountDesk(t,kind,record=false) {
+  const scope=vue.effectScope(), cleanup=[], requests=[]
+  const props=vue.reactive({active:true,paused:false,mobile:true,embedded:true,signal:new AbortController().signal})
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("s"),authenticatedUsername:vue.ref("u"),
+    hasPermission:k=>k==="quality.inspection.view" || (record && k===inspection)}
+  t.mock.timers.enable({apis:["setTimeout"]})
+  globalValue(t,"fetch",(url,{signal,method})=>{
+    const request=Promise.withResolvers()
+    requests.push({...request,url,signal,method})
+    return request.promise
+  })
+  function unmount(){cleanup.splice(0).forEach(fn=>fn());scope.stop()}
+  t.after(unmount)
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,
+    defineProps:()=>props,defineEmits:()=>()=>{},defineExpose(){},clientUuid:()=>"id",
+    onBeforeUnmount:fn=>cleanup.push(fn),useSessionStore:()=>session}
+  function setup(file,names){
+    const source=read(file).split("</script>")[0].replace(/^<script setup lang="ts">/,"")
+    const code=stripTypeScriptTypes(source.replace(/^import .*$/gm,"").replace(/^export /gm,""))
+    return scope.run(()=>Function(...Object.keys(env),code+";return {"+names+"}")(...Object.values(env)))
+  }
+  if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
+  const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api")
+    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
+  return {...desk,props,requests,unmount}
+}
+
+test("pending receipt GET leaves immediately and ignores a late response after reactivation",async t=>{
+  const d=mountDesk(t,"receive")
+  const [first]=d.requests
+  assert.match(first.url,/in-transit\/pending$/)
+  assert.ok(d.busy.value && !d.writing.value)
+  d.props.active=false
+  assert.ok(first.signal.aborted && !d.busy.value)
+  d.props.active=true
+  d.requests[1].resolve(Response.json([{ticket:"new",dispatchQty:1}]))
+  await turn()
+  first.resolve(Response.json([{ticket:"late",dispatchQty:2}]))
+  await turn()
+  assert.deepEqual(d.pending.value.map(r=>r.ticket),["new"])
+  const reload=d.refresh()
+  d.unmount()
+  assert.ok(d.requests[2].signal.aborted)
+  assert.equal(await reload,false)
+  assert.match(read(transferRoot+"MobileTransferReceiveView.vue"),/:disabled="writing \|\| uncertain" @click="leave"/)
+  assert.match(workspace,/receive.value.writing \|\| receive.value.uncertain/)
+  assert.doesNotMatch(workspace,/receive.value\.busy/)
+})
+
+test("pending body parsing stops at 15 seconds while an actual receipt POST remains locked",async t=>{
+  const d=mountDesk(t,"receive")
+  const [pending]=d.requests
+  pending.resolve({ok:true,text:()=>new Promise(()=>{})})
+  await turn()
+  t.mock.timers.tick(14999)
+  assert.ok(!pending.signal.aborted)
+  t.mock.timers.tick(1)
+  await turn()
+  assert.ok(pending.signal.aborted && !d.busy.value)
+  assert.match(d.error.value,/超时/)
+  const write=d.run(()=>d.api.receive({lineId:"1",ticket:"t",receivedQty:"1"},"id"))
+  const post=d.requests[1]
+  t.mock.timers.tick(20000)
+  assert.equal(post.method,"POST")
+  assert.ok(!post.signal.aborted && d.writing.value)
+  post.resolve(Response.json({receivedQty:"1"}))
+  await write
+  assert.ok(!d.busy.value)
+})
+
+test("inspection history and detail are cancelled on hide and stale results never replace visible data",async t=>{
+  const d=mountDesk(t,"quality")
+  const [first]=d.requests
+  assert.match(first.url,/inspections\?page=0/)
+  assert.ok(d.busy.value && !d.writing.value)
+  d.props.paused=true
+  assert.ok(first.signal.aborted && !d.busy.value)
+  d.props.paused=false
+  d.requests[1].resolve(Response.json([{id:"new"}]))
+  await turn()
+  first.resolve(Response.json([{id:"old"}]))
+  await turn()
+  assert.equal(d.rows.value[0].id,"new")
+  const detail=d.run(()=>d.detail("old"))
+  d.props.paused=true
+  assert.ok(d.requests[2].signal.aborted)
+  d.requests[2].resolve(Response.json({id:"old",photos:[]}))
+  await detail
+  assert.equal(d.doc.value,undefined)
+  d.props.paused=false
+  d.requests[3].resolve({ok:true,json:()=>new Promise(()=>{})})
+  await turn()
+  t.mock.timers.tick(15000)
+  await turn()
+  assert.ok(d.requests[3].signal.aborted && !d.busy.value)
+  assert.match(d.failure.value,/超时/)
+  const retry=d.run(()=>d.detail("retry"))
+  d.unmount()
+  assert.ok(d.requests[4].signal.aborted)
+  await retry
+  assert.match(workspace,/:paused="page!=='quality'"/)
+  assert.match(workspace,/quality.value\?\.writing/)
+  assert.doesNotMatch(workspace,/quality.value\??\.busy/)
+})
+
+test("a cancelled inspection read preserves the live sheet and the submit write has no read deadline",async t=>{
+  const d=mountDesk(t,"quality",true)
+  d.requests[0].resolve(Response.json([]))
+  await turn()
+  d.show({id:"sheet",status:"DRAFT",snapshot:{specId:"s",pages:[]},photos:[],readings:[]})
+  d.dirty(true)
+  const draft=d.doc.value
+  globalValue(t,"window",{confirm:()=>true})
+  const read=d.run(()=>d.list())
+  d.props.paused=true
+  await read
+  d.props.paused=false
+  assert.ok(d.sheetDirty.value && !d.props.signal.aborted && d.requests[1].signal.aborted)
+  assert.equal(d.doc.value,draft)
+  const submission=d.repository.submit("A",d.draftKey.value,{requestId:"key",readings:[]},[])
+  await turn()
+  const post=d.requests[2]
+  t.mock.timers.tick(20000)
+  assert.ok(d.writing.value && !post.signal.aborted)
+  assert.match(post.url,/sheet\/submit$/)
+  post.resolve(Response.json({...draft,status:"PASSED"}))
+  await submission
+  assert.ok(!d.writing.value && !d.sheetDirty.value)
+})
+
+test("neutral lower-left menu clears the sticky inspection actions and vanishes behind dialogs",()=>{
+  const fab=css.match(/\.mw \.mw-fab \{([^}]+)}/)[1]
+  assert.match(fab,/position:fixed; bottom:var\(--nav-offset\); left:14px/)
+  assert.match(fab,/background:#ffffff; border:1px solid #cbd5e1/)
+  assert.match(fab,/color:#0f172a/)
+  assert.match(css,/\.mw-shade nav \{[^}]*bottom:var\(--nav-space\); left:14px/)
+  assert.match(css,/dialog\[open\][^}]+visibility:hidden/)
+  assert.match(css,/--nav-offset:calc\(var\(--bar-height\) \+ 12px \+ env\(safe-area-inset-bottom\)\)/)
+  assert.match(css,/\.mw \.qw\.hand \{ height:100dvh/)
+  assert.match(css,/data-mode=sheet[^}]*background:#fff; color:var\(--accent\)/)
 })

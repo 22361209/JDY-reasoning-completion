@@ -1,4 +1,5 @@
-import { clientUuid } from "../../services/clientUuid"
+import { clientUuid } from "../../services/clientUuid.ts"
+import { readWithin } from "../../services/readWithin.ts"
 import type { Rotation } from "./drawingCanvas"
 import type { Item, Reading } from "./tolerance"
 
@@ -35,6 +36,11 @@ export function qualityApi(account:string,signal:AbortSignal) {
     return response
   }
   async function json<T>(path:string,body?:unknown):Promise<T> {
+    if(body===undefined) return readWithin(async active=>{
+      const result=await (await request(path,undefined,active)).json()
+      active.throwIfAborted()
+      return result
+    },signal)
     const result=await (await request(path,body)).json()
     signal.throwIfAborted()
     return result
@@ -45,12 +51,11 @@ export function qualityApi(account:string,signal:AbortSignal) {
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
     history:(page:number,id:string)=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")),
     detail:(id:string)=>json<Inspection>("inspections/"+id),
-    blob:async(path:string,local?:AbortSignal)=>{
-      const file=await (await request(path,undefined,local)).blob()
-      local?.throwIfAborted()
-      signal.throwIfAborted()
+    blob:(path:string,local?:AbortSignal)=>readWithin(async active=>{
+      const file=await (await request(path,undefined,active)).blob()
+      active.throwIfAborted()
       return file
-    },
+    },local ? AbortSignal.any([signal,local]) : signal),
     upload:async(productId:string,expectedRevision:number,file:File)=>{
       if(file.size>10485760 || !/\.(pdf|jpe?g|png)$/i.test(file.name)) throw Error("请选择 10 MiB 以内的 PDF、PNG 或 JPEG")
       const ext=file.name.split(".").at(-1)!

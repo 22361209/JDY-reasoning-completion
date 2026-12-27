@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, type Ref } from "vue";
+import { computed, onBeforeUnmount, nextTick, ref, watch, type Ref } from "vue";
 import { useTransferDialog, useTransferDirty } from "./useTransfer";
 import { createScanGuard, parseTransferQr, receiptDifference, sameReceiptLine, selectReceipt } from "./plantTransferModel";
 import type { PendingTransfer, Receipt } from "./plantTransferModel";
 
 const props = defineProps<{
   scopeKey: string;
-  flow: {busy:Ref<boolean>;uncertain:Ref<boolean>};
+  flow: {busy:Readonly<Ref<boolean>>;writing:Ref<boolean>;uncertain:Ref<boolean>};
   pending: readonly PendingTransfer[];
-  verify: (row: PendingTransfer) => Promise<void>;
+  verify: (row: PendingTransfer) => Promise<boolean>;
   receive: (receipt: Receipt) => Promise<void>;
   cancel?: (row: PendingTransfer) => Promise<void>;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
 }>();
 
 const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
@@ -23,7 +23,7 @@ const switchDialog = ref<HTMLDialogElement>();
 const switchTarget = ref<PendingTransfer>();
 const actual = ref("");
 const message = ref("");
-const {busy,uncertain}=props.flow;
+const {busy,writing,uncertain}=props.flow;
 function closeReturn(){ if(!busy.value) returning.value=false; }
 const returning=useTransferDialog(returnDialog,closeReturn);
 const switching=useTransferDialog(switchDialog,cancelSwitch);
@@ -45,6 +45,7 @@ watch(()=>props.pending,rows=>{
 const completed = ref(new Set<string>());
 let acceptScan = createScanGuard();
 let generation = 0;
+onBeforeUnmount(()=>{ generation++; });
 
 const rows = computed(() => props.pending.filter(row => !completed.value.has(row.ticket)));
 const selected = computed(() => rows.value.find(row => sameReceiptLine(chosen.value, row)));
@@ -55,7 +56,7 @@ watch(() => props.scopeKey, () => {
   acceptScan = createScanGuard();
   completed.value.clear();
   returning.value=false;
-  busy.value = uncertain.value = false;
+  uncertain.value = false;
   cancelSwitch();
   chosen.value = undefined;
   message.value = code.value = actual.value = "";
@@ -97,16 +98,11 @@ async function scan() {
   let row = parseTransferQr(raw, rows.value);
   if(!row && /^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw)) {
     const current=generation;
-    busy.value=true;
-    try {
-      await props.refresh();
-      await nextTick();
-      if(current!==generation) return;
-      row=parseTransferQr(raw,rows.value);
-    } catch {
-      if(current===generation) message.value="无法更新待收清单，请核对网络";
-      return;
-    } finally { if(current===generation) busy.value=false; }
+    message.value="";
+    if(!await props.refresh()) return;
+    await nextTick();
+    if(current!==generation) return;
+    row=parseTransferQr(raw,rows.value);
   }
   code.value = "";
   const edited = chosen.value && actual.value !== chosen.value.dispatchQty;
@@ -117,11 +113,9 @@ async function scan() {
   }
   if (acceptScan(row.ticket) || (edited && !sameReceiptLine(chosen.value, row))) {
     const current=generation;
-    busy.value=true;
     const scanned=row;
-    try { await props.verify(scanned); }
-    catch { if(current===generation) message.value="票据校验失败，请确认网络并刷新待收清单"; return; }
-    finally { if(current===generation) busy.value=false; }
+    message.value="";
+    if(!await props.verify(scanned)) return;
     if(current===generation && rows.value.some(item=>sameReceiptLine(item,scanned))) choose(scanned);
   } else if (!sameReceiptLine(selected.value, row)) {
     chosen.value = undefined;
@@ -134,7 +128,7 @@ async function confirmReceipt() {
   const qty = result.value;
   if (!row || code.value || busy.value || uncertain.value || switchTarget.value || "error" in qty) return;
   const current = generation;
-  busy.value = true;
+  writing.value = true;
   try {
     await props.receive({ lineId: row.lineId, ticket: row.ticket, version: row.version, receivedQty: qty.receivedQty });
     if (current !== generation) return;
@@ -146,7 +140,7 @@ async function confirmReceipt() {
     uncertain.value = true;
     message.value = "签收结果待核对，请刷新清单后再操作";
   } finally {
-    if (current === generation) busy.value = false;
+    if (current === generation) writing.value = false;
   }
 }
 
@@ -155,7 +149,7 @@ async function confirmReturn() {
   returning.value=false;
   if (!row || !props.cancel || busy.value || uncertain.value) return;
   const current = generation;
-  busy.value = true;
+  writing.value = true;
   try {
     await props.cancel(row);
     if (current !== generation) return;
@@ -167,30 +161,21 @@ async function confirmReturn() {
     uncertain.value = true;
     message.value = "撤销结果待核对，请刷新清单";
   } finally {
-    if (current === generation) busy.value = false;
+    if (current === generation) writing.value = false;
   }
 }
 
-async function reload() {
+function reload() {
   if (busy.value) return;
-  const current = generation;
-  busy.value = true;
-  try {
-    await props.refresh();
-    if (current !== generation) return;
-    message.value = "";
-  } catch {
-    if (current === generation) message.value = "刷新失败，请检查网络后重试";
-  } finally {
-    if (current === generation) busy.value = false;
-  }
+  message.value = "";
+  void props.refresh();
 }
 </script>
 
 <template>
   <main ref="container" class="receive">
     <header>
-      <button type="button" :disabled="busy || uncertain" @click="leave">返回</button>
+      <button type="button" :disabled="writing || uncertain" @click="leave">返回</button>
       <h1>调拨签收</h1>
       <button type="button" :disabled="busy" @click="reload">刷新清单</button>
     </header>

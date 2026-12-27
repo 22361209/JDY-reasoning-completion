@@ -61,7 +61,7 @@ watch(scope,()=>{
   page.value=safePage(page.value,rights.value)
 },{flush:"sync"})
 function protect(event:BeforeUnloadEvent) {
-  if (dirty.value || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
+  if (dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
@@ -69,11 +69,11 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
   closeMenu()
   if (locked.value || page.value===target) return
   if (!confirmed && receive.value) {
-    if (receive.value.busy || receive.value.uncertain) return window.alert("请先完成签收核对。")
+    if (receive.value.writing || receive.value.uncertain) return window.alert("请先完成签收核对。")
     if (receive.value.edited && !window.confirm("实收数量尚未提交，放弃修改并返回？")) return
   }
+  if (quality.value?.writing) return window.alert("请等待检验操作完成。")
   if (target==="desktop" || target==="logout") {
-    if (quality.value?.busy) return window.alert("请等待检验操作完成。")
     if (quality.value && !quality.value.leave()) return
     if (target==="desktop") emit("desktop")
     else emit("logout")
@@ -94,7 +94,6 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
         <header class="mw-row">
           <div class="mw-identity"><strong>{{ session.tenantName.value || session.accountSetCode.value }}</strong>
             <span>{{ session.userName.value }}</span></div>
-          <button class="mw-link" @click="navigate('desktop')">切回电脑版</button>
         </header>
         <h1>工作台</h1>
         <form v-if="rights.catalog" class="mw-quick" @submit.prevent="navigate('catalog')">
@@ -116,12 +115,15 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
         </button>
         <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
-        <button class="mw-link" @click="navigate('logout')">退出登录</button>
+        <div class="mw-row mw-session">
+          <button class="mw-link" @click="navigate('logout')">退出登录</button>
+          <button class="mw-link" @click="navigate('desktop')">切回电脑版</button>
+        </div>
       </div>
       <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
         v-model="keyword" :rights="rights" @conflict="locked=true" />
       <QualityWorkbench v-if="visited && rights.quality" v-show="page==='quality'" ref="quality"
-        :key="String(rights.record)" :signal="signal" mobile embedded @dirty="dirty=$event" />
+        :key="String(rights.record)" :signal="signal" :paused="page!=='quality'" mobile embedded @dirty="dirty=$event" />
       <div v-if="page==='welding' || page==='receive'" class="mw-shop">
         <button class="mw-link" @click="navigate('home')">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>

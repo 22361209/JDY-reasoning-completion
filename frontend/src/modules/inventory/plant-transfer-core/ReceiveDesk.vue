@@ -9,12 +9,12 @@ import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
 const props=defineProps<{active:boolean}>();
 const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
-const {api,can,scope,current,error,blocked,run,busy}=useTransfer(true);
+const {api,can,scope,current,error,blocked,run,busy,writing,read,cancelRead}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
 const uncertain=ref(false),forbidden=ref(false),edited=ref(false);
-const flow={busy,uncertain};
-defineExpose({busy,uncertain,edited});
+const flow={busy,writing,uncertain};
+defineExpose({writing,uncertain,edited});
 const notice=ref("");
 useTransferDirty(()=>!blocked.value && (edited.value || uncertain.value || !!recovery.value),emit);
 function fail(e:unknown):never {
@@ -36,30 +36,37 @@ function confirmed(qty:string) {
   recovery.value=undefined;
   uncertain.value=forbidden.value=false;
 }
-async function refresh() {
+async function loadPending(signal:AbortSignal) {
   try {
     if(recovery.value) {
       try {
-        const receipt=await api.receipt(recovery.value.id);
+        const receipt=await api.receipt(recovery.value.id,signal);
+        signal.throwIfAborted();
         if(!current()) return;
         confirmed(receipt.receivedQty);
       } catch(e) {
+        signal.throwIfAborted();
         if(!(e instanceof TransferError && e.status===404)) throw e;
         notice.value="暂未查到回执，请继续刷新核对或按原请求重试签收。";
       }
     }
-    const list=await api.pending();
+    const list=await api.pending(signal);
+    signal.throwIfAborted();
     if(!current()) return;
     pending.value=list.map(normalizeTicket);
     uncertain.value=!!recovery.value;
     if(!uncertain.value) forbidden.value=false;
-  } catch(e) { fail(e); }
+  } catch(e) { signal.throwIfAborted(); fail(e); }
 }
-async function verify(row:PendingTransfer) {
-  try {
-    const checked=await api.verify(encodeTransferQr(row.ticket));
-    if(!current() || !sameReceiptLine(row,normalizeTicket(checked))) throw new Error("跟车票已更新，请刷新清单");
-  } catch(e) { fail(e); }
+function refresh() { return read(loadPending); }
+function verify(row:PendingTransfer) {
+  return read(async signal=>{
+    try {
+      const checked=await api.verify(encodeTransferQr(row.ticket),signal);
+      signal.throwIfAborted();
+      if(!current() || !sameReceiptLine(row,normalizeTicket(checked))) throw new Error("跟车票已更新，请刷新清单");
+    } catch(e) { signal.throwIfAborted(); fail(e); }
+  });
 }
 async function receive(row:Receipt) {
   const request=recovery.value??{id:clientUuid(),row:{...row}};
@@ -96,10 +103,12 @@ async function cancel(row:PendingTransfer) {
   } catch(e) { fail(e); }
 }
 async function reissue(row:Shipment) {
-  await api.reissue(row);
-  if(current()) await refresh();
+  if(await run(()=>api.reissue(row)) && props.active) void refresh();
 }
-watch(()=>props.active,on=>{ if(on && !uncertain.value && !edited.value) void run(refresh); },{immediate:true});
+watch(()=>props.active,on=>{
+  if(!on) cancelRead();
+  else if(!uncertain.value && !edited.value) void refresh();
+},{immediate:true,flush:"sync"});
 </script>
 <template>
   <section class="handheld">
@@ -110,12 +119,12 @@ watch(()=>props.active,on=>{ if(on && !uncertain.value && !edited.value) void ru
         <FeedbackToast :message="forbidden ? notice : (recovery && uncertain && notice) || message || error || notice"
           :persistent="uncertain || forbidden || (!!notice && !message && !error)" />
       </template>
-      <button v-if="error && !forbidden" :disabled="busy" @click="run(refresh)">重新加载</button>
+      <button v-if="error && !forbidden" :disabled="busy" @click="refresh">重新加载</button>
       <button v-if="forbidden" :disabled="busy" @click="exitRecovery">退出待核并返回工作台</button>
       <button v-else-if="recovery && uncertain" :disabled="busy" @click="retry">按原请求重试签收 {{recovery.row.receivedQty}}</button>
       <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
         {{row.billNo}} · {{row.material}} 跟车票已过期
-        <button v-if="can('inventory.stock_transfer.audit')" :disabled="busy||uncertain" @click="run(()=>reissue(row))">换发跟车票</button>
+        <button v-if="can('inventory.stock_transfer.audit')" :disabled="busy||uncertain" @click="reissue(row)">换发跟车票</button>
         <span v-else>请联系发运审核人换票</span>
       </p>
     </MobileTransferReceiveView>
