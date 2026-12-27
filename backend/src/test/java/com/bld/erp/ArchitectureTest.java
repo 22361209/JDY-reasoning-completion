@@ -212,12 +212,12 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            for (int i = 1; i <= (channel.equals("platform") ? 11 : 23); i++)
+            for (int i = 1; i <= (channel.equals("platform") ? 12 : 24); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
         }
         for (String name : List.of("approved-feature-scope.json", "layered-closed-history.json"))
             freeze(digest, Path.of("../config", name));
-        assertEquals("c15a95881e948c463ea5e8bc19177927e9e199f75b852a038df42047c2a3f366", HexFormat.of().formatHex(digest.digest()));
+        assertEquals("0a6c3f3a5b93fd5b110bc37512998c2efc4cc5b0cbc1cdf31b72e3c5288952f1", HexFormat.of().formatHex(digest.digest()));
     }
 
     private static void freeze(java.security.MessageDigest digest, Path path) throws Exception {

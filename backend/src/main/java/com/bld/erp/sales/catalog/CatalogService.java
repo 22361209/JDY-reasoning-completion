@@ -172,6 +172,7 @@ public class CatalogService {
         check(cleanLength(p.outerBoxSpec,60) && cleanLength(p.innerBagSpec,60),"包装规格不能超过 60 字符");
         MasterDataFields.validateVolume(p.unitVolumeCbm);
         check(p.expectedVersion!=null && (p.packQty==null || p.packQty>0),"版本或装箱数无效");
+        FitmentWriteLock.acquire(db);
         current(db.update("""
             UPDATE md_product SET net_weight_kg=?,gross_weight_kg=?,pack_qty=?,outer_box_spec=?,inner_bag_spec=?,
               unit_volume_cbm=?,updated_by=?,updated_at=now(),version=version+1 WHERE id=? AND version=?

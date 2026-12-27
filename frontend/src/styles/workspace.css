@@ -803,10 +803,10 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 
 
 .master-record-page:not(.master-record-page--product) .master-record-fields label:has(textarea) { grid-column:1/-1; }
-.master-record-page .file-trigger { position:relative; overflow:hidden; padding:5px 12px; color:var(--uc-primary); border:1px solid var(--uc-primary); border-radius:4px; width:max-content; }
-.master-record-page .file-trigger input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
-.master-record-page .file-trigger:focus-within { outline:2px solid var(--uc-primary); }
-.master-record-page .file-trigger:has(:disabled) { color:#536276; border-color:#ccd4df; }
+:is(.master-record-page,.product-dialog) .file-trigger { position:relative; overflow:hidden; padding:5px 12px; color:var(--uc-primary); border:1px solid var(--uc-primary); border-radius:4px; width:max-content; }
+:is(.master-record-page,.product-dialog) .file-trigger input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+:is(.master-record-page,.product-dialog) .file-trigger:focus-within { outline:2px solid var(--uc-primary); }
+:is(.master-record-page,.product-dialog) .file-trigger:has(:disabled) { color:#536276; border-color:#ccd4df; }
 @media(max-width:1150px) {
   .master-record-page:not(.master-record-page--product) .master-record-section:not(.section-checkboxes) .master-record-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .standard-list .list-filter:has(.kit-analysis-controls) .keyword-pill { min-width:96px; flex:0 1 112px; }
@@ -815,11 +815,15 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 }
 
 /* Keep the same tap target for absolutely positioned and inline lookup controls. */
+.product-dialog .master-create-fields button.master-selector__open,
 .erp-shell button:is(.master-selector__open, .selector-trigger) {
   flex: none; display:inline-grid; place-items:center; box-sizing:border-box;
   width:26px; min-width:26px; height:26px; min-height:26px; padding:0 0 6px;
   border:0; border-radius:4px; background:transparent; box-shadow:none;
   color:#51667b; font:600 16px/1 system-ui; cursor:pointer;
+}
+.product-dialog .master-create-fields button.master-selector__open {
+  color:#41566e;
 }
 button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active) {
   background:transparent !important;

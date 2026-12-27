@@ -119,6 +119,9 @@ public class MasterDataCreateService {
             ? createEnabledStatus(effectivePayload)
             : legacyEnabledStatus(effectivePayload);
 
+        // Workbook previews validate the complete parent graph, including rows later in the file.
+        if ("productCategory".equals(type) && options.referenceMode() != ReferenceMode.CODE_ONLY)
+            ProductPresetRules.validateCategoryParent(jdbcTemplate,code,effectivePayload.get("parentCode"),lockReferences);
         var values = switch (type) {
             case "product" -> productValues(effectivePayload, options.referenceMode(), lockReferences);
             case "customer" -> customerValues(effectivePayload);

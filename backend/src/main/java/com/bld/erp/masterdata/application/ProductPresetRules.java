@@ -62,22 +62,39 @@ public final class ProductPresetRules {
         }
     }
 
-    static Scope scope(TenantJdbc db, Boolean universal, String ids, String codes, boolean lock) {
-        if (Boolean.TRUE.equals(universal)) return new Scope(true,List.of());
-        boolean byCode = codes != null && !codes.isBlank();
-        if (byCode && ids != null && !ids.isBlank()) throw invalidScope();
-        var selected = new TreeSet<UUID>();
-        for (String raw : Objects.toString(byCode ? codes : ids, "").split("[,，;；]")) {
-            if (raw.isBlank()) continue;
-            var key = raw.trim();
-            var rows = db.queryForList((byCode
-                ? "SELECT id FROM md_product_category WHERE code=?"
-                : "SELECT id FROM md_product_category WHERE id::text=?")
-                + " AND enabled AND audit_status='AUDITED'" + (lock ? " FOR SHARE" : ""),key);
-            if (rows.size()!=1) throw invalidScope();
-            selected.add((UUID) rows.getFirst().get("id"));
+    static void validateCategoryParent(TenantJdbc db, String code, String parentCode, boolean lock) {
+        var visited = new HashSet<String>();
+        visited.add(code);
+        var parent = Objects.toString(parentCode, "").trim();
+        while (!parent.isEmpty()) {
+            if (!visited.add(parent))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级类别不能引用自身或形成循环");
+            var rows = db.queryForList("SELECT parent_code FROM md_product_category WHERE code=?"
+                + (lock ? " FOR SHARE" : ""), parent);
+            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级类别编码不存在");
+            parent = Objects.toString(rows.getFirst().get("parent_code"), "").trim();
         }
-        if (selected.isEmpty()) throw invalidScope();
+    }
+
+    static Scope scope(TenantJdbc db, Boolean universal, String ids, String codes, boolean lock) {
+        boolean byCode = codes != null && !codes.isBlank();
+        boolean byId = ids != null && !ids.isBlank();
+        if (Boolean.TRUE.equals(universal)) {
+            if (byId || byCode) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "通用名称不能填写适用类别，请清空类别或选择限定范围");
+            return new Scope(true,List.of());
+        }
+        if (byCode && byId) throw invalidScope();
+        var keys = new LinkedHashSet<String>();
+        for (String raw : Objects.toString(byCode ? codes : ids, "").split("[,，;；]")) {
+            if (!raw.isBlank()) keys.add(raw.trim());
+        }
+        if (keys.isEmpty()) throw invalidScope();
+        var column = byCode ? "code" : "id::text";
+        var selected = db.queryForList("SELECT id FROM md_product_category WHERE " + column
+            + " = ANY(string_to_array(?,',')) AND enabled AND audit_status='AUDITED' ORDER BY id"
+            + (lock ? " FOR SHARE" : ""), UUID.class, String.join(",",keys));
+        if (selected.size()!=keys.size()) throw invalidScope();
         return new Scope(false,List.copyOf(selected));
     }
 
@@ -104,7 +121,7 @@ public final class ProductPresetRules {
         boolean universal = flag == null ? Boolean.TRUE.equals(current.get("is_universal")) : flag.booleanValue();
         var id = current.get("id").toString();
         var keys = changes.containsKey("categoryIds") ? ids(changes.get("categoryIds"))
-            : db.queryForObject("SELECT string_agg(category_id::text,',') FROM md_product_name_category WHERE name_id=?::uuid",String.class,id);
+            : universal ? null : db.queryForObject("SELECT string_agg(category_id::text,',') FROM md_product_name_category WHERE name_id=?::uuid",String.class,id);
         var scope = scope(db,universal,keys,null,true);
         if (!universal && !db.queryForList("""
             SELECT 1 FROM md_product WHERE name=? AND NOT (product_category_id=ANY(string_to_array(?,',')::uuid[])) LIMIT 1

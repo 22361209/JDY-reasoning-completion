@@ -319,6 +319,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
       const resolved = result.option;
       if (resolved) {
         updateField(field.name, resolved.value, resolved.categoryId);
+        if (field.name === "category") applyCategoryDefaults(resolved);
         localError.value = "";
       } else if (result.error) {
         localError.value = result.error;
@@ -361,6 +362,13 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
     saveValidationSeq += 1;
     cancelLookupQueryTimer(field.name);
     manualUpdate(field.name, option.value, option.categoryId);
+    if (field.name === "category") applyCategoryDefaults(option);
+    activeLookupField.value = "";
+    lookupHighlightIndex.value = 0;
+    localError.value = "";
+  }
+
+  function applyCategoryDefaults(option: LookupOption) {
     if (props.masterType === "product" && option.template && option.categoryId) {
       const defaults = categoryDefaults(option.template,touched.get(props.form) ?? new Set(),
         props.persisted,props.copiedWithoutAttachments);
@@ -370,9 +378,6 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
         updateField(key,value);
       }
     }
-    activeLookupField.value = "";
-    lookupHighlightIndex.value = 0;
-    localError.value = "";
   }
 
   function resolveLookupOption(field: MasterDataField, rawValue: string) {

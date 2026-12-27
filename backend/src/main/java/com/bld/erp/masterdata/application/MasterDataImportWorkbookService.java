@@ -1250,6 +1250,9 @@ public final class MasterDataImportWorkbookService {
             }
 
             definition.hiddenDefaults().forEach(payload::putIfAbsent);
+            if ("productName".equals(definition.type()) && !payload.getOrDefault("categoryIds","").isBlank()
+                    && "true".equals(payload.getOrDefault("isUniversal","true")))
+                throw badRequest("第 " + rowNo + " 行通用名称不能填写适用类别，请将是否通用设为否或清空类别");
             rows.add(new ParsedRow(rowNo, payload, errors));
         }
 

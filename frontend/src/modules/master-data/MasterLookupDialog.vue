@@ -48,7 +48,7 @@ watch(panel, (element, _, cleanup) => {
 
 <template>
   <Teleport to="body">
-    <dialog ref="panel" class="master-reference" :aria-label="'选择' + field.label" @cancel.prevent>
+    <dialog ref="panel" class="master-reference" :aria-label="'选择' + field.label" @cancel.prevent @click="$event.target === panel && close()">
       <header><strong>选择{{ field.label }}</strong><ModalClose inline @close="close" /></header>
       <form @submit.prevent="query(1)">
         <input v-model="keyword" aria-label="编码或名称" placeholder="按编码或名称查询" />

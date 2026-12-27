@@ -8,6 +8,61 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class ImportHttpTest extends HttpSecurityFixture {
+    @Test void legacyDictionarySheetsAndUniversalConflict() throws Exception {
+        String base="/api/master-data/import/";
+        var target=NativeFixture.create(lifecycle,platform,owner,"R2IMPORT");
+        var account=target.get("id").toString();
+        var active=loginAccount("R2IMPORT");
+        for (String file:List.of("product-category","product-name","conflict")) {
+            boolean category=file.equals("product-category"), invalid=file.equals("conflict");
+            String type=category?"productCategory":"productName";
+            var source=invalid ? mvc.perform(get(base+"templates/"+type).session(active).header(HEADER,account))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray()
+                : new org.springframework.core.io.ClassPathResource("master-data-import/"+file+".xlsx").getContentAsByteArray();
+            try (var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(source));
+                 var out=new java.io.ByteArrayOutputStream()) {
+                var sheet=book.getSheet("导入数据");
+                assertThat((int)sheet.getRow(1).getLastCellNum()).isEqualTo(category?6:invalid?4:2);
+                var row=sheet.createRow(2);
+                row.createCell(0).setCellValue(category?"R2CAT":invalid?"通用冲突":"旧表名称");
+                if (category) row.createCell(1).setCellValue("旧表类别");
+                if (invalid) row.createCell(3).setCellValue("YCL");
+                book.write(out);
+                var upload=new org.springframework.mock.web.MockMultipartFile("file",file+".xlsx","application/octet-stream",out.toByteArray());
+                var result=mvc.perform(multipart(base+"jobs/"+type+"/preview").file(upload).session(active).header(HEADER,account));
+                if (invalid) {
+                    result.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("适用类别")));
+                } else {
+                    var body=result.andExpect(status().isCreated()).andExpect(jsonPath("$.canConfirm").value(true))
+                        .andReturn().getResponse().getContentAsByteArray();
+                    String job=new com.fasterxml.jackson.databind.ObjectMapper().readTree(body).get("id").asText();
+                    mvc.perform(post(base+"jobs/"+job+"/confirm").session(active).header(HEADER,account))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.committedRows").value(1));
+                }
+            }
+        }
+    }
+
+    @Test void scopeGrantDriftFailsClosed() {
+        var target=NativeFixture.create(lifecycle,platform,owner,"R2GRANT");
+        var name=target.get("databaseName").toString();
+        var raw = new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            NativeFixture.tenantUrl(name),System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
+        var ops=context.getBean(com.bld.erp.system.tenant.MaintenanceChannel.class);
+        Runnable verify=()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(ops,"verifyAccess",name);
+        for (String permission:List.of("UPDATE","REFERENCES(name_id)","UPDATE(category_id)","TRUNCATE","TRIGGER")) {
+            raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt");
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
+            finally { raw.execute("REVOKE "+permission+" ON md_product_name_category FROM "+name+"_rt"); }
+        }
+        for (String permission:List.of("SELECT","INSERT","DELETE")) {
+            raw.execute("REVOKE "+permission+" ON md_product_name_category FROM "+name+"_rt");
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
+            finally { raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt"); }
+        }
+        verify.run();
+    }
+
     private void legacyPartnerData(org.springframework.jdbc.core.JdbcTemplate raw,String toggle) throws Exception {
         raw.update("""
             INSERT INTO sales_order(bill_no,customer_id,bill_date,currency,total_amount)

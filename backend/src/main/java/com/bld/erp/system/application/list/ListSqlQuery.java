@@ -74,22 +74,24 @@ public final class ListSqlQuery {
             if ((tree && (names || "product-master-list".equals(request.listKey())))
                 || (names && "categoryId".equals(entry.getKey()))) {
                 String descendants = tree ? """
-                    UNION SELECT child.id,child.code FROM md_product_category child
+                    UNION ALL SELECT child.id,child.code FROM md_product_category child
                     JOIN branch parent ON child.parent_code=parent.code
                     WHERE child.enabled AND child.audit_status='AUDITED'
                     """ : "";
+                String cycle = tree ? " CYCLE id SET is_cycle USING path" : "";
+                String valid = tree ? " WHERE NOT is_cycle" : "";
                 String matches = names ? """
                     source."isUniversal" OR EXISTS (SELECT 1 FROM md_product_name_category link
-                        WHERE link.name_id::text=source.id AND link.category_id IN (SELECT id FROM branch))
+                        WHERE link.name_id=source.id::uuid AND link.category_id IN (SELECT id FROM branch%s))
                     """ : """
-                    source."categoryId" IN (SELECT id::text FROM branch)
+                    source."categoryId" IN (SELECT id::text FROM branch%s)
                     """;
                 clauses.add("""
                     (WITH RECURSIVE branch(id,code) AS (
                         SELECT id,code FROM md_product_category WHERE id::text=? AND enabled AND audit_status='AUDITED'
                         %s
-                    ) SELECT EXISTS (SELECT 1 FROM branch) AND (%s))
-                    """.formatted(descendants,matches));
+                    )%s SELECT EXISTS (SELECT 1 FROM branch%s) AND (%s))
+                    """.formatted(descendants,cycle,valid,matches.formatted(valid)));
                 args.add(entry.getValue().getOrDefault("value",""));
                 continue;
             }

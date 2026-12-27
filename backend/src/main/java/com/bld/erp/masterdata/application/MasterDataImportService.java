@@ -608,7 +608,8 @@ public final class MasterDataImportService {
                 var code = exception.getStatusCode().value() == HttpStatus.CONFLICT.value()
                     ? ("productName".equals(definition.type()) ? "DUPLICATE_DATABASE_NAME" : "DUPLICATE_DATABASE_CODE")
                     : "BUSINESS_RULE";
-                row.addError(field, code, safeReason(exception), row.payload.get(field));
+                row.addError(field, code, safeReason(exception),
+                    row.payload.get("categoryIds".equals(field) ? "categoryCodes" : field));
             }
         }
         return rows.stream().map(MutableRow::stored).toList();
@@ -1054,8 +1055,9 @@ public final class MasterDataImportService {
     }
 
     private String errorField(String type, String reason) {
-        if ("productName".equals(type)) return "name";
         var text = reason == null ? "" : reason;
+        if ("productName".equals(type)) return text.contains("类别") ? "categoryIds" : "name";
+        if (text.contains("默认单位")) return "defaultUnitCode";
         if (text.contains("毛重")) return "grossWeight";
         if (text.contains("净重")) return "netWeight";
         if (text.contains("物料类别")) return "category";

@@ -3873,7 +3873,7 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
         payload[field.name] = String(serialized.value ?? "");
       }
     }
-    result = await createMasterData(record.type, payload);
+    result = await createMasterData(record.type, payload, record.recordAccount);
   }
   if (!result.ok) {
     record.error = result.message;

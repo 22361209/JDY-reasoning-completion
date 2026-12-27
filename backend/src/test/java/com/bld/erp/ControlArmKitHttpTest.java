@@ -63,6 +63,21 @@ class ControlArmKitHttpTest extends HttpSecurityFixture {
             .content(body.toString())).andReturn().getResponse().getStatus();
     }
 
+    @Test void inventoryRevokedBeforeKitDispatch() throws Exception {
+        send("save",fixture(),200);
+        var counted=Map.of(product.get(0),"2",product.get(1),"1",product.get(2),"1");
+        var pack=command(1,Map.of("id",kit,"warehouse",warehouse,"boxes",1,"standalonePieces","0","checked",List.of(counted)));
+        var balances=raw.queryForList("SELECT * FROM inv_stock_balance ORDER BY product_id,warehouse_id");
+        var movements=raw.queryForList("SELECT * FROM inv_stock_txn ORDER BY id");
+        raw.update("UPDATE md_product SET is_inventory=false WHERE id=?::uuid",product.getLast());
+        send("pack",pack,409);
+        assertThat(raw.queryForList("SELECT * FROM inv_stock_balance ORDER BY product_id,warehouse_id")).isEqualTo(balances);
+        assertThat(raw.queryForList("SELECT * FROM inv_stock_txn ORDER BY id")).isEqualTo(movements);
+        assertThat(raw.queryForObject("SELECT count(*) FROM sales_kit_dispatch",Integer.class)).isZero();
+        assertThat(raw.queryForObject("SELECT count(*) FROM sales_kit_dispatch_line",Integer.class)).isZero();
+        send("pack",pack,409);
+    }
+
     @Test void splitAndConcurrentPacking() throws Exception {
         var body=fixture();
         var saved=send("save",body,200);

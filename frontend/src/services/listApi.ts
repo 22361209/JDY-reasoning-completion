@@ -483,39 +483,8 @@ export async function fetchProductAttachments(code: string, version: number, sig
   }
 }
 
-export async function createMasterData(type: string, payload: Record<string, string>): Promise<ListFetchResult> {
-  try {
-    const response = await fetch(`/api/master-data/${encodeURIComponent(type)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) {
-      const message = await masterDataErrorMessage(response, "新增资料失败，请检查必填项。");
-      return {
-        ok: false,
-        status: response.status,
-        forbidden: response.status === 403,
-        message,
-        data: null
-      };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      forbidden: false,
-      message: "",
-      data: { page: 1, pageSize: 1, total: 1, rows: [await response.json() as Record<string, unknown>] }
-    };
-  } catch {
-    return {
-      ok: false,
-      status: 0,
-      forbidden: false,
-      message: "网络异常，新增资料失败。",
-      data: null
-    };
-  }
+export async function createMasterData(type: string, payload: Record<string, string>, account?: string): Promise<ListFetchResult> {
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}`, "POST", payload, account);
 }
 
 export async function updateMasterData(type: string, code: string, payload: Record<string, string>): Promise<ListFetchResult> {

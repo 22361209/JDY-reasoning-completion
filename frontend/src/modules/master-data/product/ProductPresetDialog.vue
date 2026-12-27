@@ -52,7 +52,7 @@ async function save() {
 
 <template>
   <Teleport to="body">
-    <dialog ref="dialog" class="preset-dialog" :aria-label="title" @cancel.prevent>
+    <dialog ref="dialog" class="preset-dialog" :aria-label="title" @cancel.prevent @click="$event.target === dialog && close()">
       <ModalClose :disabled="writing" @close="close" />
       <h3>{{ title }}</h3>
       <form @submit.prevent="save">

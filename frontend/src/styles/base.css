@@ -2081,14 +2081,14 @@ textarea:focus-visible {
 
 .master-lookup-menu button small {
   grid-column: 2;
-  color: #7a8ba0;
+  color: #41566e;
   font-size: 11px;
 }
 
 .master-lookup-menu em {
   display: block;
   padding: 7px 8px;
-  color: #7a8ba0;
+  color: #41566e;
   font-style: normal;
 }
 

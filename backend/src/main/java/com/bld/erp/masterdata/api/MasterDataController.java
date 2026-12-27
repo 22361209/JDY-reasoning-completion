@@ -45,7 +45,7 @@ public class MasterDataController {
     // Local to master data writes; never changes the application's Jackson mapper.
     private static final ObjectMapper CREATE_REQUEST_MAPPER = new ObjectMapper()
         .setNodeFactory(JsonNodeFactory.withExactBigDecimals(true));
-    private static final Set<String> PRODUCT_REFERENCE_PRICES = Set.of("purchasePrice", "costPrice", "minSalePrice");
+    private static final Set<String> PRODUCT_REFERENCE_PRICES = Set.of("defaultSalePrice", "purchasePrice", "costPrice", "minSalePrice");
     private static final Set<String> A140_MASTER_TYPES = Set.of("employee", "financialAccount");
     private static final Set<String> SPARSE_PATCH_TYPES = Set.of(
         "product", "productCategory", "customer", "supplier", "warehouse", "unit", "productionDepartment", "employee", "financialAccount"
@@ -255,6 +255,8 @@ public class MasterDataController {
         request.set("version", body.has("expectedVersion") ? body.get("expectedVersion") : body.get("version"));
         var changes = request.putObject("changes");
         changes.set("name", body.get("name"));
+        if (!body.path("categoryCodes").asText("").isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "更新名称请使用适用类别 ID，通用名称请清空适用类别");
         for (String key : java.util.List.of("categoryIds","isUniversal"))
             if (body.has(key)) changes.set(key,body.get(key));
         if (body.has("remark")) changes.set("remark", body.get("remark"));

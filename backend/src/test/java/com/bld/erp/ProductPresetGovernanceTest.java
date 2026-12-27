@@ -207,6 +207,68 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         assertThat(str("select count(*) from md_product_name_category")).isEqualTo("2");
     }
 
+    @Test void manualCategoryParentGraph() {
+        for (String parent : List.of("ROOT","MISSING"))
+            rejects(400,()->master.create("productCategory",Map.of("code","ROOT","name","根","parentCode",parent)));
+        master.create("productCategory",Map.of("code","ROOT","name","根"));
+        master.create("productCategory",Map.of("code","CHILD","name","子","parentCode","ROOT"));
+        master.create("productCategory",Map.of("code","LEAF","name","孙","parentCode","CHILD"));
+        for (String parent : List.of("ROOT","LEAF","MISSING"))
+            rejects(400,()->master.patch("productCategory","ROOT",mapper.valueToTree(Map.of(
+                "version",0,"changes",Map.of("parentCode",parent)))));
+        assertThat(str("select count(*) from md_product_category where code='ROOT' and parent_code is null and version=0")).isEqualTo("1");
+    }
+
+    @Test void universalRejectsBindingsUnlessCleared() {
+        var id=category("SCOPE","");
+        for (String field : List.of("categoryIds","categoryCodes")) {
+            var input=new HashMap<>(Map.of("code","UNIV","name","测试范围",field,field.equals("categoryIds")?id:"SCOPE"));
+            rejects(400,()->master.create("productName",input));
+            input.put("isUniversal","true");
+            rejects(400,()->master.create("productName",input));
+        }
+        master.create("productName",Map.of("code","UNIV","name","测试范围","isUniversal","false","categoryIds",id+","+id));
+        rejects(400,()->master.update("productName","UNIV",mapper.valueToTree(Map.of(
+            "version",0,"name","测试范围","isUniversal",true,"categoryCodes","SCOPE"))));
+        rejects(400,()->master.patch("productName","UNIV",mapper.valueToTree(Map.of("version",0,
+            "changes",Map.of("isUniversal",true,"categoryIds",List.of(id))))));
+        assertThat(str("select count(*) from md_product_name_category")).isEqualTo("1");
+        master.patch("productName","UNIV",mapper.valueToTree(Map.of("version",0,"changes",Map.of("isUniversal",true))));
+        assertThat(str("select count(*) from md_product_name_category")).isEqualTo("0");
+    }
+
+    @Test void narrowingRacesCreateAndPatch() throws Exception {
+        presets();
+        var allowed=category("R2A","");
+        var other=str("select id from md_product_category where code='CAT'");
+        for (boolean patch : List.of(false,true)) {
+            var code=patch?"EDIT":"NEW";
+            var name="名称"+code;
+            master.create("productName",Map.of("name",name,"code",code));
+            master.audit("productName",code,0L);
+            if (patch) master.create("product",Map.of("code",code,"name",name,"unit","PCS","categoryId",allowed,"category","类别R2A"));
+            var succeeded=new java.util.concurrent.atomic.AtomicInteger();
+            parallel(i -> { // BomTestFixture.parallel enters two tenant sessions through a CyclicBarrier.
+                try {
+                    if (i==0) master.patch("productName",code,mapper.valueToTree(Map.of("version",1,
+                        "changes",Map.of("isUniversal",false,"categoryIds",List.of(allowed)))));
+                    else if (patch) master.patch("product",code,mapper.valueToTree(Map.of("version",0,
+                        "changes",Map.of("categoryId",other,"category","球销"))));
+                    else master.create("product",Map.of("code",code,"name",name,"unit","PCS","categoryId",other,"category","球销"));
+                    succeeded.incrementAndGet();
+                } catch (org.springframework.web.server.ResponseStatusException e) {
+                    assertThat(e.getStatusCode().value()).isEqualTo(i==0?409:400);
+                }
+            });
+            assertThat(succeeded.get()).isOne();
+            assertThat(str("""
+                SELECT count(*) FROM md_product p JOIN md_product_name n ON n.name=p.name
+                WHERE NOT n.is_universal AND NOT EXISTS(SELECT 1 FROM md_product_name_category l
+                  WHERE l.name_id=n.id AND l.category_id=p.product_category_id)
+                """)).isEqualTo("0");
+        }
+    }
+
     void presets() {
         master.create("productCategory", Map.of("code", "CAT", "name", "球销"));
         master.audit("productCategory", "CAT", null);

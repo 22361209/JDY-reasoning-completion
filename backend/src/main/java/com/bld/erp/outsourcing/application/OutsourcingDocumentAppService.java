@@ -127,14 +127,32 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String, Object> auditWorkOrder(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
+        return auditLockedWorkOrder(billNo, expectedVersion, false);
+    }
+
+    private Map<String,Object> auditLockedWorkOrder(String billNo, Long expectedVersion, boolean quick) {
+        BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
+        // Save uses this same reference gate. Take the product lock before the order,
+        // then recheck identity and version under the header lock before committing.
+        var parents = jdbcTemplate.queryForList("""
+            SELECT w.id::text AS id, w.version, l.product_id::text AS "productId"
+            FROM outsourcing_work_order w JOIN outsourcing_work_order_line l ON l.work_order_id=w.id
+            WHERE w.bill_no=? ORDER BY l.line_no LIMIT 1
+            """,billNo);
+        if (parents.isEmpty()) throw conflict();
+        var parent = parents.getFirst();
+        checkVersion(parent,expectedVersion);
+        requireSubcontractParent(parent);
         var locked = lockOrder("outsourcing_work_order", billNo);
         checkVersion(locked, expectedVersion);
+        if (!locked.get("id").equals(parent.get("id"))) throw conflict();
+        if (quick) requirePool(locked);
         if (!"VENDOR_SUPPLIED".equals(locked.get("supply_mode")) && activeCount("""
             SELECT count(*) FROM outsourcing_work_order_line l JOIN prod_bom b ON b.id=l.bom_id
             JOIN outsourcing_work_order w ON w.id=l.work_order_id
             WHERE w.bill_no=? AND b.enabled AND b.is_current AND b.audit_status='AUDITED' AND b.product_id=l.product_id
             """,billNo)!=1) throw bad("加工单物料清单已失效，请重新保存草稿");
-        requireSubcontractParent(workOrderLine(locked.get("id").toString()));
         var warehouses = jdbcTemplate.queryForList("""
             SELECT warehouse_id::text FROM outsourcing_work_order_line WHERE work_order_id=?::uuid
             UNION SELECT warehouse_id::text FROM outsourcing_work_order_component WHERE work_order_id=?::uuid
@@ -1435,12 +1453,7 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String,Object> quick(String no, Long version) {
         TenantContext.requireTenant();
-        FitmentWriteLock.acquire(jdbcTemplate);
-        jdbcTemplate.lockInventoryState();
-        var order = lockOrder("outsourcing_work_order",no);
-        checkVersion(order,version);
-        requirePool(order);
-        auditWorkOrder(no,version);
+        auditLockedWorkOrder(no,version,true);
         var issue = pushIssue(no).get("billNo").toString();
         auditIssue(issue,0L);
         var result = workOrderDetail(no);

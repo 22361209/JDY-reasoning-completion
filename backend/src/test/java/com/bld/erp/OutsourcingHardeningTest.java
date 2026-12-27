@@ -6,6 +6,9 @@ import com.bld.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.bld.erp.system.security.*;
 import com.bld.erp.system.tenant.*;
 import java.util.*;
+import java.util.concurrent.*;
+import com.bld.erp.production.application.ProductionTaskAppService;
+import com.bld.erp.production.application.ProductionTaskAppService.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -19,6 +22,51 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 // Release the disposable tenant pools before the next integration class starts.
 @org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class OutsourcingHardeningTest extends OutsourcingFixture {
+    @Autowired ProductionTaskAppService production;
+
+    @Test void workOrderAuditRacesBomSwitchAndSave() throws Exception {
+        bom();
+        db.update("UPDATE md_product SET is_produce=true WHERE code='P'");
+        var no=no(service.saveWorkOrder(draft(null,null,null)));
+        var stale=no(service.saveWorkOrder(draft(null,null,null)));
+        var old=str("SELECT version_no FROM prod_bom WHERE code='B'");
+        var line=new BomLineRequest("R",ONE,ONE,ONE,null,null,null,ZERO,ZERO,null);
+        var next=production.saveBom(new BomRequest(null,null,null,"P",ONE,null,null,List.of(line)));
+        var id=next.get("id").toString();
+        var rev=production.bomDetail(id).get("revision").toString();
+        var start=new CyclicBarrier(3);
+        try (var pool=Executors.newFixedThreadPool(3)) {
+            var jobs=new ArrayList<Future<Integer>>();
+            for (int i:List.of(0,1,2)) jobs.add(pool.submit(()->{
+                login();
+                TenantContext.setTenant(firstTenant);
+                try {
+                    start.await(10,TimeUnit.SECONDS);
+                    if (i==0) service.auditWorkOrder(no,0L);
+                    else if (i==1) production.auditBom(id,new BomAuditRequest(rev,true,"B",old));
+                    else service.saveWorkOrder(draft(no,0L,null));
+                    return 200;
+                } catch (org.springframework.web.server.ResponseStatusException error) {
+                    return error.getStatusCode().value();
+                } finally {
+                    TenantContext.clear();
+                    RequestContextHolder.resetRequestAttributes();
+                }
+            }));
+            var audit=jobs.getFirst().get(20,TimeUnit.SECONDS);
+            assertThat(jobs.get(1).get(20,TimeUnit.SECONDS)).isEqualTo(200);
+            var save=jobs.getLast().get(20,TimeUnit.SECONDS);
+            assertThat(audit).isIn(200,400,409);
+            assertThat(save).isEqualTo(audit==200 ? 409 : 200);
+            assertThat(service.workOrderDetail(no)).containsEntry("version",1L)
+                .containsEntry("status",audit==200 ? "AUDITED" : "DRAFT");
+        }
+        assertThat(str("SELECT id FROM prod_bom WHERE is_current")).isEqualTo(id);
+        fails(400,()->service.auditWorkOrder(stale,0L));
+        assertThat(service.workOrderDetail(stale)).containsEntry("status","DRAFT").containsEntry("version",0L);
+        assertThat(str("SELECT count(*) FROM inv_stock_txn")).isEqualTo("0");
+    }
+
     @Autowired ListStubController lists;
     @Autowired ReportQueryController reports;
 

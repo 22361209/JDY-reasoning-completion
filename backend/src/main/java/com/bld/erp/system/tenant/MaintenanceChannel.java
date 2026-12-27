@@ -63,12 +63,22 @@ public final class MaintenanceChannel {
         var flyway=Flyway.configure().dataSource(source(platform ? name : checked(name)))
             .locations("classpath:db/"+(platform ? "platform" : "tenant")+"/migration")
             .cleanDisabled(true).load();
-        flyway.migrate();
+        var migration = flyway.migrate();
         var current = flyway.info().current();
         if (current == null || !current.getState().isApplied() ||
             !(platform ? AccountLifecycle.PLATFORM_VERSION : AccountLifecycle.TENANT_VERSION).equals(current.getVersion().toString()) ||
             !current.getState().isResolved() || current.getState().isFailed()) {
             throw new IllegalStateException("迁移未到目标版本");
+        }
+        // Only upgrade an existing role when Flyway introduces the relation.
+        // A fresh database receives its grants later, when its role is created.
+        if (!platform && migration.migrations.stream().anyMatch(step -> "25".equals(step.version))) {
+            var db = tenant(name);
+            String role = checked(name)+"_rt";
+            if (Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM pg_roles WHERE rolname=?)",Boolean.class,role))) {
+                db.execute("GRANT SELECT, INSERT, DELETE ON md_product_name_category TO " + role
+                    + "; REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON md_product_name_category FROM " + role);
+            }
         }
         return current.getVersion().toString();
     }
@@ -86,8 +96,6 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
-            GRANT SELECT, INSERT, DELETE ON md_product_name_category TO %1$s;
-            REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON md_product_name_category FROM %1$s;
             GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM %1$s;
             GRANT UPDATE(version,status) ON shipment_photo_task TO %1$s;
@@ -131,6 +139,13 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE ON md_cost_audit FROM %1$s;
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT has_table_privilege(?, 'md_product_name_category','SELECT')
+               AND has_table_privilege(?, 'md_product_name_category','INSERT')
+               AND has_table_privilege(?, 'md_product_name_category','DELETE')
+               AND NOT has_table_privilege(?, 'md_product_name_category','UPDATE,TRUNCATE,REFERENCES,TRIGGER')
+               AND NOT has_any_column_privilege(?, 'md_product_name_category','UPDATE,REFERENCES')
+            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("物料名称适用类别授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT has_sequence_privilege(?, 'inv_transfer_no','USAGE') AND has_sequence_privilege(?, 'inv_transfer_no','SELECT')
             AND bool_and(has_table_privilege(?, t,'SELECT') AND has_table_privilege(?, t,'INSERT')

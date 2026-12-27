@@ -5,6 +5,9 @@ function fixedWeight(value: string) {
 }
 
 export function measurementError(netKg: string, grossKg: string, volume: string) {
+  netKg = netKg?.trim() ?? "";
+  grossKg = grossKg?.trim() ?? "";
+  volume = volume?.trim() ?? "";
   if ([netKg, grossKg].some(v => v && !/^\d{1,16}(\.\d{1,8})?$/.test(v)) ||
     (volume && !/^\d{1,10}(\.\d{1,8})?$/.test(volume))) return "重量和体积须为非负数，最多 8 位小数"
   if (netKg && grossKg && fixedWeight(netKg) > fixedWeight(grossKg)) return "毛重不能小于净重"

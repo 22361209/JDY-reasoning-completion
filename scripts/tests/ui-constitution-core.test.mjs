@@ -611,7 +611,7 @@ test('inline product attachments carry names and encoded payload, reject invalid
       productAttachmentGroup: name=>name==='drawingFileName'?'drawing':'image',
       readProductAttachmentFiles: async files=>JSON.parse((await encodeAttachments({label:'附件',multiple:true},files)).data),
       validateProductAttachmentTotal: (drawing,images)=>assert.ok(drawing.length<=1 && images.length<=5),
-      maySetOverrides,serializeCreateOverrides,session:{hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
+      maySetOverrides,serializeCreateOverrides,openedAccount:"A",session:{accountSetId:{value:"A"},hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
       productMasterFields:[],emit:()=>{},
       createMasterData:async(type,data)=>{ sent.push(data); return {ok:true} }})
     const pending=api.fileInput({...field,name:'drawingFileName',fileDataName:'drawingFileData'},{target:{files:[file]}})

@@ -555,8 +555,8 @@ test("embedded material creation keeps a selected category ID but omits it after
   const form = { category: "球销", categoryId: "first" };
   const writes = [];
   const { save } = drive(section(read("components/MaterialCreate.vue"), "async function save()", "</script>"), {
-    form, active: true, reading: vue.ref(false), saving: vue.ref(false), productMasterFields: [],
-    session: { hasPermission: () => true }, serializeCreateOverrides, maySetOverrides: () => false,
+    openedAccount: "tenant", form, active: true, reading: vue.ref(false), saving: vue.ref(false), productMasterFields: [],
+    session: { accountSetId: vue.ref("tenant"), hasPermission: () => true }, serializeCreateOverrides, maySetOverrides: () => false,
     async createMasterData(type, payload) { writes.push({ type, payload }); return { ok: true }; },
     emit() {}
   }, "save");
@@ -1653,7 +1653,7 @@ test("an exact name on a later page prevents duplicate creation", async () => {
 });
 
 test("native inline preset dialog uses the shared layer, bare IME cancel and write-only close guard", () => {
-  assert.match(presetDialog, /<dialog [^>]*@cancel\.prevent>/);
+  assert.match(presetDialog, /<dialog [^>]*@cancel\.prevent(?:\s|>)/);
   assert.match(presetDialog, /<ModalClose :disabled="writing" @close="close"/);
   assert.match(presetDialog, /watch\(dialog,[^]*showLayer\(element, close\)[^]*flush: "post"/);
   assert.match(presetDialog, /onBeforeUnmount\(\(\) => \{[^]*release\?\.\(\)/);
@@ -1951,4 +1951,81 @@ test("dictionary facet aborts after 15 seconds or reset and ignores late tree re
   state.pending[1].finish(["旧账套"]);
   await next;
   assert.deepEqual(state.categories.value,[]);
+});
+
+test("typing an exact category code or name applies its template on blur without replacing manual values", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const previous = globalThis.window;
+  globalThis.window = globalThis;
+  try {
+    const row = {id:"C",code:"X",name:"悬架",defaultIsPurchase:false,defaultIsSale:null,defaultUnitCode:"件",defaultWarehouseCode:"WH"};
+    for (const input of [row.code, row.name]) {
+      const {state,form,scope} = referenceForm(async (list, query) => {
+        assert.equal(list, "product-category-list");
+        const rows = Object.entries(query.columnFilters).every(([key,v]) => row[key] === v.value) ? [row] : [];
+        return {ok:true,data:{rows,total:rows.length}};
+      });
+      try {
+        Object.assign(form, {category:input,isPurchase:"true",isSale:"true"});
+        state.manualUpdate("unit","手改");
+        state.closeLookupLater(materialFields.find(f => f.name === "category"));
+        t.mock.timers.tick(121);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(form.category, row.name);
+        assert.equal(form.unit, "手改");
+        assert.equal(form.defaultWarehouseCode, "WH");
+        assert.equal(form.isPurchase, "false");
+        assert.equal(form.isSale, "true");
+      } finally { scope.stop(); }
+    }
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  }
+});
+
+test("master creation binds the record account and detects a switch before decoding the response", async () => {
+  let headers, decoded = false;
+  const api = compile('const fetch = require("transport");\n' + read("services/listApi.ts"), {
+    transport: async (_, request) => {
+      headers = request.headers;
+      return {status:409,headers:new Headers({"X-Account-Conflict":"true"}),json(){decoded=true;throw Error();}};
+    }
+  });
+  const result = await api.createMasterData("product",{code:"P"},"opened");
+  assert.equal(headers["X-Account-Set-Id"],"opened");
+  assert.equal(result.accountConflict,true);
+  assert.equal(decoded,false);
+  assert.match(app,/createMasterData\(record.type, payload, record.recordAccount\)/);
+});
+
+test("quick creation blocks stale account writes and unlocks before closing on a server conflict", async () => {
+  const saving = vue.ref(false), accountSetId = vue.ref("B");
+  const writes = [];
+  let closed = 0;
+  const {save} = drive(section(read("components/MaterialCreate.vue"),"async function save()", "</script>"), {
+    openedAccount:"A",session:{accountSetId,hasPermission:()=>true},form:{},saving,reading:vue.ref(false),
+    productMasterFields:[],serializeCreateOverrides,maySetOverrides:()=>false,active:true,
+    close(){ assert.equal(saving.value,false); closed++; },
+    async createMasterData(_,payload,account){ writes.push(account);return {ok:false,accountConflict:true}; }
+  },"save");
+  await save();
+  assert.deepEqual(writes,[]);
+  accountSetId.value = "A";
+  await save();
+  assert.deepEqual(writes,["A"]);
+  assert.equal(closed,2);
+});
+
+test("material lookups keep readable secondary text and backdrop guards, measurements trim whitespace", () => {
+  const css = read("styles/base.css");
+  for (const selector of ["button small","em"]) {
+    assert.match(css,new RegExp("\\.master-lookup-menu "+selector+"\\s*\\{[^}]*color:\\s*#41566e"));
+  }
+  for (const file of ["components/MaterialCreate.vue","modules/master-data/MasterLookupDialog.vue",
+    "modules/master-data/product/ProductPresetDialog.vue"]) {
+    assert.match(read(file),/<dialog ref="(\w+)"[^>]+@cancel.prevent @click="\$event.target === \1 && close\(\)"/);
+  }
+  assert.equal(validation.measurementError(" 1.00000001 "," 1.00000002 "," 0.3 "),"");
+  assert.equal(validation.measurementError(" 1.00000002 "," 1.00000001 "," "),"毛重不能小于净重");
 });

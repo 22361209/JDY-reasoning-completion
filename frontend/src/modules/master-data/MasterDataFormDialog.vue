@@ -30,6 +30,14 @@
                 :category-id="form.categoryId" :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)" @blur="closeLookupLater(field)"
                 @input="updateField(field.name, $event)"
                 @select="selectLookupOption(field, rowToLookupOption(field, $event))" />
+              <label v-else-if="product && field.type === 'file'" class="field-wide">
+                <span>{{ field.label }}</span>
+                <span class="file-trigger">选择文件
+                  <input type="file" :accept="field.accept" :multiple="field.multiple" :disabled="isFieldDisabled(field)"
+                    @change="emit('fileInput', field, $event)" />
+                </span>
+                <small>{{ form[field.name] || field.placeholder }}</small>
+              </label>
               <FieldRenderer v-else
                 :field="field"
                 :value="form[field.name]"
