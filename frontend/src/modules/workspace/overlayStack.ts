@@ -50,3 +50,30 @@ export function showLayer(dialog: HTMLDialogElement, close: () => void) {
   catch (error) { release(); throw error; }
   return () => { dialog.close(); release(); };
 }
+
+// Native dialog backdrop events target the dialog itself, as do clicks on its padding.
+export function dialogDismiss(close: () => void, busy: () => boolean = () => false) {
+  let pressed: EventTarget | null = null
+  function outside(event: MouseEvent) {
+    if (!event.currentTarget || event.target !== event.currentTarget || event.button !== 0) return false
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    return event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom
+  }
+  function dismiss() {
+    pressed = null
+    if (!busy()) close()
+  }
+  return {
+    close: dismiss,
+    pointerdown(event: PointerEvent) {
+      pressed = !busy() && outside(event) ? event.currentTarget : null
+    },
+    pointercancel() { pressed = null },
+    click(event: MouseEvent) {
+      const startedOutside = pressed && pressed === event.currentTarget
+      pressed = null
+      if (startedOutside && outside(event)) dismiss()
+    }
+  }
+}

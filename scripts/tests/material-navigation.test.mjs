@@ -1797,7 +1797,7 @@ test("copy from product details starts a separate draft without identity or atta
   assert.match(app,/function copyActiveProduct\(\)[^]*?openCopyMasterData\(/);
 });
 
-function referenceForm(fetchMasterCandidates) {
+function referenceForm(fetchMasterCandidates, mode = {}) {
   const scope=vue.effectScope();
   const session={accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("session")};
   const form=vue.reactive({taxRate:"13",unit:"PCS",defaultWorkshop:"车间",defaultWarehouseCode:"仓库",defaultSupplierCode:"供应商"});
@@ -1805,9 +1805,12 @@ function referenceForm(fetchMasterCandidates) {
   const api=compile(lookups, {vue,"../../stores/session":{useSessionStore:()=>session},
     "../../services/masterCandidateApi":{fetchMasterCandidates}, "./product/validation":validation});
   const writes=[];
-  const state=scope.run(()=>api.useMasterLookups({form,fields,originalForm:{},masterType:"product"},{
+  const state=scope.run(()=>api.useMasterLookups({form,fields,originalForm:{},masterType:"product",...mode},{
     isFieldDisabled:()=>false,isFieldVisible:()=>true,isFieldRequired:()=>false,canSave:()=>true,
-    clearInactiveFields(){},updateField(name,value){form[name]=value;},save(){writes.push({...form});}
+    clearInactiveFields(){},updateField(name,value,id = ""){
+      form[name]=value;
+      if (name==="category") form.categoryId=id;
+    },save(){writes.push({...form});}
   }));
   return {scope,session,form,fields,state,writes};
 }
@@ -1958,24 +1961,34 @@ test("typing an exact category code or name applies its template on blur without
   const previous = globalThis.window;
   globalThis.window = globalThis;
   try {
-    const row = {id:"C",code:"X",name:"悬架",defaultIsPurchase:false,defaultIsSale:null,defaultUnitCode:"件",defaultWarehouseCode:"WH"};
-    for (const input of [row.code, row.name]) {
+    const categories = [
+      {id:"A",code:"X",name:"悬架",defaultIsPurchase:false,defaultIsSale:null,defaultUnitCode:"件",defaultWarehouseCode:"WH"},
+      {id:"B",code:"Y",name:"底盘",defaultIsPurchase:true,defaultUnitCode:"套",defaultWarehouseCode:"WH2"}
+    ];
+    const field = materialFields.find(f => f.name === "category");
+    for (const mode of [{}, {persisted:true}, {copiedWithoutAttachments:true}]) {
       const {state,form,scope} = referenceForm(async (list, query) => {
         assert.equal(list, "product-category-list");
-        const rows = Object.entries(query.columnFilters).every(([key,v]) => row[key] === v.value) ? [row] : [];
+        const rows = categories.filter(row => Object.entries(query.columnFilters).every(([key,v]) => row[key] === v.value));
         return {ok:true,data:{rows,total:rows.length}};
-      });
+      }, mode);
       try {
-        Object.assign(form, {category:input,isPurchase:"true",isSale:"true"});
+        Object.assign(form, {isPurchase:"true",isSale:"true"});
         state.manualUpdate("unit","手改");
-        state.closeLookupLater(materialFields.find(f => f.name === "category"));
-        t.mock.timers.tick(121);
-        await new Promise(resolve => setImmediate(resolve));
-        assert.equal(form.category, row.name);
-        assert.equal(form.unit, "手改");
-        assert.equal(form.defaultWarehouseCode, "WH");
-        assert.equal(form.isPurchase, "false");
-        assert.equal(form.isSale, "true");
+        const skip = mode.persisted || mode.copiedWithoutAttachments;
+        for (const row of categories) {
+          state.manualUpdate("category",row.id === "A" ? row.code : row.name);
+          assert.equal(form.categoryId,"");
+          state.closeLookupLater(field);
+          t.mock.timers.tick(121);
+          await new Promise(resolve => setImmediate(resolve));
+          assert.equal(form.categoryId,row.id);
+          assert.equal(form.category,row.name);
+          assert.equal(form.unit,"手改");
+          assert.equal(form.defaultWarehouseCode,skip ? "仓库" : row.defaultWarehouseCode);
+          assert.equal(form.isPurchase,skip ? "true" : String(row.defaultIsPurchase));
+          assert.equal(form.isSale,"true");
+        }
       } finally { scope.stop(); }
     }
   } finally {
@@ -2022,9 +2035,40 @@ test("material lookups keep readable secondary text and backdrop guards, measure
   for (const selector of ["button small","em"]) {
     assert.match(css,new RegExp("\\.master-lookup-menu "+selector+"\\s*\\{[^}]*color:\\s*#41566e"));
   }
-  for (const file of ["components/MaterialCreate.vue","modules/master-data/MasterLookupDialog.vue",
-    "modules/master-data/product/ProductPresetDialog.vue"]) {
-    assert.match(read(file),/<dialog ref="(\w+)"[^>]+@cancel.prevent @click="\$event.target === \1 && close\(\)"/);
+  const {dialogDismiss} = compile(read("modules/workspace/overlayStack.ts"));
+  const box = {getBoundingClientRect:()=>({left:20,top:20,right:300,bottom:200})};
+  const outside = {currentTarget:box,target:box,button:0,clientX:10,clientY:80};
+  const padding = {...outside,clientX:21};
+  const lookup = read("modules/master-data/MasterLookupDialog.vue");
+  for (const [source,end] of [[read("components/MaterialCreate.vue"),"async function save()"],
+    [presetDialog,"watch(dialog,"],[lookup,"function query("]]) {
+    assert.match(source,/@pointerdown\.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click"/);
+    const busy=vue.ref(false), events=[];
+    const {backdrop} = drive(section(source,"const backdrop =",end), {
+      dialogDismiss,writing:busy,saving:busy,read:{cancel:()=>events.push("abort")},emit:event=>events.push(event)
+    },"backdrop");
+    const gesture=(down,up)=>{ backdrop.pointerdown(down); backdrop.click(up); };
+    gesture(padding,padding);
+    gesture({...outside,target:{}},outside);
+    gesture({...padding,clientX:299},outside);
+    gesture(outside,padding);
+    gesture({...outside,button:2},outside);
+    gesture(outside,{...outside,button:2});
+    backdrop.pointerdown(outside);
+    backdrop.pointercancel();
+    backdrop.click(outside);
+    if (source !== lookup) {
+      backdrop.pointerdown(outside);
+      busy.value=true;
+      backdrop.click(outside);
+      gesture(outside,outside);
+      backdrop.pointerdown(outside);
+      busy.value=false;
+      backdrop.click(outside);
+    }
+    assert.deepEqual(events,[]);
+    gesture(outside,outside);
+    assert.deepEqual(events,source === lookup ? ["abort","close"] : ["close"]);
   }
   assert.equal(validation.measurementError(" 1.00000001 "," 1.00000002 "," 0.3 "),"");
   assert.equal(validation.measurementError(" 1.00000002 "," 1.00000001 "," "),"毛重不能小于净重");

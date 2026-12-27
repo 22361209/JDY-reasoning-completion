@@ -213,7 +213,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.create("productCategory",Map.of("code","ROOT","name","根"));
         master.create("productCategory",Map.of("code","CHILD","name","子","parentCode","ROOT"));
         master.create("productCategory",Map.of("code","LEAF","name","孙","parentCode","CHILD"));
-        for (String parent : List.of("ROOT","LEAF","MISSING"))
+        for (String parent : List.of("ROOT","CHILD","LEAF","MISSING"))
             rejects(400,()->master.patch("productCategory","ROOT",mapper.valueToTree(Map.of(
                 "version",0,"changes",Map.of("parentCode",parent)))));
         assertThat(str("select count(*) from md_product_category where code='ROOT' and parent_code is null and version=0")).isEqualTo("1");

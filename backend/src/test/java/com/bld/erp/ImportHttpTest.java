@@ -38,6 +38,15 @@ class ImportHttpTest extends HttpSecurityFixture {
                     String job=new com.fasterxml.jackson.databind.ObjectMapper().readTree(body).get("id").asText();
                     mvc.perform(post(base+"jobs/"+job+"/confirm").session(active).header(HEADER,account))
                         .andExpect(status().isOk()).andExpect(jsonPath("$.committedRows").value(1));
+
+                    // V24 has no header for the first V25 preset column.
+                    row.createCell(category ? 6 : 2).setCellValue("是");
+                    out.reset();
+                    book.write(out);
+                    var extra=new org.springframework.mock.web.MockMultipartFile("file",file+".xlsx","application/octet-stream",out.toByteArray());
+                    mvc.perform(multipart(base+"jobs/"+type+"/preview").file(extra).session(active).header(HEADER,account))
+                        .andExpect(status().isBadRequest())
+                        .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("数据行包含无表头的预设列")));
                 }
             }
         }

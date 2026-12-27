@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { showLayer } from "../workspace/overlayStack";
+import { dialogDismiss, showLayer } from "../workspace/overlayStack";
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { useReadChannel } from "./useReadChannel";
 import type { MasterDataField } from "./types";
@@ -16,6 +16,7 @@ const total = ref(0);
 const size = 12;
 const read = useReadChannel(15000);
 
+const backdrop = dialogDismiss(close);
 function close() {
   read.cancel();
   emit("close");
@@ -48,7 +49,8 @@ watch(panel, (element, _, cleanup) => {
 
 <template>
   <Teleport to="body">
-    <dialog ref="panel" class="master-reference" :aria-label="'选择' + field.label" @cancel.prevent @click="$event.target === panel && close()">
+    <dialog ref="panel" class="master-reference" :aria-label="'选择' + field.label" @cancel.prevent
+      @pointerdown.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click">
       <header><strong>选择{{ field.label }}</strong><ModalClose inline @close="close" /></header>
       <form @submit.prevent="query(1)">
         <input v-model="keyword" aria-label="编码或名称" placeholder="按编码或名称查询" />

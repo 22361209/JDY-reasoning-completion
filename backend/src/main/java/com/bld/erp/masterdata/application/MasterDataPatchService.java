@@ -106,8 +106,10 @@ public class MasterDataPatchService {
             && !("productCategory".equals(type) && ProductPresetRules.DEFAULTS.containsAll(changes.keySet()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
         }
-        if ("productCategory".equals(type) && changes.containsKey("parentCode"))
-            ProductPresetRules.validateCategoryParent(jdbcTemplate,normalizedCode,changes.get("parentCode").asText(null),true);
+        if ("productCategory".equals(type) && changes.containsKey("parentCode")) {
+            var node = changes.get("parentCode");
+            ProductPresetRules.validateCategoryParent(jdbcTemplate, normalizedCode, node == null ? null : node.asText(null), true);
+        }
         if ("financialAccount".equals(type)) {
             validateFinancialAccountShape(current, changes, definition);
         }

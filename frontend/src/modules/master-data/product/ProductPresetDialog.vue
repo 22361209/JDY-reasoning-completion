@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, ref, watch } from "vue";
-import { showLayer } from "../../workspace/overlayStack";
+import { dialogDismiss, showLayer } from "../../workspace/overlayStack";
 import CategoryBindings from "./CategoryBindings.vue";
 import { productCategoryFields } from "../product-category/fields";
 import { createPreset } from "./presets";
@@ -17,6 +17,7 @@ const locked = ref(false);
 const error = ref("");
 let active = true;
 let release: (() => void) | undefined;
+const backdrop = dialogDismiss(close, () => writing.value);
 function close() {
   if (!writing.value) emit("close");
 }
@@ -52,7 +53,8 @@ async function save() {
 
 <template>
   <Teleport to="body">
-    <dialog ref="dialog" class="preset-dialog" :aria-label="title" @cancel.prevent @click="$event.target === dialog && close()">
+    <dialog ref="dialog" class="preset-dialog" :aria-label="title" @cancel.prevent
+      @pointerdown.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click">
       <ModalClose :disabled="writing" @close="close" />
       <h3>{{ title }}</h3>
       <form @submit.prevent="save">
