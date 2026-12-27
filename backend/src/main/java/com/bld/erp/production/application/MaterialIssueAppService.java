@@ -361,12 +361,12 @@ public class MaterialIssueAppService {
                    trim_scale(s.gross_weight_snapshot)::text AS "grossWeight",
                    w.code AS "activeWarehouseCode", s.issue_warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
-                   GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
+                   {ordinaryRemaining} AS "remainingQty",
                    COALESCE(stock.qty_on_hand, 0) AS "stockOnHand",
                    COALESCE(stock.qty_reserved, 0) AS "stockReserved",
                    COALESCE(stock.qty_available, 0) AS "stockAvailable",
                    0 AS "stockInTransit",
-                   GREATEST(s.required_qty - s.issued_qty, 0) AS qty,
+                   {ordinaryRemaining} AS qty,
                    COALESCE(s.line_remark_snapshot, '') AS "lineRemark"
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
@@ -375,7 +375,7 @@ public class MaterialIssueAppService {
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
             ORDER BY s.line_no
-            """), task.get("id"));
+            """).replace("{ordinaryRemaining}",ProductionMaterialQuantityService.ORDINARY_REMAINING), task.get("id"));
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务无主料，没有剩余可领子件");
         }
@@ -503,7 +503,7 @@ public class MaterialIssueAppService {
                    s.product_name_snapshot AS "materialName",
                    s.product_spec_snapshot AS spec,
                    COALESCE(snapshot_warehouse.code, '') AS "snapshotWarehouseCode",
-                   s.required_qty - s.issued_qty AS "remainingQty",
+                   {ordinaryRemaining} AS "remainingQty",
                    s.line_remark_snapshot AS "lineRemarkSnapshot"
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
@@ -511,7 +511,7 @@ public class MaterialIssueAppService {
                 AND snapshot_warehouse.enabled AND snapshot_warehouse.audit_status='AUDITED'
             WHERE s.task_id = ?::uuid AND s.issue_strategy='ISSUE'
             ORDER BY s.line_no
-            """, taskId);
+            """.replace("{ordinaryRemaining}",ProductionMaterialQuantityService.ORDINARY_REMAINING), taskId);
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务缺少用料快照，不能领料");
         }

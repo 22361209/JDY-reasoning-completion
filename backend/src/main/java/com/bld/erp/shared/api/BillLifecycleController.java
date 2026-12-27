@@ -216,8 +216,11 @@ public class BillLifecycleController {
     @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, VoidRequest.class);
-        if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"VOID",body,() -> lifecycleService.voidBill(target(type), billNo, productionVoid(body)));
+        if (ProductionWriteCoordinator.supports(type)) {
+            var verified=productionVoid(body);
+            return lifecycleService.withBatchAuthorization(verified,()->production.execute(type,billNo,"VOID",body,
+                ()->lifecycleService.voidBill(target(type),billNo,verified)));
+        }
         if (!type.startsWith("purchase")) {
             return lifecycleService.voidBill(target(type), billNo, request);
         }
@@ -236,7 +239,7 @@ public class BillLifecycleController {
     public Map<String, Object> closeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_CLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
+            return production.execute(type,billNo,"LINE_CLOSE",ProductionWriteCoordinator.lineCommand(body,lineNo),() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, true, request.reason());
         }
@@ -250,7 +253,7 @@ public class BillLifecycleController {
     public Map<String, Object> uncloseLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_UNCLOSE",body,() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
+            return production.execute(type,billNo,"LINE_UNCLOSE",ProductionWriteCoordinator.lineCommand(body,lineNo),() -> lifecycleService.setLineClosed(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineClosed(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }
@@ -264,7 +267,7 @@ public class BillLifecycleController {
     public Map<String, Object> freezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_FREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
+            return production.execute(type,billNo,"LINE_FREEZE",ProductionWriteCoordinator.lineCommand(body,lineNo),() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, true, request.reason());
         }
@@ -278,7 +281,7 @@ public class BillLifecycleController {
     public Map<String, Object> unfreezeLine(@PathVariable String type, @PathVariable String billNo, @PathVariable int lineNo, @RequestBody(required = false) JsonNode body) {
         var request = body == null ? null : writes.parse(body, ReasonRequest.class);
         if (ProductionWriteCoordinator.supports(type))
-            return production.execute(type,billNo,"LINE_UNFREEZE",body,() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
+            return production.execute(type,billNo,"LINE_UNFREEZE",ProductionWriteCoordinator.lineCommand(body,lineNo),() -> lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, ProductionWriteCoordinator.reason(body)));
         if (!type.startsWith("purchase")) {
             return lifecycleService.setLineFrozen(target(type), billNo, lineNo, false, request == null ? null : request.reason());
         }

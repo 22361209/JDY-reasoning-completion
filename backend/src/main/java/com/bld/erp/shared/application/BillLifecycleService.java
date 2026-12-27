@@ -289,9 +289,9 @@ public class BillLifecycleService {
                 UPDATE %s
                 SET line_close_status = 'CLOSED',
                     line_close_reason = COALESCE(line_close_reason, ?)
-                WHERE %s = ?::uuid
+                WHERE %s
                   AND line_close_status <> 'CLOSED'
-                """.formatted(target.lineTable(), target.lineOwnerColumn()), requiredReason, rows.get(0).get("id"));
+                """.formatted(target.lineTable(), executionOwners(target)), requiredReason, rows.get(0).get("id"));
         }
         refreshOrder(target,rows.getFirst());
         logLifecycleSuccess(
@@ -353,8 +353,8 @@ public class BillLifecycleService {
                 UPDATE %s
                 SET line_close_status = 'OPEN',
                     line_close_reason = ?
-                WHERE %s = ?::uuid
-                """.formatted(target.lineTable(), target.lineOwnerColumn()), optionalReason(reason), rows.get(0).get("id"));
+                WHERE %s
+                """.formatted(target.lineTable(), executionOwners(target)), optionalReason(reason), rows.get(0).get("id"));
         }
         refreshOrder(target,rows.getFirst());
         logLifecycleSuccess(
@@ -398,9 +398,9 @@ public class BillLifecycleService {
             UPDATE %s
             SET line_frozen_status = 'FROZEN',
                 line_frozen_reason = COALESCE(line_frozen_reason, ?)
-            WHERE %s = ?::uuid
+            WHERE %s
               AND line_frozen_status <> 'FROZEN'
-            """.formatted(target.lineTable(), target.lineOwnerColumn()), requiredReason(reason, "冻结原因"), rows.get(0).get("id"));
+            """.formatted(target.lineTable(), executionOwners(target)), requiredReason(reason, "冻结原因"), rows.get(0).get("id"));
         logLifecycleSuccess(
             target.module(),
             "FREEZE",
@@ -442,8 +442,8 @@ public class BillLifecycleService {
             UPDATE %s
             SET line_frozen_status = 'NORMAL',
                 line_frozen_reason = ?
-            WHERE %s = ?::uuid
-            """.formatted(target.lineTable(), target.lineOwnerColumn()), optionalReason(reason), rows.get(0).get("id"));
+            WHERE %s
+            """.formatted(target.lineTable(), executionOwners(target)), optionalReason(reason), rows.get(0).get("id"));
         logLifecycleSuccess(
             target.module(),
             "UNFREEZE",
@@ -1106,6 +1106,12 @@ public class BillLifecycleService {
         }
     }
 
+    private static String executionOwners(BillLifecycleTarget target) {
+        return "production_task".equals(target.headerTable())
+            ? "task_id IN (SELECT id FROM production_task_parent_line WHERE task_id=?::uuid)"
+            : target.lineOwnerColumn()+" = ?::uuid";
+    }
+
     private String downstreamImpact(BillLifecycleTarget target, String billNo) {
         com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,target.headerTable(),billNo);
         var impacts = new java.util.ArrayList<String>();
@@ -1125,6 +1131,25 @@ public class BillLifecycleService {
         }
         if (isMaterialScrapTarget(target)) {
             return materialScrapDownstreamImpact(id);
+        }
+        if ("production_task".equals(target.headerTable())) {
+            for (var row:jdbcTemplate.queryForList("""
+                SELECT t.id::text,t.bill_no FROM production_task_parent_line l JOIN production_task t ON t.id=l.id
+                WHERE l.task_id=?::uuid AND l.id<>l.task_id ORDER BY t.id
+                """,id)) {
+                var sibling=row.get("id").toString();
+                var number=row.get("bill_no").toString();
+                com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,target.headerTable(),number);
+                if (hasInventoryTxn(number,sibling)) impacts.add("母件已动库存");
+                if (count("""
+                    SELECT COUNT(*) FROM (
+                        SELECT FROM stock_count_gain WHERE source_bill_id=?::uuid AND status<>'VOID'
+                        UNION ALL SELECT FROM stock_count_loss WHERE source_bill_id=?::uuid AND status<>'VOID'
+                        UNION ALL SELECT FROM production_material_issue WHERE task_id=?::uuid AND status<>'VOID'
+                        UNION ALL SELECT FROM production_completion WHERE task_id=?::uuid AND status<>'VOID'
+                    ) downstream
+                    """,sibling,sibling,sibling,sibling)>0) impacts.add("母件已被引用");
+            }
         }
         if (hasInventoryTxn(billNo, id)) {
             impacts.add("已动库存");
@@ -1203,7 +1228,7 @@ public class BillLifecycleService {
             || count("SELECT COUNT(*) FROM stock_count_loss WHERE source_bill_id = ?::uuid AND status <> 'VOID'", id) > 0) {
             impacts.add("已被引用");
         }
-        if (count("SELECT COUNT(*) FROM %s WHERE %s = ?::uuid AND (line_close_status = 'CLOSED' OR line_frozen_status = 'FROZEN')".formatted(target.lineTable(), target.lineOwnerColumn()), id) > 0) {
+        if (count("SELECT COUNT(*) FROM %s WHERE %s AND (line_close_status = 'CLOSED' OR line_frozen_status = 'FROZEN')".formatted(target.lineTable(), executionOwners(target)), id) > 0) {
             impacts.add("已进执行流程");
         }
         return String.join("、", impacts);

@@ -969,6 +969,9 @@ public class ProductionTaskAppService {
         var old=ProductionParents.rows(jdbcTemplate,number);
         UUID document=old.isEmpty()?null:old.getFirst().id();
         ProductionParents.verifyDraftMaterials(jdbcTemplate,document,lines);
+        var original=document;
+        var header=document==null?null:jdbcTemplate.queryForMap(
+            "SELECT version,operator_name_snapshot,operator_snapshot_origin,created_at FROM production_task WHERE id=?",document);
         if (!number.isEmpty()) {
             if (old.isEmpty()) throw ProductionParents.conflict();
             if (jdbcTemplate.queryForObject("""
@@ -980,13 +983,22 @@ public class ProductionTaskAppService {
                     OR EXISTS(SELECT FROM production_task_material_snapshot WHERE task_id=l.id AND
                          (issued_qty<>0 OR reconciled_qty<>0 OR line_close_status<>'OPEN' OR line_frozen_status<>'NORMAL'))))
                 """,Boolean.class,document)) throw ProductionParents.conflict();
-            // Draft slots may be compacted only before any posting or reservation exists.
+            // Validate identities before detaching any execution. Only unposted manual drafts get here.
             var keys=new java.util.HashSet<UUID>();
             for (var line:lines) if (line.parentLineId()!=null &&
                     (!keys.add(line.parentLineId()) || old.stream().noneMatch(r->r.id().equals(line.parentLineId()))))
                 throw ProductionParents.conflict();
-            for (int i=lines.size();i<old.size();i++) {
-                var id=old.get(i).id();
+            // Temporarily make each execution its own root so both unique keys remain valid
+            // during permutations, including promotion of a different first execution.
+            jdbcTemplate.update("""
+                UPDATE production_task SET bill_no='~'||id::text
+                WHERE id IN (SELECT id FROM production_task_parent_line WHERE task_id=?)
+                """,document);
+            jdbcTemplate.update("""
+                UPDATE production_task_parent_line SET task_id=id,line_no=1 WHERE task_id=? AND id<>task_id
+                """,document);
+            for (var previous:old) if (!keys.contains(previous.id())) {
+                var id=previous.id();
                 jdbcTemplate.update("DELETE FROM production_task_material_snapshot WHERE task_id=?",id);
                 jdbcTemplate.update("DELETE FROM production_task WHERE id=?",id);
             }
@@ -1008,14 +1020,17 @@ public class ProductionTaskAppService {
                 throw ProductionParents.conflict();
             int n=jdbcTemplate.queryForObject("SELECT count(*) FROM prod_bom_line WHERE bom_id=?::uuid",Integer.class,bomId);
             count+=n;
-            if (n<1 || n>500 || count>5000) throw ProductionParents.bad();
+            if (!com.bld.erp.production.multiparent.MultiParentTaskEngine.validSize(lines.size(),n,count)) throw ProductionParents.bad();
             ProductionIssuePolicy.requireTree(jdbcTemplate,bomId);
             var warehouse=resolveWarehouseId(line.warehouseCode(),(String)bom.get("defaultWarehouseId"));
             var department=resolveDepartmentCode(line.departmentCode(),(String)bom.get("defaultWorkshopCode"));
             var exact=BomQuantityPolicy.of(qty);
             UUID id;
-            if (i<old.size()) {
-                id=old.get(i).id();
+            String execution=i==0 ? (old.isEmpty()?null:number) : number+"~"+(i+1);
+            if (line.parentLineId()!=null) {
+                if (old.isEmpty()) throw ProductionParents.conflict();
+                id=line.parentLineId();
+                jdbcTemplate.update("UPDATE production_task SET bill_no=? WHERE id=?",execution,id);
                 productSnapshotService.resolveForReference(bom.get("productId").toString(),null,"生产母件",Capability.PRODUCE);
                 jdbcTemplate.update("""
                     UPDATE production_task SET product_id=?::uuid,bom_id=?::uuid,warehouse_id=?::uuid,
@@ -1027,7 +1042,6 @@ public class ProductionTaskAppService {
                 ProductionSnapshots.capture(jdbcTemplate,"production_task",id,false);
                 rebuildTaskMaterialSnapshot(id.toString(),exact);
             } else {
-                if (old.isEmpty() && line.parentLineId()!=null) throw ProductionParents.conflict();
                 var source=new LinkedHashMap<>(bom);
                 source.put("bomId",bomId);
                 source.put("warehouseId",warehouse);
@@ -1035,12 +1049,18 @@ public class ProductionTaskAppService {
                 source.put("taskQty",qty);
                 source.put("productLineRemark",line.remark());
                 source.put("exactRelease",exact);
-                var result=releaseTask(new Release(source,line.dueDate()),i==0?null:number+"~"+(i+1));
+                var result=releaseTask(new Release(source,line.dueDate()),execution);
                 id=UUID.fromString(result.get("id").toString());
-                if (i==0) {
-                    document=id;
-                    number=result.get("billNo").toString();
-                }
+                if (i==0) number=result.get("billNo").toString();
+            }
+            if (i==0) {
+                document=id;
+                if (header!=null && !id.equals(original))
+                    jdbcTemplate.update("""
+                        UPDATE production_task SET version=?,operator_name_snapshot=?,operator_snapshot_origin=?,created_at=?
+                        WHERE id=?
+                        """,header.get("version"),header.get("operator_name_snapshot"),header.get("operator_snapshot_origin"),
+                        header.get("created_at"),id);
             }
             jdbcTemplate.update("""
                 UPDATE production_task_parent_line SET task_id=?,line_no=?,planned_start=?,managed=true WHERE id=?
@@ -1262,8 +1282,11 @@ public class ProductionTaskAppService {
             """).formatted(ProductionMaterialQuantityService.materialJoin()), task.get("id"));
         var parents=ProductionParents.detail(jdbcTemplate,task.get("id"));
         if (parents.isEmpty()) throw ProductionParents.conflict();
-        task.put("progress",parents.stream().allMatch(r->"COMPLETED".equals(r.get("progress")))?"COMPLETED":
-            parents.stream().allMatch(r->"IN_PROGRESS".equals(r.get("progress")))?"IN_PROGRESS":"PARTIAL");
+        var progress=com.bld.erp.production.multiparent.MultiParentTaskEngine.progress(parents,
+            r->"COMPLETED".equals(r.get("progress")) || "CLOSED".equals(r.get("closeStatus")),
+            r->!"IN_PROGRESS".equals(r.get("progress")));
+        task.put("progress",progress.name());
+        task.put("shortOutput",parents.stream().anyMatch(r->!"COMPLETED".equals(r.get("progress"))));
         return Map.of(
             "action", "DETAIL",
             "parentLines",parents,

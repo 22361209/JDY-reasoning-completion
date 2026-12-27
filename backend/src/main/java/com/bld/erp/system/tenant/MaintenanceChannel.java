@@ -146,14 +146,16 @@ public final class MaintenanceChannel {
                               'quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record']) t
             JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("质检或打包回报权限异常");
-        db.execute("GRANT SELECT,INSERT,UPDATE,DELETE,TRUNCATE ON production_task_parent_line TO "+role);
+        db.execute("REVOKE DELETE ON production_task_parent_line FROM "+role);
+        db.execute("GRANT SELECT,INSERT,UPDATE,TRUNCATE ON production_task_parent_line TO "+role);
         db.execute("GRANT SELECT ON production_task_parent_balance TO "+role);
         db.execute("REVOKE INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER ON production_task_parent_balance FROM "+role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT has_table_privilege(?, 'production_task_parent_line','TRUNCATE')
+            SELECT (SELECT bool_and(has_table_privilege(?, 'production_task_parent_line',p)) FROM unnest(array['SELECT','INSERT','UPDATE','TRUNCATE']) p)
+               AND NOT has_table_privilege(?, 'production_task_parent_line','DELETE,TRIGGER,REFERENCES')
                AND has_table_privilege(?, 'production_task_parent_balance','SELECT')
                AND NOT has_table_privilege(?, 'production_task_parent_balance','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-            """,Boolean.class,role,role,role))) throw new IllegalStateException("生产母件行权限异常");
+            """,Boolean.class,role,role,role,role))) throw new IllegalStateException("生产母件行权限异常");
         grantOpeningReset(db,role);
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, p))
@@ -168,7 +170,7 @@ public final class MaintenanceChannel {
             FROM unnest(array['md_product_vehicle','md_vehicle_model','md_product_oe','md_product_partner_code','md_product_partner_price','md_partner_price_audit',
                 'purchase_requisition','purchase_requisition_line','purchase_plan','purchase_plan_line',
                 'purchase_order','purchase_order_line','purchase_in','purchase_in_line',
-                'production_plan','production_plan_line','production_task','production_task_parent_line','production_task_material_snapshot',
+                'production_plan','production_plan_line','production_task','production_task_material_snapshot',
                 'production_material_issue','production_material_issue_line','production_material_return','production_material_return_line',
                 'production_material_scrap','production_material_scrap_line','production_completion','production_completion_line',
                 'purchase_return','purchase_return_line','inv_stock_txn','sys_operation_log']) t

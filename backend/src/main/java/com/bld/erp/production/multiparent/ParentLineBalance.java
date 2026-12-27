@@ -69,6 +69,11 @@ public final class ParentLineBalance {
         closed = true;
     }
 
+    public static boolean withinLimits(BigDecimal ordinary,BigDecimal supplement,BigDecimal required,BigDecimal confirmedLoss) {
+        return ordinary.signum()>=0 && ordinary.compareTo(required)<=0
+            && supplement.signum()>=0 && supplement.compareTo(confirmedLoss)<=0;
+    }
+
     void adjust(UUID id, Movement movement, BigDecimal qty) {
         requireOpen();
         var old = material(id);
@@ -94,6 +99,8 @@ public final class ParentLineBalance {
             }
             case CONFIRM_LOSS -> loss = loss.add(qty);
         }
+        if (!withinLimits(net.subtract(supplement),supplement,old.required(),loss))
+            throw new IllegalStateException("普通领料或补料超限");
         if (net.precision() - net.scale() > 14) throw new IllegalStateException("净实领数量超出可存储范围");
         var next = new Material(old.component(), old.unitWithLoss(), old.required(), net, loss, supplement);
         next.requireCoverage(product.quantity(), processed());

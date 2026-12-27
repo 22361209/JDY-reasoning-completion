@@ -46,7 +46,7 @@ public class BomQueryService {
                p.id::text as "productId", p.code as "productCode", p.name as "productName",
                coalesce(p.spec,'') as spec, p.unit as "parentUnit",
                m.id::text as "childProductId", m.code as "childProductCode",
-               m.name as "childProductName", coalesce(m.spec,'') as "childProductSpec", m.unit,
+               m.name as "childProductName", coalesce(m.spec,'') as "childProductSpec", m.unit, w.code as "warehouseCode",w.name as "warehouseName",
                l.line_no as "lineNo", coalesce(l.unit_qty,l.qty) as usage,
                l.material_qty, l.qty_numerator, l.qty_denominator, coalesce(l.material_qty,l.qty) as amount, l.product_qty as yield_qty,
                l.loss_rate as loss, l.fixed_loss_qty as fixed, coalesce(l.line_remark,'') as "lineRemark",
@@ -54,6 +54,7 @@ public class BomQueryService {
                c.code as "childBomCode", c.version_no as "childBomVersion"
           from prod_bom_line l join prod_bom b on b.id=l.bom_id
           join md_product p on p.id=b.product_id join md_product m on m.id=l.material_id
+          left join md_warehouse w on w.id=coalesce(l.issue_warehouse_id,m.default_warehouse_id)
           left join prod_bom c on l.issue_strategy='ISSUE' and c.product_id=m.id and
             (c.id=l.child_bom_id or (l.child_bom_id is null and l.child_bom_version_no is null
              and l.child_bom_code_snapshot is null and m.is_produce

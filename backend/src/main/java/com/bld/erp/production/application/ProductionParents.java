@@ -26,8 +26,14 @@ public final class ProductionParents {
     static ResponseStatusException bad() { return new ResponseStatusException(BAD_REQUEST,"请核对母件行、用量与来源"); }
     static ResponseStatusException conflict() { return new ResponseStatusException(CONFLICT,"母件行或冻结用料已变化，请重新核对"); }
 
-    static final String PUBLIC_NUMBER = """
+    public static final String PUBLIC_NUMBER = """
         (SELECT h.bill_no FROM production_task_parent_line x JOIN production_task h ON h.id=x.task_id WHERE x.id=t.id)
+        """;
+
+    public static final String PUBLIC_LINE = PUBLIC_NUMBER + """
+        ||coalesce((SELECT ' · 行'||l.line_no FROM production_task_parent_line l
+            WHERE l.id=t.id AND EXISTS(SELECT FROM production_task_parent_line o
+                WHERE o.task_id=l.task_id AND o.id<>l.id)),'')
         """;
 
     static List<Row> rows(TenantJdbc db,String number) {
@@ -125,7 +131,10 @@ public final class ProductionParents {
                 e.product_name_snapshot AS "productName",e.bom_code_snapshot AS "bomCode",
                 e.bom_revision AS "expectedBomRevision",e.bom_id::text AS "expectedBomId",
                 e.bom_version_no AS "expectedBomVersion",e.warehouse_code_snapshot AS "warehouseCode",
-                e.department_code AS "departmentCode",e.plan_line_id AS "planLineId",e.close_status AS "closeStatus",
+                e.department_code AS "departmentCode",e.plan_line_id AS "planLineId",
+                e.warehouse_name_snapshot AS "warehouseName",e.department_name_snapshot AS "departmentName",
+                CASE WHEN l.closed THEN 'CLOSED' ELSE e.close_status END AS "closeStatus",
+                CASE WHEN l.frozen THEN 'FROZEN' ELSE e.frozen_status END AS "frozenStatus",
                 CASE WHEN l.completed_qty+l.scrap_qty>=l.planned_qty THEN 'COMPLETED'
                      WHEN l.completed_qty+l.scrap_qty>0 THEN 'PARTIAL' ELSE 'IN_PROGRESS' END AS progress
             FROM production_task_parent_balance l JOIN production_task e ON e.id=l.id
@@ -136,12 +145,28 @@ public final class ProductionParents {
             SELECT s.parent_line_id::text AS "parentLineId",s.id::text AS "materialLineId",s.line_no AS "lineNo",
                 s.product_id::text AS "productId",s.product_code_snapshot AS "productCode",s.product_name_snapshot AS "productName",
                 s.issue_strategy AS "issueStrategy",s.product_unit_snapshot AS unit,s.issue_warehouse_code_snapshot AS "warehouseCode",
+                s.issue_warehouse_name_snapshot AS "warehouseName",s.loss_rate::text AS "lossRate",
+                s.fixed_loss_qty::text AS "fixedLossQty",coalesce(s.qty_numerator,s.unit_qty)::text AS "materialQty",
+                coalesce(s.qty_denominator,1)::text AS "productQty",
+                s.unit_qty,s.qty_numerator,s.qty_denominator,s.loss_rate,s.fixed_loss_qty,
                 s.required_qty::text AS "requiredQty",s.issued_qty::text AS "netIssuedQty",
                 s.reconciled_qty::text AS "consumedQty",losses.loss::text AS "confirmedLossQty",metrics.shortage::text AS "shortageQty"
             FROM production_task_parent_line l JOIN production_task_material_snapshot s ON s.parent_line_id=l.id %s
             WHERE l.task_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY l.task_id,l.line_no,s.line_no
-            """.formatted(ProductionMaterialQuantityService.materialJoin()),ids))
+            """.formatted(ProductionMaterialQuantityService.materialJoin()),ids)) {
+            var unit=(BigDecimal)m.remove("unit_qty");
+            var numerator=(BigDecimal)m.remove("qty_numerator");
+            var denominator=(BigDecimal)m.remove("qty_denominator");
+            var rate=Objects.requireNonNullElse((BigDecimal)m.remove("loss_rate"),BigDecimal.ZERO);
+            var fixed=Objects.requireNonNullElse((BigDecimal)m.remove("fixed_loss_qty"),BigDecimal.ZERO);
+            try {
+                var basis=BomQuantityPolicy.usage(null,null,unit,numerator,denominator);
+                m.put("unitWithLoss",basis.required(BomQuantityPolicy.of(BigDecimal.ONE),rate,fixed).display().toPlainString());
+            } catch (BomQuantityPolicy.InvalidQuantity legacy) {
+                m.put("unitWithLoss",null);
+            }
             parts.computeIfAbsent((String)m.get("parentLineId"),k->new ArrayList<>()).add(m);
+        }
         for (var row:rows) {
             row.put("materials",parts.getOrDefault(row.get("parentLineId"),List.of()));
             result.computeIfAbsent((String)row.remove("document"),k->new ArrayList<>()).add(row);

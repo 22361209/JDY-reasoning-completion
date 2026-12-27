@@ -336,8 +336,9 @@ public class ProductionController {
     @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushProductInFromIssue(@PathVariable String billNo, @RequestBody JsonNode body) {
-        var request = writes.parse(body, CompleteRequest.class);
-        return writes.execute("materialIssue", billNo, "PUSH_PRODUCT_IN", body, () -> productInAppService.completeFromIssue(billNo, request));
+        var input=writes.singleParent(body);
+        var request = writes.parse(input, CompleteRequest.class);
+        return writes.execute("materialIssue", billNo, "PUSH_PRODUCT_IN", input, () -> productInAppService.completeFromIssue(billNo, request));
     }
 
     @PostMapping("/product-ins/{billNo}/lines/{lineId}/replenish")

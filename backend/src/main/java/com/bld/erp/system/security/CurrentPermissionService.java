@@ -33,6 +33,8 @@ public class CurrentPermissionService {
     }
 
     public boolean hasPermission(String permissionCode) {
+        var scoped=CurrentSessionService.preparedPermission(permissionCode);
+        if (scoped!=null) return scoped;
         return hasPermission(currentRoleCode(), permissionCode)
             || (permissionCode.equals("system.businessParams.manage") || permissionCode.equals("system.businessParams.read"))
                && platformAdmin() && hasPermission("ADMIN", permissionCode);

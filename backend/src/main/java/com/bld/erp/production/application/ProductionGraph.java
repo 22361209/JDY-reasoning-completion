@@ -35,10 +35,11 @@ final class ProductionGraph {
                 """,incoming);
             db.queryForList("SELECT id FROM production_plan ORDER BY id FOR UPDATE");
             db.queryForList("SELECT id FROM production_plan_line ORDER BY plan_id,id FOR UPDATE");
-            db.queryForList("SELECT id FROM production_task ORDER BY source_level,id FOR UPDATE");
+            db.queryForList("SELECT id FROM production_task ORDER BY id FOR UPDATE");
+            db.queryForList("SELECT id FROM production_task_parent_line ORDER BY id FOR UPDATE");
             db.queryForList("""
                 SELECT m.id FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
-                ORDER BY t.source_level,t.id,m.line_no FOR UPDATE OF m
+                ORDER BY t.id,m.id FOR UPDATE OF m
                 """);
             com.bld.erp.shared.application.PurchaseWriteCoordinator.lockProductionSupply(db);
             db.queryForList("SELECT product_id FROM inv_stock_balance ORDER BY product_id,warehouse_id FOR SHARE");
@@ -93,20 +94,23 @@ final class ProductionGraph {
                 task=db.queryForList("SELECT task_id FROM production_completion WHERE bill_no=?",UUID.class,number)
                     .stream().findFirst().orElse(null);
         }
+        String sourceNumbers=table.equals("production_material_return") ?
+            body.path("parentLines").findValues("sourceOrderNo").stream().map(n->n.asText("").strip())
+                .collect(java.util.stream.Collectors.joining(",")) : "";
         var issues=db.queryForList("""
             SELECT id,task_id,red_source_bill_id FROM production_material_issue
-            WHERE id=?::uuid OR bill_no=? ORDER BY id
-            """,issue,issueNo);
+            WHERE id=?::uuid OR bill_no=? OR bill_no=ANY(string_to_array(?,',')) ORDER BY id
+            """,issue,issueNo,sourceNumbers);
         if (!issues.isEmpty()) {
             issue=(UUID)issues.getFirst().get("id");
             task=(UUID)issues.getFirst().get("task_id");
         }
         var tasks=db.queryForList("""
             SELECT id,plan_id,coalesce(root_task_id,id) AS root FROM production_task
-            WHERE id=?::uuid OR bill_no=? ORDER BY id
-            """,task,taskNo);
-        UUID plan=tasks.isEmpty() ? null : (UUID)tasks.getFirst().get("plan_id");
-        var plans=db.queryForList("SELECT id FROM production_plan WHERE id=?::uuid OR bill_no=? ORDER BY id",UUID.class,plan,planNo);
+            WHERE id=?::uuid OR bill_no=? OR id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id
+            """,task,taskNo,ids(issues,"task_id"));
+        String plan=ids(tasks,"plan_id");
+        var plans=db.queryForList("SELECT id FROM production_plan WHERE id=ANY(string_to_array(?,',')::uuid[]) OR bill_no=? ORDER BY id",UUID.class,plan,planNo);
         var incoming = body.findValues("sourceSalesOrderLineId").stream()
             .filter(JsonNode::isTextual).map(JsonNode::asText).filter(id->id.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"))
             .collect(java.util.stream.Collectors.joining(","));
@@ -114,43 +118,48 @@ final class ProductionGraph {
             SELECT s.id FROM sales_order_line s JOIN sales_order o ON o.id=s.order_id
             WHERE s.id=ANY(string_to_array(?,',')::uuid[])
                OR EXISTS (SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
-                   WHERE l.source_sales_order_line_id=s.id AND (p.id=?::uuid OR p.bill_no=?))
+                   WHERE l.source_sales_order_line_id=s.id AND (p.id=ANY(string_to_array(?,',')::uuid[]) OR p.bill_no=?))
             ORDER BY o.id,s.id FOR SHARE OF o FOR UPDATE OF s
             """,incoming,plan,planNo);
         for (UUID id:plans) {
             db.queryForList("SELECT id FROM production_plan WHERE id=? FOR UPDATE",id);
             db.queryForList("SELECT id FROM production_plan_line WHERE plan_id=? ORDER BY id FOR UPDATE",id);
         }
-        for (var row:tasks) {
-            db.queryForList("""
-                SELECT t.id FROM production_task_parent_line source
-                JOIN production_task_parent_line l ON l.task_id=source.task_id
-                JOIN production_task t ON t.id=l.id WHERE source.id=? AND source.managed
-                ORDER BY l.line_no FOR UPDATE OF t,l
-                """,row.get("id"));
-            db.queryForList("""
-                SELECT m.id FROM production_task_parent_line source
-                JOIN production_task_parent_line l ON l.task_id=source.task_id
-                JOIN production_task_material_snapshot m ON m.parent_line_id=l.id
-                WHERE source.id=? AND source.managed ORDER BY l.line_no,m.line_no FOR UPDATE OF m
-                """,row.get("id"));
-            var root=row.get("root");
-            db.queryForList("""
-                SELECT id FROM production_task WHERE id=? OR root_task_id=? OR id=?
-                ORDER BY source_level,id FOR UPDATE
-                """,root,root,row.get("id"));
-            db.queryForList("""
-                SELECT m.id FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
-                WHERE t.id=? OR t.root_task_id=? OR t.id=? ORDER BY t.source_level,t.id,m.line_no FOR UPDATE OF m
-                """,root,root,row.get("id"));
+        // Lock each class once for the complete batch. PostgreSQL uuid ordering is
+        // unsigned and matches the queue and relay paths even for reversed inputs.
+        if (!tasks.isEmpty()) {
+            var locked=db.queryForList("""
+                WITH roots AS (
+                    SELECT DISTINCT coalesce(t.root_task_id,t.id) AS root
+                    FROM production_task_parent_line src JOIN production_task_parent_line l ON l.task_id=src.task_id
+                    JOIN production_task t ON t.id=l.id WHERE src.id=ANY(string_to_array(?,',')::uuid[])
+                )
+                SELECT id FROM production_task WHERE id IN (SELECT root FROM roots)
+                   OR root_task_id IN (SELECT root FROM roots)
+                   OR id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE
+                """,ids(tasks,"id"),ids(tasks,"id"));
+            String executions=ids(locked,"id");
+            db.queryForList("SELECT id FROM production_task_parent_line WHERE id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE",executions);
+            db.queryForList("SELECT id FROM production_task_material_snapshot WHERE task_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY task_id,id FOR UPDATE",executions);
         }
-        if (issue!=null) {
+        if (!table.equals("production_task") && !tasks.isEmpty() && (task!=null || !body.hasNonNull("parentLineId")) && db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_parent_line
+                WHERE id=ANY(string_to_array(?,',')::uuid[]) AND (closed OR frozen))
+            """,Boolean.class,ids(tasks,"id"))) throw ProductionParents.conflict();
+        if (!issues.isEmpty()) {
+            var locked=db.queryForList("""
+                SELECT id FROM production_material_issue WHERE id=ANY(string_to_array(?,',')::uuid[])
+                    OR id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE
+                """,ids(issues,"id"),ids(issues,"red_source_bill_id"));
             db.queryForList("""
-                SELECT id FROM production_material_issue WHERE id=? OR id=(
-                    SELECT red_source_bill_id FROM production_material_issue WHERE id=?)
-                ORDER BY red_source_bill_id NULLS FIRST,id FOR UPDATE
-                """,issue,issue);
-            db.queryForList("SELECT id FROM production_material_issue_line WHERE issue_id=? ORDER BY line_no FOR UPDATE",issue);
+                SELECT id FROM production_material_issue_line WHERE issue_id=ANY(string_to_array(?,',')::uuid[])
+                ORDER BY issue_id,id FOR UPDATE
+                """,ids(locked,"id"));
         }
+    }
+
+    private static String ids(java.util.List<java.util.Map<String,Object>> rows,String key) {
+        return rows.stream().map(r->r.get(key)).filter(java.util.Objects::nonNull)
+            .map(Object::toString).distinct().collect(java.util.stream.Collectors.joining(","));
     }
 }

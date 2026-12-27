@@ -14,6 +14,10 @@ public final class MultiParentTaskEngine {
     public static final int MAX_COMPONENTS = 500;
     public static final int MAX_TOTAL = 5000;
 
+    public static boolean validSize(int parents,int components,int total) {
+        return parents>0 && parents<=MAX_PARENTS && components>0 && components<=MAX_COMPONENTS && total<=MAX_TOTAL;
+    }
+
     public enum Progress { IN_PROGRESS, PARTIAL, COMPLETED }
 
     public record Product(UUID parentLineId, String code, String bomVersion, BigDecimal quantity,
@@ -76,7 +80,8 @@ public final class MultiParentTaskEngine {
     public MultiParentTaskEngine(List<Product> products) {
         if (products.isEmpty() || products.size() > MAX_PARENTS)
             throw new IllegalArgumentException("任务应有 1 至 100 个母件行");
-        if (products.stream().mapToInt(p -> p.components().size()).sum() > MAX_TOTAL)
+        if (!validSize(products.size(),products.getFirst().components().size(),
+                products.stream().mapToInt(p -> p.components().size()).sum()))
             throw new IllegalArgumentException("任务子件合计超过 5000 行");
         for (var product : products) {
             if (lines.putIfAbsent(product.parentLineId(), new ParentLineBalance(product)) != null)
@@ -128,8 +133,13 @@ public final class MultiParentTaskEngine {
     }
 
     public Progress progress() {
-        if (lines.values().stream().allMatch(ParentLineBalance::finished)) return Progress.COMPLETED;
-        return lines.values().stream().anyMatch(row -> row.processed().signum() > 0)
-                ? Progress.PARTIAL : Progress.IN_PROGRESS;
+        return progress(lines.values(),ParentLineBalance::finished,row -> row.processed().signum()>0);
+    }
+
+    /** Both the draft calculator and persisted execution projections use the same fold. */
+    public static <T> Progress progress(java.util.Collection<T> rows,java.util.function.Predicate<T> finished,
+                                         java.util.function.Predicate<T> processed) {
+        if (!rows.isEmpty() && rows.stream().allMatch(finished)) return Progress.COMPLETED;
+        return rows.stream().anyMatch(processed) ? Progress.PARTIAL : Progress.IN_PROGRESS;
     }
 }

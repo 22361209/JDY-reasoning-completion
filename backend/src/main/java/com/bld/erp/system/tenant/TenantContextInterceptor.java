@@ -122,6 +122,14 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             TenantContext.clear();
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "账套路由无效");
         }
+        if (production && (write || pattern.startsWith("/api/production/"))) {
+            try {
+                currentSessionService.prepareProduction();
+            } catch (RuntimeException ex) {
+                afterCompletion(request,response,handler,ex);
+                throw ex;
+            }
+        }
         return true;
     }
 

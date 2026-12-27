@@ -240,7 +240,7 @@ public final class ProductionKitQuery {
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '' ELSE {display:s.issue_warehouse_code_snapshot} END AS warehouse_code,
                        CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS warehouse_name,
                        s.required_qty, s.issued_qty AS net_issued_qty,
-                       CASE WHEN link.managed THEN metrics.shortage ELSE metrics.unissued END AS unissued_qty, losses.loss, metrics.shortage, metrics.surplus,
+                       metrics.unissued AS unissued_qty, losses.loss, metrics.shortage, metrics.surplus,
                        t.qty AS task_qty,t.completed_qty+outp.scrap AS processed,
                        encode(sha256(convert_to(jsonb_build_array(current_database(),s.product_id,
                            s.issue_warehouse_id,material.unit_id,s.product_unit_snapshot)::text,'UTF8')),'hex') AS group_id

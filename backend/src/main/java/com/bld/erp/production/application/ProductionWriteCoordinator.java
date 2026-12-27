@@ -106,14 +106,28 @@ public class ProductionWriteCoordinator {
             String number=target.path("billNo").asText("").strip();
             if (number.isEmpty() || sorted.put(number,target)!=null) throw invalid();
         }
+        ProductionAudit.Command batchCommand=null;
+        if (body.hasNonNull("requestId")) {
+            UUID key;
+            try { key=UUID.fromString(body.path("requestId").asText()); }
+            catch (IllegalArgumentException ex) { throw invalid(); }
+            BomIntegrity.beginReference(db);
+            db.lockInventoryState();
+            db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+key);
+            batchCommand=audit.command(TABLES.get(type),"BATCH_"+action,key,sorted.firstKey(),body,reason(body));
+            var replay=audit.replay(batchCommand);
+            if (replay!=null) return replay;
+        }
         var results=new ArrayList<Map<String,Object>>();
         sorted.forEach((number,target)->{
             ObjectNode item=body.deepCopy();
-            item.remove("targets");
+            item.remove(List.of("targets","requestId"));
             item.set("expectedVersion",target.path("expectedVersion"));
             results.add(execute(type,number,action,item,()->command.apply(number)));
         });
-        return Map.of("results",results,"count",results.size());
+        var receipt=Map.<String,Object>of("results",results,"count",results.size());
+        if (batchCommand!=null) audit.record(batchCommand,null,sorted.firstKey(),receipt);
+        return receipt;
     }
 
     static String outputReason(String raw) {
@@ -199,6 +213,8 @@ public class ProductionWriteCoordinator {
                 if (action.equals("ISSUE") && data.has("materials")) data.set("lines",data.remove("materials"));
                 var row=ProductionParents.select(db,number,data);
                 if (!seen.add(row.id())) throw ProductionParents.bad();
+                if (db.queryForObject("SELECT closed OR frozen FROM production_task_parent_line WHERE id=?",Boolean.class,row.id()))
+                    throw ProductionParents.conflict();
                 ProductionParents.verifyParent(row,data);
                 if (action.equals("ISSUE")) ProductionParents.verifyMaterialKeys(db,row,data);
                 var result=new LinkedHashMap<>(actionForRow.apply(row.number(),data));
@@ -240,7 +256,6 @@ public class ProductionWriteCoordinator {
                 count+=input.path("lines").size();
                 if (!seen.add(input.path("parentLineId").asText()) || !input.hasNonNull("parentLineId")
                         || input.path("lines").size()>500 || count>5000) throw ProductionParents.bad();
-                ProductionGraph.lockParents(db,"production_material_return","",input);
                 var source=ProductionParents.verifySource(db,input,input.path("sourceOrderNo").asText().strip());
                 if (source==null || document!=null && !document.equals(source)) throw ProductionParents.conflict();
                 document=source;
@@ -260,9 +275,61 @@ public class ProductionWriteCoordinator {
 
     public String executionNo(JsonNode input,boolean material) {
         var row=ProductionParents.select(db,input.path("sourceOrderNo").asText().strip(),input);
+        if (db.queryForObject("SELECT closed OR frozen FROM production_task_parent_line WHERE id=?",Boolean.class,row.id()))
+            throw ProductionParents.conflict();
         ProductionParents.verifyParent(row,input);
         if (material) ProductionParents.verifyMaterialKeys(db,row,input);
         return row.number();
+    }
+
+    public static ObjectNode lineCommand(JsonNode body,int lineNo) {
+        if (!(body instanceof ObjectNode object) || lineNo<1) throw invalid();
+        return object.deepCopy().put("targetLineNo",lineNo);
+    }
+
+    private Map<String,Object> changeParent(UUID document,String number,String action,JsonNode body,String reason) {
+        var row=ProductionParents.select(db,number,body);
+        var state=db.queryForMap("""
+            SELECT l.line_no,l.closed,l.frozen,h.status,h.frozen_status
+            FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id
+            WHERE l.id=? AND l.task_id=? AND l.managed
+            """,row.id(),document);
+        boolean closing=action.equals("LINE_CLOSE") || action.equals("LINE_UNCLOSE");
+        boolean set=action.equals("LINE_CLOSE") || action.equals("LINE_FREEZE");
+        if (!"AUDITED".equals(state.get("status")) || !"NORMAL".equals(state.get("frozen_status"))
+                || !Objects.equals(state.get("line_no"),body.path("targetLineNo").asInt())
+                || Boolean.TRUE.equals(state.get(closing?"frozen":"closed"))
+                || Objects.equals(set,state.get(closing?"closed":"frozen"))) throw ProductionParents.conflict();
+        if (closing && set) checkClose(row.id());
+        db.update(closing ? "UPDATE production_task_parent_line SET closed=? WHERE id=?"
+                          : "UPDATE production_task_parent_line SET frozen=? WHERE id=?",set,row.id());
+        db.update(closing
+            ? "UPDATE production_task_material_snapshot SET line_close_status=?,line_close_reason=? WHERE task_id=?"
+            : "UPDATE production_task_material_snapshot SET line_frozen_status=?,line_frozen_reason=? WHERE task_id=?",
+            closing?(set?"CLOSED":"OPEN"):(set?"FROZEN":"NORMAL"),reason,row.id());
+        // The first execution also owns document state. Its independent flags live on the
+        // parent link. Other executions additionally project state for legacy selectors.
+        if (!row.id().equals(document)) {
+            db.update(closing ? """
+                UPDATE production_task SET close_status=?,close_reason=?,closed_by=?::uuid,
+                    closed_at=CASE WHEN ? THEN now() END WHERE id=?
+                """ : """
+                UPDATE production_task SET frozen_status=?,frozen_reason=?,frozen_by=?::uuid,
+                    frozen_at=CASE WHEN ? THEN now() END WHERE id=?
+                """,closing?(set?"CLOSED":"OPEN"):(set?"FROZEN":"NORMAL"),
+                set?reason:null,set?audit.session().currentUserId():null,set,row.id());
+        }
+        if (closing) {
+            boolean complete=set && db.queryForObject("""
+                SELECT NOT EXISTS(SELECT FROM production_task_parent_balance
+                    WHERE task_id=? AND (frozen OR NOT closed AND completed_qty+scrap_qty<planned_qty))
+                """,Boolean.class,document);
+            db.update("""
+                UPDATE production_task SET close_status=?,close_reason=?,closed_by=?::uuid,closed_at=CASE WHEN ? THEN now() END
+                WHERE id=?
+                """,complete?"CLOSED":"OPEN",complete?reason:null,complete?audit.session().currentUserId():null,complete,document);
+        }
+        return Map.of("billNo",number,"parentLineId",row.id(),"action",action);
     }
 
     private void checkClose(UUID task) {
@@ -310,7 +377,7 @@ public class ProductionWriteCoordinator {
         boolean confirmation=Set.of("GENERATE_TASKS","GENERATE_REQUISITION").contains(action);
         if (confirmation) com.bld.erp.shared.application.PurchaseWriteCoordinator.enter(db);
         boolean direct=type.equals("productIn") && action.equals("AUDIT") && body.has("directLines");
-        if (direct || action.equals("REPLENISH") || confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
+        if (body.hasNonNull("requestId") || direct || action.equals("REPLENISH") || confirmation || create || Set.of("RED_REVERSE","PUSH_DOWN","TASKS","ISSUE","COMPLETE","PUSH_PRODUCT_IN","PUSH_MATERIAL_SCRAP").contains(action)) {
             try {
                 String raw=body.path("requestId").asText();
                 request=UUID.fromString(raw);
@@ -345,7 +412,6 @@ public class ProductionWriteCoordinator {
                     "SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(trim(?)) AND bill_no<>?)",
                     Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
         if (action.equals("REPLENISH")) ProductionGraph.lockReplenishmentMasters(db,number);
-        if (direct) db.queryForList("SELECT id FROM production_completion WHERE bill_no=? FOR UPDATE",number);
         if (confirmation) ProductionGraph.lockQueue(db,body);
         else ProductionGraph.lockParents(db,table,number,body);
         if (save && task && !parentSave && !Boolean.TRUE.equals(db.queryForObject("""
@@ -366,7 +432,17 @@ public class ProductionWriteCoordinator {
         var parents=task && !create ? ProductionParents.rows(db,number) : List.<ProductionParents.Row>of();
         if (task && !create && (parents.isEmpty() || parents.size()>1 && save && !parentSave))
             throw ProductionParents.conflict();
-        if (task && parents.size()>1 && action.startsWith("LINE_")) throw ProductionParents.conflict();
+        boolean parentAction=task && action.startsWith("LINE_") && body.hasNonNull("parentLineId");
+        if (task && action.startsWith("LINE_") && !parentAction && parents.size()>1) throw ProductionParents.conflict();
+        if (parentAction && !db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_parent_line WHERE task_id=? AND managed)
+            """,Boolean.class,id)) throw ProductionParents.conflict();
+        if (task && Set.of("REVERSE","VOID","DELETE","SAVE").contains(action) && !create && db.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_task_parent_line WHERE task_id=? AND (closed OR frozen))
+            """,Boolean.class,id)) throw ProductionParents.conflict();
+        if (task && (action.equals("CLOSE") || action.equals("FREEZE")) &&
+            db.queryForObject("SELECT EXISTS(SELECT FROM production_task_parent_line WHERE task_id=? AND "+
+                (action.equals("CLOSE")?"frozen":"closed")+")",Boolean.class,id)) throw ProductionParents.conflict();
         if (task && !save && !Set.of("ISSUE","COMPLETE").contains(action) && body.has("parentLines")) {
             var lines=body.path("parentLines");
             if (!lines.isArray() || lines.size()!=parents.size()) throw ProductionParents.conflict();
@@ -381,7 +457,7 @@ public class ProductionWriteCoordinator {
             SELECT EXISTS(SELECT FROM production_completion_line WHERE completion_id=? AND (scrap_qty>0 OR rework_pending_qty>0))
             """,Boolean.class,id))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"含报废或待判的完工单请使用反审");
-        if (type.equals("productionTask") && Set.of("CLOSE","LINE_CLOSE").contains(action)) {
+        if (task && !parentAction && Set.of("CLOSE","LINE_CLOSE").contains(action)) {
             if (reason.isBlank()) throw invalid();
             for (var row:parents) checkClose(row.id());
         }
@@ -430,7 +506,8 @@ public class ProductionWriteCoordinator {
             if (action.equals("VOID")) ProductionLinks.check(db,table,row.number());
         }
         var snapshots=ProductionSnapshots.freeze(db,table,save && !historical && !parentSave ? id : null);
-        var result=new LinkedHashMap<>(historical ? ProductionHistory.remarks(db,table,id,number,body) : parentSave ? plans.saveParents(number,drafts(body)) : write.get());
+        var result=new LinkedHashMap<>(parentAction ? changeParent(id,number,action,body,reason) : historical ? ProductionHistory.remarks(db,table,id,number,body) : parentSave ? plans.saveParents(number,drafts(body)) : write.get());
+        if (parentSave && !create) id=(UUID)result.get("id");
         if (action.equals("VOID") && type.equals("productionTask")) {
             ProductionConfirmationService.cancel(db,id);
             db.update("UPDATE production_completion SET version=version+1 WHERE id=(SELECT source_scrap_completion_id FROM production_task WHERE id=?)",id);
@@ -456,7 +533,14 @@ public class ProductionWriteCoordinator {
                     audit.session().currentDisplayName(),id);
             }
         }
-        if (task && (parentSave || parents.size()>1)) {
+        if (task && !parentAction && Set.of("CLOSE","UNCLOSE","FREEZE","UNFREEZE").contains(action)) {
+            boolean close=action.endsWith("CLOSE");
+            db.update(close?"UPDATE production_task_parent_line SET closed=? WHERE task_id=? AND managed"
+                           :"UPDATE production_task_parent_line SET frozen=? WHERE task_id=? AND managed",
+                action.equals("CLOSE") || action.equals("FREEZE"),id);
+        }
+        if (task && !parentAction && (parentSave || parents.size()>1 &&
+                Set.of("AUDIT","REVERSE","CLOSE","UNCLOSE","FREEZE","UNFREEZE","VOID").contains(action))) {
             db.update("""
                 UPDATE production_task e SET status=h.status, close_status=h.close_status, frozen_status=h.frozen_status,
                     close_reason=h.close_reason,closed_by=h.closed_by,closed_at=h.closed_at,
@@ -508,6 +592,21 @@ public class ProductionWriteCoordinator {
                     String.class,receiptNo);
                 result.put("department",department);
                 result.put("customer",department);
+                if (result.get("parentLines") instanceof List<?> drafts) {
+                    var refreshed=new ArrayList<Map<String,Object>>();
+                    for (var draft:drafts) if (draft instanceof Map<?,?> row) {
+                        var receipt=new LinkedHashMap<String,Object>();
+                        row.forEach((key,value)->receipt.put(key.toString(),value));
+                        receipt.putAll(db.queryForMap(ProductionSnapshotSql.read("""
+                            SELECT {display:r.operator_name_snapshot} AS "ownerName",
+                                   {display:r.workshop_name_snapshot} AS department
+                            FROM production_material_return r WHERE r.bill_no=?
+                            """),row.get("billNo")));
+                        receipt.put("customer",receipt.get("department"));
+                        refreshed.add(receipt);
+                    }
+                    result.put("parentLines",refreshed);
+                }
             }
         }
         audit.record(cmd,id,number,result);

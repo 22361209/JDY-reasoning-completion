@@ -533,10 +533,10 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("production-task", "生产任务单", "productionTask", """
-            SELECT b.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
+            SELECT doc.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
                    b.workshop_name_snapshot AS counterparty, p.bill_no AS "sourceBillNo",
                    b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
-                   1 AS "lineNo",
+                   link.line_no AS "lineNo",
                    b.product_code_snapshot AS "productCode",
                    b.product_name_snapshot AS "productName",
                    b.product_spec_snapshot AS "spec",
@@ -545,8 +545,9 @@ public class PrintRegistry {
                    b.warehouse_name_snapshot AS warehouse,
                    b.qty AS qty,
                    b.completed_qty AS "completedQty", b.product_line_remark_snapshot AS "lineRemark"
-            FROM production_task b LEFT JOIN production_plan p ON p.id=b.plan_id
-            WHERE b.bill_no=? ORDER BY "lineNo"
+            FROM production_task doc JOIN production_task_parent_line link ON link.task_id=doc.id
+            JOIN production_task b ON b.id=link.id LEFT JOIN production_plan p ON p.id=b.plan_id
+            WHERE doc.bill_no=? ORDER BY "lineNo"
             """),
         trace("material-scrap", "材料报废单", "materialScrap", """
             SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
@@ -910,7 +911,7 @@ public class PrintRegistry {
         var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
                    (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
-                   {display:b.workshop_name_snapshot} || ' / ' || t.bill_no AS counterparty,
+                   {display:b.workshop_name_snapshot} || ' / ' || (%s) AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
                    COALESCE(SUM(l.amount), 0) AS "totalAmount",
@@ -921,7 +922,7 @@ public class PrintRegistry {
             LEFT JOIN %s l ON l.%s = b.id
             WHERE b.bill_no = ?
             GROUP BY b.id, t.id, original.bill_no
-            """).formatted(table, table, lineTable, billColumn), billNo);
+            """).formatted(com.bld.erp.production.application.ProductionParents.PUBLIC_LINE,table, table, lineTable, billColumn), billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
         }

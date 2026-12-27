@@ -66,7 +66,7 @@ public class MasterDataPatchService {
             CurrentPermissionService.requirePreparedAdmin("master.data.manage");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
-        if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";

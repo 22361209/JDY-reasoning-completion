@@ -63,6 +63,7 @@ public class MaterialReturnAppService {
             i.status='AUDITED' AND i.close_status='OPEN' AND i.frozen_status='NORMAL'
             AND i.red_source_bill_id IS NULL AND t.status='AUDITED' AND t.close_status='OPEN'
             AND t.frozen_status='NORMAL'
+            AND NOT EXISTS (SELECT FROM production_task_parent_line line WHERE line.id=t.id AND (line.closed OR line.frozen))
             AND NOT EXISTS (SELECT 1 FROM production_material_issue red WHERE red.red_source_bill_id=i.id AND red.status<>'VOID')
             AND NOT EXISTS (SELECT 1 FROM production_material_scrap scrap WHERE scrap.source_issue_id=i.id AND scrap.status<>'VOID')
             """;

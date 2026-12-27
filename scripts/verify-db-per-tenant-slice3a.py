@@ -54,7 +54,10 @@ def restore(backups):
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
                     AND NOT EXISTS(SELECT FROM production_task_material_snapshot WHERE parent_line_id IS DISTINCT FROM task_id)
-                    AND to_regclass('production_task_parent_balance') IS NOT NULL""") == "t"
+                    AND (SELECT count(*)=2 AND sum(v.planned_qty)=3 AND array_agg(v.line_no ORDER BY v.line_no)=ARRAY[1,2]
+                        FROM production_task_parent_balance v JOIN production_task h ON h.id=v.task_id
+                        JOIN production_task_material_snapshot m ON m.parent_line_id=v.id
+                        WHERE h.bill_no='R296-1' AND v.managed AND v.planned_qty=m.required_qty)""") == "t"
                 row = s.query(name, """SELECT r.account_set_id,r.database_id,f.id,f.version,f.sha256,f.bytes
                     FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id
                     WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")
@@ -185,6 +188,18 @@ def verify(work):
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         s.cost_fixture(tenant,s.MAINT)
+        s.query(tenant,"""
+            INSERT INTO prod_bom(code,product_id) SELECT 'RESTORE296',id FROM md_product LIMIT 1;
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty)
+              SELECT 'R296-'||n,b.id,b.product_id,(SELECT id FROM md_warehouse LIMIT 1),n
+              FROM prod_bom b CROSS JOIN generate_series(1,2) n WHERE b.code='RESTORE296';
+            UPDATE production_task_parent_line SET managed=true WHERE id IN
+              (SELECT id FROM production_task WHERE bill_no IN ('R296-1','R296-2'));
+            UPDATE production_task_parent_line SET task_id=(SELECT id FROM production_task WHERE bill_no='R296-1'),
+              line_no=2 WHERE id=(SELECT id FROM production_task WHERE bill_no='R296-2');
+            INSERT INTO production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty)
+              SELECT id,1,product_id,1,qty,0 FROM production_task WHERE bill_no IN ('R296-1','R296-2')
+            """,s.MAINT)
         s.query(tenant,"""
             INSERT INTO urgent_watch(plan_id,plan_line_id,watcher_user_id,watcher_display_name,watch_state,epoch)
                 VALUES(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'fixture','READY',2);

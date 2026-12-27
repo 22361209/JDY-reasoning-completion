@@ -20,7 +20,9 @@ public class ProductionMaterialQuantityService {
     public void lockExecutableTask(Object taskId) {
         var rows = jdbc.queryForList("""
             SELECT id FROM production_task WHERE id=?::uuid AND status='AUDITED'
-                AND close_status='OPEN' AND frozen_status='NORMAL' FOR UPDATE
+                AND close_status='OPEN' AND frozen_status='NORMAL'
+                AND NOT EXISTS(SELECT FROM production_task_parent_line l WHERE l.id=production_task.id AND (l.closed OR l.frozen))
+                FOR UPDATE
             """, taskId);
         if (rows.isEmpty()) throw conflict("来源生产任务未审核、已关闭或冻结，请先反关闭或解冻后操作");
     }
@@ -56,7 +58,7 @@ public class ProductionMaterialQuantityService {
     }
 
     public static String unissuedSql(String s) {
-        return "greatest("+s+".required_qty-"+s+".issued_qty,0)";
+        return ORDINARY_REMAINING.replace("s.",s+".");
     }
 
     public static String outputSql(String t) {
@@ -185,6 +187,18 @@ public class ProductionMaterialQuantityService {
         }
     }
 
+    /** Source-specific returns restore only the bucket of their original audited issue. Alias s is a snapshot. */
+    public static final String ORDINARY_REMAINING = """
+        GREATEST(s.required_qty - CASE WHEN EXISTS(SELECT FROM production_task_parent_line pl
+                WHERE pl.id=s.task_id AND pl.managed) THEN coalesce((
+            SELECT sum(il.qty-coalesce((SELECT sum(rl.qty) FROM production_material_return_line rl
+                JOIN production_material_return rh ON rh.id=rl.return_id
+                WHERE rl.source_issue_line_id=il.id AND rh.source_issue_id=ih.id AND rh.status='AUDITED'),0))
+            FROM production_material_issue ih JOIN production_material_issue_line il ON il.issue_id=ih.id
+            WHERE ih.task_id=s.task_id AND ih.status='AUDITED' AND ih.issue_type='MANUAL' AND il.line_no=s.line_no
+        ),0) ELSE s.issued_qty END,0)
+        """;
+
     // SQL aliases h and l denote the audited issue header and its single supplement line.
     static final String SUPPLEMENT_CAP = """
             sum(CASE WHEN h.issue_type='SUPPLEMENT' THEN
@@ -267,8 +281,8 @@ public class ProductionMaterialQuantityService {
             var ordinary=(BigDecimal)row.get("ordinary");
             var supplement=(BigDecimal)row.get("supplement");
             if (replacement) supplement=supplement.add(delta); else ordinary=ordinary.add(delta);
-            if (ordinary.signum()<0 || ordinary.compareTo((BigDecimal)row.get("required_qty"))>0 ||
-                supplement.signum()<0 || supplement.compareTo((BigDecimal)row.get("loss"))>0)
+            if (!com.bld.erp.production.multiparent.ParentLineBalance.withinLimits(
+                    ordinary,supplement,(BigDecimal)row.get("required_qty"),(BigDecimal)row.get("loss")))
                 throw conflict("普通净领不能超过应领量，补料净领不能超过本母件行已审核的子件报废量");
         }
     }

@@ -16,6 +16,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE erp_maintenance IN SCHEMA public
 SELECT :'db' <> 'erp_platform' AS tenant
 \gset
 \if :tenant
+REVOKE DELETE ON production_task_parent_line FROM :"runtime";
 GRANT TRUNCATE ON production_task_parent_line TO :"runtime";
 GRANT SELECT ON production_task_parent_balance TO :"runtime";
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON production_task_parent_balance FROM :"runtime";

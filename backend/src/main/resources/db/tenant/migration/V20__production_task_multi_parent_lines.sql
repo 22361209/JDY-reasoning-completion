@@ -6,6 +6,8 @@ CREATE TABLE production_task_parent_line (
     task_id uuid NOT NULL REFERENCES production_task(id) ON DELETE RESTRICT,
     line_no integer NOT NULL CHECK (line_no BETWEEN 1 AND 100),
     planned_start date,
+    closed boolean NOT NULL DEFAULT false,
+    frozen boolean NOT NULL DEFAULT false,
     managed boolean NOT NULL DEFAULT false,
     UNIQUE (task_id, line_no),
     CHECK ((line_no=1) = (id=task_id)),
@@ -13,6 +15,25 @@ CREATE TABLE production_task_parent_line (
 );
 INSERT INTO production_task_parent_line(id,task_id,line_no)
 SELECT id,id,1 FROM production_task;
+
+-- Serialize adoption with header changes. A child cannot itself own a chain.
+CREATE FUNCTION public.check_task_parent() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NEW.line_no > 1 THEN
+        PERFORM 1 FROM public.production_task_parent_line
+          WHERE id=NEW.task_id AND task_id=id AND line_no=1 AND managed FOR UPDATE;
+        IF NOT FOUND THEN RAISE EXCEPTION 'invalid production parent header' USING ERRCODE='23514'; END IF;
+    END IF;
+    IF TG_OP='UPDATE' AND (NEW.line_no<>1 OR NOT NEW.managed OR NEW.id<>OLD.id)
+       AND EXISTS(SELECT FROM public.production_task_parent_line WHERE task_id=OLD.id AND id<>OLD.id) THEN
+        RAISE EXCEPTION 'cannot demote production parent header' USING ERRCODE='23514';
+    END IF;
+    RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION public.check_task_parent() FROM PUBLIC;
+CREATE TRIGGER check_task_parent BEFORE INSERT OR UPDATE ON production_task_parent_line
+    FOR EACH ROW EXECUTE FUNCTION public.check_task_parent();
 
 CREATE FUNCTION public.task_parent_identity() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
@@ -39,7 +60,7 @@ ALTER TABLE production_task_material_snapshot
 CREATE INDEX production_material_parent_product ON production_task_material_snapshot(parent_line_id,product_id);
 
 CREATE VIEW production_task_parent_balance AS
-SELECT l.task_id,l.id,l.line_no,l.planned_start,l.managed,t.due_date,t.product_id,t.bom_id,
+SELECT l.task_id,l.id,l.line_no,l.planned_start,l.managed,l.closed,l.frozen,t.due_date,t.product_id,t.bom_id,
        t.bom_version_no,t.qty AS planned_qty,t.completed_qty,t.status,t.warehouse_id,
        t.product_line_remark_snapshot AS remark,t.issued_qty AS net_issued_qty,
        coalesce((SELECT sum(c.scrap_qty) FROM production_completion h

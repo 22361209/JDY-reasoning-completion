@@ -3,6 +3,7 @@ REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO :"runtime";
 GRANT EXECUTE ON FUNCTION public.reset_opening_postings(uuid,uuid) TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"runtime";
+REVOKE DELETE ON production_task_parent_line FROM :"runtime";
 GRANT TRUNCATE ON production_task_parent_line TO :"runtime";
 GRANT SELECT ON production_task_parent_balance TO :"runtime";
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON production_task_parent_balance FROM :"runtime";

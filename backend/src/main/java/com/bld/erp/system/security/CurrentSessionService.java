@@ -78,7 +78,15 @@ public class CurrentSessionService {
                             String id, String name, String employee, java.util.Set<String> rights,
                             java.util.Set<String> generations) {}
 
+    public void prepareProduction() {
+        prepare(true);
+    }
+
     public void prepareTransfer(String... permissions) {
+        prepare(false,permissions);
+    }
+
+    private void prepare(boolean production,String... permissions) {
         var route=TenantContext.requireTenant();
         var request=currentRequest();
         if (request==null || org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
@@ -96,7 +104,7 @@ public class CurrentSessionService {
         String employee=(String)me.get("employee_code");
         boolean unique=employee!=null && !employee.isBlank()
             && directory.stream().filter(r->employee.equals(r.get("employee_code"))).count()==1;
-        var generations=List.of(permissions).contains("production.document.audit") ? jdbcTemplate.queryForList("""
+        var generations=production || List.of(permissions).contains("production.document.audit") ? jdbcTemplate.queryForList("""
             SELECT DISTINCT u.id::text||'/'||u.session_generation FROM sys_user u
             JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
             """,String.class,route.accountSetId()) : List.<String>of();
@@ -157,7 +165,14 @@ public class CurrentSessionService {
         return username;
     }
 
+    static Boolean preparedPermission(String permission) {
+        var p=prepared();
+        return p==null ? null : p.rights.contains(permission);
+    }
+
     public String optionalCurrentUsername() {
+        var actor=prepared();
+        if (actor!=null) return actor.username;
         var request = currentRequest();
         if (request == null) {
             return null;
@@ -223,7 +238,7 @@ public class CurrentSessionService {
         var session = request == null ? null : request.getSession(false);
         var generation = session == null ? null : session.getAttribute(SESSION_GENERATION);
         if (!(generation instanceof Number number)
-            || !isCurrentSessionGeneration(username, number.intValue())) {
+            || (prepared()==null && !isCurrentSessionGeneration(username, number.intValue()))) {
             invalidateCurrentRequestSession();
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "会话代际已失效，请重新登录");
         }

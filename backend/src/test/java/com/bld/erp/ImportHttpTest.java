@@ -62,7 +62,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -88,6 +88,17 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
+            if (baseline==19) {
+                raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'OLD296',id FROM md_product LIMIT 1");
+                raw.update("""
+                    INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty)
+                    SELECT 'OLD296',id,product_id,(SELECT id FROM md_warehouse LIMIT 1),7 FROM prod_bom WHERE code='OLD296'
+                    """);
+                raw.update("""
+                    INSERT INTO production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty)
+                    SELECT id,1,product_id,1,7,0 FROM production_task WHERE bill_no='OLD296'
+                    """);
+            }
             if (baseline==17) assertThat(raw.update("update md_warehouse set allow_negative_stock=true where code='CK-001'")).isOne();
             raw.execute(grants.lines()
                 .filter(line -> baseline>=20 || !line.contains("production_task_parent_"))
@@ -107,6 +118,17 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                if (baseline==19) {
+                    assertThat(raw.queryForObject("""
+                        SELECT count(*) FROM production_task_parent_balance b JOIN production_task t ON b.task_id=t.id
+                        JOIN production_task_material_snapshot m ON m.parent_line_id=b.id
+                        WHERE b.id=b.task_id AND b.line_no=1 AND NOT b.managed AND t.bill_no='OLD296'
+                          AND b.planned_qty=7 AND m.required_qty=7
+                        """,Integer.class)).isOne();
+                    assertThat(raw.update("UPDATE production_task SET version=version+1 WHERE bill_no='OLD296'")).isOne();
+                    assertThat(raw.queryForObject("SELECT has_table_privilege(?,'production_task_parent_line','DELETE')",
+                        Boolean.class,runtime)).isFalse();
+                }
                 assertThat(raw.queryForObject("select count(*) from md_warehouse where allow_negative_stock",Integer.class)).isZero();
                 assertThat(raw.queryForObject("""
                     SELECT has_table_privilege(?,'sys_business_params','SELECT')

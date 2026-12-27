@@ -193,12 +193,16 @@ class WeldLossTest extends RebuildFixture {
         materialBalance("37.55","0");
         assertThat(facts()).isEqualTo(before);
         request.put("billNo",bill).put("expectedVersion",num("select version from production_completion"));
+        // Reusing the original create request for an edit must fail before business validation.
+        conflict(()->productionApi.saveProductInDraft(request));
+        request.put("requestId",UUID.randomUUID().toString());
         line.put("scrapReason","更改历史原因");
         conflict(()->productionApi.saveProductInDraft(request));
         line.put("scrapReason","焊损");
-        request.put("remark","核对后重存");
+        request.put("requestId",UUID.randomUUID().toString()).put("remark","核对后重存");
         assertThat(no(productionApi.saveProductInDraft(request))).isEqualTo(bill);
         line.put("scrapQty","3");
+        request.put("requestId",UUID.randomUUID().toString());
         request.put("billNo",bill).put("expectedVersion",num("select version from production_completion"));
         conflict(()->productionApi.saveProductInDraft(request));
     }

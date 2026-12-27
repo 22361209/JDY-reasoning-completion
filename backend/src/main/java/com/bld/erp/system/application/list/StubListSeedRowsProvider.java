@@ -49,10 +49,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         if ("task-track-report".equals(request.listKey())) {
             ListQueryContractRegistry.validateTracking(request, permissions.hasPermission("production.document.read"));
         }
-        var source = sourceFor(request.listKey(), request.normalizedView());
+        boolean taskList=List.of("production-task-list","production-task-form-list").contains(request.listKey());
+        var source = request.exportMode() && taskList ? productionTaskRows(true)
+            : sourceFor(request.listKey(), request.normalizedView());
         var result = ListSqlQuery.query(channel(request.listKey()), source, request, contract, support,
             "product-master-list".equals(request.listKey()) && fitmentReads.allowed());
-        if (!request.exportMode() && List.of("production-task-list","production-task-form-list").contains(request.listKey())) {
+        if (!request.exportMode() && taskList) {
             var parents=com.bld.erp.production.application.ProductionParents.details(jdbcTemplate,
                 result.rows().stream().map(r->r.get("id").toString()).toList());
             var rows=new java.util.ArrayList<Map<String,?>>();
@@ -675,7 +677,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        i.bill_no AS "billNo",
                    l.heat_lot_no AS "heatLotNo",
                        to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
-                       t.bill_no AS partner,
+                       %1$s AS partner,
                        CASE WHEN i.status='DRAFT' THEN '草稿' WHEN i.status='VOID' THEN '已作废' WHEN i.status = 'REVERSED' THEN '已反审核' WHEN i.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
                        l.line_no AS "lineNo",
                        {display:l.product_code_snapshot} AS "productCode",
@@ -694,7 +696,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        COALESCE(l.line_remark, '') AS "lineRemark",
-                       t.bill_no AS "sourceBillNo",
+                       %1$s AS "sourceBillNo",
                        '' AS "sourceLineNo"
                 FROM production_material_issue i
                 JOIN production_task t ON t.id = i.task_id
@@ -702,13 +704,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY i.created_at DESC, l.line_no
-                """));
+                """).formatted(com.bld.erp.production.application.ProductionParents.PUBLIC_LINE));
             case "product-in-list", "product-in-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(c.id::text, '-', l.line_no) AS id,
                        c.bill_no AS "billNo",
                    c.mold_no AS "moldNo",
                        to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
-                       t.bill_no AS partner,
+                       %1$s AS partner,
                        CASE WHEN c.status='DRAFT' THEN '草稿' WHEN c.status='VOID' THEN '已作废' WHEN c.status = 'REVERSED' THEN '已反审核' WHEN c.status = 'RED_REVERSED' THEN '已红冲' ELSE '已审核' END AS status,
                        l.line_no AS "lineNo",
                        {display:l.product_code_snapshot} AS "productCode",
@@ -727,7 +729,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
                        COALESCE(l.line_remark, '') AS "lineRemark",
-                       t.bill_no AS "sourceBillNo",
+                       %1$s AS "sourceBillNo",
                        '' AS "sourceLineNo"
                 FROM production_completion c
                 JOIN production_task t ON t.id = c.task_id
@@ -735,7 +737,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY c.created_at DESC, l.line_no
-                """));
+                """).formatted(com.bld.erp.production.application.ProductionParents.PUBLIC_LINE));
             case "other-in-list", "other-in-form-list" -> inventoryDetailRows("other_stock_in", "other_stock_in_line", "warehouse_id", "其他入库");
             case "other-out-list", "other-out-form-list" -> inventoryDetailRows("other_stock_out", "other_stock_out_line", "warehouse_id", "其他出库");
             case "stock-transfer-list", "stock-transfer-form-list" -> queryDetailRows("""
@@ -1764,7 +1766,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
                              AND issue_progress.lost_short THEN '是' ELSE '' END AS "lossMissing",
                    CASE WHEN t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
-                             AND outp.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
+                             AND totals.pending>0 THEN '是' ELSE '' END AS "awaitingReplenish",
                    doc.bill_no AS "billNo", doc.version, link.line_no AS "parentLineNo",
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
@@ -1788,12 +1790,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim_scale(t.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(t.gross_weight_snapshot)::text AS "grossWeight",
                    t.status AS "statusCode",
-                   t.close_status AS "closeStatus",
-                   t.frozen_status AS "frozenStatus",
+                   CASE WHEN %s AND link.closed THEN 'CLOSED' ELSE t.close_status END AS "closeStatus",
+                   CASE WHEN %s AND link.frozen THEN 'FROZEN' ELSE t.frozen_status END AS "frozenStatus",
                    {display:t.warehouse_name_snapshot} AS warehouse, {current:w.name:currentWarehouseName}, {current:p.name:currentProductName},
-                   trim_scale(t.qty)::text AS qty,
+                   trim_scale(totals.planned)::text AS qty,
                    trim_scale(COALESCE(issue_progress.issued_sets, 0))::text AS "issuedQty",
-                   trim_scale(t.completed_qty)::text AS "completedQty",
+                   trim_scale(totals.completed)::text AS "completedQty",
                    CASE
                        WHEN t.status = 'VOID' THEN '已作废'
                        WHEN t.status = 'AUDITED' AND t.close_status = 'CLOSED' THEN '已关闭'
@@ -1804,8 +1806,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        WHEN t.status = 'AUDITED' THEN '未领料'
                        ELSE '草稿'
                    END AS status
-            FROM production_task t %s
+            FROM production_task t
             JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
+            JOIN LATERAL (
+                SELECT sum(a.qty) planned,sum(a.completed_qty) completed,sum(outp.scrap) scrap,
+                       sum(outp.pending) pending,sum(greatest(a.qty-a.completed_qty-outp.scrap,0)) remaining
+                FROM production_task_parent_line member JOIN production_task a ON a.id=member.id %s
+                WHERE member.%s=t.id
+            ) totals ON TRUE
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
@@ -1813,29 +1821,31 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             LEFT JOIN LATERAL (
-                SELECT LEAST(
-                           t.qty,
-                           COALESCE(MIN(
-                               CASE
-                                   WHEN s.required_qty > 0 THEN div((s.issued_qty-losses.loss)*t.qty*10000,s.required_qty)/10000
-                                   ELSE t.qty
-                               END
-                           ), 0)
-                       ) AS issued_sets,
-                       BOOL_OR(COALESCE(s.issued_qty, 0) > 0) AS any_issued,
-                       BOOL_AND(COALESCE(s.issued_qty, 0) >= s.required_qty) AS all_issued,
-                       sum(metrics.unissued) unissued,sum(losses.loss) loss,
-                       sum(metrics.shortage) shortage,sum(metrics.surplus) surplus,
-                       bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL' AND metrics.unissued>0) needs_issue,
-                       bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL'
-                               AND losses.loss>0 AND metrics.shortage>0) lost_short
-                FROM production_task_material_snapshot s %s
-                WHERE s.task_id IN (SELECT id FROM production_task_parent_line WHERE %s=t.id) AND s.issue_strategy='ISSUE'
+                SELECT sum(issued_sets) issued_sets,bool_or(any_issued) any_issued,bool_and(all_issued) all_issued,
+                       sum(unissued) unissued,sum(loss) loss,sum(shortage) shortage,sum(surplus) surplus,
+                       bool_or(needs_issue) needs_issue,bool_or(lost_short) lost_short
+                FROM (
+                    SELECT least(a.qty,min(CASE WHEN s.required_qty>0
+                               THEN div((s.issued_qty-losses.loss)*a.qty*10000,s.required_qty)/10000 ELSE a.qty END)) issued_sets,
+                           bool_or(s.issued_qty>0) any_issued,bool_and(metrics.shortage=0) all_issued,
+                           sum(metrics.unissued) unissued,sum(losses.loss) loss,
+                           sum(metrics.shortage) shortage,sum(metrics.surplus) surplus,
+                           bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL' AND metrics.unissued>0) needs_issue,
+                           bool_or(s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL'
+                                   AND losses.loss>0 AND metrics.shortage>0) lost_short
+                    FROM production_task_material_snapshot s %s
+                    JOIN production_task a ON a.id=s.task_id JOIN production_task_parent_line member ON member.id=a.id
+                    WHERE member.%s=t.id AND s.issue_strategy='ISSUE' GROUP BY a.id
+                ) per_parent
             ) issue_progress ON TRUE
             WHERE %s ORDER BY doc.updated_at DESC,link.line_no
             """).formatted(tracking ? "encode(sha256(convert_to(current_database()||t.id::text,'UTF8')),'hex')" : "t.id::text",
-                documents,ProductionMaterialQuantityService.outputSql("t"),PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK),
-                tracking?"id":"task_id",ProductionMaterialQuantityService.outputJoin("t"),ProductionMaterialQuantityService.materialJoin(),
+                documents,"""
+                    trim_scale(totals.completed)::text AS "goodQty",trim_scale(totals.scrap)::text AS "scrapQty",
+                    trim_scale(totals.completed+totals.scrap)::text AS "processedQty",
+                    trim_scale(totals.remaining)::text AS "reportableRemaining",trim_scale(totals.pending)::text AS "pendingReplenishQty"
+                    """,PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK),
+                tracking,tracking,tracking?"id":"task_id",ProductionMaterialQuantityService.outputJoin("a"),tracking?"id":"task_id",ProductionMaterialQuantityService.materialJoin(),
                 tracking?"id":"task_id",tracking?"TRUE":"link.id=link.task_id"));
     }
 

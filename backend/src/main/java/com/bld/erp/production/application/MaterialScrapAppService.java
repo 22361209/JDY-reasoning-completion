@@ -634,7 +634,11 @@ public class MaterialScrapAppService {
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
                    (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=i.task_id) AS "parentLineNo",
-                   i.task_id::text AS "parentLineId",t.close_status AS "taskClose",t.frozen_status AS "taskFreeze",t.status AS "taskStatus",
+                   i.task_id::text AS "parentLineId",
+                   CASE WHEN EXISTS(SELECT FROM production_task_parent_line x WHERE x.id=t.id AND x.closed)
+                        THEN 'CLOSED' ELSE t.close_status END AS "taskClose",
+                   CASE WHEN EXISTS(SELECT FROM production_task_parent_line x WHERE x.id=t.id AND x.frozen)
+                        THEN 'FROZEN' ELSE t.frozen_status END AS "taskFreeze",t.status AS "taskStatus",
                    t.department_code AS "departmentCode",
                    {display:i.workshop_name_snapshot} AS "sourceWorkshopName",
                    EXISTS (SELECT 1 FROM production_material_return r WHERE r.source_issue_id=i.id AND r.status<>'VOID') AS "hasNonVoidReturn",

@@ -729,20 +729,20 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingProductQty",
                    SUM(s.required_qty) AS "requiredQty",
                    SUM(s.issued_qty) AS "issuedQty",
-                   SUM(GREATEST(s.required_qty - s.issued_qty,0)) AS "remainingQty"
+                   SUM({ordinaryRemaining}) AS "remainingQty"
             FROM production_task t JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
             JOIN md_product p ON p.id = t.product_id
             JOIN md_warehouse w ON w.id = t.warehouse_id
             JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
             WHERE t.status = 'AUDITED'
-              AND t.close_status = 'OPEN'
+              AND t.close_status = 'OPEN' AND NOT link.closed AND NOT link.frozen
               AND t.frozen_status = 'NORMAL'
               AND s.line_close_status = 'OPEN'
               AND s.line_frozen_status = 'NORMAL'
             GROUP BY doc.id,link.line_no,t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
-            HAVING SUM(GREATEST(s.required_qty - s.issued_qty,0)) > 0
-            """), List.of(), sourceFields(
+            HAVING SUM({ordinaryRemaining}) > 0
+            """).replace("{ordinaryRemaining}",com.bld.erp.production.application.ProductionMaterialQuantityService.ORDINARY_REMAINING), List.of(), sourceFields(
                 "billNo", "parentLineId", "parentLineNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
                 "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
                 "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
@@ -796,7 +796,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 WHERE snapshot.task_id = t.id AND snapshot.issue_strategy='ISSUE'
             ) progress ON TRUE
             WHERE t.status = 'AUDITED'
-              AND t.close_status = 'OPEN'
+              AND t.close_status = 'OPEN' AND NOT link.closed AND NOT link.frozen
               AND t.frozen_status = 'NORMAL'
               AND TRUNC(GREATEST(LEAST(policy.maximum, COALESCE(progress.issued_sets, 0)) - t.completed_qty - discarded.qty, 0), 4) > 0
             """.formatted(com.bld.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.bld.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"),

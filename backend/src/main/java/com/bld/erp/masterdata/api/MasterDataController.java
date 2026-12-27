@@ -352,7 +352,7 @@ public class MasterDataController {
     }
 
     private Map<String, Object> setEnabled(String type, String code, boolean enabled) {
-        if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
         var beforeEnabled = Boolean.TRUE.equals(current.get("enabled"));
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
@@ -377,7 +377,7 @@ public class MasterDataController {
     }
 
     private Map<String, Object> setAuditStatus(String type, String code, String auditStatus) {
-        if (java.util.Set.of("product","customer","supplier").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
         var expectedBefore = "AUDITED".equals(auditStatus) ? "DRAFT" : "AUDITED";
