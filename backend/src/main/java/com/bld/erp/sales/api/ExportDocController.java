@@ -8,6 +8,7 @@ import com.bld.erp.system.security.RequirePermission;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.ByteArrayOutputStream;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import org.springframework.http.HttpStatus;
@@ -58,10 +59,16 @@ public class ExportDocController {
         if (!exports.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"导出繁忙，请稍后重试");
         try {
             var doc=service.workbook(id);
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition","attachment; filename=\"CI-PL-"+doc.number().replaceAll("[^A-Za-z0-9-]","")+".xlsx\"");
-            response.setHeader("Cache-Control","no-store");
-            new CiPlWorkbookExporter().write(doc,null,response.getOutputStream());
+            String filename="CI-PL-"+doc.number().replaceAll("[^A-Za-z0-9-]","")+".xlsx";
+            try (var bytes=new ByteArrayOutputStream()) {
+                new CiPlWorkbookExporter().write(doc,null,bytes);
+                response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                response.setHeader("X-Content-Type-Options","nosniff");
+                response.setHeader("Cache-Control","private, no-store");
+                response.setHeader("Content-Disposition","attachment; filename=\""+filename+"\"; filename*=UTF-8''"+filename);
+                response.setContentLength(bytes.size());
+                bytes.writeTo(response.getOutputStream());
+            }
         } finally {
             exports.release();
         }

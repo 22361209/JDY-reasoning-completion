@@ -126,7 +126,7 @@ export function plan(lines: Shipment[], deck: Deck, mix: boolean, actualCounts =
         detail:carton.map(p => p.line.code+" × "+p.units*(j-first)).join(" / ") })
     }
     if (pallets.length >= 200) throw Error("超过 200 托上限")
-    pallets.push({ range:range(start+1,count), count, groups, net:exact(net), qty:parts.reduce((n,p) => n+p.units,0),
+    pallets.push({ range:range(start+1,count), count, groups, netUnits:net, net:exact(net), qty:parts.reduce((n,p) => n+p.units,0),
       cartons:boxes.slice(start,i).map(carton => carton[0].line.box),
       estimate:{ length:deck.length, width:deck.width, height, gross:exact(gross) } })
   }
@@ -145,7 +145,7 @@ export function inspect(result: ReturnType<typeof plan>, type: Container, limit:
       return { ...p, red:["请填实测值"], orange, cbm:0, gross:0, missing:true }
     const units = volumeUnits(m)
     totalUnits += units
-    if (m.gross < p.net || m.gross > limit) red.push("毛重异常")
+    if (fixed8(m.gross) < p.netUnits || fixed8(m.gross) > fixed8(limit)) red.push("毛重异常")
     if (p.cartons.some(b => b.height > m.height || Math.max(b.length,b.width) > Math.max(m.length,m.width)
         || Math.min(b.length,b.width) > Math.min(m.length,m.width))) red.push("外箱超托")
     if (units < p.cartons.reduce((total,b) => total+volumeUnits(b),0n)) red.push("体积不足")
@@ -160,9 +160,9 @@ export function inspect(result: ReturnType<typeof plan>, type: Container, limit:
   const cbm = display(totalUnits,30)
   const grossUnits = pallets.reduce((n,p) => n+fixed8(p.gross),0n)
   const kg = exact(grossUnits)
-  const net = exact(pallets.reduce((n,p) => n+scaled(p.net,8),0n))
+  const netUnits = pallets.reduce((n,p) => n+p.netUnits,0n)
   const capacity = c ? BigInt(c.cbm) * volumeScale : 0n
   const over = !!c && (totalUnits > capacity || grossUnits > fixed8(c.kg))
-  return { pallets, missing, cbm, kg, net, over, blocked:over || pallets.some(p => p.red.length),
+  return { pallets, missing, cbm, kg, netUnits, net:exact(netUnits), over, blocked:over || pallets.some(p => p.red.length),
     volume:c && !missing ? percent(totalUnits,capacity) : null, weight:c && !missing ? percent(grossUnits,fixed8(c.kg)) : null }
 }

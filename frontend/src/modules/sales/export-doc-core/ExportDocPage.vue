@@ -21,7 +21,9 @@ const draft = shallowRef<Draft>()
 const locked = computed(() => draft.value?.saved?.status === "LOCKED")
 const editor = ref<InstanceType<typeof ExportDocWorkbench>>()
 const changed = ref(false), discard = ref(false), conflict = ref(false)
-const reading = shallowRef<AbortController>(), writing = shallowRef<AbortController>()
+const scope = new AbortController()
+const reading = shallowRef<AbortController>()
+const writing = ref(false)
 const busy = computed(() => !props.active || !!reading.value || !!writing.value || conflict.value)
 const dirty = computed(() => changed.value || !!options.value)
 watch(dirty, value => emit("dirty",value), {flush:"sync"})
@@ -47,52 +49,79 @@ const owner = (code:string) => code==="AGENT" ? "代理公司" : "自有美金�
 const visible = computed(() => rows.value.filter(r => !status.value || r.status===status.value)
   .map(r => ({...r,amount:formatNumber(r.amount,"amount"),owner:owner(r.owner),status:r.status==="DRAFT"?"草稿":"已锁定"})))
 
-function stop() {
+function stopRead() {
   reading.value?.abort()
-  writing.value?.abort()
-  reading.value = writing.value = undefined
+  reading.value = undefined
 }
-async function run<T>(write:boolean, task:(signal:AbortSignal)=>Promise<T>):Promise<T|undefined> {
-  if (busy.value) return
-  const slot = write ? writing : reading
-  const controller = new AbortController()
-  slot.value = controller
+function cancelSource() {
+  if (writing.value) return
+  stopRead()
+  options.value = undefined
+}
+function failed(e:unknown, write:boolean) {
+  if (e instanceof AccountConflict) {
+    conflict.value = true
+    rows.value = []
+    options.value = undefined
+    draft.value = undefined
+    changed.value = discard.value = false
+  }
+  error.value = e instanceof Error && /[一-鿿]/.test(e.message) ? e.message :
+    write ? "网络异常或写入超时，请保持内容不变重试" : "网络异常，请稍后重试"
+}
+async function read<T>(path:string, apply:(data:T)=>void) {
+  if (!props.active || conflict.value || writing.value || scope.signal.aborted) return
+  stopRead()
+  const request = new AbortController()
+  reading.value = request
   error.value = ""
+  const current = () => props.active && !request.signal.aborted && !conflict.value && reading.value === request
   try {
-    const data = await task(controller.signal)
-    if (!controller.signal.aborted && props.active) return data
+    const data = await api.read<T>(path,request.signal)
+    if (current()) apply(data)
   } catch (e) {
-    if (controller.signal.aborted || !props.active) return
-    if (e instanceof AccountConflict) {
-      conflict.value = true
-      rows.value = []
-      options.value = undefined
-      draft.value = undefined
-      changed.value = discard.value = false
-    }
-    error.value = e instanceof Error && /[\u4e00-\u9fff]/.test(e.message) ? e.message :
-      write ? "网络异常或写入超时，请保持内容不变重试" : "网络异常，请稍后重试"
+    if (current()) failed(e,false)
   } finally {
-    if (slot.value === controller) slot.value = undefined
+    if (reading.value === request) reading.value = undefined
   }
 }
-async function list() {
-  const data = await run(false, signal => api.read<Summary[]>("?q="+encodeURIComponent(query.value),signal))
-  if (data) rows.value = data
+// A hidden tab still owns its write and must receive the committed version.
+async function write<T>(path:string, version:string, data:object, apply:(value:T)=>void) {
+  if (busy.value || scope.signal.aborted || !props.manage) return
+  writing.value = true
+  error.value = ""
+  try {
+    const result = await api.write<T>(path,version,data,scope.signal)
+    if (!scope.signal.aborted) {
+      apply(result)
+      return result
+    }
+  } catch (e) {
+    if (!scope.signal.aborted) failed(e,true)
+  } finally {
+    writing.value = false
+  }
+}
+function list() {
+  return read<Summary[]>("?q="+encodeURIComponent(query.value),data => { rows.value = data })
 }
 watch(() => props.active, active => {
-  if (!active) stop()
+  if (!active) stopRead()
   else if (!draft.value && !options.value) void list()
 }, {immediate:true,flush:"sync"})
-onBeforeUnmount(() => { stop(); emit("dirty",false); emit("writing",false) })
-async function search(q:string) {
-  const data = await run(false, signal => api.read<Options>("/references?q="+encodeURIComponent(q),signal))
-  if (data) options.value = data
+onBeforeUnmount(() => {
+  stopRead()
+  scope.abort()
+  emit("dirty",false)
+  emit("writing",false)
+})
+function search(q:string) {
+  return read<Options>("/references?q="+encodeURIComponent(q),data => { options.value = data })
 }
-async function saveBranch(form:Consignee) {
-  const data = await run(true, signal => api.write<Consignee>("/consignees",form.version ?? "0",form,signal))
-  if (data && options.value) options.value.branches = [data,...options.value.branches.filter(b => b.id!==data.id)]
-  return data
+function saveBranch(form:Consignee) {
+  return write<Consignee>("/consignees",form.version ?? "0",form,data => {
+    if (options.value) options.value.branches = [data,...options.value.branches.filter(b => b.id!==data.id)]
+  })
 }
 function start(lines:Origin[], branch:Consignee, bank:Payment) {
   changed.value = true
@@ -103,9 +132,8 @@ function restore(saved:Snapshot) {
   draft.value = { lines:saved.lines, branch:saved.branch, bank:saved.data.bank, saved }
   changed.value = false
 }
-async function open(id:string) {
-  const data = await run(false, signal => api.read<Snapshot>("/"+id,signal))
-  if (data) restore(data)
+function open(id:string) {
+  return read<Snapshot>("/"+id,restore)
 }
 const source = computed<Source|undefined>(() => {
   if (!draft.value) return
@@ -129,21 +157,23 @@ async function persist(lock:boolean) {
     ...settings,id:saved?.id,bank,branchId:branch.id,branchVersion:branch.version,
     lines:settings.lines.map((l,i) => ({...l,orderVersion:lines[i].orderVersion,productVersion:lines[i].productVersion}))
   }
-  const result = await run(true, signal => api.write<Snapshot>(lock?"/lock":"/save",saved?.version ?? "0",data,signal))
-  if (result) restore(result)
+  await write<Snapshot>(lock?"/lock":"/save",saved?.version ?? "0",data,restore)
 }
-async function download() {
+function download() {
   const saved = draft.value?.saved
   if (!saved || !locked.value || !props.canExport) return
-  const file = await run(false, signal => api.read<Blob>("/"+saved.id+"/xlsx",signal))
-  if (!file) return
-  const link = document.createElement("a")
-  link.href = URL.createObjectURL(file)
-  link.download = saved.number+"-CI-PL.xlsx"
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href),1000)
+  return read<Blob>("/"+saved.id+"/xlsx",file => {
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(file)
+    link.href = url
+    link.download = saved.number+"-CI-PL.xlsx"
+    try { link.click() }
+    finally { setTimeout(() => URL.revokeObjectURL(url),1000) }
+  })
 }
 function back() {
+  if (writing.value) return
+  stopRead()
   if (changed.value && !discard.value) { discard.value = true; return }
   discard.value = changed.value = false
   draft.value = undefined
@@ -172,8 +202,8 @@ function back() {
           <span v-else :title="String(row[key])" :class="{numeric:key==='amount' || key==='quantity'}">{{ row[key] }}</span>
         </template>
       </TableCore>
-      <ExportSource v-if="options" :options="options" :active="active" :busy="busy" :save="saveBranch" :error="error"
-        @clear="error=''" @cancel="options=undefined" @search="search" @create="start" />
+      <ExportSource v-if="options" :options="options" :active="active" :writing="writing" :reading="!!reading" :save="saveBranch" :error="error"
+        @clear="error=''" @cancel="cancelSource" @search="search" @create="start" />
     </template>
     <ExportDocWorkbench v-else-if="source" :key="draft.saved?.version" ref="editor"
       :source="source" :compact="compact" :initial="draft.saved?.data" connected :frozen="busy || locked || !manage"
@@ -183,7 +213,7 @@ function back() {
         <span class="stamp" :class="{locked}">{{ locked?'已锁定':'草稿' }}</span>
       </template>
       <template #actions>
-        <button class="uc-btn end" :data-kind="locked?'primary':undefined" :disabled="busy" @click="back">返回列表</button>
+        <button class="uc-btn end" :data-kind="locked?'primary':undefined" :disabled="!!writing" @click="back">返回列表</button>
         <button v-if="!locked && manage && changed" class="uc-btn" data-kind="primary" :disabled="busy" @click="persist(false)">保存</button>
         <button v-else-if="!locked && manage" class="uc-btn" data-kind="primary" :disabled="busy" @click="persist(true)">锁定单证</button>
         <button v-else-if="locked && canExport" class="uc-btn output" :disabled="busy" @click="download">导出 CI+PL Excel</button>
@@ -195,9 +225,10 @@ function back() {
         <span>收货地址　{{ draft.branch.address }}</span>
       </template>
     </ExportDocWorkbench>
-    <ExportDialog v-if="discard && active" title="放弃未保存的更改？" :busy="busy" @close="discard=false">
+    <ExportDialog v-if="discard && active" title="放弃未保存的更改？" :busy="!!writing" @close="discard=false">
       <footer class="doc-strip">
-        <button class="uc-btn" @click="discard=false">取消</button><button class="uc-btn" data-kind="primary" @click="back">放弃并返回</button>
+        <button type="button" class="uc-btn" :disabled="!!writing" @click="discard=false">取消</button>
+        <button type="button" class="uc-btn" data-kind="primary" :disabled="!!writing" @click="back">放弃并返回</button>
       </footer>
     </ExportDialog>
     <div v-if="error && !conflict && !options" class="doc-error" role="alert">

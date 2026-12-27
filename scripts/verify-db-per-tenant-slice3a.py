@@ -248,9 +248,11 @@ def verify(work):
             INSERT INTO sales_export_doc(id,bill_no,consignee_id,owner_code,bank,status,version)
               SELECT gen_random_uuid(),'CI331',id,'SELF_USD',jsonb_build_object('number','00123'),'LOCKED',1 FROM sales_export_consignee;
             INSERT INTO sales_export_terms(order_id,owner_code,bank,actor) SELECT gen_random_uuid(),owner_code,bank,gen_random_uuid() FROM sales_export_doc;
+            BEGIN;
+            INSERT INTO sales_export_doc_line SELECT id,1,1,gen_random_uuid(),4 FROM sales_export_doc;
             INSERT INTO sales_export_receipt(request_id,actor,action,payload,result,doc_id,version)
               SELECT gen_random_uuid(),gen_random_uuid(),'lock',jsonb_build_object('qty',4),jsonb_build_object('boxes',2),id,1 FROM sales_export_doc;
-            INSERT INTO sales_export_doc_line SELECT id,1,1,gen_random_uuid(),4 FROM sales_export_doc;
+            COMMIT;
             INSERT INTO sales_kit VALUES(gen_random_uuid(),'RESTORE330',1,1);
             INSERT INTO sales_kit_revision SELECT id,1,'Control arm','C330',true FROM sales_kit;
             INSERT INTO sales_kit_part SELECT k.id,1,p.id,p.n,CASE WHEN p.n=1 THEN 'purchased' ELSE 'carton' END,

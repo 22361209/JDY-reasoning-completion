@@ -49,6 +49,8 @@ export function exportDocApi(account:string) {
       body:body?JSON.stringify(body):undefined
     })
     if(response.status===409 && response.headers.get("X-Account-Conflict")==="true") throw new AccountConflict()
+    if(response.status===429) throw Error("导出繁忙，请稍后重试")
+    if(response.status===503) throw Error("服务暂不可用，请稍后重试")
     if(response.status===404) throw Error("单证或来源不存在，请刷新核对")
     if(response.status===403) throw Error("权限已变化，请重新打开外贸单证")
     if(!response.ok) {

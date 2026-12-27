@@ -119,7 +119,8 @@ public final class CiPlWorkbookExporter {
     // Guard leading whitespace/control characters even if text is subsequently copied into CSV.
     static String safe(String value) {
         require(value.length() <= 512, "导出文本过长");
-        return value.matches("(?s)^[\\p{Z}\\p{Cc}\\p{Cf}]*[=+@\\-].*") ? "'" + value : value;
+        return value.startsWith("\t") || value.startsWith("\r") || value.startsWith("\n")
+                || value.matches("(?s)^[\\p{Z}\\p{Cc}\\p{Cf}]*[=+@\\-].*") ? "'" + value : value;
     }
 
     private static Row row(Sheet sheet, Object... values) {

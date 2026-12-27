@@ -9,7 +9,7 @@ const dialog = ref<HTMLDialogElement>()
 let release:(() => void) | undefined
 function close() { if (!props.busy) emit("close") }
 watch(dialog, element => {
-  if (!element || release) return
+  if (!element || release || element.open) return
   release = modalLayer(element, close)
   try { element.showModal() }
   catch { release(); release = undefined; emit("close") }

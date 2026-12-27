@@ -40,7 +40,17 @@ const meters = computed(() => [
   { label:"柜容", value:fit.value?.volume, amount:fit.value?.cbm, max:containers[type.value]?.cbm, unit:"m³" },
   { label:"载重", value:fit.value?.weight, amount:fit.value?.kg, max:containers[type.value]?.kg, unit:"kg" }
 ])
-const fmt = (n: number) => formatNumber(String(Number(n.toFixed(8))))
+const fmt = (n:number | bigint) => {
+  if (typeof n === "number") {
+    if (n > 0 && n < 1e-8) {
+      const [digits, exponent] = n.toExponential().split("e-")
+      return "0."+"0".repeat(Number(exponent)-1)+digits.replace(".","")
+    }
+    return formatNumber(n.toFixed(8))
+  }
+  const units = n.toString().padStart(9,"0")
+  return formatNumber(units.slice(0,-8)+"."+units.slice(-8))
+}
 function fill(key: keyof Measurement) {
   for (const row of measurements.value.slice(1)) row[key] = measurements.value[0][key]
 }
@@ -224,7 +234,7 @@ defineExpose({ settings })
             </div>
           </div>
           <div class="total">{{ result.pallets.length }} 托　{{ result.boxes }} 箱　{{ result.qty }} 件　
-            净重 {{ fmt(fit.net) }} kg　毛重 {{ fit.missing ? '—' : fmt(fit.kg) }} kg</div>
+            净重 {{ fmt(fit.netUnits) }} kg　毛重 {{ fit.missing ? '—' : fmt(fit.kg) }} kg</div>
         </template>
       </main>
 

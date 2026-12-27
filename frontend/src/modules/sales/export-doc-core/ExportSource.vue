@@ -5,12 +5,13 @@ import ExportDialog from "./ExportDialog.vue"
 import { paymentConflict, type Consignee, type Options, type Origin, type Payment } from "./exportDocApi"
 
 const props = defineProps<{
-  active:boolean; busy:boolean; error:string; options:Options
+  active:boolean; reading:boolean; writing:boolean; error:string; options:Options
   save:(form:Consignee) => Promise<Consignee|undefined>
 }>()
 const emit = defineEmits<{
   cancel:[]; clear:[]; search:[query:string]; create:[lines:Origin[], branch:Consignee, bank:Payment]
 }>()
+const busy = computed(() => props.reading || props.writing)
 const fields = { code:"分店编码", name:"客户英文抬头", address:"收货地址", consignee:"收货人", notify:"通知方", origin:"起运港", destination:"目的港" }
 const bankFields = { title:"卖方英文抬头", name:"开户银行", number:"银行账号", swift:"SWIFT" }
 const columns = [
@@ -30,6 +31,7 @@ const query = ref("")
 const bank = ref<Payment>({ owner:"SELF_USD", title:"", name:"", number:"", swift:"" })
 const bound = computed(() => selected.value.find(l => l.bank)?.bank)
 const current = computed(() => bound.value || bank.value)
+const complete = computed(() => Object.values(current.value).every(value => value.trim().length > 0))
 const conflict = computed(() => paymentConflict(selected.value))
 const customer = computed(() => selected.value[0]?.customer)
 const branches = computed(() => props.options.branches.filter(b => b.customer === customer.value))
@@ -44,31 +46,32 @@ function edit(from?:Consignee) {
   }
 }
 async function submit() {
-  if (props.busy || !props.active) return
+  if (busy.value || !props.active) return
   if (editing.value) {
     const saved = await props.save(editing.value)
     if (saved) {
       branchId.value = saved.id!
       editing.value = undefined
     }
-  } else if (selected.value.length && branch.value && !conflict.value) {
+  } else if (selected.value.length && branch.value && complete.value && !conflict.value) {
     emit("create",selected.value,branch.value,current.value)
   }
 }
 function cancel() {
+  if (props.writing) return
   emit("clear")
   if (editing.value) editing.value = undefined
   else emit("cancel")
 }
 function toggle(row:Origin) {
-  if (props.busy) return
+  if (busy.value) return
   const i=selected.value.findIndex(l => l.id === row.id)
   if (i < 0) selected.value.push(row)
   else selected.value.splice(i,1)
 }
 </script>
 <template>
-  <ExportDialog v-if="active" :title="editing ? '维护客户抬头与分店地址' : '新建外贸单证'" :busy="busy"
+  <ExportDialog v-if="active" :title="editing ? '维护客户抬头与分店地址' : '新建外贸单证'" :busy="!!writing"
     :error="error" :class="{wide:!editing}" @close="cancel">
     <form v-if="!editing" class="doc-strip" @submit.prevent="emit('search',query)">
       <input v-model.trim="query" placeholder="订单编号、客户、物料编码或名称" aria-label="搜索销售订单">
@@ -127,8 +130,8 @@ function toggle(row:Origin) {
         </template>
       </fieldset>
       <footer class="doc-strip">
-        <button type="button" class="uc-btn" :disabled="busy" @click="cancel">取消</button>
-        <button class="uc-btn" data-kind="primary" :disabled="busy || (!editing && (!branch || !!conflict))">{{ editing?'保存地址':'进入拼托试算' }}</button>
+        <button type="button" class="uc-btn" :disabled="writing" @click="cancel">取消</button>
+        <button class="uc-btn" data-kind="primary" :disabled="busy || (!editing && (!branch || !complete || !!conflict))">{{ editing?'保存地址':'进入拼托试算' }}</button>
       </footer>
     </form>
   </ExportDialog>

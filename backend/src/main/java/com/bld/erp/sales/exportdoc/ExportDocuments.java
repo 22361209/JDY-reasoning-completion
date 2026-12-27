@@ -42,7 +42,7 @@ public class ExportDocuments {
                    r.result->'data'->>'container' AS container,r.result->>'amount' AS amount
             FROM sales_export_doc d JOIN sales_export_receipt r ON (r.doc_id,r.version)=(d.id,d.version)
             WHERE strpos(lower(concat_ws(' ',d.bill_no,r.result->'branch'->>'name')),lower(?))>0
-            ORDER BY d.created_at DESC LIMIT 500
+            ORDER BY d.created_at DESC,d.id LIMIT 500
             """,q.strip());
     }
 
@@ -74,18 +74,18 @@ public class ExportDocuments {
               p.outer_box_spec AS spec,p.pack_qty AS pack,l.unit_price::text AS price,o.currency,
               coalesce(l.net_weight_snapshot,p.net_weight_kg)::text AS "unitNet",
               coalesce(l.gross_weight_snapshot,p.gross_weight_kg)::text AS "unitGross",
-              t.bank::text AS bank, floor(l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty-coalesce(x.used,0)) AS qty
+              t.bank::text AS bank, floor(l.qty+l.reship_qty-l.closed_short_qty-coalesce(x.used,0)) AS qty
             FROM sales_order o JOIN sales_order_line l ON l.order_id=o.id JOIN md_product p ON p.id=l.product_id
             JOIN md_customer c ON c.id=o.customer_id LEFT JOIN sales_export_terms t ON t.order_id=o.id
             LEFT JOIN LATERAL (SELECT partner_product_code,partner_product_name FROM md_product_partner_code
-              WHERE product_id=p.id AND customer_id=c.id AND enabled
+              WHERE partner_type='CUSTOMER' AND product_id=p.id AND customer_id=c.id AND enabled
               AND (nullif(l.customer_material_code,'') IS NULL OR partner_product_code=l.customer_material_code)
               ORDER BY partner_product_code,id LIMIT 1) pc ON true
             LEFT JOIN LATERAL (SELECT sum(e.qty) AS used FROM sales_export_doc_line e JOIN sales_export_doc d
               ON (d.id,d.version)=(e.doc_id,e.version) WHERE e.source_line_id=l.id AND d.status='LOCKED') x ON true
             WHERE o.status='AUDITED' AND o.close_status='OPEN' AND o.frozen_status='NORMAL'
               AND l.line_frozen_status='NORMAL' AND l.line_close_status='OPEN' AND NOT l.line_closed
-              AND o.currency='USD' AND l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty-coalesce(x.used,0)>=1
+              AND o.currency='USD' AND (?<>'' OR l.qty+l.reship_qty-l.closed_short_qty-coalesce(x.used,0)>=1)
               AND (?='' OR l.id=ANY(string_to_array(?,',')::uuid[]))
               AND strpos(lower(concat_ws(' ',o.bill_no,c.name,p.code,p.name)),lower(?))>0
             ORDER BY o.bill_date DESC,o.bill_no,l.line_no LIMIT 500
@@ -104,7 +104,7 @@ public class ExportDocuments {
                     for (int i=0;i<3;i++) size.put(keys[i],new BigDecimal(box.group(i+1)).movePointLeft(shift).toPlainString());
                 }
                 return node;
-            },ids,ids,q);
+            },ids,ids,ids,q);
     }
 
     @TenantTransactional(readOnly=true)
@@ -151,7 +151,7 @@ public class ExportDocuments {
 
     private ObjectNode branch(JsonNode data,long expected) {
         UUID customer=id(data,"customer");
-        if (db.queryForList("SELECT id FROM md_customer WHERE id=? AND enabled AND audit_status='AUDITED'",customer).isEmpty())
+        if (db.queryForList("SELECT id FROM md_customer WHERE id=? AND enabled AND audit_status='AUDITED' ORDER BY id FOR SHARE",customer).isEmpty())
             throw missing();
         String code=text(data,"code");
         if (code.length()>60) throw bad("分店编码最多 60 字符");
@@ -171,6 +171,28 @@ public class ExportDocuments {
         }
         return details.put("id",key.toString()).put("customer",customer.toString()).put("code",code)
             .put("version",Long.toString(expected+1));
+    }
+
+    // Serialize against source edits without upgrading locks. Recheck relationships after waiting.
+    private void lockSources(String ids,int count) {
+        var products=db.queryForList("""
+            SELECT id FROM md_product WHERE id IN
+              (SELECT product_id FROM sales_order_line WHERE id=ANY(string_to_array(?,',')::uuid[]))
+            ORDER BY id FOR SHARE
+            """,UUID.class,ids);
+        var orders=db.queryForList("""
+            SELECT id FROM sales_order WHERE id IN
+              (SELECT order_id FROM sales_order_line WHERE id=ANY(string_to_array(?,',')::uuid[]))
+            ORDER BY id FOR SHARE
+            """,UUID.class,ids);
+        var lines=db.queryForList("""
+            SELECT id,product_id,order_id FROM sales_order_line
+            WHERE id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR SHARE
+            """,ids);
+        if (lines.size()!=count) throw missing();
+        for (var line:lines)
+            if (!products.contains(line.get("product_id")) || !orders.contains(line.get("order_id")))
+                throw conflict("来源明细已变化，请重新选择");
     }
 
     private ObjectNode save(JsonNode data,long expected,UUID actor,Action action) {
@@ -204,6 +226,7 @@ public class ExportDocuments {
         for (JsonNode row:requested)
             if (wanted.put(id(row,"id"),row)!=null) throw bad("来源行重复");
         String ids=wanted.keySet().stream().map(UUID::toString).collect(Collectors.joining(","));
+        lockSources(ids,wanted.size());
         var available=new HashMap<UUID,ObjectNode>();
         for (var row:sources("",ids)) available.put(id(row,"id"),row);
         var snapshot=json.createObjectNode().put("id",key.toString()).put("number",number)
@@ -213,7 +236,7 @@ public class ExportDocuments {
         var lines=snapshot.putArray("lines");
         for (var entry:wanted.entrySet()) {
             ObjectNode source=available.get(entry.getKey());
-            if (source==null) throw missing();
+            if (source==null) throw conflict("来源订单已失效，请重新选择");
             JsonNode input=entry.getValue();
             int qty=Math.toIntExact(version(input,"qty"));
             if (qty<1 || qty>source.path("qty").intValue() || !text(input,"orderVersion").equals(text(source,"orderVersion"))

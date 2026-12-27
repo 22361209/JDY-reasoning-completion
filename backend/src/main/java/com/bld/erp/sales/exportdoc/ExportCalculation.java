@@ -68,8 +68,8 @@ final class ExportCalculation {
             Order order=new Order(text(row,"orderId"),text(row,"customer"),"USD",original.bank().account(),null);
             if (!order.customerId().equals(text(branch,"customer"))) throw bad("客户与抬头不一致");
             Spec spec=new Spec(row.path("pack").asInt(),size(row.path("box")),number(row,"unitNet"),number(row,"unitGross"));
-            lines.add(new Line(text(row,"id"),order,text(row,"code"),text(row,"name"),text(row,"customerCode"),
-                text(row,"customerName"),"",row.path("qty").asInt(),number(row,"price"),spec));
+            lines.add(new Line(text(row,"id"),order,row.path("code").asText(""),row.path("name").asText(""),row.path("customerCode").asText(""),
+                row.path("customerName").asText(""),"",row.path("qty").asInt(),number(row,"price"),spec));
         }
         verify(lines.stream().map(Line::order).toList(),selected,null);
         if (!data.path("mix").isBoolean()) throw bad("请指定混箱方式");

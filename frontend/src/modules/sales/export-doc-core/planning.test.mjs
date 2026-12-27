@@ -1,4 +1,5 @@
 import test from "node:test"
+import { compileFunction } from "node:vm"
 import assert from "node:assert/strict"
 import { inspect, payment, plan } from "./planning.ts"
 
@@ -91,7 +92,7 @@ function workbench(props) {
   })
   const exports = {}
   const load = createRequire(import.meta.url)
-  new Function("exports","require",outputText)(exports, id =>
+  compileFunction(outputText,["exports","require"])(exports,id =>
     id.endsWith("/TableCore.vue") ? {} : load(id.startsWith(".") ? id + ".ts" : id))
   return exports.default.setup(props,{ expose() {} })
 }
@@ -102,6 +103,9 @@ test("同单换引用、刷新选项保留手填数量与实测值，显式重�
   const scope = effectScope()
   try {
     const form = scope.run(() => workbench(props))
+    assert.equal(form.fmt(3e-7),"0.0000003")
+    assert.equal(form.fmt(3e-12),"0.000000000003")
+    assert.equal(form.fmt(1n),"0.00000001")
     form.draft.value[0].qty = 124
     form.counts.value = "8,7"
     const measured = { length:110, width:116, height:90, gross:42.75 }

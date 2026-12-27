@@ -143,4 +143,121 @@ class ExportDocHttpTest extends HttpSecurityFixture {
             platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code IN ('sales.export_doc.manage','sales.export_doc.export')");
         }
     }
+
+    private JsonNode draft(ObjectNode data) throws Exception {
+        return purchasePost(API+"save",command(0,data).toString(),200).path("data");
+    }
+
+    private String issue(ObjectNode data) throws Exception {
+        return purchasePost(API+"lock",command(1,draft(data)).toString(),200).path("id").asText();
+    }
+
+    @Test void splitShipmentUsesIndependentQuota() throws Exception {
+        setupTenant();
+        var b=branch("SEA");
+        var first=data(b,0);
+        UUID line=UUID.fromString(rows.get(0).path("id").asText());
+        raw.update("UPDATE sales_order_line SET qty=100,amount=250 WHERE id=?",line);
+        ((ObjectNode)first.at("/lines/0")).put("qty","60");
+        String doc=issue(first);
+        raw.update("UPDATE sales_order_line SET shipped_qty=60 WHERE id=?",line);
+        var remaining=json.readTree(mvc.perform(get(API+"references").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray()).at("/lines/0");
+        assertThat(remaining.path("qty").asInt()).isEqualTo(40);
+        assertThat(remaining.path("bank")).isEqualTo(first.path("bank"));
+        var second=data(b,0);
+        ((ObjectNode)second.at("/lines/0")).put("qty","41");
+        purchasePost(API+"save",command(0,second).toString(),409);
+        ((ObjectNode)second.at("/lines/0")).put("qty","40");
+        second.set("bank",remaining.path("bank"));
+        issue(second);
+        assertThatThrownBy(()->raw.update("INSERT INTO sales_export_doc_line VALUES(?::uuid,2,9,gen_random_uuid(),1)",doc))
+            .hasRootCauseInstanceOf(java.sql.SQLException.class)
+            .rootCause().satisfies(e->assertThat(((java.sql.SQLException)e).getSQLState()).isEqualTo("23514"));
+    }
+
+    @Test void twoDraftsRaceForLastQuota() throws Exception {
+        setupTenant();
+        var item=data(branch("SFO"),0);
+        var start=new CyclicBarrier(2);
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            var results=new ArrayList<Future<Integer>>();
+            var drafts=List.of(draft(item),draft(item));
+            for (var saved:drafts) results.add(pool.submit(()->{
+                start.await(10,TimeUnit.SECONDS);
+                return mvc.perform(post(API+"lock").session(session).header(HEADER,id).contentType("application/json")
+                    .content(command(1,saved).toString())).andReturn().getResponse().getStatus();
+            }));
+            assertThat(List.of(results.getFirst().get(20,TimeUnit.SECONDS),results.getLast().get(20,TimeUnit.SECONDS)))
+                .containsExactlyInAnyOrder(200,409);
+        }
+        assertThat(raw.queryForObject("SELECT count(*) FROM sales_export_doc WHERE status='LOCKED'",Integer.class)).isOne();
+        purchasePost(API+"save",command(0,item).toString(),409);
+        raw.update("UPDATE sales_order SET close_status='CLOSED' WHERE bill_no='EXP-2'");
+        var invalid=data(branch("PDX"),1);
+        purchasePost(API+"save",command(0,invalid).toString(),409);
+    }
+
+    @Test void twoExportsThrottleAndRelease() throws Exception {
+        setupTenant();
+        var url=API+issue(data(branch("BOS"),0))+"/xlsx";
+        var running=new CountDownLatch(2);
+        var resume=new CountDownLatch(1);
+        // Hold real workbook transfers at the response stream, without touching the semaphore.
+        jakarta.servlet.Filter slow=(request,response,chain)->chain.doFilter(request,
+            new jakarta.servlet.http.HttpServletResponseWrapper((jakarta.servlet.http.HttpServletResponse)response) {
+                @Override public jakarta.servlet.ServletOutputStream getOutputStream() throws java.io.IOException {
+                    running.countDown();
+                    try {
+                        if (!resume.await(15,TimeUnit.SECONDS)) throw new java.io.IOException("transfer timeout");
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new java.io.IOException(e);
+                    }
+                    return super.getOutputStream();
+                }
+            });
+        var slowMvc=org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context)
+            .addFilters(slow).build();
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            Callable<Integer> transfer=()->slowMvc.perform(get(url).session(session).header(HEADER,id))
+                .andReturn().getResponse().getStatus();
+            var a=pool.submit(transfer);
+            var b=pool.submit(transfer);
+            try {
+                assertThat(running.await(10,TimeUnit.SECONDS)).isTrue();
+                mvc.perform(get(url).session(session).header(HEADER,id)).andExpect(status().isTooManyRequests());
+            } finally { resume.countDown(); }
+            assertThat(List.of(a.get(),b.get())).containsExactly(200,200);
+        }
+        mvc.perform(get(url).session(session).header(HEADER,id)).andExpect(status().isOk());
+    }
+
+    @Test void lockedWorkbookUsesSnapshotAndSafeHeaders() throws Exception {
+        setupTenant();
+        raw.update("""
+            UPDATE sales_order_line SET product_code_snapshot=?,product_name_snapshot=?,customer_material_code=?
+            WHERE id=?::uuid
+            ""","\tPART","\rProduct","\nBuyer",rows.get(0).path("id").asText());
+        var url=API+issue(data(branch("CHI"),0))+"/xlsx";
+        raw.update("UPDATE md_product SET name='Changed',pack_qty=1,version=version+1");
+        raw.update("UPDATE md_customer SET name='Changed',version=version+1 WHERE id=?::uuid",customer);
+        raw.update("UPDATE sales_order_line SET product_code_snapshot='Changed',unit_price=99");
+        var response=mvc.perform(get(url).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control","private, no-store"))
+            .andExpect(header().string("X-Content-Type-Options","nosniff"))
+            .andReturn().getResponse();
+        assertThat(response.getHeader("Content-Disposition")).matches(
+            "attachment; filename=\"(CI-PL-CI-[A-F0-9]{12}\\.xlsx)\"; filename\\*=UTF-8''\\1");
+        try (var book=new XSSFWorkbook(new ByteArrayInputStream(response.getContentAsByteArray()))) {
+            var ci=book.getSheet("CI");
+            assertThat(ci.getRow(5).getCell(1).getStringCellValue()).isEqualTo("West Parts");
+            for (int i=0;i<3;i++) assertThat(ci.getRow(9).getCell(i).getStringCellValue()).startsWith("'");
+            assertThat(ci.getRow(9).getCell(0).getStringCellValue()).isEqualTo("'\tPART");
+            assertThat(ci.getRow(10).getCell(6).getCellFormula()).isEqualTo("SUM(G10:G10)");
+            assertThat(ci.getRow(10).getCell(6).getNumericCellValue()).isEqualTo(62.50);
+            assertThat(book.getSheet("PL").getRow(9).getCell(1).getStringCellValue()).isEqualTo("1-2");
+        }
+    }
+
 }

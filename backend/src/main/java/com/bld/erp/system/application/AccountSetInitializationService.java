@@ -67,6 +67,12 @@ public class AccountSetInitializationService {
 
     private void clearBusinessTables() {
         var route=com.bld.erp.system.tenant.TenantContext.requireTenant();
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(331,23)");
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM sales_export_doc) OR EXISTS(SELECT FROM sales_export_terms)
+            """, Boolean.class)))
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "已有外贸单证或收款绑定，不能重置账套");
         // Keep kit recipes, supplier references and their idempotency keys like other master data.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT EXISTS(SELECT FROM sales_kit_dispatch)",Boolean.class)))
             throw new org.springframework.web.server.ResponseStatusException(
