@@ -2,6 +2,12 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { inspect, payment, plan } from "./planning.ts"
 
+import { readFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { compileScript, parse } from "vue/compiler-sfc"
+import { effectScope, nextTick, reactive } from "vue"
+import ts from "typescript"
+
 const original = { owner:"factory", id:"A" }
 const agent = { owner:"agent", id:"B" }
 const deck = { length:110, width:100, height:15, maxBoxes:12, tare:12, limit:800 }
@@ -74,4 +80,77 @@ test("按实装各托箱数重新绑定连续箱号，不漏发、不重复", ()
   for (const counts of ["8,6","0,15","7.5,7.5","8,8"]) assert.throws(() => plan(lines,deck,true,counts))
   const fit = inspect(actual,"20GP",800,actual.pallets.map(() => ({ length:25,width:200,height:100,gross:50 })))
   assert.ok(fit.pallets[0].red.includes("外箱超托"))
+})
+
+// Exercise the actual setup watchers without mounting a DOM or writing a generated module.
+function workbench(props) {
+  const source = readFileSync(new URL("./ExportDocWorkbench.vue",import.meta.url),"utf8")
+  const { content } = compileScript(parse(source).descriptor,{ id:"export-doc" })
+  const { outputText } = ts.transpileModule(content,{
+    compilerOptions:{ target:ts.ScriptTarget.ES2022, module:ts.ModuleKind.CommonJS }
+  })
+  const exports = {}
+  const load = createRequire(import.meta.url)
+  new Function("exports","require",outputText)(exports, id => load(id.startsWith(".") ? id + ".ts" : id))
+  return exports.default.setup(props,{ expose() {} })
+}
+
+test("同单换引用、刷新选项保留手填数量与实测值，显式重载或换单才重置", async () => {
+  const source = { tenantId:"T", documentId:"D", lines, deck, sellers:[], branches:[] }
+  const props = reactive({ source:structuredClone(source) })
+  const scope = effectScope()
+  try {
+    const form = scope.run(() => workbench(props))
+    form.draft.value[0].qty = 124
+    form.counts.value = "8,7"
+    const measured = { length:110, width:116, height:90, gross:42.75 }
+    Object.assign(form.measurements.value[0],measured)
+    props.source = structuredClone(source)
+    await nextTick()
+    assert.equal(form.draft.value[0].qty,124)
+    props.source.sellers.push({ id:"factory", title:"新抬头", banks:[] })
+    props.source.branches.push({ id:"NY", title:"新分店", customer:"C", address:"New York" })
+    await nextTick()
+    assert.equal(form.counts.value,"8,7")
+    assert.deepEqual(form.measurements.value[0],measured)
+    assert.equal(form.seller.value.title,"新抬头")
+    form.reload()
+    assert.equal(form.draft.value[0].qty,123)
+    assert.equal(form.measurements.value[0].gross,0)
+    for (const change of [{ documentId:"D2" },{ tenantId:"T2" }]) {
+      form.draft.value[0].qty = 121
+      form.measurements.value[0].gross = 99
+      Object.assign(props.source,change)
+      await nextTick()
+      assert.equal(form.draft.value[0].qty,123)
+      assert.equal(form.measurements.value[0].gross,0)
+    }
+  } finally { scope.stop() }
+})
+
+test("100 托 × 100×100×28 cm 恰好 28 m³，20GP 精确比较边界", () => {
+  const box = { length:100,width:100,height:20 }
+  const shipment = plan([{ ...line("L",100), pack:1, box }],{ ...deck,...box,height:8,maxBoxes:1 },true)
+  const actual = shipment.pallets.map(() => ({ ...box,height:28,gross:20 }))
+  assert.equal(actual.length,100)
+  for (const measurements of [undefined,actual]) {
+    const fit = inspect(shipment,"20GP",800,measurements)
+    assert.equal(fit.cbm,28)
+    assert.equal(fit.volume,100)
+    assert.equal(fit.over,false)
+    assert.equal(fit.blocked,false)
+  }
+  actual[99].height = 28.00000001
+  assert.equal(inspect(shipment,"20GP",800,actual).over,true)
+  actual[99].height = 27.99999999
+  assert.equal(inspect(shipment,"20GP",800,actual).over,false)
+})
+
+test("小数尺寸整除不多叠一层，外箱体积相等时不误报", () => {
+  const box = { length:0.1,width:10,height:0.1 }
+  const shipment = plan([{ ...line("L",3),pack:1,box }],{ ...deck,length:0.3,width:10,height:0.2 },true)
+  assert.equal(shipment.pallets[0].estimate.height,0.3)
+  const fit = inspect(shipment,"20GP",800,[{ length:0.3,width:10,height:0.1,gross:10 }])
+  assert.equal(fit.cbm,0.0000003)
+  assert.deepEqual(fit.pallets[0].red,[])
 })

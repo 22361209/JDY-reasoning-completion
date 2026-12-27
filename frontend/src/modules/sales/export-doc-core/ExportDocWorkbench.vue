@@ -40,18 +40,29 @@ const fmt = (n: number) => formatNumber(String(Number(n.toFixed(8))))
 function fill(key: keyof Measurement) {
   for (const row of measurements.value.slice(1)) row[key] = measurements.value[0][key]
 }
-watch(() => props.source, source => {
+// Legacy offline callers supply only stable source line IDs. Option lists never identify a draft.
+const sourceKey = computed(() => JSON.stringify([
+  props.source.tenantId, props.source.documentId || props.source.lines.map(l => l.id).sort()
+]))
+function reload() {
+  const source = props.source
   counts.value = ""
-  draft.value = source.lines.map(l => ({ ...l }))
+  draft.value = source.lines.map(l => ({
+    ...l, box:{ ...l.box }, original:{ ...l.original }, deposit:l.deposit && { ...l.deposit }
+  }))
   deck.value = { ...source.deck }
   sellerId.value = source.lines[0]?.original.owner || ""
   accountId.value = source.lines[0]?.original.id || ""
   branchId.value = source.branches[0]?.id || ""
   confirmed.value = false
   reason.value = ""
-}, { immediate:true, deep:true })
+}
+watch(sourceKey, reload, { immediate:true })
 watch(sellerId, () => { accountId.value = seller.value?.banks[0]?.id || "" }, { flush:"sync" })
 watch([sellerId,accountId,reason], () => { confirmed.value = false }, { flush:"sync" })
+// A changed beneficiary cannot inherit approval from an earlier account snapshot.
+watch(() => JSON.stringify([seller.value?.title,bank.value?.owner,bank.value?.number,bank.value?.swift,
+  bank.value?.name,bank.value?.currency]), () => { confirmed.value = false })
 watch([sellerId,accountId], () => { reason.value = "" }, { flush:"sync" })
 watch(() => actualPlan.value.value, next => {
   measurements.value = next?.pallets.map(() => ({ length:0,width:0,height:0,gross:0 })) ?? []
@@ -66,6 +77,7 @@ watch(() => actualPlan.value.value, next => {
         <button type="button" :aria-pressed="!actual" @click="actual=false">动态拼托试算</button>
         <button type="button" :aria-pressed="actual" @click="actual=true">已打包实货速录</button>
       </div>
+      <button type="button" class="uc-btn" title="放弃本单手填内容，重新读取来源" @click="reload">重载来源</button>
       <strong role="status" :class="{ danger:status!=='试算预览' }">{{ status }}</strong>
     </header>
 

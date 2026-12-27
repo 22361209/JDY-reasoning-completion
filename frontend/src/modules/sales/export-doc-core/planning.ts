@@ -12,7 +12,10 @@ export type Shipment = {
   original: Account; deposit?: Account; customer: string; currency: string
 }
 export type Deck = Size & { tare: number; limit: number; maxBoxes: number }
-export type Source = { lines: Shipment[]; sellers: Seller[]; branches: Branch[]; deck: Deck }
+export type Source = {
+  tenantId?: string; documentId?: string
+  lines: Shipment[]; sellers: Seller[]; branches: Branch[]; deck: Deck
+}
 
 export const containers = {
   "20GP": { length:589, width:235, height:239, door:228, cbm:28, kg:21500 },
@@ -36,11 +39,25 @@ export function payment(lines: Shipment[], seller?: Seller, bank?: Bank, buyer?:
 
 type Part = { line: Shipment; units: number }
 type Carton = Part[]
-const positive = (v: number) => Number.isFinite(v) && v > 0 && v <= 100000000
+// Each dimension has up to eight decimal places in cm. The product has 30 in m³.
+const volumeScale = 10n ** 30n
+function fixed8(value: number) {
+  if (!Number.isFinite(value) || value <= 0 || value > 100000000) return 0n
+  const literal = value < 1e-6 ? value.toFixed(8) : String(value)
+  if (Number(literal) !== value || !/^\d+(?:\.\d{1,8})?$/.test(literal)
+      || literal.replace(".", "").replace(/^0+/, "").length > 15) return 0n
+  return scaled(literal,8)
+}
+const positive = (v: number) => fixed8(v) > 0n
+const volumeUnits = (s: Size) => fixed8(s.length) * fixed8(s.width) * fixed8(s.height)
+// Convert to display numbers only after exact arithmetic and comparisons.
+const display = (units: bigint, scale: number) => Number(String(units) + "e-" + scale)
+const percent = (used: bigint, capacity: bigint) =>
+  display((used * 10000n + capacity / 2n) / capacity, 2)
 const dimensions = (s: Size) => [s.length,s.width,s.height]
 const same = (a: Size, b: Size) => dimensions(a).every((v,i) => v === dimensions(b)[i])
 const range = (start: number, count: number) => count === 1 ? String(start) : start + "-" + (start+count-1)
-const exact = (value: bigint) => Number(value) / 1e8
+const exact = (value: bigint) => display(value,8)
 const decimal = (v: string) => /^\d{1,9}(\.\d{1,8})?$/.test(v) && scaled(v,8) > 0n
 
 function pack(lines: Shipment[], mix: boolean) {
@@ -87,7 +104,7 @@ export function plan(lines: Shipment[], deck: Deck, mix: boolean, actualCounts =
   const pallets = []
   for (let i = 0; i < boxes.length;) {
     const box = boxes[i][0].line.box
-    const slots = Math.floor(deck.length / box.length) * Math.floor(deck.width / box.width)
+    const slots = (fixed8(deck.length) / fixed8(box.length)) * (fixed8(deck.width) / fixed8(box.width))
     const start = i
     if (counts.length) i += counts[pallets.length]
     else {
@@ -95,9 +112,11 @@ export function plan(lines: Shipment[], deck: Deck, mix: boolean, actualCounts =
       while (i < boxes.length && i-start < deck.maxBoxes && same(box,boxes[i][0].line.box)) i++
     }
     const count = i-start
+    const layers = slots ? (BigInt(count) + slots - 1n) / slots : 1n
+    const height = exact(fixed8(deck.height) + layers * fixed8(box.height))
     const parts = boxes.slice(start,i).flat()
     const net = parts.reduce((n,p) => n + scaled(p.line.unitNet,8)*BigInt(p.units),0n)
-    const gross = parts.reduce((n,p) => n + scaled(p.line.unitGross,8)*BigInt(p.units),scaled(deck.tare,8))
+    const gross = parts.reduce((n,p) => n + scaled(p.line.unitGross,8)*BigInt(p.units),fixed8(deck.tare))
     const groups = []
     for (let j = start; j < i;) {
       const first = j, carton = boxes[j++]
@@ -109,7 +128,7 @@ export function plan(lines: Shipment[], deck: Deck, mix: boolean, actualCounts =
     if (pallets.length >= 200) throw Error("超过 200 托上限")
     pallets.push({ range:range(start+1,count), count, groups, net:exact(net), qty:parts.reduce((n,p) => n+p.units,0),
       cartons:boxes.slice(start,i).map(carton => carton[0].line.box),
-      estimate:{ length:deck.length, width:deck.width, height:deck.height+Math.ceil(count/Math.max(1,slots))*box.height, gross:exact(gross) } })
+      estimate:{ length:deck.length, width:deck.width, height, gross:exact(gross) } })
   }
   const amounts = lines.map(l => multiplyMoney(l.qty,l.price))
   return { pallets, amounts, amount:sumMoney(amounts), qty:lines.reduce((n,l) => n+l.qty,0), boxes:boxes.length }
@@ -117,29 +136,33 @@ export function plan(lines: Shipment[], deck: Deck, mix: boolean, actualCounts =
 
 export function inspect(result: ReturnType<typeof plan>, type: Container, limit: number, measurements?: Measurement[]) {
   const c = containers[type]
+  let totalUnits = 0n
   const pallets = result.pallets.map((p,i) => {
     const m = measurements ? measurements[i] : p.estimate
     const red: string[] = []
     const orange = !!m && Math.max(m.length,m.width)>115
     if (!m || ![...dimensions(m),m.gross].every(positive))
       return { ...p, red:["请填实测值"], orange, cbm:0, gross:0, missing:true }
-    const cbm = m.length*m.width*m.height/1e6
+    const units = volumeUnits(m)
+    totalUnits += units
     if (m.gross < p.net || m.gross > limit) red.push("毛重异常")
     if (p.cartons.some(b => b.height > m.height || Math.max(b.length,b.width) > Math.max(m.length,m.width)
         || Math.min(b.length,b.width) > Math.min(m.length,m.width))) red.push("外箱超托")
-    if (cbm < p.cartons.reduce((total,b) => total+b.length*b.width*b.height,0)/1e6) red.push("体积不足")
+    if (units < p.cartons.reduce((total,b) => total+volumeUnits(b),0n)) red.push("体积不足")
     if (c) {
       if (m.length > c.length || m.width > c.width || m.height > c.height) red.push("超内径")
       if (m.height > c.door) red.push("超门高")
-      if (m.height*2 > c.height) red.push("超叠高")
+      if (fixed8(m.height)*2n > fixed8(c.height)) red.push("超叠高")
     }
-    return { ...p, red, orange, cbm, gross:m.gross, missing:false }
+    return { ...p, red, orange, cbm:display(units,30), gross:m.gross, missing:false }
   })
   const missing = pallets.some(p => p.missing)
-  const cbm = pallets.reduce((n,p) => n+p.cbm,0)
-  const kg = exact(pallets.reduce((n,p) => n+scaled(p.gross,8),0n))
+  const cbm = display(totalUnits,30)
+  const grossUnits = pallets.reduce((n,p) => n+fixed8(p.gross),0n)
+  const kg = exact(grossUnits)
   const net = exact(pallets.reduce((n,p) => n+scaled(p.net,8),0n))
-  const over = !!c && (cbm > c.cbm || kg > c.kg)
+  const capacity = c ? BigInt(c.cbm) * volumeScale : 0n
+  const over = !!c && (totalUnits > capacity || grossUnits > fixed8(c.kg))
   return { pallets, missing, cbm, kg, net, over, blocked:over || pallets.some(p => p.red.length),
-    volume:c && !missing ? cbm*100/c.cbm : null, weight:c && !missing ? kg*100/c.kg : null }
+    volume:c && !missing ? percent(totalUnits,capacity) : null, weight:c && !missing ? percent(grossUnits,fixed8(c.kg)) : null }
 }
