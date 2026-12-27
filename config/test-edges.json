@@ -3966,7 +3966,7 @@
     "backend/src/test/java/com/bld/erp/ErpTestRebuildTest.java": "00457086b373355dd179b769f7f13783836249556dc7ab0cf830808531c6d714",
     "backend/src/test/java/com/bld/erp/FixturePasswordHash.java": "150ffcd1286e737a7071749f963c44920327317f75a274a7cd735cc3eca3d7a2",
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
-    "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "00fa507dd42c3c5bcc4d4546ae37ad3c28a2600e67f8f718d7862725cb4aae47",
+    "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "172112f28a201fc09375381dc80608ac414708a0610250a9aba8c9a1d0edc855",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
     "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "e837360cd4a455db3a66403f79cef62afbcd090ca10e270e0e2041cdc37a5e9b",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "a5dfa2c0f72c18b887353acff82a994661556e07e78e8e788cec114738bbd36e",

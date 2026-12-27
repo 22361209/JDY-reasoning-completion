@@ -43,6 +43,7 @@ abstract class HttpSecurityFixture {
         }
 
         @GetMapping("/api/test-failure")
+        @com.bld.erp.system.security.RequirePermission("master.data.manage")
         String fail() { throw new IllegalStateException("erp_t_example_rt"); }
     }
 
