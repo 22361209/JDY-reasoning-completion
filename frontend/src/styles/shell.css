@@ -755,3 +755,9 @@
   .workbench .standard-doc .uc-pager button { min-width: 21px; padding-inline: 3px; }
   .workbench .standard-doc .document-command-actions .uc-stamp { font-size: 14px; padding-inline: 4px; margin-inline: 2px; }
 }
+
+/* Keep the phone bell reachable even after resizing with navigation expanded. */
+@container workbench (max-width: 400px) {
+  .workbench .global-bar .home-feature-search { flex-basis: 76px; min-width: 0; }
+  .workbench .global-bar .global-search kbd { display: none; }
+}

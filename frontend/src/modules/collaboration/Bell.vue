@@ -4,6 +4,7 @@ import ControlIcon from "../../components/ui/ControlIcon.vue";
 import BillDate from "../../components/BillDate.vue";
 import {inject,ref,watch,computed,onBeforeUnmount} from "vue";
 import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboration";
+import {sectionPage,taskSections,type TaskSection} from "./taskSections";
 import {purchaseRequestId} from "../../services/documentApi";
 import {modalLayer} from "../workspace/overlayStack";
 import { railSize, useCollaborationRail } from "./useCollaborationRail";
@@ -11,12 +12,11 @@ const props=defineProps<{user:string;account:string}>();
 const emit=defineEmits<{jump:[task:Task,line?:number];railWidth:[width:number]}>();
 const c=inject(collaborationKey)!;
 const {count,drawer,compose,link,message,candidates,pending}=c;
-const {desktop,width,drag,toggle,resize,start,move,finish}=useCollaborationRail(props.user,props.account,drawer);
-const occupiedWidth=computed(()=>desktop.value ? (drawer.value ? width.value : railSize.collapsed) : 0);
+const {desktop,overlay,showBell,occupiedWidth,width,drag,toggle,resize,start,move,finish}=useCollaborationRail(props.user,props.account,drawer);
 watch(occupiedWidth,value=>emit("railWidth",value),{immediate:true});
 type Person={userId:string;displayName:string;departmentId:string|null;departmentName:string|null;roleId:string;roleName:string};
-const boxes={inbox:"待我办",sent:"我发起",notices:"提醒"};
-const box=ref<keyof typeof boxes>("inbox"), status=ref("OPEN"),page=ref(1), tasks=ref<Task[]>([]);
+const more=ref(false), loadingList=ref(false);
+const box=ref<TaskSection>("inbox"), status=ref("OPEN"),page=ref(1), tasks=ref<Task[]>([]);
 const selected=ref<string[]>([]),people=ref<Person[]>([]),search=ref(""),dept=ref(""),role=ref(""),p=ref(1);
 const departments=ref(new Map<string,string>()),groups=ref(new Map<string,string>());
 const busy=ref(false),remark=ref(""),due=ref(""),intent=ref("HANDLE");
@@ -36,7 +36,7 @@ function close(){
   else drawer.value=false;
 }
 const modal=ref<HTMLElement>(), inbox=ref<HTMLElement>(), picker=ref<HTMLElement>();
-const layer=computed(()=>compose.value?"compose":candidates.value.length?"watch":!desktop.value && drawer.value?"drawer":"");
+const layer=computed(()=>compose.value?"compose":candidates.value.length?"watch":overlay.value && drawer.value?"drawer":"");
 watch(layer,(value,_,cleanup)=>{const el=value==="compose"?modal.value:value==="drawer"?inbox.value:picker.value;
   if(value && el)cleanup(modalLayer(el,close));},{flush:"post"});
 watch(message,(m,_,cleanup)=>{if(m){const t=setTimeout(()=>message.value="",4200);cleanup(()=>clearTimeout(t));}});
@@ -47,15 +47,21 @@ function reply(name:string) {
 }
 watch(drawer,open=>{if(open)c.refresh();});
 watch([box,status],()=>{page.value=1;});
+let listSequence=0;
 watch([drawer,box,status,page,c.revision],async(_,__,cleanup)=>{
   if(!drawer.value || !props.account)return;
-  const request=new AbortController();cleanup(()=>request.abort());
-  const params=new URLSearchParams({box:box.value,page:String(page.value),size:"30"});
-  if(status.value)params.set("status",status.value);
-  try{const rows=await readWithin(signal=>c.request<Task[]>("collaboration/tasks?"+params,undefined,"GET",signal),request.signal);if(!request.signal.aborted)tasks.value=rows;}
-  catch(e){if(!request.signal.aborted){tasks.value=[];c.fail(e);}}
+  const seq=++listSequence, scope=c.scope.value, controller=new AbortController();
+  cleanup(()=>controller.abort());
+  const current=()=>seq===listSequence && scope===c.scope.value && !controller.signal.aborted;
+  loadingList.value=true;
+  try{
+    const result=await readWithin(signal=>sectionPage<Task>(box.value,page.value,status.value,
+      query=>c.request<Task[]>("collaboration/tasks?"+query,undefined,"GET",signal)),controller.signal);
+    if(current()){tasks.value=result.rows;more.value=result.more;}
+  }catch(e){if(current()){tasks.value=[];more.value=false;c.fail(e);}}
+  finally{if(current())loadingList.value=false;}
 },{immediate:true});
-watch([box,status,page],()=>{tasks.value=[];},{flush:"sync"});
+watch([box,status,page],()=>{tasks.value=[];more.value=false;},{flush:"sync"});
 watch(compose,open=>{
   people.value=[];selected.value=[];dept.value=role.value=search.value=remark.value=due.value="";
   departments.value.clear();groups.value.clear();p.value=1;
@@ -132,15 +138,15 @@ async function jump(t:Task){
 </script>
 <template>
 <Teleport defer to="#shell-topbar-collab-slot">
-  <button v-if="!desktop" type="button" class="collab-bell" data-testid="collab-bell" aria-label="协同待办" :aria-expanded="drawer"
+  <button v-if="showBell" type="button" class="collab-bell" data-testid="collab-bell" aria-label="协同待办" :aria-expanded="drawer"
     :title="drawer ? '收起协同待办' : '展开协同待办'" :disabled="!account" @click="toggle">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20q2 3 4 0M12 2v2"/></svg>
     <b v-if="count">{{count>99?'99+':count}}</b>
   </button>
 </Teleport>
-<div v-if="desktop || drawer" :class="desktop ? 'co-rail' : 'co-layer co-overlay'"
-  :style="desktop ? {width:occupiedWidth+'px'} : undefined"
-  :data-resizing="!!drag" @click.self="!desktop && close()">
+<div v-if="!showBell || drawer" :class="!overlay ? 'co-rail' : 'co-layer co-overlay'"
+  :style="!overlay ? {width:occupiedWidth+'px'} : undefined"
+  :data-resizing="!!drag" @click.self="overlay && close()">
   <button v-if="!drawer" type="button" class="co-strip" aria-label="展开协同待办" title="展开协同待办" :disabled="!account" @click="toggle">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h16v13H10l-6 4zM8 10l3 3 5-6"/></svg>
     <b v-if="count">{{count>99?'99+':count}}</b>
@@ -150,24 +156,31 @@ async function jump(t:Task){
   <div v-if="desktop && drawer" class="co-resizer" role="separator" tabindex="0" aria-label="调整协同待办宽度"
     aria-orientation="vertical" :aria-valuemin="railSize.min" :aria-valuemax="railSize.max" :aria-valuenow="width"
     title="拖动调宽，双击重置" @pointerdown="start" @pointermove="move" @lostpointercapture="finish"
-    @dblclick="resize(railSize.initial)" @keydown.left.prevent="resize(width+10)" @keydown.right.prevent="resize(width-10)"></div>
+    @dblclick="resize()" @keydown.left.prevent="resize(width+10)" @keydown.right.prevent="resize(width-10)"></div>
   <aside ref="inbox" v-if="drawer" class="co-panel co-drawer" :inert="compose || !!candidates.length"
-    :role="desktop ? undefined : 'dialog'" :aria-modal="desktop ? undefined : true" aria-label="协同待办">
+    :role="!overlay ? undefined : 'dialog'" :aria-modal="!overlay ? undefined : true" aria-label="协同待办">
     <header>
-      <button v-for="(title,k) in boxes" :key="k" :aria-pressed="box===k" @click="box=k">{{title}}</button>
+      <strong>协同待办</strong>
+      <b v-if="!overlay && count" class="co-count">{{count>99?'99+':count}}</b>
       <button class="blue" title="发起任务 / 知会" :disabled="busy" @click="c.begin()">+ 发起</button>
       <button aria-label="收起协同待办" title="收起协同待办" @click="toggle">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 3 5 5-5 5M12 2v12"/></svg>
       </button>
     </header>
-    <nav><span><b v-if="desktop && count" class="co-count">{{count>99?'99+':count}}</b>{{box==='notices'?'知会与提醒':box==='sent'?'已发出的事项':'协同待办'}}</span>
+    <div class="co-sections" role="group" aria-label="协同分区">
+      <button v-for="(title,k) in taskSections" :key="k" :aria-pressed="box===k" @click="box=k">
+        {{title}}<ControlIcon :name="box===k?'down':'right'" />
+      </button>
+    </div>
+    <nav><span>任务状态</span>
       <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
     </nav>
     <section :key="box+status+page" class="co-list">
-      <p v-if="!tasks.length" class="quiet">本页暂无事项</p>
+      <p v-if="!tasks.length" class="quiet">{{loadingList?'加载中…':more?'本页无匹配事项，请查看下一页':'本页暂无事项'}}</p>
       <article v-for="t in tasks" :key="t.id" :class="{unread:box!=='sent' && t.status==='OPEN' && !t.readAt}">
         <b :class="{hot:['READY','ARRIVAL'].includes(t.intent)}">{{t.summary}}</b>
-        <p>{{box==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}} {{t.dueDate?' · '+t.dueDate+' 到期':''}}</p>
+        <p>{{box==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}}</p>
+        <p v-if="t.dueDate">{{t.dueDate}} 到期</p>
         <p v-if="t.remark && (box==='sent'||!t.docId)">{{t.remark}}</p>
         <small v-if="t.intent==='AUDIT' && t.status==='OPEN'">待审核单据后自动办结</small>
         <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t)">查看检验单 <ControlIcon name="external" /></button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t)">{{t.docNo}} <ControlIcon name="external" /></button>
@@ -176,12 +189,12 @@ async function jump(t:Task){
             <template v-else>
               <button v-if="t.issuerDisplayName" :disabled="busy" title="知会发起人，请核对接收人" @click="reply(t.issuerDisplayName)">回复</button>
               <button v-if="!t.readAt" @click="change(t,'read')">标已读</button>
-              <button v-if="t.intent!=='AUDIT'" @click="change(t,'complete')">{{box==='notices'?'确认收到':'完成'}}</button>
+              <button v-if="t.intent!=='AUDIT'" @click="change(t,'complete')">{{t.intent==='ACK'?'确认收到':'完成'}}</button>
             </template>
           </span>
         </footer>
       </article>
-      <footer><button :disabled="page===1" @click="page--">上一页</button>{{page}}<button :disabled="tasks.length<30 || page>=200" @click="page++">下一页</button></footer>
+      <footer><button :disabled="page===1 || loadingList" @click="page--">上一页</button>{{page}}<button :disabled="!more || loadingList" @click="page++">下一页</button></footer>
     </section>
   </aside>
 </div>
@@ -244,8 +257,10 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-card{padding:12px;background:#eff6ff;color:#1e40af}
 .erp-shell .global-bar button.collab-bell:is([aria-expanded=true],:hover){background:#eaf2ff;color:#1853bc}
 .co-rail{position:relative;min-width:0;background:var(--nav-bg);border-left:1px solid #cfdae8;box-sizing:border-box}
-.co-resizer{position:absolute;top:0;bottom:0;left:-4px;width:6px;cursor:col-resize;touch-action:none;z-index:2}
-.co-resizer:is(:hover,:focus-visible),.co-rail[data-resizing=true] .co-resizer{background:#2563eb33;box-shadow:inset 0 0 0 1px #2563eb55}
+.co-resizer{position:absolute;top:0;bottom:0;left:-5px;width:10px;cursor:col-resize;touch-action:none;user-select:none;z-index:2}
+.co-resizer::after{content:"";position:absolute;left:3px;top:45%;height:42px;width:3px;border-radius:3px;background:#8499b8}
+.erp-shell:has(> .co-rail[data-resizing=true]){user-select:none;cursor:col-resize}
+.co-resizer:is(:hover,:focus-visible)::after,.co-rail[data-resizing=true] .co-resizer::after{background:#2563eb;top:0;height:100%;width:2px}
 .co-strip{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0;border:0;background:none;color:#405879;cursor:pointer}
 .co-strip:hover{background:#e6efff;color:#184fb1}
 .co-strip span{writing-mode:vertical-rl;font-size:13px;letter-spacing:2px}
@@ -253,18 +268,22 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-count,.co-strip b{background:#ba281b;color:white;border-radius:10px;padding:2px 5px;font-size:11px}
 .co-overlay{justify-items:end;overflow:hidden}
 .co-panel.co-drawer{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:0;box-shadow:none;background:#f4f7fb;font-size:13px}
-.co-rail .co-drawer{min-width:259px;position:absolute;inset:0 0 0 auto}
-.co-overlay .co-drawer{width:min(344px,100vw);box-shadow:-6px 0 24px #17355722}
+.co-rail .co-drawer{min-width:0;position:absolute;inset:0 0 0 auto}
+.co-overlay .co-drawer{width:min(344px,calc(100vw - 24px));box-shadow:-6px 0 24px #17355722}
 .co-drawer header{height:var(--shell-height);box-sizing:border-box;flex:none;flex-wrap:nowrap;white-space:nowrap;gap:2px;padding:0 6px;background:white;border-bottom:var(--shell-line)}
-.co-panel.co-drawer header button{padding:0 5px;min-width:0;font-size:13px;border-color:transparent;font-weight:500;display:grid;place-items:center}
-.co-panel.co-drawer header button[aria-pressed=true]{color:#164abe;background:#eaf2ff;font-weight:650}
+.co-panel.co-drawer header button{padding:0 3px;min-width:0;font-size:13px;border-color:transparent;font-weight:500;display:grid;place-items:center}
+.co-panel.co-drawer header strong{font-size:14px;margin:0 3px}
+.co-sections{display:grid;gap:2px;background:white;padding:5px 7px;border-bottom:var(--shell-line)}
+.co-panel.co-drawer .co-sections button{display:flex;justify-content:space-between;align-items:center;height:29px;border:0;padding:0 8px;white-space:nowrap}
+.co-panel.co-drawer .co-sections button[aria-pressed=true]{color:#164abe;background:#eaf2ff;font-weight:650}
 .co-drawer header .blue{margin-left:auto;height:27px}
-.co-drawer nav{margin:10px 12px 0;justify-content:space-between;color:#546884;font-size:12px}
+.co-drawer nav{margin:7px 9px 0;justify-content:space-between;color:#455b77;font-size:12px}
 .co-panel.co-drawer :is(nav,footer) :is(select,button){height:26px;padding-inline:6px;font-size:12px}
-.co-list{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 10px 12px}
-.co-list article{padding:12px}
+.co-list{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}
+.co-list article{padding:8px;margin:7px 0}
+.co-list article footer{margin-top:6px}
+.co-list article p{margin:4px 0;font-size:12px}
 .co-list article.unread > b::before{content:"";display:inline-block;margin:0 6px 2px 0;width:6px;height:6px;background:#2563eb;border-radius:50%}
-.co-list article p{font-size:12px}
 .co-list footer{gap:5px}
 .co-actions{display:flex;gap:5px;flex-wrap:wrap}
 .co-panel.co-drawer .co-list footer button.on{width:fit-content;align-self:flex-start;margin-right:auto;max-width:100%;height:auto;min-height:26px;overflow-wrap:anywhere}

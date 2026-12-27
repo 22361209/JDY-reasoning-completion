@@ -163,9 +163,13 @@ test("signed deviations preserve decimal precision and do not duplicate signs", 
 
 const { useCollaborationRail, clampWidth, railPreferences } = load("modules/collaboration/useCollaborationRail.ts");
 
-function railFixture(t, viewport = 1280) {
+function railFixture(t, viewport = 1280, coarse = false) {
   const values = new Map();
-  const browser = Object.assign(new EventTarget(), { innerWidth: viewport });
+  const pointer = Object.assign(new EventTarget(), { matches: coarse });
+  const browser = Object.assign(new EventTarget(), {
+    innerWidth: viewport,
+    matchMedia(query) { assert.equal(query, "(pointer: coarse)"); return pointer; }
+  });
   const vue = require("vue");
   const scope = vue.effectScope();
   const drawer = vue.ref(false);
@@ -178,9 +182,14 @@ function railFixture(t, viewport = 1280) {
     Object.defineProperty(globalThis, key, { configurable: true, value });
     t.after(() => old ? Object.defineProperty(globalThis, key, old) : Reflect.deleteProperty(globalThis, key));
   }
-  const mount = () => scope.run(() => useCollaborationRail("buyer", "parts", drawer));
+  let instance;
+  const mount = () => scope.run(() => {
+    instance?.stop();
+    instance = vue.effectScope();
+    return instance.run(() => useCollaborationRail("buyer", "parts", drawer));
+  });
   const screen = width => { browser.innerWidth = width; browser.dispatchEvent(new Event("resize")); };
-  return { mount, screen, values, drawer, scope };
+  return { mount, screen, values, drawer, scope, pointer };
 }
 
 test("shell exposes one account picker, identifies the current account only for multiple sets", () => {
@@ -194,24 +203,149 @@ test("shell exposes one account picker, identifies the current account only for 
   assert.match(shell, /requestAccountSetSwitch\(selectedAccountSetCode.value\)/);
 });
 
-test("rail starts at 300, tracks the captured pointer and persists the clamped result", t => {
+const { sectionPage, taskSections } = load("modules/collaboration/taskSections.ts");
+
+test("rail splits issued, assigned and watched messages by API box and system origin", async () => {
+  assert.deepEqual(Object.values(taskSections), ["别人发起给我的任务","我发起的任务","我关注的消息"]);
+  const api = {
+    inbox: [
+      {id:1,intent:"HANDLE",issuerDisplayName:"张老师"},
+      {id:2,intent:"AUDIT",issuerDisplayName:"陈老师"},
+      {id:3,intent:"READY"}, {id:4,intent:"ARRIVAL"},
+      {id:5,intent:"HANDLE",issuerDisplayName:null,summaryCode:"QUALITY_FAILED"}
+    ],
+    notices: [{id:6,intent:"ACK",issuerDisplayName:"张老师"}],
+    sent: [{id:7,intent:"HANDLE",assigneeDisplayName:"张老师"}]
+  };
+  for (const [box, expected] of Object.entries({ inbox:[1,2], sent:[7], notices:[3,4,5,6] })) {
+    const result = await sectionPage(box, 2, "DONE", async query => {
+      assert.equal(query.get("page"), "2");
+      assert.equal(query.get("status"), "DONE");
+      return api[query.get("box")];
+    });
+    assert.deepEqual(result.rows.map(row => row.id), expected);
+    assert.equal(result.more, false);
+  }
+});
+
+test("an entire page of system tasks cannot hide later personal tasks or notices", async () => {
+  const read = async query => {
+    assert.equal(query.has("status"), false);
+    return query.get("box") === "inbox" ? Array(30).fill({intent:"READY"}) : [];
+  };
+  const inbox = await sectionPage("inbox",1,"",read);
+  assert.equal(inbox.rows.length, 0);
+  assert.equal(inbox.more, true);
+  assert.equal((await sectionPage("notices",1,"",read)).more, true);
+  assert.equal((await sectionPage("notices",200,"",read)).more, false);
+});
+
+test("rail starts at 240, tracks the captured pointer and persists the clamped result", t => {
   const { mount, drawer } = railFixture(t);
   const rail = mount();
   assert.equal(drawer.value, true);
-  assert.equal(rail.width.value, 300);
+  assert.equal(rail.width.value, 240);
   let captured;
   rail.start({button:0, pointerId:7, clientX:980, currentTarget:{setPointerCapture: id => captured = id}});
   assert.equal(captured, 7);
   rail.move({pointerId:1, clientX:910});
-  assert.equal(rail.width.value, 300);
-  rail.move({pointerId:7, clientX:860});
+  assert.equal(rail.width.value, 240);
+  rail.move({pointerId:7, clientX:800});
   rail.finish({pointerId:7});
   assert.deepEqual(railPreferences("buyer", "parts").read(), {width:420,open:true});
-  assert.deepEqual([0, 261.2, 600, NaN].map(clampWidth), [260, 261, 480, 300]);
+  assert.deepEqual([0, 261.2, 600, NaN].map(clampWidth), [200, 261, 460, 240]);
+});
+
+test("desktop defaults dock without a bell even with a legacy collapsed preference", t => {
+  const { mount, screen, values, drawer } = railFixture(t);
+  values.set('bld:collaboration-rail:["buyer","parts"]', JSON.stringify({open:false,width:410}));
+  for (const width of [960, 1024, 1200, 1279, 1280, 1366, 1440, 1920]) {
+    screen(width);
+    const rail = mount();
+    assert.equal(rail.desktop.value, true);
+    assert.equal(drawer.value, true);
+    assert.equal(rail.showBell.value, false);
+    assert.equal(rail.overlay.value, false);
+    assert.equal(rail.occupiedWidth.value, width < 1280 ? 224 : 240);
+  }
+  assert.equal(values.size, 1);
+});
+
+test("touch tablet opens inline, phone opens modal and neither writes a desktop preference", t => {
+  const { mount, screen, values, drawer } = railFixture(t, 1440, true);
+  const rail = mount();
+  for (const width of [1099, 1024, 768, 767, 360]) {
+    screen(width);
+    assert.equal(drawer.value, false);
+    assert.equal(rail.occupiedWidth.value, 0);
+    assert.equal(rail.showBell.value, true);
+    rail.toggle();
+    assert.equal(rail.overlay.value, width < 768);
+    assert.equal(rail.showBell.value, width < 768);
+    assert.equal(rail.occupiedWidth.value, width < 768 ? 0 : 224);
+    rail.resize(450);
+    rail.toggle();
+  }
+  screen(1100);
+  assert.equal(rail.occupiedWidth.value, 224);
+  screen(1440);
+  assert.equal(rail.occupiedWidth.value, 240);
+  assert.equal(values.size, 0);
+});
+
+test("manual desktop actions survive remounts and keep auto width until explicitly resized", t => {
+  const { mount, screen, values } = railFixture(t, 1200);
+  const rail = mount();
+  rail.toggle();
+  assert.equal(rail.occupiedWidth.value, 36);
+  assert.equal(rail.showBell.value, false);
+  screen(1920);
+  const again = mount();
+  assert.equal(again.occupiedWidth.value, 36);
+  again.toggle();
+  assert.equal(again.occupiedWidth.value, 240);
+  assert.equal(railPreferences("buyer","parts").read().open, true);
+  again.resize(185);
+  assert.equal(again.occupiedWidth.value, 200);
+  again.resize(590);
+  assert.equal(again.occupiedWidth.value, 460);
+  screen(360);
+  again.toggle();
+  screen(1200);
+  assert.equal(again.occupiedWidth.value, 460);
+  again.resize();
+  assert.equal(again.occupiedWidth.value, 224);
+  assert.equal(values.size, 1);
+});
+
+test("pointer changes cancel an in-flight drag without persisting an automatic close", t => {
+  const { mount, pointer, values, scope } = railFixture(t, 1024);
+  const rail = mount();
+  rail.start({button:0,pointerId:9,clientX:780,currentTarget:{setPointerCapture(){}}});
+  rail.move({pointerId:9,clientX:650});
+  pointer.matches = true;
+  pointer.dispatchEvent(new Event("change"));
+  rail.finish({pointerId:9});
+  assert.equal(rail.occupiedWidth.value, 0);
+  assert.equal(values.size, 0);
+  scope.stop();
+  pointer.matches = false;
+  pointer.dispatchEvent(new Event("change"));
+  assert.equal(rail.desktop.value, false);
+});
+
+test("only the phone drawer uses modal controls and pending list reads cancel on close", () => {
+  const bell = read("modules/collaboration/Bell.vue");
+  assert.match(bell, /!overlay \? 'co-rail' : 'co-layer co-overlay'/);
+  assert.match(bell, /overlay.value && drawer.value\?"drawer"/);
+  assert.match(bell, /overlay && close\(\)/);
+  assert.match(bell, /cleanup\(\(\)=>controller.abort\(\)\)/);
+  assert.match(bell, /readWithin\(signal=>sectionPage<Task>/);
+  assert.match(read("app/App.vue"), /collab.drawer.value && railWidth.value === 0/);
 });
 
 test("mobile overlay never overwrites desktop visibility and unmount removes resize listener", t => {
-  const { mount, screen, drawer, scope } = railFixture(t, 1024);
+  const { mount, screen, drawer, scope } = railFixture(t, 360);
   const rail = mount();
   assert.equal(drawer.value, false);
   rail.toggle();
@@ -219,7 +353,7 @@ test("mobile overlay never overwrites desktop visibility and unmount removes res
   screen(1280);
   assert.equal(drawer.value, true);
   rail.toggle();
-  screen(1279);
+  screen(767);
   rail.toggle();
   screen(1920);
   assert.equal(drawer.value, false);
@@ -235,19 +369,19 @@ test("rail preferences isolate user and account and tolerate corrupt or blocked 
   prefs.write(410, false);
   assert.deepEqual(prefs.read(), {width:410,open:false});
   for (const other of [railPreferences("a", "b:c"), railPreferences("a:b","d"), railPreferences("x","c")])
-    assert.deepEqual(other.read(), {width:300,open:true});
+    assert.deepEqual(other.read(), {width:undefined,open:true});
   values.set([...values.keys()][0], "{");
-  assert.deepEqual(prefs.read(), {width:300,open:true});
+  assert.deepEqual(prefs.read(), {width:undefined,open:true});
   Object.defineProperty(globalThis, "localStorage", {configurable:true, get(){ throw Error("blocked"); }});
   assert.doesNotThrow(() => prefs.write(300,true));
-  assert.deepEqual(prefs.read(), {width:300,open:true});
+  assert.deepEqual(prefs.read(), {width:undefined,open:true});
 });
 
 test("bell, strip and keyboard control the same surface while desktop jumps keep it visible", () => {
   const bell = read("modules/collaboration/Bell.vue");
   assert.match(bell, /to="#shell-topbar-collab-slot"/);
   assert.equal(bell.match(/@click="toggle"/g).length, 3);
-  assert.match(bell, /@dblclick="resize\(railSize.initial\)"/);
+  assert.match(bell, /@dblclick="resize\(\)"/);
   assert.match(bell, /@keydown.left.prevent="resize\(width\+10\)".*right.prevent="resize\(width-10\)"/);
   assert.match(bell, /if\(!desktop.value\) drawer.value=false;\s*emit\("jump",task,line\)/);
   assert.match(bell, /v-if="compose \|\| candidates.length" class="co-layer"/);
@@ -260,8 +394,8 @@ test("collapsed touch menu names the active account and desktop shows just one b
   assert.match(app, /v-if="navCollapsed && accountBadge" class="user-account user-account-short"[^>]*>{{ shortAccount }}/);
   assert.match(app, /ambiguous \? session.accountSetCode.value : prefix/);
   assert.match(read("styles/shell.css"), /\.user-chip \.user-account-short \{[^}]*white-space:normal/);
-  assert.match(rail, /<button v-if="!desktop"[^>]+data-testid="collab-bell"/);
-  assert.match(rail, /v-if="desktop && count" class="co-count"/);
+  assert.match(rail, /<button v-if="showBell"[^>]+data-testid="collab-bell"/);
+  assert.match(rail, /v-if="!overlay && count" class="co-count"/);
   assert.match(rail, /footer button.on\{width:fit-content;align-self:flex-start/);
 });
 
