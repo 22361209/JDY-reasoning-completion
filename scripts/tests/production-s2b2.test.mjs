@@ -552,6 +552,7 @@ test("task preview clears all output counters and the private source",()=>{
 
 test("kit conflicts expose only safe JSON messages",async()=>{
   const file="services/listApi.ts",kitConflictMessage=extract(file,"kitConflictMessage");
+  const accountConflict=extract(file,"accountConflict");
   const fallback="列表数据已变化，请重新加载。";
   for(const [type,body,expected=fallback] of [
     ["text/html",'{"message":"拒绝"}'],["application/json","<html>拒绝</html>"],
@@ -559,7 +560,7 @@ test("kit conflicts expose only safe JSON messages",async()=>{
     ["application/json",'{"message":"编号 A1234567-1234-1234-abcd-123456789abc"}'],
     ["application/problem+json; charset=utf-8",'{"message":" 无主料 "} ',"无主料"]]){
     const fetch=async()=>new Response(body,{status:409,headers:{"Content-Type":type}});
-    const result=await extract(file,"fetchListRows",{fetch,kitConflictMessage,buildListSearch:()=>new URLSearchParams()})("kit-analysis-list",{});
+    const result=await extract(file,"fetchListRows",{fetch,kitConflictMessage,accountConflict,buildListSearch:()=>new URLSearchParams()})("kit-analysis-list",{});
     assert.equal(result.status,409);assert.equal(result.message,expected);
   }
 });
