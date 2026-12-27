@@ -3,30 +3,37 @@ import { ref, watch } from "vue"
 import { clampPoint, type Point } from "./weldingSopModel"
 
 const props = defineProps<{
-  src?: string; alt: string; points: Point[]; selected?: number; editable?: boolean
+  src?: string; alt: string; points: Point[]; selected?: number; editable?: boolean; disabled?: boolean
 }>()
 const emit = defineEmits<{ mark: [value: Point]; select: [index: number] }>()
 const broken = ref(false)
 watch(() => props.src, () => broken.value = false)
 function mark(e: MouseEvent) {
-  if (!props.editable) return
+  if (props.disabled || !props.editable) return
   const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
   if (box.width && box.height) emit("mark", clampPoint((e.clientX-box.left)/box.width, (e.clientY-box.top)/box.height))
+}
+function select(index: number) {
+  if (props.disabled) return
+  emit("select", index)
+}
+function anchor(p: Point) {
+  return { left: p.x * 100 + "%", top: p.y * 100 + "%" }
 }
 </script>
 
 <template>
   <div v-if="src && !broken" class="map">
-    <img :src="src" :alt="alt" :class="{ marking: editable }" @click="mark" @error="broken = true">
+    <img :src="src" :alt="alt" :class="{ marking: editable && !disabled }" @click="mark" @error="broken = true">
     <button v-for="(p,i) in points" :key="i" type="button" :aria-label="alt+'标点 '+(i+1)"
-      :aria-pressed="selected === i" :style="{ left: 'clamp(20px,'+p.x*100+'%,100% - 20px)',
-        top: 'clamp(20px,'+p.y*100+'%,100% - 20px)' }" @click="emit('select', i)">{{ i+1 }}</button>
+      :aria-pressed="selected === i" :disabled="disabled" :style="anchor(p)" @click="select(i)">{{ i+1 }}</button>
   </div>
   <p v-else role="status">{{ alt }}暂不可用</p>
 </template>
 
 <style scoped>
-.map { position: relative; align-self: start; }
+/* Keep the photo and marker coordinate systems identical. Reserve space outside both. */
+.map { position: relative; align-self: start; margin: 20px; }
 img { display: block; width: 100%; border-radius: 6px; }
 .marking { cursor: crosshair; }
 .map button {

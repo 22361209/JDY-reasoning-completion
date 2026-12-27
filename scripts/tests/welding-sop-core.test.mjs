@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
+import { createRequire } from "node:module"
+import * as model from "../../frontend/src/modules/production/welding-sop-core/weldingSopModel.ts"
 import {
   clampPoint, cloneDraft, copy, dirty, inspectionTemplate, linkedParts, photoCount, renumber, reorder,
   toInspectionChecklist, validate
@@ -106,5 +108,111 @@ test("独立组件仅用品牌蓝和白底按钮，明文 HTTP 不裸调安全�
   for (const [,hex] of source.matchAll(/#([\da-f]{6})\b/ig)) {
     const [r,g,b] = hex.match(/../g).map(x => parseInt(x,16))
     assert.ok(g <= Math.max(r,b), hex)
+  }
+})
+
+// Exercise the real SFC watchers and event handlers without a DOM or backend.
+const frontend = createRequire(new URL("../../frontend/package.json", import.meta.url))
+const vue = frontend("vue")
+const { parse, compileScript } = frontend("vue/compiler-sfc")
+const ts = frontend("typescript")
+function setup(t, filename, initial) {
+  const url = new URL("../../frontend/src/modules/production/welding-sop-core/" + filename, import.meta.url)
+  const { descriptor } = parse(readFileSync(url, "utf8"), { filename })
+  const script = compileScript(descriptor, { id: "sop" })
+  const { outputText } = ts.transpileModule(script.content, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  })
+  const modules = {
+    vue: { ...vue, onMounted() {}, onBeforeUnmount() {} }, "./weldingSopModel": model,
+    "../../quality/photoCompressor": { compressPhoto: async file => file, photoLimit: 6 },
+    "./SopPhoto.vue": {}, "./SopOrder.vue": {}
+  }
+  const exports = {}
+  Function("exports", "require", outputText)(exports, name => modules[name])
+  const props = vue.reactive(initial)
+  const events = []
+  const scope = vue.effectScope()
+  t.after(() => scope.stop())
+  const state = scope.run(() => exports.default.setup(props, { expose() {}, emit: (...args) => events.push(args) }))
+  return { state, props, events, template: descriptor.template.content }
+}
+
+test("同上下文刷新引用不丢脏稿，错误版回执不清脏，真实冲突须显式重载", async t => {
+  const { state, props } = setup(t, "WeldingSopEditor.vue", {
+    sop: sample(), parts, contextKey: "A", commit: async () => ({ version: 3 })
+  })
+  state.draft.value.steps[0].title = "保留工艺修改"
+  props.sop = copy(props.sop)
+  assert.equal(state.draft.value.steps[0].title, "保留工艺修改")
+  assert.equal(state.disabled.value, false)
+  state.submit("save")
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(state.changed.value, true)
+  props.commit = async () => undefined
+  state.submit("save")
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(state.changed.value, true)
+  props.commit = async () => ({ version: 2 })
+  state.submit("save")
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(state.changed.value, false)
+  state.draft.value.fixtureCode = "未保存"
+  props.sop = { ...sample(), version: 3 }
+  assert.equal(state.draft.value.fixtureCode, "未保存")
+  assert.equal(state.conflict.value, true)
+  state.reload()
+  assert.equal(state.draft.value.version, 3)
+  assert.equal(state.changed.value, false)
+})
+
+test("保存、上传和发布确认时图片点击、装夹图及成品图打点均被拦截", async t => {
+  const photo = setup(t, "SopPhoto.vue", { disabled: true, editable: true })
+  const click = { clientX: 1, clientY: 99, currentTarget: {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 })
+  } }
+  photo.state.mark(click)
+  photo.state.select(0)
+  assert.deepEqual(photo.events, [])
+  photo.props.disabled = false
+  photo.state.mark(click)
+  assert.deepEqual(photo.events, [["mark", { x: .01, y: .99 }]])
+  const { state, template } = setup(t, "WeldingSopEditor.vue", {
+    sop: sample(), parts, contextKey: "A", commit: async () => ({ version: 2 }), upload: async () => "photo"
+  })
+  assert.equal(template.match(/<SopPhoto[^>]*:disabled="disabled"/g)?.length, 2)
+  state.child.value = "A"
+  const mark = () => {
+    state.markFixture(0, { x: .01, y: .99 })
+    state.markSurface({ x: .99, y: .01 })
+  }
+  for (const start of [
+    () => state.submit("save"),
+    () => state.upload({ target: { files: [{ size: 500 }] } }, "fixture"),
+    () => state.submit("publish")
+  ]) {
+    start()
+    assert.equal(state.disabled.value, true)
+    const before = copy(state.draft.value)
+    mark()
+    assert.deepEqual(copy(state.draft.value), before)
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  state.confirming.value = false
+  mark()
+  assert.equal(state.draft.value.fixturePhotos[0].markers.length, 2)
+  assert.equal(state.draft.value.surfaceRequirements.length, 3)
+})
+
+test("气泡锚点从边界到中心按真实百分比定位，缩放不改变归一化位置", t => {
+  const { state, template } = setup(t, "SopPhoto.vue", {})
+  assert.match(template, /:style="anchor\(p\)"/)
+  for (const x of [0, .01, .5, .99, 1]) {
+    const y = 1-x
+    const style = state.anchor({ x, y })
+    for (const size of [240, 960, 1800]) {
+      assert.ok(Math.abs(parseFloat(style.left) * size / 100 - x * size) < 1e-9)
+      assert.ok(Math.abs(parseFloat(style.top) * size / 100 - y * size) < 1e-9)
+    }
   }
 })

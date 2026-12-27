@@ -13,7 +13,7 @@ type Action = "save" | "publish"
 const props = defineProps<{
   contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
   upload: (photo: Blob, signal: AbortSignal) => Promise<string>
-  commit: (action: Action, snapshot: Sop, signal: AbortSignal) => Promise<void>
+  commit: (action: Action, snapshot: Sop, signal: AbortSignal) => Promise<{ version: number }>
 }>()
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const draft = ref(copy(props.sop))
@@ -24,9 +24,12 @@ const confirming = ref(false)
 const message = ref("")
 // A previous context must never become live again, even on an A → B → A switch.
 const expired = ref(false)
+const conflict = ref(false)
+// run() holds busy during compression, upload, save and publish.
+const disabled = computed(() => expired.value || conflict.value || busy.value || confirming.value || draft.value.status !== "DRAFT")
 const changed = computed(() => dirty(baseline.value, draft.value))
 const full = computed(() => photoCount(draft.value) >= photoLimit)
-let session = new AbortController()
+const session = new AbortController()
 watch(changed, value => emit("dirty", value))
 watch(() => props.contextKey, () => {
   expired.value = true
@@ -34,14 +37,21 @@ watch(() => props.contextKey, () => {
   busy.value = false
   draft.value = copy(baseline.value)
 }, { flush: "sync" })
-watch([() => props.sop, () => props.sop.status, () => props.sop.version], () => {
-  if (expired.value) return
-  session.abort()
-  session = new AbortController()
+function reload() {
+  if (expired.value || busy.value) return
   baseline.value = copy(props.sop)
   draft.value = copy(props.sop)
   child.value = message.value = ""
-  busy.value = confirming.value = false
+  conflict.value = confirming.value = false
+}
+watch(() => copy(props.sop), (incoming, previous) => {
+  if (expired.value || !dirty(previous, incoming)) return
+  if (changed.value || busy.value || confirming.value) {
+    conflict.value = true
+    confirming.value = false
+    return
+  }
+  reload()
 }, { flush: "sync" })
 function warn(event: BeforeUnloadEvent) {
   if (changed.value || busy.value) event.preventDefault()
@@ -52,7 +62,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", warn)
 })
 async function run(operation: (signal: AbortSignal) => Promise<void>) {
-  if (expired.value || busy.value || draft.value.status !== "DRAFT") return
+  if (disabled.value) return
   const { signal } = session
   busy.value = true
   message.value = ""
@@ -65,6 +75,7 @@ async function run(operation: (signal: AbortSignal) => Promise<void>) {
   }
 }
 function upload(event: Event, target: "fixture" | "finished" | number) {
+  if (disabled.value) return
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ""
@@ -85,9 +96,15 @@ function upload(event: Event, target: "fixture" | "finished" | number) {
   })
 }
 function markFixture(index: number, point: Point) {
+  if (disabled.value) return
   if (!child.value) { message.value = "请先选择待标记的子件"; return }
   draft.value.fixturePhotos[index].markers.push({ ...point, childCode: child.value })
   message.value = ""
+}
+function markSurface(point: Point) {
+  if (disabled.value) return
+  const rows = draft.value.surfaceRequirements
+  rows.push({ ...point, bubble: rows.length+1, location: "", type: "NO_SPATTER", detail: "" })
 }
 function move(key: Parameters<typeof reorder>[1], index: number, target: number | null) {
   try {
@@ -98,16 +115,24 @@ function move(key: Parameters<typeof reorder>[1], index: number, target: number 
   }
 }
 function submit(action: Action) {
-  const snapshot = copy(draft.value)
+  if (busy.value || expired.value || conflict.value) return
+  const submitted = copy(draft.value)
+  const snapshot = copy(submitted)
   snapshot.fixtureCode = snapshot.fixtureCode.trim()
   message.value = validate(snapshot, props.parts, action === "publish")
   if (message.value) { confirming.value = false; return }
   if (action === "publish" && !confirming.value) { confirming.value = true; return }
   confirming.value = false
   void run(async signal => {
-    await props.commit(action, copy(snapshot), signal)
+    const receipt = await props.commit(action, copy(snapshot), signal)
     if (signal.aborted) return
     if (action === "publish") snapshot.status = "PUBLISHED"
+    if (receipt?.version !== snapshot.version || dirty(submitted, draft.value)
+        || (conflict.value && dirty(props.sop, snapshot))) {
+      message.value = "回执与当前草稿不一致，请核对版本。本页修改已保留。"
+      return
+    }
+    conflict.value = false
     baseline.value = copy(snapshot)
     draft.value = snapshot
     message.value = action === "publish" ? "已发布新版" : "草稿已保存"
@@ -120,6 +145,10 @@ function submit(action: Action) {
   <article v-else class="welding">
     <h1>{{ draft.productCode }} · {{ draft.productName }} · V{{ draft.version }}</h1>
     <p role="status">{{ message }}</p>
+    <div v-if="conflict" role="alert" class="row">
+      外部内容已变化，已保留本页修改。
+      <button type="button" :disabled="busy" @click="reload">放弃本页修改并重新载入</button>
+    </div>
     <div v-if="draft.status !== 'DRAFT'" class="row">
       <strong>{{ draft.status === 'PUBLISHED' ? '现行版只读' : '已作废，只读' }}</strong>
       <button v-if="draft.status === 'PUBLISHED'" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
@@ -132,12 +161,12 @@ function submit(action: Action) {
           <button type="button" @click="confirming = false">取消</button>
         </template>
         <template v-else>
-          <button type="button" class="primary" :disabled="busy" @click="submit('save')">保存草稿</button>
-          <button type="button" :disabled="busy" @click="submit('publish')">发布新版</button>
+          <button type="button" class="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
+          <button type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
           <span>{{ busy ? "处理中…" : changed ? "有未保存修改" : "草稿" }}</span>
         </template>
       </div>
-      <fieldset :disabled="busy || confirming">
+      <fieldset :disabled="disabled">
         <label>变更原因（升版必填）<input v-model="draft.changeReason"></label>
         <section>
           <h2>01　待焊子件</h2>
@@ -152,8 +181,8 @@ function submit(action: Action) {
             <option v-for="p in parts" :key="p.lineNo" :value="p.childProductCode">{{ p.childProductCode }} · {{ p.childProductName }}</option>
           </select></label>
           <div v-for="(photo,i) in draft.fixturePhotos" :key="i" class="pair panel">
-            <SopPhoto :src="images[photo.photoId]" alt="装夹图" :points="photo.markers" editable @mark="markFixture(i,$event)"
-              @select="child = photo.markers[$event].childCode"/>
+            <SopPhoto :src="images[photo.photoId]" alt="装夹图" :points="photo.markers" editable :disabled="disabled"
+              @mark="markFixture(i,$event)" @select="!disabled && (child = photo.markers[$event].childCode)"/>
             <div class="row">
               <button v-for="(m,n) in photo.markers" :key="n" type="button" @click="photo.markers.splice(n,1)">移除标点 {{ n+1 }} · {{ m.childCode }}</button>
               <button type="button" @click="draft.fixturePhotos.splice(i,1)">移除装夹图</button>
@@ -186,7 +215,7 @@ function submit(action: Action) {
             <div class="pair">
               <div>
                 <SopPhoto :src="images[draft.finishedPhotoId]" alt="成品图" :points="draft.surfaceRequirements" editable
-                  @mark="draft.surfaceRequirements.push({ ...$event, bubble: draft.surfaceRequirements.length+1, location: '', type: 'NO_SPATTER', detail: '' })"/>
+                  :disabled="disabled" @mark="markSurface"/>
                 <button type="button" :disabled="!!draft.surfaceRequirements.length" @click="draft.finishedPhotoId = null">移除成品图</button>
               </div>
               <div>
