@@ -57,6 +57,10 @@ GRANT UPDATE (initialized, initialized_at, inventory_opening_locked, inventory_o
 GRANT TRUNCATE ON sys_print_template_revision, sys_print_template TO :"runtime";
 GRANT SELECT, INSERT ON sales_packing_report TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_packing_report FROM :"runtime";
+GRANT SELECT, INSERT ON welding_sop, welding_sop_revision, welding_sop_version, welding_sop_step, welding_sop_file TO :"runtime";
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON welding_sop, welding_sop_revision, welding_sop_version, welding_sop_step, welding_sop_file FROM :"runtime";
+GRANT UPDATE(revision) ON welding_sop TO :"runtime";
+GRANT UPDATE(revision,status) ON welding_sop_version TO :"runtime";
 GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM :"runtime";
 GRANT UPDATE(status) ON quality_drawing TO :"runtime";

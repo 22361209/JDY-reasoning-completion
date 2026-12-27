@@ -84,9 +84,9 @@ class PrivateImages {
         }
     }
 
-    UUID save(UUID owner,int version,String kind,int ordinal,Staged image) {
+    static UUID publish(int version, Staged image) {
         UUID id=UUID.randomUUID();
-        boolean photo=kind.equals("PHOTO");
+
         try {
             Path p=file(id,version,true);
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -96,13 +96,19 @@ class PrivateImages {
                 }
             });
             Files.move(image.path,p,StandardCopyOption.ATOMIC_MOVE);
+            return id;
+        } catch(IOException error) { throw new UncheckedIOException(error); }
+    }
+
+    UUID save(UUID owner,int version,String kind,int ordinal,Staged image) {
+            UUID id=publish(version,image);
+            boolean photo=kind.equals("PHOTO");
             db.update("""
                 INSERT INTO quality_file(id,version,drawing_id,inspection_id,kind,ordinal,mime,bytes,sha256,width,height)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)
                 """,id,version,photo?null:owner,photo?owner:null,kind,ordinal,image.mime,image.bytes,
                 image.sha256,image.width,image.height);
             return id;
-        } catch(IOException error) { throw new UncheckedIOException(error); }
     }
 
     static Image upload(String name,String mime,String encoded,boolean photo) {

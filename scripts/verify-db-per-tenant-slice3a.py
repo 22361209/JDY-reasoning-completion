@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 123)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 128)
             if name != "erp_platform":
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
@@ -69,6 +69,17 @@ def restore(backups):
                     assert not entry.is_symlink() and entry.stat().st_uid == os.getuid()
                     assert stat.S_IMODE(entry.stat().st_mode) == (0o600 if entry == path else 0o700)
                 print("V15 private image row, SHA-256, bytes, UID and 0700/0600 restored")
+                sop = s.query(name, """SELECT f.id,f.sha256 FROM welding_sop_version v
+                    JOIN welding_sop_revision r USING(product_id,revision,edition)
+                    JOIN welding_sop_step l USING(product_id,revision)
+                    JOIN welding_sop_file f USING(product_id,revision,photo_id)
+                    WHERE v.status='PUBLISHED' AND r.published AND l.line_no=1 AND l.title='W318'
+                      AND r.content->>'fixtureCode'='F318' AND r.edition=1 AND f.mime='image/png'""")
+                photo, checksum = sop.split('|')
+                restored = root / account / database / photo / '1'
+                assert restored.read_bytes() == PNG and checksum == hashlib.sha256(PNG).hexdigest()
+                assert stat.S_IMODE(restored.stat().st_mode) == 0o600
+                print("V21 SOP publication, revision, step and private photo restored")
                 s.check_cost_fixture(name)
                 assert s.query(name,"""SELECT count(*) FROM urgent_watch w JOIN collab_task t ON w.id=t.watch_id
                     JOIN collab_event e ON e.event_key=t.dedup_key
@@ -220,6 +231,21 @@ def verify(work):
             private.mkdir(mode=0o700)
         (private / '1').write_bytes(PNG)
         (private / '1').chmod(0o600)
+        photo = uuid.uuid4()
+        s.query(tenant, f"""
+            INSERT INTO welding_sop SELECT product_id,1 FROM prod_bom WHERE code='RESTORE296';
+            INSERT INTO welding_sop_revision
+              SELECT product_id,1,1,gen_random_uuid(),gen_random_uuid(),repeat('a',64),true,id,'restore',
+                jsonb_build_object('fixtureCode','F318'),now() FROM prod_bom WHERE code='RESTORE296';
+            INSERT INTO welding_sop_version SELECT product_id,1,1,'PUBLISHED' FROM welding_sop;
+            INSERT INTO welding_sop_file SELECT '{photo}',product_id,1,'{photo}','image/png',
+                {len(PNG)},'{hashlib.sha256(PNG).hexdigest()}' FROM welding_sop;
+            INSERT INTO welding_sop_step SELECT product_id,1,1,'W318','check',null,'{photo}' FROM welding_sop
+            """,s.MAINT)
+        directory = private.parent / str(photo)
+        directory.mkdir(mode=0o700)
+        (directory / '1').write_bytes(PNG)
+        (directory / '1').chmod(0o600)
         return drill(work)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],

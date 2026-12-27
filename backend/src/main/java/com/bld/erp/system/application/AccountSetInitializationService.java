@@ -67,6 +67,7 @@ public class AccountSetInitializationService {
 
     private void clearBusinessTables() {
         var route=com.bld.erp.system.tenant.TenantContext.requireTenant();
+        // V21 welding_sop revisions, photos and publication history remain with BOM master data.
         // V19 clears transfer drafts, tickets and receipts under this same account lock.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM inv_transfer_dispatch_line WHERE state='DISPATCHED_IN_TRANSIT')

@@ -79,6 +79,12 @@ public final class WeldingSopPolicy {
                                 Category category, String method, Integer surfaceBubble) {}
     public record Publication(Version current, Version obsolete) {}
 
+    /** Rehydrate a locked current edition. Its BOM may have changed since publication. */
+    public static Version current(UUID productId, int edition, Content content) {
+        check(productId != null && edition > 0 && content != null, "现行版无效");
+        return new Version(productId, edition, Status.PUBLISHED, content);
+    }
+
     public static Version draft(UUID productId, Content content, Set<String> children) {
         check(productId != null, "缺少母件");
         content.checkBom(children);

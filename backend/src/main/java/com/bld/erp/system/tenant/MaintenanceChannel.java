@@ -86,6 +86,10 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT ON welding_sop, welding_sop_revision, welding_sop_version, welding_sop_step, welding_sop_file TO %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON welding_sop, welding_sop_revision, welding_sop_version, welding_sop_step, welding_sop_file FROM %1$s;
+            GRANT UPDATE(revision) ON welding_sop TO %1$s;
+            GRANT UPDATE(revision,status) ON welding_sop_version TO %1$s;
             GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
@@ -134,15 +138,17 @@ public final class MaintenanceChannel {
             FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT count(DISTINCT t)=8 AND bool_and(
+            SELECT count(DISTINCT t)=13 AND bool_and(
               has_table_privilege(?, t, 'SELECT') AND has_table_privilege(?, t, 'INSERT')
               AND NOT has_table_privilege(?, t, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
               AND NOT has_column_privilege(?,t,attname,'REFERENCES')
               AND has_column_privilege(?,t,attname,'UPDATE')=
-                ((t='sales_inquiry_record' AND attname IN ('customer_type','customer_id','prospect_id')) OR
+                ((t='welding_sop' AND attname='revision') OR
+                 (t='welding_sop_version' AND attname IN ('revision','status')) OR
+                 (t='sales_inquiry_record' AND attname IN ('customer_type','customer_id','prospect_id')) OR
                  (t='quality_drawing' AND attname='status') OR
                  (t='quality_inspection' AND attname IN ('status','revision'))))
-            FROM unnest(array['quality_drawing','quality_spec','quality_inspection','quality_file',
+            FROM unnest(array['welding_sop','welding_sop_revision','welding_sop_version','welding_sop_step','welding_sop_file','quality_drawing','quality_spec','quality_inspection','quality_file',
                               'quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record']) t
             JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("质检或打包回报权限异常");

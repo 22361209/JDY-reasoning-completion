@@ -47,7 +47,7 @@ try:
         image = bitmap.to_pil()
     else:
         count = 1
-        image = Image.open(source, formats=['JPEG' if mime == 'image/jpeg' else 'PNG'])
+        image = Image.open(source, formats=[{'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WEBP'}[mime]])
         dimensions(*image.size)
         if getattr(image, 'is_animated', False):
             raise ValueError()

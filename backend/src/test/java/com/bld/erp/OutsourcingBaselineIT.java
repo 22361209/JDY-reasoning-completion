@@ -25,8 +25,8 @@ class OutsourcingBaselineIT {
                 "V15__quality_drawing_balloon_and_daily_inspection.sql","V16__sales_lean_three_doc_and_hardening.sql","V17__sales_catalog_prospect_and_inquiry.sql",
                 "V18__system_business_params_and_warehouse_cleanup.sql",
                 "V19__multi_plant_in_transit_transfer_and_relay.sql", "V20__production_task_multi_parent_lines.sql");
-        assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'",Integer.class)).isEqualTo(123);
-        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("20");
+        assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'",Integer.class)).isEqualTo(128);
+        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("21");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
         var account = db.queryForMap("""

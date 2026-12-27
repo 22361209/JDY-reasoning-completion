@@ -19,8 +19,8 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     @org.springframework.beans.factory.annotation.Autowired
     private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
 
-    static final String PLATFORM_VERSION = "8";
-    static final String TENANT_VERSION = "20";
+    static final String PLATFORM_VERSION = "9";
+    static final String TENANT_VERSION = "21";
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final PlatformJdbc db;
     private final MaintenanceChannel ops;
@@ -420,7 +420,9 @@ public class AccountLifecycle implements SmartInitializingSingleton {
 
     private boolean hasImages(TenantJdbc tenant) {
         if(!tenant.queryForObject("SELECT to_regclass('quality_file') IS NOT NULL",Boolean.class)) return false;
-        return tenant.queryForObject("SELECT EXISTS(SELECT FROM quality_file)",Boolean.class);
+        return tenant.queryForObject("SELECT EXISTS(SELECT FROM quality_file)",Boolean.class)
+            || tenant.queryForObject("SELECT to_regclass('welding_sop_file') IS NOT NULL",Boolean.class)
+                && tenant.queryForObject("SELECT EXISTS(SELECT FROM welding_sop_file)",Boolean.class);
     }
 
     private void requirePortableBackup(TenantJdbc tenant) {

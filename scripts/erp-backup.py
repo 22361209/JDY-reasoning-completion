@@ -340,7 +340,10 @@ def private_refs(query, catalog):
     account, = catalog['accountSets']
     rows = json.loads(query("""SELECT coalesce(jsonb_agg(jsonb_build_object(
         'fileUuid',id,'version',version,'mime',mime,'size',bytes,'sha256',sha256)
-        ORDER BY id),'[]') FROM public.quality_file;"""))
+        ORDER BY id),'[]') FROM (
+          SELECT id,version,mime,bytes,sha256 FROM public.quality_file
+          UNION ALL SELECT id,1,mime,bytes,sha256 FROM public.welding_sop_file
+        ) files;"""))
     for row in rows:
         row.update(accountSetId=account['id'], databaseId=account['database_id'])
     return rows
