@@ -2819,6 +2819,10 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
   line-height: 0;
 }
 
+.entry-row-no__quick-actions > button:is([data-action="add"], [data-action="remove"]):is(:hover, :focus, :focus-visible, :active) {
+  color: #ffffff;
+}
+
 .entry-row-no__quick-actions button::before,
 .entry-row-no__quick-actions button[data-action="add"]::after {
   content: "";
@@ -2828,7 +2832,7 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
   width: 8px;
   height: 2px;
   border-radius: 2px;
-  background: currentColor;
+  background: #ffffff;
   transform: translate(-50%, -50%);
 }
 

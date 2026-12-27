@@ -90,3 +90,40 @@ test("scrap notices are suppressed and the flow dialog exposes page and total", 
   assert.match(pool, /\.flow-pages \{ gap:8px/);
   assert.ok(pool.includes("第 {{ flowPage }} 页 · 共 {{ flowTotal }} 条"));
 });
+
+test("entry controls keep white strokes on keyboard focus, hover and press", async () => {
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<!doctype html><main class="erp-shell"><section class="content-area">
+      <span class="entry-row-no"><span class="entry-row-no__quick-actions">
+        <button data-action="add">+</button><button data-action="remove">−</button>
+      </span></span></section></main>`);
+    for (const name of ["tokens", "base", "workspace"]) await page.addStyleTag({content:read("styles/" + name + ".css")});
+    for (const action of ["add", "remove"]) {
+      const button = page.locator('[data-action="' + action + '"]');
+      const white = async state => {
+        const colors = await button.evaluate((el, pseudo) => {
+          const parts = [getComputedStyle(el).color, getComputedStyle(el, "::before").backgroundColor];
+          if (el.dataset.action === "add") parts.push(getComputedStyle(el, "::after").backgroundColor);
+          return { active: !pseudo || el.matches(pseudo), parts };
+        }, state);
+        assert.ok(colors.active, action + state);
+        assert.deepEqual(colors.parts, Array(action === "add" ? 3 : 2).fill("rgb(255, 255, 255)"), action + state);
+      };
+      await page.keyboard.press("Tab");
+      await white(":focus-visible");
+      await button.hover();
+      await white(":hover");
+      await page.mouse.down();
+      await white(":active");
+      await page.mouse.up();
+      await page.mouse.move(0, 0);
+      await button.focus();
+      await white(":focus");
+    }
+  } finally {
+    await browser.close();
+  }
+});

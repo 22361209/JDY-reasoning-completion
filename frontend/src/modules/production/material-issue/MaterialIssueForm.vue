@@ -623,6 +623,6 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 .weighing-fields input, .weighing-fields select { width: 155px; height: 28px; border: 1px solid #c7d2df; border-radius: 3px; padding: 0 6px; }
 .weighing-fields span { color: #885010; }
 @media (max-width:1280px) {
-  .weighing-fields { max-height:108px; overflow:auto; flex:none; }
+  .weighing-fields { max-height:82px; overflow:auto; flex:none; }
 }
 </style>
