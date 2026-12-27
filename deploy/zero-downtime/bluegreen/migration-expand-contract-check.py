@@ -30,7 +30,8 @@ def tokens(sql):
                     i += 1
         elif sql[i] in "'\"":
             quote = sql[i]
-            escaped = quote == "'" and i > 0 and sql[i-1] in "eE"
+            escaped = (quote == "'" and i > 0 and sql[i-1] in "eE"
+                       and (i < 2 or not (sql[i-2].isalnum() or sql[i-2] in "_$")))
             i += 1
             while i < len(sql):
                 if sql.startswith(quote * 2, i) or (escaped and sql[i] == "\\"):
@@ -63,8 +64,16 @@ def tokens(sql):
 RULES = {
     "drop/rename": r"\b(DROP|RENAME|TRUNCATE)\b",
     "column type": r"\bALTER (?:COLUMN )?\w+ (?:SET DATA )?TYPE\b",
-    "constraint": r"\b(?:SET NOT NULL|ADD CONSTRAINT)\b",
-    "manual review": r"\b(DO|EXECUTE|CALL|FUNCTION|PROCEDURE|CASCADE|DELETE|REVOKE|PREPARE)\b",
+    "constraint": r"\bSET NOT NULL\b",
+    "blocking index": r"\bCREATE (?:UNIQUE )?INDEX\b(?! CONCURRENTLY\b)",
+    "exclusive operation": r"\b(?:REINDEX|CLUSTER|LOCK TABLE|VACUUM [^;]*?\bFULL)\b",
+    "stored expression": r"\bGENERATED [^;]*?\bSTORED\b",
+    "volatile default": (r"\bDEFAULT [^;]*?\b(?:GEN_RANDOM_UUID|RANDOM|CLOCK_TIMESTAMP|TIMEOFDAY|NOW|"
+                         r"STATEMENT_TIMESTAMP|TXID_CURRENT|TRANSACTION_TIMESTAMP|NEXTVAL|SETVAL|"
+                         r"UUID_GENERATE_V[14]|UUIDV[47]|PG_CURRENT_XACT_ID|GEN_RANDOM_BYTES) \("),
+    "null default": r"\bDEFAULT (?:\( )*NULL\b",
+    "manual review": (r"\b(?:DO(?! (?:NOTHING|UPDATE)\b)|EXECUTE|CALL|FUNCTION|PROCEDURE|"
+                      r"CASCADE|DELETE|REVOKE|PREPARE)\b"),
 }
 
 
@@ -110,6 +119,11 @@ def unsafe_add(clause):
     if "ADD" not in outer:
         return False
     action = outer[outer.index("ADD") + 1:]
+    text = " ".join(action)
+    if re.search(r"\b(?:UNIQUE|PRIMARY KEY|EXCLUDE)\b", text):
+        return True
+    if re.search(r"\b(?:CHECK|FOREIGN KEY|REFERENCES|CONSTRAINT)\b", text) and not text.endswith("NOT VALID"):
+        return True
     if not any(a == "NOT" and b == "NULL" for a, b in zip(action, action[1:])):
         return False
     if "DEFAULT" not in action:

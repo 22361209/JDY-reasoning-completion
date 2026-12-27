@@ -5,7 +5,7 @@
 ## 准备和阻断
 
 1. 在根文件系统建立 /srv/bld-staging/hot 和 /srv/bld-staging/cold 两个普通专用目录，属主 10001:10001、0700，不接受符号链接、绑定挂载和嵌套生产路径。另行检查历史文件、硬链接与宿主挂载归属。不要预建同名卷。已有卷只允许核实为本预发项目后复用。
-2. 在干净的进程环境注入 STAGE_DB=erp_staging、STAGE_HOT 和 STAGE_COLD 绝对路径。STAGE_INIT、STAGE_MAINT、STAGE_DB_PASSWORD、STAGE_LOOKUP、STAGE_TENANT_KEY、STAGE_INQUIRY_KEY、STAGE_PREVIEW_KEY 各用独立随机 32 字节标准 Base64，保留末尾等号。首次建账时可额外注入 stage_ 开头的 STAGE_ADMIN 和同标准 STAGE_ADMIN_PASSWORD，首次登录后删除这两项并重建应用。密码由秘密管理系统提供，不入仓、不写进命令历史。
+2. 在干净的进程环境注入 STAGE_DB=erp_staging、STAGE_HOT、STAGE_COLD 和 STAGE_BACKUP 绝对路径。STAGE_BACKUP 固定 /srv/bld-staging/backup，单独挂到 /var/lib/bld/backup，与质量私有卷分离。离线预检允许此目录尚不存在，--up 在全部路径校验通过后创建并复查 10001:10001 和 0700。建议由受信运维提前建立，已有目录权限不符则拒绝启动，不自动接管。Redis 使用 256 MiB 上限和 noeviction，健康检查通过后再启动后端。STAGE_INIT、STAGE_MAINT、STAGE_DB_PASSWORD、STAGE_LOOKUP、STAGE_TENANT_KEY、STAGE_INQUIRY_KEY、STAGE_PREVIEW_KEY 各用独立随机 32 字节标准 Base64，保留末尾等号。首次建账时可额外注入 stage_ 开头的 STAGE_ADMIN 和同标准 STAGE_ADMIN_PASSWORD，首次登录后删除这两项并重建应用。密码由秘密管理系统提供，不入仓、不写进命令历史。
 3. 由受信运维端提供只读权限 0600 的 JSON 清单。databases 为生产库名数组，至少包括 erp_platform。roots 为所有生产数据、备份、冷热媒体与私有文件的规范绝对路径数组。sha256 为所有生产密码及密钥原文 UTF-8 无换行的 SHA-256 小写十六进制摘要数组，至少六项，含初始化、运维、运行时、租户和两个预览密钥，若有管理员密码等也须覆盖。清单过期、缺项或来源不明必须停止。脚本无法自行确认外部清单的真实性或发现宿主卷历史。
 4. 运行 `./staging-preflight.sh /受控路径/inventory.json` 只做离线校验。未来单独获准后唯一启动入口为同命令追加 `--up`，校验完成后以固定 project、文件、默认本地 context 和清理后的环境启动。直接调用 Compose 会绕过预检。禁止拷贝生产 .env、转接网络或复用密码。首次初始化失败保留现场，核清身份后处理，不能自动清卷。
 

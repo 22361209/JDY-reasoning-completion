@@ -1,5 +1,6 @@
 """Run on the Linux nginx host. Keep the previous JVM warm for fast rollback."""
 import argparse
+from datetime import datetime, timezone
 import fcntl
 import json
 import os
@@ -59,27 +60,29 @@ def drained(port):
     return "nginx: worker process is shutting down" not in workers and not sockets.strip()
 
 
-def clean_logs(service):
-    logs = run(*COMPOSE, "logs", "--no-color", service)
-    if not logs.strip() or re.search(r"\bERROR\b", logs, re.I):
+def clean_logs(service, start_ts=None):
+    logs = run(*COMPOSE, "logs", "--no-color", "--since", start_ts or "5m",
+               "--tail", "5000" if start_ts else "2000", service)
+    # Quiet warm standbys are normal. A failed logs command still raises.
+    if (start_ts and not logs.strip()) or re.search(r"(?m)(?:^|\s)ERROR(?:\s|$)", logs):
         raise RuntimeError("missing logs or ERROR from " + service)
 
 
-def recover(pending, retry=False):
+def recover(pending):
     """Retry even when the on-disk include and the live nginx generation differ."""
     action = json.loads(pending.read_text())
     old, new = action["from"], action["to"]
     active = ROOT / "active.conf"
     if {old, new} != set(PORTS) or active.read_text() not in (config(old), config(new)):
         raise RuntimeError("unexpected route during recovery")
-    if retry and action["rollback"]:
+    if action["rollback"]:
         # An interrupted rollback may have started on an unhealthy color.
         # Retry the originally confirmed warm target, never the failed one.
         old, new = new, old
         await_ready(old, 5)
         clean_logs("backend-" + old)
         durable.store(ROOT / "previous", new)
-    durable.store(active, config(old))
+    durable.store(active, config(old), mode=0o644)
     run("nginx", "-t")
     run("nginx", "-s", "reload")
     await_ready(old, 15, True)
@@ -98,7 +101,7 @@ def change(rollback):
     if pending.exists():
         if not rollback:
             raise RuntimeError("unfinished cutover: use --rollback before deploying")
-        print(json.dumps({"restored": recover(pending, retry=True)}))
+        print(json.dumps({"restored": recover(pending)}))
         return
     current = active.read_text()
     old = next((c for c in PORTS if current == config(c)), None)
@@ -107,6 +110,7 @@ def change(rollback):
     new = "green" if old == "blue" else "blue"
     service = "backend-" + new
     previous = ROOT / "previous"
+    start_ts = None
     if rollback:
         marker = previous.read_text() if previous.exists() else None
         if marker == old and ready(old, True):
@@ -120,18 +124,23 @@ def change(rollback):
         run(*COMPOSE, "build", service)
         if previous.exists():
             durable.forget(previous)
+        start_ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         run(*COMPOSE, "up", "-d", "--no-deps", "--force-recreate", "--no-build", service)
     await_ready(new, 5 if rollback else 180)
-    clean_logs(service)
+    clean_logs(service, start_ts)
     candidate = ROOT / "candidate"
-    durable.store(candidate, config(new))
+    durable.store(candidate, config(new), mode=0o644)
     test = ROOT / "candidate.nginx"
-    test.write_text(f"events {{}} http {{ include {candidate}; }}\n")
-    run("nginx", "-t", "-c", str(test))
+    try:
+        durable.store(test, f"events {{}} http {{ include {candidate}; }}\n")
+        run("nginx", "-t", "-c", str(test))
+    finally:
+        test.unlink(missing_ok=True)
     if active.read_text() != current or not ready(old, True, route_only=rollback):
         raise RuntimeError("route changed during build")
     action = {"from": old, "to": new, "rollback": rollback}
     prepared = False
+    reloaded = False
     try:
         durable.store(pending, json.dumps(action))
         durable.store(previous, old)
@@ -139,13 +148,21 @@ def change(rollback):
         os.replace(candidate, active)
         durable.sync_dir(ROOT)
         run("nginx", "-t")
-        clean_logs(service)
+        clean_logs(service, start_ts)
         run("nginx", "-s", "reload")
+        reloaded = True
         await_ready(new, 15, True)
-        clean_logs(service)
+        clean_logs(service, start_ts)
         result = {"live": new, "warm": old, "draining": not drained(PORTS[old])}
     except BaseException:
-        if prepared:
+        if rollback and reloaded:
+            raise RuntimeError("rollback target retained; verify route and retry --rollback")
+        if rollback and prepared:
+            # The live source may already be down. Restore files only.
+            durable.store(active, current, mode=0o644)
+            durable.store(previous, new)
+            durable.forget(pending)
+        elif prepared:
             recover(pending)
         elif pending.exists():
             # No include or traffic change. Reinstate any prior rollback

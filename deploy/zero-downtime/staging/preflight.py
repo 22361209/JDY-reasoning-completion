@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 
 SECRETS = ("INIT", "MAINT", "DB_PASSWORD", "LOOKUP", "TENANT_KEY", "INQUIRY_KEY", "PREVIEW_KEY")
 
@@ -38,13 +39,19 @@ def validate(env, inventory, base=Path("/srv/bld-staging")):
     roots = [Path(p) for p in inventory["roots"]]
     if len(roots) < 3 or not all(p.is_absolute() and p == p.resolve() for p in roots):
         raise ValueError("production path inventory incomplete")
-    for tier in ("hot", "cold"):
+    for tier in ("hot", "cold", "backup"):
         p = Path(env["STAGE_" + tier.upper()])
-        if (p != base / tier or p.resolve(strict=True) != p or not p.is_dir()
+        missing = tier == "backup" and not os.path.lexists(p)
+        if (p != base / tier or p.resolve(strict=not missing) != p or not (missing or p.is_dir())
                 or any(ch in str(p) for ch in "$\n\r")):
             raise ValueError("invalid staging root")
+        if tier == "backup" and not missing:
+            info = p.lstat()
+            if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (10001, 10001, 0o700):
+                raise ValueError("backup directory requires 10001:10001 mode 0700")
         for other in roots:
-            if p.is_relative_to(other) or other.is_relative_to(p) or (other.exists() and other.samefile(p)):
+            if p.is_relative_to(other) or other.is_relative_to(p) or (
+                    not missing and other.exists() and other.samefile(p)):
                 raise ValueError("overlap with protected directory")
         roots.append(p)
     # Fail closed on Linux bind mounts of production subdirectories.
@@ -56,12 +63,28 @@ def validate(env, inventory, base=Path("/srv/bld-staging")):
                 raise ValueError("staging paths require plain directories on root filesystem")
 
 
+def prepare_backup(path):
+    # Never take over or change permissions on a pre-existing directory.
+    if not os.path.lexists(path):
+        path.mkdir(mode=0o700)
+        fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+        try:
+            os.fchown(fd, 10001, 10001)
+            os.fchmod(fd, 0o700)
+        finally:
+            os.close(fd)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("inventory", type=Path)
     parser.add_argument("--up", action="store_true", help="explicitly start the verified local project")
     args = parser.parse_args()
-    validate(os.environ, json.loads(args.inventory.read_text()))
+    inventory = json.loads(args.inventory.read_text())
+    validate(os.environ, inventory)
+    if args.up:
+        prepare_backup(Path(os.environ["STAGE_BACKUP"]))
+        validate(os.environ, inventory)
     print("PASS bld-staging / erp_staging / 127.0.0.1:28088", flush=True)
     if args.up:
         clean = {k: v for k, v in os.environ.items() if k.startswith("STAGE_") or k in ("PATH", "HOME")}

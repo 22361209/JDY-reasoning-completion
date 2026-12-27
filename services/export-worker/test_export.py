@@ -67,3 +67,16 @@ class Export(unittest.TestCase):
                 render(files, 4096)
         for kind in ("ci-pl", "photos-pdf", "catalog-xlsx"):
             self.assertEqual(q.dispatch("POST", PATH, {"kind": kind})[0], 501)
+
+    def test_shutdown_running_and_queued(self):
+        q = self.queue(workers=1, waiting=1, runner=[sys.executable, "-IBc", "import time;time.sleep(15)"])
+        self.start(q)
+        self.start(q)
+        deadline = monotonic() + 2
+        while not q.groups.active and monotonic() < deadline:
+            sleep(0.01)
+        self.assertTrue(q.groups.active)
+        q.close()
+        self.assertFalse(q.groups.active)
+        self.assertFalse(q.tasks)
+        self.assertEqual(q.dispatch("POST", PATH, BODY)[0], 503)

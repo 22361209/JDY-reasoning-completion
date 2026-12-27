@@ -1,5 +1,11 @@
 # Optional overlay. Use with docker-compose.bluegreen.yml.
 x-worker: &worker
+  init: true
+  healthcheck:
+    test: ["CMD", "python", "-IBc", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=2).close()"]
+    interval: 15s
+    timeout: 3s
+    retries: 3
   restart: unless-stopped
   read_only: true
   cap_drop: [ALL]
@@ -18,6 +24,7 @@ services:
       context: ../../..
       dockerfile: services/media-worker/Dockerfile
     environment:
+      WORKER_BIND_HOST: "0.0.0.0"
       WORKER_HMAC_KEY: ${MEDIA_HMAC_KEY:?required}
     mem_limit: 2g
   export-worker:
@@ -26,6 +33,7 @@ services:
       context: ../../..
       dockerfile: services/export-worker/Dockerfile
     environment:
+      WORKER_BIND_HOST: "0.0.0.0"
       WORKER_HMAC_KEY: ${EXPORT_HMAC_KEY:?required}
     mem_limit: 1g
 networks:

@@ -34,6 +34,13 @@ services:
       retries: 12
   stage-redis:
     image: redis:7
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks: [isolated]
     volumes: ["cache:/data"]
   stage-frontend:
@@ -53,7 +60,7 @@ services:
         aliases: [backend]
     depends_on:
       stage-alias: {condition: service_healthy}
-      stage-redis: {condition: service_started}
+      stage-redis: {condition: service_healthy}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       BLD_BOOTSTRAP_ADMIN: ${STAGE_ADMIN:-}
@@ -68,9 +75,13 @@ services:
       BLD_PRODUCTION_PREVIEW_KEY: ${STAGE_PREVIEW_KEY:?required}
       BLD_REDIS_HOST: stage-redis
       BLD_PRIVATE_ROOT: /var/lib/bld/quality
-      BLD_BACKUP_DEFAULT_DIRECTORY: /var/lib/bld/quality/backup
+      BLD_BACKUP_DEFAULT_DIRECTORY: /var/lib/bld/backup
     volumes:
       - private:/var/lib/bld/quality
+      - type: bind
+        source: ${STAGE_BACKUP:?required}
+        target: /var/lib/bld/backup
+        bind: {create_host_path: false}
       - type: bind
         source: ${STAGE_HOT:?required}
         target: /media/hot

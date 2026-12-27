@@ -11,6 +11,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from worker_http import serve
+from worker_process import ProcessGroups
 
 MAX_BYTES = 8 * 1024**2
 RUNNER = [sys.executable, "-IB", str(Path(__file__).with_name("render.py"))]
@@ -30,6 +31,7 @@ class Queue:
         if min(workers, capacity, budget, seconds, ttl, memory) <= 0 or waiting < 0:
             raise ValueError("invalid limits")
         self.pool = ThreadPoolExecutor(max_workers=workers)
+        self.groups = ProcessGroups()
         self.lock = Lock()
         self.tasks = {}
         self.slots = workers + waiting
@@ -49,9 +51,11 @@ class Queue:
         self.tasks = {k: v for k, v in self.tasks.items() if v.expires > now}
 
     def close(self):
-        self.stop.set()
+        with self.lock:
+            self.stop.set()
+        self.groups.close()
         self.sweeper.join()
-        self.pool.shutdown(wait=True)
+        self.pool.shutdown(wait=True, cancel_futures=True)
         with self.lock:
             self.tasks.clear()
 
@@ -60,6 +64,8 @@ class Queue:
         if len(raw) > self.budget:
             return 413, {}
         with self.lock:
+            if self.stop.is_set():
+                return 503, {}
             self.purge()
             busy = sum(t.state in ("queued", "running") for t in self.tasks.values())
             if busy >= self.slots or len(self.tasks) >= self.capacity:
@@ -75,11 +81,10 @@ class Queue:
         state, data = "failed", b""
         try:
             # No shell, user commands, inherited secrets or persistent temp files.
-            result = subprocess.run([*self.runner, str(self.memory), str(self.budget)],
-                                    input=raw, timeout=self.seconds, env={},
-                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            result = self.groups.run([*self.runner, str(self.memory), str(self.budget)],
+                                     raw, self.seconds, self.budget)
             if result.returncode == 0 and 0 < len(result.stdout) <= self.budget:
-                state, data = "done", result.stdout
+                state, data = "done", bytes(result.stdout)
         except subprocess.TimeoutExpired:
             state = "timeout"
         except OSError:
@@ -114,6 +119,6 @@ class Queue:
 if __name__ == "__main__":
     queue = Queue()
     try:
-        serve("export", MAX_BYTES, queue.dispatch)
+        serve("export", MAX_BYTES, queue.dispatch, concurrent=True)
     finally:
         queue.close()

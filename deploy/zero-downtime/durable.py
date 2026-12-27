@@ -12,13 +12,14 @@ def sync_dir(directory):
         os.close(fd)
 
 
-def store(path, data):
+def store(path, data, *, mode=0o600):
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.",
                                      delete=False, mode="w", encoding="utf-8") as out:
         temp = Path(out.name)
         try:
             out.write(data)
             out.flush()
+            os.fchmod(out.fileno(), mode)
             os.fsync(out.fileno())
             out.close()
             os.replace(temp, path)

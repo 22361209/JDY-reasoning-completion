@@ -4,6 +4,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import resource
 import subprocess
 import sys
 from threading import BoundedSemaphore
@@ -14,6 +15,7 @@ BATCH = 64 * 1024**2
 HTTP_LIMIT = 90 * 1024**2
 CONVERTER = [sys.executable, "-IB", str(Path(__file__).resolve()), "--convert"]
 TIMEOUT = 45
+ADDRESS_SPACE = 1280 * 1024**2
 SLOTS = BoundedSemaphore(1)
 MAX_PIXELS = 36_000_000
 KEY = re.compile(r"[A-Za-z0-9_-]{1,80}")
@@ -21,7 +23,7 @@ EXTENSIONS = {"JPEG": ("jpg", "jpeg"), "PNG": ("png",), "WEBP": ("webp",)}
 
 
 def identify(name, data):
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}\.[A-Za-z]{3,4}", name):
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,79}\.[A-Za-z]{3,4}", name):
         raise ValueError("invalid file name")
     if data.startswith(b"\xff\xd8\xff"):
         kind = "JPEG"
@@ -75,14 +77,14 @@ def compress(files, edge=1920, budget=BATCH):
     names, inputs = set(), []
     for item in files:
         name, data = item["name"], item["base64"]
-        if name in names or len(data) > ((remaining + 2) // 3) * 4:
+        if not isinstance(name, str) or name.lower() in names or len(data) > ((remaining + 2) // 3) * 4:
             raise ValueError("duplicate or oversized")
         raw = base64.b64decode(data, validate=True)
         remaining -= len(raw)
         if remaining < 0:
             raise ValueError("batch limit")
         identify(name, raw)
-        names.add(name)
+        names.add(name.lower())
         inputs.append((name, raw))
     result, output = [], 0
     for name, raw in inputs:
@@ -110,12 +112,18 @@ def plan(tenant, records, now):
 
 
 def convert():
+    resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    # Darwin rejects RLIMIT_AS. The Linux worker fails closed if setup fails.
+    if sys.platform != "darwin":
+        resource.setrlimit(resource.RLIMIT_AS, (ADDRESS_SPACE, ADDRESS_SPACE))
     try:
         raw = sys.stdin.buffer.read(HTTP_LIMIT + 1)
         if len(raw) > HTTP_LIMIT:
             return 2
         body = json.loads(raw)
         del raw
+        if not isinstance(body, dict):
+            return 2
         result = compress(body["files"], body.get("edge", 1920))
     except (KeyError, TypeError, ValueError, OverflowError, RecursionError):
         return 2
@@ -123,21 +131,31 @@ def convert():
     return 0
 
 
+if __name__ == "__main__" and sys.argv[1:] == ["--convert"]:
+    raise SystemExit(convert())
+
+
+from worker_process import ProcessGroups
+
+GROUPS = ProcessGroups()
+
+
 def isolated(body):
     if not SLOTS.acquire(blocking=False):
         return 429, {}
     try:
-        raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+        # The HTTP path passes the exact signed byte buffer, never re-encodes it.
+        raw = body if isinstance(body, (bytes, bytearray)) else json.dumps(body).encode()
         if len(raw) > HTTP_LIMIT:
             return 413, {}
-        # run kills and waits for the child on timeout before returning the slot.
-        child = subprocess.run(CONVERTER, input=raw, stdout=subprocess.PIPE,
-                               stderr=subprocess.DEVNULL, timeout=TIMEOUT, env={})
+        child = GROUPS.run(CONVERTER, raw, TIMEOUT, HTTP_LIMIT)
         if child.returncode:
             return (400 if child.returncode == 2 else 500), {}
         return 200, json.loads(child.stdout)
     except subprocess.TimeoutExpired:
         return 504, {}
+    except (OSError, ValueError):
+        return 500, {}
     finally:
         SLOTS.release()
 
@@ -146,12 +164,16 @@ def dispatch(method, path, body):
     if method == "POST" and path == "/v1/images":
         return isolated(body)
     if method == "POST" and path == "/v1/plan":
-        return 200, plan(body["tenant"], body["records"], datetime.now(timezone.utc))
+        try:
+            return 200, plan(body["tenant"], body["records"], datetime.now(timezone.utc))
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return 400, {}
     return 404, {}
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--convert"]:
-        raise SystemExit(convert())
     from worker_http import serve
-    serve("media", HTTP_LIMIT, dispatch, concurrent=True)
+    try:
+        serve("media", HTTP_LIMIT, dispatch, concurrent=True, raw_paths={"/v1/images"})
+    finally:
+        GROUPS.close()
