@@ -544,6 +544,23 @@ test("batch callers carry the selected version and reject a newer preflight row"
   }
 });
 
+test("embedded material creation keeps a selected category ID but omits it after typing a new category", async () => {
+  const form = { category: "球销", categoryId: "first" };
+  const writes = [];
+  const { save } = drive(section(read("components/MaterialCreate.vue"), "async function save()", "</script>"), {
+    form, active: true, reading: vue.ref(false), saving: vue.ref(false), productMasterFields: [],
+    session: { hasPermission: () => true }, serializeCreateOverrides, maySetOverrides: () => false,
+    async createMasterData(type, payload) { writes.push({ type, payload }); return { ok: true }; },
+    emit() {}
+  }, "save");
+  await save();
+  assert.deepEqual(writes[0], { type: "product", payload: { category: "球销", categoryId: "first" } });
+  Object.assign(form, { category: "拉杆", categoryId: "" });
+  await save();
+  assert.deepEqual(writes[1], { type: "product", payload: { category: "拉杆" } });
+  assert.equal(form.categoryId, "");
+});
+
 test("record lookup passes the selected category identity through App create and patch", async () => {
   const field = compile(read("modules/master-data/product/fields.ts"), {
     "../fieldContract": compile(read("modules/master-data/fieldContract.ts"))

@@ -45,6 +45,7 @@ async function save() {
     if (field.required && !form[field.name]?.trim()) { error.value="请填写"+field.label; return; }
   }
   const payload = { ...form };
+  if (!payload.categoryId) delete payload.categoryId;
   try { serializeCreateOverrides(payload, maySetOverrides(session)); }
   catch (reason) { error.value = (reason as Error).message; return; }
   saving.value=true;

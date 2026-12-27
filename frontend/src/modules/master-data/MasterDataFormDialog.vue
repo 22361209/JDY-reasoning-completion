@@ -21,7 +21,7 @@
               <ProductPresetField v-if="isProductPreset(field)" :field="field" :value="form[field.name]"
                 :disabled="!!field.readonly || !!(editing && field.readonlyWhenEditing)"
                 @input="updatePreset(field.name, $event)"
-                @select="updatePreset(field.name, String($event.name), String($event.id))" />
+                @select="updatePreset(field.name, String($event.name), String($event.id ?? ''))" />
               <FieldRenderer v-else
                 :field="field"
                 :value="form[field.name]"

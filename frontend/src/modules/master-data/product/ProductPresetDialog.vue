@@ -70,7 +70,7 @@ async function save() {
 <style scoped>
 .preset-dialog {
   margin: auto; width: min(420px, 94vw); max-height: 92dvh; overflow: auto; border: 0; border-radius: 8px;
-  padding: 0; color: var(--uc-ink); font-size: 14px; box-shadow: var(--erp-shadow-popover);
+  padding: 0; background: white; color: var(--uc-ink); font-size: 14px; box-shadow: var(--erp-shadow-popover);
 }
 .preset-dialog::backdrop { background: #13274355 }
 h3 { margin: 0; padding: 14px 20px; font-size: 16px; border-bottom: 1px solid var(--uc-border) }

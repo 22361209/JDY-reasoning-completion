@@ -110,7 +110,7 @@ function finish(row?: Record<string, unknown>) {
 .preset-field :deep(.master-selector__open) {
   width: 26px; padding: 0; background: transparent; border: 0; color: #51667b;
 }
-.preset-field :deep(.master-lookup-menu em) { color: var(--uc-muted) }
+.preset-field :deep(.master-lookup-menu :is(em, button small)) { color: var(--uc-muted); }
 .preset-field :deep(.master-lookup-menu) { min-width: max(100%, 142px) }
 .master-lookup-menu button.preset-add {
   position: sticky; bottom: -4px; background: white; color: var(--uc-primary);

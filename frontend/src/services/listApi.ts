@@ -606,6 +606,7 @@ async function masterDataErrorMessage(response: Response, fallback: string) {
   }
   return ({
     400: "提交的资料字段或格式不正确。",
+    401: "登录已失效，请重新登录。",
     403: "当前账号无权维护该资料。",
     404: "该资料已不存在，请返回列表刷新。",
     405: "当前资料更新方式已停用，请刷新页面后重试。",
