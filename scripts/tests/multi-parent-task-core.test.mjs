@@ -485,7 +485,7 @@ test("a saved task with invalid edits never reloads over the unsaved grid",async
 test("new scrap clears a pending preview and stale finally cannot release its successor",()=>{
   const source=production("material-scrap/useMaterialScrapDocument.ts");
   const doc=execute(source.slice(source.indexOf("type PendingAction")).replaceAll("export ",""),{
-    readScope,ref:box,computed:get=>({get value(){return get();}}),reactive:x=>x,watch:noop,onBeforeUnmount:noop,
+    readScope,ref:box,computed:get=>({get value(){return get();}}),reactive:x=>x,watch:noop,onMounted:noop,onBeforeUnmount:noop,
     hasDocumentPermission:()=>true,useSessionStore:()=>({}),rememberForm:noop,useTabStore:()=>({activeTab:box({})}),
     resetProductionDraft:noop
   },'useMaterialScrapDocument({accountSetKey:()=>"A",isLocked:()=>false})');

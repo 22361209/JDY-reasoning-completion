@@ -24,10 +24,10 @@ public class ProductAttachmentController {
         this.permissions = permissions;
     }
 
-    @RequirePermission(value = {"master.data.manage", "inventory.stock.view"}, anyOf = true)
+    @RequirePermission(value = {"master.product.read", "inventory.stock.view"}, anyOf = true)
     @GetMapping("/{code}/attachments")
     public ResponseEntity<ProductAttachmentService.AttachmentResult> read(@PathVariable String code, @RequestParam long version) {
-        if (!permissions.hasPermission("master.data.manage") && !permissions.hasPermission("inventory.stock.view")) {
+        if (!permissions.hasPermission("master.product.read") && !permissions.hasPermission("inventory.stock.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权查看物料附件");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.read(code, version));

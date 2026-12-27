@@ -71,6 +71,9 @@ final class ProductionNetting {
     }
     private static LocalDate date(Object d) { return d==null ? null : LocalDate.parse(d.toString()); }
 
+    private final Map<Key,Set<String>> invalidDates=new HashMap<>();
+    private final Set<String> outsourced=new LinkedHashSet<>();
+
     private boolean usable(Key k) {
         var p=products.get(k.product);
         var w=warehouses.get(k.warehouse);
@@ -100,7 +103,18 @@ final class ProductionNetting {
                 issue(k.product,"wip".equals(kind)?"在制缺主料、用量无效或循环":"请购供应商、定价或汇率待核"); continue;
             }
             if (!Set.of("stock","draftRequisition").contains(kind) && (arrival==null || arrival.isBefore(today))) {
-                issue(k.product,"供给缺日期或已逾期"); continue;
+                if (((BigDecimal)s.get("qty")).signum()>0) {
+                    var label = switch (kind) {
+                        case "purchase" -> "采购订单";
+                        case "soft" -> "采购申请";
+                        default -> "生产任务";
+                    };
+                    invalidDates.computeIfAbsent(k,ignored->new LinkedHashSet<>()).add(
+                        label + s.get("bill_no") + " 第" + s.get("line_no") + "行，物料" + products.get(k.product).get("code")
+                        + (arrival==null ? "缺少交期" : "交期已逾期（" + arrival + "）")
+                        + "，请核实剩余数量并补正交期或关闭未执行行后重新试算");
+                }
+                continue;
             }
             var lot=new Lot(kind,arrival,of((BigDecimal)s.get("qty")));
             lot.plan=s.get("plan_id");
@@ -128,6 +142,11 @@ final class ProductionNetting {
             var path=r.get("id").toString();
             if ("PLAN".equals(r.get("kind"))) {
                 var finished=new Key(tenant,r.get("product_id"),r.get("warehouse_id"),r.get("unit"));
+                if (usable(finished) && !Boolean.TRUE.equals(products.get(finished.product).get("is_produce"))
+                        && Boolean.TRUE.equals(products.get(finished.product).get("is_subcontract"))) {
+                    if (selected) outsourced.add(products.get(finished.product).get("code")+" 仅可委外，请另开委外加工单");
+                    continue;
+                }
                 if (!usable(finished) || !Boolean.TRUE.equals(products.get(finished.product).get("is_produce"))) {
                     issue(finished.product,"计划成品、单位或完工仓不可用");
                     continue;
@@ -161,7 +180,7 @@ final class ProductionNetting {
         for (Key k:targetKeys) affected.addAll(peers.getOrDefault(k,Set.of()));
         var slot=demand.slots().stream().filter(s->target.equals(String.valueOf(s.get("source_plan_id"))))
             .map(s->s.get("status")).findFirst().orElse("NONE");
-        return Map.of("rows",rows,"affectedCount",affected.size(),"anomalies",anomalies,"requisitionStatus",slot);
+        return Map.of("outsourced",outsourced,"rows",rows,"affectedCount",affected.size(),"anomalies",anomalies,"requisitionStatus",slot);
     }
 
     Map<String,Fraction> pathQuantities() { return quantities; }
@@ -224,6 +243,7 @@ final class ProductionNetting {
             }
             amounts.merge(kind,take,Fraction::plus);
         }
+        if (selected && compare(gap,ZERO)>0) anomalies.addAll(invalidDates.getOrDefault(key,Set.of()));
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
         if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
         var release=gap;

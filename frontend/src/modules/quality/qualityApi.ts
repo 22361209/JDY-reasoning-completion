@@ -50,6 +50,7 @@ export function qualityApi(account:string,signal:AbortSignal) {
     versions:(id:string)=>json<Baseline>("products/"+id),
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
     history:(page:number,id:string)=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")),
+    discard:(doc:Inspection)=>json<{deleted:boolean}>("inspections/"+doc.id+"/discard",{expectedRevision:doc.revision}),
     detail:(id:string)=>json<Inspection>("inspections/"+id),
     blob:(path:string,local?:AbortSignal)=>readWithin(async active=>{
       const file=await (await request(path,undefined,active)).blob()

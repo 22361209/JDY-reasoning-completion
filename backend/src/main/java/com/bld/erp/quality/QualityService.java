@@ -120,7 +120,31 @@ public class QualityService {
         return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
     }
 
+    // Keep immutable measurements, files and receipts for traceability. A discard
+    // receipt hides the draft and prevents a stale client from reopening or writing it.
+    @TenantTransactional
+    public Map<String,Boolean> discard(UUID id,int revision,UUID actor) {
+        var rows=db.queryForList("""
+            SELECT status,revision,snapshot->>'openedBy' creator FROM quality_inspection WHERE id=? FOR UPDATE
+            """,id);
+        found(!rows.isEmpty());
+        var row=rows.getFirst();
+        current("DRAFT".equals(row.get("status")) && actor.toString().equals(row.get("creator"))
+            && revision==(long)row.get("revision"));
+        requireActive(id);
+        db.update("""
+            INSERT INTO quality_receipt(actor,request_id,payload,result)
+            VALUES(?,?,jsonb_build_object('discardedDraft',?::text,'revision',?),'{"deleted":true}'::jsonb)
+            """,actor,UUID.randomUUID(),id,revision);
+        return Map.of("deleted",true);
+    }
+
+    private void requireActive(UUID id) {
+        found(db.queryForList("SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=?::text",id).isEmpty());
+    }
+
     private void checkDraft(UUID owner,int revision) {
+        requireActive(owner);
         var draft=db.queryForList("SELECT revision,status FROM quality_inspection WHERE id=?",owner);
         found(!draft.isEmpty());
         current("DRAFT".equals(draft.getFirst().get("status")) && revision==(long)draft.getFirst().get("revision"));
@@ -138,6 +162,8 @@ public class QualityService {
         }
         current(request.hash.equals(prior.getFirst().get("hash")));
         var result=parse((String)prior.getFirst().get("result"));
+        if (request.inspection!=null) requireActive(request.inspection);
+        if (request.action.equals("open")) requireActive(uuid(result,"id"));
         if(request.draftOwner!=null) {
             if(request.action.equals("submit")) {
                 current(request.inspection.equals(uuid(result,"id")));
@@ -324,6 +350,7 @@ public class QualityService {
             SELECT snapshot::text snapshot,revision,status FROM quality_inspection WHERE id=? FOR UPDATE
             """,id);
         found(!heads.isEmpty());
+        requireActive(id);
         var head=heads.getFirst();
         current("DRAFT".equals(head.get("status")) && revision==(long)head.get("revision"));
         var items=parse((String)head.get("snapshot")).get("items");
@@ -437,6 +464,7 @@ public class QualityService {
               h.snapshot->>'openedAt' AS "openedAt",h.snapshot->>'mold' mold,h.snapshot->>'heat' heat
             FROM quality_inspection h JOIN quality_spec s ON s.id=h.spec_id
             JOIN md_product p ON p.id=s.product_id WHERE (?::uuid IS NULL OR s.product_id=?)
+              AND NOT EXISTS(SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=h.id::text)
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
             ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
             """,product,product,draftOwner,draftOwner,page*30);
@@ -479,6 +507,7 @@ public class QualityService {
               ORDER BY item_id,sample_no,round_no) FROM quality_measurement WHERE inspection_id=h.id),'[]'),
               'photos',coalesce((SELECT jsonb_agg(id ORDER BY ordinal) FROM quality_file WHERE inspection_id=h.id),'[]')))::text
             FROM quality_inspection h WHERE id=?
+              AND NOT EXISTS(SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=h.id::text)
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
             """,id,draftOwner,draftOwner);
     }

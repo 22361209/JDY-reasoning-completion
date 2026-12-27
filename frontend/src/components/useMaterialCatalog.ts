@@ -31,7 +31,7 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
   const session=useSessionStore();
   const scope=computed(()=>JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value,
     session.permissionCodes.value, selection(), context()]));
-  const canCreate=computed(()=>session.hasPermission("master.data.manage"));
+  const canCreate=computed(()=>session.hasPermission("master.product.write"));
   const canStock=computed(()=>session.hasPermission("inventory.stock.view"));
   const items=shallowRef<Material[]>([]), categories=shallowRef<Category[]>([]);
   const accept=shallowRef<((item:Material)=>void)>();

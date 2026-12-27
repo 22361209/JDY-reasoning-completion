@@ -102,7 +102,7 @@ public class MasterDataCreateService {
                 || effectivePayload.containsKey("allow_negative_stock")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"仓库不支持负库存策略");
         if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(effectivePayload::containsKey))
-            CurrentPermissionService.requirePreparedAdmin("master.data.manage");
+            CurrentPermissionService.requirePreparedAdmin("master.product.write");
         if ("customer".equals(type) || "supplier".equals(type)) {
             effectivePayload.put("defaultCurrencyCode", com.bld.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
@@ -636,11 +636,11 @@ public class MasterDataCreateService {
         }
         if (!jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE code = ? LIMIT 1", code).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "productName".equals(type) ? "物料名称对应编码已存在" : "code already exists");
+                "productName".equals(type) ? "物料名称对应编码已存在" : "编码“" + code + "”已存在");
         }
         if (Set.of("productCategory", "unit").contains(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE name = ? LIMIT 1", name).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "code already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "名称“" + name + "”已存在");
         }
     }
 

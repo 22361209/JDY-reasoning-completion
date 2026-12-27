@@ -779,4 +779,18 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         mvc.perform(get("/api/master-data/tube-sheet-costing/cards").session(session))
             .andExpect(status().isConflict());
     }
+
+    @Test void productGrantsAndStreamDeadline() {
+        assertThat(platform.queryForObject("""
+            SELECT count(*) FROM sys_permission p JOIN sys_role r ON p.role_id=r.id
+            JOIN sys_permission_catalog c USING(permission_code)
+            WHERE r.builtin_kind='ADMIN' AND p.enabled AND c.enabled AND permission_code LIKE 'master.product.%'
+            """,Integer.class)).isEqualTo(4);
+        var request=new org.springframework.mock.web.MockHttpServletRequest("GET","/api/collaboration/stream");
+        var handler=context.getBean(com.bld.erp.shared.api.ResponseStatusExceptionHandler.class);
+        assertThat(handler.asyncTimeout(request).getStatusCode().value()).isEqualTo(200);
+        assertThat(handler.asyncTimeout(request).getBody()).isNull();
+        request.setRequestURI("/api/unrelated");
+        assertThat(handler.asyncTimeout(request).getStatusCode().value()).isEqualTo(503);
+    }
 }

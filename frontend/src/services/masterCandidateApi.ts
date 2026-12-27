@@ -1,11 +1,11 @@
 import { fetchListRows, type ListFetchResult, type ListQuery } from "./listApi";
 
-export type ProductSelection = "all" | "sale" | "purchase" | "inventory" | "produce" | "subcontract"
+export type ProductSelection = "all" | "sale" | "purchase" | "inventory" | "produce" | "subcontract" | "bomParent"
   | "sale-inventory" | "purchase-inventory" | "produce-inventory";
 
 type ColumnFilters = NonNullable<ListQuery["columnFilters"]>;
 const capabilityFields: Record<ProductSelection, readonly string[]> = {
-  all: [], subcontract: ["isSubcontract"], sale: ["isSale"], purchase: ["isPurchase"], inventory: ["isInventory"], produce: ["isProduce"],
+  all: [], bomParent: ["bomParent"], subcontract: ["isSubcontract"], sale: ["isSale"], purchase: ["isPurchase"], inventory: ["isInventory"], produce: ["isProduce"],
   "sale-inventory": ["isSale", "isInventory"],
   "purchase-inventory": ["isPurchase", "isInventory"],
   "produce-inventory": ["isProduce", "isInventory"]
@@ -29,7 +29,7 @@ export function productSelectionForDocument(documentType: string): ProductSelect
     purchaseOrder: "purchase", purchaseIn: "purchase-inventory",
     otherStockIn: "inventory", otherStockOut: "inventory", stockTransfer: "inventory",
     stockCount: "inventory", stockCountGain: "inventory", stockCountLoss: "inventory", materialIssue: "inventory",
-    productIn: "produce-inventory", productionPlan: "produce", productionTask: "produce",
+    productIn: "produce-inventory", productionPlan: "bomParent", productionTask: "produce",
     // Source-line APIs own reverse eligibility; current capabilities do not filter their snapshots.
     salesReturn: "all", purchaseReturn: "all", materialReturn: "all"
   };

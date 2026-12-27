@@ -21,7 +21,7 @@
     :can-unclose="canUnclose"
     :can-freeze="canFreeze"
     :can-unfreeze="canUnfreeze"
-    :can-delete="false"
+    :can-delete="canDeleteDraft" @delete-document="deleteDraft"
     :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(form.status)"
     :print-target="{type:'production-task',billNo:form.billNo,version:String(expectedVersion ?? '')+':'+form.status}"
     :show-audit="true"
@@ -32,7 +32,7 @@
     :show-unclose="true"
     :show-freeze="true"
     :show-unfreeze="true"
-    :show-delete="false"
+    :show-delete="hasAction('delete')"
     :show-export="false"
     :show-print="true"
     :show-push-down="true"
@@ -296,6 +296,7 @@ import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";
 import { createGrid, type Grid } from "../multiparent/masterDetailModel";
 import { frozenGrid, parentPayload } from "../multiparent/taskBinding";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
+import { deleteProductionDraft } from "../../../services/productionApi";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason, cleanProductionReason } from "../productionReason";
@@ -304,7 +305,8 @@ import { productionDraftId, resetProductionDraft } from "../../../services/produ
 import { showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import { provide, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
+import { useTabStore } from "../../../stores/tabs";
+import { provide, onMounted, onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../../../services/documentApi";
 import type { EntryPasteConflict, LifecycleDocumentAction } from "../../../app/documentModel";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -480,6 +482,22 @@ const sourceKindLabel = computed(() => taskHead.sourceKind === "SCRAP_REPLENISH"
   : taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => isEditableTask.value && !retryPreview.value && Boolean(form.parentGrid || form.billNo));
 const canAudit = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
+const ownerTab=useTabStore().activeTab.value;
+const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving.value && !pushing.value
+  && Boolean(form.billNo) && expectedVersion.value!=null && !reading.value && form.status==="DRAFT");
+async function deleteDraft() {
+  if (!canDeleteDraft.value) return;
+  const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
+  const reason=await askProductionReason("确认删除草稿 "+no+"？删除后无法恢复。");
+  if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
+  saving.value=true;
+  try {
+    const result=await deleteProductionDraft("tasks",no,version,reason);
+    if (!accessStillCurrent(epoch,"delete")) return;
+    if (!result.ok) { hasError.value=true; message.value=result.message; return; }
+    useTabStore().closeNow(ownerTab.id);
+  } finally { saving.value=false; }
+}
 const canReverse = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
 const canVoid = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
 const canClose = computed(() => !saving.value && !reading.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
@@ -508,7 +526,12 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
+const restored=rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, computed(() => saving.value || pushing.value));
 
+onMounted(() => {
+  if (restored && form.billNo && !props.dirty && !saving.value && !pushing.value && !reading.value)
+    void loadByBillNo(form.billNo);
+});
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
@@ -631,7 +654,7 @@ async function reverse() {
   }
   saving.value = true;
   try {
-    const reason = await askProductionReason();
+    const reason = await askProductionReason("反审核将退回草稿，已有下游引用时请先处理关联单据。");
     if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
     const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
     if (!accessStillCurrent(requestEpoch, "reverse")) return;
@@ -655,7 +678,7 @@ async function loadPreview(billNo: string, saved = true) {
   reading.value = true;
   try {
     const result = await detailRead.run(signal => fetchProductionTaskDetail(billNo,signal));
-    if (seq !== detailSeq || !accessStillCurrent(requestEpoch)) return false;
+    if (seq !== detailSeq || !accessStillCurrent(requestEpoch) || (!saved && props.dirty)) return false;
     if (!result?.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
       const reason = result?.message || "详情查询超时，请重试。";
       if (saved) retryPreview.value = true;
@@ -949,7 +972,7 @@ function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
   return { "data-testid": `production-task-material-row-${index + 1}` };
 }
 
-rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, computed(() => saving.value || pushing.value));
+
 defineExpose({ startNew, loadByBillNo, selectParent });
 </script>
 

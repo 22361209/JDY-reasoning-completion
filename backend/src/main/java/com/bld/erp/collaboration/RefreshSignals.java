@@ -38,7 +38,7 @@ class RefreshSignals {
         }
         if(oldest!=null) complete(oldest);
         channel.onCompletion(()->remove(channel));
-        channel.onTimeout(()->remove(channel));
+        channel.onTimeout(()->{ remove(channel); complete(channel); });
         channel.onError(e->remove(channel));
         try { recheck.run(); }
         catch(RuntimeException ex) { remove(channel); throw ex; }

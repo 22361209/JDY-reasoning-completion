@@ -32,6 +32,7 @@
     :show-unclose="document.showCloseFreezeActions.value"
     :show-freeze="document.showCloseFreezeActions.value"
     :show-unfreeze="document.showCloseFreezeActions.value"
+    :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :can-trace-source-order="document.canTraceSourceOrder.value"
     :show-source-line-column="false"
@@ -66,7 +67,7 @@
     @unclose-document="document.openLifecycleAction('unclose')"
     @freeze-document="document.openLifecycleAction('freeze')"
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
-    @delete-document="noop"
+    @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
     @show-existing="emit('showExisting')"
     @override-lock="emit('overrideLock')"
@@ -146,6 +147,8 @@ const dialogBindings = computed(() => ({
   pendingLifecycleLineNo: document.pendingLifecycleLineNo.value,
   pendingEntryPaste: document.pendingEntryPaste.value,
   currentBillNo: document.form.billNo,
+  pendingDeleteDocument: document.pendingDeleteDocument.value,
+  deleteDocumentTitle: "调拨单",
   currentOrderStatusLabel: document.statusLabel.value,
   redReverseBillNo: document.redReverseBillNo.value,
   riskyActionTitle: document.riskyActionTitle.value,
@@ -169,6 +172,8 @@ const dialogBindings = computed(() => ({
 }));
 
 const dialogHandlers = {
+  confirmDeleteDocument: document.confirmDeleteDocument,
+  cancelDeleteDocument: document.cancelDeleteDocument,
   cancelZeroEntrySave: document.cancelZeroEntrySave,
   confirmZeroEntrySave: document.confirmZeroEntrySave,
   closeDownstreamTrace: () => { document.downstreamTrace.value = null; },

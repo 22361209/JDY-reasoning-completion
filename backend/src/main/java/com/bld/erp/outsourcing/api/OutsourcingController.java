@@ -15,6 +15,7 @@ import com.bld.erp.outsourcing.application.OutsourcingDocumentAppService.QtyRequ
 import com.bld.erp.outsourcing.application.OutsourcingDocumentAppService.WorkOrderRequest;
 import com.bld.erp.system.security.RequirePermission;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,6 +47,12 @@ public class OutsourcingController {
         if (kind.equals("material-returns") || kind.equals("pool-scraps"))
             return documentAppService.settle(kind.equals("pool-scraps"),billNo,version,"void");
         return documentAppService.voidDraft(kind, billNo, version);
+    }
+
+    @DeleteMapping("/work-orders/{billNo}")
+    @RequirePermission({"production.document.read", "production.document.delete"})
+    public Map<String,Object> deleteWorkOrder(@PathVariable String billNo, @RequestBody VersionRequest request) {
+        return documentAppService.deleteWorkOrder(billNo, request.expectedVersion());
     }
 
     @PostMapping("/work-orders/draft")

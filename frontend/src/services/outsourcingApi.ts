@@ -54,9 +54,9 @@ export async function postJson(path: string, payload: Record<string, unknown>, m
   }
 }
 
-async function getJson(path: string): Promise<OutsourcingWriteResult> {
+async function getJson(path: string, signal?: AbortSignal): Promise<OutsourcingWriteResult> {
   try {
-    const response = await fetch(path);
+    const response = await fetch(path, {signal: signal ?? AbortSignal.timeout(15_000)});
     if (response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true") {
       return { ok: false, status: 409, accountConflict: true, message: "账套已切换，请刷新后重试。" };
     }
@@ -132,8 +132,8 @@ export function reverseOutsourcingWorkOrder(billNo: string, expectedVersion: num
   return transitionWorkOrder(billNo, expectedVersion, "reverse");
 }
 
-export function fetchOutsourcingWorkOrder(billNo: string) {
-  return getJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}`);
+export function fetchOutsourcingWorkOrder(billNo: string, signal?: AbortSignal) {
+  return getJson(`/api/outsourcing/work-orders/${encodeURIComponent(billNo)}`,signal);
 }
 
 export function fetchOutsourcingWorkOrderSources(target: "issue" | "receipt") {
@@ -148,6 +148,10 @@ export function validQuantity(value: unknown) {
 
 export function canVoidDraft(permitted: boolean, status: string, billNo: string, dirty: boolean, version?: number) {
   return permitted && status === "DRAFT" && !!billNo && !dirty && Number.isSafeInteger(version);
+}
+
+export function deleteWorkOrder(billNo: string, expectedVersion: number) {
+  return postJson("/api/outsourcing/work-orders/"+encodeURIComponent(billNo), { expectedVersion }, "DELETE");
 }
 
 export function voidOutsourcingDraft(kind: string, billNo: string, expectedVersion: number) {
@@ -199,8 +203,8 @@ export async function reverseOutsourcingIssue(billNo: string, expectedVersion: n
   return detail;
 }
 
-export function fetchOutsourcingIssue(billNo: string) {
-  return getJson(`/api/outsourcing/issues/${encodeURIComponent(billNo)}`);
+export function fetchOutsourcingIssue(billNo: string, signal?: AbortSignal) {
+  return getJson(`/api/outsourcing/issues/${encodeURIComponent(billNo)}`,signal);
 }
 
 export async function auditOutsourcingReceipt(billNo: string, expectedVersion: number | undefined) {
@@ -223,8 +227,8 @@ export async function reverseOutsourcingReceipt(billNo: string, expectedVersion:
   return detail;
 }
 
-export function fetchOutsourcingReceipt(billNo: string) {
-  return getJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}`);
+export function fetchOutsourcingReceipt(billNo: string, signal?: AbortSignal) {
+  return getJson(`/api/outsourcing/receipts/${encodeURIComponent(billNo)}`,signal);
 }
 
 export function fetchOutsourcingReceiptSources(target: "return" | "scrap") {
@@ -247,8 +251,8 @@ export function reverseOutsourcingReturn(billNo: string, expectedVersion: number
   return postJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
 }
 
-export function fetchOutsourcingReturn(billNo: string) {
-  return getJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}`);
+export function fetchOutsourcingReturn(billNo: string, signal?: AbortSignal) {
+  return getJson(`/api/outsourcing/returns/${encodeURIComponent(billNo)}`,signal);
 }
 
 export function auditOutsourcingScrap(billNo: string, expectedVersion: number | undefined) {
@@ -259,8 +263,8 @@ export function reverseOutsourcingScrap(billNo: string, expectedVersion: number 
   return postJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}/reverse`, { expectedVersion });
 }
 
-export function fetchOutsourcingScrap(billNo: string) {
-  return getJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}`);
+export function fetchOutsourcingScrap(billNo: string, signal?: AbortSignal) {
+  return getJson(`/api/outsourcing/scraps/${encodeURIComponent(billNo)}`,signal);
 }
 
 export function flowLabel(type:string) {

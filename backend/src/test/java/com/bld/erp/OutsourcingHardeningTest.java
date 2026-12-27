@@ -401,4 +401,14 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
             registry.update("delete from sys_role where id=?",id);
         }
     }
+
+    @Test void workOrderDeleteRequiresUnusedVersionedDraft() {
+        bom();
+        var no=no(service.saveWorkOrder(draft(null,null,null)));
+        fails(409,()->service.deleteWorkOrder(no,1L));
+        assertThat(service.deleteWorkOrder(no,0L)).containsEntry("deleted",true);
+        var audited=no(service.saveWorkOrder(draft(null,null,null)));
+        service.auditWorkOrder(audited,0L);
+        fails(409,()->service.deleteWorkOrder(audited,1L));
+    }
 }

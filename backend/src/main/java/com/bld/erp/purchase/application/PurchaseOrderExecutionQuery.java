@@ -93,7 +93,7 @@ public final class PurchaseOrderExecutionQuery {
 
     public static String supply() {
         return EXECUTION + """
-            SELECT l.id, l.product_id, l.warehouse_id, e.unit, l.plan_delivery_date, e.version,
+            SELECT l.id, e."billNo" bill_no, l.line_no, l.product_id, l.warehouse_id, e.unit, l.plan_delivery_date, e.version,
                    e."remainingQty" AS qty
             FROM execution e JOIN purchase_order_line l ON l.id=e."orderLineId"
             JOIN quantities q ON q.order_line_id=l.id

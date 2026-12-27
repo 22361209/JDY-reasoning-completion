@@ -69,7 +69,7 @@ public class MasterDataController {
     }
 
     @PostMapping(value = "/{type}", consumes = {"application/json", "application/*+json"})
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @ResponseStatus(HttpStatus.CREATED)
     @TenantTransactional
     public Map<String, Object> create(@PathVariable String type, @RequestBody String requestBody) {
@@ -101,7 +101,7 @@ public class MasterDataController {
     }
 
     // Internal callers keep the existing typed create service contract; this is not an HTTP mapping.
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload) {
         var result = masterDataCreateService.create(type, payload);
@@ -120,7 +120,7 @@ public class MasterDataController {
     }
 
     @PutMapping("/{type}/{code}")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String, Object> update(@PathVariable String type, @PathVariable String code, @RequestBody JsonNode requestBody) {
         if (SPARSE_PATCH_TYPES.contains(type)) {
@@ -144,7 +144,7 @@ public class MasterDataController {
     }
 
     @PatchMapping("/{type}/{code}")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String, Object> patchHttp(@PathVariable String type, @PathVariable String code, @RequestBody String raw) {
         try {
@@ -165,7 +165,7 @@ public class MasterDataController {
         }
     }
 
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String,Object> patch(String type,String code,JsonNode requestBody) {
         var request = patchRequest(requestBody);
@@ -192,7 +192,7 @@ public class MasterDataController {
     }
 
     @PatchMapping("/{type}/{code}/status")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload,
         @RequestParam(required = false) Long expectedVersion) {
@@ -203,14 +203,14 @@ public class MasterDataController {
         return setEnabled(type, code, enabled);
     }
 
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.audit")
     @TenantTransactional
     public Map<String, Object> audit(String type, String code, Long expectedVersion) {
         return audit(type, code, expectedVersion, null);
     }
 
     @PostMapping("/{type}/{code}/audit")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.audit")
     @TenantTransactional
     public Map<String, Object> audit(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion,
@@ -219,14 +219,14 @@ public class MasterDataController {
         return setAuditStatus(type, code, "AUDITED", expectedVersion, expectedId);
     }
 
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.audit")
     @TenantTransactional
     public Map<String, Object> reverseAudit(String type, String code) {
         return reverseAudit(type, code, null);
     }
 
     @PostMapping("/{type}/{code}/reverse")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.audit")
     @TenantTransactional
     public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
@@ -235,7 +235,7 @@ public class MasterDataController {
     }
 
     @DeleteMapping("/{type}/{code}")
-    @RequirePermission("master.data.manage")
+    @RequirePermission(value = "master.data.manage", product = "master.product.delete")
     @TenantTransactional
     public Map<String, Object> delete(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
@@ -246,7 +246,33 @@ public class MasterDataController {
         if ("product".equals(type)) {
             return deleteProduct(code);
         }
-        return setEnabled(type, code, false);
+        if (!Set.of("warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type))
+            return setEnabled(type, code, false);
+        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        var row = lockMasterData(type, code);
+        if (!"DRAFT".equals(row.get("audit_status")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "仅草稿可删除，请先反审核");
+        if (expectedVersion != null && ((Number)row.get("version")).longValue() != expectedVersion)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
+        var table = tableName(type);
+        var id = row.get("id").toString();
+        try {
+            assertNotReferencedByProduct(type, code, "删除");
+            if ("productCategory".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT EXISTS(SELECT FROM md_product_category WHERE parent_code=?)", Boolean.class, code)))
+                throw referenced();
+            if ("productName".equals(type))
+                jdbcTemplate.update("DELETE FROM md_product_name_category WHERE name_id=?::uuid", id);
+            if (referenceCount(table, id) != 0) throw referenced();
+            return updateAndReturn("DELETE FROM " + table + " WHERE id=?::uuid AND audit_status='DRAFT' RETURNING " + returningFor(type), id);
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode().value() == 409) throw referenced();
+            throw ex;
+        }
+    }
+
+    private static ResponseStatusException referenced() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "该资料已被业务引用，无法删除，请改用停用");
     }
 
     private Map<String, Object> updateProductName(String code, JsonNode body) {
@@ -695,7 +721,19 @@ public class MasterDataController {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> conflict() {
-        return Map.of("message", "code already exists");
+    public Map<String, String> conflict(DataIntegrityViolationException failure) {
+        var cause = failure.getMostSpecificCause();
+        if (cause instanceof java.sql.SQLException sql) {
+            if ("23503".equals(sql.getSQLState())) return Map.of("message", referenced().getReason());
+            if ("23505".equals(sql.getSQLState())) {
+                var text = String.valueOf(sql.getMessage());
+                var match = java.util.regex.Pattern.compile("\\((name|code)\\)=\\(([^\\r\\n]{1,160})\\)").matcher(text);
+                if (match.find())
+                    return Map.of("message", ("name".equals(match.group(1)) ? "名称" : "编码") + "“" + match.group(2) + "”已存在");
+                if (text.contains("_name_key")) return Map.of("message", "名称已存在");
+                if (text.contains("_code_key")) return Map.of("message", "编码已存在");
+            }
+        }
+        return Map.of("message", "资料与现有记录冲突，请检查后重试");
     }
 }

@@ -37,7 +37,7 @@ test("print menu starts at its trigger and clamps to both content edges", () => 
 
 test("367 master view prioritizes available audit, otherwise edit, with a single primary action", () => {
   const record = read("modules/master-data/MasterDataRecordPage.vue");
-  assert.match(record,/defineAction\("save", \{ visible: !props.readOnly/);
+  assert.match(record,/defineAction\("save", \{ visible: props.canMaintain && !props.readOnly/);
   assert.match(record,/class="document-identity"[^]*<DocStamp[^]*<ActionBar document-mode/);
   assert.doesNotMatch(record,/button\[data-action="create"\]\.app-button--default:enabled/);
   assert.match(workspace,/button\[data-action="create"\]\.app-button--default:enabled \{[^}]*border-color: var\(--uc-primary\)/);

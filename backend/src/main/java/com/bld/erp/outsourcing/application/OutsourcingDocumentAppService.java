@@ -913,6 +913,20 @@ public class OutsourcingDocumentAppService {
     }
 
     @TenantTransactional
+    public Map<String,Object> deleteWorkOrder(String no, Long version) {
+        var order=lockOrder("outsourcing_work_order",no);
+        checkVersion(order,version);
+        if (!"DRAFT".equals(order.get("status")) || jdbcTemplate.update("""
+            DELETE FROM outsourcing_work_order w WHERE id=?::uuid AND status='DRAFT'
+              AND NOT EXISTS(SELECT FROM outsourcing_material_issue WHERE source_work_order_id=w.id)
+              AND NOT EXISTS(SELECT FROM outsourcing_material_return WHERE source_work_order_id=w.id)
+              AND NOT EXISTS(SELECT FROM outsourcing_receipt WHERE source_work_order_id=w.id)
+            """,order.get("id"))!=1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"仅可删除无下游引用的委外加工单草稿");
+        return Map.of("billNo",no,"deleted",true);
+    }
+
+    @TenantTransactional
     public Map<String, Object> voidDraft(String kind, String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
         var table = switch (kind) {

@@ -69,6 +69,10 @@ public final class ListSqlQuery {
         }
         for (var entry : support.columnFilters(request).entrySet()) {
             // Keep the category predicate in the filtered CTE, before total, paging and export.
+            if ("product-master-list".equals(request.listKey()) && "bomParent".equals(entry.getKey())) {
+                clauses.add("(source.\"isProduce\"='是' OR source.\"isSubcontract\"='是')");
+                continue;
+            }
             boolean names = "product-name-list".equals(request.listKey());
             boolean tree = "categoryTreeId".equals(entry.getKey());
             if ((tree && (names || "product-master-list".equals(request.listKey())))

@@ -345,6 +345,11 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             .put("specId",published.get("specId").asText()).put("purpose","首件").put("mold","M-1").put("heat","L-2");
         var draft=send("inspections",open,200);
         String path="inspections/"+draft.get("id").asText();
+        var spare=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
+        String discarded="inspections/"+spare.path("id").asText()+"/discard";
+        send(discarded,cmd(1),409);
+        send(discarded,cmd(0),200);
+        assertThat(read("inspections").toString()).doesNotContain(spare.path("id").asText());
         var batch=cmd(0);
         batch.putArray("photos").addObject().put("mime","image/jpeg").put("name","scene.jpg").put("data",image("jpg"));
         var readings=batch.putArray("readings");

@@ -359,9 +359,12 @@ class CollaborationTest extends HttpSecurityFixture {
         call(delete(GROUPS+"BOUND280?expectedVersion=0&expectedRoleId="+boundRole),null,200);
         presetGroups(sub,second,group);
         call(delete(GROUPS+"HIGH268?expectedVersion=1&expectedRoleId="+roleId("HIGH268")),null,200);
-        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",roleId("ORG268"),"expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read")),200);
+        call(put(GROUPS+"ORG268/permissions"),Map.of("expectedRoleId",roleId("ORG268"),"expectedVersion",0,"permissionCodes",List.of("system.role_permission.manage","purchase.order.read","master.product.read")),200);
         session=sub;
-        call(get(API+"recipients"),null,401);
+        call(get(API+"recipients"),null,200);
+        call(get("/api/lists/product-master-list"),null,200);
+        call(get("/api/lists/inventory-query-list"),null,403);
+        call(post("/api/master-data/product"),Map.of(),403);
         session=admin;
         call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"name","库管","enabled",false,"expectedVersion",1),200);
         call(patch(GROUPS+"ORG268"),Map.of("expectedRoleId",roleId("ORG268"),"enabled",true,"expectedVersion",2,"permissionCodes",List.of("invalid.permission")),400);

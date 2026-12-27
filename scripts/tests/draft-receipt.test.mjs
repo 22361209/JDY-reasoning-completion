@@ -433,7 +433,7 @@ function mountSalesWindows() {
   const masterDataSessionKey=ref("user");
   const vm = {
     ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
-    cancelSearch:noop, onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
+    readScope, cancelSearch:noop, onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
     session:{masterDataSessionKey}, snapshots:new Map(),useTabStore:()=>({activeTab:ref({id:"one"})}),tabSessions:{slot:()=>vm.snapshots,promote:noop},
     watch:(source,fn,options)=>{
       if (source===masterDataSessionKey && options.flush==="sync") onLoginChange=fn;
@@ -824,7 +824,7 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
   const source=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
   const cache={available:()=>true,value:""};
   const mount=account=>{
-    const state={ref,session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
+    const state={ref,detailRead:readScope(),session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
       entryLines:ref([]),status:ref("DRAFT"),manual:ref(false),legacyUnknown:ref(false),message:ref(""),versionConflict:ref(false),
       active:ref(true),accessEpoch:0,canRead:ref(true),form:{},tradeForm:{},busy:ref(false),invalidate:noop,
       requestKey:{peek:()=>"retry",restore:noop},closeSupplierLookup:noop,closeSupplierSelector:noop,
@@ -1182,7 +1182,7 @@ function purchaseDraft(type, snapshots = new Map()) {
   Object.assign(s, {
     canRead:ref(true), canCreate:ref(true), stockCountDisposed:ref(false), stockCountContextRevision:ref(0),
     protectsResponseContext:false, hasDocumentPermission:()=>s.canCreate.value, runtime:{userName:()=>"test"},
-    documentModuleSnapshots:snapshots, hasUnsavedChanges:ref(true), plainClone:structuredClone,
+    activationRead:readScope(),documentModuleSnapshots:snapshots, hasUnsavedChanges:ref(true), plainClone:structuredClone,
     batchWarehouseCode:ref(""), batchPlanDeliveryDate:ref(""), highlightedSourceBillNo:ref(""), highlightedSourceLineNo:ref(null),
     applyConfiguredParty:noop, clearConflict:noop, clearPendingDocumentActions:noop, resumeSalesOrder:noop,
     markDocumentDirty:noop, todayText:()=>"2026-12-24", blankLine:()=>({}), defaultLine:()=>({}),

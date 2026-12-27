@@ -21,7 +21,7 @@ public class ProductionSupplyQuery {
                 enabled AND audit_status='AUDITED' AND warehouse_type IN ('原料仓','半成品仓','成品仓','普通仓') usable
             FROM md_warehouse ORDER BY id
             """);
-        var products=db.queryForList("SELECT id,code,unit,is_produce,is_purchase,default_supplier_id,default_workshop_id,version,enabled AND audit_status='AUDITED' usable FROM md_product ORDER BY id");
+        var products=db.queryForList("SELECT id,code,unit,is_produce,is_subcontract,is_purchase,default_supplier_id,default_workshop_id,version,enabled AND audit_status='AUDITED' usable FROM md_product ORDER BY id");
         // qty_available already reflects reservations. Only unposted internal issues compete here.
         var rows=db.queryForList("""
             WITH internal AS (
@@ -54,7 +54,7 @@ public class ProductionSupplyQuery {
             """);
         rows.addAll(db.queryForList("""
             SELECT CASE WHEN r.status='DRAFT' THEN 'draftRequisition' ELSE 'soft' END kind,
-              l.id,l.product_id,l.warehouse_id,l.product_unit_snapshot unit,r.version,
+              l.id,r.bill_no,l.line_no,l.product_id,l.warehouse_id,l.product_unit_snapshot unit,r.version,
               coalesce(l.need_date,l.plan_delivery_date) plan_delivery_date,
               greatest(l.qty-l.ordered_qty-l.planned_qty,0) qty,
               s.id IS NOT NULL AND l.unit_price IS NOT NULL AND l.price_source IS DISTINCT FROM 'UNPRICED'
@@ -76,7 +76,7 @@ public class ProductionSupplyQuery {
               JOIN production_completion_line l ON l.completion_id=h.id
               WHERE h.status='AUDITED' AND l.is_final_scrap_output GROUP BY h.task_id
             )
-            SELECT t.id,t.plan_id,t.root_task_id batch_root,t.product_id,t.product_unit_snapshot unit,t.warehouse_id,t.due_date plan_delivery_date,
+            SELECT t.id,t.bill_no,1 line_no,t.plan_id,t.root_task_id batch_root,t.product_id,t.product_unit_snapshot unit,t.warehouse_id,t.due_date plan_delivery_date,
               (SELECT (x->>'netGap')::numeric FROM production_plan_line pl,
                   jsonb_array_elements(pl.release_plan_snapshot->'releases') x
                   WHERE pl.id=t.plan_line_id AND x->>'taskId'=t.id::text AND x->>'event'='RELEASE'

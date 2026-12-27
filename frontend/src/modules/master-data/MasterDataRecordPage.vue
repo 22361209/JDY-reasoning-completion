@@ -284,7 +284,7 @@ const canEdit = computed(() => props.canMaintain && props.versionValid && canEdi
 const canSave = computed(() => canEdit.value && !props.readOnly && !props.statusUpdating && !props.saving
   && !attachmentReading.drawing && !attachmentReading.image && !attachmentVersionConflict.value);
 const canEditSavedDraft = computed(() => props.persisted && props.versionValid && !props.statusUpdating && !props.saving
-  && !attachmentReading.drawing && !attachmentReading.image && props.canMaintain && !props.readOnly && !props.dirty && props.editing && !isMasterDataAudited(protectedAuditStatus.value));
+  && !attachmentReading.drawing && !attachmentReading.image && props.allowDelete && !props.dirty && isMasterDataDraft(protectedAuditStatus.value));
 const canToggleStatus = computed(() => props.versionValid && !props.statusUpdating && !props.saving
   && !attachmentReading.drawing && !attachmentReading.image && canToggleMasterDataStatus({ persisted: props.persisted, canMaintain: props.canMaintain, dirty: props.dirty }));
 const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用" : "禁用");
@@ -295,25 +295,25 @@ const pageClasses = computed(() => ({
   "master-record-page--product": props.recordId.startsWith("product-master-list")
 }));
 const recordActions = computed<ActionBarItem[]>(() => [
-  defineAction("create", { enabled: props.canMaintain, testId: "master-record-new" }),
+  defineAction("create", { visible: props.canMaintain, enabled: props.canMaintain, testId: "master-record-new" }),
   defineAction("copy", { label: "复制新建", order: 16, testId: "master-record-copy",
     visible: props.masterType === "product" && props.persisted && props.canMaintain,
     enabled: !props.dirty && props.versionValid }),
   defineAction("edit", {
     label: isAuditedMaintenance.value ? "维护" : "编辑",
-    visible: props.readOnly,
+    visible: props.readOnly && props.canMaintain,
     enabled: canEdit.value,
     title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
       ? "已审核资料请先在更多中反审核" : undefined,
     testId: "master-record-edit"
   }),
-  defineAction("save", { visible: !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
+  defineAction("save", { visible: props.canMaintain && !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
   defineAction("audit", {
-    visible: props.canMaintain && (!props.readOnly || isMasterDataDraft(protectedAuditStatus.value)),
+    visible: props.auditState.canMaintain && (!props.readOnly || isMasterDataDraft(protectedAuditStatus.value)),
     enabled: canAudit.value, testId: "master-record-audit"
   }),
-  defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
-  defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
+  defineAction("reverse", { visible: props.auditState.canMaintain, enabled: props.versionValid && props.auditState.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
+  defineAction(statusText.value === "禁用" ? "enable" : "disable", { visible: props.canMaintain, enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),
   defineAction("cost", { visible: Boolean(canCost.value), label: rights.value.prices ? "算重与核价" : "参数算重", order: 175 }),
   defineAction("stockAlert", {

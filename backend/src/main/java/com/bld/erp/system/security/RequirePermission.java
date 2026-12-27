@@ -9,6 +9,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequirePermission {
     boolean anyOf() default false;
+    String product() default "";
     String[] value() default {};
     Read read() default Read.NONE;
 

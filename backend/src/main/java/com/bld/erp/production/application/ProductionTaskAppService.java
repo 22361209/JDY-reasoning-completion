@@ -231,7 +231,7 @@ public class ProductionTaskAppService {
         return jdbcTemplate.queryForList("""
             select b.id::text as "bomId", b.code, b.version_no as "versionNo", %s as revision
             from prod_bom b join md_product p on p.id=b.product_id
-            where p.code=? and p.enabled and p.is_produce and p.audit_status='AUDITED'
+            where p.code=? and p.enabled and (p.is_produce or p.is_subcontract) and p.audit_status='AUDITED'
               and b.enabled and b.is_current and b.audit_status='AUDITED'
             """.formatted(BomIntegrity.REVISION), validationService.required(productCode, "母件编码")).stream().findFirst().orElse(Map.of());
     }
@@ -321,7 +321,7 @@ public class ProductionTaskAppService {
         BomIntegrity.validate(jdbcTemplate, bomId);
         var productId = String.valueOf(bom.get("productId"));
         var userId = currentSessionService.currentUserId();
-        productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.PRODUCE);
+        productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.BOM_PARENT);
         var materials = jdbcTemplate.queryForList(
             "SELECT DISTINCT material_id::text AS id FROM prod_bom_line WHERE bom_id = ?::uuid ORDER BY id", bomId);
         for (var material : materials) {
@@ -646,7 +646,7 @@ public class ProductionTaskAppService {
 
     private Map<String, Object> lookupAuditedMaterial(String code, String label, boolean requireProduce) {
         productSnapshotService.resolveForReference(null, validationService.required(code, label), label,
-            requireProduce ? Capability.PRODUCE : Capability.INVENTORY);
+            requireProduce ? Capability.BOM_PARENT : Capability.INVENTORY);
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    code,
@@ -659,7 +659,7 @@ public class ProductionTaskAppService {
             WHERE code = ?
               AND enabled = TRUE
               AND audit_status = 'AUDITED'
-              AND (? = FALSE OR is_produce = TRUE)
+              AND (? = FALSE OR is_produce OR is_subcontract)
             FOR KEY SHARE
             """, validationService.required(code, label), requireProduce);
         if (rows.isEmpty()) {
@@ -838,7 +838,7 @@ public class ProductionTaskAppService {
         requireStandardPlan(planNo);
         TenantContext.requireTenant();
         productSnapshotService.requireForBill(new BillLifecycleTarget("production_plan", "production_plan_line",
-            "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.PRODUCE);
+            "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.BOM_PARENT);
         return transitionPlan(planNo, BillStatus.DRAFT, BillStatus.AUDITED, "AUDIT_PLAN", "只有草稿生产计划可以审核");
     }
 
@@ -1436,7 +1436,7 @@ public class ProductionTaskAppService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "第 " + lineNo + " 行 BOM 已换版，请重新选择母件");
             }
             productSnapshotService.resolveForReference(String.valueOf(bom.get("productId")), null,
-                "生产计划母件", Capability.PRODUCE);
+                "生产计划母件", Capability.BOM_PARENT);
             var warehouseId = resolveWarehouseId(
                 preferredText(line.warehouseCode(), request.warehouseCode()),
                 (String) bom.get("defaultWarehouseId")
@@ -1639,6 +1639,47 @@ public class ProductionTaskAppService {
         );
     }
 
+    // ProductionWriteCoordinator owns the versioned header and graph locks.
+    private static ResponseStatusException deleteDraftConflict() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "仅可删除未被引用的草稿，请检查状态和下游单据");
+    }
+
+    @TenantTransactional
+    public Map<String,Object> deletePlanDraft(String no) {
+        guardPlanHasNoDownstream(no);
+        if (jdbcTemplate.update("""
+            DELETE FROM production_plan p WHERE bill_no=? AND status='DRAFT'
+              AND NOT EXISTS(SELECT FROM production_task WHERE plan_id=p.id)
+              AND NOT EXISTS(SELECT FROM purchase_requisition WHERE source_plan_id=p.id)
+            """, no)!=1) throw deleteDraftConflict();
+        return Map.of("billNo",no,"deleted",true);
+    }
+
+    @TenantTransactional
+    public Map<String,Object> deleteTaskDraft(String no) {
+        var rows=ProductionParents.rows(jdbcTemplate,no);
+        if (rows.isEmpty()) throw deleteDraftConflict();
+        // The header trigger requires removal of its other owned parent rows first.
+        for (var row:rows) {
+            var task=jdbcTemplate.queryForList("SELECT id FROM production_task WHERE id=? AND status='DRAFT' FOR UPDATE",row.id());
+            if (task.isEmpty() || Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT FROM production_task WHERE id<>? AND (parent_task_id=? OR root_task_id=?)
+                    UNION ALL SELECT FROM purchase_requisition_line WHERE source_task_id=?
+                    UNION ALL SELECT FROM production_material_issue WHERE task_id=?
+                    UNION ALL SELECT FROM production_completion WHERE task_id=?)
+                """,Boolean.class,row.id(),row.id(),row.id(),row.id(),row.id(),row.id()))) throw deleteDraftConflict();
+        }
+        for (var row:rows) {
+            ProductionConfirmationService.cancel(jdbcTemplate,row.id());
+            jdbcTemplate.update("UPDATE production_completion SET version=version+1 WHERE id=(SELECT source_scrap_completion_id FROM production_task WHERE id=?)",row.id());
+            if (!row.number().equals(no) && jdbcTemplate.update("DELETE FROM production_task WHERE id=? AND status='DRAFT'",row.id())!=1)
+                throw deleteDraftConflict();
+        }
+        if (jdbcTemplate.update("DELETE FROM production_task WHERE bill_no=? AND status='DRAFT'",no)!=1)
+            throw deleteDraftConflict();
+        return Map.of("billNo",no,"deleted",true);
+    }
+
     private void guardPlanHasNoDownstream(String planNo) {
         var count = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
@@ -1723,7 +1764,7 @@ public class ProductionTaskAppService {
                   AND (?::text IS NULL OR b.code = ?::text)
                   AND p.enabled = TRUE
                   AND p.audit_status = 'AUDITED'
-                  AND p.is_produce = TRUE
+                  AND (p.is_produce OR p.is_subcontract)
                   AND b.enabled = TRUE
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
@@ -1755,7 +1796,7 @@ public class ProductionTaskAppService {
                   AND (?::text IS NULL OR b.code = ?::text)
                   AND p.enabled = TRUE
                   AND p.audit_status = 'AUDITED'
-                  AND p.is_produce = TRUE
+                  AND (p.is_produce OR p.is_subcontract)
                   AND b.enabled = TRUE
                   AND b.is_current = TRUE
                   AND b.audit_status = 'AUDITED'
@@ -1788,7 +1829,7 @@ public class ProductionTaskAppService {
               AND b.audit_status = 'AUDITED'
               AND p.enabled = TRUE
               AND p.audit_status = 'AUDITED'
-              AND p.is_produce = TRUE
+              AND (p.is_produce OR p.is_subcontract)
             FOR SHARE OF b
             """.formatted(BomIntegrity.REVISION), validationService.required(normalizedBomCode, "母件编码或 BOM 编码"));
         if (rows.isEmpty()) {

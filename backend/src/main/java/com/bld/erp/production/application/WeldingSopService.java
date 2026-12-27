@@ -75,6 +75,24 @@ public class WeldingSopService {
             """,editing,candidates,q.strip());
     }
 
+    // Published images retain their edition revision. Editors also need the monotone
+    // head after an unpublished version has been discarded.
+    private long head(UUID product) {
+        return db.queryForObject("SELECT coalesce((SELECT revision FROM welding_sop WHERE product_id=?),0)",Long.class,product);
+    }
+
+    @TenantTransactional
+    public Map<String,Boolean> discard(UUID product,long expected) {
+        BomIntegrity.beginReference(db);
+        if (db.queryForList("SELECT id FROM md_product WHERE id=? FOR UPDATE",product).isEmpty()) throw conflict();
+        if (db.update("UPDATE welding_sop SET revision=revision+1 WHERE product_id=? AND revision=?",product,expected)!=1
+                || db.update("""
+                    UPDATE welding_sop_version SET status='OBSOLETE'
+                    WHERE product_id=? AND revision=? AND status='DRAFT'
+                    """,product,expected)!=1) throw conflict();
+        return Map.of("deleted",true);
+    }
+
     private Edition selected(UUID product,boolean editing) {
         return db.query("""
             SELECT v.edition,v.revision,v.status,r.bom_revision,r.content::text
@@ -124,7 +142,7 @@ public class WeldingSopService {
         if (parts.isEmpty()) throw conflict();
         if (!editing) validateChildren(version.document,codes(parts));
         return new Detail(product,(String)row.get("code"),(String)row.get("name"),(UUID)row.get("id"),signature,parts,
-            version==null?0:version.revision,version==null?1:version.version,version==null?"DRAFT":version.status,
+            editing?head(product):version.revision,version==null?1:version.version,version==null?"DRAFT":version.status,
             version==null?null:version.document,stale);
     }
 
@@ -141,7 +159,7 @@ public class WeldingSopService {
     @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Stored photo(UUID product,UUID photo,long revision,boolean editing) {
         var version=selected(product,editing);
-        if (version==null || version.revision!=revision || !version.document.photos().contains(photo)) throw conflict();
+        if (version==null || (editing?head(product):version.revision)!=revision || !version.document.photos().contains(photo)) throw conflict();
         var bom=header(product);
         if (!editing) {
             if (!version.bomRevision.equals(bom.get("signature"))) throw conflict();
@@ -237,7 +255,10 @@ public class WeldingSopService {
         if (db.update("""
             INSERT INTO welding_sop_version(product_id,edition,revision,status) VALUES(?,?,?,?)
             ON CONFLICT(product_id,edition) DO UPDATE SET status=excluded.status,revision=excluded.revision
-            WHERE welding_sop_version.status='DRAFT'
+            WHERE welding_sop_version.status='DRAFT' OR
+                (welding_sop_version.status='OBSOLETE' AND EXISTS (
+                    SELECT FROM welding_sop_revision r WHERE r.product_id=welding_sop_version.product_id
+                      AND r.revision=welding_sop_version.revision AND NOT r.published))
             """,product,cmd.version,revision,publish?"PUBLISHED":"DRAFT")!=1) throw conflict();
         return new Receipt(cmd.version,revision,publish);
     }

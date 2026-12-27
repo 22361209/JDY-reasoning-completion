@@ -93,7 +93,7 @@ function workOrderWindow() {
     ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
-    remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
+    detailRead: {cancel(){}}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
   const handlers = ["advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
@@ -172,7 +172,7 @@ test("batch transitions reload the versioned document", async t => {
   const calls=[];
   t.mock.method(globalThis,"fetch",(url,init)=>{
     calls.push([url,init?.body]);
-    return Response.json(init ? {version:1} : {version:1,lines:[{qty:0.25}],consumptions:[{actualQty:1}]});
+    return Response.json(init?.body ? {version:1} : {version:1,lines:[{qty:0.25}],consumptions:[{actualQty:1}]});
   });
   for (const kind of ["Issue","Receipt"]) for(const action of ["audit","reverse"]) {
     const result=await api[action+"Outsourcing"+kind]("N",0);
@@ -732,8 +732,9 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.isMasterList = {value:true};
   state.canDeleteMaster = {value:true};
   state.masterMaintenance.canStart = {value:true};
-  grants.add("master.data.manage");
+  grants.add("master.product.delete");
   state.props.listKey = "product-master-list";
+  Object.assign(draft,{id:"row",code:"D",auditStatus:"草稿",version:0});
   assert.deepEqual(keys(state.actions().more),[]);
   state.selectedRows.value = [draft];
   assert.deepEqual(keys(state.actions().more),["batchDelete"]);
@@ -902,4 +903,60 @@ test("367 production audit and reverse are independently permission gated on the
     assert.equal(s.actions().more.find(a=>a.key==="batchReverse").enabled,true);
     assert.equal(s.actions().more.find(a=>a.key==="batchReverse").label,"批量反审核");
   }
+});
+
+test("391 activation refresh applies the new work order and ignores dirty or writing tabs", async () => {
+  const state=workOrderWindow();
+  state.restored=true;
+  state.intent={value:undefined};
+  state.props.kind="workOrder";
+  state.props.dirty=false;
+  state.form.billNo="W";
+  const calls=[];
+  state.loadDocument=no=>calls.push(no);
+  const source=form.slice(form.indexOf("  if (restored && props.kind"),form.indexOf("defineExpose({ startNew, loadDocument"));
+  const activate=()=>runInNewContext(source.slice(0,source.indexOf("}"+");")),state);
+  activate();
+  state.props.dirty=true;
+  activate();
+  state.props.dirty=false;
+  state.submitting.value=true;
+  activate();
+  assert.deepEqual(calls,["W"]);
+  const abort=new AbortController();
+  const read=api.fetchOutsourcingWorkOrder;
+  assert.equal(typeof read,"function");
+  assert.match(form,/detailRead\.run\(signal => fetchDetailByKind/);
+  abort.abort();
+});
+
+test("391 material grants occupy five columns with one shared audit grant", async () => {
+  const {matrix,selectPermissions}=await import("../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts");
+  const codes=["read","write","audit","delete"].map(action=>"master.product."+action);
+  const catalog=codes.map(permissionCode=>({permissionCode,moduleName:"基础资料",permissionName:permissionCode}));
+  const [row]=matrix(catalog,codes)[0].rows;
+  assert.equal(row.label,"物料资料");
+  assert.deepEqual(row.fields.map(c=>c[0].permissionCode),[codes[0],codes[1],codes[2],codes[2],codes[3]]);
+  const toggle=chosen=>selectPermissions(catalog,codes,chosen,"toggle",{code:codes[2]});
+  assert.deepEqual(toggle([]),[codes[2]]);
+  assert.deepEqual(toggle([codes[2]]),[]);
+  assert.deepEqual(selectPermissions(catalog,codes,codes,"read"),[codes[0]]);
+});
+
+test("391 preset switches preserve the three distinct wire values",()=>{
+  const fields=readFileSync("frontend/src/modules/master-data/product-category/fields.ts","utf8");
+  assert.equal(fields.match(/"defaultIs\w+"/g).length,5);
+  assert.match(fields,/segmented: true/);
+  assert.deepEqual([...fields.matchAll(/value: "(.*?)", label: "(.*?)"/g)].map(m=>m.slice(1)),
+    [["","不预设"],["true","默认是"],["false","默认否"]]);
+  const ui=readFileSync("frontend/src/components/fields/FieldRenderer.vue","utf8");
+  assert.match(ui,/:aria-pressed=/);
+  assert.match(ui,/@click="emitValue\(fieldOptionValue\(option\)\)"/);
+});
+
+test("391 source reversal explains downstream constraints and posting keeps stock impact",()=>{
+  const text=readFileSync("frontend/src/modules/documents/useDocumentModule.ts","utf8");
+  assert.match(text,/purchaseRequisition.*purchaseOrder.*productionPlan.*productionTask.*outsourcingWorkOrder/);
+  assert.match(text,/反审核将退回草稿，已有下游引用/);
+  assert.match(text,/反审核将冲销.*库存流水/);
 });

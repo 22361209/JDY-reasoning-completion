@@ -63,7 +63,7 @@ public class MasterDataPatchService {
             com.bld.erp.shared.application.DocumentFxCalculator.currency(changes.get("defaultCurrencyCode")==null ? "" : changes.get("defaultCurrencyCode").asText());
         }
         if ("product".equals(type) && MasterDataFields.OVERRIDES.stream().anyMatch(changes::containsKey))
-            CurrentPermissionService.requirePreparedAdmin("master.data.manage");
+            CurrentPermissionService.requirePreparedAdmin("master.product.write");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);

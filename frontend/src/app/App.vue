@@ -243,7 +243,7 @@
           ref="masterDataImportPageRef"
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
-          :general="importAccess[0]"
+          :general="importAccess[0]" :product-manage="importAccess[4]"
           :fitment-manage="importAccess[1]"
           :customer-manage="importAccess[2]" :supplier-manage="importAccess[3]"
           :can-import="importAccess.some(Boolean)"
@@ -464,7 +464,7 @@
           :version="activeMasterRecord.version"
           :saving="activeMasterRecord.saving"
           :attachment-edited-groups="activeMasterRecord.attachmentDirtyGroups"
-          :can-read-attachments="session.hasPermission('master.data.manage') || session.hasPermission('inventory.stock.view')"
+          :can-read-attachments="session.hasPermission('master.product.read') || session.hasPermission('inventory.stock.view')"
           :copied-without-attachments="activeMasterRecord.copiedWithoutAttachments"
           :editing="activeMasterRecord.editing"
           :read-only="activeMasterRecord.readOnly"
@@ -475,7 +475,7 @@
           :version-valid="!activeMasterRecord.sparsePatch || activeMasterRecord.version !== null"
           :can-maintain="canMaintainActiveMasterRecord"
           :can-view-stock-alert="session.hasPermission('inventory.stock.view')"
-          :allow-delete="activeMasterRecord.allowDelete"
+          :allow-delete="activeMasterRecord.allowDelete && canActOnMaster(activeMasterRecord, 'delete')"
           :title="activeMasterRecord.title"
           :fields="overrideAccess(activeMasterRecord.fields,canSetOverrides)"
           :form="activeMasterRecord.form"
@@ -1595,7 +1595,7 @@ function refreshImportedList(key:string) {
   importRevisions.value[key] = (importRevisions.value[key] ?? 0) + 1;
 }
 const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage),
-  partnerManage("customer-material-price"), partnerManage("supplier-material-price")]);
+  partnerManage("customer-material-price"), partnerManage("supplier-material-price"), session.hasPermission("master.product.write")]);
 const importScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess.value]));
 watch([session.loginEpoch, session.accountSetId, session.masterDataSessionKey, isAuthenticated, () => importAccess.value.join()], () => {
   masterDataImportPageRef.value?.clearSession();
@@ -2182,7 +2182,7 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
 }
 
 function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
-  if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : "master.data.manage")) {
+  if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : payload.listKey === "product-master-list" ? "master.product.write" : "master.data.manage")) {
     return;
   }
   const definition = masterDataImportDefinitionForList(payload.listKey,payload.type);
@@ -2267,7 +2267,7 @@ function openMasterDataImportTargetList(listKey: string) {
     if (entry) void openEntry(entry);
     return;
   }
-  if (!session.hasPermission("master.data.manage")) {
+  if (!session.hasPermission(listKey === "product-master-list" ? "master.product.write" : "master.data.manage")) {
     return;
   }
   const definition = masterDataImportDefinitionForList(listKey);
@@ -3444,6 +3444,9 @@ function canMaintainMasterList(listKey: string) {
   const definition = masterDataDefinitions[listKey];
   return Boolean(definition && session.hasPermission(definition.maintainPermission));
 }
+function canActOnMaster(record: MasterRecordState, action: "audit" | "delete" | "write") {
+  return record.type === "product" ? session.hasPermission("master.product." + action) : canMaintainMasterRecord(record);
+}
 function canMaintainMasterRecord(record: MasterRecordState) {
   return session.hasPermission(record.maintainPermission);
 }
@@ -3731,8 +3734,10 @@ const masterDraftRead = useReadChannel(15_000);
 const masterMaintenanceContext = computed(() => {
   const user = session.masterDataSessionKey.value;
   const account = session.accountSetId.value;
-  return isAuthenticated.value && user && account && session.hasPermission("master.data.manage")
-    ? JSON.stringify([user, account]) : "";
+  const rights=["master.data.manage","master.product.write","master.product.audit","master.product.delete"]
+    .filter(code=>session.hasPermission(code));
+  return isAuthenticated.value && user && account && rights.length
+    ? JSON.stringify([user, account, rights]) : "";
 });
 // Reject in-flight receipts even if the original account or grant returns later.
 let masterMaintenanceRevision = 0;
@@ -3804,7 +3809,7 @@ async function saveActiveMasterRecord() {
   }
 }
 
-function captureMasterTarget(record: MasterRecordState) {
+function captureMasterTarget(record: MasterRecordState, action: "audit" | "delete" | "write" = "write") {
   const { id, type, originalCode } = record;
   const tab = tabs.tabs.value.find(item => item.id === id);
   const context = masterMaintenanceContext.value;
@@ -3813,7 +3818,7 @@ function captureMasterTarget(record: MasterRecordState) {
     && masterRecords[id] === record && record.id === id && record.type === type
     && record.originalCode === originalCode;
   const valid = () => sameRecord() && !documentAppUnmounted && !!context && masterMaintenanceContext.value === context
-    && masterMaintenanceRevision === revision && !accountSetSwitching.value && canMaintainMasterRecord(record)
+    && masterMaintenanceRevision === revision && !accountSetSwitching.value && canActOnMaster(record, action)
     && record.recordSession === session.masterDataSessionKey.value && record.recordAccount === session.accountSetId.value;
   return { tab, type, code: originalCode, valid, sameRecord };
 }
@@ -3957,7 +3962,7 @@ function masterAuditState(record: MasterRecordState): MasterAuditState {
   return {
     id: record.productId, code: record.originalCode, version: record.version,
     auditStatus: record.originalForm.auditStatus,
-    canMaintain: canMaintainMasterRecord(record),
+    canMaintain: canActOnMaster(record, "audit"),
     dirty: isMasterRecordDirty(record) || record.form.auditStatus !== record.originalForm.auditStatus,
     busy: record.statusUpdating || record.saving,
     attachmentBlocked: record.attachmentBusy || record.attachmentBlocked,
@@ -3973,7 +3978,7 @@ async function auditActiveMasterRecord() {
 }
 
 async function auditMasterRecord(record: MasterRecordState) {
-  const target = captureMasterTarget(record);
+  const target = captureMasterTarget(record, "audit");
   if (!target.tab || !target.valid()) return;
   if (!canAuditMasterDraft(masterAuditState(record))) {
     if (isMasterRecordDirty(record)) record.error = "存在未保存修改，请先保存或放弃修改后再审核。";
@@ -4002,14 +4007,14 @@ async function auditMasterRecord(record: MasterRecordState) {
 
 async function reverseAuditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canActOnMaster(record, "audit")) {
     return;
   }
   if (isMasterRecordDirty(record)) {
     record.error = "存在未保存修改，请先保存或放弃修改后再反审核。";
     return;
   }
-  const target = captureMasterTarget(record);
+  const target = captureMasterTarget(record, "audit");
   if (!target.tab || !target.valid()) return;
   record.statusUpdating = true;
   let result;
@@ -4069,7 +4074,7 @@ async function toggleActiveMasterStatus() {
 }
 async function deleteActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !record.allowDelete || !canMaintainMasterRecord(record)) {
+  if (!record || !isMasterDataDraft(record.form.auditStatus) || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !record.allowDelete || !canActOnMaster(record, "delete")) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -4079,7 +4084,7 @@ async function deleteActiveMasterRecord() {
   if (!window.confirm(`确定删除当前${record.title}吗？`)) {
     return;
   }
-  const target = captureMasterTarget(record);
+  const target = captureMasterTarget(record, "delete");
   if (!target.tab || !target.valid()) return;
   record.statusUpdating = true;
   let result;

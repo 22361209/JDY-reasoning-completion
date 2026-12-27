@@ -85,6 +85,9 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
                 return true;
             }
             for (var permission : required.value()) {
+                if (!required.product().isEmpty()
+                    && request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?,?> route
+                    && "product".equals(route.get("type"))) permission = required.product();
                 if (permission.isBlank()) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限码不能为空");
                 }
@@ -96,7 +99,7 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
                     throw denied(request, "当前角色无权执行该操作：" + permission);
                 }
                 if (permission.equals("system.businessParams.manage") ||
-                    permission.equals("master.data.manage") && request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?,?> variables
+                    permission.equals("master.product.write") && request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?,?> variables
                         && "product".equals(variables.get("type"))
                         && Set.of("POST","PATCH").contains(request.getMethod())) {
                     permissionService.prepareTenantAdmin(request, permission);

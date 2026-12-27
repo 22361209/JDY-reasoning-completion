@@ -52,7 +52,8 @@ export function useMasterDataMaintenance(
   canMaintain: Readonly<Ref<boolean>>,
   sessionKey: Readonly<Ref<string>>,
   tenantKey: Readonly<Ref<string>>,
-  contextSwitching: Readonly<Ref<boolean>>
+  contextSwitching: Readonly<Ref<boolean>>,
+  allowed: (action: MasterBatchAction) => boolean = () => canMaintain.value
 ) {
   const contextKey = computed(() => JSON.stringify([sessionKey.value, tenantKey.value, listKey.value]));
   const definition = computed(() => masterDataDefinitions[listKey.value] ?? null);
@@ -60,7 +61,7 @@ export function useMasterDataMaintenance(
   const isMasterList = computed(() => Boolean(definition.value));
   const usesSparsePatch = computed(() => Boolean(definition.value?.sparsePatch));
   const canDelete = computed(() => Boolean(definition.value) && definition.value?.allowDelete !== false);
-  const canStart = computed(() => !busy.value && !contextSwitching.value && !receipt.value && canMaintain.value && Boolean(sessionKey.value && tenantKey.value));
+  const canStart = computed(() => !busy.value && !contextSwitching.value && !receipt.value && (canMaintain.value || allowed("audit") || allowed("delete")) && Boolean(sessionKey.value && tenantKey.value));
   const canEditSelected = computed(() => !busy.value && !contextSwitching.value && Boolean(definition.value) && canMaintain.value
     && actionRows().length === 1 && canEditMasterDataRecord(definition.value!.type, actionRows()[0]?.auditStatus));
   const editLabel = computed(() => definition.value?.type === "product"
@@ -93,7 +94,7 @@ export function useMasterDataMaintenance(
     selectedRows.value = ids ? freshRows.filter((row) => ids.has(String(row.id ?? ""))) : [];
   }
   function validView(batch: MasterBatchReceipt, epoch: number) {
-    return mounted && !contextSwitching.value && epoch === viewEpoch && contextKey.value === batch.contextKey && canMaintain.value;
+    return mounted && !contextSwitching.value && epoch === viewEpoch && contextKey.value === batch.contextKey && allowed(batch.action);
   }
   function result(batch: MasterBatchReceipt): MasterDataMaintenanceResult {
     const count = (state: MasterBatchState) => batch.items.filter((item) => item.state === state).length;
@@ -108,14 +109,14 @@ export function useMasterDataMaintenance(
     return { ok: false, attempted: 0, succeeded: 0, failed: 0, message };
   }
   async function start(action: MasterBatchAction): Promise<MasterDataMaintenanceResult> {
-    if (!canStart.value || !definition.value) return blocked("请先处理或结束当前批次；执行期间不能重复提交。");
+    if (!canStart.value || !allowed(action) || !definition.value) return blocked("请先处理或结束当前批次；执行期间不能重复提交。");
     if (action === "delete" && !canDelete.value) return blocked("当前资料不支持删除。");
     const targets = actionRows();
     if (action === "audit" && !targets.every(isSavedMasterDraft)) return blocked("请只勾选版本有效的未审核记录。");
     if (!targets.length) return blocked(`请选择要${labels[action]}的资料。`);
     const batch = reactive<MasterBatchReceipt>({
       contextKey: contextKey.value, listKey: listKey.value, type: definition.value.type,
-      action, actionLabel: action === "delete" && definition.value.type !== "product" ? "禁用（删除入口）" : labels[action], createdAt: new Date().toISOString(), message: "",
+      action, actionLabel: action === "delete" && definition.value.type === "unit" ? "禁用（删除入口）" : labels[action], createdAt: new Date().toISOString(), message: "",
       items: targets.map((row) => ({
         id: String(row.id), code: String(row.code), name: String(row.name ?? ""),
         originalVersion: version(row.version), originalStatus: String(row.status ?? ""),
@@ -144,7 +145,7 @@ export function useMasterDataMaintenance(
     return current[0]!;
   }
   function targetReached(batch: MasterBatchReceipt, row: Record<string, unknown> | null) {
-    if (batch.action === "delete" && batch.type === "product") return row === null;
+    if (batch.action === "delete" && batch.type !== "unit") return row === null;
     if (!row) return false;
     if (batch.action === "audit") return isMasterDataAudited(row.auditStatus);
     if (batch.action === "reverse") return ["草稿", "未审核", "DRAFT"].includes(String(row.auditStatus ?? ""));
@@ -159,7 +160,7 @@ export function useMasterDataMaintenance(
     }
   }
   async function execute(batch: MasterBatchReceipt, state: "pending" | "fail", resume: boolean) {
-    if (busy.value || contextSwitching.value || !canMaintain.value || batch.contextKey !== contextKey.value || batch.items.some((item) => item.state === "unknown")) {
+    if (busy.value || contextSwitching.value || !allowed(batch.action) || batch.contextKey !== contextKey.value || batch.items.some((item) => item.state === "unknown")) {
       return blocked("请先核实未确认结果；当前不能继续写入。");
     }
     busy.value = true; // Before the first await, shared across mounted list instances.
@@ -180,7 +181,7 @@ export function useMasterDataMaintenance(
           continue;
         }
         if (!validView(batch, epoch)) { item.state = state; item.reason = "页面或账号已切换，本项未提交"; break; }
-        const physicalDelete = batch.action === "delete" && batch.type === "product";
+        const physicalDelete = batch.action === "delete" && batch.type !== "unit";
         const statusAction = ["enable", "disable"].includes(batch.action) || (batch.action === "delete" && !physicalDelete);
         if ((resume || statusAction || physicalDelete) && targetReached(batch, current)) {
           item.state = "success"; item.verified = true; item.reason = "只读核实：目标已达成，未重复提交"; continue;
@@ -223,7 +224,7 @@ export function useMasterDataMaintenance(
   }
   async function verifyUnknown() {
     const batch = receipt.value;
-    if (!batch || busy.value || contextSwitching.value || !canMaintain.value) return;
+    if (!batch || busy.value || contextSwitching.value || !allowed(batch.action)) return;
     busy.value = true;
     const epoch = viewEpoch;
     try {

@@ -17,7 +17,7 @@
     :can-audit="canAudit"
     :can-reverse="canReverse"
     :can-void="false"
-    :can-delete="false"
+    :can-delete="canDeleteDraft" @delete-document="deleteDraft"
     :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(status)"
     :print-target="{type:'production-plan',billNo:form.billNo,version:String(expectedVersion ?? '')+':'+status}"
     :show-audit="true"
@@ -28,7 +28,7 @@
     :show-unclose="false"
     :show-freeze="false"
     :show-unfreeze="false"
-    :show-delete="false"
+    :show-delete="hasAction('delete')"
     :show-export="false"
     :show-print="true"
     :show-push-down="canPushDown"
@@ -101,7 +101,7 @@
   <MasterSelectorDialog
     :open="productSelectorOpen"
     type="product"
-    product-selection="produce"
+    product-selection="bomParent"
     title="选择生产计划母件"
     label="物料"
     :keyword="productSelectorKeyword"
@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
+import { deleteProductionDraft } from "../../../services/productionApi";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason } from "../productionReason";
@@ -244,6 +245,22 @@ const hasNext=ref(false);
 type SalesLine=Record<string,string>;
 const sourceRows=ref<SalesLine[]>([]);
 const canAudit = computed(() => sourceIndex.value===null && !pushing.value && !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const ownerTab=useTabStore().activeTab.value;
+const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving.value && !pushing.value
+  && Boolean(form.billNo) && expectedVersion.value!=null && isDraft.value);
+async function deleteDraft() {
+  if (!canDeleteDraft.value) return;
+  const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
+  const reason=await askProductionReason("确认删除草稿 "+no+"？删除后无法恢复。");
+  if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
+  saving.value=true;
+  try {
+    const result=await deleteProductionDraft("plans",no,version,reason);
+    if (!accessStillCurrent(epoch,"delete")) return;
+    if (!result.ok) { hasError.value=true; message.value=result.message; return; }
+    useTabStore().closeNow(ownerTab.id);
+  } finally { saving.value=false; }
+}
 const canReverse = computed(() => !pushing.value && !saving.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 const canPushDown = computed(() => false);
 const panel=ref<InstanceType<typeof ProductionPreviewPanel>>();
@@ -513,9 +530,9 @@ async function selectProduct(option: MasterOption) {
 
 async function applyProductOption(option: MasterOption, index: number) {
   if (!canEdit.value) return;
-  if (!isTruthy(option.isProduce)) {
+  if (!(isTruthy(option.isProduce) || isTruthy(option.isSubcontract))) {
     hasError.value = true;
-    message.value = `物料 ${String(option.code ?? "")} 未启用“可自制”，不能作为生产计划母件`;
+    message.value = `物料 ${String(option.code ?? "")} 未启用“可自制”或“可委外”，不能作为生产计划母件`;
     return false;
   }
   if (String(option.auditStatus ?? "已审核") !== "已审核" || String(option.status ?? "启用") !== "启用") {
@@ -629,7 +646,7 @@ async function searchProductOptions(keyword: string, index: number) {
   const requestSeq = productLookupRequestSeq + 1;
   productLookupRequestSeq = requestSeq;
   const accountAtSearch=session.accountSetId.value;
-    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce",signal));
+    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "bomParent",signal));
   if(accountAtSearch!==session.accountSetId.value) return;
   if(!result) return;
   if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
@@ -717,7 +734,7 @@ function masterRowToProductOption(row: Record<string, unknown>): MasterOption {
 
 function isEligibleProductOption(option: MasterOption) {
   return Boolean(option.id && option.code)
-    && isTruthy(option.isProduce)
+    && (isTruthy(option.isProduce) || isTruthy(option.isSubcontract))
     && String(option.auditStatus ?? "") === "已审核"
     && String(option.status ?? "") === "启用";
 }
@@ -811,7 +828,7 @@ async function reverse() {
   }
   saving.value = true;
   try {
-    const reason = await askProductionReason();
+    const reason = await askProductionReason("反审核将退回草稿，已有下游引用时请先处理关联单据。");
     if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
     const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
     if (!accessStillCurrent(requestEpoch, "reverse")) return;

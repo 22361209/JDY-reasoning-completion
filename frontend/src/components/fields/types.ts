@@ -20,6 +20,7 @@ export interface FieldDefinition {
   label: string;
   placeholder?: string;
   testId?: string;
+  segmented?: boolean;
   options?: FieldOption[];
   suggestions?: string[];
   strictSuggestions?: boolean;

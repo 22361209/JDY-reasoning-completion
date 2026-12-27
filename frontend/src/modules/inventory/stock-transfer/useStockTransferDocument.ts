@@ -9,6 +9,7 @@ export function useStockTransferDocument(
   return useDocumentModule({
     documentType: "stockTransfer",
     saveType: "stockTransfer",
+    allowDraftDelete: true,
     outputType: "stockTransfer",
     title: "调拨单",
     testPrefix: "stock-transfer",

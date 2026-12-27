@@ -50,7 +50,7 @@ public class WorkspaceAssistQueryService {
     }
 
     private boolean productAccess() {
-        return user.hasPermission("master.data.manage") || user.hasPermission("inventory.stock.view");
+        return user.hasPermission("master.product.read") || user.hasPermission("inventory.stock.view");
     }
 
     private boolean priceAccess(String type) {

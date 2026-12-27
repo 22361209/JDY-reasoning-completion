@@ -465,6 +465,7 @@ const props = defineProps<{
   accountSetCode: string;
   canImport: boolean;
   general: boolean;
+  productManage: boolean;
   fitmentManage: boolean;
   customerManage: boolean;
   supplierManage: boolean;
@@ -478,7 +479,7 @@ const emit = defineEmits<{
 }>();
 
 const importState = useMasterDataImport({
-  initialType: props.general ? "productCategory" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : props.fitmentManage ? "productVehicle" : undefined,
+  initialType: props.general ? "productCategory" : props.productManage ? "product" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : props.fitmentManage ? "productVehicle" : undefined,
   canImport: () => props.canImport,
   onImported: key => emit("imported",key),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)
@@ -493,7 +494,7 @@ const special = importState.fitment;
 const plan = computed(() => importState.currentJob.value?.fitment);
 const available = computed(() => importState.definitions.filter(d =>
   d.type === "customerMaterialPrice" ? props.customerManage :
-  d.type === "supplierMaterialPrice" ? props.supplierManage : d.listKey === "product-fitment" ? props.fitmentManage : props.general));
+  d.type === "supplierMaterialPrice" ? props.supplierManage : d.listKey === "product-fitment" ? props.fitmentManage : d.type === "product" ? props.productManage : props.general));
 const confirmDialogRef = ref<HTMLElement | null>(null);
 const typeChangeDialogRef = ref<HTMLElement | null>(null);
 

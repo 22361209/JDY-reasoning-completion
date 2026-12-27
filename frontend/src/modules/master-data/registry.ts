@@ -106,7 +106,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
   "product-master-list": {
     listKey: "product-master-list",
     type: "product",
-    maintainPermission: MASTER_DATA_MAINTAIN_PERMISSION,
+    maintainPermission: "master.product.write",
     title: "物料资料",
     keywordPlaceholder: "物料编码、物料名称、规格型号",
     statuses: ["启用", "禁用"],

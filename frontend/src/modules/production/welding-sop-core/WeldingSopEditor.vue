@@ -15,6 +15,8 @@ type Action = "save" | "publish"
 const props = defineProps<{
   bomCode?: string; stale?: boolean; canPublish?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string,string>
   upload: (photo: Blob, signal: AbortSignal) => Promise<string>
+  discard?: (signal: AbortSignal) => Promise<void>
+  hasDraft?: () => boolean
   commit: (action: Action, snapshot: Sop, signal: AbortSignal) => Promise<{ version: number }>
 }>()
 const emit = defineEmits<{ back: []; dirty: [value: boolean]; busy: [value:boolean] }>()
@@ -134,6 +136,13 @@ function move(key: Parameters<typeof reorder>[1], index: number, target: number 
     message.value = (error as Error).message
   }
 }
+async function discardDraft() {
+  if (!props.discard || !props.hasDraft?.() || disabled.value || changed.value ||
+      !window.confirm("删除未发布的焊接指导书草稿？现行版和历史版将保留。")) return
+  let removed=false
+  await run(async signal => { await props.discard!(signal); removed=true })
+  if (removed && !session.signal.aborted) emit("back")
+}
 function submit(action: Action) {
   if (busy.value || expired.value || accountConflict.value || conflict.value) return
   const submitted = copy(draft.value)
@@ -180,6 +189,7 @@ function submit(action: Action) {
       </template>
       <template v-else-if="draft.status === 'DRAFT'">
         <button type="button" class="primary" data-kind="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
+        <button v-if="hasDraft?.()" type="button" :disabled="disabled || changed" @click="discardDraft">删除草稿</button>
         <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
       </template>
     </div>

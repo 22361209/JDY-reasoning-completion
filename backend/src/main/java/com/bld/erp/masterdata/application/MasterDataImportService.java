@@ -57,6 +57,7 @@ public final class MasterDataImportService {
     private final TransactionTemplate recovery;
 
     private String permission(ImportDefinition d) {
+        if ("product".equals(d.type())) return "master.product.write";
         return d.partner()?"master."+d.type()+".manage":d.fitment()?FIT:MASTER;
     }
     private final com.bld.erp.system.security.CurrentPermissionService permissions;

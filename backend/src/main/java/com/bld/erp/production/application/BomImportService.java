@@ -28,7 +28,7 @@ public class BomImportService {
         this.session = session;
     }
 
-    private record Product(UUID id, String name, String unit, boolean produce, boolean inventory, UUID warehouse) {}
+    private record Product(UUID id, String name, String unit, boolean produce, boolean bomParent, boolean inventory, UUID warehouse) {}
     private record Version(int last, boolean draft, boolean active, String current) {}
     private record Split(String child, String warehouse, String remark) {}
     private static final class Group {
@@ -98,7 +98,7 @@ public class BomImportService {
         var requested = new HashSet<String>();
         for (var row : rows) requested.add(row.payload().getOrDefault("warehouse",""));
         db.query("""
-            SELECT p.code,p.id,p.name,p.unit,p.is_produce,p.is_inventory,p.default_warehouse_id,w.code
+            SELECT p.code,p.id,p.name,p.unit,p.is_produce,p.is_inventory,p.default_warehouse_id,w.code,p.is_subcontract
             FROM md_product p LEFT JOIN md_warehouse w ON w.id=p.default_warehouse_id
             WHERE p.enabled AND p.audit_status='AUDITED' AND p.id=ANY(?::uuid[]) ORDER BY p.code
             """ + (confirm ? " FOR UPDATE OF p" : ""), rs -> {
@@ -107,7 +107,7 @@ public class BomImportService {
                 if (!id.equals(productKeys.get(key))) return;
                 var warehouseId = rs.getObject(7,UUID.class);
                 products.put(key, new Product(id,rs.getString(3),rs.getString(4),
-                    rs.getBoolean(5),rs.getBoolean(6),warehouseId));
+                    rs.getBoolean(5),rs.getBoolean(5) || rs.getBoolean(9),rs.getBoolean(6),warehouseId));
                 if (warehouseId != null) {
                     var defaultCode = bomCode(rs.getString(8));
                     defaults.put(warehouseId,defaultCode);
@@ -169,7 +169,7 @@ public class BomImportService {
                 else if (!version.active) error.accept("code","母件没有当前有效版本");
             }
             if (ambiguousProducts.contains(code)) error.accept("code","母件编码大小写归一后歧义：" + code);
-            else if (parent == null || !parent.produce) error.accept("code","母件不存在、停用、未审核或不可生产");
+            else if (parent == null || !parent.bomParent) error.accept("code","母件不存在、停用、未审核或未启用可自制或可委外");
             else checkProduct(parent,p,"name","parentUnit",error);
             if (ambiguousProducts.contains(child)) error.accept("child","子件编码大小写归一后歧义：" + child);
             else if (material == null || !material.inventory) error.accept("child","子件不存在、停用、未审核或不可库存");
@@ -187,7 +187,7 @@ public class BomImportService {
                 p.put("_snapshot",snapshot);
             }
             // A previous preview may still carry a version after the parent became ambiguous.
-            var canVersion = parent != null && parent.produce
+            var canVersion = parent != null && parent.bomParent
                 && (version.last == 0 || (upgrade && !version.draft && version.active));
             var next = canVersion ? Integer.toString(version.last+1) : null;
             if (confirm && (!warehouse.equals(p.get("resolved")) || !Objects.equals(next,p.get("next"))))

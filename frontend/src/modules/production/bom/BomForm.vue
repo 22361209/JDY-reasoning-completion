@@ -175,7 +175,7 @@
   <MasterSelectorDialog
     :open="!writing && parentMaterialSelectorOpen"
     type="product"
-    product-selection="produce"
+    product-selection="bomParent"
     title="选择可自制母件物料"
     label="母件物料"
     :keyword="form.productCode"
@@ -865,7 +865,7 @@ function resetParentMaterialLookup() {
 
 async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq: number) {
   const keyword = keywordSource.trim();
-  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "produce");
+  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "bomParent");
   if (disposed || requestSeq !== parentMaterialLookupRequestSeq) {
     return;
   }
@@ -880,7 +880,7 @@ async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq
     return;
   }
   parentMaterialLookupOptions.value = result.data.rows
-    .filter((row) => String(row.auditStatus ?? "") === "已审核" && String(row.isProduce ?? "") === "是" && String(row.status ?? "") === "启用")
+    .filter((row) => String(row.auditStatus ?? "") === "已审核" && (String(row.isProduce ?? "") === "是" || String(row.isSubcontract ?? "") === "是") && String(row.status ?? "") === "启用")
     .map(materialOptionFromRow)
     .filter((option) => option.code);
   const value = normalizeLookupText(form.productCode);
@@ -940,7 +940,7 @@ function materialOptionFromRow(row: Record<string, unknown>): BomMaterialOption 
     spec,
     unit,
     defaultWarehouseCode: text(row.defaultWarehouseCode),
-    isProduce: String(row.isProduce ?? "") === "是",
+    isProduce: (String(row.isProduce ?? "") === "是" || String(row.isSubcontract ?? "") === "是"),
     searchText: normalizeLookupText(`${code} ${name} ${spec} ${unit}`)
   };
 }

@@ -50,7 +50,7 @@ onBeforeUnmount(()=>{active=false; releaseDialog?.();});
 const backdrop = dialogDismiss(close, () => saving.value);
 function close() { if (!saving.value) emit("close"); }
 async function save() {
-  if (!active || reading.value || saving.value || !session.hasPermission("master.data.manage")) return;
+  if (!active || reading.value || saving.value || !session.hasPermission("master.product.write")) return;
   if (!openedAccount || openedAccount !== session.accountSetId.value) { close(); return; }
   for (const field of productMasterFields) {
     if (field.required && !form[field.name]?.trim()) { error.value="请填写"+field.label; return; }

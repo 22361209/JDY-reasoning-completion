@@ -5,8 +5,8 @@ import { productCategorySuggestions } from "../product/fields";
 const switches: MasterDataField[] = [
   ["defaultIsPurchase","默认可采购"], ["defaultIsSale","默认可销售"], ["defaultIsInventory","默认可库存"],
   ["defaultIsProduce","默认可自制"], ["defaultIsSubcontract","默认可委外"]
-].map(([name, label]) => ({ name, label, section: "新建物料默认项", options: [
-  { value: "", label: "不预设（继承系统）" }, { value: "true", label: "默认启用" }, { value: "false", label: "默认关闭" }
+].map(([name, label]) => ({ name, label, section: "新建物料默认项", segmented: true, options: [
+  { value: "", label: "不预设" }, { value: "true", label: "默认是" }, { value: "false", label: "默认否" }
 ] }));
 
 export const productCategoryFields: MasterDataField[] = [

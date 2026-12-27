@@ -14,6 +14,7 @@ export type Mode = 'all' | 'read' | 'none' | 'toggle'
 export interface Scope { module?: string; object?: string; code?: string }
 
 const permissionObjects = new Map([
+  ["master.product", "物料资料"],
   ["inventory.transfer", "跨厂扫码签收"], ["inventory.transfer.variance", "在途差异处理"],
   ["sales.shipment_photo", "出货货照"],
   ["sales.export_doc", "外贸单证"],
@@ -48,6 +49,8 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     const row = rows.get(object) ?? { object, label, cells: [] }
     const editable = !!code.trim() && !duplicates.has(code) && allowed.has(code)
     row.cells.push({ ...item, editable, column })
+    // Both columns operate the same catalog grant. Set-based selection keeps one code.
+    if (code === "master.product.audit") row.cells.push({ ...item, editable, column: "反审红冲" })
     rows.set(object, row)
   }
   return Array.from(modules, ([name, rows]) => ({
@@ -76,7 +79,7 @@ export function selectPermissions(catalog: readonly Permission[], assignable: re
         const code = cell.permissionCode
         if (!cell.editable || (scope.code !== undefined && scope.code !== code)) continue
         const add = mode === 'all' || (mode === 'read' && cell.column === '读取') ||
-          (mode === 'toggle' && !result.has(code))
+          (mode === 'toggle' && !selected.includes(code))
         if (add) result.add(code)
         else result.delete(code)
       }

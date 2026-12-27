@@ -255,4 +255,17 @@ class WeldingSopHttpTest extends HttpSecurityFixture {
             } finally { connection.rollback(); }
         }
     }
+
+    @Test void discardDoesNotAffectPublishedEdition() throws Exception {
+        var input=fixture();
+        purchasePost(API+product+"/save",input.toString(),200);
+        var discard=API+product+"/discard";
+        purchasePost(discard,"{\"expectedVersion\":0}",409);
+        purchasePost(discard,"{\"expectedVersion\":1}",200);
+        var detail=read("editor/"+product);
+        assertThat(detail.get("document").isNull()).isTrue();
+        assertThat(publish(input.put("requestId",UUID.randomUUID().toString()).put("expectedVersion",2))).isEqualTo(200);
+        purchasePost(discard,"{\"expectedVersion\":3}",409);
+        assertThat(read(product).path("status").asText()).isEqualTo("PUBLISHED");
+    }
 }

@@ -51,6 +51,13 @@ public class QualityController {
         return command(action,id,body);
     }
 
+    @PostMapping("/inspections/{id}/discard") @RequirePermission("quality.inspection.record")
+    public Map<String,Boolean> discard(@PathVariable UUID id,@RequestBody ObjectNode body) {
+        var revision=body.path("expectedRevision");
+        check(revision.isIntegralNumber() && revision.canConvertToInt() && revision.intValue()>=0);
+        return quality.discard(id,revision.intValue(),UUID.fromString(session.currentUserId()));
+    }
+
     @GetMapping("/inspections/{id}") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
     public ObjectNode inspection(@PathVariable UUID id) { return quality.inspection(id,draftOwner()); }
 
@@ -92,7 +99,8 @@ public class QualityController {
         var files=db.queryForList("""
             SELECT f.* FROM quality_file f CROSS JOIN tenant_runtime_state r
             WHERE r.account_set_id=?::uuid AND r.database_id=?::uuid AND f.id=? AND
-              ((? AND inspection_id=?) OR (NOT ? AND drawing_id=? AND EXISTS
+              ((? AND inspection_id=? AND NOT EXISTS(SELECT FROM quality_receipt
+                    WHERE payload->>'discardedDraft'=f.inspection_id::text)) OR (NOT ? AND drawing_id=? AND EXISTS
                 (SELECT FROM quality_drawing WHERE id=f.drawing_id AND status='PUBLISHED')))
             """,t.accountSetId(),t.databaseId(),id,photo,owner,photo,owner);
         found(!files.isEmpty());

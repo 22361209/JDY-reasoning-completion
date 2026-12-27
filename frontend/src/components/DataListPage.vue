@@ -418,7 +418,10 @@
           <span v-if="!loading && purchaseBase">筛选后本位币 · 已知订单含税金额 {{ purchaseBase.filteredKnownBaseOrderAmount ?? '—' }}
             已知净采购含税金额 {{ displayField('amount', purchaseBase.filteredKnownBaseNetPurchaseAmount ?? '—') }}　<strong v-if="Number(purchaseBase.filteredMissingFxCount)" style="color:#a44606">缺汇率 {{ purchaseBase.filteredMissingFxCount }} 行，未计入本位币合计</strong><template v-else>缺汇率 0 行</template></span>
           <span v-if="!loading && displayedRows.length && !isStockReport && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
-          <select :value="query.pageSize" :disabled="documentBatchBusy" @change="changePageSize">
+          <select aria-label="每页条数" :value="query.pageSize" :disabled="documentBatchBusy" @change="changePageSize">
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+            <option :value="100">100条/页</option>
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>
             <option :value="1000">1000条/页</option>
@@ -1019,7 +1022,7 @@ const canReadCurrentList = computed(() => {
   return !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("read");
 });
 const maintainPermissionByListKey: Partial<Record<string, string>> = {
-  "product-master-list": "master.data.manage",
+  "product-master-list": "master.product.write",
   "product-name-list": "master.data.manage",
   "product-category-list": "master.data.manage",
   "unit-master-list": "master.data.manage",
@@ -1068,6 +1071,12 @@ const canMaintainCurrentList = computed(() => {
   const permission = maintainPermissionByListKey[props.listKey];
   return Boolean(permission) && session.hasPermission(permission);
 });
+function allowedMasterAction(action: string) {
+  if (props.listKey !== "product-master-list") return canMaintainCurrentList.value;
+  if (action === "audit" || action === "reverse") return session.hasPermission("master.product.audit");
+  if (action === "delete") return session.hasPermission("master.product.delete");
+  return canMaintainCurrentList.value;
+}
 const categoryCollapsed = ref(false);
 const categoryUI = computed(() => categoryControls(isProductMasterList.value,
   canMaintainCurrentList.value && !props.masterContextSwitching, categoryCollapsed.value));
@@ -1075,7 +1084,7 @@ const masterMaintenance = useMasterDataMaintenance(
   computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList,
   computed(() => session.masterDataSessionKey.value),
   computed(() => session.accountSetId.value || session.accountSetCode.value),
-  computed(() => Boolean(props.masterContextSwitching))
+  computed(() => Boolean(props.masterContextSwitching)), allowedMasterAction
 );
 const isMasterList = masterMaintenance.isMasterList;
 const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
@@ -1244,15 +1253,15 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     testId: isBomList.value ? "bom-copy" : "master-copy"
   }),
   defineAction("audit", {
-    visible: isMasterList.value && canMaintainCurrentList.value,
-    enabled: canMaintainCurrentList.value
+    visible: isMasterList.value && allowedMasterAction("audit"),
+    enabled: allowedMasterAction("audit")
       && selectedRows.value.length > 0
       && isMasterList.value && selectedRows.value.every(isSavedMasterDraft),
     testId: "master-audit"
   }),
   defineAction("reverse", {
-    visible: isMasterList.value && canMaintainCurrentList.value,
-    enabled: canMaintainCurrentList.value
+    visible: isMasterList.value && allowedMasterAction("audit"),
+    enabled: allowedMasterAction("audit")
       && selectedRows.value.length > 0
       && (!usesSparseMasterPatch.value || selectedRows.value.every(isAuditedMasterRow)),
     testId: "master-reverse-audit"
@@ -1355,9 +1364,9 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     key: "batchDelete",
     visible: documentPermissionTypeByListKey[props.listKey]
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
-      : isMasterList.value && canMaintainCurrentList.value && canDeleteMaster.value,
+      : isMasterList.value && allowedMasterAction("delete") && canDeleteMaster.value,
     enabled: isMasterList.value
-      ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value
+      ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value && (props.listKey === "unit-master-list" || selectedRows.value.every(isSavedMasterDraft))
       : canBatchDelete.value,
     testId: "batch-delete"
   })

@@ -17,7 +17,7 @@ public class ProductSnapshotService {
     public enum Capability {
         PURCHASE("is_purchase", "可采购"), SALE("is_sale", "可销售"),
         INVENTORY("is_inventory", "可库存"), PRODUCE("is_produce", "可自制"),
-        SUBCONTRACT("is_subcontract", "可委外");
+        SUBCONTRACT("is_subcontract", "可委外"), BOM_PARENT("is_produce", "可自制或可委外");
 
         private final String column;
         private final String label;
@@ -115,6 +115,11 @@ public class ProductSnapshotService {
         }
         var row = rows.get(0);
         for (var capability : required) {
+            if (capability == Capability.BOM_PARENT && !Boolean.TRUE.equals(row.get("is_produce"))) {
+                if (Boolean.TRUE.equals(row.get("is_subcontract"))) continue;
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "母件“" + row.get("code") + "”需启用“可自制”或“可委外”才能建立 BOM");
+            }
             if (!Boolean.TRUE.equals(row.get(capability.column))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     label + "“" + row.get("code") + "”未启用“" + capability.label + "”，不能用于此业务");

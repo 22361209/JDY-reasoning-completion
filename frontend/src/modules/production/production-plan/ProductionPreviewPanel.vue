@@ -5,9 +5,11 @@
     <div v-if="result">
       <p>净缺试算 · {{ result.businessDate }}　同队列其他批次 {{ result.affectedCount }}　
         请购占位 {{ slot }}　软覆盖不扣减缺口，预计剩余完工前不可分配。</p>
+      <p v-for="item in result.outsourced" :key="item">{{ item }}</p>
+      <strong v-if="result.blockers.length" role="alert">试算受阻，请处理以下异常并重新试算</strong>
       <p v-for="item in result.anomalies" :key="item" class="warn">{{ item }}</p>
-      <button type="button" v-if="canTasks" :disabled="busy || pending || !previewToken" @click="send('tasks')">生成任务草稿</button>
-      <button type="button" v-if="canBuy" :disabled="busy || pending || !previewToken || result.requisitionStatus!=='NONE'" @click="send('requisition')">生成净缺请购</button>
+      <button type="button" v-if="canTasks" :disabled="busy || pending || result.blockers.length > 0 || !previewToken" @click="send('tasks')">生成任务草稿</button>
+      <button type="button" v-if="canBuy" :disabled="busy || pending || result.blockers.length > 0 || !previewToken || result.requisitionStatus!=='NONE'" @click="send('requisition')">生成净缺请购</button>
       <table>
         <thead><tr><th v-for="label in labels" :key="label">{{ label }}</th><th>凑模释放量</th><th>预计剩余</th></tr></thead>
         <tbody><tr v-for="row in result.rows" :key="row.path">
@@ -46,7 +48,7 @@ type PreviewRow=Partial<Record<keyof typeof labels,string|number>> & {
   path:string; adjustable:boolean; releaseQty:string; minReleaseQty:string; projectedSurplus:string;
 };
 type Preview={requisitionToken?:string;rows:PreviewRow[], businessDate:string,affectedCount:number,
-  requisitionStatus:string,anomalies:string[]};
+  requisitionStatus:string,anomalies:string[];blockers:string[];outsourced:string[]};
 const result=ref<Preview>();
 const previewToken=ref("");
 const busy=ref(false);

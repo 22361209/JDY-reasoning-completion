@@ -10,6 +10,7 @@ export interface InspectionDraft {
   photos: { name: string; bytes: number }[]
 }
 export interface InspectionRepository {
+  discard?(tenant:string,key:string):Promise<void>
   submit(accountSetId: string, inspectionKey: string, data: InspectionDraft, photos: Blob[]): Promise<void>
 }
 </script>
@@ -30,7 +31,7 @@ const props = defineProps<{
   samples: number; page: Page; src: string; repository: InspectionRepository
   pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
 }>()
-const emit = defineEmits<{ submitted: []; dirty: [value:boolean]; page: [index:number] }>()
+const emit = defineEmits<{ discarded: []; submitted: []; dirty: [value:boolean]; page: [index:number] }>()
 const { accountSetId, inspectionKey } = props
 const warning = ref("")
 const message = ref("")
@@ -186,6 +187,21 @@ function removePhoto(index: number) {
   files.splice(index,1)
   draft.value.photos.splice(index,1)
 }
+async function discard() {
+  if (busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
+      !window.confirm("确认删除未提交检验草稿及本机未提交读数和照片？")) return
+  busy.value=true
+  try {
+    const saved=await store.flush()
+    if (conflict.value || blocked.value || props.signal.aborted) return
+    await props.repository.discard(accountSetId,inspectionKey)
+    done.value=true
+    if (saved!==undefined) await store.clear(saved)
+    emit("dirty",false)
+    emit("discarded")
+  } catch (e) { if (!props.signal.aborted) message.value=e instanceof Error?e.message:"删除未确认，请核对履历" }
+  finally { busy.value=false }
+}
 async function submit() {
   if (!canSubmit.value) return
   busy.value = true
@@ -279,6 +295,7 @@ async function submit() {
         <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
         <strong :class="result.status">{{ statuses[result.status] }}</strong>
         <small v-if="openInputs">有未确认输入</small>
+        <button v-if="repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
         <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
       </footer>
     </fieldset>

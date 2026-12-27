@@ -224,15 +224,8 @@ public class RolePermissionController {
             OperationLogCommand.state(OperationLogCommand.StateField.PERMISSION_CODES, requestedCodes),
             null
         ));
-        var response=rolePermissions();
-        if (!new java.util.HashSet<>(beforePermissionCodes).equals(new java.util.HashSet<>(requestedCodes))) {
-            for (var id : jdbcTemplate.queryForList("""
-                SELECT user_id::text FROM sys_user_role WHERE role_id=?::uuid
-                UNION SELECT user_id::text FROM sys_user_account_set WHERE role_id=?::uuid AND enabled
-                ORDER BY 1
-                """,String.class,roleId,roleId)) grants.invalidate(id);
-        }
-        return response;
+        // Permission checks and /me read current grants. Changing a grant does not end a login.
+        return rolePermissions();
     }
 
     private static ResponseStatusException conflict(String message) {

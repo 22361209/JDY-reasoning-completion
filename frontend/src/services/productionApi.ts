@@ -391,6 +391,10 @@ export function auditProductionPlan(billNo: string, expectedVersion?: string | n
   return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/audit`, { expectedVersion, reason: operationReason });
 }
 
+export function deleteProductionDraft(kind: "plans" | "tasks", billNo: string, expectedVersion: string | number | undefined, reason: string) {
+  return requestJson("/api/production/"+kind+"/"+encodeURIComponent(billNo), "DELETE", { expectedVersion, reason });
+}
+
 export function reverseProductionPlan(billNo: string, expectedVersion?: string | number, operationReason?: string) {
   return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/reverse`, { expectedVersion, reason: operationReason });
 }

@@ -58,6 +58,7 @@ export function weldingApi(account:string, scope:AbortSignal) {
     detail:(id:string,edit:boolean)=>request<Detail>((edit?"/editor/":"/")+id),
     photo:(id:string,edit:boolean,photo:string,revision:number)=>request<Blob>(
       (edit?"/editor/":"/")+id+"/photos/"+photo+"?revision="+revision,undefined,true),
+    discard:(id:string,expectedVersion:number)=>request<{deleted:boolean}>("/"+id+"/discard",{expectedVersion}),
     submit:(id:string,action:string,body:object)=>request<Receipt>("/"+id+"/"+action,body)
   }
 }
@@ -91,10 +92,19 @@ export function documentSession(api:ReturnType<typeof weldingApi>, detail:Detail
     signal.throwIfAborted()
     if(result.version!==version || result.revision!==revision+1 || result.published!==(action==="publish"))
       throw new Error("版本回执不一致")
+    persisted=!result.published
     revision=result.revision
     pending.clear()
     last=""
     return result
   }
-  return {sop,upload,commit}
+  let persisted=!!document && status==="DRAFT"
+  async function discard(signal:AbortSignal) {
+    signal.throwIfAborted()
+    const result=await api.discard(productId,revision)
+    signal.throwIfAborted()
+    if(!result.deleted) throw Error("删除未确认，请刷新核对")
+    persisted=false
+  }
+  return {sop,upload,commit,discard,hasDraft:()=>persisted}
 }

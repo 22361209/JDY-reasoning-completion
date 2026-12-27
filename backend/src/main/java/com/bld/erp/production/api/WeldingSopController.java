@@ -71,6 +71,14 @@ public class WeldingSopController {
         }
     }
 
+    @PostMapping("/{product}/discard")
+    @RequirePermission("production.welding_sop.manage")
+    public Object discard(@PathVariable UUID product,@RequestBody Discard request) {
+        return service.discard(product,request.expectedVersion());
+    }
+
+    public record Discard(long expectedVersion) {}
+
     @PostMapping("/{product}/save")
     @RequirePermission("production.welding_sop.manage")
     public Object save(@PathVariable UUID product,@RequestBody JsonNode body) {

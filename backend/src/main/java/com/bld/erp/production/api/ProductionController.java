@@ -167,6 +167,12 @@ public class ProductionController {
         return taskAppService.taskDetail(billNo);
     }
 
+    @DeleteMapping("/tasks/{billNo}")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.DELETE)
+    public Map<String,Object> deleteTask(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("productionTask", billNo, "DELETE", body, () -> taskAppService.deleteTaskDraft(billNo));
+    }
+
     @PostMapping("/tasks/{billNo}/audit")
     @RequireDocumentPermission(type = "productionTask", action = DocumentAction.AUDIT)
     public Map<String, Object> auditTask(@PathVariable String billNo, @RequestBody JsonNode body) {
@@ -222,6 +228,12 @@ public class ProductionController {
     @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.READ)
     public Map<String, Object> planDetail(@PathVariable String billNo) {
         return taskAppService.planDetail(billNo);
+    }
+
+    @DeleteMapping("/plans/{billNo}")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.DELETE)
+    public Map<String,Object> deletePlan(@PathVariable String billNo, @RequestBody JsonNode body) {
+        return writes.execute("productionPlan", billNo, "DELETE", body, () -> taskAppService.deletePlanDraft(billNo));
     }
 
     @PostMapping("/plans/{billNo}/audit")

@@ -39,7 +39,8 @@ test("navigation, home search, shortcuts and recents hide dictionary lists and t
 
 test("internal entry checks use catalog permissions even for hidden entries", () => {
   for (const [permission, expected] of [
-    ["master.data.manage", [true, true, true]],
+    ["master.data.manage", [false, true, true]],
+    ["master.product.read", [true, false, false]],
     ["inventory.stock.view", [true, false, false]],
     ["", [false, false, false]]
   ]) assert.deepEqual(material.map(entry => nav.hasEntryPermission(entry, key => key === permission)), expected);
@@ -207,7 +208,7 @@ function nameFlow() {
   ].join("\n"), {
     tabs, masterRecords, watch: vue.watch, computed: vue.computed, masterMaintenanceContext: account,
     session: {accountSetId:account,masterDataSessionKey:vue.ref("login")}, documentAppUnmounted:false,
-    masterMaintenanceRevision: 1, accountSetSwitching: vue.ref(false), canMaintainMasterRecord: () => true,
+    masterMaintenanceRevision: 1, accountSetSwitching: vue.ref(false), canMaintainMasterRecord: () => true, canActOnMaster: () => true,
     canEditMasterDataRecord: () => true, isMasterDataFieldEditable: () => true, clearInactiveMasterFields() {},
     createMasterData: write, updateMasterData: write,
     mergeMasterDataResponse(record, row) { Object.assign(record.form, row); },
@@ -479,13 +480,13 @@ function editor(type, fields, editing = true, overrides = {}) {
   const session = compile(read("stores/session.ts"), {vue}).useSessionStore();
   session.authenticatedUsername.value="operator";
   session.accountSetId.value="tenant";
-  session.permissionCodes.value=["master.data.manage"];
+  session.permissionCodes.value=type==="product"?["master.product.write","master.product.audit","master.product.delete"]:["master.data.manage"];
   const listKey = type === "productName" ? "product-name-list" : type+"-master-list";
   const id = editing ? listKey + ":record:A" : "new";
   const form = { name: "球销", code: "A", status: "启用", auditStatus: "草稿", category: "其他" };
   const target = vue.reactive({ id, listKey, editing, type, fields, form, originalForm: { ...form },
     productId: editing ? "row-id" : "", recordAccount: "tenant", recordSession: session.masterDataSessionKey.value,
-    maintainPermission:"master.data.manage",
+    maintainPermission:type==="product"?"master.product.write":"master.data.manage",
     sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
   const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id),
     onBeforeClose(handler) { this.closeNow=tabId=>handler({id:tabId}); } };
@@ -496,7 +497,7 @@ function editor(type, fields, editing = true, overrides = {}) {
   const actions = scope.run(() => drive([
     section(app, "const activeMasterRecord = ", "const activeReportDefinition"),
     section(app, "tabs.onBeforeClose((tab) => {\n  const type = documentTypeByFormTabId", "const salesOrderFormRef"),
-    section(app, "function canMaintainMasterRecord", "function newMasterForm"),
+    section(app, "function canActOnMaster", "function newMasterForm"),
     section(app, "function updateActiveMasterField", "function setMasterAttachmentBusy"),
     section(app, "function masterRecordTabId", "function openCreateMasterData"),
     section(app, "const masterDraftRead =", "function markActiveDirty")
@@ -1309,7 +1310,7 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
 test("367 all ten master definitions share the saved draft guard, including version zero", () => {
   const registry = read("modules/master-data/registry.ts");
   const { canAuditMasterDraft } = compile(read("modules/master-data/auditedMaintenance.ts"));
-  const types = Array.from(registry.matchAll(/type: "(\w+)",\s*maintainPermission: MASTER_DATA_MAINTAIN_PERMISSION/g), m=>m[1]);
+  const types = Array.from(registry.matchAll(/type: "(\w+)",\s*maintainPermission: (?:MASTER_DATA_MAINTAIN_PERMISSION|"master.product.write")/g), m=>m[1]);
   assert.equal(new Set(types).size, 10);
   const record = { id:"row", code:"ABC", version:0, auditStatus:"草稿", canMaintain:true, dirty:false, busy:false,
     attachmentBlocked:false, switching:false, sessionKey:"user", recordSession:"user", accountId:"account", recordAccount:"account" };
@@ -1409,7 +1410,7 @@ test("367 R3 owner loss clears pending checks and ignores late responses, tab ch
     assert.equal(target.editing,true);
     assert.equal(target.saving,false);
     if(change==="revoke") {
-      session.permissionCodes.value=["master.data.manage"];
+      session.permissionCodes.value=["master.product.write"];
       await actions.saveActiveMasterRecord();
       assert.equal(reads.length,1);
       assert.match(target.error,/版本缺失/);
@@ -1420,19 +1421,20 @@ test("367 R3 owner loss clears pending checks and ignores late responses, tab ch
 });
 
 test("367 R3 unrelated grant changes during POST and GET preserve the same read, PATCH and audit",async()=>{
-  const manage="master.data.manage", stock="inventory.stock.view", sales="sales.order.read";
+  const stock="inventory.stock.view", sales="sales.order.read";
   for(const type of ["product","customer","supplier","warehouse"]) {
     const post=deferred();
+    const manage=type==="product"?["master.product.write","master.product.audit","master.product.delete"]:["master.data.manage"];
     const {actions,target,tabs,reads,creates,writes,session,scope}=pendingCreate(type,post.promise);
     const saving=actions.saveActiveMasterRecord();
-    session.permissionCodes.value=[manage,sales];
+    session.permissionCodes.value=[...manage,sales];
     post.resolve(identityReply);
     await saving;
     assert.equal(reads.length,1);
     const context=target.draftCheckContext;
     assert.ok(context);
     assert.equal(context.includes(sales),false);
-    for(const codes of [[manage,sales,stock],[stock,manage,sales],[stock,manage],[manage]]) {
+    for(const codes of [[...manage,sales,stock],[stock,...manage,sales],[stock,...manage],[...manage]]) {
       session.permissionCodes.value=codes;
       assert.equal(target.draftCheckContext,context);
       assert.equal(reads[0].signal.aborted,false);
@@ -1445,12 +1447,12 @@ test("367 R3 unrelated grant changes during POST and GET preserve the same read,
     actions.updateActiveMasterField("remark","回查后修改");
     tabs.tabs.value[0].dirty=true;
     const patch=actions.saveActiveMasterRecord();
-    session.permissionCodes.value=[stock,manage];
+    session.permissionCodes.value=[stock,...manage];
     await patch;
     assert.equal(target.version,1);
     assert.equal(tabs.tabs.value[0].dirty,false);
     const audit=actions.auditActiveMasterRecord();
-    session.permissionCodes.value=[manage,stock];
+    session.permissionCodes.value=[...manage,stock];
     await audit;
     assert.equal(creates.length,1);
     assert.deepEqual(writes.map(w=>w.method),["PATCH","POST"]);

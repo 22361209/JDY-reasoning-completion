@@ -54,6 +54,12 @@ public class ResponseStatusExceptionHandler {
         return ResponseEntity.status(409).body(Map.of("status",409,"message","并发更新冲突，请刷新后重试"));
     }
 
+    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestTimeoutException.class)
+    public ResponseEntity<Void> asyncTimeout(HttpServletRequest request) {
+        return "/api/collaboration/stream".equals(request.getRequestURI())
+            ? ResponseEntity.ok().build() : ResponseEntity.status(503).build();
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> unexpected(Exception failure) {
         if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())

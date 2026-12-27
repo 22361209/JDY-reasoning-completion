@@ -167,6 +167,16 @@ public class StockTransferAppService {
         return row;
     }
 
+    @TenantTransactional
+    public Map<String,Object> deleteDraft(String billNo, Long expectedVersion) {
+        jdbcTemplate.lockInventoryState();
+        lifecycleService.requireDraftVersion(BILL_TABLE,billNo,expectedVersion);
+        if (jdbcTemplate.update("DELETE FROM stock_transfer WHERE bill_no=? AND status='DRAFT' AND version=?",
+                billNo,expectedVersion)!=1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"仅可删除未被引用的调拨单草稿");
+        return Map.of("billNo",billNo,"deleted",true);
+    }
+
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }

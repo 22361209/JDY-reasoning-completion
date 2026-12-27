@@ -1,5 +1,13 @@
 <template>
-  <label :class="labelClasses">
+  <div v-if="field.segmented" :class="labelClasses">
+    <span>{{ field.label }}</span>
+    <div class="preset-switch" role="group" :aria-label="field.label" :data-testid="field.testId">
+      <button v-for="option in field.options" :key="fieldOptionValue(option)" type="button"
+        :disabled="controlDisabled" :aria-pressed="(value ?? '') === fieldOptionValue(option)"
+        @click="emitValue(fieldOptionValue(option))">{{ fieldOptionLabel(option) }}</button>
+    </div>
+  </div>
+  <label v-else :class="labelClasses">
     <span>{{ field.label }}</span>
     <select
       v-if="field.options"
@@ -235,3 +243,17 @@ function handleLookupKeydown(event: KeyboardEvent) {
   }
 }
 </script>
+
+<style scoped>
+.preset-switch { display: flex; min-width: 0; width: 100%; }
+.preset-switch button {
+  flex: 1; min-width: 0; height: 28px; padding: 0 3px; white-space: nowrap; font: inherit;
+  color: #25354d; background: #fff; border: 1px solid #8696ae; cursor: pointer;
+}
+.preset-switch button + button { margin-left: -1px; }
+.preset-switch button:first-child { border-radius: 4px 0 0 4px; }
+.preset-switch button:last-child { border-radius: 0 4px 4px 0; }
+.preset-switch button[aria-pressed=true] { background: #174d91; color: #fff; border-color: #174d91; z-index: 1; }
+.preset-switch button:focus-visible { outline: 2px solid #102d50; outline-offset: 2px; z-index: 2; }
+.preset-switch button:disabled { opacity: 1; cursor: default; }
+</style>

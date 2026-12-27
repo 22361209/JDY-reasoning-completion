@@ -7,6 +7,7 @@ import { normalizeDocumentCurrency } from "../../app/documentModel";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
 import { tradeAmounts, sumMoney, scaled } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
+import { readScope } from "../../services/readScope";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption } from "../../app/entryPaste";
 import {
@@ -192,7 +193,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const stockCountContextRevision = ref(0);
   const stockCountBusy = ref(false);
   const stockCountDisposed = ref(false);
+  const activationRead=readScope();
   function invalidateStockCountContext() {
+    activationRead.cancel();
     receipt.retry.value = null;
     stockCountContextRevision.value += 1;
     if (protectsResponseContext) {
@@ -355,7 +358,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const riskyActionSummary = computed(() => `即将${riskyActionVerb.value}${config.riskySummaryTitle ?? config.title} ${form.billNo}。`);
 	  const riskyActionImpact = computed(() => pendingRiskyDocumentAction.value === "redReverse"
 	    ? config.redReverseImpact ?? `红冲将生成负数${config.title}草稿，并在原单关联红字单；审核红字单后才产生反向业务事实。`
-    : config.reverseImpact ?? `反审核将冲销${config.title}相关库存流水。`);
+    : config.reverseImpact ?? (["purchaseRequisition", "purchaseOrder", "productionPlan", "productionTask", "outsourcingWorkOrder"].includes(config.documentType)
+      ? "反审核将退回草稿，已有下游引用时请先处理关联单据。"
+      : `反审核将冲销${config.title}相关库存流水。`));
   const entryPasteConflictsResolved = computed(() => Boolean(pendingEntryPaste.value?.conflicts.every((conflict) => conflict.selectedCode)));
 
   onMounted(() => {
@@ -367,6 +372,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     restoreSnapshot(snapshot);
     applyConfiguredParty();
+    if (config.documentType==="purchaseOrder" && form.billNo && !hasUnsavedChanges.value && !receipt.blocked) {
+      const no=form.billNo, saved=JSON.stringify(form), current=captureStockCountRequest();
+      void activationRead.run(signal=>fetchDocumentDetail("purchaseOrder",no,signal)).then(result=>{
+        if (!current() || hasUnsavedChanges.value || receipt.blocked || JSON.stringify(form)!==saved) return;
+        if (result?.ok && result.data?.document.billNo===no) applyDetail(result.data,"已刷新采购订单");
+        else if (result) message.value=result.message || "采购订单详情刷新失败";
+      });
+    }
   });
 
   onBeforeUnmount(() => {
@@ -1242,6 +1255,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         return;
       }
       pendingDeleteDocument.value = false;
+      if (saveType==="stockTransfer") useTabStore().closeNow(ownerTab.id);
       message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
     });
   }

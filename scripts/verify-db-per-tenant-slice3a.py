@@ -214,6 +214,7 @@ def verify(work):
     if sys.argv[1:] == ["--drill"]:
         s.run("java","-cp",s.classpath,java,"erp_platform",s.MAINT,"platform/migration",
               PGPASSWORD=s.KEYS[s.MAINT])
+        assert s.query("erp_platform", "SELECT count(*) FROM sys_permission_catalog WHERE permission_code LIKE 'master.product.%' AND enabled",s.MAINT)=="4"
         tenant = "erp_t_"+"a"*32
         ids = s.query(tenant,"INSERT INTO tenant_runtime_state(database_id,account_set_id,account_set_code) "
                       "VALUES(gen_random_uuid(),gen_random_uuid(),'A') RETURNING database_id,account_set_id",s.MAINT).split('|')

@@ -368,4 +368,13 @@ class BomPhase2QueryDiffTest extends BomTestFixture {
         assertThat(rows.get(2).path("type").asText()).isEqualTo("ADDED");
         assertThat(rows.get(2).path("after").path("qtyText").asText()).isEqualTo("10.0000");
     }
+
+    @Test void subcontractParentIsNotAProductionTask() {
+        db.update("UPDATE md_product SET is_produce=false,is_subcontract=true WHERE code='P'");
+        audit(save("P","Q",1));
+        assertThat(app.currentBom("P")).isNotEmpty();
+        assertThat(app.taskBom("P")).isEmpty();
+        db.update("UPDATE md_product SET is_subcontract=false WHERE code='P'");
+        rejects(400,()->app.saveBom(fraction(1,3)));
+    }
 }

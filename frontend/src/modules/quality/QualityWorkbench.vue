@@ -281,6 +281,17 @@ function openSheet(){
 }
 const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.snapshot.specId,doc.value?.revision]))
 const repository:InspectionRepository={
+  async discard(tenant,key) {
+    if (props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value || !canRecord.value || doc.value.status!=="DRAFT")
+      throw Error("请重新打开本人未提交的检验单")
+    const owner=scope
+    writing.value=true
+    try {
+      const result=await api.discard(doc.value)
+      owner.signal.throwIfAborted()
+      if (!result.deleted) throw Error("删除未确认，请核对履历")
+    } finally { if(owner===scope)writing.value=false }
+  },
   async submit(tenant,key,data,files){
     if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
     const owner=scope
@@ -393,7 +404,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
         </label>
         <button v-if="latest && canSpec && canRead && !editing" class="qw-primary" data-kind="primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
         <template v-if="editing">
-          <button @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">取消编制</button>
+          <button @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">清除规程草稿</button>
           <button class="qw-primary" data-kind="primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
         </template>
       </template>
@@ -452,7 +463,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
     </div>
     <template v-else>
-      <MobileInspectionSheet v-if="mode==='sheet' && doc" :key="draftKey"
+      <MobileInspectionSheet @discarded="resetView();mode='start';message='检验草稿已删除'" v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
         :page="page" :page-number="pageNumber" :page-count="shown.pages.length" :src="src"
         @dirty="dirty" :repository="repository" :signal="signal" :initial="doc.readings" :photo-count="doc.photos.length" @page="pageNumber=$event" />

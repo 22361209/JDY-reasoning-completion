@@ -637,4 +637,20 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(stock(target)).isOne();
         assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
     }
+
+    @Test void stockTransferDeleteRequiresDraftAndAccount() throws Exception {
+        var api="/api/stock-transfers/";
+        var body=Map.of("billDate","2026-12-27","lines",List.of(Map.of("productCode","CP-001",
+            "warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7)));
+        var draft=api+call(api+"draft",body,201).path("billNo").asText();
+        var request=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(draft)
+            .session(session).contentType("application/json").content("{\"expectedVersion\":0}");
+        mvc.perform(request).andExpect(status().isConflict());
+        mvc.perform(request.header(HEADER,id)).andExpect(status().isOk());
+        var audited=api+call(api+"draft",body,201).path("billNo").asText();
+        call(audited+"/audit",Map.of("expectedVersion",0),200);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(audited)
+            .session(session).header(HEADER,id).contentType("application/json").content("{\"expectedVersion\":1}"))
+            .andExpect(status().isConflict());
+    }
 }

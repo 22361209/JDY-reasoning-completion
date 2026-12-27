@@ -574,4 +574,18 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             registry.update("delete from sys_role where id=?", id);
         }
     }
+
+    @Test void dictionaryDraftDeletionAndNameConflict() {
+        var row=master.create("productCategory",Map.of("code","CAT391","name","测试391"));
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->master.create("productCategory",Map.of("code","CAT392","name","测试391")))
+            .hasMessageContaining("名称“测试391”已存在");
+        master.audit("productCategory","CAT391",0L,id(row));
+        rejects(409,()->master.delete("productCategory","CAT391",1L));
+        master.reverseAudit("productCategory","CAT391",1L);
+        master.delete("productCategory","CAT391",2L);
+        assertThat(str("SELECT count(*) FROM md_product_category WHERE code='CAT391'")).isEqualTo("0");
+        master.create("warehouse",Map.of("code","W391","name","测试仓391"));
+        master.delete("warehouse","W391",0L);
+        assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("0");
+    }
 }

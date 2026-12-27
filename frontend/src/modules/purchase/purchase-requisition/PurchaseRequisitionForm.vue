@@ -160,6 +160,8 @@ const versionConflict=ref(false);
 const requestKey=retryKey();
 const canRead = computed(() => hasAction("read"));
 const canCreate = computed(() => hasAction("create"));
+import { readScope } from "../../../services/readScope";
+const detailRead=readScope();
 let accessEpoch = 0;
 function hasAction(action: DocumentPermissionAction) {
   return active.value && hasDocumentPermission(session.hasPermission, "purchaseRequisition", action);
@@ -170,6 +172,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("purchase.order.")))].sort()]), () => {
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
+  detailRead.cancel();
   accessEpoch += 1;
   versionConflict.value=false;
   busy.value=false;
@@ -181,6 +184,7 @@ const sessionKey=()=>JSON.stringify([session.masterDataSessionKey.value,session.
 const mountedKey=sessionKey();
 const generated=ref<Array<{id:string;billNo:string}>>([]);
 onBeforeUnmount(()=>{
+  detailRead.cancel();
   if (props.cache.available() && canRead.value && sessionKey()===mountedKey) {
     const {billNo,currency,exchangeRate,fxStatus}=tradeForm;
     props.cache.value=JSON.stringify({key:mountedKey,form,trade:{billNo,currency,exchangeRate,fxStatus},
@@ -208,7 +212,7 @@ onMounted(()=>{
   versionConflict.value=saved.versionConflict;
   generated.value=saved.orders;
   requestKey.restore(saved.request);
-  if (saved.refresh && form.billNo) void loadDocument(form.billNo);
+  if (!props.dirty && !busy.value && form.billNo) void loadDocument(form.billNo);
 });
 function converted(orders:typeof generated.value) {
   generated.value=orders;
@@ -330,11 +334,12 @@ async function loadDocument(billNo: string) {
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
   busy.value=true;
-  const result = await fetchPurchaseRequisitionDetail(billNo);
+  const result = await detailRead.run(signal=>fetchPurchaseRequisitionDetail(billNo,signal));
   if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
     return false;
   }
+  if (!result) { message.value="详情读取超时，请重试"; return false; }
   versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请加载失败。";
@@ -561,6 +566,7 @@ async function save() {
   });
   if (requestEpoch===accessEpoch) busy.value=false;
   if (!accessStillCurrent(requestEpoch, "create")) return;
+  if (!result) { message.value="详情读取超时，请重试"; return false; }
   versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请保存失败。";
@@ -583,7 +589,7 @@ async function audit() {
 }
 
 async function reverse() {
-  if (!canReverse.value) return;
+  if (!canReverse.value || !window.confirm("反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？")) return;
   const requestEpoch = ++accessEpoch;
   busy.value=true;
   const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
@@ -596,6 +602,7 @@ function applyLifecycleResult(
   result: PurchasePlanningResult<PurchaseRequisitionDetail>,
   successMessage: string
 ) {
+  if (!result) { message.value="详情读取超时，请重试"; return false; }
   versionConflict.value=result.versionConflict===true;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请状态处理失败。";

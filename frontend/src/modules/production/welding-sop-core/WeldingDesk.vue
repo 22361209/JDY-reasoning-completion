@@ -204,7 +204,7 @@ function back(force=false) {
       </div>
       <div class="scroll">
         <WeldingSopEditor v-if="editing" :sop="opened.sop" :context-key="scope" :parts="parts"
-          :bom-code="bomCode" :stale="stale" @back="back()" :images="images" :upload="upload" :commit="commit" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
+          :bom-code="bomCode" :stale="stale" @back="back()" :images="images" :upload="upload" :commit="commit" :discard="opened.discard" :has-draft="opened.hasDraft" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
         <WeldingSopViewer v-else :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
       </div>
       <FeedbackToast v-if="error" :message="error" />

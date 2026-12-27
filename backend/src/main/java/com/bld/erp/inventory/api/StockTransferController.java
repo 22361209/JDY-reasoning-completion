@@ -13,6 +13,7 @@ import com.bld.erp.inventory.application.StockTransferAppService.StockTransferDr
 import com.bld.erp.shared.application.DocumentAction;
 import com.bld.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -60,6 +61,12 @@ public class StockTransferController {
     @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) VersionRequest version) {
         return appService.reverse(billNo, version == null ? null : version.expectedVersion());
+    }
+
+    @DeleteMapping("/{billNo}")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.DELETE)
+    public Map<String,Object> delete(@PathVariable String billNo, @RequestBody VersionRequest request) {
+        return appService.deleteDraft(billNo,request.expectedVersion());
     }
 
     @PostMapping("/{billNo}/void")

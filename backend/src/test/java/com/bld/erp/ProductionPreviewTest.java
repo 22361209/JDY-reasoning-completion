@@ -1551,4 +1551,49 @@ class ProductionPreviewTest {
         }
         return result;
     }
+
+    private void deleteDraft(String path,long version,int expected) throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path)
+            .session(session).header(HEADER,id).contentType("application/json")
+            .content(command(version).put("reason","删除未引用的草稿").toString()))
+            .andExpect(status().is(expected));
+    }
+
+    @Test void multiRowNettingAndDraftDeletion() throws Exception {
+        var raw=fixture("MR391");
+        var task=json.createObjectNode().put("requestId",UUID.randomUUID().toString());
+        var parents=task.putArray("parentLines");
+        for(int i=0;i<2;i++) parents.addObject().put("productCode","MR-A").put("bomCode","MR-A")
+            .put("warehouseCode","CK-001").put("departmentCode","HJ").put("plannedQty","1");
+        var savedTask=call("/api/production/tasks",task,201);
+        deleteDraft("/api/production/tasks/"+savedTask.path("billNo").asText(),savedTask.path("version").asLong(),200);
+        raw.update("UPDATE purchase_order_line SET plan_delivery_date=null WHERE order_id=(SELECT id FROM purchase_order WHERE bill_no='MR-PO')");
+        var draft=json.createObjectNode().put("sourceType","SELF").put("planReason","三行试算");
+        var lines=draft.putArray("lines");
+        for (String code:List.of("MR-B","MR-A","MR-A")) {
+            var bom=productionRead("/api/production/boms/current-lookup?productCode="+code);
+            lines.addObject().put("productId",raw.queryForObject("select id::text from md_product where code=?",String.class,code))
+                .put("productCode",code).put("qty",40-lines.size()*10).put("warehouseCode","CK-001")
+                .put("departmentCode",code.equals("MR-B")?"CY":"HJ").put("bomCode",code)
+                .put("expectedBomVersion",1).put("expectedBomId",bom.path("bomId").asText())
+                .put("expectedBomRevision",bom.path("revision").asText()).put("dueDate",java.time.LocalDate.now().plusDays(10).toString());
+        }
+        var spare=call(PLANS,draft.put("requestId",UUID.randomUUID().toString()),201);
+        deleteDraft(PLANS+"/"+spare.path("billNo").asText(),spare.path("version").asLong(),200);
+        var saved=call(PLANS,draft.put("requestId",UUID.randomUUID().toString()),201);
+        String plan=PLANS+"/"+saved.path("billNo").asText();
+        var audited=call(plan+"/audit",command(saved.path("version").asLong()),200);
+        deleteDraft(plan,audited.path("version").asLong(),409);
+        var input=json.createObjectNode().put("targetPlanId",saved.path("id").asText());
+        assertThat(call(PREVIEW,input,200).path("blockers").toString()).contains("MR-PO","MR-C","第1行","交期");
+        raw.update("""
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)
+            SELECT id,default_warehouse_id,500,500,0 FROM md_product WHERE code='MR-C'
+            """);
+        var preview=call(PREVIEW,input,200);
+        assertThat(preview.path("blockers").size()).isZero();
+        var generate=command(audited.path("version").asLong()).put("previewToken",preview.path("previewToken").asText());
+        generate.set("preview",input);
+        assertThat(call(plan+"/generate-tasks",generate,200).path("productionTasks").size()).isEqualTo(3);
+    }
 }
