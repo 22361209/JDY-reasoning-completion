@@ -7,6 +7,7 @@ import com.bld.erp.shared.application.PurchaseWriteCoordinator;
 import com.bld.erp.purchase.application.PurchaseReturnAppService;
 import com.bld.erp.purchase.application.PurchaseReturnAppService.PurchaseReturnDraftRequest;
 import com.bld.erp.purchase.application.PurchaseReturnAppService.ReplenishmentReviewRequest;
+import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.bld.erp.shared.application.DocumentLockService;
 import com.bld.erp.shared.application.DocumentAction;
@@ -25,11 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/purchase-returns")
 public class PurchaseReturnController {
+    private final BillLifecycleService lifecycle;
     private final PurchaseWriteCoordinator writes;
     private final PurchaseReturnAppService appService;
     private final DocumentLockService lockService;
 
-    public PurchaseReturnController(PurchaseWriteCoordinator writes, PurchaseReturnAppService appService, DocumentLockService lockService) {
+    public PurchaseReturnController(PurchaseWriteCoordinator writes, PurchaseReturnAppService appService, DocumentLockService lockService,
+            BillLifecycleService lifecycle) {
+        this.lifecycle = lifecycle;
         this.writes = writes;
         this.appService = appService;
         this.lockService = lockService;
@@ -105,8 +109,7 @@ public class PurchaseReturnController {
     @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, VoidRequest.class);
-        return writes.execute("purchaseReturn", billNo, "VOID", null, body, () -> {
-            return appService.voidBill(billNo, request);
-        });
+        return lifecycle.withBatchAuthorization(request, () ->
+            writes.execute("purchaseReturn", billNo, "VOID", null, body, () -> appService.voidBill(billNo, request)));
     }
 }

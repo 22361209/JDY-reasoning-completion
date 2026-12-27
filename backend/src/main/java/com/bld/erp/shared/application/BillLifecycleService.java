@@ -19,6 +19,10 @@ import com.bld.erp.system.tenant.TenantContext;
 import com.bld.erp.system.tenant.TenantJdbc;
 import com.bld.erp.system.tenant.TenantTransactional;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -53,6 +57,7 @@ public class BillLifecycleService {
         "production_completion"
     );
 
+    private final TransactionTemplate tenantTransaction;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final OperationLogService operationLogService;
@@ -66,8 +71,10 @@ public class BillLifecycleService {
         OperationLogService operationLogService,
         OperationLogFailureService operationLogFailureService,
         CurrentSessionService currentSessionService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        InventoryTraceLifecycleService inventoryTraceLifecycleService,
+        @Qualifier("tenantTransactionManager") PlatformTransactionManager manager
     ) {
+        this.tenantTransaction = new TransactionTemplate(manager);
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.operationLogService = operationLogService;
@@ -583,6 +590,8 @@ public class BillLifecycleService {
     }
 
     private String verifyVoid(VoidRequest request) {
+        if (TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("须在租户事务外核对作废授权");
         var username = verifiedUsername(request);
         if (!username.equals(currentSessionService.currentUsername()) && !"ADMIN".equals(currentSessionService.currentRoleCode())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有管理员可以使用他人账号授权作废");
@@ -591,13 +600,26 @@ public class BillLifecycleService {
         return username;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(BillLifecycleTarget target, String billNo, VoidRequest request) {
+        return voidBill(target, billNo, request, () -> {});
+    }
+
+    // Coordinators pre-authorize the exact request before their transaction. Standalone
+    // callers authenticate here, then acquire module locks inside the same unit of work.
+    public Map<String, Object> voidBill(BillLifecycleTarget target, String billNo, VoidRequest request,
+                                         Runnable acquireLocks) {
         BillLifecyclePolicy.requireVoidAllowed(target);
-        if (target != null && ("SALES".equals(target.module()) || "PURCHASE".equals(target.module()))) snapshots.lock();
-        guardTarget(target);
         var username = request != null && request == verifiedBatch.get()
             ? verifiedUsername(request) : verifyVoid(request);
+        return tenantTransaction.execute(status -> {
+            acquireLocks.run();
+            return applyVoid(target, billNo, request, username);
+        });
+    }
+
+    private Map<String, Object> applyVoid(BillLifecycleTarget target, String billNo, VoidRequest request, String username) {
+        if ("SALES".equals(target.module()) || "PURCHASE".equals(target.module())) snapshots.lock();
+        guardTarget(target);
         var reason = requiredReason(request == null ? null : request.reason(), "作废原因");
         if ("production_material_return".equals(target.headerTable())) {
             jdbcTemplate.queryForList("SELECT id FROM production_material_return WHERE bill_no=? FOR UPDATE",billNo);

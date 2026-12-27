@@ -322,11 +322,11 @@ public class SalesReturnAppService {
         return result;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
-        fulfillment.enter();
-        snapshots.lock();
-        return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request);
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, requiredText(billNo, "单据编号", 80), request, () -> {
+            fulfillment.enter();
+            snapshots.lock();
+        });
     }
 
     private Map<String, Object> createDraft(NormalizedDraft draft, SalesReturnDraftRequest request, List<Map<String,Object>> previous) {

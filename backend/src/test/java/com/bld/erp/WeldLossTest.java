@@ -309,8 +309,10 @@ class WeldLossTest extends RebuildFixture {
         assertThat(origin.get("pendingReplenishQty")).isEqualTo("0");
         assertThat(((Map<?,?>)productionTasks.taskDetail(draft).get("document")).get("sourceScrapCompletionBillNo")).isEqualTo(bill);
         conflict(()->closeTask("TASK"));
-        productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),
-            ()->lifecycle.voidBill(TASK_TARGET,draft,new com.bld.erp.shared.application.BillLifecycleService.VoidRequest("作废",user,"test")));
+        var authorization = new com.bld.erp.shared.application.BillLifecycleService.VoidRequest("作废",user,"test");
+        lifecycle.withBatchAuthorization(authorization, () ->
+            productionWrites.execute("productionTask",draft,"VOID",json.createObjectNode().put("expectedVersion",0).put("reason","作废"),
+                ()->lifecycle.voidBill(TASK_TARGET,draft,authorization)));
         assertThat(num("select version from production_completion")).isEqualTo(2);
         var child=no(productionWrites.replenish(bill,line,body.put("expectedVersion",2).put("requestId",UUID.randomUUID().toString())));
         productionTasks.auditTask(child);

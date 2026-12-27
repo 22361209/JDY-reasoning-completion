@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.bld.erp.shared.application.PurchaseWriteCoordinator;
 
 import com.bld.erp.shared.application.DocumentLockService;
+import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.bld.erp.purchase.application.PurchaseInAppService;
 import com.bld.erp.purchase.application.PurchaseInAppService.PurchaseInDraftRequest;
@@ -24,11 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/purchase-ins")
 public class PurchaseInController {
+    private final BillLifecycleService lifecycle;
     private final PurchaseWriteCoordinator writes;
     private final PurchaseInAppService appService;
     private final DocumentLockService lockService;
 
-    public PurchaseInController(PurchaseWriteCoordinator writes, PurchaseInAppService appService, DocumentLockService lockService) {
+    public PurchaseInController(PurchaseWriteCoordinator writes, PurchaseInAppService appService, DocumentLockService lockService,
+            BillLifecycleService lifecycle) {
+        this.lifecycle = lifecycle;
         this.writes = writes;
         this.appService = appService;
         this.lockService = lockService;
@@ -88,9 +92,8 @@ public class PurchaseInController {
     @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
         var request = writes.parse(body, VoidRequest.class);
-        return writes.execute("purchaseIn", billNo, "VOID", null, body, () -> {
-            return appService.voidBill(billNo, request);
-        });
+        return lifecycle.withBatchAuthorization(request, () ->
+            writes.execute("purchaseIn", billNo, "VOID", null, body, () -> appService.voidBill(billNo, request)));
     }
 
     @PostMapping("/{billNo}/red-reverse")

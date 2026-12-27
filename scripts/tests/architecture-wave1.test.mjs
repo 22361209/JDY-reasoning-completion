@@ -112,7 +112,6 @@ test("整块 inert 的来源、位置和次数保持受控，读忙态不得扩�
     "modules/master-data/partner-price/PartnerPricePage.vue|div|adjusting || !!mode || saving",
     "modules/outsourcing/OutsourcingDocumentForm.vue|div|submitting",
     "modules/production/bom/BomForm.vue|div|writing",
-    "modules/production/material-scrap/MaterialScrapForm.vue|section|document.retrying.value",
     "modules/quality/QualityWorkbench.vue|section|paused",
     "modules/system/permission/PermissionMatrixPage.vue|aside|modalOpen",
     "modules/system/permission/PermissionMatrixPage.vue|main|modalOpen",

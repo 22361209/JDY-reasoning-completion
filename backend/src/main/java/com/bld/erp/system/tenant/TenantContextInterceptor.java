@@ -117,10 +117,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         }
         TenantContext.setTenant(account);
         try {
-            if (partner || pattern.startsWith("/api/master-data/fitment")
-                    || pattern.startsWith("/api/master-data/import/") || pattern.startsWith("/api/documents/")
-                    || pattern.startsWith("/api/purchase-legacy") || pattern.startsWith("/api/master-data/{type}"))
-                currentSessionService.prepareTenantAccess(request, account, pattern.startsWith("/api/documents/"));
+            currentSessionService.prepareTenantAccess(request, account, pattern.startsWith("/api/documents/"));
             request.setAttribute("tenant.lease", registry.acquire());
         } catch (RuntimeException e) {
             TenantContext.clear();

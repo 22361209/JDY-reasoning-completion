@@ -227,7 +227,6 @@ public class StockCountLossAppService {
         return row;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
         return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
     }

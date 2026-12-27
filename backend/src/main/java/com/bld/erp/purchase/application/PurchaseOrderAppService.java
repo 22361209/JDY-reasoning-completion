@@ -493,16 +493,16 @@ public class PurchaseOrderAppService {
         return lifecycleService.deleteDraft(LIFECYCLE_TARGET,billNo,"只能删除采购订单草稿");
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, BillLifecycleService.VoidRequest request) {
-        snapshots.lock();
-        TenantContext.requireTenant();
-        lockPurchaseOrderForAudit(billNo);
-        requireNoActivePurchaseIn(billNo);
-        // A draft consumes no quota. Verify source identities without applying audit quantity checks.
-        lockPurchaseRequisitionSources(purchaseRequisitionDemands(billNo));
-        PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, billNo));
-        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request, () -> {
+            snapshots.lock();
+            TenantContext.requireTenant();
+            lockPurchaseOrderForAudit(billNo);
+            requireNoActivePurchaseIn(billNo);
+            // A draft consumes no quota. Verify source identities without applying audit quantity checks.
+            lockPurchaseRequisitionSources(purchaseRequisitionDemands(billNo));
+            PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, billNo));
+        });
     }
 
     @TenantTransactional

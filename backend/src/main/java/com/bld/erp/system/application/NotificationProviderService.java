@@ -54,7 +54,12 @@ public class NotificationProviderService {
 
     @PlatformTransactional
     public void updateSettings(String providerCode, String senderName, String endpointUrl, String webhookSecret, Boolean dryRun) {
-        var beforeSettings = settings();
+        var previousProvider = currentProviderCode();
+        var previousDryRun = Boolean.parseBoolean(setting(DRY_RUN_KEY, "true"));
+        boolean replaceSecret = webhookSecret != null && !webhookSecret.isBlank();
+        // Validate only the credential that will survive this update. A damaged envelope
+        // must not prevent an authenticated administrator from replacing it.
+        if (!replaceSecret) cipher.openWebhook(setting(WEBHOOK_SECRET_KEY, ""));
         var normalizedProviderCode = normalizeProviderCode(providerCode);
         var normalizedSenderName = optionalLimited(senderName, 80);
         if (normalizedSenderName.isBlank()) {
@@ -68,7 +73,7 @@ public class NotificationProviderService {
         upsert(SENDER_NAME_KEY, normalizedSenderName);
         upsert(ENDPOINT_URL_KEY, normalizedEndpointUrl);
         upsert(DRY_RUN_KEY, String.valueOf(dryRun == null || dryRun));
-        if (webhookSecret != null && !webhookSecret.isBlank()) {
+        if (replaceSecret) {
             upsert(WEBHOOK_SECRET_KEY, cipher.sealWebhook(optionalLimited(webhookSecret, 160)));
         }
         operationLogService.logPlatform(OperationLogCommand.success(
@@ -80,8 +85,8 @@ public class NotificationProviderService {
             OperationLogCommand.ActorMode.CURRENT_USER,
             null,
             OperationLogCommand.state(
-                OperationLogCommand.StateField.PROVIDER, beforeSettings.get("providerCode"),
-                OperationLogCommand.StateField.DRY_RUN, beforeSettings.get("dryRun")
+                OperationLogCommand.StateField.PROVIDER, previousProvider,
+                OperationLogCommand.StateField.DRY_RUN, previousDryRun
             ),
             OperationLogCommand.state(
                 OperationLogCommand.StateField.PROVIDER, normalizedProviderCode,

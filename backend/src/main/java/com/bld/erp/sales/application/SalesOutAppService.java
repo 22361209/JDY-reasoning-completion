@@ -368,11 +368,11 @@ public class SalesOutAppService {
         return row;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
-        fulfillment.enter();
-        snapshots.lock();
-        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request, () -> {
+            fulfillment.enter();
+            snapshots.lock();
+        });
     }
 
     @TenantTransactional

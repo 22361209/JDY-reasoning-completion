@@ -20,6 +20,14 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.file.*;
 import java.util.*;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.bld.erp.shared.application.BillLifecycleService;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerMapping;
 
 class ArchitectureTest {
     private static final com.tngtech.archunit.core.domain.JavaClasses classes = new ClassFileImporter()
@@ -198,12 +206,12 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            for (int i = 1; i <= (channel.equals("platform") ? 8 : 19); i++)
+            for (int i = 1; i <= (channel.equals("platform") ? 8 : 20); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
         }
         for (String name : List.of("approved-feature-scope.json", "layered-closed-history.json"))
             freeze(digest, Path.of("../config", name));
-        assertEquals("5624db2ab76ae93b8a56c8f5633ecd9010fd233671b70f62243250857288e2d8", HexFormat.of().formatHex(digest.digest()));
+        assertEquals("163231479d16e19478c06ad80f86d77c46633a6ff8dc605269b379bdfdae1193", HexFormat.of().formatHex(digest.digest()));
     }
 
     private static void freeze(java.security.MessageDigest digest, Path path) throws Exception {
@@ -217,10 +225,18 @@ class ArchitectureTest {
     void tenantServicesHaveNoPlatformCalls() {
         var bridge = "com.bld.erp.system.application.AccountSetInventoryActivationService";
         var services = new HashSet<String>();
-        for (var type : classes)
+        var platform = new HashSet<String>();
+        for (var type : classes) {
             if (type.isAnnotatedWith(TenantTransactional.class)
                     || type.getMethods().stream().anyMatch(m -> m.isAnnotatedWith(TenantTransactional.class)))
                 services.add(type.getName().split("[$]")[0]);
+            if (type.isAnnotatedWith(PlatformTransactional.class)
+                    || type.getMethods().stream().anyMatch(m -> m.isAnnotatedWith(PlatformTransactional.class)))
+                platform.add(type.getName());
+        }
+        // The sole identity bridge has a request-scoped snapshot tested below.
+        platform.remove(CurrentSessionService.class.getName());
+        assertTrue(platform.contains(NotificationProviderService.class.getName()));
         assertTrue(services.contains(bridge));
         var allowed = new HashSet<>(Set.of(bridge + "$1.mirror"));
         var fields = new HashSet<>(Set.of(bridge + ".platform"));
@@ -231,6 +247,7 @@ class ArchitectureTest {
                 if (field.getRawType().isEquivalentTo(PlatformJdbc.class))
                     assertTrue(fields.remove(field.getFullName()), field.getFullName());
             for (var dep : type.getDirectDependenciesFromSelf()) {
+                assertFalse(platform.contains(dep.getTargetClass().getName()), dep.getDescription());
                 assertNotEquals(PlatformTransactional.class.getName(), dep.getTargetClass().getName(), dep.getDescription());
                 if (dep.getTargetClass().isEquivalentTo(PlatformJdbc.class))
                     assertEquals(bridge, owner, dep.getDescription());
@@ -244,27 +261,70 @@ class ArchitectureTest {
         assertTrue(allowed.isEmpty(), allowed.toString());
     }
 
+    // Keep string literals intact, including URLs, escapes and Java text blocks.
+    private static final java.util.regex.Pattern LEXEME = java.util.regex.Pattern.compile(
+        "\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*+\"|'(?:\\\\.|[^'\\\\])*+'|//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/");
+
+    private static String withoutComments(String source) {
+        return LEXEME.matcher(source).replaceAll(m -> m.group().startsWith("/") ? " " :
+            java.util.regex.Matcher.quoteReplacement(m.group()));
+    }
+
+    private record SecretRecord(String clientSecret) {}
+    private static final class PasswordField { private String passwordHash; }
+    private static final class KeyGetter { public String getApiKey() { return ""; } }
+    private static final class AliasField { @JsonProperty("webhookSecret") private String detail; }
+    private static final class AliasGetter { @JsonProperty("currentPassword") public String getDetail() { return ""; } }
+    private static final class Nested { private List<AliasGetter> values; }
+
     @Test
     void noCredentialResponseFields() throws Exception {
         var name = "(?i)(?:webhook_?secret|(?:new|current|initial|old)?password(?:_?hash)?|api_?key|client_?secret)";
         var key = java.util.regex.Pattern.compile("(?:\\.put\\s*\\(|Map\\.of\\s*\\(|Map\\.entry\\s*\\(|,)\\s*\"" + name + "\"\\s*,");
         try (var files = Files.walk(Path.of("src/main/java/com/bld/erp"))) {
             for (var file : files.filter(p -> p.toString().endsWith(".java")).toList())
-                assertFalse(key.matcher(Files.readString(file)).find(), file.toString());
+                assertFalse(key.matcher(withoutComments(Files.readString(file))).find(), file.toString());
         }
+        assertFalse(key.matcher(withoutComments("// x.put(\"password\", value)\n/* Map.of(\"apiKey\", value) */")).find());
+        assertTrue(key.matcher(withoutComments("String u=\"https://host\"; m.put(/*key*/\"password\",x);")).find());
+        for (var bad : List.of(SecretRecord.class, PasswordField.class, KeyGetter.class, AliasField.class, Nested.class))
+            assertThrows(AssertionError.class, () -> checkResponse(bad, new HashSet<>()));
         for (var route : routes()) checkResponse(route.handler.getGenericReturnType(), new HashSet<>());
     }
 
+    private static void checkName(Class<?> owner, String name, JsonProperty alias) {
+        var sensitive = "(?i)webhook_?secret|.*password(?:_?hash)?|api_?key|client_?secret";
+        assertFalse(name.matches(sensitive), owner.getName() + "." + name);
+        if (alias != null) assertFalse(alias.value().matches(sensitive), owner.getName() + "." + alias.value());
+    }
+
     private static void checkResponse(java.lang.reflect.Type type, Set<java.lang.reflect.Type> seen) {
-        if (!seen.add(type)) return;
+        if (type == null || !seen.add(type)) return;
         if (type instanceof java.lang.reflect.ParameterizedType parameterized) {
             checkResponse(parameterized.getRawType(), seen);
             for (var argument : parameterized.getActualTypeArguments()) checkResponse(argument, seen);
+        } else if (type instanceof java.lang.reflect.WildcardType wildcard) {
+            for (var bound : wildcard.getUpperBounds()) checkResponse(bound, seen);
+        } else if (type instanceof java.lang.reflect.GenericArrayType array) {
+            checkResponse(array.getGenericComponentType(), seen);
         } else if (type instanceof Class<?> response) {
             if (response.isArray()) checkResponse(response.componentType(), seen);
-            if (response.isRecord()) for (var field : response.getRecordComponents()) {
-                assertFalse(field.getName().matches("(?i)webhookSecret|.*password(?:Hash)?|apiKey|clientSecret"), response.getName());
+            if (!response.isRecord() && !response.getName().startsWith("com.bld.erp.")) return;
+            checkResponse(response.getGenericSuperclass(), seen);
+            for (var parent : response.getGenericInterfaces()) checkResponse(parent, seen);
+            for (var field : response.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) continue;
+                checkName(response, field.getName(), field.getAnnotation(JsonProperty.class));
                 checkResponse(field.getGenericType(), seen);
+            }
+            for (var method : response.getDeclaredMethods()) {
+                if (Modifier.isStatic(method.getModifiers()) || method.isSynthetic()
+                        || method.getParameterCount() != 0 || method.getReturnType() == void.class) continue;
+                var alias = method.getAnnotation(JsonProperty.class);
+                String name = method.getName();
+                if (alias == null && !name.matches("(?:get|is).+")) continue;
+                checkName(response, name.replaceFirst("^(get|is)", ""), alias);
+                checkResponse(method.getGenericReturnType(), seen);
             }
         }
     }
@@ -304,6 +364,25 @@ class ArchitectureTest {
             secret, "LOCAL", "", "", secret, true);
         assertFalse(request.toString().contains(secret));
         assertFalse(json.writeValueAsString(request).contains(secret));
+
+        // Simulate the same row across reads and writes, including a legacy prefix collision.
+        for (String damaged : List.of("enc:v1:broken", "enc:legacy")) {
+            var stored = new java.util.concurrent.atomic.AtomicReference<>(damaged);
+            when(db.queryForList(anyString(), eq(String.class), eq(key))).thenAnswer(i -> List.of(stored.get()));
+            doAnswer(i -> { stored.set(i.getArgument(2)); return 1; })
+                .when(db).update(anyString(), eq(key), anyString(), eq("operator"));
+            clearInvocations(db);
+            assertThrows(IllegalStateException.class, () -> service.updateSettings("LOCAL", "", "", " ", true));
+            verify(db, never()).update(anyString(), anyString(), anyString(), anyString());
+            assertEquals(damaged, stored.get());
+            verify(db).queryForList(anyString(), eq(String.class), eq(key));
+            clearInvocations(db);
+            service.updateSettings("LOCAL", "", "", secret, false);
+            verify(db, never()).queryForList(anyString(), eq(String.class), eq(key));
+            assertTrue(stored.get().startsWith("enc:v1:"));
+            assertEquals(secret, cipher.openWebhook(stored.get()));
+            assertEquals(true, service.settings().get("webhookSecretConfigured"));
+        }
     }
 
     @Test
@@ -337,6 +416,8 @@ class ArchitectureTest {
             assertEquals("USER", actor.currentRoleCode());
             assertTrue(actor.enabledRole("USER"));
             assertFalse(actor.enabledRole("OFF"));
+            assertFalse(actor.enabledRole(null));
+            assertFalse(permissions.hasPermission(null));
             assertEquals("厂区", actor.currentAccountSet().get("name"));
             assertTrue(permissions.hasPermission("read"));
             assertFalse(permissions.hasPermission("manage"));
@@ -349,5 +430,76 @@ class ArchitectureTest {
             RequestContextHolder.resetRequestAttributes();
             TenantContext.clear();
         }
+    }
+
+    @Test
+    void everyAuthenticatedTenantRoutePreparesAccess() {
+        var actor = mock(CurrentSessionService.class);
+        var registry = mock(TenantDataSourceRegistry.class);
+        var interceptor = new TenantContextInterceptor(actor, registry);
+        var account = Map.<String,Object>of("id", UUID.randomUUID().toString(), "enabled", true,
+            "status", "READY", "databaseId", UUID.randomUUID().toString(), "routeVersion", 1);
+        when(actor.isAuthenticated()).thenReturn(true);
+        when(actor.currentAccountSet()).thenReturn(account);
+        for (String path : List.of("/api/workspace/quick-search", "/api/sales-orders", "/api/documents/print-capabilities")) {
+            var request = new MockHttpServletRequest(path.endsWith("orders") ? "POST" : "GET", path);
+            request.getSession();
+            request.addHeader("X-Account-Set-Id", account.get("id"));
+            request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, path);
+            var response = new MockHttpServletResponse();
+            var handler = mock(HandlerMethod.class);
+            try {
+                var order = inOrder(actor, registry);
+                assertTrue(interceptor.preHandle(request, response, handler));
+                order.verify(actor).prepareTenantAccess(request, account, path.contains("/documents/"));
+                order.verify(registry).acquire();
+            } finally {
+                interceptor.afterCompletion(request, response, handler, null);
+            }
+        }
+    }
+
+    @Test
+    void verifyVoidBeforeTenantTransaction() {
+        var actor = mock(CurrentSessionService.class);
+        var manager = mock(PlatformTransactionManager.class);
+        var service = new BillLifecycleService(null, null, null, null, actor, null, manager);
+        var target = new BillLifecycleService.BillLifecycleTarget("other_stock_in","line","owner","INVENTORY","otherStockIn");
+        var request = new BillLifecycleService.VoidRequest("核对", "worker", "sample");
+        when(actor.currentUsername()).thenReturn("worker");
+        var denied = new ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+        doThrow(denied).doNothing().when(actor).verifyPassword("worker", "sample");
+        assertSame(denied, assertThrows(ResponseStatusException.class, () -> service.voidBill(target,"A",request)));
+        verifyNoInteractions(manager);
+        clearInvocations(actor);
+        var status = new SimpleTransactionStatus();
+        when(manager.getTransaction(any())).thenReturn(status);
+        var lock = mock(Runnable.class);
+        var stop = new IllegalStateException("stop after lock");
+        doThrow(stop).when(lock).run();
+        assertSame(stop, assertThrows(IllegalStateException.class, () -> service.voidBill(target,"A",request,lock)));
+        var order = inOrder(actor, manager, lock);
+        order.verify(actor).verifyPassword("worker", "sample");
+        order.verify(manager).getTransaction(any());
+        order.verify(lock).run();
+        order.verify(manager).rollback(status);
+        verify(manager, never()).commit(any());
+
+        // A coordinator may enter the tenant transaction only after authorization.
+        clearInvocations(actor, manager);
+        when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
+        service.withBatchAuthorization(request, () -> {
+            TransactionSynchronizationManager.setActualTransactionActive(true);
+            try {
+                assertSame(stop, assertThrows(IllegalStateException.class, () -> service.voidBill(target,"A",request,lock)));
+                var different = new BillLifecycleService.VoidRequest("核对", "worker", "sample");
+                assertThrows(IllegalStateException.class, () -> service.voidBill(target,"A",different));
+            } finally {
+                TransactionSynchronizationManager.setActualTransactionActive(false);
+            }
+            return null;
+        });
+        verify(actor, times(1)).verifyPassword("worker", "sample");
+        verify(manager, times(1)).getTransaction(any());
     }
 }

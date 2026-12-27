@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="modal" @cancel.prevent="close">
+  <dialog ref="modal" @cancel.prevent>
     <h3>生成采购订单 · {{ no }}</h3>
     <template v-if="!result?.orders">
       <button :disabled="busy" @click="reset">整单剩余</button>

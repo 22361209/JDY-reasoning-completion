@@ -227,7 +227,7 @@ public class CurrentSessionService {
 
     static Boolean transactionPermission(String code) {
         var access = transactionAccess();
-        return access == null ? null : access.permissions.contains(code);
+        return access == null ? null : code != null && access.permissions.contains(code);
     }
 
     public String currentUsername() {
@@ -240,7 +240,7 @@ public class CurrentSessionService {
 
     static Boolean preparedPermission(String permission) {
         var p=prepared();
-        return p==null ? null : p.rights.contains(permission);
+        return p==null ? null : permission != null && p.rights.contains(permission);
     }
 
     public String optionalCurrentUsername() {
@@ -400,7 +400,7 @@ public class CurrentSessionService {
 
     public boolean enabledRole(String code) {
         var access = transactionAccess();
-        if (access != null && access.printRoles != null) return access.printRoles.contains(code);
+        if (access != null && access.printRoles != null) return code != null && access.printRoles.contains(code);
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
             "SELECT EXISTS(SELECT 1 FROM sys_role WHERE code=? AND enabled)",Boolean.class,code));
     }

@@ -225,14 +225,14 @@ public class BillLifecycleController {
             return lifecycleService.voidBill(target(type), billNo, request);
         }
         target(type);
-        return writes.execute(type, billNo, "VOID", null, body, () -> {
+        return lifecycleService.withBatchAuthorization(request, () -> writes.execute(type, billNo, "VOID", null, body, () -> {
             return switch (type) {
                 case "purchaseIn" -> receipts.voidBill(billNo, request);
                 case "purchaseReturn" -> returns.voidBill(billNo, request);
                 case "purchaseOrder" -> orders.voidBill(billNo, request);
                 default -> lifecycleService.voidBill(target(type), billNo, request);
             };
-        });
+        }));
     }
 
     @PostMapping("/{type}/{billNo}/lines/{lineNo}/close")

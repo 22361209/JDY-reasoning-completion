@@ -33,6 +33,7 @@ public class CurrentPermissionService {
     }
 
     public boolean hasPermission(String permissionCode) {
+        if (permissionCode == null || permissionCode.isBlank()) return false;
         var scoped=CurrentSessionService.preparedPermission(permissionCode);
         if (scoped!=null) return scoped;
         var granted = CurrentSessionService.transactionPermission(permissionCode);

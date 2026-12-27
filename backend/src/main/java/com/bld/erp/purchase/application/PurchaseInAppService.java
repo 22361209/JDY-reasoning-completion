@@ -344,11 +344,11 @@ public class PurchaseInAppService {
         return row;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
-        snapshots.lock();
-        receiptQuantities.lockReceipt(billNo);
-        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request, () -> {
+            snapshots.lock();
+            receiptQuantities.lockReceipt(billNo);
+        });
     }
 
     @TenantTransactional

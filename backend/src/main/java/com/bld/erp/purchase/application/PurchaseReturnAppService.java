@@ -337,12 +337,12 @@ public class PurchaseReturnAppService {
         return row;
     }
 
-    @TenantTransactional
     public Map<String, Object> voidBill(String billNo, VoidRequest request) {
-        snapshots.lock();
-        var context = receiptQuantities.lockReturn(billNo);
-        if (context.lines().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货缺少入库来源行");
-        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request);
+        return lifecycleService.voidBill(LIFECYCLE_TARGET, billNo, request, () -> {
+            snapshots.lock();
+            var context = receiptQuantities.lockReturn(billNo);
+            if (context.lines().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货缺少入库来源行");
+        });
     }
 
     @TenantTransactional

@@ -849,7 +849,9 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
 
 test("请购转单写入忙时 Esc 不关闭，409 清预览及确认",async()=>{
   const source=read("modules/purchase/purchase-requisition/RequisitionConversion.vue");
-  assert.match(source,/@cancel.prevent="close"/);
+  assert.match(source, /<dialog ref="modal" @cancel\.prevent>/);
+  assert.doesNotMatch(source, /@cancel\.prevent\s*=|@keydown\.esc/);
+  assert.match(source, /modalLayer\(modal.value,close\)/);
   assert.match(source,/:disabled="writing" @click="close"/);
   let resolve;
   const events=[];
