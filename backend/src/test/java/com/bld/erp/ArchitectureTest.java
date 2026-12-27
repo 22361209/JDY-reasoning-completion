@@ -23,6 +23,12 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.bld.erp.shared.application.BillLifecycleService;
+import com.bld.erp.shared.application.PurchaseWriteCoordinator;
+import com.bld.erp.shared.api.BillLifecycleController;
+import com.bld.erp.purchase.api.PurchaseInController;
+import com.bld.erp.purchase.api.PurchaseReturnController;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -501,5 +507,52 @@ class ArchitectureTest {
         });
         verify(actor, times(1)).verifyPassword("worker", "sample");
         verify(manager, times(1)).getTransaction(any());
+    }
+
+    @Test
+    void invalidVoidReasonPrecedesPasswordVerification() {
+        var json = new ObjectMapper().disable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        var db = mock(TenantJdbc.class);
+        var manager = mock(PlatformTransactionManager.class);
+        var actor = mock(CurrentSessionService.class);
+        var writes = new PurchaseWriteCoordinator(db, json, null, null, null);
+        var lifecycle = new BillLifecycleService(null, db, null, null, actor, null, manager);
+        var receipts = new PurchaseInController(writes, null, null, lifecycle);
+        var returns = new PurchaseReturnController(writes, null, null, lifecycle);
+        var bills = new BillLifecycleController(null, null, null, null, null, null, writes, lifecycle, null, null, null);
+        var routes = new LinkedHashMap<String, java.util.function.Consumer<JsonNode>>();
+        routes.put("receipt", body -> receipts.voidBill("A", body));
+        routes.put("return", body -> returns.voidBill("A", body));
+        for (String type : List.of("purchaseOrder", "purchaseIn", "purchaseReturn", "productionTask"))
+            routes.put(type, body -> bills.voidBill(type, "A", body));
+        routes.put("productionBatch", body -> bills.batchDelete("productionTask", "void", body));
+
+        when(actor.currentUsername()).thenReturn("worker");
+        doThrow(new ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED))
+            .when(actor).verifyPassword("worker", null);
+        var invalid = new ArrayList<JsonNode>(Arrays.asList(null, json.createArrayNode(), json.createObjectNode(),
+            json.createObjectNode().putNull("reason")));
+        for (Object reason : List.of("", " \t", "\u00a0", "\u2007\u202f\u200b\u200c\u200d\ufeff",
+                123, true, Map.of(), List.of(), "后".repeat(1001))) {
+            invalid.add(json.createObjectNode().set("reason", json.valueToTree(reason)));
+        }
+        for (var route : routes.entrySet()) {
+            for (var body : invalid) {
+                var failure = assertThrows(ResponseStatusException.class, () -> route.getValue().accept(body), route.getKey());
+                assertEquals(400, failure.getStatusCode().value(), route.getKey());
+            }
+        }
+        verifyNoInteractions(actor, db, manager);
+
+        // A valid reason still requires the password, including the legacy production alias.
+        var valid = json.createObjectNode().put("reason", "原".repeat(1000));
+        for (var route : routes.entrySet())
+            assertEquals(401, assertThrows(ResponseStatusException.class,
+                () -> route.getValue().accept(valid)).getStatusCode().value(), route.getKey());
+        var legacy = json.createObjectNode().put("voidReason", "修正");
+        assertEquals(401, assertThrows(ResponseStatusException.class,
+            () -> bills.voidBill("productionTask", "A", legacy)).getStatusCode().value());
+        verify(actor, times(routes.size() + 1)).verifyPassword("worker", null);
+        verifyNoInteractions(db, manager);
     }
 }

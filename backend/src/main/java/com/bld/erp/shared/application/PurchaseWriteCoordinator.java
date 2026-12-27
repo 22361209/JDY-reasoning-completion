@@ -157,8 +157,18 @@ public class PurchaseWriteCoordinator {
     public String validateBatch(String type, JsonNode input) {
         if (!Set.of("purchaseOrder","purchaseIn","purchaseReturn").contains(type)
                 || !input.path("targets").isArray() || input.path("targets").isEmpty() || input.path("targets").size()>100) throw invalid();
-        if (input.hasNonNull("reason") && !input.path("reason").isTextual()) throw invalid();
-        return OperationReason.clean(input.path("reason").asText(""));
+        return cleanReason(input);
+    }
+
+    public void requireVoidReason(JsonNode body) {
+        if (body == null || !body.isObject()) throw invalid();
+        if (cleanReason(body).isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请填写作废原因");
+    }
+
+    private static String cleanReason(JsonNode body) {
+        if (body.hasNonNull("reason") && !body.path("reason").isTextual()) throw invalid();
+        return OperationReason.clean(body.path("reason").asText(""));
     }
 
     @TenantTransactional
@@ -219,8 +229,7 @@ public class PurchaseWriteCoordinator {
         if (create ? expectedVersion!=null || !idText.isEmpty() : expectedVersion==null || idText.isBlank())
             throw invalid();
         UUID id=create?null:uuid(idText);
-        if (body.hasNonNull("reason") && !body.path("reason").isTextual()) throw invalid();
-        String supplied = OperationReason.clean(body.path("reason").asText(""));
+        String supplied = cleanReason(body);
         var reason=switch (action) {
             case "SAVE" -> create ? "新建草稿" : "保存草稿";
             case "AUDIT","REVERSE","DELETE","RED_REVERSE" -> {

@@ -150,9 +150,9 @@ class ProjectGates(unittest.TestCase):
         with patch.object(gates, "checkout"), patch.dict(os.environ, {"GITHUB_SHA":"b"*40}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "CI SHA drift"):
                 gates.run(gates.arguments(["preflight"]), {"sha":sha})
-        log = "Verified 58 suites, 499 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
+        log = "Verified 58 suites, 500 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
         with self.assertRaisesRegex(RuntimeError, "Suite drift"):
-            gates.verify_suites(log, 58, 499, sha)
+            gates.verify_suites(log, 58, 500, sha)
         child = Mock(returncode=0)
         child.communicate.return_value = (json.dumps({"sha":"b"*40}), None)
         with self.assertRaisesRegex(RuntimeError, "Chrome SHA drift"):

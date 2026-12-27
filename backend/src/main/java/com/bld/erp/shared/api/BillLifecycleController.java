@@ -36,6 +36,7 @@ public class BillLifecycleController {
 
     private VoidRequest productionVoid(JsonNode body) {
         String reason=ProductionWriteCoordinator.reason(body);
+        if (reason.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请填写作废原因");
         var credentials=writes.parse(body,VoidRequest.class);
         return new VoidRequest(reason,credentials.username(),credentials.password());
     }
@@ -225,6 +226,7 @@ public class BillLifecycleController {
             return lifecycleService.voidBill(target(type), billNo, request);
         }
         target(type);
+        writes.requireVoidReason(body);
         return lifecycleService.withBatchAuthorization(request, () -> writes.execute(type, billNo, "VOID", null, body, () -> {
             return switch (type) {
                 case "purchaseIn" -> receipts.voidBill(billNo, request);

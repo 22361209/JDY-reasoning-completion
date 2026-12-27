@@ -91,6 +91,7 @@ public class PurchaseInController {
     @PostMapping("/{billNo}/void")
     @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody(required = false) JsonNode body) {
+        writes.requireVoidReason(body);
         var request = writes.parse(body, VoidRequest.class);
         return lifecycle.withBatchAuthorization(request, () ->
             writes.execute("purchaseIn", billNo, "VOID", null, body, () -> appService.voidBill(billNo, request)));
