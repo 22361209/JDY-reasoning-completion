@@ -1643,12 +1643,23 @@ watch(() => [activeEntryId.value, canManagePrintTemplates.value, accountSetSwitc
   enabledPrintRoles.value = null;
   if (activeEntryId.value !== "print-template-settings" || !canManagePrintTemplates.value || accountSetSwitching.value) return;
   let pending: AbortController | undefined;
+  let latestSeq = 0;
   async function refreshRoles() {
+    const seq = ++latestSeq;
+    const account = session.accountSetId.value;
+    const accountCode = session.accountSetCode.value;
+    const role = session.userRoleCode.value;
+    const sessionKey = session.masterDataSessionKey.value;
     pending?.abort();
     pending = new AbortController();
     const { signal } = pending;
-    const options = await fetchPrintTemplateRoleOptions(signal);
-    if (!signal.aborted) enabledPrintRoles.value = options;
+    const options = await fetchPrintTemplateRoleOptions(signal, account);
+    if (!signal.aborted && seq === latestSeq && activeEntryId.value === "print-template-settings"
+        && canManagePrintTemplates.value && !accountSetSwitching.value
+        && account === session.accountSetId.value && accountCode === session.accountSetCode.value
+        && role === session.userRoleCode.value && sessionKey === session.masterDataSessionKey.value) {
+      enabledPrintRoles.value = options;
+    }
   }
   void refreshRoles();
   window.addEventListener("focus", refreshRoles);
@@ -1657,6 +1668,7 @@ watch(() => [activeEntryId.value, canManagePrintTemplates.value, accountSetSwitc
     if (!document.hidden) void refreshRoles();
   }, 60000);
   onCleanup(() => {
+    latestSeq++;
     pending?.abort();
     window.clearInterval(timer);
     window.removeEventListener("focus", refreshRoles);

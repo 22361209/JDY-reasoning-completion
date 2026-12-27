@@ -77,7 +77,7 @@
 }
 .action-bar button, .dialog-actions button { padding-inline: 13px; border-radius: var(--erp-radius-sm); font-size: 13px; }
 .dialog .dialog-actions > button { min-height: var(--erp-control-height-regular); padding-inline: 16px; }
-:is(.dialog, .content-area, .column-filter-popover, .command-menu) button:not(:disabled, .primary-action, .danger-action, .app-button--primary, .app-button--create, .app-button--danger, :where(.entry-row-no__quick-actions > button), :where(.column-header-actions > button), [data-kind="primary"], [data-kind="create"]):hover {
+:is(.dialog, .content-area, .column-filter-popover, .command-menu) button:not(:disabled, .primary-action, .danger-action, [data-kind="confirm"], .app-button--primary, .app-button--create, .app-button--danger, :where(.entry-row-no__quick-actions > button), :where(.column-header-actions > button), [data-kind="primary"], [data-kind="create"]):hover {
   border-color: var(--erp-accent-border);
   color: var(--erp-color-primary-hover);
 }

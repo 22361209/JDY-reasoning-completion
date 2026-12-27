@@ -657,13 +657,14 @@ export async function printDocument(type: OutputDocumentType, billNo: string, di
 
 export interface PrintRoleOption { code: string; name: string }
 
-export async function fetchPrintTemplateRoleOptions(signal: AbortSignal): Promise<PrintRoleOption[] | null> {
-  const result = await callDocument("/api/system/print-template-role-options", "GET", undefined, signal, useSessionStore().accountSetId.value);
+export async function fetchPrintTemplateRoleOptions(signal: AbortSignal, account: string): Promise<PrintRoleOption[] | null> {
+  const result = await callDocument("/api/system/print-template-role-options", "GET", undefined, signal, account);
   if (!result.ok || !Array.isArray(result.data)) return null;
   const options: PrintRoleOption[] = [];
   for (const row of result.data) {
-    if (!row || typeof row.code !== "string" || !row.code.trim()) return null;
-    options.push({ code: row.code, name: typeof row.name === "string" ? row.name.trim() : "" });
+    if (!printObject(row) || typeof row.code !== "string" || !row.code.trim()) return null;
+    if (row.name != null && typeof row.name !== "string") return null;
+    options.push({ code: row.code.trim(), name: row.name?.trim() ?? "" });
   }
   return options;
 }

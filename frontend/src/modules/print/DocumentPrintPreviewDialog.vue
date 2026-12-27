@@ -1,24 +1,24 @@
 <template>
-  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" @close="close">
+  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing || downloading" @close="close">
       <button class="erp-settings-button pt-exit" v-if="clean" @click="clean=false">退出全屏</button>
       <div v-show="!clean" class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ billNo }}</strong>
-        <select v-model="code" aria-label="打印模板" :disabled="printing" @change="load(null)">
+        <select v-model="code" aria-label="打印模板" :disabled="printing || downloading" @change="load(null)">
           <option v-for="row in templates" :key="row.templateCode" :value="row.templateCode">
             {{ row.isBuiltin ? "系统内置" : row.templateName }}{{ row.effective ? " · 当前默认" : "" }}
           </option>
         </select>
         <template v-if="openSettings && session.hasPermission('system.print_template.manage') && !initialCode">
-          <button class="erp-settings-button" type="button" :disabled="!data || printing" @click="manage(true)">
+          <button class="erp-settings-button" type="button" :disabled="!data || printing || downloading" @click="manage(true)">
             {{ currentTemplate?.isBuiltin ? '查看预置模板' : '修改模板' }}
           </button>
-          <button class="erp-settings-button" type="button" :disabled="!data || printing" @click="manage(false)">模板管理</button>
+          <button class="erp-settings-button" type="button" :disabled="!data || printing || downloading" @click="manage(false)">模板管理</button>
         </template>
         <label>每张打印分录数
           <input type="number" v-model.number="rowsPerSheet" min="0" max="50" step="1" style="width:66px"
             :disabled="printing || !data" title="0 自动分页，1 至 50 仅本次生效" :aria-invalid="!validRows">
         </label>
-        <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing" @change="load(mode)">
+        <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing || downloading" @change="load(mode)">
           <option v-for="(label,key) in modes(type)" :key="key" :value="key">{{ label }}</option>
         </select>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
@@ -29,9 +29,9 @@
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
         <div class="pt-preview-actions">
-          <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="downloading" @click="pdf">下载传统 PDF</button>
-          <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing" data-kind="confirm" @click="print">确定并打印</button>
-          <button class="erp-settings-button" @click="close">关闭</button>
+          <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="printing || downloading" @click="pdf">下载传统 PDF</button>
+          <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing || downloading" data-kind="confirm" @click="print">确定并打印</button>
+          <button class="erp-settings-button" :disabled="printing || downloading" @click="close">关闭</button>
         </div>
       </div>
       <FeedbackToast :message="!validRows ? '请输入 0 至 50 的整数' : error" persistent />
@@ -76,7 +76,7 @@ const validRows = computed(() => Number.isInteger(rowsPerSheet.value) && rowsPer
 const openSettings = inject<(target: { type:string; code:string; design:boolean }) => string>("openPrintSettings");
 const currentTemplate = computed(() => templates.value.find(t => t.templateCode === code.value));
 function manage(design: boolean) {
-  if (!data.value || !openSettings || printing.value || !session.hasPermission("system.print_template.manage")) return;
+  if (!data.value || !openSettings || printing.value || downloading.value || !session.hasPermission("system.print_template.manage")) return;
   error.value = openSettings({ type:props.type, code:code.value, design });
   if (!error.value) close();
 }
@@ -138,7 +138,7 @@ async function load(requested: DisplayMode | null) {
 }
 function print() {
   const r=active.value,d=data.value;
-  if (!validRows.value || !r?.host || !r.model || printing.value || !d) return;
+  if (!validRows.value || !r?.host || !r.model || printing.value || downloading.value || !d) return;
   const box=renderer.value?.model?.box;
   const width=layout.value?.page.widthMm??box?.width;
   const height=layout.value?.page.heightMm??box?.height;
@@ -152,6 +152,7 @@ function print() {
   },{width,height,title});
 }
 async function pdf() {
+  if (printing.value || downloading.value) return;
   const signal = request!.signal;
   downloading.value = true;
   try {

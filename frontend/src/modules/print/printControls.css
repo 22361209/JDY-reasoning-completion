@@ -26,7 +26,7 @@
   color: var(--uc-primary);
   cursor: pointer;
 }
-.pt-list .pt-links > button:disabled { cursor: not-allowed; color: #8b96a3; }
+.pt-list .pt-links > button:disabled { cursor: not-allowed; color: var(--erp-color-text-disabled, #526579); }
 .pt-list .pt-links > button:enabled:hover { text-decoration: underline; }
 .pt-default { color: var(--uc-primary); margin-left: 5px; }
 .pt-published { color: #087458; }

@@ -723,7 +723,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
 const { roleChoices, roleLabel } = await import("data:text/javascript;base64," +
   Buffer.from(stripTypeScriptTypes(read("modules/print/printRoles.ts"))).toString("base64"));
 
-test("打印角色名称只用于展示，重名、未命名、历史停用及加载失败分别处理", async () => {
+test("打印角色名称只用于展示，重名、未命名、历史停用及加载失败分别处理", () => {
   const options = roleChoices([
     {code:"AAA",name:"销售"}, {code:"SSS",name:"销售"}, {code:"WAREHOUSE",name:"仓库组"},
     {code:"NONE",name:""}, {code:"RAW",name:"RAW"}
@@ -735,36 +735,128 @@ test("打印角色名称只用于展示，重名、未命名、历史停用及�
   assert.equal(options.some(r=>r.code==="OLD"),false);
   assert.equal(roleLabel(roleChoices([{code:"SSS",name:"销售主管"}]),"SSS"),"销售主管");
 
-  // Simulate a late request after a scope change, and a rename when the window regains focus.
+  const trimmed = roleChoices([
+    {code:"  A ", name:" 销售 "}, {code:"B ",name:"销售"}, {code:" CODE ",name:"   "},
+    {code:" C ",name:"C "}, {code:"  ",name:"销售"}
+  ]);
+  assert.deepEqual(trimmed, [
+    {code:"A",label:"销售（A）"}, {code:"B",label:"销售（B）"},
+    {code:"CODE",label:"未命名角色（CODE）"}, {code:"C",label:"未命名角色（C）"}
+  ]);
+  assert.equal(roleLabel(trimmed,"  B  "),"销售（B）");
+  assert.equal(roleLabel([{code:" X ",label:" 业务组 "}],"X"),"业务组");
+  assert.equal(roleLabel(trimmed,"  "),"通用");
+  assert.equal(roleLabel(null,"  "),"通用");
+  assert.equal(roleLabel(trimmed," OLD "),"原角色（OLD，已停用）");
+});
+
+test("角色选项请求使用账套快照并拒绝冲突响应和非法行", async () => {
+  const api = read("services/documentApi.ts");
+  const source = api.slice(api.indexOf("function printObject("),api.indexOf("function normalizePrintLabels("))
+    + api.slice(api.indexOf("async function fetchPrintTemplateRoleOptions("),api.indexOf("export async function fetchPrintTemplateRoles("))
+    + api.slice(api.indexOf("async function callDocument("),api.indexOf("async function callDocumentLock("))
+    + api.slice(api.indexOf("async function documentError("),api.indexOf("function normalizeDocumentDetail("));
+  const requests = [];
+  let response;
+  const fetchRoles = execute(source+"\nreturn fetchPrintTemplateRoleOptions;", {
+    useSessionStore:()=>({accountSetId:{value:"CURRENT"}}),
+    fetch:async (url,init)=>{requests.push({url,init});return response;}
+  });
+  const {signal}=new AbortController();
+  const load=()=>fetchRoles(signal,"SNAPSHOT");
+  response=Response.json([{code:" A ",name:" 仓管 "},{code:" B",name:"   "},{code:"C ",name:null}]);
+  assert.deepEqual(await load(),[{code:"A",name:"仓管"},{code:"B",name:""},{code:"C",name:""}]);
+  assert.equal(requests[0].url,"/api/system/print-template-role-options");
+  assert.equal(requests[0].init.method,"GET");
+  assert.equal(requests[0].init.signal,signal);
+  assert.equal(requests[0].init.headers["X-Account-Set-Id"],"SNAPSHOT");
+  response=Response.json([{code:"OLD",name:"旧账套"}],{status:409,headers:{"X-Account-Conflict":"true"}});
+  assert.equal(await load(),null);
+  for(const row of [null,{},[],{code:123},{code:"   "},{code:"A",name:1}]) {
+    response=Response.json([{code:"OK",name:"仓管"},row]);
+    assert.equal(await load(),null);
+  }
+  response=Response.json({});
+  assert.equal(await load(),null);
+  response=Response.json([]);
+  assert.deepEqual(await load(),[]);
+});
+
+test("角色刷新只接收同页签、同权限、同账套和同角色的最新返回", async () => {
   const app = read("app/App.vue");
-  const roles = {value:null}, allowed = {value:true}, requests = [];
+  const ref=value=>({value});
+  const roles=ref(null), allowed=ref(true), requests=[];
+  const session={accountSetId:ref("A"),accountSetCode:ref("01"),userRoleCode:ref("MGR"),masterDataSessionKey:ref("LOGIN")};
+  const activeEntryId=ref("print-template-settings"),accountSetSwitching=ref(false);
   let activate, cleanup, focus;
   execute(app.slice(app.indexOf("watch(() => [activeEntryId.value, canManagePrintTemplates.value"), app.indexOf("const canManageRolePermissions =")), {
-    enabledPrintRoles:roles, canManagePrintTemplates:allowed, accountSetSwitching:{value:false},
-    activeEntryId:{value:"print-template-settings"},
+    enabledPrintRoles:roles, canManagePrintTemplates:allowed, accountSetSwitching, activeEntryId, session,
     watch:(_,callback)=>{ activate=()=>callback(null,null,fn=>{cleanup=fn;}); },
     window:{ addEventListener:(_,fn)=>{focus=fn;},removeEventListener:()=>{focus=null;},setInterval(){},clearInterval(){} },
-    fetchPrintTemplateRoleOptions:signal=>new Promise(resolve=>requests.push({signal,resolve}))
+    fetchPrintTemplateRoleOptions:(signal,account)=>new Promise(resolve=>requests.push({signal,account,resolve}))
   });
   activate();
   cleanup();
   assert(requests[0].signal.aborted);
+  session.accountSetId.value="B";
   activate();
+  assert.deepEqual(requests.map(r=>r.account),["A","B"]);
   requests[1].resolve([{code:"AAA",name:"销售组"}]);
   await Promise.resolve();
   requests[0].resolve([{code:"AAA",name:"旧账套"}]);
   await Promise.resolve();
   assert.equal(roles.value[0].name,"销售组");
-  const refreshed=focus();
-  requests[2].resolve([{code:"AAA",name:"销售一组"}]);
-  await refreshed;
+  const older=focus(), newer=focus();
+  assert(requests[2].signal.aborted);
+  requests[3].resolve([{code:"AAA",name:"销售一组"}]);
+  await newer;
+  requests[2].resolve([{code:"AAA",name:"过时名称"}]);
+  await older;
   assert.equal(roles.value[0].name,"销售一组");
+  // No watcher cleanup here. The post-await checks must reject stale responses independently.
+  for(const field of [activeEntryId,allowed,accountSetSwitching,...Object.values(session)]) {
+    const original=field.value;
+    const pending=focus();
+    field.value=typeof original==="boolean" ? !original : "changed";
+    requests.at(-1).resolve([{code:"AAA",name:"不可回填"}]);
+    await pending;
+    assert.equal(roles.value[0].name,"销售一组");
+    field.value=original;
+  }
   cleanup();
   allowed.value=false;
+  const count=requests.length;
   activate();
   assert.equal(roles.value,null);
   assert.equal(focus,null);
-  assert.equal(requests.length,3);
+  assert.equal(requests.length,count);
+});
+
+test("设置弹窗在原生打开前入栈，忙时阻止关闭，卸载先关闭再释放焦点", () => {
+  const vue=read("components/SettingsDialog.vue");
+  const setup=vue.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"");
+  const calls=[], props={busy:true}, dialog={value:{showModal:()=>calls.push("open"),close:()=>calls.push("close")}};
+  let mount, unmount, escape;
+  execute(setup,{
+    defineOptions(){},defineProps:()=>props,defineEmits:()=>event=>calls.push("emit:"+event),ref:()=>dialog,
+    watch:(target,callback,options)=>{assert.equal(target,dialog);assert.equal(options.flush,"post");mount=()=>callback(dialog.value);},
+    modalLayer:(el,close)=>{assert.equal(el,dialog.value);escape=close;calls.push("layer");return ()=>calls.push("release");},
+    onBeforeUnmount:callback=>{unmount=callback;}
+  });
+  mount();
+  escape();
+  assert.deepEqual(calls,["layer","open"]);
+  props.busy=false;
+  escape();
+  unmount();
+  assert.deepEqual(calls,["layer","open","emit:close","close","release"]);
+  assert.match(vue,/@cancel\.prevent[\s>]/);
+  assert.doesNotMatch(vue,/@keydown\.esc/);
+  for(const [file,busy] of [["DocumentPrintPreviewDialog","printing || downloading"],["PrintTemplateDesigner","historyLoading"]]){
+    const source=read("modules/print/"+file+".vue");
+    assert(source.match(/<SettingsDialog[^>]+>/)[0].includes(':busy="'+busy+'"'));
+    assert(source.match(/<button[^>]+>关闭<\/button>/)[0].includes(':disabled="'+busy+'"'));
+  }
 });
 
 test("V1 缺少签字项及 V2 打开后直接返回均不升级、不补项、不改变 JSON 字节", async () => {

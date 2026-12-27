@@ -1,26 +1,30 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, watch, onBeforeUnmount } from "vue";
+import { modalLayer } from "../modules/workspace/overlayStack";
 import "./settings.css";
 
 defineOptions({ inheritAttrs: false });
-defineProps<{ label: string }>();
+const props = defineProps<{ label: string; busy?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement>();
-let trigger: HTMLElement | null;
-onMounted(() => {
-  trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  dialog.value?.showModal();
-});
+let release: (() => void) | undefined;
+watch(dialog, el => {
+  if (!el) return;
+  release = modalLayer(el, () => {
+    if (!props.busy) emit("close");
+  });
+  el.showModal();
+}, { flush: "post" });
 onBeforeUnmount(() => {
   dialog.value?.close();
-  if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+  release?.();
 });
 </script>
 
 <template>
   <Teleport to="body">
     <dialog v-bind="$attrs" ref="dialog" class="erp-settings-dialog" :aria-label="label" aria-modal="true"
-      @cancel.prevent="emit('close')" @keydown.esc.stop.prevent="emit('close')">
+      @cancel.prevent>
       <slot />
     </dialog>
   </Teleport>
