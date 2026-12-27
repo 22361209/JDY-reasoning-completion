@@ -205,10 +205,26 @@ public final class MaintenanceChannel {
     // Only called before any grants or restore. Never drop a pre-existing or populated database.
     boolean compensate(String name,long oid) {
         var admin=new PlatformJdbc(source("postgres"));
-        if (!tenant(name).queryForObject("""
-            SELECT NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema')
-            """,Boolean.class)) return false;
+        var probe = tenant(name).queryForObject("""
+            SELECT CASE WHEN NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema') THEN pg_backend_pid() END
+            """,Integer.class);
+        if (probe == null) return false;
+        // JDBC close can return before PostgreSQL retires the empty-database probe.
+        // Only wait for that PID. Any other session requires manual review.
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(1);
+        while (true) {
+            var sessions = admin.queryForList("SELECT pid FROM pg_stat_activity WHERE datid=?",Integer.class,oid);
+            if (Thread.currentThread().isInterrupted() || System.nanoTime() - deadline >= 0) return false;
+            if (sessions.isEmpty()) break;
+            if (!sessions.equals(List.of(probe))) return false;
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
         if (!admin.queryForObject("""
             SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole
               AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid)
