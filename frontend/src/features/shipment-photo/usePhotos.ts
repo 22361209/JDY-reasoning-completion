@@ -1,0 +1,99 @@
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { clientUuid } from '../../services/clientUuid'
+import { contextKey, gate, groups, nextStatus, readLane, required, writeLock } from './model'
+import type { Action, Format, PhotoProps, Shipment } from './model'
+
+export function usePhotos(props: PhotoProps) {
+  const doc = shallowRef<Shipment>()
+  const reading = ref(false)
+  const writing = ref(false)
+  const downloading = ref(false)
+  const error = ref('')
+  const list = readLane()
+  const downloads = readLane()
+  const lock = writeLock()
+  const sections = computed(() => doc.value ? groups(doc.value) : [])
+  const policy = computed(() => doc.value && gate(doc.value))
+  let generation = 0
+  let readId = 0
+  function showError(e: unknown) {
+    error.value = e instanceof Error && /^(读取超时，请重试|返回单据不匹配|新客户必须拍货照，不可关闭|请填写关闭原因|拍照已关闭或槽位不存在|请填写驳回原因|货照状态已变化，请刷新)$/.test(e.message)
+      ? e.message : '操作未完成，请刷新后核对'
+  }
+  function accept(response: Shipment, id: string) {
+    if (!Number.isSafeInteger(response.version) || response.version < 0) throw new Error('版本异常')
+    if (response.id !== id) throw new Error('返回单据不匹配')
+    if (!doc.value || doc.value.version <= response.version) doc.value = response
+  }
+
+  async function refresh() {
+    const id = props.shipmentId
+    const ticket = ++readId
+    reading.value = true
+    error.value = ''
+    try {
+      const value = await list.run(signal => props.api.read(id, signal))
+      if (ticket === readId && value) accept(value, id)
+    } catch (e) {
+      if (ticket === readId) showError(e)
+    } finally {
+      if (ticket === readId) reading.value = false
+    }
+  }
+  function dispose() {
+    generation++
+    readId++
+    list.cancel()
+    downloads.cancel()
+    downloading.value = false
+    doc.value = undefined
+  }
+  watch([() => props.shipmentId, () => contextKey(props)], () => { dispose(); void refresh() }, { immediate: true, flush: 'sync' })
+  onBeforeUnmount(dispose)
+
+  async function save(action: Action) {
+    const snapshot = doc.value
+    if (!snapshot || lock.busy) return false
+    const ticket = generation
+    writing.value = true
+    error.value = ''
+    try {
+      if (action.kind === 'switch') {
+        if (snapshot.isNewCustomer && !action.enabled) throw new Error('新客户必须拍货照，不可关闭')
+        if (!action.enabled && !action.reason.trim()) throw new Error('请填写关闭原因')
+      } else {
+        const slot = snapshot.slots.find(s => s.id === action.slotId)
+        if (!required(snapshot) || !slot) throw new Error('拍照已关闭或槽位不存在')
+        nextStatus(slot.status, action.kind === 'upload' ? 'upload' : action.approve ? 'approve' : 'reject')
+        if (action.kind === 'review' && !action.approve && !action.reason.trim()) throw new Error('请填写驳回原因')
+      }
+      const value = await lock.run(() => props.api.write(snapshot.id, {
+        ...action, requestId: clientUuid(), expectedVersion: snapshot.version
+      }))
+      if (ticket !== generation || !value) return false
+      accept(value, snapshot.id)
+      return true
+    } catch (e) {
+      if (ticket === generation) showError(e)
+      return false
+    } finally {
+      writing.value = false
+    }
+  }
+
+  async function download(format: Format) {
+    const snapshot = doc.value
+    if (!snapshot || !policy.value?.exportable || downloads.busy) return
+    const ticket = generation
+    downloading.value = true
+    error.value = ''
+    try {
+      await downloads.run(signal => props.api.download(snapshot.id, snapshot.version, format, signal))
+    } catch (e) {
+      if (ticket === generation) showError(e)
+    } finally {
+      if (ticket === generation) downloading.value = false
+    }
+  }
+  return { doc, reading, writing, downloading, error, sections, policy, refresh, save, download }
+}

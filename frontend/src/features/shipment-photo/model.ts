@@ -1,0 +1,122 @@
+export type Status = 'MISSING' | 'PENDING_REVIEW' | 'REJECTED' | 'APPROVED'
+export type Layer = 'ITEM' | 'LOAD'
+export type Stage = 'ORDER' | 'PICKING' | 'PACKING' | 'BEFORE_SHIPMENT'
+export type Format = 'ZIP' | 'PDF'
+export interface Slot {
+  id: string
+  layer: Layer
+  target: string
+  label: string
+  status: Status
+  revision: number
+  reason?: string
+  imageUrl?: string
+  photographer?: string
+  takenAt?: string
+  reviewer?: string
+  reviewedAt?: string
+}
+export interface Shipment {
+  id: string
+  version: number
+  shipmentNo: string
+  orderNo: string
+  customer: string
+  isNewCustomer: boolean
+  required: boolean
+  stage: Stage
+  requirements: { label: string; text: string }[]
+  slots: Slot[]
+}
+export type Action =
+  | { kind: 'upload'; slotId: string; file: File }
+  | { kind: 'review'; slotId: string; approve: boolean; reason: string }
+  | { kind: 'switch'; enabled: boolean; stage: Stage; reason: string }
+export interface PhotoApi {
+  read(id: string, signal: AbortSignal): Promise<Shipment>
+  write(id: string, command: Action & { requestId: string; expectedVersion: number }): Promise<Shipment>
+  download(id: string, version: number, format: Format, signal: AbortSignal): Promise<void>
+}
+export interface PhotoProps {
+  shipmentId: string
+  accountSetId: string
+  role: string
+  tab: string
+  api: PhotoApi
+}
+export function contextKey(props: PhotoProps) {
+  return JSON.stringify([props.accountSetId, props.role, props.tab])
+}
+export const labels = {
+  MISSING: '未拍', PENDING_REVIEW: '待审', REJECTED: '驳回重拍', APPROVED: '已通过'
+}
+export const layers = { ITEM: '单品 / 包装必拍', LOAD: '整批 / 装柜必拍' }
+export const stages = { ORDER: '下单', PICKING: '备货', PACKING: '包装', BEFORE_SHIPMENT: '出货前' }
+export const required = (doc: Shipment) => doc.isNewCustomer || doc.required
+export const canUpload = (status: Status) => status === 'MISSING' || status === 'REJECTED'
+export const canReview = (status: Status) => status === 'PENDING_REVIEW'
+export function nextStatus(status: Status, action: 'upload' | 'approve' | 'reject'): Status {
+  if (canUpload(status) && action === 'upload') return 'PENDING_REVIEW'
+  if (canReview(status) && action !== 'upload') return action === 'approve' ? 'APPROVED' : 'REJECTED'
+  throw new Error('货照状态已变化，请刷新')
+}
+export function gate(doc: Shipment) {
+  const outstanding = doc.slots.filter(s => s.status !== 'APPROVED')
+  const complete = doc.slots.some(s => s.layer === 'ITEM') && doc.slots.some(s => s.layer === 'LOAD')
+  const exportable = complete && !outstanding.length
+  const allowed = !required(doc) || exportable
+  const message = allowed ? '已放行' : !complete ? '已拦截 · 清单不完整' : '已拦截 · 缺 ' + outstanding.length + ' 项'
+  return { allowed, exportable, outstanding, message }
+}
+export function groups(doc: Shipment) {
+  return (Object.keys(layers) as Layer[]).map(layer => {
+    const slots = doc.slots.filter(slot => slot.layer === layer)
+    const count = (state: Status) => slots.filter(s => s.status === state).length
+    return { layer, title: layers[layer], slots, count }
+  })
+}
+export function draftKey(doc: Shipment, slot: Slot) {
+  return JSON.stringify([doc.id, slot.id, slot.revision])
+}
+
+// One independent read lane per resource. A non-cooperative adapter cannot
+// publish a late value or leave the spinner active after the deadline.
+export function readLane(timeout = 15_000) {
+  let current: AbortController | undefined
+  function cancel() {
+    current?.abort()
+    current = undefined
+  }
+  async function run<T>(fetch: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+    cancel()
+    const controller = new AbortController()
+    const { signal } = controller
+    current = controller
+    const timer = setTimeout(() => controller.abort(new Error('读取超时，请重试')), timeout)
+    try {
+      const result = await Promise.race([
+        new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })),
+        fetch(signal)
+      ])
+      if (current === controller) return result
+    } catch (error) {
+      if (current === controller) throw error
+    } finally {
+      clearTimeout(timer)
+      if (current === controller) current = undefined
+    }
+  }
+  return { run, cancel, get busy() { return !!current } }
+}
+
+export function writeLock() {
+  let pending = false
+  return {
+    get busy() { return pending },
+    async run<T>(save: () => Promise<T>) {
+      if (pending) return
+      pending = true
+      try { return await save() } finally { pending = false }
+    }
+  }
+}
