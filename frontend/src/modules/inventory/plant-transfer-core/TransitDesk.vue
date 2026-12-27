@@ -209,7 +209,7 @@ function display(row:Record<string,string>,key:string) {
 .transit {height:100%;min-width:0;overflow:auto;background:#f2f6fc;padding:20px;color:#193452;font:15px/1.5 system-ui}
 header,form,.leg,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .transit header { justify-content:flex-end }
-.transit header .uc-btn { margin-inline-start:0 }
+.transit > header > button.uc-btn[data-kind="create"] { margin-inline-start:0 }
 .leg { padding:10px 0; border-bottom:1px solid #dce4ee }
 h1,h2{margin:0 auto 0 0;font-size:22px}
 h2{font-size:18px;padding:14px 0}

@@ -267,6 +267,8 @@ function back(force=false) {
 input { font:inherit; width:248px; min-width:0; height:28px; padding:0 8px; border:1px solid #637388; border-radius:4px; }
 input::placeholder { color:#526579; }
 .scroll { flex:1; min-height:0; overflow:auto; }
+.welding-desk:not(.mobile):has(> .scroll) { height:auto; max-height:100%; }
+.welding-desk:not(.mobile) > .scroll { flex:0 1 auto; }
 [role=status] { padding:12px; }
 dialog header { display:flex; align-items:center; justify-content:space-between; gap:44px; margin-bottom:16px; }
 dialog header button { display:grid; place-items:center; padding:4px; color:#24364d; border:none; }

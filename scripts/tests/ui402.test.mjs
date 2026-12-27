@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { columnWidths } from '../../frontend/src/components/table/columnWidths.ts'
 import { fieldRows } from '../../frontend/src/modules/master-data/fieldRows.ts'
 import { matrix, selectPermissions } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
 import { orderedRoles, rankBadge } from '../../frontend/src/modules/system/permission/roleDisplay.ts'
@@ -64,4 +65,15 @@ test('plan identity columns precede workflow metadata and use business fields', 
   const preview=source('modules/production/production-plan/ProductionPreviewPanel.vue')
   assert.match(preview, /\.preview-grid \{[^}]*overflow-x:auto/)
   assert.match(preview, /white-space:nowrap; min-width:/)
+})
+
+test('a preferred fill column still allows complete headers beside the settings rail', () => {
+  const columns = [{key:'name',width:150},{key:'warehouse',width:144},{key:'qty',width:112}]
+  const wide=columnWidths(columns,600,'name',true)
+  assert.deepEqual([...wide.widths.values()],[344,144,112])
+  const narrow=columnWidths(columns,350,'name',true)
+  assert.deepEqual([...narrow.widths.values()],[150,200,112])
+  assert.equal(narrow.filler,0)
+  assert.equal(columnWidths(columns,350,'name',false).widths.get('warehouse'),144)
+  assert.equal(columnWidths(columns,350,'name',true,{key:'warehouse',width:134}).widths.get('warehouse'),134)
 })

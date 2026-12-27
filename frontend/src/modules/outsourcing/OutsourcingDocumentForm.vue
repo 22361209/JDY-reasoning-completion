@@ -124,7 +124,7 @@
       </section>
 
       <span v-if="kind !== 'workOrder' && rawStatus === 'AUDITED' && pushState.hint" role="status" :title="pushState.hint">已全部处置</span>
-      <TableCore fill-column="productName" kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+      <TableCore fill-column="productName" kind="entry" fill-last :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">
@@ -501,9 +501,9 @@ function applyLookup(option: MasterOption) {
 }
 const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", auxiliary: true, align: "center", resizable: false, configurable: false, headerClass: "entry-row-no-cell", cellClass: "entry-row-no-cell" },
-  { key: "productCode", title: "物料编码", width: 144, configurable: props.kind !== "workOrder" },
+  { key: "productCode", title: "物料编码", width: 126, configurable: props.kind !== "workOrder" },
   { key: "productName", title: "物料名称", width: 150 },
-  { key: "spec", title: "规格型号", width: 170 },
+  { key: "spec", title: "规格型号", width: 146 },
   { key: "unit", title: "单位", width: 66 },
   { key: "warehouseCode", title: "仓库", width: 144 },
   ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:118, align:"right" as const, cellClass:"entry-number-cell" }] : []),

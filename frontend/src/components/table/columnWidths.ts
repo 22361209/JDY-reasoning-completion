@@ -34,7 +34,8 @@ export function columnWidths(columns: TableCoreColumn[], available: number,
     total += width;
   }
 
-  if (fillLast && !fillColumn) {
+  // A preferred fill column handles spare space. Edge alignment also applies when the table overflows.
+  if (fillLast) {
     // Avoid a clipped header at the settings rail. A change to the next
     // column must not move the preceding divider here either.
     let remaining = available;
