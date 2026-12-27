@@ -124,6 +124,12 @@ public final class PalletPlanningEngine {
     public static Plan dynamic(List<Line> lines, Deck deck, boolean mix) {
         require(deck != null, "请补齐托盘规格");
         var source = index(lines);
+        List<Carton> cartons = cartons(lines, mix);
+        return stack(deck, source, cartons);
+    }
+
+    public static List<Carton> cartons(List<Line> lines, boolean mix) {
+        var source = index(lines);
         List<Carton> cartons = new ArrayList<>();
         List<Item> tails = new ArrayList<>();
         Share used = Share.EMPTY;
@@ -147,6 +153,10 @@ public final class PalletPlanningEngine {
         if (!tails.isEmpty()) cartons.add(new Carton(tails));
         require(cartons.size() <= MAX_CARTONS, "超过箱数上限");
 
+        return List.copyOf(cartons);
+    }
+
+    private static Plan stack(Deck deck, Map<String,Line> source, List<Carton> cartons) {
         List<Load> loads = new ArrayList<>();
         for (int start = 0; start < cartons.size();) {
             Size box = boxOf(cartons.get(start), source);

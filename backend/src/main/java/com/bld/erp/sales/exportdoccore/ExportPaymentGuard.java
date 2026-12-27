@@ -43,6 +43,11 @@ public final class ExportPaymentGuard {
     public record Confirmation(boolean confirmed, String reason) {}
     public record Decision(List<Order> changedOrders, Seller selected, String reason) {}
 
+    /** Issued CI and order bindings cannot use the simulation override. */
+    public static void verifyLocked(Seller original, Seller selected) {
+        require(original != null && original.equals(selected), "来源订单收款主体或银行账户不一致，禁止混开");
+    }
+
     public static Decision verify(List<Order> orders, Seller seller, Confirmation confirmation) {
         require(orders != null && !orders.isEmpty() && orders.size() <= 500 && seller != null, "请核对订单数量及卖方");
         orders = List.copyOf(orders);

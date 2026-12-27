@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 135)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 140)
             if name != "erp_platform":
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
@@ -75,6 +75,11 @@ def restore(backups):
                     LEFT JOIN sales_kit_offer o ON (p.kit_id,p.revision,p.product_id)=(o.kit_id,o.revision,o.product_id)
                     GROUP BY code,name,customer_code,published""") == 'RESTORE330|Control arm|C330|t|2|3.0000|3.12500000|t'
                 print("V22 kit recipe, packaging and preferred offer restored")
+                assert s.query(name, """SELECT d.bill_no,d.status,t.owner_code,d.bank->>'number',c.details->>'name',
+                      l.qty,r.result->>'boxes' FROM sales_export_doc d JOIN sales_export_consignee c ON c.id=d.consignee_id
+                      JOIN sales_export_terms t ON t.bank=d.bank JOIN sales_export_receipt r ON r.doc_id=d.id AND r.version=d.version
+                      JOIN sales_export_doc_line l ON l.doc_id=d.id AND l.version=d.version""") == 'CI331|LOCKED|SELF_USD|00123|West|4|2'
+                print("V23 locked CI, bank, consignee, quantity and carton receipt restored")
                 sop = s.query(name, """SELECT f.id,f.sha256 FROM welding_sop_version v
                     JOIN welding_sop_revision r USING(product_id,revision,edition)
                     JOIN welding_sop_step l USING(product_id,revision)
@@ -239,6 +244,13 @@ def verify(work):
         (private / '1').chmod(0o600)
         photo = uuid.uuid4()
         s.query(tenant, f"""
+            INSERT INTO sales_export_consignee SELECT gen_random_uuid(),id,'NY',jsonb_build_object('name','West'),1 FROM md_customer LIMIT 1;
+            INSERT INTO sales_export_doc(id,bill_no,consignee_id,owner_code,bank,status,version)
+              SELECT gen_random_uuid(),'CI331',id,'SELF_USD',jsonb_build_object('number','00123'),'LOCKED',1 FROM sales_export_consignee;
+            INSERT INTO sales_export_terms(order_id,owner_code,bank,actor) SELECT gen_random_uuid(),owner_code,bank,gen_random_uuid() FROM sales_export_doc;
+            INSERT INTO sales_export_receipt(request_id,actor,action,payload,result,doc_id,version)
+              SELECT gen_random_uuid(),gen_random_uuid(),'lock',jsonb_build_object('qty',4),jsonb_build_object('boxes',2),id,1 FROM sales_export_doc;
+            INSERT INTO sales_export_doc_line SELECT id,1,1,gen_random_uuid(),4 FROM sales_export_doc;
             INSERT INTO sales_kit VALUES(gen_random_uuid(),'RESTORE330',1,1);
             INSERT INTO sales_kit_revision SELECT id,1,'Control arm','C330',true FROM sales_kit;
             INSERT INTO sales_kit_part SELECT k.id,1,p.id,p.n,CASE WHEN p.n=1 THEN 'purchased' ELSE 'carton' END,

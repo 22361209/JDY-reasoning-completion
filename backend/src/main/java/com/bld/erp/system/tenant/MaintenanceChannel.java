@@ -86,6 +86,10 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT ON sales_export_consignee, sales_export_terms, sales_export_doc, sales_export_receipt, sales_export_doc_line TO %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_export_consignee, sales_export_terms, sales_export_doc, sales_export_receipt, sales_export_doc_line FROM %1$s;
+            GRANT UPDATE(version,details) ON sales_export_consignee TO %1$s;
+            GRANT UPDATE(version,status) ON sales_export_doc TO %1$s;
             GRANT SELECT, INSERT ON sales_kit, sales_kit_revision, sales_kit_part, sales_kit_offer, sales_kit_receipt, sales_kit_dispatch, sales_kit_dispatch_line TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_kit, sales_kit_revision, sales_kit_part, sales_kit_offer, sales_kit_receipt, sales_kit_dispatch, sales_kit_dispatch_line FROM %1$s;
             GRANT UPDATE(version,revision) ON sales_kit TO %1$s;
@@ -141,18 +145,20 @@ public final class MaintenanceChannel {
             FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT count(DISTINCT t)=20 AND bool_and(
+            SELECT count(DISTINCT t)=25 AND bool_and(
               has_table_privilege(?, t, 'SELECT') AND has_table_privilege(?, t, 'INSERT')
               AND NOT has_table_privilege(?, t, 'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
               AND NOT has_column_privilege(?,t,attname,'REFERENCES')
               AND has_column_privilege(?,t,attname,'UPDATE')=
-                ((t='sales_kit' AND attname IN ('version','revision')) OR
+                ((t='sales_export_consignee' AND attname IN ('version','details')) OR
+                 (t='sales_export_doc' AND attname IN ('version','status')) OR
+                 (t='sales_kit' AND attname IN ('version','revision')) OR
                  (t='welding_sop' AND attname='revision') OR
                  (t='welding_sop_version' AND attname IN ('revision','status')) OR
                  (t='sales_inquiry_record' AND attname IN ('customer_type','customer_id','prospect_id')) OR
                  (t='quality_drawing' AND attname='status') OR
                  (t='quality_inspection' AND attname IN ('status','revision'))))
-            FROM unnest(array['sales_kit','sales_kit_revision','sales_kit_part','sales_kit_offer','sales_kit_receipt','sales_kit_dispatch','sales_kit_dispatch_line','welding_sop','welding_sop_revision','welding_sop_version','welding_sop_step','welding_sop_file','quality_drawing','quality_spec','quality_inspection','quality_file',
+            FROM unnest(array['sales_export_consignee','sales_export_terms','sales_export_doc','sales_export_receipt','sales_export_doc_line','sales_kit','sales_kit_revision','sales_kit_part','sales_kit_offer','sales_kit_receipt','sales_kit_dispatch','sales_kit_dispatch_line','welding_sop','welding_sop_revision','welding_sop_version','welding_sop_step','welding_sop_file','quality_drawing','quality_spec','quality_inspection','quality_file',
                               'quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record']) t
             JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("套装、质检或打包回报权限异常");
