@@ -13,8 +13,9 @@ function first(list:string[]) { return list.find(hit) || list[0] || "—" }
 const values=computed(()=>[
   ["物料编码",props.row.bld],
   ["OE 号",first(lines(props.row.oeNo1))],
+  ...(lines(props.row.oeNo2).some(hit)?[["品牌号",first(lines(props.row.oeNo2))]]:[]),
   ...(props.rights.customer?[["客户料号",props.row.customerHit || (loading.value?"读取中…":first(codes.value))]]:[]),
-  ["适配车型",first(lines(props.row.modelsZh || props.row.modelsEn))],
+  ["适配车型",first([...lines(props.row.modelsZh),...lines(props.row.modelsEn)])],
   ["包装/规格",packaging(props.row)]
 ])
 </script>

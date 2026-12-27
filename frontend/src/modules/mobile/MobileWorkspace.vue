@@ -61,7 +61,7 @@ watch(scope,()=>{
   page.value=safePage(page.value,rights.value)
 },{flush:"sync"})
 function protect(event:BeforeUnloadEvent) {
-  if (dirty.value) { event.preventDefault(); event.returnValue="" }
+  if (dirty.value || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))

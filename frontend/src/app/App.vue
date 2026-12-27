@@ -1424,7 +1424,7 @@ const mobileMode=ref(false);
 watch(session.authenticatedUsername,user=>{
   const mode=initialWorkspace(user,window.innerWidth,location);
   mobileStart.value=mode.page;
-  mobileMode.value=mode.mobile;
+  mobileMode.value=mode.mobile && !fitmentBookmark(new URL(location.href));
 },{immediate:true});
 function switchWorkspace(mobile:boolean, page:MobilePage="home") {
   if (accountSetSwitching.value) return;

@@ -401,12 +401,13 @@ test("撤销查看保留录入时立即隔离在途履历和详情，即使旧�
   const setup = stripTypeScriptTypes(script.replace(/^import .*$/gm,""))
   const tick = ()=>new Promise(resolve=>setImmediate(resolve))
   for (const pending of ["history","detail"]) {
-    const view=ref(true),record=ref(false),requests=[]
+    const view=ref(true),record=ref(false),requests=[],exposed={}
     const scope=effectScope()
     t.after(()=>scope.stop())
     const env={
       computed,ref,watch,onBeforeUnmount:()=>{},
       defineProps:()=>({signal:new AbortController().signal}),defineEmits:()=>()=>{},
+      defineExpose:methods=>Object.assign(exposed,methods),
       useSessionStore:()=>({accountSetId:ref("A"),authenticatedUsername:ref("owner"),
         hasPermission:key=>key==="quality.inspection.view"?view.value:key==="quality.inspection.record"&&record.value}),
       qualityApi:(_,signal)=>{
@@ -416,6 +417,8 @@ test("撤销查看保留录入时立即隔离在途履历和详情，即使旧�
     }
     const start = new Function(...Object.keys(env),setup+"\nreturn {run,detail,rows,doc,source,photos,photoPreview,busy,mode}")
     const work = scope.run(()=>start(...Object.values(env)))
+    assert.equal(exposed.busy,work.busy)
+    assert.equal(exposed.leave(),true)
     record.value=true
     const other={id:"other",status:"PASSED",snapshot:{items:[],pages:[]},photos:[]}
     if (pending==="detail") {

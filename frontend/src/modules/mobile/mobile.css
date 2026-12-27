@@ -68,13 +68,13 @@
 .mw-detail header span { color:var(--accent); font-size:14px; }
 .mw .mw-detail button.modal-close.modal-close { width:44px; height:44px; min-height:44px; margin-right:-10px; }
 .mw-detail .mw-photo { width:100%; padding:0; }
-.mw-photo img { width:100%; height:min(24dvh,220px); object-fit:contain; }
+.mw-photo img { width:100%; height:min(18dvh,220px); object-fit:contain; }
 .mw-photo[aria-expanded=true] img { height:auto; }
 .mw-detail h2 { font-size:19px; margin:10px 0; }
 .mw-detail dl { margin:0; }
-.mw-detail dl div { display:flex; align-items:center; gap:7px; min-height:35px; border-top:1px solid var(--edge); }
+.mw-detail dl div { display:flex; align-items:center; gap:7px; min-height:32px; border-top:1px solid var(--edge); }
 .mw-detail dt { color:var(--sub); flex:0 0 72px; }
-.mw-detail dd { flex:1; margin:0; padding-block:5px; white-space:pre-line; }
+.mw-detail dd { flex:1; margin:0; padding-block:4px; white-space:pre-line; }
 .mw-shop { display:flex; flex-direction:column; }
 .mw-shop>.mw-link { display:flex; align-items:center; gap:6px; padding-left:14px; min-height:58px; }
 .mw-shop :is(.handheld,.welding-desk.mobile) { position:static; flex:1; height:auto; min-height:0; }
@@ -103,5 +103,6 @@
 .mw .mw-list .mw-link { min-width:44px; }
 .mw .mw-product small { color:#a11e35; }
 .mw .mw-detail .mw-link { min-width:44px; }
+.mw .mw-detail:not([open]) { display:none; }
 .mw .mw-detail .mw-photo:focus-visible { outline-offset:0; }
 .mw .quality-sheet .q-camera label:focus-within { outline:2px solid var(--accent); }
