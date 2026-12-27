@@ -301,6 +301,49 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         assertThat(str("select name from md_product_name where version=4 and enabled and audit_status='AUDITED'")).isEqualTo("球销");
     }
 
+    @Test void httpCategoryAuditChecksCreatedIdentityAndVersion() throws Exception {
+        var fresh = master.create("productCategory", Map.of("code", "NEW", "name", "转向件"));
+        assertThat(master.audit("productCategory", "NEW", 0L, id(fresh)))
+            .containsEntry("id", id(fresh)).containsEntry("auditStatus", "已审核");
+
+        var draft = master.create("productCategory", Map.of("code", "INLINE", "name", "底盘件"));
+        var id = id(draft);
+        var version = draft.get("version").toString();
+        assertThat(version).isEqualTo("0");
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
+
+        assertThat(categoryAudit(UUID.randomUUID().toString(), version)).isEqualTo(409);
+        assertThat(categoryAudit(id, null)).isEqualTo(400);
+        assertThat(categoryAudit(id, "-1")).isEqualTo(400);
+        var state = "select audit_status || ':' || version from md_product_category where code='INLINE'";
+        assertThat(str(state)).isEqualTo("DRAFT:0");
+
+        master.patch("productCategory", "INLINE", mapper.readTree("""
+            {"version":0,"changes":{"remark":"另一维护人的修改"}}
+            """));
+        assertThat(categoryAudit(id, version)).isEqualTo(409);
+        assertThat(categoryAudit(null, version)).isEqualTo(409);
+        assertThat(str(state)).isEqualTo("DRAFT:1");
+        assertThat(categoryAudit(id, "1")).isEqualTo(200);
+        assertThat(str(state)).isEqualTo("AUDITED:2");
+    }
+
+    private int categoryAudit(String expectedId, String expectedVersion) throws Exception {
+        var request = post("/api/master-data/productCategory/INLINE/audit")
+            .header("X-Account-Set-Id", firstTenant.get("id"))
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME, user);
+        if (expectedId != null) request.param("expectedId", expectedId);
+        if (expectedVersion != null) request.param("expectedVersion", expectedVersion);
+        TenantContext.clear();
+        try {
+            return http.perform(request).andReturn().getResponse().getStatus();
+        } finally {
+            TenantContext.setTenant(firstTenant);
+            login();
+        }
+    }
+
     @Test void httpLifecycleChecksDisplayedVersion() throws Exception {
         presets();
         when(session.currentAccountSet()).thenReturn(firstTenant);

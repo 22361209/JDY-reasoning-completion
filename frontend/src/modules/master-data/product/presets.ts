@@ -46,11 +46,12 @@ export async function createPreset(category: boolean, account: string, current: 
 
   const draft = created.data?.rows[0];
   const pending = "已创建草稿，审核未完成，请稍后审核。";
-  if (!current() || !draft || draft.code !== code || draft.name !== name || !draft.id || draft.status !== "启用"
+  if (!current() || !draft || draft.code !== code || draft.name !== name || typeof draft.id !== "string" || !draft.id.trim()
+    || draft.status !== "启用"
     || draft.auditStatus !== "未审核" || typeof draft.version !== "number"
     || !Number.isSafeInteger(draft.version) || draft.version < 0) return { error: pending, locked: true };
 
-  const audited = await writeProductPreset(type, account, { code, version: draft.version });
+  const audited = await writeProductPreset(type, account, { code, id: draft.id, version: draft.version });
   if (!audited.ok) return { error: pending + (audited.accountConflict ? audited.message : ""), locked: true };
   const row = audited.data?.rows[0];
   if (!current() || !row || row.id !== draft.id || row.code !== code || row.name !== name

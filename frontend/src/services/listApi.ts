@@ -587,11 +587,12 @@ async function writeMasterData(url: string, method: string, payload: object, acc
 }
 
 export function writeProductPreset(type: "productName" | "productCategory", account: string,
-  request: { create: Record<string, string> } | { code: string; version: number }) {
+  request: { create: Record<string, string> } | { code: string; id: string; version: number }) {
   const base = `/api/master-data/${type}`;
-  return "create" in request
-    ? writeMasterData(base, "POST", request.create, account)
-    : writeMasterData(`${base}/${encodeURIComponent(request.code)}/audit?expectedVersion=${request.version}`, "POST", {}, account);
+  if ("create" in request) return writeMasterData(base, "POST", request.create, account);
+  const query = new URLSearchParams({ expectedVersion: String(request.version) });
+  if (type === "productCategory") query.set("expectedId", request.id);
+  return writeMasterData(`${base}/${encodeURIComponent(request.code)}/audit?${query}`, "POST", {}, account);
 }
 
 async function masterDataErrorMessage(response: Response, fallback: string) {

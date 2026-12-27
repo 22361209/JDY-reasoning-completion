@@ -1650,7 +1650,8 @@ test("create then audit uses returned version and account, updating only the sel
     });
     const result = await api.createPreset(category, "tenant", () => true, presetForm);
     assert.deepEqual(calls, [[base, "POST", "tenant", { name: "球头", code, remark: "备注" }],
-      [base + "/" + encodeURIComponent(code) + "/audit?expectedVersion=" + version, "POST", "tenant", {}]]);
+      [base + "/" + encodeURIComponent(code) + "/audit?expectedVersion=" + version
+        + (category ? "&expectedId=new-id" : ""), "POST", "tenant", {}]]);
     const creating = vue.ref(true);
     const view = drive(section(presetField, "function finish(", "</script>"), {
       creating, matches: vue.ref(), allowed: vue.ref(true), nextTick: vue.nextTick,
@@ -1666,6 +1667,25 @@ test("create then audit uses returned version and account, updating only the sel
   assert.deepEqual({ ...target.form }, { name: "球头", category: "球头", categoryId: "new-id",
     code: "A", unit: "件", spec: "左", status: "启用", auditStatus: "草稿" });
   scope.stop();
+});
+
+test("category audit binds the created id and zero version, never selecting a conflicting draft", async () => {
+  const id = "916f6b72-e91f-4a50-8564-4085aa1bf28d";
+  for (const returnedId of [id, undefined, " "]) {
+    const calls = [];
+    const api = presetApi(url => {
+      calls.push(url);
+      return calls.length === 1
+        ? Response.json({ ...draftPreset, code: "QT", id: returnedId })
+        : Response.json({ message: "物料类别已变化" }, { status: 409 });
+    });
+    const result = await api.createPreset(true, "tenant", () => true, presetForm);
+    assert.equal(result.row, undefined);
+    assert.equal(result.locked, true);
+    assert.match(result.error, /已创建草稿，审核未完成，请稍后审核/);
+    const base = "/api/master-data/productCategory";
+    assert.deepEqual(calls, returnedId === id ? [base, base + "/QT/audit?expectedVersion=0&expectedId=" + id] : [base]);
+  }
 });
 
 test("a failed audit locks the created draft and never publishes a selection", async () => {

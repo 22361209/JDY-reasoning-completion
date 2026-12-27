@@ -201,13 +201,20 @@ public class MasterDataController {
         return setEnabled(type, code, enabled);
     }
 
+    @RequirePermission("master.data.manage")
+    @TenantTransactional
+    public Map<String, Object> audit(String type, String code, Long expectedVersion) {
+        return audit(type, code, expectedVersion, null);
+    }
+
     @PostMapping("/{type}/{code}/audit")
     @RequirePermission("master.data.manage")
     @TenantTransactional
     public Map<String, Object> audit(@PathVariable String type, @PathVariable String code,
-        @RequestParam(required = false) Long expectedVersion) {
+        @RequestParam(required = false) Long expectedVersion,
+        @RequestParam(required = false) String expectedId) {
         checkNameVersion(type, code, expectedVersion);
-        return setAuditStatus(type, code, "AUDITED");
+        return setAuditStatus(type, code, "AUDITED", expectedVersion, expectedId);
     }
 
     @RequirePermission("master.data.manage")
@@ -222,7 +229,7 @@ public class MasterDataController {
     public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
         checkNameVersion(type, code, expectedVersion);
-        return setAuditStatus(type, code, "DRAFT");
+        return setAuditStatus(type, code, "DRAFT", null, null);
     }
 
     @DeleteMapping("/{type}/{code}")
@@ -376,9 +383,20 @@ public class MasterDataController {
         return result;
     }
 
-    private Map<String, Object> setAuditStatus(String type, String code, String auditStatus) {
+    private Map<String, Object> setAuditStatus(String type, String code, String auditStatus,
+        Long expectedVersion, String expectedId) {
         if (java.util.Set.of("product","customer","supplier","warehouse","productionDepartment").contains(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
+        // Legacy category actions pass neither precondition. A bound request must include its version.
+        if ("productCategory".equals(type) && (expectedVersion != null || expectedId != null)) {
+            if (expectedVersion == null || expectedVersion < 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供物料类别版本 expectedVersion");
+            }
+            if ((expectedId != null && !expectedId.equals(current.get("id")))
+                || ((Number) current.get("version")).longValue() != expectedVersion) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "物料类别已变化，请刷新后重试");
+            }
+        }
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
         var expectedBefore = "AUDITED".equals(auditStatus) ? "DRAFT" : "AUDITED";
         if (!expectedBefore.equals(beforeAuditStatus)) {

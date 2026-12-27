@@ -1,6 +1,6 @@
 {
   "expectedClasses": 66,
-  "expectedTests": 566,
+  "expectedTests": 567,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -2774,7 +2774,7 @@
     },
     {
       "fqcn": "com.bld.erp.ProductPresetGovernanceTest",
-      "expectedTests": 12,
+      "expectedTests": 13,
       "cases": [
         {
           "caseId": "ProductPresetGovernanceTest.unitTemplateUsesTheSameIntegerContract",
@@ -2861,6 +2861,15 @@
         {
           "caseId": "ProductPresetGovernanceTest.nameVersionAndReferenceProtection",
           "method": "nameVersionAndReferenceProtection",
+          "invocation": 1,
+          "capability": "F010",
+          "layer": "pg",
+          "risk": ["lock", "tx"],
+          "edges": ["f005-to-reader.f010", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f010", "f008-to-reader.f093", "f008-to-reader.infra.security", "f010-to-f008", "f010-to-f029", "f010-to-f098", "f010-to-reader.f005", "f010-to-reader.f008", "f010-to-reader.f009", "f010-to-reader.f011", "f010-to-reader.f020", "f010-to-reader.f022", "f010-to-reader.f029", "f010-to-reader.f031", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f041", "f010-to-reader.f056", "f010-to-reader.f071", "f010-to-reader.f087", "f010-to-reader.f093", "f010-to-reader.f098", "f010-to-reader.f101", "f010-to-reader.f107", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f056", "f011-to-reader.f008", "f011-to-reader.f010", "f011-to-reader.f056", "f011-to-reader.f093", "f011-to-reader.infra.security", "f020-to-f008", "f020-to-f098", "f020-to-reader.f008", "f020-to-reader.f010", "f020-to-reader.f056", "f020-to-reader.f093", "f020-to-reader.infra.security", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f056", "f022-to-reader.f093", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-reader.f010", "f031-to-reader.f056", "f031-to-reader.f093", "f031-to-reader.infra.security", "f033-to-reader.f010", "f033-to-reader.f056", "f033-to-reader.f093", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f010", "f034-to-reader.f093", "f034-to-reader.infra.security", "f035-to-reader.f010", "f035-to-reader.f093", "f035-to-reader.infra.security", "f041-to-f056", "f041-to-reader.f010", "f041-to-reader.f056", "f041-to-reader.f093", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f010", "f056-to-reader.f011", "f056-to-reader.f093", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f010", "f071-to-reader.f056", "f071-to-reader.f093", "f071-to-reader.infra.security", "f087-to-reader.f010", "f087-to-reader.f093", "f087-to-reader.infra.security", "f093-to-f056", "f093-to-reader.f010", "f093-to-reader.f056", "f093-to-reader.infra.security", "f098-to-f056", "f098-to-reader.f008", "f098-to-reader.f010", "f098-to-reader.f056", "f098-to-reader.f093", "f098-to-reader.infra.security", "f101-to-reader.f010", "f101-to-reader.f056", "f107-to-reader.f010", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f008", "infra.dbpt-to-reader.f010", "infra.dbpt-to-reader.f011", "infra.dbpt-to-reader.f056", "infra.dbpt-to-reader.f093", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f008", "infra.security-to-f098", "infra.security-to-reader.f008", "infra.security-to-reader.f010", "infra.security-to-reader.f056", "infra.security-to-reader.f093", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt"]
+        },
+        {
+          "caseId": "ProductPresetGovernanceTest.httpCategoryAuditChecksCreatedIdentityAndVersion",
+          "method": "httpCategoryAuditChecksCreatedIdentityAndVersion",
           "invocation": 1,
           "capability": "F010",
           "layer": "pg",
