@@ -21,7 +21,7 @@ onBeforeUnmount(dispose)
 <template>
   <dialog class="sales-dialog" :class="{wide}" ref="box" :aria-label="title" @cancel.prevent>
     <header class="uc-bar"><strong>{{ title }}</strong>
-      <button class="uc-link" type="button" :disabled="busy" aria-label="关闭" @click="close">✕</button>
+      <ModalClose inline :disabled="busy" @close="close" />
     </header>
     <div class="sales-body"><slot />
       <p v-if="error" role="alert">{{ error }}</p>

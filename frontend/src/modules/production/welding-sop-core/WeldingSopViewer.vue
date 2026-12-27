@@ -35,9 +35,7 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         <strong class="tag">现行版 V{{ sop.version }}</strong>
         <h1>{{ sop.productCode }} · {{ sop.productName }}</h1>
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
-        <button v-if="expanded" type="button" class="close" aria-label="关闭全屏预览" @click="expanded = false">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-        </button>
+        <ModalClose v-if="expanded" inline aria-label="关闭全屏预览" @close="expanded = false" />
         <button v-else type="button" @click="expanded = true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>

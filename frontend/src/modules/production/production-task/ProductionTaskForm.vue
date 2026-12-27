@@ -902,7 +902,7 @@ function backendStatusLabel(status: string | undefined, closeStatus = "OPEN", fr
     if (frozenStatus === "FROZEN") return "已冻结";
     return "已审核";
   }
-  return "未审核";
+  return "草稿";
 }
 
 function normalizeStatus(value: unknown) {

@@ -1,5 +1,6 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.code"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -184,6 +185,7 @@
 
   <div v-if="pendingCopiedAuditConfirm" class="modal-mask" data-testid="bom-copy-audit-confirm-dialog">
     <div class="dialog risky-action-dialog">
+      <ModalClose layer @close="cancelAuditConfirm" />
       <h3>BOM 版本确认</h3>
       <p>{{ pendingAuditPreviewMessage || "该母件已有已审核 BOM，当前草稿的子件物料编码与当前版本不同。审核后会新增该母件的新版本，并禁用旧版本。" }}</p>
       <div class="dialog-actions">
@@ -195,6 +197,7 @@
 
   <div v-if="pendingAuditBlocked" class="modal-mask" data-testid="bom-audit-block-dialog">
     <div class="dialog risky-action-dialog">
+      <ModalClose layer @close="closeAuditBlock" />
       <h3>BOM 审核提示</h3>
       <p>{{ pendingAuditBlockMessage || "当前草稿的子件物料与当前版本 BOM 完全一致，请核对后重新提交或关闭。" }}</p>
       <div class="dialog-actions">

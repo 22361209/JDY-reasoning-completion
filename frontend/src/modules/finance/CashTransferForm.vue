@@ -1,5 +1,6 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
     :title="title"
     :subtitle="subtitle"
     :status-label="statusLabel"

@@ -1,6 +1,7 @@
 <template>
   <div v-if="pendingZeroEntrySave" class="modal-mask" data-testid="entry-zero-confirm-dialog">
     <div class="dialog entry-zero-confirm-dialog">
+      <ModalClose layer :disabled="busy" @close="emit('cancelZeroEntrySave')" />
       <h3>零值分录确认</h3>
       <p>以下分录数量或单价为 0。若用于赠品、样品、补录等真实业务，可以确认后继续保存。确认将保存整单，包含筛选隐藏的分录。</p>
       <TableCore
@@ -25,14 +26,15 @@
         </template>
       </TableCore>
       <div class="dialog-actions">
-        <button type="button" data-testid="entry-zero-cancel" @click="emit('cancelZeroEntrySave')">取消</button>
-        <button class="primary-action" type="button" data-testid="entry-zero-confirm" @click="emit('confirmZeroEntrySave')">确认保存</button>
+        <button type="button" :disabled="busy" data-testid="entry-zero-cancel" @click="emit('cancelZeroEntrySave')">取消</button>
+        <button class="primary-action" type="button" :disabled="busy" data-testid="entry-zero-confirm" @click="emit('confirmZeroEntrySave')">确认保存</button>
       </div>
     </div>
   </div>
 
   <div v-if="downstreamTrace" class="modal-mask" data-testid="downstream-trace-dialog">
     <div class="dialog downstream-trace-dialog">
+      <ModalClose layer @close="emit('closeDownstreamTrace')" />
       <h3>{{ downstreamTrace.title }}</h3>
       <p>源单第 {{ downstreamTrace.lineNo }} 行已执行 {{ downstreamTrace.executedQty }}，以下单据参与了该行执行。</p>
       <div class="downstream-impact-note" data-testid="downstream-impact-note">
@@ -69,6 +71,7 @@
 
   <div v-if="pendingRiskyDocumentAction" class="modal-mask" data-testid="risky-action-dialog">
     <div class="dialog risky-action-dialog">
+      <ModalClose layer :disabled="busy" @close="emit('cancelRiskyDocumentAction')" />
       <h3>{{ riskyActionTitle }}</h3>
       <p>{{ riskyActionSummary }}</p>
       <div class="downstream-impact-note">
@@ -95,14 +98,15 @@
       </label>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
-        <button type="button" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</button>
-        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="correctionRequired && !hasReason(lifecycleReason)" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
+        <button type="button" :disabled="busy" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</button>
+        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
       </div>
     </div>
   </div>
 
   <div v-if="pendingLifecycleAction" class="modal-mask" data-testid="lifecycle-action-dialog" ref="lifecycleDialog" role="dialog" aria-modal="true" :aria-label="lifecycleActionTitle">
     <div class="dialog risky-action-dialog" :class="{ 'void-danger-dialog': pendingLifecycleAction === 'void' }">
+      <ModalClose :disabled="busy" @close="emit('cancelLifecycleAction')" />
       <h3>{{ lifecycleActionTitle }}</h3>
       <p>{{ lifecycleActionSummary }}</p>
       <div v-if="pendingLifecycleAction === 'void'" class="downstream-impact-note danger-note">
@@ -133,6 +137,7 @@
 
   <div v-if="pendingDeleteDocument" class="modal-mask" data-testid="delete-document-dialog">
     <div class="dialog risky-action-dialog">
+      <ModalClose layer :disabled="busy" @close="emit('cancelDeleteDocument')" />
       <h3>删除确认</h3>
       <p>即将删除草稿{{ deleteDocumentTitle }} {{ currentBillNo }}。</p>
       <div class="downstream-impact-note danger-note">
@@ -145,14 +150,15 @@
       </label>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
       <div class="dialog-actions">
-        <button type="button" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</button>
-        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="correctionRequired && !hasReason(lifecycleReason)" @click="emit('confirmDeleteDocument')">确认删除</button>
+        <button type="button" :disabled="busy" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</button>
+        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmDeleteDocument')">确认删除</button>
       </div>
     </div>
   </div>
 
   <div v-if="pendingEntryPaste" class="modal-mask" data-testid="entry-paste-conflict-dialog">
     <div ref="entryPasteDialogRef" class="dialog entry-paste-conflict-dialog" tabindex="-1" @keydown="handleCandidateKey">
+      <ModalClose layer @close="emit('cancelPendingEntryPaste')" />
       <h3>选择商品</h3>
       <p>粘贴内容里有物料名称对应多个资料，请选定后再写入分录。</p>
       <div v-for="conflict in pendingEntryPaste.conflicts" :key="conflict.lineIndex" class="entry-paste-conflict">

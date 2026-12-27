@@ -506,7 +506,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
       <div v-if="photoPreview" ref="preview" class="qw-preview" role="dialog" aria-modal="true"
         aria-label="现场照片预览" @click.self="closePhoto">
         <img :src="photoPreview" alt="现场照片大图"/>
-        <button type="button" :disabled="busy" @click="closePhoto">关闭</button>
+        <ModalClose :disabled="busy" @close="closePhoto" />
       </div>
     </Teleport>
   </section>

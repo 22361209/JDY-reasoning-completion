@@ -13,7 +13,7 @@ watch([panel,visible],([element,shown],_,cleanup)=>{
 <template>
 <Teleport to="body"><div v-show="visible" class="modal-mask cost-mask" @click.self="close">
 <section class="cost cost-panel" :class="{wide}" role="dialog" aria-modal="true" :aria-label="title" ref="panel">
-<header class="cost-bar"><strong>{{title}}</strong><button class="end" :disabled="busy" @click="close" aria-label="关闭">✕</button></header>
+<header class="cost-bar"><strong>{{title}}</strong><ModalClose inline :disabled="busy" @close="close" /></header>
 <slot/>
 </section></div></Teleport>
 </template>

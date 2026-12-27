@@ -157,6 +157,7 @@
   <dialog v-if="availabilityBasisOpen" ref="basisDialog" class="dialog material-return-basis-dialog"
     data-testid="material-return-availability-basis-dialog" aria-labelledby="material-return-basis-title"
     @cancel.prevent>
+      <ModalClose @close="closeAvailabilityBasis" />
       <h3 id="material-return-basis-title">可退依据</h3>
       <p>最低保留按任务冻结用料和已审核完工量确定。以下是最近一次查询的数量，保存和审核时会重新核对。</p>
       <p class="material-return-basis-note" data-testid="material-return-quantity-warning">

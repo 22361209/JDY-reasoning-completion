@@ -34,7 +34,7 @@
           :title="lookupButtonTitle"
           :aria-label="lookupButtonTitle"
           @mousedown.prevent
-          @click="emit('lookupButtonClick', field)"
+          @click="($event.currentTarget as HTMLButtonElement).focus(); emit('lookupButtonClick', field)"
         >{{ lookupButtonLabel }}</button>
         <span v-if="lookupOpen" :class="lookupMenuClasses">
           <em v-if="lookupMessage" :data-testid="`${field.testId || field.name}-candidate-message`">{{ lookupMessage }}</em>

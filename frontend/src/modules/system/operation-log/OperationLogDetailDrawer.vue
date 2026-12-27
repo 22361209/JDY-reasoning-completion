@@ -6,7 +6,6 @@
           <span class="eyebrow">操作日志详情</span>
           <h3 v-if="detail">{{ auditLabel("module",detail?.module) }} / {{ auditLabel("action",detail?.action) }}</h3>
         </div>
-        <button class="erp-settings-button" type="button" data-testid="operation-log-detail-close" @click="$emit('close')">关闭</button>
       </header>
 
       <p v-if="loading" class="detail-message">正在加载日志详情…</p>

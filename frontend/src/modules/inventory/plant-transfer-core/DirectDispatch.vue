@@ -53,7 +53,8 @@ function post() {
 </script>
 <template>
   <button type="button" :disabled="busy||blocked" @click="open">审核并直送下厂区</button>
-  <dialog ref="dialog" aria-label="审核并直送下厂区" @cancel.prevent="close">
+  <dialog ref="dialog" aria-label="审核并直送下厂区" @cancel.prevent>
+    <ModalClose :disabled="busy" @close="close" />
     <h2>审核并直送下厂区</h2>
     <p>仅填写需要发运的行。审核后先进入在途，签收后才增加目标仓库存。</p>
     <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />

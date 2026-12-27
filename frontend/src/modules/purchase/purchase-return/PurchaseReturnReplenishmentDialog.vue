@@ -1,6 +1,7 @@
 <template>
   <div v-if="open" class="modal-mask" data-testid="purchase-return-replenishment-dialog">
     <section class="dialog replenishment-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-return-replenishment-title">
+      <ModalClose layer :disabled="submitting" @close="emit('close')" />
       <h3 id="purchase-return-replenishment-title">{{ preview?.status === 'LEGACY_PENDING' ? '复核历史退货并恢复原单额度' : '查看原单补齐记录' }}</h3>
       <p>请逐行核对退货、来源入库与原采购订单。历史待复核退货尚未释放可继续入库额度。</p>
       <p v-if="busy" role="status" data-testid="purchase-return-replenishment-loading">{{ submitting ? '正在提交复核并刷新单据…' : '正在读取来源与恢复数量…' }}</p>

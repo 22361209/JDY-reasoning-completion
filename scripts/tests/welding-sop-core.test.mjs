@@ -100,13 +100,14 @@ test("定性投影按调整后顺序保留方法、类别与原图引用", () =>
   })))
 })
 
-test("独立组件仅用品牌蓝和白底按钮，明文 HTTP 不裸调安全上下文接口", () => {
+test("独立组件采用品牌蓝主钮和红色发布确认，明文 HTTP 不裸调安全上下文接口", () => {
   const dir = new URL("../../frontend/src/modules/production/welding-sop-core/", import.meta.url)
   const source = readdirSync(dir).map(name => readFileSync(new URL(name,dir),"utf8")).join("\n")
   assert.doesNotMatch(source,/\bcrypto\s*\??\.\s*(randomUUID|subtle)|\bgreen\b|--(?:uc-success|erp-color-success)|variant="create"/i)
   assert.match(source,/--uc-primary,#095dbd/)
   const read = file => readFileSync(new URL(file,dir),"utf8")
-  for(const [file,count] of [["WeldingSopEditor.vue",3],["WeldingSopViewer.vue",1]]) {
+  assert.match(read("WeldingSopEditor.vue"),/class="danger-action"[^>]*>确认发布/)
+  for(const [file,count] of [["WeldingSopEditor.vue",2],["WeldingSopViewer.vue",1]]) {
     const buttons=read(file).match(/<button\b[^>]*\bclass="primary"[^>]*>/g) ?? []
     assert.equal(buttons.length,count)
     for(const button of buttons) assert.match(button,/\sdata-kind="primary"/)

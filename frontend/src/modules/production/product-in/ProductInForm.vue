@@ -129,6 +129,7 @@
     </template>
   </DocumentForm>
   <dialog ref="replenishDialog" aria-label="关联补产单" @cancel.prevent>
+    <ModalClose :disabled="replenishing" @close="resetReplenishment" />
     <form @submit.prevent="replenish">
       <h3>关联补产单</h3>
       <label>补产数量 <input :disabled="replenishing" v-model.trim="requestedQty" inputmode="decimal" required /></label>

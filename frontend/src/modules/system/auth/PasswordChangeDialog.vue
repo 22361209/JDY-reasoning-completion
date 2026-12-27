@@ -1,6 +1,7 @@
 <template>
   <div v-if="dialog.passwordDialogOpen.value" class="modal-mask" data-testid="password-change-dialog">
     <form class="dialog password-dialog" @submit.prevent="dialog.submitPasswordChange">
+      <ModalClose layer @close="dialog.closePasswordDialog" />
       <h3>修改密码</h3>
       <label>
         <span>当前密码</span>

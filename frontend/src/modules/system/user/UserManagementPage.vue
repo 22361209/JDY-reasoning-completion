@@ -47,7 +47,7 @@ async function switchTab(next:boolean) {
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
   <fieldset class="layout" v-else-if="directory" :disabled="busy || directoryLoading">
     <aside>
-      <div class="row"><button v-if="directory.platformAdmin" class="uc-btn" @click="editDepartment()">+ 新建部门</button><b>公司部门</b></div>
+      <div class="row"><button v-if="directory.platformAdmin" class="uc-btn secondary-create" @click="editDepartment()">+ 新建部门</button><b>公司部门</b></div>
       <div class="tree">
         <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
         <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
@@ -114,7 +114,7 @@ async function switchTab(next:boolean) {
     </main>
     <SettingsDialog v-if="modal" :label="modal" class="settings-modal organization" :busy="busy" @close="closeModal">
       <article>
-        <div class="row"><b>{{modal}}</b><button :disabled="busy" @click="closeModal">关闭</button></div>
+        <div class="row"><b>{{modal}}</b></div>
         <fieldset :disabled="busy || searching">
         <p role="status" v-if="message">{{message}}</p>
         <template v-if="modal==='修改登录名'">
@@ -129,7 +129,7 @@ async function switchTab(next:boolean) {
           </select></label>
           <label>排序<input type="number" v-model.number="dept.sortOrder"></label>
           <label><input type="checkbox" v-model="dept.enabled">启用部门</label>
-          <button v-if="dept.id" @click="storeDepartment(true)">删除</button>
+          <button v-if="dept.id" class="danger-action" @click="storeDepartment(true)">删除</button>
           <button class="erp-settings-button" data-kind="confirm" @click="storeDepartment()">保存部门</button>
         </template>
         <template v-if="modal==='关联已有员工'">
@@ -167,7 +167,7 @@ async function switchTab(next:boolean) {
     <p>{{ question }}</p>
     <div class="settings-actions">
       <button type="button" class="erp-settings-button" @click="respond(false)">取消</button>
-      <button type="button" class="erp-settings-button" data-kind="confirm" @click="respond(true)">确认</button>
+      <button type="button" class="erp-settings-button" data-kind="danger" @click="respond(true)">确认</button>
     </div>
   </SettingsDialog>
 </SettingsShell>

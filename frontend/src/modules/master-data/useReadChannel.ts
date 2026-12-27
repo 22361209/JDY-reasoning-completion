@@ -1,10 +1,12 @@
 import { onScopeDispose, ref } from "vue";
 
 // A cancelled request may still resolve, even after a new dialog has opened.
-export function useReadChannel() {
+export function useReadChannel(timeoutMs?: number) {
   const loading = ref(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let current: AbortController | undefined;
   function cancel() {
+    clearTimeout(timer);
     const previous = current;
     current = undefined;
     loading.value = false;
@@ -17,6 +19,11 @@ export function useReadChannel() {
     const request = new AbortController();
     current = request;
     loading.value = true;
+    if (timeoutMs) timer = setTimeout(() => {
+      if (current !== request) return;
+      cancel();
+      fail(new Error("读取超时，请重试。"));
+    }, timeoutMs);
     try {
       const data = await load(request.signal);
       if (current === request) apply(data);
@@ -24,6 +31,7 @@ export function useReadChannel() {
       if (current === request) fail(error);
     } finally {
       if (current === request) {
+        clearTimeout(timer);
         current = undefined;
         loading.value = false;
       }

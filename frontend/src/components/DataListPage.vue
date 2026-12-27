@@ -142,7 +142,7 @@
     </template>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
-      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions"
+      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions list-create"
         :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
@@ -464,6 +464,7 @@
 
     <div v-if="stockAlertSettingsOpen" class="modal-mask" data-testid="stock-alert-settings-dialog">
       <div class="dialog stock-alert-settings-dialog">
+        <ModalClose layer :disabled="stockAlertSettingsBusy" @close="stockAlertSettingsOpen = false" />
         <h3>安全库存设置</h3>
         <p v-if="!canMaintainStockAlert" class="form-message" data-testid="stock-alert-readonly-hint">当前仅可查看按仓设置，没有库存预警维护权限。</p>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
@@ -484,7 +485,7 @@
             <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-max-qty" />
           </label>
           <div class="dialog-actions">
-            <button type="button" @click="stockAlertSettingsOpen = false">关闭</button>
+            <button type="button" :disabled="stockAlertSettingsBusy" @click="stockAlertSettingsOpen = false">关闭</button>
             <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
           </div>
           <p v-if="stockAlertSettingsMessage" class="form-message" data-testid="stock-alert-settings-message">{{ stockAlertSettingsMessage }}</p>
@@ -505,8 +506,9 @@
       </div>
     </div>
 
-    <div v-if="pendingAction" ref="batchModal" class="modal-mask" data-testid="batch-confirm-dialog" @keydown.esc.stop.prevent="closePendingAction">
+    <div v-if="pendingAction" ref="batchModal" class="modal-mask" data-testid="batch-confirm-dialog">
       <div class="dialog">
+        <ModalClose :disabled="documentBatchBusy" @close="closePendingAction" />
         <h3>操作确认</h3>
         <template v-if="pendingAction === '删除'">
           <p>确定要删除已选中的 {{ pendingActionTargetCount }} 条数据吗？</p>
@@ -1205,7 +1207,6 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    ...(props.listKey === "purchase-requisition-list" ? { label: "新建采购请购" } : {}),
     visible: supportsCreateCurrentList.value && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
     enabled: canMaintainCurrentList.value,
     testId: "list-create"

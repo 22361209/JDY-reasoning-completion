@@ -18,7 +18,7 @@ watch([panel, () => props.active], ([element, active], _, cleanup) => {
     <div v-show="active" class="modal-mask master-mask" @click.self="close">
       <section ref="panel" class="master-panel query-page" role="dialog" aria-modal="true" :aria-label="title">
         <header><strong>{{ title }}</strong>
-          <button type="button" class="uc-link" :disabled="busy" aria-label="关闭" @click="close">✕</button>
+          <ModalClose inline :disabled="busy" @close="close" />
         </header>
         <slot />
       </section>

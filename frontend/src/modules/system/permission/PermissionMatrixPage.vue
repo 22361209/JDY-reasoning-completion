@@ -233,7 +233,7 @@ function confirmRoleModal() {
       </form>
     </SettingsDialog>
     <SettingsDialog v-if="members" label="查看成员" class="settings-modal" @close="closeMembers">
-      <article ref="dialog" class="erp-settings-fields" tabindex="-1"><div class="erp-settings-toolbar"><b>{{group.name}} · 成员</b><button @click="closeMembers">关闭</button></div>
+      <article ref="dialog" class="erp-settings-fields" tabindex="-1"><div class="erp-settings-toolbar"><b>{{group.name}} · 成员</b></div>
         <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
         <p v-if="reading || error">{{reading ? "正在读取成员…" : error}}</p>
         <p v-else-if="!members.length">本页暂无成员</p>

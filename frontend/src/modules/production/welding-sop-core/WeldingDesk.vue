@@ -210,12 +210,10 @@ function back(force=false) {
       <FeedbackToast v-if="error" :message="error" />
       <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent>
         <header><h3 id="welding-discard">放弃未保存的修改？</h3>
-          <button type="button" class="uc-btn" aria-label="关闭确认窗口" @click="cancel">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-          </button>
+          <ModalClose inline aria-label="关闭确认窗口" @close="cancel" />
         </header>
         <button class="uc-btn" @click="cancel">继续编辑</button>
-        <button class="uc-btn" @click="back(true)">放弃修改</button>
+        <button class="uc-btn danger-action" @click="back(true)">放弃修改</button>
       </dialog>
     </template>
     <template v-else>

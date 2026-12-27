@@ -1,10 +1,10 @@
 <template>
-  <dialog ref="drawer" aria-label="历史采购计划" @close="emit('close')">
+  <dialog @cancel.prevent ref="drawer" aria-label="历史采购计划" @close="emit('close')">
     <header>
       <h2>采购计划 {{ billNo }}（历史只读）</h2>
       <BillNumberCopy :bill-no="billNo" />
       <DocStamp label="历史只读" tone="muted" />
-      <button type="button" @click="drawer?.close()">关闭</button>
+      <ModalClose inline @close="drawer?.close()" />
     </header>
     <p v-if="message" role="status">{{ message }}</p>
     <template v-else-if="detail">
@@ -24,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import { showLayer } from "../../workspace/overlayStack";
+let releaseDialog: (() => void) | undefined;
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import DocStamp from "../../../shared/ui-constitution/DocStamp.vue";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
@@ -38,11 +40,12 @@ const message = ref("正在读取历史采购计划…");
 const controller = new AbortController();
 onBeforeUnmount(() => {
   controller.abort();
+  releaseDialog?.();
   detail.value = undefined;
   message.value = "";
 });
 onMounted(async () => {
-  drawer.value?.showModal();
+  if (drawer.value) releaseDialog = showLayer(drawer.value, () => drawer.value?.close());
   const result = await fetchPurchasePlanDetail(props.billNo, controller.signal);
   if (controller.signal.aborted) return;
   detail.value = result.data;

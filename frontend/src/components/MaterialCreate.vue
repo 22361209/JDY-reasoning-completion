@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { showLayer } from "../modules/workspace/overlayStack";
+let releaseDialog: (() => void) | undefined;
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import type { MasterDataField } from "../modules/master-data/types";
 import { encodeAttachments } from "../modules/master-data/fileInput";
@@ -34,8 +36,8 @@ async function fileInput(field: MasterDataField, event: Event) {
     reading.value = false;
   }
 }
-onMounted(()=>dialog.value?.showModal());
-onBeforeUnmount(()=>{active=false; dialog.value?.close();});
+onMounted(()=>{ if(dialog.value) releaseDialog=showLayer(dialog.value,close); });
+onBeforeUnmount(()=>{active=false; releaseDialog?.();});
 function close() { if (!saving.value) emit("close"); }
 async function save() {
   if (!active || reading.value || saving.value || !session.hasPermission("master.data.manage")) return;
@@ -55,10 +57,11 @@ async function save() {
 </script>
 <template>
   <Teleport to="body">
-  <dialog ref="dialog" aria-label="新增物料" @keydown.esc.stop.prevent="close" @cancel.prevent="close">
-    <ProductMasterForm open :editing="false" title="物料资料" :form="form" :error="error" :inert="saving || reading || undefined" @file-input="fileInput"
+  <dialog ref="dialog" aria-label="新增物料" @cancel.prevent>
+    <ModalClose :disabled="saving" @close="close" />
+    <ProductMasterForm embedded open :editing="false" title="物料资料" :form="form" :error="error" :inert="saving || reading || undefined" @file-input="fileInput"
       @update-field="(name,value)=>form[name]=value" @close="close" @save="save" />
   </dialog>
   </Teleport>
 </template>
-<style scoped>dialog { border:0; padding:0; overflow:visible } dialog::backdrop { background:#13274355 }</style>
+<style scoped>dialog { border:0; padding:0; overflow:auto; max-width:96vw; max-height:94dvh } dialog::backdrop { background:#13274355 }</style>

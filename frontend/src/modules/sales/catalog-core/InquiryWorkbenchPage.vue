@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useReadChannel } from "../../master-data/useReadChannel"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, reactive, ref, shallowRef, watch } from "vue"
@@ -14,7 +15,8 @@ const emit=defineEmits<{dirty:[value:boolean]}>()
 const poolBusy=ref(false)
 let receiptId=""
 
-const {can,busy,error,notice,api,run,download}=useSales()
+const {can,busy,error,notice,api,run,download,requestsFor}=useSales()
+const candidates=useReadChannel(15_000)
 const path="sales/inquiries"
 const party=reactive<Party>({customerType:"TEMP",id:"",name:"",note:""})
 const mode=ref<Mode>("UNPRICED"), exchange=ref(""), taxNote=ref("")
@@ -40,7 +42,7 @@ const changed=ref(false), confirmed=ref(false)
 const blocked=computed(()=>!result.value || !!counts.value.CONFLICT || !!counts.value.DISABLED_BLOCKED || !counts.value.MATCHED || changed.value)
 const dialog=ref<"潜在客户池"|"选择正式客户"|"追加号码"|"新品评估"|"确认报价"|"询价历史"|"合同明细">()
 const quick=ref(false)
-function close() { dialog.value=undefined;error.value="";confirmed.value=false }
+function close() { candidates.cancel();dialog.value=undefined;error.value="";confirmed.value=false }
 function clearPreview() {
   result.value=undefined
   prices.value={}
@@ -119,12 +121,19 @@ const issued=reactive(new Set<string>())
 watch([()=>party.customerType,()=>party.id,()=>party.note,source,file,text,sheet,column],()=>issued.clear(),{flush:"sync"})
 let requestId=""
 async function search() {
-  selected.value=""
+  if (busy.value) return
+  selected.value=error.value=""
+  choices.value=[]
   const qs="?q="+encodeURIComponent(lookup.value)
-  if (dialog.value==="新品评估") {
-    const people=await api<{userId:string,displayName:string,departmentName?:string}[]>("collaboration/recipients"+qs+"&size=100")
-    choices.value=people.map(u=>({id:u.userId,name:u.displayName,code:u.departmentName || ""}))
-  } else choices.value=await api(path+(dialog.value==="追加号码"?"/products":"/customers")+qs)
+  const action=dialog.value
+  await candidates.run(async signal=>{
+    const read=requestsFor(signal).api
+    if (action==="新品评估") {
+      const people=await read<{userId:string,displayName:string,departmentName?:string}[]>("collaboration/recipients"+qs+"&size=100")
+      return people.map(u=>({id:u.userId,name:u.displayName,code:u.departmentName || ""}))
+    }
+    return read<typeof choices.value>(path+(action==="追加号码"?"/products":"/customers")+qs)
+  }, items=>{ choices.value=items }, reason=>{ error.value=reason instanceof Error ? reason.message : "查询失败，请重试" })
 }
 function pendingNumbers(line:Line) {
   return numbers(line.unmatchedNumbers.join("/"))
@@ -140,7 +149,7 @@ function pick(action:"选择正式客户"|"追加号码"|"新品评估",r?:Line)
   number.value=r ? pendingNumbers(r).find(n=>!issued.has(numberKey(n))) || pendingNumbers(r)[0] || "" : ""
   kind.value="OE"
   requestId=clientUuid()
-  void run(search)
+  void search()
 }
 async function confirmChoice() {
   const item=choices.value.find(c=>c.id===selected.value)
@@ -301,9 +310,9 @@ async function records() {
         <label v-if="current">客户料号<input :disabled="busy" v-model.trim="number" maxlength="120"></label>
         <label v-if="dialog==='追加号码'">号码类型<select v-model="kind"><option value="OE">OE 号</option><option value="BRAND">品牌号</option></select></label>
         <label v-if="dialog==='新品评估'">评估说明<input v-model.trim="remark" maxlength="300"></label>
-        <form class="uc-bar span" @submit.prevent="run(search)">
-          <input :disabled="busy" v-model.trim="lookup" @input="selected='';choices=[]" maxlength="100" :placeholder="dialog==='新品评估'?'搜索负责人':'搜索编码 / 名称'">
-          <button class="uc-btn" data-kind="primary" :disabled="busy">查询</button><small>最多显示 100 项</small>
+        <form class="uc-bar span" @submit.prevent="search()">
+          <input :disabled="busy" v-model.trim="lookup" @input="candidates.cancel();selected='';choices=[]" maxlength="100" :placeholder="dialog==='新品评估'?'搜索负责人':'搜索编码 / 名称'">
+          <button class="uc-btn" data-kind="primary" :disabled="busy || candidates.loading.value">{{ candidates.loading.value ? "查询中…" : "查询" }}</button><small>最多显示 100 项</small>
         </form>
         <label class="span">{{ dialog==='新品评估'?'工程 / 核价负责人':dialog==='追加号码'?'目标物料':'正式客户' }}
           <select v-model="selected"><option value="">请选择</option><option v-for="c in choices" :key="c.id" :value="c.id">{{ c.code }} {{ c.name }}</option></select>

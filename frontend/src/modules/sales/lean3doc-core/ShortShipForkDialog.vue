@@ -42,7 +42,8 @@ function confirm() {
 </script>
 
 <template>
-  <dialog ref="modal" class="dialog short-ship" aria-label="确认短发余量处理" @cancel.prevent="!busy && emit('close')">
+  <dialog ref="modal" class="dialog short-ship" aria-label="确认短发余量处理" @cancel.prevent>
+    <ModalClose :disabled="busy" @close="emit('close')" />
     <h3>出库确认 · 短发与急单直发</h3>
     <p>待拣 {{ preview.picking }}　已打包 {{ preview.packed }}　实发 {{ preview.actual }}</p>
     <label><input v-model="urgent" type="checkbox" :disabled="busy || !view.needsUrgent" />

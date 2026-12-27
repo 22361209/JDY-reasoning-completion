@@ -143,13 +143,16 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert(!css.includes("td span button:not") && css.includes(".entry-inline-pill"));
   for (const path of ["modules/shell/QuickHelp","components/TradeOutputMenu","components/table/ColumnSettingsDialog"]) {
     const source = await read("frontend/src/"+path+".vue");
-    assert(source.includes("pushOverlay(") && source.includes("restoreFocus(prior)"));
     if (path.endsWith("Dialog")) {
+      assert.match(source, /cleanup\(modalLayer\(element, /);
       const guard = source.slice(source.indexOf("function missingCode"),source.indexOf("export interface"));
       const missing = Function(stripTypeScriptTypes(guard)+"return missingCode")();
       assert(missing([{key:"productCode",visible:false},{field:"partnerMaterialCode",visible:false}]));
       assert(!missing([{key:"productCode",visible:true},{field:"partnerMaterialCode",visible:false}]));
-    } else assert(source.includes("pointerdown"));
+    } else {
+      assert(source.includes("pushOverlay(") && source.includes("restoreFocus(prior)"));
+      assert(source.includes("pointerdown"));
+    }
   }
   const layoutSource = await read("frontend/src/app/storageMigration.ts") + "\n" +
     await read("frontend/src/components/table/useTableLayout.ts");

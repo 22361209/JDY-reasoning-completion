@@ -37,6 +37,16 @@ export function restoreFocus(previous:Element|null) {
 export function modalLayer(element:HTMLElement,close:()=>void) {
   const previous=document.activeElement;
   const pop=pushOverlay(close,element);
-  element.querySelector<HTMLElement>("input:not(:disabled),button:not(:disabled)")?.focus({preventScroll:true});
+  const target = element.querySelector<HTMLElement>("input:not(:disabled),button:not(:disabled):not(.modal-close)")
+    ?? element.querySelector<HTMLElement>(".modal-close:not(:disabled)");
+  target?.focus({preventScroll:true});
   return ()=>{pop();restoreFocus(previous);};
+}
+
+/** Register before showModal changes document.activeElement. */
+export function showLayer(dialog: HTMLDialogElement, close: () => void) {
+  const release = modalLayer(dialog, close);
+  try { dialog.showModal(); }
+  catch (error) { release(); throw error; }
+  return () => { dialog.close(); release(); };
 }

@@ -53,6 +53,7 @@
     </section>
     <div v-if="auth.passwordResetRequestDialogOpen.value" class="modal-mask" data-testid="password-reset-request-dialog">
       <form class="dialog password-dialog" @submit.prevent="auth.submitPasswordResetRequest">
+        <ModalClose layer @close="auth.closePasswordResetRequestDialog" />
         <h3>找回密码</h3>
         <label>
           <span>账号</span>

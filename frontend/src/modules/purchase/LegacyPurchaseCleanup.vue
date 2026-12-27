@@ -5,7 +5,6 @@
       <h2>历史采购清理 · {{ account }}</h2>
       <button type="button" popovertarget="LegacyPurchaseCleanup-help">说明</button>
       <div popover id="LegacyPurchaseCleanup-help" class="inline-help">先处理没有收货记录的旧订单，再退役无活动订单的计划。作废后保留来源记录。</div>
-      <button type="button" :disabled="writing" @click="dispose">关闭</button>
       <button type="button" :disabled="busy" @click="load(page)">刷新预览</button>
     </header>
     <p v-if="message" role="status">{{ message }}</p>
@@ -34,7 +33,7 @@
       <label>处理原因<input required maxlength="500" v-model.trim="reason"></label>
       <label>当前密码<input required type="password" autocomplete="current-password" v-model="password"></label>
       <button type="button" :disabled="busy" @click="reset">取消</button>
-      <button class="erp-settings-button" data-kind="confirm" :disabled="busy || !reason || !password">确认处理该单</button>
+      <button class="erp-settings-button" data-kind="danger" :disabled="busy || !reason || !password">确认处理该单</button>
     </form>
   </SettingsDialog>
 </template>

@@ -2,7 +2,8 @@
   <aside role="status">
     当前编辑版本 {{ version }}
     <button type="button" :disabled="loading" @click="compare">对照新版</button>
-    <dialog ref="panel" @close="!panel?.open && reset()" aria-label="对照已保存版本">
+    <dialog @cancel.prevent ref="panel" @close="!panel?.open && reset()" aria-label="对照已保存版本">
+      <ModalClose @close="panel?.close()" />
       <h3>{{ billNo }} · 已保存版本 {{ latest?.document.version }}</h3>
       <p v-if="loading">正在加载已保存版本…</p>
       <p v-else-if="message">{{ message }}</p>
@@ -15,13 +16,17 @@
             <td>{{ line.qty }}</td><td>{{ line.lineRemark }}</td>
           </tr></tbody>
         </table>
-        <button type="button" @click="reload">放弃本次编辑并载入新版</button>
       </template>
-      <button type="button" @click="panel?.close()">保留编辑并关闭</button>
+      <div class="dialog-actions">
+        <button type="button" @click="panel?.close()">保留编辑并关闭</button>
+        <button v-if="latest" class="danger-action" type="button" @click="reload">放弃本次编辑并载入新版</button>
+      </div>
     </dialog>
   </aside>
 </template>
 <script setup lang="ts">
+import { showLayer } from "../workspace/overlayStack";
+let releaseDialog: (() => void) | undefined;
 import { onBeforeUnmount, ref, watch } from "vue";
 import { fetchDocumentDetail } from "../../services/documentApi";
 import { fetchProductionPlanDetail, fetchProductionTaskDetail, fetchMaterialScrapDetail } from "../../services/productionApi";
@@ -37,6 +42,7 @@ const loading = ref(false);
 let serial = 0;
 
 function reset() {
+  releaseDialog?.(); releaseDialog = undefined;
   serial++;
   loading.value = false;
   latest.value = undefined;
@@ -54,7 +60,7 @@ async function compare() {
   message.value = "";
   const request = ++serial;
   loading.value = true;
-  if (!panel.value.open) panel.value.showModal();
+  if (!panel.value.open) releaseDialog = showLayer(panel.value, () => panel.value?.close());
   try {
     const result = props.type === "productionPlan" ? await fetchProductionPlanDetail(props.billNo)
       : props.type === "productionTask" ? await fetchProductionTaskDetail(props.billNo)

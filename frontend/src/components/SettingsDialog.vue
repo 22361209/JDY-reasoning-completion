@@ -42,6 +42,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <dialog v-bind="$attrs" ref="dialog" class="erp-settings-dialog" :aria-label="label" aria-modal="true"
       @cancel.prevent @pointerdown.capture="startPress" @pointercancel="backdropPressed = false" @click="finishPress">
+        <ModalClose :disabled="busy" @close="emit('close')" />
       <slot />
     </dialog>
   </Teleport>

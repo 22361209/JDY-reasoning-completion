@@ -29,9 +29,9 @@
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
         <div class="pt-preview-actions">
+          <button class="erp-settings-button" :disabled="printing || downloading" @click="close">关闭</button>
           <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="printing || downloading" @click="pdf">下载传统 PDF</button>
           <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing || downloading" data-kind="confirm" @click="print">确定并打印</button>
-          <button class="erp-settings-button" :disabled="printing || downloading" @click="close">关闭</button>
         </div>
       </div>
       <FeedbackToast :message="!validRows ? '请输入 0 至 50 的整数' : error" persistent />

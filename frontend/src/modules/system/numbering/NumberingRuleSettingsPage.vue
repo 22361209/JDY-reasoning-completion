@@ -100,7 +100,7 @@
         <div class="settings-actions">
           <button class="erp-settings-button" type="button" :disabled="saving" data-testid="numbering-confirm-cancel" @click="cancelDialog">取消</button>
           <button
-            class="erp-settings-button" :data-kind="pendingDialog === 'save' ? 'confirm' : undefined"
+            class="erp-settings-button" :data-kind="pendingDialog === 'save' ? 'confirm' : 'danger'"
             type="button"
             :disabled="saving"
             data-testid="numbering-confirm-accept"

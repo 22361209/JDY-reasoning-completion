@@ -101,7 +101,7 @@ function display(row:Record<string,string>,key:string) {
 <template>
   <section class="transit" aria-label="跨厂在途调拨与差异">
     <header>
-      <button v-if="send" class="blue primary-action" :disabled="busy||blocked" @click="open('新建发运草稿')">+ 新建发运草稿</button>
+      <button v-if="send" class="uc-btn" data-kind="create" :disabled="busy||blocked" @click="open('新建发运草稿')">+ 新建发运草稿</button>
       <button @click="run(load)" :disabled="busy||blocked">刷新</button>
       <h1>跨厂在途调拨与差异</h1>
     </header>
@@ -137,7 +137,8 @@ function display(row:Record<string,string>,key:string) {
         <p v-if="!cases.length">暂无待核差异</p>
       </section>
     </template>
-    <dialog ref="dialog" @cancel.prevent="!busy && close()" :aria-label="action">
+    <dialog ref="dialog" @cancel.prevent :aria-label="action">
+      <ModalClose :disabled="busy" @close="close" />
       <h2>{{action}} {{selected?.billNo}}</h2>
       <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
       <fieldset v-if="!blocked" :disabled="busy">

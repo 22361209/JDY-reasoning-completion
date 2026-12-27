@@ -1,8 +1,6 @@
 <template>
   <section class="role-permission-page settings-page opening-stock-page" data-testid="opening-stock-page">
-    <DocumentCommandHeader title="库存期初数">
-      <template #actions>
-        <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
+    <header class="document-head opening-commands" aria-label="库存期初数">
         <details class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
           <summary><strong>{{ activationStatus }}</strong> · {{ activation?.state === 'LOCKED' ? lockReason : activation?.state === 'OPEN' ? '正式启用后永久锁定' : '请刷新确认' }}</summary>
           <p v-if="activation?.state === 'OPEN'">正式启用或首次正式库存操作成功后，期初将永久锁定。</p>
@@ -13,8 +11,8 @@
           </template>
           <p v-else>确认当前账套的期初状态后才能编辑和保存，请等待加载或点击“刷新”重试。</p>
         </details>
-      </template>
-    </DocumentCommandHeader>
+      <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
+    </header>
     <div class="opening-stock-table">
       <TableCore fill-column="remark"
         ref="table"
@@ -109,7 +107,6 @@ import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
-import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import { fetchProductCandidates } from "../../../services/masterCandidateApi";
 import { useSessionStore } from "../../../stores/session";
@@ -333,7 +330,9 @@ async function saveRows() {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.opening-stock-activation { margin-left:auto; min-width:0; max-width:65%; color: #234569; background: var(--uc-source); }
+.opening-stock-page .opening-commands { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
+.opening-commands :deep(.action-bar) { flex:none; flex-wrap:nowrap; margin-left:auto; }
+.opening-stock-activation { min-width:0; max-width:65%; color: #234569; background: var(--uc-source); }
 .opening-stock-activation[data-state="LOCKED"] { background: var(--uc-total); color: #704200; }
 .opening-stock-activation summary { line-height: 28px; height: 28px; padding-inline: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opening-stock-activation p { margin: 0; padding: 3px 12px; }

@@ -200,7 +200,8 @@ async function reload() {
       <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
     <slot name="feedback" :message="message" />
-    <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent="cancelSwitch">
+    <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent>
+      <ModalClose @close="cancelSwitch" />
       <h2 id="switch-title">放弃当前实收修改？</h2>
       <p>{{ chosen?.material }} 已填实收 <strong>{{ actual || "未填写" }}</strong> {{ chosen?.unit }}，尚未签收。</p>
       <p>切换到 {{ switchTarget?.billNo }} · {{ switchTarget?.material }} 后，当前修改会丢失。</p>
@@ -226,7 +227,8 @@ async function reload() {
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
       </button>
       <button v-if="cancel" type="button" class="return" :disabled="busy || uncertain" @click="returning=true">撤销发运</button>
-      <dialog ref="returnDialog" @cancel.prevent="closeReturn" aria-label="核实实物归还">
+      <dialog ref="returnDialog" @cancel.prevent aria-label="核实实物归还">
+        <ModalClose :disabled="busy" @close="closeReturn" />
         <h2>撤销发运前请核实</h2>
         <p>{{ selected.billNo }} · {{ selected.material }} {{ selected.dispatchQty }} {{ selected.unit }} 是否已全部退回 {{ selected.source }}？</p>
         <button type="button" autofocus :disabled="busy" @click="closeReturn">继续核对</button>

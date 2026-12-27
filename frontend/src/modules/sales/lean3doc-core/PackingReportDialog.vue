@@ -53,7 +53,8 @@ function confirm() {
 </script>
 
 <template>
-  <dialog ref="modal" class="dialog packing-report" aria-label="打包回报" @cancel.prevent="!busy && emit('close')">
+  <dialog ref="modal" class="dialog packing-report" aria-label="打包回报" @cancel.prevent>
+    <ModalClose :disabled="busy" @close="emit('close')" />
     <h3>打包回报 · {{ noticeLineId ? "分批打包" : "全部按数包齐" }}</h3>
     <p>{{ noticeLineId ? "本行" : "整单" }}待拣 <strong>{{ picking }}</strong>，回报后转为已打包待发，出库审核时扣减现存量。</p>
     <form @submit.prevent="confirm">

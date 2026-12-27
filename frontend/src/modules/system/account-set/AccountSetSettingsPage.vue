@@ -105,7 +105,7 @@
         </label>
         <div class="settings-actions">
           <button type="button" :disabled="busy" @click="approval=undefined">取消</button>
-          <button class="erp-settings-button" data-kind="confirm" :disabled="busy || (!!approval.code && confirmCode!==approval.code)">确认{{ approval.title }}</button>
+          <button class="erp-settings-button danger-action" data-kind="danger" :disabled="busy || (!!approval.code && confirmCode!==approval.code)">确认{{ approval.title }}</button>
         </div>
       </form>
     </SettingsDialog>

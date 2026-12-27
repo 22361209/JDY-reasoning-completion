@@ -165,21 +165,23 @@ function submit(action: Action) {
   <FeedbackToast :message="message" :attempt="attempt" :persistent="accountConflict" />
   <article v-if="!expired" class="welding">
     <div class="row actions">
+      <strong class="product-code" :title="draft.productCode">{{ draft.productCode }}</strong>
+      <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
+      <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
+      <span class="action-gap" />
       <button type="button" :disabled="busy" @click="emit('back')">返回列表</button>
       <template v-if="draft.status === 'PUBLISHED'">
         <button class="primary" data-kind="primary" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
       </template>
       <template v-else-if="confirming">
         <strong>确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>
-        <button type="button" class="primary" data-kind="primary" @click="submit('publish')">确认发布</button>
         <button type="button" @click="confirming = false">取消</button>
+        <button type="button" class="danger-action" @click="submit('publish')">确认发布</button>
       </template>
       <template v-else-if="draft.status === 'DRAFT'">
         <button type="button" class="primary" data-kind="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
         <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
       </template>
-      <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
-      <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
     </div>
     <h1>{{ draft.productCode }} · {{ draft.productName }} <span v-if="bomCode">BOM 编码　{{ bomCode }}</span></h1>
     <p v-if="stale" role="alert">BOM 已变化，请核对后重新发布</p>
@@ -330,6 +332,8 @@ fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 label { display: grid; gap: 4px; margin-block: 8px; }
 textarea { font: inherit; width: 100%; min-width: 0; color: inherit; background: white; resize: vertical; }
 .panel { margin-block: 10px; }
+.action-gap { margin-inline-start:auto; }
+.product-code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .welding .actions { position: sticky; top: 0; z-index: 3; flex-wrap: nowrap; margin:0; padding: 6px 0; background: white; border-bottom:1px solid #dce4ee; }
 .welding .actions :is(button,.tag) { flex:none; font-size:13px; }
 .welding .actions button { min-height:28px; padding:3px 10px; }

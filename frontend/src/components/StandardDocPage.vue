@@ -7,7 +7,7 @@ import DocStamp from "../shared/ui-constitution/DocStamp.vue";
 import RecordPager from "../shared/ui-constitution/RecordPager.vue";
 
 const props = defineProps<{
-  title: string; subtitle?: string; showSubtitle?: boolean; statusLabel: string; statusClass: string; dirty: boolean;
+  title: string; billNo?: string; subtitle?: string; showSubtitle?: boolean; statusLabel: string; statusClass: string; dirty: boolean;
 }>();
 const sequence = inject<ComputedRef<{ current:number; total:number; busy:boolean; go:(page:number)=>void }>>("recordSequence");
 const full = ref(false);
@@ -41,9 +41,12 @@ onDeactivated(() => { full.value = false; });
   <div class="business-page document-page standard-doc" :class="{ 'entry-full': full }" @keydown.esc="escape">
     <DocumentCommandHeader compact-title :title="title" :subtitle="subtitle" :show-subtitle="showSubtitle">
       <template #actions>
+        <div class="document-identity">
+          <strong :title="billNo">{{ billNo || "新单据" }}</strong>
+          <DocStamp v-if="!full && statusLabel" :label="statusLabel === '未审核' ? '草稿' : statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
+        </div>
         <slot name="actions" />
-        <DocStamp v-if="!full && statusLabel" :label="statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
-        <button ref="toggle" type="button" class="uc-link uc-end detail-toggle" :aria-pressed="full"
+        <button ref="toggle" type="button" class="uc-link detail-toggle" :aria-pressed="full"
           data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" /> {{ full ? "退出全屏" : "明细全屏" }}</button>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"
           :busy="!sequence?.current || sequence.busy" @change="turn" />

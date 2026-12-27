@@ -52,7 +52,7 @@
             :busy="flowBusy" :page="flowPage" :pages="pages(flowTotal)" :pagination="pagination(flowTotal,'flow')" @page="drill(selected!,$event)">
             <template #before>
               <header>明细流水 · {{ selected.supplierName }} · {{ selected.materialCode }} {{ selected.materialName }}
-                <AppButton size="compact" @click="dismiss">关闭</AppButton>
+                <ModalClose inline @close="dismiss" />
               </header>
             </template>
             <template #filters>
@@ -71,6 +71,7 @@
           </StandardListPage>
         </aside>
         <form v-else-if="doc" ref="panel" class="dialog vendor-sheet" role="dialog" aria-modal="true" aria-labelledby="vendor-title" @submit.prevent="save">
+          <ModalClose :disabled="busy" @close="dismiss" />
           <header id="vendor-title">{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</header>
           <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ formatNumber(doc.qtyBalance) }}</b></p>
           <fieldset :disabled="!editable || busy">

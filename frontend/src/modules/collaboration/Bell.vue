@@ -210,8 +210,9 @@ async function jump(t:Task,origin:TaskSection=box.value){
     <header>
       <strong>协同待办</strong>
       <b v-if="!overlay && count" class="co-count">{{count>99?'99+':count}}</b>
-      <button class="blue" title="发起任务 / 知会" :disabled="busy" @click="c.begin()">+ 发起</button>
-      <button aria-label="收起协同待办" title="收起协同待办" @click="toggle">
+      <button class="compose-trigger" title="发起任务 / 知会" :disabled="busy" @click="c.begin()">+ 发起</button>
+      <ModalClose v-if="overlay" inline :disabled="busy" @close="close" />
+      <button v-else aria-label="收起协同待办" title="收起协同待办" @click="toggle">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 3 5 5-5 5M12 2v12"/></svg>
       </button>
     </header>
@@ -253,7 +254,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 <Teleport to="body">
 <div v-if="compose || candidates.length" class="co-layer" @click.self="close">
   <form ref="modal" v-if="compose" class="co-panel co-form" role="dialog" aria-label="发起任务" @submit.prevent="send">
-    <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<button type="button" @click="close">关闭</button></header>
+    <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<ModalClose inline :disabled="busy" @close="close" /></header>
     <nav><select v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select>
       <label>到期日 <BillDate v-model="due" placeholder="年-月-日" /></label></nav>
     <nav><input type="search" v-model="search" maxlength="100" placeholder="搜索接收人">
@@ -266,7 +267,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
     <footer><button class="blue" :disabled="busy||!selected.length||selected.length>50||(!link&&!remark)">发送</button></footer>
   </form>
   <div ref="picker" v-if="candidates.length && !compose" class="co-panel co-form" role="dialog" aria-label="选择计划行">
-    <header><strong>选择计划产品行</strong><button @click="close">关闭</button></header>
+    <header><strong>选择计划产品行</strong><ModalClose inline :disabled="busy" @close="close" /></header>
     <article v-for="l in candidates" :key="l.planLineId">{{l.planNo}} · 第 {{l.lineNo}} 行 · {{l.productCode}} {{l.productName}}
       <button :disabled="pending||(!l.eligible&&!l.watching)" @click="c.toggle(l)">{{stateName(l)}}{{l.watching?' · 取消':''}}</button></article>
   </div>
@@ -330,7 +331,7 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-section h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:6px 10px;color:#203653;font-size:13px;background:white;border-bottom:var(--shell-line)}
 .co-section h3 span{background:#eaf2ff;color:#164abe;border-radius:10px;font-size:12px;min-width:12px;padding:0 5px;text-align:center}
 .co-list .quiet{padding:12px 4px;font-size:12px}
-.co-drawer header .blue{margin-left:auto;height:27px}
+.co-panel.co-drawer header .compose-trigger{margin-left:auto;height:27px;padding-inline:7px;background:white;color:var(--uc-primary);border-color:currentColor}
 .co-drawer nav{margin:7px 9px;justify-content:space-between;color:#455b77;font-size:12px}
 .co-panel.co-drawer :is(nav,footer) :is(select,button){height:26px;padding-inline:6px;font-size:12px}
 .co-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}

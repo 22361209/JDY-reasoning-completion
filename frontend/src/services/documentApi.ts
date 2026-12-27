@@ -482,8 +482,8 @@ export interface StockCountRecountPreview extends StockCountMutationRequest {
   }>;
 }
 
-export async function previewStockCountRecount(billNo: string, payload: StockCountMutationRequest) {
-  const result = await callDocument(`/api/stock-counts/${encodeURIComponent(billNo)}/recount-preview`, "POST", payload);
+export async function previewStockCountRecount(billNo: string, payload: StockCountMutationRequest, signal?: AbortSignal) {
+  const result = await callDocument(`/api/stock-counts/${encodeURIComponent(billNo)}/recount-preview`, "POST", payload, signal, payload.expectedAccountSetId);
   return { ...result, data: result.data as StockCountRecountPreview | undefined };
 }
 

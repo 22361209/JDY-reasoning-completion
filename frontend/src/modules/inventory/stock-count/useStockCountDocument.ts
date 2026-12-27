@@ -1,3 +1,4 @@
+import { useReadChannel } from "../../master-data/useReadChannel";
 import { validBatchQuantity } from "../../entry/useEntryPaste";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { initialStockCountForm } from "../../../app/documentModel";
@@ -41,6 +42,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     document.form.billNo, document.form.version
   ]));
   const recountOpen = ref(false);
+  const previewRead = useReadChannel(15_000);
   const recountBusy = ref(false);
   const recountStep = ref<"review" | "input">("review");
   const recountPreview = ref<StockCountRecountPreview | null>(null);
@@ -65,6 +67,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   }
 
   function closeRecount() {
+    previewRead.cancel();
     recountRequestSeq += 1;
     recountOpen.value = false;
     recountBusy.value = false;
@@ -75,7 +78,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   }
 
   async function openRecount() {
-    if (recountBusy.value || document.stockCountBusy.value) return;
+    if (previewRead.loading.value || recountBusy.value || document.stockCountBusy.value) return;
     if (options.isDirty?.()) {
       document.message.value = "请先保存当前修改，再重新盘点；未保存的实盘、备注和行调整会保留。";
       return;
@@ -90,39 +93,42 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     const contents = JSON.stringify(document.form);
     const seq = ++recountRequestSeq;
     recountOpen.value = true;
-    recountBusy.value = true;
     recountStep.value = "review";
     recountPreview.value = null;
     recountQuantities.value = {};
     recountError.value = "";
     recountNeedsPreview.value = false;
-    const result = await previewStockCountRecount(document.form.billNo, {
+    await previewRead.run(signal => previewStockCountRecount(document.form.billNo, {
       documentId: document.form.documentId!,
       version: document.form.version ?? "",
       expectedAccountSetId: document.form.expectedAccountSetId ?? ""
+    }, signal), result => {
+      if (disposed || seq !== recountRequestSeq || context !== requestContext.value) return;
+      if (contents !== JSON.stringify(document.form) || options.isDirty?.()) {
+        recountError.value = "预览期间单据已修改，请关闭窗口、保存修改后重新预览。";
+        recountNeedsPreview.value = true;
+        return;
+      }
+      if (!result.ok || !result.data) {
+        recountError.value = result.message || "重新盘点预览失败，请核对单据后重新预览。";
+        recountNeedsPreview.value = true;
+        return;
+      }
+      const preview = result.data;
+      if (preview.documentId !== document.form.documentId || preview.version !== document.form.version
+        || preview.expectedAccountSetId !== document.form.expectedAccountSetId) {
+        recountError.value = "盘点单版本或账套已变化，请关闭窗口并重新打开单据。";
+        recountNeedsPreview.value = true;
+        return;
+      }
+      recountPreview.value = preview;
+      previewFormContents = contents;
+      recountQuantities.value = Object.fromEntries(preview.lines.map((line) => [line.lineId, ""]));
+    }, error => {
+      if (disposed || seq !== recountRequestSeq || context !== requestContext.value) return;
+      recountError.value = error instanceof Error ? error.message : "读取失败，请重试。";
+      recountNeedsPreview.value = true;
     });
-    if (disposed || seq !== recountRequestSeq || context !== requestContext.value) return;
-    recountBusy.value = false;
-    if (contents !== JSON.stringify(document.form) || options.isDirty?.()) {
-      recountError.value = "预览期间单据已修改，请关闭窗口、保存修改后重新预览。";
-      recountNeedsPreview.value = true;
-      return;
-    }
-    if (!result.ok || !result.data) {
-      recountError.value = result.message || "重新盘点预览失败，请核对单据后重新预览。";
-      recountNeedsPreview.value = true;
-      return;
-    }
-    const preview = result.data;
-    if (preview.documentId !== document.form.documentId || preview.version !== document.form.version
-      || preview.expectedAccountSetId !== document.form.expectedAccountSetId) {
-      recountError.value = "盘点单版本或账套已变化，请关闭窗口并重新打开单据。";
-      recountNeedsPreview.value = true;
-      return;
-    }
-    recountPreview.value = preview;
-    previewFormContents = contents;
-    recountQuantities.value = Object.fromEntries(preview.lines.map((line) => [line.lineId, ""]));
   }
 
   function enterRecountQuantities() {
@@ -352,6 +358,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     retryBookQuantities,
     recountOpen,
     recountBusy,
+    recountReading: previewRead.loading,
     recountStep,
     recountPreview,
     recountQuantities,

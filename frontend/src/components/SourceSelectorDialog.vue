@@ -6,6 +6,7 @@
   <Teleport v-else-if="open" to="body">
   <div class="modal-mask source-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
     <div ref="sourceDialog" class="dialog source-selector-dialog" role="dialog" aria-modal="true" :aria-label="title">
+      <ModalClose @close="emit('close')" />
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
       <div class="source-selector-toolbar">
@@ -91,7 +92,7 @@
       </div>
       <p v-if="message" class="form-error" :data-testid="`${testPrefix}-source-selector-message`">{{ message }}</p>
       <div class="source-selector-footer">
-        <div class="source-selector-summary" :data-testid="`${testPrefix}-source-selector-summary`">
+        <div v-if="!singleLookup" class="source-selector-summary" :data-testid="`${testPrefix}-source-selector-summary`">
           <span v-if="loading" class="strong">明细加载中...</span>
           <template v-else>
             <span v-for="item in effectiveSummaryItems" :key="item.key" :class="{ strong: item.strong }">
@@ -115,7 +116,7 @@
         </div>
         <div class="dialog-actions">
           <button type="button" :data-testid="`${testPrefix}-source-selector-cancel`" @click="emit('close')">取消</button>
-          <button class="primary-action" type="button" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</button>
+          <button class="primary-action" type="button" :disabled="singleLookup && (loading || !selectedCount)" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</button>
         </div>
       </div>
     </div>
@@ -309,7 +310,8 @@ const layout = useTableLayout(
 );
 const { reorder } = layout;
 const columnDraft = ref<LayoutColumn[]>([]);
-const visibleColumns = computed(() => layout.columns.value.filter(c => c.visible));
+const singleLookup = computed(() => props.rowClickable && !props.showSelectAll);
+const visibleColumns = computed(() => layout.columns.value.filter(c => c.visible && (!singleLookup.value || c.key !== props.selectionKey)));
 const selectedCount = computed(() => Object.values(props.selected).filter(Boolean).length);
 const {
   columnFilters,

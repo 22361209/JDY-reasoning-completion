@@ -1,5 +1,6 @@
 <template>
   <dialog ref="modal" @cancel.prevent>
+    <ModalClose :disabled="writing" @close="close" />
     <h3>生成采购订单 · {{ no }}</h3>
     <template v-if="!result?.orders">
       <button :disabled="busy" @click="reset">整单剩余</button>
@@ -18,11 +19,13 @@
       <p v-for="block in result?.blockers" :key="block.lineNo">第 {{ block.lineNo }} 行 · {{ block.reasons.join('、') }}。取消勾选或清理下游后反审核补录。</p>
       <div v-for="d in result?.drafts" :key="d.billNo+'-'+d.lineNo">在途草稿 {{ d.billNo }} · 第 {{ d.lineNo }} 行 · 数量 {{ d.qty }}</div>
       <label v-if="result?.drafts?.length"><input v-model="confirmDrafts" :disabled="busy" type="checkbox" @change="requestKey.reset()" />确认仍要生成新草稿</label>
-      <button :disabled="busy || !canConfirm(result,confirmDrafts)" @click="run(false)">确认生成</button>
     </template>
     <button v-for="order in result?.orders" :key="order.id" @click="emit('open',order.billNo);close()">{{ order.billNo }}</button>
     <p role="alert">{{ error }}</p>
-    <button :disabled="writing" @click="close">关闭</button>
+    <div class="dialog-actions">
+      <button :disabled="writing" @click="close">关闭</button>
+      <button v-if="!result?.orders" class="primary-action" :disabled="busy || !canConfirm(result,confirmDrafts)" @click="run(false)">确认生成</button>
+    </div>
   </dialog>
 </template>
 <script setup lang="ts">

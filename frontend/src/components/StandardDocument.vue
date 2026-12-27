@@ -1,6 +1,7 @@
 <template>
   <StandardDocPage v-bind="$attrs" :dirty="dirty"
       :title="title"
+      :bill-no="confirmationContext?.() || printTarget?.billNo"
       :subtitle="subtitle"
       :show-subtitle="showSubtitle"
       :status-label="statusLabel"
@@ -29,11 +30,12 @@
 
     <div v-if="pendingCreateConfirm" class="modal-mask" data-testid="new-document-unsaved-dialog">
       <div class="dialog risky-action-dialog">
+        <ModalClose layer @close="pendingCreateConfirm = false" />
         <h3>未保存提示</h3>
         <p>当前单据有未保存内容。继续新增会放弃当前未保存内容。</p>
         <div class="dialog-actions">
           <button type="button" data-testid="new-document-unsaved-cancel" @click="pendingCreateConfirm = false">取消</button>
-          <button class="primary-action" type="button" data-testid="new-document-unsaved-confirm" @click="confirmCreate">继续新增</button>
+          <button class="danger-action" type="button" data-testid="new-document-unsaved-confirm" @click="confirmCreate">继续新增</button>
         </div>
       </div>
     </div>

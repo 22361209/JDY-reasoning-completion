@@ -1,6 +1,7 @@
 <template>
-  <div v-if="open" class="modal-mask" data-testid="master-create-dialog">
+  <div v-if="open" :class="{ 'modal-mask': !embedded }" data-testid="master-create-dialog">
     <div class="dialog master-create-dialog">
+      <ModalClose v-if="!embedded" layer @close="emit('close')" />
       <header class="master-dialog-head">
         <div>
           <h3>{{ editing ? "编辑" : "新增" }}{{ title }}</h3>
@@ -47,6 +48,7 @@ import type { MasterDataField } from "./types";
 
 const props = defineProps<{
   open: boolean;
+  embedded?: boolean;
   editing: boolean;
   title: string;
   fields: MasterDataField[];

@@ -3,7 +3,7 @@
     <header>
       <button type="button" :disabled="busy || index<=0" title="上一单 (上方向键)" @click="turn(-1)">上一单</button>
       <button type="button" :disabled="busy || index<0 || index>=numbers.length-1" title="下一单 (下方向键)" @click="turn(1)">下一单</button>
-      <button type="button" :disabled="busy" @click="close">关闭速览</button>
+      <ModalClose inline :disabled="busy" @close="close" />
     </header>
     <h3 data-testid="review-no">{{no}}</h3>
     <p v-if="error" role="alert">{{error}} <button type="button" @click="revision++">刷新最新单据</button></p>

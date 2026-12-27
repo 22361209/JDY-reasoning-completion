@@ -1,5 +1,5 @@
 <template>
-  <MasterDataFormDialog
+  <MasterDataFormDialog :embedded="embedded"
     :open="open"
     :editing="editing"
     :title="title"
@@ -26,6 +26,7 @@ const fields = computed(() => overrideAccess(productMasterFields, maySetOverride
 
 defineProps<{
   open: boolean;
+  embedded?: boolean;
   editing: boolean;
   title: string;
   form: Record<string, string>;

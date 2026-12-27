@@ -100,7 +100,7 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<slot name="actions" \/>\s*<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<\/div>\s*<slot name="actions" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
@@ -114,7 +114,7 @@ test("settings share the compact header and lookup buttons have the same borderl
   const header = read("components/DocumentCommandHeader.vue");
   assert.match(header, /compactTitle: true/);
   assert.match(header, /<slot name="actions" \/>\s*<div v-if="statusLabel" class="status-stamp"/);
-  assert.match(read("modules/inventory/opening-stock/OpeningStockPage.vue"), /#actions>[\s\S]+?opening-stock-activation[\s\S]+?<\/DocumentCommandHeader>/);
+  assert.match(read("modules/inventory/opening-stock/OpeningStockPage.vue"), /opening-commands"[\s\S]+?opening-stock-activation[\s\S]+?<ActionBar document-mode[\s\S]*?<\/header>/);
   const printShell = read("modules/print/PrintSettingsView.vue");
   assert.match(printShell, /<DocumentCommandHeader v-if="designing"[^>]*>[\s\S]*?<slot name="actions"/);
   assert.match(printShell, /<PrintTemplateList v-show="!designing"/);

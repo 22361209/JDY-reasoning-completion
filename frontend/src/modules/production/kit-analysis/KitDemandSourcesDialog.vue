@@ -16,7 +16,7 @@
             <h3 id="kit-demand-sources-title">需求来源</h3>
             <p class="kit-source-context" data-testid="kit-demand-sources-context">{{ displayValue(source, 'materialCode') }} · {{ displayValue(source, 'materialName') }} · {{ displayValue(source, 'issueWarehouse') }} · 单位：{{ displayValue(source, 'unit') }}</p>
           </div>
-          <button ref="closeButton" type="button" data-testid="kit-demand-sources-close" @click="emit('close')">关闭</button>
+          <ModalClose inline data-testid="kit-demand-sources-close" @close="emit('close')" />
         </header>
         <p class="kit-source-note">按任务审核时的用料逐行列出。净已领已扣除已审核退料；下表不分配库存或缺料数量。</p>
         <div v-if="loading" class="kit-source-state" role="status" data-testid="kit-demand-sources-loading">正在加载需求来源…</div>
@@ -66,14 +66,15 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { modalLayer } from "../../workspace/overlayStack";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import { fetchListRows } from "../../../services/listApi";
 
 const props = defineProps<{ source: Record<string, unknown>; contextKey: string; taskBillNo: string }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLElement | null>(null);
-const closeButton = ref<HTMLButtonElement | null>(null);
+
 const rows = ref<Record<string, unknown>[]>([]);
 const page = ref(1);
 const pageSize = ref(10);
@@ -82,7 +83,7 @@ const loading = ref(false);
 const message = ref("");
 const forbidden = ref(false);
 let requestSerial = 0;
-let returnFocus: HTMLElement | null = null;
+let release: (() => void) | undefined;
 
 const sourceColumns: TableCoreColumn[] = [
   { key: "taskNo", title: "任务单号", width: 172 },
@@ -156,12 +157,6 @@ function changePageSize() {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape") {
-    event.preventDefault();
-    event.stopPropagation();
-    emit("close");
-    return;
-  }
   if (event.key !== "Tab") return;
   const controls = Array.from(dialog.value?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), [tabindex="0"]') ?? []);
   const first = controls[0], last = controls.at(-1);
@@ -179,12 +174,11 @@ watch(() => [props.source.groupKey, props.contextKey, props.taskBillNo], () => {
 }, { immediate: true });
 
 onMounted(() => {
-  returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  void nextTick(() => closeButton.value?.focus());
+  if (dialog.value) release = modalLayer(dialog.value, () => emit("close"));
 });
 onBeforeUnmount(() => {
   requestSerial += 1;
-  if (returnFocus?.isConnected) returnFocus.focus();
+  release?.();
 });
 </script>
 

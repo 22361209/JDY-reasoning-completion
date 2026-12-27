@@ -140,7 +140,8 @@
         <button type="button" :aria-controls="totalFooterId" :disabled="totalsPage >= totalGroupPages" data-testid="report-total-next" @click="goToTotalsPage(totalsPage + 1)">下一组</button>
       </div>
     </div>
-    <dialog ref="closeDialog" class="dialog tracking-close" aria-label="关闭订单行余量" @cancel.prevent="cancelClose">
+    <dialog ref="closeDialog" class="dialog tracking-close" aria-label="关闭订单行余量" @cancel.prevent>
+      <ModalClose :disabled="posting" @close="cancelClose" />
       <h3>关闭订单行余量</h3>
       <p>{{ closing?.sourceBillNo }} · 第 {{ closing?.lineNo }} 行　待排欠发 {{ closing?.backlogQty }}</p>
       <form @submit.prevent="confirmClose">

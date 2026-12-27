@@ -145,6 +145,7 @@
 
   <dialog v-if="document.pendingAction.value" ref="actionDialog" class="dialog risky-action-dialog"
     data-testid="material-scrap-action-dialog" :aria-label="document.pendingActionTitle.value" @cancel.prevent>
+      <ModalClose :disabled="document.mutationInFlight.value" @close="document.cancelAction" />
       <h3>{{ document.pendingActionTitle.value }}</h3>
       <p>{{ document.pendingActionSummary.value }}</p>
       <template v-if="document.pendingAction.value === 'void'">

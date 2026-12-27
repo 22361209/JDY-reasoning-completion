@@ -9,7 +9,8 @@
       :type="tab.documentType" :bill-no="tab.billNo" :line="contextRow" :party="grid.grid.party?.()">
       <template #extra-sections="scope"><section v-if="co?.banner.value" class="co-card"><strong>单据协同</strong><p><ControlIcon v-if="co.urgent.value?.urgentPriority && co.dismissed.value !== co.urgent.value.id" name="urgent" />{{co.banner.value}}</p><button @click="co.drawer.value=true" type="button">查看待办</button></section><slot name="extra-sections" v-bind="scope" /></template>
     </LinePanel>
-    <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent="!busy && close()">
+    <dialog ref="dialog" class="paste" data-testid="entry-preview" @cancel.prevent>
+      <ModalClose :disabled="busy" @close="close" />
       <header><strong>粘贴预览 · {{ rows.length }} 行</strong>
         <label><input type="checkbox" v-model="onlyErrors" data-testid="only-errors">只看异常 / 多候选行</label>
         <button type="button" :disabled="busy" @click="close">取消</button>
@@ -30,6 +31,8 @@
   </div>
 </template>
 <script setup lang="ts">
+import { showLayer } from "../workspace/overlayStack";
+let releaseDialog: (() => void) | undefined;
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import {inject as injectCo} from "vue";
 import {collaborationKey} from "../collaboration/collaboration";
@@ -100,7 +103,8 @@ const visible=computed(()=>rows.value.filter(row=>!onlyErrors.value || exception
 const ready=computed(()=>rows.value.filter(row=>!row.error));
 function close(){
   controller?.abort();controller=undefined;options=undefined;
-  dialog.value?.close();inputs.value=[];results.value=[];choices.value={};onlyErrors.value=false;busy.value=false;
+  releaseDialog?.(); releaseDialog=undefined;
+  inputs.value=[];results.value=[];choices.value={};onlyErrors.value=false;busy.value=false;
 }
 const chosen=shallowRef<unknown>();
 const contextRow=computed(()=>{
@@ -142,7 +146,7 @@ async function preview(text:string,config:PasteOptions){
   controller=new AbortController();
   const {signal}=controller;
   options=config;
-  dialog.value?.showModal();
+  if (dialog.value) releaseDialog = showLayer(dialog.value, () => { if (!busy.value) close(); });
   notice.value="正在核对编码…";
   try {
     if(config.current && !config.current()){notice.value=filterWarning;return;}

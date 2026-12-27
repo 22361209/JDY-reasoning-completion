@@ -1,6 +1,7 @@
 <template>
   <div v-if="open" class="modal-mask column-settings-mask" @click.self="emit('cancel')" :data-testid="dialogTestId">
-    <div ref="panel" tabindex="-1" class="dialog column-dialog" role="dialog" aria-modal="true" :aria-label="title || '列设置'" @keydown.esc.stop="!$event.isComposing && $event.keyCode !== 229 && emit('cancel')">
+    <div ref="panel" tabindex="-1" class="dialog column-dialog" role="dialog" aria-modal="true" :aria-label="title || '列设置'">
+      <ModalClose @close="emit('cancel')" />
       <h3>{{ title }}</h3>
       <p class="column-help">勾选显示的列。按住表头文字拖动换序，拖动列边缘调宽。</p>
       <div class="column-setting-list">
@@ -25,21 +26,12 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { pushOverlay, restoreFocus } from "../../modules/workspace/overlayStack";
+import { modalLayer } from "../../modules/workspace/overlayStack";
 const panel = ref<HTMLElement>();
 watch(panel, (element, _, cleanup) => {
   if (!element) return;
-  const view = element.ownerDocument.defaultView ?? window;
-  const prior = element.ownerDocument.activeElement as HTMLElement | null;
-  const pop = pushOverlay(() => emit("cancel"), element);
-  const rect = prior?.closest(".gear-anchor")?.getBoundingClientRect();
-  if (rect) {
-    element.style.position = "fixed";
-    element.style.right = Math.max(8, Math.min(view.innerWidth - rect.right, view.innerWidth - element.offsetWidth - 8)) + "px";
-    element.style.top = Math.max(8, Math.min(rect.bottom + 2, view.innerHeight - element.offsetHeight - 8)) + "px";
-  }
-  element.focus();
-  cleanup(() => { pop(); restoreFocus(prior); });
+  cleanup(modalLayer(element, () => emit("cancel")));
+  element.focus({preventScroll:true});
 }, { flush: "post" });
 
 function missingCode(columns: ColumnSettingItem[]) {

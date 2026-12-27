@@ -134,11 +134,12 @@
     </template>
   </DocumentForm>
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
-  <div v-if="countDocument?.recountOpen.value" class="modal-mask" data-testid="stock-count-recount-dialog">
+  <div v-if="countDocument?.recountOpen.value" class="modal-mask" @click.self="!countDocument.recountBusy.value && countDocument.closeRecount()" data-testid="stock-count-recount-dialog">
     <section class="dialog stock-count-recount-dialog" role="dialog" aria-modal="true" aria-labelledby="stock-count-recount-title">
+      <ModalClose layer :disabled="countDocument.recountBusy.value" @close="countDocument.closeRecount" />
       <h3 id="stock-count-recount-title">重新盘点 · {{ countDocument.recountStep.value === 'review' ? '1. 核对基准' : '2. 重新输入实盘' }}</h3>
       <p>本次确认会以服务端重新核对的库存建立新基准，单据仍为草稿。提交前库存或单据版本变化时，整单拒绝。</p>
-      <p v-if="countDocument.recountBusy.value" role="status">{{ countDocument.recountPreview.value ? '正在提交重新盘点…' : '正在读取当前库存…' }}</p>
+      <p v-if="countDocument.recountReading.value || countDocument.recountBusy.value" role="status">{{ countDocument.recountPreview.value ? '正在提交重新盘点…' : '正在读取当前库存…' }}</p>
       <p v-if="countDocument.recountError.value" class="stock-count-baseline-warning" role="alert" data-testid="stock-count-recount-error">{{ countDocument.recountError.value }}</p>
       <TableCore
         v-if="countDocument.recountPreview.value"

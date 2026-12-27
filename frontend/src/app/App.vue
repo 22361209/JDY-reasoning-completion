@@ -923,6 +923,7 @@
       :account="accountSetSwitching ? '' : session.accountSetId.value" @rail-width="railWidth = $event" @jump="jumpCollab" />
     <div v-if="tabs.overflowMessage.value" ref="overflowModal" class="modal-mask" data-testid="tab-overflow-modal">
       <div class="dialog">
+        <ModalClose @close="tabs.clearOverflow" />
         <h3>提示</h3>
         <p>{{ tabs.overflowMessage.value }}</p>
         <button class="primary-action" type="button" @click="tabs.clearOverflow">确定</button>
@@ -930,6 +931,7 @@
     </div>
     <div v-if="tabs.pendingCloseTab.value" ref="dirtyModal" class="modal-mask" data-testid="dirty-close-modal">
       <div class="dialog">
+        <ModalClose @close="tabs.cancelClose" />
         <h3>关闭确认</h3>
         <p>{{ tabs.pendingCloseTab.value.title }} 有未保存内容，关闭后将丢失本次修改。</p>
         <div class="dialog-actions">

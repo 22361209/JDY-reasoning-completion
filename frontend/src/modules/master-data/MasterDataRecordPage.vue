@@ -118,7 +118,7 @@
 
     <div v-if="attachmentPreview" class="modal-mask" data-testid="product-attachment-preview" @click.self="attachmentPreview = null">
       <div ref="previewPanel" role="dialog" aria-modal="true" :aria-label="attachmentPreview.name" class="dialog product-attachment-preview-dialog">
-        <header><h3>{{ attachmentPreview.name }}</h3><button type="button" data-testid="product-attachment-preview-close" @click="attachmentPreview = null">关闭</button></header>
+        <header><h3>{{ attachmentPreview.name }}</h3><ModalClose inline data-testid="product-attachment-preview-close" @close="attachmentPreview = null" /></header>
         <ProductPdfPreview v-if="attachmentPreview.type === 'application/pdf'" :file="attachmentPreview" />
         <img v-else :src="attachmentPreview.url" :alt="attachmentPreview.name" />
         <a :href="attachmentPreview.url" :download="attachmentPreview.name">下载原文件</a>

@@ -356,7 +356,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .dialog > h3 { margin: 0 0 8px; font-size: 18px; }
 .dialog > p { margin: 5px 0 10px; line-height: 1.6; font-size: 13px; }
 .dialog-actions { padding-top: 14px; border-top: 1px solid var(--erp-grid-line); gap: 9px; margin-top: 14px; }
-.dialog.source-selector-dialog { width: min(1350px, calc(100vw - 64px)); height: min(800px, calc(100dvh - 72px)); }
+.dialog.source-selector-dialog { width: min(1080px, calc(100vw - 112px)); height: min(720px, calc(100dvh - 120px)); }
 .source-selector-dialog > p:not(.form-error) { color: var(--erp-color-text-secondary); }
 .source-selector-dialog .source-selector-content { display: flex; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--erp-color-border-subtle); border-radius: 8px; }
 .source-selector-dialog .source-selector-content.has-sidebar { display: grid; }
@@ -368,19 +368,18 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .source-selector-dialog .source-selector-footer { padding: 10px 0 0; flex-wrap: wrap; border: 0; background: white; }
 .source-selector-dialog .source-selector-summary { font-size: 13px; }
 .source-selector-dialog .source-selector-summary .strong { color: var(--erp-color-primary); }
-.column-settings-mask.modal-mask { z-index: 1500; justify-items: end; }
-.column-settings-mask .column-dialog {
-  width: min(416px, 100vw);
-  height: 100dvh;
-  max-height: none;
-  border-radius: 12px 0 0 12px;
-  padding: 25px 22px;
+.column-settings-mask.modal-mask {
+  position:fixed; inset:0; z-index:1500; display:grid; place-items:center; background:#14294355;
+}
+.column-settings-mask .dialog.column-dialog {
+  width:min(440px,94vw); height:auto; max-height:calc(100dvh - 64px);
+  margin:0; padding:18px; border-radius:10px;
   display: flex;
   flex-direction: column;
 }
 .column-help { color: var(--erp-color-text-muted); }
-.column-setting-list { flex: 1; min-height: 0; max-height: none; align-content: start; gap: 0; }
-.column-setting-row { padding: 7px 5px; border-bottom: 1px solid var(--erp-grid-line); }
+.column-setting-list { overflow-y:auto; flex: 0 1 auto; min-height: 0; max-height: none; align-content: start; gap: 0; }
+.column-setting-row { padding: 3px 5px; border-bottom: 1px solid var(--erp-grid-line); }
 .column-setting-row label { min-height: 28px; cursor: pointer; }
 .column-setting-row:hover { background: var(--erp-color-surface-subtle); }
 .column-setting-row select { padding: 0 8px; font-size: 13px; }
@@ -543,8 +542,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   background: var(--erp-grid-head); color: #326075; border: 0; cursor: pointer;
 }
 .erp-shell .gear-anchor button:hover { color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); }
-.modal-mask.column-settings-mask { background: #1234420d; }
-.column-settings-mask .dialog.column-dialog { height: auto; border-radius: 10px; width: min(350px, 94vw); max-height: min(510px, 90vh); padding: 14px; }
 :where(.erp-shell, .dialog, dialog, .modal-mask) :where(button, select) {
   font: inherit; color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); border: 1px solid var(--erp-accent-border); border-radius: 5px; padding: 4px 8px;
 }
@@ -589,7 +586,18 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 
 /* Keep creation outside batch styling and let the audit group hug the trailing edge. */
 .erp-shell .list-toolbar:has(.list-toolbar-actions) { gap: 6px; }
-.list-toolbar .audit-switch { margin-left: auto; }
+.list-toolbar:not(:has(.list-create)) .audit-switch { margin-left:auto; }
+/* Keep filters, selection and bulk tools together, with the primary action at the far end. */
+.erp-shell .list-toolbar > .list-create,
+:is(.erp-shell,.qw-actions,.uc-bar) button:is(.uc-btn[data-kind="create"],.app-button--create,.secondary-create) {
+  order:10; margin-inline-start:auto; flex:none; white-space:nowrap;
+}
+.document-identity { display:flex; gap:4px; align-items:center; min-width:0; margin-inline-end:auto; }
+.document-identity strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--erp-color-text); font-size:13px; }
+.erp-shell .standard-doc .detail-toggle + .uc-pager { margin-left:0; }
+body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-action,[data-kind="danger"]):enabled {
+  background:#b42323; color:white; border-color:#b42323;
+}
 .list-toolbar .audit-switch + .list-toolbar-utilities { margin-left: 0; }
 .list-toolbar-utilities:empty { display: none; }
 @media (max-width: 1150px) {
