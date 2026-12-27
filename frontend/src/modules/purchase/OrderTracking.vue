@@ -4,9 +4,11 @@ import BillDate from "../../components/BillDate.vue";
 import { documentLifecycleStatusLabel } from "../../app/documentLifecyclePolicy";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
-import TableCoreFrame from "../../components/table/TableCoreFrame.vue";
-import ColumnSettingsDialog from "../../components/table/ColumnSettingsDialog.vue";
-import { preferenceKey, readMode, trackingFieldVisible } from "../../app/displayMode";
+import StandardListPage from "../../components/StandardListPage.vue";
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
+import AppButton from "../../components/ui/AppButton.vue";
+import { displayField } from "../shell/formatters";
+import { preferenceKey, readMode } from "../../app/displayMode";
 import { useSessionStore } from "../../stores/session";
 import type { ListColumn } from "../../components/list/useDataListDefinition";
 import PurchasePlanForm from "./purchase-plan/PurchasePlanForm.vue";
@@ -20,31 +22,26 @@ const preference = preferenceKey(session.authenticatedUsername.value, account, "
 const outputMode = () => readMode(preference + ":output");
 const summaryFields = new Set(["matched","orders","missingFxCount","missingFxOrders"]);
 const columnsKey=preference+":tracking-columns-v2";
-const columnTitles:Record<string,string>={productCode:"物料编码",productName:"物料名称",partnerMaterialCode:"供应商料号",partnerMaterialName:"供应商品名"};
-function defaults() {
-  return props.columns.filter(c => !summaryFields.has(c.field)).map(c=>({...c,title:columnTitles[c.field] || c.title,visible:trackingFieldVisible(c.field,"OWN")}));
-}
-const current=ref(defaults());
-try {
-  const hidden=JSON.parse(localStorage.getItem(columnsKey) || "null");
-  if(Array.isArray(hidden) && !(hidden.includes("productCode") && hidden.includes("partnerMaterialCode"))) {
-    current.value=current.value.map(c=>({...c,visible:!hidden.includes(c.field)}));
+const priority = ["billNo","productCode","partnerMaterialCode","productName","partnerMaterialName","status","remainingQty","supplier"];
+const widths: Record<string, number> = { billNo:134, productCode:110, partnerMaterialCode:122, productName:110, partnerMaterialName:122, status:96, remainingQty:90, lineNo:90 };
+const grid = ref<InstanceType<typeof TableCore>>();
+const tableColumns = computed<TableCoreColumn[]>(() => {
+  const rank = (key:string) => priority.includes(key) ? priority.indexOf(key) : priority.length;
+  const details = props.columns.filter(c => !summaryFields.has(c.field)).sort((a,b) => rank(a.field) - rank(b.field));
+  const result: TableCoreColumn[] = details.map(({field: key, title, width}) => ({
+    key, title, width: widths[key] ?? width, headerMinWidth: title.length * 12 + 54,
+    fixed: key === "billNo" ? "left" : "",
+    align: /Qty$|Amount$|Price$|Rate$|^(amount|priceTaxTotal|receivableWithTolerance)$/.test(key) ? "right" : "left"
+  }));
+  if (session.hasPermission("purchase.in.create") || session.hasPermission("purchase.order.audit")) {
+    result.push({key:"actions", title:"操作", width:106});
   }
-} catch { /* storage unavailable */ }
-const draft=ref(defaults());
-const settings=ref(false);
-const visible=computed(()=>current.value.filter(c=>c.visible));
-function configure(){
-  draft.value=current.value.map(c=>({...c}));
-  settings.value=true;
-}
-const details = visible;
-const footer = computed(() => [...visible.value, ...props.columns.filter(c => summaryFields.has(c.field))]);
-function reset() {
-  current.value = defaults();
-  settings.value = false;
-  try { localStorage.removeItem(columnsKey); } catch { /* session only */ }
-}
+  return result;
+});
+const footer = computed(() => {
+  const visible = new Set(grid.value?.rendered.map(c => c.key));
+  return props.columns.filter(c => summaryFields.has(c.field) || visible.has(c.field));
+});
 const expanded = ref(false), applied = ref(0);
 const basic = new Set(["supplier","material","billNo","status"]);
 const textFields = {supplier:"供应商",material:"物料或供应商料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
@@ -55,6 +52,8 @@ const choices = {
   overdue:["逾期","是","否"], closeStatus:["订单关闭","OPEN","CLOSED"], lineCloseStatus:["行关闭","OPEN","CLOSED"],
   frozenStatus:["订单冻结","NORMAL","FROZEN"],lineFrozenStatus:["行冻结","NORMAL","FROZEN"]
 };
+const shownTextFields = computed(() => Object.entries(textFields).filter(([key]) => expanded.value || basic.has(key)));
+const shownChoices = computed(() => Object.entries(choices).filter(([key]) => expanded.value || basic.has(key)));
 const filters = reactive<Row>({});
 const rows = ref<Row[]>([]), totals = ref<Row[]>([]);
 const page = ref(1), total = ref(0), pageSize = ref(20);
@@ -62,16 +61,12 @@ const busy = ref(false), message = ref(""), history = ref("");
 const reason = ref(""), selected = ref<Row>();
 const controller = new AbortController();
 const path = "/api/lists/purchase-order-tracking";
-let query = {columnFilters:"{}",sortField:"billNo",sortOrder:"asc"};
-function remember() {
-  current.value=draft.value;
-  settings.value=false;
-  try { localStorage.setItem(columnsKey,JSON.stringify(current.value.filter(c=>!c.visible).map(c=>c.field))); } catch { /* private browsing */ }
-}
+const query = ref({columnFilters:"{}",sortField:"billNo",sortOrder:"asc"});
 function clear() {
+  grid.value?.clearFilters();
   applied.value=0;
   rows.value=[]; totals.value=[]; total.value=0; history.value=""; selected.value=undefined; reason.value="";
-  query={columnFilters:"{}",sortField:"billNo",sortOrder:"asc"}; page.value=1;
+  query.value={columnFilters:"{}",sortField:"billNo",sortOrder:"asc"}; page.value=1;
   for (const key in filters) delete filters[key];
 }
 const downloads = new Map<string, ReturnType<typeof setTimeout>>();
@@ -112,23 +107,24 @@ async function run(action:()=>Promise<void>) {
   catch { if (!message.value) message.value="操作未完成，请核对条件并刷新重试"; }
   finally { busy.value=false; }
 }
-async function load(index:number,next=query) {
+async function load(index:number,next=query.value,size=pageSize.value) {
   selected.value=undefined; reason.value="";
-  const result=await request(path+"?"+new URLSearchParams({...next,page:String(index),pageSize:String(pageSize.value)}));
+  const result=await request(path+"?"+new URLSearchParams({...next,page:String(index),pageSize:String(size)}));
   const data=await result.json();
   if (controller.signal.aborted) return;
-  rows.value=data.rows; totals.value=data.totals; total.value=data.total; page.value=index; query=next;
+  rows.value=data.rows; totals.value=data.totals; total.value=data.total; page.value=index; pageSize.value=size; query.value=next;
   applied.value=Object.entries(JSON.parse(next.columnFilters)).filter(([key,value])=>!basic.has(key) && value).length;
 }
 function search() {
   if (filters.currency) filters.currency=filters.currency.toUpperCase();
-  return run(()=>load(1,{...query,columnFilters:JSON.stringify(filters)})); }
+  return run(()=>load(1,{...query.value,columnFilters:JSON.stringify(filters)}));
+}
 function sort(field:string) {
-  return run(()=>load(1,{...query,sortField:field,sortOrder:query.sortField===field && query.sortOrder==="asc"?"desc":"asc"}));
+  return run(()=>load(1,{...query.value,sortField:field,sortOrder:query.value.sortField===field && query.value.sortOrder==="asc"?"desc":"asc"}));
 }
 function download() {
   return run(async()=>{
-    const result=await request(path+"/export.csv?"+new URLSearchParams({...query,displayMode:outputMode()}));
+    const result=await request(path+"/export.csv?"+new URLSearchParams({...query.value,displayMode:outputMode()}));
     const blob=await result.blob();
     if (controller.signal.aborted || blob.type.split(";")[0] !== "text/csv") throw Error();
     const link=document.createElement("a");
@@ -168,98 +164,91 @@ function receive(row:Row) {
 function cell(row:Row,field:string) {
   if (field==="overReceivedQty") return overReceiptLabel(row[field]);
   if (["closeStatus","lineCloseStatus","frozenStatus","lineFrozenStatus"].includes(field)) return labels[row[field]];
-  return row[field] ?? "—";
+  if (field==="status") return documentLifecycleStatusLabel(row.status);
+  return displayField(field,row[field] ?? "—");
 }
 onMounted(search);
 </script>
 
 <template>
-  <section class="tracking" data-testid="list-page-purchase-order-tracking">
-    <header><h2>采购订单执行跟踪</h2>
-      <button :disabled="busy" :title="busy?'正在处理，请稍候':'导出按已查询条件读取最新数据，有变动请刷新核对。'" @click="download">导出全部 CSV</button>
-    </header>
-    <form @submit.prevent="search">
-      <input v-for="(title,key) in textFields" :key v-show="expanded || basic.has(key)" v-model.trim="filters[key]" :placeholder="title" :aria-label="title">
-      <select v-for="(items,key) in choices" :key v-show="expanded || key === 'status'" v-model="filters[key]" :aria-label="items[0]">
-        <option :value="undefined">{{ items[0] }}</option>
-        <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
-      </select>
-      <label v-for="(title,key) in dates" :key v-show="expanded">{{ title }} <BillDate v-model="filters[key]" /></label>
-      <button class="uc-btn" data-kind="primary" :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
-      <button type="button" :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="clear();search()">重置</button>
-      <button type="button" :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded ? "收起" : "展开" }}更多筛选（已生效 {{ applied }}）</button>
-    </form>
+  <StandardListPage class="query-page tracking" title="采购订单执行跟踪" data-testid="list-page-purchase-order-tracking"
+    :detail="false" :switchable="false" :left-tree="false" :busy="busy" :page="page" :pages="Math.max(1,Math.ceil(total/pageSize))"
+    :pagination="{ total, size:pageSize, sizes:[1,10,20,50,100], prefix:'tracking' }"
+    @page="index => run(()=>load(index))" @page-size="size => run(()=>load(1,query,size))">
+    <template #filters>
+      <form class="query-tools" @submit.prevent="search">
+        <input v-for="[key,title] in shownTextFields" :key v-model.trim="filters[key]" :class="{ 'material-search':key === 'material' }" :placeholder="title" :aria-label="title">
+        <select v-for="[key,items] in shownChoices" :key v-model="filters[key]" :aria-label="items[0]">
+          <option :value="undefined">{{ items[0] }}</option>
+          <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
+        </select>
+        <template v-if="expanded">
+          <label v-for="(title,key) in dates" :key>{{ title }} <BillDate v-model="filters[key]" /></label>
+        </template>
+        <AppButton size="compact" type="submit" variant="primary" :loading="busy">查询</AppButton>
+        <AppButton size="compact" :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded ? "收起" : "展开" }}筛选{{ applied ? ' ('+applied+')' : '' }}</AppButton>
+        <AppButton size="compact" :disabled="busy" @click="clear();search()">重置</AppButton>
+        <AppButton size="compact" :disabled="busy" title="按已查询条件读取全部最新数据，有变动请刷新核对" @click="download">导出全部 CSV</AppButton>
+      </form>
+    </template>
     <FeedbackToast :message="message" />
-    <form v-if="selected" @submit.prevent="changeLine(selected)">
+    <form v-if="selected" class="query-tools reason" @submit.prevent="changeLine(selected)">
       {{ selected.billNo }} 第 {{ selected.lineNo }} 行
       <input v-model="reason" placeholder="操作原因" required>
       <button type="button" @click="selected=undefined">取消</button>
       <button :class="{ 'danger-action': selected.lineCloseStatus !== 'CLOSED' }" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
     </form>
-    <TableCoreFrame class="tracking-frame" :settings="configure">
-    <div class="grid table-core-inner">
-      <table><thead><tr><th>操作</th><th v-for="c in details" :key="c.field" @click="sort(c.field)">{{ c.title }}</th></tr></thead>
-        <tbody><tr v-for="r in rows" :key="r.orderLineId">
-          <td>
-            <button v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
-              :title="receiveReason(r)" @click="receive(r)">收货</button>
-            <button v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
-              :disabled="!!lineReason(r)" :title="lineReason(r)"
-              @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</button>
-          </td>
-          <td v-for="c in details" :key="c.field">
-            <button v-if="c.field==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
-            <button v-else-if="c.field==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
-            <button v-else-if="c.field==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
-            <span v-else-if="c.field==='status'" class="status-pill"
-              :class="{audited: documentLifecycleStatusLabel(r.status)==='已审核', draft: documentLifecycleStatusLabel(r.status)==='草稿'}">{{ documentLifecycleStatusLabel(r.status) }}</span>
-            <mark class="excess" v-else-if="c.field==='overReceivedQty' && Number(r.overReceivedQty)>0">{{ cell(r,c.field) }}</mark>
-            <mark v-else-if="(c.field==='pendingReviewQty' && Number(r.pendingReviewQty)>0) || ['CLOSED','FROZEN'].includes(r[c.field])">{{ cell(r,c.field) }}</mark>
-            <template v-else>{{ cell(r,c.field) }}</template>
-          </td>
-        </tr></tbody>
-      </table>
-      <p v-if="!rows.length">{{ busy?'查询中…':'暂无匹配订单行' }}</p>
-    </div>
-    </TableCoreFrame>
-    <ColumnSettingsDialog :open="settings" :columns="draft" :allow-fixed="false" title="列设置"
-      dialog-test-id="tracking-settings" ok-test-id="tracking-confirm" @cancel="settings=false" @confirm="remember" @reset="reset" />
-    <footer>
+    <TableCore ref="grid" fill-last test-id="tracking-grid" table-label="采购订单执行跟踪" :legacy-hidden-key="columnsKey"
+      :columns="tableColumns" :rows="rows" :row-key="row => row.orderLineId" :cell-title="(row,column) => cell(row,column.key)"
+      filter-scope="本页（合计与导出不变）">
+      <template #header-extra="{ column }">
+        <button v-if="column.key !== 'actions'" type="button" class="report-sort-button" :disabled="busy"
+          :title="column.title + '排序'" @mousedown.stop @click.stop="sort(column.key)">
+          {{ query.sortField !== column.key ? '↕' : query.sortOrder === 'asc' ? '↑' : '↓' }}
+        </button>
+      </template>
+      <template #cell="{ row:r, column:c }">
+        <span v-if="c.key === 'actions'" class="line-actions">
+          <button v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
+            :title="receiveReason(r)" @click="receive(r)">收货</button>
+          <button v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
+            :disabled="!!lineReason(r)" :title="lineReason(r)"
+            @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</button>
+        </span>
+        <button class="list-cell-link" v-else-if="c.key==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
+        <button class="list-cell-link" v-else-if="c.key==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
+        <button class="list-cell-link" v-else-if="c.key==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
+        <span v-else-if="c.key==='status'" class="status-pill"
+          :class="{audited: documentLifecycleStatusLabel(r.status)==='已审核', draft: documentLifecycleStatusLabel(r.status)==='草稿'}">{{ cell(r,c.key) }}</span>
+        <span v-else :class="{warning: (['overReceivedQty','pendingReviewQty'].includes(c.key) && Number(r[c.key])>0) || ['CLOSED','FROZEN'].includes(r[c.key])}">{{ cell(r,c.key) }}</span>
+      </template>
+      <template #overlay>
+        <span v-if="!rows.length" class="query-empty">{{ busy?'查询中…':'暂无匹配订单行' }}</span>
+      </template>
+    </TableCore>
+    <div v-if="totals.length" class="tracking-totals" role="region" aria-label="全量分组合计" tabindex="0">
       <div v-for="(group,i) in totals" :key="i">
         <b>{{ group.billNo }} {{ group.currency || group.unit }}</b>
         <template v-for="c in footer" :key="c.field">
-          <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ group[c.field] ?? '' }}</span>
+          <span v-if="!['billNo','currency','unit'].includes(c.field) && (group[c.field]!=null || (group.billNo!=='单位合计' && ['baseNetAmount','baseAmount'].includes(c.field)))">{{ c.title }} {{ displayField(c.field,group[c.field] ?? '—') }}</span>
         </template>
       </div>
-    </footer>
-    <header>共 {{ total }} 行
-      <select v-model.number="pageSize" :disabled="busy" :title="busy?'正在处理，请稍候':''" @change="search"><option v-for="n in [1,10,20,50,100]" :key="n" :value="n">{{ n }} 行/页</option></select>
-      <button :disabled="busy || page<=1" :title="busy?'正在处理，请稍候':page<=1?'已是第一页':''" @click="run(()=>load(page-1))">上一页</button>{{ page }}
-      <button :disabled="busy || page*pageSize>=total" :title="busy?'正在处理，请稍候':page*pageSize>=total?'已是最后一页':''" @click="run(()=>load(page+1))">下一页</button>
-    </header>
+    </div>
     <PurchasePlanForm v-if="history" :key="history" :bill-no="history" @close="history=''" />
-  </section>
+  </StandardListPage>
 </template>
 
 <style scoped>
-.tracking{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;min-width:0;overflow:auto;padding:14px;background:white;font-size:13px}
-header,form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-h2{font-size:18px;margin:0 12px 0 0}
-input,select,button{border:1px solid #cdd8e3;border-radius:4px;padding:5px 8px;background:white;color:inherit}
-input{width:136px}
-button,th{cursor:pointer;color:#1168a6}
-button.danger-action{color:#b42318}
-button:disabled{opacity:1;cursor:not-allowed;color:#49576a;background:#edf1f5}
-.tracking-frame{flex:1;min-height:190px}
-.grid{overflow:auto;scroll-padding-left:160px;flex:1;min-height:140px}
-table{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;white-space:nowrap}
-td,th{height:auto;padding:7px 10px;border-bottom:1px solid #e2e8ef;text-align:left;background:white}
-th{position:sticky;top:0;background:#edf5fc;z-index:1}
-td:first-child,th:first-child{position:sticky;left:0;box-shadow:2px 0 3px #20304010}
-th:first-child{z-index:2}
-footer{max-height:126px;overflow:auto;background:#f4f8fc;padding:8px;line-height:24px}
-footer span{margin-left:14px;display:inline-block}
-strong{color:#ae3411}
-mark{background:#ffedd3;padding:3px}
-mark.excess { background:#fff0d7; color:#843900; padding:2px 7px; font-weight:700; border-radius:4px; }
+.tracking .query-tools select { width: 99px; }
+.tracking .query-tools input.material-search { width: 158px; }
+.reason { padding: 4px 10px; }
+.line-actions { display: flex; justify-content: center; gap: 8px; }
+.line-actions button { color: var(--uc-primary); background: none; padding: 0; border: 0; font-size: inherit; }
+.line-actions button:disabled { color: #576778; cursor: not-allowed; }
+.warning { color: #984700; font-weight: 600; }
+.tracking-totals { max-height: 94px; overflow: auto; background: var(--uc-total); padding: 3px 10px; line-height: 22px; }
+.tracking-totals span { margin-left: 14px; display: inline-block; font-variant-numeric: tabular-nums; }
+@container (max-width: 960px) {
+  .tracking .query-tools input { width: 100px; }
+}
 </style>

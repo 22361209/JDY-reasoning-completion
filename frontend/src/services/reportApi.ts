@@ -59,7 +59,7 @@ export async function exportReportRows(
       ok: false,
       status: 0,
       kind: "network",
-      message: "网络异常，报表引出失败。请检查连接后重试。",
+      message: "网络异常，报表导出失败。请检查连接后重试。",
       blob: null,
       fileName: ""
     };
@@ -112,9 +112,9 @@ function errorKind(status: number): ReportErrorKind {
 
 function defaultMessage(status: number) {
   if (status === 400) return "筛选条件不符合报表规则，请修正后重试。";
-  if (status === 403) return "当前账号无权查看或引出该报表。";
+  if (status === 403) return "当前账号无权查看或导出该报表。";
   if (status === 404) return "该报表未登记或尚未开放。";
-  if (status === 413) return "引出数据超过 20,000 行，请缩小筛选范围。";
+  if (status === 413) return "导出数据超过 20,000 行，请缩小筛选范围。";
   return "报表服务暂时不可用，请稍后重试。";
 }
 

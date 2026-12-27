@@ -11,7 +11,7 @@ export const materialScrapReport: ReportDefinition = {
   title: "材料报废统计表",
   module: "生产管理",
   permission: "production.document.read",
-  description: "只统计已审核材料报废单；按生产车间、商品和单位快照汇总，不跨单位合计。",
+  description: "只统计已审核材料报废单；按生产车间、物料和单位快照汇总，不跨单位合计。",
   defaultSortField: "workshopCode",
   defaultSortOrder: "asc",
   filters: [
@@ -22,7 +22,7 @@ export const materialScrapReport: ReportDefinition = {
       options: [{ value: "PRODUCTION_SCRAP", label: "生产材料报废" }]
     },
     { parameter: "workshopId", label: "生产车间 ID", placeholder: "输入生产车间 UUID" },
-    { parameter: "productId", label: "商品 ID", placeholder: "输入商品 UUID" },
+    { parameter: "productId", label: "物料 ID", placeholder: "输入物料 UUID" },
     { parameter: "scrapReason", label: "报废原因", placeholder: "输入原因关键词" }
   ],
   totals: {

@@ -6,7 +6,7 @@ const currencies = codes.map(value => ({value,label:value}));
 const commonFilters: ReportDefinition["filters"] = [
   { parameter: "billNo", label: "单号", placeholder: "输入完整或部分单号" },
   { parameter: "customerId", label: "客户", placeholder: "客户 ID" },
-  { parameter: "productId", label: "商品", placeholder: "商品 ID" },
+  { parameter: "productId", label: "物料", placeholder: "物料 ID" },
   { parameter: "warehouseId", label: "仓库", placeholder: "仓库 ID" },
   { parameter: "currency", label: "币种", kind: "select", options: currencies }
 ];
@@ -62,18 +62,18 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     },
     columns: [
       { key: "billDate", title: "日期", width: 120, minWidth: 104, fixed: "left", configurable: false, sortField: "billDate", format: "date" },
-      { key: "sourceBillNo", title: "单号", width: 168, minWidth: 132, fixed: "left", sortField: "billNo", format: "source-link" },
-      { key: "documentType", title: "类型", width: 112, minWidth: 96 },
-      { key: "customerName", title: "客户", width: 170, minWidth: 130, sortField: "customerName" },
+      { key: "sourceBillNo", title: "单号", width: 148, minWidth: 132, fixed: "left", sortField: "billNo", format: "source-link" },
+      { key: "documentType", title: "类型", width: 96, minWidth: 96 },
+      { key: "customerName", title: "客户", width: 130, minWidth: 130, sortField: "customerName" },
       { key: "productCode", sortField: "productCode", title: "物料编码", width: 132, minWidth: 108 },
-      { key: "productName", title: "物料名称", width: 170, minWidth: 130, sortField: "productName" },
+      { key: "partnerMaterialCode", title: "客户料号", width: 134, minWidth: 110 },
+      { key: "productName", title: "物料名称", width: 138, minWidth: 130, sortField: "productName" },
+      { key: "partnerMaterialName", title: "客户品名", width: 160, minWidth: 110 },
       { key: "specification", title: "规格型号", width: 140, minWidth: 108 },
       { key: "warehouseName", title: "仓库", width: 150, minWidth: 112, sortField: "warehouseName" },
       { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center" },
       { key: "qty", title: "数量", width: 110, minWidth: 92, align: "right", sortField: "qty", format: "quantity" },
       { key: "exchangeRate", title: "汇率", width: 160, minWidth: 110 },
-      { key: "partnerMaterialCode", title: "客户料号", width: 160, minWidth: 110 },
-      { key: "partnerMaterialName", title: "客户品名", width: 160, minWidth: 110 },
       { key: "unitPrice", title: "单价", width: 116, minWidth: 96, align: "right", format: "decimal" },
       { key: "amount", title: "金额", width: 122, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },
@@ -92,7 +92,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     title: "销售汇总",
     module: "销售管理",
     permission: "sales.order.read",
-    description: "按客户或商品与单位汇总销售事实；数量不跨单位，金额不跨币种。",
+    description: "按客户或物料与单位汇总销售事实；数量不跨单位，金额不跨币种。",
     defaultSortField: "rowKey",
     defaultSortOrder: "asc",
     filters: [
@@ -113,7 +113,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
         defaultValue: "CUSTOMER",
         options: [
           { value: "CUSTOMER", label: "客户" },
-          { value: "PRODUCT_UNIT", label: "商品 + 单位" }
+          { value: "PRODUCT_UNIT", label: "物料 + 单位" }
         ]
       }
     ],
@@ -152,7 +152,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     sourceDrill: salesOrderDrill,
     filters: [
       { parameter: "customerId", label: "客户", placeholder: "客户 ID" },
-      { parameter: "productId", label: "商品", placeholder: "商品 ID" },
+      { parameter: "productId", label: "物料", placeholder: "物料 ID" },
       { parameter: "currency", label: "币种", kind: "select", options: currencies },
       {
         parameter: "executionStatus",
@@ -189,7 +189,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     totals: { groupKeys: [], valueKeys: [] },
     columns: [
       { key: "sourceBillNo", title: "订单号", width: 128, minWidth: 124, fixed: "left", configurable: false, sortField: "billNo", format: "source-link" },
-      { key: "lineNo", title: "行", width: 44, minWidth: 40, align: "right", sortField: "lineNo", format: "integer" },
+      { key: "lineNo", title: "行", width: 56, minWidth: 56, align: "right", sortField: "lineNo", format: "integer" },
       { key: "planDeliveryDate", title: "预计交期", width: 103, sortField: "planDeliveryDate", format: "date" },
       { key: "customerName", title: "客户", width: 105, sortField: "customerName" },
       { key: "customerOrderNo", title: "客户 PO", width: 96 },

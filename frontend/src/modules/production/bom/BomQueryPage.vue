@@ -1,38 +1,42 @@
 <template>
-  <section class="panel-page bom-query">
-    <div class="business-head">
-      <h2>BOM 正向/反查</h2>
-      <small>筛选和折叠不影响汇总与导出</small>
-      <AppButton size="compact" title="查询后可导出完整明细" :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
-    </div>
-    <form v-if="expanded || !applied" @submit.prevent="run(false)">
-      <select v-model="reverse" aria-label="查询方向">
-        <option :value="false">正向展开</option><option :value="true">子件反查</option>
-      </select>
-      <label>物料编码 <input v-model.trim="code" required @input="bomId = ''" /></label>
-      <template v-if="!reverse">
-        <span>{{ bomId ? '所选版本' : '当前默认版本' }}</span>
-        <label>需求量 <input v-model="demand" required inputmode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" /></label>
+  <StandardListPage class="query-page bom-query" title="BOM 正向/反查" :detail="false" :switchable="false"
+    :left-tree="false" :busy="busy" :page="1" :pages="1">
+    <template #filters>
+      <form class="query-tools" @submit.prevent="run(false)">
+        <div class="view-pair" role="group" aria-label="查询方向">
+          <button v-for="direction in [false,true]" :key="String(direction)" type="button"
+            :aria-pressed="reverse === direction" @click="reverse = direction">{{ direction ? '反向查询' : '正向展开' }}</button>
+        </div>
+        <span class="material-input">
+          <input v-model.trim="code" required placeholder="物料编码" aria-label="物料编码" @input="bomId = ''"
+            :title="!reverse && bomId ? '所选版本' : '物料编码'" @keydown.f7.prevent.stop="picker = true" />
+          <button type="button" class="selector-trigger" aria-label="选择物料" title="选择物料 (F7)" @click="picker = true">…</button>
+        </span>
+        <template v-if="!reverse">
+          <span v-if="bomId">所选版本</span>
+          <label>需求量 <input class="demand" v-model="demand" required inputmode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" /></label>
+        </template>
+        <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、禁用和历史版本</label>
+        <AppButton size="compact" variant="primary" type="submit" :loading="busy">查询</AppButton>
+        <AppButton size="compact" title="查询后可导出完整明细，筛选和折叠不影响汇总与导出"
+          :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
+        <nav v-if="!reverse" class="view-pair summaries" aria-label="汇总方式">
+          <button type="button" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</button>
+        </nav>
+      </form>
+    </template>
+    <MasterSelectorDialog :open="picker" type="product" :product-selection="reverse ? 'inventory' : 'produce'"
+      title="选择物料" label="物料" :keyword="code" @close="picker = false" @select="selectMaterial" />
+    <FeedbackToast :message="busy ? '查询中…' : message" />
+    <TableCore fill-last :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
+      :cell-title="(row,column) => displayField(column.key,display(column.key,row[column.key]))"
+      :row-visible="(_,index) => !hidden.has(index)" filter-scope="本次查询">
+      <template #overlay>
+        <span v-if="!rows.length && !busy" class="query-empty">{{ applied ? '没有符合条件的记录' : '输入物料编码或按 F7 选料后查询' }}</span>
       </template>
-      <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、禁用和历史版本</label>
-      <AppButton size="compact" variant="primary" type="submit" :loading="busy">查询</AppButton>
-    </form>
-    <div v-else class="bom-applied">
-      <button type="button" class="uc-link" @click="expanded = true">展开筛选</button>
-      {{ applied[1] ? "子件反查" : "正向展开" }} · {{ applied[0].productCode }}
-      <span v-if="applied[1]">{{ applied[3] ? "包含草稿、禁用和历史版本" : "仅有效版本" }}</span>
-      <span v-else>{{ applied[0].bomId ? "所选版本" : "默认版本" }} · 需求量 {{ displayField('qty', applied[2]) }}</span>
-    </div>
-    <nav v-if="!reverse" class="uc-tabs">
-      <AppButton size="compact" class="view-tab" v-for="(label,key) in views" :key="key" :aria-pressed="view === key" @click="view = key">{{ label }}</AppButton>
-    </nav>
-    <FeedbackToast v-if="busy || message" :message="busy ? '查询中…' : message" />
-    <TableCore v-else :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
-      :filter-value="(row,column) => display(column.key,row[column.key])" filter-scope="本次查询"
-      :row-visible="(_,index) => !hidden.has(index)" frame-class="results">
       <template #cell="{ row,column,rowIndex }">
         <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
-          <button v-if="row.hasChildBom" type="button" class="toggle" :aria-expanded="!collapsed.has(rowIndex)"
+          <button v-if="row.hasChildBom" type="button" class="toggle list-cell-link" :aria-expanded="!collapsed.has(rowIndex)"
             :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)">{{ collapsed.has(rowIndex) ? '▸' : '▾' }}</button>
           <span v-else>· </span>
         </span>
@@ -41,9 +45,11 @@
           :title="fitment(row,column.key).details">{{ fitment(row,column.key).label }}</span>
       </template>
     </TableCore>
-  </section>
+  </StandardListPage>
 </template>
 <script setup lang="ts">
+import StandardListPage from "../../../components/StandardListPage.vue";
+import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { displayField } from "../../shell/formatters";
@@ -62,7 +68,13 @@ const reverse = ref(false);
 const demand = ref("1");
 const all = ref(false);
 const busy = ref(false);
-const message = ref("输入物料编码后查询");
+const message = ref("");
+const picker = ref(false);
+function selectMaterial(item: {code: string}) {
+  bomId.value = "";
+  code.value = item.code;
+  picker.value = false;
+}
 const rows = computed(() => data.value[reverse.value ? "nodes" : view.value]);
 const amounts = {productQtyText:"产品产量",qtyText:"材料用量",unitUsageText:"单位用量",lossRateText:"损耗率%",fixedLossQtyText:"固定损耗"};
 const links = {linkType:"引用方式",childBomCode:"子件 BOM",childBomVersion:"子件版本",lineRemark:"行备注",path:"路径"};
@@ -76,7 +88,9 @@ const columns = computed<Record<string,string>>(() => {
 });
 const tableKey = computed(() => "bom-query-"+(reverse.value ? "reverse" : view.value));
 const tableColumns = computed<TableCoreColumn[]>(() => Object.entries(columns.value).map(([key,title]) => ({
-  key, title, visible:true, width:key === "path" ? 400 : key === "childProductCode" ? 230 : 136,
+  key, title, visible:true, headerMinWidth:title.length * 12 + 44,
+  width: key === "path" ? 360 : key === "childProductCode" ? 220 :
+    ["level","depth","unit"].includes(key) ? 80 : ["bomVersion","productQtyText","qtyText","unitUsageText"].includes(key) ? 114 : 130,
   align:key.endsWith("Text") ? "right" : "left"
 })));
 const collapsed = ref(new Set<number>());
@@ -112,7 +126,6 @@ let request: AbortController | undefined;
 function criteria() {
   return [{bomId:bomId.value,productCode:code.value},reverse.value,demand.value,props.manage && all.value] as const;
 }
-const expanded = ref(true);
 const applied = ref<ReturnType<typeof criteria>>();
 function clearResults() {
   applied.value = undefined;
@@ -123,7 +136,7 @@ function resetQuery() {
   request?.abort();
   busy.value = false;
   clearResults();
-  message.value = "条件已更改，请查询";
+  message.value = "";
 }
 watch([code,bomId,demand,reverse,all,() => props.manage], resetQuery, {flush:"sync"});
 onBeforeUnmount(resetQuery);
@@ -148,8 +161,6 @@ async function run(csv:boolean) {
     } else {
       data.value = result;
       applied.value = snapshot;
-      expanded.value = false;
-      if (!result.nodes.length) message.value = "没有符合条件的记录";
     }
   } catch (e) {
     if (signal.aborted) return;
@@ -162,11 +173,14 @@ async function run(csv:boolean) {
 if (code.value) void run(false);
 </script>
 <style scoped>
-.bom-applied { display:flex; align-items:center; gap:10px; white-space:nowrap; overflow:auto; }
-.bom-query .view-tab { background:transparent; border:0; border-radius:0; }
-.bom-query { display:flex; flex-direction:column; gap:10px; min-height:0; height:100%; padding:14px; }
-form, nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-input:not([type=checkbox]), select { height:var(--erp-control-height-compact); border:1px solid var(--erp-color-border); border-radius:var(--erp-radius-sm); padding:0 8px; }
-.results { flex:1; min-height:0; }
-.toggle { background:transparent; border:0; color:var(--erp-color-primary); cursor:pointer; }
+.material-input { position: relative; }
+.material-input input { width: 174px; padding-right: 30px; }
+.material-input .selector-trigger { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); }
+.toggle { color: var(--uc-primary); background: transparent; border: 0; cursor: pointer; }
+.query-tools .demand { width: 86px; }
+.summaries { margin-left: auto; }
+@container (max-width: 1000px) {
+  .material-input input { width: 122px; }
+  .query-tools .demand { width: 58px; }
+}
 </style>

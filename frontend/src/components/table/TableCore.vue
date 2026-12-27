@@ -6,7 +6,7 @@
         <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
         <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
     </template>
-    <div ref="viewport" class="table-core-inner" :class="innerClass">
+    <div ref="viewport" class="table-core-inner" :class="innerClass" @scroll="syncTotals">
       <div class="table-core-native-table" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
           <table :aria-label="tableLabel" :style="tableStyle">
@@ -98,7 +98,7 @@
             </tbody>
           </table>
         </div>
-        <div v-if="$slots.footer" ref="footer" class="table-core-footer-wrapper" v-bind="footerWrapperAttrs">
+        <div v-if="$slots.footer" ref="footer" class="table-core-footer-wrapper" :style="totalsStyle" v-bind="footerWrapperAttrs">
           <table :style="tableStyle">
             <colgroup>
               <col v-for="column in rendered" :key="column.key" :style="{ width: `${columnWidth(column)}px` }" />
@@ -174,11 +174,13 @@ const props = withDefaults(defineProps<{
   testId: string;
   tableLabel?: string;
   fillWidth?: boolean;
+  fillLast?: boolean;
   showTools?: boolean;
   externalSettings?: () => void;
   settingsId?: string;
   layoutKey?: string;
   legacyLayoutKey?: string;
+  legacyHiddenKey?: string;
   filterScope?: string;
   serverFilters?: boolean;
   filterSnapshot?: string;
@@ -279,7 +281,8 @@ const moduleKey = inject<Ref<string> | null>("erp-table-layout-page", null);
 const layout = useTableLayout(
   () => managed ? [moduleKey?.value, props.layoutKey || props.testId].join("/") : "external",
   () => managed ? props.columns : [],
-  () => props.legacyLayoutKey ? [moduleKey?.value, props.legacyLayoutKey].join("/") : ""
+  () => props.legacyLayoutKey ? [moduleKey?.value, props.legacyLayoutKey].join("/") : "",
+  () => props.legacyHiddenKey
 );
 const { reorder } = layout;
 const rendered = computed(() => managed ? layout.columns.value.filter(c => c.visible) : props.columns);
@@ -357,6 +360,44 @@ const resizeStartX = ref(0);
 const resizeStartWidth = ref(0);
 const latestResizeWidth = ref(0);
 
+// Allocate spare space only to the final data column. The gear is outside this viewport.
+const availableWidth = ref(0);
+watch([viewport, () => props.fillLast], ([element, enabled], _, cleanup) => {
+  if (!element || !enabled || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => { availableWidth.value = element.clientWidth; });
+  observer.observe(element);
+  cleanup(() => observer.disconnect());
+});
+// A vertically scrollable totals region establishes its own sticky containing block.
+// Match its scrollport to the body so pinned group labels stay under the same columns.
+const totalsStyle = computed<CSSProperties | undefined>(() => props.fillLast && availableWidth.value
+  ? { left: 0, width: availableWidth.value + "px", overflowX: "hidden" } : undefined);
+function syncTotals() {
+  if (totalsStyle.value && footer.value && viewport.value) footer.value.scrollLeft = viewport.value.scrollLeft;
+}
+watch([availableWidth, footer], syncTotals, { flush: "post" });
+
+const stretch = computed(() => {
+  if (!props.fillLast) return;
+  const pinned = rendered.value.filter(column => column.fixed);
+  let extra = availableWidth.value - pinned.reduce((sum, column) => sum + baseWidth(column), 0);
+  let last: TableCoreColumn | undefined;
+  // Leave the next header wholly in the scrollable area instead of showing a fragment
+  // under the gear. Never persist this adjustment as a user width.
+  for (const column of rendered.value) {
+    if (column.fixed) continue;
+    const width = baseWidth(column);
+    if (width > extra) {
+      if (!last || extra > baseWidth(last)) return;
+      break;
+    }
+    extra -= width;
+    last = column;
+  }
+  last ??= pinned.filter(column => !column.auxiliary).at(-1);
+  if (last && extra > 0) return { key: last.key, extra };
+});
+
 const tableWidth = computed(() => Math.max(
   managed ? 0 : props.minWidth,
   rendered.value.reduce((sum, column) => sum + columnWidth(column), 0)
@@ -367,6 +408,10 @@ const tableStyle = computed(() => ({ width: `${tableWidth.value}px`, minWidth: p
 onBeforeUnmount(cancelResize);
 
 function columnWidth(column: TableCoreColumn) {
+  return baseWidth(column) + (stretch.value?.key === column.key ? stretch.value.extra : 0);
+}
+
+function baseWidth(column: TableCoreColumn) {
   if (managed && resizingColumn.value?.key === column.key) return latestResizeWidth.value;
   return Math.max(column.minWidth ?? 48, Number(column.width ?? column.minWidth ?? 120));
 }
@@ -474,7 +519,7 @@ function startColumnResize(column: TableCoreColumn, event: MouseEvent) {
     return;
   }
   resizeStartX.value = event.clientX;
-  resizeStartWidth.value = columnWidth(column);
+  resizeStartWidth.value = baseWidth(column);
   latestResizeWidth.value = resizeStartWidth.value;
   resizingColumn.value = column;
   hostWindow.addEventListener("mousemove", trackColumnResize);

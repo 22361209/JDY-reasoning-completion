@@ -24,7 +24,7 @@ export function isAuxiliary(column: TableCoreColumn) {
 }
 
 /** Merge only safe layout fields with live definitions, never resurrect removed or restricted columns. */
-export function useTableLayout(scope: () => string, source: () => TableCoreColumn[], legacyScope?: () => string) {
+export function useTableLayout(scope: () => string, source: () => TableCoreColumn[], legacyScope?: () => string, legacyHiddenKey?: () => string | undefined) {
   const storageKey = computed(() => columnScope(scope()));
   const defaults = computed<LayoutColumn[]>(() => source().map(c => {
     const auxiliary = isAuxiliary(c);
@@ -43,6 +43,16 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     const legacy = legacyScope?.();
     const previous = previousKey(scope());
     try {
+      // Early tracking lists stored just the hidden keys, scoped by user and account.
+      const hiddenKey = legacyHiddenKey?.();
+      if (hiddenKey && readPreference(key, previous) === null) {
+        const hidden = JSON.parse(localStorage.getItem(hiddenKey) || "null");
+        if (Array.isArray(hidden)) {
+          const initial = defaults.value.filter(c => !c.auxiliary)
+            .map(({ key, fixed }) => ({ key, fixed, visible: !hidden.includes(key) }));
+          localStorage.setItem(key, JSON.stringify(initial));
+        }
+      }
       if (legacy && readPreference(key, previous) === null) {
         const prior = readSettings(columnScope(legacy), previousKey(legacy));
         const mode = legacy.split(":").pop();
@@ -92,6 +102,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
     try {
       resetPreference(storageKey.value, previousKey(scope()));
       const legacy = legacyScope?.();
+      if (legacyHiddenKey?.()) localStorage.setItem(storageKey.value,"[]");
       if (legacy) {
         resetPreference(columnScope(legacy), previousKey(legacy));
         localStorage.setItem(storageKey.value,"[]");

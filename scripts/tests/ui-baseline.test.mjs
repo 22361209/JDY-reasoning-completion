@@ -171,6 +171,14 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   seeded().reset();
   assert(!storage.has(oldBomKey) && !storage.has(bomKey));
   assert.equal(seeded().columns.value[0].visible,true);
+  const tracking = () => makeLayout(()=>"po-tracking",()=>[
+    {key:"productCode",title:"物料编码"},{key:"partnerMaterialCode",title:"供应商料号"},
+    {key:"actions",title:"操作"}
+  ],undefined,()=>"tracking-columns-v2");
+  storage.set("tracking-columns-v2",'["productCode","actions"]');
+  assert.deepEqual(tracking().columns.value.map(c=>c.visible),[false,true,true]);
+  tracking().reset();
+  assert.deepEqual(tracking().columns.value.map(c=>c.visible),[true,true,true]);
   const priorSales = "form:sales-order/jdy:entry-columns:sales-order:PARTNER";
   storage.set(priorSales,'[{"key":"partnerMaterialCode","visible":true,"width":213}]');
   const layout = createLayout();

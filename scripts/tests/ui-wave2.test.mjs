@@ -315,3 +315,38 @@ test("same validation message can reopen without inserting a document banner", (
   for (const page of ["components/DataListPage.vue","components/report/ReportQueryPage.vue","modules/quality/QualityWorkbench.vue"])
     assert.match(read(page), /<FeedbackToast/);
 });
+
+test("报表、采购跟踪和 BOM 查询共用单行列表壳，空态保留表格", () => {
+  for (const file of ["components/report/ReportQueryPage.vue", "modules/purchase/OrderTracking.vue", "modules/production/bom/BomQueryPage.vue"]) {
+    const page = read(file);
+    assert.match(page, /<StandardListPage[^>]*class="query-page/);
+    assert.match(page, /<TableCore [^>]*fill-last/);
+    assert.match(page, /#overlay>[\s\S]*class="query-empty"/);
+    assert.doesNotMatch(page, /<h2|<table\b|尚未应用筛选|type="date"|<TableCore v-else/);
+    assert.deepEqual(checkConstitution(file, page), []);
+  }
+  const bom = read("modules/production/bom/BomQueryPage.vue");
+  assert.match(bom, /@keydown.f7[\s\S]*<MasterSelectorDialog/);
+  assert.match(bom, /:row-visible="[^"]*hidden.has/);
+  assert.match(read("components/StandardListPage.vue"), /class="list-pagination"[\s\S]*pagination.sizes/);
+});
+
+test("销售、收发和报废定义使用正式料号，报废业务类型采用同一中文选项", () => {
+  const { salesReportDefinitions } = load("modules/reports/salesReports.ts");
+  const { inventoryMovementReport } = load("modules/reports/inventoryMovementReport.ts");
+  const { materialScrapReport } = load("modules/reports/materialScrapReport.ts");
+  const definitions = [...salesReportDefinitions, inventoryMovementReport, materialScrapReport];
+  assert.equal(definitions.length, 5);
+  for (const { columns } of definitions) {
+    const labels = Object.fromEntries(columns.map(c => [c.key,c.title]));
+    assert.equal(labels.productCode, "物料编码");
+    assert.equal(labels.productName, "物料名称");
+    for (const key of ["customerMaterialCode","partnerMaterialCode"]) if (key in labels) assert.equal(labels[key],"客户料号");
+  }
+  const option = materialScrapReport.filters.find(f=>f.parameter==="businessType").options[0];
+  assert.deepEqual(option, {value:"PRODUCTION_SCRAP", label:"生产材料报废"});
+  const page = read("components/report/ReportQueryPage.vue");
+  const format = page.slice(page.indexOf("function formatCell"),page.indexOf("function displayText"));
+  assert.match(format, /filterSummaryValue/);
+  assert.doesNotMatch(format, /serverColumnFilters/);
+});

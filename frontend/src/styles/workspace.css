@@ -130,7 +130,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .action-bar .command-panel button.command-critical:enabled:hover { background: #fff0ee; }
 .command-panel :not(.command-critical) + .command-critical { margin-top: 5px; box-shadow: 0 -1px var(--erp-grid-line); }
 
-.form-head-fields, .master-record-section, .report-query-page, .panel-page, .list-filter {
+.form-head-fields, .master-record-section, .panel-page, .list-filter {
   border: 1px solid var(--erp-color-border-subtle);
   border-radius: var(--erp-radius-md);
   box-shadow: var(--erp-shadow-panel);
@@ -436,11 +436,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   background: var(--erp-accent-soft);
 }
 
-.content-area .report-query-page { border: 0; background: transparent; padding: 0; box-shadow: none; }
-.report-filter-card, .report-result-card { border-radius: var(--erp-radius-md); }
-@media (min-width: 1280px) {
-  .report-query-page .report-filter-grid { grid-template-columns: repeat(5, minmax(145px, 1fr)); }
-}
 .content-area :is(.cash-transfer-form, .material-scrap-head-card, .material-scrap-entry-section) {
   background: white;
   border-radius: var(--erp-radius-md);
@@ -621,8 +616,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .table-core-frame .status-pill.audited { color: var(--uc-success); }
 .table-core-frame .status-pill:is(.draft,.warning) { color: var(--uc-pending); }
 .table-core-frame .status-pill:is(.void,.danger,.disabled) { color: var(--uc-danger); }
-.report-query-page .report-query-summary > * { flex: none; }
-.report-query-page .report-query-summary { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
 
 /* Shared list and document surfaces */
 .list-command-line { display:flex; align-items:center; gap:10px; flex:none; padding:6px 10px; background:white; margin-bottom:6px; }
@@ -787,3 +780,47 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .erp-shell .standard-doc .form-head-fields .master-selector:has(.master-selector__open) > input,
 .erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > input,
 .erp-shell .master-selector:has(.master-selector__open) > input { padding-right:28px; }
+
+/* Single-surface reports and read-only queries share the standard list toolbar and pager. */
+.content-area .standard-list.query-page {
+  min-width: 0;
+  background: white;
+  font-size: var(--uc-font);
+  container-type: inline-size;
+}
+.query-page .list-command-line { margin: 0; padding: 7px 10px; flex-wrap: wrap; gap: 6px; }
+.query-page .query-tools, .query-page .query-options {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; width: 100%;
+}
+.query-page .query-options { padding-top: 3px; }
+.query-tools :is(button, label, select) { white-space: nowrap; }
+.query-tools label { display: inline-flex; align-items: center; gap: 4px; }
+.query-tools :is(input:not([type=checkbox]), select) {
+  min-width: 0; width: 135px; height: 28px; border: 1px solid var(--erp-color-border);
+  border-radius: 14px; background: white; padding: 0 10px; font-size: var(--uc-font);
+}
+.query-tools .bill-date { width: 116px; }
+.query-tools .bill-date input { width: 100%; }
+.query-tools .app-button { font-size: var(--uc-font); padding-inline: 10px; }
+.query-tools .query-meta { margin-left: auto; color: var(--uc-muted); white-space: nowrap; }
+.query-page .list-pagination { justify-content: flex-start; border-radius: 0; gap: 8px; height: auto; flex-wrap: wrap; }
+.query-page .table-core-frame { border-radius: 0; min-height: 0; flex: 1; }
+.query-page .table-core-frame tbody td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.query-page .table-core-frame .table-core-header-cell {
+  --table-core-header-padding: 0 calc(var(--table-core-header-action-space) + 7px) 0 5px;
+  font-size: var(--uc-font); gap: 2px;
+}
+/* Keep the transparent, absolutely positioned filter inside its column at rest. */
+.query-page .table-core-header-cell.has-filter .column-header-actions { min-width: 20px; }
+.query-page td.col--align-right { text-align: right; font-variant-numeric: tabular-nums; }
+.query-page td.col--align-center { text-align: center; }
+.query-page .table-viewport { position: relative; }
+.query-page .query-empty {
+  position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  background: #ffffffed; padding: 6px 12px; color: var(--uc-muted);
+}
+@container (max-width: 1000px) {
+  .query-page .query-tools { gap: 4px; }
+  .query-tools .app-button { padding-inline: 7px; }
+  .query-tools .view-pair button { min-width: 0; padding-inline: 6px; font-size: 12px; }
+}

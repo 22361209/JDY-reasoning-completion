@@ -163,10 +163,10 @@ export function useReportQuery(definition: ReportDefinition) {
       } finally {
         URL.revokeObjectURL(objectUrl);
       }
-      exportMessage.value = "已按生效筛选条件引出 CSV。";
+      exportMessage.value = "已按生效筛选条件导出 CSV。";
     } catch (error) {
       if (canRead() && serial === exportSerial && !isAbort(error)) {
-        exportMessage.value = "网络异常，报表引出失败。请检查连接后重试。";
+        exportMessage.value = "网络异常，报表导出失败。请检查连接后重试。";
       }
     } finally {
       if (serial === exportSerial) exporting.value = false;

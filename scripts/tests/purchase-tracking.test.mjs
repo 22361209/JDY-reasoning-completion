@@ -16,7 +16,7 @@ function tracking(reply) {
   const calls=[],revoked=[],timers=new Map();
   let unmount;
   const state=instantiate(source+`
-    return {search,sort,load,download,changeLine,filters,rows,totals,selected,reason,message,outputMode,controller,receiveReason}
+    return {search,sort,load,download,changeLine,filters,rows,totals,selected,reason,message,outputMode,controller,receiveReason,pageSize}
   `,{
     ref,computed:fn=>({get value(){return fn();}}),reactive:x=>x,defineProps:()=>({columns:[]}),defineEmits:()=>()=>{},
     onMounted:()=>{},onBeforeUnmount:fn=>{unmount=fn;},preferenceKey:()=>"",readMode:()=>"OWN",
@@ -106,4 +106,17 @@ test("快捷收货保护脏单、页签上限、切页及旧版本，并只传�
 
     assert.match(notice,scenario==="overflow"?/20/:/[一-龥]/);
   }
+});
+
+test("跟踪翻页沿用生效条件，页长只在请求成功后更新", async () => {
+  const t = tracking(n => n === 3 ? new Response("", {status:503}) : page());
+  t.filters.material = "BLD-1";
+  await t.search();
+  t.filters.material = "BLD-2";
+  await t.load(1, undefined, 50);
+  assert.equal(t.pageSize.value, 50);
+  assert.equal(JSON.parse(t.calls[1].url.searchParams.get("columnFilters")).material, "BLD-1");
+  await assert.rejects(t.load(1, undefined, 100));
+  assert.equal(t.pageSize.value, 50);
+  assert.equal(t.rows.value.length, 1);
 });

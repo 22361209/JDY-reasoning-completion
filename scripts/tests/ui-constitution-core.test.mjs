@@ -228,7 +228,6 @@ const legacySites = new Map([
   ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
   ['modules/production/production-plan/ProductionPreviewPanel.vue', ['native-table:92ad031534baf526']],
   ['modules/purchase/LegacyPurchaseCleanup.vue', ['native-table:92ad031534baf526']],
-  ['modules/purchase/OrderTracking.vue', ['native-table:01563fb1f1c93211']],
   ['modules/purchase/PurchaseConflict.vue', ['native-table:be1fb329f5829b8f']],
   ['modules/purchase/purchase-plan/PurchasePlanForm.vue', ['native-table:92ad031534baf526']],
   ['modules/quality/MobileInspectionSheet.vue', ['secure-context-api:89514fcdf4f83329']],
@@ -620,7 +619,7 @@ test('iPad settings use the shared 15px stroke gear in a separate 34px column', 
   const frame = sourceText('components/table/TableCoreFrame.vue')
   for (const attr of ['width="15"', 'height="15"', 'stroke-width="1.6"', 'stroke="currentColor"', 'fill="none"', 'stroke-linecap="round"', 'stroke-linejoin="round"'])
     assert.ok(frame.includes(attr))
-  assert.match(sourceText('modules/purchase/OrderTracking.vue'), /<TableCoreFrame [^>]*:settings="configure"/)
+  assert.match(sourceText('modules/purchase/OrderTracking.vue'), /<TableCore [^>]*test-id="tracking-grid"/)
   assert.match(sourceText('styles/workspace.css'), /\.table-viewport\.with-settings[^}]*34px/)
   assert.equal(checkConstitution('Page.vue','<button>⚙️</button>')[0].rule, 'native-gear')
 })
