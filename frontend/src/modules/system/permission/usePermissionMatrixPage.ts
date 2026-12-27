@@ -29,3 +29,16 @@ export function cycleRoleFocus(event:KeyboardEvent, root:HTMLElement) {
     : (index+(event.shiftKey?-1:1)+controls.length)%controls.length;
   (controls[next]??root).focus();
 }
+
+// A deterministic suggestion only. The administrator can replace it before submitting.
+export function suggestGroupCode(name:string, roles:readonly {code:string}[]) {
+  const text=name.trim();
+  if(!text) return "";
+  const latin=text.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+  const stem=latin && /^[A-Z]/.test(latin) ? latin.slice(0,72)
+    : "GROUP_"+Array.from(text).slice(0,8).map(c=>c.codePointAt(0)!.toString(36).toUpperCase()).join("");
+  const existing=new Set(roles.map(g=>g.code.toUpperCase()));
+  let value=stem;
+  for(let i=2;existing.has(value);i++) value=stem+"_"+i;
+  return value;
+}

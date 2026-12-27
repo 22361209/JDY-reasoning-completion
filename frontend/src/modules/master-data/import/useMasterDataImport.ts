@@ -740,7 +740,7 @@ export function useMasterDataImport(options: {
 function clientFileError(file: File) {
   if (!file.name.toLowerCase().endsWith(".xlsx")) return "仅支持 .xlsx 文件，不接受 .xls、CSV 或压缩包。";
   if (file.size === 0) return "文件为空，请重新选择预置模板文件。";
-  if (file.size > MAX_FILE_BYTES) return "原始文件不得超过 10 MiB。";
+  if (file.size > MAX_FILE_BYTES) return "原始文件不得超过 10 MB。";
   return "";
 }
 
@@ -868,8 +868,8 @@ function requestFailureLabel(failure: MasterDataImportRequestFailure) {
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
 function triggerBlobDownload(blob: Blob, fileName: string, testId: string) {

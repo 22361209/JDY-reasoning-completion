@@ -1,3 +1,4 @@
+import { displayTime } from "./displayLabels";
 import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
 import { sumExact, tradeAmounts } from "../../app/tradeMath";
 import { computed, type Ref } from "vue";
@@ -66,6 +67,7 @@ export function useDataListSummary(
 }
 
 export function cellValue(row: Record<string, unknown>, column: ListColumn) {
+  if (column.display) return column.display(row[column.field]);
   if (column.field === "overReceivedQty") return overReceiptLabel(row.overReceivedQty);
   if (column.field === "billNo" && (row.billNo == null || row.billNo === "")) {
     return row.bill_no ?? "";
@@ -81,8 +83,7 @@ export function cellValue(row: Record<string, unknown>, column: ListColumn) {
   if (column.field==="currency") return row.currency ?? row.currencyCode ?? "未标明";
   const value = row[column.field];
   if (typeof value === "string" && /At$/.test(column.field)) {
-    // Display the wall time supplied by the account without browser timezone conversion.
-    return value.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)?(?:\[[A-Za-z_]+\/[A-Za-z_]+\])?$/, "$1 $2");
+    return displayTime(value);
   }
   return value ?? "";
 }

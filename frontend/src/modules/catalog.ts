@@ -146,7 +146,7 @@ export const moduleCatalog = [
         { id: "account-set-settings", label: "账套管理", module: "系统设置", mode: "shell", permission: "system.account_set.manage" },
         { id: "numbering-rule-settings", label: "单据编号规则", module: "系统设置", mode: "shell", permission: "system.numbering_rule.manage" },
         { id: "security-settings", label: "安全设置", module: "系统设置", mode: "shell", permission: "system.security.manage" },
-        { id: "notification-provider-settings", label: "通知供应商", module: "系统设置", mode: "shell", permission: "system.notification_provider.manage" },
+        { id: "notification-provider-settings", label: "通知渠道设置", module: "系统设置", mode: "shell", permission: "system.notification_provider.manage" },
         { id: "user-role-list", label: "用户与权限组", module: "系统设置", mode: "shell", permission: "system.role_permission.manage" },
         { id: "role-permission-settings", label: "权限矩阵", module: "系统设置", mode: "shell", permission: "system.role_permission.manage" },
         { id: "operation-log-list", label: "操作日志", module: "系统设置", mode: "list", queryable: true, permission: "system.audit_log.view" },

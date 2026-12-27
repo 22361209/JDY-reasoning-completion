@@ -111,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockInStatusLabel } from "./list/displayLabels";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MaterialScrapLine } from "../services/productionApi";
 import { useEntryGrid } from "./entry-table/useEntryTableColumns";
@@ -315,14 +316,6 @@ function decimalValue(value: number | string) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function stockInStatusLabel(value: string) {
-  return ({
-    NOT_REQUIRED: "无需入库",
-    PENDING: "待报废入库",
-    STOCKED_IN: "已报废入库",
-    REVERSED: "已撤销入库"
-  } as Record<string, string>)[value] ?? value;
-}
 </script>
 
 <style scoped>

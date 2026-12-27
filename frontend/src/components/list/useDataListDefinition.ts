@@ -1,3 +1,4 @@
+import { stockInStatusLabel, planSources, labelFor, auditLabel } from "./displayLabels";
 const tradeLists=new Set(["sales-order-form-list","sales-quote-form-list","sales-out-list","sales-out-form-list","delivery-notice-form-list","sales-return-form-list",
   "purchase-requisition-list","purchase-order-form-list","purchase-in-list","purchase-in-form-list","purchase-return-form-list"]);
 const currencyColumn=():ListColumn=>({field:"currency",title:"币种",width:92,visible:true});
@@ -7,6 +8,7 @@ import { getBillDefinitionByListKey } from "../../modules/metadata/registry";
 import { masterDataDefinitions } from "../../modules/master-data/registry";
 
 export interface ListColumn {
+  display?: (value:unknown) => string;
   field: string;
   title: string;
   width?: number;
@@ -452,7 +454,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "inProgressQty", title: "在制未完工", width: 120, align: "right", visible: true },
       { field: "assignedQty", title: "已分解数", width: 110, align: "right", visible: true },
       { field: "remainingQty", title: "未分解数", width: 110, align: "right", visible: true },
-      { field: "sourceType", title: "计划来源", width: 110, visible: true },
+      { field: "sourceType", title: "计划来源", width: 110, visible: true, display: value => labelFor(planSources,value,"未知来源待核对") },
       { field: "status", title: "状态", width: 100, visible: true }
     ]
   },
@@ -550,7 +552,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "spec", title: "规格型号", width: 128, visible: true },
       { field: "scrapQty", title: "报废数量", width: 116, align: "right", visible: true },
       { field: "reissueQty", title: "报废重发数量", width: 132, align: "right", visible: true },
-      { field: "stockInStatus", title: "报废入库状态", width: 132, visible: true },
+      { field: "stockInStatus", title: "报废入库状态", width: 132, visible: true, display: stockInStatusLabel },
       { field: "status", title: "状态", width: 100, visible: true }
     ]
   },
@@ -837,15 +839,15 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     columns: [
       { field: "id", title: "日志ID", width: 280, visible: false },
       { field: "operatedAt", title: "操作时间", width: 188, visible: true },
-      { field: "module", title: "模块", width: 120, visible: true },
-      { field: "action", title: "动作", width: 160, visible: true },
-      { field: "actorType", title: "主体类型", width: 150, visible: true },
+      { field: "module", title: "模块", width: 120, visible: true, display: value => auditLabel("module",value) },
+      { field: "action", title: "动作", width: 160, visible: true, display: value => auditLabel("action",value) },
+      { field: "actorType", title: "主体类型", width: 150, visible: true, display: value => auditLabel("actorType",value) },
       { field: "actorUsername", title: "操作人账号", width: 150, visible: false },
       { field: "actorDisplayName", title: "操作时姓名", width: 150, visible: false },
       { field: "accountSetId", title: "账套ID", width: 280, visible: false },
       { field: "accountSetCode", title: "账套编码", width: 120, visible: true },
       { field: "accountSetName", title: "账套名称", width: 150, visible: true },
-      { field: "targetType", title: "对象类型", width: 160, visible: true },
+      { field: "targetType", title: "对象类型", width: 160, visible: true, display: value => auditLabel("targetType",value) },
       { field: "targetNo", title: "业务单号", width: 210, visible: true },
       { field: "operator", title: "操作人", width: 120, visible: true },
       { field: "targetId", title: "对象ID", width: 250, visible: false },
@@ -1138,7 +1140,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "reissueQty", title: "报废重发数量", width: 132, align: "right", visible: true },
         { field: "isStockIn", title: "是否入库", width: 96, visible: true },
         { field: "targetWarehouseCode", title: "目标报废仓", width: 140, visible: true },
-        { field: "stockInStatus", title: "报废入库状态", width: 132, visible: true }
+        { field: "stockInStatus", title: "报废入库状态", width: 132, visible: true, display: stockInStatusLabel }
       ];
     }
     const metadataDefinition = billDefinition.value;

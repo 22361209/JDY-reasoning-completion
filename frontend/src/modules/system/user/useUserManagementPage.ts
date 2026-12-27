@@ -55,11 +55,25 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
   watch(()=>draft.value.accountSetCodes.includes(props.currentAccountSetCode),included=>{
     if(!included){draft.value.employee=undefined;draft.value.createEmployee=false;}
   },{flush:"sync"});
-  function mayLeave() {
-    return !snapshot.value || snapshot.value===JSON.stringify(draft.value) || window.confirm("更改尚未保存，确认放弃？");
+  const question=ref("");
+  let answer:((ok:boolean)=>void) | undefined;
+  function confirmAction(text:string) {
+    if(answer || busy.value) return Promise.resolve(false);
+    question.value=text;
+    return new Promise<boolean>(resolve=>{answer=resolve;});
   }
-  function choose(u?:User,force=false) {
-    if(!force && !mayLeave()) return;
+  function respond(ok:boolean) {
+    const resolve=answer;
+    answer=undefined;
+    question.value="";
+    resolve?.(ok);
+  }
+  onBeforeUnmount(()=>respond(false));
+  function mayLeave() {
+    return !dirty.value || confirmAction("更改尚未保存，确认放弃？");
+  }
+  async function choose(u?:User,force=false) {
+    if(!force && dirty.value && !await mayLeave()) return;
     original.value=u;
     draft.value=profile(u);
     if(!u && selected.value==="-") draft.value.departmentId=null;
@@ -104,13 +118,13 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     links.value=employees.employeeLinks;
     choose(current.users.find(u=>u.id===id)||filtered.value[0],true);
   }
-  function browse(n:number) {
-    if(!mayLeave()) return;
+  async function browse(n:number) {
+    if(!await mayLeave()) return;
     page.value=n;
     void run(()=>load(""));
   }
-  function selectDepartment(id:string) {
-    if(!mayLeave()) return;
+  async function selectDepartment(id:string) {
+    if(!await mayLeave()) return;
     selected.value=id;
     page.value=1;
     void run(()=>load(""));
@@ -119,8 +133,8 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     dept.value=row?{...row}:{...blankDepartment(),parentId:selected.value && selected.value!=="-"?selected.value:null};
     modal.value="部门设置";
   }
-  function storeDepartment(remove=false) {
-    if(!mayLeave() || (remove && !window.confirm("确认删除此部门？"))) return;
+  async function storeDepartment(remove=false) {
+    if(!await mayLeave() || (remove && !await confirmAction("确认删除此部门？"))) return;
     void run(async()=>{
       const d=dept.value;
       const path="departments"+(d.id?"/"+d.id:"");
@@ -129,12 +143,33 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       await load();
     });
   }
-  function findEmployee(n=1) {
-    void run(async()=>{
-      candidates.value=await api<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value));
+  const searching=ref(false);
+  let employeeQuery:AbortController | undefined;
+  function stopSearch() {
+    employeeQuery?.abort();
+    employeeQuery=undefined;
+    searching.value=false;
+    candidates.value=[];
+  }
+  watch(modal,mode=>{ if(mode!=="关联已有员工") stopSearch(); },{flush:"sync"});
+  onBeforeUnmount(stopSearch);
+  async function findEmployee(n=1) {
+    if (busy.value || searching.value) return;
+    modal.value="关联已有员工";
+    message.value="";
+    const request=employeeQuery=new AbortController();
+    searching.value=true;
+    try {
+      const result=await organizationRequest<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value),
+        "GET",undefined,request.signal);
+      if(request!==employeeQuery) return;
+      candidates.value=result;
       employeePage.value=n;
-      modal.value="关联已有员工";
-    });
+    } catch(e) {
+      if(request===employeeQuery) message.value=e instanceof Error ? e.message : "员工查询失败";
+    } finally {
+      if(request===employeeQuery) searching.value=false;
+    }
   }
   function pick(employee:Employee|null) {
     draft.value.employee=employee;
@@ -175,9 +210,9 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       message.value="账户已保存";
     });
   }
-  function rename() {
+  async function rename() {
     const d=draft.value;
-    if(!mayLeave() || !window.confirm("将 "+d.username+" 改为 "+login.value+" 并结束此用户会话？")) return;
+    if(!await mayLeave() || !await confirmAction("将 "+d.username+" 改为 "+login.value+" 并结束此用户会话？")) return;
     void run(async()=>{
       const result=await api<{selfRenamed:boolean;username:string}>("managed-users/"+d.id+"/username","PUT",
         {newUsername:login.value,expectedVersion:d.expectedVersion});
@@ -194,8 +229,8 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     password.value="";
     modal.value="核验重置";
   }
-  function secure(action:string,target=draft.value.id,request="") {
-    if(!mayLeave() || !target || !window.confirm("确认对所选账户执行此操作？")) return;
+  async function secure(action:string,target=draft.value.id,request="") {
+    if(!await mayLeave() || !target || !await confirmAction("确认对所选账户执行此操作？")) return;
     void run(async()=>{
       if(request) await api("password-reset-requests/"+request,"PUT",{userId:target,status:"REJECTED",note:note.value});
       else await api("managed-users/"+target+"/"+action,"PUT",action==="password"?{password:password.value}:{});
@@ -205,7 +240,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     });
   }
   onMounted(()=>{ if(props.canManage) void run(()=>load()); });
-  return {dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+  return {question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
     keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,run,load,browse,selectDepartment,
     editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure};
 }

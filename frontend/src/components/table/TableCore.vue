@@ -111,7 +111,7 @@
       </div>
     </div>
     <slot name="overlay" />
-    <Teleport v-if="managed" :to="hostDocument.body">
+    <Teleport v-if="managed" :to="overlayTarget ?? hostDocument.body">
       <div v-if="reorder.draggingKey.value" class="column-drag-ghost"
         :style="{ left: reorder.dragGhostLeft.value+'px', top: reorder.dragGhostTop.value+'px' }">
         {{ reorder.draggingTitle.value }}
@@ -179,6 +179,7 @@ const props = withDefaults(defineProps<{
   showTools?: boolean;
   externalSettings?: () => void;
   settingsId?: string;
+  overlayTarget?: HTMLElement;
   layoutKey?: string;
   legacyLayoutKey?: string;
   legacyHiddenKey?: string;

@@ -297,11 +297,12 @@ export async function exportListRows(listKey: string, query: ListQuery): Promise
 
 export async function fetchOperationLogDetail(
   id: string,
-  scope: "current" | "platform" | "historical"
+  scope: "current" | "platform" | "historical",
+  signal?: AbortSignal
 ): Promise<{ ok: boolean; status: number; message: string; data: OperationLogDetail | null }> {
   try {
     const search = new URLSearchParams({ scope });
-    const response = await fetch(`/api/lists/operation-log-list/rows/${encodeURIComponent(id)}?${search.toString()}`);
+    const response = await fetch(`/api/lists/operation-log-list/rows/${encodeURIComponent(id)}?${search.toString()}`, {signal});
     if (!response.ok) {
       return {
         ok: false,

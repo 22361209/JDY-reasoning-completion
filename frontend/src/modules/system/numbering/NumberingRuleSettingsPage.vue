@@ -1,24 +1,17 @@
 <template>
-  <section class="role-permission-page settings-page" data-testid="numbering-rule-settings-page">
-    <DocumentCommandHeader
-      title="单据编号规则"
-      status-label="设置"
-      status-class="draft"
-    >
+  <SettingsShell data-testid="numbering-rule-settings-page">
+    <DocumentCommandHeader title="单据编号规则" class="settings-command">
       <template #actions>
-        <ActionBar :actions="numberingActions" @action="handleAction" />
+        <span class="settings-caption">共 {{ rules.length }} 项编号规则</span>
+        <ActionBar size="compact" :actions="numberingActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
-    <div class="settings-table">
+    <div class="numbering-grid">
       <TableCore
         kind="list"
         test-id="numbering-rule-table-core"
-        frame-class="vxe-wrap numbering-rule-table"
-        inner-class="table-core-vxe-inner"
-        table-class="vxe-table data-list-native-table"
-        header-wrapper-class="vxe-table--header-wrapper body--wrapper"
-        body-wrapper-class="vxe-table--body-wrapper body--wrapper"
-        header-row-class="vxe-header--row"
+        layout-key="settings:numbering" table-label="单据编号规则" fill-width
+        :filter-value="(row,column)=>numberingCellValue(row,column.key)"
         :columns="numberingTableColumns"
         :rows="rules"
         :row-key="numberingRowKey"
@@ -26,17 +19,16 @@
         :cell-title="numberingCellTitle"
       >
         <template #cell="{ row: rule, column }">
-          <label v-if="column.key === 'enabled'" class="settings-check compact">
+          <label v-if="column.key === 'enabled'" class="check">
             <input :checked="rule.enabled" disabled type="checkbox" :aria-label="numberingCellValue(rule, column.key)" :data-testid="`numbering-enabled-${rule.documentType}`" />
           </label>
           <button
             v-else-if="column.key === 'operation'"
-            type="button"
+            type="button" class="list-cell-link"
             :disabled="!canManage || loading || saving"
             :data-testid="`numbering-edit-${rule.documentType}`"
             @click="requestSelectRule(rule)"
           >编辑规则</button>
-          <code v-else-if="column.key === 'typeCode'">{{ numberingCellValue(rule, column.key) }}</code>
           <span v-else>{{ numberingCellValue(rule, column.key) }}</span>
         </template>
         <template #overlay>
@@ -47,17 +39,14 @@
       </TableCore>
     </div>
 
-    <section v-if="selectedRule && draftRule" class="settings-card numbering-editor" data-testid="numbering-rule-editor">
-      <div class="settings-card__head">
-        <div>
-          <h3>{{ selectedRule.label }}</h3>
-          <p>系统类型：<code>{{ selectedRule.typeCode }}</code> · 版本 v{{ selectedRule.version }}</p>
-        </div>
-        <button type="button" popovertarget="numbering-help">取号说明</button>
+    <section v-if="selectedRule && draftRule" class="rule-editor" data-testid="numbering-rule-editor">
+      <div class="erp-settings-toolbar">
+        <strong class="settings-caption" :title="selectedRule.typeCode">{{ ruleLabel(selectedRule) }} · 版本 {{ selectedRule.version }}</strong>
+        <button class="erp-settings-button" type="button" popovertarget="numbering-help">取号说明</button>
         <div popover id="numbering-help" class="inline-help">当前流水只能上调。取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。</div>
-        <ActionBar :actions="numberingEditorHeadActions" @action="handleAction" />
+        <ActionBar size="compact" :actions="numberingEditorHeadActions" @action="handleAction" />
       </div>
-      <div class="settings-form-grid">
+      <div class="erp-settings-fields erp-settings-toolbar">
         <label>
           编号前缀
           <input
@@ -96,7 +85,7 @@
             data-testid="numbering-edit-last"
           />
         </label>
-        <label class="settings-check">
+        <label class="check">
           <input v-model="draftRule.enabled" :disabled="!canManage || saving" type="checkbox" data-testid="numbering-edit-enabled" />
           启用该规则
         </label>
@@ -105,26 +94,27 @@
     </section>
     <FeedbackToast :message="message" data-testid="numbering-message" />
 
-    <div v-if="pendingDialog" class="modal-mask" data-testid="numbering-confirm-dialog">
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="numbering-confirm-title">
+    <SettingsDialog v-if="pendingDialog" class="settings-modal" :label="pendingDialogTitle" :busy="saving" @close="cancelDialog" data-testid="numbering-confirm-dialog">
         <h3 id="numbering-confirm-title">{{ pendingDialogTitle }}</h3>
         <p>{{ pendingDialogMessage }}</p>
-        <div class="dialog-actions">
-          <button type="button" :disabled="saving" data-testid="numbering-confirm-cancel" @click="cancelDialog">取消</button>
+        <div class="settings-actions">
+          <button class="erp-settings-button" type="button" :disabled="saving" data-testid="numbering-confirm-cancel" @click="cancelDialog">取消</button>
           <button
-            class="danger-action"
+            class="erp-settings-button" :data-kind="pendingDialog === 'save' ? 'confirm' : undefined"
             type="button"
             :disabled="saving"
             data-testid="numbering-confirm-accept"
             @click="confirmDialog"
           >{{ pendingDialog === "save" ? "确认保存" : "不保存" }}</button>
         </div>
-      </div>
-    </div>
-  </section>
+    </SettingsDialog>
+  </SettingsShell>
 </template>
 
 <script setup lang="ts">
+import SettingsShell from "../../../components/SettingsShell.vue";
+import SettingsDialog from "../../../components/SettingsDialog.vue";
+import { displayTime } from "../../../components/list/displayLabels";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
@@ -156,14 +146,13 @@ const prefixInput = ref<HTMLInputElement | null>(null);
 const widthInput = ref<HTMLInputElement | null>(null);
 const lastNumberInput = ref<HTMLInputElement | null>(null);
 const numberingTableColumns: TableCoreColumn[] = [
-  { key: "label", title: "单据名称", width: 180, minWidth: 120 },
-  { key: "typeCode", title: "系统类型", width: 170, minWidth: 120 },
-  { key: "prefix", title: "前缀", width: 100, minWidth: 80 },
-  { key: "width", title: "流水位数", width: 104, minWidth: 80, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "lastNumber", title: "当前流水", width: 110, minWidth: 86, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "enabled", title: "启用", width: 80, minWidth: 64, align: "center" },
+  { key: "typeCode", title: "系统类型（单据名称）", width: 158, minWidth: 120, visibilityLocked:true },
+  { key: "prefix", title: "前缀", width: 82, minWidth: 80 },
+  { key: "width", title: "流水位数", width: 87, minWidth: 80, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "lastNumber", title: "当前流水", width: 88, minWidth: 86, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "enabled", title: "启用", width: 64, minWidth: 64, align: "center" },
   { key: "updatedAt", title: "更新时间", width: 160, minWidth: 120 },
-  { key: "operation", title: "操作", width: 96, minWidth: 86, align: "center", auxiliary: true }
+  { key: "operation", title: "操作", width: 86, minWidth: 86, align: "center", filterable:false, visibilityLocked:true }
 ];
 
 const dirty = computed(() => {
@@ -190,7 +179,7 @@ const numberingEditorHeadActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("save", {
     order: 70,
-    label: saving.value ? "保存中…" : "保存该单据规则",
+    label: saving.value ? "保存中…" : "保存该规则",
     enabled: props.canManage && dirty.value && !saving.value,
     testId: "numbering-save-selected"
   })
@@ -198,7 +187,7 @@ const numberingEditorHeadActions = computed<ActionBarItem[]>(() => [
 const pendingDialogTitle = computed(() => pendingDialog.value === "save" ? "确认修改编号规则" : "放弃未保存修改");
 const pendingDialogMessage = computed(() => {
   if (pendingDialog.value === "save") {
-    return `修改「${selectedRule.value?.label || "当前单据"}」的编号规则会影响之后生成的单据编号，确定保存吗？`;
+    return `修改「${selectedRule.value ? ruleLabel(selectedRule.value) : "当前单据"}」的编号规则会影响之后生成的单据编号，确定保存吗？`;
   }
   if (pendingDialog.value === "discardRefresh") return "刷新会丢失当前未保存的编号规则修改，确定继续吗？";
   if (pendingDialog.value === "discardSelect") return "切换到其他单据会丢失当前未保存的编号规则修改，确定继续吗？";
@@ -247,11 +236,17 @@ function numberingRowClass(row: NumberingRule) {
   return ["vxe-body--row", { active: selectedRule.value?.documentType === row.documentType }];
 }
 
+function ruleLabel(row:NumberingRule) {
+  return /[一-龥]/.test(row.label) ? row.label : "未知单据待核对";
+}
+
 function numberingCellTitle(row: NumberingRule, column: TableCoreColumn) {
-  return numberingCellValue(row, column.key);
+  return column.key === "typeCode" ? row.typeCode : numberingCellValue(row, column.key);
 }
 
 function numberingCellValue(row: NumberingRule, key: string) {
+  if (key === "typeCode") return ruleLabel(row);
+  if (key === "updatedAt") return displayTime(row.updatedAt) || "—";
   if (key === "enabled") return row.enabled ? "已启用" : "已禁用";
   const value = row[key as keyof NumberingRule];
   return value == null ? "" : String(value);
@@ -398,3 +393,11 @@ function focusApiError(errorMessage: string) {
   else if (errorMessage.includes("流水")) validationFailure("lastNumber", errorMessage);
 }
 </script>
+
+<style scoped>
+.numbering-grid { display:flex; flex:1; min-height:0; }
+.rule-editor { padding:8px 12px; border-top:1px solid #dfe6ed; }
+.rule-editor .erp-settings-fields { margin-top:8px; gap:12px; }
+.rule-editor input:not([type=checkbox]) { width:110px; }
+.check { display:inline-flex; align-items:center; }
+</style>

@@ -12,7 +12,7 @@ export function useSecuritySettingsPage(options: {
   onPasswordPolicyUpdated: (policy: PasswordPolicySettings) => void;
 }) {
   let settingsRequestVersion = 0;
-  let savingSettings = false;
+  const savingSettings = ref(false);
   const securitySettings = ref<SecuritySettings | null>(null);
   const securitySettingsMessage = ref("");
   const securitySessionTimeoutInput = ref<HTMLInputElement | null>(null);
@@ -42,7 +42,7 @@ export function useSecuritySettingsPage(options: {
   async function loadSecuritySettings() {
     const requestVersion = ++settingsRequestVersion;
     const result = await fetchSecuritySettings();
-    if (requestVersion !== settingsRequestVersion || savingSettings) {
+    if (requestVersion !== settingsRequestVersion || savingSettings.value) {
       return;
     }
     if (!result.ok || !result.data) {
@@ -62,9 +62,10 @@ export function useSecuritySettingsPage(options: {
       securitySettingsMessage.value = "当前角色无权维护安全设置。";
       return;
     }
+    if (savingSettings.value) return;
     syncSecuritySessionTimeoutInput();
     syncSecurityPasswordMinLengthInput();
-    savingSettings = true;
+    savingSettings.value = true;
     settingsRequestVersion += 1;
     const submittedPolicy = securitySettingsForm.repeatedLoginPolicy;
     const submittedTimeout = securitySettingsForm.sessionTimeoutMinutes;
@@ -78,7 +79,7 @@ export function useSecuritySettingsPage(options: {
       passwordRequireDigit: securitySettingsForm.passwordRequireDigit,
       passwordRequireSymbol: securitySettingsForm.passwordRequireSymbol
     });
-    savingSettings = false;
+    savingSettings.value = false;
     if (!result.ok || !result.data) {
       securitySettingsMessage.value = result.message || "安全设置保存失败。";
       return;
@@ -147,7 +148,7 @@ export function useSecuritySettingsPage(options: {
   }
 
   return {
-    securitySettings,
+    savingSettings, securitySettings,
     securitySettingsMessage,
     securitySessionTimeoutInput,
     securityPasswordMinLengthInput,
@@ -162,7 +163,7 @@ export function useSecuritySettingsPage(options: {
 }
 
 export function securityPolicyLabel(policy: RepeatedLoginPolicy) {
-  return policy === "ALLOW_CONCURRENT" ? "允许多端同时在线" : "后登录踢下线旧会话";
+  return policy === "ALLOW_CONCURRENT" ? "允许多端同时在线" : policy === "SINGLE_ACTIVE" ? "后登录踢下线旧会话" : "未知策略待核对";
 }
 
 export function passwordPolicySummary(policy: PasswordPolicySettings) {

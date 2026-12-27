@@ -174,6 +174,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockInStatusLabel } from "../../../components/list/displayLabels";
 import BillDate from "../../../components/BillDate.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
@@ -325,14 +326,6 @@ function formatQuantity(value: unknown) {
   return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
 }
 
-function stockInStatusLabel(value: string) {
-  return ({
-    NOT_REQUIRED: "无需入库",
-    PENDING: "待报废入库",
-    STOCKED_IN: "已报废入库",
-    REVERSED: "已撤销入库"
-  } as Record<string, string>)[value] ?? value;
-}
 
 function loadByBillNo(billNo: string) {
   return document.loadByBillNo(billNo);

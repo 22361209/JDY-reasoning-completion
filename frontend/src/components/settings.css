@@ -54,3 +54,38 @@ button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fie
   color: var(--erp-color-text-disabled, #526579);
   cursor: not-allowed;
 }
+
+/* Settings pages opt in without styling the table internals or print canvas. */
+.erp-settings-shell .settings-command { padding-inline:12px; border-bottom:1px solid #dfe6ed; }
+.erp-settings-shell .settings-command .document-command-actions { flex-wrap:wrap; gap:8px; }
+.erp-settings-shell .settings-caption { margin-right:auto; color:#40556d; }
+.erp-settings-shell .settings-scroll { min-height:0; overflow:auto; }
+.erp-settings-shell .settings-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.settings-compare > :is(fieldset,dl) { margin:0; min-width:0; padding:14px 18px; border:0; }
+.settings-compare > dl { border-left:1px solid #dfe6ed; }
+.settings-compare :is(legend,h3) { font-size:13px; font-weight:600; margin:0 0 8px; padding:0; }
+.settings-compare fieldset > label, .settings-compare dl > div {
+  display:grid; grid-template-columns:112px minmax(0,1fr); gap:8px; align-items:center;
+  min-height:42px; border-bottom:1px solid #e7edf3;
+}
+.settings-compare :is(dt,fieldset > label > span) { color:#44586c; }
+.settings-compare dd { margin:0; overflow-wrap:anywhere; }
+.settings-compare input::placeholder, .erp-settings-fields input::placeholder { color:#556579; }
+.settings-compare .settings-toggles { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:42px; }
+.settings-compare .settings-toggles input { margin:0; }
+.erp-settings-dialog.settings-modal { width:min(460px,90vw); max-height:88vh; padding:16px; overflow:auto; overflow-wrap:anywhere; }
+.settings-modal h3 { margin:0 0 10px; font-size:14px; }
+.settings-modal label { margin-block:10px; }
+.settings-modal .settings-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:14px; }
+@media(max-width:800px) {
+  .erp-settings-shell .settings-compare { grid-template-columns:minmax(0,1fr); }
+  .settings-compare > dl { border:0; border-top:1px solid #dfe6ed; }
+}
+
+.erp-settings-shell .settings-command, :is(.accounts,.numbering-grid,.master-data-import-page) .table-core-frame,
+.erp-settings-dialog.cleanup .table-core-frame { border-radius:0; }
+.erp-settings-shell .settings-command button,
+.erp-settings-shell .rule-editor .action-bar button { height:28px; min-height:28px; }
+.erp-settings-shell .rule-editor .action-bar { padding:0; border:0; }
+:is(.accounts,.numbering-grid,.master-data-import-page) .table-core-frame tbody td,
+.erp-settings-dialog.cleanup .table-core-frame tbody td { padding-block:0; }

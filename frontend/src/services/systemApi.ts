@@ -837,11 +837,11 @@ export async function fetchNotificationProviderSettings(): Promise<NotificationP
   try {
     const response = await fetch("/api/system/notification-provider-settings");
     if (!response.ok) {
-      return { ok: false, status: response.status, message: response.status === 403 ? "当前角色无权维护通知供应商。" : "通知供应商设置加载失败。", data: null };
+      return { ok: false, status: response.status, message: response.status === 403 ? "当前角色无权维护通知渠道。" : "通知渠道设置加载失败。", data: null };
     }
     return { ok: true, status: response.status, message: "", data: await response.json() as NotificationProviderSettings };
   } catch {
-    return { ok: false, status: 0, message: "通知供应商设置加载失败。", data: null };
+    return { ok: false, status: 0, message: "通知渠道设置加载失败。", data: null };
   }
 }
 
@@ -861,11 +861,11 @@ export async function saveNotificationProviderSettings(payload: {
     });
     if (!response.ok) {
       const text = await response.text();
-      return { ok: false, status: response.status, message: parseApiErrorMessage(text, "通知供应商设置保存失败。"), data: null };
+      return { ok: false, status: response.status, message: parseApiErrorMessage(text, "通知渠道设置保存失败。"), data: null };
     }
     return { ok: true, status: response.status, message: "", data: await response.json() as NotificationProviderSettings };
   } catch {
-    return { ok: false, status: 0, message: "通知供应商设置保存失败。", data: null };
+    return { ok: false, status: 0, message: "通知渠道设置保存失败。", data: null };
   }
 }
 

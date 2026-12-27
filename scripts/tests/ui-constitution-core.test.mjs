@@ -219,10 +219,8 @@ const legacySites = new Map([
   ['modules/print/PrintRenderer.vue', ['native-table:73cdbfefadebaaad']],
   ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
   ['modules/production/production-plan/ProductionPreviewPanel.vue', ['native-table:92ad031534baf526']],
-  ['modules/purchase/LegacyPurchaseCleanup.vue', ['native-table:92ad031534baf526']],
   ['modules/purchase/PurchaseConflict.vue', ['native-table:be1fb329f5829b8f']],
   ['modules/purchase/purchase-plan/PurchasePlanForm.vue', ['native-table:92ad031534baf526']],
-  ['modules/system/account-set/AccountSetSettingsPage.vue', ['native-table:92ad031534baf526']],
   ['modules/workspace/ReviewDrawer.vue', ['native-table:92ad031534baf526']],
   ['services/productionRetry.ts', ['secure-context-api:1889315565548a07']],
 ])

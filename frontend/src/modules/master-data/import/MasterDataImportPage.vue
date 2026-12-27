@@ -1,11 +1,9 @@
 <template>
+  <SettingsShell>
   <section ref="pageRef" class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
-    <DocumentCommandHeader
-      title="Excel 导入"
-      :status-label="importState.statusLabel.value"
-      :status-class="importState.statusTone.value"
-    >
+    <DocumentCommandHeader class="settings-command" title="Excel 导入">
       <template #actions>
+        <span class="settings-caption">{{ importState.statusLabel.value }}</span>
         <button
           type="button"
           :disabled="!canImport || importState.templateDownloading.value || importState.busy.value"
@@ -27,7 +25,7 @@
 
     <div class="master-data-import-layout">
       <div class="master-data-import-workspace">
-        <section class="master-data-import-card master-data-import-upload-card">
+        <section class="import-section master-data-import-upload-card">
           <div class="master-data-import-card__head">
             <div>
               <h3>上传与预检</h3>
@@ -66,7 +64,7 @@
           </div>
 
           <div class="master-data-import-hints" data-testid="master-data-import-limit-hint">
-            <span><strong>.xlsx / 10 MiB / 5,000 行</strong>，文件限制以后端校验为准</span>
+            <span><strong>.xlsx / 10 MB / 5,000 行</strong>，文件限制以后端校验为准</span>
             <span v-if="importState.selectedType.value.startsWith('bom')">母件、子件和发料仓库编码请用文本格式，导入时统一转为大写。不允许公式，请粘贴为值。每行填写一个直接子件，按母件整表建草稿。仓库留空取物料默认仓，已有草稿不能升版。</span>
             <span v-else-if="special">物料编码和 OE 号请填文本，车型中英文至少填一项。增量只补空缺，替换只影响文件内物料的同类明细。</span>
             <span v-else-if="partner">编码用文本，按对照和币种新增或更新。缺席行保持不变。</span>
@@ -127,7 +125,7 @@
           <p v-if="!canImport" class="master-data-import-warning">当前账号无基础资料维护权限，不能执行导入。</p>
         </section>
 
-        <section class="master-data-import-card master-data-import-summary-card">
+        <section class="import-section master-data-import-summary-card">
           <div class="master-data-import-card__head">
             <div>
               <h3>预检摘要</h3>
@@ -220,7 +218,7 @@
           </div>
         </section>
 
-        <section class="master-data-import-card master-data-import-preview-card">
+        <section class="import-section master-data-import-preview-card">
           <div class="master-data-import-card__head">
             <div>
               <h3>行预览与错误</h3>
@@ -286,7 +284,7 @@
             </div>
           </div>
           <div v-else class="master-data-import-table-wrap">
-            <TableCore
+            <TableCore fill-width
               :key="importState.currentJob.value?.id"
               kind="list"
               test-id="master-data-import-preview-table"
@@ -338,7 +336,7 @@
         </section>
       </div>
 
-      <aside class="master-data-import-card master-data-import-recent-card">
+      <aside class="import-section master-data-import-recent-card">
         <div class="master-data-import-card__head">
           <div>
             <h3>最近任务</h3>
@@ -386,12 +384,10 @@
       </aside>
     </div>
 
-    <div v-if="importState.confirmDialogOpen.value" class="modal-mask" data-testid="master-data-import-confirm-dialog">
+    <SettingsDialog v-if="importState.confirmDialogOpen.value" class="settings-modal" label="确认导入" :busy="importState.committing.value" @close="importState.closeConfirmDialog" data-testid="master-data-import-confirm-dialog">
       <div
         ref="confirmDialogRef"
-        class="dialog master-data-import-confirm-dialog"
-        role="dialog"
-        aria-modal="true"
+        class="import-confirm erp-settings-fields"
         aria-labelledby="master-data-import-confirm-title"
         aria-describedby="master-data-import-confirm-description"
         :aria-busy="importState.committing.value"
@@ -400,7 +396,7 @@
       >
         <h3 id="master-data-import-confirm-title">确认导入{{ importState.selectedDefinition.value.label }}</h3>
         <p v-if="plan?.mode === 'REPLACE'" class="master-data-import-warning">确认按物料替换？将删除上述 {{ plan.differences.reduce((sum,d) => sum + d.removed.length,0) }} 条旧明细，再写入文件内容。此操作无法直接撤销。</p>
-        <label v-if="summary?.requiresHighImpactConfirm" class="master-data-import-warning">
+        <label v-if="summary?.requiresHighImpactConfirm" class="master-data-import-warning impact">
           <input v-model="importState.highImpactConfirmed.value" type="checkbox" required data-testid="price-high-impact"
             :disabled="importState.committing.value" />
           我已核对原价或未税价涨跌达到 20%、新设零价或零价转非零的记录，确认导入
@@ -408,7 +404,7 @@
         <p v-if="summary">写入 {{ summary.added + summary.changed }} 条价格，修改 {{ summary.metadataChanged }} 条对照资料。</p>
         <p id="master-data-import-confirm-description">{{ importState.currentJob.value?.bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
-        <div class="dialog-actions">
+        <div class="settings-actions">
           <button
             ref="confirmCancelRef"
             type="button"
@@ -418,7 +414,7 @@
             取消
           </button>
           <button
-            class="primary-action"
+            class="erp-settings-button" data-kind="confirm"
             type="button"
             :disabled="!importState.canConfirm.value || (summary?.requiresHighImpactConfirm && !importState.highImpactConfirmed.value) || importState.workflowState.value === 'COMMITTING'"
             data-testid="master-data-import-confirm-submit"
@@ -428,14 +424,12 @@
           </button>
         </div>
       </div>
-    </div>
+    </SettingsDialog>
 
-    <div v-if="importState.typeChangeDialogOpen.value" class="modal-mask" data-testid="master-data-import-type-change-dialog">
+    <SettingsDialog v-if="importState.typeChangeDialogOpen.value" class="settings-modal" label="切换资料类型"  @close="importState.cancelTypeChange" data-testid="master-data-import-type-change-dialog">
       <div
         ref="typeChangeDialogRef"
-        class="dialog master-data-import-confirm-dialog"
-        role="dialog"
-        aria-modal="true"
+        class="import-confirm erp-settings-fields"
         aria-labelledby="master-data-import-type-change-title"
         aria-describedby="master-data-import-type-change-description"
         tabindex="-1"
@@ -443,16 +437,20 @@
       >
         <h3 id="master-data-import-type-change-title">切换资料类型</h3>
         <p id="master-data-import-type-change-description">当前文件或预检结果将被清除，旧任务令牌不再用于本次操作。</p>
-        <div class="dialog-actions">
+        <div class="settings-actions">
           <button ref="typeChangeCancelRef" type="button" @click="importState.cancelTypeChange">取消</button>
           <button class="danger-action" type="button" data-testid="master-data-import-type-change-confirm" @click="importState.confirmTypeChange">清除并切换</button>
         </div>
       </div>
-    </div>
+    </SettingsDialog>
   </section>
+  </SettingsShell>
 </template>
 
 <script setup lang="ts">
+import SettingsDialog from "../../../components/SettingsDialog.vue";
+import SettingsShell from "../../../components/SettingsShell.vue";
+import { displayTime } from "../../../components/list/displayLabels";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
@@ -576,7 +574,7 @@ function handleTypeChange(event: Event) {
 }
 
 function handleConfirmDialogKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape") {
+  if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
     event.preventDefault();
     event.stopPropagation();
     if (!importState.committing.value) importState.closeConfirmDialog();
@@ -586,7 +584,7 @@ function handleConfirmDialogKeydown(event: KeyboardEvent) {
 }
 
 function handleTypeChangeDialogKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape") {
+  if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
     event.preventDefault();
     event.stopPropagation();
     importState.cancelTypeChange();
@@ -668,7 +666,7 @@ function jobStatusLabel(status: MasterDataImportJobStatus) {
     STALE: "资料已变化",
     FAILED: "导入失败",
     EXPIRED: "已过期"
-  }[status];
+  }[status] ?? "未知状态待核对";
 }
 
 function jobStatusTone(status: MasterDataImportJobStatus) {
@@ -679,12 +677,26 @@ function jobStatusTone(status: MasterDataImportJobStatus) {
 
 function formatDateTime(value: string) {
   if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return displayTime(value);
 }
 </script>
 
 <style scoped>
+.import-confirm label.impact { white-space:normal; }
+.master-data-import-page { gap:0; }
+.master-data-import-layout { flex:1; gap:0; }
+.master-data-import-workspace { gap:0; }
+.import-section { min-width:0; padding:10px 12px; border-bottom:1px solid #dfe6ed; overflow-wrap:anywhere; }
+.master-data-import-recent-card, .master-data-import-summary-card { border-left:1px solid #dfe6ed; }
+.master-data-import-card__head h3 { font-size:13px; }
+.master-data-import-page :is(small,.master-data-import-hints,.master-data-import-card__head p,.master-data-import-summary span) { color:#465970; }
+.master-data-import-summary > div { border:0; border-bottom:1px solid #e7edf3; background:white; min-height:36px; }
+.master-data-import-summary strong { font-size:14px; }
+.master-data-import-pagination { justify-content:flex-start; }
+.master-data-import-page button:disabled { opacity:1; color:#465970; background:#f6f8fa; }
+.master-data-import-summary-actions, .master-data-import-pagination { flex-wrap:wrap; }
+.master-data-import-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+
 .bom-groups { max-height: 360px; overflow: auto; overflow-wrap: anywhere; }
 .price-lines > div { padding: 8px; border-bottom: 1px solid #dae3ed; line-height: 1.6; }
 .price-lines strong { margin-left: 8px; color: #9c4300; }

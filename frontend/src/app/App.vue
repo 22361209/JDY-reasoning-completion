@@ -1022,6 +1022,7 @@ import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation 
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
 import NotificationProviderSettingsPage from "../modules/system/notification/NotificationProviderSettingsPage.vue";
+import { purposeLabel } from "../components/list/displayLabels";
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
@@ -1693,7 +1694,7 @@ const currentAccountSetStatus = computed(() => {
   const accountSet = currentAccountSet.value;
   const environment = accountSet?.environment || session.accountSetEnvironment.value || "未标记环境";
   const initialized = accountSet?.initialized ?? session.accountSetInitialized.value;
-  return `${environment} / ${initialized ? "已初始化" : "未初始化"}`;
+  return `${purposeLabel(environment)} / ${initialized ? "已初始化" : "未初始化"}`;
 });
 let documentPermissionRevision = 0;
 let documentAppUnmounted = false;

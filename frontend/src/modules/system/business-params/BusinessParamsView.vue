@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
@@ -69,20 +70,22 @@ defineExpose({ beforeLeave });
 </script>
 
 <template>
+  <SettingsShell>
   <form class="business-params" @submit.prevent="submit">
-    <DocumentCommandHeader title="业务参数" :status-label="!canManage ? '只读' : dirty ? '未保存' : '当前账套'">
+    <DocumentCommandHeader class="settings-command" title="业务参数">
       <template #actions>
-        <button type="button" popovertarget="BusinessParamsView-help">说明</button>
+        <span class="settings-caption">当前账套 · 版本 {{ draft.version }}{{ !canManage ? ' · 只读' : dirty ? ' · 未保存' : '' }}</span>
+        <button class="erp-settings-button" type="button" popovertarget="BusinessParamsView-help">说明</button>
         <div popover id="BusinessParamsView-help" class="inline-help">仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</div>
-        <span>版本 {{ draft.version }}</span>
-        <button type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
+        <button class="erp-settings-button" type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
           {{ stale ? '载入最新版本' : '重置' }}
         </button>
-        <button type="submit" class="primary" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
+        <button type="submit" class="erp-settings-button" data-kind="confirm" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
       </template>
     </DocumentCommandHeader>
     <FeedbackToast :persistent="stale" :message="stale ? '参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。' : error" />
 
+    <div class="settings-scroll erp-settings-fields">
     <div class="domains">
       <section v-for="card in cards" :key="card.key">
         <h3>{{ card.title }}</h3>
@@ -120,34 +123,25 @@ defineExpose({ beforeLeave });
       <h3>永久红线</h3>
       <ul><li v-for="rule in PERMANENT_RULES" :key="rule">{{ rule }}</li></ul>
     </section>
+    </div>
   </form>
+  </SettingsShell>
 </template>
 
 <style scoped>
-.business-params { min-height: 0; flex: 1; overflow: auto; padding: 12px 16px; color: #24364a; background: #f5f7fa; }
-.domains { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 16px; }
-section { display: flex; flex-direction: column; gap: 8px; background: white; border: 1px solid #d8e1eb; border-radius: 6px; padding: 14px 18px; }
-h3 { margin: 0; font-size: 16px; }
-p { margin: 10px 0; color: #526479; line-height: 1.6; }
-fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
-.row, ul { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 8px 0; }
-.row label { display: grid; flex: 1 1 120px; gap: 6px; }
-input[inputmode] { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px; border: 1px solid #a8b8c8; border-radius: 4px; }
-input[type=checkbox] { margin-right: 8px; }
-.preview { margin-top: auto; background: #f0f6fc; padding: 14px; border-radius: 4px; }
-output { color: #165997; font-weight: 600; }
-.rules { margin-top: 16px; gap: 0; }
-ul { margin-bottom: 0; padding-left: 18px; gap: 10px 36px; }
-[role=alert] { color: #a12821; }
-.direct { flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px 24px; margin-top:12px; }
-.direct span { color:#44586c; }
-.business-params :deep(.document-command-actions) { display:flex; gap:10px; align-items:center; color:#394e64; }
-.business-params .document-command-actions button { background:#fff; color:#163955; border:1px solid #8ba4bc; border-radius:4px; min-height:32px; padding:0 18px; }
-.business-params .document-command-actions button:enabled:hover { background:#e3effb; }
-.business-params .document-command-actions button.primary { color:white; background:#135fae; border-color:#135fae; }
-.business-params .document-command-actions button.primary:enabled:hover { background:#104883; }
-.business-params .document-command-actions button:disabled, .business-params input:disabled {
-  color:#42556c; background:#edf1f6; border-color:#b5c4d4; opacity:1; cursor:not-allowed; }
-.business-params input::placeholder { color:#556579; }
-.business-params :deep(.status-stamp) { color:#18568b; background:#fff; }
+.business-params { display:flex; flex-direction:column; min-height:0; }
+.domains { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr)); }
+section { display:flex; flex-direction:column; gap:8px; padding:12px 16px; border-bottom:1px solid #dfe6ed; }
+.domains section + section { border-left:1px solid #dfe6ed; }
+h3 { margin:0; font-size:13px; }
+p { margin:6px 0; color:#465970; }
+fieldset { flex:1; min-width:0; border:0; padding:0; margin:0; }
+.row, ul { display:flex; flex-wrap:wrap; gap:8px 16px; margin:8px 0; }
+.row label { display:grid; flex:1 1 135px; }
+input[inputmode] { width:100%; }
+.preview { margin-top:auto; border-top:1px solid #e7edf3; padding-top:10px; }
+output { color:#174dbd; font-weight:600; }
+ul { margin:0; padding-left:18px; gap:6px 32px; }
+.rules h3, [role=alert] { color:#a12821; }
+.direct { flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px 24px; }
 </style>

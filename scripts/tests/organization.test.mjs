@@ -70,7 +70,7 @@ test("统一入口保留旧路径，改名后退登并按申请用户处理找�
   assert.match(actions,/original.value.roleCode:identity.code/);
   assert.match(actions,/find\(g=>g.identityOnly && g.enabled\)/);
   assert.match(actions,/if\(result.selfRenamed\) return signOut\(result.username\)/);
-  assert.match(actions,/if\(!force && !mayLeave\(\)\) return/);
+  assert.match(actions,/if\(!force && dirty.value && !await mayLeave\(\)\) return/);
   assert.match(actions,/roles.value=latest.roles;[\s\S]*availableGroups.value.some[\s\S]*batch.value="";[\s\S]*draft.value.grants/);
   assert.equal(page.match(/g in availableGroups/g).length,2);
   assert.match(actions,/userId:target,status:"REJECTED"/);
@@ -118,10 +118,13 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(matrix,/await nextTick\(\);[\s\S]*restoreFocus\(returnTarget\)/);
   assert.match(matrix,/function refresh\(\) \{\s*mayLeave[\s\S]*reloadGroup/);
   assert.match(matrix,/e.status!==409 \|\| dirty.value[\s\S]*await reloadGroup\(g.code,e.message\)/);
-  assert.match(matrix,/button.primary:enabled\{background:#2563eb;color:#fff/);
-  assert.match(matrix,/button:disabled\{background:#e2e8f0;color:#334155;[^}]*opacity:1/);
+  assert.match(matrix,/class="erp-settings-button" data-kind="confirm".*saveSelectedRole/);
+  assert.match(matrix,/data-kind="action===.*'danger':'confirm'"/);
+  assert.match(source("components/settings.css"),/button.erp-settings-button:disabled,[^{]+{[^}]*color: var\(--erp-color-text-disabled/);
   assert.match(source("modules/system/user/useUserManagementPage.ts"),/if\(role.value && !roles.value.some[\s\S]*role.value="";\s*page.value=1;\s*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>/);
-  assert.match(matrix,/modalLayer\(el,closeMembers\)/);
+  assert.match(matrix,/<SettingsDialog v-if="members"[^>]*@close="closeMembers"/);
+  assert.match(matrix,/if\(request!==memberQuery\) return/);
+  assert.match(source("components/SettingsDialog.vue"),/modalLayer\(el,[^]*if \(!props.busy\)/);
   assert.match(source("components/DataListPage.vue"),/generation===watchGeneration .*kitAnalysisMode.value==="PLAN"/);
   const body=co.split("async function group(id:string,current:()=>boolean){")[1].split("\n  }")[0].replace("request<Line[]>","request");
   let resolve,queries=0,writes=0,plan=true;

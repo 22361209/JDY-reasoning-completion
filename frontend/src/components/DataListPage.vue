@@ -76,24 +76,24 @@
           模块
           <select v-model="query.module" data-testid="operation-log-module">
             <option value="">全部</option>
-            <option v-for="module in operationLogModules" :key="module" :value="module">{{ module }}</option>
+            <option v-for="(label,code) in auditLabels.module" :key="code" :value="code">{{ label }}</option>
+            <option v-if="query.module && !Object.hasOwn(auditLabels.module,query.module)" :value="query.module">未知选项待核对</option>
           </select>
         </label>
         <label v-if="expanded && isOperationLogList">
           动作
           <select v-model="query.action" data-testid="operation-log-action">
             <option value="">全部</option>
-            <option v-for="action in operationLogActions" :key="action" :value="action">{{ action }}</option>
+            <option v-for="(label,code) in auditLabels.action" :key="code" :value="code">{{ label }}</option>
+            <option v-if="query.action && !Object.hasOwn(auditLabels.action,query.action)" :value="query.action">未知选项待核对</option>
           </select>
         </label>
         <label v-if="expanded && isOperationLogList">
           主体类型
           <select v-model="query.actorType" data-testid="operation-log-actor-type">
             <option value="">全部</option>
-            <option value="USER">用户</option>
-            <option value="SYSTEM">系统任务</option>
-            <option value="ANONYMOUS">未认证请求</option>
-            <option value="HISTORICAL_UNKNOWN">历史未知</option>
+            <option v-for="(label,code) in auditLabels.actorType" :key="code" :value="code">{{ label }}</option>
+            <option v-if="query.actorType && !Object.hasOwn(auditLabels.actorType,query.actorType)" :value="query.actorType">未知选项待核对</option>
           </select>
         </label>
         <label v-if="expanded && isOperationLogList">
@@ -104,7 +104,8 @@
           对象类型
           <select v-model="query.targetType" data-testid="operation-log-target-type">
             <option value="">全部</option>
-            <option v-for="targetType in operationLogTargetTypes" :key="targetType" :value="targetType">{{ targetType }}</option>
+            <option v-for="(label,code) in auditLabels.targetType" :key="code" :value="code">{{ label }}</option>
+            <option v-if="query.targetType && !Object.hasOwn(auditLabels.targetType,query.targetType)" :value="query.targetType">未知选项待核对</option>
           </select>
         </label>
       </template>
@@ -137,7 +138,7 @@
           {{ purchaseFilterCount ? '已生效筛选 ' + purchaseFilterCount : '全部供应商及物料' }}
         </span>
         <button v-for="(filter, field) in columnFilters" :key="field" class="applied-chip" type="button"
-          @click="removeColumnFilters([String(field)])">{{ columns.find(c => c.field === field)?.title || '筛选' }} · {{ filter.value }} ×</button>
+          @click="removeColumnFilters([String(field)])">{{ columns.find(c => c.field === field)?.title || '筛选' }} · {{ filterText(String(field),filter.value) }} ×</button>
       </template>
     </ListQueryBar>
     </template>
@@ -300,7 +301,8 @@
               />
             </template>
             <div v-else class="vxe-cell">
-              <span v-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
+              <span v-if="isOperationLogList && column.key==='status'">{{ row.success===true ? "成功" : row.success===false ? "失败" : "未知状态待核对" }}</span>
+              <span v-else-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
               <button v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" class="list-cell-link"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
@@ -316,7 +318,6 @@
               >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</button>
               <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
               <span v-else-if="column.key==='costWeight'">{{kg(weightCards[String(row.code)]?.weights?.effectiveGrossWeightKg)}}</span>
-              <span v-else-if="isOperationLogList && column.key === 'actorType'">{{ operationLogActorTypeLabel(row.actorType) }}</span>
               <button
                 v-else-if="isOperationLogList && column.key === 'operatedAt'"
                 class="list-cell-link"
@@ -430,7 +431,7 @@
       :open="filterDialogOpen && Boolean(activeFilterColumn)"
       :operators="tableFilterOperators"
       :operator="activeFilterOperator"
-      :value="activeFilterValue"
+      :value="filterText(activeFilterColumn?.field,activeFilterValue)"
       :left="filterPopoverLeft"
       :top="filterPopoverTop"
       test-id="column-filter-dialog"
@@ -606,6 +607,7 @@ import {
 } from "./list/useDataListColumnPreferences";
 import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
+import { auditLabels, planSources, stockInStatuses, labelFor } from "./list/displayLabels";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
@@ -658,6 +660,7 @@ let pendingDocumentContext = "";
 let reloadSerial = 0;
 let exportSerial = 0;
 let operationLogDetailSerial = 0;
+let logDetailQuery:AbortController | undefined;
 const filtersExpanded = ref(false);
 const columnDraft = ref<ListColumn[]>([]);
 const stockAlertColumns: TableCoreColumn[] = [
@@ -774,34 +777,6 @@ const {
   replaceColumnFilters,
   isFilterActive
 } = useListColumnFilters<ListColumn>(afterColumnFilterChange);
-const operationLogModules = ["SALES", "PURCHASE", "INVENTORY", "PRODUCTION", "FINANCE", "MASTER", "SYSTEM"];
-const operationLogActions = [
-  "AUDIT",
-  "REVERSE",
-  "RED_REVERSE",
-  "ISSUE",
-  "REVERSE_ISSUE",
-  "RED_REVERSE_ISSUE",
-  "COMPLETE",
-  "REVERSE_COMPLETE",
-  "RED_REVERSE_COMPLETE",
-  "CREATE_TASK",
-  "SAVE_BOM",
-  "RECEIVE",
-  "PAY"
-];
-const operationLogTargetTypes = [
-  "sales_order",
-  "sales_out",
-  "purchase_order",
-  "purchase_in",
-  "other_stock_in",
-  "production_task",
-  "production_material_issue",
-  "production_material_scrap",
-  "production_completion",
-  "prod_bom"
-];
 const isKitAnalysisList = computed(() => props.listKey === "kit-analysis-list");
 const session = useSessionStore();
 const kitTask = ref("");
@@ -836,8 +811,22 @@ const projectedBills = ref<string[]>();
 const setSequence = injectCo<(type:string, bills:string[])=>void>("setRecordSequence");
 let projectionRequest: AbortController | undefined;
 onBeforeUnmount(() => projectionRequest?.abort());
+function filterLabels(field:string):Record<string,string> | undefined {
+  if (isOperationLogList.value && Object.hasOwn(auditLabels,field)) return auditLabels[field as keyof typeof auditLabels];
+  if (field==="sourceType") return planSources;
+  if (field==="stockInStatus") return stockInStatuses;
+}
+function filterText(field:string | undefined, value:string) {
+  const labels = field && filterLabels(field);
+  return labels && value ? labelFor(labels,value,/^[A-Za-z_]+$/.test(value) ? "未知选项待核对" : value) : value;
+}
 const listFilters = computed(() => {
   const request = snapshotColumnFilters();
+  for (const [field,filter] of Object.entries(request)) {
+    const labels = filterLabels(field);
+    const code = labels && Object.keys(labels).find(key=>labels[key]===filter.value);
+    if (code) request[field] = {...filter,value:code};
+  }
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
   for (const [field] of page) delete request[field];
   const required: Record<string, TableColumnFilter> = {};
@@ -1589,6 +1578,7 @@ const unsubscribeMutation = onDocumentMutated(event => {
   if (event.accountSetId === session.accountSetId.value && event.documentType === documentListType) refreshInPlace();
 });
 onBeforeUnmount(() => {
+  closeOperationLogDetail();
   unsubscribeMutation();
   invalidateBatch();
   if (documentListType && canReadCurrentList.value && !loading.value && ["ready","empty"].includes(listState.value)) {
@@ -2162,7 +2152,8 @@ function presetScopeLabel(preset: ListFilterPreset) {
     return `本人:${preset.userName}`;
   }
   if (preset.roleCode) {
-    return preset.roleCode;
+    const name = session.userRole.value;
+    return preset.roleCode === session.userRoleCode.value && name && name !== preset.roleCode ? name : "权限用户组";
   }
   return "通用";
 }
@@ -2313,15 +2304,6 @@ function normalizeOperationLogScope(scope: unknown): "current" | "platform" | "h
   return "current";
 }
 
-function operationLogActorTypeLabel(actorType: unknown) {
-  return ({
-    USER: "用户",
-    SYSTEM: "系统任务",
-    ANONYMOUS: "未认证请求",
-    HISTORICAL_UNKNOWN: "历史未知"
-  } as Record<string, string>)[String(actorType ?? "")] ?? String(actorType ?? "-");
-}
-
 async function openOperationLogDetail(row: Record<string, unknown>) {
   const id = String(row.id ?? "").trim();
   if (!id) {
@@ -2333,7 +2315,9 @@ async function openOperationLogDetail(row: Record<string, unknown>) {
   operationLogDetailLoading.value = true;
   operationLogDetailMessage.value = "";
   operationLogDetail.value = null;
-  const response = await fetchOperationLogDetail(id, scope);
+  logDetailQuery?.abort();
+  logDetailQuery=new AbortController();
+  const response = await fetchOperationLogDetail(id, scope, logDetailQuery.signal);
   if (serial !== operationLogDetailSerial || !operationLogDetailOpen.value || scope !== query.scope) {
     return;
   }
@@ -2346,6 +2330,8 @@ async function openOperationLogDetail(row: Record<string, unknown>) {
 }
 
 function closeOperationLogDetail() {
+  logDetailQuery?.abort();
+  logDetailQuery=undefined;
   operationLogDetailSerial += 1;
   operationLogDetailOpen.value = false;
   operationLogDetailLoading.value = false;

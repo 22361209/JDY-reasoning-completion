@@ -527,3 +527,57 @@ test("员工列表保留账套时间并填满宽屏，物料附件显示 MB 且�
   assert.match(attachments,/10 \* 1024 \* 1024/);
   assert.match(attachments,/11 \* 1024 \* 1024/);
 });
+
+test("settings use shared overlays and never classify an unknown environment, policy or channel as valid", () => {
+  const {purposeLabel}=load("components/list/displayLabels.ts");
+  const {securityPolicyLabel}=load("modules/system/security/useSecuritySettingsPage.ts");
+  const {notificationProviderLabel}=load("modules/system/notification/useNotificationProviderSettingsPage.ts");
+  assert.equal(purposeLabel("PROD"),"正式账套");
+  assert.equal(purposeLabel("TEST"),"测试账套");
+  for(const fn of [purposeLabel,securityPolicyLabel,notificationProviderLabel]) assert.match(fn("FUTURE"),/待核对/);
+  for(const value of ["LOCAL","SIMULATED_HTTP","SIMULATED_SMTP"]) assert.doesNotMatch(notificationProviderLabel(value),/[A-Z]/);
+  for(const path of ["system/account-set/AccountSetSettingsPage","purchase/LegacyPurchaseCleanup","system/user/UserManagementPage",
+    "system/permission/PermissionMatrixPage","system/numbering/NumberingRuleSettingsPage","master-data/import/MasterDataImportPage"]) {
+    const page=read("modules/"+path+".vue");
+    assert.match(page,/<SettingsDialog/);
+    assert.doesNotMatch(page,/<table\b|<dialog\b|class="modal-mask/);
+  }
+  const accounts=read("modules/system/account-set/AccountSetSettingsPage.vue");
+  assert.match(accounts,/action.code!==confirmCode.value/);
+  assert.match(accounts,/expectedAccountSetId: row.id, confirmCode/);
+  assert.match(accounts,/canReset.value && current.value\?\.id===id/);
+  assert.match(read("modules/purchase/LegacyPurchaseCleanup.vue"),/:busy="writing" @close="dispose"/);
+});
+
+test("effective list columns use dedicated stock, source and audit labels and keep timestamps in account time", () => {
+  const {useDataListDefinition}=load("components/list/useDataListDefinition.ts");
+  const {displayTime}=load("components/list/displayLabels.ts");
+  const check=(columns,field,cases)=>{
+    const column=columns.find(c=>c.field===field);
+    for(const [value,expected] of Object.entries(cases)) assert.equal(cellValue({[field]:value},column),expected);
+    for(const value of ["FUTURE","constructor"]) assert.match(cellValue({[field]:value},column),/待核对/);
+  };
+  const scrap=useDataListDefinition(()=>"material-scrap-form-list");
+  for(const columns of [scrap.definition.value.columns,scrap.detailColumnsForList()])
+    check(columns,"stockInStatus",{NOT_REQUIRED:"无需入库",PENDING:"待报废入库",STOCKED_IN:"已报废入库",REVERSED:"已撤销入库"});
+  check(useDataListDefinition(()=>"production-plan-list").definition.value.columns,"sourceType",{SALES:"销售需求",SELF:"自建计划"});
+  const log=useDataListDefinition(()=>"operation-log-list").definition.value.columns;
+  check(log,"module",{SALES:"销售"});
+  check(log,"action",{AUDIT:"审核"});
+  check(log,"targetType",{sales_order:"销售订单"});
+  for(const date of ["2026-12-01T09:01:02.123+08:00","2026-12-01 09:01:02.15+08"])
+    assert.equal(displayTime(date),"2026-12-01 09:01:02");
+});
+
+test("group suggestions respect the code contract, avoid collisions and preserve manual edits", () => {
+  const {suggestGroupCode}=load("modules/system/permission/usePermissionMatrixPage.ts");
+  for(const text of ["销售部门","sales team","123","A".repeat(120)]) {
+    const code=suggestGroupCode(text,[]);
+    assert.match(code,/^[A-Z][A-Z0-9_-]{0,79}$/);
+    assert.notEqual(suggestGroupCode(text,[{code}]),code);
+  }
+  const matrix=read("modules/system/permission/PermissionMatrixPage.vue");
+  assert.match(matrix,/if\(!manualCode.value\) code.value=suggestGroupCode/);
+  assert.match(matrix,/@input="manualCode=true"/);
+  assert.doesNotMatch(matrix,/{{g.code}}|v-model.trim="group.code"/);
+});

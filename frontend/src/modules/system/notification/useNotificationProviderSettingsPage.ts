@@ -25,12 +25,16 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
     dryRun: true
   });
 
+  const busy = ref(false);
   onMounted(loadNotificationProviderSettings);
 
   async function loadNotificationProviderSettings() {
+    if (busy.value) return;
+    busy.value=true;
     const result = await fetchNotificationProviderSettings();
+    busy.value=false;
     if (!result.ok || !result.data) {
-      notificationProviderMessage.value = result.message || "通知供应商设置加载失败。";
+      notificationProviderMessage.value = result.message || "通知渠道设置加载失败。";
       return;
     }
     applyNotificationProviderSettings(result.data);
@@ -39,9 +43,11 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
 
   async function saveNotificationProviderSettingsAction() {
     if (!options.canManage()) {
-      notificationProviderMessage.value = "当前角色无权维护通知供应商。";
+      notificationProviderMessage.value = "当前角色无权维护通知渠道。";
       return;
     }
+    if (busy.value) return;
+    busy.value=true;
     const result = await saveNotificationProviderSettings({
       currentPassword: notificationProviderForm.currentPassword,
       providerCode: notificationProviderForm.providerCode,
@@ -50,17 +56,20 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
       webhookSecret: notificationProviderForm.webhookSecret,
       dryRun: notificationProviderForm.dryRun
     });
+    busy.value=false;
+    notificationProviderForm.currentPassword = "";
+    notificationProviderForm.webhookSecret = "";
     if (!result.ok || !result.data) {
-      notificationProviderMessage.value = result.message || "通知供应商设置保存失败。";
+      notificationProviderMessage.value = result.message || "通知渠道设置保存失败。";
       return;
     }
     applyNotificationProviderSettings(result.data);
-    notificationProviderForm.currentPassword = "";
-    notificationProviderForm.webhookSecret = "";
-    notificationProviderMessage.value = "通知供应商设置已保存";
+    notificationProviderMessage.value = "通知渠道设置已保存";
   }
 
   function applyNotificationProviderSettings(settings: NotificationProviderSettings) {
+    notificationProviderForm.webhookSecret = "";
+    notificationProviderForm.currentPassword = "";
     notificationProviderSettings.value = settings;
     notificationProviderForm.providerCode = settings.providerCode;
     notificationProviderForm.senderName = settings.senderName;
@@ -69,7 +78,7 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
   }
 
   return {
-    notificationProviderSettings,
+    busy, notificationProviderSettings,
     notificationProviderMessage,
     notificationProviderForm,
     loadNotificationProviderSettings,
@@ -79,10 +88,10 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
 
 export function notificationProviderLabel(providerCode: NotificationProviderCode) {
   if (providerCode === "SIMULATED_HTTP") {
-    return "模拟 HTTP 供应商";
+    return "模拟接口通知";
   }
   if (providerCode === "SIMULATED_SMTP") {
-    return "模拟 SMTP 供应商";
+    return "模拟邮件通知";
   }
-  return "本地通知";
+  return providerCode === "LOCAL" ? "本地通知" : "未知渠道待核对";
 }
