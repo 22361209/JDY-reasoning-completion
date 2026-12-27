@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, nextTick, ref, watch, type Ref } from "vue";
+import { auditLabels } from "../../../components/list/displayLabels";
 import { useTransferDialog, useTransferDirty } from "./useTransfer";
 import { createScanGuard, parseTransferQr, receiptDifference, sameReceiptLine, selectReceipt } from "./plantTransferModel";
 import type { PendingTransfer, Receipt } from "./plantTransferModel";
@@ -178,7 +179,7 @@ function reload() {
   <main ref="container" class="receive">
     <header>
       <button v-if="!embedded" type="button" :disabled="writing || uncertain" @click="leave">返回</button>
-      <h1>调拨签收</h1>
+      <h1>{{ auditLabels.action.TRANSFER_RECEIVE }}</h1>
       <button type="button" :disabled="busy || blocked" @click="reload">刷新清单</button>
     </header>
     <slot name="feedback" :message="message" />
@@ -195,7 +196,7 @@ function reload() {
       <button type="button" autofocus @click="cancelSwitch">继续核对</button>
       <button type="button" class="danger-action" @click="confirmSwitch">放弃修改并切换</button>
     </dialog>
-    <article v-if="selected && !code" class="card">
+    <article v-if="!unavailable && selected && !code" class="card">
       <div class="route">{{ selected.source }} → {{ selected.destination }}</div>
       <h2>{{ selected.material }}</h2>
       <small>{{ selected.billNo }}</small>
@@ -223,14 +224,16 @@ function reload() {
       </dialog>
     </article>
     <slot />
-    <h2 v-if="!unavailable">待签收 · {{ rows.length }}</h2>
-    <p v-if="!unavailable && !rows.length">暂无待签收货物</p>
-    <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
-      :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
-      <span>{{ row.source }} → {{ row.destination }} · {{ row.billNo }}</span>
-      <b>{{ row.material }}</b>
-      <span>实发 {{ row.dispatchQty }} {{ row.unit }}</span>
-    </button>
+    <template v-if="!unavailable">
+      <h2>待签收 · {{ rows.length }}</h2>
+      <p v-if="!rows.length">暂无待签收货物</p>
+      <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
+        :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
+        <span>{{ row.source }} → {{ row.destination }} · {{ row.billNo }}</span>
+        <b>{{ row.material }}</b>
+        <span>实发 {{ row.dispatchQty }} {{ row.unit }}</span>
+      </button>
+    </template>
   </main>
 </template>
 

@@ -29,7 +29,8 @@ function fail(e:unknown):never {
       uncertain.value=forbidden.value=true;
       notice.value="仓管权限已变化，请联系当前仓管核对签收记录，切勿重复签收。";
     } else {
-      uncertain.value=false;
+      readDenied.value=true;
+      uncertain.value=forbidden.value=edited.value=false;
       notice.value="";
     }
   }
@@ -120,7 +121,8 @@ async function cancel(row:PendingTransfer) {
   }
 }
 async function reissue(row:Shipment) {
-  if(await run(()=>api.reissue(row)) && props.active) void refresh();
+  if(uncertain.value || recovery.value || readDenied.value || blocked.value) return;
+  if(await run(()=>api.reissue(row).catch(fail)) && props.active) void refresh();
 }
 watch(()=>props.active,on=>{
   if(!on) cancelRead();
@@ -139,11 +141,13 @@ watch(()=>props.active,on=>{
       </template>
       <button v-if="recovery && uncertain && forbidden" :disabled="writing" @click="exitRecovery">退出待核并返回工作台</button>
       <button v-else-if="recovery && uncertain" :disabled="busy" @click="retry">按原请求重试签收 {{recovery.row.receivedQty}}</button>
-      <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
-        {{row.billNo}} · {{row.material}} 跟车票已过期
-        <button v-if="can('inventory.stock_transfer.audit')" :disabled="busy||uncertain" @click="reissue(row)">换发跟车票</button>
-        <span v-else>请联系发运审核人换票</span>
-      </p>
+      <template v-if="!blocked && !readDenied">
+        <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
+          {{row.billNo}} · {{row.material}} 跟车票已过期
+          <button v-if="can('inventory.stock_transfer.audit')" :disabled="busy||uncertain" @click="reissue(row)">换发跟车票</button>
+          <span v-else>请联系发运审核人换票</span>
+        </p>
+      </template>
     </MobileTransferReceiveView>
   </section>
 </template>

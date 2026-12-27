@@ -6,6 +6,7 @@ import { initialWorkspace, rememberWorkspace, mobileRights, mobileScope, safePag
 import { AccountConflict, catalogRead, numberKey, readMessage } from "../../frontend/src/modules/mobile/catalogRead.ts"
 import { useReadChannel } from "../../frontend/src/modules/master-data/useReadChannel.ts"
 
+import { auditLabel } from "../../frontend/src/components/list/displayLabels.ts"
 import { qualityApi } from "../../frontend/src/modules/quality/qualityApi.ts"
 import { transferApi, normalizeTicket, TransferError, ScopeConflict } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts"
 
@@ -231,7 +232,7 @@ function mountDesk(t,kind,record=false) {
     return scope.run(()=>Function(...Object.keys(env),code+";return {"+names+"}")(...Object.values(env)))
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
-  const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery")
+  const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
     : setup("../quality/QualityWorkbench.vue","rows,doc,busy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
   return {...desk,props,requests,unmount,session}
 }
@@ -334,6 +335,29 @@ for(const during of ["submit","recovery"]) test("permission loss during receipt 
   assert.ok(!d.recovery.value && !d.uncertain.value && !d.forbidden.value)
 })
 
+for(const status of [409,403]) test("ticket reissue "+status+" clears old cards and edits without receipt recovery",async t=>{
+  const d=mountDesk(t,"receive")
+  d.requests[0].resolve(Response.json([shipment,{...shipment,lineId:"expired",expired:true,ticket:null}]))
+  await turn()
+  assert.equal(d.pending.value.length,2)
+  d.edited.value=true
+  const reissue=d.reissue(d.pending.value[1])
+  assert.match(d.requests[1].url,/expired\/reissue-ticket$/)
+  d.requests[1].resolve(new Response("",{status,headers:status===409?{"X-Account-Conflict":"true"}:{}}))
+  await reissue
+  assert.equal(d.requests.length,2)
+  assert.equal(d.pending.value.length,0)
+  assert.equal(d.blocked.value,status===409)
+  assert.equal(d.readDenied.value,status===403)
+  assert.match(d.error.value,status===409?/账套已切换/:/无权/)
+  assert.ok(!d.edited.value && !d.writing.value && !d.uncertain.value && !d.forbidden.value && !d.recovery.value)
+  assert.doesNotMatch(d.notice.value,/仓管权限已变化|待核/)
+})
+
+test("receipt action has a Chinese operation log label",()=>{
+  assert.equal(auditLabel("action","TRANSFER_RECEIVE"),"调拨签收")
+})
+
 test("receipt account changes abort pending reads including a late error body",async t=>{
   const d=mountDesk(t,"receive")
   const body=Promise.withResolvers()
@@ -350,7 +374,10 @@ test("embedded receiving has one return control, in-flow feedback below the head
   const view=read(transferRoot+"MobileTransferReceiveView.vue"), desk=read(transferRoot+"ReceiveDesk.vue")
   assert.match(workspace,/<ReceiveDesk[^>]*active embedded/)
   assert.match(view,/<button v-if="!embedded"[^>]*>返回<\/button>/)
-  assert.match(view,/<h1>调拨签收<\/h1>[\s\S]*刷新清单[\s\S]*<\/header>\s*<slot name="feedback"/)
+  assert.match(view,/<h1>\{\{ auditLabels\.action\.TRANSFER_RECEIVE \}\}<\/h1>[\s\S]*刷新清单[\s\S]*<\/header>\s*<slot name="feedback"/)
+  assert.match(view,/<article v-if="!unavailable && selected && !code"/)
+  assert.match(view,/<template v-if="!unavailable">[^]*?class="item"[^]*?<\/template>/)
+  assert.match(desk,/<template v-if="!blocked && !readDenied">[^]*?@click="reissue\(row\)"[^]*?<\/template>/)
   assert.doesNotMatch(desk,/FeedbackToast/)
   assert.match(desk,/v-if="recovery && uncertain && forbidden"[^>]*>退出待核/)
   assert.doesNotMatch(desk,/>返回工作台<\/button>/)
