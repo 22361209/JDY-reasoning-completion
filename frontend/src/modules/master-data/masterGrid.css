@@ -13,12 +13,12 @@
 .master-grid td .grid-actions > button:enabled:hover, .table-core-frame.master-grid td button.grid-link:enabled:hover { text-decoration:underline; color:#064483 }
 .master-grid .table-core-body-wrapper tr td { padding-block:0 }
 .master-grid :is(td,th).col--right { text-align:center }
-:is(.master-panel,.cost) .entry-row-no .entry-row-no__quick-actions button[data-action] {
+.master-panel .entry-row-no .entry-row-no__quick-actions button[data-action] {
   border-radius:0; background:transparent; color:var(--uc-primary)
 }
-:is(.master-panel,.cost) .entry-row-no .entry-row-no__quick-actions button[data-action=remove] { color:var(--uc-danger) }
-:is(.master-panel,.cost) .entry-row-no .entry-row-no__quick-actions button[data-action]::before,
-:is(.master-panel,.cost) .entry-row-no .entry-row-no__quick-actions button[data-action=add]::after { background:currentColor }
+.master-panel .entry-row-no .entry-row-no__quick-actions button[data-action=remove] { color:var(--uc-danger) }
+.master-panel .entry-row-no .entry-row-no__quick-actions button[data-action]::before,
+.master-panel .entry-row-no .entry-row-no__quick-actions button[data-action=add]::after { background:currentColor }
 .master-workspace .standard-list { flex:1; min-height:0 }
 .master-workspace :is(input,select)::placeholder,.master-record-page :is(input,textarea)::placeholder,.master-panel :is(input,textarea)::placeholder,.cost input::placeholder { color:var(--uc-muted); opacity:1 }
 .master-workspace .list-pagination button:disabled { color:#49596b; opacity:1 }

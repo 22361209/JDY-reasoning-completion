@@ -76,6 +76,7 @@
             </div>
             <FieldRenderer
               v-else
+              :class="{ 'record-address': field.name === 'address', 'record-system-no': field.name === 'systemNo' }"
               :field="fieldWithTestId(field)"
               :value="form[field.name]"
               :disabled="isFieldDisabled(field)"
@@ -282,6 +283,7 @@ const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用
 const pageModeTitle = computed(() => props.readOnly ? "查看" : isAuditedMaintenance.value ? "维护" : props.editing ? "编辑" : "新增");
 const displayError = computed(() => localError.value || props.error);
 const pageClasses = computed(() => ({
+  "master-record-page--directory": ["customer", "supplier", "warehouse"].includes(props.masterType),
   "master-record-page--product": props.recordId.startsWith("product-master-list")
 }));
 const recordActions = computed<ActionBarItem[]>(() => [
@@ -321,7 +323,10 @@ const fieldSections = computed(() => {
     }
     group.fields.push(field);
   });
-  return groups;
+  return groups.map(group => {
+    const remarkOnly = group.fields.length === 1 && group.fields[0].name === "remark";
+    return { ...group, remarkOnly, title: remarkOnly ? "备注" : group.title };
+  });
 });
 
 watch(
@@ -342,8 +347,9 @@ watch(() => props.recordId, () => {
   void loadLookupOptions();
 });
 
-function sectionClasses(section: { title: string; fields: MasterDataField[] }) {
+function sectionClasses(section: { remarkOnly: boolean; fields: MasterDataField[] }) {
   return {
+    "section-remark": section.remarkOnly,
     "section-checkboxes": section.fields.length > 0 && section.fields.every((field) => field.type === "checkbox")
   };
 }
@@ -1104,6 +1110,20 @@ watch(
 .master-record-page :deep(.document-command-actions) { justify-content:flex-start; gap:6px }
 .master-record-page :deep(.document-command-actions > .action-bar) { flex:0 1 auto; width:auto }
 .master-record-page :deep(.document-command-actions > .status-stamp) { margin:0 4px }
+.master-record-page :deep(.document-command-actions .action-bar button[data-action="create"].app-button--default:enabled) {
+  color:var(--uc-ink); border-color:var(--uc-border)
+}
+.master-record-page--directory .master-record-section:not(.section-checkboxes) .master-record-fields {
+  grid-template-columns:repeat(4,minmax(0,1fr))
+}
+.master-record-page--directory .master-record-fields :is(.record-system-no,.record-address) { grid-column:auto }
+.master-record-page--directory .master-record-fields .record-address:nth-child(2) { grid-column:2/-1 }
+.master-record-page--directory .master-record-fields .record-address:nth-child(3) { grid-column:3/-1 }
+@media (max-width:1150px) {
+  .master-record-page--directory .master-record-section:not(.section-checkboxes) .master-record-fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .master-record-page--directory .master-record-fields .record-address:nth-child(3) { grid-column:1/-1 }
+}
+.section-remark :deep(label > span:first-child) { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
 .record-dirty { color:var(--uc-pending); font-size:12px }
 .master-record-page :deep(.master-record-fields :is(input:not([type=checkbox],[type=file]),select,textarea)) {
   border:0; border-bottom:1px solid var(--erp-color-border); border-radius:0; background:transparent;

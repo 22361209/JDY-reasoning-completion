@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useReadChannel } from "../useReadChannel";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import MasterDialog from "../MasterDialog.vue";
 import "../masterGrid.css";
@@ -71,39 +72,19 @@ const discard = () => !saving.value && (!isDirty.value || window.confirm("尚有
 const message = (e: unknown) => e instanceof Error ? e.message : "操作失败，请重试";
 
 function readChannel(failure = error) {
-  let serial = 0;
-  let controller: AbortController | undefined;
-  const loading = ref(false);
-  function cancel() {
-    serial++;
-    controller?.abort();
-    loading.value = false;
+  const channel = useReadChannel();
+  function get<T>(path: string, apply: (data: T) => void, failed = "") {
+    return channel.run(signal => partnerMaterialPriceApi(props.side, props.account, signal)<T>(path),
+      apply, e => { failure.value = failed || message(e); });
   }
-  async function get<T>(path: string, apply: (data: T) => void, failed: string = "") {
-    cancel();
-    const revision = serial;
-    controller = new AbortController();
-    loading.value = true;
-    try {
-      const data = await partnerMaterialPriceApi(props.side, props.account, controller.signal)<T>(path);
-      if (revision === serial) apply(data);
-    } catch (e) {
-      if (revision === serial) failure.value = failed || message(e);
-    } finally {
-      if (revision === serial) loading.value = false;
-    }
-  }
-  return { cancel, get, loading };
+  return { ...channel, get };
 }
 const listRead = readChannel(), partnerRead = readChannel(), productRead = readChannel(), auditRead = readChannel();
 const loading = listRead.loading, auditLoading = auditRead.loading;
 const choosing = computed(() => partnerRead.loading.value || productRead.loading.value);
 const writes = new AbortController();
 const request = partnerMaterialPriceApi(props.side, props.account, writes.signal);
-function cancelReads() {
-  for (const channel of [sidebar, listRead, partnerRead, productRead, auditRead]) channel.cancel();
-}
-onBeforeUnmount(() => { cancelReads(); writes.abort(); emit("dirty", false); });
+onBeforeUnmount(() => { writes.abort(); emit("dirty", false); });
 
 watch(() => props.revision, () => { void load(1); });
 function load(n: number, saved = false) {
@@ -211,7 +192,7 @@ async function write(action: () => Promise<unknown>, another = false, targetPage
       initial.value = [];
       original.value = draft.value;
     } else clearDrawer();
-    await load(targetPage, true);
+    void load(targetPage, true);
   } finally { saving.value = false; }
 }
 function save(another = false) {
@@ -311,7 +292,7 @@ void load(1);
     </StandardListPage></div>
     <PartnerPriceAdjustmentDialog :active="active" v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
       @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
-    <MasterDialog v-if="mode" :active="active" :busy="saving || choosing || auditLoading" @close="close"
+    <MasterDialog v-if="mode" :active="active" :busy="saving" @close="close"
       :title="mode === 'new' ? '新建对照' : (mode === 'audit' ? '价格审计 · ' : mode === 'edit' ? '编辑 · ' : '调价 · ') + (mode === 'audit' && wholeBatch ? '整批' : current?.partner_product_code ?? '批次')">
       <form :class="mode==='audit' ? 'price-form' : 'price-edit'" novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">
@@ -353,7 +334,7 @@ void load(1);
         <PartnerPriceAuditDrawer v-else :history="history" :batch="current ? '' : batch" :loading="auditLoading" :more="more" :error="error" @query="queryAudit" />
         <p v-if="error" role="alert">{{ error }}</p>
         <footer>
-          <button class="uc-btn" type="button" :disabled="saving || choosing || auditLoading" @click="close">关闭</button>
+          <button class="uc-btn" type="button" :disabled="saving" @click="close">关闭</button>
           <button v-if="mode !== 'audit'" class="uc-btn" data-kind="primary" :disabled="saving || choosing || !manage">保存</button>
           <button v-if="mode === 'new'" class="uc-btn" value="another" :disabled="saving || choosing || !manage">保存并继续新增</button>
         </footer>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useReadChannel } from "../useReadChannel";
 import TableCore from "../../../components/table/TableCore.vue"
 import { masterColumns } from "../masterGrid"
 import "../masterGrid.css"
@@ -142,13 +143,21 @@ async function confirmMarket(){
   reset();rule.value=undefined;reason.value="";market.value=undefined;all.value=[]
   return refresh()
 }
+const auditApi=useCost().api
+const auditRead=useReadChannel()
+const auditLoading=auditRead.loading, auditError=ref("")
+function closeAudit(){
+  auditRead.cancel()
+  audit.value=undefined
+  auditError.value=""
+}
 function history(n:number){
-  run(async()=>{
-    const entries=await api<Audit[]>("audit?page="+n)
-    if(!active)return
+  if(!audit.value){audit.value=[];page.value=1}
+  auditError.value=""
+  void auditRead.run(signal=>auditApi<Audit[]>("audit?page="+n,undefined,"GET",signal), entries=>{
     audit.value=entries
     page.value=n
-  })
+  }, e=>{if((e as Error).name!=="AbortError")auditError.value=(e as Error).message})
 }
 function close(){if(!dirty.value || window.confirm("放弃未保存的修改？")){selected.value=undefined;dirty.value=false}}
 function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh)}
@@ -218,11 +227,13 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 </div>
 <GradeDialog v-if="gradeDialog" :grade="gradeDialog==='edit'?market?.grade:undefined" @close="gradeDialog=''" @saved="savedGrade"/>
 <CostDialog v-if="selected" :busy="editor?.busy" wide title="算重与核价" @close="close"><CostCardEditor ref="editor" :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
-<CostDialog v-if="audit && rights.manage" title="调价审计" :busy="busy" @close="audit=undefined">
+<CostDialog v-if="audit && rights.manage" title="调价审计" @close="closeAudit">
+<div v-if="auditLoading" role="status">加载中…</div>
+<div v-else-if="auditError" role="alert" class="error">{{auditError}}</div>
 <div v-for="e in audit" :key="e.revision" class="cost-box"><strong>{{e.reason}}</strong>　{{e.operator}} · {{new Date(e.operatedAt).toLocaleString()}}
 <div v-if="e.payload?.rule">调整 {{e.payload.rule.stateCode}} · {{axes[e.payload.rule.axis]}}　{{e.payload.rule.enabled?e.payload.rule.extraKg+' 元/kg':'停用'}}</div>
 <div v-else-if="e.action==='MARKET'">{{e.before?.baseKg??'—'}} → {{e.after?.baseKg??'—'}} 元/kg</div></div>
-<div class="cost-row"><button :disabled="page===1 || busy" @click="history(page-1)">上一页</button>{{page}}<button :disabled="audit.length<25 || busy" @click="history(page+1)">下一页</button></div>
+<div class="cost-row"><button :disabled="page===1 || auditLoading" @click="history(page-1)">上一页</button>{{page}}<button :disabled="audit.length<25 || auditLoading" @click="history(page+1)">下一页</button></div>
 </CostDialog>
 </section>
 </template>

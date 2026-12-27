@@ -16,18 +16,16 @@
 .cost .end { margin-left:auto }
 .cost .cost-bar,.cost .cost-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 10px; min-width:0 }
 .cost .cost-switch button.uc-btn,.cost .cost-bar button.uc-btn,.cost .cost-row button.uc-btn { border-radius:4px; padding-inline:12px; min-height:28px; height:28px }
-.cost .cost-switch button.uc-btn[data-kind=primary],.cost .cost-bar button.uc-btn[data-kind=primary],.cost .cost-row button.uc-btn[data-kind=primary] {
+.cost :is(.cost-switch,.cost-bar,.cost-row) button.uc-btn[data-kind=primary]:enabled {
   background:var(--uc-primary); color:white; border:1px solid var(--uc-primary); opacity:1
 }
-.cost .cost-bar button.uc-btn[data-kind=primary]:disabled,.cost .cost-switch button.uc-btn[data-kind=primary]:disabled {
-  outline:1px dashed #fff; outline-offset:-3px; cursor:not-allowed
-}
+.cost :is(.cost-switch,.cost-bar,.cost-row) button.uc-btn[data-kind=primary]:enabled:hover { background:var(--erp-color-primary-hover) }
 .cost .cost-box { border-bottom:1px solid var(--uc-border); padding:4px 10px 8px; min-width:0 }
 .cost .cost-box > .cost-bar { padding-inline:0 }
 .cost strong { font-size:13px; font-weight:600 }
 .cost small,.cost label,.cost .muted { color:var(--uc-muted); font-size:12px }
 .cost label { display:grid; gap:2px; min-width:0 }
-.cost .fields { display:grid; gap:6px 12px; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)) }
+.cost .fields { display:grid; align-items:end; gap:6px 12px; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)) }
 .cost .metrics { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px }
 .cost .metrics b { display:block; font-size:14px; font-weight:600; color:var(--uc-ink) }
 .cost .metrics .key { color:var(--uc-primary) }
@@ -36,6 +34,21 @@
 .cost .split { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) }
 .cost .split > :last-child { border-left:1px solid var(--uc-border) }
 .cost .op { display:grid; grid-template-columns:68px minmax(0,1fr) 78px minmax(0,1fr); gap:6px; margin-bottom:3px }
+.cost .op .entry-row-no > * { grid-area:1/1 }
+.cost .op .entry-row-no__quick-actions { opacity:0; pointer-events:none }
+@media (hover:hover) and (pointer:fine) {
+  .cost .op:hover .entry-row-no:has(button:enabled),
+  .cost .cost-box:not(:has(> .op:hover)) > .op:focus-within .entry-row-no:has(button:enabled) {
+    .entry-row-no__value { visibility:hidden }
+    .entry-row-no__quick-actions { opacity:1; pointer-events:auto }
+  }
+}
+@media (hover:none), (pointer:coarse) {
+  .cost .op:focus-within .entry-row-no:has(button:enabled) {
+    .entry-row-no__value { visibility:hidden }
+    .entry-row-no__quick-actions { opacity:1; pointer-events:auto }
+  }
+}
 .cost.editor,.cost .market,.cost .card-body,.cost .cost-grid { display:flex; flex-direction:column; min-width:0 }
 .cost.editor { overflow:auto }
 .cost .market,.cost .card-body,.cost .cost-grid { flex:1 0 auto }

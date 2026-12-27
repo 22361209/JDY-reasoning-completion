@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { masterColumns } from "../masterGrid"
 import "../masterGrid.css"
@@ -14,6 +15,7 @@ const grades=ref<Grade[]>([]),adding=ref(false)
 const draft=reactive(emptyCard())
 const {version,g,inner,p,w,q,offers,repair}=toRefs(draft)
 const canEditPricing=computed(()=>rights.value.manage && (rights.value.geometry || version.value>=0))
+const unchangedAttempt=ref(0)
 const ready=ref(false),busy=ref(false),dirty=ref(false),error=ref("")
 const grade=computed(()=>grades.value.find(x=>x.id===g.value.gradeId))
 const labels:Record<string,string>={od:"外径",innerMm:"内径",t:"厚度",widthMm:"宽度",heightMm:"高度",lengthMm:"长度",pitchMm:"步距",pieces:"出件数",kerfMm:"锯口",lossPct:"损耗 %",lockedKg:"锁定毛重 kg",netKg:"净重 kg"}
@@ -64,6 +66,7 @@ onMounted(load)
 watch([form,pricing],(_,__,cleanup)=>{
   if(!ready.value || !(rights.value.geometry || canEditPricing.value))return
   cancel()
+  unchangedAttempt.value=0
   dirty.value=true;emit("dirty",true);error.value="";w.value=null;q.value=null
   const seq=++generation
   const timer=setTimeout(async()=>{
@@ -84,13 +87,15 @@ watch([form,pricing],(_,__,cleanup)=>{
   cleanup(()=>clearTimeout(timer))
 },{flush:"sync",deep:true})
 async function save(){
-  if(!ready.value || busy.value || !dirty.value)return
+  if(!ready.value || busy.value || !(rights.value.geometry || canEditPricing.value))return
+  if(!dirty.value){unchangedAttempt.value++;return}
   const {geometry:edit,manage}=rights.value
   busy.value=true;generation++
   try{
     await api("cards/"+props.product+(edit&&manage?"":edit?"/geometry":"/pricing"),
       {expectedVersion:version.value,...(edit?{geometry:form.value}:{}),...(manage?{pricing:pricing.value}:{})},"PUT")
-    await load();emit("saved")
+    dirty.value=false;emit("dirty",false);emit("saved")
+    void load()
   }catch(e){if((e as Error).name!=="AbortError")error.value=(e as Error).message}
   finally{busy.value=false}
 }
@@ -107,11 +112,12 @@ defineExpose({busy})
 </script>
 <template>
 <div class="cost editor query-page">
+<FeedbackToast v-if="unchangedAttempt" message="当前没有需要保存的修改" :attempt="unchangedAttempt"/>
 <div class="cost-bar pinned">
 <details class="cost-identity"><summary>{{code}} · {{name}} · {{spec}}</summary><strong>{{name}}</strong> {{spec}}</details>
 <span class="end">{{dirty?"未保存":version<0?"未建卡":"已保存"}}</span>
 <button :disabled="busy" @click="(!dirty || windowConfirm()) && load()">刷新</button>
-<button v-if="rights.geometry || canEditPricing" class="uc-btn card-save" data-kind="primary" :disabled="!ready || busy || !dirty" :title="!dirty ? '暂无修改' : undefined" @click="save">{{rights.manage?'保存核价卡':'保存算重'}}</button></div>
+<button v-if="rights.geometry || canEditPricing" class="uc-btn card-save" data-kind="primary" :disabled="!ready || busy" @click="save">{{rights.manage?'保存核价卡':'保存算重'}}</button></div>
 <div v-if="repair || error" role="alert"><span v-if="repair" class="error">算重参数异常，请修复</span><span v-if="error" class="error">{{error}}</span></div>
 <div v-if="ready" class="card-body" :inert="busy">
 <div class="cost-box">
@@ -139,7 +145,7 @@ defineExpose({busy})
   <div class="cost-bar"><strong>工序与委外加工费</strong><small>含税</small>
     <button v-if="canEditPricing && !p.operations.length" type="button" class="end" @click="addOperation(-1)">新增一行</button>
   </div>
-  <div v-for="(op,i) in p.operations" :key="i" class="op">
+  <div v-for="(op,i) in p.operations" :key="i" tabindex="-1" class="op">
     <EntryRowActions :index="i" :can-add="canEditPricing && p.operations.length < 100" :can-remove="canEditPricing"
       @add="addOperation(i)" @remove="p.operations.splice(i,1)" />
     <input v-model.trim="op.name" aria-label="工序" :disabled="!canEditPricing">

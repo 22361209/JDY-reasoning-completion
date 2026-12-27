@@ -424,9 +424,72 @@ test("资料弹窗仅在当前页签注册并在保存时阻止关闭", () => {
     assert.match(dialog,/if\s*\(!props.busy\)\s*emit\("close"\)/);
     assert.match(dialog,/cleanup\(modalLayer\(element,\s*close\)\)/);
   }
-  assert.match(read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue"),/:busy="saving"/);
-  assert.match(read("modules/master-data/partner-price/PartnerPricePage.vue"),/:busy="saving \|\| choosing \|\| auditLoading"/);
-  assert.match(read("modules/master-data/costing/CostCardEditor.vue"),/class="uc-btn card-save" data-kind="primary"[^>]+!dirty/);
+  for(const name of ["PartnerPricePage","PartnerPriceAdjustmentDialog"]) {
+    const source=read("modules/master-data/partner-price/"+name+".vue");
+    assert.match(source,/<MasterDialog [^>]*:busy="saving" @close="close"/);
+    assert.match(source,/:disabled="saving" @click="close">关闭/);
+  }
+  const page=read("modules/master-data/partner-price/PartnerPricePage.vue");
+  assert.match(page,/function clearDrawer\(\) \{[^]*?\[partnerRead, productRead, auditRead\]\) channel.cancel\(\)/);
+  assert.match(page,/:disabled="saving \|\| choosing \|\| !manage">保存/);
+  const adjustment=read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue");
+  assert.match(adjustment,/previewRead.cancel\(\);\s*emit\("close"\)/);
+  assert.match(adjustment,/return previewRead.run\([^]*?signal\)<Preview>\("adjustments\/preview"[^]*?saving.value = true;[^]*?"adjustments\/confirm"/);
+  const market=read("modules/master-data/costing/CostCenter.vue");
+  assert.match(market,/title="调价审计" @close="closeAudit">/);
+  assert.match(market,/function closeAudit\(\)\{\s*auditRead.cancel\(\)\s*audit.value=undefined/);
+  assert.match(market,/auditRead.run\(signal=>auditApi<Audit\[\]>\("audit\?page="\+n,undefined,"GET",signal\)/);
+});
+
+test("关闭、重开和卸载时取消查询，迟到的成功、失败和 finally 都不能影响新请求", async () => {
+  const { useReadChannel } = load("modules/master-data/useReadChannel.ts");
+  const scope = require("vue").effectScope();
+  const channel = scope.run(useReadChannel);
+  const results = [];
+  function start() {
+    const pending = Promise.withResolvers();
+    const done = channel.run(signal => {
+      pending.signal = signal;
+      return pending.promise;
+    }, value => results.push(value), error => results.push(error));
+    return { ...pending, done };
+  }
+  const first = start();
+  channel.cancel();
+  assert.ok(first.signal.aborted);
+  assert.equal(channel.loading.value, false);
+  const second = start();
+  const current = start();
+  assert.ok(second.signal.aborted);
+  first.resolve("已关闭");
+  second.reject(new Error("旧查询失败"));
+  await Promise.all([first.done, second.done]);
+  assert.deepEqual(results, []);
+  assert.equal(channel.loading.value, true);
+  current.resolve("最新");
+  await current.done;
+  assert.equal(channel.loading.value, false);
+  const last = start();
+  scope.stop();
+  assert.ok(last.signal.aborted);
+  last.resolve("已卸载");
+  await last.done;
+  assert.deepEqual(results, ["最新"]);
+});
+
+test("核价工序按需显示操作，未修改时保存仅触发可重复浮层，档案备注单独成组", () => {
+  const card=read("modules/master-data/costing/CostCardEditor.vue");
+  assert.match(card,/class="uc-btn card-save" data-kind="primary" :disabled="!ready \|\| busy"/);
+  assert.match(card,/if\(!dirty.value\)\{unchangedAttempt.value\+\+;return\}[^]*?await api\("cards\//);
+  assert.match(card,/<FeedbackToast [^>]*:attempt="unchangedAttempt"/);
+  const css=read("modules/master-data/costing/cost.css");
+  assert.doesNotMatch(css,/outline:[^;]*dashed/);
+  assert.match(css,/\.op \.entry-row-no__quick-actions \{ opacity:0; pointer-events:none/);
+  assert.match(css,/\.op:focus-within/);
+  assert.match(css,/@media \(hover:hover\) and \(pointer:fine\)[^]*?\.op:hover/);
+  const form=read("modules/master-data/MasterDataRecordPage.vue");
+  assert.match(form,/group.fields\[0\].name === "remark"[^]*?title: remarkOnly \? "备注" : group.title/);
+  assert.match(form,/textarea\) \{ resize:both/);
 });
 
 test("新物料优先采用本账套的件，保留字典缺失、用户改动、关闭重开及跨账套时的原值", async () => {

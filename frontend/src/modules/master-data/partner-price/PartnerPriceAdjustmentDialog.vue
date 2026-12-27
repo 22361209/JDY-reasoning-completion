@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useReadChannel } from "../useReadChannel";
 import MasterDialog from "../MasterDialog.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import { masterColumns } from "../masterGrid";
@@ -18,15 +19,19 @@ const dirty = computed(() => signature.value !== initial || saving.value);
 watch(dirty, v => emit("dirty",v));
 watch(signature, () => { preview.value = undefined; error.value = ""; form.confirmZeroPrice = false; });
 
+const previewRead = useReadChannel();
+const previewing = previewRead.loading;
 const controller = new AbortController();
 const request = partnerMaterialPriceApi(props.side,props.account,controller.signal);
 onBeforeUnmount(() => { controller.abort(); emit("dirty",false); });
 function close() {
-  if (!saving.value && (!dirty.value || window.confirm("放弃本次调价？"))) emit("close");
+  if (saving.value || (dirty.value && !window.confirm("放弃本次调价？"))) return;
+  previewRead.cancel();
+  emit("close");
 }
 let last = "", requestId = "";
 async function run() {
-  if (saving.value || cannotConfirm.value) return;
+  if (saving.value || previewing.value || cannotConfirm.value) return;
   let reason: string;
   try { reason = priceReason(form.reason); }
   catch (e) { error.value = (e as Error).message; return; }
@@ -40,29 +45,33 @@ async function run() {
     }
   }
   const body = { ...form, confirmZeroPrice: !!preview.value?.hasZeroPriceTarget && form.confirmZeroPrice, reason, mappingIds: props.ids };
-  saving.value = true;
   error.value = "";
+  if (!preview.value) {
+    last = requestId = "";
+    form.confirmZeroPrice = false;
+    return previewRead.run(
+      signal => partnerMaterialPriceApi(props.side, props.account, signal)<Preview>("adjustments/preview","POST",body),
+      result => { preview.value = result; }, failed);
+  }
+  saving.value = true;
   try {
-    if (!preview.value) {
-      last = requestId = "";
-      form.confirmZeroPrice = false;
-      preview.value = await request<Preview>("adjustments/preview","POST",body);
-    } else {
-      const payload = { ...body, previewDigest: preview.value.previewDigest,
-        targets: preview.value.details.map(({mappingId,expectedVersion}) => ({mappingId,expectedVersion})) };
-      const key = JSON.stringify(payload);
-      if (last !== key) { last = key; requestId = clientUuid(); }
-      const result = await request<{ batchId: string }>("adjustments/confirm","POST",{ ...payload, requestId });
-      if (!controller.signal.aborted) emit("saved",result.batchId);
-    }
+    const payload = { ...body, previewDigest: preview.value.previewDigest,
+      targets: preview.value.details.map(({mappingId,expectedVersion}) => ({mappingId,expectedVersion})) };
+    const key = JSON.stringify(payload);
+    if (last !== key) { last = key; requestId = clientUuid(); }
+    const result = await request<{ batchId: string }>("adjustments/confirm","POST",{ ...payload, requestId });
+    if (!controller.signal.aborted) emit("saved",result.batchId);
   } catch (e) {
-    error.value = (e as Error).message;
-    if ((e as {status?:number}).status === 409 && error.value !== "资料被占用，请重试") {
-      preview.value = undefined;
-      form.confirmZeroPrice = false;
-      error.value = "资料已变化，请重新预览";
-    }
+    if (!controller.signal.aborted) failed(e);
   } finally { saving.value = false; }
+}
+function failed(e: unknown) {
+  error.value = (e as Error).message;
+  if ((e as {status?:number}).status === 409 && error.value !== "资料被占用，请重试") {
+    preview.value = undefined;
+    form.confirmZeroPrice = false;
+    error.value = "资料已变化，请重新预览";
+  }
 }
 const columns = masterColumns(
   ["owner",props.side === "customer" ? "客户 / 客户料号" : "供应商 / 供应商料号",190],
@@ -81,7 +90,7 @@ const rows = computed(() => preview.value?.details.map(d => ({
 <template>
   <MasterDialog :active="active" :title="'批量调价 · 已选 '+ids.length+' 条'" :busy="saving" @close="close">
   <form class="price-form" @submit.prevent>
-    <fieldset :disabled="saving">
+    <fieldset :disabled="saving || previewing">
       <select v-model="form.currencyCode"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
       <select v-model="form.expectedTaxIncluded"><option :value="false">未税</option><option :value="true">含税</option></select>
       <select v-model="form.mode"><option value="PERCENT">百分比 (%)</option><option value="FIXED">固定差额</option></select>
@@ -98,6 +107,6 @@ const rows = computed(() => preview.value?.details.map(d => ({
     </template>
     <p v-if="error" role="alert">{{ error }}</p>
     <footer><button class="uc-btn" type="button" :disabled="saving" @click="close">关闭</button>
-      <button class="uc-btn" data-kind="primary" type="button" :disabled="saving || cannotConfirm" @click="run">{{ preview ? "确认调价" : "生成预览" }}</button></footer>
+      <button class="uc-btn" data-kind="primary" type="button" :disabled="saving || previewing || cannotConfirm" @click="run">{{ previewing ? "生成中…" : preview ? "确认调价" : "生成预览" }}</button></footer>
   </form></MasterDialog>
 </template>
