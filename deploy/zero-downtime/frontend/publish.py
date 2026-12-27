@@ -12,6 +12,9 @@ import sys
 import time
 from html.parser import HTMLParser
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import durable
+
 
 class Index(HTMLParser):
     def __init__(self):
@@ -73,6 +76,74 @@ def switch(root, target):
     return time.monotonic_ns() - start
 
 
+def recover(root):
+    """An outstanding intent means the transaction did not commit. Undo idempotently."""
+    pending = root / ".publish.pending"
+    if not pending.exists():
+        return
+    intent = json.loads(pending.read_text())
+    draft, count = intent["draft"], intent["count"]
+    before, target = draft["from"], draft["to"]
+    current = root / "current"
+    actual = os.readlink(current) if current.is_symlink() else None
+    expected = "releases/" + before if before else None
+    if actual == "releases/" + target:
+        if before:
+            os.replace(root / ".restore", current)
+        else:
+            current.unlink()
+    elif actual != expected or (actual is None and current.exists()):
+        raise RuntimeError("unrecognized current during recovery")
+    durable.sync_dir(root)
+    ledger = root / "receipts.jsonl"
+    lines = ledger.read_text().splitlines(keepends=True) if ledger.exists() else []
+    if len(lines) == count + 1:
+        last = json.loads(lines[-1])
+        if not draft.items() <= last.items():
+            raise RuntimeError("unexpected receipt during recovery")
+        if count:
+            os.replace(root / ".receipts.restore", ledger)
+        else:
+            ledger.unlink()
+        durable.sync_dir(root)
+    elif len(lines) != count:
+        raise RuntimeError("unexpected receipt count")
+    durable.forget(pending)
+    # The rolled-back copy was never recorded and would evade normal pruning.
+    if not draft["rollback"] and target != before:
+        tree = root / "releases" / target
+        if (re.fullmatch(r"[a-f0-9]{7,64}-\d{8}T\d{12}Z", target)
+                and not tree.is_symlink() and tree.is_dir()
+                and [tree.stat().st_dev, tree.stat().st_ino] == intent["tree"]):
+            shutil.rmtree(tree)
+
+
+def commit(root, events, draft):
+    pending = root / ".publish.pending"
+    restore = root / ".restore"
+    backup = root / ".receipts.restore"
+    ledger = root / "receipts.jsonl"
+    if restore.is_symlink():
+        restore.unlink()
+    backup.unlink(missing_ok=True)
+    if draft["from"]:
+        restore.symlink_to("releases/" + draft["from"])
+        # Reserve both rollback entries while the disk still has space.
+        os.link(ledger, backup)
+    tree = (root / "releases" / draft["to"]).stat()
+    durable.store(pending, json.dumps(dict(count=len(events), draft=draft, tree=[tree.st_dev, tree.st_ino])))
+    try:
+        event = dict(draft, switch_ns=switch(root, draft["to"]))
+        durable.sync_dir(root)
+        durable.store(ledger,
+                      "".join(json.dumps(row) + "\n" for row in [*events, event]))
+    except BaseException:
+        recover(root)
+        raise
+    durable.forget(pending)
+    return event
+
+
 def publish(args):
     root = args.root.resolve(strict=True)
     releases = root / "releases"
@@ -84,6 +155,7 @@ def publish(args):
         directory.mkdir(exist_ok=True)
     with (root / ".publish.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        recover(root)
         ledger = root / "receipts.jsonl"
         events = [json.loads(line) for line in ledger.read_text().splitlines()] if ledger.exists() else []
         last = events[-1] if events else {}
@@ -112,13 +184,8 @@ def publish(args):
             asset = root / name
             asset.parent.mkdir(parents=True, exist_ok=True)
             os.link(tree / name, asset)
-        with ledger.open("a") as out:
-            elapsed = switch(root, target)
-            event = dict(at=ts, rollback=args.rollback, **{"from": before, "to": target},
-                         switch_ns=elapsed)
-            print(json.dumps(event), file=out, flush=True)
-            os.fsync(out.fileno())
-            print(json.dumps(event))
+        draft = {"at": ts, "rollback": args.rollback, "from": before, "to": target}
+        print(json.dumps(commit(root, events, draft)))
         # Only remove known release directories. Immutable assets outlive old tabs.
         ordered = list(dict.fromkeys([target] + [e["to"] for e in reversed(events)]))
         for old in ordered[args.keep:]:

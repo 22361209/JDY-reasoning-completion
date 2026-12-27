@@ -4,6 +4,8 @@
 
 本 worker 负责新目录 deploy/zero-downtime/.run 下全部临时沙箱与模拟命令。独占创建，登记设备号及 inode，子进程退出后核对身份逐项清理，身份不明保留当日复核。Python 使用 -B，禁止生成缓存。
 
+R1 在 f6ce3c14 上仅追加 1 笔提交，限定本包四项 P1 和离线回归。墙钟不限，Goal 15000000，并发 0，累计不限但不派工，full 0，70% 停止实现。沿用上方禁区与临时目录登记清理规则，含媒体超时子进程。相对 d660b892 只允许新增。
+
 ## 接管顺序
 
 下列操作仅供未来独立授权的演练使用。本次没有安装或启动服务。先读 [预发隔离](staging/README.md)，用合成数据走全流程，再决定生产窗口。保留现有网关和备份，独立验证还原，先核对宿主内存、CPU、连接池与卷的容量。约 85% 核心业务仍由同一 ERP 后端负责，外围只处理文件。
@@ -17,16 +19,16 @@ frontend/frontend-atomic-switch.sh --root /srv/bld/web --dist /build/frontend/di
 frontend/frontend-atomic-switch.sh --root /srv/bld/web --rollback --keep 5
 ```
 
-2. 第一条发布，第二条仅在需回退时执行。校验入口引用、非空资源、冲突、链接后写 releases/<sha>-<UTC>。资产在 assets 硬链接池跨版复用，同名异内容拒绝。Linux 以 ln -sfn 创建临时链接并用 GNU mv -Tf 切换，macOS 以 os.replace 替代 mv。回退到上次活跃版本，至少保留两版，仅清理收据内已知旧目录。receipts.jsonl 的 switch_ns 仅含切链时间。保留 assets 以支持旧页面懒加载，另按缓存寿命、引用与访问记录制定清理窗口。禁止原地改写版本。若断电导致收据与 current 不一致，先核对链接、实际入口和日志再人工恢复，脚本会阻断继续发布。
+2. 第一条发布，第二条仅在需回退时执行。校验入口引用、非空资源、冲突、链接后写 releases/<sha>-<UTC>。资产在 assets 硬链接池跨版复用，同名异内容拒绝。Linux 以 ln -sfn 创建临时链接并用 GNU mv -Tf 切换，macOS 以 os.replace 替代 mv。回退到上次活跃版本，至少保留两版，仅清理收据内已知旧目录。receipts.jsonl 的 switch_ns 仅含切链时间。保留 assets 以支持旧页面懒加载，另按缓存寿命、引用与访问记录制定清理窗口。禁止原地改写版本。切换前预留旧链接和收据硬链接，再以同目录临时文件、fsync、原子改名与目录 fsync 落盘 .publish.pending。写收据失败自动还原，进程中断留下的待提交记录在下次发布或回退前先撤销。恢复完成后再执行本次命令。遇无记录的漂移、不可写磁盘或未知身份，先核对现场并排除存储故障，禁止手删恢复记录。
 3. 宿主 Linux 需 Bash、Python 3.11+、GNU coreutils、iproute2、ps、带 auth_request 的 Nginx。先按下节引导蓝色。把 bluegreen/nginx-bluegreen-upstream.conf 一次性复制至专属 /etc/nginx/bld/active.conf（常规文件），将 frontend/nginx-frontend-atomic.conf 作为 http 上下文配置加载。确认 mime.types、SSH 外的运维访问控制、反代头清理和 TLS。校验 Nginx 配置并在首次接管时平滑加载，核对 127.0.0.1:18089/ready 和 127.0.0.1:18088/index.html，再由外层网关从旧 8088 切至 18088。后续前端发布不重载网关，探针端口严禁对外。验证旧标签页、刷新、询价大文件与协同 SSE。
 4. /media/<tenant>/<id>.jpg 等仅映射 /srv/bld/media 内派生图。内部子请求 /internal/media/authorize 必须由主后端根据登录会话、账套、对象归属和读权限校验 X-Media-Key，允许返回 204，拒绝 401/403。当前未实现该端点，未完成拒绝及跨租户验收前保持目录为空。冷数据恢复或对象存储须另接适配器。
 
 ### 蓝绿
 
-- 先在预发检查新旧版本同时读写和回退。显式列出基线以来所有新增 Flyway SQL，运行 `python3 -B bluegreen/migration-expand-contract-check.py 路径...`。无文件无需调用。脚本只读，不自动检出版本。保守处理注释、引号、删改列、类型、约束、过程和动态执行，可能误报或漏报，必须复核锁表、回填、触发器、默认值、旧调用与会话格式。豁免只能在独立审签后传 `--approved 文件SHA256:DB-编号`，内容变化失效。收缩阶段等旧版下线且回退窗口关闭后另作迁移。禁止据单一检查放行。
+- 先在预发检查新旧版本同时读写和回退。显式列出基线以来所有新增 Flyway SQL，运行 `python3 -B bluegreen/migration-expand-contract-check.py 路径...`。无文件无需调用。脚本只读，不自动检出版本。ALTER TABLE 仅按最外层逗号分割，新增 NOT NULL 列需要本列显式默认值。字面 NULL 会被拦截，默认表达式是否可能返回空值仍需复核。保守处理注释、引号、删改列、类型、约束、过程和动态执行，可能误报或漏报，必须复核锁表、回填、触发器、默认值、旧调用与会话格式。豁免只能在独立审签后传 `--approved 文件SHA256:DB-编号`，内容变化失效。收缩阶段等旧版下线且回退窗口关闭后另作迁移。禁止据单一检查放行。
 - 核心启动会执行 AccountLifecycle 的平台及账套升级和任务恢复，当前代码检查 Flyway 精确版本。优先只切无迁移的兼容发布。若旧版无法共存、无法重启、存在重复调度或跨副本状态分歧，禁止蓝绿接管。数据库变更不会随流量回滚。
 - 在 bluegreen 目录以受控环境设置 BLD_DATA_NETWORK（已核实的生产数据网络，含 postgres 和 redis 别名）、BLD_PUBLIC_BASE_URL、BLD_PRIVATE_ROOT_HOST、BLD_BACKUP_HOST_DIR、BLD_DB_PASSWORD、BLD_MAINTENANCE_DB_PASSWORD、BLD_TENANT_CREDENTIAL_KEY、BLD_INQUIRY_PREVIEW_KEY 和 BLD_PRODUCTION_PREVIEW_KEY。两色共享会话、密钥、私有卷与备份目录。验证路径、权限、锁、定时任务互斥和停机预算。首次仅引导 backend-blue，命令为 `docker compose -p bld-bluegreen -f docker-compose.bluegreen.yml up -d --build backend-blue`。确认直连 18081 健康后接入上述网关。
-- 执行 `./backend-bluegreen-cutover.sh` 发布，`./backend-bluegreen-cutover.sh --rollback` 回拨。宿主独占 /etc/nginx/bld，禁止并行手改配置或替换容器。脚本将 active.conf 与本机响应头交叉核对，只重建空闲色，检查 18081/18082 健康与容器日志，再验证候选配置、原子替换、全量 nginx -t、平滑 reload 和探针复核。失败恢复原 include 并再次验证。命令异常、信号中断或日志缺失应人工核对 active.conf、previous、实际路由与容器身份。每色 5 GiB 为初始上限，需压测。旧进程保持温备，旧 Nginx worker 自然排空，下次复用前检查连接与 worker，SSE 长连接可能阻止再发布。回退只适用于已记录且健康、日志无 ERROR 的上一色。不得强制停止旧色来绕过排空。
+- 执行 `./backend-bluegreen-cutover.sh` 发布，`./backend-bluegreen-cutover.sh --rollback` 回拨。宿主独占 /etc/nginx/bld，禁止并行手改配置或替换容器。脚本将 active.conf 与本机响应头交叉核对，只重建空闲色，检查 18081/18082 健康与容器日志，再验证候选配置、原子替换、全量 nginx -t、平滑 reload 和探针复核。先持久化 cutover.pending 和 previous，再换 active.conf。切流失败恢复原 include 并再次验证。若仍有 cutover.pending，禁止继续构建，用 --rollback 重试恢复，发布中断回到原色，回退中断重试原回退目标。已自动恢复的发布再次回退只确认状态。命令异常、信号中断或日志缺失应人工核对 active.conf、previous、实际路由与容器身份。每色 5 GiB 为初始上限，需压测。旧进程保持温备，旧 Nginx worker 自然排空，下次复用前检查连接与 worker，SSE 长连接可能阻止再发布。回退只适用于已记录且健康、日志无 ERROR 的上一色。不得强制停止旧色来绕过排空。
 - 可选 docker-compose.workers.yml 与蓝绿文件按此顺序合用，配置独立 MEDIA_HMAC_KEY、EXPORT_HMAC_KEY，单独启动 media-worker、export-worker。后续切换与回退均附加 --workers 保持网络。工作进程不发布端口，无账务数据库访问，内部客户端、密钥注入和业务权限仍需单独接入。预发与生产绝不共用密钥。
 
 ## 内部 HTTP 签名

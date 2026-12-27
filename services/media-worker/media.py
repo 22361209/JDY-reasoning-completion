@@ -1,12 +1,20 @@
 import base64
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+import json
+from pathlib import Path
 import re
+import subprocess
+import sys
+from threading import BoundedSemaphore
 
 from PIL import Image, ImageOps
-from worker_http import serve
 
 BATCH = 64 * 1024**2
+HTTP_LIMIT = 90 * 1024**2
+CONVERTER = [sys.executable, "-IB", str(Path(__file__).resolve()), "--convert"]
+TIMEOUT = 45
+SLOTS = BoundedSemaphore(1)
 MAX_PIXELS = 36_000_000
 KEY = re.compile(r"[A-Za-z0-9_-]{1,80}")
 EXTENSIONS = {"JPEG": ("jpg", "jpeg"), "PNG": ("png",), "WEBP": ("webp",)}
@@ -101,13 +109,49 @@ def plan(tenant, records, now):
     return result
 
 
+def convert():
+    try:
+        raw = sys.stdin.buffer.read(HTTP_LIMIT + 1)
+        if len(raw) > HTTP_LIMIT:
+            return 2
+        body = json.loads(raw)
+        del raw
+        result = compress(body["files"], body.get("edge", 1920))
+    except (KeyError, TypeError, ValueError, OverflowError, RecursionError):
+        return 2
+    json.dump(result, sys.stdout)
+    return 0
+
+
+def isolated(body):
+    if not SLOTS.acquire(blocking=False):
+        return 429, {}
+    try:
+        raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+        if len(raw) > HTTP_LIMIT:
+            return 413, {}
+        # run kills and waits for the child on timeout before returning the slot.
+        child = subprocess.run(CONVERTER, input=raw, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, timeout=TIMEOUT, env={})
+        if child.returncode:
+            return (400 if child.returncode == 2 else 500), {}
+        return 200, json.loads(child.stdout)
+    except subprocess.TimeoutExpired:
+        return 504, {}
+    finally:
+        SLOTS.release()
+
+
 def dispatch(method, path, body):
     if method == "POST" and path == "/v1/images":
-        return 200, compress(body["files"], body.get("edge", 1920))
+        return isolated(body)
     if method == "POST" and path == "/v1/plan":
         return 200, plan(body["tenant"], body["records"], datetime.now(timezone.utc))
     return 404, {}
 
 
 if __name__ == "__main__":
-    serve("media", 90 * 1024**2, dispatch)
+    if sys.argv[1:] == ["--convert"]:
+        raise SystemExit(convert())
+    from worker_http import serve
+    serve("media", HTTP_LIMIT, dispatch, concurrent=True)

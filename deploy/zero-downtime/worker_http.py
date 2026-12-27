@@ -6,6 +6,8 @@ import os
 import re
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
+from threading import BoundedSemaphore, Lock
 
 
 class Auth:
@@ -14,6 +16,7 @@ class Auth:
             raise ValueError("at least 32 secret bytes required")
         self.service, self.secret, self.clock = service, secret, clock
         self.used = {}
+        self.lock = Lock()
 
     def sign(self, method, path, timestamp, nonce, data):
         fields = [self.service, method, path, timestamp, nonce, hashlib.sha256(data).hexdigest()]
@@ -27,10 +30,11 @@ class Auth:
             return False
         if not hmac.compare_digest(self.sign(method, path, ts, nonce, data), mac):
             return False
-        self.used = {k: exp for k, exp in self.used.items() if exp >= now}
-        if nonce in self.used or len(self.used) >= 8192:
-            return False
-        self.used[nonce] = int(ts) + 60
+        with self.lock:
+            self.used = {k: exp for k, exp in self.used.items() if exp >= now}
+            if nonce in self.used or len(self.used) >= 8192:
+                return False
+            self.used[nonce] = int(ts) + 60
         return True
 
 
@@ -76,7 +80,35 @@ def handler(auth, limit, dispatch):
     return Request
 
 
-def serve(service, limit, dispatch):
+class BoundedHTTP(ThreadingMixIn, HTTPServer):
+    """Reserve capacity before starting a thread or reading a large body."""
+    def __init__(self, address, request_handler):
+        self.slots = BoundedSemaphore(2)
+        super().__init__(address, request_handler)
+
+    def process_request(self, request, address):
+        if not self.slots.acquire(blocking=False):
+            try:
+                request.settimeout(1)
+                request.sendall(b"HTTP/1.0 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n")
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request, address)
+        finally:
+            self.slots.release()
+
+
+def serve(service, limit, dispatch, *, concurrent=False):
     auth = Auth(service, os.environ["WORKER_HMAC_KEY"].encode())
-    with HTTPServer(("", 8080), handler(auth, limit, dispatch)) as http:
+    server = BoundedHTTP if concurrent else HTTPServer
+    with server(("", 8080), handler(auth, limit, dispatch)) as http:
         http.serve_forever()

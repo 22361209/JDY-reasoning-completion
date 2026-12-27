@@ -6,8 +6,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 from http.client import HTTPConnection, HTTPException
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import durable
 
 ROOT = Path("/etc/nginx/bld")
 COMPOSE = ["docker", "compose", "-p", "bld-bluegreen", "-f", "docker-compose.bluegreen.yml"]
@@ -61,10 +65,41 @@ def clean_logs(service):
         raise RuntimeError("missing logs or ERROR from " + service)
 
 
+def recover(pending, retry=False):
+    """Retry even when the on-disk include and the live nginx generation differ."""
+    action = json.loads(pending.read_text())
+    old, new = action["from"], action["to"]
+    active = ROOT / "active.conf"
+    if {old, new} != set(PORTS) or active.read_text() not in (config(old), config(new)):
+        raise RuntimeError("unexpected route during recovery")
+    if retry and action["rollback"]:
+        # An interrupted rollback may have started on an unhealthy color.
+        # Retry the originally confirmed warm target, never the failed one.
+        old, new = new, old
+        await_ready(old, 5)
+        clean_logs("backend-" + old)
+        durable.store(ROOT / "previous", new)
+    durable.store(active, config(old))
+    run("nginx", "-t")
+    run("nginx", "-s", "reload")
+    await_ready(old, 15, True)
+    # A failed rollback can be retried. A failed deploy must not mark the
+    # unproven candidate as a working rollback target.
+    durable.store(ROOT / "previous", new if action["rollback"] else old)
+    durable.forget(pending)
+    return old
+
+
 def change(rollback):
     active = ROOT / "active.conf"
     if active.is_symlink():
         raise RuntimeError("active.conf must be a regular include")
+    pending = ROOT / "cutover.pending"
+    if pending.exists():
+        if not rollback:
+            raise RuntimeError("unfinished cutover: use --rollback before deploying")
+        print(json.dumps({"restored": recover(pending, retry=True)}))
+        return
     current = active.read_text()
     old = next((c for c in PORTS if current == config(c)), None)
     if not old or not ready(old, True, route_only=rollback):
@@ -73,39 +108,54 @@ def change(rollback):
     service = "backend-" + new
     previous = ROOT / "previous"
     if rollback:
-        if not previous.exists() or previous.read_text() != new:
+        marker = previous.read_text() if previous.exists() else None
+        if marker == old and ready(old, True):
+            print(json.dumps({"already_restored": old}))
+            return
+        if marker != new:
             raise RuntimeError("no confirmed rollback target")
     else:
         if not drained(PORTS[new]):
             raise RuntimeError("idle slot still draining")
         run(*COMPOSE, "build", service)
-        previous.unlink(missing_ok=True)
+        if previous.exists():
+            durable.forget(previous)
         run(*COMPOSE, "up", "-d", "--no-deps", "--force-recreate", "--no-build", service)
     await_ready(new, 5 if rollback else 180)
     clean_logs(service)
     candidate = ROOT / "candidate"
-    candidate.write_text(config(new))
+    durable.store(candidate, config(new))
     test = ROOT / "candidate.nginx"
     test.write_text(f"events {{}} http {{ include {candidate}; }}\n")
     run("nginx", "-t", "-c", str(test))
     if active.read_text() != current or not ready(old, True, route_only=rollback):
         raise RuntimeError("route changed during build")
+    action = {"from": old, "to": new, "rollback": rollback}
+    prepared = False
     try:
+        durable.store(pending, json.dumps(action))
+        durable.store(previous, old)
+        prepared = True
         os.replace(candidate, active)
+        durable.sync_dir(ROOT)
         run("nginx", "-t")
         clean_logs(service)
         run("nginx", "-s", "reload")
         await_ready(new, 15, True)
         clean_logs(service)
+        result = {"live": new, "warm": old, "draining": not drained(PORTS[old])}
     except BaseException:
-        candidate.write_text(current)
-        os.replace(candidate, active)
-        run("nginx", "-t")
-        run("nginx", "-s", "reload")
-        await_ready(old, 15, True)
+        if prepared:
+            recover(pending)
+        elif pending.exists():
+            # No include or traffic change. Reinstate any prior rollback
+            # marker without signaling nginx on a preparation failure.
+            if rollback:
+                durable.store(previous, new)
+            durable.forget(pending)
         raise
-    previous.write_text(old)
-    print(json.dumps({"live": new, "warm": old, "draining": not drained(PORTS[old])}))
+    durable.forget(pending)
+    print(json.dumps(result))
 
 
 if __name__ == "__main__":

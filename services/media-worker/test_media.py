@@ -1,7 +1,11 @@
 import base64
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+import signal
+import subprocess
+import sys
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -15,6 +19,35 @@ def fixture(kind="JPEG", size=(2400, 1200)):
 
 
 class Media(unittest.TestCase):
+    def test_timeout_reaps_child_and_releases_slot(self):
+        body = {"files": [fixture(size=(48, 32))]}
+        children = []
+        popen = subprocess.Popen
+
+        def record(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append(child)
+            return child
+
+        slow = [sys.executable, "-IBc", "import time; time.sleep(30)"]
+        with (patch.object(media, "CONVERTER", slow), patch.object(media, "TIMEOUT", 0.2),
+              patch.object(subprocess, "Popen", side_effect=record)):
+            self.assertEqual(media.dispatch("POST", "/v1/images", body), (504, {}))
+        self.assertEqual(len(children), 1)
+        self.assertEqual(children[0].returncode, -signal.SIGKILL)
+        status, result = media.dispatch("POST", "/v1/images", body)
+        self.assertEqual(status, 200)
+        self.assertEqual(result[0]["hd"]["width"], 48)
+
+    def test_busy_and_invalid_image(self):
+        with media.SLOTS, patch.object(subprocess, "run") as run:
+            self.assertEqual(media.dispatch("POST", "/v1/images", {}), (429, {}))
+            run.assert_not_called()
+        invalid = dict(files=[dict(name="bad.jpg", base64="/9j/bad=")])
+        self.assertEqual(media.dispatch("POST", "/v1/images", invalid), (400, {}))
+        self.assertTrue(media.SLOTS.acquire(blocking=False))
+        media.SLOTS.release()
+
     def test_transforms(self):
         status, pairs = media.dispatch("POST", "/v1/images",
                                        {"files": [fixture(k) for k in ("JPEG", "PNG", "WEBP")]})

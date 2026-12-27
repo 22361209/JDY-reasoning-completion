@@ -1,4 +1,5 @@
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
 from io import BytesIO
@@ -9,16 +10,20 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+from threading import BoundedSemaphore
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 import cutover
+import durable
+from frontend import publish
 from engine import Queue
 from media import compress
 from PIL import Image
 import preflight
-from worker_http import Auth, handler
+from worker_http import Auth, BoundedHTTP, handler
 
 BASE = Path(__file__).resolve().parent
 RUN = BASE / ".run"
@@ -29,6 +34,28 @@ spec.loader.exec_module(lint)
 
 
 class Migration(unittest.TestCase):
+    def test_numeric_column_defaults(self):
+        prefix = 'ALTER TABLE "orders,old" ADD COLUMN IF NOT EXISTS "net,kg" '
+        for kind in ("NUMERIC(18,4)", "DECIMAL(10, 2)", "int"):
+            with self.subTest(kind=kind):
+                for suffix in ("NOT NULL", "NOT NULL DEFAULT NULL", "DEFAULT ((NULL)) NOT NULL"):
+                    self.assertIn("constraint", lint.findings(prefix + kind + " " + suffix))
+                for suffix in ("DEFAULT 0 NOT NULL", "NOT NULL DEFAULT round(1.23, 2)",
+                               "CHECK (x IS NOT NULL)", "NULL"):
+                    self.assertEqual(lint.findings(prefix + kind + " " + suffix), [])
+
+    def test_ddl_action_boundaries(self):
+        safe = """ALTER TABLE x ADD a text DEFAULT 'b, NOT NULL',
+            ADD b numeric(18,4) NOT NULL DEFAULT coalesce(round(2, 1), 0)"""
+        self.assertEqual(lint.findings(safe), [])
+        self.assertIn("constraint", lint.findings(safe + ', ADD "DEFAULT" decimal(10,2) NOT NULL'))
+        self.assertIn("constraint", lint.findings(
+            "ALTER TABLE x ADD z numeric(18,4) NOT NULL, ADD y text DEFAULT 'ok';"))
+        self.assertIn("constraint", lint.findings(
+            "ALTER TABLE x ADD z numeric(18,4) NOT NULL; ALTER TABLE x ADD y int DEFAULT 1"))
+        with self.assertRaises(ValueError):
+            lint.findings("ALTER TABLE x ADD z numeric(18,4 NOT NULL;")
+
     def test_expand(self):
         for sql in ["ALTER TABLE x ADD COLUMN y int", "CREATE TABLE a(id int)",
                     """/* nested /* DROP */ */ SELECT 'a''DROP TABLE', "drop"; -- rename""",
@@ -105,6 +132,64 @@ class Frontend(unittest.TestCase):
         asset.symlink_to("../index.html")
         self.publish("a", False)
         self.assertEqual(os.readlink(self.root / "current"), "releases/" + first)
+
+    def test_receipt_failure_restores_link_and_allows_retry(self):
+        (self.dist / "assets/a.js").write_text("a")
+        first = self.publish("a")
+        ledger = self.root / "receipts.jsonl"
+        original = ledger.read_bytes()
+        args = SimpleNamespace(root=self.root, dist=self.dist, sha="bbbbbbb", rollback=False, keep=2)
+        store = durable.store
+        for after_replace in (False, True):
+            def fail_receipt(path, data):
+                if path == ledger:
+                    intent = json.loads((self.root / ".publish.pending").read_text())
+                    self.assertEqual(intent["draft"]["from"], first)
+                    self.assertEqual(os.readlink(self.root / "current"), "releases/" + intent["draft"]["to"])
+                    if after_replace:
+                        store(path, data)
+                    raise OSError("receipt fault")
+                store(path, data)
+
+            with patch.object(durable, "store", side_effect=fail_receipt), self.assertRaisesRegex(OSError, "receipt"):
+                publish.publish(args)
+            self.assertEqual(ledger.read_bytes(), original)
+            self.assertEqual(os.readlink(self.root / "current"), "releases/" + first)
+            self.assertFalse((self.root / ".publish.pending").exists())
+            self.assertEqual([p.name for p in (self.root / "releases").iterdir()], [first])
+        self.publish("a")
+        subprocess.run([*self.cmd, "--rollback"], check=True)
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + first)
+
+    def test_first_receipt_failure(self):
+        (self.dist / "assets/a.js").write_text("a")
+        (self.dist / "index.html").write_text('<script src="/assets/a.js"></script>')
+        store = durable.store
+
+        def fail_receipt(path, data):
+            if path.name == "receipts.jsonl":
+                raise OSError("no space")
+            store(path, data)
+
+        args = SimpleNamespace(root=self.root, dist=self.dist, sha="aaaaaaa", rollback=False, keep=2)
+        with patch.object(durable, "store", side_effect=fail_receipt), self.assertRaises(OSError):
+            publish.publish(args)
+        self.assertFalse((self.root / "current").is_symlink())
+        self.publish("a")
+
+    def test_interrupted_rollback_recovered_on_next_command(self):
+        for c in "ab":
+            (self.dist / "assets" / (c + ".js")).write_text(c)
+            self.publish(c)
+        ledger = self.root / "receipts.jsonl"
+        prior = ledger.read_bytes()
+        args = SimpleNamespace(root=self.root, rollback=True, keep=2)
+        with patch.object(durable, "forget", side_effect=OSError("interrupted")), self.assertRaises(OSError):
+            publish.publish(args)
+        self.assertTrue((self.root / ".publish.pending").exists())
+        subprocess.run([*self.cmd, "--rollback"], check=True)
+        self.assertEqual(ledger.read_bytes().splitlines()[:-1], prior.splitlines())
+        self.assertEqual(os.readlink(self.root / "current"), "releases/" + json.loads(prior.splitlines()[0])["to"])
 
 
 class Staging(unittest.TestCase):
@@ -216,8 +301,88 @@ class Route(unittest.TestCase):
             cutover.change(False)
         self.assertEqual(self.active.read_text(), cutover.config("blue"))
 
+    def test_marker_write_failure_before_any_cutover(self):
+        store = durable.store
+
+        def fail_marker(path, data):
+            if path.name == "previous":
+                self.assertEqual(self.active.read_text(), cutover.config("blue"))
+                raise OSError("marker fault")
+            store(path, data)
+
+        with patch.object(durable, "store", side_effect=fail_marker), self.assertRaises(OSError):
+            cutover.change(False)
+        self.assertFalse(any("reload" in c.args for c in self.run.call_args_list))
+        self.assertEqual(self.active.read_text(), cutover.config("blue"))
+
+    def test_late_failure_auto_restore(self):
+        def check_marker(*cmd):
+            if "reload" in cmd:
+                self.assertEqual((self.root / "previous").read_text(), "blue")
+                intent = json.loads((self.root / "cutover.pending").read_text())
+                self.assertEqual((intent["from"], intent["to"]), ("blue", "green"))
+            return "INFO ok"
+
+        self.run.side_effect = check_marker
+        with patch.object(cutover, "drained", side_effect=[True, OSError("late fault")]):
+            with self.assertRaisesRegex(OSError, "late fault"):
+                cutover.change(False)
+        self.assertEqual(self.active.read_text(), cutover.config("blue"))
+        self.assertFalse((self.root / "cutover.pending").exists())
+        self.assertEqual(sum("reload" in c.args for c in self.run.call_args_list), 2)
+        cutover.change(True)
+        self.assertEqual(self.active.read_text(), cutover.config("blue"))
+
+    def test_partial_recovery_retry(self):
+        def fail_after_reload(color, seconds, via_gateway=False):
+            if via_gateway:
+                raise RuntimeError("route probe failed")
+
+        with patch.object(cutover, "await_ready", side_effect=fail_after_reload), self.assertRaises(RuntimeError):
+            cutover.change(False)
+        self.assertEqual((self.root / "previous").read_text(), "blue")
+        self.assertTrue((self.root / "cutover.pending").exists())
+        with self.assertRaisesRegex(RuntimeError, "unfinished"):
+            cutover.change(False)
+        self.run.reset_mock()
+        cutover.change(True)
+        self.assertFalse(any("build" in c.args or "up" in c.args for c in self.run.call_args_list))
+        self.assertFalse((self.root / "cutover.pending").exists())
+        self.assertEqual(self.active.read_text(), cutover.config("blue"))
+
+    def test_interrupted_rollback_retries_original_target(self):
+        cutover.change(False)
+        with patch.object(durable, "forget", side_effect=OSError("interrupted")), self.assertRaises(OSError):
+            cutover.change(True)
+        cutover.change(True)
+        self.assertEqual(self.active.read_text(), cutover.config("blue"))
+        self.assertEqual((self.root / "previous").read_text(), "green")
+
 
 class Signatures(unittest.TestCase):
+    def test_http_capacity_and_concurrent_replay(self):
+        # No bind or listen. Model two occupied request threads and a disconnect.
+        server = object.__new__(BoundedHTTP)
+        server.slots = BoundedSemaphore(2)
+        server.shutdown_request = Mock()
+        server.finish_request = Mock(side_effect=ConnectionError)
+        server.handle_error = Mock()
+        request = Mock()
+        with server.slots:
+            self.assertTrue(server.slots.acquire(blocking=False))
+            server.process_request(request, ("offline", 0))
+            self.assertIn(b"429", request.sendall.call_args.args[0])
+            server.process_request_thread(request, ("offline", 0))
+            self.assertTrue(server.slots.acquire(blocking=False))
+            server.slots.release()
+        auth = Auth("media", os.urandom(32), lambda: 1800000000)
+        ts, nonce = "1800000000", secrets.token_hex(16)
+        headers = {"X-Time": ts, "X-Nonce": nonce,
+                   "X-Signature": auth.sign("POST", "/v1/images", ts, nonce, b"{}")}
+        with ThreadPoolExecutor(2) as pool:
+            attempts = [pool.submit(auth.verify, "POST", "/v1/images", headers, b"{}") for _ in range(8)]
+        self.assertEqual(sum(a.result() for a in attempts), 1)
+
     def test_media_to_zip(self):
         png = BytesIO()
         Image.new("RGB", (2300, 1150), "white").save(png, "PNG")

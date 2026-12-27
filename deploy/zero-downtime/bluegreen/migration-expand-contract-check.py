@@ -63,14 +63,69 @@ def tokens(sql):
 RULES = {
     "drop/rename": r"\b(DROP|RENAME|TRUNCATE)\b",
     "column type": r"\bALTER (?:COLUMN )?\w+ (?:SET DATA )?TYPE\b",
-    "constraint": r"\b(?:SET NOT NULL|ADD CONSTRAINT|ADD (?:COLUMN )?\w+ [^,;]*NOT NULL)\b",
+    "constraint": r"\b(?:SET NOT NULL|ADD CONSTRAINT)\b",
     "manual review": r"\b(DO|EXECUTE|CALL|FUNCTION|PROCEDURE|CASCADE|DELETE|REVOKE|PREPARE)\b",
 }
 
 
+def table_clauses(words):
+    """Only outer commas separate ALTER TABLE actions, including after CHECK."""
+    stack, clause = [], []
+    first, alter = True, False
+    for word in [*words, ";"]:
+        if word in ("(", "["):
+            stack.append(")" if word == "(" else "]")
+        elif word in (")", "]"):
+            if not stack or stack.pop() != word:
+                raise ValueError("unbalanced DDL")
+        if not stack and word in (",", ";"):
+            if first:
+                alter = clause[:2] == ["ALTER", "TABLE"]
+            if alter:
+                yield clause
+            clause = []
+            first = word == ";"
+        else:
+            clause.append(word)
+    if stack:
+        raise ValueError("unbalanced DDL")
+
+
+def unsafe_add(clause):
+    # Collapse each nested expression so CHECK (x IS NOT NULL) does not
+    # become a column constraint. Preserve a literal DEFAULT ((NULL)).
+    outer, depth = [], 0
+    for i, token in enumerate(clause):
+        if token in ("(", "["):
+            if not depth:
+                start = i
+            depth += 1
+        elif token in (")", "]"):
+            depth -= 1
+            if not depth:
+                expr = [x for x in clause[start:i+1] if x not in ("(", ")")]
+                outer.append("NULL" if expr == ["NULL"] else "EXPR")
+        elif not depth:
+            outer.append(token)
+    if "ADD" not in outer:
+        return False
+    action = outer[outer.index("ADD") + 1:]
+    if not any(a == "NOT" and b == "NULL" for a, b in zip(action, action[1:])):
+        return False
+    if "DEFAULT" not in action:
+        return True
+    value = action[action.index("DEFAULT") + 1:]
+    return not value or value[0] == "NULL"
+
+
 def findings(sql):
-    stream = " ".join(tokens(sql))
-    return [kind for kind, pattern in RULES.items() if re.search(pattern, stream)]
+    words = list(tokens(sql))
+    stream = " ".join(words)
+    issues = [kind for kind, pattern in RULES.items() if re.search(pattern, stream)]
+    for clause in table_clauses(words):
+        if unsafe_add(clause) and "constraint" not in issues:
+            issues.append("constraint")
+    return issues
 
 
 def main():
