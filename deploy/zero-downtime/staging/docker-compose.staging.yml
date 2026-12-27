@@ -1,0 +1,88 @@
+name: bld-staging
+services:
+  stage-db:
+    image: postgres:16
+    networks: [isolated]
+    environment:
+      POSTGRES_PASSWORD: ${STAGE_INIT:?required}
+      BLD_DB_PASSWORD: ${STAGE_DB_PASSWORD:?required}
+      BLD_MAINTENANCE_DB_PASSWORD: ${STAGE_MAINT:?required}
+      STAGE_LOOKUP: ${STAGE_LOOKUP:?required}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ../../../scripts/dbpt:/docker-entrypoint-initdb.d/dbpt:ro
+      - ./stage-init.sh:/docker-entrypoint-initdb.d/01-stage.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "erp_staging", "-U", "postgres"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  stage-alias:
+    build:
+      context: .
+      dockerfile: Dockerfile.alias
+    networks: [isolated]
+    depends_on:
+      stage-db: {condition: service_healthy}
+    environment:
+      STAGE_LOOKUP: ${STAGE_LOOKUP:?required}
+    tmpfs: ["/run/stage:uid=10001,gid=10001,mode=0700"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "6432", "-d", "erp_platform", "-U", "erp_platform_runtime"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  stage-redis:
+    image: redis:7
+    networks: [isolated]
+    volumes: ["cache:/data"]
+  stage-frontend:
+    build:
+      context: ../../..
+      dockerfile: frontend/Dockerfile.prod
+    networks: [edge]
+    ports: ["127.0.0.1:28088:80"]
+    depends_on: [stage-backend]
+  stage-backend:
+    build:
+      context: ../../../backend
+      dockerfile: Dockerfile.prod
+    networks:
+      isolated: {}
+      edge:
+        aliases: [backend]
+    depends_on:
+      stage-alias: {condition: service_healthy}
+      stage-redis: {condition: service_started}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      BLD_BOOTSTRAP_ADMIN: ${STAGE_ADMIN:-}
+      BLD_BOOTSTRAP_PASSWORD: ${STAGE_ADMIN_PASSWORD:-}
+      BLD_DB_URL: jdbc:postgresql://stage-alias:6432/erp_platform
+      BLD_DB_USERNAME: erp_platform_runtime
+      BLD_DB_PASSWORD: ${STAGE_DB_PASSWORD:?required}
+      BLD_MAINTENANCE_DB_USERNAME: erp_maintenance
+      BLD_MAINTENANCE_DB_PASSWORD: ${STAGE_MAINT:?required}
+      BLD_TENANT_CREDENTIAL_KEY: ${STAGE_TENANT_KEY:?required}
+      BLD_INQUIRY_PREVIEW_KEY: ${STAGE_INQUIRY_KEY:?required}
+      BLD_PRODUCTION_PREVIEW_KEY: ${STAGE_PREVIEW_KEY:?required}
+      BLD_REDIS_HOST: stage-redis
+      BLD_PRIVATE_ROOT: /var/lib/bld/quality
+      BLD_BACKUP_DEFAULT_DIRECTORY: /var/lib/bld/quality/backup
+    volumes:
+      - private:/var/lib/bld/quality
+      - type: bind
+        source: ${STAGE_HOT:?required}
+        target: /media/hot
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${STAGE_COLD:?required}
+        target: /media/cold
+        bind: {create_host_path: false}
+networks:
+  isolated: {internal: true}
+  edge: {}
+volumes:
+  pg: {}
+  cache: {}
+  private: {}

@@ -1,0 +1,32 @@
+# Optional overlay. Use with docker-compose.bluegreen.yml.
+x-worker: &worker
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 32
+  networks: [workers]
+  cpus: 2
+services:
+  backend-blue:
+    networks: [workers]
+  backend-green:
+    networks: [workers]
+  media-worker:
+    <<: *worker
+    build:
+      context: ../../..
+      dockerfile: services/media-worker/Dockerfile
+    environment:
+      WORKER_HMAC_KEY: ${MEDIA_HMAC_KEY:?required}
+    mem_limit: 2g
+  export-worker:
+    <<: *worker
+    build:
+      context: ../../..
+      dockerfile: services/export-worker/Dockerfile
+    environment:
+      WORKER_HMAC_KEY: ${EXPORT_HMAC_KEY:?required}
+    mem_limit: 1g
+networks:
+  workers: {internal: true}

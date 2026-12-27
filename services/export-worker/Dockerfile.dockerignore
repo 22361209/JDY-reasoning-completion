@@ -1,0 +1,4 @@
+**
+!deploy/zero-downtime/worker_http.py
+!services/export-worker/engine.py
+!services/export-worker/render.py

@@ -1,0 +1,3 @@
+**
+!deploy/zero-downtime/worker_http.py
+!services/media-worker/media.py

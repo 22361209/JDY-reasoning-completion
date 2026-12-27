@@ -1,0 +1,54 @@
+name: bld-bluegreen
+x-backend: &backend
+  build:
+    context: ../../../backend
+    dockerfile: Dockerfile.prod
+  restart: unless-stopped
+  mem_limit: 5g
+  cpus: 3.5
+  stop_grace_period: 330s
+  networks: [data, edge]
+  environment:
+    TZ: Asia/Shanghai
+    SPRING_PROFILES_ACTIVE: prod
+    SERVER_SHUTDOWN: graceful
+    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 300s
+    BLD_PUBLIC_BASE_URL: ${BLD_PUBLIC_BASE_URL:?required}
+    BLD_DB_URL: jdbc:postgresql://postgres:5432/erp_platform
+    BLD_DB_USERNAME: erp_platform_runtime
+    BLD_DB_PASSWORD: ${BLD_DB_PASSWORD:?required}
+    BLD_MAINTENANCE_DB_USERNAME: erp_maintenance
+    BLD_MAINTENANCE_DB_PASSWORD: ${BLD_MAINTENANCE_DB_PASSWORD:?required}
+    BLD_TENANT_CREDENTIAL_KEY: ${BLD_TENANT_CREDENTIAL_KEY:?required}
+    BLD_INQUIRY_PREVIEW_KEY: ${BLD_INQUIRY_PREVIEW_KEY:?required}
+    BLD_PRODUCTION_PREVIEW_KEY: ${BLD_PRODUCTION_PREVIEW_KEY:?required}
+    BLD_REDIS_HOST: redis
+    BLD_REDIS_PORT: 6379
+    BLD_BACKUP_DEFAULT_DIRECTORY: /data/backups/tenant
+  volumes:
+    - type: bind
+      source: ${BLD_PRIVATE_ROOT_HOST:?required}
+      target: /var/lib/bld/quality
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${BLD_BACKUP_HOST_DIR:?required}
+      target: /data/backups/tenant
+      bind: {create_host_path: false}
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+    interval: 5s
+    timeout: 4s
+    retries: 12
+    start_period: 90s
+services:
+  backend-blue:
+    <<: *backend
+    ports: ["127.0.0.1:18081:8080"]
+  backend-green:
+    <<: *backend
+    ports: ["127.0.0.1:18082:8080"]
+networks:
+  edge: {}
+  data:
+    external: true
+    name: ${BLD_DATA_NETWORK:?required}
