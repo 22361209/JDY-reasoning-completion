@@ -18,15 +18,15 @@
   <section v-if="source && manage">
     <div class="query-tools">
       将 {{ source.nameZh }} / {{ source.nameEn }} 合并到
-      <select v-model="target" :disabled="busy" @change="plan = undefined">
+      <select v-model="target" :disabled="busy || previewing" @change="plan = undefined">
         <option :value="undefined">选择目标车型</option>
         <option v-for="model in models.filter(m => m.enabled && m.id !== source?.id)" :key="model.id" :value="model">
           {{ model.nameZh }} / {{ model.nameEn }}
         </option>
       </select>
-      <AppButton size="compact" :disabled="busy || !target" @click="merge(false)">合并预览</AppButton>
-      <AppButton size="compact" v-if="plan" :disabled="busy" variant="primary" @click="merge(true)">确认合并</AppButton>
-      <AppButton size="compact" :disabled="busy" @click="cancel">取消</AppButton>
+      <AppButton size="compact" :disabled="busy || previewing || !target" @click="previewMerge">{{ previewing ? "预览中…" : "合并预览" }}</AppButton>
+      <AppButton size="compact" v-if="plan" :disabled="busy || previewing" variant="primary" @click="confirmMerge">确认合并</AppButton>
+      <AppButton size="compact" :disabled="writing" @click="cancel">取消</AppButton>
     </div>
     <template v-if="plan">
       <p>影响 {{ plan.affected.length }} 个物料，重复 {{ plan.duplicates }} 条。保留主条标记，合并备注及别名，停用来源车型。</p>
@@ -55,6 +55,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
 import TableCore from "../../../components/table/TableCore.vue";
+import { useReadChannel } from "../useReadChannel";
 import { fitmentApi } from "../../../services/productFitmentApi";
 
 type Model = { id: string; nameZh: string; nameEn: string; aliases: string; enabled: boolean; version: number; [key: string]: unknown };
@@ -72,7 +73,11 @@ const source = ref<Model>();
 const target = ref<Model>();
 const draft = ref<Partial<Model>>();
 const plan = ref<Plan>();
-const busy = ref(false);
+const loading = ref(false);
+const writing = ref(false);
+const busy = computed(() => loading.value || writing.value);
+const preview = useReadChannel();
+const previewing = preview.loading;
 const error = ref("");
 let seq = 0;
 let refreshPending = false;
@@ -91,7 +96,18 @@ const fields: [string,string,number][] = [["nameZh","中文车型",164],["nameEn
 if (props.manage) fields.push(["action","操作",148]);
 const columns = fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 
+watch(previewing, (pending, _, cleanup) => {
+  if (!pending) return;
+  const timer = setTimeout(() => {
+    preview.cancel();
+    error.value = "合并预览超时，请重试。";
+  }, 15_000);
+  cleanup(() => clearTimeout(timer));
+}, { flush: "sync" });
+
 function cancel() {
+  if (writing.value) return;
+  preview.cancel();
   draft.value = source.value = target.value = plan.value = undefined;
   error.value = "";
 }
@@ -101,7 +117,7 @@ function reload() {
 }
 async function refresh() {
   if (busy.value) return;
-  busy.value = true;
+  loading.value = true;
   cancel();
   const current = ++seq;
   try {
@@ -112,22 +128,17 @@ async function refresh() {
     }));
   }
   catch (cause) { if ((cause as Error)?.name !== "AbortError") error.value = "车型读取失败，请刷新。"; }
-  finally { busy.value = false; }
+  finally { loading.value = false; }
 }
 async function submit(path: string, body: unknown, method = "POST") {
-  if (busy.value || !props.manage) return;
+  if (busy.value || previewing.value || !props.manage) return;
   const current = ++seq;
-  const writing = path !== "/merge-preview";
-  busy.value = true;
-  if (writing) emit("writing", true);
+  writing.value = true;
+  emit("writing", true);
   error.value = "";
   try {
-    const result = await request<Plan>("models" + path, body, method);
+    await request("models" + path, body, method);
     if (controller.signal.aborted || current !== seq) return;
-    if (!writing) {
-      plan.value = result;
-      return;
-    }
     emit("saved");
   } catch (cause) {
     if ((cause as Error)?.name === "AbortError") return;
@@ -135,8 +146,8 @@ async function submit(path: string, body: unknown, method = "POST") {
     error.value = "操作失败，请检查重名、停用引用或并发修改，刷新后重试。";
     return;
   } finally {
-    if (writing) emit("writing", false);
-    busy.value = false;
+    writing.value = false;
+    emit("writing", false);
   }
   if (!controller.signal.aborted) await refresh();
 }
@@ -150,11 +161,30 @@ function save() {
     nameZh: row.nameZh, nameEn: row.nameEn, aliases: (row.aliases || "").split(/[,，]/), expectedVersion: row.version
   }, row.id ? "PATCH" : "POST");
 }
-function merge(apply: boolean) {
-  void submit(apply ? "/merge" : "/merge-preview", {
-    source: source.value!.id, sourceVersion: source.value!.version,
-    target: target.value!.id, targetVersion: target.value!.version, confirmation: plan.value?.confirmation
-  });
+function mergePair() {
+  if (!props.manage || busy.value || previewing.value || !source.value || !target.value) return;
+  return {
+    source: source.value.id, sourceVersion: source.value.version,
+    target: target.value.id, targetVersion: target.value.version
+  };
+}
+function previewMerge() {
+  const pair = mergePair();
+  if (!pair) return;
+  plan.value = undefined;
+  error.value = "";
+  return preview.run(
+    signal => fitmentApi(props.account, "", signal).request<Plan>("models/merge-preview", pair, "POST"),
+    result => { plan.value = result; },
+    cause => {
+      if ((cause as Error)?.name !== "AbortError") error.value = "合并预览失败，请刷新后重试。";
+    }
+  );
+}
+function confirmMerge() {
+  const pair = mergePair();
+  if (!pair || !plan.value) return;
+  return submit("/merge", { ...pair, confirmation: plan.value.confirmation });
 }
 void refresh();
 </script>

@@ -222,7 +222,7 @@
           :active="activeEntryId === 'steel-costing'" @dirty="markSteelCostingDirty"
           :key="steelCostingKey"/>
         <MasterDataImportPage
-          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess])"
+          :key="importScope"
           v-if="hasMasterDataImportTab && importAccess.some(Boolean)"
           v-show="activeEntryId === masterDataImportTabId"
           :active="activeEntryId === masterDataImportTabId"
@@ -1487,7 +1487,13 @@ function markRecordCostDirty(recordId: string, value: boolean) {
   tab.discardOnLeave = value ? "放弃未保存的物料分区修改？" : undefined;
   tab.dirty = value;
 }
-const catalogScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value]));
+const catalogScope = computed(() => {
+  const permissions = [
+    "master.data.manage", fitmentPermissions.manage, fitmentPermissions.read,
+    "sales.catalog.manage", "sales.catalog.read", "sales.catalogPrice.manage", "sales.catalogPrice.read"
+  ].filter(code => session.hasPermission(code));
+  return JSON.stringify([session.accountSetId.value, session.authenticatedUsername.value, permissions]);
+});
 const fitmentRequest = ref(0);
 function markCatalogWriting(value: boolean) {
   const tab = partnerTab("sales-catalog");
@@ -1497,7 +1503,7 @@ watch(catalogScope, () => {
   fitmentRequest.value = 0;
   markPartnerDirty("sales-catalog", false);
   markCatalogWriting(false);
-}, { flush: "sync" });
+});
 function openFitmentBookmark() {
   if (!isAuthenticated.value || !session.accountSetId.value || accountSetSwitching.value) return;
   const url = new URL(window.location.href);
@@ -1524,6 +1530,7 @@ function refreshImportedList(key:string) {
 }
 const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage),
   partnerManage("customer-material-price"), partnerManage("supplier-material-price")]);
+const importScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess.value]));
 watch([session.loginEpoch, session.accountSetId, session.masterDataSessionKey, isAuthenticated, () => importAccess.value.join()], () => {
   masterDataImportPageRef.value?.clearSession();
   masterDataImportCommitting.value = false;
@@ -2128,9 +2135,9 @@ function openMasterDataImport(payload: { listKey: string; type?: "productVehicle
   }
   activeModuleName.value = "基础资料";
   modulePanelOpen.value = false;
-  const scope = catalogScope.value;
+  const scope = importScope.value;
   void nextTick(() => {
-    if (scope !== catalogScope.value || accountSetSwitching.value || activeEntryId.value !== masterDataImportTabId) return;
+    if (scope !== importScope.value || accountSetSwitching.value || activeEntryId.value !== masterDataImportTabId) return;
     masterDataImportPageRef.value?.openForList(payload.listKey,payload.type);
   });
 }

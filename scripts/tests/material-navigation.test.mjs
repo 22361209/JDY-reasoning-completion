@@ -968,22 +968,70 @@ test("material records keep cost controls and independent fitment, entry rows an
   assert.equal(policy.entryNotice("outsourcing-scrap-form"), "");
 });
 
-test("vehicle dictionary serializes submits and reports refresh errors separately", async () => {
-  const source = read("modules/master-data/fitment/VehicleDictionary.vue");
-  const form = source.slice(source.indexOf("<form"), source.indexOf("</form>"));
+test("目录标识仅受账套、登录用户和实际目录权限影响，重排不清空草稿与写锁", async t => {
+  const session = compile(read("stores/session.ts"), { vue }).useSessionStore();
+  const relevant = ["master.data.manage","master.fitment.manage","master.fitment.read",
+    "sales.catalog.manage","sales.catalog.read","sales.catalogPrice.manage","sales.catalogPrice.read"];
+  session.permissionCodes.value = [...relevant, "inventory.stock.view"];
+  session.accountSetId.value = "A";
+  session.authenticatedUsername.value = "alice";
+  const tab = { dirty:true, pendingWrites:1 };
+  const scope = vue.effectScope();
+  t.after(() => scope.stop());
+  assert.match(app, /<CatalogWorkspace[^>]*:key="catalogScope"/);
+  const { catalogScope } = scope.run(() => drive(section(app,"const catalogScope","function openFitmentBookmark"), {
+    session, ref:vue.ref, computed:vue.computed, watch:vue.watch,
+    fitmentPermissions:{manage:"master.fitment.manage",read:"master.fitment.read"},
+    partnerTab:()=>tab, markPartnerDirty:(_,value)=>{ tab.dirty=value; }
+  }, "catalogScope"));
+  const original = catalogScope.value;
+  session.permissionCodes.value.reverse();
+  await vue.nextTick();
+  assert.equal(catalogScope.value,original);
+  session.permissionCodes.value = ["sales.inquiry.use", ...relevant, ...relevant];
+  await vue.nextTick();
+  assert.equal(catalogScope.value,original);
+  assert.deepEqual(tab,{dirty:true,pendingWrites:1});
+  for (const code of relevant) {
+    session.permissionCodes.value = relevant.filter(key => key !== code);
+    assert.notEqual(catalogScope.value, original, code);
+  }
+  session.permissionCodes.value = [...relevant];
+  session.accountSetId.value = "B";
+  assert.notEqual(catalogScope.value, original);
+  await vue.nextTick();
+  assert.deepEqual(tab,{dirty:false,pendingWrites:0});
+  session.accountSetId.value = "A";
+  assert.equal(catalogScope.value,original);
+  session.authenticatedUsername.value = "bob";
+  assert.notEqual(catalogScope.value, original);
+});
+
+const dictionarySource = read("modules/master-data/fitment/VehicleDictionary.vue");
+async function dictionaryState(t, request) {
+  const scope = vue.effectScope();
+  t.after(() => scope.stop());
+  const writes = [];
+  const state = scope.run(() => drive(section(dictionarySource,"const controller =", "</script>"), {
+    ref:vue.ref, computed:vue.computed, watch:vue.watch, onBeforeUnmount:vue.onScopeDispose,
+    props:{manage:true,account:"A"}, emit:(key,value)=>{ if (key==="writing") writes.push(value); },
+    ...compile(read("modules/master-data/useReadChannel.ts"), {vue}),
+    fitmentApi:(account,id,signal)=>({ request:(path,body,method)=>request({path,body,method,signal}) })
+  }, "previewMerge,confirmMerge,cancel,source,target,plan,writing,previewing,error,save,edit,submit,refresh,busy"));
+  await vue.nextTick();
+  return { ...state, writes, close:()=>scope.stop() };
+}
+
+test("vehicle dictionary serializes submits and reports refresh errors separately", async t => {
+  const form = section(dictionarySource,"<form","</form>");
   assert.equal(form.match(/<input :disabled="busy"/g)?.length, 3);
-  const { setup } = compile(`export function setup(ref, request) {
-    const controller = new AbortController();
-    let seq=0; const props={manage:true}, emit=()=>{};
-    const [busy,error,source,target,plan,draft,models] = [false,"",null,null,null,{},[]].map(v => ref(v));
-    ${source.slice(source.indexOf("function cancel"), source.indexOf("function merge"))}
-    return { submit, save, refresh, busy, error };
-  }`);
   const paths = [];
-  const state = setup(vue.ref, async path => {
+  const state = await dictionaryState(t, async ({path}) => {
+    if (!paths.length && path === "dictionary") return [];
     paths.push(path);
     if (path === "dictionary") throw new Error();
   });
+  state.edit();
   state.save();
   state.save();
   await state.submit("", {});
@@ -992,6 +1040,72 @@ test("vehicle dictionary serializes submits and reports refresh errors separatel
   assert.deepEqual(paths, ["models", "dictionary"]);
   assert.match(state.error.value, /读取失败/);
   assert.equal(state.busy.value, false);
+});
+
+test("车型合并预览可取消、关闭和超时重试，旧响应不回填，确认合并独占写锁", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const calls = [];
+  const state = await dictionaryState(t, request => {
+    if (request.path==="dictionary") return Promise.resolve([]);
+    const pending=deferred();
+    calls.push({...request, ...pending});
+    return pending.promise;
+  });
+  function start() {
+    state.source.value = {id:"old",version:1};
+    state.target.value = {id:"new",version:2};
+    return state.previewMerge();
+  }
+  assert.match(section(dictionarySource,"<section v-if=\"source","</section>"),/:disabled="writing" @click="cancel">取消/);
+  const cancelled = start();
+  assert.equal(calls[0].path,"models/merge-preview");
+  assert.equal(state.previewing.value,true);
+  assert.equal(state.busy.value,false);
+  state.cancel();
+  assert.equal(calls[0].signal.aborted,true);
+  assert.equal(state.source.value,undefined);
+  const expired = start();
+  calls[0].resolve({confirmation:"cancelled"});
+  await cancelled;
+  assert.equal(state.plan.value,undefined);
+  assert.equal(state.previewing.value,true);
+  t.mock.timers.tick(14999);
+  assert.equal(calls[1].signal.aborted,false);
+  t.mock.timers.tick(1);
+  assert.equal(calls[1].signal.aborted,true);
+  assert.equal(state.previewing.value,false);
+  assert.match(state.error.value,/超时/);
+  const retry = state.previewMerge();
+  calls[2].resolve({confirmation:"latest"});
+  await retry;
+  calls[1].resolve({confirmation:"late"});
+  await expired;
+  assert.equal(state.error.value,"");
+  assert.equal(state.plan.value.confirmation,"latest");
+  assert.deepEqual(state.writes,[]);
+  const save = state.confirmMerge();
+  state.confirmMerge();
+  state.cancel();
+  t.mock.timers.tick(16000);
+  assert.equal(calls.length,4);
+  assert.equal(calls[3].path,"models/merge");
+  assert.equal(calls[3].method,"POST");
+  assert.deepEqual(calls[3].body,{source:"old",sourceVersion:1,target:"new",targetVersion:2,confirmation:"latest"});
+  assert.equal(calls[3].signal.aborted,false);
+  assert.equal(state.writing.value,true);
+  assert.equal(state.source.value.id,"old");
+  assert.deepEqual(state.writes,[true]);
+  calls[3].resolve({});
+  await save;
+  assert.deepEqual(state.writes,[true,false]);
+  const closed = start();
+  state.close();
+  assert.equal(calls[4].signal.aborted,true);
+  calls[4].resolve({confirmation:"closed"});
+  await closed;
+  t.mock.timers.tick(16000);
+  assert.equal(state.error.value,"");
+  assert.equal(state.plan.value,undefined);
 });
 
 test("cancelled collision preview clears the previous error", async () => {
