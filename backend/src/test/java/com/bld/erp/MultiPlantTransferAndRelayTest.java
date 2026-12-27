@@ -138,6 +138,101 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(n("SELECT count(*) FROM inv_transfer_variance_action")).isEqualTo(3);
     }
 
+    private UUID keeperPermission;
+    private void useWarehouseGrant() {
+        keeperPermission=UUID.randomUUID();
+        platform.update("""
+            INSERT INTO sys_permission(id,role_id,permission_code,enabled)
+            SELECT ?,id,'inventory.transfer.receive',true FROM sys_role WHERE code='WAREHOUSE'
+            ON CONFLICT DO NOTHING
+            """,keeperPermission);
+        // Keep the platform ADMIN grant, only the selected account grant may authorize proxy receipt.
+        platform.update("""
+            UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code='WAREHOUSE'),role_code='WAREHOUSE'
+            WHERE user_id=? AND account_set_id=?::uuid
+            """,me,id);
+    }
+
+    @AfterEach void restoreKeeperPermission() {
+        if(keeperPermission!=null) platform.update("DELETE FROM sys_permission WHERE id=?",keeperPermission);
+    }
+
+    private JsonNode pending(int statusCode) throws Exception {
+        var response=mvc.perform(get(API+"pending").session(session).header(HEADER,id))
+            .andExpect(status().is(statusCode)).andReturn().getResponse();
+        return json.readTree(response.getContentAsByteArray());
+    }
+
+    private UUID secondTarget() {
+        return uuid("INSERT INTO md_warehouse(code,name,manager,audit_status) VALUES('DST2','中转乙','仓管乙','AUDITED') RETURNING id");
+    }
+
+    @Test void administratorReceivesAcrossWarehousesWithoutEmployee() throws Exception {
+        platform.update("UPDATE sys_user_account_set SET employee_code=NULL WHERE user_id=? AND account_set_id=?::uuid",me,id);
+        var first=ship(12);
+        target=secondTarget();
+        var other=ship(19);
+        var rows=pending(200);
+        assertThat(rows.size()).isEqualTo(2);
+        assertThat(rows.get(0).get("lineId")).isEqualTo(first.get("lineId"));
+        assertThat(rows.get(1).get("lineId")).isEqualTo(other.get("lineId"));
+        mvc.perform(get(API+"pending").param("billNo",rows.get(1).path("billNo").asText()).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].lineId").value(other.get("lineId").asText()));
+        call(API+"tickets/verify",Map.of("ticket",other.get("ticket").asText()),200);
+        var input=receipt(other,19);
+        var url=path(other)+"/receive";
+        var result=call(url,input,200);
+        assertThat(call(url,input,200)).isEqualTo(result);
+        mvc.perform(get(API+"receipts/"+input.get("requestId")).session(session).header(HEADER,id)).andExpect(status().isOk());
+        assertThat(pending(200).size()).isOne();
+        assertThat(stock(target)).isEqualTo(19);
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal WHERE request_id=? AND actor=? AND action='RECEIVE'",
+            input.get("requestId"),me)).isOne();
+        assertThat(n("""
+            SELECT count(*) FROM sys_operation_log WHERE action_code='TRANSFER_RECEIVE' AND success
+              AND target_id=?::uuid AND operated_by=? AND actor_username=? AND btrim(actor_display_name)<>''
+              AND after_state->>'requestId'=?
+            """,other.get("lineId").asText(),me,owner,input.get("requestId").toString())).isOne();
+        useWarehouseGrant();
+        call(url,input,403);
+        mvc.perform(get(API+"receipts/"+input.get("requestId")).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+    }
+
+    @Test void ordinaryReceiverNeedsAuditedKeeperAndCorrectWarehouse() throws Exception {
+        var own=ship(5);
+        UUID ownTarget=target;
+        target=secondTarget();
+        var other=ship(7);
+        useWarehouseGrant();
+        var rows=pending(200);
+        assertThat(rows.size()).isOne();
+        assertThat(rows.get(0).get("lineId")).isEqualTo(own.get("lineId"));
+        var bill=raw.queryForObject("""
+            SELECT h.bill_no FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON l.dispatch_id=h.id
+            WHERE l.id=?::uuid
+            """,String.class,other.get("lineId").asText());
+        mvc.perform(get(API+"pending").param("billNo",bill).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+        call(API+"tickets/verify",Map.of("ticket",other.get("ticket").asText()),403);
+        call(path(other)+"/receive",receipt(other,7),403);
+        assertThat(stock(target)).isZero();
+        raw.update("UPDATE md_warehouse SET manager='仓管乙' WHERE manager='仓管甲'");
+        var missing=pending(403);
+        assertThat(missing.path("code").asText()).isEqualTo("TRANSFER_KEEPER_REQUIRED");
+        assertThat(missing.path("message").asText()).contains("尚未绑定中转仓仓管员","请联系管理员");
+        call(path(own)+"/receive",receipt(own,5),403);
+        raw.update("UPDATE md_warehouse SET manager='仓管甲' WHERE id=?",ownTarget);
+        raw.update("UPDATE md_employee SET enabled=false WHERE code='WH230'");
+        assertThat(pending(403).path("code").asText()).isEqualTo("TRANSFER_KEEPER_REQUIRED");
+        raw.update("UPDATE md_employee SET enabled=true WHERE code='WH230'");
+        call(path(own)+"/receive",receipt(own,5),200);
+        assertThat(stock(ownTarget)).isEqualTo(5);
+        assertThat(pending(200).size()).isZero();
+        platform.update("UPDATE sys_user_account_set SET employee_code=NULL WHERE user_id=? AND account_set_id=?::uuid",me,id);
+        assertThat(pending(403).path("code").asText()).isEqualTo("TRANSFER_KEEPER_REQUIRED");
+        call(path(other)+"/receive",receipt(other,7),403);
+    }
+
     @Test void permissionsScopeAndTicketBinding() throws Exception {
         var ticket=ship(1);
         var body=receipt(ticket,1);
@@ -158,6 +253,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         raw.update("UPDATE inv_transfer_scan_ticket SET account_id=?::uuid,expires_at=now()-interval '1 second'",id);
         call(url,body,409);
         raw.update("UPDATE inv_transfer_scan_ticket SET expires_at=now()+interval '1 hour'");
+        useWarehouseGrant();
         raw.update("INSERT INTO md_employee(code,name,audit_status) VALUES('AMB','仓管甲','AUDITED')");
         call(url,body,403);
         raw.update("UPDATE md_employee SET enabled=false WHERE code='AMB'");

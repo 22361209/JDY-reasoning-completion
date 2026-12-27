@@ -75,9 +75,9 @@ public class TransitController {
 
     @GetMapping("/pending")
     @RequirePermission(RECEIVE)
-    public Object pending() {
+    public Object pending(@RequestParam(defaultValue="") String billNo) {
         session.prepareTransfer(RECEIVE);
-        return transfers.pending();
+        return transfers.pending(billNo);
     }
 
     public record Ticket(String ticket) {}

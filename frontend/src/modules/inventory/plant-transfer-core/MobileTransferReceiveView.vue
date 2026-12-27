@@ -6,6 +6,9 @@ import type { PendingTransfer, Receipt } from "./plantTransferModel";
 
 const props = defineProps<{
   scopeKey: string;
+  embedded?: boolean;
+  blocked?: boolean;
+  unavailable?: boolean;
   flow: {busy:Readonly<Ref<boolean>>;writing:Ref<boolean>;uncertain:Ref<boolean>};
   pending: readonly PendingTransfer[];
   verify: (row: PendingTransfer) => Promise<boolean>;
@@ -137,8 +140,8 @@ async function confirmReceipt() {
     message.value = "";
   } catch {
     if (current !== generation) return;
-    uncertain.value = true;
-    message.value = "签收结果待核对，请刷新清单后再操作";
+    // The desk owns the request ID and distinguishes a rejection from a lost receipt.
+    message.value = uncertain.value ? "签收结果待核对，请刷新清单后再操作" : "";
   } finally {
     if (current === generation) writing.value = false;
   }
@@ -158,8 +161,7 @@ async function confirmReturn() {
     message.value = row.billNo + " 已撤销发运";
   } catch {
     if (current !== generation) return;
-    uncertain.value = true;
-    message.value = "撤销结果待核对，请刷新清单";
+    message.value = uncertain.value ? "撤销结果待核对，请刷新清单" : "撤销失败，请刷新清单";
   } finally {
     if (current === generation) writing.value = false;
   }
@@ -175,16 +177,16 @@ function reload() {
 <template>
   <main ref="container" class="receive">
     <header>
-      <button type="button" :disabled="writing || uncertain" @click="leave">返回</button>
+      <button v-if="!embedded" type="button" :disabled="writing || uncertain" @click="leave">返回</button>
       <h1>调拨签收</h1>
-      <button type="button" :disabled="busy" @click="reload">刷新清单</button>
+      <button type="button" :disabled="busy || blocked" @click="reload">刷新清单</button>
     </header>
-    <form @submit.prevent="scan">
+    <slot name="feedback" :message="message" />
+    <form v-if="!unavailable" @submit.prevent="scan">
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
       <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
-    <slot name="feedback" :message="message" />
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent>
       <ModalClose @close="cancelSwitch" />
       <h2 id="switch-title">放弃当前实收修改？</h2>
@@ -221,8 +223,8 @@ function reload() {
       </dialog>
     </article>
     <slot />
-    <h2>待签收 · {{ rows.length }}</h2>
-    <p v-if="!rows.length">暂无待签收货物</p>
+    <h2 v-if="!unavailable">待签收 · {{ rows.length }}</h2>
+    <p v-if="!unavailable && !rows.length">暂无待签收货物</p>
     <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
       :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
       <span>{{ row.source }} → {{ row.destination }} · {{ row.billNo }}</span>

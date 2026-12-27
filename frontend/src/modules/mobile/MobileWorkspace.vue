@@ -140,7 +140,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
         <WeldingDesk v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
-          active @leave="navigate('home',true)" />
+          active embedded @leave="navigate('home',true)" />
       </div>
       <button ref="toggle" class="mw-fab" :aria-expanded="expanded" @click="expanded=true">导航</button>
       <div v-if="expanded" class="mw-shade" @click.self="closeMenu">

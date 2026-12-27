@@ -127,7 +127,7 @@ public class TransitService {
             """,actor,action,subject,payload,request);
         if(!prior.isEmpty()) {
             current(Boolean.TRUE.equals(prior.getFirst().get("matches")));
-            if(permission.equals(RECEIVE)) requireKeeper(load(subject,false).target);
+            if(permission.equals(RECEIVE)) requireReceiver(load(subject,false).target);
             if(body instanceof Resolution r && r.kind==Kind.SUPPLEMENT) {
                 transferActor(RECEIVE);
                 requireKeeper(load(db.queryForObject("SELECT line_id FROM inv_transfer_variance_case WHERE id=?",UUID.class,subject),false).target);
@@ -339,14 +339,35 @@ public class TransitService {
             type.endsWith("_REVERSE")?PostingAction.REVERSE:PostingAction.AUDIT)));
     }
 
-    private static final String KEEPER="""
-        SELECT min(e.code) FROM md_employee e JOIN md_warehouse w ON e.name=w.manager
-        WHERE w.id=? AND w.enabled AND w.audit_status='AUDITED' AND e.enabled AND e.audit_status='AUDITED'
-          AND btrim(w.manager)<>'' HAVING count(*)=1
-        """;
+    public static final class KeeperRequired extends ResponseStatusException {
+        public KeeperRequired() {
+            super(FORBIDDEN,"当前账号尚未绑定中转仓仓管员，请联系管理员在仓库或用户管理中绑定后再签收。");
+        }
+    }
+
+    private static final String MANAGED_WAREHOUSES="""
+            SELECT w.id FROM md_warehouse w JOIN md_employee e ON e.name=w.manager
+            WHERE w.enabled AND w.audit_status='AUDITED' AND btrim(w.manager)<>''
+              AND e.enabled AND e.audit_status='AUDITED'
+            GROUP BY w.id HAVING count(*)=1 AND min(e.code)=?
+            """;
+
+    private List<UUID> managedWarehouses() {
+        var warehouses=db.queryForList(MANAGED_WAREHOUSES,UUID.class,transferEmployee().orElseThrow(KeeperRequired::new));
+        if(warehouses.isEmpty()) throw new KeeperRequired();
+        return warehouses;
+    }
+
     private void requireKeeper(UUID warehouse) {
-        if(!db.queryForList(KEEPER,String.class,warehouse).equals(List.of(transferEmployee())))
+        if(!managedWarehouses().contains(warehouse))
             throw new ResponseStatusException(FORBIDDEN,"仅目标仓授权仓管可签收");
+    }
+
+    // Only receipt operations may substitute the account's built-in administrator.
+    // Variance supplements still require the designated keeper.
+    private void requireReceiver(UUID warehouse) {
+        transferActor(RECEIVE);
+        if(!transferAdministrator()) requireKeeper(warehouse);
     }
 
     public static void retireExpired(TenantJdbc db) {
@@ -356,25 +377,35 @@ public class TransitService {
             """);
     }
 
-    public List<Map<String,Object>> pending() {
+    public List<Map<String,Object>> pending(String billNo) {
         transferActor(RECEIVE);
         retireExpired(db);
-        return printable(pendingRows(null));
+        return printable(pendingRows(null,billNo.strip()));
     }
 
     @TenantTransactional(readOnly=true)
     public Map<String,Object> verify(String token) {
         transferActor(RECEIVE);
         if(token==null) throw new ResponseStatusException(BAD_REQUEST,"缺少票据");
-        var matches=pendingRows(digest(token));
+        String hash=digest(token);
+        var matches=pendingRows(hash,"");
+        if(matches.isEmpty() && !transferAdministrator()) {
+            var targets=db.queryForList("""
+                SELECT target_id FROM inv_transfer_scan_ticket WHERE account_id=? AND ticket_hash=?
+                  AND consumed_at IS NULL AND expires_at>statement_timestamp()
+                """,UUID.class,account(),hash);
+            if(!targets.isEmpty()) requireKeeper(targets.getFirst());
+        }
         if(matches.size()!=1) throw new ResponseStatusException(CONFLICT,"票据失效或不属于当前仓管");
         // The hash index locates a candidate. Authenticate both the scan and the stored copy.
         checkTicket((String)matches.getFirst().get("ticket_hash"),token);
         return printable(matches).getFirst();
     }
 
-    private List<Map<String,Object>> pendingRows(String hash) {
-        return db.queryForList("""
+    private List<Map<String,Object>> pendingRows(String hash,String billNo) {
+        boolean admin=transferAdministrator();
+        String employee=admin ? null : transferEmployee().orElseThrow(KeeperRequired::new);
+        var rows=db.queryForList("""
             SELECT l.id AS "lineId",l.version::text version,h.bill_no AS "billNo",
                    k.expires_at AS "expiresAt",k.expires_at<=statement_timestamp() AS expired,
                    CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token_enc END encrypted,
@@ -386,8 +417,21 @@ public class TransitService {
             WHERE l.state='DISPATCHED_IN_TRANSIT' AND k.account_id=? AND k.consumed_at IS NULL
               AND (?::text IS NULL OR k.expires_at>statement_timestamp())
               AND k.ticket_hash=coalesce(?,k.ticket_hash) AND p.enabled AND p.audit_status='AUDITED'
-              AND s.enabled AND s.audit_status='AUDITED' AND ?=(%s) ORDER BY h.created_at,l.id
-            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),hash,hash,transferEmployee());
+              AND s.enabled AND s.audit_status='AUDITED' AND t.enabled AND t.audit_status='AUDITED'
+              AND (? OR l.target_id IN (%s)) AND (?='' OR h.bill_no=?)
+            ORDER BY h.created_at,l.id
+            """.formatted(MANAGED_WAREHOUSES),account(),hash,hash,admin,employee,billNo,billNo);
+        // Distinguish an empty queue from a missing assignment without widening the ticket query.
+        if(rows.isEmpty() && !admin) {
+            var managed=managedWarehouses();
+            if(!billNo.isEmpty() && db.queryForList("""
+                SELECT l.target_id FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
+                JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.account_id=? AND k.consumed_at IS NULL
+                WHERE h.bill_no=? AND l.state='DISPATCHED_IN_TRANSIT'
+                """,UUID.class,account(),billNo).stream().anyMatch(target->!managed.contains(target)))
+                throw new ResponseStatusException(FORBIDDEN,"仅目标仓授权仓管可签收");
+        }
+        return rows;
     }
 
     @TenantTransactional(readOnly=true)
@@ -397,7 +441,7 @@ public class TransitService {
             WHERE request_id=? AND actor=? AND action='RECEIVE'
             """,requestId,transferActor(RECEIVE));
         if(found.isEmpty()) throw new ResponseStatusException(NOT_FOUND,"未找到签收回执");
-        requireKeeper(load((UUID)found.getFirst().get("subject"),false).target);
+        requireReceiver(load((UUID)found.getFirst().get("subject"),false).target);
         try { return json.readTree((String)found.getFirst().get("result")); }
         catch(java.io.IOException ex) { throw new IllegalStateException(ex); }
     }
@@ -409,7 +453,7 @@ public class TransitService {
             lockHeader(f.header);
             var locked=load(id,true);
             current(f.equals(locked));
-            requireKeeper(f.target);
+            requireReceiver(f.target);
             var result=f.flying(input.version).receive(input.receivedQty);
             var tickets=db.queryForList("""
                 SELECT ticket_hash,ticket_token_enc FROM inv_transfer_scan_ticket
@@ -428,6 +472,12 @@ public class TransitService {
             var before=prepareArrival(f,tasks);
             post(f,true,input.receivedQty,"TRANSFER_RECEIVE",id);
             transition(f,result);
+            audit.logCurrent(OperationLogCommand.success("INVENTORY","TRANSFER_RECEIVE",
+                "inv_transfer_dispatch_line",id,f.number,
+                OperationLogCommand.state(OperationLogCommand.StateField.STATUS,f.state.name()),
+                OperationLogCommand.state(OperationLogCommand.StateField.STATUS,result.state().name(),
+                    OperationLogCommand.StateField.QUANTITY_DELTA,input.receivedQty,
+                    OperationLogCommand.StateField.REQUEST_ID,input.requestId)));
             var response=new LinkedHashMap<String,Object>();
             response.put("state",result.state()); response.put("lineId",id);
             response.put("receivedQty",input.receivedQty.toPlainString());

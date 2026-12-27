@@ -99,6 +99,8 @@ public class ResponseStatusExceptionHandler {
         body.put("error", exception.getStatusCode().toString());
         body.put("message", reason);
         body.put("reason", reason);
+        if (exception instanceof com.bld.erp.inventory.planttransfer.TransitService.KeeperRequired)
+            body.put("code","TRANSFER_KEEPER_REQUIRED");
         if (exception instanceof com.bld.erp.production.application.ProductionWriteCoordinator.VersionConflict)
             body.put("code","PRODUCTION_VERSION_CONFLICT");
         if (exception instanceof com.bld.erp.shared.application.PurchaseWriteCoordinator.VersionConflict)

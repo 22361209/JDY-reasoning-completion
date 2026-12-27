@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { ref, watch } from "vue";
 import { clientUuid } from "../../../services/clientUuid";
 import { useTransfer, useTransferDirty } from "./useTransfer";
@@ -7,9 +6,9 @@ import { normalizeTicket, ScopeConflict, TransferError, type Shipment } from "./
 import { encodeTransferQr, sameReceiptLine, type Receipt, type PendingTransfer } from "./plantTransferModel";
 import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
-const props=defineProps<{active:boolean}>();
+const props=defineProps<{active:boolean;embedded?:boolean}>();
 const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
-const {api,can,scope,current,error,blocked,run,busy,writing,read,cancelRead}=useTransfer(true);
+const {api,can,scope,current,error,blocked,run,busy,writing,read,readDenied,cancelRead}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
 const uncertain=ref(false),forbidden=ref(false),edited=ref(false);
@@ -20,12 +19,19 @@ useTransferDirty(()=>!blocked.value && (edited.value || uncertain.value || !!rec
 function fail(e:unknown):never {
   if(current() && e instanceof ScopeConflict) {
     blocked.value=true;
+    uncertain.value=forbidden.value=edited.value=false;
     pending.value=[];
     recovery.value=undefined;
     error.value=e.message;
   } else if(current() && e instanceof TransferError && e.status===403) {
-    forbidden.value=true;
-    notice.value="仓管权限已变化，请联系当前仓管核对签收记录，切勿重复签收。";
+    pending.value=[];
+    if(recovery.value) {
+      uncertain.value=forbidden.value=true;
+      notice.value="仓管权限已变化，请联系当前仓管核对签收记录，切勿重复签收。";
+    } else {
+      uncertain.value=false;
+      notice.value="";
+    }
   }
   throw e;
 }
@@ -38,6 +44,7 @@ function confirmed(qty:string) {
 }
 async function loadPending(signal:AbortSignal) {
   try {
+    if(!recovery.value) notice.value="";
     if(recovery.value) {
       try {
         const receipt=await api.receipt(recovery.value.id,signal);
@@ -47,6 +54,7 @@ async function loadPending(signal:AbortSignal) {
       } catch(e) {
         signal.throwIfAborted();
         if(!(e instanceof TransferError && e.status===404)) throw e;
+        forbidden.value=false;
         notice.value="暂未查到回执，请继续刷新核对或按原请求重试签收。";
       }
     }
@@ -76,9 +84,14 @@ async function receive(row:Receipt) {
     const result=await api.receive(request.row,request.id);
     if(current()) confirmed(result.receivedQty);
   } catch(e) {
-    if(current() && e instanceof TransferError && [400,409].includes(e.status)) {
-      recovery.value=undefined;
-      notice.value=e.message;
+    if(current()) {
+      if(e instanceof TransferError && [400,409].includes(e.status)) {
+        recovery.value=undefined;
+        uncertain.value=forbidden.value=false;
+        notice.value=e.message;
+      } else {
+        uncertain.value=true;
+      }
     }
     fail(e);
   }
@@ -88,10 +101,11 @@ function retry() {
   if(original && !forbidden.value) void run(()=>receive(original.row));
 }
 function exitRecovery() {
-  if(busy.value || !forbidden.value) return;
+  if(writing.value || !recovery.value || !uncertain.value || !forbidden.value) return;
+  cancelRead();
   pending.value=[];
   recovery.value=undefined;
-  uncertain.value=edited.value=false;
+  uncertain.value=forbidden.value=edited.value=false;
   emit("leave");
 }
 async function cancel(row:PendingTransfer) {
@@ -100,7 +114,10 @@ async function cancel(row:PendingTransfer) {
     if(!leg) throw new Error("待收清单已更新");
     await api.cancel(leg);
     if(current()) pending.value=pending.value.filter(r=>r.lineId!==row.lineId);
-  } catch(e) { fail(e); }
+  } catch(e) {
+    if(current() && !(e instanceof TransferError && [400,403,409].includes(e.status))) uncertain.value=true;
+    fail(e);
+  }
 }
 async function reissue(row:Shipment) {
   if(await run(()=>api.reissue(row)) && props.active) void refresh();
@@ -112,15 +129,15 @@ watch(()=>props.active,on=>{
 </script>
 <template>
   <section class="handheld">
-    <FeedbackToast v-if="blocked" :message="error" persistent />
-    <MobileTransferReceiveView v-if="!blocked" :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
+    <MobileTransferReceiveView :embedded="embedded" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
+      :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message}">
-        <FeedbackToast :message="forbidden ? notice : (recovery && uncertain && notice) || message || error || notice"
-          :persistent="uncertain || forbidden || (!!notice && !message && !error)" />
+        <p v-if="notice || message || error" class="receive-notice" role="status">{{
+          (recovery && uncertain && notice) || error || message || notice
+        }}</p>
       </template>
-      <button v-if="error && !forbidden" :disabled="busy" @click="refresh">重新加载</button>
-      <button v-if="forbidden" :disabled="busy" @click="exitRecovery">退出待核并返回工作台</button>
+      <button v-if="recovery && uncertain && forbidden" :disabled="writing" @click="exitRecovery">退出待核并返回工作台</button>
       <button v-else-if="recovery && uncertain" :disabled="busy" @click="retry">按原请求重试签收 {{recovery.row.receivedQty}}</button>
       <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
         {{row.billNo}} · {{row.material}} 跟车票已过期
@@ -128,10 +145,10 @@ watch(()=>props.active,on=>{
         <span v-else>请联系发运审核人换票</span>
       </p>
     </MobileTransferReceiveView>
-    <button v-else @click="$emit('leave')">返回工作台</button>
   </section>
 </template>
 <style scoped>
+.receive-notice {margin:14px 0;padding:14px 16px;background:white;border:1px solid #bacbd0;border-radius:12px;color:#214875;line-height:1.65;overflow-wrap:anywhere}
 .handheld {height:100%;overflow:auto;background:#f2f6f7;color:#15304a}
 @media(max-width:600px){.handheld {position:fixed;inset:0;z-index:1000;height:100dvh}}
 </style>

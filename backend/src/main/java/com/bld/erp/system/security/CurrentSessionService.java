@@ -75,7 +75,7 @@ public class CurrentSessionService {
     // Prepared once by the transfer controller, before obtaining a tenant connection.
     private static final String TRANSFER = CurrentSessionService.class.getName()+".transfer";
     private record Prepared(TenantContext.Snapshot tenant, Object token, Object scope, String username,
-                            String id, String name, String employee, java.util.Set<String> rights,
+                            String id, String name, String employee, boolean builtinAdmin, java.util.Set<String> rights,
                             java.util.Set<String> generations) {}
 
     public void prepareProduction() {
@@ -109,7 +109,9 @@ public class CurrentSessionService {
             JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
             """,String.class,route.accountSetId()) : List.<String>of();
         request.setAttribute(TRANSFER,new Prepared(route,session.getAttribute(SESSION_TOKEN),scope,currentUsername(),
-            id,me.get("display_name").toString(),unique?employee:null,rights,java.util.Set.copyOf(generations)));
+            id,me.get("display_name").toString(),unique?employee:null,
+            "ADMIN".equals(me.get("role_code")) && "ADMIN".equals(me.get("builtin_kind")),
+            rights,java.util.Set.copyOf(generations)));
         prepared();
     }
 
@@ -152,10 +154,14 @@ public class CurrentSessionService {
         return UUID.fromString(p.id);
     }
 
-    public static String transferEmployee() {
+    public static boolean transferAdministrator() {
         var p=prepared();
-        if (p==null || p.employee==null) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"仓管须唯一绑定本账套员工");
-        return p.employee;
+        return p!=null && p.builtinAdmin;
+    }
+
+    public static java.util.Optional<String> transferEmployee() {
+        var p=prepared();
+        return java.util.Optional.ofNullable(p==null ? null : p.employee);
     }
 
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
@@ -387,7 +393,7 @@ public class CurrentSessionService {
     /** Account grants only. Never fall back to the platform role for business recipients. */
     public List<Map<String,Object>> accountRecipients(String accountId) {
         return jdbcTemplate.queryForList("""
-            SELECT u.id,u.display_name,g.employee_code,d.id department_id,d.name department_name,r.id role_id,r.name role_name,r.code role_code,coalesce(string_agg(c.permission_code,','),'') AS rights
+            SELECT u.id,u.display_name,g.employee_code,d.id department_id,d.name department_name,r.id role_id,r.name role_name,r.code role_code,r.builtin_kind,coalesce(string_agg(c.permission_code,','),'') AS rights
             FROM sys_user_account_set g JOIN sys_user u ON u.id=g.user_id AND u.enabled
             JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
             JOIN sys_role r ON r.id=g.role_id AND r.enabled

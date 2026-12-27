@@ -41,8 +41,16 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
       blocked=true;
       throw new ScopeConflict(409,"账套已切换，请重新进入工作台");
     }
+    if(response.status===403) {
+      const body=await response.json().catch(()=>null);
+      active.throwIfAborted();
+      check();
+      const message=body?.code==="TRANSFER_KEEPER_REQUIRED" && typeof body.message==="string" && body.message.trim()
+        ? body.message : "当前账号无权操作此仓库";
+      throw new TransferError(403,message);
+    }
     if(!response.ok) throw new TransferError(response.status,response.status===409?"版本、库存或票据已变化，请刷新重读":
-      response.status===403?"当前账号无权操作此仓库":response.status===404?"未找到回执":"操作未确认，请核对单据或数量");
+      response.status===404?"未找到回执":"操作未确认，请核对单据或数量");
     const text=await response.text();
     active.throwIfAborted();
     check();

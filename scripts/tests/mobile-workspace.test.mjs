@@ -231,9 +231,9 @@ function mountDesk(t,kind,record=false) {
     return scope.run(()=>Function(...Object.keys(env),code+";return {"+names+"}")(...Object.values(env)))
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
-  const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api")
+  const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery")
     : setup("../quality/QualityWorkbench.vue","rows,doc,busy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
-  return {...desk,props,requests,unmount}
+  return {...desk,props,requests,unmount,session}
 }
 
 test("pending receipt GET leaves immediately and ignores a late response after reactivation",async t=>{
@@ -277,6 +277,83 @@ test("pending body parsing stops at 15 seconds while an actual receipt POST rema
   post.resolve(Response.json({receivedQty:"1"}))
   await write
   assert.ok(!d.busy.value)
+})
+
+const shipment={lineId:"L",version:1,ticket:"BLD-PT:1:"+"a".repeat(43),dispatchQty:"3.0000"}
+const missingKeeper=()=>Response.json({code:"TRANSFER_KEEPER_REQUIRED",message:"当前账号尚未绑定中转仓仓管员，请联系管理员。"},{status:403})
+
+test("authorized receipt lists normalize admin tickets and discard stale cards on denied refresh",async t=>{
+  const d=mountDesk(t,"receive")
+  d.requests[0].resolve(Response.json([shipment]))
+  await turn()
+  assert.equal(d.pending.value[0].ticket,"a".repeat(43))
+  assert.equal(d.pending.value[0].dispatchQty,"3")
+  const refresh=d.refresh()
+  d.requests[1].resolve(missingKeeper())
+  assert.equal(await refresh,false)
+  assert.equal(d.pending.value.length,0)
+  assert.ok(d.readDenied.value && !d.uncertain.value && !d.recovery.value && !d.forbidden.value)
+  assert.match(d.error.value,/尚未绑定中转仓仓管员/)
+})
+
+test("an initial missing keeper or empty 403 is an inline notice without a recovery lock",async t=>{
+  const d=mountDesk(t,"receive")
+  d.requests[0].resolve(missingKeeper())
+  await turn()
+  assert.match(d.error.value,/尚未绑定中转仓仓管员/)
+  assert.ok(!d.notice.value && !d.uncertain.value && !d.forbidden.value && !d.recovery.value)
+  const refresh=d.refresh()
+  d.requests[1].resolve(new Response("",{status:403}))
+  await refresh
+  assert.match(d.error.value,/无权/)
+  assert.ok(!d.uncertain.value && !d.forbidden.value && !d.recovery.value)
+  const next=d.refresh()
+  d.requests[2].resolve(Response.json([]))
+  assert.ok(await next && !d.readDenied.value && !d.error.value)
+})
+
+for(const during of ["submit","recovery"]) test("permission loss during receipt "+during+" retains the request and allows explicit exit",async t=>{
+  const d=mountDesk(t,"receive")
+  d.requests[0].resolve(Response.json([shipment]))
+  await turn()
+  const write=d.run(()=>d.receive({...d.pending.value[0],receivedQty:"3"}))
+  if(during==="submit") d.requests[1].resolve(missingKeeper())
+  else d.requests[1].reject(new TypeError("offline"))
+  await write
+  if(during==="recovery") {
+    assert.ok(d.uncertain.value && !d.forbidden.value)
+    const refresh=d.refresh()
+    assert.match(d.requests[2].url,/receipts\/id$/)
+    d.requests[2].resolve(new Response("",{status:403}))
+    await refresh
+  }
+  assert.equal(d.recovery.value.id,"id")
+  assert.ok(d.uncertain.value && d.forbidden.value)
+  assert.match(d.notice.value,/仓管权限已变化.*切勿重复签收/)
+  d.exitRecovery()
+  assert.ok(!d.recovery.value && !d.uncertain.value && !d.forbidden.value)
+})
+
+test("receipt account changes abort pending reads including a late error body",async t=>{
+  const d=mountDesk(t,"receive")
+  const body=Promise.withResolvers()
+  d.requests[0].resolve({status:403,json:()=>body.promise})
+  await turn()
+  d.session.accountSetId.value="B"
+  assert.ok(d.requests[0].signal.aborted && !d.busy.value)
+  body.resolve({code:"TRANSFER_KEEPER_REQUIRED",message:"旧账套"})
+  await turn()
+  assert.ok(!d.error.value && !d.notice.value && !d.readDenied.value)
+})
+
+test("embedded receiving has one return control, in-flow feedback below the heading and a guarded recovery exit",()=>{
+  const view=read(transferRoot+"MobileTransferReceiveView.vue"), desk=read(transferRoot+"ReceiveDesk.vue")
+  assert.match(workspace,/<ReceiveDesk[^>]*active embedded/)
+  assert.match(view,/<button v-if="!embedded"[^>]*>返回<\/button>/)
+  assert.match(view,/<h1>调拨签收<\/h1>[\s\S]*刷新清单[\s\S]*<\/header>\s*<slot name="feedback"/)
+  assert.doesNotMatch(desk,/FeedbackToast/)
+  assert.match(desk,/v-if="recovery && uncertain && forbidden"[^>]*>退出待核/)
+  assert.doesNotMatch(desk,/>返回工作台<\/button>/)
 })
 
 test("inspection history and detail are cancelled on hide and stale results never replace visible data",async t=>{

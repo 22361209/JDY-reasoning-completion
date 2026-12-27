@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { modalLayer } from "../../workspace/overlayStack";
 import { useSessionStore } from "../../../stores/session";
-import { transferApi, ScopeConflict } from "./transferApi";
+import { transferApi, ScopeConflict, TransferError } from "./transferApi";
 
 export function useTransfer(receiving=false) {
   const session=useSessionStore();
@@ -15,7 +15,7 @@ export function useTransfer(receiving=false) {
   const current=()=>!controller.signal.aborted && key()===scope;
   const api=transferApi(account,controller.signal,()=>current()?session.accountSetId.value:"");
   const attempt=ref(0),error=ref(""),writing=ref(false),blocked=ref(false);
-  const reading=ref(false), busy=computed(()=>reading.value || writing.value);
+  const readDenied=ref(false), reading=ref(false), busy=computed(()=>reading.value || writing.value);
   let reader:AbortController|undefined;
   function cancelRead() {
     const previous=reader;
@@ -31,9 +31,11 @@ export function useTransfer(receiving=false) {
     error.value="";
     try {
       await action(owner.signal);
+      if(reader===owner && current()) readDenied.value=false;
       return reader===owner && current();
     } catch(e) {
       if(reader===owner && current()) {
+        readDenied.value=e instanceof TransferError && e.status===403;
         error.value=e instanceof Error && !(e instanceof TypeError)?e.message:"网络异常，请刷新清单";
       }
       return false;
@@ -54,7 +56,7 @@ export function useTransfer(receiving=false) {
       }
     } finally { if(current()) writing.value=false; }
   }
-  return {scope,api,current,run,busy,writing,read,cancelRead,attempt,error,blocked,can:session.hasPermission};
+  return {scope,api,current,run,busy,writing,read,readDenied,cancelRead,attempt,error,blocked,can:session.hasPermission};
 }
 
 // Native dialog and the workspace Escape stack must have identical lifetimes.
