@@ -70,7 +70,7 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
     cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,{requestId:clientUuid(),version:row.version,returned:true}),
     reissue:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/reissue-ticket`,{requestId:clientUuid(),expectedVersion:row.version}),
     dispatches:(no="")=>request<Shipment[]>(`/api/inventory/in-transit/dispatches?billNo=${encodeURIComponent(no)}`),
-    options:(word="")=>request<Options>(`/api/inventory/in-transit/options?keyword=${encodeURIComponent(word)}`),
+    options:(word="",local?:AbortSignal)=>read<Options>(`/api/inventory/in-transit/options?keyword=${encodeURIComponent(word)}`,local),
     draft:(lines:Leg[],requestId:string)=>request<{dispatchId:string;billNo:string}>("/api/inventory/in-transit/draft",{requestId,lines}),
     dispatch:(id:string)=>request(`/api/inventory/in-transit/${id}/dispatch`,{requestId:clientUuid(),expectedVersion:0}),
     voidDraft:(id:string)=>request(`/api/inventory/in-transit/${id}/void`,{requestId:clientUuid(),expectedVersion:0}),

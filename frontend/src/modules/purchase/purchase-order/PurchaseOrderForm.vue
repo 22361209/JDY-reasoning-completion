@@ -117,11 +117,14 @@
           @click="historyPlan = billNo"
         >{{ billNo }}</button>
       </span>
+    </template>
+    <template #entryActions>
       <div v-if="document.form.status === 'AUDITED'" class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
-        <p v-if="document.form.billNo">整单{{ document.form.closeStatus === 'CLOSED' ? '已关闭' : '未关闭' }} · {{ document.form.frozenStatus === 'FROZEN' ? '已冻结' : '未冻结' }}。整单操作保留各行状态，历史行请逐行核对后重开或解冻。</p>
+        <strong v-if="document.form.closeStatus === 'CLOSED'">已关闭</strong>
+        <strong v-if="document.form.frozenStatus === 'FROZEN'">已冻结</strong>
 
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
-          <summary>查看累计入库、退货与历史待复核数量</summary>
+          <summary>入库与退货明细</summary>
           <TableCore
             test-id="purchase-order-quantity-table"
             class="purchase-order-quantity-grid"
@@ -577,7 +580,7 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 <style scoped>
 .purchase-order-quantity-note { grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 13px; line-height: 1.5; color: #435468; }
 .purchase-order-quantity-note p { margin: 6px 0; }
-.purchase-order-quantity-note summary { cursor: pointer; color: #24658f; }
+.purchase-order-quantity-note summary { text-align:right; cursor: pointer; color: #24658f; }
 .purchase-order-quantity-grid { margin-top: 7px; max-height: 38vh; }
 .purchase-order-plan-trace {
   display: inline-flex;

@@ -211,7 +211,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       message.value = result?.message || "材料报废单加载失败，请重试。";
       return;
     }
-    applyDetail(result.data as MaterialScrapDetail, loadedMessage || `已打开材料报废单 ${normalized}`);
+    applyDetail(result.data as MaterialScrapDetail, loadedMessage);
   }
 
   function applyDetail(detail: MaterialScrapDetail | DocumentDetail, loadedMessage = "", _sourceLineNo: number | null = null) {

@@ -65,9 +65,7 @@
     </template>
     <div class="form-layout outsourcing-document-form" :inert="submitting" :aria-busy="submitting">
       <section class="form-head-fields outsourcing-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
-        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
-          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
-        </button>
+        <FieldCollapse v-model="fieldsCollapsed" />
         <label>
           单据编号
           <input v-model.trim="form.billNo" :data-testid="`${testPrefix}-bill-no`" readonly placeholder="保存后自动生成" />
@@ -105,6 +103,7 @@
       <div v-if="kind === 'workOrder' && (form.closed || rawStatus === 'AUDITED')" class="pool-actions">
         <strong v-if="form.closed">已结案</strong>
         <span v-if="rawStatus === 'AUDITED'">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
+        <strong v-if="rawStatus === 'AUDITED' && pushState.hint" :title="pushState.hint">已足额入库</strong>
       </div>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
 
@@ -124,9 +123,8 @@
         </template>
       </section>
 
-      <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
-      <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
-      <TableCore fill-last kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+      <span v-if="kind !== 'workOrder' && rawStatus === 'AUDITED' && pushState.hint" role="status" :title="pushState.hint">已全部处置</span>
+      <TableCore fill-column="productName" kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">
@@ -182,7 +180,6 @@
       <section v-if="kind === 'workOrder' && !form.recalc && form.mode!=='VENDOR_SUPPLIED' && componentLines.length" class="component-demand-panel" data-testid="outsourcing-component-demand">
         <div class="component-demand-title">
           <strong>子件需求明细</strong>
-          <span>按当前已审核 BOM 固化，后续 BOM 修改不影响本单快照。</span>
         </div>
         <TableCore fill-last
           kind="entry"
@@ -238,6 +235,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "../../components/FieldCollapse.vue";
 import ActionConfirm from "../../components/ActionConfirm.vue";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import MasterSelectorDialog from "../../components/MasterSelectorDialog.vue";
@@ -449,7 +447,7 @@ const canPrimaryPush = computed(() => !intent.value?.billNo && !form.closed && (
 const showSecondaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
 const canSecondaryPush = computed(() => !intent.value?.billNo && !form.closed && pushState.value.secondary && canCreate.value && !props.dirty && rawStatus.value === "AUDITED" && Boolean(form.billNo.trim()));
 const primaryPushLabel = computed(() => props.kind === "receipt" ? "下推退货" : "下推发料（支持分批）");
-const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库（支持分批）");
+const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库");
 const sourceLabel = computed(() => {
   if (props.kind === "workOrder") {
     return "来源产品入库单";
@@ -505,10 +503,10 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", auxiliary: true, align: "center", resizable: false, configurable: false, headerClass: "entry-row-no-cell", cellClass: "entry-row-no-cell" },
   { key: "productCode", title: "物料编码", width: 144, configurable: props.kind !== "workOrder" },
   { key: "productName", title: "物料名称", width: 150 },
-  { key: "spec", title: "规格型号", width: 120 },
+  { key: "spec", title: "规格型号", width: 170 },
   { key: "unit", title: "单位", width: 66 },
-  { key: "warehouseCode", title: "仓库", width: 98 },
-  ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150, align:"right" as const, cellClass:"entry-number-cell" }] : []),
+  { key: "warehouseCode", title: "仓库", width: 144 },
+  ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:118, align:"right" as const, cellClass:"entry-number-cell" }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 112, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 156 }] : [])
 ]);
@@ -628,7 +626,7 @@ async function loadDocument(billNo: string) {
     return false;
   }
   applyDetail(result.data);
-  message.value = `已打开${props.title} ${billNo}`;
+  message.value = "";
   emit("clearDirty");
   return form.billNo===billNo;
 }
@@ -1452,4 +1450,6 @@ function urgentLine(no:number){return co?.urgent.value?.lines.find(item=>item.li
 
 .pool-actions { display:flex; align-items:center; gap:16px; padding:8px 12px; background:#f0f7ff; }
 .pool-actions button { color:white; background:#1266bf; padding:6px 12px; border:0; border-radius:4px; }
+.pool-actions input { border:0; border-bottom:1px solid #8b9eb3; background:transparent; width:120px; padding:4px }
+.outsourcing-document-form:has(.component-demand-panel) > .entry-table { flex:0 0 184px; min-height:130px }
 </style>

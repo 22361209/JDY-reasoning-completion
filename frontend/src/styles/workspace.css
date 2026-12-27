@@ -885,3 +885,51 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .pt-list .list-command-line > .erp-settings-toolbar { flex:1; }
 .pt-list .erp-settings-toolbar select { border-radius:14px; padding-inline:10px; }
 .form-head-fields.compact-fields:is(.production-task-head-fields,.outsourcing-head-fields) > :not(.field-collapse,label:first-of-type) { display:none; }
+
+/* Read-only controls and compact document headers share one layout contract. */
+.erp-shell :is(input,textarea)::placeholder { color:#526378 }
+.erp-shell :is(input,textarea):is(:disabled,[readonly])::placeholder { opacity:0 }
+.erp-shell .document-page .form-head-fields > :is([data-field=remark],.document-field:has(textarea)) { grid-column:1/-1; order:10 }
+.erp-shell .document-page.standard-doc .form-head-fields:is(.purchase-fields,.production-plan-fields,.bom-fields) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.erp-shell .document-page .purchase-fields [data-field=department] { order:0 }
+.erp-shell .document-page .purchase-fields > .source-order-field:not(:empty) { order:5 }
+.product-summary { display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:8px 12px; color:#354f69; background:#f2f7fd; border-radius:6px }
+.lot-cell { display:flex; align-items:center; min-width:0 }
+.lot-cell button { flex:none; border:none; background:transparent; color:#0757af }
+.erp-shell .list-pagination select { padding:3px 8px; border:1px solid #b5c4d4; border-radius:6px; background:white; color:#344d66; font:inherit }
+.home-board .quick-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)) }
+
+.content-area:has(.line-panel) { margin-bottom:44px; padding-bottom:4px }
+.content-area:has(.line-panel.expanded) { --assist-height:min(28vh,240px); margin-bottom:var(--assist-height) }
+
+.erp-shell .document-page.standard-doc .form-head-fields.bom-product-fields { grid-template-columns:repeat(5,minmax(0,1fr)) }
+.erp-shell :is(.master-record-section,.master-create-section):not(.section-checkboxes) :is(.master-record-fields,.master-create-fields).feature-row {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; align-items:start;
+}
+@media (max-width:950px) {
+  .erp-shell :is(.master-record-section,.master-create-section):not(.section-checkboxes) :is(.master-record-fields,.master-create-fields).feature-row {
+    grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  }
+}
+
+.desktop-receive-title { display:none }
+@media (min-width:769px) {
+  .content-area .desktop-receive-title { display:block; margin:0; padding:18px 22px 0; font-size:17px; color:#142d3b; background:white }
+  .content-area .handheld:has(> .receive) { height:auto }
+  .content-area .handheld > .receive {
+    max-width:none; background:#fff; font-size:14px; padding:18px 22px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px;
+  }
+  .content-area .handheld > .receive > * { grid-column:1/-1 }
+  .content-area .handheld > .receive > header { display:contents }
+  .content-area .handheld > .receive > header button:first-child { display:none }
+  .content-area .handheld > .receive > header h1 { display:none }
+  .content-area .handheld > .receive header button:last-child { grid-area:1/2 }
+  .content-area .handheld > .receive > form { grid-area:1/1; margin:0 }
+  .content-area .handheld > .receive :is(button,input,.card) { border-radius:6px; min-height:36px; padding:7px 14px }
+  .content-area .handheld > .receive h2 { font-size:15px; border-bottom:1px solid #dce4ec; padding-bottom:10px }
+  .content-area .handheld > .receive .item { margin:0; display:grid; grid-template-columns:2fr 1.5fr 1fr auto; align-items:center; gap:12px }
+  .content-area .handheld > .receive .item :is(span,b) { font-size:14px }
+  .content-area .handheld > .receive .item::after { content:"去签收"; color:#0757af }
+  .content-area .handheld > .receive .item[aria-pressed=true]::after { content:"核对中" }
+}

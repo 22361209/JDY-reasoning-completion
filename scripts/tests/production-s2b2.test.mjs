@@ -73,7 +73,7 @@ test("production fields initialize before watchers and expose only manual and co
   assert.match(registry,/enumeration\("method", "发料方式", false, Set\.of\("实领"\), "实领"\)/);
   assert.doesNotMatch(bom,/不领料/);
   assert.match(ui(issue),/value="SUPPLEMENT">超额称重补料/);
-  assert.match(ui(issue),/v-model="line.heatLotNo" type="text"/);
+  assert.match(ui(issue),/v-model="document\.form\.lines\[index\]\.heatLotNo" type="text"/);
   assert.match(ui(completion),/v-model="document.form.moldNo" type="text"/);
 });
 
@@ -222,7 +222,8 @@ test("task lookup accepts only latest request, resets on new and denies unauthor
   const c=api.loadTask();api.startNew();assert.equal(taskNumber.value,"");taskNumber.value="B";
   pending[2]({ok:true,data:"old B"});await c;assert.deepEqual(writes,["B"]);assert.equal(fetchingTask.value,false);
   api.changeIssueType({target:{value:"SUPPLEMENT"}});assert.equal(api.document.form.issueType,undefined);
-  assert.equal(source.match(/:disabled="!canSupplement"/g).length,3);
+  assert.equal(source.match(/:disabled="!canSupplement"/g).length,2);
+  assert.ok(source.includes(':disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo || !canSupplement"'));
   assert.match(source,/document.stockCountContextRevision.value/);
 });
 

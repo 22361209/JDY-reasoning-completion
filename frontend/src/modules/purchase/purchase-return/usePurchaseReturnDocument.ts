@@ -188,7 +188,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
       return false;
     }
     documentSession.value = sessionKey;
-    document.applyDetail(detail.data, loadedMessage || `已打开采购退货单 ${billNo}`);
+    document.applyDetail(detail.data, loadedMessage);
     await nextTick();
     if (seq === loadSeq && sessionKey === sessionContext.value) {
       documentLoading.value = false;

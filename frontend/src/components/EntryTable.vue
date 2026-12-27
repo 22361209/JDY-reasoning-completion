@@ -216,6 +216,7 @@
             <input v-else-if="column.key === 'scrapQty'" v-model="line.scrapQty" type="text" inputmode="decimal"
               class="entry-number-input" placeholder="0" :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="`product-in-scrap-qty-${lineIndex}`" @keydown="handleLineCellKeydown($event, lineIndex)" @input="emit('markDirty')" />
+            <slot v-else-if="column.key === 'heatLotNo'" name="heatLot" :index="lineIndex" />
             <input v-else-if="column.key === 'scrapReason'" v-model.trim="line.scrapReason" type="text"
               maxlength="1000" placeholder="报废时必填" :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="`product-in-scrap-reason-${lineIndex}`" @keydown="handleLineCellKeydown($event, lineIndex)" @input="emit('markDirty')" />
@@ -619,7 +620,7 @@ const stockRevision=ref(0);
 onBeforeUnmount(onDocumentMutated(event=>{
   if(event.accountSetId===stockSession.accountSetId.value) stockRevision.value++;
 }));
-const fillEntry = computed(() => /^(other-stock-|stock-count|stock-transfer|material-issue|material-return|product-in)/.test(props.testPrefix));
+const fillEntry = computed(() => /^(purchase$|purchase-in$|other-stock-|stock-count|stock-transfer|material-issue|material-return|product-in)/.test(props.testPrefix));
 const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission("inventory.stock.view")
   ? JSON.stringify([stockRevision.value,stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
       [...stockSession.permissionCodes.value].sort()]) : "");
@@ -669,7 +670,7 @@ const entryCoreColumns = computed<TableCoreColumn[]>(() => buildDefaultEntryColu
   .map(column => ({
     ...column,
     ...entryColumnTestIds("entry", column.key),
-    minWidth: column.key === "rowNo" ? column.width : 64,
+    minWidth: column.key === "rowNo" ? column.width : column.headerMinWidth ?? 64,
     align: numericColumns.has(column.key) ? "right" : "left",
     bulkFillable: canBulkFill(column),
     bulkFillActive: bulkFillColumnKey.value === column.key,
@@ -755,6 +756,7 @@ function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: numb
   if (!line.productCode && key !== "rowNo") return key === "priceSource" ? line.priceHint || "" : "";
   switch (key) {
     case "scrapQty": return line.scrapQty || "0";
+    case "heatLotNo": return line.heatLotNo ?? "";
     case "scrapReason": return line.scrapReason ?? "";
     case "rowNo":
       return String(lineLineNo(line, index));

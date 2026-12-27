@@ -302,7 +302,7 @@ test("共享表格集中提供业务列操作及辅助列例外", async () => {
 test("列表主栏和更多均显示禁用提示，空菜单隐藏", () => {
   assert.equal(actionBar.match(/:title="[^"]*action.title"/g)?.length, 2);
   assert(actionBar.includes("保存 (Ctrl+S)"));
-  assert(actionBar.includes('v-if="moreActions.length || (compactActions && hasCollaboration())"'));
+  assert(actionBar.includes('v-if="moreActions.length || (menuCollaboration && hasCollaboration())"'));
   assert(dataList.includes(':overflow-keys="listOverflowKeys"'));
 });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import RecordPager from "../shared/ui-constitution/RecordPager.vue";
+
 
 defineProps<{
   title: string;
@@ -26,7 +26,7 @@ defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }
           :data-testid="detail !== item ? 'list-detail-view-toggle' : undefined"
           @click="$emit('switchView')">{{ item ? '明细' : '整单' }}</button>
       </div>
-      <RecordPager v-if="leftTree" :current="page" :total="pages" :busy="busy" show-count @change="$emit('page',$event)" />
+
     </div>
     <slot />
     <footer v-if="pagination" class="list-pagination" :data-testid="pagination.prefix + '-pagination'">

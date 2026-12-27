@@ -741,7 +741,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return false;
     }
     if (!acceptOpenedDetail(result.data)) return false;
-    message.value = loadedMessage || `已打开${config.title} ${billNo}`;
+    message.value = loadedMessage;
     clearDocumentDirty();
     return true;
   }

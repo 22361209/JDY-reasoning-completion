@@ -8,6 +8,7 @@ import { categoryTree, filterMaterials, lookupKey, matches, resolveMaterials, to
   type Material, type Category } from './materialPickerModel'
 
 const props = defineProps<{
+  single?: boolean
   items: readonly Material[]
   categories: readonly Category[]
   modelValue?: string
@@ -95,6 +96,7 @@ function position() {
 }
 function open() {
   if (props.disabled || batch.value || expanded.value) return
+  if (props.single) emit('load')
   expanded.value = true
   active.value = 0
   panel.value?.showPopover()
@@ -119,6 +121,7 @@ function leave(e: FocusEvent) {
   if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) close()
 }
 function more() {
+  if (props.single) { open(); return }
   close()
   input.value?.focus()
   emit("load")
@@ -138,6 +141,11 @@ function dismiss() {
 }
 function choose(rows: Material[] | undefined) {
   if (props.disabled || !rows?.length || rows.some(x => x.disabled)) return
+  if (props.single) {
+    close()
+    emit('choose', [{ ...rows[0] }])
+    return
+  }
   setText(rows[0].code)
   close()
   dismiss()
@@ -209,13 +217,13 @@ onBeforeUnmount(() => { request++; close() })
 <template>
   <div v-if="!dialogOnly" class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
     <input ref="input" :data-entry-selector="selectorId" :data-testid="testId" @focus="emit('load')" @paste="emit('paste',$event)"
-      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" aria-label="物料编码或名称" aria-autocomplete="list"
-      :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" autocomplete="off"
+      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" :placeholder="single ? '物料编码、名称或规格' : undefined" aria-label="物料编码或名称" aria-autocomplete="list"
+      :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" :title="disabled ? text : undefined" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
       @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">
-    <button type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
-    <div ref="panel" popover="manual" class="uc-suggest" @mousedown.prevent>
+    <button v-if="!single && !disabled" type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
+    <div ref="panel" popover="manual" class="uc-suggest" :class="{ single }" @mousedown.prevent>
       <div :id="id" role="listbox" aria-label="物料候选" class="options">
         <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>
         <div v-for="(item, i) in suggestions" :id="id + '-' + i" :key="item.id"
@@ -224,7 +232,7 @@ onBeforeUnmount(() => { request++; close() })
         </div>
         <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到物料' }}</p>
       </div>
-      <footer class="uc-footer">
+      <footer v-if="!single" class="uc-footer">
         <button type="button" class="uc-link" :disabled="!canCreate" @click="create">⊕ 新增</button>
         <button type="button" class="uc-link uc-end" @click="more">… 更多 (F7)</button>
       </footer>
@@ -291,6 +299,8 @@ input[type="search"]::placeholder { color:#465e76; opacity:1 }
   border: 1px solid var(--uc-border); border-radius: 6px; color: var(--uc-ink);
   box-shadow: 0 8px 30px #152e5326; font-size: 12px; --uc-columns: 1fr 1.4fr 1fr 1fr 1fr;
 }
+.uc-suggest.single { width:min(460px,96vw); --uc-columns:1fr 1.6fr 1fr }
+.uc-suggest.single .uc-row > :is(:nth-child(3),:nth-child(5)) { display:none }
 .uc-suggest:popover-open { display: flex; flex-direction: column; }
 .options { overflow: auto; scroll-padding-top: var(--uc-row); }
 .options [role=option] { cursor: pointer; }

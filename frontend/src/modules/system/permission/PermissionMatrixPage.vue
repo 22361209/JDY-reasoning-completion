@@ -190,13 +190,13 @@ function confirmRoleModal() {
 <template>
   <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button class="uc-btn" data-kind="create" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
+      <div class="row"><button class="uc-btn new-role" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
       <button class="item" v-for="g in sortedRoles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span class="group-info" :title="'真实用户组编码 · '+g.code">
           <strong>{{g.name}}</strong>
           <span class="codes">
             <code v-if="rankBadge(g)" class="rank" title="段位代号" :aria-label="'段位代号 '+rankBadge(g)">{{rankBadge(g)}}</code>
-            <code>{{g.code}}</code>
+            <code v-if="g.builtIn || g.name !== g.code">{{g.code}}</code>
           </span>
         </span>
         <small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
@@ -209,8 +209,9 @@ function confirmRoleModal() {
           <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
           <button v-if="group.id" @click="showMembers(1)">查看成员</button>
           <template v-if="group.deletable">
-            <button :disabled="group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
-            <small v-if="group.memberCount">本账套已绑定 {{group.memberCount}} 人，请先转移成员</small>
+            <span :title="group.memberCount ? '本账套已绑定 '+group.memberCount+' 人，请先转移成员' : undefined">
+              <button :disabled="group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
+            </span>
           </template>
           <small v-else>系统核心组不可删除或停用</small>
           <button class="erp-settings-button" data-kind="confirm" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
@@ -268,4 +269,5 @@ function confirmRoleModal() {
 .role-layout main > fieldset { display:flex; flex-direction:column; height:100%; gap:8px; }
 .role-layout main .row label:first-child { margin-right:auto; }
 .role-layout main .row input[type=text] { max-width:160px; }
+.role-layout .new-role { background:white; border:1px solid #095dbd; color:#095dbd }
 </style>

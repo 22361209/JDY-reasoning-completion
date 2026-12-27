@@ -39,26 +39,27 @@
     @reverse="reverse"
   >
     <div class="form-layout purchase-requisition-form">
-      <section class="form-head-fields purchase-requisition-fields compact-fields">
+      <section class="form-head-fields purchase-requisition-fields purchase-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+        <FieldCollapse v-model="fieldsCollapsed" />
         <label>
-          申请单号
+          单据编号
           <input v-model="form.billNo" data-testid="purchase-requisition-bill-no" readonly placeholder="保存后自动生成" />
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
-          来源生产计划
-          <input v-model="form.sourcePlanNo" data-testid="purchase-requisition-source-plan-no" readonly />
-        </label>
-        <label>
-          单据日期
+          业务日期
           <input v-model="form.billDate" data-testid="purchase-requisition-bill-date" readonly />
         </label>
         <label>
           部门
           <input v-model="form.department" data-testid="purchase-requisition-department" readonly />
         </label>
-        <TradeBar :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
-        <label data-field="remark">单据备注 <textarea rows="1" v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
+        <label v-show="!fieldsCollapsed">
+          来源生产计划
+          <input v-model="form.sourcePlanNo" data-testid="purchase-requisition-source-plan-no" readonly />
+        </label>
+        <TradeBar v-if="!fieldsCollapsed" :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
+        <label v-show="!fieldsCollapsed" data-field="remark">单据备注 <textarea rows="1" v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
       <div v-if="generated.length">
@@ -111,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import TradeBar from "../../../components/TradeBar.vue";
@@ -240,6 +242,7 @@ let detailRequestSeq = 0;
 let supplierLookupRequestSeq = 0;
 let supplierLookupCloseTimer: number | undefined;
 
+const fieldsCollapsed = ref(false);
 const form = reactive({
   billNo: "",
   sourcePlanNo: "",
@@ -724,11 +727,6 @@ useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.va
   min-width: 0;
 }
 
-@media (min-width: 1000px) {
-  .erp-shell .document-page .purchase-requisition-fields {
-    grid-template-columns: 1.3fr 1.3fr 1fr 1fr .8fr .9fr;
-  }
-}
 .requisition-tools { display:flex; align-items:center; gap:12px; padding-inline:12px; background:white; }
 .requisition-tools input { padding:3px 8px; border:1px solid var(--uc-border); border-radius:4px; }
 </style>

@@ -3,13 +3,13 @@
     <button type="button" :disabled="busy || pending" @click="run">{{ busy ? '试算中…' : '净缺口试算' }}</button>
     <span v-if="error" role="alert">{{ error }}</span>
     <div v-if="result">
-      <p>净缺试算 · {{ result.businessDate }}　同队列其他批次 {{ result.affectedCount }}　
-        请购占位 {{ slot }}　软覆盖不扣减缺口，预计剩余完工前不可分配。</p>
+      <span class="preview-date">试算日期 {{ result.businessDate }}</span>
       <p v-for="item in result.outsourced" :key="item">{{ item }}</p>
       <strong v-if="result.blockers.length" role="alert">试算受阻，请处理以下异常并重新试算</strong>
       <p v-for="item in result.anomalies" :key="item" class="warn">{{ item }}</p>
       <button type="button" v-if="canTasks" :disabled="busy || pending || result.blockers.length > 0 || !previewToken" @click="send('tasks')">生成任务草稿</button>
       <button type="button" v-if="canBuy" :disabled="busy || pending || result.blockers.length > 0 || !previewToken || result.requisitionStatus!=='NONE'" @click="send('requisition')">生成净缺请购</button>
+      <div class="preview-grid" tabindex="0" aria-label="净缺口明细">
       <table>
         <thead><tr><th v-for="label in labels" :key="label">{{ label }}</th><th>凑模释放量</th><th>预计剩余</th></tr></thead>
         <tbody><tr v-for="row in result.rows" :key="row.path">
@@ -23,12 +23,13 @@
             <span v-else>—</span></td><td>{{ row.projectedSurplus }}</td>
         </tr></tbody>
       </table>
+      </div>
       <p v-if="!previewToken">释放量已改变，以上为上次结果，请重新试算。</p>
     </div>
   </section>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 import { readScope } from "../../../services/readScope";
 import { useSessionStore } from "../../../stores/session";
 import { previewPlanNetting } from "../../../services/productionApi";
@@ -56,7 +57,6 @@ const previewToken=ref("");
 const busy=ref(false);
 const error=ref("");
 const overrides=ref<Record<string,string>>({});
-const slot=computed(()=>result.value?.requisitionStatus==="NONE"?"未占用":result.value?.requisitionStatus==="DRAFT"?"草稿占用":result.value?.requisitionStatus==="AUDITED"?"已审占用":"待核");
 const session=useSessionStore();
 const previewRead=readScope();
 let generation=0;
@@ -107,9 +107,16 @@ watch(()=>[session.accountSetId.value,session.masterDataSessionKey.value,session
 onBeforeUnmount(clear);
 </script>
 <style scoped>
-.preview{overflow:auto;max-height:38vh;flex:none;padding:8px;background:#f5f9fc}
-.preview table{white-space:nowrap;border-collapse:collapse}
-td,th{padding:6px 9px;border-bottom:1px solid #dae4ed}
+.preview { min-width:0; flex:none; padding:10px 12px; background:white; border:1px solid #dde5ee; border-radius:6px; max-height:38vh; overflow:auto }
+.preview > div { display:inline; color:#334960 }
+.preview-date { margin-right:10px }
+.preview button { margin-right:8px; padding:5px 10px; background:white; color:#0958ad; border:1px solid #9bb5ce; border-radius:6px }
+.preview button:disabled { background:#eef2f6; color:#485d73 }
+.preview-grid { margin-top:8px; overflow-x:auto; max-height:28vh }
+.preview table { width:max-content; min-width:100%; table-layout:auto; border-collapse:collapse }
+.preview :is(td,th) { white-space:nowrap; min-width:86px; padding:7px 10px; border:1px solid #dde5ee; font-variant-numeric:tabular-nums }
+.preview :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(5)) { min-width:128px }
+.preview th { position:sticky; top:0; background:#edf3f9; text-align:left }
 .warn,[role=alert]{color:#b42318;font-weight:600}
 input{width:90px}
 </style>

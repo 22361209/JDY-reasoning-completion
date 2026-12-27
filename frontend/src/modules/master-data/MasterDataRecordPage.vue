@@ -15,15 +15,14 @@
         <div class="document-identity">
           <strong :title="recordLabel">{{ recordLabel }}</strong>
           <DocStamp :label="statusLabel" :tone="stampTone" data-testid="document-status" />
-          <span v-if="dirty" class="dirty-tip" data-testid="master-record-dirty-hint">未保存</span>
         </div>
-        <ActionBar document-mode :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
+        <ActionBar document-mode :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
 
     <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
-      可维护参考价格、默认仓库、供应商和附件。管理员可调整超收与超产比例。库存预警请从库存预警入口按仓设置。
+      可维护参考价格、默认仓库、供应商和附件。管理员可调整超收与超产比例。
     </p>
     <div class="master-record-body">
       <section
@@ -33,12 +32,12 @@
         :class="sectionClasses(section)"
         >
           <h3>{{ section.title }}</h3>
-          <p v-if="section.title === '特性与默认项' && !isAuditedMaintenance" class="form-message">库存预警请从库存预警入口按仓设置。</p>
+
           <p v-if="masterType === 'product' && section.title === '价格与附件备注'" class="form-message" data-testid="product-reference-price-hint">
-            价格均为参考值，最多保留六位小数。参考成本不参与成本核算，最低销售价不触发审批。
+            参考价最多 6 位小数
           </p>
           <template v-if="masterType === 'product' && section.title === '价格与附件备注'">
-            <p class="form-message" data-testid="product-attachment-limits">图纸限 1 份 PDF，图片限 5 张 PNG 或 JPEG（2500 万像素以内，单边 ≤ 16384 像素）。单件最多 10 MB，合计最多 11 MB。</p>
+            <p class="form-message" data-testid="product-attachment-limits">PDF 1 份 · 图片最多 5 张 · 单件 ≤10 MB，合计 ≤11 MB</p>
             <p v-if="copiedWithoutAttachments" class="form-message" data-testid="copy-product-attachments-hint">复制物料不复制图纸和图片，请重新上传。</p>
             <p v-if="!canReadAttachments" class="form-message" data-testid="product-attachment-permission">没有附件查看权限，无法读取、预览或下载。</p>
             <p v-else-if="attachmentLoading" class="form-message" data-testid="product-attachment-loading">正在读取附件…</p>
@@ -47,8 +46,9 @@
                 data-testid="product-attachment-retry" @click="loadProductAttachments">重试读取</button>
             </p>
           </template>
-          <div class="master-record-fields">
-            <template v-for="field in section.fields" :key="field.name">
+          <div v-for="(fields, index) in fieldRows(section.fields)" :key="index" class="master-record-fields"
+            :class="{ 'feature-row': fields[0]?.segmented || fields[0]?.type === 'checkbox' }">
+            <template v-for="field in fields" :key="field.name">
             <div v-if="isProductAttachmentField(field)" class="master-product-attachment field-wide" :data-testid="`product-attachments-${attachmentGroupFor(field)}`">
               <label>
                 <span>{{ field.label }}</span>
@@ -141,6 +141,7 @@ import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import CategoryBindings from "./product/CategoryBindings.vue";
 import ProductPresetField from "./product/ProductPresetField.vue";
 import { isProductPreset } from "./product/presets";
+import { fieldRows } from "./fieldRows";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import { fetchProductAttachments } from "../../services/listApi";
 import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
@@ -268,7 +269,7 @@ watch(() => [props.recordId, auditBlocked.value] as const, ([id, blocked]) => {
 }, { immediate: true, flush: "sync" });
 const canAudit = computed(() => !auditBlocked.value && canAuditMasterDraft(props.auditState));
 const recordLabel = computed(() => {
-  if (!props.persisted) return `新建${props.title}`;
+  if (!props.persisted) return `新增${props.title}`;
   const name = props.form.name?.trim();
   return name && name !== props.originalCode ? `${name} · ${props.originalCode}` : props.originalCode || props.title;
 });
@@ -296,12 +297,12 @@ const pageClasses = computed(() => ({
 }));
 const recordActions = computed<ActionBarItem[]>(() => [
   defineAction("create", { visible: props.canMaintain, enabled: props.canMaintain, testId: "master-record-new" }),
-  defineAction("copy", { label: "复制新建", order: 16, testId: "master-record-copy",
+  defineAction("copy", { label: "复制新增", order: 16, testId: "master-record-copy",
     visible: props.masterType === "product" && props.persisted && props.canMaintain,
     enabled: !props.dirty && props.versionValid }),
   defineAction("edit", {
     label: isAuditedMaintenance.value ? "维护" : "编辑",
-    visible: props.readOnly && props.canMaintain,
+    visible: props.readOnly && props.canMaintain && canEdit.value,
     enabled: canEdit.value,
     title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
       ? "已审核资料请先在更多中反审核" : undefined,
@@ -322,7 +323,7 @@ const recordActions = computed<ActionBarItem[]>(() => [
     enabled: props.canViewStockAlert === true,
     testId: "master-record-stock-alert"
   }),
-  defineAction("cancel", { enabled: true, testId: "master-record-cancel" })
+  defineAction("cancel", { visible: !props.readOnly || !isMasterDataAudited(protectedAuditStatus.value), enabled: true, testId: "master-record-cancel" })
 ].map((action) => ({ ...action, enabled: action.enabled !== false && !props.statusUpdating && !props.saving
   && (action.key === "cancel" || (!attachmentReading.drawing && !attachmentReading.image)) })));
 
@@ -332,7 +333,9 @@ const fieldSections = computed(() => {
     if (field.name === "status" || field.hidden || !isFieldVisible(field)) {
       return;
     }
-    const title = field.section || "基本信息";
+    const directory = ["warehouse", "supplier", "customer"].includes(props.masterType);
+    const title = directory && (props.masterType === "warehouse" || field.name === "remark")
+      ? (props.masterType === "warehouse" ? "基本信息" : "联系方式") : field.section || "基本信息";
     let group = groups.find((item) => item.title === title);
     if (!group) {
       group = { title, fields: [] };
@@ -710,6 +713,10 @@ watch(
   color: #284b6c;
   line-height: 1.6;
 }
+.master-record-page { min-height:0; height:auto; align-self:stretch; flex:0 1 auto; overflow:auto }
+.master-record-body { align-content:start }
+.feature-row :deep(.preset-switch button) { padding-inline:3px; min-width:0 }
+[data-testid="product-reference-price-hint"], [data-testid="product-attachment-limits"] { display:inline-block }
 </style>
 
 <style scoped>

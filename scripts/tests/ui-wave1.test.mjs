@@ -77,6 +77,8 @@ test("transfer quantity fits after both warehouses without scrolling away the co
     id => id === "../../app/displayMode" ? require("./src/app/displayMode.ts") : require(id));
   const columns = module.exports.buildDefaultEntryColumns({showTargetWarehouseColumn:true, testPrefix:"stock-transfer"});
   const visible = columns.filter(c => c.visible);
+  assert.ok(visible.filter(c=>["warehouse","targetWarehouse"].includes(c.key)).every(c=>c.headerMinWidth >= 144));
+  assert.equal(columns.find(c=>c.key==="unitPrice").width,110);
   const beforeQuantity = visible.slice(0, visible.findIndex(c => c.key === "qty") + 1);
   assert.deepEqual(beforeQuantity.map(c => c.key), ["rowNo","productCode","productName","spec","unit","warehouse","targetWarehouse","qty"]);
   assert.ok(beforeQuantity.reduce((width,c) => width + Math.max(c.width, c.key === "unit" ? 72 : 0), 0) <= 790);

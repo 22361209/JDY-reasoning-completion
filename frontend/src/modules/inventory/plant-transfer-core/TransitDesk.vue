@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SingleMaterialPicker from "../../../shared/ui-constitution/SingleMaterialPicker.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
@@ -6,14 +7,14 @@ import { clientUuid } from "../../../services/clientUuid";
 import { qrMatrix } from "../../print/printQr";
 import { receiptDifference } from "./plantTransferModel";
 import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer";
-import { quantity, type Options, type Shipment, type Variance, type Leg } from "./transferApi";
+import { quantity, ScopeConflict, type Options, type Shipment, type Variance, type Leg } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
 const {attempt,api,run,current,can,error,blocked,busy}=useTransfer();
 const send=can("inventory.stock_transfer.audit"), manage=can("inventory.transfer.variance.manage");
 const records=ref<Shipment[]>([]), cases=ref<Variance[]>([]), manifest=ref<Shipment[]>([]);
 const choices=ref<Options>({products:[],warehouses:[]});
-const bill=ref(""),word=ref(""),message=ref(""),dialog=ref<HTMLDialogElement>();
+const bill=ref(""),message=ref(""),dialog=ref<HTMLDialogElement>();
 const action=ref(""), selected=ref<Shipment>(), resolution=ref<Variance>();
 const kind=ref("RETURN"),amount=ref(""),reason=ref(""),returned=ref(false);
 const blank=():Leg=>({productId:"",sourceId:"",targetId:"",qty:""});
@@ -39,8 +40,26 @@ async function load() {
   if(current()){ records.value=a; cases.value=b; }
 }
 watch(()=>props.active,on=>{ if(on) void run(load); },{immediate:true});
+const keys=new WeakMap<Leg,number>();
+let serial=0;
+function legKey(leg:Leg) {
+  if (!keys.has(leg)) keys.set(leg,++serial);
+  return keys.get(leg)!;
+}
+async function searchProducts(word:string,signal:AbortSignal) {
+  try {
+    const data=await api.options(word,signal);
+    return current() && visible.value ? data.products : [];
+  } catch (cause) {
+    if (current() && cause instanceof ScopeConflict) {
+      blocked.value=true;
+      error.value=cause.message;
+    }
+    throw cause;
+  }
+}
 async function lookup() {
-  const data=await api.options(word.value);
+  const data=await api.options();
   if(current()) {
     const existing=choices.value.products.filter(p=>legs.value.some(l=>l.productId===p.id)&&!data.products.some(x=>x.id===p.id));
     choices.value={...data,products:[...data.products,...existing]};
@@ -50,7 +69,7 @@ function open(title:string,row?:Shipment) {
   void run(async()=>{
     message.value="";
     selected.value=row; action.value=title; returned.value=false;
-    if(!row) { word.value=""; await lookup(); }
+    if(!row) { await lookup(); }
     if(row && (title==="跟车小票" || row.state==="DRAFT")) {
       const lines=await api.manifest(row.dispatchId);
       if(!current()) return;
@@ -102,8 +121,7 @@ function display(row:Record<string,string>,key:string) {
   <section class="transit" aria-label="跨厂在途调拨与差异">
     <header>
       <button v-if="send" class="uc-btn" data-kind="create" :disabled="busy||blocked" @click="open('新建发运草稿')">+ 新建发运草稿</button>
-      <button @click="run(load)" :disabled="busy||blocked">刷新</button>
-      <h1>跨厂在途调拨与差异</h1>
+      <button class="refresh" @click="run(load)" :disabled="busy||blocked">刷新</button>
     </header>
     <FeedbackToast v-if="!visible" :message="error || message" :attempt="attempt" :persistent="blocked" />
     <template v-if="!blocked">
@@ -123,7 +141,6 @@ function display(row:Record<string,string>,key:string) {
             <template v-else>{{display(row,column.key)}}</template>
           </template>
         </TableCore>
-        <p v-if="!records.length">暂无发运记录</p>
       </section>
       <section v-if="manage" class="panel variance">
         <h2>差异核销台 <small>待处理 {{cases.length}} 笔</small></h2>
@@ -134,7 +151,6 @@ function display(row:Record<string,string>,key:string) {
             <template v-else>{{display(row,column.key)}}</template>
           </template>
         </TableCore>
-        <p v-if="!cases.length">暂无待核差异</p>
       </section>
     </template>
     <dialog ref="dialog" @cancel.prevent :aria-label="action">
@@ -143,9 +159,11 @@ function display(row:Record<string,string>,key:string) {
       <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
       <fieldset v-if="!blocked" :disabled="busy">
         <template v-if="!selected">
-          <form @submit.prevent="run(lookup)"><input v-model="word" aria-label="物料关键字" placeholder="物料编码或名称"><button>查找物料</button></form>
-          <div v-for="(l,i) in legs" :key="i" class="leg">
-            <label>物料<select v-model="l.productId"><option value="">请选择</option><option v-for="o in choices.products" :key="o.id" :value="o.id">{{o.code}} · {{o.name}} {{o.unit}}</option></select></label>
+          <h3>待保存明细 · {{ legs.length }} 行</h3>
+          <div v-for="(l,i) in legs" :key="legKey(l)" class="leg">
+            <b>{{ i+1 }}</b>
+            <SingleMaterialPicker :selected="choices.products.find(p=>p.id===l.productId)" :disabled="busy || blocked"
+              :search="searchProducts" @clear="l.productId=''" @select="item=>{ l.productId=item.id; if(!choices.products.some(p=>p.id===item.id)) choices.products.push(item) }" />
             <label>源仓<select v-model="l.sourceId"><option value="">请选择</option><option v-for="o in choices.warehouses" :key="o.id" :value="o.id">{{o.name}}</option></select></label>
             <label>目标仓<select v-model="l.targetId"><option value="">请选择</option><option v-for="o in choices.warehouses" :key="o.id" :disabled="o.id===l.sourceId" :value="o.id">{{o.name}}</option></select></label>
             <label>发运量<input v-model="l.qty" inputmode="decimal"></label>
@@ -190,6 +208,9 @@ function display(row:Record<string,string>,key:string) {
 <style scoped>
 .transit {height:100%;min-width:0;overflow:auto;background:#f2f6fc;padding:20px;color:#193452;font:15px/1.5 system-ui}
 header,form,.leg,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.transit header { justify-content:flex-end }
+.transit header .uc-btn { margin-inline-start:0 }
+.leg { padding:10px 0; border-bottom:1px solid #dce4ee }
 h1,h2{margin:0 auto 0 0;font-size:22px}
 h2{font-size:18px;padding:14px 0}
 small{margin-left:14px;font-weight:400;color:#435b77;font-size:14px}

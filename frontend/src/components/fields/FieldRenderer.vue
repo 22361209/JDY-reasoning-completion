@@ -23,7 +23,7 @@
       <span class="master-lookup-control">
         <input
           :value="value"
-          :placeholder="lookupLoading ? '正在加载可选资料…' : field.placeholder"
+          :placeholder="lookupInputDisabled ? undefined : lookupLoading ? '正在加载可选资料…' : field.placeholder"
           :readonly="field.readonly"
           :disabled="lookupInputDisabled"
           :data-testid="field.testId"
@@ -67,7 +67,7 @@
       <input
         :value="value"
         :list="suggestionListId"
-        :placeholder="field.placeholder"
+        :placeholder="controlDisabled ? undefined : field.placeholder"
         :readonly="field.readonly"
         :disabled="disabled"
         :data-testid="field.testId"
@@ -93,7 +93,7 @@
     <textarea
       v-else-if="field.type === 'textarea'"
       :value="value"
-      :placeholder="field.placeholder"
+      :placeholder="controlDisabled ? undefined : field.placeholder"
       :rows="variant === 'document' ? 1 : 3"
       :readonly="field.readonly"
       :disabled="disabled"
@@ -111,7 +111,7 @@
       />
     </span>
 
-    <BillDate v-else-if="field.type === 'date'" :model-value="value" :placeholder="field.placeholder"
+    <BillDate v-else-if="field.type === 'date'" :model-value="value" :placeholder="controlDisabled ? undefined : field.placeholder"
       :readonly="field.readonly" :disabled="disabled" :data-testid="field.testId" @update:model-value="emitValue" />
 
     <input
@@ -120,7 +120,7 @@
       :type="field.type === 'number' ? 'number' : 'text'"
       :min="field.min" :max="field.max"
       :step="field.type === 'number' ? field.step ?? '0.01' : undefined"
-      :placeholder="field.placeholder"
+      :placeholder="controlDisabled ? undefined : field.placeholder"
       :readonly="field.readonly"
       :disabled="disabled"
       :data-testid="field.testId"

@@ -268,6 +268,8 @@
           :current-account-set-code="session.accountSetCode.value"
         />
         <template v-for="entry in plantEntries" :key="entry.id">
+          <h1 v-if="entry.id === 'in-transit-receive' && activeEntryId === entry.id && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+            class="desktop-receive-title">{{ entry.label }}</h1>
           <WeldingDesk v-if="entry.id === 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry)"
             :key="weldingKey" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :active="activeEntryId === entry.id && !accountSetSwitching"
@@ -289,8 +291,7 @@
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
           <section class="home-head">
             <div>
-              <h2>工作台</h2>
-              <p data-testid="home-account-set-summary">{{ session.tenantName.value }} · {{ session.accountSetCode.value }} · {{ currentAccountSetStatus }}</p>
+              <p data-testid="home-account-set-summary">{{ session.tenantName.value }} · {{ session.accountSetCode.value }}</p>
             </div>
             <div v-if="homeCreateEntries.length" class="home-create">
               <button
@@ -499,7 +500,7 @@
         <SalesOrderForm
           v-else-if="isSalesOrderForm"
           ref="salesOrderFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -518,7 +519,7 @@
         <SalesQuoteForm
           v-else-if="isSalesQuoteForm"
           ref="salesQuoteFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -536,7 +537,7 @@
         <SalesOutForm
           v-else-if="activeEntryId === outboundTabId"
           ref="outboundFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -554,7 +555,7 @@
         <SalesReturnForm
           v-else-if="activeEntryId === salesReturnTabId"
           ref="salesReturnFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -572,7 +573,7 @@
         <DeliveryNoticeForm
           v-else-if="activeEntryId === deliveryNoticeTabId"
           ref="deliveryNoticeFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -591,7 +592,7 @@
         <PurchaseOrderForm
           v-else-if="activeEntryId === purchaseOrderTabId"
           ref="purchaseOrderFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -609,7 +610,7 @@
         <PurchaseInForm
           v-else-if="activeEntryId === purchaseInTabId"
           ref="purchaseInFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -629,7 +630,7 @@
           ref="purchaseRequisitionFormRef"
           :cache="requisitionCache"
           @open-order="billNo => openDocumentFromList({type:'purchaseOrder',row:{billNo}})"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -638,7 +639,7 @@
         <CashTransferForm
           v-else-if="activeEntryId === cashTransferTabId"
           ref="cashTransferFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
@@ -649,7 +650,7 @@
         <PurchaseReturnForm
           v-else-if="activeEntryId === purchaseReturnTabId"
           ref="purchaseReturnFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -667,7 +668,7 @@
         <MaterialIssueForm
           v-else-if="activeEntryId === materialIssueTabId"
           ref="materialIssueFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -686,7 +687,7 @@
         <MaterialReturnForm
           v-else-if="activeEntryId === materialReturnTabId"
           ref="materialReturnFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -704,7 +705,7 @@
         <MaterialScrapForm
           v-else-if="activeEntryId === materialScrapTabId"
           ref="materialScrapFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="materialScrapFormLocked"
@@ -719,7 +720,7 @@
         <ProductInForm
           v-else-if="activeEntryId === productInTabId"
           ref="productInFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -738,7 +739,7 @@
           @query-bom="openBomQuery"
           v-else-if="activeEntryId === bomFormTabId"
           ref="bomFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -747,7 +748,7 @@
         <ProductionPlanForm
           v-else-if="activeEntryId === productionPlanTabId"
           ref="productionPlanFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -758,7 +759,7 @@
           ref="productionTaskFormRef"
           :key="session.accountSetId.value || session.accountSetCode.value"
           @new-task="openCreateListRecord({listKey:'production-task-form-list'})"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           :has-permission="session.hasPermission"
           @mark-dirty="markActiveDirty"
@@ -769,7 +770,7 @@
           v-else-if="activeEntryId === outsourcingWorkOrderTabId"
           ref="outsourcingWorkOrderFormRef"
           kind="workOrder"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -778,7 +779,7 @@
           v-else-if="activeEntryId === outsourcingIssueTabId"
           ref="outsourcingIssueFormRef"
           kind="issue"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -787,7 +788,7 @@
           v-else-if="activeEntryId === outsourcingReceiptTabId"
           ref="outsourcingReceiptFormRef"
           kind="receipt"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -796,7 +797,7 @@
           v-else-if="activeEntryId === outsourcingReturnTabId"
           ref="outsourcingReturnFormRef"
           kind="return"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -805,7 +806,7 @@
           v-else-if="activeEntryId === outsourcingScrapTabId"
           ref="outsourcingScrapFormRef"
           kind="scrap"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           @mark-dirty="markActiveDirty"
           @clear-dirty="clearActiveDirty"
@@ -813,7 +814,7 @@
         <OtherStockInForm
           v-else-if="activeEntryId === otherStockInTabId"
           ref="otherStockInFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -831,7 +832,7 @@
         <OtherStockOutForm
           v-else-if="activeEntryId === otherStockOutTabId"
           ref="otherStockOutFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -849,7 +850,7 @@
         <StockTransferForm
           v-else-if="activeEntryId === stockTransferTabId"
           ref="stockTransferFormRef"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -870,7 +871,7 @@
           v-else-if="activeEntryId === stockCountTabId"
           ref="stockCountFormRef"
           variant="count"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -889,7 +890,7 @@
           v-else-if="activeEntryId === stockCountGainTabId"
           ref="stockCountGainFormRef"
           variant="gain"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -908,7 +909,7 @@
           v-else-if="activeEntryId === stockCountLossTabId"
           ref="stockCountLossFormRef"
           variant="loss"
-          :title="tabs.activeTab.value.title"
+          :title="activeFormTitle"
           :subtitle="pageSubtitle"
           :status-class="tabs.activeTab.value.kind"
           :locked="activeLockReadOnly"
@@ -1046,7 +1047,6 @@ import { fitmentBookmark, fitmentShortcut, implementedShellEntryIds, isImplement
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
 import NotificationProviderSettingsPage from "../modules/system/notification/NotificationProviderSettingsPage.vue";
-import { purposeLabel } from "../components/list/displayLabels";
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
 import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
@@ -1201,6 +1201,7 @@ const organizationTabs = computed(() => canManageRolePermissions.value
   ? ['user-role-list','user-management','permission-matrix','role-permission-settings'].filter(id =>
       tabs.tabs.value.some(tab => (tab.entryId ?? tab.id) === id))
   : []);
+const activeFormTitle = computed(() => tabs.activeTab.value.baseTitle || tabs.activeTab.value.title);
 const activeEntryId = computed(() => tabs.activeTab.value.entryId ?? tabs.activeTabId.value);
 function workspaceType(entryId:string) {
   if (entryId === "bom-form") return "bom";
@@ -1660,7 +1661,7 @@ tabs.onBeforeClose((tab) => {
 });
 const homeCreateEntries = computed(() => {
   const entries = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries));
-  return [purchaseOrderTabId, "sales-order-form"].flatMap(id => {
+  return [purchaseOrderTabId, "sales-order-form", "material-issue-form", "purchase-in-form"].flatMap(id => {
     const entry = entries.find(candidate => candidate.id === id);
     if (!entry || !canShowEntry(entry)) return [];
     return hasDocumentPermission(session.hasPermission, documentPermissionTypeByTabId(id), "create") ? [entry] : [];
@@ -1674,8 +1675,7 @@ const homeQuickGroups = computed(() => typedModuleCatalog
       .filter(canShowEntry)
       .slice(0, 6)
   }))
-  .filter((group) => group.entries.length > 0)
-  .slice(0, 8));
+  .filter((group) => group.entries.length > 0));
 const pageSubtitle = computed(() => {
   if (tabs.activeTab.value.kind === "report") {
     return "查询条件、结果表、列设置和打印/引出入口在统一工作区内承载。";
@@ -1789,12 +1789,6 @@ const shortAccount = computed(() => {
   const prefix = Array.from(accountBadge.value).slice(0, 8).join("");
   const ambiguous = accountSets.value.some(a => a.code !== session.accountSetCode.value && a.name.startsWith(prefix));
   return ambiguous ? session.accountSetCode.value : prefix;
-});
-const currentAccountSetStatus = computed(() => {
-  const accountSet = currentAccountSet.value;
-  const environment = accountSet?.environment || session.accountSetEnvironment.value || "未标记环境";
-  const initialized = accountSet?.initialized ?? session.accountSetInitialized.value;
-  return `${purposeLabel(environment)} / ${initialized ? "已初始化" : "未初始化"}`;
 });
 let documentPermissionRevision = 0;
 let documentAppUnmounted = false;
@@ -3080,7 +3074,7 @@ async function openDocumentFromModule(
     await nextTick();
     if (!current() || tabs.activeTabId.value!==tab.id) return;
     const form=target.ref.value;
-    if (!form || form.applyDetail(result.data,"已打开"+target.title+" "+billNo,payload.sourceLineNo ?? null)===false) return;
+    if (!form || form.applyDetail(result.data,"",payload.sourceLineNo ?? null)===false) return;
     tab.loadingDetail=false;
     highlightedSourceBillNo.value=billNo;
     highlightedSourceLineNo.value=payload.sourceLineNo ?? null;

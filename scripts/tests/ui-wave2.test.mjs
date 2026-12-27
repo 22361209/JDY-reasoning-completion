@@ -63,7 +63,11 @@ test("tablet stock entry includes the whole price column before the settings rai
 test("secondary actions cannot compete with save, confirm or preview", () => {
   for (const file of ["modules/system/permission/PermissionMatrixPage.vue","modules/system/user/UserManagementPage.vue",
     "modules/sales/catalog-core/InquiryWorkbenchPage.vue","shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
-    if (file.startsWith("modules/system/")) {
+    if (file.endsWith("PermissionMatrixPage.vue")) {
+      assert.match(read(file), /class="uc-btn new-role"[^>]*>\+ 新建用户组/);
+      assert.doesNotMatch(read(file), /data-kind="create"/);
+      assert.match(read(file), /data-kind="confirm"[^>]*>保存用户组/);
+    } else if (file.startsWith("modules/system/")) {
       const page = read(file);
       assert.match(page, /class="row(?: account-search)?">\s*<button class="uc-btn" data-kind="create"[^>]*>\+ 新/);
       assert.equal(page.match(/data-kind="create"/g).length, 1);
@@ -100,13 +104,13 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="tone === 'success'" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
   assert.match(styles, /\.standard-doc \.document-command-actions > \.action-bar \{ flex-wrap:nowrap/);
   assert.doesNotMatch(styles, /\.entry-full [^{]*\.document-head/);
-  assert.match(read("modules/production/production-task/ProductionTaskForm.vue"), /production-task-head-fields"[^>]*>\s*<button class="field-collapse"[\s\S]*?<div [^>]*class="task-stats"/);
+  assert.match(read("modules/production/production-task/ProductionTaskForm.vue"), /production-task-head-fields"[^>]*>\s*<FieldCollapse v-model="fieldsCollapsed"[\s\S]*?<div [^>]*class="task-stats"/);
   assert.match(read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"), /class="requisition-tools">[\s\S]+?data-testid="paste-start"[\s\S]+?<PurchasePlanningEntryTable/);
 });
 
@@ -659,7 +663,7 @@ test("新物料优先采用本账套的件，保留字典缺失、用户改动�
 });
 
 test("员工列表保留账套时间并填满宽屏，物料附件显示 MB 且保留字节上限", () => {
-  assert.match(read("components/DataListPage.vue"),/:fill-last="listKey === 'employee-master-list'"/);
+  assert.match(read("components/DataListPage.vue"),/:fill-last="\['employee-master-list','product-master-list'\]\.includes\(listKey\)"/);
   assert.equal(cellValue({updatedAt:"2026-12-27T09:36:00.123456+08:00[Asia/Shanghai]"},{field:"updatedAt"}),"2026-12-27 09:36:00");
   const record=read("modules/master-data/MasterDataRecordPage.vue");
   assert.match(record,/10 MB.*11 MB/);
@@ -722,7 +726,7 @@ test("group suggestions respect the code contract, avoid collisions and preserve
   const matrix=read("modules/system/permission/PermissionMatrixPage.vue");
   assert.match(matrix,/if\(!manualCode.value\) code.value=suggestGroupCode/);
   assert.match(matrix,/@input="manualCode=true"/);
-  assert.ok(matrix.includes("<code>{{g.code}}</code>"));
+  assert.ok(matrix.includes('<code v-if="g.builtIn || g.name !== g.code">{{g.code}}</code>'));
   assert.doesNotMatch(matrix,/v-model(?:\.trim)?="(?:group|g)\.code"/);
 });
 
@@ -891,7 +895,8 @@ test("empty draft validation retries use the shared floating message and the can
   const table = read("components/table/TableCore.vue");
   assert.match(table, /class="canvas-rows" aria-hidden="true" inert[^]*?<td v-for="column in rendered"[^>]+\/>/);
   assert.doesNotMatch(table, /numberBlankRows|rows.length \+ n/);
-  assert.doesNotMatch(form, /number-blank-rows|fill-column="productName"/);
+  assert.doesNotMatch(form, /number-blank-rows/);
+  assert.match(form, /<TableCore fill-column="productName" kind="entry"/);
   assert.match(read("components/StandardDocument.vue"), /<FeedbackToast :message="message" :attempt="validationAttempt"/);
 });
 

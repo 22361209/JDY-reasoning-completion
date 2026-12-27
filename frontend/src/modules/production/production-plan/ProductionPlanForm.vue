@@ -43,10 +43,9 @@
     @reverse="reverse"
 
   >
-    <p v-if="status === 'AUDITED' && signers">{{ signers }}</p>
-    <p v-if="historyReference">现名参考　{{ historyReference }}</p>
     <div class="form-layout production-plan-form">
       <section class="form-head-fields production-plan-fields">
+        <FieldCollapse v-model="collapsed" />
         <label>
           计划单号
           <input v-model.trim="form.billNo" data-testid="production-plan-bill-no" readonly placeholder="保存后自动生成" />
@@ -67,8 +66,12 @@
           统一生产部门
           <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
         </label>
-        <label v-if="form.sourceType==='SELF'" data-field="remark">单据备注（计划原因）<textarea rows="1" v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
+        <label v-if="!collapsed && form.sourceType==='SELF'" data-field="remark">单据备注<textarea rows="1" v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
         <span v-if="legacySales">历史销售计划未关联订单行</span>
+        <div v-if="!collapsed && (historyReference || (status==='AUDITED' && signers))" class="signers">
+          <p v-if="status === 'AUDITED' && signers">{{ signers }}</p>
+          <p v-if="historyReference">现名参考　{{ historyReference }}</p>
+        </div>
       </section>
       <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId"
         ref="panel" :pending="pushing" :can-tasks="canTasks" :can-buy="canBuy" @generate="generate" />
@@ -112,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
@@ -187,6 +191,7 @@ let productLookupRequestSeq = 0;
 const productApplyRequestSeq = new Map<string, number>();
 let productLookupCloseTimer: number | undefined;
 const expectedVersion = ref<string>();
+const collapsed = ref(false);
 const signers = ref("");
 const historyReference = ref("");
 const form = reactive({
@@ -1028,6 +1033,8 @@ useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDir
 }
 
 .production-plan-fields {
-  grid-template-columns: repeat(4, minmax(190px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.signers { grid-column:1/-1; color:#425970 }
+.signers p { margin:0 }
 </style>

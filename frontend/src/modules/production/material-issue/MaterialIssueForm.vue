@@ -126,15 +126,28 @@
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >
-    <template #productionFields>
-      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
-      <fieldset class="weighing-fields" :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo">
+    <template #headFields>
         <label>领料方式
-          <select :disabled="!canSupplement" :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
+          <select :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo || !canSupplement" :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
             <option value="MANUAL">普通实领</option>
             <option value="SUPPLEMENT">超额称重补料</option>
           </select>
         </label>
+    </template>
+    <template #heatLot="{ index }">
+      <div class="lot-cell" v-if="document.form.lines[index]">
+        <input v-model="document.form.lines[index].heatLotNo" type="text" aria-label="炉批号" :data-testid="'issue-heat-'+index"
+          :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" />
+        <button type="button" v-if="index>0 && !locked && document.canEdit.value && !document.form.redSourceBillNo"
+          :disabled="!document.form.lines[index].productCode.trim() || !previousHeat(document.form.lines,index)"
+          @click="document.form.lines[index].heatLotNo=previousHeat(document.form.lines,index); document.markDirty()">沿用上行</button>
+      </div>
+    </template>
+    <template #parentSummary>
+      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
+    </template>
+    <template #productionFields>
+      <fieldset v-if="!document.form.billNo || document.form.issueType === 'SUPPLEMENT' || (document.canEdit.value && document.form.lines.some(line => line.netWeight))" class="weighing-fields" :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo">
         <template v-if="document.form.issueType === 'SUPPLEMENT'">
           <label>补料原因<input v-model="document.form.supplementReason" :disabled="!canSupplement" maxlength="1000" @input="document.markDirty()" /></label>
           <label>核准补料上限<input v-model.trim="document.form.approvedSupplementLimit" :disabled="!canSupplement" inputmode="decimal" @input="document.markDirty()" /></label>
@@ -145,13 +158,9 @@
           <input v-model.trim="taskRowNumber" aria-label="母件行号" placeholder="母件行号（多行必填）" inputmode="numeric" maxlength="3" />
           <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask(taskRowNumber)">加载任务</button>
         </template>
-        <div class="weighing-row" v-for="(line,index) in document.form.lines" :key="index"><label>
-          第{{ index+1 }}行 {{ line.productCode }} 炉批号
-          <input v-model="line.heatLotNo" type="text" placeholder="选填" :data-testid="'issue-heat-'+index" @input="document.markDirty()" /></label>
-          <button type="button" v-if="index>0" :disabled="!line.productCode.trim() || !previousHeat(document.form.lines,index)"
-            @click="line.heatLotNo=previousHeat(document.form.lines,index); document.markDirty()">沿用上行</button>
+        <div v-show="!!line.netWeight && document.canEdit.value" class="weighing-row" v-for="(line,index) in document.form.lines" :key="index">
           <template v-if="line.netWeight && ['件','只','个','片','套','支','PCS'].includes(String(line.unit).toUpperCase())">
-            <label>实称总重<input :value="weights.get(line)" inputmode="decimal" placeholder="仅核对，不保存"
+            <label>{{ line.productCode }} 实称总重<input :value="weights.get(line)" inputmode="decimal" placeholder="仅核对，不保存"
               @input="weights.set(line,($event.target as HTMLInputElement).value.trim())" /></label>
             <span role="status">{{ weightWarning(weights.get(line),line.qty,line.netWeight) }}</span>
           </template>

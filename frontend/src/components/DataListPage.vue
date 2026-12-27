@@ -144,7 +144,7 @@
     <div class="list-toolbar" :inert="documentBatchBusy">
       <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
-      <span class="selected-count" role="status">
+      <span v-if="selectedRows.length" class="selected-count" role="status">
         已选中 {{ selectedRows.length }} 条<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
       </span>
       <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
@@ -222,7 +222,7 @@
           row-class="vxe-body--row"
           :columns="listCoreColumns"
           :rows="displayedRows" :row-attrs="reviewAttrs"
-          :min-width="listTableMinWidth" :fill-column="listFillColumn" :fill-last="listKey === 'employee-master-list'"
+          :min-width="listTableMinWidth" :fill-column="listFillColumn" :fill-last="['employee-master-list','product-master-list'].includes(listKey)"
           :row-key="rowKey"
           :cell-title="listCellTitle"
           @column-drag-start="startListColumnMouseDrag"

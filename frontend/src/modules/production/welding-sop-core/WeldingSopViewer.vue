@@ -5,7 +5,7 @@ import SopPhoto from "./SopPhoto.vue"
 import { linkedParts, requirements, toInspectionChecklist, validate, type Part, type Sop } from "./weldingSopModel"
 
 // Mount a new keyed instance for each authenticated context.
-const props = defineProps<{ allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
+const props = defineProps<{ embedded?: boolean; allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
 const emit = defineEmits<{ sync: [items: ReturnType<typeof toInspectionChecklist>] }>()
 const expanded = ref(false)
 let release: (() => void) | undefined
@@ -29,11 +29,12 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
 
 <template>
   <article class="welding" :class="{ expanded }">
-    <p v-if="!available" role="alert">暂无可用的现行作业指导书，请联系工艺人员核对。</p>
+    <p v-if="!expired && !sop.steps.length" class="panel">本版暂无焊接步骤，请联系工艺人员补充并重新发布。</p>
+    <p v-else-if="!available" role="alert">暂无可用的现行作业指导书，请联系工艺人员核对。</p>
     <template v-else>
       <header class="row">
-        <strong class="tag">现行版 V{{ sop.version }}</strong>
-        <h1>{{ sop.productCode }} · {{ sop.productName }}</h1>
+        <strong v-if="!embedded || expanded" class="tag">现行版 V{{ sop.version }}</strong>
+        <h1><template v-if="!embedded || expanded">{{ sop.productCode }} · </template> {{ sop.productName }}</h1>
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
         <ModalClose v-if="expanded" aria-label="关闭全屏预览" @close="expanded = false" />
         <button v-else type="button" @click="expanded = true">
@@ -43,11 +44,14 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         </button>
       </header>
       <p v-if="sop.changeReason">本版变更 · {{ sop.changeReason }}</p>
+      <div class="guide">
       <section>
         <h2>01　待焊子件</h2>
         <div class="cards parts">
           <div v-for="part in parts" :key="part.lineNo" class="panel part" :class="{ active: linked.includes(part) }">
-            <img v-if="part.thumbnail" :src="part.thumbnail" :alt="part.childProductName">
+            <img v-if="sop.childPhotos?.[part.childProductCode] && images[sop.childPhotos[part.childProductCode]]"
+              :src="images[sop.childPhotos[part.childProductCode]]" :alt="part.childProductName">
+            <img v-else-if="part.thumbnail" :src="part.thumbnail" :alt="part.childProductName">
             <span v-else>暂无首图</span>
             <div><strong>{{ part.childProductCode }}</strong><br>{{ part.childProductName }} {{ part.childProductSpec }}
               <br>单耗 {{ part.unitUsageText }} {{ part.unit }}</div>
@@ -104,12 +108,25 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         </ol>
         <button v-if="allowSync" class="primary" data-kind="primary" type="button" @click="emit('sync', toInspectionChecklist(sop))">同步至手机日常检验</button>
       </section>
+      </div>
     </template>
   </article>
 </template>
 
 <style scoped src="./welding.css"></style>
 <style scoped>
+.welding:not(.expanded) { padding:12px }
+@media (min-width:769px) {
+  .welding { font-size:14px }
+  .welding section { margin-top:10px }
+  .welding h2 { font-size:16px }
+  .guide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 18px }
+  .guide > section:last-child { grid-column:1/-1 }
+  .guide .fixtures { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) }
+  .guide .pair { grid-template-columns:1fr }
+  .guide .panel { padding:8px }
+  .guide .row { margin:4px 0 }
+}
 .expanded { position: fixed; inset: 0; z-index: 1000; overflow: auto; }
 header { position: sticky; top: 0; background: white; z-index: 2; padding-block: 8px; border-bottom: 1px solid #dce4ee; }
 h1 { flex: 1 1 240px; }
@@ -117,7 +134,7 @@ h1 { flex: 1 1 240px; }
 svg { vertical-align: middle; margin-right: 6px; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,350px),1fr)); }
 .parts { grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
-.fixtures { grid-template-columns: repeat(auto-fit,minmax(min(100%,500px),1fr)); }
+
 .fixtures .panel { max-width: 960px; }
 .part { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; }
 .part img { height: 84px; object-fit: contain; }

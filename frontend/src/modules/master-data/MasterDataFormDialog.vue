@@ -22,10 +22,11 @@
           :class="sectionClasses(section)"
         >
           <h4>{{ section.title }}</h4>
-          <p v-if="section.title === '特性与默认项'" class="form-message">库存预警请从库存预警入口按仓设置。</p>
+
           <p v-if="section.title === '价格与附件备注'" class="form-message">图纸限 1 份 PDF，图片限 5 张 PNG 或 JPEG，单件最多 10 MB，合计最多 11 MB。</p>
-          <div class="master-create-fields">
-            <template v-for="field in section.fields" :key="field.name">
+          <div v-for="(fields,index) in fieldRows(section.fields)" :key="index" class="master-create-fields"
+            :class="{ 'feature-row': fields[0]?.segmented || fields[0]?.type === 'checkbox' }">
+            <template v-for="field in fields" :key="field.name">
               <ProductPresetField v-if="isProductPreset(field)" :field="field" :value="form[field.name]"
                 :category-id="form.categoryId" :disabled="isFieldDisabled(field)" @start="beginPresetLookup(field)" @blur="closeLookupLater(field)"
                 @input="updateField(field.name, $event)"
@@ -75,6 +76,7 @@ import MasterLookupDialog from "./MasterLookupDialog.vue";
 import { useMasterLookups } from "./useMasterLookups";
 import ProductPresetField from "./product/ProductPresetField.vue";
 import { isProductPreset } from "./product/presets";
+import { fieldRows } from "./fieldRows";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import type { MasterDataField } from "./types";
 

@@ -43,6 +43,7 @@
     <div class="master-record-body bom-form" data-testid="bom-form" :inert="writing" :aria-busy="writing">
       <section class="master-record-section">
         <div class="form-head-fields bom-fields">
+          <FieldCollapse v-model="collapsed" />
           <label>
             <span>BOM 编码</span>
             <input :value="form.code" data-testid="bom-code" placeholder="保存后自动生成" readonly />
@@ -56,14 +57,14 @@
             <span>版本号</span>
             <input :value="form.versionNo || '保存后生成'" disabled />
           </label>
-          <label data-field="remark">
-            <span>BOM 备注</span>
-            <textarea rows="1" v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
+          <label>
+            <span>默认仓库</span>
+            <input v-model="form.warehouseCode" disabled />
           </label>
         </div>
       </section>
 
-      <section class="master-record-section bom-product-section">
+      <section v-show="!collapsed" class="master-record-section bom-product-section">
         <div class="form-head-fields bom-product-fields">
           <label class="required">
             <span>母件物料编码</span>
@@ -121,13 +122,21 @@
             <span>母件数量</span>
             <input v-model.trim="form.qty" data-testid="bom-qty" type="text" inputmode="decimal" :readonly="isAudited || writing" @input="markDirty" />
           </label>
-          <label>
-            <span>默认仓库</span>
-            <input v-model="form.warehouseCode" disabled />
+          <label data-field="remark">
+            <span>BOM 备注</span>
+            <textarea rows="1" v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
           </label>
         </div>
       </section>
 
+      <section v-if="showDiff && form.baseBomId" class="master-record-section bom-diff">
+        <h3>版本差异对比</h3>
+        <p v-if="diffMessage" role="status">{{ diffMessage }}</p>
+        <TableCore v-else fill-last :show-tools="false" :pad-rows="false" test-id="bom-version-diff"
+          :columns="diffColumns" :rows="differences" class="diff-grid" :style="{ '--rows': Math.min(4, differences.length) }">
+          <template #cell="{row,column}">{{ row[column.key] || '—' }}</template>
+        </TableCore>
+      </section>
       <section class="master-record-section bom-entry-section">
         <div class="section-title-row">
           <h3>子件明细</h3>
@@ -137,12 +146,6 @@
             :code="form.productCode" :lines="form.lines" @apply="applyReference" />
           <WeldingLink v-if="form.id && !dirty" :code="form.productCode" />
           <AppButton size="compact" title="保存后可查询当前版本" type="button" :disabled="writing || dirty || !form.productCode" @click="emit('queryBom', {id:form.id, productCode:form.productCode})">BOM 正向/反查</AppButton>
-        </div>
-        <div v-if="showDiff && form.baseBomId" style="max-height: 180px; overflow:auto">
-          <p v-if="diffMessage" role="status">{{ diffMessage }}</p>
-          <TableCore v-else fill-last test-id="bom-version-diff" :columns="diffColumns" :rows="differences" style="height:178px">
-            <template #cell="{row,column}">{{ row[column.key] || '—' }}</template>
-          </TableCore>
         </div>
         <div v-if="fitments[form.productCode]?.summary" :title="fitments[form.productCode]?.details" tabindex="0">
           母件适配 · {{ fitments[form.productCode]?.summary }}
@@ -208,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "../../../components/FieldCollapse.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import BomWeightReference from "./BomWeightReference.vue"
@@ -352,10 +356,11 @@ function blankLine(): BomEntryLine {
 
 const duplicates = computed(() => duplicateCodes(form.lines));
 const fitments = ref<Record<string, { summary: string; details: string }>>({});
+const collapsed = ref(false);
 const showDiff = ref(false);
 const diffMessage = ref("");
-const diffColumns = ["变动 / 物料编码","字段","来源版本","当前内容"].map((title,i) => ({
-  key:String(i), title, visible:true, width:230
+const diffColumns = ["变动 / 物料编码","字段","来源版本","当前内容"].map((title,index) => ({
+  key:String(index), title, width:170, filterable:false
 }));
 const differences = ref<string[][]>([]);
 function toggleDiff() {
@@ -1045,7 +1050,7 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
 
 .bom-product-fields {
   display: grid;
-  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px 14px;
   border: 0;
   padding: 10px;
@@ -1076,6 +1081,11 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
 .section-title-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap:8px;
 }
+.section-title-row h3 { margin-right:auto }
+.section-title-row .uc-link { padding:5px 10px; border:1px solid #bacada; border-radius:6px; text-decoration:none; color:#12569c }
+.bom-fields label > span:first-child { text-align:left; align-self:flex-start }
+.bom-product-fields [data-field=remark] { grid-column:1/-1 }
+.diff-grid { height:calc(38px + var(--rows) * var(--table-core-row-height)); min-height:0 }
 </style>

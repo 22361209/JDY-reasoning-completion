@@ -35,22 +35,24 @@ export const bulkPriceSourceOptions = [
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const transfer = options.showTargetWarehouseColumn;
+  const purchase = ["purchase", "purchase-in"].includes(options.testPrefix ?? "");
   const quantityHeaderWidth = ["material-issue", "stock-count", "material-return", "sales-out"].includes(options.testPrefix ?? "") ? 120 : undefined;
   const inventory = /^(other-stock-|stock-count)/.test(options.testPrefix ?? "");
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
-    { key: "productCode", title: "物料编码", width: inventory ? 110 : 128, visible: true },
-    { key: "productName", title: "物料名称", width: inventory ? 112 : transfer ? 126 : 150, visible: true },
-    { key: "spec", title: "规格型号", width: inventory ? 96 : transfer ? 104 : 128, visible: true },
-    { key: "unit", title: "单位", width: 68, visible: true },
-    { key: "warehouse", title: "仓库", width: inventory ? 96 : transfer ? 98 : 108, visible: true, bulkFillable: true },
-    { key: "targetWarehouse", title: "目标仓库", width: 100, visible: Boolean(options.showTargetWarehouseColumn) },
+    { key: "productCode", title: "物料编码", width: inventory ? 110 : transfer ? 100 : purchase ? 120 : 128, visible: true },
+    { key: "productName", title: "物料名称", width: inventory ? 112 : transfer ? 96 : purchase ? 132 : 150, visible: true },
+    { key: "spec", title: "规格型号", width: inventory ? 96 : transfer ? 88 : purchase ? 106 : 128, visible: true },
+    { key: "unit", title: "单位", width: purchase ? 64 : 68, visible: true },
+    { key: "warehouse", title: "仓库", width: inventory ? 96 : transfer ? 144 : 108, headerMinWidth: transfer ? 144 : undefined, visible: true, bulkFillable: true },
+    { key: "targetWarehouse", title: "目标仓库", width: 144, headerMinWidth: 144, visible: Boolean(options.showTargetWarehouseColumn) },
     { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: quantityHeaderWidth ?? 94, headerMinWidth: quantityHeaderWidth, visible: true, numeric: true, bulkFillable: true },
+    ...(options.testPrefix === "material-issue" ? [{ key:"heatLotNo", title:"炉批号", width:198, visible:true }] as EntryColumn[] : []),
     ...(options.testPrefix === "product-in" ? [
       { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
       { key: "scrapReason", title: "报废原因", width: 170, visible: true }
     ] as EntryColumn[] : []),
-    { key: "unitPrice", title: "单价", width: inventory ? 142 : 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: true },
+    { key: "unitPrice", title: "单价", width: transfer ? 110 : inventory ? 142 : purchase ? 110 : 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: true },
     { key: "taxRate", bulkFillable: true, title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "amount", title: "金额", width: 106, visible: options.showPriceAmountColumns !== false, numeric: true },
     { key: "planDeliveryDate", title: "预计交期", width: 130, visible: Boolean(options.showPlanDeliveryDateColumn), bulkFillable: true },
@@ -75,7 +77,8 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     { key: "grossWeight", title: "毛重", width: 88, visible: true, numeric: true }
   ];
   if (display) {
-    columns.splice(3,0,{key:"priceSource",title:"价格来源",width:250,visible:true});
+    const position = purchase ? columns.findIndex(column => column.key === "unitPrice") + 1 : 3;
+    columns.splice(position, 0, { key: "priceSource", title: "价格来源", width: purchase ? 132 : 250, visible: true });
     const labels = partnerLabels(options.tradeForm?.tradeType ?? options.testPrefix);
     columns[1].visible=columns[2].visible=display!=="PARTNER";
     columns.splice(3,0,

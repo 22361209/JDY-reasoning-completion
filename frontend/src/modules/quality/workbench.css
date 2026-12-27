@@ -170,3 +170,5 @@
 .qw:not(.hand) .qw-top > .qw-summary { flex:1; padding:7px 10px; gap:6px 12px; }
 .qw:not(.hand) .qw-top > .qw-actions { flex:none; }
 .hand .qw-top .qw-summary { order:1; width:100%; }
+
+.qw-tools .single-material { margin-inline-end:auto }

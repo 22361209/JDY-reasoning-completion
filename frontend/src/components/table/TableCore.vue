@@ -183,6 +183,7 @@ const props = withDefaults(defineProps<{
   fillLast?: boolean;
   fillColumn?: string;
   showTools?: boolean;
+  padRows?: boolean;
   externalSettings?: () => void;
   settingsId?: string;
   overlayTarget?: HTMLElement;
@@ -213,6 +214,7 @@ const props = withDefaults(defineProps<{
   maxResizeWidth?: number;
 }>(), {
   showTools: true,
+  padRows: true,
   kind: "list",
   minWidth: 960,
   maxResizeWidth: 9999
@@ -255,7 +257,7 @@ watch([viewport, dataBody, footer], ([root, body, totals], _, cleanup) => {
     const rowHeight = parseFloat(getComputedStyle(body).getPropertyValue("--table-core-row-height"));
     const free = root.clientHeight - (head?.getBoundingClientRect().height ?? 0)
       - body.getBoundingClientRect().height - (totals?.offsetHeight ?? 0);
-    blankRows.value = rowHeight > 0 ? Math.max(0, Math.ceil(Math.floor(free) / rowHeight)) : 0;
+    blankRows.value = props.padRows && rowHeight > 0 ? Math.max(0, Math.ceil(Math.floor(free) / rowHeight)) : 0;
     lastBlankHeight.value = blankRows.value ? Math.floor(free) - (blankRows.value - 1) * rowHeight : 0;
   });
   for (const element of [root, head, body, totals]) if (element) observer.observe(element);

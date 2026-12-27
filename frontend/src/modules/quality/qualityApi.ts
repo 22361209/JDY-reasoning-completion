@@ -35,18 +35,18 @@ export function qualityApi(account:string,signal:AbortSignal) {
       (await response.json().catch(()=>null))?.message || "请求未确认，请核对履历后重试")
     return response
   }
-  async function json<T>(path:string,body?:unknown):Promise<T> {
+  async function json<T>(path:string,body?:unknown,local?:AbortSignal):Promise<T> {
     if(body===undefined) return readWithin(async active=>{
       const result=await (await request(path,undefined,active)).json()
       active.throwIfAborted()
       return result
-    },signal)
+    },local ? AbortSignal.any([signal,local]) : signal)
     const result=await (await request(path,body)).json()
     signal.throwIfAborted()
     return result
   }
   return {
-    products:(q:string)=>json<Product[]>("products?q="+encodeURIComponent(q)),
+    products:(q:string,local?:AbortSignal)=>json<Product[]>("products?q="+encodeURIComponent(q),undefined,local),
     versions:(id:string)=>json<Baseline>("products/"+id),
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
     history:(page:number,id:string)=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")),

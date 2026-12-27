@@ -110,7 +110,6 @@
     @add-line="document.addLine"
   >
     <template #headFields>
-      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
       <DirectDispatch v-if="document.canAudit.value && !locked && !dirty && !document.form.redSourceBillNo && hasPermission('inventory.stock_transfer.audit')"
         :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value,document.form.billNo,document.form.version])"
         :form="document.form" @posted="document.acceptDirectDispatch" />

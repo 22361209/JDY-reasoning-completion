@@ -5,7 +5,7 @@
     test-id="production-plan-entry-table-core"
     frame-class="entry-table production-plan-entry-table"
     table-class="entry-native-table"
-    layout-key="bld:production-plan-entry-columns:v1"
+    layout-key="bld:production-plan-entry-columns:v2"
     :columns="planEntryColumns"
     :filter-value="planEntryColumnValue"
     :rows="lines"
@@ -48,6 +48,7 @@
       </template>
       <input v-else-if="column.key === 'priority'" v-model.number="line.priority" type="number" step="1"
         :disabled="!isDraft" @input="emit('markDirty')" />
+      <span v-else-if="column.key === 'productCode' && !isDraft" class="entry-cell-value">{{ line.productCode || '—' }}</span>
       <span v-else-if="column.key === 'productCode'" class="master-selector in-cell">
         <input
           v-model.trim="line.productCode"
@@ -226,9 +227,7 @@ function insertLineAfter(index: number) {
 
 const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
-  { key: "source", title: "销售来源", width: 260, minWidth: 160, visible: true },
-  { key: "priority", title: "参考优先级（试算按交期排队）", width: 238, minWidth: 72, visible: true },
-  { key: "productCode", title: "母件物料编码", width: 220, minWidth: 180, visible: true },
+  { key: "productCode", title: "物料编码", width: 220, minWidth: 180, visible: true },
   { key: "productName", title: "物料名称", width: 170, minWidth: 96, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96, visible: true },
   { key: "bomCode", title: "BOM", width: 136, minWidth: 96, visible: true },
@@ -238,6 +237,8 @@ const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "departmentCode", title: "生产车间", width: 140, minWidth: 110, visible: true },
   { key: "qty", title: "数量", width: 104, minWidth: 84, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "planDeliveryDate", title: "预计交期", width: 124, minWidth: 96, visible: true },
+  { key: "source", title: "销售来源", width: 260, minWidth: 160, visible: true },
+  { key: "priority", title: "参考优先级（试算按交期排队）", width: 238, minWidth: 72, visible: true },
   { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true },
   { key: "inProgressQty", title: "在制未完工", width: 120, minWidth: 96, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
 ];

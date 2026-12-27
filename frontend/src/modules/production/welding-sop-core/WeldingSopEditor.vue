@@ -5,6 +5,7 @@ import { compressPhoto, photoLimit } from "../../quality/photoCompressor"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import { AccountConflict } from "./weldingApi"
 import SopPhoto from "./SopPhoto.vue"
+import WeldingSopViewer from "./WeldingSopViewer.vue"
 import SopOrder from "./SopOrder.vue"
 import {
   categories, cloneDraft, copy, dirty, inspectionTemplate, photoCount, renumber, reorder, requirements,
@@ -181,6 +182,7 @@ function submit(action: Action) {
     <div class="row actions">
       <strong class="product-code" :title="draft.productCode">{{ draft.productCode }}</strong>
       <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
+      <span v-if="bomCode && draft.status === 'PUBLISHED'">BOM 编码　{{ bomCode }}</span>
       <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
       <span class="action-gap" />
       <button type="button" :disabled="busy" @click="emit('back')">返回列表</button>
@@ -198,7 +200,8 @@ function submit(action: Action) {
         <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
       </template>
     </div>
-    <h1>{{ draft.productCode }} · {{ draft.productName }} <span v-if="bomCode">BOM 编码　{{ bomCode }}</span></h1>
+    <h1 v-if="draft.status !== 'PUBLISHED'">{{ draft.productName }} <span v-if="bomCode">BOM 编码　{{ bomCode }}</span></h1>
+    <WeldingSopViewer v-if="draft.status === 'PUBLISHED'" embedded :sop="draft" :parts="parts" :images="images" :context-key="contextKey" />
     <p v-if="stale" role="alert">BOM 已变化，请核对后重新发布</p>
     <div v-if="conflict" role="alert" class="row">
       外部内容已变化，已保留本页修改。

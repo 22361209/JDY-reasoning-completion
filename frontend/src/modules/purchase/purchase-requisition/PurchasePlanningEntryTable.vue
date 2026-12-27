@@ -135,7 +135,7 @@
     </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
-      <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><span><slot name="pricing" />　<TradeBar summary :form="tradeForm" :editable="isDraft && mode==='requisition'" /></span></td></tr>
+      <tr v-if="tradeForm && (lines.some(line => line.productCode) || tradeForm.fxStatus === 'LEGACY_UNKNOWN')" class="fx-total"><td :colspan="columns.length"><span><slot name="pricing" />　<TradeBar summary :form="tradeForm" :editable="isDraft && mode==='requisition'" /></span></td></tr>
     </template>
   </TableCore>
 </template>
@@ -272,7 +272,7 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
     {key:"partnerMaterialCode",title:"供应商料号",width:170,visible:false},
     {key:"partnerMaterialName",title:"供应商品名",width:170,visible:false});
   common.push({key:"unitPrice",title:"单价",width:190,visible:true},
-    {key:"taxIncluded",title:"税口径",width:92,visible:true,cellClass:"entry-number-cell"},
+    {key:"taxIncluded",title:"税口径",width:114,headerMinWidth:108,visible:true,cellClass:"entry-number-cell"},
     {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},
     {key:"taxInclusiveUnitPrice",title:"含税单价",width:190,visible:true,cellClass:"entry-number-cell"},
     {key:"amount",title:"金额",width:158,visible:true,cellClass:"entry-number-cell"},

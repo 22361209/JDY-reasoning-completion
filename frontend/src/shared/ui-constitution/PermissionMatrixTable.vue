@@ -11,6 +11,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [string[]] }>()
 const groups = computed(() => matrix(props.catalog, props.assignable))
+const sections = computed(() => [true, false].map(standard => ({
+  standard, title: standard ? '标准单据权限' : '专项功能权限',
+  modules: groups.value.map(group => ({ ...group, rows: group.rows.filter(row => row.standard === standard) }))
+    .filter(group => group.rows.length)
+})).filter(section => section.modules.length))
 const modes = { all: '全选', read: '只读', none: '清空' }
 function apply(mode: Mode, scope: Scope = {}) {
   if (!props.disabled) emit('update:modelValue',
@@ -20,7 +25,12 @@ function apply(mode: Mode, scope: Scope = {}) {
 
 <template>
   <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
-    <div class="matrix-line heading" role="row">
+    <section v-for="section in sections" :key="section.title" role="rowgroup">
+    <div class="section-heading">{{ section.title }}
+      <button v-for="(label, mode) in modes" :key="mode" type="button" class="uc-link"
+        :disabled="disabled" @click="apply(mode, { standard: section.standard })">{{ label }}</button>
+    </div>
+    <div v-if="section.standard" class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>
       <strong v-for="title in columns" :key="title" role="columnheader">{{ title }}</strong>
       <div role="columnheader">全表
@@ -28,11 +38,11 @@ function apply(mode: Mode, scope: Scope = {}) {
           :disabled="disabled" @click="apply(mode)">{{ label }}</button>
       </div>
     </div>
-    <section v-for="group in groups" :key="group.name" role="rowgroup">
+    <section v-for="group in section.modules" :key="group.name" role="rowgroup">
       <div role="row" class="module">
         <div role="rowheader" aria-colspan="7">{{ group.name }}
           <button v-for="(label, mode) in modes" :key="mode" class="uc-link" type="button"
-            :disabled="disabled" @click="apply(mode, { module: group.name })">{{ label }}</button>
+            :disabled="disabled" @click="apply(mode, { module: group.name, standard: section.standard })">{{ label }}</button>
         </div>
       </div>
       <div v-for="row in group.rows" :key="row.object" class="matrix-line" role="row">
@@ -46,11 +56,12 @@ function apply(mode: Mode, scope: Scope = {}) {
             <span v-if="!row.standard">{{ cell.permissionName }}</span>
           </label>
         </div>
-        <div role="cell">
+        <div v-if="row.cells.length > 1" role="cell">
           <button v-for="(label, mode) in modes" :key="mode" class="uc-link" type="button"
             :disabled="disabled" @click="apply(mode, { module: group.name, object: row.object })">{{ label }}</button>
         </div>
       </div>
+    </section>
     </section>
   </div>
 </template>
@@ -69,7 +80,8 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
 }
 .matrix-line > :first-child { justify-content: start; padding-left: 10px; overflow-wrap: anywhere; }
 .matrix-line > :last-child { padding-inline: 6px; gap: 3px; }
-.heading { position: sticky; top: 0; background: #f5f7fb; z-index: 1; }
+.section-heading { grid-column:1/-1; font-weight:700; padding:6px 10px; color:#084886; background:#dcecff; position:sticky; top:0; z-index:2 }
+.heading { position: sticky; top: 36px; background: #f5f7fb; z-index: 1; }
 .matrix-line > .actions { grid-column: 2 / span 5; justify-content: start; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
 .uc-matrix label { cursor: pointer; min-height: 32px; justify-content: center; min-width: 32px; }
 .uc-matrix input { accent-color: #095dbd; flex: none; cursor: inherit; }

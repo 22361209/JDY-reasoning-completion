@@ -18,6 +18,7 @@ export interface EntryLine {
   sourceDeliveryLineNo?: number;
   qty: number | string;
   scrapQty?: string;
+  heatLotNo?: string;
   scrapReason?: string;
   executedQty?: number | string;
   remainingQty?: number | string;
@@ -82,6 +83,7 @@ export type EntryColumnKey =
   | "sourceLineNo"
   | "qty"
   | "scrapQty"
+  | "heatLotNo"
   | "scrapReason"
   | "executedQty"
   | "remainingQty"

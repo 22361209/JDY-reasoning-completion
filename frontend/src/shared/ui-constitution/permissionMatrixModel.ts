@@ -11,7 +11,7 @@ const actions = new Map<string, Column>([
   ['audit', '审核'], ['reverse', '反审红冲'], ['redReverse', '反审红冲'], ['red_reverse', '反审红冲'], ['delete', '删除']
 ])
 export type Mode = 'all' | 'read' | 'none' | 'toggle'
-export interface Scope { module?: string; object?: string; code?: string }
+export interface Scope { standard?: boolean; module?: string; object?: string; code?: string }
 
 const permissionObjects = new Map([
   ["master.product", "物料资料"],
@@ -74,6 +74,7 @@ export function selectPermissions(catalog: readonly Permission[], assignable: re
   for (const group of matrix(catalog, assignable)) {
     if (scope.module !== undefined && scope.module !== group.name) continue
     for (const row of group.rows) {
+      if (scope.standard !== undefined && scope.standard !== row.standard) continue
       if (scope.object !== undefined && scope.object !== row.object) continue
       for (const cell of row.cells) {
         const code = cell.permissionCode

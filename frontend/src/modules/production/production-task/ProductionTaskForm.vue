@@ -64,9 +64,7 @@
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
       <section class="form-head-fields production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
-        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
-          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
-        </button>
+        <FieldCollapse v-model="fieldsCollapsed" />
         <div v-if="form.billNo && !form.parentGrid" class="task-stats">
           <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
           <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
@@ -291,6 +289,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import {useEntryGrid} from "../../entry/useEntryPaste";
@@ -677,7 +676,7 @@ async function retrySavedPreview() {
   if (saving.value || reading.value || !retryPreview.value) return;
   if (!await loadPreview(form.billNo)) return;
   hasError.value = false;
-  message.value = `已打开生产任务单 ${form.billNo}`;
+  message.value = "";
 }
 
 async function loadPreview(billNo: string, saved = true) {
@@ -734,7 +733,7 @@ async function loadByBillNo(billNo: string) {
   cancelLifecycleAction();
   if (!await loadPreview(billNo,false)) return false;
   hasError.value = false;
-  message.value = `已打开生产任务单 ${billNo}`;
+  message.value = "";
   versionConflict.value = false;
   emit("clearDirty");
   return form.billNo===billNo;

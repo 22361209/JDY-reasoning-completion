@@ -14,19 +14,19 @@
       </AppButton>
       <slot v-if="action.key === 'audit'" name="joint" />
     </template>
-    <div v-if="moreActions.length || (compactActions && hasCollaboration())" ref="menu" class="command-menu"
+    <div v-if="moreActions.length || (menuCollaboration && hasCollaboration())" ref="menu" class="command-menu"
       @keydown.esc.stop="closeMenu" @focusout="closeWhenLeaving">
       <button ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
         :aria-expanded="expanded" @click="expanded = !expanded">更多 <ControlIcon name="down" /></button>
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
-        <div v-if="compactActions && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+        <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
           :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
     </div>
-    <div v-if="documentMode && !(compactActions && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+    <div v-if="documentMode && !(menuCollaboration && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
     <slot />
   </div>
 </template>
@@ -43,6 +43,8 @@ const props = withDefaults(defineProps<{
   barClass?: string;
   selectedCount?: number;
   documentMode?: boolean;
+  audited?: boolean;
+  compactExtras?: boolean;
   overflowKeys?: string[];
   keepVisible?: string[];
   moreTestId?: string;
@@ -66,9 +68,10 @@ function visible(node:unknown):boolean {
   if (node.type===Fragment) return Array.isArray(node.children) && node.children.some(visible);
   return node.type!==Text || !!String(node.children ?? "").trim();
 }
-function hasCollaboration() { return !!(props.documentMode && co?.doc.value) || !!slots.collaboration?.().some(visible); }
+function hasCollaboration() { return !!(props.documentMode && !props.audited && co?.doc.value) || !!slots.collaboration?.().some(visible); }
 const bar = ref<HTMLElement>();
 const compactActions = ref(false);
+const menuCollaboration = computed(() => compactActions.value || props.compactExtras);
 let observer: ResizeObserver | undefined;
 onMounted(() => {
   const host = bar.value?.closest(props.documentMode ? ".document-head" : ".list-toolbar");
@@ -90,13 +93,14 @@ const overflow = computed(() => {
   ? ["sourceSelect", "pushDown", "reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
   : []));
   for (const { key } of normalizedActions.value) {
+    if (props.compactExtras && key === "extra") keys.add(key);
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
       ? !fixedOrder.includes(key) && !props.keepVisible?.includes(key)
       : !["create", "save", "refresh", "export", "batchAudit", "audit", "edit"].includes(key)))) keys.add(key);
   }
   return keys;
 });
-const normalizedActions = computed(() => normalizeActions(props.actions, props.documentMode));
+const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || action.key !== "cancel"), props.documentMode));
 const mainActions = computed(() => {
   const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
   if (!props.documentMode) return actions;

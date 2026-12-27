@@ -1,6 +1,5 @@
 import { categoryOrder, createCode, createStatus } from "../fieldContract";
 import type { MasterDataField } from "../types";
-import { productCategorySuggestions } from "../product/fields";
 
 const switches: MasterDataField[] = [
   ["defaultIsPurchase","默认可采购"], ["defaultIsSale","默认可销售"], ["defaultIsInventory","默认可库存"],
@@ -11,7 +10,7 @@ const switches: MasterDataField[] = [
 
 export const productCategoryFields: MasterDataField[] = [
   { name: "code", label: "类别编码", placeholder: "如 QT", section: "基本信息", ...createCode },
-  { name: "name", label: "类别名称", placeholder: "如 球头", section: "基本信息", required: true, suggestions: productCategorySuggestions },
+  { name: "name", label: "类别名称", placeholder: "如 球头", section: "基本信息", required: true },
   { name: "parentCode", label: "上级类别编码", placeholder: "为空表示一级类别", section: "基本信息" },
   { name: "sortNo", label: "排序", placeholder: "数字越小越靠前", section: "基本信息", ...categoryOrder },
   ...switches,

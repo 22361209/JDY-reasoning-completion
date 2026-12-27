@@ -43,6 +43,7 @@
     :show-extra-action="showExtraAction"
     :can-extra-action="canExtraAction"
     :extra-action-label="extraActionLabel"
+    :compact-extras="testPrefix === 'material-issue'"
     :extra-action-test-id="extraActionTestId"
     @create="emit('create')"
     @save="emit('save')"
@@ -71,10 +72,8 @@
       <slot name="collaboration" />
     </template>
     <div v-if="isDocumentForm" class="form-layout">
-      <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
-        <button class="field-collapse" type="button" :aria-expanded="!fieldsCollapsed" @click="fieldsCollapsed = !fieldsCollapsed">
-          {{ fieldsCollapsed ? '展开单据信息' : '收起' }} {{ fieldsCollapsed ? '⌄' : '⌃' }}
-        </button>
+      <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed, 'purchase-fields': ['purchase','purchase-in'].includes(testPrefix) }">
+        <FieldCollapse v-model="fieldsCollapsed" />
         <div
           v-if="$slots.sourceActions || form.redReverseBillNo || form.redSourceBillNo"
           class="source-order-field"
@@ -111,11 +110,20 @@
           <BillNumberCopy v-if="field.name === 'billNo'" :bill-no="form.billNo" />
         </FieldRenderer>
         <slot v-if="!fieldsCollapsed" name="headFields" />
-        <TradeBar v-if="form.tradeType" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
+        <TradeBar v-if="form.tradeType && !fieldsCollapsed" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
       </section>
 
       <slot name="productionFields" />
-      <section v-if="showProductInfoSection" class="master-record-section production-info" :class="{ expanded: productExpanded }">
+      <section v-if="showProductInfoSection && ['material-issue','product-in'].includes(testPrefix)" class="product-summary">
+        <slot name="parentSummary" />
+        <strong v-if="testPrefix === 'material-issue'">{{ form.productInfo?.productCode }} {{ form.productInfo?.productName }}</strong>
+        <span>任务数 {{ form.productInfo?.taskQty ?? '—' }}</span>
+        <span>剩余数 {{ form.productInfo?.remainingQty ?? '—' }}</span>
+        <span>BOM {{ form.productInfo?.bomCode || '—' }} <template v-if="form.productInfo?.bomVersionNo">V{{ form.productInfo.bomVersionNo }}</template></span>
+        <span v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">现名 {{ form.productInfo.currentProductName }}</span>
+        <span v-if="form.productInfo?.currentWarehouseName && form.productInfo.currentWarehouseName !== form.productInfo.warehouseName">现仓 {{ form.productInfo.currentWarehouseName }}</span>
+      </section>
+      <section v-else-if="showProductInfoSection" class="master-record-section production-info" :class="{ expanded: productExpanded }">
         <h3>产品信息
           <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
             <span>{{ form.productInfo?.productCode }} {{ form.productInfo?.productName || '未选择产品' }}
@@ -165,6 +173,7 @@
         </div>
       </section>
 
+      <slot name="entryActions" />
       <EntryTable
         :product-selection="productSelection"
         :can-output="canOutput"
@@ -240,7 +249,9 @@
         @remove-line="emit('removeLine', $event)"
         @line-lifecycle="(lineNo, action) => emit('lineLifecycle', lineNo, action)"
         @add-line="emit('addLine')"
-      />
+      >
+        <template #heatLot="scope"><slot name="heatLot" v-bind="scope" /></template>
+      </EntryTable>
       <MasterSelectorDialog
         :open="masterSelectorDialogOpen"
         :type="masterSelectorDialogType"
@@ -258,6 +269,7 @@
 </template>
 
 <script setup lang="ts">
+import FieldCollapse from "./FieldCollapse.vue";
 import type { EntryPasteTargets } from "./entry-table/entryPasteTargets";
 import { computed, inject, ref } from "vue";
 import EntryTable, { type EntryLine, type MasterOption } from "./EntryTable.vue";
@@ -637,6 +649,11 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
     testId: `${props.testPrefix}-remark`,
     span: 3
   });
+  if (["purchase", "purchase-in"].includes(props.testPrefix)) {
+    const order = ["billNo","billDate","department","partyCode","partyName"];
+    const rank = (name:string) => order.includes(name) ? order.indexOf(name) : order.length;
+    fields.sort((a,b) => rank(a.name) - rank(b.name));
+  }
   return fields;
 });
 

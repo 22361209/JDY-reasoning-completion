@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SingleMaterialPicker from "../../shared/ui-constitution/SingleMaterialPicker.vue"
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue"
 import StandardListPage from "../../components/StandardListPage.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue";
@@ -35,6 +36,7 @@ function renew(){
 const sheetDirty=ref(false)
 function dirty(value:boolean){sheetDirty.value=value;emit("dirty",value)}
 function leave(){return !sheetDirty.value || window.confirm("有未提交读数或照片，离开后照片需要补拍。确认离开？")}
+const searchingProduct=ref(false)
 const search=ref(""),products=ref<Product[]>([]),product=ref<Product>(),baseline=ref<Baseline>()
 const active=computed(()=>baseline.value?.activeInspection)
 const latest=computed(()=>baseline.value?.latestDrawing)
@@ -355,7 +357,7 @@ watch([()=>props.target,busy,()=>props.paused],([target,pending])=>{
   if(!canView.value||!leave())return
   void run(()=>detail(target.id,target.summary))
 },{immediate:true})
-if(!props.target)void run(()=>mode.value==="list"?list():find())
+if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():find())
 </script>
 
 <template>
@@ -383,18 +385,21 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
     </div>
     <FeedbackToast :message="failure || (busy ? '处理中…' : message)" />
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
-      <form @submit.prevent="run(find)">
+      <SingleMaterialPicker v-if="engineering" :key="product?.id || 'search'" :selected="product"
+        :disabled="busy || paused" :search="(word,signal)=>api.products(word,signal)" @searching="searchingProduct=$event"
+        @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
+      <form v-else @submit.prevent="run(find)">
         <input aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>
         <button :class="{'qw-primary': !shown}" :data-kind="!shown ? 'primary' : undefined">查询</button>
       </form>
-      <select v-if="products.length" aria-label="选择物料" :value="product?.id" @change="changeProduct">
+      <select v-if="!engineering && products.length" aria-label="选择物料" :value="product?.id" @change="changeProduct">
         <option v-for="p in products" :key="p.id" :value="p.id">{{ p.code }}　{{ p.name }}　{{ p.spec }}</option>
       </select>
       <div v-if="!engineering && !mobile" class="qw-actions">
         <button @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <button @click="emit('mobile')">手机模式</button>
       </div>
-      <template v-if="engineering && product">
+      <template v-if="engineering && product && !searchingProduct">
         <select v-if="archive.length" aria-label="规程归档" :value="archived?.specId??''" @change="chooseArchive(($event.target as HTMLSelectElement).value)">
           <option value="">最新图版 V{{ latest?.version }}</option>
           <option v-for="spec in archive" :key="spec.specId" :value="spec.specId">规程 V{{ spec.specVersion }} · 图版 V{{ spec.version }} {{ spec.specId===active?.specId?'（生效中）':'（归档）' }}</option>
@@ -472,7 +477,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
           <div class="qw-line">
             <strong>图版 V{{ shown.version }}</strong>
             <span v-if="editing" title="点击图纸添加气泡，拖动调整位置">标注中</span>
-            <span v-else-if="engineering">只读 · {{ archived?.specId===active?.specId && archived?'当前规程':'图纸存档' }}</span>
+            <span v-else-if="engineering">{{ archived?.specId===active?.specId && archived?'当前规程':'图纸存档' }}</span>
             <span v-else>日常规程 V{{ doc?.snapshot.specVersion || active?.specVersion }}</span>
             <select v-if="shown.pages.length>1" v-model.number="pageNumber" aria-label="图纸页">
               <option v-for="n in shown.pages.length" :value="n" :key="n">第 {{ n }} 页</option>

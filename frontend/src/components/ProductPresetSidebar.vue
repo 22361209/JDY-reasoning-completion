@@ -100,7 +100,7 @@ function pick(key: Facet, value: string) {
 .presets input { min-width:0; width:100%; padding:6px 8px; border:1px solid #aab9ca; color:#203957; border-radius:5px }
 .presets input::placeholder,.presets small { color:#465e76; opacity:1; font-size:12px }
 .presets small { overflow-wrap:anywhere }
-.presets nav { flex:1 1 0; min-height:96px; overflow:auto }
+.presets nav { flex:1 1 0; min-height:96px; overflow:auto; padding-bottom:20px; border-bottom:1px solid #c9d6e4; scroll-padding-bottom:20px }
 .presets nav:first-of-type { flex-grow:1.3 }
 .presets nav>button { width:100% }
 .node .fold { flex:0 0 18px; padding:2px }

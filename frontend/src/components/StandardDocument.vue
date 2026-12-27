@@ -9,9 +9,9 @@
     >
       <template v-if="$slots['parent-lines']" #parent-lines><slot name="parent-lines" /></template>
       <template v-if="$slots['child-lines']" #child-lines><slot name="child-lines" /></template>
-      <template #actions>
+      <template #actions="{ audited }">
         <TradeOutputMenu v-if="tradeForm" :form="tradeForm" :allowed="canOutput" />
-        <ActionBar document-mode :actions="documentActions" @action="handleAction">
+        <ActionBar document-mode :compact-extras="compactExtras" :audited="audited" :actions="documentActions" @action="handleAction">
           <template #joint><slot name="joint" /></template>
           <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
         </ActionBar>
@@ -107,6 +107,7 @@ const props = withDefaults(defineProps<{
   sourceSelectTestId?: string;
   showExtraAction?: boolean;
   canExtraAction?: boolean;
+  compactExtras?: boolean;
   extraActionLabel?: string;
   extraActionTestId?: string;
 }>(), {
