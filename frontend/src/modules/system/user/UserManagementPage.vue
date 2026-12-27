@@ -8,7 +8,7 @@ import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
 const emit=defineEmits<{signOut:[username:string];"dirty-change":[value:boolean]}>();
 const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
-const {question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+const {directoryLoading,question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
   editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
 function closeModal(){
@@ -23,7 +23,7 @@ function unavailable(code:string){
   return (roles.value.find(g=>g.id===id)?.name||original.value?.accountSetRoles?.find(g=>g.roleId===id)?.roleName||"原权限组")+"（已停用/不可选）";
 }
 async function switchTab(next:boolean) {
-  if(next===groups.value || busy.value) return;
+  if(next===groups.value || busy.value || directoryLoading.value) return;
   if(groups.value) {
     matrix.value?.mayLeave(()=>{ groups.value=false; message.value=""; });
     return;
@@ -39,12 +39,13 @@ async function switchTab(next:boolean) {
   <div class="row org-tabs" :inert="matrix?.modalOpen" :aria-hidden="matrix?.modalOpen || undefined">
     <button class="org-tab" :aria-pressed="!groups" @click="switchTab(false)">用户账户</button>
     <button class="org-tab" :aria-pressed="groups" @click="switchTab(true)">权限用户组</button>
+    <span v-if="directoryLoading" role="status">正在刷新目录…</span>
     <FeedbackToast v-if="!modal" :message="busy ? '处理中…' : message" />
-    <button v-if="!groups && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</button>
-    <button v-if="!directory && !busy" @click="browse(1)">重试</button>
+    <button v-if="!groups && directory && !directoryLoading && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</button>
+    <button v-if="!directory && !busy && !directoryLoading" @click="browse(1)">重试</button>
   </div>
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
-  <fieldset class="layout" v-else-if="directory" :disabled="busy">
+  <fieldset class="layout" v-else-if="directory" :disabled="busy || directoryLoading">
     <aside>
       <div class="row"><b>公司部门</b><button v-if="directory.platformAdmin" class="uc-btn" @click="editDepartment()">+ 新建部门</button></div>
       <div class="tree">

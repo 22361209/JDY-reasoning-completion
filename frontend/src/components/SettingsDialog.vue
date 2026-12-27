@@ -24,7 +24,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <dialog v-bind="$attrs" ref="dialog" class="erp-settings-dialog" :aria-label="label" aria-modal="true"
-      @cancel.prevent>
+      @cancel.prevent @click.self="!props.busy && emit('close')">
       <slot />
     </dialog>
   </Teleport>

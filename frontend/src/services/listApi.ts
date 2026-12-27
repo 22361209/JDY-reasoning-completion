@@ -262,7 +262,7 @@ function snapshotListFailure(): ListFetchResult {
 export async function exportListRows(listKey: string, query: ListQuery): Promise<ListExportResult> {
   const search = buildListSearch({ ...query, page: 1, pageSize: Math.max(query.pageSize, 1000) });
   try {
-    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}/export.csv?${search.toString()}`);
+    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}/export.csv?${search.toString()}`, {signal:AbortSignal.timeout(15000)});
     if (!response.ok) {
       return {
         ok: false,
@@ -319,7 +319,7 @@ export async function fetchOperationLogDetail(
 
 export async function fetchListPresets(listKey: string): Promise<ListPresetResult> {
   try {
-    const response = await fetch(`/api/list-presets/${encodeURIComponent(listKey)}`);
+    const response = await fetch(`/api/list-presets/${encodeURIComponent(listKey)}`, {signal:AbortSignal.timeout(15000)});
     if (!response.ok) {
       return { ok: false, status: response.status, message: "筛选预设加载失败。", data: [] };
     }
@@ -361,7 +361,7 @@ export async function deleteListPreset(listKey: string, presetId: string): Promi
 
 export async function fetchStockAlertSettings(): Promise<{ ok: boolean; status: number; message: string; data: StockAlertSetting[] }> {
   try {
-    const response = await fetch("/api/inventory/stock-alert-settings");
+    const response = await fetch("/api/inventory/stock-alert-settings", {signal:AbortSignal.timeout(15000)});
     if (!response.ok) {
       return { ok: false, status: response.status, message: "安全库存设置加载失败。", data: [] };
     }

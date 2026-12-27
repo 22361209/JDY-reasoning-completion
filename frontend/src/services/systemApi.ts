@@ -305,9 +305,9 @@ export async function fetchPublicAccountSetChoices(): Promise<PublicAccountSetCh
   }
 }
 
-export async function fetchAccountSets(): Promise<AccountSetPayload> {
+export async function fetchAccountSets(signal?: AbortSignal): Promise<AccountSetPayload> {
   try {
-    const response = await fetch("/api/system/account-sets");
+    const response = await fetch("/api/system/account-sets", {signal});
     if (!response.ok) {
       return { accountSets: [], current: defaultAccountSet() };
     }
@@ -362,9 +362,9 @@ export async function accountJob(path: string, payload?: object): Promise<Accoun
   return response.json();
 }
 
-export async function fetchManagedAccountSets(): Promise<AccountSetPayload> {
+export async function fetchManagedAccountSets(signal?: AbortSignal): Promise<AccountSetPayload> {
   try {
-    const response = await fetch("/api/system/account-sets/manage");
+    const response = await fetch("/api/system/account-sets/manage", {signal});
     if (!response.ok) {
       return { accountSets: [], current: defaultAccountSet() };
     }
@@ -450,21 +450,21 @@ export async function initializeCurrentAccountSet(payload: { clearBusinessData: 
   }
 }
 
-export function fetchCurrentInventoryActivation(): Promise<SystemInventoryActivationResult> {
-  return requestCurrentInventoryActivation("GET");
+export function fetchCurrentInventoryActivation(signal?: AbortSignal): Promise<SystemInventoryActivationResult> {
+  return requestCurrentInventoryActivation("GET", undefined, signal);
 }
 
 export function activateCurrentInventory(expectedAccountSetId: string): Promise<SystemInventoryActivationResult> {
   return requestCurrentInventoryActivation("POST", expectedAccountSetId);
 }
 
-async function requestCurrentInventoryActivation(method: "GET" | "POST", expectedAccountSetId?: string): Promise<SystemInventoryActivationResult> {
+async function requestCurrentInventoryActivation(method: "GET" | "POST", expectedAccountSetId?: string, signal?: AbortSignal): Promise<SystemInventoryActivationResult> {
   const fallback = method === "GET" ? "库存启用状态加载失败。" : "当前账套正式启用失败。";
   if (method === "POST" && !expectedAccountSetId?.trim()) {
     return { ok: false, status: 0, message: "无法确认当前账套，请刷新页面后重试。", activation: null };
   }
   try {
-    const response = await fetch("/api/system/account-sets/current/inventory-activation", method === "GET" ? undefined : {
+    const response = await fetch("/api/system/account-sets/current/inventory-activation", method === "GET" ? {signal} : {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ expectedAccountSetId })
@@ -486,7 +486,7 @@ async function requestCurrentInventoryActivation(method: "GET" | "POST", expecte
 
 export async function backupLocationSettings(directory?: string): Promise<{ ok: boolean; directory: string; message: string }> {
   try {
-    const response = await fetch("/api/system/backup-location", directory === undefined ? undefined : {
+    const response = await fetch("/api/system/backup-location", directory === undefined ? {signal: AbortSignal.timeout(15000)} : {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ directory })
     });
     if (!response.ok) return { ok: false, directory: "", message: parseErrorMessage(await response.text()) || "备份默认位置操作失败。" };
@@ -497,9 +497,9 @@ export async function backupLocationSettings(directory?: string): Promise<{ ok: 
   }
 }
 
-export async function fetchCurrentAccountSetBackups(): Promise<{ ok: boolean; status: number; message: string; backups: AccountSetBackup[] }> {
+export async function fetchCurrentAccountSetBackups(signal?: AbortSignal): Promise<{ ok: boolean; status: number; message: string; backups: AccountSetBackup[] }> {
   try {
-    const response = await fetch("/api/system/account-sets/current/backups");
+    const response = await fetch("/api/system/account-sets/current/backups", {signal});
     if (!response.ok) {
       const text = await response.text();
       return { ok: false, status: response.status, message: parseErrorMessage(text) || "账套备份加载失败。", backups: [] };

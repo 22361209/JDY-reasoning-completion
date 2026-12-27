@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount,watch,computed, ref } from "vue";
+import { readWithin } from "../../../services/readWithin";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
 import {restoreFocus} from "../../workspace/overlayStack";
 import PermissionMatrixTable from "../../../shared/ui-constitution/PermissionMatrixTable.vue";
 import type { Group } from "../user/useUserManagementPage";
 import { organizationRequest, type PermissionCatalogItem } from "../../../services/systemApi";
 import { cycleRoleFocus, missingReads, suggestGroupCode } from "./usePermissionMatrixPage";
-const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<void>}>();
+const props=defineProps<{roles:Group[];permissions:PermissionCatalogItem[];reload:()=>Promise<boolean>}>();
 const controller=new AbortController();
 const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>(path,method,body,controller.signal);
 onBeforeUnmount(()=>controller.abort());
@@ -20,7 +21,7 @@ const missing=computed(()=>missingReads(props.permissions,group.value.permission
 const dialog=ref<HTMLElement>();
 let memberQuery:AbortController | undefined;
 onBeforeUnmount(()=>memberQuery?.abort());
-const reading=ref(false);
+const reading=ref(false), refreshing=ref(false);
 function closeMembers(){
   memberQuery?.abort();
   memberQuery=undefined;
@@ -64,7 +65,7 @@ function closeAction(){
   error.value="";
 }
 function mayLeave(next:()=>void) {
-  if(busy.value || modalOpen.value) return;
+  if(busy.value || refreshing.value || modalOpen.value) return;
   if(!dirty.value) return next();
   error.value="";
   proceed=next;
@@ -103,24 +104,36 @@ async function showMembers(n:number) {
   error.value="";
   members.value ??= [];
   try {
-    const result=await organizationRequest<NonNullable<typeof members.value>>("roles/"+group.value.code+"/members?page="+n,
-      "GET",undefined,request.signal);
+    const result=await readWithin(signal=>organizationRequest<NonNullable<typeof members.value>>("roles/"+group.value.code+"/members?page="+n,
+      "GET",undefined,signal),request.signal);
     if(request!==memberQuery) return;
     members.value=result;
     page.value=n;
   } catch(e) {
     if(request===memberQuery && !controller.signal.aborted) error.value=e instanceof Error?e.message:"成员读取失败";
   } finally {
-    if(request===memberQuery) reading.value=false;
+    if(request===memberQuery) { memberQuery=undefined; reading.value=false; }
   }
 }
 function refresh() {
-  mayLeave(()=>void execute(()=>reloadGroup(group.value.code,"已刷新")));
+  mayLeave(()=>void reloadGroup(group.value.code,"已刷新"));
 }
 async function reloadGroup(target:string,message="已保存") {
-  await props.reload();
-  select(props.roles.find(r=>r.code===target)||props.roles[0],true);
-  error.value=message;
+  if(refreshing.value) return;
+  refreshing.value=true;
+  error.value=message==="已刷新"?"正在刷新…":message;
+  try {
+    if(!await props.reload()) {
+      error.value=(message==="已刷新"?"":message+"。")+"目录刷新失败，请手动刷新";
+      return;
+    }
+    await nextTick();
+    if(controller.signal.aborted) return;
+    select(props.roles.find(r=>r.code===target)||props.roles[0],true);
+    error.value=message;
+  } finally {
+    refreshing.value=false;
+  }
 }
 function saveSelectedRole() {
   const g=group.value;
@@ -129,7 +142,8 @@ function saveSelectedRole() {
     const changed=JSON.stringify([...g.permissionCodes].sort())!==JSON.stringify([...(original.value?.permissionCodes??[])].sort());
     await api("roles/"+g.code,"PATCH",{name:g.name,enabled:g.enabled,expectedVersion:g.version,expectedRoleId:g.id,
       permissionCodes:changed?g.permissionCodes:undefined});
-    await reloadGroup(g.code);
+    snapshot.value=signature(g);
+    void reloadGroup(g.code);
   });
 }
 function confirmRoleModal() {
@@ -164,20 +178,20 @@ function confirmRoleModal() {
       await api("roles","POST",{name:name.value.trim(),code:target,permissionCodes:action.value==="复制当前组"?g.permissionCodes:[]});
     }
     action.value=undefined;
-    await reloadGroup(target,remove?"已删除":"已保存");
+    void reloadGroup(target,remove?"已删除":"已保存");
   });
 }
 </script>
 <template>
   <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button class="uc-btn" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
+      <div class="row"><button class="uc-btn" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span :title="'用户组编码 · '+g.code">{{g.name}}</span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
     </aside>
     <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <fieldset :disabled="busy">
+      <fieldset :disabled="busy || refreshing">
         <div class="row">
           <label :title="'用户组编码 · '+group.code">用户组名称<input type="text" v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称"></label>
           <label><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>

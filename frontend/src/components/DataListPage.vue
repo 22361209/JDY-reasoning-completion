@@ -431,7 +431,7 @@
       :open="filterDialogOpen && Boolean(activeFilterColumn)"
       :operators="tableFilterOperators"
       :operator="activeFilterOperator"
-      :value="filterText(activeFilterColumn?.field,activeFilterValue)"
+      :value="activeFilterValue"
       :left="filterPopoverLeft"
       :top="filterPopoverTop"
       test-id="column-filter-dialog"
@@ -607,6 +607,7 @@ import {
 } from "./list/useDataListColumnPreferences";
 import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
+import { readWithin } from "../services/readWithin";
 import { auditLabels, planSources, stockInStatuses, labelFor } from "./list/displayLabels";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
@@ -660,6 +661,7 @@ let pendingDocumentContext = "";
 let reloadSerial = 0;
 let exportSerial = 0;
 let operationLogDetailSerial = 0;
+let rowsQuery:AbortController | undefined;
 let logDetailQuery:AbortController | undefined;
 const filtersExpanded = ref(false);
 const columnDraft = ref<ListColumn[]>([]);
@@ -771,7 +773,7 @@ const {
   filterPopoverLeft,
   filterPopoverTop,
   openColumnFilter,
-  applyColumnFilter,
+  applyColumnFilter: commitColumnFilter,
   clearColumnFilter,
   snapshotColumnFilters,
   replaceColumnFilters,
@@ -813,20 +815,27 @@ let projectionRequest: AbortController | undefined;
 onBeforeUnmount(() => projectionRequest?.abort());
 function filterLabels(field:string):Record<string,string> | undefined {
   if (isOperationLogList.value && Object.hasOwn(auditLabels,field)) return auditLabels[field as keyof typeof auditLabels];
-  if (field==="sourceType") return planSources;
-  if (field==="stockInStatus") return stockInStatuses;
+  if (props.listKey==="production-plan-list" && field==="sourceType") return planSources;
+  if (props.listKey==="material-scrap-form-list" && field==="stockInStatus") return stockInStatuses;
 }
-function filterText(field:string | undefined, value:string) {
+function filterText(field:string, value:string) {
+  const labels = filterLabels(field);
+  return labels && value ? labelFor(labels,value,/^[A-Za-z_][A-Za-z0-9_-]*$/.test(value) ? "未知选项待核对" : value) : value;
+}
+function applyColumnFilter() {
+  const field = activeFilterColumn.value?.field;
   const labels = field && filterLabels(field);
-  return labels && value ? labelFor(labels,value,/^[A-Za-z_]+$/.test(value) ? "未知选项待核对" : value) : value;
+  if (field && labels) {
+    const value = activeFilterValue.value.trim();
+    const original = columnFilters[field]?.value;
+    // Keep the original wire value when an unrecognised saved option is left untouched.
+    activeFilterValue.value = original && filterText(field, original) === value
+      ? original : Object.keys(labels).find(key => labels[key] === value) ?? value;
+  }
+  commitColumnFilter();
 }
 const listFilters = computed(() => {
   const request = snapshotColumnFilters();
-  for (const [field,filter] of Object.entries(request)) {
-    const labels = filterLabels(field);
-    const code = labels && Object.keys(labels).find(key=>labels[key]===filter.value);
-    if (code) request[field] = {...filter,value:code};
-  }
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
   for (const [field] of page) delete request[field];
   const required: Record<string, TableColumnFilter> = {};
@@ -1578,6 +1587,7 @@ const unsubscribeMutation = onDocumentMutated(event => {
   if (event.accountSetId === session.accountSetId.value && event.documentType === documentListType) refreshInPlace();
 });
 onBeforeUnmount(() => {
+  rowsQuery?.abort();
   closeOperationLogDetail();
   unsubscribeMutation();
   invalidateBatch();
@@ -1755,6 +1765,8 @@ async function reload() {
   }
   const context = masterListContext();
   const serial = ++reloadSerial;
+  rowsQuery?.abort();
+  rowsQuery=undefined;
   projectionRequest?.abort();
   projectedBills.value = undefined;
   const listKey = props.listKey;
@@ -1773,7 +1785,7 @@ async function reload() {
     rows.value = [];
     total.value = 0;
   }
-  if ((analysisMode !== undefined || isInventoryList.value) && props.masterContextSwitching) return;
+  if ((analysisMode !== undefined || isInventoryList.value) && props.masterContextSwitching) { loading.value=false; return; }
   if (filters.conflict) {
     selectedRows.value = [];
     listState.value = "empty";
@@ -1786,42 +1798,58 @@ async function reload() {
   };
   const signature = () => JSON.stringify([query,listFilters.value.request,reportSort.value]);
   const initial = signature();
-  const response = await fetchListRows(listKey, request, /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? {parseResponse:parseTradeJson} : {});
-  if ((silent && initial !== signature()) || listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
-    || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
-    return;
-  }
-  if (response.ok && response.data) {
-    if (isStockReport.value) {
-      appliedReport.value = request;
-      reportTotals.value = response.data.totals ?? [];
+  const read = rowsQuery = new AbortController();
+  try {
+    const response = await readWithin(signal => fetchListRows(listKey, request, {
+      signal, parseResponse: /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? parseTradeJson : undefined
+    }),read.signal);
+    if ((silent && initial !== signature()) || listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
+      || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
+      return;
     }
-    const restore = silent && preserveListAnchor();
-    const keys = new Set(selectedRows.value.map(row=>rowKey(row)));
-    rows.value = response.data.rows.map(normalizeListRow);
-    if (silent) selectedRows.value = rows.value.filter(row=>keys.has(rowKey(row)));
-    if (restore) void nextTick(restore);
-    if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
-    total.value = response.data.total;
-    appliedKeyword.value = request.keyword;
-    if ((isOpenableListRecord.value || isBomList.value) && !pageFilterLabels.value) {
-      const controller = projectionRequest = new AbortController();
-      const current = () => !controller.signal.aborted && !listUnmounted && serial === reloadSerial
-        && context === masterListContext() && listKey === props.listKey && canReadCurrentList.value;
-      void projectBills(response.data, request, next => fetchListRows(listKey, next, {signal:controller.signal}), current, listKey === "bom-list")
-        .then(numbers => { if (current()) projectedBills.value = numbers; });
+    if (response.ok && response.data) {
+      if (isStockReport.value) {
+        appliedReport.value = request;
+        reportTotals.value = response.data.totals ?? [];
+      }
+      const restore = silent && preserveListAnchor();
+      const keys = new Set(selectedRows.value.map(row=>rowKey(row)));
+      rows.value = response.data.rows.map(normalizeListRow);
+      if (silent) selectedRows.value = rows.value.filter(row=>keys.has(rowKey(row)));
+      if (restore) void nextTick(restore);
+      if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
+      total.value = response.data.total;
+      appliedKeyword.value = request.keyword;
+      if ((isOpenableListRecord.value || isBomList.value) && !pageFilterLabels.value) {
+        const controller = projectionRequest = new AbortController();
+        const current = () => !controller.signal.aborted && !listUnmounted && serial === reloadSerial
+          && context === masterListContext() && listKey === props.listKey && canReadCurrentList.value;
+        void projectBills(response.data, request, next => fetchListRows(listKey, next, {signal:AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])}), current, listKey === "bom-list")
+          .then(numbers => { if (current()) projectedBills.value = numbers; });
+      }
+      listState.value = response.data.rows.length ? "ready" : "empty";
+    } else if (silent && !response.forbidden) {
+      exportMessage.value = response.message;
+    } else {
+      selectedRows.value = [];
+      rows.value = [];
+      total.value = 0;
+      listState.value = response.forbidden ? "forbidden" : "error";
+      stateMessage.value = response.message;
     }
-    listState.value = response.data.rows.length ? "ready" : "empty";
-  } else if (silent && !response.forbidden) {
-    exportMessage.value = response.message;
-  } else {
-    selectedRows.value = [];
-    rows.value = [];
-    total.value = 0;
-    listState.value = response.forbidden ? "forbidden" : "error";
-    stateMessage.value = response.message;
+  } catch {
+    if (read !== rowsQuery || listUnmounted || context !== masterListContext() || serial !== reloadSerial) return;
+    if (silent) exportMessage.value = "列表读取失败或超时，请刷新重试。";
+    else {
+      listState.value = "error";
+      stateMessage.value = "列表读取失败或超时，请刷新重试。";
+    }
+  } finally {
+    if (read === rowsQuery) {
+      rowsQuery = undefined;
+      if (serial === reloadSerial) loading.value = false;
+    }
   }
-  loading.value = false;
 }
 
 function masterListContext() {
@@ -1961,8 +1989,8 @@ async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; mess
       return;
     }
     stockAlertSettingsMessage.value = successMessage;
-    await loadStockAlertSettings();
-    if (current()) await reload();
+    void loadStockAlertSettings();
+    if (current()) void reload();
   } finally {
     if (current()) stockAlertSettingsBusy.value = false;
   }
@@ -2316,17 +2344,21 @@ async function openOperationLogDetail(row: Record<string, unknown>) {
   operationLogDetailMessage.value = "";
   operationLogDetail.value = null;
   logDetailQuery?.abort();
-  logDetailQuery=new AbortController();
-  const response = await fetchOperationLogDetail(id, scope, logDetailQuery.signal);
-  if (serial !== operationLogDetailSerial || !operationLogDetailOpen.value || scope !== query.scope) {
-    return;
+  const request=logDetailQuery=new AbortController();
+  const current=()=>request===logDetailQuery && serial===operationLogDetailSerial && operationLogDetailOpen.value && scope===query.scope;
+  try {
+    const response=await readWithin(signal=>fetchOperationLogDetail(id,scope,signal),request.signal);
+    if(!current()) return;
+    if(!response.ok || !response.data) operationLogDetailMessage.value=response.message;
+    else operationLogDetail.value=response.data;
+  } catch {
+    if(current()) operationLogDetailMessage.value="操作日志读取失败或超时，请重试。";
+  } finally {
+    if(request===logDetailQuery) {
+      logDetailQuery=undefined;
+      operationLogDetailLoading.value=false;
+    }
   }
-  operationLogDetailLoading.value = false;
-  if (!response.ok || !response.data) {
-    operationLogDetailMessage.value = response.message;
-    return;
-  }
-  operationLogDetail.value = response.data;
 }
 
 function closeOperationLogDetail() {
@@ -2987,6 +3019,7 @@ function openListColumnFilter(column: TableCoreColumn, event: MouseEvent) {
   const listColumn = columns.value.find((item) => item.field === column.key);
   if (listColumn) {
     openColumnFilter(listColumn, event);
+    activeFilterValue.value = filterText(listColumn.field, activeFilterValue.value);
   }
 }
 

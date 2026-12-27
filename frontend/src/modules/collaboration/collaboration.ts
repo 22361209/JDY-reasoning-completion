@@ -26,7 +26,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
   const count=ref(0), scope=ref(0), restored=ref(0);
   let controller=new AbortController(), account="", serial=0;
   async function request<T>(path:string,body?:unknown,method=body?"POST":"GET"):Promise<T>{
-    const {signal}=controller;
+    const signal=path==="collaboration/priority" ? AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) : controller.signal;
     if(!account || signal.aborted) throw new DOMException("","AbortError");
     const response=await fetch("/api/"+path,{method,signal,headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:JSON.stringify(body)});
     const data=await response.json().catch(()=>null);

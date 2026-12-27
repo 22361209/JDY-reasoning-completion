@@ -9,10 +9,10 @@ const root = new URL("../../frontend/src/", import.meta.url);
 const read = file => readFileSync(new URL(file, root), "utf8");
 const require = createRequire(new URL("../../frontend/package.json", import.meta.url));
 const { buildSync } = createRequire(require.resolve("vite"))("esbuild");
-function load(file) {
+function load(file, loader = {}) {
   const { outputFiles } = buildSync({
     entryPoints: [decodeURIComponent(new URL(file, root).pathname)], write: false,
-    bundle: true, platform: "node", format: "cjs", external: ["vue"]
+    bundle: true, loader, platform: "node", format: "cjs", external: ["vue"]
   });
   const module = { exports: {} };
   Function("module", "require", outputFiles[0].text)(module, require);
@@ -550,7 +550,7 @@ test("settings use shared overlays and never classify an unknown environment, po
 });
 
 test("effective list columns use dedicated stock, source and audit labels and keep timestamps in account time", () => {
-  const {useDataListDefinition}=load("components/list/useDataListDefinition.ts");
+  const {useDataListDefinition}=load("components/list/useDataListDefinition.ts", { ".vue": "text" });
   const {displayTime}=load("components/list/displayLabels.ts");
   const check=(columns,field,cases)=>{
     const column=columns.find(c=>c.field===field);
@@ -565,6 +565,8 @@ test("effective list columns use dedicated stock, source and audit labels and ke
   check(log,"module",{SALES:"销售"});
   check(log,"action",{AUDIT:"审核"});
   check(log,"targetType",{sales_order:"销售订单"});
+  assert.equal(displayTime("2026-12-01 09:01"),"2026-12-01 09:01:00");
+  assert.equal(displayTime(null),"");
   for(const date of ["2026-12-01T09:01:02.123+08:00","2026-12-01 09:01:02.15+08"])
     assert.equal(displayTime(date),"2026-12-01 09:01:02");
 });
@@ -580,4 +582,82 @@ test("group suggestions respect the code contract, avoid collisions and preserve
   assert.match(matrix,/if\(!manualCode.value\) code.value=suggestGroupCode/);
   assert.match(matrix,/@input="manualCode=true"/);
   assert.doesNotMatch(matrix,/{{g.code}}|v-model.trim="group.code"/);
+});
+
+test("建账确认和组织写入先结束表单，目录查询不延长写锁", async t => {
+  const account=read("modules/system/account-set/AccountSetSettingsPage.vue");
+  const create=account.split("function create()")[1].split("</script>")[0];
+  assert.match(create,/created.value = \{name:[\s\S]*void refresh\(context, result.id\)/);
+  assert.doesNotMatch(create,/await refresh/);
+  assert.match(account,/context !== version \|\| request !== refreshQuery/);
+  for(const fn of ["fetchManagedAccountSets","fetchCurrentInventoryActivation","fetchCurrentAccountSetBackups","fetchAccountSets"])
+    assert.ok(account.includes(fn+"(signal)"));
+  const users=read("modules/system/user/useUserManagementPage.ts");
+  assert.match(users,/function committed[\s\S]*modal.value=password.value[\s\S]*directory.value=undefined;[\s\S]*void load\(id,notice\)/);
+  assert.equal((users.match(/\bcommitted\(/g)||[]).length,5);
+  assert.doesNotMatch(users,/await load\(/);
+  assert.match(users,/finally \{\s*if\(directoryQuery===request\)/);
+  const {useUserManagementPage}=load("modules/system/user/useUserManagementPage.ts");
+  const {createSSRApp,h}=require("vue");
+  const {renderToString}=require("vue/server-renderer");
+  const reads=[];
+  let page;
+  t.mock.method(globalThis,"fetch",async (_,options)=>{
+    if(options.method==="POST") return Response.json({ok:true});
+    reads.push(options.signal);
+    return new Promise(()=>{});
+  });
+  await renderToString(createSSRApp({setup(){
+    page=useUserManagementPage({canManage:true,currentAccountSetCode:"B",initialGroups:false},()=>{});
+    return ()=>h("div");
+  }}));
+  t.mock.timers.enable({apis:["setTimeout"]});
+  page.editDepartment();
+  await page.storeDepartment();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(reads.length,4);
+  assert.equal(page.busy.value,false);
+  assert.equal(page.modal.value,"");
+  assert.match(page.message.value,/部门已保存/);
+  assert.equal(page.directoryLoading.value,true);
+  t.mock.timers.tick(15000);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(reads.every(signal=>signal.aborted));
+  assert.equal(page.directoryLoading.value,false);
+  assert.match(page.message.value,/部门已保存.*超时/);
+});
+
+test("设置弹窗只在点击遮罩且没有写入时发送关闭事件", () => {
+  const template=read("components/SettingsDialog.vue");
+  const expression=template.match(/@click\.self="([^"]+)"/)[1];
+  const close=Function("props","emit",expression);
+  const events=[];
+  for(const busy of [true,false]) close({busy},event=>events.push(event));
+  assert.deepEqual(events,["close"]);
+});
+
+test("只读超时主动中止，忽略取消的请求也会释放，写入无此期限", async t => {
+  const {readWithin}=load("services/readWithin.ts");
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let signal;
+  const pending=readWithin(s=>{signal=s;return new Promise(()=>{});});
+  t.mock.timers.tick(14999);
+  assert.equal(signal.aborted,false);
+  t.mock.timers.tick(1);
+  await assert.rejects(pending,/超时/);
+  assert.equal(signal.aborted,true);
+  const owner=new AbortController();
+  const cancelled=readWithin(()=>new Promise(()=>{}),owner.signal);
+  owner.abort();
+  await assert.rejects(cancelled,{name:"AbortError"});
+  for(const [file,identity] of [
+    ["modules/purchase/LegacyPurchaseCleanup.vue","current===serial"],
+    ["modules/system/permission/PermissionMatrixPage.vue","request===memberQuery"],
+    ["modules/system/user/useUserManagementPage.ts","request===employeeQuery"],
+    ["components/DataListPage.vue","request===logDetailQuery"]
+  ]) {
+    const text=read(file);
+    assert.match(text,/await readWithin\(/);
+    assert.ok(text.replace(/\s/g,"").includes("finally{if("+identity+")"));
+  }
 });

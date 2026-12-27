@@ -39,6 +39,7 @@
   </SettingsDialog>
 </template>
 <script setup lang="ts">
+import { readWithin } from "../../services/readWithin";
 import SettingsDialog from "../../components/SettingsDialog.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import { clientUuid } from "../../services/clientUuid.ts";
@@ -109,8 +110,10 @@ async function load(index:number) {
   rows.value=[];
   message.value="";
   try {
-    const response=await fetch("/api/purchase-legacy?page="+index,{signal:controller.signal});
-    const raw=await response.text();
+    const {response,raw}=await readWithin(async signal=>{
+      const response=await fetch("/api/purchase-legacy?page="+index,{signal});
+      return {response,raw:await response.text()};
+    },controller.signal);
     if (current!==serial) return;
     if (!response.ok) { message.value="无法读取历史采购，请核对权限。"; return; }
     const data=JSON.parse(raw);
@@ -118,8 +121,8 @@ async function load(index:number) {
     rows.value=data;
     page.value=index;
     if (!rows.value.length) message.value="本页没有待处理单据。";
-  } catch { if (current===serial) message.value="读取失败，请重试。"; }
-  finally { if (current===serial) busy.value=false; }
+  } catch { if (current===serial) message.value="读取失败或超时，请重试。"; }
+  finally { if (current===serial) { controller=undefined; busy.value=false; } }
 }
 async function submit() {
   if (busy.value || !target.value) return;

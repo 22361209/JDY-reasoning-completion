@@ -122,11 +122,11 @@
         </div>
       </form>
       <template v-else-if="created">
-        <p><strong>{{ created.name }}</strong> / {{ created.code }}</p>
+        <p><strong>{{ created.name }}</strong> {{ created.code }}</p>
         <p>留在当前账套不会撤销建账，稍后可从列表切换。</p>
         <div class="line erp-settings-toolbar">
           <AppButton size="compact" :disabled="busy" @click="dialog=false">留在当前账套</AppButton>
-          <AppButton size="compact" variant="primary" :disabled="busy" @click="switchTo(created.code)">立即切换进入</AppButton>
+          <AppButton size="compact" variant="primary" :disabled="busy || !created.code" @click="switchTo(created.code)">立即切换进入</AppButton>
         </div>
       </template>
       <form class="account-form" v-else @submit.prevent="create">
@@ -148,6 +148,7 @@
 </template>
 
 <script setup lang="ts">
+import { readWithin } from "../../../services/readWithin";
 import { labelFor, purposeLabel } from "../../../components/list/displayLabels";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
@@ -205,7 +206,7 @@ function approve() {
   approval.value=undefined;
   action.accept(confirmCode.value);
 }
-const created = ref<SystemAccountSet>();
+const created = ref<{ name:string; code:string }>();
 const name = ref("");
 const environment = ref("正式");
 let version = 0;
@@ -288,27 +289,42 @@ function state(row: SystemAccountSet) {
   return value === "LOCKED" ? "已正式启用" : value === "OPEN" ? "期初开放" : "待确认";
 }
 
-async function refresh(context: number) {
-  const [list, status, copies, authorized] = await Promise.all([
-    props.isAdmin ? fetchManagedAccountSets() : { accountSets: props.accountSets },
-    props.canMaintain ? fetchCurrentInventoryActivation() : { activation: null },
-    props.canMaintain ? fetchCurrentAccountSetBackups() : { backups: [] },
-    fetchAccountSets()
-  ]);
-  if (context !== version) return;
-  managed.value = list.accountSets;
-  activation.value = status.activation;
-  backups.value = copies.backups;
-  if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
-  if (authorized.accountSets.length) emit("accountSetsChanged", authorized.accountSets.filter(row => row.status === "READY"));
-  if (!list.accountSets.length || (props.canMaintain && !confirmed.value)) {
-    message.value += " 无法确认当前账套，请刷新。";
+let refreshQuery: AbortController | undefined;
+async function refresh(context: number, createdId?: string) {
+  refreshQuery?.abort();
+  const request = refreshQuery = new AbortController();
+  try {
+    const [list, status, copies, authorized] = await readWithin(signal => Promise.all([
+      props.isAdmin ? fetchManagedAccountSets(signal) : { accountSets: props.accountSets },
+      props.canMaintain ? fetchCurrentInventoryActivation(signal) : { activation: null },
+      props.canMaintain ? fetchCurrentAccountSetBackups(signal) : { backups: [] },
+      fetchAccountSets(signal)
+    ]), request.signal);
+    if (context !== version || request !== refreshQuery) return;
+    managed.value = list.accountSets;
+    activation.value = status.activation;
+    backups.value = copies.backups;
+    if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
+    if (authorized.accountSets.length) emit("accountSetsChanged", authorized.accountSets.filter(row => row.status === "READY"));
+    if (!list.accountSets.length || (props.canMaintain && !confirmed.value)) {
+      message.value += " 无法确认当前账套，请刷新。";
+    }
+    if (createdId && created.value && dialog.value && !editing.value) {
+      const ready = managed.value.find(row => row.id === createdId && row.status === "READY");
+      if (ready) created.value = ready;
+    }
+  } catch {
+    if (context === version && request === refreshQuery) message.value += " 账套刷新失败或超时，请手动刷新。";
+  } finally {
+    if (request === refreshQuery) refreshQuery = undefined;
   }
 }
 
 async function run(action: () => Promise<{ ok: boolean; message: string }>, refreshAfter = true) {
   if (busy.value || !props.canManage) return;
   const context = version;
+  refreshQuery?.abort();
+  refreshQuery = undefined;
   busy.value = true;
   message.value = "";
   try {
@@ -349,6 +365,7 @@ watch(() => props.accountSets, authorized => {
 
 watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.canMaintain], async () => {
   const context = ++version;
+  refreshQuery?.abort();
   retry = undefined;
   approval.value=undefined;
   dialog.value=false;
@@ -368,7 +385,7 @@ watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.
   }
 }, { immediate: true });
 
-onBeforeUnmount(() => { version++; });
+onBeforeUnmount(() => { version++; refreshQuery?.abort(); });
 
 function switchTo(code: string) {
   if (!choices.value.some(row => row.code === code) || busy.value || !props.canManage || code === props.currentAccountSetCode) return;
@@ -475,8 +492,8 @@ function create() {
   void run(async () => {
     const result = await follow("", { name: name.value, environment: environment.value });
     if (context === version && result.ok) {
-      await refresh(context);
-      if (context === version) created.value = managed.value.find(row => row.id === result.id && row.status === "READY");
+      created.value = {name: name.value, code: ""};
+      void refresh(context, result.id);
     }
     return result;
   }, false);

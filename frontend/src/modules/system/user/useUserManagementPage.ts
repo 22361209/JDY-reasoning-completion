@@ -1,3 +1,4 @@
+import { readWithin } from "../../../services/readWithin";
 import { defaultBusinessGroup } from "../permission/usePermissionMatrixPage";
 import { onBeforeUnmount,watch,computed, onMounted, ref } from "vue";
 import { organizationRequest, type ManagedUser, type ManagedUsersPayload, type CurrentAccountEmployeeLink,
@@ -88,46 +89,78 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     catch(error) { if(controller.signal.aborted)return; message.value=error instanceof Error?error.message:"请求失败，请重试"; }
     finally { busy.value=false; }
   }
-  async function load(id=draft.value.id) {
-    const params=new URLSearchParams({page:String(page.value),q:search.value});
-    if(selected.value==="-") params.set("unassigned","true");
-    else if(selected.value) params.set("departmentId",selected.value);
-    if(role.value) params.set("roleId",role.value);
-    if(status.value) params.set("enabled",status.value);
-    const [users,org,rights,employees]=await Promise.all([
-      api<Directory>("managed-users?"+params),
-      api<Department[]>("departments"),api<{roles:Group[];permissions:PermissionCatalogItem[]}>("role-permissions"),
-      api<{employeeLinks:Link[]}>(linksPath).catch(error=>{
-        if(error instanceof Error && error.message.includes("无权")) return {employeeLinks:[]};
-        throw error;
-      })
-    ]);
-    roles.value=rights.roles;
-    let current=users;
-    if(role.value && !roles.value.some(g=>g.id===role.value)) {
-      role.value="";
-      page.value=1;
-      params.delete("roleId");
-      params.set("page","1");
-      current=await api<Directory>("managed-users?"+params);
+  const directoryLoading=ref(false);
+  let directoryQuery:AbortController | undefined;
+  onBeforeUnmount(()=>directoryQuery?.abort());
+  async function load(id=draft.value.id, notice="") {
+    directoryQuery?.abort();
+    const request=directoryQuery=new AbortController();
+    const account=props.currentAccountSetCode;
+    const currentRequest=()=>request===directoryQuery && !controller.signal.aborted && props.canManage && account===props.currentAccountSetCode;
+    directoryLoading.value=true;
+    try {
+      const {current,org,rights,employees,invalidRole}=await readWithin(async signal=>{
+        const api=<T,>(path:string)=>organizationRequest<T>(path,"GET",undefined,signal);
+        const params=new URLSearchParams({page:String(page.value),q:search.value});
+        if(selected.value==="-") params.set("unassigned","true");
+        else if(selected.value) params.set("departmentId",selected.value);
+        if(role.value) params.set("roleId",role.value);
+        if(status.value) params.set("enabled",status.value);
+        const [users,org,rights,employees]=await Promise.all([
+          api<Directory>("managed-users?"+params),
+          api<Department[]>("departments"),api<{roles:Group[];permissions:PermissionCatalogItem[]}>("role-permissions"),
+          api<{employeeLinks:Link[]}>(linksPath).catch(error=>{
+            if(error instanceof Error && error.message.includes("无权")) return {employeeLinks:[]};
+            throw error;
+          })
+        ]);
+        const invalidRole=!!role.value && !rights.roles.some(g=>g.id===role.value);
+        let current=users;
+        if(invalidRole) {
+          params.delete("roleId");
+          params.set("page","1");
+          current=await api<Directory>("managed-users?"+params);
+        }
+        return {current,org,rights,employees,invalidRole};
+      },request.signal);
+      if(!currentRequest()) return false;
+      if(invalidRole) { role.value=""; page.value=1; }
+      roles.value=rights.roles;
+      directory.value=current;
+      departments.value=org;
+      if(!availableGroups.value.some(g=>g.id===batch.value)) batch.value="";
+      permissions.value=rights.permissions;
+      links.value=employees.employeeLinks;
+      choose(current.users.find(u=>u.id===id)||filtered.value[0],true);
+      message.value=notice;
+      return true;
+    } catch {
+      if(currentRequest()) message.value=notice+" 目录读取失败或超时，请重试。";
+      return false;
+    } finally {
+      if(directoryQuery===request) { directoryQuery=undefined; directoryLoading.value=false; }
     }
-    directory.value=current;
-    departments.value=org;
-    if(!availableGroups.value.some(g=>g.id===batch.value)) batch.value="";
-    permissions.value=rights.permissions;
-    links.value=employees.employeeLinks;
-    choose(current.users.find(u=>u.id===id)||filtered.value[0],true);
+  }
+  function committed(notice:string,id=draft.value.id) {
+    if(controller.signal.aborted) return;
+    modal.value=password.value=note.value=login.value="";
+    snapshot.value="";
+    draft.value=profile();
+    original.value=undefined;
+    directory.value=undefined;
+    message.value=notice;
+    void load(id,notice);
   }
   async function browse(n:number) {
     if(!await mayLeave()) return;
     page.value=n;
-    void run(()=>load(""));
+    void load("");
   }
   async function selectDepartment(id:string) {
     if(!await mayLeave()) return;
     selected.value=id;
     page.value=1;
-    void run(()=>load(""));
+    void load("");
   }
   function editDepartment(row?:Department) {
     dept.value=row?{...row}:{...blankDepartment(),parentId:selected.value && selected.value!=="-"?selected.value:null};
@@ -140,7 +173,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       const path="departments"+(d.id?"/"+d.id:"");
       if(remove) { await api(path+"?expectedVersion="+d.version,"DELETE"); selected.value=""; }
       else await api(path,d.id?"PUT":"POST",{name:d.name,sortOrder:d.sortOrder,parentId:d.parentId,enabled:d.enabled,expectedVersion:d.version});
-      await load();
+      committed(remove?"部门已删除":"部门已保存");
     });
   }
   const searching=ref(false);
@@ -160,15 +193,15 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     const request=employeeQuery=new AbortController();
     searching.value=true;
     try {
-      const result=await organizationRequest<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value),
-        "GET",undefined,request.signal);
+      const result=await readWithin(signal=>organizationRequest<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value),
+        "GET",undefined,signal),request.signal);
       if(request!==employeeQuery) return;
       candidates.value=result;
       employeePage.value=n;
     } catch(e) {
       if(request===employeeQuery) message.value=e instanceof Error ? e.message : "员工查询失败";
     } finally {
-      if(request===employeeQuery) searching.value=false;
+      if(request===employeeQuery) { employeeQuery=undefined; searching.value=false; }
     }
   }
   function pick(employee:Employee|null) {
@@ -179,7 +212,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
   }
   function applyGroup() {
     void run(async()=>{
-      const latest=await api<{roles:Group[]}>("role-permissions");
+      const latest=await readWithin(signal=>organizationRequest<{roles:Group[]}>("role-permissions","GET",undefined,signal),controller.signal);
       roles.value=latest.roles;
       if(!availableGroups.value.some(g=>g.id===batch.value)) {
         batch.value="";
@@ -206,8 +239,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
         : await api<{createdUserId?:string}>(d.id?"managed-users/"+d.id:"managed-users",d.id?"PUT":"POST",user);
       if(d.id===directory.value?.currentUserId) return signOut(d.username);
       if(!d.id) { search.value=d.username; page.value=1; selected.value=role.value=status.value=""; }
-      await load(result.createdUserId||d.id);
-      message.value="账户已保存";
+      committed("账户已保存",result.createdUserId||d.id);
     });
   }
   async function rename() {
@@ -219,8 +251,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       if(result.selfRenamed) return signOut(result.username);
       search.value=result.username;
       page.value=1;
-      await load();
-      message.value="登录名已修改";
+      committed("登录名已修改");
     });
   }
   const resetTarget=ref("");
@@ -235,12 +266,11 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       if(request) await api("password-reset-requests/"+request,"PUT",{userId:target,status:"REJECTED",note:note.value});
       else await api("managed-users/"+target+"/"+action,"PUT",action==="password"?{password:password.value}:{});
       if(target===directory.value?.currentUserId && ["password","disconnect"].includes(action)) return signOut(directory.value.users.find(u=>u.id===target)?.username||"");
-      await load();
-      message.value="已处理";
+      committed("已处理");
     });
   }
-  onMounted(()=>{ if(props.canManage) void run(()=>load()); });
-  return {question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
+  onMounted(()=>{ if(props.canManage) void load(); });
+  return {directoryLoading,question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
     keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,run,load,browse,selectDepartment,
     editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure};
 }

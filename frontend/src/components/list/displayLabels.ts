@@ -86,7 +86,10 @@ export function auditLabel(field:keyof typeof auditLabels, value:unknown) {
   return labelFor(auditLabels[field],value,"未知"+names[field]+"待核对");
 }
 // Preserve the wall time provided by the account, including PostgreSQL offset variants.
-export function displayTime(value:string) {
+export function displayTime(value:string | null | undefined) {
+  if (!value) return "";
+  // The numbering API can supply minute precision only. Pad seconds for consistent table alignment.
+  if (/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.test(value)) return value.replace("T"," ") + ":00";
   return value.replace(/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)?(?:\[[A-Za-z_]+\/[A-Za-z_]+\])?$/, "$1 $2");
 }
 

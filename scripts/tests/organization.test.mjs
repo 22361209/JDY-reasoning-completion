@@ -121,7 +121,7 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(matrix,/class="erp-settings-button" data-kind="confirm".*saveSelectedRole/);
   assert.match(matrix,/data-kind="action===.*'danger':'confirm'"/);
   assert.match(source("components/settings.css"),/button.erp-settings-button:disabled,[^{]+{[^}]*color: var\(--erp-color-text-disabled/);
-  assert.match(source("modules/system/user/useUserManagementPage.ts"),/if\(role.value && !roles.value.some[\s\S]*role.value="";\s*page.value=1;\s*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>/);
+  assert.match(source("modules/system/user/useUserManagementPage.ts"),/invalidRole=!!role.value && !rights.roles.some[\s\S]*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>[\s\S]*if\(invalidRole\) \{ role.value=""; page.value=1;/);
   assert.match(matrix,/<SettingsDialog v-if="members"[^>]*@close="closeMembers"/);
   assert.match(matrix,/if\(request!==memberQuery\) return/);
   assert.match(source("components/SettingsDialog.vue"),/modalLayer\(el,[^]*if \(!props.busy\)/);
