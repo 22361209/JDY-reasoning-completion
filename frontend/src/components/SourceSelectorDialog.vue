@@ -3,7 +3,7 @@
     :test-prefix="testPrefix" :keyword="keyword" :rows="picker.pickerRows().map(projectSource)" :guard="guard" :single="picker.single"
     :loading="loading || verifying" :message="verificationError || message" :description="description"
     @edit="picker.clearSelection(); verificationError=''" @search="searchSource" @close="emit('close')" @confirm="confirmFresh" />
-  <div v-else-if="open" class="modal-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
+  <div v-else-if="open" class="modal-mask source-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
     <div class="dialog source-selector-dialog">
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
@@ -25,7 +25,7 @@
           <slot name="sidebar" />
         </aside>
         <div class="source-selector-table">
-          <TableCore :external-settings="showColumnSettings ? openSettings : undefined" :settings-id="`${testPrefix}-source-selector-column-settings`"
+          <TableCore fill-width :external-settings="showColumnSettings ? openSettings : undefined" :settings-id="`${testPrefix}-source-selector-column-settings`"
             kind="list"
             :test-id="`${testPrefix}-source-selector-table-core`"
             frame-class="vxe-wrap source-selector-table-core"

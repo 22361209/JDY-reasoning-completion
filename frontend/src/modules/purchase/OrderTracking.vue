@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { documentLifecycleStatusLabel } from "../../app/documentLifecyclePolicy";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { overReceiptLabel } from "../../shared/ui-constitution/numberFormat";
 import TableCoreFrame from "../../components/table/TableCoreFrame.vue";
@@ -182,7 +183,7 @@ onMounted(search);
         <option v-for="value in items.slice(1)" :key="value" :value>{{ labels[value] || value }}</option>
       </select>
       <label v-for="(title,key) in dates" :key v-show="expanded">{{ title }} <input v-model="filters[key]" type="date"></label>
-      <button :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
+      <button class="uc-btn" data-kind="primary" :disabled="busy" :title="busy?'正在处理，请稍候':''">查询</button>
       <button type="button" :disabled="busy" :title="busy?'正在处理，请稍候':''" @click="clear();search()">重置</button>
       <button type="button" :aria-expanded="expanded" @click="expanded=!expanded">{{ expanded ? "收起" : "展开" }}更多筛选（已生效 {{ applied }}）</button>
     </form>
@@ -208,6 +209,8 @@ onMounted(search);
             <button v-if="c.field==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
             <button v-else-if="c.field==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
             <button v-else-if="c.field==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
+            <span v-else-if="c.field==='status'" class="status-pill"
+              :class="{audited: documentLifecycleStatusLabel(r.status)==='已审核', draft: documentLifecycleStatusLabel(r.status)==='草稿'}">{{ documentLifecycleStatusLabel(r.status) }}</span>
             <mark class="excess" v-else-if="c.field==='overReceivedQty' && Number(r.overReceivedQty)>0">{{ cell(r,c.field) }}</mark>
             <mark v-else-if="(c.field==='pendingReviewQty' && Number(r.pendingReviewQty)>0) || ['CLOSED','FROZEN'].includes(r[c.field])">{{ cell(r,c.field) }}</mark>
             <template v-else>{{ cell(r,c.field) }}</template>
@@ -244,7 +247,7 @@ input,select,button{border:1px solid #cdd8e3;border-radius:4px;padding:5px 8px;b
 input{width:136px}
 button,th{cursor:pointer;color:#1168a6}
 button.danger-action{color:#b42318}
-button:disabled{opacity:.45;cursor:default}
+button:disabled{opacity:1;cursor:not-allowed;color:#49576a;background:#edf1f5}
 .tracking-frame{flex:1;min-height:190px}
 .grid{overflow:auto;scroll-padding-left:160px;flex:1;min-height:140px}
 table{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;white-space:nowrap}

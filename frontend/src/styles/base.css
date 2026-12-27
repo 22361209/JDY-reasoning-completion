@@ -1986,7 +1986,7 @@ textarea:focus-visible {
   color: #31455a;
 }
 
-.master-record-fields label.required > span::before {
+.master-record-fields label.required > span:first-child::before {
   content: "*";
   margin-right: 2px;
   color: #d53f3a;
@@ -4582,15 +4582,17 @@ th {
 }
 
 .report-source-readonly {
-  display: grid;
-  gap: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .report-source-readonly small {
-  color: #8a6b35;
-  font-size: 10px;
-  line-height: 1.2;
-  white-space: normal;
+  color: var(--uc-muted);
+  cursor: help;
+  margin-inline-start: 5px;
+  white-space: nowrap;
 }
 
 .report-quantity {

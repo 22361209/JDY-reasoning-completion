@@ -190,4 +190,7 @@ th { background: #f3f7fc; }
 input:not([type=radio]) { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid #cddaea; padding: 5px; }
 button { margin-right: 6px; padding: 6px 10px; }
 [role=alert] { color: #b73726; }
+th.short:nth-child(2) { width:72px; }
+td:has(input[type=radio]) { text-align:center; padding:0; }
+td input[type=radio] { width:16px; height:16px; margin:0; vertical-align:middle; }
 </style>

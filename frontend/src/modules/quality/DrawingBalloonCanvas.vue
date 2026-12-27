@@ -8,6 +8,7 @@ const props = defineProps<{ page: Page; src: string; markers: Balloon[]; selecte
 const emit = defineEmits<{ select: [id: string]; add: [p: Point]; move: [p: Balloon]; rotate: [angle: Rotation] }>()
 const svg = ref<SVGSVGElement>()
 const view = reactive<ViewState>({ ...props.page, scale: 1, offsetX: 0, offsetY: 0 })
+const compact = ref(false)
 let fitScale = 1
 const interaction = drawingGesture()
 const { pointers } = interaction
@@ -18,7 +19,9 @@ function fit() {
   if (Math.min(w,h) <= 40) return
   const { naturalWidth: a, naturalHeight: b } = view
   const [width,height] = view.rotation % 180 ? [b,a] : [a,b]
-  view.scale = fitScale = Math.min((w-40)/width, (h-40)/height)
+  compact.value = w <= 440 && !!svg.value.closest(".quality-sheet")
+  const margin = compact.value ? 0 : 40
+  view.scale = fitScale = Math.min((w-margin)/width, (h-margin)/height)
   view.offsetX = (w-width*view.scale)/2
   view.offsetY = (h-height*view.scale)/2
 }
@@ -56,7 +59,7 @@ function down(e: PointerEvent) {
   if (e.button !== 0 || pointers.size >= 2) return
   svg.value!.setPointerCapture(e.pointerId)
   const start = local(e)
-  interaction.begin(e.pointerId, start, hitTest(start.x, start.y, props.markers, view))
+  interaction.begin(e.pointerId, start, hitTest(start.x, start.y, props.markers, view, compact.value ? 22 : 18))
 }
 function gesture() {
   const [a,b] = pointers.values()
@@ -117,14 +120,14 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
 
 <template>
   <div class="quality-canvas">
-    <svg ref="svg" aria-label="检验图纸" @pointerdown="down" @pointermove="move" @pointerup="up"
+    <svg ref="svg" :style="{ aspectRatio: view.rotation % 180 ? view.naturalHeight+'/'+view.naturalWidth : view.naturalWidth+'/'+view.naturalHeight }" aria-label="检验图纸" @pointerdown="down" @pointermove="move" @pointerup="up"
       @lostpointercapture="interaction.end($event.pointerId)" @pointercancel="interaction.end($event.pointerId)">
       <g :transform="'matrix(' + matrix(view).join(' ') + ')'">
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"
           :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
-          <circle r="15" stroke-width="2" stroke="#2563EB" :fill="selected === m.id ? '#2563EB' : 'white'" />
-          <text text-anchor="middle" dy=".35em" font-size="14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ m.bubble ?? i+1 }}</text>
+          <circle :r="compact ? 10 : 15" stroke-width="2" stroke="#2563EB" :fill="selected === m.id ? '#2563EB' : 'white'" />
+          <text text-anchor="middle" dy=".35em" :font-size="compact ? 11 : 14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ m.bubble ?? i+1 }}</text>
         </g>
       </g>
     </svg>

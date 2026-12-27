@@ -19,7 +19,8 @@ function apply(mode: Mode, scope: Scope = {}) {
 </script>
 
 <template>
-  <div class="uc-matrix" role="table" aria-label="单据与功能权限">
+  <small class="matrix-tip">左右滚动查看其他权限与行操作 ↔</small>
+  <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
     <div class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>
       <strong v-for="title in columns" :key="title" role="columnheader">{{ title }}</strong>
@@ -63,4 +64,11 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
 .matrix-line > :first-child { justify-content: start; overflow: auto; }
 .heading { position: sticky; top: 0; background: #f5f7fb; z-index: 1; }
 label { display: inline-flex; align-items: center; }
+.matrix-tip { display:none; }
+@media(max-width:1150px) {
+  .matrix-tip { display:block; color:#45617f; text-align:right; margin-block:4px; }
+  .uc-matrix { grid-template-columns:minmax(102px,1fr) repeat(6,minmax(62px,max-content)) minmax(172px,max-content); }
+  .matrix-line > * { padding-inline:3px; }
+  .matrix-line > :last-child { gap:5px; padding-inline:5px; }
+}
 </style>

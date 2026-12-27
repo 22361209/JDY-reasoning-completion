@@ -93,7 +93,7 @@ const overflow = computed(() => {
   for (const { key } of normalizedActions.value) {
     if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
       ? !fixedOrder.includes(key)
-      : !["create", "save", "refresh", "batchAudit"].includes(key)))) keys.add(key);
+      : !["create", "save", "refresh", "export", "batchAudit"].includes(key)))) keys.add(key);
   }
   return keys;
 });

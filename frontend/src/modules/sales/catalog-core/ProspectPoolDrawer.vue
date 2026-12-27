@@ -73,21 +73,17 @@ async function toggle(row:Row) {
 </script>
 <template>
   <section class="sales-pane" aria-label="潜在客户池">
-    <header class="uc-bar">
-      <strong>潜在客户</strong>
-      <button v-if="manage" class="uc-btn" data-kind="create" :disabled="busy" @click="open()">＋ 快速建档</button>
-      <small>转正后可在正式客户中选择，历史询价随之关联</small>
-      <span class="push ok" role="status">{{ notice }}</span>
-    </header>
     <form class="uc-bar sales-filters" @submit.prevent="run(()=>load(1,q))">
       <input v-model.trim="q" placeholder="编码 / 简称 / 地区" aria-label="搜索潜客" type="search">
-      <button class="uc-btn" data-kind="primary" :disabled="busy">查询</button>
+      <button class="uc-btn" :disabled="busy">查询</button>
+      <button v-if="manage" type="button" class="uc-btn" data-kind="create" :disabled="busy" @click="open()">＋ 快速建档</button>
+      <span v-if="notice" class="ok" role="status">{{ notice }}</span>
       <span v-if="error&&!dialog" role="alert">{{ error }}</span>
       <small v-else-if="!rows.length&&!busy">暂无潜在客户</small>
       <span class="uc-pager"><button type="button" :disabled="busy||page<=1" @click="run(()=>load(page-1))">上一页</button>
         第 {{ page }} 页<button type="button" :disabled="busy||rows.length<100" @click="run(()=>load(page+1))">下一页</button></span>
     </form>
-    <TableCore test-id="prospect-pool" :layout-key="'sales-prospects-'+manage+!!picker" :columns="columns" :rows="rows" :row-key="r=>r.id">
+    <TableCore fill-width test-id="prospect-pool" :layout-key="'sales-prospects-'+manage+!!picker" :columns="columns" :rows="rows" :row-key="r=>r.id">
       <template #cell="{row,column:{key}}">
         <span v-if="key==='actions'">
           <button v-if="picker && row.status==='ACTIVE'" class="uc-link" :disabled="busy" @click="emit('choose','PROSPECT',row.id,row.shortName)">选择</button>

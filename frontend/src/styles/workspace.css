@@ -51,7 +51,7 @@
 .status-stamp::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .status-stamp.audited { background: #e3f5ec; color: #146644; }
 .status-stamp.draft { background: #fff1d7; color: #885410; }
-.dirty-tip { font-size: 12px; color: #906017; margin-inline-end: 5px; }
+.dirty-tip { margin-left:0; font-size: 12px; color: #906017; margin-inline-end: 5px; }
 .document-page > .document-message, .lock-banner, .capability-boundary {
   flex: none;
   font-size: 13px;
@@ -506,7 +506,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .audit-switch button { background: white; color: #40566b; border: 1px solid #c6d4e1; padding: 0 12px; }
 .audit-switch button:first-child { border-radius: 16px 0 0 16px; }
 .audit-switch button:last-child { border-radius: 0 16px 16px 0; }
-.audit-switch button[aria-pressed=true] { background: var(--erp-color-primary); color: white; }
+.audit-switch button[aria-pressed=true] { background:var(--uc-selected); color:var(--uc-primary); border-color:var(--uc-primary); }
 .erp-shell .table-core-frame.entry-table tbody tr td:has(.copy-inline), .erp-shell .table-core-frame td:has(.copy-inline) { position: relative; padding-right: 25px; }
 .erp-shell .table-core-frame button.copy-inline {
   position: absolute; top: 50%; right: 1px; transform: translateY(-50%);
@@ -530,11 +530,11 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .document-head:has(.semantic-title) .document-title-row { flex: none; }
 .document-head:has(.semantic-title) .document-command-actions { flex: 1; }
 .doc-toast {
-  position: fixed; z-index: 280; top: 84px; left: 50%; transform: translateX(-50%);
-  max-width: min(600px, 90vw); padding: 10px 16px; border-radius: 8px;
+  order: -10; flex: none; align-self: flex-end; pointer-events: none; overflow-wrap: anywhere;
+  max-width: min(600px, 90vw); padding: 4px 12px; line-height: 22px; border-radius: 8px;
   color: white; background: #214052; box-shadow: 0 4px 16px #10334230;
 }
-.doc-toast button { margin-left: 12px; background: transparent; color: inherit; border: 0; }
+.doc-toast button { pointer-events: auto; min-height:22px; height:22px; padding:0 6px; margin-left: 12px; background: transparent; color: inherit; border: 0; }
 .feedback-leave-active { transition: opacity .25s; }
 .feedback-leave-to { opacity: 0; }
 /* The settings cell is a sibling of the scrollport. All three tables share its remaining width. */
@@ -647,14 +647,21 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .standard-list .applied-chip { max-width:200px; overflow:hidden; text-overflow:ellipsis; font-size:12px; border:1px solid #b8d6f7; background:#eff7ff; color:#145488; }
 .view-pair { display:flex; flex:none; border:1px solid #9ebee7; border-radius:5px; overflow:hidden; }
 .view-pair button { min-width:54px; height:28px; padding:0 10px; background:white; color:#1a4b83; font-size:13px; border:none; border-radius:0; }
-.view-pair button[aria-pressed=true] { opacity:1; color:white; background:var(--uc-primary); cursor:default; }
+.view-pair button[aria-pressed=true] { opacity:1; color:var(--uc-primary); background:var(--uc-selected); cursor:default; }
 .erp-shell .standard-doc, .standard-doc .form-layout { gap:5px; }
 .standard-doc .document-command-actions { gap:5px; }
 .standard-doc .document-command-actions .uc-stamp { flex:none; white-space:nowrap; margin-inline:5px; }
 .standard-doc .document-title-row:has(.semantic-title) { display:contents; }
-.standard-doc .entry-heading { display:flex; align-items:center; flex:none; min-height:26px; padding-inline:12px; background:white; font-size:13px; }
-.standard-doc .entry-heading strong { border-left:3px solid var(--uc-primary); padding-left:7px; }
-.standard-doc .entry-heading button { color:var(--uc-primary); }
+.erp-shell .standard-doc .document-command-actions,
+.erp-shell .standard-doc .document-command-actions > .action-bar { flex-wrap:nowrap; min-width:0; white-space:nowrap; }
+.standard-doc .detail-toggle { color:var(--uc-primary); }
+.standard-doc .document-command-actions > .action-bar { flex:none; }
+.standard-doc .detail-toggle + .uc-pager { margin-left:0; }
+@media (max-width:1200px) {
+  .erp-shell .standard-doc .action-bar > button,
+  .erp-shell .standard-doc .command-trigger { padding-inline:8px; }
+  .erp-shell .standard-doc .action-bar { gap:5px; }
+}
 .erp-shell .standard-doc .form-head-fields { gap:5px 18px; padding-block:7px; box-shadow:none; border-radius:2px; }
 .erp-shell .standard-doc .form-head-fields label { font-size:12px; gap:2px; }
 .erp-shell .standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(input:not([type=checkbox],[type=radio]), select, textarea) {
@@ -695,20 +702,21 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   .erp-shell .document-page.standard-doc .form-head-fields:not(.compact-fields) { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 .erp-shell .document-page.standard-doc.entry-full { position:fixed; inset:0; z-index:90; padding:5px; background:#f3f6fa; overflow:auto; }
-.standard-doc.entry-full :is(.document-head,.form-head-fields,.trade-bar) { display:none; }
+.standard-doc.entry-full :is(.form-head-fields,.trade-bar) { display:none; }
 .erp-shell .table-core-frame .column-bulk-button::before { content:"✓"; border:0; color:#06703f; font:700 15px/1 sans-serif; background:none; transform:none; position:static; display:inline; }
 .erp-shell .table-core-frame .column-bulk-button::after { display:none; }
 .entry-table .uc-lookup > button { flex:none; width:22px; padding:0; color:#185398; }
 .entry-table .uc-lookup > input { min-width:0; width:100%; }
 @media(max-width:850px) { .list-command-line { flex-wrap:wrap; } }
 .erp-shell .opening-stock-table .table-core-frame tbody td { padding-block:0; height:var(--erp-table-row-entry); }
-.standard-doc:has(.cash-transfer-form) .entry-heading button { display:none; }
+.standard-doc:has(.cash-transfer-form) .detail-toggle { display:none; }
 .standard-doc.entry-full .master-record-section:has(.bom-fields,.bom-product-fields) { display:none; }
 
 /* A disabled save keeps the same rank without implying that the draft can be submitted. */
+body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]):disabled,
 .erp-shell .action-bar button.app-button--primary[data-action="save"]:disabled,
 .uc-bar button.uc-btn[data-action="save"]:disabled {
-  background: #eff2f6; color: var(--uc-muted); opacity: 1; border: 1px solid #dce4ee; cursor: not-allowed;
+  background: #eff2f6; color: #49576a; opacity: 1; border: 1px solid #dce4ee; cursor: not-allowed;
 }
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled {
   color: white; background: var(--uc-primary); border-color: var(--uc-primary);
@@ -748,3 +756,24 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   .production-info:not(.expanded) > :is(.form-head-fields,p) { display: none; }
   .standard-doc.entry-full .production-info { display: none; }
 }
+
+
+.erp-shell .modal-mask.source-mask { z-index:1200; }
+
+.entry-table .table-core-footer-wrapper .entry-total-row td { padding-inline:6px; }
+.entry-table .entry-number-cell :is(input,.entry-cell-value) { text-align:right; }
+
+
+.master-record-page .master-record-body { padding-bottom:64px; }
+.master-record-page .master-record-fields label:has(textarea) { grid-column:1/-1; }
+.master-record-page .file-trigger { position:relative; overflow:hidden; padding:5px 12px; color:var(--uc-primary); border:1px solid var(--uc-primary); border-radius:4px; width:max-content; }
+.master-record-page .file-trigger input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.master-record-page .file-trigger:focus-within { outline:2px solid var(--uc-primary); }
+.master-record-page .file-trigger:has(:disabled) { color:#536276; border-color:#ccd4df; }
+@media(max-width:1150px) {
+  .master-record-page .master-record-section:not(.section-checkboxes) .master-record-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .standard-list .list-filter:has(.kit-analysis-controls) .keyword-pill { min-width:96px; flex:0 1 112px; }
+  .standard-list .kit-analysis-controls .kit-analysis-mode-buttons button { padding-inline:9px; }
+  [data-testid="purchase-summary-filters"] { padding-block:5px; line-height:18px; height:auto; }
+}
+.pt-list :is(em,td:nth-child(3)) { white-space:nowrap; }

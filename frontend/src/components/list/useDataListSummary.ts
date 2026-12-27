@@ -28,6 +28,7 @@ export function useDataListSummary(
 ) {
   const hasListSummary = computed(() => visibleColumns.value.some((column) => listSummaryFields.has(column.field)));
 
+  const hasMoney = computed(() => visibleColumns.value.some(c => listSummaryFields.get(c.field) === 2));
   const listSummaryTotals = computed(() => currencyTotals(displayedRows.value,visibleColumns.value.some(c=>c.field==="currency")));
 
   const listSummaryRowTestId = computed(() => isSalesOrderList.value ? "sales-order-list-summary-row" : "list-summary-row");
@@ -41,7 +42,7 @@ export function useDataListSummary(
       return summaryLabelField.value ? "" : "合计";
     }
     if (columnKey === summaryLabelField.value) {
-      return "本页合计 "+group.currency;
+      return hasMoney.value && group.currency ? "本页合计 "+group.currency : "本页合计";
     }
     if (columnKey==="currency") return group.currency;
     if (listSummaryFields.has(columnKey)) {
@@ -78,7 +79,12 @@ export function cellValue(row: Record<string, unknown>, column: ListColumn) {
     return tradeAmounts(1,String(row.unitPrice),String(row.taxRate??0),row.taxIncluded===true).taxInclusiveUnitPrice;
   }
   if (column.field==="currency") return row.currency ?? row.currencyCode ?? "未标明";
-  return row[column.field] ?? "";
+  const value = row[column.field];
+  if (typeof value === "string" && /At$/.test(column.field)) {
+    // Display the wall time supplied by the account without browser timezone conversion.
+    return value.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?$/, "$1 $2");
+  }
+  return value ?? "";
 }
 
 export function currencyTotals(rows:Record<string,unknown>[],trade=false) {

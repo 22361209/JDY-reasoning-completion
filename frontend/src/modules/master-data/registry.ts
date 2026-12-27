@@ -35,7 +35,7 @@ const employeeDefinition: Omit<MasterDataDefinition, "listKey"> = {
     { field: "remark", title: "备注", width: 200, visible: false },
     { field: "status", title: "状态", width: 90, visible: true },
     { field: "auditStatus", title: "审核状态", width: 100, visible: true },
-    { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+    { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
   ],
   selectorColumns: [
     { field: "code", title: "员工编码", width: 140, visible: true },
@@ -66,7 +66,7 @@ const financialAccountDefinition: Omit<MasterDataDefinition, "listKey"> = {
     { field: "remark", title: "备注", width: 200, visible: false },
     { field: "status", title: "状态", width: 90, visible: true },
     { field: "auditStatus", title: "审核状态", width: 100, visible: true },
-    { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+    { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
   ],
   selectorColumns: [
     { field: "code", title: "账户编码", width: 140, visible: true },
@@ -93,7 +93,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "status", title: "状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 220, visible: true },
-      { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+      { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
       { field: "name", title: "物料名称", width: 240, visible: true }
@@ -134,7 +134,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "minSalePrice", title: "最低销售价", width: 120, align: "right", visible: false },
       { field: "drawingFileName", title: "图纸", width: 160, visible: false },
       { field: "imageFileNames", title: "图片", width: 180, visible: false },
-      { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+      { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
       { field: "systemNo", title: "系统编号", width: 110, visible: false },
@@ -165,7 +165,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "status", title: "状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 180, visible: false },
-      { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+      { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
       { field: "code", title: "类别编码", width: 130, visible: true },
@@ -188,7 +188,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "status", title: "状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 180, visible: false },
-      { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+      { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
       { field: "code", title: "单位名称", width: 180, visible: true },
@@ -302,7 +302,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "status", title: "状态", width: 100, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 220, visible: false },
-      { field: "updatedAt", title: "最近更新时间", width: 160, visible: true }
+      { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
       { field: "systemNo", title: "系统编号", width: 110, visible: false },

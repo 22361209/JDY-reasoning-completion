@@ -170,7 +170,7 @@ function jump(t:Task){
 .co-panel article{background:white;border:1px solid #e0e7f2;border-radius:9px;margin:10px 0;padding:14px}
 .co-panel .hot,.urgent-flag{color:#a12d12;background:#fff1e8;border-radius:4px;padding:2px 5px;font-size:13px}
 .co-panel p,.co-panel small{color:#4c607e;margin:6px 0}
-.co-form{position:relative;width:min(575px,96vw);max-height:90vh}
+.co-form{position:relative;z-index:2;box-shadow:0 0 0 100vmax #15294855;width:min(575px,96vw);max-height:90vh}
 .people{overflow:auto;max-height:235px;border:1px solid #dce4ee;border-radius:8px}
 .people label{padding:5px 14px;border-bottom:1px solid #eff3fa;cursor:pointer}
 .people label:hover{background:#edf4ff}

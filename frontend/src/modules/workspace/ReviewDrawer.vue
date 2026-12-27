@@ -126,8 +126,8 @@ async function approve(advance:boolean){
 }
 </script>
 <style scoped>
-.review{position:fixed;right:0;top:calc(var(--shell-height,52px) + 33px);bottom:0;width:min(640px,52vw);z-index:16;background:white;padding:18px;
-  box-shadow:-6px 8px 26px #10263e24;display:flex;flex-direction:column;gap:12px;overflow:auto;outline:none}
+.review{position:fixed;right:0;top:var(--shell-height,52px);bottom:0;width:min(720px,65vw);z-index:260;background:white;padding:18px;
+  box-shadow:-8px 0 28px #10263e40,0 0 0 100vmax #10263e30;display:flex;flex-direction:column;gap:12px;overflow:auto;outline:none}
 .review :is(header,footer){display:flex;gap:8px;flex-wrap:wrap}
 .review button{height:32px;white-space:nowrap;flex-shrink:0}
 .review :is(header,footer) button:last-child{margin-left:auto}
@@ -135,7 +135,8 @@ async function approve(advance:boolean){
 .review [role=alert]{background:#fff0ea;padding:10px;color:#982e10}
 .review :is(p,h3){margin:0;overflow-wrap:anywhere}
 .details{overflow:auto;flex:1}
-.details table{width:100%;border-collapse:collapse;text-align:left}
-.details :is(th,td){white-space:nowrap;padding:8px;border-bottom:1px solid #dde4ed}
+.details table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;text-align:left}
+.details :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:6px;border-bottom:1px solid #dde4ed}
 .details th{background:#f3f6fb;position:sticky;top:0}
+.details th:last-child { width:9%; } .details th:nth-child(2) { width:25%; }
 </style>

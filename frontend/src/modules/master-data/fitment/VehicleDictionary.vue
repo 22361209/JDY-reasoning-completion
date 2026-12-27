@@ -38,6 +38,7 @@
         <AppButton size="compact" :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</AppButton>
         <AppButton size="compact" v-if="row.enabled" :disabled="locked" @click="source = row">合并</AppButton>
       </template>
+      <template v-else-if="column.key === 'aliases'">{{ row.aliases || '—' }}</template>
       <template v-else>{{ row[column.key] }}</template>
     </template>
   </TableCore>
@@ -83,7 +84,9 @@ async function refresh() {
   if (busy.value) return;
   busy.value = true;
   cancel();
-  try { models.value = await request<Model[]>("dictionary"); }
+  try { models.value = (await request<Model[]>("dictionary")).map(model => ({
+    ...model, aliases: Array.isArray(model.aliases) ? model.aliases.join("，") : model.aliases === "[]" ? "" : model.aliases
+  })); }
   catch (cause) { if ((cause as Error)?.name !== "AbortError") error.value = "车型读取失败，请刷新。"; }
   finally { busy.value = false; }
 }

@@ -34,20 +34,21 @@ export const bulkPriceSourceOptions = [
 
 export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: string): EntryColumn[] {
   const transfer = options.showTargetWarehouseColumn;
+  const inventory = /^(other-stock-|stock-count)/.test(options.testPrefix ?? "");
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
-    { key: "productCode", title: "物料编码", width: 128, visible: true },
-    { key: "productName", title: "物料名称", width: transfer ? 126 : 150, visible: true },
-    { key: "spec", title: "规格型号", width: transfer ? 104 : 128, visible: true },
+    { key: "productCode", title: "物料编码", width: inventory ? 110 : 128, visible: true },
+    { key: "productName", title: "物料名称", width: inventory ? 112 : transfer ? 126 : 150, visible: true },
+    { key: "spec", title: "规格型号", width: inventory ? 96 : transfer ? 104 : 128, visible: true },
     { key: "unit", title: "单位", width: 68, visible: true },
-    { key: "warehouse", title: "仓库", width: transfer ? 98 : 108, visible: true, bulkFillable: true },
+    { key: "warehouse", title: "仓库", width: inventory ? 96 : transfer ? 98 : 108, visible: true, bulkFillable: true },
     { key: "targetWarehouse", title: "目标仓库", width: 100, visible: Boolean(options.showTargetWarehouseColumn) },
-    { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: 94, visible: true, numeric: true, bulkFillable: true },
+    { key: "qty", title: options.testPrefix === "product-in" ? "良品数" : options.qtyLabel || "数量", width: options.testPrefix === "material-issue" ? 120 : 94, visible: true, numeric: true, bulkFillable: true },
     ...(options.testPrefix === "product-in" ? [
       { key: "scrapQty", title: "报废数", width: 94, visible: true, numeric: true },
       { key: "scrapReason", title: "报废原因", width: 170, visible: true }
     ] as EntryColumn[] : []),
-    { key: "unitPrice", title: "单价", width: 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: true },
+    { key: "unitPrice", title: "单价", width: inventory ? 142 : 190, visible: options.showPriceAmountColumns !== false, numeric: true, bulkFillable: true },
     { key: "taxRate", bulkFillable: true, title: "税率%", width: 82, visible: Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false), numeric: true },
     { key: "amount", title: "金额", width: 106, visible: options.showPriceAmountColumns !== false, numeric: true },
     { key: "planDeliveryDate", title: "预计交期", width: 130, visible: Boolean(options.showPlanDeliveryDateColumn), bulkFillable: true },

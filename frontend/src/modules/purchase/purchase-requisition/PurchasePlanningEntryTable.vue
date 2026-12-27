@@ -133,9 +133,6 @@
       <BillNumberCopy v-if="tradeForm && column.key==='productCode' && line.productCode" :bill-no="line.productCode" label="我方编码" compact />
       <BillNumberCopy v-if="tradeForm && column.key==='partnerMaterialCode' && line.partnerMaterialCode" :bill-no="line.partnerMaterialCode" label="对方编码" compact />
     </template>
-    <template v-if="manualEntry && isDraft && !lines.length" #overlay>
-      <div class="list-state-panel"><button type="button" @click="emit('insertLine', -1)">添加物料</button></div>
-    </template>
     <template #footer="{columns,cellStyle}">
       <tr class="entry-total-row"><td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">{{ totals[column.key] }}</td></tr>
       <tr v-if="tradeForm" class="fx-total"><td :colspan="columns.length"><span><slot name="pricing" />　<TradeBar summary :form="tradeForm" :editable="isDraft && mode==='requisition'" /></span></td></tr>
@@ -309,7 +306,7 @@ function amounts(line:PurchasePlanningEntryLine) {
 }
 const totals=computed<Record<string,string>>(()=>{
   const rows=props.lines.filter(line=>validPrice(line.unitPrice)).map(amounts);
-  return {rowNo:"全单合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
+  return {rowNo:"合计",amount:sumMoney(rows.map(r=>r.amount)),taxAmount:sumMoney(rows.map(r=>r.taxAmount)),priceTaxTotal:sumMoney(rows.map(r=>r.priceTaxTotal))};
 });
 
 function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {

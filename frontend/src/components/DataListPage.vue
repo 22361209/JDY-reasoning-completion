@@ -300,7 +300,7 @@
               />
             </template>
             <div v-else class="vxe-cell">
-              <span v-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(row[column.key])">{{ row[column.key] }}</span>
+              <span v-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
               <button v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" class="list-cell-link"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
@@ -543,6 +543,7 @@
 </template>
 
 <script setup lang="ts">
+import { documentLifecycleStatusLabel } from "../app/documentLifecyclePolicy";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag,type Priority} from "../modules/collaboration/collaboration";
 const co=injectCo(collaborationKey,null);

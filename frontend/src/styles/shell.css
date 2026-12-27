@@ -763,3 +763,6 @@
   .global-bar .tenant-switcher summary strong { display: none; }
   .global-bar { gap: 2px; }
 }
+
+.business-tabs .clipped-start .tab-close { visibility:hidden; }
+.erp-shell .work-tabs .tab-page { font-size:22px; width:24px; flex:none; color:var(--uc-primary); background:var(--uc-selected); }

@@ -50,7 +50,7 @@
           <input :value="form.billNo" disabled data-testid="cash-transfer-bill-no" placeholder="保存后自动生成" />
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
-        <label><span>业务日期</span><input v-model="form.billDate" type="date" :disabled="!canEdit" data-testid="cash-transfer-bill-date" @input="markDirty" /></label>
+        <label><span>业务日期</span><BillDate v-model="form.billDate" :disabled="!canEdit" data-testid="cash-transfer-bill-date" @input="markDirty" /></label>
         <label><span>转出账户</span><select v-model="form.sourceAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-source-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in accounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
         <label><span>转入账户</span><select v-model="form.targetAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-target-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in targetAccounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
         <label><span>币种</span><input :value="form.currency || '随账户确定'" disabled data-testid="cash-transfer-currency" /></label>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../../components/BillDate.vue";
 import { rememberForm } from "../workspace/tabState";
 
 import BillNumberCopy from "../../components/BillNumberCopy.vue";

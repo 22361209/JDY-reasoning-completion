@@ -54,18 +54,6 @@
     <template #retry>
       <button class="detail-retry" v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
     </template>
-    <template #tools>
-      <div v-if="form.billNo" class="task-stats">
-        <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
-        <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
-        <span>终废待补 {{ taskHead.pendingReplenishQty }}</span>
-        <template v-if="form.status === 'AUDITED'">
-          <span>经办 {{ taskHead.ownerName || "历史未留存" }}</span><span>审核 {{ taskHead.auditorName ?? "历史未留存" }}</span>
-        </template>
-        <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
-          @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
-      </div>
-    </template>
     <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
       产品现名参考　{{ productInfo.currentProductName }}
     </p>
@@ -74,6 +62,16 @@
     </p>
     <div class="form-layout production-task-form">
       <section class="form-head-fields production-task-head-fields">
+        <div v-if="form.billNo" class="task-stats">
+          <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
+          <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
+          <span>终废待补 {{ taskHead.pendingReplenishQty }}</span>
+          <template v-if="form.status === 'AUDITED'">
+            <span>经办 {{ taskHead.ownerName || "历史未留存" }}</span><span>审核 {{ taskHead.auditorName ?? "历史未留存" }}</span>
+          </template>
+          <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
+            @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
+        </div>
         <label>
           <span>任务单号</span>
           <input v-model.trim="form.billNo" data-testid="production-task-bill-no" readonly placeholder="保存后自动生成" />
@@ -914,8 +912,9 @@ defineExpose({ startNew, loadByBillNo });
 .task-stats {
   display: flex;
   gap: 6px;
-  margin-left: auto;
-  padding-inline: 12px;
+  grid-column: 1 / -1;
+  min-width: 0;
+  align-items: center;
   overflow-x: auto;
   white-space: nowrap;
   font-size: 12px;

@@ -76,6 +76,9 @@
       />
       <span v-else-if="column.key === 'stockInStatus'" class="entry-cell-value">{{ stockInStatusLabel(line.stockInStatus) }}</span>
     </template>
+    <template #footer="{ columns, cellStyle }">
+      <EntryQuantityTotals :columns="columns" :cell-style="cellStyle" :rows="lines" :fields="['scrapQty', 'reissueQty']" />
+    </template>
   </TableCore>
 
   <div
@@ -112,6 +115,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MaterialScrapLine } from "../services/productionApi";
 import { useEntryGrid } from "./entry-table/useEntryTableColumns";
 import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
+import EntryQuantityTotals from "./EntryQuantityTotals.vue";
 import TableCore, { type TableCoreColumn } from "./table/TableCore.vue";
 
 const props = defineProps<{

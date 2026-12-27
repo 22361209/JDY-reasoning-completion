@@ -54,6 +54,7 @@ onMounted(async () => {
 dialog { margin: 0 0 0 auto; width: min(840px, 94vw); height: 100%; max-height: 100%; border: 0; padding: 24px; }
 dialog::backdrop { background: rgb(15 23 42 / 28%); }
 header { display: flex; align-items: center; justify-content: space-between; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px; text-align: left; border-bottom: 1px solid #dde4ee; }
+table { min-width:0; width: 100%; table-layout:fixed; overflow-wrap:anywhere; border-collapse: collapse; }
+th, td { white-space:normal; padding: 8px 4px; text-align: left; border-bottom: 1px solid #dde4ee; }
+th:first-child { width:8%; } th:nth-child(3) { width:24%; } th:nth-child(5) { width:20%; }
 </style>

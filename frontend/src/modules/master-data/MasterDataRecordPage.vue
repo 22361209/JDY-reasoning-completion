@@ -47,8 +47,9 @@
             <div v-if="isProductAttachmentField(field)" class="master-product-attachment field-wide" :data-testid="`product-attachments-${attachmentGroupFor(field)}`">
               <label>
                 <span>{{ field.label }}</span>
+                <span class="file-trigger">选择文件
                 <input type="file" :accept="field.accept" :multiple="field.multiple" :disabled="attachmentInputDisabled(field)"
-                  :data-testid="`master-record-${field.name}`" @change="selectProductAttachments(field, $event)" />
+                  :data-testid="`master-record-${field.name}`" @change="selectProductAttachments(field, $event)" /></span>
               </label>
               <small>{{ field.placeholder }}</small>
               <p v-if="attachmentReading[attachmentGroupFor(field)]" class="form-message">正在读取和校验文件，完成后才会替换原附件…</p>
@@ -110,7 +111,7 @@
     <p v-if="displayError" class="form-error" data-testid="master-record-error">{{ displayError }}</p>
     <p v-else-if="dirty" class="form-message" data-testid="master-record-dirty-hint">存在未保存修改，请先保存或放弃修改后再执行审核、反审核或启禁用。</p>
     <footer v-if="!readOnly" class="master-record-foot" aria-label="主数据底部动作">
-      <button class="primary-action" type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
+      <button type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">保存</button>
       <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
     </footer>
 
@@ -341,7 +342,8 @@ function sectionClasses(section: { title: string; fields: MasterDataField[] }) {
 }
 
 function fieldWithTestId(field: MasterDataField): MasterDataField {
-  const fieldWithRequired = { ...field, required: isFieldRequired(field) };
+  const fieldWithRequired = { ...field, required: isFieldRequired(field),
+    placeholder: props.readOnly ? "" : field.placeholder };
   return field.testId ? fieldWithRequired : { ...fieldWithRequired, testId: `master-record-${field.name}` };
 }
 

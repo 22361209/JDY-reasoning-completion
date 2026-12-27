@@ -1,7 +1,7 @@
 <template>
   <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
     @focusin="selectRow" @click.capture="selectRow($event); beforeAction($event)" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
-    <input v-if="grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
+    <input v-if="tab.documentType!=='purchaseRequisition' && grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
       data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
     <slot/>
     <LinePanel v-if="grid.grid && tab.documentType && !['bom','cashTransfer'].includes(tab.documentType)

@@ -141,7 +141,8 @@
               <ShellIcon name="工作台" :size="14" /><span>首页工作台</span>
             </button>
           </div>
-          <div ref="workTabs" class="business-tabs">
+          <button v-if="tabsOverflow" type="button" class="tab-page" aria-label="向左滚动页签" @click="scrollTabs(-1)">‹</button>
+          <div ref="workTabs" class="business-tabs" @scroll="clipTabClose">
             <div
               v-for="tab in tabs.tabs.value.filter(item => item.kind !== 'home')"
               :key="tab.id"
@@ -172,6 +173,7 @@
               </button>
             </div>
           </div>
+          <button v-if="tabsOverflow" type="button" class="tab-page" aria-label="向右滚动页签" @click="scrollTabs(1)">›</button>
         </nav>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
@@ -1330,7 +1332,23 @@ watch(tabs.activeTabId, id => {
     recentIds.value = [id, ...recentIds.value.filter(other => other !== id)].slice(0, 3);
   }
 }, { flush: "post" });
+const tabsOverflow = ref(false);
+function clipTabClose() {
+  const strip = workTabs.value;
+  if (!strip) return;
+  const edge = strip.getBoundingClientRect().left;
+  strip.querySelectorAll<HTMLElement>(".work-tab").forEach(tab => {
+    tab.classList.toggle("clipped-start", tab.getBoundingClientRect().left < edge - 1);
+  });
+}
+function scrollTabs(direction: number) {
+  const strip = workTabs.value;
+  if (strip) strip.scrollBy({ left: direction * Math.max(100, strip.clientWidth * .7), behavior: "smooth" });
+}
 function revealActiveTab() {
+  const strip = workTabs.value;
+  tabsOverflow.value = !!strip && strip.scrollWidth > strip.clientWidth + (tabsOverflow.value ? 52 : 0);
+  clipTabClose();
   workTabs.value?.querySelector(".work-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 watch([tabs.activeTabId, () => tabs.tabs.value.map(tab => [tab.id, tab.title, tab.dirty])], revealActiveTab, { flush: "post" });

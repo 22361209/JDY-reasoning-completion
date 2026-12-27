@@ -1,8 +1,8 @@
 <template>
   <section class="fitment-page" data-testid="product-fitment">
     <div class="controls">
-      <AppButton :variant="!dictionary ? 'primary' : 'default'" @click="switchTab(false)">适配总表</AppButton>
-      <AppButton :variant="dictionary ? 'primary' : 'default'" @click="switchTab(true)">车型字典</AppButton>
+      <AppButton :aria-pressed="!dictionary" @click="switchTab(false)">适配总表</AppButton>
+      <AppButton :aria-pressed="dictionary" @click="switchTab(true)">车型字典</AppButton>
       <AppButton v-if="manage" :disabled="dirty" @click="emit('import','productVehicle')">导入适配车型</AppButton>
       <AppButton v-if="manage" :disabled="dirty" @click="emit('import','productOe')">导入 OE 互换码</AppButton>
       <span v-if="!manage">仅有查看权限，维护请联系管理员。</span>
@@ -39,12 +39,14 @@
         <AppButton :disabled="busy || page === 1" @click="load(page-1)">上一页</AppButton>第 {{ page }} 页
         <AppButton :disabled="busy || (grouped ? Number(rows.at(-1)?.bucket || 0) : rows.length) < 20" @click="load(page+1)">下一页</AppButton>
       </div>
-      <div v-if="selected" class="modal-mask">
+      <Teleport to="body">
+      <div v-if="selected" class="modal-mask fitment-mask">
         <section class="drawer" role="dialog">
           <div class="controls"><strong>车型与 OE 适配 · {{ selected.code }}</strong><AppButton @click="close">关闭</AppButton></div>
           <FitmentEditor :key="selected.id" :account="account" :product="selected.id" :manage="manage" @dirty="change" @saved="load(page)" />
         </section>
       </div>
+      </Teleport>
     </template>
   </section>
 </template>
@@ -102,4 +104,7 @@ void load();
 .summary { max-width:100%; overflow:hidden; text-overflow:ellipsis; border:0; background:transparent; color:var(--erp-color-primary); }
 .drawer { margin-left:auto; background:var(--erp-color-surface); width:min(860px,100vw); height:100%; overflow:auto; padding:18px; box-sizing:border-box; }
 .details { position:fixed; bottom:65px; right:32px; z-index:12; max-height:36vh; max-width:50vw; overflow:auto; white-space:pre-wrap; background:var(--erp-color-text); color:white; padding:14px; border-radius:6px; }
+.controls [aria-pressed=true] { color:var(--uc-primary); background:var(--uc-selected); box-shadow:inset 0 -2px var(--uc-primary); }
+.fitment-mask { z-index:1250; }
+.drawer > .controls { display:flex; align-items:center; position:sticky; top:-18px; z-index:1; justify-content:space-between; background:white; padding-block:10px; }
 </style>

@@ -223,6 +223,7 @@ async function submit() {
     </header>
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
+      <div class="q-readings">
       <p v-if="localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
       <article v-for="(item,i) in items" :key="item.id"
         :ref="el => bindCard(item.id,el)"
@@ -274,6 +275,7 @@ async function submit() {
           <button type="button" @click="removePhoto(i)">移除</button>
         </div>
       </article>
+      </div>
       <footer class="q-line">
         <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
         <strong :class="result.status">{{ statuses[result.status] }}</strong>

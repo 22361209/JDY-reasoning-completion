@@ -79,7 +79,7 @@
         </label>
         <label>
           业务日期
-          <input type="date" v-model="form.billDate" :disabled="!batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
+          <BillDate v-model="form.billDate" :disabled="!batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
         </label>
         <label v-if="kind === 'workOrder' || (kind === 'receipt' && form.billNo)" class="supply-method">供料方式
           <select v-model="form.mode" :disabled="!canEdit" @change="recalculate">
@@ -117,7 +117,7 @@
 
       <span v-if="rawStatus === 'AUDITED' && pushState.hint" role="status">{{ pushState.hint }}</span>
       <small v-if="rawStatus!=='VOID' && lines.some(line=>line.sourceBalance)">外协厂 {{ form.supplierCode }} · {{ kind==='receipt' && rawStatus!=='DRAFT' ? form.billNo : form.sourceBillNo }} · 来源余量（载入时）</small>
-      <TableCore kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+      <TableCore fill-width kind="entry" :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">
@@ -146,14 +146,17 @@
           </select>
           <input v-else-if="column.key === 'qty' && canEdit && (kind !== 'issue' || batchEditable)" v-model="line.qty"
             type="text" inputmode="decimal" :data-testid="testPrefix+'-qty-' + line.lineNo" aria-label="数量" @input="recalculate" />
-          <input v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
-            :data-testid="testPrefix+'-date-' + line.lineNo" type="date" aria-label="计划交货日期" @input="markDirty" />
+          <BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit" v-model="line.planDeliveryDate"
+            :data-testid="testPrefix+'-date-' + line.lineNo" aria-label="计划交货日期" @input="markDirty" />
           <span v-else class="entry-cell-value">
             <span v-if="column.key === 'productName' && urgentLine(line.lineNo)" class="urgent-flag">{{ urgentLine(line.lineNo) }}</span>
             {{ line[column.key as keyof EntryLine] }}
           </span>
         </template>
-      </TableCore>
+        <template #footer="{ columns, cellStyle }">
+        <EntryQuantityTotals :columns="columns" :cell-style="cellStyle" :rows="lines" :fields="['qty']" />
+      </template>
+    </TableCore>
 
       <span v-if="kind==='workOrder' && form.recalc">子件需求保存后重算</span>
       <section v-if="kind === 'workOrder' && !form.recalc && form.mode!=='VENDOR_SUPPLIED' && componentLines.length" class="component-demand-panel" data-testid="outsourcing-component-demand">
@@ -210,6 +213,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../../components/BillDate.vue";
 import EntryRowActions from "../../components/EntryRowActions.vue";
 import { clientUuid } from "../../services/clientUuid.ts";
 import {inject as injectCo} from "vue";
@@ -226,6 +230,7 @@ type EntryLine = Omit<BaseEntryLine,"qty"> & {qty:string|number; sourceBalance?:
 import type { EntryLine as BaseEntryLine, MasterOption } from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
 import StandardDocument from "../../components/StandardDocument.vue";
+import EntryQuantityTotals from "../../components/EntryQuantityTotals.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import { pushAvailability, quantityTotal } from "./outsourcingQuantities";
 import { addAllocation, useSourceSelectorLifecycle } from "../../app/sourceSelectorLifecycle";
@@ -427,8 +432,8 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "spec", title: "规格型号", width: 120 },
   { key: "unit", title: "单位", width: 66 },
   { key: "warehouseCode", title: "仓库", width: 98 },
-  ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150 }] : []),
-  { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 100, align: "right" },
+  ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:150, align:"right" as const, cellClass:"entry-number-cell" }] : []),
+  { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 112, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 164 }] : [])
 ]);
 const sourceSelectorColumns: SourceSelectorColumn[] = [

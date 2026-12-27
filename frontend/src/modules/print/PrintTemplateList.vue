@@ -17,7 +17,7 @@
       <button class="primary-action" :disabled="busy || !name.trim()">确定</button>
     </form>
     <table>
-      <colgroup><col style="width:20%" /><col style="width:15%" /><col style="width:12%" /><col style="width:17%" /><col /></colgroup>
+      <colgroup><col style="width:24%" /><col style="width:15%" /><col style="width:16%" /><col style="width:17%" /><col /></colgroup>
       <thead><tr><th>模板名称</th><th>纸张规格 · mm</th><th>适用角色</th><th>版本状态</th><th>操作</th></tr></thead>
       <tbody>
         <tr v-for="row in rows" :key="row.templateCode">

@@ -48,10 +48,10 @@
     @delete-document="document.requestAction('delete')"
     @override-lock="emit('overrideLock')"
   >
-    <section :inert="document.retrying.value" :aria-busy="document.retrying.value" class="material-scrap-form" data-testid="material-scrap-form">
+    <section :inert="document.retrying.value" :aria-busy="document.retrying.value" class="form-layout material-scrap-form" data-testid="material-scrap-form">
       <div class="material-scrap-head-card">
         <button v-if="document.canRetryDetail.value" type="button" @click="document.retryDetail()">重试加载详情</button>
-        <div class="material-scrap-head-grid">
+        <div class="form-head-fields material-scrap-head-grid">
           <label>
             报废单号
             <input
@@ -64,9 +64,8 @@
           </label>
           <label>
             单据日期
-            <input
+            <BillDate
               v-model="document.state.document.billDate"
-              type="date"
               :disabled="!document.editable.value"
               data-testid="material-scrap-bill-date"
               @input="document.markDirty"
@@ -99,6 +98,10 @@
           <label v-if="document.state.document.status === 'AUDITED'">
             报废入库状态
             <input :value="stockInStatusLabel(document.state.document.stockInStatus)" readonly data-testid="material-scrap-stock-in-status" />
+          </label>
+          <label data-field="remark" :key="document.state.document.billNo + document.state.document.sourceIssueNo">
+            单据备注（仅本页，不随单保存）
+            <textarea rows="1" :disabled="!document.editable.value" placeholder="临时记录，切换单据后清空" />
           </label>
         </div>
       </div>
@@ -171,6 +174,7 @@
 </template>
 
 <script setup lang="ts">
+import BillDate from "../../../components/BillDate.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
@@ -366,8 +370,8 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
 .material-scrap-head-card,
 .material-scrap-entry-section {
   min-width: 0;
-  margin: 12px 0;
-  padding: 14px;
+  margin: 0;
+  padding: 0;
   border: 1px solid #dbe3ec;
   border-radius: 8px;
   background: #fff;
@@ -375,7 +379,8 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
 
 .material-scrap-head-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  border:0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px 16px;
 }
 
@@ -400,16 +405,17 @@ useEntryGrid({emptyPaste:()=>false,rows:()=>document.state.lines,editable:()=>do
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  padding:4px 12px;
 }
 
 .material-scrap-entry-title h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .material-scrap-entry-title span {
   color: #64748b;
   font-size: 12px;
 }
+.material-scrap-entry-section { flex:1; min-height:0; display:flex; flex-direction:column; }
 </style>

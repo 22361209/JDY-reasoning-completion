@@ -83,8 +83,9 @@
         </template>
         <template #footer="{columns, cellStyle}">
           <tr v-for="group in totals" :key="group.unit">
-            <td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="column.cellClass">
-              <template v-if="column.key === 'rowNo'">合计 {{ group.unit }}</template>
+            <td v-for="column in columns" :key="column.key" :style="cellStyle(column)" :class="[column.cellClass, 'col--align-' + column.align]">
+              <template v-if="column.key === 'rowNo'">合计</template>
+              <template v-else-if="column.key === 'unit'">{{ group.unit }}</template>
               <template v-else-if="column.key === 'qty'">{{ group.qty }}</template>
               <template v-else-if="column.key === 'amount'">{{ group.amount }}</template>
             </td>
@@ -149,13 +150,13 @@ const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
 const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
 const openingStockColumns: TableCoreColumn[] = [
-  { key: "rowNo", title: "序号", width: 48, fixed: "left", auxiliary: true, align: "center" },
-  { key: "productCode", title: "物料编码", width: 150, minWidth: 96 },
-  { key: "productName", title: "物料名称", width: 150, minWidth: 96 },
-  { key: "spec", title: "规格型号", width: 130, minWidth: 96 },
-  { key: "unit", title: "单位", width: 80, minWidth: 64 },
-  { key: "warehouseCode", title: "仓库编码", width: 120, minWidth: 96 },
-  { key: "warehouseName", title: "仓库名称", width: 130, minWidth: 96 },
+  { key: "rowNo", title: "序号", width: 62, fixed: "left", auxiliary: true, align: "center" },
+  { key: "productCode", title: "物料编码", width: 115, minWidth: 96 },
+  { key: "productName", title: "物料名称", width: 116, minWidth: 96 },
+  { key: "spec", title: "规格型号", width: 96, minWidth: 96 },
+  { key: "unit", title: "单位", width: 66, minWidth: 64 },
+  { key: "warehouseCode", title: "仓库编码", width: 102, minWidth: 96 },
+  { key: "warehouseName", title: "仓库名称", width: 104, minWidth: 96 },
   { key: "qty", title: "期初数量", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "unitCost", title: "单位成本", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "amount", title: "期初金额", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -339,4 +340,7 @@ async function saveRows() {
   max-width: none; width: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none;
 }
 .opening-stock-table :deep(.table-core-footer-wrapper) { max-height: 25vh; overflow-y: auto; }
+.opening-stock-table :deep(.table-core-footer-wrapper td.col--align-right) { text-align:right; padding-inline:7px; }
+.opening-stock-table input[type="number"] { text-align:right; padding-inline:6px; appearance:textfield; }
+.opening-stock-table input[type="number"]::-webkit-inner-spin-button { appearance:none; }
 </style>

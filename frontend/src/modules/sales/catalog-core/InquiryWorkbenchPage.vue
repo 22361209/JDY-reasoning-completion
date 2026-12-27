@@ -195,7 +195,7 @@ async function records() {
       <input v-if="party.customerType==='TEMP'" v-model.trim="party.note" :disabled="busy" placeholder="客户临时备注" maxlength="500">
       <button v-else class="uc-btn" :disabled="busy" @click="party.customerType==='CUSTOMER'?pick('选择正式客户'):prospects()">{{ party.name || '选择客户' }} ▾</button>
       <button class="uc-btn" :disabled="busy" @click="prospects()">潜在客户池</button>
-      <button v-if="can('sales.prospect.manage')" class="uc-btn" data-kind="create" :disabled="busy" @click="prospects(true)">＋ 快速建档</button>
+      <button v-if="can('sales.prospect.manage')" class="uc-btn" :disabled="busy" @click="prospects(true)">＋ 快速建档</button>
       <label>报价模式<select v-model="mode" :disabled="busy"><option v-for="(name,key) in modes" :key="key" :value="key">{{ name }}</option></select></label>
       <label v-if="mode==='USD'">汇率<input v-model.trim="exchange" :disabled="busy" placeholder="人民币 / 美元"></label>
       <input v-if="mode==='TAX_INCLUDED'" :disabled="busy" v-model.trim="taxNote" style="width:240px" placeholder="含税对外备注（选填）" maxlength="500">

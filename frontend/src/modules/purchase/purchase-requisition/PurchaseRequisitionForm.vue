@@ -38,7 +38,7 @@
     @reverse="reverse"
   >
     <div class="form-layout purchase-requisition-form">
-      <section class="form-head-fields purchase-requisition-fields">
+      <section class="form-head-fields purchase-requisition-fields compact-fields">
         <label>
           申请单号
           <input v-model="form.billNo" data-testid="purchase-requisition-bill-no" readonly placeholder="保存后自动生成" />
@@ -65,6 +65,10 @@
         <details v-if="generated.length"><summary>本次生成 {{ generated.length }} 张订单</summary>
           <button v-for="order in generated" :key="order.id" @click="emit('openOrder',order.billNo)">{{ order.billNo }}</button>
         </details>
+      </div>
+      <div v-if="manual && canEdit && !entryLines.length" class="requisition-tools">
+        <button type="button" class="uc-link" @click="selectReplacement(-1, true)">添加物料</button>
+        <input data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量" />
       </div>
       <PurchasePlanningEntryTable
         mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
@@ -706,7 +710,11 @@ useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.va
   min-width: 0;
 }
 
-.purchase-requisition-fields {
-  grid-template-columns: repeat(4, minmax(190px, 1fr));
+@media (min-width: 1000px) {
+  .erp-shell .document-page .purchase-requisition-fields {
+    grid-template-columns: 1.3fr 1.3fr 1fr 1fr .8fr .9fr;
+  }
 }
+.requisition-tools { display:flex; align-items:center; gap:12px; padding-inline:12px; background:white; }
+.requisition-tools input { padding:3px 8px; border:1px solid var(--uc-border); border-radius:4px; }
 </style>

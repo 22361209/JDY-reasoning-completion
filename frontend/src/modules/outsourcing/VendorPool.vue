@@ -11,7 +11,7 @@
       <input v-model.trim="supplier" placeholder="外协厂名称或编码" />
       <input v-model.trim="keyword" placeholder="毛坯编码、名称或规格" />
       <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" /> 仅看有余额</label>
-      <button class="primary">查询</button>
+      <button :class="{primary: view !== 'returns' || !can('create')}">查询</button>
       <a v-if="view !== 'scraps' && appliedFilters" :href="base + paths[view] + '/export.csv?' + appliedFilters" download>导出 CSV</a>
     </form>
     <p v-if="error" role="alert">{{ error }}</p>

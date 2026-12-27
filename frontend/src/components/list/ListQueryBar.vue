@@ -44,7 +44,7 @@
     <slot name="chips" />
     <slot name="expanded-fields" :expanded="expanded" />
     <div class="filter-actions">
-      <AppButton v-show="expanded" size="compact" variant="primary" class="primary-action" data-testid="list-query" @click="emit('query')">查询</AppButton>
+      <AppButton v-show="expanded" size="compact" :variant="$slots.trailing ? 'default' : 'primary'" data-testid="list-query" @click="emit('query')">查询</AppButton>
       <AppButton v-show="expanded" size="compact" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
       <AppButton v-if="hasExpandedFilters" size="compact" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
         {{ expanded ? "收起过滤" : "展开过滤" }}

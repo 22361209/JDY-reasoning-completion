@@ -416,7 +416,7 @@ if(!props.target)void run(()=>mode.value==="list"?list():find())
                 <span>{{ item.samples }} 件</span>
                 <button v-if="editing" @click.stop="remove(item)">移除</button>
               </div>
-              <div v-if="engineering && !editing && 'nominal' in item" class="qw-nominal">
+              <div v-if="engineering && !editing && item.kind === 'QUANTITATIVE' && 'nominal' in item" class="qw-nominal">
                 名义值 {{ item.nominal }}　上偏差 {{ item.upper }}　下偏差 {{ item.lower }}
               </div>
               <template v-if="doc">

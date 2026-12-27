@@ -281,7 +281,7 @@ void load(1);
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
       <input v-model="query" :disabled="saving" placeholder="往来方、物料、对方编码" @keyup.enter="load(1)">
-      <button class="primary" :disabled="saving" @click="load(1)">查询</button>
+      <button :class="{primary: !manage}" :disabled="saving" @click="load(1)">查询</button>
       <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <button v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button v-if="manage" :disabled="saving || loading || !selected.length" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
@@ -393,4 +393,5 @@ textarea { font:inherit; min-height:72px; padding:8px; border:1px solid #d1dbe6;
 form { box-sizing:border-box; width:min(460px,100%); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:24px; background:white; box-shadow:-4px 0 20px #10243a15 }
 [role=alert] { color:#ae2d23 }
 }
+@media(max-width:1150px) { .partner-page .maintenance { grid-template-columns:174px minmax(0,1fr); gap:8px; } }
 </style>

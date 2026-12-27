@@ -145,9 +145,9 @@ function confirmRoleModal() {
 }
 </script>
 <template>
-  <div class="layout">
+  <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button class="uc-btn" data-kind="create" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
+      <div class="row"><button class="uc-btn" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button><button :disabled="busy" @click="refresh">刷新</button></div>
       <button class="item" v-for="g in roles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span>{{g.name}} <small>{{g.code}}</small></span><small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
       </button>
@@ -206,9 +206,7 @@ function confirmRoleModal() {
 </template>
 
 <style scoped>
-.organization .row button.uc-btn[data-kind="create"]:enabled {
-  background:var(--uc-create); border-color:var(--uc-create); color:var(--uc-create-text);
-}
+
 .group-mask{z-index:1200}
 .group-dialog{display:grid;gap:16px;width:min(440px,92vw);padding:24px;overflow-wrap:anywhere;max-height:90vh;overflow:auto}
 .group-dialog h3,.group-dialog p{margin:0}
@@ -221,4 +219,9 @@ function confirmRoleModal() {
 .organization .group-dialog .dialog-actions button.primary:enabled{background:#2563eb;color:#fff;border-color:#2563eb}
 .organization .group-dialog .dialog-actions button.primary:hover:enabled{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 .organization .group-dialog .dialog-actions button:disabled{background:#e2e8f0;color:#334155;border-color:#cbd5e1;opacity:1}
+@media(max-width:1150px) {
+  .organization .layout.role-layout { grid-template-columns:215px minmax(0,1fr); }
+  .role-layout aside,.role-layout main { padding:10px; }
+  .role-layout aside .item { height:auto; min-height:36px; white-space:normal; }
+}
 </style>

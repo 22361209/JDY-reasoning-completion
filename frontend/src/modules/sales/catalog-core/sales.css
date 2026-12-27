@@ -54,3 +54,8 @@
 :is(.sales-pane,.sales-dialog) button.uc-btn:is([data-kind="primary"],[data-kind="create"]):disabled {
   cursor:not-allowed; border-style:dashed;
 }
+
+.sales-pane .sales-filters { flex-wrap:wrap; }
+.sales-pane .sales-filters select { flex:none; min-width:112px; }
+.sales-pane .sales-filters:has(textarea) { align-items:flex-start; }
+.sales-pane .sales-filters textarea { line-height:20px; padding-block:5px; }

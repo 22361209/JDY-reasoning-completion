@@ -133,9 +133,9 @@
               <span>{{ displayText(row.businessDate) }}</span>
               <small v-if="row.dateBasis === 'POSTING_FALLBACK'">历史记账日期（业务日期缺失）</small>
             </span>
-            <span v-else-if="isSourceBillColumn(column.key)" class="report-source-readonly">
+            <span v-else-if="isSourceBillColumn(column.key)" class="report-source-readonly" :title="sourceTraceNote(row)">
               <span>{{ displayText(row[column.key]) }}</span>
-              <small v-if="sourceTraceNote(row)">{{ sourceTraceNote(row) }}</small>
+              <small v-if="sourceTraceNote(row)" :aria-label="sourceTraceNote(row)">ⓘ</small>
             </span>
             <span v-else :class="cellValueClass(column.key, row[column.key])">{{ displayField(column.key, formatCell(row, column.key)) }}</span>
           </template>
