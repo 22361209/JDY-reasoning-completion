@@ -32,7 +32,10 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert(search.includes("event.shiftKey") && search.includes('!== "k"'));
   assert(search.includes("quickSearchWorkspace") && search.includes("lookup.cancel") && !search.includes("v-html"));
   assert(shell.includes("openDocumentFromModule({type,billNo})") && shell.includes("locateProduct(hit.code)"));
-  assert(dataList.includes("filterDrafts(true)") && dataList.includes("<BillNumberCopy"));
+  assert(dataList.includes("<BillNumberCopy"));
+  for (const label of ["全部", "待审核", "已审核"]) {
+    assert(dataList.includes(`@click="filterAudit('${label}')">${label}</button>`));
+  }
   assert.doesNotMatch(bar,/altDown|previewBoth|按住双显/);
   const { stripTypeScriptTypes } = await import("node:module");
   const load = async path => import("data:text/javascript,"+encodeURIComponent(stripTypeScriptTypes(await read("frontend/src/modules/"+path+".ts"))));

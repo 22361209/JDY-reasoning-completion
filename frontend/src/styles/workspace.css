@@ -475,10 +475,11 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .erp-shell .global-menu button.direct-result { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
 .erp-shell .global-menu button:focus-visible { background: #eaf3ff; }
 .audit-switch { display: inline-flex; flex-shrink: 0; align-items: center; }
-.audit-switch button { background: white; color: #40566b; border: 1px solid #c6d4e1; padding: 0 12px; }
+.audit-switch button { background: white; color: #40566b; border: 1px solid #c6d4e1; border-radius: 0; padding: 0 12px; }
+.audit-switch button + button { margin-left: -1px; }
 .audit-switch button:first-child { border-radius: 16px 0 0 16px; }
 .audit-switch button:last-child { border-radius: 0 16px 16px 0; }
-.audit-switch button[aria-pressed=true] { background:var(--uc-selected); color:var(--uc-primary); border-color:var(--uc-primary); }
+.audit-switch button[aria-pressed=true] { position: relative; background:var(--uc-selected); color:var(--uc-primary); border-color:var(--uc-primary); }
 .erp-shell .table-core-frame.entry-table tbody tr td:has(.copy-inline), .erp-shell .table-core-frame td:has(.copy-inline) { position: relative; padding-right: 25px; }
 .erp-shell .table-core-frame button.copy-inline {
   position: absolute; top: 50%; right: 1px; transform: translateY(-50%);

@@ -158,9 +158,10 @@
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
       <FeedbackToast :message="exportMessage" data-testid="list-export-message" />
       <FeedbackToast :message="batchMessage" data-testid="list-batch-message" />
-      <div v-if="!activePendingTodo && (documentPermissionTypeByListKey[listKey] || isBomList)" class="audit-switch" role="group" aria-label="审核快筛">
-        <button type="button" :aria-pressed="!columnFilters.auditStatus && (isBomList || (!columnFilters.status && !query.status))" @click="filterDrafts(false)">全部</button>
-        <button type="button" data-testid="drafts-only" :aria-pressed="draftFilterActive" @click="filterDrafts(true)">待审核</button>
+      <div v-if="showAuditSwitch" class="audit-switch" role="group" aria-label="审核快筛">
+        <button type="button" :aria-pressed="auditChoice === '全部'" @click="filterAudit('全部')">全部</button>
+        <button type="button" data-testid="drafts-only" :aria-pressed="auditChoice === '待审核'" @click="filterAudit('待审核')">待审核</button>
+        <button type="button" data-testid="audited-only" :aria-pressed="auditChoice === '已审核'" @click="filterAudit('已审核')">已审核</button>
       </div>
       <div class="list-toolbar-utilities">
         <span v-if="pageFilterLabels" role="status" data-testid="list-page-filter-note"
@@ -543,6 +544,7 @@
 
 <script setup lang="ts">
 import ControlIcon from "./ui/ControlIcon.vue";
+import { activeAuditChoice, selectAuditChoice, type AuditChoice } from "./list/auditQuickFilter";
 import SortButton from "./table/SortButton.vue";
 import FeedbackToast from "./FeedbackToast.vue";
 import { documentLifecycleStatusLabel } from "../app/documentLifecyclePolicy";
@@ -735,8 +737,17 @@ const purchaseFilterCount = computed(() =>
 const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";
 
+// Shared by the sales order header and detail adapters. Do not sort unsupported columns locally.
+const salesOrderSortFields = new Set(["billNo", "currency", "customerCode", "customer", "billDate", "status",
+  "planDeliveryDate", "qty", "shippedQty", "remainingQty", "amount", "priceTaxTotal"]);
 function sortableColumn(field: string) {
+  if (props.listKey === "sales-order-form-list") return salesOrderSortFields.has(field);
   return isStockReport.value || (isKitAnalysisList.value && ["requiredQty", "availableQty", "shortageQty"].includes(field));
+}
+
+function listSortParams(listKey: string, analysisMode?: KitAnalysisMode) {
+  if (analysisMode) return { analysisMode, ...reportSort.value };
+  return listKey === "sales-order-form-list" ? reportSort.value : {};
 }
 
 function sortReport(field: string) {
@@ -1550,6 +1561,8 @@ function reviewAttrs(row:Record<string,unknown>){
 }
 watch([listContext,()=>props.masterContextSwitching,()=>session.permissionCodes.value.slice().sort().join(",")],
   ()=>{reviewNo.value="";},{flush:"sync"});
+const showAuditSwitch = computed(() => !activePendingTodo.value
+  && Boolean(documentPermissionTypeByListKey[props.listKey] || isBomList.value));
 const cache = listSlot.get("list") as string | undefined;
 let restoredList = false;
 let quietRefresh = false;
@@ -1567,11 +1580,13 @@ if (cache && canReadCurrentList.value && documentListType) {
     Object.assign(query,saved.query);
     reportSort.value = saved.sort;
     replaceColumnFilters(saved.columns);
-    rows.value = saved.rows;
-    selectedRows.value = rows.value.filter(row => saved.keys.includes(rowKey(row)));
-    total.value = saved.total;
-    listState.value = rows.value.length ? "ready" : "empty";
-    loading.value = false;
+    if (!saved.pending) {
+      rows.value = saved.rows;
+      selectedRows.value = rows.value.filter(row => saved.keys.includes(rowKey(row)));
+      total.value = saved.total;
+      listState.value = rows.value.length ? "ready" : "empty";
+    }
+    loading.value = Boolean(saved.pending);
     restoredList = true;
   }
 }
@@ -1602,12 +1617,14 @@ onBeforeUnmount(() => {
   closeOperationLogDetail();
   unsubscribeMutation();
   invalidateBatch();
-  if (documentListType && canReadCurrentList.value && !loading.value && ["ready","empty"].includes(listState.value)) {
+  // A tab switch can interrupt a quick filter. Restore only the query and refetch before showing rows.
+  const pending = loading.value && showAuditSwitch.value && Boolean(rowsQuery) && !props.masterContextSwitching;
+  if (documentListType && canReadCurrentList.value && (pending || (!loading.value && ["ready","empty"].includes(listState.value)))) {
     listSlot.set("list",JSON.stringify({
       committedKeyword, analysis:kitAnalysisMode.value, kitInput:kitInput.value, task:kitTask.value,
       tracking:trackingMode.value, reportTotals:reportTotals.value,
       context:listContext.value, detail:isDetailView.value, query, columns:snapshotColumnFilters(), sort:reportSort.value,
-      rows:rows.value, total:total.value, keys:selectedRows.value.map(row=>rowKey(row))
+      ...(pending ? { pending: true } : { rows:rows.value, total:total.value, keys:selectedRows.value.map(row=>rowKey(row)) })
     }));
   } else listSlot.delete("list");
 });
@@ -1629,7 +1646,8 @@ function preserveListAnchor() {
 async function loadCurrentList() {
   if (!isProductMasterList.value && restoredList) {
     restoredList = false;
-    refreshInPlace();
+    if (loading.value) void reload();
+    else refreshInPlace();
     return;
   }
   if (props.listKey === "purchase-order-tracking") return;
@@ -1804,7 +1822,7 @@ async function reload() {
     return;
   }
   const request: import("../services/listApi").ListQuery = {
-    ...query, view, ...(analysisMode ? { analysisMode, ...reportSort.value } : {}), columnFilters: { ...filters.request, ...productionFilters() },
+    ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...filters.request, ...productionFilters() },
     ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
   };
   const signature = () => JSON.stringify([query,listFilters.value.request,reportSort.value]);
@@ -1921,7 +1939,7 @@ async function exportCurrentList() {
   const scope = isOperationLogList.value ? query.scope : null;
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...(analysisMode ? { analysisMode, ...reportSort.value } : {}), columnFilters: { ...listFilters.value.request, ...productionFilters() } });
+  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...listFilters.value.request, ...productionFilters() } });
   if (
     listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
     || serial !== exportSerial
@@ -2153,20 +2171,10 @@ function closeKitDemandSources() {
   kitSourceRow.value = null;
 }
 
-const draftFilterActive = computed(()=>{
-  const filter = isBomList.value ? columnFilters.auditStatus : columnFilters.status;
-  return filter?.operator==="等于" && [isBomList.value ? "未审核" : "草稿","DRAFT"].includes(filter.value);
-});
-function filterDrafts(drafts:boolean) {
-  if (documentBatchBusy.value) return;
-  delete columnFilters.auditStatus;
-  if (isBomList.value) {
-    if (drafts) columnFilters.auditStatus = {operator:"等于", value:"未审核"};
-  } else {
-    query.status = "";
-    delete columnFilters.status;
-    if (drafts) columnFilters.status = {operator:"等于", value:"草稿"};
-  }
+const auditChoice = computed(() => activeAuditChoice(props.listKey, query.status, columnFilters));
+function filterAudit(choice: AuditChoice) {
+  if (!showAuditSwitch.value || documentBatchBusy.value || !canReadCurrentList.value || props.masterContextSwitching) return;
+  selectAuditChoice(props.listKey, choice, query, columnFilters);
   submitQuery();
 }
 
