@@ -418,15 +418,15 @@ test("decimal text survives entry, subtraction and the numeric boundary",async()
   assert.equal(s.lineFromComponentSource("W",{qty:"99999999999999.9999",issuedQty:"0.0001"}).qty,"99999999999999.9998");
 });
 
-test("warehouse HTTP failure is shown and unknown warehouses retain their codes",async()=>{
+test("warehouse HTTP failure is shown and unknown warehouses retain their codes without exposing internal IDs",async()=>{
   const s=workOrderWindow();
   s.warehouses={value:[{id:"old"}]};
   s.fetch=async()=>Response.json([],{status:403});
   await s.loadWarehouses();
   assert.match(s.message.value,/仓库加载失败/);
   assert.equal(s.warehouses.value.length,0);
-  assert.match(form,/item.warehouseCode \|\| item.warehouseId/);
-  assert.match(form,/line.warehouseCode \|\| line.warehouseId/);
+  assert.match(form,/item\.warehouseCode \|\| '原仓库不可用'/);
+  assert.match(form,/line\.warehouseCode \|\| '原仓库不可用'/);
 });
 
 test("an ambiguous POST reuses its key and a known bill only retries GET",async t=>{

@@ -762,3 +762,31 @@ test("flat production and inventory surfaces keep business warnings and editable
   assert.match(read("modules/inventory/stock-count/StockCountForm.vue"), /首次保存锁定账面基准[^]*?stock-count-baseline-warnings[^]*?stock-count-recount-open/);
   assert.match(read("modules/finance/CashTransferForm.vue"), /\.cash-transfer-form \{ flex: 1;[^}]*background: white/);
 });
+
+test("outsourcing F7 retains the parent picker across focus transfer but not document changes", () => {
+  const source = read("modules/outsourcing/OutsourcingDocumentForm.vue");
+  const blur = source.match(/data-testid="outsourcing-product-code"[^>]*@blur="(\w+)"/)[1];
+  const handlers = [
+    source.slice(source.indexOf("function openLookup("), source.indexOf("function applyLookup(")),
+    source.slice(source.indexOf("function invalidateLineTargets("), source.indexOf("function handleMasterInput(")),
+    source.slice(source.indexOf("function handleSelectorKeydown("), source.indexOf("function selectLineProduct("))
+  ].join("\n");
+  const state = {
+    props: {kind:"workOrder"}, lines:[{}], lookup:{}, form:{}, canEdit:{value:true},
+    submitting:{value:false}, canSourceSelect:{value:false}, activeSelector:{value:"parent-product"},
+    selectorOptions:{value:[{code:"old"}]}, selectorCursorIndex:{value:1}, selectorRequestSeq:1, cancelSearch() {}
+  };
+  const api = runInNewContext(stripTypeScriptTypes(handlers +
+    "\n;({ handleSelectorKeydown, blur:" + blur + ", invalidateLineTargets })"), state);
+  const key = { key:"F7", preventDefault() { this.prevented = true; } };
+  api.handleSelectorKeydown({...key, isComposing:true}, "parent-product");
+  assert.equal(state.lookup.value, undefined);
+  api.handleSelectorKeydown(key, "parent-product");
+  assert.equal(key.prevented, true);
+  api.blur();
+  assert.equal(state.selectorOptions.value.length, 0);
+  assert.equal(state.lookup.value?.type, "product");
+  assert.equal(state.lookup.value.line, state.lines[0]);
+  api.invalidateLineTargets();
+  assert.equal(state.lookup.value, undefined);
+});

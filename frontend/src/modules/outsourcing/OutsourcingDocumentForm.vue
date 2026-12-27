@@ -137,7 +137,7 @@
             <input ref="productInput" v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码" placeholder="输入编码或名称"
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
               @input="handleMasterInput('product', line.productCode, 'parent-product')"
-              @blur="invalidateLineTargets" @keydown="handleSelectorKeydown($event, 'parent-product')" />
+              @blur="closeSuggestions" @keydown="handleSelectorKeydown($event, 'parent-product')" />
             <button type="button" class="master-selector__open" aria-label="选择母件物料" @click="openLookup('product')">…</button>
             <span v-if="activeSelector && selectorOptions.length" class="master-selector__menu master-selector__menu--product">
               <button v-for="(option, index) in selectorOptions" :key="option.code" type="button"
@@ -1056,6 +1056,11 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
 onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
   lookup.value = undefined;
+  closeSuggestions();
+}
+
+// F7 moves focus into the picker. Blur only ends inline search.
+function closeSuggestions() {
   cancelSearch(form);
   activeSelector.value = "";
   selectorOptions.value = [];
