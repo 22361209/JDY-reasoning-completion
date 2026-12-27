@@ -99,6 +99,9 @@
             报废入库状态
             <input :value="stockInStatusLabel(document.state.document.stockInStatus)" readonly data-testid="material-scrap-stock-in-status" />
           </label>
+          <label v-if="document.state.document.parentLineNo"><span>来源母件行</span>
+            <input readonly :value="document.state.document.parentLineNo" />
+          </label>
           <label data-field="remark" :key="document.state.document.billNo + document.state.document.sourceIssueNo">
             单据备注（仅本页，不随单保存）
             <textarea rows="1" :disabled="!document.editable.value" placeholder="临时记录，切换单据后清空" />
@@ -218,6 +221,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...productionReferenceColumns(true),
   { key: "billNo", title: "生产领料单", width: 168, visible: true },
+  { key: "parentLineNo", title: "母件行", width: 82, visible: true },
   { key: "billDate", title: "单据日期", width: 116, visible: true },
   { key: "workshopCode", title: "车间编码", width: 116, visible: true },
   { key: "workshopName", title: "生产车间", width: 150, visible: true },
@@ -293,7 +297,11 @@ async function confirmSourceSelector() {
       sourceSelector.setMessage(result.message || "材料报废预览加载失败。 ");
       return;
     }
-    document.applyPreview(result.data as MaterialScrapDetail);
+    const preview = result.data as MaterialScrapDetail;
+    if (preview.document?.sourceIssueNo !== billNo || source.parentLineNo && source.parentLineNo !== preview.document.parentLineNo) {
+      sourceSelector.setMessage("请重新核对来源母件行"); return;
+    }
+    document.applyPreview(preview);
     sourceSelector.close();
   } finally {
     document.finishPreviewOperation(requestEpoch);

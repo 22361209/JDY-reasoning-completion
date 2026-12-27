@@ -118,7 +118,7 @@ public final class ProductionParents {
         if (documents.isEmpty()) return result;
         String ids=String.join(",",documents);
         var rows=db.queryForList("""
-            SELECT l.task_id::text AS document,l.id::text AS "parentLineId",l.line_no AS "lineNo",l.planned_start AS "plannedStart",
+            SELECT l.task_id::text AS document,l.id::text AS "parentLineId",l.line_no AS "lineNo",l.managed,e.product_unit_snapshot AS unit,l.planned_start AS "plannedStart",
                 l.due_date AS "dueDate",l.remark,l.status,l.planned_qty::text AS "plannedQty",
                 l.completed_qty::text AS "completedQty",l.scrap_qty::text AS "finalScrapQty",
                 l.net_issued_qty::text AS "netIssuedQty",e.product_code_snapshot AS "productCode",

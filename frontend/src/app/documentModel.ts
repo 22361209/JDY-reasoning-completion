@@ -70,6 +70,7 @@ export interface OrderLineForm extends SalesBinding {
   sourceOutNo?: string;
   sourceLineId?: string;
   sourceDocNo?: string;
+  materialLineId?: string;
   sourceIssueLineId?: string;
   sourceLineNo?: number;
   sourceRequisitionLineId?: string;
@@ -173,6 +174,8 @@ export interface OrderForm {
   totalCartons?: number;
   pickingQty?: string | number;
   packedQty?: string | number;
+  parentLineId?: string;
+  parentLineNo?: number;
   issueType?: "MANUAL" | "SUPPLEMENT";
   supplementReason?: string;
   approvedSupplementLimit?: string;

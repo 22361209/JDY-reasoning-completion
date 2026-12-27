@@ -1,123 +1,193 @@
-<script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from "vue";
-import EntryRowActions from "../../../components/EntryRowActions.vue";
-import {
-  createGrid, edit, insertAfter, maxParents, remove, select, selected, totals, trimQuantity,
-  type Bom, type Grid, type Parent
-} from "./masterDetailModel.ts";
-
-const props = defineProps<{ catalog: readonly Bom[] }>();
-const emit = defineEmits<{ change: [rows: readonly Parent[]] }>();
-const grid = shallowRef(createGrid());
-const table = ref<HTMLTableElement>();
-const active = computed(() => selected(grid.value));
-const products = computed(() => totals(grid.value.rows.flatMap(row =>
-  row.bom && row.details.length ? [{ qty: row.qty, unit: row.bom.unit }] : [])));
-const materials = computed(() => totals(active.value.row.details.map(line => ({ qty: line.requiredQty, unit: line.unit }))));
-
-function apply(next: Grid) {
-  grid.value = next;
-  emit("change", next.rows);
-}
-
-function activate(id: number) {
-  if (grid.value.selectedId !== id) grid.value = select(grid.value, id);
-}
-
-function update(id: number, key: "code" | "qty" | "start" | "due" | "warehouse" | "sourceLineId", event: Event) {
-  const value = (event.target as HTMLInputElement | HTMLSelectElement).value;
-  apply(edit(grid.value, id, { [key]: value }, props.catalog));
-}
-
-async function focusRow(next: Grid) {
-  apply(next);
-  await nextTick();
-  table.value?.querySelector<HTMLInputElement>(`input[data-code="${next.selectedId}"]`)?.focus();
-}
-
-// The host replaces the catalog on a revision change and remounts the editor on a tenant change.
-watch(() => props.catalog, catalog => {
-  apply(grid.value.rows.reduce((state, row) => edit(state, row.id, {}, catalog), grid.value));
-});
-</script>
-
 <template>
-  <section class="multi-task" aria-label="生产任务单">
-    <h3>成品 / 母件</h3>
-    <div class="scroll">
-      <table ref="table" aria-label="母件明细">
-        <thead><tr>
-          <th>序号</th><th>母件编码</th><th>母件名称</th><th>BOM 版本</th><th>任务量</th><th>单位</th>
-          <th>计划开工</th><th>计划完工</th><th>完工仓库</th><th>源单行</th><th>行状态</th>
-        </tr></thead>
-        <tbody>
-          <tr v-for="(row, i) in grid.rows" :key="row.id" :class="{ active: row.id === grid.selectedId }"
-              :aria-selected="row.id === grid.selectedId" @click="activate(row.id)" @focusin="activate(row.id)">
-            <td class="actions">
-              <EntryRowActions :index="i" :can-add="grid.rows.length < maxParents" :can-remove="grid.rows.length > 1"
-                @add="focusRow(insertAfter(grid, row.id))" @remove="focusRow(remove(grid, row.id))" />
+  <section class="task-grids" @scroll.capture="sync">
+    <template v-for="table in tables" :key="table.id">
+      <h3>{{ table.title }}
+        <span v-if="table.parent && current.pending">正在展开 BOM…</span>
+        <span v-else-if="table.parent && current.error" role="alert">{{ current.error }}</span>
+      </h3>
+      <TableCore kind="entry" frame-class="entry-table task-lines" table-class="entry-native-table"
+        :test-id="table.id" :columns="table.columns" :rows="table.rows" fill-last
+        :row-key="row => row.id ?? row.materialLineId" :row-attrs="table.parent ? parentAttrs : undefined"
+        :row-draggable="false">
+        <template #header-cell="{ column }"><span class="task-column">{{ column.title }}</span></template>
+        <template #cell="{ row, column: {key}, rowIndex }">
+          <EntryRowActions v-if="key === 'rowNo' && table.parent && editable" :index="rowIndex"
+            :can-add="grid.rows.length < maxParents" :can-remove="grid.rows.length > 1"
+            @add="change(insertAfter(grid,row.id))" @remove="drop(row.id)" />
+          <span v-else-if="key === 'rowNo'">{{ rowIndex + 1 }}</span>
+          <span v-else-if="table.parent && editable && (key === 'code' || key === 'warehouse')" class="master-selector in-cell">
+            <input :value="row[key]" :aria-label="columnLabel(key,rowIndex)" autocomplete="off"
+              :placeholder="key === 'code' ? '输入物料编码' : '默认仓库'"
+              @input="input(row,key,$event)" />
+            <button type="button" class="master-selector__open" :aria-label="columnLabel(key,rowIndex) + '选择'"
+              @mousedown.prevent @click="picker = { id:row.id, key }">…</button>
+          </span>
+          <BillDate v-else-if="table.parent && editable && (key === 'start' || key === 'due')"
+            :model-value="row[key]" @update:model-value="patch(row.id,key,$event)" />
+          <input v-else-if="table.parent && editable && (key === 'qty' || key === 'departmentCode')"
+            :aria-label="columnLabel(key,rowIndex)" :value="row[key]" :inputmode="key === 'qty' ? 'decimal' : 'text'"
+            @input="input(row,key,$event)" @blur="key === 'qty' && normalize(row)" />
+          <span v-else class="entry-cell-value" :title="display(row,key)">{{ display(row,key) }}</span>
+        </template>
+        <template #footer="{ columns, cellStyle }">
+          <tr class="list-total-row">
+            <td v-for="(col,i) in columns" :key="col.key" :style="cellStyle(col)">
+              {{ i === 0 ? "合计" : i === 1 ? table.rows.length + " 行" : i === 3 ? table.total : "" }}
             </td>
-            <td><input :data-code="row.id" :aria-label="`第${i+1}行母件编码`" :value="row.code"
-                       placeholder="输入编码" @input="update(row.id, 'code', $event)" /></td>
-            <td>{{ row.bom?.name || "—" }}</td>
-            <td>{{ row.bom?.version || "—" }}</td>
-            <td><input class="num" inputmode="decimal" :aria-label="`第${i+1}行任务量`" :value="row.qty"
-                       @input="update(row.id, 'qty', $event)"
-                       @blur="apply(edit(grid, row.id, { qty: trimQuantity(row.qty) }, catalog))" /></td>
-            <td>{{ row.bom?.unit }}</td>
-            <td><input type="date" aria-label="计划开工" :value="row.start" @input="update(row.id, 'start', $event)" /></td>
-            <td><input type="date" aria-label="计划完工" :value="row.due" @input="update(row.id, 'due', $event)" /></td>
-            <td><input aria-label="完工仓库" :value="row.warehouse" @input="update(row.id, 'warehouse', $event)" /></td>
-            <td><select aria-label="源单行" :value="row.sourceLineId" @change="update(row.id, 'sourceLineId', $event)">
-              <option value="">手工录入</option>
-              <option v-for="source in row.bom?.sources" :key="source.id" :value="source.id">{{ source.label }}</option>
-            </select></td>
-            <td :class="{ error: row.error }">{{ row.error || (row.bom ? "草稿" : "待录入") }}</td>
           </tr>
-        </tbody>
-        <tfoot><tr><td colspan="4">合计</td><td colspan="7">{{ products }}</td></tr></tfoot>
-      </table>
-    </div>
-    <h3 aria-live="polite">{{ active.title }}</h3>
-    <div class="scroll">
-      <table :aria-label="active.title + ' 子件明细'">
-        <thead><tr>
-          <th>序号</th><th>子件编码</th><th>子件名称</th><th>单位</th><th>用量 / 产量</th>
-          <th>损耗率</th><th>固定损耗</th><th>单件含损用量</th><th>应领量</th>
-        </tr></thead>
-        <tbody :key="active.row.id">
-          <tr v-for="(part, i) in active.row.details" :key="part.materialLineId">
-            <td>{{ i+1 }}</td><td>{{ part.code }}</td><td>{{ part.name }}</td><td>{{ part.unit }}</td>
-            <td class="num">{{ trimQuantity(part.materialQty) }} / {{ trimQuantity(part.productQty) }}</td>
-            <td class="num">{{ trimQuantity(part.lossRate) }}%</td>
-            <td class="num">{{ trimQuantity(part.fixedLossQty) }}</td>
-            <td class="num">{{ part.unitWithLoss }}</td><td class="num">{{ part.requiredQty }}</td>
-          </tr>
-          <tr v-if="!active.row.details.length"><td colspan="9">{{ active.row.error || "输入母件编码和任务量后显示子件" }}</td></tr>
-        </tbody>
-        <tfoot><tr><td colspan="8">合计</td><td class="num">{{ materials }}</td></tr></tfoot>
-      </table>
-    </div>
+        </template>
+      </TableCore>
+    </template>
+    <MasterSelectorDialog :open="!!picker" :type="picker?.key === 'code' ? 'product' : 'warehouse'"
+      :title="picker?.key === 'code' ? '选择物料' : '选择完工仓库'" :label="picker?.key === 'code' ? '物料' : '仓库'"
+      keyword="" product-selection="produce" @select="picked" @close="picker = undefined" />
   </section>
 </template>
 
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import BillDate from "../../../components/BillDate.vue";
+import EntryRowActions from "../../../components/EntryRowActions.vue";
+import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
+import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
+import { fetchCurrentBom, fetchTaskBomLines } from "../../../services/productionApi";
+import { edit, insertAfter, maxParents, remove, select, totals, trimQuantity, type Grid, type Parent } from "./masterDetailModel";
+import { directBom, patchRow, resolveRow } from "./taskBinding";
+
+const grid = defineModel<Grid>({required:true});
+const props = defineProps<{editable:boolean}>();
+const emit = defineEmits<{change:[]}>();
+const picker = ref<{id:number; key:string}>();
+const current = computed(() => grid.value.rows.find(p => p.id === grid.value.selectedId)!);
+const widths = [48,128,168,94,62,100,130,130,114,104,104,110];
+function columns(spec: string[]): TableCoreColumn[] {
+  return spec.map((pair,i) => {
+    const [key,title] = pair.split(" ");
+    const cls = i === 0 ? "entry-row-no-cell entry-frozen-cell" : i === 3 ? "entry-number-cell" : "";
+    return {key,title,width:widths[i],minWidth:widths[i],resizable:false,auxiliary:i===0,
+      headerClass:cls,cellClass:cls,align:i===0 ? "center" : i===3 ? "right" : "left"};
+  });
+}
+const common = ["rowNo 序号","code 物料编码","name 物料名称"];
+const parents = columns([...common,"qty 计划数量","unit 单位","version BOM版本","start 计划开工","due 计划完工",
+  "warehouse 完工仓库","departmentCode 生产车间","completedQty 良品入库","finalScrapQty 终废数量"]);
+const children = columns([...common,"requiredQty 应领数量","unit 单位","unitWithLoss 含损用量","lossRate 损耗率(%)",
+  "fixedLossQty 固定损耗","warehouse 发料仓库","netIssuedQty 净领数量","confirmedLossQty 已报废","shortageQty 缺料数量"]);
+const tables = computed(() => {
+  const rows = [...grid.value.rows], selected = current.value, details = [...selected.details];
+  return [
+    {id:"task-parents",parent:true,title:"母件明细",columns:parents,rows,
+      total:totals(rows.map(p => ({unit:p.bom?.unit || "",qty:p.qty})))},
+    {id:"task-children",parent:false,
+      title:["当前母件行 #" + (rows.indexOf(selected)+1),selected.code,selected.bom?.name,"子件明细"].filter(Boolean).join(" · "),
+      columns:children,rows:details,total:totals(details.map(p => ({unit:p.unit,qty:p.requiredQty})))}
+  ];
+});
+function display(row: Record<string,unknown>, key:string) {
+  const bom = row.bom as Parent["bom"];
+  return String((key === "version" && bom ? "V"+bom.version : row[key] ?? bom?.[key as "name"|"unit"]) || "—");
+}
+function columnLabel(key:string,i:number) {
+  return "第"+(i+1)+"行"+parents.find(c=>c.key===key)?.title;
+}
+function sync(event:Event) {
+  const source = event.target as HTMLElement;
+  if (!source.matches(".table-core-inner")) return;
+  (event.currentTarget as HTMLElement).querySelectorAll(".table-core-inner").forEach(el => {
+    if (el !== source && el.scrollLeft !== source.scrollLeft) el.scrollLeft = source.scrollLeft;
+  });
+}
+function parentAttrs(row:Parent) {
+  const activate = () => { if (grid.value.selectedId !== row.id) grid.value = select(grid.value,row.id); };
+  return {class:row.id === grid.value.selectedId ? "selected-parent" : "", onClick:activate,onFocusin:activate};
+}
+function change(next:Grid) {
+  grid.value = next;
+  emit("change");
+}
+function patch(id:number,key:string,value:string) {
+  const next = patchRow(grid.value,id,{[key]:value});
+  const row = next.rows.find(p => p.id === id)!;
+  if (key === "start" || key === "due") {
+    if (row.error === "完工日期早于开工日期") row.error = "";
+  }
+  change(next);
+}
+function normalize(row:Parent) {
+  if (row.qty !== trimQuantity(row.qty)) patch(row.id,"qty",trimQuantity(row.qty));
+}
+function input(row:Parent,key:string,event:Event) {
+  const value = (event.target as HTMLInputElement).value;
+  if (key === "code") lookup(row.id,value);
+  else if (key !== "qty") patch(row.id,key,value);
+  else if (row.bom?.components.length) change(edit(grid.value,row.id,{qty:value},[row.bom]));
+  else {
+    change(patchRow(grid.value,row.id,{qty:value,details:[],pending:!!row.code}));
+    if (row.code && !row.pending) expand(row.id,row.code.trim());
+  }
+}
+function picked(option:{code:string;defaultWarehouseCode?:string}) {
+  if (!picker.value || !props.editable) return;
+  const {id,key} = picker.value;
+  picker.value = undefined;
+  if (key === "code") lookup(id,option.code,option.defaultWarehouseCode);
+  else patch(id,key,option.code);
+}
+const requests = new Map<number,AbortController>();
+function cancel(id:number) {
+  requests.get(id)?.abort();
+  requests.delete(id);
+}
+function drop(id:number) {
+  cancel(id);
+  change(remove(grid.value,id));
+}
+function lookup(id:number,code:string,warehouse="") {
+  cancel(id);
+  const next = edit(grid.value,id,{code},[]);
+  change(patchRow(next,id,{error:"",pending:!!code.trim(),warehouse}));
+  if (code.trim()) expand(id,code.trim());
+}
+function expand(id:number,code:string) {
+  cancel(id);
+  const controller = new AbortController();
+  const {signal} = controller;
+  requests.set(id,controller);
+  const timer = window.setTimeout(async () => {
+    try {
+      const ref = await fetchCurrentBom(code,signal);
+      if (signal.aborted) return;
+      if (!ref.ok || !ref.data?.bomId) throw new Error(ref.ok ? "未找到当前 BOM" : ref.message);
+      const lines = await fetchTaskBomLines(String(ref.data.bomId),signal);
+      if (signal.aborted) return;
+      if (!lines.ok || !Array.isArray(lines.data?.nodes)) throw new Error(lines.message || "BOM 展开失败");
+      grid.value = resolveRow(grid.value,id,directBom(code,ref.data,lines.data.nodes));
+    } catch (error) {
+      if (!signal.aborted) grid.value = patchRow(grid.value,id,{pending:false,error:error instanceof Error ? error.message : "请重新选择物料"});
+    } finally {
+      if (!signal.aborted) requests.delete(id);
+    }
+  },150);
+  signal.addEventListener("abort",()=>window.clearTimeout(timer),{once:true});
+}
+onMounted(()=>grid.value.rows.forEach(p => { if (p.pending) expand(p.id,p.code.trim()); }));
+onBeforeUnmount(()=>requests.forEach(c => c.abort()));
+</script>
+
 <style scoped>
-.multi-task { min-width: 0; color: #23374c; font-size: 13px; font-variant-numeric: tabular-nums; }
-h3 { margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
-.scroll { overflow: auto; max-height: 310px; }
-table { border-collapse: collapse; width: 100%; white-space: nowrap; }
-th, td { box-sizing: border-box; height: 31px; padding: 0 8px; border: 1px solid #dae2ec; text-align: left; }
-th { background: #f1f5fa; position: sticky; top: 0; z-index: 1; }
-tfoot td { background: #fff1c5; font-weight: 600; position: sticky; bottom: 0; }
-.active td { background: #e4f2ff; }
-.num { text-align: right; }
-.error { color: #bd2a34; }
-input, select { font: inherit; background: transparent; color: inherit; border: 0; padding: 0 3px; box-sizing: border-box; height: 27px; min-height: 0; width: 100%; min-width: 106px; }
-input[type="date"] { min-width: 128px; }
-input:focus, select:focus { outline: 1px solid #2475d6; background: white; }
-.actions { min-width: 62px; text-align: center; }
-.actions :deep(button[type="button"]) { position: absolute; opacity: 0; pointer-events: none; border: 0; border-radius: 50%; color: white; background: #1976d2; width: 18px; min-width: 18px; height: 18px; min-height: 0; }
-.actions :deep(button[title="删除本行"]) { background: #db3845; }
-tr:is(:hover, :focus-within) .actions :deep(.line-controls > span) { display: none; }
-tr:is(:hover, :focus-within) .actions :deep(button[type="button"]) { position: static; opacity: 1; pointer-events: auto; }
+.task-grids { display:grid; min-width:0; min-height:330px; flex:1; grid-template-rows:28px minmax(128px, 2fr) 30px minmax(136px, 3fr); grid-template-columns:minmax(0,1fr); }
+h3 { margin:0; font-size:13px; line-height:28px; color:#223950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+h3 span { color:#b44427; font-weight:400; margin-left:12px; }
+.task-grids :deep(.task-lines) { height:100%; min-height:0; min-width:0; }
+.task-grids :deep(.table-core-inner) { scrollbar-gutter:stable; }
+.task-grids :deep(.entry-native-table :is(th,td)) { height:31px; font-size:12px; }
+.task-grids :deep(.selected-parent > td) { background:#e6f2ff !important; }
+.task-grids :deep(.list-total-row td) { background:#fff4ce; }
+.task-column { padding-inline:7px; }
+.task-grids :deep(.entry-table tbody tr > td) { padding:0; height:31px; }
+.task-grids :deep(.entry-table td input:not([type=checkbox])) {
+  width:100%; font-size:12px; height:28px; background:transparent; border-color:transparent; box-shadow:none;
+}
+.task-grids :deep(.entry-table .master-selector) { width:100%; }
+.task-grids :deep(.entry-table tfoot td:nth-child(4)) { text-align:right; padding-right:7px; }
 </style>

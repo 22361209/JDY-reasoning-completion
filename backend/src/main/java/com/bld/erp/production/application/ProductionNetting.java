@@ -195,8 +195,7 @@ final class ProductionNetting {
     }
 
     static BigDecimal executable(Fraction value) {
-        var units=value.numerator().multiply(java.math.BigInteger.valueOf(10000)).divideAndRemainder(value.denominator());
-        var qty=new BigDecimal(units[1].signum()==0?units[0]:units[0].add(java.math.BigInteger.ONE),4);
+        var qty=value.executable();
         if (qty.precision()>18) throw new IllegalStateException("数量超限");
         return qty;
     }

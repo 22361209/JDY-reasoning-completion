@@ -128,3 +128,101 @@ test("enforce per-row and whole-task limits before expansion", () => {
   assert.match(grid.rows[10].error, /5000/);
   assert.throws(() => insertAfter(grid, 100), RangeError);
 });
+
+import { directBom, frozenGrid, parentPayload, patchRow, resolveRow, taskRowKey }
+  from "../../frontend/src/modules/production/multiparent/taskBinding.ts";
+import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+
+const ref = { bomId:"b", revision:"r2", versionNo:2, code:"B-L" };
+const edge = { level:1, bomId:"b", bomVersion:2, bomCode:"B-L", productCode:left.code,
+  productName:left.name, parentUnit:"件", lineNo:1, childProductCode:"M", childProductName:"衬套",
+  unit:"只", qtyText:"1", productQtyText:"3", lossRateText:"5.0000", fixedLossQtyText:"0.1" };
+const bom = directBom(left.code,ref,[edge,{...edge, level:2, productCode:"M"}]);
+
+test("direct edges carry the exact ratio, revision and one fixed loss into S1",()=>{
+  const grid = resolveRow(edit(createGrid(),1,{code:left.code,qty:"2"},[]),1,bom);
+  const [saved] = parentPayload(grid);
+  assert.equal(saved.expectedBomVersion,2);
+  assert.equal(saved.expectedBomRevision,ref.revision);
+  assert.deepEqual(saved.materials,[{lineNo:1,productCode:"M",requiredQty:"0.8"}]);
+  assert.throws(()=>directBom(left.code,ref,[{...edge,bomVersion:3}]),/版本/);
+});
+
+test("deferred BOM results never retarget another row, replaced code or deleted row",()=>{
+  const grid = insertAfter(edit(createGrid(),1,{code:left.code},[]),1);
+  const next = resolveRow(grid,1,bom);
+  assert.equal(next.selectedId,2);
+  assert.equal(next.rows[1],grid.rows[1]);
+  const replaced = edit(next,1,{code:right.code},[]);
+  assert.equal(resolveRow(replaced,1,bom),replaced);
+  const removed = remove(next,1);
+  assert.equal(resolveRow(removed,1,bom),removed);
+});
+
+test("S1 snapshots retain independently issued children for identical parts and bind by UUID",()=>{
+  const lines = ["p1","p2"].map((parentLineId,i)=>({
+    parentLineId,productCode:left.code,productName:left.name,plannedQty:"4.0000",
+    expectedBomId:"b",expectedBomVersion:2,expectedBomRevision:"r2",bomCode:"B-L",
+    materials:[{materialLineId:"m"+i,lineNo:1,productCode:"M",unit:"只",requiredQty:"1.5",netIssuedQty:String(i)}]
+  }));
+  const grid=frozenGrid(lines,"p2");
+  assert.equal(grid.selectedId,2);
+  assert.equal(grid.rows[1].details[0].netIssuedQty,"1");
+  assert.equal(grid.rows[0].details[0].materialLineId,"m0");
+  assert.deepEqual(parentPayload(grid).map(row=>row.parentLineId),["p1","p2"]);
+  assert.throws(()=>resolveRow(grid,2,{...bom,revision:"r3"}),/已保存版本/);
+  assert.equal(taskRowKey({billNo:"T",parentLineId:"p2"}),"p2");
+  assert.equal(taskRowKey({billNo:"T"}),"T");
+});
+
+test("empty or pending parent and invalid dates block the entire save",()=>{
+  assert.throws(()=>parentPayload(createGrid()),/第 1 行/);
+  const grid=resolveRow(edit(createGrid(),1,{code:left.code},[]),1,bom);
+  assert.throws(()=>parentPayload(patchRow(grid,1,{pending:true})),/正在展开/);
+  assert.throws(()=>parentPayload(patchRow(grid,1,{start:"2027-01-03",due:"2027-01-01"})),/完工日期/);
+});
+
+test("production document commands preserve parent and issue material identities without leaking to sales",()=>{
+  const api=readFileSync(new URL("../../frontend/src/services/documentApi.ts",import.meta.url),"utf8");
+  const source=api.slice(api.indexOf("function toBackendPayload("),api.indexOf("export async function packingRecipients"));
+  const build=Function(stripTypeScriptTypes(source)+"; return toBackendPayload")();
+  const payload={parentLineId:"p2",version:7,lines:[{sourceLineNo:1,materialLineId:"m2"}]};
+  for(const type of ["materialIssue","materialReturn","productIn"]){
+    const cmd=build(type,payload);
+    assert.equal(cmd.parentLineId,"p2");
+    assert.equal(cmd.expectedVersion,7);
+    assert.equal(cmd.lines[0].materialLineId,"m2");
+  }
+  assert.equal(build("salesOrder",payload).parentLineId,undefined);
+});
+
+test("task preview URL and task push use the selected key while legacy calls omit it",()=>{
+  const source=readFileSync(new URL("../../frontend/src/services/productionApi.ts",import.meta.url),"utf8");
+  const body=source.slice(source.indexOf("export function fetchMaterialIssuePreviewFromTask"),source.indexOf("export function fetchProductionTaskDetail")).replaceAll("export ","");
+  const [preview,push]=Function("requestJson","postJson","compactPayload",
+    stripTypeScriptTypes(body)+";return [fetchMaterialIssuePreviewFromTask,pushDownProductionTaskMaterialIssue]")(
+      path=>path,(_,payload)=>payload,x=>x);
+  assert.equal(preview("T"),"/api/production/tasks/T/material-issue-preview");
+  assert.equal(preview("T","p/2"),"/api/production/tasks/T/material-issue-preview?parentLineId=p%2F2");
+  assert.equal(push("T",{parentLineId:"p2"}).parentLineId,"p2");
+});
+
+import { projectSourceRow } from "../../frontend/src/shared/ui-constitution/sourceProjection.ts";
+import { validateBasket } from "../../frontend/src/shared/ui-constitution/sourcePickerModel.ts";
+
+test("picker distinguishes identical products and retains original issue line on return and scrap",()=>{
+  const data={billNo:"T",productCode:left.code,remainingQty:"2",requiredQty:"5"};
+  const project=(n)=>projectSourceRow({...data,parentLineNo:n},"material-issue","p"+n);
+  const [a,b]=[project(1),project(2)];
+  assert.equal(b.lineNo,"2");
+  assert.match(b.material,/母件行 #2/);
+  assert.equal(validateBasket([b],[a,b]),"");
+  assert.match(validateBasket([b],[a]),/来源已变更/);
+  for (const type of ["material-return","material-scrap"]) {
+    const source=projectSourceRow({...data,lineNo:7,parentLineNo:2},type,"l7");
+    assert.equal(source.lineNo,"7");
+    assert.match(source.material,/母件行 #2/);
+  }
+  assert.equal(projectSourceRow(data,"material-issue","T").material,left.code);
+});

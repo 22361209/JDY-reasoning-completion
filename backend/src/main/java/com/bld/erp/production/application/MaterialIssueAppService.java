@@ -85,6 +85,7 @@ public class MaterialIssueAppService {
                    i.bill_no AS "billNo", i.version, i.issue_type AS "issueType",
                    i.supplement_reason AS "supplementReason",i.approved_supplement_limit::text AS "approvedSupplementLimit",
                    %s AS "sourceOrderNo",t.id::text AS "parentLineId",
+                (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=t.id) AS "parentLineNo",
                    'SC' AS "customerCode",
                    {display:t.product_name_snapshot} AS customer,
                    to_char(i.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",

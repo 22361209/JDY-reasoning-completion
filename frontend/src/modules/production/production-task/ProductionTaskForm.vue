@@ -13,7 +13,7 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-save="isEditableTask"
+    :can-save="canSave"
     :can-audit="canAudit"
     :can-reverse="canReverse"
     :can-void="canVoid"
@@ -40,7 +40,7 @@
     push-down-label="下推生产领料单"
     push-down-test-id="production-task-push-material-issue"
     data-testid="production-task-form"
-    @create="startNew"
+    @create="emit('newTask')"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -54,15 +54,15 @@
     <template #retry>
       <button class="detail-retry" v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
     </template>
-    <p v-if="form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
+    <p v-if="!form.parentGrid && form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
       产品现名参考　{{ productInfo.currentProductName }}
     </p>
-    <p v-if="form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
+    <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
     <div class="form-layout production-task-form">
       <section class="form-head-fields production-task-head-fields">
-        <div v-if="form.billNo" class="task-stats">
+        <div v-if="form.billNo && !form.parentGrid" class="task-stats">
           <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
           <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
           <span>终废待补 {{ taskHead.pendingReplenishQty }}</span>
@@ -77,6 +77,7 @@
           <input v-model.trim="form.billNo" data-testid="production-task-bill-no" readonly placeholder="保存后自动生成" />
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
+        <template v-if="!form.parentGrid">
         <label>
           <span>来源生产计划</span>
           <input v-model.trim="form.planNo" data-testid="production-task-plan-no" @change="selectPlan" :disabled="!canEditTaskSource" @input="markDirty" />
@@ -97,8 +98,20 @@
           <span>生产车间</span>
           <input :value="taskHead.department || ''" data-testid="production-task-department" disabled />
         </label>
+        </template>
+        <template v-else-if="selected">
+          <label><span>任务来源</span><input :value="sourceKindLabel" readonly /></label>
+          <label><span>母件行数</span><input :value="form.parentGrid.rows.length" readonly /></label>
+          <label v-if="selected.progress"><span>当前母件进度</span><input :value="selected.progress === 'COMPLETED' ? '已完结' : selected.progress === 'PARTIAL' ? '部分完工' : '进行中'" readonly /></label>
+          <label data-field="remark" class="task-remark">
+            <span>单据备注</span>
+            <textarea rows="1" v-model="selected.remark" :disabled="!canSave" maxlength="500"
+              placeholder="填写当前母件行备注" @input="markDirty" />
+          </label>
+        </template>
       </section>
-
+      <MultiParentTaskGrid v-if="form.parentGrid" :key="JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,form.billNo])" v-model="form.parentGrid" :editable="canSave" @change="markDirty" />
+      <template v-else>
       <section class="master-record-section production-info" :class="{ expanded: productExpanded }">
         <h3>母件信息
           <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
@@ -112,11 +125,11 @@
             <input v-model.trim="form.bomCode" data-testid="production-task-bom-code" :disabled="!canEditTaskSource" @input="markDirty" />
           </label>
           <label>
-            <span>母件编码</span>
+            <span>物料编码</span>
             <input :value="productInfo.productCode || ''" data-testid="production-task-product-code" disabled />
           </label>
           <label>
-            <span>母件名称</span>
+            <span>物料名称</span>
             <input :value="productInfo.productName || ''" data-testid="production-task-product-name" disabled />
           </label>
           <label>
@@ -221,6 +234,7 @@
           </tr>
         </template>
       </TableCore>
+      </template>
     </div>
   </StandardDocument>
   <DocumentDialogs
@@ -273,6 +287,9 @@
 
 <script setup lang="ts">
 import {useEntryGrid} from "../../entry/useEntryPaste";
+import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";
+import { createGrid, type Grid } from "../multiparent/masterDetailModel";
+import { frozenGrid, parentPayload } from "../multiparent/taskBinding";
 import { rememberForm } from "../../workspace/tabState";
 
 import { askProductionReason, cleanProductionReason } from "../productionReason";
@@ -311,7 +328,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  newPlan: [];
+  newTask: [];
   markDirty: [];
   clearDirty: [];
   requestOpenDocument: [payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean }];
@@ -390,6 +407,7 @@ const voidUsername = ref("");
 const voidPassword = ref("");
 const expectedVersion = ref<string>();
 const form = reactive({
+  parentGrid: createGrid() as Grid | undefined,
   billNo: "",
   planNo: "",
   planLineNo: undefined as number | undefined,
@@ -400,10 +418,15 @@ const form = reactive({
   closeStatus: "OPEN",
   frozenStatus: "NORMAL"
 });
+const selected = computed(() => form.parentGrid?.rows.find(r => r.id === form.parentGrid?.selectedId));
+function selectParent(lineNo:number) {
+  const grid = form.parentGrid;
+  if (grid?.rows[lineNo-1]) grid.selectedId = grid.rows[lineNo-1].id;
+}
 const materialColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, auxiliary: true, align: "center", headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
-  { key: "productCode", title: "子件编码", width: 140, minWidth: 96 },
-  { key: "productName", title: "子件名称", width: 180, minWidth: 96 },
+  { key: "productCode", title: "物料编码", width: 140, minWidth: 96 },
+  { key: "productName", title: "物料名称", width: 180, minWidth: 96 },
   { key: "issueStrategy", title: "领料方式", width: 112, minWidth: 96 },
   { key: "currentProductName", title: "子件现名参考", width: 150, minWidth: 96 },
   { key: "warehouseName", title: "发料仓名称", width: 150, minWidth: 96 },
@@ -434,7 +457,7 @@ const canEditProductLineRemark = computed(() => (
 ));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "SCRAP_REPLENISH" ? "终废关联补产单"
   : taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
-const canSave = computed(() => Boolean(form.billNo) && isEditableTask.value);
+const canSave = computed(() => isEditableTask.value && !retryPreview.value && Boolean(form.parentGrid || form.billNo));
 const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
 const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
 const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
@@ -463,6 +486,10 @@ function markDirty() {
 }
 
 const selectedPlan = ref("");
+watch(selected, row => {
+  if (row) materialLines.value = row.details.map(m => ({issueStrategy:m.issueStrategy}));
+});
+
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
@@ -474,7 +501,7 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || s
   expectedVersion.value = undefined;
   message.value = "";
   draftId.value = productionDraftId();
-  Object.assign(form, {billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:"1",status:"DRAFT"});
+  Object.assign(form, {parentGrid:createGrid(),billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:"1",status:"DRAFT"});
   clearPreview();
   cancelLifecycleAction();
 }, { flush: "sync" });
@@ -498,18 +525,12 @@ async function selectPlan() {
 }
 
 function startNew() {
-  if (canCreate.value && !saving.value) emit("newPlan");
+  if (canCreate.value && !saving.value && !form.billNo) form.parentGrid = createGrid();
 }
 
 async function save() {
   message.value = "";
-  if (!canSave.value) {
-    if (isEditableTask.value && !form.billNo) {
-      validationAttempt.value++;
-      applyError("请先从生产计划下推生产任务，再打开任务单保存修改。");
-    }
-    return;
-  }
+  if (!canSave.value) return;
   const requestEpoch = accessEpoch;
   if (saving.value) {
     return;
@@ -521,7 +542,10 @@ async function save() {
       applyError("请先核对计划行");
       return;
     }
-    const result = await createProductionTask({
+    const result = await createProductionTask(form.parentGrid ? {
+      draftId: draftId.value, billNo: form.billNo, expectedVersion: expectedVersion.value,
+      parentLines: parentPayload(form.parentGrid)
+    } : {
       expectedVersion: expectedVersion.value,
       ...(form.bomCode === productInfo.bomCode ? { expectedBomId: productInfo.bomId,
         expectedBomRevision: productInfo.bomRevision, expectedBomVersion: productInfo.bomVersionNo } : {}),
@@ -550,6 +574,10 @@ async function save() {
     hasError.value = false;
     message.value = `生产任务草稿已保存：${form.billNo}`;
     emit("clearDirty");
+  } catch (error) {
+    if (!accessStillCurrent(requestEpoch)) return;
+    validationAttempt.value++;
+    applyError(error instanceof Error ? error.message : "请核对母件行");
   } finally {
     saving.value = false;
   }
@@ -638,6 +666,11 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
   form.bomCode = String(productInfo.bomCode ?? form.bomCode);
   form.warehouseCode = String(productInfo.warehouseCode ?? form.warehouseCode);
   form.qty = String(productInfo.taskQty ?? form.qty);
+  const parents = preview?.parentLines;
+  const previous = form.parentGrid;
+  const index = previous?.rows.findIndex(row => row.id === previous.selectedId) ?? -1;
+  form.parentGrid = parents?.length && (parents.length > 1 || parents[0].managed && taskHead.sourceKind === "MANUAL")
+    ? frozenGrid(parents,parents[index]?.parentLineId) : undefined;
   const previewLines = preview?.lines ?? [];
   materialLines.value = previewLines.map((line) => ({ ...line }));
 }
@@ -673,7 +706,7 @@ async function pushDownMaterialIssue() {
   }
   if (pushing.value) return;
   pushing.value = true;
-  const result = await pushDownProductionTaskMaterialIssue(form.billNo, {expectedVersion: expectedVersion.value}).finally(() => { pushing.value = false; });
+  const result = await pushDownProductionTaskMaterialIssue(form.billNo, {expectedVersion: expectedVersion.value, parentLineId:selected.value?.parentLineId}).finally(() => { pushing.value = false; });
   if (!accessStillCurrent(requestEpoch, "read")) return;
   versionConflict.value = Boolean(result.versionConflict);
   if (!result.ok) {
@@ -912,10 +945,12 @@ function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
 }
 
 rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, saving);
-defineExpose({ startNew, loadByBillNo });
+defineExpose({ startNew, loadByBillNo, selectParent });
 </script>
 
 <style scoped>
+.task-remark { grid-column:1 / -1; }
+.task-remark textarea { resize:both; max-width:100%; min-height:28px; }
 .task-stats {
   display: flex;
   gap: 6px;

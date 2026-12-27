@@ -294,6 +294,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
                    issue.workshop_code_snapshot AS "workshopCode",
                    {display:issue.workshop_name_snapshot} AS "workshopName",{current:department.name:currentWorkshopName},
                    line.id::text AS "sourceIssueLineId",
+                   (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=issue.task_id) AS "parentLineNo",
                    line.line_no AS "lineNo",
                    line.product_id::text AS "productId",
                    {display:line.product_code_snapshot} AS "productCode",
@@ -337,8 +338,8 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
               AND line.qty - COALESCE(used.scrap_qty, 0) > 0
             """), "detail",
             List.of("billNo", "workshopCode", "workshopName", "productCode", "productName", "spec", "unit", "sourceWarehouseCode"),
-            fields("billNo", "currentProductName", "currentWarehouseName", "currentWorkshopName", "sourceWarehouseName", "billDate", "workshopCode", "workshopName", "productCode", "productName", "spec", "unit", "sourceWarehouseCode", "statusCode"),
-            fields("billNo", "currentProductName", "currentWarehouseName", "currentWorkshopName", "sourceWarehouseName", "billDate", "workshopCode", "workshopName", "lineNo", "productCode", "productName", "sourceWarehouseCode", "issueQty", "availableScrapQty", "updatedAt"),
+            fields("billNo", "parentLineNo", "currentProductName", "currentWarehouseName", "currentWorkshopName", "sourceWarehouseName", "billDate", "workshopCode", "workshopName", "productCode", "productName", "spec", "unit", "sourceWarehouseCode", "statusCode"),
+            fields("billNo", "parentLineNo", "currentProductName", "currentWarehouseName", "currentWorkshopName", "sourceWarehouseName", "billDate", "workshopCode", "workshopName", "lineNo", "productCode", "productName", "sourceWarehouseCode", "issueQty", "availableScrapQty", "updatedAt"),
             "source.\"billDate\" DESC, source.\"billNo\" DESC, source.\"lineNo\" ASC",
             "source.\"billNo\" ASC, source.\"lineNo\" ASC");
     }

@@ -5,6 +5,13 @@ const maxComponents = 500;
 const maxTotal = 5000;
 
 export interface Component {
+  lineNo?: number;
+  issueStrategy?: string;
+  warehouse?: string;
+  netIssuedQty?: string;
+  confirmedLossQty?: string;
+  shortageQty?: string;
+  consumedQty?: string;
   materialLineId: string;
   code: string;
   name: string;
@@ -16,6 +23,9 @@ export interface Component {
 }
 
 export interface Bom {
+  bomId?: string;
+  bomCode?: string;
+  revision?: string;
   code: string;
   name: string;
   unit: string;
@@ -31,7 +41,9 @@ export interface Detail extends Component {
   requiredQty: string;
 }
 
-interface Fields {
+export interface Fields {
+  remark?: string;
+  departmentCode?: string;
   code: string;
   qty: string;
   start: string;
@@ -41,6 +53,11 @@ interface Fields {
 }
 
 export interface Parent extends Fields {
+  parentLineId?: string;
+  completedQty?: string;
+  finalScrapQty?: string;
+  progress?: string;
+  pending?: boolean;
   id: number;
   bom?: Bom;
   details: readonly Detail[];
@@ -149,6 +166,7 @@ export function edit(grid: Grid, id: number, patch: Partial<Fields>, catalog: re
   row.bom = matches.length === 1 ? matches[0] : undefined;
   if (changed) {
     row.warehouse = row.bom?.warehouse ?? "";
+    row.departmentCode = "";
     row.sourceLineId = "";
   }
   if (!row.bom) {

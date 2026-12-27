@@ -736,7 +736,7 @@
           v-else-if="activeEntryId === productionTaskTabId"
           ref="productionTaskFormRef"
           :key="session.accountSetId.value || session.accountSetCode.value"
-          @new-plan="openCreateListRecord({listKey:'production-plan-list'})"
+          @new-task="openCreateListRecord({listKey:'production-task-form-list'})"
           :title="tabs.activeTab.value.title"
           :dirty="Boolean(tabs.activeTab.value.dirty)"
           :has-permission="session.hasPermission"
@@ -1975,7 +1975,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canLeaveInspection(entry.id)) return;
   if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
     modulePanelOpen.value=false;
-    await openCreateListRecord({listKey:"production-plan-list"});
+    await openCreateListRecord({listKey:"production-task-form-list"});
     return;
   }
   if (entry.id === stockAlertListEntry.id) {
@@ -2071,7 +2071,7 @@ async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
   });
 }
 
-async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expectedVersion?: string }) {
+async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expectedVersion?: string; parentLineId?: string }) {
   const sourceCurrent = captureDocumentAccess("materialIssue");
   const targetCurrent = captureDocumentAccess("materialScrap", "create");
   const current = () => sourceCurrent() && targetCurrent();
@@ -2093,7 +2093,7 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
   materialScrapPushInFlight.value = true;
   try {
     if (!current()) return;
-    const result = await pushDownMaterialIssueScrap(issueBillNo,payload.expectedVersion);
+    const result = await pushDownMaterialIssueScrap(issueBillNo,payload.expectedVersion,undefined,payload.parentLineId);
     if (!current()) return;
     if (!result.ok) {
       const message = result.message || "生产领料单下推材料报废失败。";
@@ -2462,8 +2462,6 @@ async function refreshTab(tab:WorkTab) {
 }
 
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
-  if (payload.listKey==="production-task-form-list" && (!payload.row || payload.mode==="copy"))
-    payload={listKey:"production-plan-list"};
   const type = documentPermissionTypeByTabId(payload.listKey);
   const revision = documentPermissionRevision;
   const current = payload.listKey === "bom-list"
@@ -2481,6 +2479,11 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   if (opened) opened.tab.listKey=payload.listKey;
   if (opened && no) {
     if (opened.created || opened.tab.loadFailed) await refreshTab(opened.tab);
+    if (payload.listKey==="production-task-form-list" && payload.row?.parentLineNo) {
+      await nextTick();
+      if (current() && tabs.activeTabId.value===opened.tab.id)
+        productionTaskFormRef.value?.selectParent(Number(payload.row.parentLineNo));
+    }
     return;
   }
   if (opened?.created) {

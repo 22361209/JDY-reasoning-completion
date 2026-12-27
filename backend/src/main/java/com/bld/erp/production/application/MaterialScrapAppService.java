@@ -128,6 +128,7 @@ public class MaterialScrapAppService {
         var document = new LinkedHashMap<String, Object>();
         document.put("sourceIssueNo", source.get("billNo"));
         document.put("parentLineId",source.get("parentLineId"));
+        document.put("parentLineNo",source.get("parentLineNo"));
         document.put("billDate", LocalDate.now(BUSINESS_ZONE).toString());
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
@@ -632,6 +633,7 @@ public class MaterialScrapAppService {
                    i.close_status AS "closeStatus",
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
+                   (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=i.task_id) AS "parentLineNo",
                    i.task_id::text AS "parentLineId",t.close_status AS "taskClose",t.frozen_status AS "taskFreeze",t.status AS "taskStatus",
                    t.department_code AS "departmentCode",
                    {display:i.workshop_name_snapshot} AS "sourceWorkshopName",
@@ -752,6 +754,7 @@ public class MaterialScrapAppService {
                    s.business_type AS "businessType",
                    s.source_issue_id::text AS "sourceIssueId",
                    issue.bill_no AS "sourceIssueNo",issue.task_id::text AS "parentLineId",
+                   (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=issue.task_id) AS "parentLineNo",
                    s.workshop_id::text AS "workshopId",
                    s.workshop_code_snapshot AS "workshopCode",
                    {display:s.workshop_name_snapshot} AS "workshopName",

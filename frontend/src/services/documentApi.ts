@@ -8,6 +8,8 @@ import { productionAttempt } from "./productionRetry";
 import { fetchOutput } from "./tradeOutput";
 import { parseTradeJson } from "./tradeJson";
 interface ProductionFields {
+  parentLineId?: string;
+  parentLineNo?: number;
   issueType?: "MANUAL" | "SUPPLEMENT";
   supplementReason?: string;
   approvedSupplementLimit?: string;
@@ -46,6 +48,7 @@ interface DocumentDraftPayload extends ProductionFields {
     sourcePurchasePlanLineNo?: number;
     sourceDeliveryNoticeNo?: string;
     sourceDeliveryLineNo?: number;
+    materialLineId?: string;
     sourceIssueLineId?: string;
 	    sourceLineNo?: number;
 	    customerMaterialCode?: string;
@@ -378,6 +381,7 @@ export interface DocumentDetail {
     stockReserved?: number | string;
     stockAvailable?: number | string;
     stockInTransit?: number | string;
+    materialLineId?: string;
     sourceIssueLineId?: string;
     sourceWarehouseId?: string;
     sourceWarehouseCode?: string;
@@ -744,7 +748,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
       approvedSupplementLimit: payload.approvedSupplementLimit
     } : {}),
     ...(type === "productIn" ? { moldNo: payload.moldNo } : {}),
-    ...(production ? { expectedVersion: payload.version } : {}),
+    ...(production ? { expectedVersion: payload.version, parentLineId: payload.parentLineId } : {}),
     ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (["salesOrder", "salesQuote", "deliveryNotice", "stockTransfer"].includes(type) && payload.billNo) ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {

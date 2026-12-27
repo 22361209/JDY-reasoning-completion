@@ -127,6 +127,7 @@
     @add-line="document.addLine"
   >
     <template #productionFields>
+      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
       <fieldset class="weighing-fields" :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo">
         <label>领料方式
           <select :disabled="!canSupplement" :value="document.form.issueType || 'MANUAL'" @change="changeIssueType">
@@ -137,11 +138,15 @@
         <template v-if="document.form.issueType === 'SUPPLEMENT'">
           <label>补料原因<input v-model="document.form.supplementReason" :disabled="!canSupplement" maxlength="1000" @input="document.markDirty()" /></label>
           <label>核准补料上限<input v-model.trim="document.form.approvedSupplementLimit" :disabled="!canSupplement" inputmode="decimal" @input="document.markDirty()" /></label>
-          <span>仅限一行，填写超出应领量的额度，审核后生效。</span>
+          <span>仅限一行，按已确认报废量补领，核准额度须与本次补领量相同。</span>
         </template>
         <template v-if="!document.form.billNo">
+<<<<<<< HEAD
           <input v-model.trim="taskNumber" placeholder="输入任务单号" title="足额后再领，输入任务单号" aria-label="按任务单号领料" />
-          <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask">加载任务</button>
+=======
+          <input v-model.trim="taskRowNumber" aria-label="母件行号" placeholder="母件行号（多行必填）" inputmode="numeric" maxlength="3" />
+          <button type="button" :disabled="!taskNumber || (fetchingTask && loadingNumber === taskNumber)" @click="loadTask(taskRowNumber)">加载任务</button>
+>>>>>>> 529e5ba7 (接通生产任务多母件双表、按行选源与用量回读，校准运行基线（事项 296 S2A）)
         </template>
         <div class="weighing-row" v-for="(line,index) in document.form.lines" :key="index"><label>
           第{{ index+1 }}行 {{ line.productCode }} 炉批号
@@ -192,6 +197,7 @@
 </template>
 
 <script setup lang="ts">
+import { taskRowKey } from "../multiparent/taskBinding";
 import { previousHeat, weightWarning } from "../../workspace/lineHints";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
@@ -205,7 +211,7 @@ import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, RoutableDocumentType } from "../../../services/documentApi";
 import {
-  fetchMaterialIssuePreviewFromTask,
+  fetchMaterialIssuePreviewFromTask, fetchProductionTaskDetail,
   checkMaterialScrapPushEligibility,
   fetchSelectableProductionTasks,
   pushDownMaterialIssueProductIn,
@@ -234,7 +240,7 @@ const emit = defineEmits<{
   showExisting: [];
   overrideLock: [];
   requestOpenDocument: [payload: { type: RoutableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean }];
-  requestPushMaterialScrap: [payload: { issueBillNo: string; expectedVersion?: string }];
+  requestPushMaterialScrap: [payload: { issueBillNo: string; expectedVersion?: string; parentLineId?: string }];
 }>();
 
 const document = useMaterialIssueDocument({
@@ -249,6 +255,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...productionReferenceColumns(),
   { key: "billNo", title: "生产任务单", width: 150, visible: true },
+  { key: "parentLineNo", title: "母件行", width: 78, visible: true },
   { key: "planNo", title: "生产计划单", width: 150, visible: true },
   { key: "billDate", title: "单据日期", width: 120, visible: true },
   { key: "department", title: "生产车间", width: 120, visible: true },
@@ -362,11 +369,15 @@ const dialogHandlers = {
 };
 
 const taskNumber = ref("");
+const taskRowNumber = ref("");
 const fetchingTask = ref(false);
 const canSupplement = computed(() => hasDocumentPermission(props.hasPermission, "materialIssue", "audit"));
 const loadingNumber = ref("");
 let loadTaskSeq = 0;
 let pushingProduct = false;
+watch(taskNumber, () => { taskRowNumber.value = ""; });
+watch(taskRowNumber, () => { loadTaskSeq++; fetchingTask.value = false; });
+
 watch(()=>document.form.lines.map(line=>[line,line.productCode] as const), (rows,previous)=>{
   const current=new Map(rows);
   for (const [line,code] of previous) if (current.get(line)!==code) weights.value.delete(line);
@@ -426,7 +437,7 @@ function changeIssueType(event: Event) {
   document.markDirty();
 }
 
-async function loadTask() {
+async function loadTask(rowNumber = "") {
   const billNo = taskNumber.value;
   if (!billNo || (fetchingTask.value && loadingNumber.value === billNo) || !document.canEdit.value || props.locked) return;
   const context = sourceContextRevision.value;
@@ -435,11 +446,21 @@ async function loadTask() {
   loadingNumber.value = billNo;
   fetchingTask.value = true;
   try {
-    const result = await fetchMaterialIssuePreviewFromTask(billNo);
+    const parentLineNo = rowNumber ? Number(rowNumber) : undefined;
+    let parentLineId: string | undefined;
+    if (parentLineNo !== undefined) {
+      if (!props.hasPermission("production.task.read")) { document.message.value = "按行号加载需要生产任务查看权限，请从来源单据选择。"; return; }
+      const info = await fetchProductionTaskDetail(billNo);
+      if (!wrapperActive || seq !== loadTaskSeq || context !== sourceContextRevision.value || props.locked || !document.canEdit.value) return;
+      parentLineId = (info.data as MaterialIssuePreview)?.parentLines?.[parentLineNo-1]?.parentLineId;
+      if (!parentLineId) { document.message.value = info.ok ? "请核对母件行号" : info.message; return; }
+    }
+    const result = await fetchMaterialIssuePreviewFromTask(billNo,parentLineId);
     if (!wrapperActive || context !== sourceContextRevision.value || !document.canEdit.value || props.locked
         || seq !== loadTaskSeq || taskNumber.value !== billNo || JSON.stringify(document.form) !== before) return;
     if (!result.ok) { document.message.value = result.message; return; }
-    applyMaterialIssuePreview(result.data as MaterialIssuePreview, { billNo });
+    if (parentLineId && result.data?.parentLineId !== parentLineId) { document.message.value = "请重新核对来源母件行"; return; }
+    applyMaterialIssuePreview(result.data as MaterialIssuePreview, { billNo, parentLineId, parentLineNo });
   } finally {
     if (seq === loadTaskSeq) fetchingTask.value = false;
   }
@@ -471,11 +492,14 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage("请先选择一张生产任务单。");
     return;
   }
-  const result = await fetchMaterialIssuePreviewFromTask(source.billNo);
-  if (!current()) return;
+  const result = await fetchMaterialIssuePreviewFromTask(source.billNo,source.parentLineId);
+  if (!current() || !document.canEdit.value || props.locked || sourceSelector.selectedRowList.value[0]?.parentLineId !== source.parentLineId) return;
   if (!result.ok) {
     sourceSelector.setMessage(result.message || "生产任务领料预览加载失败。");
     return;
+  }
+  if (source.parentLineId && result.data?.parentLineId !== source.parentLineId) {
+    sourceSelector.setMessage("来源母件行已变化，请重选。"); return;
   }
   applyMaterialIssuePreview(result.data as MaterialIssuePreview | undefined, source);
   sourceSelector.close();
@@ -483,6 +507,8 @@ async function confirmSourceSelector() {
 
 function applyMaterialIssuePreview(preview: MaterialIssuePreview | undefined, source: SelectableProductionTaskLine) {
   const previewDocument = preview?.document ?? {};
+  document.form.parentLineId = preview?.parentLineId || source.parentLineId;
+  document.form.parentLineNo = source.parentLineNo;
   document.form.sourceOrderNo = previewDocument.sourceOrderNo || source.billNo || "";
   document.form.partyCode = "";
   document.form.partyName = "";
@@ -512,6 +538,7 @@ function applyMaterialIssuePreview(preview: MaterialIssuePreview | undefined, so
 function previewLineToFormLine(line: MaterialIssuePreviewLine) {
   const sourceLineNo = normalizedOptionalInt(line.sourceLineNo ?? line.lineNo);
   return {
+    materialLineId: line.materialLineId,
     lineNo: sourceLineNo,
     sourceOrderNo: document.form.sourceOrderNo,
     sourceLineNo,
@@ -546,7 +573,7 @@ async function createProductIn() {
   }
   const revision = sourceContextRevision.value;
   const billNoAtDispatch = document.form.billNo;
-  const result = await pushDownMaterialIssueProductIn(billNoAtDispatch, document.form.version);
+  const result = await pushDownMaterialIssueProductIn(billNoAtDispatch, document.form.version, undefined, undefined, document.form.parentLineId);
   if (!wrapperActive || revision !== sourceContextRevision.value || !canPushDownProductIn.value) return;
   if (!result.ok) {
     document.versionConflict.value = Boolean(result.versionConflict);
@@ -566,12 +593,11 @@ function pushDownMaterialScrap() {
   if (!canPushDownMaterialScrap.value) {
     return;
   }
-  emit("requestPushMaterialScrap", { issueBillNo: document.form.billNo, expectedVersion: document.form.version });
+  emit("requestPushMaterialScrap", { issueBillNo: document.form.billNo, parentLineId: document.form.parentLineId, expectedVersion: document.form.version });
 }
 
 function sourceSelectorRowKey(row: SelectableProductionTaskLine | unknown) {
-  const typed = row as SelectableProductionTaskLine;
-  return String(typed.billNo ?? "");
+  return taskRowKey(row as SelectableProductionTaskLine);
 }
 
 function formatSourceSelectorCell(row: unknown, columnKey: string) {

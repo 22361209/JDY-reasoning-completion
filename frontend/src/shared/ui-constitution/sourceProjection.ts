@@ -14,13 +14,13 @@ export function projectSourceRow(row:Record<string,unknown>, type:string, lineId
   const trade = /^(?:sales-|purchase(?:-|$)|delivery-notice)/.test(type);
   const partyId = String(row.customerCode ?? row.supplierCode ?? (trade ? "" : billNo)).trim();
   return { type, documentId:billNo, lineId, billNo, partyId,
-    lineNo: String(row.lineNo ?? row.sourceLineNo ?? row.sourceSalesOrderLineNo ?? ""),
+    lineNo: String(row.lineNo ?? row.parentLineNo ?? row.sourceLineNo ?? row.sourceSalesOrderLineNo ?? ""),
     warehouse: [row.warehouseCode ?? row.sourceWarehouseCode, row.warehouseName ?? row.warehouse].filter(Boolean).join(" "),
     pending: String(row.pickingQty ?? row.pendingQty ?? row.pending ?? ""),
     packed: String(row.packedQty ?? row.packed ?? ""),
     partyName:String(row.customer ?? row.supplier ?? row.supplierName ?? row.department ?? partyId),
     currency:String(row.currencyCode ?? row.currency ?? (trade ? "" : "本位币")).trim().toUpperCase(), remaining, original, pushed, due,
-    material:[row.productCode,row.productName,row.spec].filter(Boolean).join(" "),
+    material:[row.parentLineNo ? "母件行 #" + row.parentLineNo : "",row.productCode,row.productName,row.spec].filter(Boolean).join(" "),
     urgent:row.urgent === true || (!!due && Date.parse(due+"T23:59:59") < Date.now()),
     version:JSON.stringify(Object.keys(row).sort().map(key => [key,row[key]])) };
 }

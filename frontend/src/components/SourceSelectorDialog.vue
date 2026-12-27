@@ -5,7 +5,7 @@
     @edit="picker.clearSelection(); verificationError=''" @search="searchSource" @close="emit('close')" @confirm="confirmFresh" />
   <Teleport v-else-if="open" to="body">
   <div class="modal-mask source-mask" :data-testid="`${testPrefix}-source-selector-dialog`">
-    <div class="dialog source-selector-dialog">
+    <div ref="sourceDialog" class="dialog source-selector-dialog" role="dialog" aria-modal="true" :aria-label="title">
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
       <div class="source-selector-toolbar">
@@ -158,6 +158,7 @@
 
 <script setup lang="ts">
 import UnifiedSourcePickerModal from "../shared/ui-constitution/UnifiedSourcePickerModal.vue";
+import { modalLayer } from "../modules/workspace/overlayStack";
 import { projectSourceRow } from "../shared/ui-constitution/sourceProjection";
 import { validateBasket, sourceKey, type SourceLine, type Guard } from "../shared/ui-constitution/sourcePickerModel";
 import { computed, inject, ref, watch, type Ref } from "vue";
@@ -255,7 +256,6 @@ const emit = defineEmits<{
 
 const verifying = ref(false);
 const verificationError = ref("");
-watch(() => props.open, () => { verificationError.value = ""; verifying.value = false; });
 function projectSource(raw:unknown) {
   return projectSourceRow(raw as Record<string,unknown>, props.testPrefix, props.rowKey(raw), props.picker?.quantityField);
 }
@@ -450,6 +450,11 @@ function changePageSize() {
   emit("pageSizeChange", localPageSize.value);
 }
 
+const sourceDialog = ref<HTMLElement>();
+watch(() => props.open, () => { verificationError.value = ""; verifying.value = false; });
+watch(sourceDialog,(el,_,cleanup) => {
+  if (el) cleanup(modalLayer(el, () => { if (!columnDialogOpen.value) emit("close"); }));
+},{flush:"post"});
 watch(() => props.keyword, (value) => {
   draftKeyword.value = value;
 });

@@ -110,6 +110,7 @@
     @add-line="document.addLine"
   >
     <template #headFields>
+      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
       <DirectDispatch v-if="document.canAudit.value && !locked && !dirty && !document.form.redSourceBillNo && hasPermission('inventory.stock_transfer.audit')"
         :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value,document.form.billNo,document.form.version])"
         :form="document.form" @posted="document.acceptDirectDispatch" />
@@ -169,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import { taskRowKey } from "../multiparent/taskBinding";
 import DirectDispatch from "../../inventory/plant-transfer-core/DirectDispatch.vue";
 import { defaultSourceQty } from "../../../shared/ui-constitution/numberFormat";
 import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
@@ -310,6 +312,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...productionReferenceColumns(),
   { key: "billNo", title: "生产任务单", width: 150, visible: true },
+  { key: "parentLineNo", title: "母件行", width: 78, visible: true },
   { key: "planNo", title: "生产计划单", width: 150, visible: true },
   { key: "billDate", title: "单据日期", width: 110, visible: true },
   { key: "department", title: "生产车间", width: 110, visible: true },
@@ -420,6 +423,8 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage("该生产任务当前没有可完工数量。");
     return;
   }
+  document.form.parentLineId = source.parentLineId;
+  document.form.parentLineNo = source.parentLineNo;
   document.form.sourceOrderNo = source.billNo;
   document.form.partyCode = "";
   document.form.partyName = "";
@@ -464,7 +469,7 @@ function resetSourceColumns() {
 }
 
 function sourceSelectorRowKey(row: SelectableProductionTaskLine | unknown) {
-  return String((row as SelectableProductionTaskLine).billNo ?? "");
+  return taskRowKey(row as SelectableProductionTaskLine);
 }
 
 function formatSourceSelectorCell(row: unknown, columnKey: string) {

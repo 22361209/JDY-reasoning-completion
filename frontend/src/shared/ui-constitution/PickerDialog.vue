@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { modalLayer } from "../../modules/workspace/overlayStack"
 import './constitution.css'
 
 defineOptions({inheritAttrs:false})
@@ -15,14 +16,14 @@ function escape(event: KeyboardEvent) {
 }
 const dialog = ref<HTMLDialogElement>()
 const full = ref(false)
-let previous: HTMLElement | null
+let release: (() => void) | undefined
 onMounted(() => {
-  previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  if (dialog.value) release = modalLayer(dialog.value, () => emit("dismiss"))
   dialog.value?.showModal()
 })
 onBeforeUnmount(() => {
   dialog.value?.close()
-  if (previous?.isConnected) previous.focus({ preventScroll: true })
+  release?.()
 })
 </script>
 <template>

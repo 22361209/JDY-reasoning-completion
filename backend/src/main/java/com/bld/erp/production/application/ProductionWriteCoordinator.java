@@ -54,7 +54,9 @@ public class ProductionWriteCoordinator {
         body.fields().forEachRemaining(entry -> {
             String key=entry.getKey().replaceAll("[^a-zA-Z]","").toLowerCase(java.util.Locale.ROOT);
             var v=entry.getValue();
-            if (v.isFloatingPointNumber() && !Double.isFinite(v.doubleValue())) throw invalid();
+            if (v instanceof com.fasterxml.jackson.databind.node.NumericNode numeric && numeric.isFloatingPointNumber()
+                    && (numeric.isNaN() || numeric.isBigDecimal() && numeric.decimalValue().abs()
+                        .compareTo(java.math.BigDecimal.valueOf(Double.MAX_VALUE)) > 0)) throw invalid();
             if ("reworkpendingqty".equals(key) && !v.isNull() && !v.asText().matches("0+([.]0+)?"))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"不支持待判数量");
             if (key.contains("backflush") || "BACKFLUSH".equalsIgnoreCase(v.asText("").strip()) && key.contains("issue") || (key.equals("issuestrategy") && !"ISSUE".equals(v.asText())))

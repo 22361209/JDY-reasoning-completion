@@ -247,6 +247,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       const result = await saveMaterialScrapDraft({
         expectedVersion: state.document.version,
         billNo: state.document.billNo || undefined,
+        parentLineId: state.document.parentLineId,
         sourceIssueNo: state.document.sourceIssueNo,
         billDate: state.document.billDate,
         businessType: "PRODUCTION_SCRAP",
@@ -533,6 +534,8 @@ function normalizeDocument(document: Partial<MaterialScrapDocument>): MaterialSc
     billDate: stringValue(document.billDate) || todayText(),
     businessType: stringValue(document.businessType) || "PRODUCTION_SCRAP",
     sourceIssueId: stringValue(document.sourceIssueId),
+    parentLineId: document.parentLineId || undefined,
+    parentLineNo: document.parentLineNo,
     sourceIssueNo: stringValue(document.sourceIssueNo),
     workshopId: stringValue(document.workshopId),
     workshopCode: stringValue(document.workshopCode),

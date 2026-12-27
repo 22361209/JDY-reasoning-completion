@@ -118,6 +118,7 @@ type PreparedEntryLines = {
     grossWeight?: string | number;
     warehouseCode: string;
     targetWarehouseCode?: string;
+    materialLineId?: string;
     sourceIssueLineId?: string;
     sourceLineNo?: number;
     sourceOrderNo?: string;
@@ -477,6 +478,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.closeStatus = "OPEN";
     form.closeMode = null;
     form.frozenStatus = "NORMAL";
+    form.parentLineId = form.parentLineNo = undefined;
     form.issueType = undefined;
     form.supplementReason = form.approvedSupplementLimit = form.moldNo = undefined;
     form.productInfo = undefined;
@@ -551,6 +553,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.closeStatus = document.closeStatus ?? "OPEN";
     form.closeMode = document.closeMode ?? null;
     form.frozenStatus = document.frozenStatus ?? "NORMAL";
+    form.parentLineId = document.parentLineId;
+    form.parentLineNo = document.parentLineNo;
     form.issueType = document.issueType ?? undefined;
     form.supplementReason = document.supplementReason ?? undefined;
     form.approvedSupplementLimit = document.approvedSupplementLimit ?? undefined;
@@ -574,6 +578,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
+        materialLineId: line.materialLineId,
         sourceIssueLineId: line.sourceIssueLineId,
         sourceLineId: line.sourceLineId,
         sourceDocNo: line.sourceDocNo,
@@ -849,6 +854,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
       sourceOrderNo: line.sourceOrderNo || draft.sourceOrderNo,
       ...salesBinding(line), pickingQty: line.pickingQty, packedQty: line.packedQty,
+      materialLineId: line.materialLineId,
       sourceIssueLineId: line.sourceIssueLineId,
       sourceVersion: line.sourceVersion,
       sourceLineNo: line.sourceLineNo,
@@ -957,6 +963,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             ownerName: form.ownerName,
             remark: form.remark,
             validUntil: form.validUntil,
+            parentLineId: form.parentLineId,
             issueType: form.issueType,
             supplementReason: form.issueType === "SUPPLEMENT" ? form.supplementReason : undefined,
             approvedSupplementLimit: form.issueType === "SUPPLEMENT" ? form.approvedSupplementLimit : undefined,
@@ -2455,6 +2462,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         grossWeight: line.grossWeight,
         warehouseCode: line.warehouseCode,
         targetWarehouseCode: config.showTargetWarehouseColumn ? entryLineTargetWarehouseCode(line) : undefined,
+        materialLineId: line.materialLineId,
         sourceIssueLineId: line.sourceIssueLineId,
         sourceLineId: line.sourceLineId,
         sourceDocNo: line.sourceDocNo,

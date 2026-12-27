@@ -1,3 +1,4 @@
+import type { TaskParent, parentPayload } from "../modules/production/multiparent/taskBinding";
 import { productionResponse } from "./productionResponse";
 import { productionAttempt } from "./productionRetry";
 import { fetchListRows } from "./listApi";
@@ -86,7 +87,9 @@ export interface ProductionPlanLinePayload {
   lineRemark?: string;
 }
 
+
 export interface ProductionTaskPayload {
+  parentLines?: ReturnType<typeof parentPayload>;
   expectedBomId?: string;
   expectedBomVersion?: string | number;
   expectedBomRevision?: string;
@@ -98,11 +101,13 @@ export interface ProductionTaskPayload {
   planLineNo?: number;
   bomCode?: string;
   warehouseCode?: string;
-  qty: string;
+  qty?: string;
   productLineRemark?: string;
 }
 
 export interface SelectableProductionTaskLine {
+  parentLineId?: string;
+  parentLineNo?: number;
   warehouseName?: string;
   currentProductName?: string;
   currentWarehouseName?: string;
@@ -130,6 +135,9 @@ export interface SelectableProductionTaskLine {
 }
 
 export interface MaterialIssuePreviewLine {
+  materialLineId?: string;
+  parentLineId?: string;
+  parentLineNo?: number;
   issueStrategy?: string; // Read-only snapshots can contain retired strategies.
   issueMethod?: string;
   lineNo?: number | string;
@@ -160,6 +168,9 @@ export interface ProductionTaskQuantityChangeBlocker {
 }
 
 export interface MaterialIssuePreview {
+  parentLineId?: string;
+  parentLineNo?: number;
+  parentLines?: TaskParent[];
   document?: {
     id?: string;
     billNo?: string;
@@ -222,6 +233,8 @@ export interface MaterialScrapLine {
 }
 
 export interface MaterialScrapDocument {
+  parentLineId?: string;
+  parentLineNo?: number;
   ownerName?: string; auditorName?: string;
   id?: string;
   billNo: string;
@@ -247,6 +260,7 @@ export interface MaterialScrapDetail {
 }
 
 export interface MaterialScrapDraftPayload {
+  parentLineId?: string;
   expectedVersion?: string | number;
   requestId?: string;
   billNo?: string;
@@ -264,6 +278,7 @@ export interface MaterialScrapDraftPayload {
 }
 
 export interface SelectableMaterialScrapSourceLine {
+  parentLineNo?: number;
   id?: string;
   billNo?: string;
   billDate?: string;
@@ -286,11 +301,12 @@ export interface ProductionSourceSelectorQuery {
   columnFilters?: SourceSelectorColumnFilters;
 }
 
-async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>, options?: {readOnly: true}): Promise<ProductionWriteResult> {
+async function requestJson(path: string, method: "GET" | "POST" | "DELETE", payload?: Record<string, unknown>, options?: {readOnly: true; signal?: AbortSignal}): Promise<ProductionWriteResult> {
   try {
     const attempt = !options?.readOnly && method === "POST" && payload && !path.startsWith("/api/production/boms")
       ? await productionAttempt(path,payload) : undefined;
     const response = await fetch(path, {
+      signal: options?.signal,
       method,
       headers: { "Content-Type": "application/json" },
       body: payload == null ? undefined : JSON.stringify(attempt?.body ?? payload)
@@ -326,8 +342,12 @@ export function saveBom(payload: BomPayload) {
   return postJson("/api/production/boms", compactPayload(payload as unknown as Record<string, unknown>));
 }
 
-export function fetchCurrentBom(productCode: string) {
-  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET");
+export function fetchCurrentBom(productCode: string, signal?: AbortSignal) {
+  return requestJson(`/api/production/boms/current-lookup?productCode=${encodeURIComponent(productCode)}`, "GET", undefined, {readOnly:true, signal});
+}
+
+export function fetchTaskBomLines(id: string, signal: AbortSignal) {
+  return requestJson(`/api/production/boms/explosion?bomId=${encodeURIComponent(id)}&demandQty=1`, "GET", undefined, {readOnly:true, signal});
 }
 
 export function fetchBomDetail(id: string) {
@@ -374,8 +394,8 @@ export function pushDownProductionPlan(billNo: string, expectedVersion?: string 
   return postJson(`/api/production/plans/${encodeURIComponent(billNo)}/push-down`, { expectedVersion, reason: operationReason });
 }
 
-export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?: string | number, operationReason?: string, moldNo?: string) {
-  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason, moldNo });
+export function pushDownMaterialIssueProductIn(billNo: string, expectedVersion?: string | number, operationReason?: string, moldNo?: string, parentLineId?: string) {
+  return postJson(`/api/production/material-issues/${encodeURIComponent(billNo)}/push-product-in`, { expectedVersion, reason: operationReason, moldNo, parentLineId });
 }
 
 export function fetchMaterialScrapDetail(billNo: string) {
@@ -386,8 +406,8 @@ export function fetchMaterialScrapPreview(issueBillNo: string) {
   return requestJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/material-scrap-preview`, "GET");
 }
 
-export function pushDownMaterialIssueScrap(issueBillNo: string, expectedVersion?: string | number, operationReason?: string) {
-  return postJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/push-material-scrap`, { expectedVersion, reason: operationReason });
+export function pushDownMaterialIssueScrap(issueBillNo: string, expectedVersion?: string | number, operationReason?: string, parentLineId?: string) {
+  return postJson(`/api/production/material-issues/${encodeURIComponent(issueBillNo)}/push-material-scrap`, { expectedVersion, reason: operationReason, parentLineId });
 }
 
 export function saveMaterialScrapDraft(payload: MaterialScrapDraftPayload) {
@@ -417,11 +437,13 @@ export function reverseStockInMaterialScrap(billNo: string, expectedVersion?: st
   return postJson(`/api/production/material-scraps/${encodeURIComponent(billNo)}/reverse-stock-in`, { expectedVersion, reason: operationReason });
 }
 
-export function fetchMaterialIssuePreviewFromTask(taskBillNo: string) {
-  return requestJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/material-issue-preview`, "GET");
+export function fetchMaterialIssuePreviewFromTask(taskBillNo: string, parentLineId?: string) {
+  const query = parentLineId ? `?parentLineId=${encodeURIComponent(parentLineId)}` : "";
+  return requestJson(`/api/production/tasks/${encodeURIComponent(taskBillNo)}/material-issue-preview${query}`, "GET");
 }
 
 export function pushDownProductionTaskMaterialIssue(taskBillNo: string, payload: {
+  parentLineId?: string;
   billNo?: string; expectedVersion?: string; requestId?: string;
   issueType?: "MANUAL" | "SUPPLEMENT"; supplementReason?: string; approvedSupplementLimit?: string;
   lines?: Array<{sourceLineNo:number; productCode:string; unit:string; warehouseCode:string; qty:string; heatLotNo?:string}>;
@@ -458,7 +480,7 @@ export async function createProductionTask(payload: ProductionTaskPayload): Prom
   if (planNo && !payload.billNo) {
     return postJson(`/api/production/plans/${encodeURIComponent(planNo)}/tasks`, body);
   }
-  if (!planNo && !payload.billNo && !body.expectedBomRevision) {
+  if (!payload.parentLines && !planNo && !payload.billNo && !body.expectedBomRevision) {
     const ref = await requestJson("/api/production/boms/task-reference?code=" + encodeURIComponent(payload.bomCode ?? ""), "GET");
     if (!ref.ok || !ref.data?.bomId) return { ...ref, ok: false, message: ref.message || "BOM 不存在或已停用" };
     body.expectedBomId = ref.data.bomId;

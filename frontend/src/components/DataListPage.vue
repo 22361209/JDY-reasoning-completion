@@ -300,7 +300,22 @@
               />
             </template>
             <div v-else class="vxe-cell">
+<<<<<<< HEAD
               <span v-if="isOperationLogList && column.key==='status'">{{ row.success===true ? "成功" : row.success===false ? "失败" : "未知状态待核对" }}</span>
+=======
+              <select v-else-if="['production-task-form-list','production-task-list'].includes(listKey)
+                  && column.key==='productCode' && Array.isArray(row.parentLines) && row.parentLines.length > 1"
+                aria-label="选择母件行打开任务" @click.stop @dblclick.stop @change="openParent(row,$event)">
+                <option value="">{{ row.parentLines.length }} 行 · {{ row.productCode }}</option>
+                <option v-for="parent in row.parentLines" :key="parent.parentLineId" :value="parent.lineNo">
+                  #{{ parent.lineNo }} · {{ parent.productCode }} {{ parent.productName }} · 计划 {{ parent.plannedQty }} · 完工 {{ parent.completedQty }}
+                </option>
+              </select>
+              <button v-else-if="listKey==='task-track-report' && column.key==='productCode' && row.parentLineNo"
+                type="button" class="list-cell-link" @click.stop="openTaskParent(row,Number(row.parentLineNo))">
+                #{{ row.parentLineNo }} · {{ row.productCode }}
+              </button>
+>>>>>>> 529e5ba7 (接通生产任务多母件双表、按行选源与用量回读，校准运行基线（事项 296 S2A）)
               <span v-else-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
               <button v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" class="list-cell-link"
@@ -2861,6 +2876,15 @@ watch([pageFilterLabels, displayedRows], ([filters]) => {
   setSequence?.(openableDocumentType.value || props.listKey, canReadCurrentList.value ? navigationBills() : []);
 });
 
+function openTaskParent(row:Record<string,unknown>, parentLineNo:number) {
+  if (canReadCurrentList.value && parentLineNo)
+    emit("createListRecord",{listKey:"production-task-form-list",row:{billNo:row.billNo,parentLineNo}});
+}
+function openParent(row: Record<string,unknown>, event:Event) {
+  const input = event.target as HTMLSelectElement;
+  openTaskParent(row,Number(input.value));
+  input.value = "";
+}
 function openDocument(row: Record<string, unknown>) {
   if (!canReadCurrentList.value) return;
   if (openableDocumentType.value) {
@@ -2900,7 +2924,7 @@ function openCreateDialog() {
     return;
   }
   if (canCreateListRecord(props.listKey)) {
-    emit("createListRecord", { listKey: props.listKey==="production-task-form-list"?"production-plan-list":props.listKey });
+    emit("createListRecord", { listKey: props.listKey });
     return;
   }
   if (openableDocumentType.value) {

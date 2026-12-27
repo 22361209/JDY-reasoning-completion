@@ -41,6 +41,11 @@ public final class BomQuantityPolicy {
                 denominator.multiply(left));
         }
 
+        /** Round up once per execution batch, including fractional last units. */
+        public BigDecimal executable() {
+            return new BigDecimal(numerator).divide(new BigDecimal(denominator), 4, RoundingMode.CEILING);
+        }
+
         public BigDecimal quantity() {
             var value = display();
             if (value.precision() > 18 || value.signum() == 0 && numerator.signum() > 0)

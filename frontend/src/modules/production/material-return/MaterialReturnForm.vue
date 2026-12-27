@@ -119,6 +119,7 @@
   >
     <template v-if="document.form.lines.length" #sourceActions>
       <div class="material-return-source-actions">
+        <span v-if="document.form.parentLineNo">母件行 #{{ document.form.parentLineNo }} · {{ document.form.productInfo?.productCode }} {{ document.form.productInfo?.productName }}</span>
         <button
           type="button"
           data-testid="material-return-open-availability-basis"
@@ -274,7 +275,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...productionReferenceColumns(),
   ...[
-    ["billNo", "领料单号", 170], ["taskNo", "任务单号", 170], ["lineNo", "来源行", 80],
+    ["billNo", "领料单号", 170], ["taskNo", "任务单号", 170], ["parentLineNo", "母件行", 80], ["lineNo", "来源行", 80],
     ["productCode", "物料编码", 140], ["productName", "物料名称", 180], ["spec", "规格型号", 130],
     ["taskQty", "成品任务数量", 125], ["completedQty", "成品已审核完工", 145],
     ["taskNetIssuedQty", "任务材料净已领", 145], ["minimumRetainedQty", "材料最低保留", 135],
@@ -379,6 +380,12 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage(preview.message);
     return;
   }
+  const parentLineId = String(preview.data?.parentLineId || source.parentLineId || "") || undefined;
+  if (rows.some(row => row.parentLineId && row.parentLineId !== parentLineId)) {
+    sourceSelector.setMessage("来源母件行不一致，请重新选择。"); return;
+  }
+  document.form.parentLineId = parentLineId;
+  document.form.parentLineNo = source.parentLineNo;
   document.form.productInfo = preview.data?.productInfo as DocumentDetail["productInfo"];
   document.form.sourceOrderNo = source.billNo;
   document.form.department = source.department || "历史未留存";

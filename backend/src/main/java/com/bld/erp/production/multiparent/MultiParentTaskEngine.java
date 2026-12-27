@@ -2,7 +2,6 @@ package com.bld.erp.production.multiparent;
 
 import com.bld.erp.production.application.BomQuantityPolicy;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +52,7 @@ public final class MultiParentTaskEngine {
             var unit = usage.required(BomQuantityPolicy.of(BigDecimal.ONE), lossRate, fixedLossQty);
             var total = usage.required(BomQuantityPolicy.of(qty), lossRate, fixedLossQty);
             // ProductionNetting.executable rounds up once per batch, never per unit.
-            var required = new BigDecimal(total.numerator()).divide(new BigDecimal(total.denominator()), 4, RoundingMode.CEILING);
+            var required = total.executable();
             return new ParentLineBalance.Material(this, unit.display(), positive(required),
                     BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         }
@@ -63,12 +62,13 @@ public final class MultiParentTaskEngine {
         if (value == null || value.signum() < 0 || value.scale() < -38 || value.scale() > 38
                 || value.precision() - value.scale() > 14 || value.stripTrailingZeros().scale() > 4)
             throw new IllegalArgumentException("数量超限或小数超过四位");
-        return value.setScale(4);
+        return BomQuantityPolicy.of(value).executable();
     }
 
     static BigDecimal positive(BigDecimal value) {
-        if (quantity(value).signum() == 0) throw new IllegalArgumentException("数量须为正");
-        return value.setScale(4);
+        var normalized = quantity(value);
+        if (normalized.signum() == 0) throw new IllegalArgumentException("数量须为正");
+        return normalized;
     }
 
     private final LinkedHashMap<UUID, ParentLineBalance> lines = new LinkedHashMap<>();

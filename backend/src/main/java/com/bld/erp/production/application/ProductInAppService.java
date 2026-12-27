@@ -70,6 +70,7 @@ public class ProductInAppService {
             SELECT c.id::text AS id,
                    c.bill_no AS "billNo", c.version,c.close_status AS "closeStatus",c.frozen_status AS "frozenStatus",c.mold_no AS "moldNo",
                    %s AS "sourceOrderNo",t.id::text AS "parentLineId",
+                (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=t.id) AS "parentLineNo",
                    source_issue.bill_no AS "sourceIssueNo",
                    'SC' AS "customerCode",
                    {display:c.workshop_name_snapshot} AS customer,
