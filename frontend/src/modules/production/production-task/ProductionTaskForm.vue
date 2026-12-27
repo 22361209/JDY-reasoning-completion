@@ -537,7 +537,7 @@ onMounted(() => {
     void loadByBillNo(form.billNo);
 });
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
-  session.permissionCodes.value.filter(code => code.startsWith("production.task.")).sort()]),
+  [...new Set(session.permissionCodes.value.filter(code => code.startsWith("production.task.")))].sort()]),
   () => actionConfirm.value?.cancel(), { flush: "sync" });
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.

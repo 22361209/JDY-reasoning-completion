@@ -344,7 +344,7 @@ public class MasterDataController {
     }
 
     private void assertNotReferencedByProduct(String type, String code, String action) {
-        if ("productionDepartment".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+        if ("productionDepartment".equals(type) && !"禁用".equals(action) && Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM production_plan WHERE department_code=?)
                 OR EXISTS(SELECT FROM production_plan_line WHERE department_code=?)
                 OR EXISTS(SELECT FROM production_task WHERE department_code=?)

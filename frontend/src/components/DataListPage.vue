@@ -1075,6 +1075,7 @@ const canMaintainCurrentList = computed(() => {
   return Boolean(permission) && session.hasPermission(permission);
 });
 function allowedMasterAction(action: string) {
+  if (!canReadCurrentList.value) return false;
   if (props.listKey !== "product-master-list") return canMaintainCurrentList.value;
   if (action === "audit" || action === "reverse") return session.hasPermission("master.product.audit");
   if (action === "delete") return session.hasPermission("master.product.delete");
@@ -1231,8 +1232,8 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    visible: supportsCreateCurrentList.value && (!isMasterList.value || canMaintainCurrentList.value) && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
-    enabled: canMaintainCurrentList.value,
+    visible: canReadCurrentList.value && supportsCreateCurrentList.value && (!isMasterList.value || canMaintainCurrentList.value) && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
+    enabled: canReadCurrentList.value && canMaintainCurrentList.value,
     testId: "list-create"
   }),
   defineAction("stockAlertSettings", {

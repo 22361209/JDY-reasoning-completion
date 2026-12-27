@@ -209,7 +209,7 @@
             <span v-else>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
             <button
               type="button"
-              :disabled="!canImport"
+              :disabled="!canImport || (importState.selectedDefinition.value.type === 'product' && !productRead)"
               data-testid="master-data-import-open-list"
               @click="emit('openList', importState.selectedDefinition.value.listKey)"
             >
@@ -466,6 +466,7 @@ const props = defineProps<{
   canImport: boolean;
   general: boolean;
   productManage: boolean;
+  productRead: boolean;
   fitmentManage: boolean;
   customerManage: boolean;
   supplierManage: boolean;

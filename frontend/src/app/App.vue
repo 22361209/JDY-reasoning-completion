@@ -244,6 +244,7 @@
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
           :general="importAccess[0]" :product-manage="importAccess[4]"
+          :product-read="session.hasPermission('master.product.read')"
           :fitment-manage="importAccess[1]"
           :customer-manage="importAccess[2]" :supplier-manage="importAccess[3]"
           :can-import="importAccess.some(Boolean)"
@@ -1838,6 +1839,7 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
         delete masterRecords[tab.id];
       } else if (record && !canMaintainMasterRecord(record)) {
         record.form = { ...record.originalForm };
+        record.attachmentDirtyGroups = [];
         record.editing = false;
         record.readOnly = true;
         record.error = "";
@@ -2299,7 +2301,7 @@ function openMasterDataImportTargetList(listKey: string) {
     if (entry) void openEntry(entry);
     return;
   }
-  if (!session.hasPermission(listKey === "product-master-list" ? "master.product.write" : "master.data.manage")) {
+  if (!session.hasPermission(listKey === "product-master-list" ? "master.product.read" : "master.data.manage")) {
     return;
   }
   const definition = masterDataImportDefinitionForList(listKey);

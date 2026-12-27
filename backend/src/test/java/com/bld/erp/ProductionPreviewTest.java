@@ -1629,9 +1629,13 @@ class ProductionPreviewTest {
         raw.update("INSERT INTO md_production_department(code,name,audit_status) VALUES('R2D','测试部门','AUDITED')");
         raw.update("UPDATE production_plan_line SET department_code='R2D' WHERE line_no=2");
         call("/api/master-data/productionDepartment/R2D/reverse",json.createObjectNode(),409);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/productionDepartment/R2D/status")
+            .session(session).header(HEADER,id).contentType("application/json").content(json.createObjectNode().put("status","禁用").toString()))
+            .andExpect(status().isOk());
+        assertThat(raw.queryForObject("SELECT enabled FROM md_production_department WHERE code='R2D'",Boolean.class)).isFalse();
         raw.update("UPDATE md_production_department SET audit_status='DRAFT' WHERE code='R2D'");
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/master-data/productionDepartment/R2D")
-            .param("expectedVersion","0").session(session).header(HEADER,id)).andExpect(status().isConflict());
+            .param("expectedVersion","1").session(session).header(HEADER,id)).andExpect(status().isConflict());
         raw.update("UPDATE production_plan_line SET department_code='HJ' WHERE line_no=2");
         raw.update("""
             INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)

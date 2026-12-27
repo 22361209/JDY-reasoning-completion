@@ -592,7 +592,8 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         TenantContext.clear();
         try {
             for (String grant:List.of("purchase.order.create","sales.order.read","production.document.create",
-                    "inventory.stock_transfer.read","master.data.manage","master.customerMaterialPrice.manage","master.product.write")) {
+                    "inventory.stock_transfer.read","inventory.opening_stock.manage","master.data.manage",
+                    "master.customerMaterialPrice.manage","master.product.write")) {
                 registry.update("delete from sys_permission where role_id=?",roleId);
                 registry.update("insert into sys_permission(role_id,permission_code) values (?,?)",roleId,grant);
                 for (String key:List.of("product-master-selector","product-master-selector/export.csv","product-master-list")) {

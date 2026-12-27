@@ -515,7 +515,7 @@ export async function reverseAuditMasterData(type: string, code: string, version
 
 export async function deleteMasterData(type: string, code: string, version: number | null): Promise<ListFetchResult> {
   if (version == null || !Number.isSafeInteger(version) || version < 0)
-    return {ok:false,status:400,forbidden:false,message:"缺少资料版本，请刷新后重试",data:null};
+    return {ok:false,status:400,forbidden:false,writeOutcome:"rejected",message:"缺少资料版本，请刷新后重试",data:null};
   return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}?expectedVersion=${version}`, "DELETE", {});
 }
 

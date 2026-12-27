@@ -449,6 +449,11 @@ test("name lifecycle uses the displayed version, including zero, without changin
   await api.reverseAuditMasterData("productName", "A", 1);
   await api.setMasterDataStatus("productName", "A", false, 2);
   await api.deleteMasterData("productName", "A", 3);
+  for (const version of [null, -1, 1.5]) {
+    const rejected = await api.deleteMasterData("product", "P", version);
+    assert.equal(rejected.status, 400);
+    assert.equal(rejected.writeOutcome, "rejected");
+  }
   await api.auditMasterData("productCategory", "A", 4);
   assert.deepEqual(calls.map(([url]) => url), [
     "/api/master-data/productName/A/audit?expectedVersion=0", "/api/master-data/productName/A/reverse?expectedVersion=1",
@@ -2109,7 +2114,8 @@ test("391 product lookups share a restricted selector and never fetch the ledger
 
 test("391 losing product write discards new records and restores persisted records before read is revoked", () => {
   const records={old:{id:"old",title:"旧",listKey:"product-master-list",originalCode:"A",form:{spec:"dirty"},
-    originalForm:{spec:"saved"},editing:true},fresh:{id:"fresh",originalCode:"",listKey:"product-master-list"}};
+    type:"product",fields:[{name:"drawingFileName"},{name:"imageFileNames"}],attachmentDirtyGroups:["drawing","image"],
+    originalForm:{spec:"saved",drawingFileName:"saved.pdf"},editing:true},fresh:{id:"fresh",originalCode:"",listKey:"product-master-list"}};
   const open=["old","fresh","product-master-list"].map(id=>({id,dirty:true}));
   let handler;
   const session={permissionCodes:vue.ref(["master.product.read","sales.order.read"])};
@@ -2122,6 +2128,11 @@ test("391 losing product write discards new records and restores persisted recor
   handler("read","master.product.read|master.product.write|sales.order.read");
   assert.deepEqual(closed,["fresh"]);
   assert.equal(records.old.form.spec,"saved");
+  assert.equal(records.old.form.drawingFileName,"saved.pdf");
+  assert.deepEqual(records.old.attachmentDirtyGroups,[]);
+  const {buildMasterDataPatch}=drive(section(app,"function buildMasterDataPatch","function serializeMasterDataPatchValue"),
+    {...compile(read("modules/master-data/product/attachments.ts")),overrideFields,isMasterDataFieldEditable:()=>true},"buildMasterDataPatch");
+  assert.deepEqual(buildMasterDataPatch(records.old).changes,{});
   assert.equal(records.old.readOnly,true);
   assert.equal(open[0].dirty,false);
   session.permissionCodes.value=["sales.order.read"];
@@ -2134,10 +2145,24 @@ test("391 losing product write discards new records and restores persisted recor
 test("391 material sidebar, ledger and retry permissions stay independent",()=>{
   const grants=new Set(["master.product.read","master.product.audit"]);
   const deps={props:{listKey:"product-master-list"},session:{hasPermission:key=>grants.has(key)},computed:vue.computed,
+    canReadCurrentList:{get value(){return grants.has("master.product.read");}},
     canMaintainCurrentList:vue.ref(false),isProductMasterList:vue.ref(true),categoryControls:nav.categoryControls,ref:vue.ref};
   const {allowedMasterAction,categoryUI}=drive(section(list,"function allowedMasterAction","const masterMaintenance ="),deps,"allowedMasterAction,categoryUI");
   assert.equal(allowedMasterAction("reverse"),true);
   assert.equal(allowedMasterAction("delete"),false);
+  const opened=[];
+  const {openMasterDataImportTargetList:go}=drive(section(app,"function openMasterDataImportTargetList","function openAccountSetSettings"),
+    {...deps,tabs:{openTab:t=>opened.push(t.id)},masterDataImportDefinitionForList:listKey=>({listKey}),activeModuleName:vue.ref("")},
+    "openMasterDataImportTargetList");
+  go("product-master-list");
+  grants.delete("master.product.read");
+  grants.add("master.product.write");
+  grants.add("master.product.delete");
+  deps.canMaintainCurrentList.value=true;
+  go("product-master-list");
+  assert.deepEqual(opened,["product-master-list"]);
+  for (const action of ["audit","reverse","delete","write"]) assert.equal(allowedMasterAction(action),false);
+  assert.match(list,/visible: canReadCurrentList.value && supportsCreateCurrentList.value/);
   assert.equal(categoryUI.value.manage,false);
   assert.match(list,/:can-maintain="allowedMasterAction\(masterMaintenance.receipt.value.action\)"/);
   assert.match(list,/categoryUI.value.manage[^]*?presetCreate.value = undefined/);

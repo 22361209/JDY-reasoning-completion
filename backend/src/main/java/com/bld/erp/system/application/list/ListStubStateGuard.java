@@ -77,7 +77,7 @@ public class ListStubStateGuard {
 
     private static final List<String> PRODUCT_SELECT = List.of(
         "master.product.read", "master.product.write", "master.product.audit", "master.product.delete",
-        "master.data.manage", "inventory.stock.view", "master.fitment.read", "master.fitment.manage",
+        "master.data.manage", "inventory.stock.view", "inventory.opening_stock.manage", "master.fitment.read", "master.fitment.manage",
         "master.customerMaterialPrice.read", "master.customerMaterialPrice.manage",
         "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage");
 
