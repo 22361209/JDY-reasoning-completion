@@ -105,6 +105,17 @@ test("独立组件仅用品牌蓝和白底按钮，明文 HTTP 不裸调安全�
   const source = readdirSync(dir).map(name => readFileSync(new URL(name,dir),"utf8")).join("\n")
   assert.doesNotMatch(source,/\bcrypto\s*\??\.\s*(randomUUID|subtle)|\bgreen\b|--(?:uc-success|erp-color-success)|variant="create"/i)
   assert.match(source,/--uc-primary,#095dbd/)
+  const read = file => readFileSync(new URL(file,dir),"utf8")
+  for(const [file,count] of [["WeldingSopEditor.vue",3],["WeldingSopViewer.vue",1]]) {
+    const buttons=read(file).match(/<button\b[^>]*\bclass="primary"[^>]*>/g) ?? []
+    assert.equal(buttons.length,count)
+    for(const button of buttons) assert.match(button,/\sdata-kind="primary"/)
+  }
+  const hover=read("welding.css").match(/\.primary:enabled:hover\s*\{([^}]+)\}/)?.[1] ?? ""
+  assert.match(hover,/\bbackground:\s*#1d4ed8\b/i)
+  assert.match(hover,/(?:^|;)\s*color:\s*#fff\b/i)
+  assert.match(read("../../../styles/workspace.css"),/\.content-area[^{]*button:not\([^{}]*\[data-kind="primary"\][^{}]*\):hover\s*\{/)
+
   for (const [,hex] of source.matchAll(/#([\da-f]{6})\b/ig)) {
     const [r,g,b] = hex.match(/../g).map(x => parseInt(x,16))
     assert.ok(g <= Math.max(r,b), hex)
@@ -302,15 +313,21 @@ function browser(t) {
   const escape=()=>listeners.get("keydown")?.({key:"Escape",preventDefault(){},stopImmediatePropagation(){}})
   return {calls,listeners,escape,session,permissions,desk,modules}
 }
-function response(code="CP-001") {
+function response(code="CP-001",childPhotos={}) {
   return new Response(JSON.stringify({productId:"P",productCode:code,version:1,status:"PUBLISHED",
-    parts:[],revision:1,document:{content:{fixturePhotos:[],steps:[]},childPhotos:{}}}))
+    parts:[],revision:1,document:{content:{fixturePhotos:[],steps:[]},childPhotos}}))
 }
 
 test("直达按完整物料编码查询，链接随查看权限撤销，绕开模糊列表",async t=>{
   const {permissions,desk,modules}=browser(t)
   const code="A +/中文#9",encoded=encodeURIComponent(code)
-  const link=setup(t,"WeldingLink.vue",{code},modules)
+  const link=setup(t,"WeldingLink.vue",{code:""},modules)
+  assert.equal(link.state.href.value,"")
+  link.props.code=code
+  const form=file=>readFileSync(new URL("../../frontend/src/modules/production/"+file,import.meta.url),"utf8")
+  assert.match(form("bom/BomForm.vue"),/<WeldingLink\s+v-if="form\.id && !dirty"\s+:code="form\.productCode"/)
+  assert.match(form("production-task/ProductionTaskForm.vue"),
+    /<WeldingLink\s+v-if="form\.billNo && !dirty"\s+:code="form\.parentGrid \? selected\?\.code : productInfo\.productCode"/)
   assert.equal(link.state.href.value,"#welding-sop?code="+encoded)
   const calls=[]
   t.mock.method(globalThis,"fetch",async path=>{ calls.push(path); return response(code) })
@@ -325,7 +342,15 @@ test("直达按完整物料编码查询，链接随查看权限撤销，绕开�
 })
 
 test("读中切离、恢复、重查、返回会取消旧请求，迟到值不覆盖新结果",async t=>{
-  const {desk}=browser(t), requests=[]
+  const {desk,session}=browser(t), requests=[]
+  const created=[],revoked=[]
+  t.mock.method(URL,"createObjectURL",blob=>{
+    assert.ok(blob instanceof Blob)
+    const url="blob:fixture-"+created.length
+    created.push(url)
+    return url
+  })
+  t.mock.method(URL,"revokeObjectURL",url=>revoked.push(url))
   t.mock.method(globalThis,"fetch",(path,{signal})=>new Promise(resolve=>requests.push({path,signal,resolve})))
   const {state,props,destroy}=desk({mobile:true,initialCode:"X"})
   assert.equal(state.reading.value,true)
@@ -351,7 +376,45 @@ test("读中切离、恢复、重查、返回会取消旧请求，迟到值不�
   assert.equal(state.rows.value[0].productCode,"新结果")
   assert.equal(state.opened.value,undefined)
   assert.equal(state.reading.value,false)
+
+  async function loadPhoto(target) {
+    const read=target.choose({productId:"P",productCode:"X"},false)
+    requests.at(-1).resolve(response("X",{A:"photo"}))
+    await tick()
+    assert.match(requests.at(-1).path,/photos\/photo/)
+    requests.at(-1).resolve(new Response("image"))
+    await read
+    assert.equal(target.images.value.photo,created.at(-1))
+    assert.equal(created.length,revoked.length+1)
+  }
+  await loadPhoto(state)
+  props.active=false
+  assert.deepEqual(revoked,created)
+  props.active=true
+  requests.at(-1).resolve(response("X",{A:"first",B:"late"}))
+  await tick()
+  requests.at(-1).resolve(new Response("first"))
+  await tick()
+  const late=requests.at(-1)
+  assert.match(late.path,/photos\/late/)
+  state.back()
+  assert.equal(late.signal.aborted,true)
+  late.resolve(new Response("late"))
+  await tick()
+  assert.deepEqual(created,["blob:fixture-0"])
+  assert.deepEqual(state.images.value,{})
+  await loadPhoto(state)
+  state.back()
+  assert.deepEqual(revoked,created)
+  await loadPhoto(state)
   destroy()
+  assert.deepEqual(revoked,created)
+  const switched=desk()
+  await loadPhoto(switched.state)
+  session.accountSetId.value="B"
+  assert.deepEqual(revoked,created)
+  switched.destroy()
+  assert.equal(revoked.length,4)
 })
 
 test("相同账号刷新及无关权限变动保留草稿，写时阻断返回，销毁复位",async t=>{
@@ -383,7 +446,9 @@ test("相同账号刷新及无关权限变动保留草稿，写时阻断返回�
 
 test("放弃弹窗先入栈再打开，Esc、异常与卸载均关闭后释放",async t=>{
   const {desk,calls,escape,listeners}=browser(t)
-  const {state,destroy}=desk({active:false})
+  const {state,destroy,template}=desk({active:false})
+  assert.match(template,/<dialog\b[^>]*\s@cancel\.prevent(?=\s|>)/)
+  assert.doesNotMatch(template,/@cancel\.prevent\s*=/)
   const dialog=vue.markRaw({open:false,querySelector:()=>null,showModal(){calls.push("show");this.open=true},
     close(){calls.push("close");this.open=false}})
   state.discard.value=dialog
@@ -391,6 +456,8 @@ test("放弃弹窗先入栈再打开，Esc、异常与卸载均关闭后释放",
   state.back()
   await vue.nextTick()
   assert.deepEqual(calls.slice(-2),["add keydown","show"])
+  listeners.get("keydown")({key:"Escape",isComposing:true})
+  assert.equal(dialog.open,true)
   escape()
   assert.deepEqual(calls.slice(-2),["close","remove keydown"])
   await vue.nextTick()
@@ -408,7 +475,8 @@ test("放弃弹窗先入栈再打开，Esc、异常与卸载均关闭后释放",
 
 test("全屏仅由顶层 Escape 关闭并在卸载后移除监听",async t=>{
   const {escape,listeners}=browser(t)
-  const {state,destroy}=setup(t,"WeldingSopViewer.vue",{sop:{...sample(),status:"PUBLISHED"},parts})
+  const {state,destroy,template}=setup(t,"WeldingSopViewer.vue",{sop:{...sample(),status:"PUBLISHED"},parts})
+  assert.doesNotMatch(template,/@keydown\.esc\b/)
   state.expanded.value=true
   await vue.nextTick()
   const pop=overlay.pushOverlay(()=>pop())

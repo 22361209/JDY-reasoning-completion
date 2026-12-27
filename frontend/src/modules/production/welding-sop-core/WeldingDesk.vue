@@ -208,7 +208,7 @@ function back(force=false) {
         <WeldingSopViewer v-else :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
       </div>
       <FeedbackToast v-if="error" :message="error" />
-      <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent="cancel">
+      <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent>
         <header><h3 id="welding-discard">放弃未保存的修改？</h3>
           <button type="button" class="uc-btn" aria-label="关闭确认窗口" @click="cancel">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>

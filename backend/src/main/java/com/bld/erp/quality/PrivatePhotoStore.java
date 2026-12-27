@@ -18,7 +18,9 @@ public class PrivatePhotoStore {
 
         public Stored publish() {
             var file = batch.files.getFirst();
-            return new Stored(PrivateImages.publish(1,file),file.mime(),file.bytes(),file.sha256());
+            try {
+                return new Stored(PrivateImages.publish(1,file),file.mime(),file.bytes(),file.sha256());
+            } catch (ResponseStatusException ex) { throw storageFailure(ex); }
         }
 
         public void close() { batch.close(); }
@@ -65,7 +67,12 @@ public class PrivatePhotoStore {
                 if (bytes.length!=file.bytes || !PrivateImages.digest(bytes).equals(file.sha256)) throw unavailable();
                 return bytes;
             }
-        } catch(IOException ex) { throw new UncheckedIOException(ex); }
+        } catch (ResponseStatusException ex) { throw storageFailure(ex); }
+        catch (IOException ex) { throw new UncheckedIOException(ex); }
+    }
+
+    private static Unavailable storageFailure(ResponseStatusException ex) {
+        return ex instanceof Unavailable failure ? failure : unavailable();
     }
 
     public static final class Unavailable extends ResponseStatusException {

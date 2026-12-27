@@ -226,11 +226,13 @@ class WeldingSopHttpTest extends HttpSecurityFixture {
             try (var entries=Files.walk(dir)) { assertThat(entries.filter(Files::isRegularFile)).containsExactly(v1); }
             assertThat(read(product).path("version").asInt()).isEqualTo(1);
         } finally { raw.execute("ALTER TABLE welding_sop_step DROP CONSTRAINT reject_revision"); }
-        var saved=Files.move(v1,v1.resolveSibling("saved"));
-        try {
-            mvc.perform(get(API+image()).session(session).header(HEADER,id)).andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("私图读写失败，请稍后重试"));
-        } finally { Files.move(saved,v1); }
+        for (var missing:List.of(v1,v1.getParent())) {
+            var saved=Files.move(missing,missing.resolveSibling("saved"));
+            try {
+                mvc.perform(get(API+image()).session(session).header(HEADER,id)).andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.message").value("私图读写失败，请稍后重试"));
+            } finally { Files.move(saved,missing); }
+        }
         assertThat(publish(input)).isEqualTo(200);
         assertThat(Files.readAllBytes(v1)).isEqualTo(bytes);
         try (var entries=Files.walk(dir)) { assertThat(entries.filter(Files::isRegularFile)).hasSize(2); }
