@@ -144,7 +144,7 @@ test("quick and full creation omit inherited and unauthorized product overrides"
     const payload = { code:"NEW", [purchase]:first, [production]:second };
     serializeCreateOverrides(payload, maySetOverrides({
       userRoleCode:{value:role}, isPlatformAdmin:{value:platform},
-      hasPermission: permission => permission === "master.data.manage" && manage
+      hasPermission: permission => permission === "master.product.write" && manage
     }));
     return payload;
   };

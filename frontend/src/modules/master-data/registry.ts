@@ -335,6 +335,11 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
   }
 };
 
+masterDataDefinitions["product-master-selector"] = {
+  ...masterDataDefinitions["product-master-list"],
+  listKey: "product-master-selector"
+};
+
 masterDataDefinitions["warehouse-master-selector"] = {
   ...masterDataDefinitions["warehouse-master-list"],
   listKey: "warehouse-master-selector"
@@ -352,7 +357,8 @@ masterDataDefinitions["supplier-master-selector"] = {
 const selectorListKeyByType: Record<string, string> = {
   customer: "customer-master-list",
   supplier: "supplier-master-selector",
-  product: "product-master-list",
+  product: "product-master-selector",
+  "product-master-selector": "product-master-selector",
   warehouse: "warehouse-master-selector",
   employee: "employee-master-selector",
   financialAccount: "financial-account-master-selector",

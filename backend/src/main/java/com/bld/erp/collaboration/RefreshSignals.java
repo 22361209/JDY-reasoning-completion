@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Component
 class RefreshSignals {
     private record Key(String tenant,UUID person,String token) {}
+    private boolean closing;
     private final Map<SseEmitter,Key> streams=new LinkedHashMap<>();
     private final Set<SseEmitter> queued=ConcurrentHashMap.newKeySet();
     private final ThreadPoolExecutor writers=new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,
@@ -27,6 +28,10 @@ class RefreshSignals {
         var key=new Key(TenantContext.requireTenant().accountSetId(),person,token);
         SseEmitter oldest=null;
         synchronized(streams) {
+            if (closing) {
+                channel.complete();
+                return channel;
+            }
             var mine=streams.entrySet().stream().filter(e->e.getValue().person.equals(person)).toList();
             if(mine.size()>=4) oldest=mine.getFirst().getKey();
             int count=0;
@@ -70,7 +75,13 @@ class RefreshSignals {
     public void revoked(TenantContext.Revoked event) {
         disconnect(k->k.tenant.equals(event.tenant()) || k.person.toString().equals(event.user()) || k.token.equals(event.token()));
     }
-    @PreDestroy void close() { writers.shutdownNow(); disconnect(k->true); }
+    // Stop accepting streams before Tomcat waits for active requests. PreDestroy runs too late.
+    @org.springframework.context.event.EventListener(org.springframework.context.event.ContextClosedEvent.class)
+    public void drainStreams() {
+        synchronized (streams) { closing=true; }
+        disconnect(k->true);
+    }
+    @PreDestroy void close() { drainStreams(); writers.shutdownNow(); }
 
     void notifyAfterCommit(Set<UUID> recipients) {
         if(recipients.isEmpty()) return;

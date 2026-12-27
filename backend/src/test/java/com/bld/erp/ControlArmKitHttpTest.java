@@ -133,13 +133,17 @@ class ControlArmKitHttpTest extends HttpSecurityFixture {
         var recipe=fixture();
         var quick=command(0,Map.of("type","supplier","code","SUP330","name","试验供应商"));
         try {
+            platform.update("UPDATE sys_permission_catalog SET enabled=false WHERE permission_code='master.product.write'");
+            send("create",command(0,Map.of("type","product","code","BLOCK391","name","禁止")),403);
+            platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code='master.product.write'");
+            send("create",command(0,Map.of("type","unknown")),400);
             platform.update("UPDATE sys_permission_catalog SET enabled=false WHERE permission_code='master.data.manage'");
             send("create",quick,403);
             platform.update("UPDATE sys_permission_catalog SET enabled=false WHERE permission_code IN ('sales.kit.manage','sales.kit.pack')");
             send("save",recipe,403);
             send("pack",recipe,403);
         } finally {
-            platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code IN ('sales.kit.manage','sales.kit.pack','master.data.manage')");
+            platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code IN ('sales.kit.manage','sales.kit.pack','master.data.manage','master.product.write')");
         }
         assertThat(send("create",quick,200)).isEqualTo(send("create",quick,200));
         assertThat(raw.queryForObject("SELECT audit_status FROM md_supplier WHERE code='SUP330'",String.class)).isEqualTo("DRAFT");

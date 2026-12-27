@@ -4,6 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
+import com.bld.erp.system.tenant.TenantContext;
 
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.bld.erp.shared.application.BillLifecycleService;
@@ -35,6 +39,7 @@ public class StockTransferAppService {
     private final NumberingService numberingService;
     private final PostingPipeline postingPipeline;
     private final ProductSnapshotService productSnapshotService;
+    private final OperationLogService operationLogService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
     public StockTransferAppService(
@@ -45,7 +50,8 @@ public class StockTransferAppService {
         PostingPipeline postingPipeline,
         NumberingService numberingService,
         ProductSnapshotService productSnapshotService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        InventoryTraceLifecycleService inventoryTraceLifecycleService,
+        OperationLogService operationLogService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -54,6 +60,7 @@ public class StockTransferAppService {
         this.postingPipeline = postingPipeline;
         this.numberingService = numberingService;
         this.productSnapshotService = productSnapshotService;
+        this.operationLogService = operationLogService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
     }
 
@@ -169,11 +176,20 @@ public class StockTransferAppService {
 
     @TenantTransactional
     public Map<String,Object> deleteDraft(String billNo, Long expectedVersion) {
+        TenantContext.requireTenant();
         jdbcTemplate.lockInventoryState();
-        lifecycleService.requireDraftVersion(BILL_TABLE,billNo,expectedVersion);
+        var rows=jdbcTemplate.queryForList("SELECT id,status,version FROM stock_transfer WHERE bill_no=? FOR UPDATE",billNo);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"调拨单不存在");
+        var row=rows.getFirst();
+        if (!"DRAFT".equals(row.get("status")) || expectedVersion==null || expectedVersion!=((Number)row.get("version")).longValue())
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"仅可删除当前版本调拨单草稿");
+        var id=(UUID)row.get("id");
+        inventoryTraceLifecycleService.assertNoPostingHistory(id);
         if (jdbcTemplate.update("DELETE FROM stock_transfer WHERE bill_no=? AND status='DRAFT' AND version=?",
                 billNo,expectedVersion)!=1)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"仅可删除未被引用的调拨单草稿");
+        operationLogService.logCurrent(OperationLogCommand.success("INVENTORY","DELETE","stock_transfer",id,billNo,
+            OperationLogCommand.state(OperationLogCommand.StateField.STATUS,"DRAFT"),Map.of()));
         return Map.of("billNo",billNo,"deleted",true);
     }
 

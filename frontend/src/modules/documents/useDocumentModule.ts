@@ -2753,7 +2753,7 @@ function masterSelectorListKey(type: string) {
   const listKeyByType: Record<string, string> = {
     customer: "customer-master-list",
     supplier: "supplier-master-selector",
-    product: "product-master-list",
+    product: "product-master-selector",
     warehouse: "warehouse-master-selector"
   };
   return listKeyByType[type] ?? "";

@@ -53,8 +53,14 @@ public class ControlArmKitController {
     public Object pack(@RequestBody JsonNode body) { return submit(Action.PACK,body); }
 
     @PostMapping("/create")
-    @RequirePermission({"sales.kit.view","sales.kit.manage","master.data.manage"})
-    public Object create(@RequestBody JsonNode body) { return submit(Action.CREATE,body); }
+    @RequirePermission({"sales.kit.view","sales.kit.manage"})
+    public Object create(@RequestBody JsonNode body) {
+        String type=body.path("data").path("type").asText("");
+        if (!"product".equals(type) && !"supplier".equals(type))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"不支持的快建资料类型");
+        permissions.requirePermission("product".equals(type) ? "master.product.write" : "master.data.manage");
+        return submit(Action.CREATE,body);
+    }
 
     private JsonNode submit(Action action,JsonNode body) {
         return kits.execute(UUID.fromString(session.currentUserId()),action,body);

@@ -10,7 +10,7 @@ const emit=defineEmits<{writing:[value:boolean]}>()
 const props=defineProps<{revision?:number}>()
 const { api, picture, run, can, busy, error, notice, requestsFor }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
-const manage=can("sales.catalog.manage"), packEdit=can("master.data.manage") && can("sales.catalog.read")
+const manage=can("sales.catalog.manage"), packEdit=can("master.product.write") && can("sales.catalog.read")
 const path="sales/catalog"
 const search={q:"关键词",number:"物料编码 / OE / 品牌号",brand:"品牌系列",item:"物料名称",model:"适用车型",state:"产品状态"}
 const languages={visibleZh:"中文",visibleEn:"英文"}

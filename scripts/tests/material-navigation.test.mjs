@@ -41,7 +41,7 @@ test("internal entry checks use catalog permissions even for hidden entries", ()
   for (const [permission, expected] of [
     ["master.data.manage", [false, true, true]],
     ["master.product.read", [true, false, false]],
-    ["inventory.stock.view", [true, false, false]],
+    ["inventory.stock.view", [false, false, false]],
     ["", [false, false, false]]
   ]) assert.deepEqual(material.map(entry => nav.hasEntryPermission(entry, key => key === permission)), expected);
   assert.match(app, /function openMaterialDictionary[^}]+canMaintainMasterList[^}]+openEntry\(entry\)/);
@@ -1016,7 +1016,7 @@ test("material records keep cost controls and independent fitment, entry rows an
 
 test("目录标识仅受账套、登录用户和实际目录权限影响，重排不清空草稿与写锁", async t => {
   const session = compile(read("stores/session.ts"), { vue }).useSessionStore();
-  const relevant = ["master.data.manage","master.fitment.manage","master.fitment.read",
+  const relevant = ["master.product.write","master.fitment.manage","master.fitment.read",
     "sales.catalog.manage","sales.catalog.read","sales.catalogPrice.manage","sales.catalogPrice.read"];
   session.permissionCodes.value = [...relevant, "inventory.stock.view"];
   session.accountSetId.value = "A";
@@ -2092,4 +2092,80 @@ test("material lookups keep readable secondary text and backdrop guards, measure
   }
   assert.equal(validation.measurementError(" 1.00000001 "," 1.00000002 "," 0.3 "),"");
   assert.equal(validation.measurementError(" 1.00000002 "," 1.00000001 "," "),"毛重不能小于净重");
+});
+
+test("391 product lookups share a restricted selector and never fetch the ledger", async () => {
+  const requests=[];
+  const api=compile(read("services/masterCandidateApi.ts"),{"./listApi":{fetchListRows:async(key,q)=>{
+    requests.push(key);
+    assert.equal(q.columnFilters.auditStatus.value,"已审核");
+    return {ok:true,data:{rows:[]}};
+  }}});
+  for(const key of ["product-master-list","product-master-selector"]) await api.fetchMasterCandidates(key,{});
+  await api.fetchProductCandidates({},"bomParent");
+  assert.deepEqual(requests,Array(3).fill("product-master-selector"));
+  assert.match(read("components/useMaterialCatalog.ts"),/hasPermission\("master.product.read"\) \? collect/);
+});
+
+test("391 losing product write discards new records and restores persisted records before read is revoked", () => {
+  const records={old:{id:"old",title:"旧",listKey:"product-master-list",originalCode:"A",form:{spec:"dirty"},
+    originalForm:{spec:"saved"},editing:true},fresh:{id:"fresh",originalCode:"",listKey:"product-master-list"}};
+  const open=["old","fresh","product-master-list"].map(id=>({id,dirty:true}));
+  let handler;
+  const session={permissionCodes:vue.ref(["master.product.read","sales.order.read"])};
+  const closed=[];
+  drive(section(app,'watch(() => [...new Set(session.permissionCodes.value)].sort().join("|")','onBeforeUnmount(() => { tabDetailRead.cancel()'),{
+    watch:(read,callback)=>{handler=callback;},session,masterRecords:records,masterDataDefinitions:{"product-master-list":{}},
+    tabs:{tabs:{value:open},closeNow:id=>{closed.push(id);open.splice(open.findIndex(row=>row.id===id),1);}},
+    canMaintainMasterRecord:()=>false,updateMasterTabTitle(){},
+  },"");
+  handler("read","master.product.read|master.product.write|sales.order.read");
+  assert.deepEqual(closed,["fresh"]);
+  assert.equal(records.old.form.spec,"saved");
+  assert.equal(records.old.readOnly,true);
+  assert.equal(open[0].dirty,false);
+  session.permissionCodes.value=["sales.order.read"];
+  handler("sales.order.read","master.product.read|sales.order.read");
+  assert.deepEqual(closed,["fresh","old","product-master-list"]);
+  assert.deepEqual(records,{});
+  assert.match(section(app,"async function reverseAuditActiveMasterRecord","async function toggleActiveMasterStatus"),/record.editing = canMaintainMasterRecord\(record\)/);
+});
+
+test("391 material sidebar, ledger and retry permissions stay independent",()=>{
+  const grants=new Set(["master.product.read","master.product.audit"]);
+  const deps={props:{listKey:"product-master-list"},session:{hasPermission:key=>grants.has(key)},computed:vue.computed,
+    canMaintainCurrentList:vue.ref(false),isProductMasterList:vue.ref(true),categoryControls:nav.categoryControls,ref:vue.ref};
+  const {allowedMasterAction,categoryUI}=drive(section(list,"function allowedMasterAction","const masterMaintenance ="),deps,"allowedMasterAction,categoryUI");
+  assert.equal(allowedMasterAction("reverse"),true);
+  assert.equal(allowedMasterAction("delete"),false);
+  assert.equal(categoryUI.value.manage,false);
+  assert.match(list,/:can-maintain="allowedMasterAction\(masterMaintenance.receipt.value.action\)"/);
+  assert.match(list,/categoryUI.value.manage[^]*?presetCreate.value = undefined/);
+  assert.match(list,/props.listKey === "product-master-list"\) return session.hasPermission\("master.product.read"\)/);
+});
+
+test("391 ActionConfirm cancellation invalidates a pending mount and releases the open layer",async()=>{
+  const src=read("components/ActionConfirm.vue");
+  const panel=vue.ref({}); let opens=0,closed=0,fail=false;
+  const {ask,finish}=drive(section(src,"const message =","defineExpose"),{
+    panel,ref:vue.ref,nextTick:vue.nextTick,onBeforeUnmount(){},dialogDismiss:close=>({close}),
+    showLayer(){if(fail)throw Error("closed");opens++;return ()=>closed++;},
+  },"ask,finish");
+  const first=ask("A");finish();
+  assert.equal(await first,"");
+  assert.equal(opens,0);
+  const second=ask("B");await vue.nextTick();finish();
+  assert.equal(await second,"");assert.equal(closed,1);
+  fail=true;assert.equal(await ask("C"),"");
+  assert.match(src,/@pointerdown.capture=/);
+  assert.match(src,/cancel: \(\) => finish\(\)/);
+  for (const file of ["production/production-task/ProductionTaskForm","production/production-plan/ProductionPlanForm",
+      "purchase/purchase-requisition/PurchaseRequisitionForm","outsourcing/OutsourcingDocumentForm"]) {
+    const source=read("modules/"+file+".vue");
+    assert.match(source,/actionConfirm.value\?\.cancel\(\)/);
+    const reverse=section(source,"async function reverse()","\n}");
+    assert.ok(reverse.indexOf("ask(")<reverse.search(/saving.value = true|busy.value=true|await submitOnce/));
+    if(!file.includes("production-plan")) for(const state of ["stale","loadingDetail","pendingWrites","settling","externallyDeleted"])
+      assert.ok(source.includes("!ownerTab."+state));
+  }
 });

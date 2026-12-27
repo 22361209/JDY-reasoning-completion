@@ -18,7 +18,7 @@ const props=defineProps<{active:boolean}>()
 const emit=defineEmits<{dirty:[boolean];writing:[boolean]}>()
 const session=useSessionStore()
 const manage=session.hasPermission("sales.kit.manage"),pack=session.hasPermission("sales.kit.pack")
-const quick=manage && session.hasPermission("master.data.manage")
+const quick={product:manage && session.hasPermission("master.product.write"),supplier:manage && session.hasPermission("master.data.manage")}
 const scope=new AbortController(),api=kitApi(session.accountSetId.value,scope.signal)
 const reading=ref(false),writing=ref(false),notice=ref(""),error=ref(""),attempt=ref(0)
 const search=ref(""),rows=ref<Summary[]>([]),kit=ref<Detail>(),refs=ref<References>()

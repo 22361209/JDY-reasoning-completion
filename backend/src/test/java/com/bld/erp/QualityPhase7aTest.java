@@ -348,7 +348,11 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         var spare=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
         String discarded="inspections/"+spare.path("id").asText()+"/discard";
         send(discarded,cmd(1),409);
-        send(discarded,cmd(0),200);
+        var photo=send(discarded.replace("/discard","/photo"),cmd(0).put("name","现场.jpg").put("mime","image/jpeg").put("data",image("jpg")),200);
+        var photoPath=API+discarded.replace("/discard","/photos/")+photo.path("photoId").asText();
+        mvc.perform(get(photoPath).session(session).header(HEADER,id)).andExpect(status().isOk());
+        send(discarded,cmd(1),200);
+        mvc.perform(get(photoPath).session(session).header(HEADER,id)).andExpect(status().isNotFound());
         assertThat(read("inspections").toString()).doesNotContain(spare.path("id").asText());
         var batch=cmd(0);
         batch.putArray("photos").addObject().put("mime","image/jpeg").put("name","scene.jpg").put("data",image("jpg"));
@@ -359,6 +363,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         readings.add(reading(0,1,"41.99"));
         readings.add(reading(0,0,"42").put("sample",2));
         var result=send(path+"/submit",batch,200);
+        send(path+"/discard",cmd(1),409);
         assertThat(result.get("status").asText()).isEqualTo("PASSED");
         assertThat(result.get("photos").size()).isOne();
         assertThat(send(path+"/submit",batch,200)).isEqualTo(result);

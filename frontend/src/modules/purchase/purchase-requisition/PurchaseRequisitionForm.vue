@@ -136,6 +136,7 @@ import {
 import PurchasePlanningEntryTable, { type PurchasePlanningEntryLine } from "./PurchasePlanningEntryTable.vue";
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useTabStore } from "../../../stores/tabs";
 import { useSessionStore } from "../../../stores/session";
 
 const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
@@ -153,6 +154,7 @@ const emit = defineEmits<{
 }>();
 
 const session = useSessionStore();
+const ownerTab=useTabStore().activeTab.value;
 const active = ref(true);
 const productOpen=ref(false);
 const converting=ref(false);
@@ -175,6 +177,7 @@ function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "r
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("purchase.order.")))].sort()]), () => {
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
+  actionConfirm.value?.cancel();
   detailRead.cancel();
   accessEpoch += 1;
   versionConflict.value=false;
@@ -187,6 +190,7 @@ const sessionKey=()=>JSON.stringify([session.masterDataSessionKey.value,session.
 const mountedKey=sessionKey();
 const generated=ref<Array<{id:string;billNo:string}>>([]);
 onBeforeUnmount(()=>{
+  actionConfirm.value?.cancel();
   detailRead.cancel();
   if (props.cache.available() && canRead.value && sessionKey()===mountedKey) {
     const {billNo,currency,exchangeRate,fxStatus}=tradeForm;
@@ -215,7 +219,8 @@ onMounted(()=>{
   versionConflict.value=saved.versionConflict;
   generated.value=saved.orders;
   requestKey.restore(saved.request);
-  if (!props.dirty && !busy.value && form.billNo) void loadDocument(form.billNo);
+  if (!props.dirty && !busy.value && form.billNo
+      && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted) void loadDocument(form.billNo);
 });
 function converted(orders:typeof generated.value) {
   generated.value=orders;
@@ -592,9 +597,9 @@ async function audit() {
 }
 
 async function reverse() {
-  const current=accessEpoch;
+  const current=accessEpoch, no=form.billNo, version=form.version;
   if (!canReverse.value || !await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？")) return;
-  if (!accessStillCurrent(current,"reverse") || !canReverse.value) return;
+  if (!accessStillCurrent(current,"reverse") || !canReverse.value || no!==form.billNo || version!==form.version) return;
   const requestEpoch = ++accessEpoch;
   busy.value=true;
   const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);

@@ -94,7 +94,7 @@ function workOrderWindow() {
     ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
-    AbortController, receiptReads:new AbortController(), actionConfirm:{value:{ask:async()=>"确认"}}, sourceRead: readScope(), detailRead: readScope(), ownerTab:{}, closeSourcePicker(){}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
+    AbortController, receiptReads:new AbortController(), actionConfirm:{value:{ask:async()=>"确认",cancel(){}}}, sourceRead: readScope(), detailRead: readScope(), ownerTab:{}, closeSourcePicker(){}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
   const handlers = ["refreshExecution","loadDocument","fetchDetailByKind","advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
@@ -927,7 +927,7 @@ test("391 activation refresh applies the new work order and ignores dirty, writi
   assert.equal(state.form.received,6);
   assert.equal(state.remainingQty.value,4);
   assert.equal(Number(state.componentLines[0].issuedQty),6);
-  for (const [object,key] of [[state.props,"dirty"],[state.submitting,"value"],[state.ownerTab,"pendingWrites"]]) {
+  for (const [object,key] of [[state.props,"dirty"],[state.submitting,"value"],[state.ownerTab,"pendingWrites"],[state.ownerTab,"settling"],[state.ownerTab,"externallyDeleted"]]) {
     object[key]=true;
     assert.equal(state.refreshExecution(),undefined);
     object[key]=false;

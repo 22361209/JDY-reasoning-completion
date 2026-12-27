@@ -42,6 +42,7 @@ watch(busy, value => emit("busy",value), {flush:"sync"})
 watch(changed, value => emit("dirty", value), {flush:"sync"})
 watch(() => props.contextKey, () => {
   expired.value = true
+  actionConfirm.value?.cancel()
   session.abort()
   busy.value = false
   draft.value = copy(baseline.value)
@@ -67,6 +68,7 @@ function warn(event: BeforeUnloadEvent) {
 }
 onMounted(() => window.addEventListener("beforeunload", warn))
 onBeforeUnmount(() => {
+  actionConfirm.value?.cancel()
   session.abort()
   window.removeEventListener("beforeunload", warn)
 })

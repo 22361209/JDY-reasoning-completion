@@ -71,7 +71,10 @@ const openInputs = computed(() => Object.keys(draft.value.inputs).length)
 const missing = computed(() => draft.value.photos.length > 0 && draft.value.photos.some((_,i) => !files[i]))
 const canSubmit = computed(() => !blocked.value && !corrupt.value && !conflict.value && !busy.value && !done.value && !missing.value &&
   !result.value.incomplete && !openInputs.value)
+const cancelDiscard=()=>actionConfirm.value?.cancel()
+props.signal.addEventListener("abort",cancelDiscard,{once:true})
 watch(() => [props.accountSetId,props.inspectionKey], () => {
+  cancelDiscard()
   store.flush()
   blocked.value = true
   message.value = "检验单已切换，请重新打开"
@@ -106,6 +109,8 @@ onMounted(() => {
   document.addEventListener("visibilitychange",onVisibility)
 })
 onBeforeUnmount(() => {
+  cancelDiscard()
+  props.signal.removeEventListener("abort",cancelDiscard)
   window.removeEventListener("pagehide",store.flush)
   document.removeEventListener("visibilitychange",onVisibility)
   void store.flush().finally(store.dispose)
@@ -191,7 +196,7 @@ function removePhoto(index: number) {
 }
 async function discard() {
   if (busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
-      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || props.signal.aborted) return
+      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || blocked.value || props.signal.aborted) return
   busy.value=true
   try {
     const saved=await store.flush()

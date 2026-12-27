@@ -318,7 +318,7 @@ export function useMasterDataImport(options: {
     requestFailure.value = "";
     fileInputKey.value += 1;
     setDirty(false);
-    if (!preserveType) selectedType.value = "productCategory";
+    if (!preserveType) selectedType.value = options.initialType ?? "productCategory";
   }
 
   async function downloadTemplate() {
@@ -369,7 +369,7 @@ export function useMasterDataImport(options: {
     const serial = ++recentSerial;
     recentLoading.value = true;
     recentMessage.value = "";
-    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal, fitment.value || partner.value ? selectedType.value : undefined);
+    const result = await fetchMasterDataImportJobs(1, 12, recentController.signal, fitment.value || partner.value || selectedType.value === "product" ? selectedType.value : undefined);
     if (serial !== recentSerial) return;
     recentController = null;
     recentLoading.value = false;
@@ -611,7 +611,6 @@ export function useMasterDataImport(options: {
 
   function clearSession() {
     resetWorkspace({ preserveType: false });
-    selectedType.value = options.initialType ?? "productCategory";
     templates.value = [];
     recentJobs.value = [];
     recentLoading.value = false;

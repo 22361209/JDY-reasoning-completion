@@ -421,7 +421,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             filters, "", "", "", "", "", "", "", "", false), rows);
         assertThat(result.rows()).extracting(row -> row.get("code").toString()).containsExactlyInAnyOrder("MAN", "IM");
         db.update("update md_product set is_produce=false,is_subcontract=(code='IM') where code in ('MAN','IM')");
-        var parents = lists.query(new ListQueryRequest("product-master-list", "", "", 1, 1, "header", "", "",
+        var parents = lists.query(new ListQueryRequest("product-master-selector", "", "", 1, 1, "header", "", "",
             filters.trim().replace("}}", "},\"bomParent\":{\"operator\":\"等于\",\"value\":\"是\"}}"),
             "", "", "", "", "", "", "", "", false), rows);
         assertThat(parents.total()).isEqualTo(1);
@@ -581,7 +581,39 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         }
     }
 
-    @Test void dictionaryDraftDeletionAndNameConflict() {
+    @Test void selectorDoesNotGrantProductLedger() throws Exception {
+        db.update("UPDATE md_product SET enabled=false WHERE code='Q'");
+        db.update("UPDATE md_product SET audit_status='DRAFT' WHERE code='R'");
+        var role="PICK_"+UUID.randomUUID();
+        var roleId=registry.queryForObject("insert into sys_role(code,name) values (?,?) returning id",UUID.class,role,role);
+        when(session.currentRoleCode()).thenReturn(role);
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
+        TenantContext.clear();
+        try {
+            for (String grant:List.of("purchase.order.create","sales.order.read","production.document.create",
+                    "inventory.stock_transfer.read","master.data.manage","master.customerMaterialPrice.manage","master.product.write")) {
+                registry.update("delete from sys_permission where role_id=?",roleId);
+                registry.update("insert into sys_permission(role_id,permission_code) values (?,?)",roleId,grant);
+                for (String key:List.of("product-master-selector","product-master-selector/export.csv","product-master-list")) {
+                    var res=http.perform(get("/api/lists/"+key).header("X-Account-Set-Id",firstTenant.get("id"))
+                        .sessionAttr(CurrentSessionService.SESSION_USERNAME,user)).andReturn().getResponse();
+                    boolean pick=key.equals("product-master-selector");
+                    assertThat(res.getStatus()).as(grant+" "+key).isEqualTo(pick?200:403);
+                    if (!pick) continue;
+                    var options=mapper.readTree(res.getContentAsByteArray()).path("rows");
+                    assertThat(options.size()).isOne();
+                    assertThat(options.get(0).path("code").asText()).isEqualTo("P");
+                    assertThat(options.toString()).doesNotContain("costPrice","purchasePrice","remark","drawingFileName","version");
+                }
+            }
+        } finally {
+            registry.update("delete from sys_permission where role_id=?",roleId);
+            registry.update("delete from sys_role where id=?",roleId);
+        }
+    }
+
+    @Test void dictionaryDraftDeletionAndNameConflict() throws Exception {
         var row=master.create("productCategory",Map.of("code","CAT391","name","测试391"));
         org.assertj.core.api.Assertions.assertThatThrownBy(()->master.create("productCategory",Map.of("code","CAT392","name","测试391")))
             .hasMessageContaining("名称“测试391”已存在");
@@ -597,7 +629,20 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             });
         master.delete("productCategory","CAT391",2L);
         assertThat(str("SELECT count(*) FROM md_product_category WHERE code='CAT391'")).isEqualTo("0");
+        rejects(400,()->master.delete("warehouse","W391",null));
+        rejects(409,()->master.delete("warehouse","W391",1L));
         master.delete("warehouse","W391",0L);
+        assertThat(str("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE' AND target_no='W391' AND success")).isEqualTo("1");
+        master.create("productCategory",Map.of("code","DUP1","name","同名校验"));
+        master.create("productCategory",Map.of("code","DUP2","name","原名校验"));
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
         assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("0");
+        TenantContext.clear();
+        var conflict=http.perform(patch("/api/master-data/productCategory/DUP2").header("X-Account-Set-Id",firstTenant.get("id"))
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")
+            .content(mapper.writeValueAsBytes(Map.of("version",0,"changes",Map.of("name","同名校验"))))).andReturn().getResponse();
+        assertThat(conflict.getStatus()).isEqualTo(409);
+        assertThat(mapper.readTree(conflict.getContentAsByteArray()).path("message").asText()).contains("名称","同名校验").doesNotContain("编码");
     }
 }

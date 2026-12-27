@@ -297,6 +297,9 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         send(put(C+"/"+product),profile,200);
         send(put(C+"/"+product),profile,409);
         var path=C+"/"+product+"/packaging";
+        permission("master.product.write",false);
+        try { send(put(path),Map.of(),403); }
+        finally { permission("master.product.write",true); }
         var box=json.createObjectNode().put("expectedVersion",0).put("packQty",12)
             .put("netWeightKg","9999999999.00000002").put("grossWeightKg","9999999999.00000001");
         send(put(path),box,400);
@@ -485,7 +488,7 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             Files.delete(dir.getParent().getParent());
         }
         var rights=List.of("master.supplierMaterialPrice.%","master.customerMaterialPrice.read","sales.catalogPrice.read",
-            "quality.drawing.view","sales.catalog.manage","master.data.manage");
+            "quality.drawing.view","sales.catalog.manage","master.data.manage","master.product.write");
         try {
             rights.forEach(k->permission(k,false));
             var limited=send(post(I+"/preview"),meta,200);

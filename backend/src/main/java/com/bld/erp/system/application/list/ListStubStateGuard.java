@@ -67,14 +67,19 @@ public class ListStubStateGuard {
         Map.entry("supplier-master-list", "master.data.manage")
     );
     private static final Map<String, List<String>> READ_PERMISSION_ALTERNATIVES = Map.of(
-        "product-master-list", List.of("master.product.read", "inventory.stock.view", "master.fitment.read",
-            "master.fitment.manage", "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage"),
+        "product-master-list", List.of("master.product.read"),
         "employee-master-list", List.of("master.data.manage", "system.role_permission.manage"),
         "employee-master-selector", List.of("master.data.manage", "system.role_permission.manage"),
         "financial-account-master-list", List.of("master.data.manage"),
         "financial-account-master-selector", List.of("master.data.manage"),
         "financial-account-settlement-selector", List.of("finance.cash_transfer.audit")
     );
+
+    private static final List<String> PRODUCT_SELECT = List.of(
+        "master.product.read", "master.product.write", "master.product.audit", "master.product.delete",
+        "master.data.manage", "inventory.stock.view", "master.fitment.read", "master.fitment.manage",
+        "master.customerMaterialPrice.read", "master.customerMaterialPrice.manage",
+        "master.supplierMaterialPrice.read", "master.supplierMaterialPrice.manage");
 
     private final ListQueryContractRegistry contractRegistry;
     private final CurrentPermissionService currentPermissionService;
@@ -114,6 +119,13 @@ public class ListStubStateGuard {
                 currentPermissionService.requirePermission("production.document.create");
             }
         }
+        if ("product-master-selector".equals(listKey)
+            && PRODUCT_SELECT.stream().noneMatch(currentPermissionService::hasPermission)
+            && DOCUMENT_LISTS.values().stream().distinct()
+                .noneMatch(type -> documentPermissions.hasPermission(type, DocumentAction.READ)
+                    || currentPermissionService.hasPermission(documentPermissions.permissionCode(type, DocumentAction.CREATE)))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无物料候选权限");
+        }
         if ("supplier-master-selector".equals(listKey)
             && !currentPermissionService.hasPermission("master.data.manage")
             && List.of("purchaseOrder", "purchaseIn", "purchaseReturn", "otherStockIn").stream()
@@ -150,7 +162,7 @@ public class ListStubStateGuard {
 
     public void assertExportable(String listKey, String scope) {
         assertReadable(listKey, scope);
-        if (SOURCE_TARGETS.containsKey(listKey) || OUTSOURCING_SOURCES.contains(listKey)) {
+        if ("product-master-selector".equals(listKey) || SOURCE_TARGETS.containsKey(listKey) || OUTSOURCING_SOURCES.contains(listKey)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "录单来源候选不支持整表导出，请从有读取权限的源单列表导出");
         }
     }

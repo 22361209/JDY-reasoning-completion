@@ -174,7 +174,7 @@
       v-if="isMasterList && masterMaintenance.receipt.value"
       :receipt="masterMaintenance.receipt.value"
       :busy="masterMaintenance.busy.value || Boolean(masterContextSwitching)"
-      :can-maintain="canMaintainCurrentList"
+      :can-maintain="allowedMasterAction(masterMaintenance.receipt.value.action)"
       @retry="masterMaintenance.retryFailed()"
       @continue="masterMaintenance.continuePending()"
       @verify="masterMaintenance.verifyUnknown()"
@@ -1015,6 +1015,9 @@ const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
   "task-track-report": "productionTask"
 };
 const canReadCurrentList = computed(() => {
+  if (props.listKey === "product-master-list") return session.hasPermission("master.product.read");
+  if (props.listKey === "employee-master-list" && session.hasPermission("system.role_permission.manage")) return true;
+  if (maintainPermissionByListKey[props.listKey] === "master.data.manage") return session.hasPermission("master.data.manage");
   if (isInventoryList.value) return session.hasPermission("inventory.stock.view");
   if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
   const reportType = readOnlyDocumentListTypes[props.listKey];
@@ -1079,7 +1082,7 @@ function allowedMasterAction(action: string) {
 }
 const categoryCollapsed = ref(false);
 const categoryUI = computed(() => categoryControls(isProductMasterList.value,
-  canMaintainCurrentList.value && !props.masterContextSwitching, categoryCollapsed.value));
+  session.hasPermission("master.data.manage") && !props.masterContextSwitching, categoryCollapsed.value));
 const masterMaintenance = useMasterDataMaintenance(
   computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList,
   computed(() => session.masterDataSessionKey.value),
@@ -1403,6 +1406,7 @@ const {
 } = useProductCategoryFacet();
 const { names, loadingNames, nameMessage, pinnedName, loadNames, resetNames } = useProductNameFacet();
 const presetCreate = ref<"category" | "name">();
+watch(() => categoryUI.value.manage, allowed => { if (!allowed) presetCreate.value = undefined; }, { flush:"sync" });
 const selectedBranch = computed(() => productCategories.value.find(item=>item.name===selectedProductCategory.value));
 function openPresetCreate(facet: "category" | "name") {
   if (categoryUI.value.manage && session.accountSetId.value && (!selectedProductCategory.value || selectedBranch.value))
@@ -1965,7 +1969,7 @@ watch(() => JSON.stringify([
   (props.listKey==="task-track-report" || isKitAnalysisList.value) && session.hasPermission("production.document.read"),
   isInventoryList.value && session.hasPermission("inventory.stock_alert.manage")
 ]), () => {
-  if (!isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
+  if (!isMasterList.value && !isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
   if (props.listKey === "task-track-report" || isKitAnalysisList.value) resetProductionColumns();
   invalidateListState();
   void reload();

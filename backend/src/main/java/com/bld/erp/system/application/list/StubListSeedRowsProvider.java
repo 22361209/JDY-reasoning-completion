@@ -126,6 +126,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             }
         }
         var rows = switch (listKey) {
+            case "product-master-selector" -> productCandidates();
             case "product-master-list" -> realProductRows();
             case "product-name-list" -> realProductNameRows();
             case "product-category-list" -> realProductCategoryRows();
@@ -172,7 +173,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "role-list", "user-role-list" -> roleRows();
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown list key: " + listKey);
         };
-        return rows.withLifecycle(!isStockCountHeader(listKey) && !"supplier-master-selector".equals(listKey));
+        return rows.withLifecycle(!isStockCountHeader(listKey) && !"product-master-selector".equals(listKey) && !"supplier-master-selector".equals(listKey));
     }
 
     private boolean isStockCountHeader(String listKey) {
@@ -856,6 +857,30 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     private ListSqlQuery.Source queryDetailRows(String sql) {
         return source(sql);
+    }
+
+    private ListSqlQuery.Source productCandidates() {
+        return source("""
+            SELECT p.id::text AS id, p.code, p.name, coalesce(p.spec,'') AS spec, p.unit,
+                   p.system_no::text AS "systemNo", trim_scale(p.net_weight)::text AS "netWeight",
+                   trim_scale(p.gross_weight)::text AS "grossWeight",
+                   coalesce(p.short_name,'') AS "shortName", coalesce(p.barcode,'') AS barcode,
+                   coalesce(p.brand,'') AS brand, coalesce(p.oe_no,'') AS "oeNo",
+                   p.category, p.product_category_id::text AS "categoryId", p.product_type AS "productType",
+                   CASE WHEN p.is_purchase THEN '是' ELSE '否' END AS "isPurchase",
+                   CASE WHEN p.is_sale THEN '是' ELSE '否' END AS "isSale",
+                   CASE WHEN p.is_inventory THEN '是' ELSE '否' END AS "isInventory",
+                   CASE WHEN p.is_produce THEN '是' ELSE '否' END AS "isProduce",
+                   CASE WHEN p.is_subcontract THEN '是' ELSE '否' END AS "isSubcontract",
+                   coalesce(p.default_warehouse_code,'') AS "defaultWarehouseCode",
+                   coalesce(p.default_workshop,'') AS "defaultWorkshop", coalesce(d.code,'') AS "defaultWorkshopCode",
+                   coalesce(p.sale_unit,p.unit) AS "saleUnit", coalesce(p.purchase_unit,p.unit) AS "purchaseUnit",
+                   coalesce(p.bom_unit,p.unit) AS "bomUnit", coalesce(p.issue_warehouse_code,'') AS "issueWarehouseCode",
+                   p.issue_method AS "issueMethod", trim_scale(p.tax_rate)::text AS "taxRate",
+                   '启用' AS status, '已审核' AS "auditStatus", to_char(p.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+            FROM md_product p LEFT JOIN md_production_department d ON d.id=p.default_workshop_id
+            WHERE p.enabled AND p.audit_status='AUDITED' ORDER BY p.code
+            """);
     }
 
     private ListSqlQuery.Source realProductRows() {

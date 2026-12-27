@@ -61,15 +61,23 @@ public class ResponseStatusExceptionHandler {
     }
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-    public ResponseEntity<?> constraint(org.springframework.dao.DataIntegrityViolationException failure, HttpServletRequest request) {
+    public ResponseEntity<?> constraint(org.springframework.dao.DataIntegrityViolationException failure, HttpServletRequest request,
+                                        jakarta.servlet.http.HttpServletResponse response) {
         if ("DELETE".equals(request.getMethod()) && failure.getMostSpecificCause() instanceof java.sql.SQLException sql
             && "23503".equals(sql.getSQLState()))
             return ResponseEntity.status(409).body(Map.of("status",409,"message","已有下游引用，无法删除，请先处理关联单据"));
-        return unexpected(failure);
+        return unexpected(failure, response);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> unexpected(Exception failure) {
+    public ResponseEntity<?> unexpected(Exception failure, jakarta.servlet.http.HttpServletResponse response) {
+        if ((failure instanceof org.springframework.http.converter.HttpMessageNotWritableException
+                || failure instanceof org.springframework.web.context.request.async.AsyncRequestNotUsableException)
+                && response.isCommitted() && response.getContentType() != null
+                && response.getContentType().startsWith("text/event-stream")) {
+            // The emitter owns this already-committed stream, including during container shutdown.
+            return null;
+        }
         if (failure instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())
             return ResponseEntity.status(error.getStatusCode()).body(Map.of("status",error.getStatusCode().value(),"message","请求无效"));
         org.slf4j.LoggerFactory.getLogger(getClass()).error("请求处理失败", failure);

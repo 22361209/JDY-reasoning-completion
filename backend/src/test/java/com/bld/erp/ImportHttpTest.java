@@ -337,7 +337,11 @@ class ImportHttpTest extends HttpSecurityFixture {
         raw.update("INSERT INTO sales_catalog_profile(product_id) SELECT id FROM md_product WHERE code='FIT-OLD'");
         String legacy="/api/master-data/product/FIT-OLD";
         mvc.perform(post(legacy+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
-        mvc.perform(delete(legacy).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        var legacyVersion=raw.queryForObject("SELECT version FROM md_product WHERE code='FIT-OLD'",Long.class);
+        mvc.perform(delete(legacy).session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
+        mvc.perform(delete(legacy).param("expectedVersion",Long.toString(legacyVersion+1)).session(other).header(HEADER,targetId))
+            .andExpect(status().isConflict());
+        mvc.perform(delete(legacy).param("expectedVersion",legacyVersion.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isZero();
         assertThat(raw.queryForObject("SELECT count(*) FROM sales_catalog_profile",Integer.class)).isZero();
         String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
@@ -604,9 +608,19 @@ class ImportHttpTest extends HttpSecurityFixture {
             mvc.perform(get(api+"jobs").param("type",car).session(other).header(HEADER,targetId)).andExpect(status().isOk());
             mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isOk());
             mvc.perform(get(api+"templates/warehouse").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
+            var upload=mvc.perform(multipart(api+"jobs/product/preview").file(h.book("product","CHECK391|验证"))
+                .session(other).header(HEADER,targetId)).andExpect(status().isCreated()).andReturn().getResponse();
+            var productJob=new com.fasterxml.jackson.databind.ObjectMapper().readTree(upload.getContentAsByteArray()).get("id").asText();
+            mvc.perform(get(api+"jobs").param("type","product").session(other).header(HEADER,targetId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.jobs[0].id").value(productJob));
             String productGrant=grant.replace("master.fitment.manage","master.product.write");
             try {
                 platform.update(productGrant,false);
+                platform.update(general,true);
+                var jobs=mvc.perform(get(api+"jobs").session(other).header(HEADER,targetId))
+                    .andExpect(status().isOk()).andReturn().getResponse();
+                assertThat(jobs.getContentAsString()).doesNotContain(productJob);
+                platform.update(general,false);
                 mvc.perform(get(api+"templates/product").session(other).header(HEADER,targetId)).andExpect(status().isForbidden());
             } finally { platform.update(productGrant,true); }
             var only=h.preview(car,"MERGE",true,b+"|另一车型");
@@ -641,7 +655,8 @@ class ImportHttpTest extends HttpSecurityFixture {
         mvc.perform(post(product+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isConflict());
         raw.update("DELETE FROM sales_order WHERE bill_no='FIT-ORDER'");
         mvc.perform(post(product+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
-        mvc.perform(delete(product).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        var versionToDelete=raw.queryForObject("SELECT version FROM md_product WHERE id=?",Long.class,pid);
+        mvc.perform(delete(product).param("expectedVersion",versionToDelete.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         for (String table:List.of("md_product_vehicle","md_product_oe"))
             assertThat(raw.queryForObject("SELECT count(*) FROM "+table+" WHERE product_id=?",Integer.class,pid)).isZero();
         for (var field:List.of("fitment","oeNo","brand")) {

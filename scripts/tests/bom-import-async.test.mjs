@@ -14,7 +14,7 @@ function job(id) {
     rows: [{ businessCode: id, payload: {child: id + "-child"}, errors: [], valid: true }] };
 }
 
-function workflow() {
+function workflow(initial = () => undefined, types = []) {
   let unmount;
   const requests = [], downloads = [];
   // Resolve even after abort to model an already consumed response delayed in the browser.
@@ -30,7 +30,7 @@ function workflow() {
     downloadMasterDataImportTemplate: (id,signal) => deferred("template",id,signal),
     previewMasterDataImport: (id,file,signal) => deferred("preview",id,signal),
     fetchMasterDataImportTemplates: async () => ({ok: true, data: []}),
-    fetchMasterDataImportJobs: async () => ({ok: true, data: {jobs: []}}),
+    fetchMasterDataImportJobs: async (page, size, signal, type) => { types.push(type); return {ok: true, data: {jobs: []}}; },
     fetchMasterDataImportJob: (id, page, size, signal) => deferred("detail",id,signal),
     confirmMasterDataImport: (id, signal, confirmation) => deferred("confirm",id,signal,confirmation),
     downloadMasterDataImportErrorReceipt: (id, signal) => deferred("receipt",id,signal),
@@ -40,7 +40,7 @@ function workflow() {
     }) }
   };
   runInNewContext(script, context);
-  const state = context.useMasterDataImport({ canImport: () => true, onDirtyChange() {} });
+  const state = context.useMasterDataImport({ get initialType() { return initial(); }, canImport: () => true, onDirtyChange() {} });
   async function open(id) {
     const pending = state.openRecentJob(job(id));
     requests.at(-1).resolve({ok: true, data: job(id)});
@@ -389,3 +389,15 @@ for(const type of ["customerMaterialPrice","supplierMaterialPrice"]){
     }
   });
 }
+
+test("391 product-only jobs have an explicit type and reset follows current grants", () => {
+  const types=[];
+  let type="productCategory";
+  const {state}=workflow(()=>type,types);
+  assert.deepEqual(types,[undefined]);
+  type="product";
+  state.clearSession();
+  assert.equal(state.selectedType.value,"product");
+  workflow(()=>type,types);
+  assert.deepEqual(types,[undefined,"product"]);
+});

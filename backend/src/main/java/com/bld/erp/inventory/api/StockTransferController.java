@@ -66,7 +66,10 @@ public class StockTransferController {
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.DELETE)
     public Map<String,Object> delete(@PathVariable String billNo, @RequestBody VersionRequest request) {
-        return appService.deleteDraft(billNo,request.expectedVersion());
+        lockService.assertWritable("stockTransfer", billNo);
+        var result=appService.deleteDraft(billNo,request.expectedVersion());
+        lockService.releaseIfOwned("stockTransfer", billNo);
+        return result;
     }
 
     @PostMapping("/{billNo}/void")

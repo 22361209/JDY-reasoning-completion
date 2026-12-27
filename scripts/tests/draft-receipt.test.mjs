@@ -824,7 +824,7 @@ test("请购切页签恢复输入、交易快照及订单入口，跨账套不�
   const source=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue");
   const cache={available:()=>true,value:""};
   const mount=account=>{
-    const state={ref,detailRead:readScope(),session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
+    const state={ref,ownerTab:{},actionConfirm:ref(),detailRead:readScope(),session:{masterDataSessionKey:ref("session"),accountSetId:ref(account)},props:{cache,dirty:true},
       entryLines:ref([]),status:ref("DRAFT"),manual:ref(false),legacyUnknown:ref(false),message:ref(""),versionConflict:ref(false),
       active:ref(true),accessEpoch:0,canRead:ref(true),form:{},tradeForm:{},busy:ref(false),invalidate:noop,
       requestKey:{peek:()=>"retry",restore:noop},closeSupplierLookup:noop,closeSupplierSelector:noop,

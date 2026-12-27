@@ -52,7 +52,8 @@ async function render(view,...permissions) {
 const packaging = { netKg:"1.2", grossKg:"1.5", unitsPerBox:"12", carton:"30×40×50", bag:"10×15", volume:"0.01" }
 test("only material maintainers can submit packaging and every write carries the original version", async () => {
   assert.doesNotMatch(await render(catalog,"sales.catalog.read"),/目录价|维护/)
-  assert.match(await render(catalog,"sales.catalog.read","master.data.manage"),/维护/)
+  assert.doesNotMatch(await render(catalog,"sales.catalog.read","master.data.manage"),/维护/)
+  assert.match(await render(catalog,"sales.catalog.read","master.product.write"),/维护/)
   assert.match(await render(catalog,"sales.catalog.read","sales.catalogPrice.read"),/目录价/)
   assert.doesNotMatch(await render(catalog,"sales.catalog.read","sales.catalogPrice.manage"),/目录价/)
   assert.match(read("CatalogPage.vue"),/expectedVersion:row.version/)

@@ -361,6 +361,7 @@ const sourceRead = readScope();
 // Only the follow-up GET uses this signal. A dispatched write must still settle.
 let receiptReads = new AbortController();
 function advanceAccessEpoch() {
+  actionConfirm.value?.cancel();
   receiptReads.abort();
   receiptReads = new AbortController();
   detailRead.cancel();
@@ -867,15 +868,12 @@ async function audit() {
 }
 
 async function reverse() {
+  if (!canReverse.value) return;
+  const requestEpoch = accessEpoch, no=form.billNo, expected=version.value;
+  if (!await actionConfirm.value?.ask(props.kind==="workOrder" ? "反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？"
+    : "反审核将冲销相关库存流水并回退源单数量。确认反审核？")) return;
+  if (!accessStillCurrent(requestEpoch,"reverse") || !canReverse.value || no!==form.billNo || version.value!==expected) return;
   await submitOnce(async () => {
-    if (!canReverse.value) return;
-    const requestEpoch = accessEpoch;
-    if (!form.billNo) {
-      return;
-    }
-    if (!await actionConfirm.value?.ask(props.kind==="workOrder" ? "反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？"
-      : "反审核将冲销相关库存流水并回退源单数量。确认反审核？")) return;
-    if (!accessStillCurrent(requestEpoch,"reverse") || !canReverse.value) return;
     const result = await reverseByKind();
     if (!accessStillCurrent(requestEpoch, "reverse")) return;
     if (!result.ok) {
@@ -1372,7 +1370,7 @@ onMounted(()=>{ if (batch.value) ensureWarehouses(); if (!lines.some(line=>line.
 const restored = rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 function refreshExecution() {
   if (props.kind==="workOrder" && form.billNo && !props.dirty && !submitting.value && !intent.value
-      && !ownerTab.loadingDetail && !ownerTab.stale && !ownerTab.pendingWrites && !ownerTab.externallyDeleted)
+      && !ownerTab.loadingDetail && !ownerTab.stale && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted)
     return loadDocument(form.billNo);
 }
 onMounted(() => { if (restored) void refreshExecution(); });

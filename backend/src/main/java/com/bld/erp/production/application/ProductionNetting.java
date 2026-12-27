@@ -13,6 +13,7 @@ final class ProductionNetting {
         final String kind;
         final LocalDate date;
         Object plan, batch;
+        String invalidDate;
         Fraction left;
         Lot(String kind,LocalDate date,Fraction qty) { this.kind=kind; this.date=date; this.left=qty; }
     }
@@ -71,7 +72,6 @@ final class ProductionNetting {
     }
     private static LocalDate date(Object d) { return d==null ? null : LocalDate.parse(d.toString()); }
 
-    private final Map<Key,Set<String>> invalidDates=new HashMap<>();
     private final Set<String> outsourced=new LinkedHashSet<>();
 
     private boolean usable(Key k) {
@@ -102,23 +102,18 @@ final class ProductionNetting {
             if (s.containsKey("valid") && !Boolean.TRUE.equals(s.get("valid"))) {
                 issue(k.product,"wip".equals(kind)?"在制缺主料、用量无效或循环":"请购供应商、定价或汇率待核"); continue;
             }
-            if (!Set.of("stock","draftRequisition").contains(kind) && (arrival==null || arrival.isBefore(today))) {
-                if (((BigDecimal)s.get("qty")).signum()>0) {
-                    var label = switch (kind) {
-                        case "purchase" -> "采购订单";
-                        case "soft" -> "采购申请";
-                        default -> "生产任务";
-                    };
-                    invalidDates.computeIfAbsent(k,ignored->new LinkedHashSet<>()).add(
-                        label + s.get("bill_no") + " 第" + s.get("line_no") + "行，物料" + products.get(k.product).get("code")
-                        + (arrival==null ? "缺少交期" : "交期已逾期（" + arrival + "）")
-                        + "，请核实剩余数量并补正交期或关闭未执行行后重新试算");
-                }
-                continue;
-            }
             var lot=new Lot(kind,arrival,of((BigDecimal)s.get("qty")));
             lot.plan=s.get("plan_id");
             lot.batch=s.get("batch_root");
+            if (Set.of("purchase","wip").contains(kind) && (arrival==null || arrival.isBefore(today))) {
+                if (((BigDecimal)s.get("qty")).signum()>0) {
+                    var label = "purchase".equals(kind) ? "采购订单" : "生产任务";
+                    lot.invalidDate=
+                        label + s.get("bill_no") + " 第" + s.get("line_no") + "行，物料" + products.get(k.product).get("code")
+                        + (arrival==null ? "缺少交期" : "交期已逾期（" + arrival + "）")
+                        + "，请核实剩余数量并补正交期或关闭未执行行后重新试算";
+                } else continue;
+            }
             lots.add(lot);
         }
         pool.values().forEach(l->l.sort(Comparator.comparing(x->x.date,Comparator.nullsFirst(Comparator.naturalOrder()))));
@@ -228,10 +223,16 @@ final class ProductionNetting {
         if (due==null) issue(key.product,"需求交期未定，仅分配现货");
         var amounts=new TreeMap<String,Fraction>();
         var gap=need;
+        var invalidDates=new LinkedHashSet<String>();
         for (var lot:pool.getOrDefault(key,List.of())) {
             String kind=lot.kind;
             if ("wip".equals(kind) && (lot.batch==null || lot.plan==null
                     || !lot.batch.equals(root.get("batch_root")) || !lot.plan.equals(root.get("plan_id")))) continue;
+            // Apply the very same plan and batch eligibility to undated and dated WIP.
+            if (lot.invalidDate!=null) {
+                invalidDates.add(lot.invalidDate);
+                continue;
+            }
             var take=lot.left;
             if ("purchase".equals(kind) || "wip".equals(kind)) {
                 if (due==null || lot.date.isAfter(due)) kind="late";
@@ -243,7 +244,7 @@ final class ProductionNetting {
             }
             amounts.merge(kind,take,Fraction::plus);
         }
-        if (selected && compare(gap,ZERO)>0) anomalies.addAll(invalidDates.getOrDefault(key,Set.of()));
+        if (selected && compare(gap,ZERO)>0) anomalies.addAll(invalidDates);
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
         if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
         var release=gap;

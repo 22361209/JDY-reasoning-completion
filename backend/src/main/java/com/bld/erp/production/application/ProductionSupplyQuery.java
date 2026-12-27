@@ -76,7 +76,7 @@ public class ProductionSupplyQuery {
               JOIN production_completion_line l ON l.completion_id=h.id
               WHERE h.status='AUDITED' AND l.is_final_scrap_output GROUP BY h.task_id
             )
-            SELECT t.id,t.bill_no,1 line_no,t.plan_id,t.root_task_id batch_root,t.product_id,t.product_unit_snapshot unit,t.warehouse_id,t.due_date plan_delivery_date,
+            SELECT t.id,coalesce(owner.bill_no,t.bill_no) bill_no,coalesce(parent.line_no,1) line_no,t.plan_id,t.root_task_id batch_root,t.product_id,t.product_unit_snapshot unit,t.warehouse_id,t.due_date plan_delivery_date,
               (SELECT (x->>'netGap')::numeric FROM production_plan_line pl,
                   jsonb_array_elements(pl.release_plan_snapshot->'releases') x
                   WHERE pl.id=t.plan_line_id AND x->>'taskId'=t.id::text AND x->>'event'='RELEASE'
@@ -84,7 +84,10 @@ public class ProductionSupplyQuery {
               t.version,t.qty task_qty,t.completed_qty,coalesce(s.discarded,0) discarded,
               i.product_id material,i.required_qty,i.net,i.active,(%s) stamping,
               EXISTS(SELECT FROM prod_bom_line line WHERE line.material_id=t.product_id AND line.issue_strategy='ISSUE') component
-            FROM production_task t LEFT JOIN md_production_department d ON d.id=t.workshop_id
+            FROM production_task t
+            LEFT JOIN production_task_parent_line parent ON parent.id=t.id
+            LEFT JOIN production_task owner ON owner.id=parent.task_id
+            LEFT JOIN md_production_department d ON d.id=t.workshop_id
               OR (t.workshop_id IS NULL AND d.code=t.department_code)
             LEFT JOIN issued i ON i.task_id=t.id LEFT JOIN scrap s ON s.task_id=t.id
             WHERE t.status='AUDITED' AND t.qty>t.completed_qty+coalesce(s.discarded,0)

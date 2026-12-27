@@ -239,32 +239,32 @@ public class MasterDataController {
     @TenantTransactional
     public Map<String, Object> delete(@PathVariable String type, @PathVariable String code,
         @RequestParam(required = false) Long expectedVersion) {
-        checkNameVersion(type, code, expectedVersion);
         if (A140_MASTER_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据不允许删除，请使用正式禁用动作");
         }
-        if ("product".equals(type)) {
-            return deleteProduct(code);
-        }
-        if (!Set.of("warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type))
+        if (!Set.of("product","warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type))
             return setEnabled(type, code, false);
+        if (expectedVersion == null || expectedVersion < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供资料版本 expectedVersion");
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var row = lockMasterData(type, code);
         if (!"DRAFT".equals(row.get("audit_status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "仅草稿可删除，请先反审核");
-        if (expectedVersion != null && ((Number)row.get("version")).longValue() != expectedVersion)
+        if (((Number)row.get("version")).longValue() != expectedVersion)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
         var table = tableName(type);
         var id = row.get("id").toString();
         try {
-            assertNotReferencedByProduct(type, code, "删除");
+            if (!"product".equals(type)) assertNotReferencedByProduct(type, code, "删除");
             if ("productCategory".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
                 "SELECT EXISTS(SELECT FROM md_product_category WHERE parent_code=?)", Boolean.class, code)))
                 throw referenced();
             if ("productName".equals(type))
                 jdbcTemplate.update("DELETE FROM md_product_name_category WHERE name_id=?::uuid", id);
             if (referenceCount(table, id) != 0) throw referenced();
-            return updateAndReturn("DELETE FROM " + table + " WHERE id=?::uuid AND audit_status='DRAFT' RETURNING " + returningFor(type), id);
+            var deleted=updateAndReturn("DELETE FROM " + table + " WHERE id=?::uuid AND audit_status='DRAFT' RETURNING " + returningFor(type), id);
+            logMasterDataChange("DELETE",type,row,masterState("DRAFT",Boolean.TRUE.equals(row.get("enabled"))),Map.of(),null);
+            return deleted;
         } catch (ResponseStatusException ex) {
             if (ex.getStatusCode().value() == 409) throw referenced();
             throw ex;
@@ -344,6 +344,11 @@ public class MasterDataController {
     }
 
     private void assertNotReferencedByProduct(String type, String code, String action) {
+        if ("productionDepartment".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS(SELECT FROM production_plan WHERE department_code=?)
+                OR EXISTS(SELECT FROM production_plan_line WHERE department_code=?)
+                OR EXISTS(SELECT FROM production_task WHERE department_code=?)
+            """,Boolean.class,code,code,code))) throw new ResponseStatusException(HttpStatus.CONFLICT,"生产部门已被生产计划或任务引用，无法"+action);
         if ("productName".equals(type)) {
             masterDataPatchService.requireUnusedProductName(code);
             return;
@@ -481,17 +486,6 @@ public class MasterDataController {
             "version=" + current.get("version") + "->" + result.get("version")
         );
         return result;
-    }
-
-    private Map<String, Object> deleteProduct(String code) {
-        FitmentWriteLock.acquire(jdbcTemplate);
-        var row = lockMasterData("product", code);
-        if ("AUDITED".equals(row.get("audit_status"))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "已审核物料不能删除，请先反审核；已有业务往来的物料只能禁用。");
-        }
-        var productId = String.valueOf(row.get("id"));
-        assertMasterDataNotReferenced("product", productId, "删除");
-        return updateAndReturn("DELETE FROM md_product WHERE code = ? RETURNING " + returningFor("product"), code);
     }
 
     private long referenceCount(String targetTable, String targetId) {

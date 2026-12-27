@@ -695,6 +695,9 @@ class ProductionPreviewTest {
               select t.id,1,p.id,1,3,2,p.default_warehouse_id,p.unit from production_task t,md_product p where p.code='MR-C';
             """);
         assertThat(call(PREVIEW,request,200).get("rows").get(0).path("wip").asInt()).isZero();
+        raw.update("UPDATE production_task SET due_date=current_date-1 WHERE bill_no='PRIVATE-WIP'");
+        assertThat(call(PREVIEW,request,200).path("blockers").toString()).doesNotContain("PRIVATE-WIP");
+        raw.update("UPDATE production_task SET due_date=current_date+1 WHERE bill_no='PRIVATE-WIP'");
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-B')");
         assertThat(call(PREVIEW,request,200).get("anomalies").toString()).contains("循环");
         raw.update("update production_task_material_snapshot set product_id=(select id from md_product where code='MR-C')");
@@ -945,6 +948,25 @@ class ProductionPreviewTest {
             assertThat(row.path("netGap").asText()).isEqualTo("1300.0000");
             assertThat(row.path("wip").asInt()).isZero();
         });
+        // Only 1300 still needs MR-B. Overdue WIP from the 700 root cannot block this sibling.
+        var childNo=raw.queryForObject("""
+            UPDATE production_task SET due_date=current_date-1
+            WHERE plan_id=?::uuid AND qty=700 AND source_kind='BOM_CHILD' RETURNING bill_no
+            """,String.class,batchId);
+        assertThat(call(PREVIEW,releaseInput,200).path("blockers").toString()).doesNotContain(childNo);
+        // Managed lines count audited issue documents, so the 700 root now has an actual gap.
+        var parentNo=raw.queryForObject("SELECT bill_no FROM production_task WHERE plan_id=?::uuid AND qty=700 AND source_kind='PLAN_ROOT'",String.class,batchId);
+        assertThat(raw.update("""
+            UPDATE production_task_parent_line SET managed=true WHERE id=(SELECT id FROM production_task WHERE bill_no=?)
+            """,parentNo)).isOne();
+        assertThat(raw.update("""
+            UPDATE production_task_parent_line l SET task_id=t.root_task_id,line_no=2,managed=true
+              FROM production_task t WHERE l.id=t.id AND t.plan_id=?::uuid AND t.qty=700 AND t.source_kind='BOM_CHILD'
+            """,batchId)).isOne();
+        raw.update("UPDATE production_task SET bill_no=? WHERE plan_id=?::uuid AND qty=700 AND source_kind='BOM_CHILD'",parentNo+"~2",batchId);
+        // Another plan must still ignore this overdue supply.
+        assertThat(call(PREVIEW,request,200).path("blockers").toString()).doesNotContain(parentNo+" 第2行");
+        assertThat(call(PREVIEW,releaseInput,200).path("blockers").toString()).contains(parentNo+" 第2行","MR-B","已逾期").doesNotContain(parentNo+"~2");
         raw.update("update production_task set status='VOID' where plan_id=?::uuid",batchId);
         raw.update("update purchase_requisition set status='VOID' where source_plan_id=?::uuid",batchId);
         raw.update("update production_plan set status='VOID' where id=?::uuid",batchId);
@@ -1599,7 +1621,18 @@ class ProductionPreviewTest {
         var audited=call(plan+"/audit",command(saved.path("version").asLong()),200);
         deleteDraft(plan,audited.path("version").asLong(),409);
         var input=json.createObjectNode().put("targetPlanId",saved.path("id").asText());
-        assertThat(call(PREVIEW,input,200).path("blockers").toString()).contains("MR-PO","MR-C","第1行","交期");
+        var blocked=call(PREVIEW,input,200);
+        assertThat(blocked.path("blockers").toString()).contains("MR-PO","MR-C","第1行","交期");
+        var denied=command(audited.path("version").asLong()).put("previewToken",blocked.path("previewToken").asText());
+        denied.set("preview",input);
+        assertThat(call(plan+"/generate-tasks",denied,409).path("message").asText()).contains("MR-PO","MR-C","第1行");
+        raw.update("INSERT INTO md_production_department(code,name,audit_status) VALUES('R2D','测试部门','AUDITED')");
+        raw.update("UPDATE production_plan_line SET department_code='R2D' WHERE line_no=2");
+        call("/api/master-data/productionDepartment/R2D/reverse",json.createObjectNode(),409);
+        raw.update("UPDATE md_production_department SET audit_status='DRAFT' WHERE code='R2D'");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/master-data/productionDepartment/R2D")
+            .param("expectedVersion","0").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        raw.update("UPDATE production_plan_line SET department_code='HJ' WHERE line_no=2");
         raw.update("""
             INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,qty_reserved)
             SELECT id,default_warehouse_id,500,500,0 FROM md_product WHERE code='MR-C'

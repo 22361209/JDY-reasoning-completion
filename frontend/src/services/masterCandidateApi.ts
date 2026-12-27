@@ -44,7 +44,7 @@ function candidateFailure(message: string): ListFetchResult {
 
 export async function fetchProductCandidates(query: ListQuery, selection: ProductSelection = "all", signal?:AbortSignal): Promise<ListFetchResult> {
   if (!Object.prototype.hasOwnProperty.call(capabilityFields, selection)) return candidateFailure("未定义物料选择用途，请关闭后重试。");
-  const result = await fetchListRows("product-master-list", {
+  const result = await fetchListRows("product-master-selector", {
     ...query, status: "启用", columnFilters: buildProductCandidateFilters(selection, query.columnFilters)
   },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核"
@@ -56,8 +56,12 @@ export async function fetchProductCandidates(query: ListQuery, selection: Produc
   return result;
 }
 
+function isProductLookup(key: string) {
+  return key === "product-master-list" || key === "product-master-selector";
+}
+
 export async function fetchMasterCandidates(listKey: string, query: ListQuery, signal?:AbortSignal): Promise<ListFetchResult> {
-  if (listKey === "product-master-list") return fetchProductCandidates(query,"all",signal);
+  if (isProductLookup(listKey)) return fetchProductCandidates(query,"all",signal);
   const result = await fetchListRows(listKey, { ...query, status: "启用", columnFilters: buildApprovedEnabledFilters(query.columnFilters) },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核")) {
     return candidateFailure("可选资料状态已变化，请重新查询。");
@@ -77,7 +81,7 @@ export interface CandidateLookup {
 
 function exactLookupFilters(listKey: string, lookup: CandidateLookup): ColumnFilters {
   const filters: ColumnFilters = { [lookup.field]: { operator: "等于", value: lookup.value } };
-  if (lookup.spec && listKey === "product-master-list") filters.spec = { operator: "等于", value: lookup.spec };
+  if (lookup.spec && isProductLookup(listKey)) filters.spec = { operator: "等于", value: lookup.spec };
   return filters;
 }
 
@@ -88,7 +92,7 @@ async function collectCandidateRows(listKey: string, columnFilters: ColumnFilter
   let expectedTotal: number | null = null;
   for (let page = 1; ; page += 1) {
     const query: ListQuery = { keyword: "", page, pageSize: 100, sortField: "code", sortOrder: "asc", columnFilters };
-    const result = listKey === "product-master-list"
+    const result = isProductLookup(listKey)
       ? await fetchProductCandidates(query, selection, signal) : await fetchMasterCandidates(listKey, query, signal);
     if (!result.ok || !result.data) throw new Error(result.message || "引用资料查询失败。");
     const data = result.data;
@@ -117,7 +121,7 @@ export async function fetchCasefoldCandidateRows(listKey: string, lookups: Candi
   const rows = await collectCandidateRows(listKey, {}, selection, signal);
   for (const lookup of terms) {
     const matches = rows.filter(row => fold(row[lookup.field]) === fold(lookup.value)
-      && (!lookup.spec || listKey !== "product-master-list" || fold(row.spec) === fold(lookup.spec)));
+      && (!lookup.spec || !isProductLookup(listKey) || fold(row.spec) === fold(lookup.spec)));
     if (matches.length > 1) throw new Error(`“${lookup.value}”存在同名或大小写冲突资料，请从列表选择，或输入准确大小写的唯一编码。`);
     const match = matches[0];
     if (!match) continue;
@@ -126,7 +130,7 @@ export async function fetchCasefoldCandidateRows(listKey: string, lookups: Candi
     const verified = await collectCandidateRows(listKey, exactLookupFilters(listKey, canonical), selection, signal);
     if (verified.length !== 1 || String(verified[0]?.id ?? "") !== String(match.id)
       || fold(verified[0]?.[lookup.field]) !== fold(lookup.value)
-      || (lookup.spec && listKey === "product-master-list" && fold(verified[0]?.spec) !== fold(lookup.spec))) {
+      || (lookup.spec && isProductLookup(listKey) && fold(verified[0]?.spec) !== fold(lookup.spec))) {
       throw new Error("候选资料在查询期间发生变化，请重新查询。");
     }
     return verified;

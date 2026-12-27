@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue";
+import { nextTick, onBeforeUnmount, ref } from "vue";
 import { dialogDismiss, showLayer } from "../modules/workspace/overlayStack";
 import { cleanProductionReason } from "../modules/production/productionReason";
 
@@ -24,8 +24,20 @@ function ask(text: string, requireReason = false): Promise<string> {
   message.value = text;
   reason.value = error.value = "";
   withReason.value = requireReason;
-  release = showLayer(panel.value, dismiss.close);
-  return new Promise(resolve => { pending = resolve; });
+  return new Promise<string>(resolve => {
+    pending = resolve;
+    void open(resolve);
+  });
+}
+async function open(owner: (answer: string) => void) {
+  await nextTick();
+  if (pending !== owner) return;
+  if (!panel.value) return finish();
+  try {
+    release = showLayer(panel.value, dismiss.close);
+  } catch {
+    finish();
+  }
 }
 function confirm() {
   const value = withReason.value ? cleanProductionReason(reason.value) : "确认";
@@ -35,13 +47,13 @@ function confirm() {
   }
   finish(value);
 }
-defineExpose({ ask });
+defineExpose({ ask, cancel: () => finish() });
 </script>
 
 <template>
   <Teleport to="body">
     <dialog ref="panel" aria-label="确认操作" class="action-confirm" @cancel.prevent
-      @pointerdown="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
+      @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <header><strong>确认操作</strong><ModalClose inline @close="dismiss.close" /></header>
       <p>{{ message }}</p>
       <label v-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>

@@ -101,7 +101,7 @@ test("原生弹窗仅由栈处理 Esc，重入和 showModal 失败均释放，�
 test("账套会话与最小权限定义页签身份，撤权关闭并释放脏标记和写锁",()=>{
   const app=src("app/App.vue")
   assert.match(app,/<KitDesk [^>]*:key="kitScope"[^>]*v-show=/)
-  assert.match(app,/const kitScope = computed\(\(\) => JSON\.stringify\(\[session\.accountSetId\.value, session\.masterDataSessionKey\.value,\s*\.\.\.\["sales.kit.manage","sales.kit.pack","master.data.manage"\]\.map/)
+  assert.match(app,/const kitScope = computed\(\(\) => JSON\.stringify\(\[session\.accountSetId\.value, session\.masterDataSessionKey\.value,\s*\.\.\.\["sales.kit.manage","sales.kit.pack","master.data.manage","master.product.write"\]\.map/)
   assert.match(app,/watch\(\(\) => JSON\.stringify\(session\.permissionCodes\.value\)[\s\S]*?\.\.\.salesEntries[\s\S]*?!canOpenEntry\(entry\)\) tabs\.closeNow\(entry\.id\)/)
   assert.match(desk,/onBeforeUnmount\(\(\)=>\{stopRead\(\);scope\.abort\(\);emit\("writing",false\);emit\("dirty",false\)/)
 })

@@ -479,7 +479,7 @@ const emit = defineEmits<{
 }>();
 
 const importState = useMasterDataImport({
-  initialType: props.general ? "productCategory" : props.productManage ? "product" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : props.fitmentManage ? "productVehicle" : undefined,
+  get initialType() { return props.general ? "productCategory" : props.productManage ? "product" : props.customerManage ? "customerMaterialPrice" : props.supplierManage ? "supplierMaterialPrice" : props.fitmentManage ? "productVehicle" : undefined; },
   canImport: () => props.canImport,
   onImported: key => emit("imported",key),
   onDirtyChange: (dirty) => emit("dirtyChange", dirty)

@@ -646,11 +646,33 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         var request=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(draft)
             .session(session).contentType("application/json").content("{\"expectedVersion\":0}");
         mvc.perform(request).andExpect(status().isConflict());
-        mvc.perform(request.header(HEADER,id)).andExpect(status().isOk());
+        String bill=draft.substring(api.length());
+        var holder=platform.queryForMap("insert into sys_user(username,display_name,password_hash) select ?,'锁测试',password_hash from sys_user where username=? returning id,session_generation","lock_"+UUID.randomUUID(),owner);
+        var scope=UUID.randomUUID();
+        try {
+            platform.update("insert into sys_session_account_scope(session_token,user_id,account_set_id,scope_token) values(?,?,?::uuid,?)",scope,holder.get("id"),id,UUID.randomUUID());
+            raw.update("""
+                INSERT INTO doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at,holder_generation)
+                VALUES ('stockTransfer',?,?,'other','其他人',now()+interval '1 minute',?)
+                """,bill,holder.get("id"),holder.get("session_generation"));
+            mvc.perform(request.header(HEADER,id)).andExpect(status().isLocked());
+        } finally {
+            raw.update("DELETE FROM doc_edit_lock WHERE holder_user_id=?",holder.get("id"));
+            platform.update("DELETE FROM sys_session_account_scope WHERE session_token=?",scope);
+            platform.update("DELETE FROM sys_user WHERE id=?",holder.get("id"));
+        }
+        mvc.perform(request).andExpect(status().isOk());
+        mvc.perform(request).andExpect(status().isNotFound());
+        assertThat(n("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE' AND target_type='stock_transfer' AND success")).isOne();
         var audited=api+call(api+"draft",body,201).path("billNo").asText();
         call(audited+"/audit",Map.of("expectedVersion",0),200);
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(audited)
             .session(session).header(HEADER,id).contentType("application/json").content("{\"expectedVersion\":1}"))
             .andExpect(status().isConflict());
+        call(audited+"/reverse",Map.of("expectedVersion",1),200);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(audited)
+            .session(session).header(HEADER,id).contentType("application/json").content("{\"expectedVersion\":2}"))
+            .andExpect(status().isConflict());
+        assertThat(n("SELECT count(*) FROM stock_transfer WHERE status='DRAFT'")).isOne();
     }
 }

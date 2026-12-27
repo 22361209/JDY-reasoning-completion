@@ -1532,7 +1532,7 @@ function markExportDocWriting(busy: boolean) {
   if (tab) tab.pendingWrites = busy ? 1 : 0;
 }
 const kitScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  ...["sales.kit.manage","sales.kit.pack","master.data.manage"].map(code => session.hasPermission(code))]));
+  ...["sales.kit.manage","sales.kit.pack","master.data.manage","master.product.write"].map(code => session.hasPermission(code))]));
 function markKitWriting(busy: boolean) {
   const tab = partnerTab("sales-kits");
   if (tab) tab.pendingWrites = busy ? 1 : 0;
@@ -1562,7 +1562,7 @@ function markRecordCostDirty(recordId: string, value: boolean) {
 }
 const catalogScope = computed(() => {
   const permissions = [
-    "master.data.manage", fitmentPermissions.manage, fitmentPermissions.read,
+    "master.product.write", fitmentPermissions.manage, fitmentPermissions.read,
     "sales.catalog.manage", "sales.catalog.read", "sales.catalogPrice.manage", "sales.catalogPrice.read"
   ].filter(code => session.hasPermission(code));
   return JSON.stringify([session.accountSetId.value, session.authenticatedUsername.value, permissions]);
@@ -1826,6 +1826,28 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
     }
   }
   for (const tab of [...tabs.tabs.value]) {
+    const record = masterRecords[tab.id];
+    const key = record?.listKey ?? tab.id;
+    if (masterDataDefinitions[key]) {
+      const read = key === "product-master-list" ? allowed.has("master.product.read")
+        : allowed.has("master.data.manage") || (key === "employee-master-list" && allowed.has("system.role_permission.manage"));
+      if (!read || (record && !record.originalCode && !canMaintainMasterRecord(record))) {
+        tab.dirty = false;
+        tab.discardOnLeave = undefined;
+        tabs.closeNow(tab.id);
+        delete masterRecords[tab.id];
+      } else if (record && !canMaintainMasterRecord(record)) {
+        record.form = { ...record.originalForm };
+        record.editing = false;
+        record.readOnly = true;
+        record.error = "";
+        record.draftCheckContext = undefined;
+        tab.dirty = false;
+        tab.discardOnLeave = undefined;
+        updateMasterTabTitle(record.id, record.title);
+      }
+      continue;
+    }
     const type = tab.documentType || documentPermissionTypeByTabId(tab.id);
     const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has("master.data.manage")
       : type === "cashTransfer" ? !allowed.has("finance.cash_transfer.audit")
@@ -4039,11 +4061,11 @@ async function reverseAuditActiveMasterRecord() {
     return;
   }
   mergeMasterLifecycleResponse(record, result.data?.rows[0]);
-  record.editing = true;
-  record.readOnly = false;
+  record.editing = canMaintainMasterRecord(record);
+  record.readOnly = !record.editing;
   record.originalForm = { ...record.form };
   record.error = "";
-  updateMasterTabTitle(record.id, `编辑${record.title}`);
+  updateMasterTabTitle(record.id, record.editing ? `编辑${record.title}` : record.title);
   target.tab.dirty = false;
 }
 async function toggleActiveMasterStatus() {

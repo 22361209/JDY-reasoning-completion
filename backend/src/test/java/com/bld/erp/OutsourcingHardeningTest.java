@@ -407,6 +407,7 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         var no=no(service.saveWorkOrder(draft(null,null,null)));
         fails(409,()->service.deleteWorkOrder(no,1L));
         assertThat(service.deleteWorkOrder(no,0L)).containsEntry("deleted",true);
+        fails(404,()->service.deleteWorkOrder(no,0L));
         var audited=no(service.saveWorkOrder(draft(null,null,null)));
         service.auditWorkOrder(audited,0L);
         fails(409,()->service.deleteWorkOrder(audited,1L));

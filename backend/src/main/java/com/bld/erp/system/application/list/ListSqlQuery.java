@@ -69,13 +69,13 @@ public final class ListSqlQuery {
         }
         for (var entry : support.columnFilters(request).entrySet()) {
             // Keep the category predicate in the filtered CTE, before total, paging and export.
-            if ("product-master-list".equals(request.listKey()) && "bomParent".equals(entry.getKey())) {
+            if (("product-master-list".equals(request.listKey()) || "product-master-selector".equals(request.listKey())) && "bomParent".equals(entry.getKey())) {
                 clauses.add("(source.\"isProduce\"='是' OR source.\"isSubcontract\"='是')");
                 continue;
             }
             boolean names = "product-name-list".equals(request.listKey());
             boolean tree = "categoryTreeId".equals(entry.getKey());
-            if ((tree && (names || "product-master-list".equals(request.listKey())))
+            if ((tree && (names || "product-master-list".equals(request.listKey()) || "product-master-selector".equals(request.listKey())))
                 || (names && "categoryId".equals(entry.getKey()))) {
                 String descendants = tree ? """
                     UNION ALL SELECT child.id,child.code FROM md_product_category child

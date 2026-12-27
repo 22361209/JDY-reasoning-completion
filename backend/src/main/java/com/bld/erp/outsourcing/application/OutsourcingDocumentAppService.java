@@ -903,18 +903,24 @@ public class OutsourcingDocumentAppService {
 
     // 所有写入按加工单、入库单、处置单顺序加锁。表名只取自内部常量。
     private Map<String, Object> lockOrder(String table, String billNo) {
+        return lockOrder(table,billNo,false);
+    }
+
+    private Map<String, Object> lockOrder(String table, String billNo, boolean deleting) {
         boolean root = table.equals("outsourcing_work_order");
         var rows = jdbcTemplate.queryForList("""
             SELECT w.id::text AS id, w.status, w.version,w.legacy_wip_reconciled,w.close_status,w.supply_mode,w.bill_no,w.supplier_id FROM outsourcing_work_order w
             WHERE w.id = (SELECT %s FROM %s WHERE bill_no = ?) FOR UPDATE
             """.formatted(root ? "id" : "source_work_order_id", table), billNo);
+        if (rows.isEmpty() && deleting) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"委外加工单不存在");
         if (rows.isEmpty() || (!root && !"AUDITED".equals(rows.get(0).get("status")))) throw conflict();
         return rows.get(0);
     }
 
     @TenantTransactional
     public Map<String,Object> deleteWorkOrder(String no, Long version) {
-        var order=lockOrder("outsourcing_work_order",no);
+        TenantContext.requireTenant();
+        var order=lockOrder("outsourcing_work_order",no,true);
         checkVersion(order,version);
         if (!"DRAFT".equals(order.get("status")) || jdbcTemplate.update("""
             DELETE FROM outsourcing_work_order w WHERE id=?::uuid AND status='DRAFT'
@@ -923,6 +929,8 @@ public class OutsourcingDocumentAppService {
               AND NOT EXISTS(SELECT FROM outsourcing_receipt WHERE source_work_order_id=w.id)
             """,order.get("id"))!=1)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"仅可删除无下游引用的委外加工单草稿");
+        operationLogService.logCurrent(OperationLogCommand.success("OUTSOURCING","DELETE","outsourcing_work_order",
+            UUID.fromString(order.get("id").toString()),no,OperationLogCommand.state(OperationLogCommand.StateField.STATUS,"DRAFT"),Map.of()));
         return Map.of("billNo",no,"deleted",true);
     }
 

@@ -790,6 +790,10 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         var handler=context.getBean(com.bld.erp.shared.api.ResponseStatusExceptionHandler.class);
         assertThat(handler.asyncTimeout(request).getStatusCode().value()).isEqualTo(200);
         assertThat(handler.asyncTimeout(request).getBody()).isNull();
+        var stream=new org.springframework.mock.web.MockHttpServletResponse();
+        stream.setContentType("text/event-stream;charset=UTF-8");
+        stream.setCommitted(true);
+        assertThat(handler.unexpected(new org.springframework.http.converter.HttpMessageNotWritableException("断开的流"),stream)).isNull();
         request.setRequestURI("/api/unrelated");
         assertThat(handler.asyncTimeout(request).getStatusCode().value()).isEqualTo(503);
     }

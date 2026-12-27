@@ -249,7 +249,7 @@ public final class MasterDataImportService {
     public JobPage list(int requestedPage, int requestedPageSize,String type) {
         if (type==null) permissions.requirePermission(MASTER);
         else template(type);
-        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL":" AND import_type = ?";
+        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL AND import_type <> 'product'":" AND import_type = ?";
         var args=new ArrayList<Object>();
         var page = positivePage(requestedPage);
         var pageSize = boundedPageSize(requestedPageSize, DEFAULT_JOB_PAGE_SIZE, MAX_JOB_PAGE_SIZE);
@@ -876,7 +876,7 @@ public final class MasterDataImportService {
 
     private void expireOwned(Scope scope, UUID id,String type) {
         var args=new ArrayList<Object>(List.of(scope.accountSetId(),scope.accountSetCode(),scope.userId()));
-        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL":" AND import_type=?";
+        String filter=type==null?" AND fitment_mode IS NULL AND partner_price_plan IS NULL AND import_type <> 'product'":" AND import_type=?";
         if (type!=null) args.add(type);
         if (id!=null) {
             filter+=" AND id=?";

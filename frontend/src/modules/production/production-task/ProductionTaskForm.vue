@@ -400,7 +400,7 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-onBeforeUnmount(() => { cancelReads(); active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
+onBeforeUnmount(() => { actionConfirm.value?.cancel(); cancelReads(); active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
 
 const message = ref("");
 const validationAttempt = ref(0);
@@ -532,9 +532,13 @@ const selectedPlan = ref("");
 const restored=rememberForm({form,message,materialLines,expectedVersion,hasError,versionConflict,productInfo,taskHead,draftId,selectedPlan,retryPreview},()=>form.billNo, computed(() => saving.value || pushing.value));
 
 onMounted(() => {
-  if (restored && form.billNo && !props.dirty && !saving.value && !pushing.value && !reading.value)
+  if (restored && form.billNo && !props.dirty && !saving.value && !pushing.value && !reading.value
+      && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted)
     void loadByBillNo(form.billNo);
 });
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
+  session.permissionCodes.value.filter(code => code.startsWith("production.task.")).sort()]),
+  () => actionConfirm.value?.cancel(), { flush: "sync" });
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
@@ -655,10 +659,12 @@ async function reverse() {
   if (!canReverse.value) {
     return;
   }
+  const no=form.billNo, version=expectedVersion.value;
+  const reason = await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。", true);
+  if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse") || !canReverse.value
+      || no!==form.billNo || version!==expectedVersion.value) return;
   saving.value = true;
   try {
-    const reason = await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。", true);
-    if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse")) return;
     const result = await reverseProductionTask(form.billNo, expectedVersion.value, reason);
     if (!accessStillCurrent(requestEpoch, "reverse")) return;
     applyActionResult(result, "生产任务单已反审核，状态回到草稿");

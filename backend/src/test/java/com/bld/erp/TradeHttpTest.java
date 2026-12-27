@@ -975,7 +975,7 @@ class TradeHttpTest extends HttpSecurityFixture {
         }
         mvc.perform(post("/api/master-data/product/CP-001/reverse").session(user).header(HEADER,account)).andExpect(status().isConflict());
         raw.update("UPDATE md_product SET audit_status='DRAFT' WHERE id=?",product);
-        mvc.perform(delete("/api/master-data/product/CP-001").session(user).header(HEADER,account)).andExpect(status().isConflict());
+        mvc.perform(delete("/api/master-data/product/CP-001?expectedVersion=0").session(user).header(HEADER,account)).andExpect(status().isConflict());
         try (var connection=raw.getDataSource().getConnection();var statement=connection.createStatement()) {
             connection.setAutoCommit(false);
             statement.execute("SELECT pg_advisory_xact_lock(71010,1)");

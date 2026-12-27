@@ -193,6 +193,8 @@ public class MasterDataPatchService {
         final List<Map<String, Object>> updatedRows;
         try {
             updatedRows = jdbcTemplate.queryForList(sql, arguments.toArray());
+        } catch (org.springframework.dao.DuplicateKeyException duplicate) {
+            throw duplicate;
         } catch (DataIntegrityViolationException exception) {
             throw badRequest("字段值不符合主数据约束");
         }

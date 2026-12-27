@@ -41,7 +41,7 @@ public class CatalogController {
         return Map.of("version",service.price(id,price));
     }
 
-    @PutMapping("/{id}/packaging") @RequirePermission({READ,"master.data.manage"})
+    @PutMapping("/{id}/packaging") @RequirePermission({READ,"master.product.write"})
     public Object packaging(@PathVariable UUID id,@RequestBody CatalogService.Packaging packaging) {
         return Map.of("version",service.packaging(id,packaging,access.actor()));
     }

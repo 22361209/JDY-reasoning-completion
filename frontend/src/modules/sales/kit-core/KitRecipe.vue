@@ -4,7 +4,7 @@ import KitGrid from "./KitGrid.vue"
 import { leadDays,sources,type Part,type Supplier } from "./kitModel"
 import type { Detail,References } from "./kitApi"
 
-const props=defineProps<{kit:Detail; refs:References; editable:boolean; quick:boolean}>()
+const props=defineProps<{kit:Detail; refs:References; editable:boolean; quick:{product:boolean;supplier:boolean}}>()
 const emit=defineEmits<{create:[type:"supplier"|"product"];copy:[]}>()
 const product=ref(""),vendor=ref(""),focus=ref("")
 const selected=computed(()=>props.kit.parts.find(p=>p.id===focus.value && p.source!=="made"))
@@ -41,7 +41,7 @@ defineExpose({add,offer})
       <option v-for="p in options" :key="p.id" :value="p.id">{{ p.code }}　{{ p.name }}</option>
     </select>
     <button class="uc-btn" :disabled="!product || kit.parts.length>=64" @click="add(product)">添加子件</button>
-    <button v-if="quick" class="kit-link" :disabled="kit.parts.length>=64" @click="emit('create','product')">+ 快建物料</button>
+    <button v-if="quick.product" class="kit-link" :disabled="kit.parts.length>=64" @click="emit('create','product')">+ 快建物料</button>
   </div>
   <KitGrid :rows="kit.parts" label="销售套件清单" scope="recipe" :columns="[
     ['code','物料编码',115],['name','物料名称',144],['source','来源',106],['position','安装位置',110],
@@ -67,7 +67,7 @@ defineExpose({add,offer})
         <option v-for="s in refs.suppliers" :key="s.id" :value="s.id" :disabled="selected.offers.some(o=>o.id===s.id)">{{ s.code }}　{{ s.name }}</option>
       </select>
       <button class="uc-btn" :disabled="!vendor || selected.offers.length>=3" @click="offer(vendor)">添加报价</button>
-      <button v-if="quick" class="kit-link" :disabled="selected.offers.length>=3" @click="emit('create','supplier')">+ 快建供应商</button>
+      <button v-if="quick.supplier" class="kit-link" :disabled="selected.offers.length>=3" @click="emit('create','supplier')">+ 快建供应商</button>
     </div>
     <KitGrid scope="quotes" :rows="selected.offers" label="供应商比价" :columns="[
       ['code','供应商编码',128],['name','供应商名称',170],['price','含税单价',105],['days','交期（天）',95],['preferred','首选',90],['remove','操作',75]]">

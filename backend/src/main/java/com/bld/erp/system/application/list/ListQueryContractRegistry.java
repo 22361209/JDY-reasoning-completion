@@ -70,6 +70,7 @@ public class ListQueryContractRegistry {
 
     private static final Set<String> MASTER_SELECTOR_KEYS = Set.of(
         "warehouse-master-selector",
+        "product-master-selector",
         "supplier-master-selector",
         "employee-master-selector",
         "financial-account-master-selector",
@@ -281,7 +282,9 @@ public class ListQueryContractRegistry {
         return new ListQueryContract(
             listKey,
             view,
-            warehouse
+            "product-master-selector".equals(listKey)
+                ? List.of("code", "name", "spec", "barcode", "oeNo", "shortName", "brand")
+                : warehouse
                 ? List.of("code", "name", "warehouseType", "manager")
                 : supplier
                     ? List.of("code", "name")
