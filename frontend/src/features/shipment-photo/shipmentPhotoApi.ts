@@ -1,5 +1,4 @@
 import { compressPhoto } from '../../modules/quality/photoCompressor.ts'
-import { clientUuid } from '../../services/clientUuid.ts'
 import type { PhotoApi, Shipment } from './model'
 
 export type Summary = Pick<Shipment, 'id' | 'shipmentNo' | 'orderNo' | 'customer' | 'status' | 'isNewCustomer'> & { createdAt:string }
@@ -12,7 +11,7 @@ export class PhotoError extends Error { name = 'PhotoError' }
 const base = '/api/sales/shipment-photos'
 const messages:Record<number,string> = {
   401:'登录已失效，请重新登录', 403:'无货照操作权限，请联系管理员', 404:'当前账套未找到任务或来源单',
-  429:'导出繁忙，请稍后重试', 503:'私图读写失败，请稍后重试'
+  413:'上传内容过大，请压缩照片后重试', 429:'导出繁忙，请稍后重试', 503:'私图读写失败，请稍后重试'
 }
 async function prepare(file:File) {
   try {
@@ -20,7 +19,11 @@ async function prepare(file:File) {
     let binary = ''
     for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
     return { name:'photo.jpg', mime:'image/jpeg', data:btoa(binary) }
-  } catch { throw new PhotoError('照片无法处理，请重新拍摄或选择 JPEG 图片') }
+  } catch (error) {
+    const message = error instanceof Error && /\p{Script=Han}/u.test(error.message)
+      ? error.message : '照片无法处理，请重新拍摄或选择 JPEG 图片'
+    throw new PhotoError(message)
+  }
 }
 
 export function shipmentPhotoApi(account:string, conflict:()=>void) {
@@ -82,8 +85,8 @@ export function shipmentPhotoApi(account:string, conflict:()=>void) {
     async options(q:string, signal:AbortSignal):Promise<Options> {
       return (await request(base+'/options?q='+encodeURIComponent(q), signal)).json()
     },
-    async create(input:object):Promise<{id:string}> {
-      return (await request(base, undefined, { ...input, requestId:clientUuid(), expectedVersion:0 })).json()
+    async create(input:object, requestId:string):Promise<{id:string}> {
+      return (await request(base, undefined, { ...input, requestId, expectedVersion:0 })).json()
     }
   }
 }

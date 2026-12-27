@@ -16,6 +16,7 @@ export function usePhotos(props: PhotoProps) {
   const policy = computed(() => doc.value && gate(doc.value))
   let generation = 0
   let readId = 0
+  let downloadId = 0
   function showError(e: unknown) {
     error.value = e instanceof Error && (e.name === 'PhotoError' || /^(读取超时，请重试|返回单据不匹配|新客户必须拍货照，不可关闭|请填写关闭原因|拍照已关闭或槽位不存在|请填写驳回原因|货照状态已变化，请刷新)$/.test(e.message))
       ? e.message : '操作未完成，请刷新后核对'
@@ -41,13 +42,18 @@ export function usePhotos(props: PhotoProps) {
       if (ticket === readId) reading.value = false
     }
   }
+  function cancelDownload() {
+    downloadId++
+    downloads.cancel()
+    downloading.value = false
+  }
   function pause() {
     reading.value = false
     readId++
     list.cancel()
-    downloads.cancel()
-    downloading.value = false
+    cancelDownload()
   }
+  watch(() => props.canExport, allowed => { if (!allowed) cancelDownload() }, { flush:'sync' })
   watch(() => props.active, active => active ? void refresh() : pause())
   function dispose() {
     generation++
@@ -88,16 +94,16 @@ export function usePhotos(props: PhotoProps) {
 
   async function download(format: Format) {
     const snapshot = doc.value
-    if (!snapshot || snapshot.status !== 'RELEASED' || !policy.value?.exportable || downloads.busy) return
-    const ticket = generation
+    if (!props.canExport || !props.active || !snapshot || snapshot.status !== 'RELEASED' || !policy.value?.exportable || downloads.busy) return
+    const ticket = ++downloadId
     downloading.value = true
     error.value = ''
     try {
       await downloads.run(signal => props.api.download(snapshot.id, snapshot.version, format, signal))
     } catch (e) {
-      if (ticket === generation) showError(e)
+      if (ticket === downloadId) showError(e)
     } finally {
-      if (ticket === generation) downloading.value = false
+      if (ticket === downloadId) downloading.value = false
     }
   }
   return { doc, reading, writing, downloading, error, sections, policy, refresh, save, download }

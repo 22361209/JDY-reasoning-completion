@@ -147,6 +147,10 @@ class ShipmentPhotosTest {
         assertThrows(IllegalArgumentException.class, () -> PhotoFile.validate("a.png", new byte[10]));
         assertThrows(IllegalArgumentException.class, () -> PhotoFile.validate("a.png", Arrays.copyOf(png, 8)));
         assertEquals("_x", PhotoFile.segment("=x"));
+        assertEquals("_", PhotoFile.segment("\u00a0"));
+        var old=create(false,List.of(part),List.of(),List.of());
+        var waived=old.slots().stream().map(Slot::key).collect(java.util.stream.Collectors.toSet());
+        assertThrows(IllegalStateException.class, () -> old.approvedSnapshot(2,Map.of(),waived));
         assertFalse(PhotoFile.segment("../../危险").contains(".."));
         assertThrows(IllegalArgumentException.class, () -> PhotoFile.validate("a.png", Arrays.copyOf(png, PhotoFile.MAX_BYTES + 1)));
         var webp = Base64.getDecoder().decode("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA");

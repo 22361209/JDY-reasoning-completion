@@ -85,7 +85,10 @@ class ShipmentPhotoHttpTest extends HttpSecurityFixture {
         purchasePost(task+"/DISABLE",command().put("slotId",1).put("stage","ORDER").put("reason","免拍").toString(),409);
         purchasePost(task+"/RELEASE",command().toString(),409);
         download("PDF",409);
-        change("upload",upload(1));
+        var originalCommand=upload(1);
+        change("upload",originalCommand);
+        purchasePost(task+"/upload",originalCommand.toString(),200);
+        purchasePost(task+"/upload",command().put("slotId",1).toString(),409);
         change("REJECT",command().put("slotId",1).put("reason","反光"));
         mvc.perform(get(task).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.slots[0].reason").value("反光"));
@@ -95,12 +98,27 @@ class ShipmentPhotoHttpTest extends HttpSecurityFixture {
             change("APPROVE",command().put("slotId",i));
         }
         change("RELEASE",command());
+        purchasePost(task+"/upload",upload(1).toString(),409);
+        purchasePost(task+"/upload",originalCommand.toString(),200);
+        for (String action:List.of("APPROVE","REJECT","DISABLE","ENABLE","RELEASE"))
+            purchasePost(task+"/"+action,command().put("slotId",1).put("reason","已完成").put("stage","PACKING").toString(),409);
+        assertThatThrownBy(() -> raw.update("""
+            INSERT INTO shipment_photo_file(task_id,ordinal,revision,file_id,mime,bytes,sha256,photographer)
+            SELECT task_id,1,3,gen_random_uuid(),mime,bytes,sha256,photographer FROM shipment_photo_file
+            WHERE ordinal=1 AND revision=2
+            """)).hasMessageContaining("released shipment is immutable");
+        assertThatThrownBy(() -> raw.update("""
+            INSERT INTO shipment_photo_slot(task_id,ordinal) SELECT id,13 FROM shipment_photo_task
+            """)).hasMessageContaining("released shipment is immutable");
         mvc.perform(get(task+"/gate").session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.released").value(true));
         download("PDF",200);
         download("ZIP",200);
         var image=task+"/photos/1/2";
-        mvc.perform(get(image).session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(get(image).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(header().string("Content-Disposition","inline"))
+            .andExpect(header().string("Cache-Control","private, no-store"))
+            .andExpect(header().string("X-Content-Type-Options","nosniff"));
         var file=raw.queryForObject("SELECT file_id::text FROM shipment_photo_file WHERE ordinal=1 AND revision=2",String.class);
         var database=raw.queryForObject("SELECT database_id::text FROM tenant_runtime_state",String.class);
         var path=Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,database,file,"1");
@@ -113,6 +131,43 @@ class ShipmentPhotoHttpTest extends HttpSecurityFixture {
         } finally { Files.write(path,original,StandardOpenOption.CREATE_NEW); }
         purchasePost("/api/system/account-sets/current/initialize",
             json.createObjectNode().put("clearBusinessData",true).put("expectedAccountSetId",id).toString(),409);
+    }
+
+    @Test void allWaivedAndReversedSalesCannotBypassGate() throws Exception {
+        setupTenant(true);
+        for (int i=1;i<=12;i++) change("DISABLE",command().put("stage","PACKING").put("reason","免拍").put("slotId",i));
+        mvc.perform(get(task+"/gate").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("BLOCKED")).andExpect(jsonPath("$.released").value(false))
+            .andExpect(jsonPath("$.blockers[0].status").value("ALL_DISABLED"));
+        purchasePost(task+"/RELEASE",command().toString(),409);
+        assertThatThrownBy(() -> raw.update("UPDATE shipment_photo_task SET status='RELEASED', version=version+1"))
+            .hasMessageContaining("incomplete shipment");
+        assertThatThrownBy(() -> raw.update("INSERT INTO shipment_photo_slot(task_id,ordinal) SELECT id,13 FROM shipment_photo_task"))
+            .hasMessageContaining("protected shipment slot");
+        assertThatThrownBy(() -> raw.update("UPDATE shipment_photo_slot SET ordinal=13 WHERE ordinal=1"))
+            .hasMessageContaining("invalid shipment slot");
+        assertThatThrownBy(() -> raw.update("""
+            INSERT INTO shipment_photo_receipt(request_id,task_id,version,action,stage,actor,operator_name,reason,fingerprint,result)
+            SELECT gen_random_uuid(),task_id,version+1,action,stage,actor,operator_name,reason,fingerprint,result
+            FROM shipment_photo_receipt ORDER BY version DESC LIMIT 1
+            """)).hasMessageContaining("invalid shipment receipt");
+        change("ENABLE",command().put("stage","PACKING").put("slotId",1));
+        change("upload",upload(1));
+        assertThatThrownBy(() -> raw.update("UPDATE shipment_photo_slot SET revision=0,status='MISSING' WHERE ordinal=1"))
+            .hasMessageContaining("invalid shipment slot");
+        raw.update("""
+            INSERT INTO sales_out(bill_no,bill_date,customer_id,status,red_source_bill_id)
+            SELECT 'RED',current_date,customer_id,'AUDITED',id FROM sales_out WHERE bill_no='PAST'
+            """);
+        var create=command().put("expectedVersion",0).put("customerId",customer).put("batch","S2")
+            .put("partNo","CA-02").put("product","控制臂");
+        String next=API+"/"+purchasePost(API,create.toString(),200).path("id").asText();
+        mvc.perform(get(next).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.isNewCustomer").value(true));
+        assertThatThrownBy(() -> raw.update("""
+            INSERT INTO shipment_photo_slot(task_id,ordinal,enabled)
+            SELECT id,13,false FROM shipment_photo_task WHERE is_new_customer
+            """)).hasMessageContaining("protected shipment slot");
     }
 
     @Test void permissionAndAccountIsolation() throws Exception {

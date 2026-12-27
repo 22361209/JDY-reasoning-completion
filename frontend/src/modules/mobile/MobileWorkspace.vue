@@ -58,6 +58,7 @@ function cycle(event:KeyboardEvent) {
 }
 watch(scope,()=>{
   closeMenu()
+  if (!rights.value.photos) photoWriting.value=false
   if (!rights.value.catalog) keyword.value=""
   if (!rights.value.quality || !rights.value.record) dirty.value=false
   if (!rights.value.quality) visited.value=false

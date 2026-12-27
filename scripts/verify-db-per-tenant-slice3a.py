@@ -84,7 +84,10 @@ def restore(backups):
                     JOIN shipment_photo_slot l ON l.task_id=t.id JOIN shipment_photo_file f USING(task_id,ordinal,revision)
                     JOIN shipment_photo_receipt r ON r.task_id=t.id AND r.version=t.version
                     WHERE t.bill_no='CH342' AND t.status='RELEASED' AND l.status='APPROVED' AND r.action='RELEASE'""").split('|')
-                assert hashlib.sha256((root / account / database / restored_id / '1').read_bytes()).hexdigest() == digest
+                path = root / account / database / restored_id / '1'
+                assert not path.is_symlink() and path.stat().st_uid == os.getuid()
+                assert stat.S_IMODE(path.stat().st_mode) == 0o600
+                assert path.read_bytes() == PNG and hashlib.sha256(PNG).hexdigest() == digest
                 print("V24 shipment task, slot, file, release receipt and private bytes restored")
                 sop = s.query(name, """SELECT f.id,f.sha256 FROM welding_sop_version v
                     JOIN welding_sop_revision r USING(product_id,revision,edition)

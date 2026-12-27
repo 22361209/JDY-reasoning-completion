@@ -40,7 +40,7 @@ test('权限、跨账套、导出繁忙、私图与网络故障独立提示',asy
     if (!status) throw Error('transport')
     return new Response(null,{status})
   })
-  for (const [code,message] of [[403,/权限/],[404,/未找到/],[429,/繁忙/],[503,/私图读写失败/],[0,/网络异常/]]) {
+  for (const [code,message] of [[403,/权限/],[404,/未找到/],[413,/上传内容过大/],[429,/繁忙/],[503,/私图读写失败/],[0,/网络异常/]]) {
     status = code
     await assert.rejects(api.download('x',1,'PDF',signal()),message)
   }
@@ -126,8 +126,9 @@ test('移动首页和左下角文字导航共用授权，现场上传须有拍�
 test('页签稳定身份仅由用户、账套、货照权限决定',()=>{
   const app=read('app/App.vue')
   const scope=app.split('const shipmentPhotoScope =')[1].split('function markShipmentPhotoWriting')[0]
-  for(const key of ['accountSetId','masterDataSessionKey','shipment_photo.review','shipment_photo.view','shipment_photo.export']) assert(scope.includes(key))
-  assert.doesNotMatch(scope,/permissionCodes|activeEntry/)
+  for(const key of ['accountSetId','masterDataSessionKey','shipment_photo.review','shipment_photo.view']) assert(scope.includes(key))
+  assert.doesNotMatch(scope,/permissionCodes|activeEntry|shipment_photo\.export/)
+  assert.match(app,/:can-export="session.hasPermission\('sales.shipment_photo.export'\)"/)
   assert.match(app,/:key="shipmentPhotoScope" v-show=/)
   assert.match(app,/!canOpenEntry\(entry\)\) tabs.closeNow/)
   assert.match(app,/markShipmentPhotoWriting[\s\S]+tab.pendingWrites = busy \? 1 : 0/)
@@ -160,4 +161,113 @@ test('下载完成或点击异常均清理 Blob URL',async t=>{
   await assert.rejects(api.download('x',2,'PDF',signal()),/closed/)
   assert.equal(revoked,2)
   assert.doesNotMatch(source,/window.open|crypto\.randomUUID|crypto\.subtle/)
+})
+
+const vue = createRequire(new URL('../../frontend/package.json',import.meta.url))('vue')
+function mountPage(client) {
+  const events = []
+  let unmount, seq = 0
+  const deps = { ...vue, ...model, shipmentPhotoApi:client, clientUuid:()=> 'req-'+(++seq),
+    defineProps:()=>({active:true,account:'A'}), defineEmits:()=> (...args)=>events.push(args),
+    onBeforeUnmount:fn=>{ unmount=fn } }
+  const script = page.split('<script setup lang="ts">')[1].split('</script>')[0]
+  const code = stripTypeScriptTypes(script).replace(/^import .*$/gm,'')
+  const vm = compileFunction(code+'\nreturn {toggleCreate,create,creating,shipmentId,locked,dirty,busy,edited,writing,error}',Object.keys(deps))(...Object.values(deps))
+  return { ...vm,unmount,events }
+}
+
+test('建单成功丢回执时重试复用原请求号，重新开单更换请求号',async t=>{
+  const requests = []
+  t.mock.method(globalThis,'fetch',async (_,options)=>{
+    if (options.method==='GET') return Response.json([])
+    requests.push(JSON.parse(options.body))
+    if (requests.length===1) throw Error('lost')
+    return Response.json({id:'task-1',version:1})
+  })
+  const vm = mountPage(shipmentPhotoApi)
+  vm.toggleCreate(true)
+  await vm.create({batch:'B'})
+  assert.match(vm.error.value,/提交结果未知/)
+  assert(vm.creating.value && !vm.writing.value)
+  await vm.create({batch:'B'})
+  assert.equal(vm.shipmentId.value,'task-1')
+  assert.deepEqual(requests.map(r=>r.requestId),['req-1','req-1'])
+  vm.toggleCreate(true)
+  vm.toggleCreate(false)
+  vm.toggleCreate(true)
+  await vm.create({batch:'C'})
+  assert.equal(requests[2].requestId,'req-3')
+  vm.unmount()
+})
+
+test('卸载或账套冲突立即释放写锁与脏态，迟到写回执不能影响新实例', async ()=>{
+  for(const reason of ['unmount','conflict']){
+    const pending = Promise.withResolvers()
+    let conflict
+    const vm = mountPage((account,fn)=>{
+      conflict=fn
+      return { list:async()=>[], options:async()=>({}), create:()=>pending.promise }
+    })
+    vm.toggleCreate(true)
+    vm.dirty(true)
+    const save=vm.create({})
+    assert(vm.writing.value)
+    if(reason==='unmount') vm.unmount()
+    else conflict()
+    assert(!vm.writing.value && !vm.edited.value && !vm.creating.value)
+    assert.deepEqual(vm.events.filter(([name])=>name!=='conflict').slice(-2),[['dirty',false],['writing',false]])
+    const count=vm.events.length
+    pending.resolve({id:'old'})
+    await save
+    vm.busy(true)
+    vm.dirty(true)
+    conflict()
+    assert.equal(vm.shipmentId.value,'')
+    assert.equal(vm.events.length,count)
+  }
+})
+
+test('手机撤权复位上传拦截，空环节有独立提示，开窗清理旧错误',()=>{
+  assert.match(read('modules/mobile/MobileWorkspace.vue'),/watch\(scope,[\s\S]*if \(!rights.value.photos\) photoWriting.value=false/)
+  assert.match(feature('ShipmentPhotoMobileCapture.vue'),/当前任务全部拍照环节已关闭/)
+  for(const key of ['closing','rejecting','zoom']) assert(desk.includes("error = ''; "+key+' = true'))
+  assert.match(feature('photos.css'),/sp-danger:enabled:hover/)
+  assert.match(feature('photos.css'),/dialog.sp-zoom[^}]*flex-direction:column/)
+})
+
+test('上传精确透传中文压缩提示，英文异常使用中文兜底', async ()=>{
+  const send=file=>api.write('1',{kind:'upload',slotId:'1',file})
+  await assert.rejects(send({type:'text/plain'}),/请使用相机照片或 JPEG、PNG、WebP 图片/)
+  await assert.rejects(send({get type(){ throw Error('unsupported') }}),/照片无法处理/)
+})
+
+test('切页中止旧下载后其 finally 不释放新下载的忙态', async ()=>{
+  const deps={ ...vue,...model,onBeforeUnmount:()=>{} }
+  const code=stripTypeScriptTypes(feature('usePhotos.ts')).replace(/^import .*$/gm,'').replace('export function','function')
+  const use=compileFunction(code+'\nreturn usePhotos',Object.keys(deps))(...Object.values(deps))
+  const next=Promise.withResolvers()
+  const doc={id:'B',version:2,status:'RELEASED',required:true,slots:['ITEM','LOAD'].map(layer=>({layer,enabled:true,status:'APPROVED'}))}
+  let oldSignal
+  const props=vue.reactive({active:true,canExport:true,shipmentId:'B',api:{
+    read:async()=>doc,
+    download(id,v,format,signal) {
+      if(format==='PDF')return next.promise
+      oldSignal=signal
+      return new Promise(()=>{})
+    }
+  }})
+  const vm=use(props)
+  await new Promise(resolve=>setImmediate(resolve))
+  const old=vm.download('ZIP')
+  props.active=false
+  await vue.nextTick()
+  assert(oldSignal.aborted)
+  props.active=true
+  const current=vm.download('PDF')
+  await old
+  assert(vm.downloading.value)
+  assert.equal(vm.error.value,'')
+  next.resolve()
+  await current
+  assert(!vm.downloading.value)
 })

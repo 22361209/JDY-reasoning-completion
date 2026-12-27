@@ -49,7 +49,8 @@ async function upload() {
     <div v-if="error" class="sp-alert" role="alert">{{ error }}</div>
     <template v-if="doc">
       <div class="sp-customer">{{ doc.customer }} · {{ doc.orderNo }}</div>
-      <template v-if="required(doc)">
+      <p v-if="!sections.some(s => s.slots.length)">当前任务全部拍照环节已关闭</p>
+      <template v-else-if="required(doc)">
         <div class="sp-progress">
           <section v-for="g in sections" :key="g.layer">
             <div class="sp-line"><strong>{{ g.title }}</strong><b>{{ g.count('APPROVED') }} / {{ g.slots.length }}</b></div>

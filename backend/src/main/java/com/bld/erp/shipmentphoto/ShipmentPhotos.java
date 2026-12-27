@@ -200,7 +200,7 @@ public final class ShipmentPhotos {
     }
 
     public synchronized Approved approved() {
-        if (matching(Status.APPROVED).size() != slots.size()) throw new IllegalStateException("货照未全部通过，不可导出");
+        if (slots.isEmpty() || matching(Status.APPROVED).size() != slots.size()) throw new IllegalStateException("货照未全部通过，不可导出");
         return new Approved(this);
     }
 

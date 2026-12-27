@@ -86,11 +86,11 @@
   font: inherit; color: var(--uc-ink); background: white;
 }
 .sp-controls input::placeholder { color: #52647b; opacity: 1; }
-.sp-photo dialog.sp-zoom { width: 94vw; height: 94dvh; }
+.sp-photo dialog.sp-zoom[open] { display:flex; flex-direction:column; width:94vw; height:94dvh; }
 .sp-zoom > div { overflow: auto; flex: 1; }
 :is(.sp-switch, .sp-zoom) > header { justify-content: space-between; }
-.sp-photo .sp-controls button.uc-btn.sp-danger:hover,
-.sp-switch button.uc-btn.sp-danger:hover { color: #a31a2a; border-color: #a31a2a; background: white; }
+.sp-photo .sp-controls button.uc-btn.sp-danger:enabled:hover,
+.sp-switch button.uc-btn.sp-danger:enabled:hover { color: #a31a2a; border-color: #a31a2a; background: white; }
 .sp-zoom img { min-width: 150%; max-width: none; display: block; }
 .sp-photo dialog.sp-switch { width: min(400px, 94vw); height: fit-content; }
 .sp-switch form { padding: 14px; }

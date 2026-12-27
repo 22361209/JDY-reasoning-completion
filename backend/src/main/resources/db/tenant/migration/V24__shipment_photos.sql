@@ -1,4 +1,7 @@
 -- Independent shipment inspection. Source identifiers are snapshots, never lifecycle dependencies.
+CREATE INDEX shipment_photo_sales_out_customer ON sales_out(customer_id)
+    WHERE status='AUDITED' AND red_source_bill_id IS NULL;
+
 CREATE TABLE shipment_photo_task (
     id uuid PRIMARY KEY,
     bill_no varchar(80) UNIQUE NOT NULL,
@@ -43,7 +46,7 @@ CREATE TABLE shipment_photo_file (
 CREATE TABLE shipment_photo_receipt (
     request_id uuid PRIMARY KEY,
     task_id uuid NOT NULL REFERENCES shipment_photo_task(id),
-    version bigint NOT NULL,
+    version bigint NOT NULL CHECK(version>0),
     ordinal integer,
     revision integer,
     action text NOT NULL CHECK(action IN ('CREATE','UPLOAD','APPROVE','REJECT','DISABLE','ENABLE','RELEASE')),
@@ -72,13 +75,18 @@ BEGIN
             RAISE EXCEPTION 'invalid shipment transition';
         END IF;
         IF NEW.status='RELEASED' AND (
-            NOT EXISTS(SELECT FROM shipment_photo_slot WHERE task_id=NEW.id) OR
+            NOT EXISTS(SELECT FROM shipment_photo_slot WHERE task_id=NEW.id AND enabled) OR
             EXISTS(SELECT FROM shipment_photo_slot s LEFT JOIN shipment_photo_file f USING(task_id,ordinal,revision)
                    WHERE s.task_id=NEW.id AND s.enabled AND (s.status<>'APPROVED' OR f.file_id IS NULL))
         ) THEN RAISE EXCEPTION 'incomplete shipment'; END IF;
     ELSE
-        IF EXISTS(SELECT FROM shipment_photo_task WHERE id=OLD.task_id AND
-                 (status='RELEASED' OR (is_new_customer AND NOT NEW.enabled))) THEN
+        IF (NEW.task_id,NEW.ordinal) IS DISTINCT FROM (OLD.task_id,OLD.ordinal)
+           OR NEW.revision < OLD.revision THEN
+            RAISE EXCEPTION 'invalid shipment slot revision or identity';
+        END IF;
+        PERFORM 1 FROM shipment_photo_task WHERE id=OLD.task_id
+            AND status<>'RELEASED' AND (NOT is_new_customer OR NEW.enabled) FOR SHARE;
+        IF NOT FOUND THEN
             RAISE EXCEPTION 'protected shipment slot';
         END IF;
     END IF;
@@ -87,4 +95,28 @@ END $$;
 REVOKE ALL ON FUNCTION shipment_photo_guard() FROM PUBLIC;
 CREATE TRIGGER shipment_photo_guard BEFORE UPDATE ON shipment_photo_task FOR EACH ROW EXECUTE FUNCTION shipment_photo_guard();
 CREATE TRIGGER shipment_photo_guard BEFORE UPDATE ON shipment_photo_slot FOR EACH ROW EXECUTE FUNCTION shipment_photo_guard();
+
+CREATE FUNCTION shipment_photo_insert_guard() RETURNS trigger LANGUAGE plpgsql
+SET search_path = pg_catalog, public AS $$
+DECLARE
+    parent shipment_photo_task%ROWTYPE;
+BEGIN
+    SELECT * INTO STRICT parent FROM shipment_photo_task WHERE id=NEW.task_id FOR SHARE;
+    IF TG_TABLE_NAME='shipment_photo_receipt' THEN
+        IF NEW.version<>parent.version OR (parent.status='RELEASED')<>(NEW.action='RELEASE') THEN
+            RAISE EXCEPTION 'invalid shipment receipt';
+        END IF;
+    ELSIF parent.status='RELEASED' THEN
+        RAISE EXCEPTION 'released shipment is immutable';
+    ELSIF TG_TABLE_NAME='shipment_photo_slot' THEN
+        IF parent.version>1 OR (parent.is_new_customer AND NOT NEW.enabled) THEN
+            RAISE EXCEPTION 'protected shipment slot';
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION shipment_photo_insert_guard() FROM PUBLIC;
+CREATE TRIGGER shipment_photo_insert_guard BEFORE INSERT ON shipment_photo_slot FOR EACH ROW EXECUTE FUNCTION shipment_photo_insert_guard();
+CREATE TRIGGER shipment_photo_insert_guard BEFORE INSERT ON shipment_photo_file FOR EACH ROW EXECUTE FUNCTION shipment_photo_insert_guard();
+CREATE TRIGGER shipment_photo_insert_guard BEFORE INSERT ON shipment_photo_receipt FOR EACH ROW EXECUTE FUNCTION shipment_photo_insert_guard();
 REVOKE ALL ON shipment_photo_task,shipment_photo_slot,shipment_photo_file,shipment_photo_receipt FROM PUBLIC;

@@ -55,6 +55,7 @@ record PhotoFile(String name, String extension, byte[] bytes, String digest) {
                 .replaceAll("\\.{2,}", "_")
                 .replaceFirst("^[^\\p{L}\\p{N}_]", "_")
                 .replaceFirst("[. ]+$", "_");
+        if (text.isEmpty()) return "_";
         if (text.length() > 70) text = text.substring(0, 64) + "_";
         if (text.matches("(?i)(con|aux|nul|prn|com[1-9]|lpt[1-9])(\\..*)?")) text = "_" + text;
         return safe(text);

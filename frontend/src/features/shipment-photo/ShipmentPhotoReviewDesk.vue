@@ -114,10 +114,10 @@ async function toggle(enabled: boolean) {
           <strong>{{ current.label }}</strong><span>{{ current.target }}</span>
           <b :data-state="current.status">{{ current.enabled ? labels[current.status] : '已关闭' }}</b>
           <button v-if="!doc.isNewCustomer && manage && !released" class="uc-btn" :disabled="writing"
-            @click="closing = true">{{ current.enabled ? '关闭该环节' : '重启该环节' }}</button>
+            @click="error = ''; closing = true">{{ current.enabled ? '关闭该环节' : '重启该环节' }}</button>
         </div>
         <button v-if="image && !failed" type="button" class="sp-image" aria-label="放大货照"
-          :disabled="!loaded" @click="zoom = true">
+          :disabled="!loaded" @click="error = ''; zoom = true">
           <img ref="preview" :key="image" :src="image" :alt="current.label"
             @load="imageReady" @error="failed = '图片读取失败'">
           <span>放大查看</span>
@@ -132,7 +132,7 @@ async function toggle(enabled: boolean) {
         </div>
         <div v-if="current.status === 'REJECTED'" class="sp-alert sp-error">驳回原因　{{ current.reason }}</div>
         <div v-if="reviewing" class="sp-controls">
-          <button type="button" class="uc-btn sp-danger" :disabled="writing || !loaded" @click="rejecting = true">驳回重拍</button>
+          <button type="button" class="uc-btn sp-danger" :disabled="writing || !loaded" @click="error = ''; rejecting = true">驳回重拍</button>
           <button type="button" class="uc-btn" data-kind="primary" :disabled="writing || !loaded" @click="review(true)">通过</button>
         </div>
       </section>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { clientUuid } from '../../services/clientUuid'
 import TableCore from '../../components/table/TableCore.vue'
 import ShipmentPhotoReviewDesk from './ShipmentPhotoReviewDesk.vue'
 import ShipmentPhotoMobileCapture from './ShipmentPhotoMobileCapture.vue'
@@ -30,25 +31,32 @@ function cancel() {
   lane.cancel()
   reading.value = false
 }
-const client = shipmentPhotoApi(props.account, () => {
+let unmounted = false
+let createRequestId = ''
+function resetEditor() {
   cancel()
+  createRequestId = ''
+  creating.value = edited.value = writing.value = false
+  emit('dirty',false)
+  emit('writing',false)
+}
+const api = shipmentPhotoApi(props.account, () => {
+  if (unmounted || locked.value) return
   locked.value = true
   rows.value = []
   options.value = undefined
+  resetEditor()
   emit('conflict')
 })
-// The page outlives its children when a conflict hides the current document.
-const api = {
-  ...client,
-  async write(...args:Parameters<typeof client.write>) {
-    try { return await client.write(...args) }
-    finally { if (locked.value) busy(false) }
-  }
+function dirty(value:boolean) {
+  if (unmounted || locked.value) return
+  edited.value = value
+  emit('dirty',value)
 }
 function fail(e:unknown) { error.value = e instanceof Error ? e.message : '请刷新后核对货照任务' }
 async function load() {
   cancel()
-  if (!props.active || locked.value || shipmentId.value) return
+  if (unmounted || !props.active || locked.value || shipmentId.value) return
   const ticket = epoch
   reading.value = true
   error.value = ''
@@ -68,6 +76,7 @@ function toggleCreate(show:boolean) {
   cancel()
   options.value = undefined
   sourceQuery.value = error.value = ''
+  createRequestId = show ? clientUuid() : ''
   creating.value = show
   emit('dirty', show)
   if (show) void load()
@@ -81,31 +90,40 @@ function open(id:string) {
   error.value = ''
   if (!id) void load()
 }
-function busy(value:boolean) { writing.value = value; emit('writing',value) }
+function busy(value:boolean) {
+  if (unmounted || locked.value) return
+  writing.value = value
+  emit('writing',value)
+}
 async function create(input:object) {
-  if (writing.value || locked.value || !props.active) return
+  if (unmounted || writing.value || locked.value || !props.active || !createRequestId) return
   busy(true)
   error.value = ''
   try {
-    const result = await api.create(input)
+    const result = await api.create(input, createRequestId)
+    if (unmounted || locked.value) return
+    createRequestId = ''
     creating.value = false
     shipmentId.value = result.id
     emit('dirty',false)
-  } catch (e) { fail(e) }
+  } catch (e) { if (!unmounted && !locked.value) fail(e) }
   finally { busy(false) }
 }
 const detail = computed(() => ({ api, shipmentId:shipmentId.value, accountSetId:props.account,
   manage:!!props.manage, canExport:!!props.canExport, capture:!!props.capture, active:props.active,
   role:props.mobile ? 'capture' : 'review', tab:'sales-shipment-photos' }))
 watch(() => props.active, () => void load(), { immediate:true })
-onBeforeUnmount(cancel)
+onBeforeUnmount(() => {
+  unmounted = true
+  resetEditor()
+})
 </script>
 <template>
   <section class="sp-photo sp-page" :class="{ 'sp-hand':mobile }" aria-label="出货货照">
     <p v-if="locked" role="alert" class="sp-alert">账套已切换，请刷新后再操作</p>
     <template v-else-if="shipmentId">
       <ShipmentPhotoMobileCapture v-if="mobile" v-bind="detail" @back="open('')" @writing="busy" />
-      <ShipmentPhotoReviewDesk v-else v-bind="detail" @back="open('')" @writing="busy" @dirty="edited=$event;emit('dirty',$event)" />
+      <ShipmentPhotoReviewDesk v-else v-bind="detail" @back="open('')" @writing="busy" @dirty="dirty" />
     </template>
     <template v-else>
       <form class="sp-bar" @submit.prevent="load">

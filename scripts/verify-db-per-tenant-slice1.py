@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '7dd4b29e737093a3b22992eec549eb612d156382204c9635e8d7a4e8e7e5f7d9',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): '6da1b514adc9d8155226b95eae80f0fca0ab546ba6df27ed03adc65eacea39f1',
+    ('tenant', 'catalog'): '82aecdd747d1c5f525ccf852df62302f5fdeb63553f9eeffa37e13a759bc99f1',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
     ('tenant', 'v10'): '4845e3d3f595cd376144baa786e5fc4b4a279e7d42bb2165aa3860d2ce78c02c',
@@ -115,7 +115,7 @@ def check(kind, db):
         AND tgenabled='O'""").split()
     assert Counter(triggers) == (Counter(immutable_database_identity=1, check_new_route=1,
                                          reserve_username=1, trg_sys_user_secure_password=1) if platform else
-                                 Counter(shipment_photo_guard=2, export_doc_guard=1, export_doc_line_guard=1, trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1, cost_audit_no_truncate=1, collab_change=20, quality_transition=2, sales_txn_guard=1, protect_legacy_direct=1, md_product_weight_order=1, task_parent_identity=1, check_task_parent=1, guard_task_header_delete=1))
+                                 Counter(shipment_photo_guard=2, shipment_photo_insert_guard=3, export_doc_guard=1, export_doc_line_guard=1, trg_fill_product_material_snapshot_attrs=18, vendor_pool_append_only=1, partner_audit_append_only=1, legacy_fx_guard=6, purchase_txn_guard=1, production_txn_guard=1, production_history_guard=11, print_revision_guard=1, cost_audit_append_only=1, cost_audit_no_truncate=1, collab_change=20, quality_transition=2, sales_txn_guard=1, protect_legacy_direct=1, md_product_weight_order=1, task_parent_identity=1, check_task_parent=1, guard_task_header_delete=1))
     catalog = (OPS / 'catalog.sql').read_text()
     actual = query(db, catalog)
     assert not re.search(r'jdy_sync_tenant_schema|jdy_v102_migrate_settlement_schema', actual)

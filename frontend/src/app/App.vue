@@ -1513,7 +1513,7 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
 const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
 const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
 const shipmentPhotoScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  ...["sales.shipment_photo.view","sales.shipment_photo.review","sales.shipment_photo.export"].map(code => session.hasPermission(code))]));
+  ...["sales.shipment_photo.view","sales.shipment_photo.review"].map(code => session.hasPermission(code))]));
 function markShipmentPhotoWriting(busy: boolean) {
   const tab = partnerTab("sales-shipment-photos");
   if (tab) tab.pendingWrites = busy ? 1 : 0;

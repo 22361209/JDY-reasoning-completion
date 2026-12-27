@@ -1,3 +1,6 @@
+import { compileFunction } from 'node:vm'
+import { readFileSync } from 'node:fs'
+import { createRequire, stripTypeScriptTypes } from 'node:module'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { contextKey, dialogDismiss, draftKey, gate, nextStatus, readLane, required, writeKey, writeLock, groups } from './model.ts'
@@ -121,4 +124,34 @@ test('superseded reads cannot overwrite current results', async () => {
   const old = lane.run(() => new Promise(() => {}))
   assert.equal(await lane.run(async () => 'new'), 'new')
   assert.equal(await old, undefined)
+})
+
+test('waiving every slot blocks release and export even after all reviews', () => {
+  const waived = { ...doc, slots:doc.slots.map(s => ({ ...s, enabled:false, status:'APPROVED' })) }
+  assert.equal(gate(waived).allowed,false)
+  assert.equal(gate(waived).exportable,false)
+  assert.match(gate(waived).message,/全部关闭/)
+  assert(groups(waived).every(g => !g.slots.length))
+})
+
+test('preview replacement and teardown revoke only their own object URLs', async t => {
+  const vue = createRequire(import.meta.url)('vue')
+  const source = readFileSync(new URL('./usePhotoPreview.ts',import.meta.url),'utf8')
+  const code = stripTypeScriptTypes(source).replace(/^import .*$/gm,'').replace('export function','function')
+  const preview = compileFunction(code+'\nreturn usePhotoPreview',['ref','watch','readLane'])(vue.ref,vue.watch,readLane)
+  let seq = 0
+  const revoked = []
+  t.mock.method(URL,'createObjectURL',()=> 'blob:'+(++seq))
+  t.mock.method(URL,'revokeObjectURL',url=>revoked.push(url))
+  const scope = vue.effectScope()
+  const key = vue.ref('A')
+  const vm = scope.run(()=>preview(key,()=>'/private',async()=>new Blob(['image'])))
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(vm.image.value,'blob:1')
+  key.value = 'B'
+  assert.deepEqual(revoked,['blob:1'])
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(vm.image.value,'blob:2')
+  scope.stop()
+  assert.deepEqual(revoked,['blob:1','blob:2'])
 })

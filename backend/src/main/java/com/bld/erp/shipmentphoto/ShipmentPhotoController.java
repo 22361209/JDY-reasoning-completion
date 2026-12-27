@@ -54,9 +54,18 @@ public class ShipmentPhotoController {
     @RequirePermission(CAPTURE)
     public Object upload(@PathVariable UUID id,@RequestBody Command command) {
         Actor user=actor();
-        try (var prepared=ShipmentMedia.prepare(store,command.upload())) {
+        var prior=tasks.preflightUpload(user,id,command);
+        if (prior.isPresent()) return prior.get();
+        var prepared=ShipmentMedia.prepare(store,command.upload());
+        try {
             return tasks.execute(user,id,Action.UPLOAD,command,prepared);
         } catch (UncheckedIOException failure) { throw PrivatePhotoStore.unavailable(); }
+        finally {
+            try { prepared.close(); }
+            catch (RuntimeException cleanup) {
+                System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING,"货照临时图片清理失败");
+            }
+        }
     }
 
     @PostMapping("/{id}/{action}")
@@ -82,6 +91,7 @@ public class ShipmentPhotoController {
         try { bytes=store.read(file); }
         catch (UncheckedIOException | IllegalStateException e) { throw PrivatePhotoStore.unavailable(); }
         headers(response,file.mime(),bytes.length);
+        response.setHeader("Content-Disposition","inline");
         response.getOutputStream().write(bytes);
     }
 

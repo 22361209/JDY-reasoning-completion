@@ -73,9 +73,11 @@ export function nextStatus(status: Status, action: 'upload' | 'approve' | 'rejec
 export function gate(doc: Shipment) {
   const outstanding = doc.slots.filter(s => (s.enabled !== false || doc.isNewCustomer) && s.status !== 'APPROVED')
   const complete = doc.slots.some(s => s.layer === 'ITEM') && doc.slots.some(s => s.layer === 'LOAD')
-  const exportable = complete && !outstanding.length && doc.slots.some(s => s.enabled !== false)
-  const allowed = !required(doc) || (complete && !outstanding.length)
-  const message = allowed ? '已放行' : !complete ? '已拦截 · 清单不完整' : '已拦截 · 缺 ' + outstanding.length + ' 项'
+  const enabled = doc.slots.some(s => s.enabled !== false)
+  const exportable = complete && enabled && !outstanding.length
+  const allowed = enabled && (!required(doc) || exportable)
+  const message = allowed ? '已放行' : !complete ? '已拦截 · 清单不完整'
+    : !enabled ? '已拦截 · 全部关闭' : '已拦截 · 缺 ' + outstanding.length + ' 项'
   return { allowed, exportable, outstanding, message }
 }
 export function groups(doc: Shipment) {

@@ -58,7 +58,9 @@ public class ShipmentService {
 
     private static final String NEW_CUSTOMER="""
         NOT EXISTS(SELECT FROM sales_out o WHERE o.customer_id=c.id AND o.status='AUDITED'
-                   AND o.red_source_bill_id IS NULL)
+                   AND o.red_source_bill_id IS NULL
+                   AND NOT EXISTS(SELECT FROM sales_out r WHERE r.red_source_bill_id=o.id
+                                  AND r.status IN ('AUDITED','RED_REVERSED')))
         """;
 
     @TenantTransactional(readOnly=true)
@@ -138,7 +140,12 @@ public class ShipmentService {
     @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Object gate(UUID id) {
         var task=task(id,false);
-        var blockers=items(id).stream().filter(this::blocked)
+        var rows=items(id);
+        if (rows.stream().noneMatch(Item::enabled)) {
+            return Map.of("status","BLOCKED","released",false,"version",task.version,
+                "blockers",List.of(Map.of("status","ALL_DISABLED")));
+        }
+        var blockers=rows.stream().filter(this::blocked)
             .map(i->Map.of("ordinal",i.ordinal,"status",i.status)).toList();
         return Map.of("status",task.status,"released",task.status.equals("RELEASED") && blockers.isEmpty(),
             "version",task.version,"blockers",blockers);
@@ -213,11 +220,11 @@ public class ShipmentService {
                 ORDER BY id FOR SHARE
                 """,c.sourceId);
             lines=db.query(notice ? """
-                SELECT l.line_no,coalesce(nullif(l.customer_material_code,''),l.product_code_snapshot,p.code),
+                SELECT l.line_no,coalesce(nullif(btrim(l.customer_material_code),''),l.product_code_snapshot,p.code),
                 coalesce(l.product_name_snapshot,p.name) FROM delivery_notice_line l JOIN md_product p ON p.id=l.product_id
                 WHERE l.bill_id=? ORDER BY l.id FOR SHARE OF l
                 """ : """
-                SELECT l.line_no,coalesce(nullif(l.customer_material_code,''),l.product_code_snapshot,p.code),
+                SELECT l.line_no,coalesce(nullif(btrim(l.customer_material_code),''),l.product_code_snapshot,p.code),
                 coalesce(l.product_name_snapshot,p.name) FROM sales_order_line l JOIN md_product p ON p.id=l.product_id
                 WHERE l.order_id=? ORDER BY l.id FOR SHARE OF l
                 """,(rs,n)->new Line("第"+rs.getInt(1)+"行",rs.getString(2),rs.getString(3)),c.sourceId);
@@ -240,34 +247,80 @@ public class ShipmentService {
         db.update("INSERT INTO shipment_photo_slot(task_id,ordinal) SELECT ?,n FROM generate_series(1,?) n",id,count);
     }
 
+    private String fingerprint(Actor actor,UUID target,Action action,Command c) {
+        if (c.requestId==null || c.expectedVersion==null || c.expectedVersion<0) throw bad("请求编号和版本必填");
+        return PhotoFile.digest(encode(Arrays.asList(actor.id,target,action,c)).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private Optional<Result> receipt(UUID requestId,String digest) {
+        var old=db.queryForList("SELECT fingerprint,result::text FROM shipment_photo_receipt WHERE request_id=?",requestId);
+        if (old.isEmpty()) return Optional.empty();
+        if (!digest.equals(old.getFirst().get("fingerprint"))) throw conflict("请求编号已用于其他操作");
+        return Optional.of(decode(old.getFirst().get("result").toString(),Result.class));
+    }
+
+    private static void checkVersion(Task task,Command c) {
+        if (task.version!=c.expectedVersion || task.status.equals("RELEASED")) throw conflict("任务已放行或版本已变化，请刷新");
+    }
+
+    private static Item selected(List<Item> rows,Integer ordinal) {
+        if (ordinal==null || ordinal<1 || ordinal>rows.size()) throw bad("请选择拍照环节");
+        var row=rows.get(ordinal-1);
+        if (row.ordinal!=ordinal) throw conflict("货照清单不完整");
+        return row;
+    }
+
+    private static byte[] checkUpload(List<Item> rows,Command c) {
+        var row=selected(rows,c.slotId);
+        if (!row.enabled) throw conflict("该环节已关闭");
+        if (row.status!=Status.MISSING && row.status!=Status.REJECTED) throw conflict("仅可拍摄未拍或驳回项");
+        if (c.upload==null || c.upload.data()==null || c.upload.data().length()>533336) throw bad("请上传 400 KB 以内的货照");
+        byte[] bytes;
+        try { bytes=Base64.getDecoder().decode(c.upload.data()); }
+        catch (IllegalArgumentException invalid) { throw bad("图片编码无效"); }
+        if (bytes.length<12 || bytes.length>400000) throw bad("请上传 400 KB 以内的货照");
+        long total=rows.stream().filter(r->r.ordinal!=row.ordinal && r.file!=null).mapToLong(r->r.file.bytes()).sum();
+        if (total+bytes.length>64L*1024*1024) throw conflict("货照原件合计超过 64 MiB");
+        return bytes;
+    }
+
+    // Reject stale requests before taking a renderer permit. Recheck under the write lock.
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Optional<Result> preflightUpload(Actor actor,UUID id,Command c) {
+        var prior=receipt(c.requestId,fingerprint(actor,id,Action.UPLOAD,c));
+        if (prior.isPresent()) return prior;
+        checkVersion(task(id,false),c);
+        checkUpload(items(id),c);
+        return Optional.empty();
+    }
+
     @TenantTransactional
     public Result execute(Actor actor,UUID target,Action action,Command c,PrivatePhotoStore.Prepared prepared) {
-        if (c.requestId==null || c.expectedVersion==null || c.expectedVersion<0) throw bad("请求编号和版本必填");
+        String digest=fingerprint(actor,target,action,c);
         db.lockInventoryState();
-        String digest=PhotoFile.digest(encode(Arrays.asList(actor.id,target,action,c)).getBytes(StandardCharsets.UTF_8));
-        var old=db.queryForList("SELECT fingerprint,result::text FROM shipment_photo_receipt WHERE request_id=?",c.requestId);
-        if (!old.isEmpty()) {
-            if (!digest.equals(old.getFirst().get("fingerprint"))) throw conflict("请求编号已用于其他操作");
-            return decode(old.getFirst().get("result").toString(),Result.class);
-        }
+        var prior=receipt(c.requestId,digest);
+        if (prior.isPresent()) return prior.get();
         UUID id=target==null?UUID.randomUUID():target;
         String reason=action==Action.DISABLE || action==Action.REJECT?text(c.reason):"";
         Stage stage=c.stage==null?Stage.BEFORE_SHIPMENT:c.stage;
         Integer ordinal=null,revision=null;
         long version=c.expectedVersion+1;
         try {
-            if (action==Action.CREATE) create(id,c);
+            if (action==Action.CREATE) {
+                try { create(id,c); }
+                catch (IllegalArgumentException invalid) { throw bad("请核对来源单、客户料号及货照任务参数"); }
+            }
             else {
                 Task task=task(id,true);
-                if (task.version!=c.expectedVersion || task.status.equals("RELEASED")) throw conflict("任务已放行或版本已变化，请刷新");
+                checkVersion(task,c);
                 var rows=items(id);
                 if (rows.size()!=model(task.order,new ShipmentMedia(store,null)).slots().size()) throw conflict("货照清单不完整");
                 if (action==Action.RELEASE) {
+                    if (rows.stream().noneMatch(Item::enabled)) throw conflict("请至少开启并审核通过一个拍照环节");
                     if (rows.stream().anyMatch(this::blocked)) throw conflict("必拍项尚有缺失、待审或驳回，请全部审核通过后放行");
                 } else {
                     ordinal=c.slotId;
-                    if (ordinal==null || ordinal<1 || ordinal>rows.size()) throw bad("请选择拍照环节");
-                    Item row=rows.get(ordinal-1);
+                    Item row=selected(rows,ordinal);
                     revision=row.revision;
                     if (action==Action.ENABLE || action==Action.DISABLE) {
                         if (task.order.isNewCustomer()) throw conflict("新客户必须拍货照，禁止关闭任何环节");
@@ -276,10 +329,7 @@ public class ShipmentService {
                     } else {
                         if (!row.enabled) throw conflict("该环节已关闭");
                         if (action==Action.UPLOAD) {
-                            if (row.status!=Status.MISSING && row.status!=Status.REJECTED) throw conflict("仅可拍摄未拍或驳回项");
-                            byte[] bytes=Base64.getDecoder().decode(c.upload.data());
-                            long total=rows.stream().filter(r->r.ordinal!=row.ordinal && r.file!=null).mapToLong(r->r.file.bytes()).sum();
-                            if (total+bytes.length>64L*1024*1024) throw conflict("货照原件合计超过 64 MiB");
+                            byte[] bytes=checkUpload(rows,c);
                             var media=new ShipmentMedia(store,prepared);
                             var key=new ObjectKey(task.order.scope(),PhotoFile.digest(bytes));
                             media.putIfAbsent(key,bytes);
