@@ -307,9 +307,9 @@ fieldset { border:none; padding:0; margin:0; min-width:0; }
 .master fieldset { display:grid; gap:13px; padding:18px; }
 .master label { display:grid; grid-template-columns:85px 1fr; align-items:center; }
 .master footer { padding:10px 18px; }
-.tools input::placeholder,.master input::placeholder { color:#64748b; opacity:1; }
+.tools input::placeholder,.master input::placeholder { color:var(--erp-color-text-muted); opacity:1; }
 [role=alert] { color:#a12323; padding:0 16px; }
-.desk :deep(.uc-btn:disabled) { background:#edf1f5; color:#64748b; border-color:#cbd5e1; }
+.desk :deep(.uc-btn:disabled) { background:#edf1f5; color:#475569; border-color:#cbd5e1; }
 .desk :deep(.primary[data-kind=primary]:enabled) { background:#1263c4; color:white; border-color:#1263c4; }
 .desk :deep(.primary[data-kind=primary]:hover:enabled) { background:#084799; color:white; border-color:#084799; }
 </style>

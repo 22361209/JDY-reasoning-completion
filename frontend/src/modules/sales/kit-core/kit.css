@@ -58,7 +58,8 @@
   width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0;
   display: inline-grid; place-items: center; border: 0; background: transparent; box-shadow: none;
 }
-.kit-surface .kit-grid .column-header-actions > button.column-filter-button:not(.active) { color: #64748b; }
+.kit-surface .kit-grid .column-header-actions > button.column-filter-button:not(.active) { color: #475569; }
+.kit-surface .kit-grid .column-header-actions > button.column-filter-button:is(:hover, :focus-visible) { color: #1d4ed8; }
 .kit-surface .kit-grid .column-header-actions > button.column-filter-button:focus-visible {
   outline: none !important; background: #dbeafe; border-radius: 3px;
 }
