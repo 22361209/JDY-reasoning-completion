@@ -75,6 +75,7 @@ export function useTableLayout(scope: () => string, source: () => TableCoreColum
       available.delete(item.key);
       result.push({
         ...c, visible: c.visibilityLocked || item.visible !== false,
+        defaultWidth: c.width ?? c.minWidth ?? 120,
         manualWidth: Number.isFinite(item.width) && (item.manualWidth ?? item.width !== c.width),
         width: Number.isFinite(item.width) ? Math.min(9999, Math.max(c.minWidth ?? 64, item.width!)) : c.width,
         fixed: item.fixed === "left" || item.fixed === "right" ? item.fixed : ""

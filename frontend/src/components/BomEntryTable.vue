@@ -10,7 +10,6 @@
     :filter-value="bomEntryColumnValue"
     :rows="lines"
     :min-width="1280"
-    :max-resize-width="420"
     :row-key="line => line.localId"
     :row-attrs="bomRowAttrs"
     :cell-attrs="bomCellAttrs"

@@ -4,15 +4,14 @@ const tradeLists=new Set(["sales-order-form-list","sales-quote-form-list","sales
 const currencyColumn=():ListColumn=>({field:"currency",title:"币种",width:92,visible:true});
 
 import { computed } from "vue";
+import type { ColumnWidth } from "../table/columnWidths";
 import { getBillDefinitionByListKey } from "../../modules/metadata/registry";
 import { masterDataDefinitions } from "../../modules/master-data/registry";
 
-export interface ListColumn {
+export interface ListColumn extends ColumnWidth {
   display?: (value:unknown) => string;
   field: string;
   title: string;
-  width?: number;
-  manualWidth?: boolean;
   minWidth?: number;
   fixed?: "" | "left" | "right";
   locked?: boolean;

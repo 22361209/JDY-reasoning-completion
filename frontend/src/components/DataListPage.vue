@@ -1416,6 +1416,7 @@ const listCoreColumns = computed<TableCoreColumn[]>(() => [
     key: column.field,
     title: column.title,
     width: column.width ?? column.minWidth ?? 120,
+    defaultWidth: column.defaultWidth,
     manualWidth: column.manualWidth,
     minWidth: Math.max(column.minWidth ?? 70, sortableColumn(column.field) ? column.title.length * 12 + 54 : 0),
     align: column.align,
@@ -1775,9 +1776,9 @@ function resetColumns() {
 }
 
 function defaultColumnsForCurrentView() {
-  const defaults=(isDetailView.value ? detailColumnsForList() : definition.value.columns).map((column) => ({ ...column }));
+  const defaults = (isDetailView.value ? detailColumnsForList() : definition.value.columns).slice();
   if(isProductMasterList.value && weightRights.value.read) defaults.splice(3,0,{field:"costWeight",title:"下料毛重(kg)",width:135,visible:false})
-  return defaults;
+  return defaults.map(c => ({ ...c, defaultWidth: c.width ?? c.minWidth ?? 120 }));
 }
 
 function openColumnSettings() {

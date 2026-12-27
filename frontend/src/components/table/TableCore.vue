@@ -139,16 +139,14 @@ import TableCoreHeaderCell from "./TableCoreHeaderCell.vue";
 import ColumnFilterPopover from "./ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./ColumnSettingsDialog.vue";
 import { useColumnFilters, tableFilterOperators } from "./useColumnFilters";
-import { columnWidths } from "./columnWidths";
+import { columnWidths, type ColumnWidth } from "./columnWidths";
 import { useTableLayout, type LayoutColumn } from "./useTableLayout";
 
 type ClassValue = string | string[] | Record<string, boolean> | Array<string | Record<string, boolean>>;
 
-export interface TableCoreColumn {
+export interface TableCoreColumn extends ColumnWidth {
   key: string;
   title: string;
-  width?: number;
-  manualWidth?: boolean;
   minWidth?: number;
   /** Space reserved for the header label and its controls even in a restored layout. */
   headerMinWidth?: number;
@@ -389,7 +387,7 @@ watch([availableWidth, footer], syncTotals, { flush: "post" });
 
 const sizing = computed(() => columnWidths(
   rendered.value,
-  Math.max(managed ? 0 : props.minWidth, fillsViewport.value ? availableWidth.value : 0),
+  fillsViewport.value ? availableWidth.value : managed ? 0 : props.minWidth,
   props.fillColumn, Boolean(props.fillLast || props.fillWidth),
   resizingColumn.value ? { key: resizingColumn.value.key, width: latestResizeWidth.value } : undefined
 ));

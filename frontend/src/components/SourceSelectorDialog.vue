@@ -354,6 +354,7 @@ const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map(
   key: column.key,
   title: column.title,
   width: column.width,
+  defaultWidth: column.defaultWidth,
   manualWidth: column.manualWidth,
   minWidth: column.key === props.selectionKey ? 48 : 84,
   align: column.align,

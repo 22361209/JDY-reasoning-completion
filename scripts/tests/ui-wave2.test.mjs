@@ -875,8 +875,20 @@ test("master dialog releases a hung read at 15 seconds and accepts a fresh query
   assert.equal(s.loading.value, false);
 });
 
-for (const mode of ["fillColumn", "fillLast"]) {
-  test(mode + " resizes from visible pixels in both directions and restores the saved width", async t => {
+const twoColumns = [{ key: "name", width: 140 }, { key: "note", width: 160 }];
+const offers = [
+  { key: "partnerName", width: 192 }, { key: "includedPrice", width: 122 },
+  { key: "excludedPrice", width: 122 }, { key: "difference", width: 122 },
+  { key: "rate", width: 100 }, { key: "status", width: 108 }
+];
+for (const { mode, initial, fillColumn, key, start, deltas, viewport = 1000 } of [
+  { mode: "fillColumn", initial: twoColumns, fillColumn: "name", key: "name", start: 840, deltas: [-60, 35, 80] },
+  { mode: "fillLast", initial: twoColumns, key: "note", start: 860, deltas: [-60, 35, 80] },
+  { mode: "left supplier fill", initial: offers, fillColumn: "partnerName", key: "includedPrice", start: 122, deltas: [-35, 70, -35] },
+  { mode: "wide entry above 420", initial: twoColumns, key: "note", start: 860, deltas: [1, -2, 1] },
+  { mode: "partially visible next header", initial: offers, key: "excludedPrice", start: 122, deltas: [35, -60], viewport: 350 }
+]) {
+  test(mode + " moves the divider in both directions and restores the saved width", async t => {
     const { computed, ref, createSSRApp, h } = require("vue");
     const { renderToString } = require("vue/server-renderer");
     const { columnWidths } = load("components/table/columnWidths.ts");
@@ -891,9 +903,14 @@ for (const mode of ["fillColumn", "fillLast"]) {
       Object.defineProperty(globalThis, key, { configurable: true, value });
       t.after(() => old ? Object.defineProperty(globalThis, key, old) : Reflect.deleteProperty(globalThis, key));
     }
-    const initial = [{ key: "name", width: 140 }, { key: "note", width: 160 }];
-    const props = { fillColumn: mode === "fillColumn" ? "name" : undefined, fillLast: mode === "fillLast", maxResizeWidth: 9999 };
-    const key = props.fillColumn ?? "note";
+    if (mode === "wide entry above 420") {
+      for (const name of ["Bom", "ProductionPlan", "MaterialScrap"]) {
+        const tag = read("components/" + name + "EntryTable.vue").match(/<TableCore[^>]+/)[0];
+        assert.match(tag, /fill-last/);
+        assert.doesNotMatch(tag, /max-resize-width/);
+      }
+    }
+    const props = { fillColumn, fillLast: !fillColumn, maxResizeWidth: Number(source.match(/maxResizeWidth: (\d+)/)[1]) };
     const mount = async () => {
       let layout;
       await renderToString(createSSRApp({ setup() {
@@ -907,21 +924,35 @@ for (const mode of ["fillColumn", "fillLast"]) {
       return runInNewContext(stripTypeScriptTypes(code) + "\n({sizing,startColumnResize,trackColumnResize,finishColumnResize,rendered})", {
         hostWindow, managed: true, layout, rendered, props, computed, columnWidths, onBeforeUnmount() {},
         resizingColumn: ref(null), latestResizeWidth: ref(0), resizeStartWidth: ref(0), resizeStartX: ref(0),
-        fillsViewport: ref(true), availableWidth: ref(1000)
+        fillsViewport: ref(true), availableWidth: ref(viewport)
       });
     };
     let grid = await mount();
-    let expected = initial.find(c => c.key === key).width + 700;
-    for (const dx of [-60, 35, 80]) {
+    const left = initial.slice(0, initial.findIndex(c => c.key === key));
+    const prefix = () => left.map(c => grid.sizing.value.widths.get(c.key));
+    const before = prefix();
+    if (fillColumn === "partnerName") assert.deepEqual(before, [426]);
+    if (viewport === 350) assert.deepEqual(before, [192, 158]);
+    const edge = () => prefix().reduce((x, width) => x + width, grid.sizing.value.widths.get(key));
+    let expected = start;
+    for (const dx of deltas) {
+      const x = edge();
       assert.equal(grid.sizing.value.widths.get(key), expected);
-      grid.startColumnResize(grid.rendered.value.find(c => c.key === key), { clientX: 400 });
-      grid.trackColumnResize({ clientX: 400 + dx });
+      grid.startColumnResize(grid.rendered.value.find(c => c.key === key), { clientX: x });
+      assert.equal(edge(), x);
+      grid.trackColumnResize({ clientX: x + dx });
       expected += dx;
-      assert.equal(grid.sizing.value.widths.get(key), expected);
-      assert.equal(grid.sizing.value.filler, Math.max(0, 1000 - expected - (key === "name" ? 160 : 140)));
+      const check = () => {
+        assert.equal(grid.sizing.value.widths.get(key), expected);
+        assert.deepEqual(prefix(), before);
+        assert.equal(edge(), x + dx);
+        assert.equal(grid.sizing.value.filler, viewport === 350 ? 0 : Math.max(0, start - expected));
+      };
+      check();
       grid.finishColumnResize();
+      check();
       grid = await mount();
-      assert.equal(grid.sizing.value.widths.get(key), expected);
+      check();
     }
   });
 }

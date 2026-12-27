@@ -10,7 +10,6 @@
     :filter-value="columnValue"
     :rows="lines"
     :min-width="1760"
-    :max-resize-width="420"
     :row-attrs="rowAttrs"
     :cell-attrs="cellAttrs"
     :row-draggable="false"

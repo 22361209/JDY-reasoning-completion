@@ -10,7 +10,6 @@
     :filter-value="planEntryColumnValue"
     :rows="lines"
     :min-width="1700"
-    :max-resize-width="420"
     :row-key="planRowKey"
     :row-attrs="planRowAttrs"
     :cell-attrs="planCellAttrs"
