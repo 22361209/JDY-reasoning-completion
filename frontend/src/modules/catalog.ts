@@ -10,6 +10,7 @@ export const moduleCatalog = [
         { id: "sales-inquiries", label: "询价处理", module: "销售管理", mode: "shell", queryable: false, permission: "sales.inquiry.use" },
         { id: "sales-prospects", label: "潜在客户", module: "销售管理", mode: "shell", queryable: false, permission: "sales.prospect.manage" },
         { id: "sales-quote-form", label: "销售报价单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
+        { id: "sales-kits", label: "控制臂套装（试运作）", module: "销售管理", mode: "shell", permission: "sales.kit.view" },
         { id: "sales-order-form", label: "销售订单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
         { id: "delivery-notice-form", label: "发货通知单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" },
         { id: "sales-out-form", label: "销售出库单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" },

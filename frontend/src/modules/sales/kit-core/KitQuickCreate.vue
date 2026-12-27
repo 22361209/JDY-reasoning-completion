@@ -94,7 +94,7 @@ async function save() {
       <div v-if="error" role="alert" class="kit-alert">{{ error }}</div>
       <footer class="kit-bar">
         <button class="uc-btn kit-end" type="button" :disabled="busy" @click="emit('close')">取消</button>
-        <button class="uc-btn" data-kind="primary" :disabled="busy" type="submit">保存并回填</button>
+        <button class="uc-btn primary" data-kind="primary" :disabled="busy" type="submit">保存并回填</button>
       </footer>
     </form>
   </KitDialog>

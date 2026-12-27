@@ -15,6 +15,7 @@ export interface Scope { module?: string; object?: string; code?: string }
 
 const permissionObjects = new Map([
   ["inventory.transfer", "跨厂扫码签收"], ["inventory.transfer.variance", "在途差异处理"],
+  ["sales.kit", "控制臂套装"],
   ["production.welding_sop", "焊接图解 SOP"],
   ["production.relayKanban", "齐套接力看板"],
   ["system.businessParams", "账套业务参数"],
@@ -37,7 +38,7 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     const { moduleName, permissionCode: code, permissionName } = item
     const split = code.lastIndexOf('.')
     const object = split > 0 ? code.slice(0, split) : code
-    const column = split > 0 ? actions.get(code.slice(split + 1)) ?? '其他' : '其他'
+    const column = code === "sales.kit.pack" ? "审核" : code === "sales.kit.manage" ? "录单" : split > 0 ? actions.get(code.slice(split + 1)) ?? '其他' : '其他'
     const rows = modules.get(moduleName) ?? new Map<string, Row>()
     modules.set(moduleName, rows)
     const label = item.objectName || permissionObjects.get(object) || permissionName.replace(/^(读取|查看|录单|新增|审核|反审核|红冲|删除|修改)\s*/, '')

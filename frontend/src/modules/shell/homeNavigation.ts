@@ -26,7 +26,7 @@ export const implementedShellEntryIds = new Set([
   "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
   "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "business-params", "notification-provider-settings",
   "quality-drawing", "quality-daily",
-  "sales-catalog", "sales-inquiries", "sales-prospects",
+  "sales-kits", "sales-catalog", "sales-inquiries", "sales-prospects",
   "in-transit-receive", "in-transit", "relay-kanban", "welding-sop"
 ]);
 

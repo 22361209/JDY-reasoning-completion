@@ -1,0 +1,292 @@
+<script setup lang="ts">
+import { computed,onBeforeUnmount,ref,watch } from "vue"
+import { useSessionStore } from "../../../stores/session"
+import { clientUuid } from "../../../services/clientUuid"
+import FeedbackToast from "../../../components/FeedbackToast.vue"
+import TableCore from "../../../components/table/TableCore.vue"
+import SortButton from "../../../components/table/SortButton.vue"
+import KitDialog from "./KitDialog.vue"
+import KitGrid from "./KitGrid.vue"
+import KitRecipe from "./KitRecipe.vue"
+import KitSupplyPanel from "./KitSupplyPanel.vue"
+import KitPackingCard from "./KitPackingCard.vue"
+import { piecesPerKit,summarize } from "./kitModel"
+import { kitApi,recipe,type Summary,type References,type Detail } from "./kitApi"
+import "./kit.css"
+
+const props=defineProps<{active:boolean}>()
+const emit=defineEmits<{dirty:[boolean];writing:[boolean]}>()
+const session=useSessionStore()
+const manage=session.hasPermission("sales.kit.manage"),pack=session.hasPermission("sales.kit.pack")
+const quick=manage && session.hasPermission("master.data.manage")
+const scope=new AbortController(),api=kitApi(session.accountSetId.value,scope.signal)
+const reading=ref(false),writing=ref(false),notice=ref(""),error=ref(""),attempt=ref(0)
+const search=ref(""),rows=ref<Summary[]>([]),kit=ref<Detail>(),refs=ref<References>()
+const editor=ref<InstanceType<typeof KitRecipe>>()
+const mode=ref<"recipe"|"supply"|"packing">("recipe")
+type SplitLine={id:string;code:string;supplierCode:string;supplierName:string;qty:string;amount:string;boxes:string}
+const previous=ref<SplitLine[]>([])
+const dialog=ref<"history"|"supplier"|"product"|"split"|"pack"|"discard">()
+const master=ref({code:"",name:"",unit:"",categoryId:""})
+const warehouse=ref(""),boxes=ref(1),standalone=ref("0"),saved=ref("")
+const checked=ref<Record<string,string>[]>([]),choices=ref(new Map<string,string>())
+const incomplete=ref(false)
+const dirty=computed(()=>!!kit.value && (
+  (mode.value==="recipe" && JSON.stringify(kit.value)!==saved.value)
+  || incomplete.value || checked.value.length>0 || !!choices.value.size
+))
+watch(dirty,value=>emit("dirty",value),{flush:"sync"})
+watch(writing,value=>emit("writing",value),{flush:"sync"})
+const columns=[
+  {key:"actions",title:"操作",width:200,filterable:false},{key:"code",title:"物料编码",width:142},
+  {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户料号",width:136},
+  {key:"pieces",title:"每套折只",width:106},{key:"purchases",title:"外购件种数",width:116},
+  {key:"shipped",title:"已发套数",width:100},{key:"state",title:"状态",width:90}
+]
+const sort=ref({sortField:"",sortOrder:""})
+const visible=computed(()=>{
+  const list=rows.value.map(row=>({...row,pieces:row.piecesWithoutPackaging.replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,""),
+    shipped:row.shipped??0,state:row.published?"已发布":"草稿"}))
+  const field=sort.value.sortField as keyof typeof list[number]
+  return !field?list:list.sort((a,b)=>String(a[field]).localeCompare(String(b[field]),"zh-CN",{numeric:true})*(sort.value.sortOrder==="asc"?1:-1))
+})
+function order(field:string) {
+  const old=sort.value.sortField===field?sort.value.sortOrder:""
+  sort.value=old==="desc"?{sortField:"",sortOrder:""}:{sortField:field,sortOrder:old?"desc":"asc"}
+}
+const key=computed(()=>[kit.value?.id,kit.value?.version,warehouse.value,boxes.value].join("/"))
+const stock=computed(()=>new Map(Object.entries(kit.value?.stock ?? {})))
+const totals=computed(()=>{
+  if(!kit.value || !Number.isInteger(boxes.value) || boxes.value<1 || boxes.value>1000000) return
+  try {return summarize([{id:kit.value.id,kit:kit.value,boxes:boxes.value}],mode.value==="supply"?standalone.value:"0")}
+  catch {return}
+})
+let request:AbortController|undefined
+function stopRead() {request?.abort();reading.value=false}
+async function read(work:(signal:AbortSignal)=>Promise<void>) {
+  if(writing.value) return
+  stopRead()
+  const current=request=new AbortController()
+  reading.value=true
+  try {await work(current.signal)}
+  catch(e) {if(!current.signal.aborted) notify((e as Error).message)}
+  finally {if(request===current) reading.value=false}
+}
+function notify(message:string) {notice.value=message;attempt.value++}
+function list() {
+  void read(async signal=>{
+    const result=await api.read<Summary[]>("?q="+encodeURIComponent(search.value),signal)
+    if(!signal.aborted) rows.value=result
+  })
+}
+function reset() {incomplete.value=false;checked.value=[];choices.value.clear();dialog.value=undefined;error.value=""}
+function back(force=false) {
+  if(writing.value) return
+  stopRead()
+  if(dirty.value && !force) {dialog.value="discard";return}
+  reset()
+  kit.value=undefined
+  list()
+}
+function open(target:typeof mode.value,row?:{id:string},wh?:string) {
+  void read(async signal=>{
+    const options=await api.read<References>("/references",signal)
+    const selected=wh || options.warehouses[0]?.id
+    if(!selected) throw new Error("请先启用并审核仓库")
+    const detail=row?await api.read<Detail>("/"+row.id+"?warehouse="+selected,signal):
+      {id:clientUuid(),code:"",name:"",customerCode:"",published:false,parts:[],stock:{},version:0}
+    if(signal.aborted) return
+    if(target!=="recipe" && (!detail.published || detail.parts.some(p=>!p.enabled))) throw new Error("套装未发布或物料不可用")
+    refs.value=options
+    warehouse.value=selected
+    notice.value=""
+    mode.value=target
+    reset()
+    boxes.value=wh?boxes.value:1
+    standalone.value=wh?standalone.value:"0"
+    saved.value=JSON.stringify(detail)
+    kit.value=detail
+  })
+}
+function history() {
+  const id=kit.value?.id
+  if(!id) return
+  void read(async signal=>{
+    const result=await api.read<SplitLine[]>("/"+id+"/last-split?warehouse="+warehouse.value,signal)
+    if(signal.aborted) return
+    previous.value=result.map((line,i)=>({...line,id:String(i)}))
+    dialog.value="history"
+  })
+}
+function copy() {
+  if(!kit.value) return
+  Object.assign(kit.value,{id:clientUuid(),code:"",customerCode:"",published:false,version:0})
+}
+function start(type:"product"|"supplier") {
+  master.value={code:"",name:"",unit:"",categoryId:""}
+  error.value=""
+  dialog.value=type
+}
+async function write(work:(current:Detail)=>Promise<void>) {
+  if(writing.value || !kit.value || !props.active) return
+  stopRead()
+  writing.value=true
+  error.value=""
+  try {await work(kit.value)}
+  catch(e) {
+    if(scope.signal.aborted) return
+    const message=e instanceof TypeError || e instanceof DOMException?"结果待核对，请保留原参数重试":(e as Error).message
+    if(dialog.value) error.value=message
+    else notify(message)
+  } finally {writing.value=false}
+}
+function create() {
+  const type=dialog.value
+  void write(async ()=>{
+    const result=await api.write("/create",0,{...master.value,type})
+    const item={id:result.id,name:result.name,code:result.code}
+    if(type==="product") editor.value?.add(result.id,{...item,unit:master.value.unit})
+    else editor.value?.offer(result.id,item)
+    dialog.value=undefined
+    notify("已回填主档草稿，发布前请完成审核")
+  })
+}
+function save(publish:boolean) {
+  void write(async current=>{
+    piecesPerKit(current)
+    if(!current.code || !current.name) throw new Error("请填写物料编码和物料名称")
+    for(const p of current.parts) {
+      if(p.offers.some(o=>!o.price)) throw new Error("请填写含税单价")
+      if(publish && p.source==="purchased" && !p.offers.some(o=>o.preferred)) throw new Error("每种外购件需选定一家首选供应商")
+    }
+    const result=await api.write("/save",current.version,recipe(current,publish))
+    current.version=result.version
+    current.published=publish
+    saved.value=JSON.stringify(current)
+    notify(publish?"套装已发布":"已保存为草稿")
+  })
+}
+function confirm() {
+  const packing=dialog.value==="pack"
+  void write(async current=>{
+    const data={id:current.id,warehouse:warehouse.value,boxes:boxes.value,
+      standalonePieces:packing?"0":standalone.value,...(packing?{checked:checked.value}:{choices:Object.fromEntries(choices.value),stock:current.stock})}
+    const receipt=await api.write(packing?"/pack":"/split",current.version,data)
+    notify(packing?"已审核出库　"+receipt.billNo:"拆供已保存　已报价合计 ¥"+receipt.pricedSubtotal+"　待补报价 "+receipt.pending+" 项")
+    reset()
+    kit.value=undefined
+  }).then(()=>{if(!kit.value && !scope.signal.aborted) list()})
+}
+function closeDialog(){if(!writing.value){dialog.value=undefined;error.value=""}}
+watch(()=>props.active,active=>{
+  if(!active) { stopRead(); if(!writing.value) closeDialog() }
+  else if(!kit.value) list()
+},{immediate:true})
+onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty",false)})
+</script>
+<template>
+  <section class="kit-surface desk" aria-label="控制臂套装">
+    <template v-if="!kit">
+      <form class="kit-bar tools" @submit.prevent="list">
+        <input v-model="search" placeholder="物料编码、物料名称或客户料号" aria-label="搜索套装">
+        <button class="uc-btn">{{ reading?"查询中…":"查询" }}</button><span>{{ rows.length }} 条</span>
+        <button v-if="manage" type="button" class="uc-btn primary kit-end" data-kind="primary" @click="open('recipe')">+ 新建套装</button>
+      </form>
+      <TableCore test-id="kit-list" layout-key="sales-kits" class="kit-grid list" fill-width :columns="columns" :rows="visible" :row-key="r=>r.id">
+        <template #header-extra="{column}">
+          <SortButton v-if="column.key!=='actions'" :title="column.title" :sort="sort" :field="column.key" @sort="order(column.key)"/>
+        </template>
+        <template #cell="{row,column:{key:field}}">
+          <template v-if="field==='actions'">
+            <button class="kit-link" @click="open('recipe',row)">{{ manage?"编辑":"查看" }}</button>
+            <button v-if="manage && row.published" class="kit-link" @click="open('supply',row)">比价拆供</button>
+            <button v-if="pack && row.published" class="kit-link" @click="open('packing',row)">现配装箱</button>
+          </template>
+          <span v-else-if="field==='state'" :class="{'kit-badge':row.published}">{{ row.state }}</span>
+          <span v-else>{{ row[field] }}</span>
+        </template>
+      </TableCore>
+    </template>
+    <template v-else-if="refs">
+      <header class="kit-bar tools">
+        <strong>{{ kit.name || '新建套装' }}</strong>
+        <span class="kit-badge">{{ kit.published?"已发布":"草稿" }}</span>
+        <button class="uc-btn kit-end" :disabled="writing" @click="back()">返回列表</button>
+        <template v-if="mode==='recipe' && manage">
+          <button class="uc-btn" :disabled="writing" @click="save(true)">发布</button>
+          <button class="uc-btn primary" data-kind="primary" :disabled="writing" @click="save(false)">保存</button>
+        </template>
+        <button v-else-if="mode==='supply'" class="uc-btn" :disabled="writing || reading" @click="history">上次拆供</button>
+        <button v-if="mode==='supply'" class="uc-btn primary" data-kind="primary" :disabled="writing || reading || !totals" @click="dialog='split'">确认拆供</button>
+        <button v-else-if="mode==='packing'" class="uc-btn primary" data-kind="primary" :disabled="writing || reading || !totals || checked.length!==boxes" @click="dialog='pack'">审核出库</button>
+      </header>
+      <fieldset :disabled="writing" class="scroll">
+        <KitRecipe v-if="mode==='recipe'" ref="editor" :kit="kit" :refs="refs" :editable="manage" :quick="quick" @create="start" @copy="copy"/>
+        <template v-else>
+          <div class="kit-bar">
+            <label>仓库 <select :value="warehouse" :disabled="incomplete || !!checked.length || reading || !!choices.size" @change="open(mode,kit,($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=warehouse">
+              <option v-for="w in refs.warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
+            </select></label>
+            <label>套数 <input v-model.number="boxes" type="number" min="1" max="1000000" :disabled="incomplete || !!checked.length" @input="choices.clear()"></label>
+            <label v-if="mode==='supply'">零卖只数 <input v-model="standalone" inputmode="decimal"></label>
+            <b v-if="totals" class="kit-end">共 {{ boxes }} 套　折合产品 {{ totals.totalProductPieces }} 只（不含包材）</b>
+            <span v-else>请核对套数及零卖只数</span>
+          </div>
+          <KitSupplyPanel v-if="mode==='supply' && totals" :kit="kit" :boxes="boxes" :stock="stock" :order-line-key="key" embedded
+            :submitting="writing" @change="choices=$event"/>
+          <KitPackingCard v-if="mode==='packing' && totals" :kit="kit" :boxes="boxes" :shipment-key="key" embedded
+            @partial="incomplete=$event" @checked="(_,counts)=>checked.push(Object.fromEntries(counts))" @reset="checked=[]"/>
+        </template>
+      </fieldset>
+    </template>
+    <KitDialog v-if="dialog" :wide="dialog==='history'" :busy="writing" :title="({history:'上次拆供 · 本仓已报价明细',product:'快建物料',supplier:'快建供应商',split:'确认拆供',pack:'确认审核出库',discard:'放弃本次修改？'})[dialog]" @close="closeDialog">
+      <template v-if="dialog==='history'">
+        <KitGrid v-if="previous.length" scope="history" :rows="previous" label="上次拆供"
+          :columns="[['boxes','套数',80],['supplierCode','供应商编码',132],['supplierName','供应商名称',170],['code','物料编码',125],['qty','净缺口',100],['amount','含税金额',130]]"/>
+        <p v-else class="kit-bar">暂无已报价拆供明细</p>
+      </template>
+      <form v-else-if="dialog==='product' || dialog==='supplier'" class="master" @submit.prevent="create">
+        <fieldset :disabled="writing">
+          <label>{{ dialog==='product'?'物料编码':'供应商编码' }}<input v-model.trim="master.code" required maxlength="80"></label>
+          <template v-if="dialog==='product'">
+            <label>物料名称<select v-model="master.name" required><option v-for="n in refs?.names" :key="n">{{ n }}</option></select></label>
+            <label>物料类别<select v-model="master.categoryId" required><option v-for="c in refs?.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
+            <label>单位<select v-model="master.unit" required><option v-for="u in refs?.units" :key="u">{{ u }}</option></select></label>
+          </template>
+          <label v-else>供应商名称<input v-model.trim="master.name" required maxlength="200"></label>
+        </fieldset>
+        <footer class="kit-bar"><button type="button" class="uc-btn kit-end" :disabled="writing" @click="closeDialog">取消</button>
+          <button class="uc-btn primary" data-kind="primary" :disabled="writing">保存并回填</button></footer>
+      </form>
+      <div v-else class="kit-bar">
+        <span v-if="dialog==='pack'">已核齐 {{ boxes }} 箱，审核后扣减各子件及包材库存。</span>
+        <span v-if="dialog==='split'">{{ boxes }} 套 · 保存当前仓库的净缺口与供应商分组</span>
+        <button class="uc-btn kit-end" :disabled="writing" @click="closeDialog">取消</button>
+        <button v-if="dialog==='discard'" class="uc-btn" @click="back(true)">放弃</button>
+        <button v-else class="uc-btn primary" data-kind="primary" :disabled="writing" @click="confirm">确认</button>
+      </div>
+      <p v-if="error" role="alert">{{ error }}</p>
+    </KitDialog>
+    <FeedbackToast v-if="notice" :key="attempt" :message="notice"/>
+  </section>
+</template>
+<style scoped>
+.desk { display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; font-size:12px; }
+.list { flex:1; min-height:0; --table-core-row-height:31px; }
+.tools { flex:none; padding:7px 12px; flex-wrap:nowrap; }
+.tools strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.tools input { width:255px; }
+fieldset { border:none; padding:0; margin:0; min-width:0; }
+.scroll { overflow:auto; flex:1; }
+.desk :deep(.kit-bar input),.desk :deep(.kit-bar select),.master :is(select,input) {
+  height:27px; font:inherit; padding:0 7px; border:1px solid #8395aa; border-radius:3px; background:white; color:#24364d;
+}
+.scroll :deep(.kit-bar input) { width:135px; }
+.scroll :deep(.kit-bar input[type=number]) { width:88px; }
+.master fieldset { display:grid; gap:13px; padding:18px; }
+.master label { display:grid; grid-template-columns:85px 1fr; align-items:center; }
+.master footer { padding:10px; }
+[role=alert] { color:#a12323; padding:0 16px; }
+.desk :deep(.primary[data-kind=primary]) { background:#1263c4; color:white; border-color:#1263c4; }
+.desk :deep(.primary[data-kind=primary]:hover:enabled) { background:#084799; color:white; border-color:#084799; }
+</style>

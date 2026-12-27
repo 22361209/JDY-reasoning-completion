@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, ref } from "vue";
+import { onBeforeUnmount, watch, provide, ref } from "vue";
 import { modalLayer } from "../../workspace/overlayStack";
 const props = defineProps<{ title: string; busy?: boolean; wide?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement>();
 provide("kit-dialog", true);
 let release: (() => void) | undefined;
-onMounted(() => {
+watch(dialog, element => {
+  if (!element) return;
   release = modalLayer(dialog.value!, () => { if (!props.busy) emit("close"); });
-  dialog.value!.showModal();
-});
+  element.showModal();
+}, { flush: "post" });
 onBeforeUnmount(() => { dialog.value?.close(); release?.(); });
 </script>
 <template>

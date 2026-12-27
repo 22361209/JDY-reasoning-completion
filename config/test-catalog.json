@@ -1,6 +1,6 @@
 {
-  "expectedClasses": 60,
-  "expectedTests": 512,
+  "expectedClasses": 62,
+  "expectedTests": 532,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -114,7 +114,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["migration"],
+          "risk": [
+            "migration"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -123,7 +125,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["migration"],
+          "risk": [
+            "migration"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -132,7 +136,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["migration"],
+          "risk": [
+            "migration"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -141,7 +147,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["acl"],
+          "risk": [
+            "acl"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -150,7 +158,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["acl"],
+          "risk": [
+            "acl"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -159,7 +169,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["migration"],
+          "risk": [
+            "migration"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -177,7 +189,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["acl"],
+          "risk": [
+            "acl"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -186,7 +200,9 @@
           "invocation": 1,
           "capability": "infra.architecture",
           "layer": "pure",
-          "risk": ["acl"],
+          "risk": [
+            "acl"
+          ],
           "edges": ["f005-to-reader.f009", "f005-to-reader.f022", "f005-to-reader.f034", "f005-to-reader.f035", "f005-to-reader.f098", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f009", "f008-to-reader.f022", "f008-to-reader.f034", "f008-to-reader.f035", "f008-to-reader.f098", "f008-to-reader.infra.security", "f009-to-reader.infra.security", "f010-to-f098", "f010-to-reader.f009", "f010-to-reader.f022", "f010-to-reader.f033", "f010-to-reader.f034", "f010-to-reader.f035", "f010-to-reader.f098", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-f041", "f011-to-reader.f009", "f011-to-reader.f098", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f009", "f020-to-reader.f022", "f020-to-reader.f033", "f020-to-reader.f098", "f020-to-reader.infra.security", "f022-to-reader.f009", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f098", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-f009", "f031-to-f033", "f031-to-f034", "f031-to-f035", "f031-to-f041", "f031-to-reader.f009", "f031-to-reader.f033", "f031-to-reader.f098", "f031-to-reader.infra.security", "f033-to-f009", "f033-to-f034", "f033-to-f035", "f033-to-f041", "f033-to-reader.f009", "f033-to-reader.f022", "f033-to-reader.f034", "f033-to-reader.f035", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f009", "f034-to-reader.f022", "f034-to-reader.f033", "f034-to-reader.f098", "f034-to-reader.infra.security", "f035-to-reader.f009", "f035-to-reader.f033", "f035-to-reader.f098", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-f033", "f041-to-reader.f009", "f041-to-reader.f022", "f041-to-reader.f033", "f041-to-reader.f098", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f009", "f056-to-reader.f022", "f056-to-reader.f033", "f056-to-reader.f098", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f009", "f071-to-reader.f022", "f071-to-reader.f098", "f071-to-reader.infra.security", "f087-to-reader.f009", "f087-to-reader.f098", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-f033", "f093-to-reader.f009", "f093-to-reader.f022", "f093-to-reader.f098", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-f033", "f098-to-reader.f009", "f098-to-reader.f022", "f098-to-reader.f033", "f098-to-reader.f034", "f098-to-reader.f035", "f098-to-reader.infra.security", "f101-to-reader.f033", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f009", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f033", "infra.dbpt-to-reader.f034", "infra.dbpt-to-reader.f035", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f009", "infra.security-to-f098", "infra.security-to-reader.f009", "infra.security-to-reader.f022", "infra.security-to-reader.f033", "infra.security-to-reader.f034", "infra.security-to-reader.f035", "infra.security-to-reader.f041", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt", "infra.security-to-reader.infra.security"]
         },
         {
@@ -5197,7 +5213,9 @@
           "invocation": 1,
           "layer": "pure",
           "method": "publishAndUpgradeOnlyThroughClone",
-          "risk": ["basic"]
+          "risk": [
+            "basic"
+          ]
         },
         {
           "capability": "F056",
@@ -5206,7 +5224,9 @@
           "invocation": 1,
           "layer": "pure",
           "method": "qualitativeProjectionPreservesOrderAndReferences",
-          "risk": ["basic"]
+          "risk": [
+            "basic"
+          ]
         },
         {
           "capability": "F056",
@@ -5215,7 +5235,9 @@
           "invocation": 1,
           "layer": "pure",
           "method": "incompleteDraftCannotBePublished",
-          "risk": ["basic"]
+          "risk": [
+            "basic"
+          ]
         },
         {
           "capability": "F056",
@@ -5224,7 +5246,9 @@
           "invocation": 1,
           "layer": "pure",
           "method": "mandatoryTextAndQuota",
-          "risk": ["basic"]
+          "risk": [
+            "basic"
+          ]
         },
         {
           "capability": "F056",
@@ -5233,11 +5257,241 @@
           "invocation": 1,
           "layer": "pure",
           "method": "invalidMarkersAndSequences",
-          "risk": ["basic"]
+          "risk": [
+            "basic"
+          ]
         }
       ],
       "expectedTests": 5,
       "fqcn": "com.bld.erp.production.weldingsopcore.WeldingSopPolicyTest"
+    },
+    {
+      "fqcn": "com.bld.erp.ControlArmKitHttpTest",
+      "expectedTests": 2,
+      "cases": [
+        {
+          "caseId": "ControlArmKitHttpTest.splitAndConcurrentPacking",
+          "method": "splitAndConcurrentPacking",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pg",
+          "risk": ["acl", "tx", "lock", "precision"],
+          "edges": ["f005-to-reader.f022", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f022", "f008-to-reader.infra.security", "f009-to-reader.f022", "f010-to-f098", "f010-to-reader.f022", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-reader.f022", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f022", "f020-to-reader.infra.security", "f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-reader.f022", "f031-to-reader.infra.security", "f033-to-reader.f022", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f022", "f034-to-reader.infra.security", "f035-to-reader.f022", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-reader.f022", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f022", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f022", "f071-to-reader.infra.security", "f087-to-reader.f022", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-reader.f022", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-reader.f022", "f098-to-reader.infra.security", "f107-to-reader.f022", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f098", "infra.security-to-reader.f022", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt"]
+        },
+        {
+          "caseId": "ControlArmKitHttpTest.grantsAndTenantIsolation",
+          "method": "grantsAndTenantIsolation",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pg",
+          "risk": ["acl", "tx", "lock", "precision"],
+          "edges": ["f005-to-reader.f022", "f005-to-reader.infra.dbpt", "f005-to-reader.infra.security", "f008-to-reader.f022", "f008-to-reader.infra.security", "f009-to-reader.f022", "f010-to-f098", "f010-to-reader.f022", "f010-to-reader.infra.dbpt", "f010-to-reader.infra.security", "f011-to-reader.f022", "f011-to-reader.infra.security", "f020-to-f098", "f020-to-reader.f022", "f020-to-reader.infra.security", "f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f031-to-reader.f022", "f031-to-reader.infra.security", "f033-to-reader.f022", "f033-to-reader.f098", "f033-to-reader.infra.security", "f034-to-reader.f022", "f034-to-reader.infra.security", "f035-to-reader.f022", "f035-to-reader.infra.security", "f041-to-f022", "f041-to-reader.f022", "f041-to-reader.infra.dbpt", "f041-to-reader.infra.security", "f056-to-reader.f022", "f056-to-reader.infra.dbpt", "f056-to-reader.infra.security", "f071-to-reader.f022", "f071-to-reader.infra.security", "f087-to-reader.f022", "f087-to-reader.infra.security", "f093-to-f022", "f093-to-reader.f022", "f093-to-reader.infra.security", "f098-to-f022", "f098-to-reader.f022", "f098-to-reader.infra.security", "f107-to-reader.f022", "infra.dbpt-to-f098", "infra.dbpt-to-infra.security", "infra.dbpt-to-reader.f022", "infra.dbpt-to-reader.f098", "infra.dbpt-to-reader.infra.security", "infra.security-to-f098", "infra.security-to-reader.f022", "infra.security-to-reader.f098", "infra.security-to-reader.infra.dbpt"]
+        }
+      ]
+    },
+    {
+      "fqcn": "com.bld.erp.sales.kitcore.KitEngineTest",
+      "expectedTests": 18,
+      "cases": [
+        {
+          "caseId": "KitEngineTest.cloneIsIndependentAndKeepsCarton",
+          "method": "cloneIsIndependentAndKeepsCarton",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.mixedOrderCountsProductsOnly",
+          "method": "mixedOrderCountsProductsOnly",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.rejectsCyclesInactiveDuplicatesAndInvalidContents",
+          "method": "rejectsCyclesInactiveDuplicatesAndInvalidContents",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidRatio[1]",
+          "method": "invalidRatio",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidRatio[2]",
+          "method": "invalidRatio",
+          "invocation": 2,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidRatio[3]",
+          "method": "invalidRatio",
+          "invocation": 3,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidRatio[4]",
+          "method": "invalidRatio",
+          "invocation": 4,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidRatio[5]",
+          "method": "invalidRatio",
+          "invocation": 5,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.exactCostUsesLatestPreferredNotCheapestAndExplicitPackagingCost",
+          "method": "exactCostUsesLatestPreferredNotCheapestAndExplicitPackagingCost",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.missingIsNotZero",
+          "method": "missingIsNotZero",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.newSupplierNeedsAQuoteBeforeProcurement",
+          "method": "newSupplierNeedsAQuoteBeforeProcurement",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.rejectsAmbiguousOrExcessOffers",
+          "method": "rejectsAmbiguousOrExcessOffers",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.splitUsesAllTiedMinimaAndNetGaps",
+          "method": "splitUsesAllTiedMinimaAndNetGaps",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.missingStockAndNoDefaultStayVisible",
+          "method": "missingStockAndNoDefaultStayVisible",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidBoxCount[1]",
+          "method": "invalidBoxCount",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidBoxCount[2]",
+          "method": "invalidBoxCount",
+          "invocation": 2,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.invalidBoxCount[3]",
+          "method": "invalidBoxCount",
+          "invocation": 3,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        },
+        {
+          "caseId": "KitEngineTest.checksEveryCartonBeforeReturningAnyDeductions",
+          "method": "checksEveryCartonBeforeReturningAnyDeductions",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": ["f022-to-reader.f005", "f022-to-reader.f008", "f022-to-reader.f009", "f022-to-reader.f010", "f022-to-reader.f011", "f022-to-reader.f020", "f022-to-reader.f029", "f022-to-reader.f031", "f022-to-reader.f033", "f022-to-reader.f034", "f022-to-reader.f035", "f022-to-reader.f041", "f022-to-reader.f056", "f022-to-reader.f071", "f022-to-reader.f087", "f022-to-reader.f093", "f022-to-reader.f098", "f022-to-reader.f101", "f022-to-reader.f107", "f022-to-reader.infra.dbpt", "f022-to-reader.infra.security", "f041-to-f022", "f093-to-f022", "f098-to-f022"]
+        }
+      ]
     }
   ],
   "infraCapabilities": ["infra.architecture", "infra.dbpt", "infra.security", "infra.testbase"]

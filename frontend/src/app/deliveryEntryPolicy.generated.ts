@@ -424,6 +424,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "sales-kits": {
+    "featureId": "F022",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "sales-order-form": {
     "featureId": "F022",
     "exposure": "published",

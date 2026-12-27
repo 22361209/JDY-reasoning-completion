@@ -45,7 +45,7 @@ function saved(value: Kit, focus?: string) {
         :disabled="kit.parts.length >= 64" @click="mode = 'product'">
         <svg width="14" height="14" stroke="currentColor" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" /></svg>快速新建物料
       </button>
-      <button v-if="access.canCreateProduct && access.createKit" type="button" class="uc-btn" data-kind="primary"
+      <button v-if="access.canCreateProduct && access.createKit" type="button" class="uc-btn primary" data-kind="primary"
         @click="mode = 'kit'">复制建套</button>
     </header>
     <KitGrid scope="editor" label="套装清单" :rows="kit.parts"
