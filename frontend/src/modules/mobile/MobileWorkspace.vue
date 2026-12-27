@@ -8,6 +8,7 @@ import QualityWorkbench from "../quality/QualityWorkbench.vue"
 import WeldingDesk from "../production/welding-sop-core/WeldingDesk.vue"
 import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
 import ReceiveDesk from "../inventory/plant-transfer-core/ReceiveDesk.vue"
+import ShipmentPhotoPage from "../../features/shipment-photo/ShipmentPhotoPage.vue"
 import MobileCatalogView from "./MobileCatalogView.vue"
 import "./mobile.css"
 
@@ -18,6 +19,7 @@ const rights = computed(()=>mobileRights(session.hasPermission,isDeliveryEntryAc
 const scope = computed(()=>mobileScope(session.masterDataSessionKey.value, session.accountSetId.value, rights.value))
 const page = ref(safePage(props.initial,rights.value))
 const visited = ref(page.value === "quality")
+const photoWriting = ref(false)
 const dirty = ref(false)
 const locked = ref(false)
 const quality = ref<InstanceType<typeof QualityWorkbench>>()
@@ -27,6 +29,7 @@ const keyword = ref("")
 const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
   {id:"catalog", label:"查看目录（号码查询）", title:"查看产品目录", hint:"查号码、车型与包装规格"},
+  {id:"photos", label:"出货货照", title:"出货货照", hint:rights.value.capture ? "按环节拍照、查看驳回原因并重拍" : "查看拍照进度与审核结果"},
   {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验履历"},
   {id:"welding", label:"焊接图解 SOP", title:"焊接图解 SOP", hint:"按物料查看现行作业指导书"},
   {id:"receive", label:"跨厂扫码签收", title:"跨厂扫码签收", hint:"扫跟车码、核对实收数量"}
@@ -61,13 +64,14 @@ watch(scope,()=>{
   page.value=safePage(page.value,rights.value)
 },{flush:"sync"})
 function protect(event:BeforeUnloadEvent) {
-  if (dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
+  if (photoWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
 function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
   closeMenu()
   if (locked.value || page.value===target) return
+  if (photoWriting.value) return window.alert("请等待货照上传完成。")
   if (!confirmed && receive.value) {
     if (receive.value.writing || receive.value.uncertain) return window.alert("请先完成签收核对。")
     if (receive.value.edited && !window.confirm("实收数量尚未提交，放弃修改并返回？")) return
@@ -107,6 +111,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
         <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
+            <path v-else-if="item.id==='photos'" d="M3 6h5l2-3h4l2 3h5v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/>
             <path v-else-if="item.id==='quality'" d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6"/>
             <path v-else-if="item.id==='welding'" d="M3 18l7-7 3 3-7 7zM11.5 12.5l4-4M15 3v2M19 9h2M18 6l2-2M11 20h10"/>
             <path v-else d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5M3 12h18M8 8v8M12 8v8M16 8v8"/>
@@ -120,6 +125,8 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
           <button class="mw-link" @click="navigate('desktop')">切回电脑版</button>
         </div>
       </div>
+      <ShipmentPhotoPage v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
+        :capture="rights.capture" @writing="photoWriting=$event" @conflict="locked=true" />
       <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
         v-model="keyword" :rights="rights" @conflict="locked=true" />
       <QualityWorkbench v-if="visited && rights.quality" v-show="page==='quality'" ref="quality"

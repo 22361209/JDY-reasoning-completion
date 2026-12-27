@@ -4,6 +4,7 @@ export type Stage = 'ORDER' | 'PICKING' | 'PACKING' | 'BEFORE_SHIPMENT'
 export type Format = 'ZIP' | 'PDF'
 export interface Slot {
   id: string
+  enabled: boolean
   layer: Layer
   target: string
   label: string
@@ -24,22 +25,31 @@ export interface Shipment {
   customer: string
   isNewCustomer: boolean
   required: boolean
+  status: TaskStatus
   stage: Stage
   requirements: { label: string; text: string }[]
   slots: Slot[]
 }
+export type TaskStatus = 'PENDING' | 'BLOCKED' | 'RELEASED'
+export const statuses = { PENDING:'待拍摄', BLOCKED:'待放行', RELEASED:'已放行' }
 export type Action =
+  | { kind: 'release' }
   | { kind: 'upload'; slotId: string; file: File }
   | { kind: 'review'; slotId: string; approve: boolean; reason: string }
-  | { kind: 'switch'; enabled: boolean; stage: Stage; reason: string }
+  | { kind: 'switch'; slotId: string; enabled: boolean; stage: Stage; reason: string }
 export interface PhotoApi {
   read(id: string, signal: AbortSignal): Promise<Shipment>
-  write(id: string, command: Action & { requestId: string; expectedVersion: number }): Promise<Shipment>
+  write(id: string, command: Action & { requestId: string; expectedVersion: number }): Promise<{ id: string; version: number }>
+  image(path: string, signal: AbortSignal): Promise<Blob>
   download(id: string, version: number, format: Format, signal: AbortSignal): Promise<void>
 }
 export interface PhotoProps {
   shipmentId: string
   accountSetId: string
+  active: boolean
+  manage: boolean
+  capture: boolean
+  canExport: boolean
   role: string
   tab: string
   api: PhotoApi
@@ -61,16 +71,16 @@ export function nextStatus(status: Status, action: 'upload' | 'approve' | 'rejec
   throw new Error('货照状态已变化，请刷新')
 }
 export function gate(doc: Shipment) {
-  const outstanding = doc.slots.filter(s => s.status !== 'APPROVED')
+  const outstanding = doc.slots.filter(s => (s.enabled !== false || doc.isNewCustomer) && s.status !== 'APPROVED')
   const complete = doc.slots.some(s => s.layer === 'ITEM') && doc.slots.some(s => s.layer === 'LOAD')
-  const exportable = complete && !outstanding.length
-  const allowed = !required(doc) || exportable
+  const exportable = complete && !outstanding.length && doc.slots.some(s => s.enabled !== false)
+  const allowed = !required(doc) || (complete && !outstanding.length)
   const message = allowed ? '已放行' : !complete ? '已拦截 · 清单不完整' : '已拦截 · 缺 ' + outstanding.length + ' 项'
   return { allowed, exportable, outstanding, message }
 }
 export function groups(doc: Shipment) {
   return (Object.keys(layers) as Layer[]).map(layer => {
-    const slots = doc.slots.filter(slot => slot.layer === layer)
+    const slots = doc.slots.filter(slot => slot.layer === layer && slot.enabled !== false)
     const count = (state: Status) => slots.filter(s => s.status === state).length
     return { layer, title: layers[layer], slots, count }
   })

@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { canUpload, contextKey, labels, layers, required, stages, type PhotoProps, type Slot } from './model'
+import { computed, ref, watch } from 'vue'
+import { canUpload, contextKey, labels, layers, required, type PhotoProps, type Slot } from './model'
 import { usePhotos } from './usePhotos'
 import './photos.css'
 
 const props = defineProps<PhotoProps>()
 const { doc, reading, writing, error, sections, refresh, save } = usePhotos(props)
+const emit = defineEmits<{ back:[]; writing:[boolean] }>()
+watch(writing, busy => emit('writing',busy), { flush:'sync' })
 const input = ref<HTMLInputElement>()
-const rejected = computed(() => doc.value?.slots.filter(s => s.status === 'REJECTED') ?? [])
+const rejected = computed(() => doc.value?.slots.filter(s => s.enabled && s.status === 'REJECTED') ?? [])
 const lists = computed(() => [
   { title: '优先重拍', slots: rejected.value },
   ...sections.value.map(g => ({ title: g.title, slots: g.slots.filter(s => s.status !== 'REJECTED') }))
@@ -41,7 +43,7 @@ async function upload() {
   <section class="sp-photo sp-mobile" aria-label="现场拍照">
     <header class="sp-bar">
       <strong>{{ doc?.shipmentNo || '现场拍照' }}</strong>
-      <span v-if="doc">{{ stages[doc.stage] }}</span>
+      <button class="uc-btn" :disabled="writing" @click="emit('back')">列表</button>
       <button class="uc-btn" type="button" :disabled="reading" @click="refresh">{{ reading ? '刷新中' : '刷新' }}</button>
     </header>
     <div v-if="error" class="sp-alert" role="alert">{{ error }}</div>
@@ -73,7 +75,7 @@ async function upload() {
               <strong>{{ slot.label }}</strong>
               <div v-if="slot.status === 'REJECTED'" class="sp-alert">{{ slot.reason }}</div>
             </div>
-            <button v-if="canUpload(slot.status)" type="button" class="uc-btn" :disabled="writing"
+            <button v-if="props.capture && canUpload(slot.status) && doc.status !== 'RELEASED'" type="button" class="uc-btn" :disabled="writing"
               :data-kind="slot.status === 'REJECTED' ? 'primary' : undefined" @click="capture(slot)">
               {{ slot.status === 'REJECTED' ? '重拍上传' : '拍照' }}
             </button>

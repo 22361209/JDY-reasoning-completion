@@ -17,7 +17,7 @@ export function usePhotos(props: PhotoProps) {
   let generation = 0
   let readId = 0
   function showError(e: unknown) {
-    error.value = e instanceof Error && /^(读取超时，请重试|返回单据不匹配|新客户必须拍货照，不可关闭|请填写关闭原因|拍照已关闭或槽位不存在|请填写驳回原因|货照状态已变化，请刷新)$/.test(e.message)
+    error.value = e instanceof Error && (e.name === 'PhotoError' || /^(读取超时，请重试|返回单据不匹配|新客户必须拍货照，不可关闭|请填写关闭原因|拍照已关闭或槽位不存在|请填写驳回原因|货照状态已变化，请刷新)$/.test(e.message))
       ? e.message : '操作未完成，请刷新后核对'
   }
   function accept(response: Shipment, id: string) {
@@ -27,6 +27,7 @@ export function usePhotos(props: PhotoProps) {
   }
 
   async function refresh() {
+    if (!props.active) return
     const id = props.shipmentId
     const ticket = ++readId
     reading.value = true
@@ -40,12 +41,17 @@ export function usePhotos(props: PhotoProps) {
       if (ticket === readId) reading.value = false
     }
   }
-  function dispose() {
-    generation++
+  function pause() {
+    reading.value = false
     readId++
     list.cancel()
     downloads.cancel()
     downloading.value = false
+  }
+  watch(() => props.active, active => active ? void refresh() : pause())
+  function dispose() {
+    generation++
+    pause()
     doc.value = undefined
   }
   watch([() => props.shipmentId, () => contextKey(props)], () => { dispose(); void refresh() }, { immediate: true, flush: 'sync' })
@@ -61,9 +67,9 @@ export function usePhotos(props: PhotoProps) {
       if (action.kind === 'switch') {
         if (snapshot.isNewCustomer && !action.enabled) throw new Error('新客户必须拍货照，不可关闭')
         if (!action.enabled && !action.reason.trim()) throw new Error('请填写关闭原因')
-      } else {
+      } else if (action.kind !== 'release') {
         const slot = snapshot.slots.find(s => s.id === action.slotId)
-        if (!required(snapshot) || !slot) throw new Error('拍照已关闭或槽位不存在')
+        if (!required(snapshot) || !slot?.enabled) throw new Error('拍照已关闭或槽位不存在')
         nextStatus(slot.status, action.kind === 'upload' ? 'upload' : action.approve ? 'approve' : 'reject')
         if (action.kind === 'review' && !action.approve && !action.reason.trim()) throw new Error('请填写驳回原因')
       }
@@ -71,7 +77,8 @@ export function usePhotos(props: PhotoProps) {
         ...action, requestId: clientUuid(), expectedVersion: snapshot.version
       }))
       if (ticket !== generation || key !== writeKey(props) || !value) return false
-      accept(value, snapshot.id)
+      if (value.id !== snapshot.id) throw new Error('返回单据不匹配')
+      await refresh()
       return true
     } catch (e) {
       if (ticket === generation && key === writeKey(props)) showError(e)
@@ -81,7 +88,7 @@ export function usePhotos(props: PhotoProps) {
 
   async function download(format: Format) {
     const snapshot = doc.value
-    if (!snapshot || !policy.value?.exportable || downloads.busy) return
+    if (!snapshot || snapshot.status !== 'RELEASED' || !policy.value?.exportable || downloads.busy) return
     const ticket = generation
     downloading.value = true
     error.value = ''

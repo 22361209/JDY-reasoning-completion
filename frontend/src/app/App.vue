@@ -217,12 +217,17 @@
             :key="kitScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :active="activeEntryId === entry.id && !accountSetSwitching"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markKitWriting" />
+          <ShipmentPhotoPage v-else-if="entry.id === 'sales-shipment-photos' && partnerTab(entry.id) && canOpenEntry(entry)"
+            :key="shipmentPhotoScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
+            :account="session.accountSetId.value" :active="activeEntryId === entry.id && !accountSetSwitching"
+            :manage="session.hasPermission('sales.shipment_photo.review')" :can-export="session.hasPermission('sales.shipment_photo.export')"
+            @dirty="markPartnerDirty(entry.id,$event)" @writing="markShipmentPhotoWriting" />
           <ExportDocPage v-else-if="entry.id === 'sales-export-docs' && partnerTab(entry.id) && canOpenEntry(entry)"
             :key="exportDocScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :account="session.accountSetId.value" :active="activeEntryId === entry.id && !accountSetSwitching"
             :manage="session.hasPermission('sales.export_doc.manage')" :can-export="session.hasPermission('sales.export_doc.export')"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markExportDocWriting" />
-          <component v-else-if="entry.id !== 'sales-export-docs' && entry.id !== 'sales-kits' && entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
+          <component v-else-if="entry.id !== 'sales-shipment-photos' && entry.id !== 'sales-export-docs' && entry.id !== 'sales-kits' && entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
             @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             :is="salesPages.get(entry.id)" v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value, entry.id])" />
@@ -1046,6 +1051,7 @@ import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPag
 import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
 import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
 import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
+import ShipmentPhotoPage from "../features/shipment-photo/ShipmentPhotoPage.vue";
 import ExportDocPage from "../modules/sales/export-doc-core/ExportDocPage.vue";
 import KitDesk from "../modules/sales/kit-core/KitDesk.vue";
 import WeldingDesk from "../modules/production/welding-sop-core/WeldingDesk.vue";
@@ -1419,7 +1425,7 @@ const plantPages = new Map<string, import("vue").Component>([
 ]);
 const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));
 const salesPages = new Map<string, import("vue").Component>([
-  ["sales-export-docs", ExportDocPage], ["sales-kits", KitDesk], ["sales-catalog", CatalogWorkspace], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
+  ["sales-shipment-photos", ShipmentPhotoPage], ["sales-export-docs", ExportDocPage], ["sales-kits", KitDesk], ["sales-catalog", CatalogWorkspace], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
 ]);
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
@@ -1506,6 +1512,12 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
 });
 const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
 const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
+const shipmentPhotoScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
+  ...["sales.shipment_photo.view","sales.shipment_photo.review","sales.shipment_photo.export"].map(code => session.hasPermission(code))]));
+function markShipmentPhotoWriting(busy: boolean) {
+  const tab = partnerTab("sales-shipment-photos");
+  if (tab) tab.pendingWrites = busy ? 1 : 0;
+}
 const exportDocScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
   ...["sales.export_doc.view","sales.export_doc.manage","sales.export_doc.export"].map(code => session.hasPermission(code))]));
 function markExportDocWriting(busy: boolean) {

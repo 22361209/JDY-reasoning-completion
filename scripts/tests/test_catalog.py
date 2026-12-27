@@ -56,7 +56,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(checked, set(catalog.CASE_ORIGIN))
 
     def test_catalog(self):
-        self.assertEqual(len(catalog.load_catalog()), 64)
+        self.assertEqual(len(catalog.load_catalog()), 66)
         path = self.root / "catalog"
         for mutation in ("empty", "duplicate class", "duplicate ID", "wrong count"):
             data = json.loads(catalog.CATALOG.read_text())
@@ -70,7 +70,7 @@ class CatalogTest(unittest.TestCase):
             else:
                 classes[0]["expectedTests"] += 1
             path.write_text(json.dumps(data))
-            message = {"empty": "Expected the complete 64-class / 554-case catalog",
+            message = {"empty": "Expected the complete 66-class / 565-case catalog",
                        "duplicate class": "Invalid or duplicate FQCN",
                        "duplicate ID": "Invalid or duplicate caseId", "wrong count": "Wrong class count"}
             with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, message[mutation]):
@@ -158,7 +158,7 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Invalid catalog JSON"):
             catalog.load_catalog(path)
         for value, message in [([], "Invalid catalog structure"), ({"classes": {}}, "Invalid catalog structure"),
-                               ({"classes": [None], "expectedClasses": 64, "expectedTests": 554},
+                               ({"classes": [None], "expectedClasses": 66, "expectedTests": 565},
                                 "Invalid class entry")]:
             path.write_text(json.dumps(value))
             with self.assertRaisesRegex(RuntimeError, message):
@@ -167,8 +167,8 @@ class CatalogTest(unittest.TestCase):
     def test_invalid_counts_and_cases(self):
         path = self.root / "catalog"
         for location, field, values, message in [
-            ("root", "expectedClasses", [True, 64.0], "Invalid catalog counts"),
-            ("root", "expectedTests", [False, 554.0], "Invalid catalog counts"),
+            ("root", "expectedClasses", [True, 66.0], "Invalid catalog counts"),
+            ("root", "expectedTests", [False, 565.0], "Invalid catalog counts"),
             ("class", "expectedTests", [True, 5.0], "Invalid class count"),
             ("class", "cases", [None], "Invalid class entry"),
             ("class", "cases", [[]], "Wrong class count"),

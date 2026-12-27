@@ -53,6 +53,8 @@ def fail(error):
 
 
 DIRECTORIES = {
+    "backend/src/main/java/com/bld/erp/shipmentphoto/": "F022",
+    "frontend/src/features/shipment-photo/": "F022",
     "backend/src/main/java/com/bld/erp/quality/": "F005",
     "frontend/src/modules/quality/": "F005",
     "backend/src/main/resources/quality-render.py": "F005",
@@ -316,6 +318,10 @@ TABLE_OWNER = {
     "production_plan": "F056",
     "production_plan_line": "F056",
     "sales_export_consignee": "F022",
+    "shipment_photo_task": "F022",
+    "shipment_photo_file": "F022",
+    "shipment_photo_slot": "F022",
+    "shipment_photo_receipt": "F022",
     "sales_export_doc": "F022",
     "sales_export_doc_line": "F022",
     "sales_export_receipt": "F022",

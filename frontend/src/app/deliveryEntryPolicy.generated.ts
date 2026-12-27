@@ -488,6 +488,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "sales-shipment-photos": {
+    "featureId": "F022",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "sales-summary": {
     "featureId": "F029",
     "exposure": "published",

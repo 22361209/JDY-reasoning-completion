@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import TableCore from '../../components/table/TableCore.vue'
+import ShipmentPhotoReviewDesk from './ShipmentPhotoReviewDesk.vue'
+import ShipmentPhotoMobileCapture from './ShipmentPhotoMobileCapture.vue'
+import ShipmentCreate from './ShipmentCreate.vue'
+import { readLane, statuses } from './model'
+import { shipmentPhotoApi, type Options, type Summary } from './shipmentPhotoApi'
+import './photos.css'
+
+const props = defineProps<{ account:string; active:boolean; manage?:boolean; capture?:boolean; canExport?:boolean; mobile?:boolean }>()
+const emit = defineEmits<{ dirty:[boolean]; writing:[boolean]; conflict:[] }>()
+const lane = readLane()
+const locked = ref(false)
+const rows = ref<Summary[]>([])
+const options = ref<Options>()
+const shipmentId = ref('')
+const creating = ref(false)
+const query = ref(''), status = ref(''), sourceQuery = ref(''), error = ref('')
+const reading = ref(false), writing = ref(false), edited = ref(false)
+const visible = computed(() => rows.value.filter(r => !status.value || r.status === status.value))
+const columns = [
+  {key:'shipmentNo',title:'货照单号',width:166}, {key:'orderNo',title:'来源单号 / 批次',width:150},
+  {key:'customer',title:'客户名称',width:170}, {key:'type',title:'客户类型',width:95},
+  {key:'status',title:'放行状态',width:98}, {key:'createdAt',title:'创建时间',width:150}
+]
+let epoch = 0
+function cancel() {
+  epoch++
+  lane.cancel()
+  reading.value = false
+}
+const client = shipmentPhotoApi(props.account, () => {
+  cancel()
+  locked.value = true
+  rows.value = []
+  options.value = undefined
+  emit('conflict')
+})
+// The page outlives its children when a conflict hides the current document.
+const api = {
+  ...client,
+  async write(...args:Parameters<typeof client.write>) {
+    try { return await client.write(...args) }
+    finally { if (locked.value) busy(false) }
+  }
+}
+function fail(e:unknown) { error.value = e instanceof Error ? e.message : '请刷新后核对货照任务' }
+async function load() {
+  cancel()
+  if (!props.active || locked.value || shipmentId.value) return
+  const ticket = epoch
+  reading.value = true
+  error.value = ''
+  try {
+    if (creating.value) {
+      const value = await lane.run(signal => api.options(sourceQuery.value, signal))
+      if (value && ticket === epoch) options.value = value
+    } else {
+      const value = await lane.run(signal => api.list(query.value, signal))
+      if (value && ticket === epoch) rows.value = value
+    }
+  } catch (e) { if (ticket === epoch) fail(e) }
+  finally { if (ticket === epoch) reading.value = false }
+}
+function toggleCreate(show:boolean) {
+  if (writing.value) return
+  cancel()
+  options.value = undefined
+  sourceQuery.value = error.value = ''
+  creating.value = show
+  emit('dirty', show)
+  if (show) void load()
+}
+function open(id:string) {
+  if (writing.value || locked.value || (edited.value && !window.confirm('放弃未提交的审核原因并返回列表？'))) return
+  cancel()
+  edited.value = false
+  emit('dirty',false)
+  shipmentId.value = id
+  error.value = ''
+  if (!id) void load()
+}
+function busy(value:boolean) { writing.value = value; emit('writing',value) }
+async function create(input:object) {
+  if (writing.value || locked.value || !props.active) return
+  busy(true)
+  error.value = ''
+  try {
+    const result = await api.create(input)
+    creating.value = false
+    shipmentId.value = result.id
+    emit('dirty',false)
+  } catch (e) { fail(e) }
+  finally { busy(false) }
+}
+const detail = computed(() => ({ api, shipmentId:shipmentId.value, accountSetId:props.account,
+  manage:!!props.manage, canExport:!!props.canExport, capture:!!props.capture, active:props.active,
+  role:props.mobile ? 'capture' : 'review', tab:'sales-shipment-photos' }))
+watch(() => props.active, () => void load(), { immediate:true })
+onBeforeUnmount(cancel)
+</script>
+<template>
+  <section class="sp-photo sp-page" :class="{ 'sp-hand':mobile }" aria-label="出货货照">
+    <p v-if="locked" role="alert" class="sp-alert">账套已切换，请刷新后再操作</p>
+    <template v-else-if="shipmentId">
+      <ShipmentPhotoMobileCapture v-if="mobile" v-bind="detail" @back="open('')" @writing="busy" />
+      <ShipmentPhotoReviewDesk v-else v-bind="detail" @back="open('')" @writing="busy" @dirty="edited=$event;emit('dirty',$event)" />
+    </template>
+    <template v-else>
+      <form class="sp-bar" @submit.prevent="load">
+        <input v-model.trim="query" type="search" aria-label="搜索货照" placeholder="货照单号、来源单号或客户">
+        <select v-if="!mobile" v-model="status" aria-label="放行状态">
+          <option value="">全部状态</option><option v-for="(label,k) in statuses" :key="k" :value="k">{{ label }}</option>
+        </select>
+        <button class="uc-btn" :disabled="reading">{{ reading ? '查询中' : '查询' }}</button>
+        <span>{{ visible.length }} 条</span>
+        <button v-if="manage && !creating" type="button" class="uc-btn sp-actions" data-kind="primary" @click="toggleCreate(true)">+ 新建货照任务</button>
+      </form>
+      <div v-if="error && !creating" class="sp-error sp-alert" role="alert">{{ error }}</div>
+      <div v-if="mobile" class="sp-cards">
+        <button v-for="row in visible" :key="row.id" @click="open(row.id)">
+          <strong>{{ row.customer }}</strong><span class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>
+          <div>{{ row.shipmentNo }} · {{ row.orderNo }}</div>
+        </button>
+      </div>
+      <TableCore v-else class="sp-list" test-id="shipment-photo-list" layout-key="sales-shipment-photos" fill-column="customer"
+        :min-width="0" :columns="columns" :rows="visible" :row-key="row => row.id">
+        <template #cell="{row,column:{key}}">
+          <button v-if="key==='shipmentNo'" class="sp-link" @click="open(row.id)">{{ row.shipmentNo }}</button>
+          <span v-else-if="key==='type'">{{ row.isNewCustomer ? '新客户' : '老客户' }}</span>
+          <span v-else-if="key==='status'" class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>
+          <span v-else :title="String(row[key])">{{ row[key] }}</span>
+        </template>
+      </TableCore>
+      <ShipmentCreate v-if="creating" :options="options" :active="active" :reading="reading" :writing="writing" :error="error"
+        @search="sourceQuery=$event;load()" @close="toggleCreate(false)" @create="create" />
+    </template>
+  </section>
+</template>

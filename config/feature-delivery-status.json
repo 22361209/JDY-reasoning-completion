@@ -567,6 +567,7 @@
       "surface": "catalog",
       "catalogEntryIds": [
         "sales-order-form",
+        "sales-shipment-photos",
         "sales-export-docs",
         "sales-kits",
         "sales-catalog",

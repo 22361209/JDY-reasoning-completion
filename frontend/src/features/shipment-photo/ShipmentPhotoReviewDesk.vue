@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import SalesDialog from '../../modules/sales/catalog-core/SalesDialog.vue'
-import { canReview, contextKey, dialogDismiss, draftKey, labels, required, stages, type PhotoProps } from './model'
+import ShipmentDialog from './ShipmentDialog.vue'
+import { canReview, contextKey, draftKey, labels, layers, stages, type Stage, type PhotoProps } from './model'
 import { usePhotoPreview } from './usePhotoPreview'
 import { usePhotos } from './usePhotos'
 import './photos.css'
 
 const props = defineProps<PhotoProps>()
-const { doc, reading, writing, downloading, policy, sections, error, save, refresh, download } = usePhotos(props)
+const { doc, reading, writing, downloading, policy, error, save, refresh, download } = usePhotos(props)
+const localTime = (iso?:string) => iso ? new Date(iso).toLocaleString('zh-CN',{ hour12:false }) : ''
 const selection = ref('')
 const current = computed(() => doc.value?.slots.find(s => s.id === selection.value))
 const key = computed(() => doc.value && current.value ? draftKey(doc.value, current.value) : '')
@@ -18,26 +19,31 @@ const draft = computed({
 })
 const zoom = ref(false)
 const closing = ref(false)
-const zoomDialog = dialogDismiss(() => { zoom.value = false })
-const switchDialog = dialogDismiss(() => { closing.value = false }, () => writing.value)
+const emit = defineEmits<{ back:[]; writing:[boolean]; dirty:[boolean] }>()
+const rejecting = ref(false)
+const stage = ref<Stage>('PACKING')
+const released = computed(() => doc.value?.status === 'RELEASED')
+watch(writing, busy => emit('writing', busy), { flush:'sync' })
 const comment = ref('')
+watch(() => !!comment.value || Array.from(notes.values()).some(Boolean), dirty => emit('dirty', dirty))
 const loaded = ref(false)
-const { image, failed, retry } = usePhotoPreview(key, () => current.value?.imageUrl)
+const { image, failed, retry } = usePhotoPreview(key, () => props.active && props.manage ? current.value?.imageUrl : undefined, props.api.image)
 watch([() => props.shipmentId, () => contextKey(props)], ([, scope], [, previous]) => {
   if (scope !== previous) notes.clear()
   selection.value = comment.value = ''
   closing.value = false
 }, { flush: 'sync' })
 const preview = ref<HTMLImageElement>()
-const reviewing = computed(() => doc.value && required(doc.value) && current.value && canReview(current.value.status))
+const reviewing = computed(() => props.manage && !released.value && current.value?.enabled && canReview(current.value.status))
 watch(doc, value => {
   if (!value || !value.required || value.isNewCustomer) closing.value = false
   if (!value || value.slots.some(s => s.id === selection.value)) return
-  selection.value = (value.slots.find(s => canReview(s.status)) ?? value.slots[0])?.id ?? ''
+  selection.value = (value.slots.find(s => s.enabled && canReview(s.status)) ?? value.slots[0])?.id ?? ''
 }, { immediate: true })
 watch([key, image], () => {
   loaded.value = zoom.value = false
 }, { flush: 'sync' })
+watch(key, () => { rejecting.value = closing.value = false; comment.value = '' })
 function imageReady(event: Event) {
   if (event.target === preview.value) loaded.value = true
 }
@@ -46,14 +52,15 @@ async function review(approve: boolean) {
   const slotId = current.value.id
   const submitted = key.value
   if (await save({ kind: 'review', slotId, approve, reason: approve ? '' : draft.value.trim() })) {
+    rejecting.value = false
     notes.delete(submitted)
-    const next = doc.value?.slots.find(s => canReview(s.status))
+    const next = doc.value?.slots.find(s => s.enabled && canReview(s.status))
     if (selection.value === slotId && next) selection.value = next.id
   }
 }
 async function toggle(enabled: boolean) {
-  if (!doc.value) return
-  if (await save({ kind: 'switch', enabled, stage: doc.value.stage, reason: enabled ? '' : comment.value.trim() })) {
+  if (!doc.value || !current.value) return
+  if (await save({ kind: 'switch', slotId:current.value.id, enabled, stage: stage.value, reason: enabled ? '' : comment.value.trim() })) {
     closing.value = false
     comment.value = ''
   }
@@ -63,19 +70,19 @@ async function toggle(enabled: boolean) {
 <template>
   <section class="sp-photo sp-desk" aria-label="货照审核">
     <header class="sp-bar">
+      <button class="uc-btn" :data-kind="released ? 'primary' : undefined" :disabled="writing" @click="emit('back')">列表</button>
       <strong :title="doc?.shipmentNo">{{ doc?.shipmentNo || '出货单' }}</strong>
       <template v-if="doc && policy">
-        <span v-if="doc.isNewCustomer" class="sp-lock">新客户 · 必拍锁定</span>
-        <button v-else type="button" class="uc-btn" role="switch" :aria-checked="doc.required"
-          :disabled="writing" @click="doc.required ? closing = true : toggle(true)">
-          老客户 · {{ doc.required ? '关闭拍照' : '开启拍照' }}
-        </button>
-        <b :class="policy.allowed ? 'sp-ok' : 'sp-alert'">{{ policy.message }}</b>
+        <span class="sp-lock">{{ doc.isNewCustomer ? '新客户 · 必拍锁定' : '老客户' }}</span>
+        <b class="sp-stamp" :data-status="doc.status">{{ released ? '已放行' : policy.allowed ? '待放行' : policy.message }}</b>
       </template>
       <div class="sp-actions">
         <button type="button" class="uc-btn" :disabled="reading" @click="refresh">{{ reading ? '刷新中' : '刷新' }}</button>
-        <button type="button" class="uc-btn" :disabled="!policy?.exportable || downloading" @click="download('ZIP')">导出 ZIP 货照包</button>
-        <button type="button" class="uc-btn" :disabled="!policy?.exportable || downloading" @click="download('PDF')">导出 PDF 确认书</button>
+        <button v-if="manage && !released" class="uc-btn" :data-kind="policy?.allowed ? 'primary' : undefined"
+          :disabled="writing || !policy?.allowed" @click="save({kind:'release'})">放行</button>
+        <button v-if="canExport" type="button" class="uc-btn sp-output"
+          :disabled="!released || !policy?.exportable || downloading" @click="download('ZIP')" aria-label="导出 ZIP 货照包">导出 ZIP<span class="sp-wide"> 货照包</span></button>
+        <button type="button" class="uc-btn sp-output" v-if="canExport" :disabled="!released || !policy?.exportable || downloading" @click="download('PDF')" aria-label="导出 PDF 确认书">导出 PDF<span class="sp-wide"> 确认书</span></button>
       </div>
     </header>
     <div v-if="error" class="sp-alert sp-error" role="alert">{{ error }}</div>
@@ -91,13 +98,13 @@ async function toggle(enabled: boolean) {
           </dl>
         </section>
         <div class="uc-grid">
-          <section v-for="g in sections" :key="g.layer">
-            <div class="sp-line sp-section"><strong>{{ g.title }}</strong><span>已通过 {{ g.count('APPROVED') }} / {{ g.slots.length }}</span></div>
-            <button v-for="(slot, i) in g.slots" :key="slot.id" type="button" class="uc-row"
+          <section v-for="(title, layer) in layers" :key="layer">
+            <div class="sp-line sp-section"><strong>{{ title }}</strong><span>已通过 {{ doc.slots.filter(s => s.layer === layer && s.enabled && s.status === 'APPROVED').length }} / {{ doc.slots.filter(s => s.layer === layer && s.enabled).length }}</span></div>
+            <button v-for="(slot, i) in doc.slots.filter(s => s.layer === layer)" :key="slot.id" type="button" class="uc-row"
               :aria-pressed="slot.id === selection" :class="{ selected: slot.id === selection }"
               @click="selection = slot.id">
               <span>{{ i + 1 }}</span><span :title="slot.target">{{ slot.target }}</span>
-              <span :title="slot.label">{{ slot.label }}</span><span :data-state="slot.status">{{ labels[slot.status] }}</span>
+              <span :title="slot.label">{{ slot.label }}</span><span :data-state="slot.status">{{ slot.enabled ? labels[slot.status] : '已关闭' }}</span>
             </button>
           </section>
         </div>
@@ -105,41 +112,49 @@ async function toggle(enabled: boolean) {
       <section v-if="current" class="sp-review">
         <div class="sp-line sp-caption">
           <strong>{{ current.label }}</strong><span>{{ current.target }}</span>
-          <b :data-state="current.status">{{ labels[current.status] }}</b>
+          <b :data-state="current.status">{{ current.enabled ? labels[current.status] : '已关闭' }}</b>
+          <button v-if="!doc.isNewCustomer && manage && !released" class="uc-btn" :disabled="writing"
+            @click="closing = true">{{ current.enabled ? '关闭该环节' : '重启该环节' }}</button>
         </div>
         <button v-if="image && !failed" type="button" class="sp-image" aria-label="放大货照"
           :disabled="!loaded" @click="zoom = true">
           <img ref="preview" :key="image" :src="image" :alt="current.label"
-            @load="imageReady" @error="failed = true">
+            @load="imageReady" @error="failed = '图片读取失败'">
           <span>放大查看</span>
         </button>
         <div v-else class="sp-empty">
-          <button v-if="failed" class="uc-btn" type="button" @click="retry">图片读取失败，重新加载</button>
-          <span v-else>{{ current.status === 'MISSING' ? '等待现场拍照' : current.imageUrl ? '图片加载中' : '图片不可用，请刷新' }}</span>
+          <button v-if="failed" class="uc-btn" type="button" @click="retry">{{ failed }}，重新加载</button>
+          <span v-else>{{ !manage ? '需审核权限查看原图' : current.status === 'MISSING' ? '等待现场拍照' : current.imageUrl ? '图片加载中' : '图片不可用，请刷新' }}</span>
         </div>
         <div class="sp-meta" v-if="current.revision">
-          第 {{ current.revision }} 版　拍摄 {{ current.photographer }}　{{ current.takenAt }}
-          <span v-if="current.reviewer">　审核 {{ current.reviewer }}　{{ current.reviewedAt }}</span>
+          第 {{ current.revision }} 版　拍摄 {{ current.photographer }}　{{ localTime(current.takenAt) }}
+          <span v-if="current.reviewer">　审核 {{ current.reviewer }}　{{ localTime(current.reviewedAt) }}</span>
         </div>
         <div v-if="current.status === 'REJECTED'" class="sp-alert sp-error">驳回原因　{{ current.reason }}</div>
         <div v-if="reviewing" class="sp-controls">
-          <label>驳回原因<input v-model="draft" :disabled="writing" maxlength="240" placeholder="驳回时必填"></label>
-          <button type="button" class="uc-btn sp-danger" :disabled="writing || !loaded || !draft.trim()" @click="review(false)">驳回重拍</button>
+          <button type="button" class="uc-btn sp-danger" :disabled="writing || !loaded" @click="rejecting = true">驳回重拍</button>
           <button type="button" class="uc-btn" data-kind="primary" :disabled="writing || !loaded" @click="review(true)">通过</button>
         </div>
       </section>
     </div>
-    <SalesDialog v-if="zoom && current" :title="current.label + ' · ' + current.target" class="sp-zoom uc-modal"
-      v-on="zoomDialog">
+    <ShipmentDialog v-if="active && zoom && current" :title="current.label + ' · ' + current.target" class="sp-zoom"
+      :busy="writing" @close="zoom=false">
       <div><img :src="image" :alt="current.label"></div>
-    </SalesDialog>
-    <SalesDialog v-if="closing && doc" title="关闭拍照要求" class="sp-switch uc-modal"
-      :busy="writing" v-on="switchDialog">
-      <form @submit.prevent="toggle(false)">
-        <label>{{ stages[doc.stage] }} · 关闭原因<input v-model="comment" :disabled="writing" required maxlength="240"></label>
-        <p v-if="error" role="alert" class="sp-alert">{{ error }}</p>
-        <button type="submit" class="uc-btn sp-danger" :disabled="writing || !comment.trim()">确认关闭</button>
+    </ShipmentDialog>
+    <ShipmentDialog v-if="active && rejecting && current" title="驳回重拍" class="sp-switch"
+      :busy="writing" :error="error" @close="rejecting=false">
+      <form @submit.prevent="review(false)">
+        <label>{{ current.label }} · 驳回原因<input v-model="draft" :disabled="writing" required autofocus maxlength="240"></label>
+        <button class="uc-btn sp-danger" :disabled="writing || !loaded || !draft.trim()">确认驳回</button>
       </form>
-    </SalesDialog>
+    </ShipmentDialog>
+    <ShipmentDialog v-if="active && closing && current" :title="(current.enabled ? '关闭' : '重启') + current.label" class="sp-switch"
+      :busy="writing" :error="error" @close="closing=false">
+      <form @submit.prevent="toggle(!current.enabled)">
+        <label>操作环节<select v-model="stage" :disabled="writing"><option v-for="(label, id) in stages" :key="id" :value="id">{{ label }}</option></select></label>
+        <label v-if="current.enabled">关闭原因<input v-model="comment" :disabled="writing" required autofocus maxlength="240"></label>
+        <button class="uc-btn sp-danger" :disabled="writing || (current.enabled && !comment.trim())">{{ current.enabled ? '确认关闭' : '确认重启' }}</button>
+      </form>
+    </ShipmentDialog>
   </section>
 </template>

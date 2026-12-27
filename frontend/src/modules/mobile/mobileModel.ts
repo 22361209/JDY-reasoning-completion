@@ -1,4 +1,4 @@
-export type MobilePage = "home" | "catalog" | "quality" | "welding" | "receive"
+export type MobilePage = "home" | "catalog" | "quality" | "welding" | "receive" | "photos"
 const preferenceKey = (user:string) => "erp.workspace." + encodeURIComponent(user)
 
 export function initialWorkspace(user:string, width:number, url:Pick<Location,"hash"|"pathname">) {
@@ -22,6 +22,8 @@ export function mobileRights(can:(right:string)=>boolean, accessible:(id:string)
   const record = can("quality.inspection.record")
   const view = can("quality.inspection.view")
   return {
+    photos:accessible("sales-shipment-photos") && (can("sales.shipment_photo.capture") || can("sales.shipment_photo.view")),
+    capture:can("sales.shipment_photo.capture"),
     home:true, catalog:accessible("sales-catalog") && can("sales.catalog.read"),
     quality:accessible("quality-daily") && (record || view), record, view,
     fitment:can("master.fitment.read") || can("master.fitment.manage"),

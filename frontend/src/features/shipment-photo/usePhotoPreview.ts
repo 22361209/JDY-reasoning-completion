@@ -2,14 +2,14 @@ import { ref, watch, type Ref } from 'vue'
 import { readLane } from './model'
 
 // Only the same-origin, permission-checked image endpoint is exposed to the browser.
-export function usePhotoPreview(key: Ref<string>, source: () => string | undefined) {
+export function usePhotoPreview(key: Ref<string>, source: () => string | undefined, read: (path: string, signal: AbortSignal) => Promise<Blob>) {
   const lane = readLane()
   const image = ref('')
-  const failed = ref(false)
+  const failed = ref('')
   const attempt = ref(0)
   watch([key, source, attempt], async ([, url], _, cleanup) => {
     image.value = ''
-    failed.value = false
+    failed.value = ''
     if (!url) return
     let active = true
     let objectUrl = ''
@@ -19,16 +19,12 @@ export function usePhotoPreview(key: Ref<string>, source: () => string | undefin
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     })
     try {
-      const blob = await lane.run(async signal => {
-        const response = await fetch(url, { signal, mode: 'same-origin', cache: 'no-store', redirect: 'error' })
-        if (!response.ok) throw new Error()
-        return response.blob()
-      })
+      const blob = await lane.run(signal => read(url, signal))
       if (!active || !blob) return
       objectUrl = URL.createObjectURL(blob)
       image.value = objectUrl
-    } catch {
-      if (active) failed.value = true
+    } catch (error) {
+      if (active) failed.value = error instanceof Error && error.name === 'PhotoError' ? error.message : '图片读取失败'
     }
   }, { flush: 'sync', immediate: true })
   return { image, failed, retry: () => { attempt.value++ } }
