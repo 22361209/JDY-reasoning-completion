@@ -416,6 +416,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "sales-export-docs": {
+    "featureId": "F022",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "sales-inquiries": {
     "featureId": "F022",
     "exposure": "published",

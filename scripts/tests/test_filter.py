@@ -73,7 +73,7 @@ class FilterTest(unittest.TestCase):
             OutsourcingHardeningTest ProductPresetGovernanceTest ProductionPostingTest ProductionPreviewTest
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest MultiPlantTransferAndRelayTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest BusinessParamsTest
-            ControlArmKitHttpTest WeldingSopHttpTest ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
+            ControlArmKitHttpTest ExportDocHttpTest WeldingSopHttpTest ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
         """)
         security = reporting | names("""
             AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
@@ -85,7 +85,7 @@ class FilterTest(unittest.TestCase):
         transaction_rules = names("""
             production.multiparent.MultiParentTaskEngineTest production.weldingsopcore.WeldingSopPolicyTest
             inventory.planttransfer.InTransitTransferPolicyTest inventory.planttransfer.PlantRelayKanbanCalculatorTest
-            sales.kitcore.KitEngineTest sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
+            sales.kitcore.KitEngineTest sales.exportdoccore.ExportDocCoreTest sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
             sales.lean3doc.ShortShipAndReturnPolicyTest
             sales.catalogcore.CatalogExcelExporterTest sales.catalogcore.CatalogMatchEngineTest
             sales.catalogcore.InquiryExcelEngineTest

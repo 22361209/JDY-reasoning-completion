@@ -96,23 +96,23 @@ class ProjectGates(unittest.TestCase):
             gates.receipts(log, ["pg", "pg"])
 
     def test_node_reports(self):
-        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(60))]
-        tap = ("TAP version 13\nok 1 - example\n1..61\n# tests 1061\n# suites 0\n# pass 1061\n"
+        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(61))]
+        tap = ("TAP version 13\nok 1 - example\n1..62\n# tests 1068\n# suites 0\n# pass 1068\n"
                "# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1.2\n")
         rows = [dict(file=gates.HEALTH, success=True, scriptChecks=17)]
         for i, file in enumerate(files[1:]):
-            n = 1061 - (len(files) - 1) if not i else 1
+            n = 1068 - (len(files) - 1) if not i else 1
             rows.append(dict(file=str(file), success=True, counts=dict(
                 tests=n, passed=n, topLevel=1, failed=0, cancelled=0, skipped=0, todo=0)))
 
         def parse(report=tap, entries=rows):
             return gates.node_result(report, "\n".join(map(json.dumps, entries)), files)
 
-        self.assertEqual(parse()["passed"], 1061)
+        self.assertEqual(parse()["passed"], 1068)
         for field in ("fail", "skipped", "cancelled", "todo"):
             with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(tap.replace(field+" 0", field+" 1"))
-        for forged in ("# tests 1061\n", tap+"# tests 1061\n", tap.replace("ok 1", "# tests 1061\nok 1"),
+        for forged in ("# tests 1068\n", tap+"# tests 1068\n", tap.replace("ok 1", "# tests 1068\nok 1"),
                        tap.replace("ok 1", "not ok 1"), tap.replace("TAP version 13", "stdout")):
             with self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(forged)
@@ -150,9 +150,9 @@ class ProjectGates(unittest.TestCase):
         with patch.object(gates, "checkout"), patch.dict(os.environ, {"GITHUB_SHA":"b"*40}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "CI SHA drift"):
                 gates.run(gates.arguments(["preflight"]), {"sha":sha})
-        log = "Verified 62 suites, 532 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
+        log = "Verified 64 suites, 550 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
         with self.assertRaisesRegex(RuntimeError, "Suite drift"):
-            gates.verify_suites(log, 62, 532, sha)
+            gates.verify_suites(log, 64, 550, sha)
         child = Mock(returncode=0)
         child.communicate.return_value = (json.dumps({"sha":"b"*40}), None)
         with self.assertRaisesRegex(RuntimeError, "Chrome SHA drift"):

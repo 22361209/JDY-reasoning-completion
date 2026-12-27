@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
+import TableCore from "../../../components/table/TableCore.vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { containers, inspect, payment, plan, type Container, type Measurement, type Source } from "./planning"
 
-const props = defineProps<{ source: Source }>()
+import type { Settings } from "./exportDocApi"
+
+const props = defineProps<{ source: Source; compact?:boolean; connected?: boolean; frozen?: boolean; initial?: Settings }>()
+const emit = defineEmits<{ change: [] }>()
 const draft = ref(props.source.lines.map(l => ({ ...l })))
 const deck = ref({ ...props.source.deck })
 const actual = ref(false), mix = ref(true), preview = ref<"CI"|"PL">("CI")
@@ -67,32 +71,93 @@ watch([sellerId,accountId], () => { reason.value = "" }, { flush:"sync" })
 watch(() => actualPlan.value.value, next => {
   measurements.value = next?.pallets.map(() => ({ length:0,width:0,height:0,gross:0 })) ?? []
 }, { immediate:true, flush:"sync" })
+const saved = props.initial
+if (saved) {
+  actual.value = saved.mode === "actual"
+  type.value = saved.container
+  mix.value = saved.mix
+  deck.value.width = Number(saved.width ?? 100)
+  deck.value.maxBoxes = Number(saved.maxBoxes ?? 12)
+  if (actual.value) {
+    counts.value = saved.measurements.map(m => m.count).join(",")
+    measurements.value = saved.measurements.map(m => ({
+      length:Number(m.length), width:Number(m.width), height:Number(m.height), gross:Number(m.gross)
+    }))
+  }
+}
+function changeMode(value:boolean) {
+  if (!props.frozen && actual.value !== value) {
+    actual.value = value
+    emit("change")
+  }
+}
+function settings() {
+  const planned = result.value
+  if (!planned || !fit.value || fit.value.blocked || pay.value.error || pay.value.changed) return
+  const literal = (n:number) => n < 1e-6 ? n.toFixed(8) : String(n)
+  return {
+    mode:actual.value ? "actual" : "dynamic", container:type.value, mix:mix.value,
+    width:literal(deck.value.width), maxBoxes:String(deck.value.maxBoxes),
+    measurements:actual.value ? measurements.value.map((m,i) => ({
+      count:String(planned.pallets[i].count), length:literal(m.length), width:literal(m.width),
+      height:literal(m.height), gross:literal(m.gross)
+    })) : [],
+    lines:draft.value.map(l => ({ id:l.id, qty:String(l.qty) }))
+  }
+}
+const columns = (items:[string,string,number][]) => items.map(([key,title,width]) => ({
+  key,title,width,visibilityLocked:["qty","pallet","gross","height","width","length"].includes(key)
+}))
+const lines = computed(() => props.compact ? columns([
+  ["code","物料编码",92],["name","物料名称",80],["customerCode","客户料号",80],
+  ["customerName","客户品名",80],["qty","数量",72],["pack","每箱",72],["tail","整 / 尾",80]
+]) : columns([
+  ["code","物料编码",120],["name","物料名称",115],["customerCode","客户料号",112],
+  ["customerName","客户品名",144],["qty","发货数量",100],["pack","每箱数量",102],["tail","整箱 / 尾数",116]
+]))
+const loads = columns([["pallet","托盘 / 箱号",108],["length","长",72],["width","宽",72],
+  ["height","高",72],["gross","毛重",72],["cbm","m³",72],["warning","装柜校核",96]])
+const invoice = columns([["customerCode","客户料号",90],["qty","数量",72],["price","单价",72],["amount","USD",86]])
+const packing = columns([["label","托盘",72],["range","箱号",72],["qty","数量",72],["gross","毛重 kg",88]])
+const previewRows = computed(() => preview.value==="CI" ? draft.value.map((l,i) => ({
+  id:l.id,customerCode:l.customerCode,qty:l.qty,price:formatNumber(l.price,"unitPrice"),amount:result.value?.amounts[i]
+})) : (fit.value?.pallets ?? []).map((p,i) => ({
+  id:i,label:"PLT #"+(i+1),range:p.range,qty:p.qty,gross:p.missing ? "—" : fmt(p.gross)
+})))
+const loadRows = computed(() => (fit.value?.pallets ?? []).map((p,i) => ({
+  ...(actual.value ? measurements.value[i] : p.estimate), pallet:"PLT #"+(i+1)+" · "+p.range,
+  cbm:p.missing ? "—" : fmt(p.cbm),orange:p.orange,red:p.red,warning:p.red.join(" / ") || (p.orange?"长宽超 115 cm":"正常")
+})))
+const gridHeight = (n:number) => ({height: (Math.min(n,6)+1)*31+2+"px"})
+function field(key:string) { return key as keyof Measurement }
+defineExpose({ settings })
 </script>
 
 <template>
-  <section class="export-doc" aria-label="外贸单证">
+  <section class="export-doc" aria-label="外贸单证" @input="emit('change')">
     <header>
-      <h2>外贸单证</h2>
+      <slot name="identity"><h2>外贸单证</h2></slot>
       <div class="switch">
-        <button type="button" :aria-pressed="!actual" @click="actual=false">动态拼托试算</button>
-        <button type="button" :aria-pressed="actual" @click="actual=true">已打包实货速录</button>
+        <button type="button" :aria-pressed="!actual" :disabled="frozen" @click="changeMode(false)">动态拼托试算</button>
+        <button type="button" :aria-pressed="actual" :disabled="frozen" @click="changeMode(true)">已打包实货速录</button>
       </div>
-      <button type="button" class="uc-btn" title="放弃本单手填内容，重新读取来源" @click="reload">重载来源</button>
-      <strong role="status" :class="{ danger:status!=='试算预览' }">{{ status }}</strong>
+      <slot name="actions" />
+      <button v-if="!connected" type="button" class="uc-btn" title="放弃本单手填内容，重新读取来源" @click="reload">重载来源</button>
+      <strong v-if="!connected" role="status" :class="{ danger:status!=='试算预览' }">{{ status }}</strong>
     </header>
 
     <div class="fields">
-      <label>卖方收款主体<select v-model="sellerId" :class="{ alert:pay.error || pay.changed }">
+      <label>卖方收款主体<select v-model="sellerId" :disabled="connected" :class="{ alert:pay.error || pay.changed }">
         <option v-for="s in sellers" :key="s.id" :value="s.id">{{ s.title }}</option>
       </select></label>
-      <label>银行账户<select v-model="accountId" :class="{ alert:pay.error || pay.changed }">
+      <label>银行账户<select v-model="accountId" :title="bank?.name+' · '+bank?.number" :disabled="connected" :class="{ alert:pay.error || pay.changed }">
         <option v-for="b in seller?.banks" :key="b.id" :value="b.id">{{ b.name }} · {{ b.number }}</option>
       </select></label>
-      <label>客户抬头与分店<select v-model="branchId">
+      <label>客户抬头与分店<select v-model="branchId" :disabled="connected">
         <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.title }} · {{ b.address }}</option>
       </select></label>
-      <label>集装箱型<select v-model="type">
-        <option v-for="(_,key) in containers" :key="key">{{ key }}</option>
+      <label>集装箱型<select v-model="type" :disabled="frozen">
+        <option v-for="(_,key) in containers" :key="key" :value="key">{{ key==='LCL'?'LCL 拼箱':key }}</option>
       </select></label>
     </div>
     <div class="review">
@@ -102,7 +167,7 @@ watch(() => actualPlan.value.value, next => {
         <label><input v-model="confirmed" type="checkbox" :disabled="!reason.trim()">已复核并确认变更</label>
       </template>
       <span v-else-if="pay.error" class="danger" role="alert">{{ pay.error }}</span>
-      <template v-else>收货地址　{{ branch?.address }}</template>
+      <template v-else><slot name="address">收货地址　{{ branch?.address }}</slot></template>
     </div>
     <div class="meters">
       <div v-for="m in meters" :key="m.label" :class="{ danger:(m.value ?? 0)>100 }">
@@ -117,63 +182,49 @@ watch(() => actualPlan.value.value, next => {
       <main>
         <div class="toolbar">
           <h3>发货明细</h3>
-          <label><input v-model="mix" type="checkbox" :disabled="actual">合并同箱型尾数</label>
-          <label v-if="actual">各托箱数<input v-model="counts" maxlength="1000" placeholder="如 8,7" class="counts"></label>
-          <label v-else>每托箱数<input v-model.number="deck.maxBoxes" type="number" min="1"></label>
-          <label v-if="!actual">托宽 cm<input v-model.number="deck.width" type="number" min="1"></label>
+          <label><input v-model="mix" type="checkbox" :disabled="actual || frozen">合并同箱型尾数</label>
+          <label v-if="actual">各托箱数<input v-model="counts" :disabled="frozen" maxlength="1000" placeholder="如 8,7" class="counts"></label>
+          <label v-else>每托箱数<input :disabled="frozen" v-model.number="deck.maxBoxes" type="number" min="1"></label>
+          <label v-if="!actual">托宽 cm<input :disabled="frozen" v-model.number="deck.width" type="number" min="1"></label>
         </div>
-        <div class="grid">
-          <table aria-label="发货明细">
-            <thead><tr><th>物料编码</th><th>物料名称</th><th>客户料号</th><th>客户品名</th>
-              <th class="num">发货数量</th><th class="num">每箱数量</th><th class="num">整箱 / 尾数</th></tr></thead>
-            <tbody><tr v-for="l in draft" :key="l.id">
-              <td :title="l.code">{{ l.code }}</td><td :title="l.name">{{ l.name }}</td>
-              <td :title="l.customerCode">{{ l.customerCode }}</td><td :title="l.customerName">{{ l.customerName }}</td>
-              <td><input v-model.number="l.qty" :aria-label="l.code+' 发货数量'" type="number" min="1" :disabled="actual"></td>
-              <td class="num">{{ l.pack }}</td><td class="num">{{ result ? Math.floor(l.qty/l.pack)+' / '+l.qty%l.pack : '—' }}</td>
-            </tr></tbody>
-          </table>
-        </div>
+        <TableCore test-id="export-lines" :layout-key="compact?'export-lines-small':'export-lines'" class="doc-list" table-label="发货明细" fill-column="name"
+          :style="gridHeight(draft.length)" :columns="lines" :rows="draft" :row-key="row=>row.id"
+          :cell-title="(row,c)=>c.key==='tail' ? (result ? Math.floor(row.qty/row.pack)+' / '+row.qty%row.pack : '—') : String(row[c.key])">
+          <template #cell="{row,column:{key}}">
+            <input v-if="key==='qty'" v-model.number="row.qty" :aria-label="row.code+' 发货数量'" type="number" min="1" :disabled="actual || frozen">
+            <span v-else-if="key==='tail'" class="numeric">{{ result ? Math.floor(row.qty/row.pack)+' / '+row.qty%row.pack : '—' }}</span>
+            <span v-else :class="{numeric:key==='pack'}">{{ row[key] }}</span>
+          </template>
+        </TableCore>
         <p v-if="computedPlan.error" class="danger" role="alert">{{ computedPlan.error }}</p>
         <template v-if="result && fit">
           <div class="toolbar"><h3>托盘与装箱</h3>
             <span>{{ actual ? '实测 cm · 实磅 kg（含托）' : '预计 cm · 毛重 kg（含托）' }}</span>
-            <span v-if="actual">首托数值可按列批填</span>
+            <template v-if="actual && !frozen">
+              <span>按首托批填</span>
+              <button v-for="(label,k) in fields" :key="k" type="button" class="doc-link" :aria-label="'批填'+label"
+                :disabled="!(measurements[0]?.[k]>0)" @click="fill(k); emit('change')">{{ label }}</button>
+            </template>
           </div>
-          <div class="grid tall">
-            <table aria-label="托盘分组">
-              <colgroup><col style="width:11%"><col style="width:11%"><col v-for="k in fields" :key="k" style="width:11%">
-                <col style="width:12%"><col></colgroup>
-              <thead><tr><th>托盘</th><th>箱号</th>
-                <th v-for="(label,k) in fields" :key="k" class="num">{{ label }}
-                  <button v-if="actual" type="button" class="fill" :aria-label="'批填'+label" :title="'按首托批填'+label"
-                    :disabled="!(measurements[0]?.[k]>0)" @click="fill(k)">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                      <path d="M3 2h10v3H3zM8 7v7m-3-3 3 3 3-3"/>
-                    </svg>
-                  </button>
-                </th><th class="num">体积 m³</th><th>装柜校核</th>
-              </tr></thead>
-              <tbody v-for="(p,i) in fit.pallets" :key="i">
-                <tr><td><b>PLT #{{ i+1 }}</b></td><td>{{ p.range }}</td>
-                  <td v-for="(label,k) in fields" :key="k" class="num">
-                    <input v-if="actual" v-model.number="measurements[i][k]" :aria-label="'第'+(i+1)+'托'+label"
-                      type="number" min="0" step="any" @focus="($event.target as HTMLInputElement).select()">
-                    <template v-else>{{ fmt(p.estimate[k]) }}</template>
-                  </td><td class="num">{{ p.missing ? '—' : fmt(p.cbm) }}</td>
-                  <td class="warnings"><b v-if="p.orange" class="orange">长宽超 115 cm</b>
-                    <b v-for="warning in p.red" :key="warning" class="danger">{{ warning }}</b>
-                    <span v-if="!p.orange && !p.red.length">正常</span>
-                  </td>
-                </tr>
-                <tr v-for="g in p.groups" :key="g.range" class="detail">
-                  <td>{{ g.type }}</td><td>{{ g.range }}</td><td colspan="6" :title="g.detail">{{ g.detail }}</td>
-                </tr>
-              </tbody>
-              <tfoot><tr><td colspan="8">{{ result.pallets.length }} 托　{{ result.boxes }} 箱　{{ result.qty }} 件　
-                净重 {{ fmt(fit.net) }} kg　毛重 {{ fit.missing ? '—' : fmt(fit.kg) }} kg</td></tr></tfoot>
-            </table>
+          <TableCore test-id="export-loads" class="doc-list" table-label="托盘分组" fill-column="warning"
+            :style="gridHeight(loadRows.length)" :columns="loads" :rows="loadRows" :row-key="row=>row.pallet">
+            <template #cell="{row,column:{key},rowIndex}">
+              <b v-if="key==='pallet'">{{ row.pallet }}</b>
+              <span v-else-if="key==='warning'" :class="{orange:row.orange,danger:row.red.length}">{{ row.warning }}</span>
+              <input v-else-if="actual && key in fields" v-model.number="measurements[rowIndex][field(key)]"
+                :aria-label="'第'+(rowIndex+1)+'托'+fields[field(key)]" :disabled="frozen"
+                type="number" min="0" step="any" @focus="($event.target as HTMLInputElement).select()">
+              <span v-else class="numeric">{{ row[key] }}</span>
+            </template>
+          </TableCore>
+          <div class="contents" aria-label="装箱明细">
+            <div v-for="(p,i) in fit.pallets" :key="i">
+              <b>PLT #{{ i+1 }}</b>
+              <span v-for="g in p.groups" :key="g.range">{{ g.type }} {{ g.range }}　{{ g.detail }}</span>
+            </div>
           </div>
+          <div class="total">{{ result.pallets.length }} 托　{{ result.boxes }} 箱　{{ result.qty }} 件　
+            净重 {{ fmt(fit.net) }} kg　毛重 {{ fit.missing ? '—' : fmt(fit.kg) }} kg</div>
         </template>
       </main>
 
@@ -194,21 +245,15 @@ watch(() => actualPlan.value.value, next => {
           <p :class="{danger:status!=='试算预览'}">{{ status }} · 仅供核对</p>
         </div>
         <template v-if="result && fit">
-          <table v-if="preview==='CI'" aria-label="商业发票">
-            <thead><tr><th>客户料号</th><th class="num">数量</th><th class="num">单价</th><th class="num">{{ bank?.currency }}</th></tr></thead>
-            <tbody><tr v-for="(l,i) in draft" :key="l.id">
-              <td :title="l.customerCode">{{ l.customerCode }}</td><td class="num">{{ l.qty }}</td>
-              <td class="num">{{ l.price }}</td><td class="num">{{ result.amounts[i] }}</td>
-            </tr></tbody>
-            <tfoot><tr><td>合计</td><td class="num">{{ result.qty }}</td><td colspan="2" class="num">{{ result.amount }}</td></tr></tfoot>
-          </table>
-          <table v-else aria-label="装箱单">
-            <thead><tr><th>托盘</th><th>箱号</th><th class="num">数量</th><th class="num">毛重 kg</th></tr></thead>
-            <tbody><tr v-for="(p,i) in fit.pallets" :key="i">
-              <td>PLT #{{ i+1 }}</td><td>{{ p.range }}</td><td class="num">{{ p.qty }}</td><td class="num">{{ p.missing ? '—' : fmt(p.gross) }}</td>
-            </tr></tbody>
-            <tfoot><tr><td>合计</td><td>{{ result.boxes }} 箱</td><td class="num">{{ result.qty }}</td><td class="num">{{ fit.missing ? '—' : fmt(fit.kg) }}</td></tr></tfoot>
-          </table>
+          <TableCore :key="preview" class="doc-list" :test-id="'export-'+preview" fill-width
+            :table-label="preview==='CI'?'商业发票':'装箱单'" :style="gridHeight(previewRows.length)"
+            :columns="preview==='CI'?invoice:packing" :rows="previewRows" :row-key="row=>row.id">
+            <template #cell="{row,column:{key}}">
+              <span :class="{numeric:['price','amount','qty','gross'].includes(key)}">{{ row[key] }}</span>
+            </template>
+          </TableCore>
+          <div class="total">合计　{{ result.qty }} 件　
+            {{ preview==='CI'?result.amount+' USD':result.boxes+' 箱　'+(fit.missing?'—':fmt(fit.kg))+' kg' }}</div>
         </template>
       </aside>
     </div>

@@ -217,7 +217,12 @@
             :key="kitScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :active="activeEntryId === entry.id && !accountSetSwitching"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markKitWriting" />
-          <component v-else-if="entry.id !== 'sales-kits' && entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
+          <ExportDocPage v-else-if="entry.id === 'sales-export-docs' && partnerTab(entry.id) && canOpenEntry(entry)"
+            :key="exportDocScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
+            :account="session.accountSetId.value" :active="activeEntryId === entry.id && !accountSetSwitching"
+            :manage="session.hasPermission('sales.export_doc.manage')" :can-export="session.hasPermission('sales.export_doc.export')"
+            @dirty="markPartnerDirty(entry.id,$event)" @writing="markExportDocWriting" />
+          <component v-else-if="entry.id !== 'sales-export-docs' && entry.id !== 'sales-kits' && entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
             @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             :is="salesPages.get(entry.id)" v-show="activeEntryId === entry.id"
             :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.permissionCodes.value, entry.id])" />
@@ -1041,6 +1046,7 @@ import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPag
 import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
 import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
 import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
+import ExportDocPage from "../modules/sales/export-doc-core/ExportDocPage.vue";
 import KitDesk from "../modules/sales/kit-core/KitDesk.vue";
 import WeldingDesk from "../modules/production/welding-sop-core/WeldingDesk.vue";
 import RelayDesk from "../modules/inventory/plant-transfer-core/RelayDesk.vue";
@@ -1413,7 +1419,7 @@ const plantPages = new Map<string, import("vue").Component>([
 ]);
 const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));
 const salesPages = new Map<string, import("vue").Component>([
-  ["sales-kits", KitDesk], ["sales-catalog", CatalogWorkspace], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
+  ["sales-export-docs", ExportDocPage], ["sales-kits", KitDesk], ["sales-catalog", CatalogWorkspace], ["sales-inquiries", InquiryWorkbenchPage], ["sales-prospects", ProspectPoolDrawer]
 ]);
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
@@ -1500,6 +1506,12 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
 });
 const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
 const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
+const exportDocScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
+  ...["sales.export_doc.view","sales.export_doc.manage","sales.export_doc.export"].map(code => session.hasPermission(code))]));
+function markExportDocWriting(busy: boolean) {
+  const tab = partnerTab("sales-export-docs");
+  if (tab) tab.pendingWrites = busy ? 1 : 0;
+}
 const kitScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
   ...["sales.kit.manage","sales.kit.pack","master.data.manage"].map(code => session.hasPermission(code))]));
 function markKitWriting(busy: boolean) {

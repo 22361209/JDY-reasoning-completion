@@ -1,0 +1,46 @@
+.export-doc-page {
+  display:flex; flex-direction:column; position:relative; container-type:inline-size;
+  min-width:0; min-height:0; height:100%; background:white; color:#20334f;
+  font:12px/1.45 var(--erp-font-family); font-variant-numeric:tabular-nums;
+  accent-color:#1556b3;
+}
+.export-doc-page .doc-strip { display:flex; align-items:center; padding:10px 12px; gap:10px; }
+.export-doc-page footer.doc-strip { justify-content:space-between; padding:12px 20px; border-top:1px solid var(--uc-border); }
+.export-doc-page .uc-btn.output { color:#134da5; background:white; border-color:#3973bc; }
+.export-doc-page .end { margin-left:auto; }
+.export-doc-page .doc-owner { color:#164b92; margin-right:8px; }
+.export-doc-page .doc-strip input, .export-doc-page dialog input:not([type=checkbox]),
+.export-doc-page .doc-strip select, .export-doc-page dialog select {
+  box-sizing:border-box; height:30px; padding:0 9px; border:1px solid #b7c7da;
+  color:#20334f; border-radius:4px; font:inherit; background:#fff;
+}
+.export-doc-page .doc-strip input { width:255px; }
+.export-doc-page input::placeholder { color:#52657a; opacity:1; }
+.export-doc-page .uc-btn[data-kind=primary] { background:#1556b3; border-color:#1556b3; color:#fff; }
+.export-doc-page .uc-btn[data-kind=primary]:hover:enabled { background:#104796; border-color:#104796; color:#fff; }
+.export-doc-page .uc-btn:disabled, .export-doc-page dialog input:disabled, .export-doc-page dialog select:disabled {
+  color:#475569; background:#edf1f5; border-color:#dce3ec; opacity:1; -webkit-text-fill-color:currentColor;
+}
+.export-doc-page button.doc-link, .export-doc-page .doc-list td button.doc-link {
+  font:inherit; color:#134da5; cursor:pointer; background:transparent; border:0; box-shadow:none;
+  padding:0; min-height:24px; vertical-align:middle;
+}
+.export-doc-page button.doc-link:disabled { color:#475569; opacity:1; cursor:default; }
+.export-doc-page button.doc-link:hover:enabled { color:#093876; text-decoration:underline; }
+.export-doc-page .stamp { display:inline-block; font-size:12px; padding:2px 9px; border-radius:12px; color:#475569; background:#edf1f5; }
+.export-doc-page .stamp.locked { color:#144996; background:#e3eeff; }
+.export-doc-page .doc-list { flex:1; min-height:0; font-size:12px; --table-core-row-height:31px; border-radius:0; }
+.export-doc-page .doc-list .table-core-body-wrapper tr > td {
+  height:var(--table-core-row-height); padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border:0; border-right:1px solid var(--uc-border); border-bottom:1px solid var(--uc-border);
+}
+.export-doc-page td select { border-bottom:0; }
+.export-doc-page .numeric { display:block; text-align:right; }
+.export-doc-page .doc-list .column-header-actions > button.column-filter-button {
+  display:inline-grid; place-items:center; width:22px; height:22px; min-width:0; min-height:0;
+  border:0; padding:0; background:transparent; box-shadow:none; right:0; color:#475569;
+}
+.export-doc-page .doc-list .column-header-actions > button.column-filter-button:is(:hover,:focus-visible,.active) { color:#1d4ed8; }
+.export-doc-page .doc-error { position:absolute; z-index:4; bottom:54px; left:12px; padding:9px 14px;
+  background:white; color:#a61924; border:1px solid #ebbac0; border-radius:4px; box-shadow:var(--erp-shadow-popover); }
+.export-doc-page .doc-error button { margin-left:12px; }
