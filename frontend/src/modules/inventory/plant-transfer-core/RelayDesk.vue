@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import PlantRelayKanbanView from "./PlantRelayKanbanView.vue";
 import { useTransfer, useTransferDirty } from "./useTransfer";
 import { type Station, TransferError, ScopeConflict } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
-const {api,run,current,error,can,busy,blocked}=useTransfer();
+const {attempt,api,run,current,error,can,busy,blocked}=useTransfer();
 const stations=ref<Station[]>([]),key=ref(""),limit=ref(""),notice=ref("");
 const id=(s:Station)=>s.taskId+"/"+s.warehouseId;
 const selected=computed(()=>stations.value.find(s=>id(s)===key.value));
@@ -66,7 +67,7 @@ function save() {
         <button v-if="can('production.task.audit')" :disabled="busy" class="blue primary-action">保存阈值</button>
       </form>
     </header>
-    <p v-if="error||notice" role="status">{{error||notice}}</p>
+    <FeedbackToast :message="error || notice" :attempt="attempt" :persistent="blocked" />
     <nav v-if="!blocked && stations.length>1 && stations.length<=6" aria-label="工位可开工套数与目标套数">
       <button v-for="s in stations" :key="id(s)" :disabled="busy" :aria-pressed="id(s)===key" @click="id(s)!==key && discardLimit() && (key=id(s))">
         {{s.warehouse}} · {{s.taskNo}}　{{s.board.readySets}} / {{s.board.targetSets}} 套

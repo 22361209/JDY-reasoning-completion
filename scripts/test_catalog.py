@@ -67,8 +67,8 @@ def load_catalog(path=None, root=None):
             require(case["caseId"] == f"{origin}.{method}{suffix}", "Inconsistent caseId")
         classes[name] = cases
     require(len(classes) == data["expectedClasses"] == 56 and
-            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 473,
-            "Expected the complete 56-class / 473-case catalog")
+            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 477,
+            "Expected the complete 56-class / 477-case catalog")
     test_filter.tags(data, test_filter.read(root, "test-edges"), root)
     return classes
 

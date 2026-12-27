@@ -147,6 +147,7 @@ public class OtherStockInAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        jdbcTemplate.lockInventoryState();
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transition(
             BILL_TABLE,
@@ -175,6 +176,7 @@ public class OtherStockInAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        jdbcTemplate.lockInventoryState();
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,

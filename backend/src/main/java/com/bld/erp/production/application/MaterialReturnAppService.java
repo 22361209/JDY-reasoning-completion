@@ -225,6 +225,7 @@ public class MaterialReturnAppService {
     @TenantTransactional
     public Map<String,Object> audit(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbc);
         var preliminary=header(billNo,false);
         if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
         var rows=lines(preliminary.get("id"));
@@ -245,6 +246,7 @@ public class MaterialReturnAppService {
     @TenantTransactional
     public Map<String,Object> reverse(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbc);
         var preliminary=header(billNo,false);
         if(!"AUDITED".equals(preliminary.get("status"))) throw conflict("只有已审核退料单可以反审核");
         var rows=lines(preliminary.get("id"));

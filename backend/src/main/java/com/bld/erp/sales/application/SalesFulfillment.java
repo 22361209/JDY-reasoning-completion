@@ -3,7 +3,6 @@ package com.bld.erp.sales.application;
 import com.bld.erp.inventory.application.NoticeReservation;
 import com.bld.erp.sales.lean3doc.*;
 import com.bld.erp.shared.application.PurchaseWriteCoordinator;
-import com.bld.erp.system.tenant.TenantContext;
 import com.bld.erp.system.tenant.TenantJdbc;
 import java.math.BigDecimal;
 import java.util.*;
@@ -133,9 +132,6 @@ public final class SalesFulfillment {
     // Same order as production: fitment, runtime, document graph, stock.
     void enter() {
         PurchaseWriteCoordinator.enter(db);
-        var account=TenantContext.requireTenant().accountSetId();
-        if (db.queryForList("SELECT 1 FROM tenant_runtime_state WHERE account_set_id=?::uuid FOR UPDATE",account).size()!=1)
-            throw conflict("当前账套库存状态不存在");
     }
 
     void lockBalances(List<Map<String,Object>> rows) {

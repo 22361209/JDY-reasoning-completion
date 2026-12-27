@@ -46,6 +46,10 @@ class OutsourcingBaselineIT {
         account.put("status","READY");
         account.put("databaseId",java.util.UUID.randomUUID());
         account.put("routeVersion",1);
+        db.update("""
+            INSERT INTO tenant_runtime_state(database_id,account_set_id,account_set_code,initialized)
+            VALUES (?,?,?,true)
+            """,account.get("databaseId"),account.get("id"),account.get("code"));
         TenantContext.setTenant(account);
         try {
             tx.executeWithoutResult(status -> {

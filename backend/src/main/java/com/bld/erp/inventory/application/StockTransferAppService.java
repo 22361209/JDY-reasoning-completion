@@ -142,6 +142,7 @@ public class StockTransferAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo, Long expectedVersion) {
+        jdbcTemplate.lockInventoryState();
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transitionVersioned(expectedVersion, BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "stock_transfer", "调拨单不存在或已审核");
@@ -155,6 +156,7 @@ public class StockTransferAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, Long expectedVersion) {
+        jdbcTemplate.lockInventoryState();
         var row = lifecycleService.transitionVersioned(expectedVersion, BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "stock_transfer", "调拨单不存在或不能反审核");
         for (var line : postingLines(billNo)) {

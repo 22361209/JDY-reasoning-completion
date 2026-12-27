@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { ref, watch } from "vue";
 import { clientUuid } from "../../../services/clientUuid";
 import { useTransfer, useTransferDirty } from "./useTransfer";
@@ -101,10 +102,14 @@ watch(()=>props.active,on=>{ if(on && !uncertain.value && !edited.value) void ru
 </script>
 <template>
   <section class="handheld">
-    <p v-if="error" role="alert">{{error}} <button v-if="!blocked" :disabled="busy" @click="run(refresh)">重新加载</button></p>
-    <p v-if="notice" role="status">{{notice}}</p>
+    <FeedbackToast v-if="blocked" :message="error" persistent />
     <MobileTransferReceiveView v-if="!blocked" :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
+      <template #feedback="{message}">
+        <FeedbackToast :message="forbidden ? notice : (recovery && uncertain && notice) || message || error || notice"
+          :persistent="uncertain || forbidden || (!!notice && !message && !error)" />
+      </template>
+      <button v-if="error && !forbidden" :disabled="busy" @click="run(refresh)">重新加载</button>
       <button v-if="forbidden" :disabled="busy" @click="exitRecovery">退出待核并返回工作台</button>
       <button v-else-if="recovery && uncertain" :disabled="busy" @click="retry">按原请求重试签收 {{recovery.row.receivedQty}}</button>
       <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
@@ -118,6 +123,5 @@ watch(()=>props.active,on=>{ if(on && !uncertain.value && !edited.value) void ru
 </template>
 <style scoped>
 .handheld {height:100%;overflow:auto;background:#f2f6f7;color:#15304a}
-.handheld>p {margin:0 auto;padding:10px;max-width:30rem}
 @media(max-width:600px){.handheld {position:fixed;inset:0;z-index:1000;height:100dvh}}
 </style>

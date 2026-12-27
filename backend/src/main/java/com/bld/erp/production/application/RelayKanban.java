@@ -157,7 +157,7 @@ public class RelayKanban {
         com.bld.erp.system.security.CurrentSessionService.transferActor("production.relayKanban.read");
         if(expectedVersion==null || expectedVersion<0)
             throw new ResponseStatusException(BAD_REQUEST,"缺少有效的工位版本");
-        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR SHARE");
+        db.lockInventoryState();
         if(db.queryForList("SELECT id FROM production_task WHERE id=? FOR UPDATE",task).isEmpty())
             throw new ResponseStatusException(CONFLICT,"任务版本已变化");
         var station=stations(null,List.of(task),warehouse);

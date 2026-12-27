@@ -150,6 +150,7 @@ public class StockCountAppService {
 
     @TenantTransactional
     public Map<String, Object> saveDraft(StockCountDraftRequest request) {
+        jdbcTemplate.lockInventoryState();
         baselines.expectedAccount(request.expectedAccountSetId());
         var billNo = numberingService.assignBillNo("stockCount", request.billNo());
         var creating = request.documentId() == null && request.version() == null;
@@ -216,6 +217,7 @@ public class StockCountAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo, MutationRequest request) {
+        jdbcTemplate.lockInventoryState();
         var header = baselines.requireHeader(BILL_TABLE, billNo, true);
         baselines.checkMutation(header, request, true);
         baselines.requireStatus(header, "DRAFT");
@@ -241,6 +243,7 @@ public class StockCountAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, MutationRequest request) {
+        jdbcTemplate.lockInventoryState();
         var header = baselines.requireHeader(BILL_TABLE, billNo, true);
         baselines.checkMutation(header, request, true);
         baselines.noDownstream(header.get("id"));
@@ -308,6 +311,7 @@ public class StockCountAppService {
     }
 
     private Map<String, Object> lockRecount(String billNo, MutationRequest request) {
+        jdbcTemplate.lockInventoryState();
         var header = baselines.requireHeader(BILL_TABLE, billNo, true);
         baselines.checkMutation(header, request, true); baselines.requireStatus(header, "DRAFT");
         baselines.noDownstream(header.get("id")); baselines.lockAccount(request.expectedAccountSetId());

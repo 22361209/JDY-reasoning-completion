@@ -12,9 +12,10 @@ export function useTransfer() {
   onBeforeUnmount(()=>controller.abort());
   const current=()=>!controller.signal.aborted && key()===scope;
   const api=transferApi(account,controller.signal,()=>current()?session.accountSetId.value:"");
-  const error=ref(""),busy=ref(false),blocked=ref(false);
+  const attempt=ref(0),error=ref(""),busy=ref(false),blocked=ref(false);
   async function run(action:()=>Promise<void>) {
     if(!current() || busy.value || blocked.value) return;
+    attempt.value++;
     busy.value=true;
     error.value="";
     try { await action(); }
@@ -25,7 +26,7 @@ export function useTransfer() {
       }
     } finally { if(current()) busy.value=false; }
   }
-  return {scope,api,current,run,busy,error,blocked,can:session.hasPermission};
+  return {scope,api,current,run,busy,attempt,error,blocked,can:session.hasPermission};
 }
 
 // Native dialog and the workspace Escape stack must have identical lifetimes.

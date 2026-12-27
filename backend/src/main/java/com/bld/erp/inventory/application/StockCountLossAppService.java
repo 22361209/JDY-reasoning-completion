@@ -180,6 +180,7 @@ public class StockCountLossAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo, MutationRequest request) {
+        jdbcTemplate.lockInventoryState();
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         baselines.checkMutation(locked.header(), request, locked.sourced());
@@ -206,6 +207,7 @@ public class StockCountLossAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo, MutationRequest request) {
+        jdbcTemplate.lockInventoryState();
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         baselines.checkMutation(locked.header(), request, locked.sourced());

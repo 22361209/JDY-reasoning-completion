@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import { clientUuid } from "../../../services/clientUuid";
@@ -8,7 +9,7 @@ import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer"
 import { quantity, type Options, type Shipment, type Variance, type Leg } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
-const {api,run,current,can,error,blocked,busy}=useTransfer();
+const {attempt,api,run,current,can,error,blocked,busy}=useTransfer();
 const send=can("inventory.stock_transfer.audit"), manage=can("inventory.transfer.variance.manage");
 const records=ref<Shipment[]>([]), cases=ref<Variance[]>([]), manifest=ref<Shipment[]>([]);
 const choices=ref<Options>({products:[],warehouses:[]});
@@ -24,9 +25,11 @@ useTransferDirty(()=>!blocked.value && (legs.value.some(line=>Object.values(line
     amount.value!==quantity(resolution.value?.variancePending??"")))),emit);
 let draftKey="", draftId="";
 const labels:Record<string,string>={DRAFT:"草稿",DISPATCHED_IN_TRANSIT:"在途",CANCELLED:"已撤销",RECEIVED:"已签收",RECEIVED_WITH_VARIANCE:"差异签收"};
+// Leave room for the permanent collaboration sidebar. TableCore gives surplus space to the fill column.
+const widths:Record<string,number>={billNo:150,dispatchQty:95,receivedQty:95};
 const columns=(extra:Record<string,string>,toolsWidth:number)=>Object.entries({billNo:"发运单号",material:"物料编码",source:"源仓",destination:"目标仓",dispatchQty:"实发",receivedQty:"实收",...extra,tools:"操作"})
-  .map(([key,title])=>({key,title,width:key==="tools"?toolsWidth:key.endsWith("Qty")?115:155,visible:true,filterable:key!=="tools"}));
-const shipmentCols=columns({name:"物料名称",stage:"流转状态"},290);
+  .map(([key,title])=>({key,title,width:key==="tools"?toolsWidth:(widths[key]??126),visible:true,filterable:key!=="tools"}));
+const shipmentCols=columns({name:"物料名称",stage:"流转状态"},278);
 const caseCols=columns({shortage:"短少",variancePending:"待核数量",lost:"已核损"},155);
 const shipments=computed(()=>records.value.map(r=>({...r,stage:r.expired?"票据过期":labels[r.state]})));
 const actions=["审核发运","作废草稿","撤销发运","换发跟车票"];
@@ -101,7 +104,7 @@ function display(row:Record<string,string>,key:string) {
       <button @click="run(load)" :disabled="busy||blocked">刷新</button>
       <button v-if="send" class="blue primary-action" :disabled="busy||blocked" @click="open('新建发运草稿')">新建发运草稿</button>
     </header>
-    <p v-if="error || message" role="status" :class="{warn:error}">{{error || message}}</p>
+    <FeedbackToast v-if="!visible" :message="error || message" :attempt="attempt" :persistent="blocked" />
     <template v-if="!blocked">
       <section v-if="send" class="panel">
         <form @submit.prevent="run(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
@@ -135,7 +138,7 @@ function display(row:Record<string,string>,key:string) {
     </template>
     <dialog ref="dialog" @cancel.prevent="!busy && close()" :aria-label="action">
       <h2>{{action}} {{selected?.billNo}}</h2>
-      <p v-if="error" class="warn">{{error}}</p>
+      <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
       <fieldset v-if="!blocked" :disabled="busy">
         <template v-if="!selected">
           <form @submit.prevent="run(lookup)"><input v-model="word" aria-label="物料关键字" placeholder="物料编码或名称"><button>查找物料</button></form>

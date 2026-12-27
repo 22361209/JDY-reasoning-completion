@@ -59,6 +59,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> saveWorkOrder(WorkOrderRequest request) {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var billNo = numberingService.assignBillNo("outsourcingWorkOrder", request.billNo());
         var supplier = supplier(request.supplierCode());
         var mode = mode(request.supplyMode());
@@ -293,6 +294,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> auditIssue(String billNo, Long version) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, true);
         var issue = transition("outsourcing_material_issue", billNo, BillStatus.DRAFT.name(), BillStatus.AUDITED.name(), "AUDIT_ISSUE");
@@ -329,6 +331,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> reverseIssue(String billNo, Long version) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var order = lockOrder("outsourcing_material_issue", billNo);
         var head = lockBatch("outsourcing_material_issue", billNo, version, order, false);
         var source = single("""
@@ -383,6 +386,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> pushReceipt(String workOrderBillNo, QtyRequest request, String key) {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
 
         var workOrder = auditedWorkOrder(workOrderBillNo);
         // The parent FOR UPDATE serializes retries before numbering.
@@ -431,6 +435,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> auditReceipt(String billNo, Long version) {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var order = lockOrder("outsourcing_receipt", billNo);
         var head = lockBatch("outsourcing_receipt", billNo, version, order, true);
         if ("VENDOR_POOL".equals(head.get("supply_mode")) && !Boolean.TRUE.equals(order.get("legacy_wip_reconciled"))
@@ -478,6 +483,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> reverseReceipt(String billNo, Long version) {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var order = lockOrder("outsourcing_receipt", billNo);
         var head = lockBatch("outsourcing_receipt", billNo, version, order, false);
         var receiptSource = single("""
@@ -547,6 +553,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> auditReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         return auditReceiptAdjustment("return", billNo, expectedVersion);
     }
 
@@ -554,6 +561,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> auditScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         return auditReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 
@@ -561,6 +569,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> reverseReturn(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         return reverseReceiptAdjustment("return", billNo, expectedVersion);
     }
 
@@ -568,6 +577,7 @@ public class OutsourcingDocumentAppService {
     public Map<String, Object> reverseScrap(String billNo, Long expectedVersion) {
         TenantContext.requireTenant();
         FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         return reverseReceiptAdjustment("scrap", billNo, expectedVersion);
     }
 
@@ -1413,6 +1423,8 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String,Object> quick(String no, Long version) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         var order = lockOrder("outsourcing_work_order",no);
         checkVersion(order,version);
         requirePool(order);
@@ -1444,6 +1456,7 @@ public class OutsourcingDocumentAppService {
     public Map<String,Object> saveBatch(String no, Batch b, boolean issue) {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         String table = issue?"outsourcing_material_issue":"outsourcing_receipt";
         var order = lockOrder(table,no);
         var h = lockBatch(table,no,b==null?null:b.expectedVersion(),order,true);
@@ -1791,6 +1804,8 @@ public class OutsourcingDocumentAppService {
     @TenantTransactional
     public Map<String,Object> settle(boolean scrap,String no,Long version,String action) {
         TenantContext.requireTenant();
+        FitmentWriteLock.acquire(jdbcTemplate);
+        jdbcTemplate.lockInventoryState();
         String table = settlementTable(scrap);
         var source = scrap?List.<String>of():jdbcTemplate.queryForList("""
             SELECT w.bill_no FROM outsourcing_work_order w JOIN outsourcing_material_return h ON h.source_work_order_id=w.id

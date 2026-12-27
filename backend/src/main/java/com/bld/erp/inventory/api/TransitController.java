@@ -5,9 +5,7 @@ import com.bld.erp.inventory.planttransfer.TransitService.*;
 import com.bld.erp.system.security.*;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import static com.bld.erp.inventory.planttransfer.TransitService.*;
-import static org.springframework.http.HttpStatus.*;
 
 @RestController
 @RequestMapping("/api/inventory/in-transit")
@@ -79,7 +77,7 @@ public class TransitController {
     @RequirePermission(RECEIVE)
     public Object pending() {
         session.prepareTransfer(RECEIVE);
-        return transfers.pending(null);
+        return transfers.pending();
     }
 
     public record Ticket(String ticket) {}
@@ -87,10 +85,7 @@ public class TransitController {
     @RequirePermission(RECEIVE)
     public Object verify(@RequestBody Ticket ticket) {
         session.prepareTransfer(RECEIVE);
-        if(ticket.ticket()==null) throw new ResponseStatusException(BAD_REQUEST,"缺少票据");
-        var matches=transfers.pending(ticket.ticket());
-        if(matches.size()!=1) throw new ResponseStatusException(CONFLICT,"票据失效或不属于当前仓管");
-        return matches.getFirst();
+        return transfers.verify(ticket.ticket());
     }
 
     @GetMapping("/receipts/{requestId}")

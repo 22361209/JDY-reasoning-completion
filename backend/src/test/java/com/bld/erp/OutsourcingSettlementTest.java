@@ -5,6 +5,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.bld.erp.outsourcing.application.OutsourcingDocumentAppService.*;
 import com.bld.erp.system.security.*;
 import java.util.*;
+import java.util.concurrent.*;
+import com.bld.erp.system.tenant.TenantContext;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.junit.jupiter.api.*;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,6 +18,75 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 class OutsourcingSettlementTest extends OutsourcingFixture {
     @Autowired ReportQueryController reports;
+
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager")
+    org.springframework.transaction.PlatformTransactionManager transactions;
+
+    // Observe both database backends at the fence before either locks a document or balance.
+    private List<String> concurrent(boolean holdState,Callable<Map<String,Object>> first,Callable<Map<String,Object>> second) throws Exception {
+        try(var workers=Executors.newFixedThreadPool(2)) {
+            var jobs=new TransactionTemplate(transactions).execute(tx->{
+                if(holdState) db.lockInventoryState();
+                else db.queryForList("SELECT pg_advisory_xact_lock(71010,1)");
+                var pending=List.of(first,second).stream().map(action->workers.submit(()->{
+                    login();
+                    TenantContext.setTenant(firstTenant);
+                    try { return no(action.call()); }
+                    catch(ResponseStatusException e) { return "blocked:"+e.getStatusCode().value(); }
+                    finally {
+                        TenantContext.clear();
+                        org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+                    }
+                })).toList();
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);
+                do {
+                    var pids=db.queryForList("""
+                        SELECT DISTINCT pid FROM pg_locks f WHERE locktype='advisory' AND classid=71010 AND objid=1
+                        AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND pid<>pg_backend_pid()
+                        AND (NOT granted OR (? AND pg_backend_pid()=ANY(pg_blocking_pids(f.pid)) AND EXISTS (
+                            SELECT 1 FROM pg_locks l WHERE l.pid=f.pid AND l.relation='tenant_runtime_state'::regclass
+                            AND l.granted AND l.mode='RowShareLock')))
+                        AND NOT EXISTS (SELECT 1 FROM pg_locks l WHERE l.pid=f.pid AND l.granted
+                            AND l.mode IN ('RowShareLock','RowExclusiveLock') AND l.relation IN
+                            ('outsourcing_work_order'::regclass,'outsourcing_material_return'::regclass,
+                             'outsourcing_receipt'::regclass,'inv_stock_balance'::regclass))
+                        """,Integer.class,holdState);
+                    if(pids.size()==2) return pending;
+                    java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
+                } while(System.nanoTime()<deadline);
+                throw new AssertionError("expected two backends waiting before document locking");
+            });
+            var results=List.of(jobs.getFirst().get(15,TimeUnit.SECONDS),jobs.getLast().get(15,TimeUnit.SECONDS));
+            assertThat(str("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isEqualTo("0");
+            return results;
+        }
+    }
+
+    @Test void quickAndIssueShareParentLockOrder() throws Exception {
+        var w=order();
+        var issue=no(service.pushIssue(w));
+        // A stale quick submission must lose to the already audited parent, without a second issue.
+        assertThat(concurrent(false,()->service.quick(w,1L),()->service.auditIssue(issue,0L)))
+            .containsExactly("blocked:409",issue);
+        assertThat(str("SELECT count(*) FROM outsourcing_material_issue")).isEqualTo("1");
+        stock("Q",2);
+        balance(8);
+    }
+
+    @Test void backflushAndMaterialReturnShareWarehouse() throws Exception {
+        var source=order();
+        service.auditIssue(no(service.pushIssue(source)),0L);
+        var supplier=UUID.fromString(str("SELECT id FROM md_supplier WHERE code='S'"));
+        var back=no(service.saveSettlement(false,null,new Settlement(null,supplier,null,null,null,List.of(item(3)))));
+        var w=make("P",1,"BACKFLUSH_WAREHOUSE");
+        service.auditWorkOrder(w,0L);
+        var receipt=no(service.pushReceipt(w,qty(1)));
+        assertThat(concurrent(true,()->service.auditReceipt(receipt,0L),()->service.settle(false,back,0L,"audit")))
+            .containsExactly(receipt,back);
+        stock("Q",3);
+        stock("P",11);
+        balance(5);
+    }
 
     void reportHas(String label) throws Exception {
         var response=MockMvcBuilders.standaloneSetup(reports).build().perform(get("/api/reports/inventory-movement-detail")

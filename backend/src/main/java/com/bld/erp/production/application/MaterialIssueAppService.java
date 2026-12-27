@@ -383,6 +383,7 @@ public class MaterialIssueAppService {
 	    @TenantTransactional
 	    public Map<String, Object> audit(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
 	        var issueRows = jdbcTemplate.queryForList("""
 	            SELECT i.id::text AS id,
 	                   i.bill_no AS "billNo",
@@ -759,6 +760,7 @@ public class MaterialIssueAppService {
 	    @TenantTransactional
 	    public Map<String, Object> reverse(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
         var issueRows = jdbcTemplate.queryForList("""
             SELECT issue.id::text AS id,
                    issue.task_id::text AS "taskId"

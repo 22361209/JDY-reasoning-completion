@@ -185,6 +185,7 @@ public class ProductionWriteCoordinator {
             }
         }
         BomIntegrity.beginReference(db);
+        db.lockInventoryState();
         // Like purchase, take the shared master-data mutex before the policy and document graph.
         if (type.equals("productIn") || action.equals("COMPLETE") || action.equals("PUSH_PRODUCT_IN"))
             com.bld.erp.shared.application.QuantityTolerance.lockPolicy(db);
@@ -205,7 +206,6 @@ public class ProductionWriteCoordinator {
                 && Boolean.TRUE.equals(db.queryForObject(
                     "SELECT EXISTS(SELECT FROM production_task WHERE id::text=lower(trim(?)) AND bill_no<>?)",
                     Boolean.class,body.get("draftId").asText(),number))) throw new VersionConflict();
-        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
         if (action.equals("REPLENISH")) ProductionGraph.lockReplenishmentMasters(db,number);
         if (direct) db.queryForList("SELECT id FROM production_completion WHERE bill_no=? FOR UPDATE",number);
         if (confirmation) ProductionGraph.lockQueue(db,body);

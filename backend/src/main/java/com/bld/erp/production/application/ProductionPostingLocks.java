@@ -18,6 +18,13 @@ enum ProductionPostingLocks {
         this.warehouse=warehouse;
     }
 
+    // Services are also callable without the HTTP write coordinator.
+    // Both locks are transaction-scoped and reentrant for coordinated writes.
+    static void enter(TenantJdbc db) {
+        com.bld.erp.masterdata.application.FitmentWriteLock.acquire(db);
+        db.lockInventoryState();
+    }
+
     void acquire(TenantJdbc db,String billNo,String txnType) {
         String from=" FROM "+table+"_line l JOIN "+table+" h ON h.id=l."+key+
             " WHERE h.bill_no=?"+(this==SCRAP?" AND l.is_stock_in AND l.scrap_qty>0":"");

@@ -11,6 +11,15 @@ public final class TenantJdbc extends JdbcTemplate {
         super(source);
     }
 
+    /** Take after the fitment mutex (when used), before document and stock rows.
+     * Posting still performs the activation checks in the same transaction. */
+    public void lockInventoryState() {
+        String account = TenantContext.requireTenant().accountSetId();
+        if (queryForList("SELECT 1 FROM tenant_runtime_state WHERE singleton_key AND account_set_id=?::uuid FOR UPDATE", account).size() != 1)
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "当前账套库存状态不存在");
+    }
+
     @Override
     protected DataAccessException translateException(String task, String sql, SQLException failure) {
         if ("PFX01".equals(failure.getSQLState())) {

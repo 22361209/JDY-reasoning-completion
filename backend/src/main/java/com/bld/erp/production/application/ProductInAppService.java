@@ -287,6 +287,7 @@ public class ProductInAppService {
     @TenantTransactional
     public Map<String,Object> audit(String billNo,List<TransitService.Leg> direct) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
 	        var completionRows = jdbcTemplate.queryForList("""
 	            SELECT c.id::text AS id,
 	                   c.task_id::text AS "taskId",
@@ -383,6 +384,7 @@ public class ProductInAppService {
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, task_id::text AS "taskId", qty,
                    red_source_bill_id::text AS "redSourceBillId"

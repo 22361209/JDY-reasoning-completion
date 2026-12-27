@@ -289,6 +289,7 @@ public class MaterialScrapAppService {
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
         var preliminary = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         var lines = scrapLines(String.valueOf(preliminary.get("id")), false);
         validateAuditLines(lines);
@@ -322,6 +323,7 @@ public class MaterialScrapAppService {
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
         TenantContext.requireTenant();
+        ProductionPostingLocks.enter(jdbcTemplate);
         var preliminary = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         var lines = scrapLines(String.valueOf(preliminary.get("id")), false);
         lockSourceBeforeScrap(preliminary, lines, true);

@@ -334,6 +334,59 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(n("SELECT count(*) FROM production_relay_alert_edge WHERE threshold=1")).isOne();
     }
 
+    @Test void encryptedTicketLifecycle() throws Exception {
+        String dispatch=draft(2);
+        var command=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0);
+        var result=call(dispatch,command,200);
+        var ticket=result.at("/lines/0");
+        var token=ticket.get("ticket").asText();
+        var scan=Map.of("ticket",token);
+        String verify=API+"tickets/verify";
+        var encrypted=raw.queryForObject("SELECT ticket_token_enc FROM inv_transfer_scan_ticket",String.class);
+        assertThat(encrypted).hasSize(108).doesNotContain(token);
+        assertThat(n("""
+            SELECT count(*) FROM information_schema.columns WHERE table_name='inv_transfer_scan_ticket'
+            AND column_name='ticket_token'
+            """)).isZero();
+        assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket k WHERE to_jsonb(k)::text LIKE '%BLD-PT%'")).isZero();
+        assertThat(call(dispatch,command,200)).isEqualTo(result);
+        for(var path:List.of("pending",result.path("dispatchId").asText()+"/manifest")) {
+            var response=mvc.perform(get(API+path).session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andReturn().getResponse();
+            var row=json.readTree(response.getContentAsByteArray()).get(0);
+            assertThat(row.get("ticket").asText()).isEqualTo(token);
+            assertThat(row.toString()).doesNotContain("encrypted","ticket_hash",encrypted);
+        }
+        var input=receipt(ticket,2);
+        String receive=path(ticket)+"/receive";
+        input.put("ticket","BLD-PT:1:"+"x".repeat(43));
+        call(receive,input,409);
+        // A substituted lookup hash alone must never authenticate a forged scan.
+        var originalHash=raw.queryForObject("SELECT ticket_hash FROM inv_transfer_scan_ticket",String.class);
+        var forgedHash=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+            .digest(input.get("ticket").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        raw.update("UPDATE inv_transfer_scan_ticket SET ticket_hash=?",forgedHash);
+        call(verify,Map.of("ticket",input.get("ticket")),409);
+        call(receive,input,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET ticket_hash=?",originalHash);
+        input.put("ticket",token);
+        var bytes=Base64.getDecoder().decode(encrypted);
+        bytes[bytes.length-1]^=1;
+        raw.update("UPDATE inv_transfer_scan_ticket SET ticket_token_enc=?",Base64.getEncoder().encodeToString(bytes));
+        call(verify,scan,409);
+        call(receive,input,409);
+        raw.update("UPDATE inv_transfer_scan_ticket SET ticket_token_enc=?",encrypted);
+        assertThat(stock(target)).isZero();
+        call(receive,input,200);
+        call(verify,scan,409);
+        call(dispatch,command,409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket WHERE ticket_token_enc IS NULL AND consumed_at IS NOT NULL")).isOne();
+        var other=ship(1);
+        call(path(other)+"/cancel",Map.of("requestId",UUID.randomUUID(),"version",1,"returned",true),200);
+        assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket WHERE ticket_token_enc IS NULL AND consumed_at IS NOT NULL")).isEqualTo(2);
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal WHERE (payload::text||result::text) LIKE '%BLD-PT%'")).isZero();
+    }
+
     @Test void expiredTicketReissue() throws Exception {
         var old=ship(3);
         for(String endpoint:List.of("dispatches?billNo=ZT-1","options?keyword=CP-001")) {
@@ -355,6 +408,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         var res=mvc.perform(get(API+"pending").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andReturn().getResponse();
         var pending=json.readTree(res.getContentAsByteArray()).get(0);
+        assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket WHERE ticket_token_enc IS NOT NULL")).isZero();
         assertThat(pending.get("expired").asBoolean()).isTrue();
         assertThat(pending.get("ticket").isNull()).isTrue();
         assertThat(pending.get("lineId")).isEqualTo(old.get("lineId"));
@@ -506,6 +560,48 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             call(api+op,Map.of("expectedVersion",1,"reason","纠错","requestId",UUID.randomUUID()),409);
         raw.update("INSERT INTO production_completion(bill_no,task_id,qty,red_source_bill_id) VALUES('RED230',?,-10,?)",task,head);
         call("/api/production/product-ins/RED230/audit",Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(leg)),400);
+    }
+
+    @Test void purchaseAndTransferFenceBeforeSharedStock() throws Exception {
+        raw.update("UPDATE md_product SET is_purchase=true WHERE id=?",product);
+        raw.update("UPDATE sys_business_params SET allow_direct_purchase_in=true WHERE id=1");
+        var in=call("/api/purchase-ins/draft",Map.of("supplierCode","GYS-001","billDate","2026-12-23",
+            "currency","CNY","exchangeRate",1,"lines",List.of(Map.of("productCode","CP-001","warehouseCode","CK-001",
+                "qty",4,"unitPrice",7,"taxRate",13))),201);
+        var move=call("/api/stock-transfers/draft",Map.of("billDate","2026-12-23","lines",List.of(Map.of(
+            "productCode","CP-001","warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7))),201);
+        var gate=new CyclicBarrier(2);
+        var command=Map.of("id",uuid("SELECT id FROM purchase_in"),"expectedVersion",0);
+        try(var workers=Executors.newFixedThreadPool(2);var blocker=raw.getDataSource().getConnection();
+            var sql=blocker.createStatement()) {
+            blocker.setAutoCommit(false);
+            sql.execute("SELECT singleton_key FROM tenant_runtime_state FOR UPDATE");
+            var first=workers.submit(()->attempt("/api/purchase-ins/"+in.get("billNo").asText()+"/audit",command,gate));
+            var second=workers.submit(()->attempt("/api/stock-transfers/"+move.get("billNo").asText()+"/audit",
+                Map.of("expectedVersion",0),gate));
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);
+            Set<Integer> pids=new HashSet<>();
+            do {
+                pids.clear();
+                try(var rows=sql.executeQuery("""
+                    SELECT DISTINCT pid FROM pg_locks l WHERE relation='tenant_runtime_state'::regclass
+                      AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                      AND mode='RowShareLock' AND pid<>pg_backend_pid() AND cardinality(pg_blocking_pids(pid))>0
+                      AND NOT EXISTS (SELECT 1 FROM pg_locks held WHERE held.pid=l.pid AND held.granted
+                        AND held.relation IN ('inv_stock_balance'::regclass,'purchase_in'::regclass,'stock_transfer'::regclass)
+                        AND held.mode IN ('RowShareLock','RowExclusiveLock'))
+                    """)) {
+                    while(rows.next()) pids.add(rows.getInt(1));
+                }
+                if(pids.size()<2) Thread.sleep(10);
+            } while(pids.size()<2 && System.nanoTime()<deadline);
+            blocker.rollback();
+            assertThat(pids).hasSize(2);
+            assertThat(List.of(first.get(15,TimeUnit.SECONDS),second.get(15,TimeUnit.SECONDS))).containsExactly(200,200);
+        }
+        assertThat(n("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isZero();
+        assertThat(stock(source)).isEqualTo(603);
+        assertThat(stock(target)).isOne();
     }
 
     @Test void stockTransferStillPostsBothLegs() throws Exception {

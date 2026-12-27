@@ -28,6 +28,19 @@ public final class TenantCredentialCipher {
             .put(iv).put(encrypted).array());
     }
 
+    // Domain-separated AAD. Never allow ticket callers to supply a credential identity.
+    public String sealTicket(String token, java.util.UUID line, long version) {
+        return encrypt(token, ticketIdentity(line, version));
+    }
+
+    public String openTicket(String value, java.util.UUID line, long version) {
+        return decrypt(value, ticketIdentity(line, version));
+    }
+
+    private String ticketIdentity(java.util.UUID line, long version) {
+        return "BLD-PT:1:" + TenantContext.requireTenant().accountSetId() + ":" + line + ":" + version;
+    }
+
     String decrypt(String value, String identity) {
         byte[] bytes = Base64.getDecoder().decode(value);
         if (bytes.length <= 28) throw new IllegalArgumentException("凭据无效");

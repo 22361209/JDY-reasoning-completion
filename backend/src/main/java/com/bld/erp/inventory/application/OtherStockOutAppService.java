@@ -143,6 +143,7 @@ public class OtherStockOutAppService {
 
     @TenantTransactional
     public Map<String, Object> audit(String billNo) {
+        jdbcTemplate.lockInventoryState();
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "other_stock_out", "其他出库单不存在或已审核");
@@ -162,6 +163,7 @@ public class OtherStockOutAppService {
 
     @TenantTransactional
     public Map<String, Object> reverse(String billNo) {
+        jdbcTemplate.lockInventoryState();
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "other_stock_out", "其他出库单不存在或不能反审核");
         for (var line : postingLines(billNo)) {

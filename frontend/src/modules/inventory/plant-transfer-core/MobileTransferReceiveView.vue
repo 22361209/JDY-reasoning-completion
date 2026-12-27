@@ -199,7 +199,7 @@ async function reload() {
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
       <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
-    <p v-if="message" role="status">{{ message }}</p>
+    <slot name="feedback" :message="message" />
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent="cancelSwitch">
       <h2 id="switch-title">放弃当前实收修改？</h2>
       <p>{{ chosen?.material }} 已填实收 <strong>{{ actual || "未填写" }}</strong> {{ chosen?.unit }}，尚未签收。</p>
@@ -216,9 +216,11 @@ async function reload() {
         <input v-model="actual" :disabled="busy || uncertain" inputmode="decimal"
           autocomplete="off" @focus="($event.target as HTMLInputElement).select()" />
       </label>
-      <p aria-live="polite" class="warn" v-if="'error' in result">{{ result.error }}</p>
-      <p aria-live="polite" class="warn" v-else-if="result.shortage !== '0'">
-        差异 <strong>{{ result.difference }}</strong> {{ selected.unit }}，签收后自动通知发出方核对
+      <p aria-live="polite" class="difference warn">
+        <template v-if="'error' in result">{{ result.error }}</template>
+        <template v-else-if="result.shortage !== '0'">
+          差异 <strong>{{ result.difference }}</strong> {{ selected.unit }}，签收后自动通知发出方核对
+        </template>
       </p>
       <button type="button" class="confirm primary-action" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
@@ -266,6 +268,7 @@ input { width: 100%; }
 small, .item span { font-size: 15px; color: #374f5c; }
 strong, label input { font-size: 26px; font-weight: 700; }
 label input { margin-top: 4px; }
+.difference { min-height: 61px; }
 .warn { color: #a22419; font-weight: 650; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }

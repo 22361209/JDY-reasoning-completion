@@ -31,6 +31,7 @@ public class PurchaseWriteCoordinator {
         TenantContext.requireTenant();
         if (!PurchaseAudit.graphLocked()) {
             FitmentWriteLock.acquire(db);
+            db.lockInventoryState();
             QuantityTolerance.lockPolicy(db);
         }
     }

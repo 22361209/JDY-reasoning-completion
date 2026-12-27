@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { ref } from "vue";
 import type { OrderForm } from "../../../app/documentModel";
 import { clientUuid } from "../../../services/clientUuid";
@@ -8,7 +9,7 @@ import type { Option } from "./transferApi";
 
 const props=defineProps<{form:OrderForm}>();
 const emit=defineEmits<{posted:[bill:string,version:string,status:"AUDITED"]}>();
-const {run,current,api,error,busy,blocked}=useTransfer();
+const {attempt,run,current,api,error,busy,blocked}=useTransfer();
 const dialog=ref<HTMLDialogElement>(), warehouses=ref<Option[]>([]);
 const lines=ref<{label:string;limit:string;completionLineId:string;productId:string;sourceId:string;targetId:string;qty:string}[]>([]);
 function close(){ if(!busy.value) visible.value=false; }
@@ -55,7 +56,7 @@ function post() {
   <dialog ref="dialog" aria-label="审核并直送下厂区" @cancel.prevent="close">
     <h2>审核并直送下厂区</h2>
     <p>仅填写需要发运的行。审核后先进入在途，签收后才增加目标仓库存。</p>
-    <p v-if="error" role="alert">{{error}}</p>
+    <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
     <fieldset v-if="!blocked" :disabled="busy">
       <div v-for="line in lines" :key="line.completionLineId">
         <b>{{line.label}} · 合格 {{line.limit}}</b>
@@ -77,6 +78,5 @@ fieldset{padding:0;border:none}
 fieldset div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 button,select,input{color:#134c89;background:white;border:1px solid #859ebc;border-radius:4px;padding:7px 12px}
 .post,button.post:enabled:hover{background:#0756ad;color:white;margin-left:12px}
-[role=alert]{color:#981f14}
 input::placeholder { color:#4b5c70; opacity:1; }
 </style>

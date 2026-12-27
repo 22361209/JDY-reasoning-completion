@@ -36,6 +36,7 @@ public class TransitService {
     public enum Kind { RETURN,SUPPLEMENT,LOSS }
     public record Resolution(UUID requestId,Long version,Kind kind,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,String reason) {}
     private final TenantJdbc db;
+    private final TenantCredentialCipher cipher;
     private final PostingPipeline pipeline;
     private final ObjectMapper json;
     private final TransferEvents events;
@@ -44,7 +45,8 @@ public class TransitService {
     private final SecureRandom random=new SecureRandom();
 
     public TransitService(TenantJdbc db,PostingPipeline pipeline,ObjectMapper json,TransferEvents events,RelayKanban relay,
-                          OperationLogService audit) {
+                          OperationLogService audit,TenantCredentialCipher cipher) {
+        this.cipher=cipher;
         this.audit=audit;
         this.db=db; this.pipeline=pipeline; this.json=json; this.events=events; this.relay=relay;
     }
@@ -64,17 +66,48 @@ public class TransitService {
         } catch(java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
+    private static void checkTicket(String expected,String token) {
+        current(token!=null && token.matches("BLD-PT:1:[A-Za-z0-9_-]{43}"));
+        byte[] expectedHashBytes=HexFormat.of().parseHex(expected);
+        byte[] actualHashBytes=HexFormat.of().parseHex(digest(token));
+        current(MessageDigest.isEqual(expectedHashBytes,actualHashBytes));
+    }
+
+    private String openTicket(UUID line,long version,String encrypted,String hash) {
+        current(encrypted!=null);
+        try {
+            var token=cipher.openTicket(encrypted,line,version);
+            checkTicket(hash,token);
+            return token;
+        } catch(IllegalArgumentException | IllegalStateException invalid) {
+            throw new ResponseStatusException(CONFLICT,"跟车票据认证失败");
+        }
+    }
+
+    // Never include encrypted data or its lookup hash in a response.
+    private List<Map<String,Object>> printable(List<Map<String,Object>> rows) {
+        for(var row:rows) {
+            String encrypted=(String)row.remove("encrypted");
+            String hash=(String)row.remove("ticket_hash");
+            String token=hash==null ? null : openTicket((UUID)row.get("lineId"),
+                Long.parseLong(row.get("version").toString()),encrypted,hash);
+            row.put("ticket",token);
+        }
+        return rows;
+    }
+
     // Only the current ticket table can supply a printable token. Never substitute a replacement on replay.
     private JsonNode journalTickets(JsonNode node,boolean restore) {
         if(node instanceof ObjectNode row && row.hasNonNull("ticket")) {
             String value=row.path("ticket").asText();
             if(restore) {
                 var tokens=db.queryForList("""
-                    SELECT ticket_token FROM inv_transfer_scan_ticket
-                    WHERE line_id=?::uuid AND account_id=? AND ticket_hash=? AND version=?
+                    SELECT ticket_token_enc FROM inv_transfer_scan_ticket
+                    WHERE line_id=?::uuid AND account_id=? AND ticket_hash=? AND version=? AND consumed_at IS NULL AND expires_at>statement_timestamp()
                     """,String.class,row.path("lineId").asText(),account(),value,row.path("version").asLong());
                 current(tokens.size()==1);
-                row.put("ticket",tokens.getFirst());
+                row.put("ticket",openTicket(UUID.fromString(row.path("lineId").asText()),
+                    row.path("version").asLong(),tokens.getFirst(),value));
             } else row.put("ticket",digest(value));
         }
         node.path("lines").forEach(line->journalTickets(line,restore));
@@ -83,11 +116,10 @@ public class TransitService {
 
     private JsonNode execute(UUID request,String permission,String action,UUID subject,Object body,Supplier<Object> change) {
         FitmentWriteLock.acquire(db);
+        db.lockInventoryState();
         UUID actor=transferActor(permission);
         valid(request!=null);
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,230))",request.toString());
-        // Production and opening/reset also acquire the account fence before document and stock locks.
-        db.queryForList("SELECT singleton_key FROM tenant_runtime_state WHERE singleton_key FOR UPDATE");
         var payload=journalTickets(json.valueToTree(body),false).toString();
         var prior=db.queryForList("""
             SELECT actor=? AND action=? AND subject=? AND payload=?::jsonb matches,result::text receipt
@@ -118,6 +150,8 @@ public class TransitService {
     }
 
     public UUID prepareDirect(List<Leg> lines,UUID completion) {
+        FitmentWriteLock.acquire(db);
+        db.lockInventoryState();
         transferActor(COMPLETE);
         valid(completion!=null);
         try {
@@ -209,6 +243,8 @@ public class TransitService {
     }
 
     public Object finishDirect(UUID header,UUID completion) {
+        FitmentWriteLock.acquire(db);
+        db.lockInventoryState();
         transferActor(COMPLETE);
         transferActor(SEND);
         valid(completion!=null);
@@ -258,9 +294,9 @@ public class TransitService {
             post(f,false,f.qty.negate(),"TRANSFER_DISPATCH",f.id);
             String token=newToken();
             db.update("""
-                INSERT INTO inv_transfer_scan_ticket(line_id,account_id,target_id,version,ticket_token,ticket_hash,expires_at)
+                INSERT INTO inv_transfer_scan_ticket(line_id,account_id,target_id,version,ticket_token_enc,ticket_hash,expires_at)
                 VALUES(?,?,?,1,?,?,clock_timestamp()+interval '7 days')
-                """,f.id,account(),f.target,token,digest(token));
+                """,f.id,account(),f.target,cipher.sealTicket(token,f.id,1),digest(token));
             tickets.add(Map.of("lineId",f.id,"ticket",token,"version",1,"dispatchQty",f.qty.toPlainString()));
         }
         return Map.of("dispatchId",header,"billNo",lines.getFirst().number,"lines",tickets);
@@ -279,11 +315,11 @@ public class TransitService {
             f.flying(input.expectedVersion);
             var token=newToken();
             current(db.update("""
-                UPDATE inv_transfer_scan_ticket SET ticket_token=?,ticket_hash=?,version=version+1,
+                UPDATE inv_transfer_scan_ticket SET ticket_token_enc=?,ticket_hash=?,version=version+1,
                   expires_at=clock_timestamp()+interval '7 days'
                 WHERE line_id=? AND account_id=? AND target_id=? AND version=?
                   AND consumed_at IS NULL AND expires_at<=clock_timestamp()
-                """,token,digest(token),id,account(),f.target,f.version)==1);
+                """,cipher.sealTicket(token,id,f.version+1),digest(token),id,account(),f.target,f.version)==1);
             current(db.update("""
                 UPDATE inv_transfer_dispatch_line SET version=version+1
                 WHERE id=? AND version=? AND state='DISPATCHED_IN_TRANSIT'
@@ -312,12 +348,37 @@ public class TransitService {
         if(!db.queryForList(KEEPER,String.class,warehouse).equals(List.of(transferEmployee())))
             throw new ResponseStatusException(FORBIDDEN,"仅目标仓授权仓管可签收");
     }
-    public List<Map<String,Object>> pending(String token) {
+
+    public static void retireExpired(TenantJdbc db) {
+        db.update("""
+            UPDATE inv_transfer_scan_ticket SET ticket_token_enc=NULL
+            WHERE ticket_token_enc IS NOT NULL AND expires_at<=statement_timestamp()
+            """);
+    }
+
+    public List<Map<String,Object>> pending() {
         transferActor(RECEIVE);
+        retireExpired(db);
+        return printable(pendingRows(null));
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Map<String,Object> verify(String token) {
+        transferActor(RECEIVE);
+        if(token==null) throw new ResponseStatusException(BAD_REQUEST,"缺少票据");
+        var matches=pendingRows(digest(token));
+        if(matches.size()!=1) throw new ResponseStatusException(CONFLICT,"票据失效或不属于当前仓管");
+        // The hash index locates a candidate. Authenticate both the scan and the stored copy.
+        checkTicket((String)matches.getFirst().get("ticket_hash"),token);
+        return printable(matches).getFirst();
+    }
+
+    private List<Map<String,Object>> pendingRows(String hash) {
         return db.queryForList("""
             SELECT l.id AS "lineId",l.version::text version,h.bill_no AS "billNo",
                    k.expires_at AS "expiresAt",k.expires_at<=statement_timestamp() AS expired,
-                   CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token END ticket,
+                   CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token_enc END encrypted,
+                   CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_hash END ticket_hash,
                    s.name source,t.name destination,p.code material,p.unit,l.qty::text AS "dispatchQty"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
@@ -326,7 +387,7 @@ public class TransitService {
               AND (?::text IS NULL OR k.expires_at>statement_timestamp())
               AND k.ticket_hash=coalesce(?,k.ticket_hash) AND p.enabled AND p.audit_status='AUDITED'
               AND s.enabled AND s.audit_status='AUDITED' AND ?=(%s) ORDER BY h.created_at,l.id
-            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),digest(token),digest(token),transferEmployee());
+            """.formatted(KEEPER.replace("w.id=?","w.id=l.target_id")),account(),hash,hash,transferEmployee());
     }
 
     @TenantTransactional(readOnly=true)
@@ -350,10 +411,20 @@ public class TransitService {
             current(f.equals(locked));
             requireKeeper(f.target);
             var result=f.flying(input.version).receive(input.receivedQty);
+            var tickets=db.queryForList("""
+                SELECT ticket_hash,ticket_token_enc FROM inv_transfer_scan_ticket
+                WHERE line_id=? AND account_id=? AND target_id=? AND version=?
+                  AND expires_at>clock_timestamp() AND consumed_at IS NULL FOR UPDATE
+                """,id,account(),f.target,f.version);
+            current(tickets.size()==1);
+            var stored=tickets.getFirst();
+            String hash=(String)stored.get("ticket_hash");
+            checkTicket(hash,input.ticket);
+            openTicket(id,f.version,(String)stored.get("ticket_token_enc"),hash);
             current(db.update("""
-                UPDATE inv_transfer_scan_ticket SET consumed_at=clock_timestamp() WHERE line_id=? AND account_id=?
+                UPDATE inv_transfer_scan_ticket SET consumed_at=clock_timestamp(),ticket_token_enc=NULL WHERE line_id=? AND account_id=?
                 AND target_id=? AND version=? AND ticket_hash=? AND expires_at>clock_timestamp() AND consumed_at IS NULL
-                """,id,account(),f.target,f.version,digest(input.ticket))==1);
+                """,id,account(),f.target,f.version,hash)==1);
             var before=prepareArrival(f,tasks);
             post(f,true,input.receivedQty,"TRANSFER_RECEIVE",id);
             transition(f,result);
@@ -436,17 +507,18 @@ public class TransitService {
 
     public List<Map<String,Object>> manifest(UUID header) {
         transferActor(SEND);
-        return db.queryForList("""
+        retireExpired(db);
+        return printable(db.queryForList("""
             SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.code material,s.name source,
                 t.name destination,l.qty::text AS "dispatchQty",l.received::text AS "receivedQty",
-                v.id AS "caseId",v.variance_pending::text AS "variancePending",k.ticket_token AS ticket,k.expires_at AS "expiresAt"
+                v.id AS "caseId",v.variance_pending::text AS "variancePending",k.ticket_token_enc AS encrypted,k.ticket_hash,k.expires_at AS "expiresAt"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
             LEFT JOIN inv_transfer_variance_case v ON v.line_id=l.id
             LEFT JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.account_id=? AND k.consumed_at IS NULL
               AND k.expires_at>clock_timestamp() AND k.version=l.version AND k.target_id=l.target_id
             WHERE l.dispatch_id=? ORDER BY l.id
-            """,account(),header);
+            """,account(),header));
     }
 
     public List<Map<String,Object>> variances() {
@@ -468,7 +540,7 @@ public class TransitService {
             var f=load(id,true);
             valid(input.returned);
             var result=f.flying(input.version).cancel();
-            current(db.update("UPDATE inv_transfer_scan_ticket SET consumed_at=now() WHERE line_id=? AND consumed_at IS NULL",id)==1);
+            current(db.update("UPDATE inv_transfer_scan_ticket SET consumed_at=now(),ticket_token_enc=NULL WHERE line_id=? AND consumed_at IS NULL",id)==1);
             balances(List.of(new Stock(f.product,f.source)));
             post(f,false,f.qty,"TRANSFER_DISPATCH_REVERSE",id);
             transition(f,result);

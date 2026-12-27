@@ -59,6 +59,8 @@ public record TenantReconciliation(PlatformJdbc platform, TenantJdbc tenant, Ten
                         route.accountSetCode(),route.accountSetName());
                     platform.update("DELETE FROM employee_audit_pending WHERE log_id=?",row.get("id"));
                 }
+                // Also retire expired print copies when nobody opens the receiving desk.
+                com.bld.erp.inventory.planttransfer.TransitService.retireExpired(tenant);
             } catch (RuntimeException ex) {
                 org.slf4j.LoggerFactory.getLogger(TenantReconciliation.class)
                     .warn("跨库对账待重试 {}",account.get("id"));
