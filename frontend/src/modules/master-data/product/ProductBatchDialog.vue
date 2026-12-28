@@ -13,10 +13,18 @@ const emit=defineEmits<{close:[],saved:[]}>()
 const session=useSessionStore()
 const {busy,error,api,run}=useSales()
 const request=writeRequest()
-const keys=["catalogVisible","defaultWarehouseCode","defaultSupplierCode",...overrideFields,"brand",
-  "surfaceTreatment","defaultWorkshop","category","name","isPurchase","isSale","isInventory","isProduce","isSubcontract"]
+const groups = [
+  { title:"目录与业务默认值", keys:["catalogVisible","defaultWarehouseCode","defaultSupplierCode","defaultWorkshop"] },
+  { title:"品牌与工艺", keys:["brand","surfaceTreatment"] },
+  { title:"收货与生产比例", keys:overrideFields },
+  { title:"物料类别、名称与业务资格", keys:["category","name","isPurchase","isSale","isInventory","isProduce","isSubcontract"] }
+]
+const keys=groups.flatMap(group=>group.keys)
 const fields=computed(()=>keys.filter(k=>!overrideFields.includes(k)||maySetOverrides(session))
   .map(k=>productMasterFields.find(f=>f.name===k)!))
+const sections=computed(()=>groups.map(group=>({
+  title:group.title, fields:fields.value.filter(field=>group.keys.includes(field.name))
+})).filter(group=>group.fields.length))
 const picked=ref<string[]>([])
 const values=reactive<Record<string,string>>({})
 const result=ref<{succeeded:number,skipped:{code:string,reason:string}[]}>()
@@ -47,9 +55,12 @@ async function apply() {
       <footer><button class="uc-btn" @click="emit('close')">完成</button></footer>
     </template>
     <form v-else class="price-form" @submit.prevent="run(apply)">
-      <p>仅修改勾选项。勾选后留空将清除可选值，比例留空则继承账套设置。已审核物料保留审核状态。</p>
-      <fieldset class="attributes" :disabled="busy">
-        <div v-for="field in fields" :key="field.name">
+      <div class="batch-notes">仅修改勾选项。可选值留空将清除，比例留空则继承账套设置。<br>
+        已审核物料保留审核状态。有业务引用时，系统会跳过更名、改类和取消资格的物料，并列出原因。
+      </div>
+      <fieldset v-for="section in sections" :key="section.title" class="attributes" :disabled="busy">
+        <legend>{{ section.title }}</legend>
+        <div v-for="field in section.fields" :key="field.name">
           <label><input type="checkbox" v-model="picked" :value="field.name">{{ field.label }}</label>
           <select v-if="field.type==='checkbox'||field.suggestions" v-model="values[field.name]" :aria-label="field.label" :disabled="!picked.includes(field.name)">
             <option value="">{{ field.suggestions?'清空':'请选择' }}</option>
@@ -69,8 +80,13 @@ async function apply() {
 </template>
 
 <style scoped>
-.master-panel fieldset.attributes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:10px 24px}
+/* Keep the selected rows and column headings in view when vertical space permits. */
+:global(.master-mask:has(.attributes)) {align-items:end;padding-bottom:2vh;box-sizing:border-box}
+.master-panel fieldset.attributes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:8px 24px}
+.batch-notes {padding:8px 12px;background:#f1f6fe;color:#234269;line-height:1.65}
+.attributes legend {font-weight:600;margin-bottom:6px;padding:0}
 .attributes>div {display:grid;grid-template-columns:minmax(155px,1fr) 1fr;align-items:center;gap:8px}
 .attributes label {display:flex;gap:6px;align-items:center}
-.attributes :disabled {opacity:.55}
+.attributes :disabled {opacity:1;color:#475569;-webkit-text-fill-color:#475569}
+.attributes input::placeholder {opacity:1;color:#53657a}
 </style>

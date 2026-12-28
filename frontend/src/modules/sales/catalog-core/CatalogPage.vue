@@ -50,14 +50,14 @@ const pages=computed(()=>{
   return Array.from({length:Math.min(7,pageCount.value)},(_,i)=>i+start)
 })
 const columns=computed(()=>[
-  col("photo","首图",62,"center"),col("bld","物料编码",104),col("brand","品牌系列",108),
-  col("item","物料名称",135),col("spec","规格型号",110),col("oeNo1","OE 号",116),col("oeNo2","品牌号",112),
-  col("models","适用车型",160),col("state","产品状态",88),
+  col("photo","首图",62,"center"),col("bld","物料编码",104),col("brand","品牌系列",98),
+  col("item","物料名称",126),col("spec","规格型号",110),col("oeNo1","OE 号",116),col("oeNo2","品牌号",104),
+  col("models","适用车型",148),col("state","产品状态",88),
   ...(prices?[col("price","目录价（含税）",110,"right")]:[]),
   col("netWeightKg","净重 kg",76,"right"),col("grossWeightKg","毛重 kg",76,"right"),
   col("packQty","装箱数",72,"right"),col("outerBoxSpec","外箱 mm",112),
   col("innerBagSpec","内袋 mm",84),col("unitVolumeCbm","体积 m³",95,"right"),col("visibility","可见",76),
-  ...(manage||packEdit||priceEdit||props.fitmentManage?[col("actions","维护",props.fitmentManage?208:136)]:[])
+  ...(manage||packEdit||priceEdit||props.fitmentManage?[{...col("actions","维护",props.fitmentManage?174:136),fixed:"right" as const}]:[])
 ])
 const rows=computed(()=>items.value.map(r=>({
   ...r,brand:english.value?englishText(r.brandSeriesEn):r.brandSeries,item:english.value?englishText(r.itemNameEn):r.itemNameZh,

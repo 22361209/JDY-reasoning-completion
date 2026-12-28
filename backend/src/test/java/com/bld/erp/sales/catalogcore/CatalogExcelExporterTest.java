@@ -56,17 +56,40 @@ class CatalogExcelExporterTest {
         var visible=CatalogExcelExporter.selected(keys,false,false);
         assertEquals(List.of("photo","name"),visible);
         var logo=photo();
-        var bytes=new ByteArrayOutputStream();
-        new CatalogExcelExporter().write(new CatalogExcelExporter.Layout(true,visible,"BLD","","Orders"),sink->{
-            for (int i=0;i<1001;i++) sink.accept(new CatalogExcelExporter.Entry(java.util.Map.of("name","Arm "+i),logo));
-        },bytes);
-        try (var wb=new XSSFWorkbook(new ByteArrayInputStream(bytes.toByteArray()))) {
-            var sheet=wb.getSheetAt(0);
-            assertEquals("Photo",sheet.getRow(1).getCell(0).getStringCellValue());
-            assertEquals("Arm 1000",sheet.getRow(1002).getCell(1).getStringCellValue());
-            assertEquals("Orders",sheet.getRow(1003).getCell(0).getStringCellValue());
-            assertEquals(1001,wb.getAllPictures().size());
-        }
+        var layout=new CatalogExcelExporter.Layout(true,visible,"BLD","","Orders");
+        assertThrows(IOException.class,()->new CatalogExcelExporter().write(layout,sink->{
+            sink.accept(new CatalogExcelExporter.Entry(java.util.Map.of("name","Arm"),logo));
+        },new OutputStream() {
+            @Override public void write(int b) throws IOException { throw new IOException("Disconnected"); }
+        }));
+        // Read the central directory of this generated ZIP64 file only. Do not relax POI upload limits.
+        var file=java.nio.file.Files.createTempFile("catalog-test-", ".xlsx");
+        String sheet,drawing;
+        int photos=0;
+        try {
+            try (var out=java.nio.file.Files.newOutputStream(file)) {
+                new CatalogExcelExporter().write(layout,sink->{
+                    for (int i=0;i<1001;i++) sink.accept(new CatalogExcelExporter.Entry(java.util.Map.of("name","Arm "+i),logo));
+                },out);
+            }
+            try (var zip=new java.util.zip.ZipFile(file.toFile())) {
+                for (var part:zip.stream().filter(p->p.getName().startsWith("xl/media/")).toList()) {
+                    try (var input=zip.getInputStream(part)) {
+                        assertNotNull(ImageIO.read(input));
+                        photos++;
+                    }
+                }
+                sheet=new String(zip.getInputStream(zip.getEntry("xl/worksheets/sheet1.xml")).readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8);
+                drawing=new String(zip.getInputStream(zip.getEntry("xl/drawings/drawing1.xml")).readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            }
+        } finally { java.nio.file.Files.deleteIfExists(file); }
+        assertEquals(1001,photos);
+        assertEquals(1001,java.util.regex.Pattern.compile("<(?:\\w+:)?twoCellAnchor\\b").matcher(drawing).results().count());
+        assertTrue(sheet.contains("r=\"A2\"") && sheet.contains(">Photo</t>"));
+        assertTrue(sheet.contains("r=\"B1003\"") && sheet.contains(">Arm 1000</t>"));
+        assertTrue(sheet.contains("r=\"A1004\"") && sheet.contains(">Orders</t>"));
     }
 
     @Test void writesEnglishSheetAndHeadersWhenRequested() throws Exception {

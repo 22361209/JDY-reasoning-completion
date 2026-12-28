@@ -745,14 +745,23 @@
 @container workbench (max-width: 800px) {
   .workbench .global-bar .home-feature-search { flex-basis: 152px; }
   .workbench > .content-area { padding-inline: 10px; }
+}
+
+/* Fit document commands before moving overflow actions into the menu. */
+@container workbench (max-width: 1260px) {
   .erp-shell .workbench .standard-doc .document-command-actions,
   .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 3px; }
-  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, .command-trigger, .detail-toggle, .output-menu > button) {
+  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, [data-slot="doc-collab-action-slot"] > button, .command-trigger, .detail-toggle, .output-menu > button) {
     padding-inline: 5px;
     font-size: 12px;
   }
   .workbench .standard-doc .uc-pager button { min-width: 21px; padding-inline: 3px; }
   .workbench .standard-doc .document-command-actions .uc-stamp { font-size: 14px; padding-inline: 4px; margin-inline: 2px; }
+}
+
+@container workbench (min-width: 900px) and (max-width: 1080px) {
+  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 2px; }
+  .erp-shell .workbench .standard-doc .document-command-actions .action-bar > button { padding-inline:4px; }
 }
 
 /* Keep the phone bell reachable even after resizing with navigation expanded. */

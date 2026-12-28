@@ -230,7 +230,63 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         }
     }
 
+    private void verifyBatchAndReversedEntryOrder() throws Exception {
+        db.update("UPDATE md_product SET enabled=true,is_inventory=true,audit_status='AUDITED' WHERE code='PJ-014'");
+        var rows=db.queryForList("SELECT id,version,code FROM md_product WHERE code IN ('CP-001','PJ-014') ORDER BY id DESC");
+        assertThat(rows).hasSize(2);
+        var targets=rows.stream().map(r->Map.of("id",r.get("id"),"version",r.get("version"))).toList();
+        String path="/api/master-data/product/batch-attributes";
+        var payload=Map.of("requestId",UUID.randomUUID(),"rows",targets,"changes",
+            Map.of("catalogVisible",true,"brand","BLD","surfaceTreatment","磷化","defaultWarehouseCode",W,
+                   "defaultSupplierCode","GYS-001","defaultWorkshop","CY","purchaseOverReceiptPctOverride","2","productionOverCompletionPctOverride","3"));
+        var start=new java.util.concurrent.CountDownLatch(1);
+        try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var patch=pool.submit(()->{ start.await(); return send(post(path),payload,200); });
+            var save=pool.submit(()->{
+                start.await();
+                return send(post(IN+"/draft"),draft(line(W,"1").put("productCode",rows.get(0).get("code").toString()),
+                    line(W,"2").put("productCode",rows.get(1).get("code").toString())),201);
+            });
+            start.countDown();
+            var result=patch.get(20,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(result.required("succeeded").asInt()).as(result.toString()).isEqualTo(2);
+            assertThat(send(post(path),payload,200)).isEqualTo(result);
+            String bill=save.get(20,java.util.concurrent.TimeUnit.SECONDS).required("billNo").asText();
+            assertThat(db.queryForList("""
+                SELECT product_id FROM other_stock_in_line l JOIN other_stock_in h ON h.id=l.bill_id
+                WHERE h.bill_no=? ORDER BY line_no
+                """,UUID.class,bill)).containsExactly((UUID)rows.get(0).get("id"),(UUID)rows.get(1).get("id"));
+        }
+        var current=db.queryForList("SELECT id,version FROM md_product WHERE code IN ('CP-001','PJ-014')");
+        var guard=send(post(path),Map.of("requestId",UUID.randomUUID(),"rows",current,"changes",Map.of("isInventory",false)),200);
+        assertThat(guard.required("succeeded").asInt()).isZero();
+        assertThat(guard.required("skipped").size()).isEqualTo(2);
+        assertThat(guard.toString()).contains("业务引用");
+        assertThat(db.queryForObject("""
+            SELECT bool_and(audit_status='AUDITED' AND is_inventory AND default_workshop='冲压车间'
+                AND default_supplier_code='GYS-001' AND default_warehouse_code='CK-001'
+                AND purchase_over_receipt_pct_override=2 AND production_over_completion_pct_override=3
+                AND brand='BLD' AND surface_treatment='磷化' AND catalog_visible)
+            FROM md_product WHERE code IN ('CP-001','PJ-014')
+            """,Boolean.class)).isTrue();
+        var draftRow=db.queryForMap("""
+            INSERT INTO md_product(code,name,category,product_category_id,unit,unit_id,audit_status)
+            SELECT 'D437',name,category,product_category_id,unit,unit_id,'DRAFT' FROM md_product WHERE code='PJ-014'
+            RETURNING id,version
+            """);
+        var changed=send(post(path),Map.of("requestId",UUID.randomUUID(),"rows",List.of(draftRow),"changes",
+            Map.of("name","控制臂总成","category","CPZC","isInventory",true,"isSale",true,"isProduce",true,
+                "isPurchase",true,"isSubcontract",true)),200);
+        assertThat(changed.required("succeeded").asInt()).as(changed.toString()).isOne();
+        assertThat(db.queryForObject("""
+            SELECT audit_status='DRAFT' AND name='控制臂总成' AND category='成品总成'
+                AND is_inventory AND is_sale AND is_produce AND is_purchase AND is_subcontract
+            FROM md_product WHERE code='D437'
+            """,Boolean.class)).isTrue();
+    }
+
     @Test void replacementAndConsumptionLeaveOnlyCurrentLegs() throws Exception {
+        verifyBatchAndReversedEntryOrder();
         var original=send(post(IN+"/draft"),draft(line(W,"10"),line("W411B","3")),201);
         String no=original.required("billNo").asText();
         var edited=send(post(IN+"/draft"),draft(line("W411C","7")).put("billNo",no).setAll(revision(original,0)),201);

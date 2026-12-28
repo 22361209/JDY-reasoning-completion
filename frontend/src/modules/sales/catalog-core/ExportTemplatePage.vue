@@ -95,7 +95,7 @@ function save() {
 
 <template>
   <section class="sales-pane templates">
-    <header class="uc-bar"><strong>导出模板</strong><span>产品目录</span>
+    <header class="uc-bar"><strong>导出模板管理</strong><span>产品目录</span>
       <button class="uc-btn" data-kind="primary" :disabled="busy" @click="edit()">新建模板</button>
       <button class="uc-btn" :disabled="busy" @click="run(load)">刷新</button>
     </header>
@@ -120,7 +120,7 @@ function save() {
       <button class="uc-btn" :disabled="busy || !more" @click="run(()=>load(page+1))">下一页</button>
     </footer>
     <SalesDialog v-if="draft" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
-      <fieldset class="sales-form editor" :disabled="busy">
+      <fieldset class="sales-form editor export-layout" :disabled="busy">
         <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
         <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
         <label class="span">公司抬头<input v-model.trim="draft.heading" maxlength="160"></label>
@@ -134,6 +134,7 @@ function save() {
         </div>
         <strong class="span">导出列与顺序</strong>
         <div v-for="(key,index) in order" :key="key" class="column">
+          <span class="sequence">{{ index+1 }}</span>
           <label><input type="checkbox" v-model="draft.columns" :value="key"
             :disabled="(key==='price'&&!draft.includePrice)||(pack.includes(key)&&!draft.includePackaging)">{{ titles[key] }}</label>
           <button class="uc-link" :disabled="!index" @click="move(index,-1)">上移</button>
@@ -149,9 +150,14 @@ function save() {
 </template>
 
 <style scoped>
+@media (min-width: 1100px) {
+  :global(dialog.sales-dialog.wide:has(.export-layout)) {width: min(830px,72vw);margin-right:2vw}
+}
 .column {display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--uc-border);padding:3px 0}
 .column label {flex:1;overflow-wrap:anywhere}
-.editor {border:0;padding:0}
+.sales-dialog .editor {border:0;padding:0;margin:0;min-width:0;gap:6px 28px}
+.sequence {min-width:20px;color:#425a77;font-variant-numeric:tabular-nums;text-align:right}
+.editor :disabled {color:#495e74;opacity:1;-webkit-text-fill-color:#495e74}
 .editor img {width:54px;height:36px;object-fit:contain}
-.uc-link:disabled {opacity:.45}
+.editor .uc-link:disabled {color:#53657a;cursor:default;opacity:1}
 </style>

@@ -307,6 +307,9 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             INSERT INTO md_product(code,name,unit,unit_id,product_category_id,catalog_visible)
             SELECT 'XL437-'||i,name,unit,unit_id,product_category_id,true FROM md_product,generate_series(1,1001) i WHERE id=?
             """,product);
+        var last=json.readTree(call(get(C).param("q","XL437").param("size","20").param("page","51"),200));
+        assertThat(last.size()).isOne();
+        assertThat(last.required(0).required("total").asInt()).isEqualTo(1001);
         try (var wb=new XSSFWorkbook(new ByteArrayInputStream(call(get(C+"/export").param("q","XL437")
                 .param("english","true").param("size","20").param("page","2"),200)))) {
             var sheet=wb.getSheetAt(0);

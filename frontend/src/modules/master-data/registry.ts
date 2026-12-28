@@ -113,6 +113,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
     listColumns: [
       { field: "code", title: "物料编码", width: 124, fixed: "left", visible: true },
       { field: "name", title: "物料名称", width: 146, visible: true },
+      { field: "catalogVisible", title: "产品目录显示", width: 124, visible: true },
       { field: "spec", title: "规格型号", width: 124, visible: true },
       { field: "category", title: "物料类别", width: 104, visible: true },
       { field: "defaultSupplierCode", title: "默认供应商", width: 124, visible: true },
@@ -125,7 +126,6 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: true },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: true },
       { field: "brand", title: "品牌", width: 110, visible: true },
-      { field: "catalogVisible", title: "产品目录显示", width: 124, visible: true },
       { field: "surfaceTreatment", title: "表面处理", width: 130, visible: true },
       { field: "taxRate", title: "进项税率", width: 90, align: "right", visible: false },
       { field: "isPurchase", title: "可采购", width: 86, visible: true },
