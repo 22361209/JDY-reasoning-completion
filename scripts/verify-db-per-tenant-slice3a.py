@@ -9,7 +9,6 @@ import importlib.util
 import os
 from pathlib import Path
 import secrets
-import signal
 import subprocess
 import tempfile
 import time
@@ -148,59 +147,7 @@ def restore(backups):
                 print("V9 restored published revision guard, both composite keys and pointer index verified")
 
 
-def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
-    """Reap the private launcher and wait for its entire session's process group."""
-    pgid = child.pid
-    if pgid is None or pgid <= 0 or pgid == os.getpgrp():
-        raise RuntimeError(f"Unsafe DBPT pgid={pgid}")
-
-    primary = sys.exc_info()[1]
-    pending = None
-    handlers = {}
-
-    def defer(sig, frame):
-        nonlocal pending
-        if pending is None:
-            pending = sig
-
-    def send(sig):
-        try:
-            os.killpg(pgid, sig)
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            # No permission is not proof of exit. Keep the deadline in force.
-            return True
-        return True
-
-    def gone():
-        exited = child.poll() is not None
-        return not send(0) and exited
-
-    try:
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            handlers[sig] = signal.signal(sig, defer)
-        if not gone():
-            for sig, timeout in ((signal.SIGTERM, term_timeout), (signal.SIGKILL, kill_timeout)):
-                deadline = time.monotonic() + timeout
-                send(sig)
-                while not gone():
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        break
-                    time.sleep(min(.05, remaining))
-                else:
-                    break
-            else:
-                raise RuntimeError(f"DBPT pgid={pgid} timed out after SIGTERM "
-                                   f"({term_timeout}s) and SIGKILL ({kill_timeout}s)")
-    finally:
-        for sig, handler in handlers.items():
-            signal.signal(sig, handler)
-
-    # Never mask the launcher's failure or the original interruption.
-    if pending is not None and primary is None:
-        raise SystemExit(128 + pending)
+stop_group = dbpt_runtime.stop_group
 
 
 def wait_backend(child):
@@ -235,28 +182,50 @@ def prepare_template():
     s.query("postgres", f"CREATE DATABASE {name} TEMPLATE template0 ALLOW_CONNECTIONS false", s.MAINT)
     s.query("postgres", f"REVOKE ALL ON DATABASE {name} FROM PUBLIC; ALTER DATABASE {name} ALLOW_CONNECTIONS true", s.MAINT)
     s.migrate(name, s.MAINT, "tenant/migration")
+    s.query(name, "REVOKE ALL ON SCHEMA public FROM PUBLIC", s.MAINT)
     s.check("tenant", name)
     dbpt_runtime.require(s.query(name, """SELECT NOT EXISTS (SELECT FROM tenant_runtime_state)
         AND NOT EXISTS (SELECT FROM pg_shdepend d JOIN pg_roles r ON d.refobjid=r.oid
           WHERE d.dbid=(SELECT oid FROM pg_database WHERE datname=current_database())
-          AND d.refclassid='pg_authid'::regclass AND r.rolname LIKE 'erp_t_%_rt')""") == "t",
+          AND d.refclassid='pg_authid'::regclass AND r.rolname NOT IN ('postgres','erp_maintenance'))""") == "t",
         "Dirty tenant template")
+    s.query(name, "VACUUM (FREEZE, ANALYZE)", s.MAINT)
     # Only its owner can copy it. IS_TEMPLATE would permit unrelated CREATEDB users.
     s.query("postgres", f"ALTER DATABASE {name} ALLOW_CONNECTIONS false", s.MAINT)
-    dbpt_runtime.require(s.query("postgres", f"""SELECT NOT datallowconn AND NOT datistemplate
+    deadline = time.monotonic() + 3
+    while s.query("postgres", f"""SELECT NOT datallowconn AND NOT datistemplate
         AND datdba='erp_maintenance'::regrole AND NOT EXISTS
-        (SELECT FROM pg_stat_activity WHERE datname='{name}') FROM pg_database WHERE datname='{name}'""") == "t",
-        "Template still active")
+        (SELECT FROM pg_stat_activity WHERE datname='{name}') FROM pg_database WHERE datname='{name}'""") != "t":
+        remaining = deadline - time.monotonic()
+        dbpt_runtime.require(remaining > 0, "Template still active")
+        time.sleep(min(.05, remaining))
     print("Sealed tenant template", name, flush=True)
     return name
+
+
+def shard_names(run):
+    dbpt_runtime.require(run == uuid.UUID(hex=run).hex, "Invalid run")
+    return [f"bld_platform_{run}_{index}" for index in (1, 2)]
+
+
+def audit_platforms(run, parallel):
+    audit = (s.ROOT / "scripts/check-default-accounts.sql").read_text(encoding="utf-8")
+    guard = "current_database()='erp_platform'"
+    dbpt_runtime.require(audit.count(guard) == 1, "Platform audit guard drift")
+    for name in ["erp_platform"] + (shard_names(run) if parallel else []):
+        # Preserve the exact database identity assertion for each generated name.
+        sql = audit.replace(guard, f"current_database()='{name}'")
+        s.query(name, sql, "erp_platform_runtime")
+        dbpt_runtime.require(s.query(name, "SELECT count(*) FROM sys_account_set "
+                                    "WHERE code='FIRST' AND status='READY'") == "1",
+                             "FIRST not READY in " + name)
+        print("Platform bootstrap and default accounts checked", name, flush=True)
 
 
 def prepare_shards(run):
     # Clone before any Spring startup. Each platform independently migrates,
     # bootstraps FIRST and recovers jobs. Database-level ACLs are not cloned.
-    dbpt_runtime.require(run == uuid.UUID(hex=run).hex, "Invalid run")
-    for index in (1, 2):
-        name = f"bld_platform_{run}_{index}"
+    for name in shard_names(run):
         s.query("postgres", f"CREATE DATABASE {name} TEMPLATE erp_platform ALLOW_CONNECTIONS false", s.MAINT)
         s.query("postgres", f"REVOKE ALL ON DATABASE {name} FROM PUBLIC; "
                 f"GRANT CONNECT ON DATABASE {name} TO erp_platform_runtime; "
@@ -429,9 +398,7 @@ def verify(work, args, template, parallel):
         child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh", *args], env=env,
                                  cwd=s.ROOT, start_new_session=True)
         wait_backend(child)
-        s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")
-        assert s.query("erp_platform","SELECT count(*) FROM sys_account_set WHERE code='FIRST' AND status='READY'")=="1"
-        print("Platform bootstrap and default accounts checked")
+        audit_platforms(env["DBPT_RUN_ID"], parallel)
 
 
 if __name__ == "__main__":

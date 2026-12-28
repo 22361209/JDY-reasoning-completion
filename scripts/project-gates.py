@@ -514,7 +514,11 @@ def node_tests(summary, work, files):
         status = run_node(work, files)
         if status:
             raise sp.CalledProcessError(status, "node")
-        summary["node"] = node_result(tap.read_text(), events.read_text(), files)
+        result = node_result(tap.read_text(), events.read_text(), files)
+        registered = test_filter.read(ROOT, "test-catalog")["nodeFileTests"]
+        require(result["perFile"] == {name: row["count"] for name, row in registered.items()},
+                "Node per-file count drift")
+        summary["node"] = result
     except Exception:
         summary["failure"] = failure("node", status)
         with contextlib.suppress(Exception):  # Diagnostics must never replace the runner exception.
@@ -708,6 +712,7 @@ def run(args, summary):
         os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"])
     os.environ.update(PYTHONDONTWRITEBYTECODE="1",
                       NODE_OPTIONS="--max-old-space-size="+str(CFG["limitsMiB"]["node"]))
+    scope = dict(command=args.command, filter=selection, python=PY_TESTS)
     phases = {"all": ["frontend", "backend", "chrome"],
               "module": ["frontend", "backend"]}.get(args.command, [args.command])
     values = credentials() if "chrome" in phases else None
@@ -733,7 +738,7 @@ def run(args, summary):
                 summary["postgres"] = CFG["postgres"]
             if args.command == "all" and not ci:
                 checkout(sha)
-                identity = gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"])
+                identity = gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope)
                 prefix = gate_receipts.Prefix(output("git", "rev-parse", "--absolute-git-dir"), identity, args.resume)
             try:
                 for phase in phases:
@@ -750,8 +755,9 @@ def run(args, summary):
                                 timed(summary, "rootInstall", lambda: output("npm", "ci", "--ignore-scripts"))
                             timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
                             build(summary, work)
-                            if prefix:
-                                require(summary["dist"] == prefix.dist, "Resumed asset drift")
+                            if prefix and summary["dist"] != prefix.dist:
+                                prefix.done.clear()
+                                raise RuntimeError("Resumed asset drift")
                         verify_dist(summary, work)
                         timed(summary, phase, lambda: chrome(summary, work, values))
                     checkout(sha)
@@ -765,7 +771,7 @@ def run(args, summary):
         # all run consumes its prefix and is never reusable as a new gate.
         if prefix:
             checkout(sha)
-            require(identity == gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"]),
+            require(identity == gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope),
                     "Gate inputs changed")
         if error:
             if prefix:

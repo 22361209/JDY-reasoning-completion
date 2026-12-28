@@ -1,9 +1,11 @@
-"""Offline-only tests. All subprocess and Docker boundaries here are mocks."""
+"""Offline-only tests. Uses temporary Git repos and local process groups. Docker is mocked."""
 import contextlib
 import importlib.util
 import io
 import json
 import os
+import signal
+import time
 from pathlib import Path
 import sys
 import tempfile
@@ -46,12 +48,39 @@ class TemplateTests(unittest.TestCase):
             check.assert_called_once_with("tenant", name)
             sql = [call.args[1] for call in query.call_args_list]
             self.assertIn("REVOKE ALL", sql[1])
-            self.assertIn("tenant_runtime_state", sql[2])
+            self.assertIn("REVOKE ALL ON SCHEMA public", sql[2])
+            self.assertIn("tenant_runtime_state", sql[3])
+            self.assertIn("NOT IN ('postgres','erp_maintenance')", sql[3])
+            self.assertEqual(sql[4], "VACUUM (FREEZE, ANALYZE)")
             self.assertIn("ALLOW_CONNECTIONS false", sql[-2])
             self.assertIn("pg_stat_activity", sql[-1])
-            query.side_effect = ["", "", "t", "", "f"]
-            with self.assertRaisesRegex(RuntimeError, "still active"):
+            query.side_effect = ["", "", "", "t", "", "", "f", "t"]
+            with patch.object(runner.time, "sleep") as sleep:
+                self.assertEqual(runner.prepare_template(), name)
+                sleep.assert_called_once()
+            query.side_effect = ["", "", "", "t", "", "", "f"]
+            with patch.object(runner.time, "monotonic", side_effect=[10, 13]), \
+                    self.assertRaisesRegex(RuntimeError, "still active"):
                 runner.prepare_template()
+            query.side_effect = ["", "", "", "f"]
+            with self.assertRaisesRegex(RuntimeError, "Dirty tenant"):
+                runner.prepare_template()
+
+    def test_each_physical_platform_is_audited(self):
+        run = "a"*32
+        with patch.object(runner.s, "query", return_value="1") as query:
+            runner.audit_platforms(run, True)
+            self.assertEqual(query.call_count, 6)
+            for i, name in enumerate(["erp_platform", *runner.shard_names(run)]):
+                audit, ready = query.call_args_list[i*2:i*2+2]
+                self.assertEqual(audit.args[0], name)
+                self.assertIn(f"current_database()='{name}'", audit.args[1])
+                self.assertIn("enabled V20 accounts", audit.args[1])
+                self.assertEqual(ready.args[0], name)
+                self.assertIn("status='READY'", ready.args[1])
+            query.side_effect = ["", "1", "", "1", "", "0"]
+            with self.assertRaisesRegex(RuntimeError, "FIRST not READY"):
+                runner.audit_platforms(run, True)
 
     def test_shards_and_full_migration_exclusions(self):
         classes = test_catalog.load_catalog()
@@ -97,8 +126,16 @@ class TemplateTests(unittest.TestCase):
                            f'<testcase name="check" classname="{name}"/></testsuite>')
             return subprocess.CompletedProcess(cmd, 0)
 
+        def spawn(cmd, cwd, env, start_new_session):
+            self.assertTrue(start_new_session)
+            child = Mock()
+            child.wait.side_effect = lambda timeout: launch(cmd, cwd, env).returncode
+            return child
+
         classes = {n: {"check": 1} for n in ("Serial", "A", "B")}
         with patch.object(test_catalog, "PARALLEL", groups), patch.object(dbpt_runtime, "verify_environment"), \
+                patch.object(test_catalog.subprocess, "Popen", side_effect=spawn), \
+                patch.object(dbpt_runtime, "stop_group"), \
                 patch.object(test_catalog.subprocess, "run", side_effect=launch):
             folders = test_catalog.run_groups(work, target, classes, run, sha, True)
         self.assertEqual(len(set(folders)), 3)
@@ -111,6 +148,75 @@ class TemplateTests(unittest.TestCase):
                 sql = query.call_args_list[2*i-2].args[1]
                 self.assertIn("bld_platform_"+"a"*32+"_"+str(i)+" TEMPLATE erp_platform", sql)
                 self.assertIn("ALLOW_CONNECTIONS false", sql)
+
+
+class ShardFailureTests(unittest.TestCase):
+    def test_sibling_group_reaped_on_error_timeout_and_signals(self):
+        real_spawn = subprocess.Popen
+        sleepy = "import time; time.sleep(20)"
+        ready = Path(self.enterContext(tempfile.TemporaryDirectory())) / "sibling-ready"
+        stubborn = ("import signal, time, pathlib; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                    f"pathlib.Path({str(ready)!r}).touch(); time.sleep(20)")
+        fail = ("import time, pathlib\n"
+                f"while not pathlib.Path({str(ready)!r}).exists(): time.sleep(.01)\n"
+                "raise SystemExit(7)")
+
+        def verify(status):
+            dbpt_runtime.require(status == 0, "Shard failed")
+
+        for mode, error in (("failed", RuntimeError), ("timeout", subprocess.TimeoutExpired),
+                            (signal.SIGINT, SystemExit), (signal.SIGTERM, SystemExit)):
+            with self.subTest(mode=mode), contextlib.ExitStack() as safety:
+                children = []
+                handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+                def spawn(*args, **kwargs):
+                    proc = real_spawn(*args, **kwargs)
+                    children.append(proc)
+                    safety.callback(dbpt_runtime.stop_group, proc, .2, 1)
+                    if len(children) == 2 and mode in handlers:
+                        signal.raise_signal(mode)
+                    return proc
+
+                first = fail if mode == "failed" else sleepy
+                jobs = [([sys.executable, "-B", "-c", code], os.environ.copy(), verify)
+                        for code in (first, stubborn if mode == "failed" else sleepy)]
+                start = time.monotonic()
+                with patch.object(subprocess, "Popen", side_effect=spawn), self.assertRaises(error) as caught:
+                    test_catalog.supervise_shards(jobs, timeout=.5 if mode == "timeout" else 10)
+                self.assertLess(time.monotonic() - start, 8)
+                self.assertEqual(len(children), 2)
+                if mode in handlers:
+                    self.assertEqual(caught.exception.code, 128 + mode)
+                elif mode == "failed":
+                    self.assertEqual(children[1].returncode, -signal.SIGKILL)
+                for sig, handler in handlers.items():
+                    self.assertEqual(signal.getsignal(sig), handler)
+                for child in children:
+                    self.assertIsNotNone(child.returncode)
+                    with self.assertRaises(ProcessLookupError):
+                        os.killpg(child.pid, 0)
+                safety.pop_all()
+
+    def test_missing_duplicate_xml_and_repeated_invocation(self):
+        from scripts.tests.test_catalog import CatalogTest
+        sample = CatalogTest("test_catalog")
+        self.addCleanup(sample.doCleanups)
+        sample.setUp()
+        sample.xml.unlink()
+        with self.assertRaisesRegex(RuntimeError, "Missing or extra"):
+            sample.verify()
+        sample.save()
+        duplicate = sample.directory / "TEST-copy.xml"
+        duplicate.write_bytes(sample.xml.read_bytes())
+        with self.assertRaisesRegex(RuntimeError, "Missing or extra"):
+            sample.verify()
+        duplicate.unlink()
+        first, second = sample.suite.findall("testcase")
+        second.set("name", first.get("name"))
+        sample.save()
+        with self.assertRaisesRegex(RuntimeError, "Wrong case expansion"):
+            sample.verify()
 
 
 class TierTests(unittest.TestCase):
@@ -152,6 +258,89 @@ class ResumeTests(unittest.TestCase):
         prefix.passed("slice1", {"slice1": [dict(service="pg")]})
         prefix.save()
         return prefix.path
+
+    def repository(self):
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "core.hooksPath=/dev/null", *args],
+                                           cwd=self.root, text=True).strip()
+
+        git("init", "-q")
+        (self.root / ".gitattributes").write_bytes(b"*.txt text\n")
+        for file in ("config/test-runtime.json", "package-lock.json", "frontend/package-lock.json",
+                     "backend/pom.xml", "backend/.mvn/wrapper/maven-wrapper.properties", "source.txt"):
+            path = self.root / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"test\n")
+        git("add", ".")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--no-gpg-sign", "-qm", "offline fixture")
+        return git
+
+    def test_dirty_states_block_all_resume_before_receipts(self):
+        git = self.repository()
+        head = git("rev-parse", "HEAD")
+        with patch.dict(os.environ, {"PATH": os.environ["PATH"]}, clear=True), \
+                patch.object(gates, "ROOT", self.root), \
+                patch.object(gates, "output", side_effect=lambda tool, *args: git(*args)), \
+                patch.object(gates, "preflight", side_effect=AssertionError):
+            for state in ("unstaged", "staged", "untracked"):
+                with self.subTest(state=state):
+                    git("restore", "--source=HEAD", "--staged", "--worktree", "source.txt")
+                    (self.root / ("new" if state == "untracked" else "source.txt")).write_bytes(b"changed\n")
+                    if state == "staged":
+                        git("add", "source.txt")
+                    with self.assertRaisesRegex(RuntimeError, "Checkout drift"):
+                        gates.run(gates.arguments(["all", "--resume"]), dict(sha=head, seconds={}))
+                    self.assertFalse((self.root / ".git/bld-gates").exists())
+
+    def test_actual_bytes_renderer_and_selection_invalidate_clean_head(self):
+        git = self.repository()
+        head = git("rev-parse", "HEAD")
+
+        def bind(selected="one"):
+            return gates.gate_receipts.binding(self.root, head, head, {}, [selected])
+
+        with patch.dict(os.environ, {"BLD_QUALITY_PYTHON": sys.executable}):
+            self.identity = bind()
+            alternative = self.root / ".git/python"
+            alternative.symlink_to(sys.executable)
+            with patch.dict(os.environ, {"BLD_QUALITY_PYTHON": str(alternative)}):
+                switched = bind()
+            changed = bind("two")
+            (self.root / "source.txt").write_bytes(b"test\r\n")
+            git("-c", "core.safecrlf=false", "add", "source.txt")  # Refresh the index with normalized bytes.
+            self.assertEqual(git("status", "--porcelain"), "")
+            for key, identity in (("inputs", bind()), ("renderer", switched), ("selection", changed)):
+                self.assertNotEqual(identity[key], self.identity[key])
+                self.create()
+                self.assertFalse(gates.gate_receipts.Prefix(self.root, identity, True).skip("frontend", {}))
+
+    def test_malformed_symlink_and_open_permissions_rejected(self):
+        path = self.create()
+        path.write_bytes(b'{"payload":')
+        self.assertFalse(gates.gate_receipts.Prefix(self.root, self.identity, True).skip("frontend", {}))
+        self.create()
+        path.chmod(0o644)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe local receipt"):
+            gates.gate_receipts.Prefix(self.root, self.identity, True)
+        path.chmod(0o600)
+        original = path.rename(path.with_suffix(".old"))
+        path.symlink_to(original)
+        with self.assertRaisesRegex(RuntimeError, "Unsafe local receipt"):
+            gates.gate_receipts.Prefix(self.root, self.identity, True)
+
+    def test_resumed_asset_drift_consumes_prefix_permanently(self):
+        path = self.create()
+        with patch.dict(os.environ, {"PATH": ""}, clear=True), patch.object(gates, "ROOT", self.root), \
+                patch.object(gates, "output", return_value=str(self.root)), patch.object(gates, "checkout"), \
+                patch.object(gates, "preflight", side_effect=lambda s: s.update(versions={})), \
+                patch.object(gates.gate_receipts, "binding", return_value=self.identity), \
+                patch.object(gates, "backend"), patch.object(gates, "frontend", side_effect=AssertionError), \
+                patch.object(gates, "build", side_effect=lambda s, _: s.update(dist="d"*64)), \
+                patch.object(gates, "chrome", side_effect=AssertionError):
+            with self.assertRaisesRegex(RuntimeError, "Resumed asset drift"):
+                gates.run(gates.arguments(["all", "--resume"]), dict(sha="a"*40, seconds={}))
+        self.assertFalse(path.exists())
 
     def test_head_base_tools_and_tampering_invalidate(self):
         for field in self.identity:
@@ -232,6 +421,72 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(data["classes"][0]["cases"][-1]["caseId"], "Suite.added[2]")
         with self.assertRaisesRegex(RuntimeError, "Review removed"):
             sync.refresh_cases(data, {"pkg.Suite": "@Test void old() {}"}, {})
+
+    def test_removed_classes_and_reduced_parameters(self):
+        data = dict(classes=[dict(fqcn="pkg.Suite", cases=[
+            dict(caseId=f"Suite.run[{i}]", method="run", invocation=i) for i in (1, 2, 3)])])
+        with self.assertRaisesRegex(RuntimeError, "removed suites"):
+            sync.refresh_cases(data, {}, {})
+        source = ("class Suite { abstract class Inner {} @ParameterizedTest "
+                  "@ValueSource(ints={1,2}) void run(int value) {} }")
+        with self.assertRaisesRegex(RuntimeError, "changed case IDs"):
+            sync.refresh_cases(data, {"pkg.Suite": source}, {})
+
+    def test_dynamic_sites_and_static_contracts_require_review(self):
+        graph = dict(dynamicSites=[], edges=[dict(edgeId="a-to-b", contractFields=[["p", "old"]])])
+        for sites, refs, reason in ((["unknown"], {}, "dynamic fingerprints"),
+                                   ([], {("A", "B"): {("p", "new")}}, "allow-edge-changes"),
+                                   ([], {("A", "C"): {("p", "new")}}, "allow-edge-changes")):
+            with self.subTest(refs=refs), contextlib.redirect_stdout(io.StringIO()) as output, \
+                    patch.object(sync.f, "extract", return_value=({}, refs, sites, {}, {}, {})), \
+                    self.assertRaisesRegex(RuntimeError, reason):
+                sync.refresh_graph(None, {}, graph, {}, write=True, allow_edge_changes=bool(sites))
+            if not sites:
+                diff = json.loads(output.getvalue())
+                self.assertTrue(diff["addedContracts"] and diff["removedContracts"])
+                if ("A", "C") in refs:
+                    self.assertEqual(diff["addedEdges"], ["a-to-c"])
+                    self.assertEqual(diff["removedEdges"], ["a-to-b"])
+
+    def test_node_counts_cannot_be_shifted_between_files_or_suites(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        a, b = ("scripts/tests/" + name + ".test.mjs" for name in ("a", "b"))
+        (root / a).parent.mkdir(parents=True)
+        for name in (a, b):
+            (root / name).write_bytes(b"test('x')\ntest('y')\n")
+        data = dict(nodeSuites={a: dict(expectedTests=2)},
+                    nodeFileTests={name: dict(count=2, sha256="x") for name in (a, b)})
+        expected = dict(nodeFiles=2, nodeTests=4)
+        for reduced in (0, 1):
+            result = dict(files=2, tests=4, perFile={a: 4-reduced, b: reduced})
+            with self.assertRaisesRegex(RuntimeError, "reduced Node file"):
+                sync.refresh_node(root, data, expected, result)
+        for reduced in (1, 0):
+            (root / a).write_bytes(b"test('x')\n"*reduced)
+            with self.assertRaisesRegex(RuntimeError, "reduced nodeSuites"):
+                sync.refresh_node(root, data, expected, dict(files=2, tests=4, perFile={a: 2, b: 2}))
+
+    def test_gate_rejects_shifted_node_counts(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("node.tap", "node.jsonl"):
+            (root / name).touch()
+        catalog = dict(nodeFileTests={"a": dict(count=2), "b": dict(count=2)})
+        with patch.object(gates, "run_node", return_value=0), \
+                patch.object(gates, "node_result", return_value=dict(perFile={"a": 1, "b": 3})), \
+                patch.object(gates.test_filter, "read", return_value=catalog), \
+                self.assertRaisesRegex(RuntimeError, "per-file count drift"):
+            gates.node_tests({}, root, ["a", "b"])
+
+    def test_node_failure_removes_created_workspace_parents(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (root / "config").mkdir()
+        for key in sync.FILES:
+            (root / "config" / (key + ".json")).write_bytes(b"{}")
+        with patch.object(sync, "ROOT", root), patch.object(sync, "migrations", return_value={}), \
+                patch.object(sync, "node_counts", side_effect=RuntimeError("node failed")), \
+                self.assertRaisesRegex(RuntimeError, "node failed"):
+            sync.main(["--node"])
+        self.assertFalse((root / "verification").exists())
 
     def test_migration_gaps_block(self):
         with tempfile.TemporaryDirectory() as folder:

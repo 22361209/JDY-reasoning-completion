@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Preview derived test metadata. --write publishes only validated candidates."""
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
+from contextlib import ExitStack
+from hashlib import sha256
 from collections import defaultdict
 from copy import deepcopy
 import importlib.util
@@ -8,7 +13,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 import tempfile
 
 import test_catalog as catalog
@@ -60,7 +64,9 @@ def refresh_cases(data, sources, like):
     require(suites.keys() <= sources.keys(), "Review removed suites")
     require(all(case_id in by_id for case_id in like.values()), "Unknown --like case")
     for name, src in sources.items():
-        if re.search(r"\babstract\s+class\b", f.masked(src)):
+        simple = re.escape(name.rsplit(".", 1)[-1])
+        if re.search(r"\babstract\s+class\s+" + simple + r"\b", f.masked(src)):
+            require(name not in suites, "Review abstracted suite " + name)
             continue
         found = methods(src)
         if not found and name not in suites:
@@ -96,9 +102,25 @@ def refresh_cases(data, sources, like):
     data.update(expectedClasses=len(suites), expectedTests=sum(s["expectedTests"] for s in suites.values()))
 
 
-def refresh_graph(root, data, graph, sources):
+def edge_changes(edges, refs):
+    old = {e["edgeId"]: set(map(tuple, e["contractFields"])) for e in edges}
+    new = {f.edge_id(a, b): set(evidence) for (a, b), evidence in refs.items()}
+
+    def contracts(left, right):
+        return sorted((key, *pair) for key, pairs in left.items()
+                      for pair in pairs - right.get(key, set()))
+
+    return dict(addedEdges=sorted(new.keys() - old.keys()), removedEdges=sorted(old.keys() - new.keys()),
+                addedContracts=contracts(new, old), removedContracts=contracts(old, new))
+
+
+def refresh_graph(root, data, graph, sources, *, write=False, allow_edge_changes=False):
     owners, refs, sites, callers, tables, routes = f.extract(root)
     require(sites == graph["dynamicSites"], "Review dynamic fingerprints separately")
+    changes = edge_changes(graph["edges"], refs)
+    print(json.dumps(changes, ensure_ascii=False), flush=True)
+    require(not write or allow_edge_changes or not any(changes.values()),
+            "Review static dependencies before --write --allow-edge-changes")
     subjects = f.test_subjects(root, data, owners, sources)
     members, links = defaultdict(set), defaultdict(set)
     for _, case in f.cases(data):
@@ -132,30 +154,53 @@ def node_counts(root, folder, run=False):
     files = sorted((root / "scripts/tests").glob("*.test.mjs"))
     if run:
         require(gates.run_node(folder, [path.relative_to(root) for path in files]) == 0, "Node suite failed")
-    tap = (folder / "node.tap").read_text()
-    events = (folder / "node.jsonl").read_text()
+    tap = (folder / "node.tap").read_text(encoding="utf-8")
+    events = (folder / "node.jsonl").read_text(encoding="utf-8")
     match = re.search(r"^# tests (\d+)$", tap, re.M)
     require(match, "Missing Node test count")
     gates.EXPECTED = dict(nodeTests=int(match[1]), nodeFiles=len(files))
     return gates.node_result(tap, events, files)
 
 
-def candidates(root, originals, like, result):
+def refresh_node(root, data, expected, result):
+    floors = data["nodeFileTests"]
+    paths = {p.relative_to(root).as_posix(): p for p in (root / "scripts/tests").glob("*.test.mjs")}
+    require(len(floors) == expected["nodeFiles"] and
+            sum(v["count"] for v in floors.values()) == expected["nodeTests"], "Incomplete Node baseline")
+    for name, suite in data["nodeSuites"].items():
+        require(name in paths, "Review removed Node suite " + name)
+        count = sum(line.startswith("test(") for line in paths[name].read_text(encoding="utf-8").splitlines())
+        require(type(suite["expectedTests"]) is int and count >= suite["expectedTests"] > 0,
+                "Review reduced nodeSuites coverage " + name)
+        suite["expectedTests"] = count
+    for name, floor in floors.items():
+        require(name in paths and type(floor["count"]) is int and floor["count"] > 0,
+                "Review removed Node file " + name)
+    hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
+    if result is None:
+        require(hashes == {name: v["sha256"] for name, v in floors.items()},
+                "Node sources changed, run --node")
+        return
+    counts = result["perFile"]
+    require(counts.keys() == paths.keys() and len(counts) == result["files"]
+            and sum(counts.values()) == result["tests"], "Incomplete Node report")
+    for name, count in counts.items():
+        require(type(count) is int and count >= floors.get(name, {}).get("count", 1) and count > 0,
+                "Review reduced Node file coverage " + name)
+        if name in data["nodeSuites"]:
+            require(count >= data["nodeSuites"][name]["expectedTests"], "Node suite drift " + name)
+    expected.update(nodeFiles=len(counts), nodeTests=sum(counts.values()))
+    data["nodeFileTests"] = {name: dict(count=counts[name], sha256=hashes[name]) for name in sorted(paths)}
+
+
+def candidates(root, originals, like, result, *, write=False, allow_edge_changes=False):
     data, runtime, graph = [deepcopy(originals[k]) for k in FILES]
     sources = f.test_sources(root)
     refresh_cases(data, sources, like)
     expected = runtime["expected"]
     expected.update(classes=data["expectedClasses"], cases=data["expectedTests"])
-    for path, suite in data["nodeSuites"].items():
-        suite["expectedTests"] = sum(line.startswith("test(") for line in (root / path).read_text().splitlines())
-    if result:
-        require(result["tests"] >= expected["nodeTests"] and result["files"] >= expected["nodeFiles"],
-                "Review removed Node coverage")
-        expected.update(nodeFiles=result["files"], nodeTests=result["tests"])
-    else:
-        require(len(list((root / "scripts/tests").glob("*.test.mjs"))) == expected["nodeFiles"],
-                "Provide --node-reports containing node.tap and node.jsonl")
-    refresh_graph(root, data, graph, sources)
+    refresh_node(root, data, expected, result)
+    refresh_graph(root, data, graph, sources, write=write, allow_edge_changes=allow_edge_changes)
     catalog.validate_catalog(data, graph, expected, root)
     f.validate(root, data, graph)
     for key in graph["filters"]:
@@ -164,13 +209,15 @@ def candidates(root, originals, like, result):
 
 
 def preserve_order(old, value):
+    if old == value:
+        return old
     if isinstance(value, dict) and isinstance(old, dict):
         return {k: preserve_order(old.get(k), value[k]) for k in dict.fromkeys([*old, *value]) if k in value}
     return value
 
 
 def publish(path, old, value):
-    require(path.resolve() == path and path.stat().st_nlink == 1 and path.read_text() == old,
+    require(path.resolve() == path and path.stat().st_nlink == 1 and path.read_text(encoding="utf-8") == old,
             "Unsafe or changed metadata " + path.name)
     if path.name == "test-runtime.json":
         # Preserve the tool/image locks and formatting byte for byte.
@@ -178,7 +225,7 @@ def publish(path, old, value):
     else:
         text = json.dumps(preserve_order(json.loads(old), value), ensure_ascii=False, indent=2) + "\n"
     require(json.loads(text) == value, "Metadata encoding drift")
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as out:
         try:
             out.write(text)
             out.flush()
@@ -191,6 +238,7 @@ def publish(path, old, value):
 def main(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--allow-edge-changes", action="store_true")
     parser.add_argument("--like", action="append", default=[], metavar="FQCN[.METHOD]=CASE_ID")
     node = parser.add_mutually_exclusive_group()
     node.add_argument("--node-reports", type=Path)
@@ -199,15 +247,25 @@ def main(argv=None):
     chains = migrations(ROOT)
     print(json.dumps(dict(migrations=chains, total=sum(row["count"] for row in chains.values()))), flush=True)
     paths = {key: ROOT / "config" / (key + ".json") for key in FILES}
-    raw = {key: path.read_text() for key, path in paths.items()}
+    raw = {key: path.read_text(encoding="utf-8") for key, path in paths.items()}
     originals = {key: json.loads(text) for key, text in raw.items()}
     result = node_counts(ROOT, args.node_reports) if args.node_reports else None
     if args.node:
         parent = ROOT / "verification/runs/sync-test-metadata"
-        parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=parent) as work:
+        with ExitStack() as cleanup:
+            for directory in (parent.parent.parent, parent.parent, parent):
+                if not directory.exists():
+                    directory.mkdir(mode=0o700)
+                    cleanup.callback(directory.rmdir)  # Only remove our own empty directories.
+                require(directory.resolve() == directory, "Unsafe metadata workspace")
+            work = cleanup.enter_context(tempfile.TemporaryDirectory(dir=parent))
             result = node_counts(ROOT, Path(work), run=True)
-    proposed = candidates(ROOT, originals, dict(pair.split("=", 1) for pair in args.like), result)
+    proposed = candidates(ROOT, originals, dict(pair.split("=", 1) for pair in args.like), result,
+                          write=args.write, allow_edge_changes=args.allow_edge_changes)
+    if args.node_reports and args.write:
+        # A detached TAP report cannot prove which source bytes it exercised.
+        require(originals["test-catalog"]["nodeFileTests"] == proposed["test-catalog"]["nodeFileTests"],
+                "Run --node to publish changed Node counts or sources")
     changes = [key for key in FILES if originals[key] != proposed[key]]
     print(json.dumps(dict(changes=changes, expected=proposed["test-runtime"]["expected"],
                           nodeTotalsChecked=bool(result))))

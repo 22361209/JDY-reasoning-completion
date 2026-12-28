@@ -92,6 +92,7 @@ public final class FixtureDriver extends org.postgresql.Driver {
     }
 
     @Override public Connection connect(String url, Properties info) throws SQLException {
+        if (info == null) info = new Properties();
         if (PLATFORM != null && URL.equals(url))
             return super.connect(URL.replace("/erp_platform", "/" + PLATFORM), info);
         var connection = super.connect(url, info);
@@ -100,11 +101,43 @@ public final class FixtureDriver extends org.postgresql.Driver {
         return intercept(Connection.class, connection);
     }
 
+    // Both JVMs open the maintenance connection on postgres. Hold the lock on
+    // that same session, outside a transaction, only while copying the template.
+    private static boolean cloneDatabase(Statement statement, String sql) throws SQLException {
+        try (var guard = statement.getConnection().createStatement()) {
+            guard.execute("SELECT pg_advisory_lock(447, 1)");
+            try {
+                for (int retry = 0; ; retry++) {
+                    try {
+                        return statement.execute(sql);
+                    } catch (SQLException busy) {
+                        if (!"55006".equals(busy.getSQLState()) || retry >= 5) throw busy;
+                        try {
+                            Thread.sleep(100L + 50L * retry);
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            busy.addSuppressed(interrupted);
+                            throw busy;
+                        }
+                    }
+                }
+            } finally {
+                try (var release = guard.executeQuery("SELECT pg_advisory_unlock(447, 1)")) {
+                    if (!release.next() || !release.getBoolean(1))
+                        throw new SQLException("Template lock lost");
+                }
+            }
+        }
+    }
+
     private static <T> T intercept(Class<T> type, T delegate) {
         return type.cast(Proxy.newProxyInstance(FixtureDriver.class.getClassLoader(), new Class<?>[]{type},
             (proxy, method, args) -> {
-                if (type == Statement.class && method.getName().equals("execute") && args[0] instanceof String sql)
-                    args[0] = creation(sql);
+                if (type == Statement.class && method.getName().equals("execute")
+                        && args.length == 1 && args[0] instanceof String sql) {
+                    String rewritten = creation(sql);
+                    if (!rewritten.equals(sql)) return cloneDatabase((Statement)delegate, rewritten);
+                }
                 try {
                     Object result = method.invoke(delegate, args);
                     if (type == Connection.class && method.getName().equals("createStatement"))

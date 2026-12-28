@@ -7,7 +7,9 @@ import re
 import subprocess
 import shutil
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+from contextlib import ExitStack
+import signal
 import sys
 import xml.etree.ElementTree as ET
 
@@ -218,10 +220,50 @@ def partition(classes, parallel):
     return groups
 
 
+SHARD_TIMEOUT = 600
+
+
+def supervise_shards(jobs, timeout=SHARD_TIMEOUT):
+    """Start and register children on the main thread. Reap before joining waiters."""
+    pending = []
+    handlers = {}
+
+    def interrupted():
+        if pending:
+            raise SystemExit(128 + pending[0])
+
+    def finish(child, verify):
+        return verify(child.wait(timeout=timeout))
+
+    try:
+        # A signal between Popen and registration must not lose a child.
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
+        with ThreadPoolExecutor(max_workers=2) as pool, ExitStack() as cleanup:
+            futures = []
+            for command, env, verify in jobs:
+                interrupted()
+                child = subprocess.Popen(command, env=env, cwd=BACKEND, start_new_session=True)
+                cleanup.callback(runtime.stop_group, child, 1.0, 2.0)
+                futures.append(pool.submit(finish, child, verify))
+            while True:
+                interrupted()
+                done, active = wait(futures, timeout=.1, return_when=FIRST_EXCEPTION)
+                for future in done:
+                    future.result()  # Includes XML verification failures.
+                if not active:
+                    break
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+    interrupted()
+    return [future.result() for future in futures]
+
+
 def run_groups(work, target, classes, run_id, sha, parallel):
     groups = partition(classes, parallel)
 
-    def launch(index):
+    def prepare(index):
         started = time.monotonic()
         group = groups[index]
         dest = target
@@ -241,21 +283,23 @@ def run_groups(work, target, classes, run_id, sha, parallel):
         identity = create_reports(reports, run_id, sha)
         runtime.verify_environment(env)
         print("DBPT", run_id, sha, reports, flush=True)
-        result = subprocess.run([str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={dest}",
-                                 "-Dtest=" + ",".join(group), "-Dspring.test.context.cache.maxSize=2",
-                                 f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
-                                 f"-Dbld.test.sha={sha}", "surefire:test" if index else "test"],
-                                cwd=BACKEND, env=env)
-        verify_reports(reports, identity, run_id, sha, group, result.returncode)
-        print(f"Shard {index}: {len(group)} suites, {sum(sum(m.values()) for m in group.values())} "
-              f"cases, {time.monotonic()-started:.3f}s", flush=True)
-        return reports
+        command = [str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={dest}",
+                   "-Dtest=" + ",".join(group), "-Dspring.test.context.cache.maxSize=2",
+                   f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
+                   f"-Dbld.test.sha={sha}", "surefire:test" if index else "test"]
 
-    directories = [launch(0)]
+        def verify(status):
+            verify_reports(reports, identity, run_id, sha, group, status)
+            print(f"Shard {index}: {len(group)} suites, {sum(sum(m.values()) for m in group.values())} "
+                  f"cases, {time.monotonic()-started:.3f}s", flush=True)
+            return reports
+
+        return command, env, verify
+
+    command, env, verify = prepare(0)
+    directories = [verify(subprocess.run(command, cwd=BACKEND, env=env).returncode)]
     if parallel:
-        # Same supervised OS process group, independent Maven and test JVMs.
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            directories.extend(pool.map(launch, (1, 2)))
+        directories.extend(supervise_shards([prepare(1), prepare(2)]))
     require(Counter(p.name for folder in directories for p in folder.glob("TEST-*.xml"))
             == Counter(f"TEST-{name}.xml" for name in classes), "Shard XML union drift")
     return directories

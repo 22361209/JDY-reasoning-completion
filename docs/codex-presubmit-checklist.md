@@ -13,6 +13,8 @@
 
 ## 选择入口
 
+修改 `scripts/` 或门禁配置时，须补跑 `python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'`。
+
 从仓库根目录运行。前端档不使用 Docker。模块档和全量档需要独占隔离环境，CI 只跑原有全量。
 
 ```sh
@@ -22,6 +24,6 @@ python3 -B scripts/project-gates.py all
 python3 -B scripts/project-gates.py all --resume
 ```
 
-本地全量失败后，`--resume` 只复用同一干净 HEAD、基线和工具锁下连续通过的阶段。仍做预检，重建并核对浏览器所用产物，重跑 Chrome。失败阶段不签收。对照旧路径可在隔离环境运行 `python3 -B scripts/verify-db-per-tenant-slice3a.py --serial --no-template`。
+本地全量失败后，`--resume` 只复用同一干净 HEAD、基线、受控文件字节、渲染解释器、选集和工具锁下连续通过的阶段。仍做预检，重建并核对浏览器所用产物，重跑 Chrome。失败阶段不签收。对照旧路径可在隔离环境运行 `python3 -B scripts/verify-db-per-tenant-slice3a.py --serial --no-template`。
 
-`python3 -B scripts/sync-test-metadata.py` 只读预览。加 `--node` 实跑 Node 核对总数，确认后加 `--write` 写入候选并复核 diff。新类或多种风险标签需用 `--like 全限定类名.方法名=已有用例ID` 指定参照。表归属先在 `scripts/test_filter.py` 声明，动态依赖、删例和历史迁移单独审查。
+`python3 -B scripts/sync-test-metadata.py` 只读预览。加 `--node` 实跑 Node 核对总数，修改 Node 测试后须带 `--node`。确认后加 `--write` 写入候选并复核 diff。静态边和契约变化须先审阅预览，确认后显式加 `--allow-edge-changes`。新类或多种风险标签需用 `--like 全限定类名.方法名=已有用例ID` 指定参照。表归属先在 `scripts/test_filter.py` 声明，动态依赖、删例和历史迁移单独审查。

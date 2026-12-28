@@ -72393,5 +72393,283 @@
     "infra.dbpt",
     "infra.security",
     "infra.testbase"
-  ]
+  ],
+  "nodeFileTests": {
+    "scripts/tests/a208-current-browser.test.mjs": {
+      "count": 36,
+      "sha256": "48deeac9b2465c4423f1b6dc7073f090c988c38910e893b80aee6b76cc962bc5"
+    },
+    "scripts/tests/a208-process-tree.test.mjs": {
+      "count": 1,
+      "sha256": "7c6fc9ed343f025e583fab42b5b262daa50ad32e77b43746fe7f9300d9bf2e0e"
+    },
+    "scripts/tests/a220-health-request.test.mjs": {
+      "count": 1,
+      "sha256": "2b4f90c6bf858222a254ba17c7f991eb50715d632ec0d2a95b9e7e1a5085434a"
+    },
+    "scripts/tests/a220-protected-descriptor.test.mjs": {
+      "count": 34,
+      "sha256": "1c07fc60aa9a77f4e5177187ac4067e1ae7dd0955951af2d6dc4dc882a759e50"
+    },
+    "scripts/tests/a220-readonly-integrity.test.mjs": {
+      "count": 9,
+      "sha256": "e696eb0a0021ac7d215d5a631e07e36c2a87b39b80c87f171cd3a3e8cd856ad0"
+    },
+    "scripts/tests/a224-admin-proposal-revision.test.mjs": {
+      "count": 6,
+      "sha256": "48f6a5a4808d5e18276022f3fa84ce5fae5d4bb92c3fa66d31947d76a1f886f3"
+    },
+    "scripts/tests/a224-document-entry.test.mjs": {
+      "count": 19,
+      "sha256": "9df336401acafe9842ffe7f23730139bcc0b27f2ea78ac6a3a65dfc4f4d568ae"
+    },
+    "scripts/tests/a224-document-session-contract.test.mjs": {
+      "count": 27,
+      "sha256": "863c428fc975e6b620c0107969912725fc163767388fbe6d6ac3dd0e9f9ecde7"
+    },
+    "scripts/tests/approved-feature-additions.test.mjs": {
+      "count": 3,
+      "sha256": "06d27702b8704d1fe420d6fdc1562bb5e9b9f5ee71c3277e35a55b43b516751a"
+    },
+    "scripts/tests/architecture-wave1.test.mjs": {
+      "count": 5,
+      "sha256": "3972a79600d0d96bd81910a9dc86569ad4784eb8f855410309e8c43eb79124b1"
+    },
+    "scripts/tests/async-pages.test.mjs": {
+      "count": 4,
+      "sha256": "78839da2d8165494a4ed7eaf776b68f4e8f357673cfecc10c43716f5fcfeef27"
+    },
+    "scripts/tests/audit-quick-filter.test.mjs": {
+      "count": 4,
+      "sha256": "23531d0fb5ce2cdd79a66486022f7a17421a7a78f297ced7b960f601085024cb"
+    },
+    "scripts/tests/bom-hardening.test.mjs": {
+      "count": 19,
+      "sha256": "bcad8a88157b10f99ab20ab28160a44d13839b71dd4ecca59d410a0d9a178840"
+    },
+    "scripts/tests/bom-import-async.test.mjs": {
+      "count": 33,
+      "sha256": "10bc03ff3330ee9905d29ba2e41dea186610e4a4321e5db9b1bfd80c15430a77"
+    },
+    "scripts/tests/bom-phase2.test.mjs": {
+      "count": 10,
+      "sha256": "f398b2a9b704eb23f559219f983fe5ba0fcfeb370e093c4328e4c6e1a9c11d20"
+    },
+    "scripts/tests/bom-quantity-policy.test.mjs": {
+      "count": 5,
+      "sha256": "a5205e721273ba5beb9b47acba14bbe45361b27518b25954c7440069668173d2"
+    },
+    "scripts/tests/business-params-core.test.mjs": {
+      "count": 15,
+      "sha256": "e960ba72710e4fe7d8566e4df75b313a7e0f71ed6a22b6d254c7364d0ecae590"
+    },
+    "scripts/tests/cash-transfer-print.test.mjs": {
+      "count": 20,
+      "sha256": "434b4980e64684e743c6f11adb2f0b72c7bc48e87317f50e99012fc1d17a349e"
+    },
+    "scripts/tests/control-arm-kit.test.mjs": {
+      "count": 25,
+      "sha256": "33c6de8b1b40219a280075957bb9cc5f36d11d64352666b49734e3500cbf1220"
+    },
+    "scripts/tests/dbpt-session.test.mjs": {
+      "count": 12,
+      "sha256": "16f0539369d72ad15c3111789bd623a15a52ae4bd665fa70600901668c89e975"
+    },
+    "scripts/tests/development-container.test.mjs": {
+      "count": 6,
+      "sha256": "3dcb6ebe8cd63d2a73183ce2dab7e699a89b140a106f98cf546aeb5bdfcf4aef"
+    },
+    "scripts/tests/docs-governance.test.mjs": {
+      "count": 5,
+      "sha256": "fbbc17561593d8466382f59ee989fb83c82c0610dd995979e2757dd2b5e0e2dc"
+    },
+    "scripts/tests/draft-receipt.test.mjs": {
+      "count": 55,
+      "sha256": "16e8a1791c67983d7c53a4895381db5016472b7b73377072c82e2c6ac466f95b"
+    },
+    "scripts/tests/export-doc.test.mjs": {
+      "count": 23,
+      "sha256": "33c547aeb7e3ce63ec590ad3cd3622d9cf2f6188768c0f032ca3af536874dd20"
+    },
+    "scripts/tests/item269-layout.test.mjs": {
+      "count": 8,
+      "sha256": "2598403639242fd544678842fda19cd030be3cd44d7ee66fe393bd76dc32decd"
+    },
+    "scripts/tests/item356-ui.test.mjs": {
+      "count": 20,
+      "sha256": "5f9a32614b0c39a910146bf0a6188b125f1cf452645cb639af24297a68c326a0"
+    },
+    "scripts/tests/item401-405.test.mjs": {
+      "count": 6,
+      "sha256": "f9f75cca38e549adb103804e44489fd12bdc4b151b791ea718846333c5284932"
+    },
+    "scripts/tests/layered-closed-history.test.mjs": {
+      "count": 32,
+      "sha256": "bff0ff890d4a90774fccfff48ecabe14c753143af23fa8c65e1074d94312ed93"
+    },
+    "scripts/tests/layered-resource-scope.test.mjs": {
+      "count": 17,
+      "sha256": "a7996e3e6de3577d6cb41f0531815984c12e02e9c90a0d5bff299438d21923b1"
+    },
+    "scripts/tests/login-refresh.test.mjs": {
+      "count": 5,
+      "sha256": "c7c563005f20e78b472c8755555453d45f942802ffa8416bc4a917a15188d236"
+    },
+    "scripts/tests/master-data-fields.test.mjs": {
+      "count": 8,
+      "sha256": "62ff6995a3346f44e0fde9138a2b060d5e9116d87a27521d0b6728b2f6316684"
+    },
+    "scripts/tests/master-data-partner-contract.test.mjs": {
+      "count": 5,
+      "sha256": "5b34827ea1158e9c7170e9ef089932790775cbefb7d816050eebcc9b404910d5"
+    },
+    "scripts/tests/material-navigation.test.mjs": {
+      "count": 75,
+      "sha256": "d2c6ed70418bdeddc3ee72af0eb4a1109bf559f75fe128b52dc9bb4894e87c71"
+    },
+    "scripts/tests/mobile-scan.test.mjs": {
+      "count": 20,
+      "sha256": "514ad0c939fc9c54a0a95183e105879aeed88d2818f3b4e392a0bccef495f18c"
+    },
+    "scripts/tests/mobile-workspace.test.mjs": {
+      "count": 27,
+      "sha256": "de44efd2c097cdf6dd206e3015f6a63e0d0cade81dd9196491721838ab0e796c"
+    },
+    "scripts/tests/multi-parent-task-core.test.mjs": {
+      "count": 27,
+      "sha256": "f854af487ca9cf24bcb35f3cf844db64e1bb76d3ea875c376219a815eead85e9"
+    },
+    "scripts/tests/organization.test.mjs": {
+      "count": 5,
+      "sha256": "1187dbe97378c9ff5056e908eba26e2a1084474426382826b17b588e28015c76"
+    },
+    "scripts/tests/outsourcing-hardening.test.mjs": {
+      "count": 39,
+      "sha256": "d60bc7f4ab233f0d6007fbf3f7a8d57f2aac1d992ed451d4de666f1717f84077"
+    },
+    "scripts/tests/partner-price-trade.test.mjs": {
+      "count": 17,
+      "sha256": "5c3005eef7c25809265b20c127ff14e0759c781157caa3d3d664e1bcb5987ce6"
+    },
+    "scripts/tests/plant-transfer-core.test.mjs": {
+      "count": 16,
+      "sha256": "027612adb512caf6b3e19557c6553555f4d4458dfb00fdaf252c3a55c2f6ebf5"
+    },
+    "scripts/tests/production-s1.test.mjs": {
+      "count": 9,
+      "sha256": "906374abd0ed657e2844fd3b81277e9c83462bde8cdd26cb1e79377b5c359ee5"
+    },
+    "scripts/tests/production-s2a.test.mjs": {
+      "count": 9,
+      "sha256": "1a643aba3ce0f2327b00fa63c9960ee3f9e9bea81908b27a61cf4654614066d4"
+    },
+    "scripts/tests/production-s2b2.test.mjs": {
+      "count": 24,
+      "sha256": "de73c056696f5d98cdb6953d89a0d21fd0f94e673013b9c3432b1b7c62b4d7e3"
+    },
+    "scripts/tests/purchase-tracking.test.mjs": {
+      "count": 8,
+      "sha256": "838c3a78cad91c60b60f9282ee55dc1fa170db583d0c73b7a286be9e9cfcf93a"
+    },
+    "scripts/tests/quality-phase7a.test.mjs": {
+      "count": 26,
+      "sha256": "dcb351e6e3f5cb1c74e597006463eec59708562d1153108da6ea3164bbf122b2"
+    },
+    "scripts/tests/regression-owned-app-processes.test.mjs": {
+      "count": 40,
+      "sha256": "23acfd4d87567c8461e869bdd055c89379d19f6d5795164f1fa5f2fc05ce8ec2"
+    },
+    "scripts/tests/regression-owned-auth-context.test.mjs": {
+      "count": 42,
+      "sha256": "848990798989262d6b93e396a5523136ca2d584b0a14660f785f30bed95e888a"
+    },
+    "scripts/tests/regression-owned-child-bootstrap.test.mjs": {
+      "count": 20,
+      "sha256": "c444d48d7e286f2c92e8e628c3d2e70302997a91507880c705ea733c28371432"
+    },
+    "scripts/tests/regression-owned-docker.test.mjs": {
+      "count": 6,
+      "sha256": "e672f322cc4d8d93ecad2ac909d09a8f627a41dd6d645f9678ebe50deddf416e"
+    },
+    "scripts/tests/regression-owned-execution-capability.test.mjs": {
+      "count": 10,
+      "sha256": "1bcc53d7ee60b452e3b0207f085d3df954bf1b00bac75c171f6acb3e8fe2508d"
+    },
+    "scripts/tests/regression-owned-runtime-context.test.mjs": {
+      "count": 13,
+      "sha256": "b3bc170fcab3a9ee3c729c49e5aa39593e5f46267cfc8f897e3fb070cd8eb1d1"
+    },
+    "scripts/tests/regression-owned-runtime.test.mjs": {
+      "count": 15,
+      "sha256": "8c5d32bcba91e249bc4ac33ade579d32894517f373cea39438e8aa09b41493b9"
+    },
+    "scripts/tests/regression-owned-services.test.mjs": {
+      "count": 24,
+      "sha256": "7e39ada8404dda6c9289f3749cb858634901d0e70c0be3356bda5f05432e823f"
+    },
+    "scripts/tests/regression-owned-vite.test.mjs": {
+      "count": 9,
+      "sha256": "dce06477a8dd5e243f604b442c8c1947cf55eb72b971588b6eca393e59b9165e"
+    },
+    "scripts/tests/release-notes.test.mjs": {
+      "count": 6,
+      "sha256": "052596230f461ef3bf7ffeb5615d1f069477a7ce23344f676d2a45ff0911fe18"
+    },
+    "scripts/tests/report-consistency.test.mjs": {
+      "count": 7,
+      "sha256": "3aeaa2e74ff61b4278fa523a3254a5fa3b0f3e81c34b6523ea726904eb7387ba"
+    },
+    "scripts/tests/requisition.test.mjs": {
+      "count": 7,
+      "sha256": "6fa0e92308121784fd8142bf57c6aa9792d232d1b1caf96425f02d1f7a6c7854"
+    },
+    "scripts/tests/sales-catalog-core.test.mjs": {
+      "count": 17,
+      "sha256": "3254b746335b26b9bbff03fdcd12bd9dcd3cb7d7d46136517c321670dc4b0546"
+    },
+    "scripts/tests/sales-lean3doc-core.test.mjs": {
+      "count": 13,
+      "sha256": "6749fe6eae6827a94c112ffe4b4cf3256071f5a402c61c58fb20cbafb4fdc670"
+    },
+    "scripts/tests/shipment-photo.test.mjs": {
+      "count": 25,
+      "sha256": "8b70a7fc02e241cbc835153b749a0c2cbcb487cb415ce509b210e78a9a68975f"
+    },
+    "scripts/tests/spec-consistency.test.mjs": {
+      "count": 5,
+      "sha256": "95300602631528e0ea694572fd123732fae0e25d4236c5c6aa60e49e5c402522"
+    },
+    "scripts/tests/test-stage-timing.test.mjs": {
+      "count": 16,
+      "sha256": "ce8275889a0dec23d911c0cee4cc357eebb640cb4522febbe4d4a5ca11630a0a"
+    },
+    "scripts/tests/ui-baseline.test.mjs": {
+      "count": 11,
+      "sha256": "319a389238a893a2c83636c6e8260504425263118476fc7c1d3174e4571c7ca7"
+    },
+    "scripts/tests/ui-constitution-core.test.mjs": {
+      "count": 47,
+      "sha256": "5b267e4bbdca2dba6505d736b0efa8a95936231441b63a2a4ace5d40a38b1430"
+    },
+    "scripts/tests/ui-icon-policy.test.mjs": {
+      "count": 3,
+      "sha256": "15e0e2d5176ac30c04a07b6f8dea124c38b68c8a46a64027b3293b6c5909042c"
+    },
+    "scripts/tests/ui-wave1.test.mjs": {
+      "count": 8,
+      "sha256": "4cfa985d301eaeefeccec9c10ee6b9b6969161f6e28cd24b0dca8ad57ee18052"
+    },
+    "scripts/tests/ui-wave2.test.mjs": {
+      "count": 72,
+      "sha256": "b8b9ded259f3f54eea6ea6fd0a1e5b549187302e5271828854922fbb054d45fc"
+    },
+    "scripts/tests/ui402.test.mjs": {
+      "count": 11,
+      "sha256": "f1916b2b6dc58a0160a85cf671f9c890ae620237458fec44e00ad69e72a79542"
+    },
+    "scripts/tests/welding-sop-core.test.mjs": {
+      "count": 19,
+      "sha256": "50180bfe9094cc0deb15b1126ed7ef6f3b5b33491835304da5a59e4516d57a68"
+    }
+  }
 }

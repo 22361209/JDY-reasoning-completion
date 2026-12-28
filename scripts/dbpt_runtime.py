@@ -8,11 +8,67 @@ import re
 import secrets
 import signal
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = "com.bld.dbpt.run"
 SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
+
+
+def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
+    """Reap the private launcher and wait for its entire session's process group."""
+    pgid = child.pid
+    if pgid is None or pgid <= 0 or pgid == os.getpgrp():
+        raise RuntimeError(f"Unsafe DBPT pgid={pgid}")
+
+    primary = sys.exc_info()[1]
+    pending = None
+    handlers = {}
+
+    def defer(sig, frame):
+        nonlocal pending
+        if pending is None:
+            pending = sig
+
+    def send(sig):
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            # No permission is not proof of exit. Keep the deadline in force.
+            return True
+        return True
+
+    def gone():
+        exited = child.poll() is not None
+        return not send(0) and exited
+
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            handlers[sig] = signal.signal(sig, defer)
+        if not gone():
+            for sig, timeout in ((signal.SIGTERM, term_timeout), (signal.SIGKILL, kill_timeout)):
+                deadline = time.monotonic() + timeout
+                send(sig)
+                while not gone():
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        break
+                    time.sleep(min(.05, remaining))
+                else:
+                    break
+            else:
+                raise RuntimeError(f"DBPT pgid={pgid} timed out after SIGTERM "
+                                   f"({term_timeout}s) and SIGKILL ({kill_timeout}s)")
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+
+    # Never mask the launcher's failure or the original interruption.
+    if pending is not None and primary is None:
+        raise SystemExit(128 + pending)
 
 
 def runtime():
