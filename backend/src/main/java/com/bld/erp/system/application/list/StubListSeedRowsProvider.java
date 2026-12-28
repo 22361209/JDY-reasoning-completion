@@ -1929,7 +1929,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                     trim_scale(totals.completed)::text AS "goodQty",trim_scale(totals.scrap)::text AS "scrapQty",
                     trim_scale(totals.completed+totals.scrap)::text AS "processedQty",
                     trim_scale(totals.remaining)::text AS "reportableRemaining",trim_scale(totals.pending)::text AS "pendingReplenishQty"
-                    """,PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK),
+                    """,PendingTodoQuery.asText(PendingTodoQuery.productionTask(tracking)),
                 tracking,tracking,tracking?"id":"task_id",ProductionMaterialQuantityService.outputJoin("a"),tracking?"id":"task_id",ProductionMaterialQuantityService.materialJoin(),
                 tracking?"id":"task_id",tracking?"TRUE":"link.id=link.task_id"));
     }

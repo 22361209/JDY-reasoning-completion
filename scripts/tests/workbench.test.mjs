@@ -85,7 +85,7 @@ test("scope change cancels old results, saves only to the current account and re
   assert.equal(calls.at(-1).options.signal.aborted,true);
 });
 
-test("desktop home renders independent deadlines, filtered pins, and an empty audit queue", async () => {
+function workbenchPage(document, Node) {
   const {parse,compileScript} = frontend("vue/compiler-sfc");
   const filename = "frontend/src/modules/workbench/WorkbenchPage.vue";
   const {descriptor} = parse(read(filename), {filename});
@@ -93,11 +93,16 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
   const js = transformSync(script.content,{loader:"ts",format:"cjs"}).code;
   const module = {exports:{}};
   const imports = {vue,"./model":model,"../shell/ShellIcon.vue":()=>null,"./PinButton.vue":()=>null};
-  Function("module","exports","require",js)(module,module.exports,key=>imports[key]);
+  Function("module","exports","require","document","Node",js)(module,module.exports,key=>imports[key],document,Node);
+  return module.exports.default;
+}
+
+test("desktop home renders independent deadlines, filtered pins, and an empty audit queue", async () => {
+  const Page=workbenchPage();
   const entries = model.warnings.map(card=>({id:card.entry,label:card.label,module:"工厂",mode:"form"}));
   const deadlines = Object.fromEntries(model.warnings.map((card,i) =>
     [card.key,[{billNo:"BILL-"+i,date:"2026-12-31",days:i-1}]]));
-  const render = (visibleSections,menu=entries) => frontend("vue/server-renderer").renderToString(vue.h(module.exports.default,{
+  const render = (visibleSections,menu=entries) => frontend("vue/server-renderer").renderToString(vue.h(Page,{
     account:"工厂",entries:menu,preferences:{pinnedEntries:["sales-order-form","production-task-form"],visibleSections},
     summary:{today:"2026-12-31",timeZone:"Asia/Shanghai",metrics:{pending:"12"},deadlines,approvals:[]},
     saving:false,layoutError:"",summaryError:"",recent:[]
@@ -193,4 +198,59 @@ test("changing roles with unchanged grants clears recents and rejects late respo
     assert.equal(board.preferences.value.version,2);
     assert.equal(board.summary.value.today,"new");
   } finally { scope.stop(); }
+});
+
+test("customize closes on button, Escape, outside press and workbench context changes", async () => {
+  const handlers = new Map();
+  const document = {
+    addEventListener: (type, fn) => handlers.set(type,fn),
+    removeEventListener: (type, fn) => { if (handlers.get(type)===fn) handlers.delete(type); }
+  };
+  class Element {
+    contains(node) { return node===this || this===settings && node===button; }
+    querySelector() { return {focus() {}}; }
+  }
+  let settings, button;
+  const renderer=vue.createRenderer({
+    createElement(tag) {
+      const el=vue.markRaw(new Element());
+      if(tag==="details") settings=el;
+      return el;
+    },
+    patchProp(el,key,old,value) {
+      el[key]=value;
+      if(key==="aria-label" && value==="关闭自定义工作台") button=el;
+    },
+    createText:()=>new Element(), createComment:()=>new Element(),
+    setElementText(){}, setText(){}, insert(){}, remove(){}, setScopeId(){},
+    parentNode:()=>null, nextSibling:()=>null
+  });
+  const Page=workbenchPage(document,Element);
+  const state=vue.reactive({account:"A",entries:[],preferences:initial});
+  const app=renderer.createApp({render:()=>vue.h(Page,{...state,recent:[],saving:false,layoutError:"",summaryError:""})});
+  app.mount(new Element());
+  try {
+    settings.open=true;
+    handlers.get("pointerdown")({target:button});
+    assert.equal(settings.open,true);
+    button.onClick();
+    assert.equal(settings.open,false);
+    settings.open=true;
+    handlers.get("keydown")({key:"Escape"});
+    assert.equal(settings.open,false);
+    settings.open=true;
+    handlers.get("pointerdown")({target:new Element()});
+    assert.equal(settings.open,false);
+    settings.open=true;
+    state.preferences={...initial,version:3};
+    await vue.nextTick();
+    assert.equal(settings.open,true);
+    for (const change of [{account:"B"},{entries:[]},{preferences:undefined}]) {
+      settings.open=true;
+      Object.assign(state,change);
+      await vue.nextTick();
+      assert.equal(settings.open,false);
+    }
+  } finally { app.unmount(); }
+  assert.equal(handlers.size,0);
 });

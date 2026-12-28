@@ -101,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ShellIcon from "../shell/ShellIcon.vue";
 import type { HomeNavigationEntry } from "../shell/homeNavigation";
 import PinButton from "./PinButton.vue";
@@ -117,6 +117,9 @@ const emit = defineEmits<{
   refresh: []; reload: [];
 }>();
 const settings = ref<HTMLDetailsElement>();
+watch([() => props.account, () => props.entries, () => Boolean(props.preferences)], () => {
+  if (settings.value) settings.value.open = false;
+}, { flush: "sync" });
 function close() {
   if (!settings.value?.open) return;
   settings.value.open = false;

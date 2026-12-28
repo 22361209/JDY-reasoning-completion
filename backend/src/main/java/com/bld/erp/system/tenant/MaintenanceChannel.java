@@ -125,7 +125,9 @@ public final class MaintenanceChannel {
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
             REVOKE ALL ON sys_user_workbench_pref FROM %1$s;
-            GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version,last_request_id,last_request_digest) ON sys_user_workbench_pref TO %1$s;
+            GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version) ON sys_user_workbench_pref TO %1$s;
+            REVOKE ALL ON sys_user_workbench_pref_request FROM %1$s;
+            GRANT SELECT, INSERT, TRUNCATE ON sys_user_workbench_pref_request TO %1$s;
             GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
             REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO %1$s;
@@ -151,15 +153,17 @@ public final class MaintenanceChannel {
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
         if (!Boolean.TRUE.equals(db.queryForObject("""
-            SELECT has_table_privilege(?, 'sys_user_workbench_pref','SELECT')
-               AND has_table_privilege(?, 'sys_user_workbench_pref','INSERT')
-               AND has_table_privilege(?, 'sys_user_workbench_pref','TRUNCATE')
-               AND NOT has_table_privilege(?, 'sys_user_workbench_pref','UPDATE,DELETE,REFERENCES,TRIGGER')
-               AND count(*)=7
-               AND bool_and(has_column_privilege(?,attrelid,attname,'UPDATE')=(attname IN
-                   ('pinned_entries','visible_sections','updated_at','version','last_request_id','last_request_digest'))
-                   AND NOT has_column_privilege(?,attrelid,attname,'REFERENCES'))
-            FROM pg_attribute WHERE attrelid='sys_user_workbench_pref'::regclass AND attnum>0 AND NOT attisdropped
+            SELECT count(*)=11 AND bool_and(
+                has_table_privilege(?,attrelid,'SELECT') AND has_table_privilege(?,attrelid,'INSERT')
+                AND has_table_privilege(?,attrelid,'TRUNCATE')
+                AND NOT has_table_privilege(?,attrelid,'UPDATE,DELETE,REFERENCES,TRIGGER')
+                AND NOT has_column_privilege(?,attrelid,attname,'REFERENCES')
+                AND has_column_privilege(?,attrelid,attname,'UPDATE')=
+                    (attrelid='sys_user_workbench_pref'::regclass
+                     AND attname IN ('pinned_entries','visible_sections','updated_at','version')))
+            FROM pg_attribute
+            WHERE attrelid IN ('sys_user_workbench_pref'::regclass,'sys_user_workbench_pref_request'::regclass)
+              AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role,role))) throw new IllegalStateException("工作台偏好授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?,t,'SELECT') AND has_table_privilege(?,t,'INSERT')

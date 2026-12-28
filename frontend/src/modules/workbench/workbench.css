@@ -16,7 +16,7 @@
 }
 .wb-status { flex-wrap: wrap; }
 .wb-status > div:first-child { margin-right: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-.wb-status strong { font-size: 17px; }
+.wb-status > div:first-child > strong { font-size: 17px; }
 .wb-status :deep(.home-feature-search) { width: min(32vw, 420px); min-width: 240px; }
 .wb-status span, .wb p, .wb small, .wb time { color: var(--muted); font-size: 13px; }
 .wb p { margin: 4px 0; }
@@ -48,6 +48,7 @@
 }
 .wb .wb-switches button { width: 100%; padding: 7px 10px; }
 .wb-config-head {
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -62,6 +63,7 @@
   padding: 0;
   color: #465970;
 }
+.wb .wb-config-head button:not(:disabled):hover { background: #edf3fb; color: var(--accent); }
 .wb .wb-switches button.wb-reset { border-top: var(--line); border-radius: 0; margin-top: 4px; padding-top: 11px; }
 .wb .wb-switches .sub { font-size: 13px; padding-left: 24px; color: var(--muted); }
 .wb-switches i { background: #6c7a89; border-radius: 9px; padding: 3px; width: 32px; }
@@ -86,7 +88,7 @@
 .wb-link span, .wb-row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wb-edit { display: flex; align-items: center; justify-content: end; }
 .wb-edit button { display: grid; place-items: center; padding: 0; width: 26px; height: 28px; }
-.wb .wb-edit button:disabled { opacity: .36; cursor: not-allowed; background: transparent; }
+.wb .wb-edit button:disabled { color: #627083; opacity: 1; cursor: not-allowed; background: #f2f5f8; }
 .wb-left { transform: rotate(180deg); }
 @media (hover:hover) {
   .wb-edit { position: absolute; right: 0; top: -15px; background: white; border: var(--line); border-radius: 5px; z-index: 1; }

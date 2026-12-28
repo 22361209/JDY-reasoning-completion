@@ -58,18 +58,16 @@ public class WorkbenchService {
         if (user.hasPermission("production.task.read")) {
             deadlines.put("productionTask", due(today, """
                 SELECT doc.bill_no, b.due_date AS due
-                FROM production_task_parent_balance b JOIN production_task doc ON doc.id=b.task_id
-                JOIN production_task t ON t.id=b.id
-                WHERE b.due_date <= ? AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
-                    AND NOT b.closed AND NOT b.frozen AND b.completed_qty + b.scrap_qty < b.planned_qty
-                """));
+                FROM (%s) b JOIN production_task doc ON doc.id=b.task_id
+                WHERE b.due_date <= ?
+                """.formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)));
         }
         if (user.hasPermission("purchase.order.read")) {
             deadlines.put("purchaseOrder", due(today, """
                 SELECT po.bill_no, l.plan_delivery_date AS due
-                FROM purchase_order po JOIN purchase_order_line l ON l.order_id=po.id
-                JOIN (%s) q ON q.order_line_id=l.id WHERE l.plan_delivery_date <= ? AND %s
-                """.formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)));
+                FROM (%s) q JOIN purchase_order_line l ON l.id=q.order_line_id
+                JOIN purchase_order po ON po.id=l.order_id WHERE %s
+                """.formatted(PurchaseOrderExecutionQuery.dueReceiptSources(), PendingTodoQuery.PURCHASE_LINE)));
         }
         if (user.hasPermission("inventory.stock.view")) {
             metrics.put("stock", count("""

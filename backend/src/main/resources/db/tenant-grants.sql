@@ -13,7 +13,9 @@ GRANT SELECT, INSERT ON inv_transfer_dispatch, inv_transfer_variance_action, inv
 REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station FROM :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge FROM :"runtime";
 REVOKE ALL ON sys_user_workbench_pref FROM :"runtime";
-GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version,last_request_id,last_request_digest) ON sys_user_workbench_pref TO :"runtime";
+GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version) ON sys_user_workbench_pref TO :"runtime";
+REVOKE ALL ON sys_user_workbench_pref_request FROM :"runtime";
+GRANT SELECT, INSERT, TRUNCATE ON sys_user_workbench_pref_request TO :"runtime";
 GRANT SELECT, UPDATE ON sys_business_params TO :"runtime";
 REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM :"runtime";
 REVOKE ALL ON TABLE public.flyway_schema_history FROM :"runtime";

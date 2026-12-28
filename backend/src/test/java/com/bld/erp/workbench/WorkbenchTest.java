@@ -41,7 +41,7 @@ class WorkbenchTest {
         }
         assertThrows(ResponseStatusException.class, () ->
             layout.save(new WorkbenchLayoutService.Change(List.of(), Map.of("unknown",true), false, 0L, UUID.randomUUID())));
-        verifyNoInteractions(db);
+        verify(db, never()).update(anyString(), any(Object[].class));
     }
 
     @Test void calendarDayDeltasCrossYearBoundary() {

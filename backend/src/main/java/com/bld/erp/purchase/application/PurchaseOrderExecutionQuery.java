@@ -3,9 +3,12 @@ package com.bld.erp.purchase.application;
 public final class PurchaseOrderExecutionQuery {
     private PurchaseOrderExecutionQuery() {}
 
-    private static final String EXECUTION = """
+    private static final String EXECUTION = execution(PurchaseReceiptQuantityQuery.sql());
+
+    private static String execution(String quantities) {
+        return """
         WITH quantities AS (
-        """ + PurchaseReceiptQuantityQuery.sql() + """
+        """ + quantities + """
         ), facts AS (
           SELECT po.id AS "orderId", l.id AS "orderLineId", po.version::text AS version,
             po.bill_no AS "billNo", l.line_no AS "lineNo", po.bill_date AS "billDate",
@@ -77,19 +80,27 @@ public final class PurchaseOrderExecutionQuery {
           FROM facts
         )
         """;
+    }
 
     public static String tracking() { return EXECUTION; }
 
     /** Use the same warnings for draft allocation, selectors and audit as for tracking. */
     public static String receiptSources() {
-        return EXECUTION + """
+        return EXECUTION + RECEIPT_SOURCES;
+    }
+
+    /** Bind the inclusive deadline once, before aggregating any receipts. */
+    public static String dueReceiptSources() {
+        return execution(PurchaseReceiptQuantityQuery.dueSql()) + RECEIPT_SOURCES;
+    }
+
+    private static final String RECEIPT_SOURCES = """
             SELECT q.order_id, q.order_line_id, q.gross_received_qty, q.total_returned_qty,
                    q.credited_return_qty, q.pending_review_qty, q.net_received_qty, q.effective_received_qty,
                    q.invalid_basis, q.source_executable, q.over_received_qty, q.policy_version, q.current_limit,
                    e.warning, e."remainingQty" AS remaining_qty, e."receivableWithTolerance" AS receivable_with_tolerance
             FROM quantities q JOIN execution e ON e."orderLineId"=q.order_line_id
             """;
-    }
 
     public static String supply() {
         return EXECUTION + """

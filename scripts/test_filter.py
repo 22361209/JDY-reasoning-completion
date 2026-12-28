@@ -399,6 +399,7 @@ TABLE_OWNER = {
     "sys_setting": "infra.security",
     "sys_user": "infra.security",
     "sys_user_workbench_pref": "F001",
+    "sys_user_workbench_pref_request": "F001",
     "sys_user_account_set": "infra.security",
     "sys_department": "infra.security",
     "sys_username_reservation": "infra.security",

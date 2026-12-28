@@ -18,3 +18,7 @@
 ## 三审整改 · 6b806a7b
 
 墙钟不限，Goal 1500 万，本次整改限 1 笔本地提交，并发代理 0，累计不限，full 0。保留更新日志，限定工作台、会话、V30、授权与相应测试和图谱。本人登记并核销 verification/runs/438/c、双端 node_modules、dist、tsbuildinfo、target 与 Modulith javadoc。仅离线静态、类型、构建与 test-compile。禁用 Docker、旧迁移变更、远程推送与部署，单槽真库及复拍留待后序。
+
+## 二轮复审 · 9cc06207
+
+墙钟不限，Goal 1500 万，仅追加一笔本地提交，并发代理 0，累计不限，full 0。收口请求账本、双授权校验、配置面板、交期与待办查询及相关测试。本人登记并核销 verification/runs/438/r2、双端 node_modules、dist、tsbuildinfo、target、Modulith javadoc。仅离线工程检查，禁止 Docker、历史迁移改动、推送与部署，真库与实拍待排期。

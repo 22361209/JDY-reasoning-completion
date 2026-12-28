@@ -106,9 +106,9 @@ def check(kind, db):
         assert query(db, """SELECT r.builtin_kind FROM sys_permission p JOIN sys_role r ON r.id=p.role_id
             WHERE p.enabled AND permission_code='document.date.backdate'""") == 'ADMIN'
     names = tables(db)
-    assert len(names) == (20 if platform else 149)
+    assert len(names) == (20 if platform else 150)
     if not platform:
-        assert query(db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == '150'
+        assert query(db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == '151'
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
@@ -131,24 +131,65 @@ def check(kind, db):
     assert ('jdy_require_secure_user_password' in actual) == (kind == 'platform')
     for label, values in [('catalog', actual.splitlines()), ('seeds', seeds(db))]:
         if kind == 'tenant' and label == 'catalog':
-            # Keep the measured baseline intact. Check every appended receipt column separately.
-            appended = []
+            # Preserve the original measured digest and account for every additional catalog object.
+            ledger = 'sys_user_workbench_pref_request'
+            pk = ledger + '_pkey'
+            extra = [
+                ['column', 'sys_user_workbench_pref', 5, 'version', 'bigint', True, '0', '', '', '-'],
+                ['relation', ledger, 'r', 'p', False, None],
+                ['constraint', ledger, pk, 'PRIMARY KEY (user_id, request_id)', True],
+                ['index', ledger, f'CREATE UNIQUE INDEX {pk} ON public.{ledger} USING btree (user_id, request_id)', True]
+            ]
+            columns = [('user_id','uuid'), ('request_id','uuid'), ('request_digest','bytea'),
+                       ('version','bigint'), ('pinned_entries','jsonb'), ('visible_sections','jsonb')]
+            extra.extend(['column', ledger, i, name, kind_name, True, None, '', '', '-']
+                         for i, (name, kind_name) in enumerate(columns, 1))
             base = []
             for line in values:
                 row = json.loads(line)
-                if row[:2] == ['column', 'sys_user_workbench_pref'] and row[2] > 4:
-                    appended.append(row[2:])
+                if row in extra:
+                    extra.remove(row)
                 else:
                     base.append(line)
-            assert sorted(appended) == [
-                [5, 'version', 'bigint', True, '0', '', '', '-'],
-                [6, 'last_request_id', 'uuid', False, None, '', '', '-'],
-                [7, 'last_request_digest', 'bytea', False, None, '', '', '-']
-            ], appended
+            assert not extra, extra
             values = base
         digest = hashlib.sha256('\n'.join(sorted(values)).encode()).hexdigest()
         assert digest == EXPECTED[kind, label], (kind, label, digest)
     print(kind, 'catalog and seeds OK', len(actual.splitlines()), 'objects')
+
+
+def verify_workbench_grants(db, role):
+    for table, columns, writable in (
+        ('sys_user_workbench_pref', 5, ['pinned_entries', 'updated_at', 'version', 'visible_sections']),
+        ('sys_user_workbench_pref_request', 6, [])
+    ):
+        assert query(db, f"""SELECT has_table_privilege('{table}','SELECT')
+            AND has_table_privilege('{table}','INSERT')
+            AND has_table_privilege('{table}','TRUNCATE')
+            AND NOT has_table_privilege('{table}','UPDATE,DELETE,REFERENCES,TRIGGER')
+            AND NOT has_any_column_privilege('{table}','REFERENCES')
+            AND count(*)={columns}
+            AND bool_and(has_column_privilege(attrelid,attname,'SELECT')
+                         AND has_column_privilege(attrelid,attname,'INSERT'))
+            FROM pg_attribute WHERE attrelid='{table}'::regclass AND attnum>0 AND NOT attisdropped""",role)=='t', table
+        assert query(db, f"""SELECT attname FROM pg_attribute
+            WHERE attrelid='{table}'::regclass AND attnum>0 AND NOT attisdropped
+              AND has_column_privilege(attrelid,attname,'UPDATE') ORDER BY attname""",role).splitlines()==writable, table
+    assert query(db, """BEGIN;
+        INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections)
+            VALUES ('00000000-0000-4000-8000-000000000438','[]','{}') RETURNING version;
+        UPDATE sys_user_workbench_pref SET version=version+1, updated_at=now(),
+            pinned_entries='["sales-order-form"]', visible_sections='{"stock":false}'
+            WHERE user_id='00000000-0000-4000-8000-000000000438' AND version=0;
+        INSERT INTO sys_user_workbench_pref_request(user_id,request_id,request_digest,version,pinned_entries,visible_sections)
+            SELECT user_id,'00000000-0000-4000-8000-000000000001',decode(repeat('ab',32),'hex'),
+                version,pinned_entries,visible_sections FROM sys_user_workbench_pref
+            WHERE user_id='00000000-0000-4000-8000-000000000438'
+            ON CONFLICT (user_id,request_id) DO NOTHING
+            RETURNING version,pinned_entries->>0,visible_sections->>'stock',octet_length(request_digest);
+        ROLLBACK;""",role).splitlines() == ['0','1|sales-order-form|false|32']
+    for table in ('sys_user_workbench_pref','sys_user_workbench_pref_request'):
+        assert query(db, f"SELECT count(*) FROM {table}",role)=='0'
 
 
 def ops(action, db, user=MAINT, secret=''):
@@ -364,7 +405,8 @@ def provision(db, upgrade=False, reset_fixture=False):
         assert query(db, "SELECT count(*) FROM sales_order_attachment", MAINT) == '0'
         assert query(db, "SELECT count(*) FROM document_print_event", MAINT) == '0'
         assert query(db,"SELECT count(*) FROM sys_user_workbench_pref",MAINT) == '0'
-        print("V29 -> V30 workbench preferences verified")
+        assert query(db,"SELECT count(*) FROM sys_user_workbench_pref_request",MAINT) == '0'
+        print("V29 -> V30 workbench preferences and receipts verified")
         print("V28 -> V29 print events and sales attachments verified")
         print("V27 -> V28 sales order line PO backfill verified")
         query(db, "DELETE FROM sales_order WHERE bill_no='UPGRADE-26'", MAINT)
@@ -386,25 +428,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         print('V12 -> V13 -> V14 -> V15 -> V16 -> V17 -> V18 owner snapshots verified')
     if not platform:
         query(db, f"\\set db {db}\n\\set runtime {role}\n" + (DB / "tenant-grants.sql").read_text(), MAINT)
-        assert query(db, """SELECT has_table_privilege('sys_user_workbench_pref','SELECT')
-            AND has_table_privilege('sys_user_workbench_pref','INSERT')
-            AND has_table_privilege('sys_user_workbench_pref','TRUNCATE')
-            AND NOT has_table_privilege('sys_user_workbench_pref','DELETE,UPDATE,REFERENCES,TRIGGER')
-            AND NOT has_any_column_privilege('sys_user_workbench_pref','REFERENCES')
-            AND count(*)=7
-            AND bool_and(has_column_privilege(attrelid,attname,'UPDATE')=(attname IN
-                ('pinned_entries','visible_sections','updated_at','version','last_request_id','last_request_digest')))
-            FROM pg_attribute WHERE attrelid='sys_user_workbench_pref'::regclass AND attnum>0 AND NOT attisdropped""",role)=='t'
-        assert query(db, """BEGIN;
-            INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections)
-                VALUES ('00000000-0000-4000-8000-000000000438','[]','{}') RETURNING version;
-            UPDATE sys_user_workbench_pref SET version=version+1, updated_at=now(),
-                pinned_entries='["sales-order-form"]', visible_sections='{"stock":false}',
-                last_request_id='00000000-0000-4000-8000-000000000001',last_request_digest=decode(repeat('ab',32),'hex')
-                WHERE user_id='00000000-0000-4000-8000-000000000438' AND version=0
-                RETURNING version, pinned_entries->>0, visible_sections->>'stock', octet_length(last_request_digest);
-            ROLLBACK;""",role).splitlines() == ['0','1|sales-order-form|false|32']
-        assert query(db,"SELECT count(*) FROM sys_user_workbench_pref",role) == '0'
+        verify_workbench_grants(db, role)
         assert query(db, """SELECT has_table_privilege('sys_business_params','SELECT')
             AND has_table_privilege('sys_business_params','UPDATE')
             AND NOT has_table_privilege('sys_business_params','INSERT,DELETE,TRUNCATE,REFERENCES,TRIGGER')""",role)=='t'
@@ -415,6 +439,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         verify_transfer_grants(db,role)
     ops('grant', db)
     if not platform:
+        verify_workbench_grants(db, role)
         assert query(db, """SELECT has_table_privilege('md_product_name_category','SELECT')
             AND has_table_privilege('md_product_name_category','INSERT')
             AND has_table_privilege('md_product_name_category','DELETE')

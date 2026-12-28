@@ -92,7 +92,9 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
-                .contentType("application/json").content(layout)).andExpect(status().isBadRequest());
+                .contentType("application/json").content(layout))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
+            assertThat(save(pin("sales-order-form",1,UUID.randomUUID()))).isEqualTo(400);
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(pin("business-params",1,UUID.randomUUID())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries[0]").value("business-params"));
@@ -138,7 +140,13 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
         assertThat(save(pin("sales-order-form",0,request))).isEqualTo(409);
         var pin = pin("sales-order-form",1,UUID.randomUUID());
         race(pin,reset(1),200,409);
-        assertThat(save(first)).isEqualTo(409);
+        // A/v0 and B/v1 have committed. A cannot be rebound to a new command at v2.
+        assertThat(save(pin("sales-order-form",2,request))).isEqualTo(409);
+        mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
+            .contentType("application/json").content(first)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.version").value(1))
+            .andExpect(jsonPath("$.pinnedEntries[0]").value("inventory-query-list"));
+        assertThat(raw.queryForObject("SELECT count(*) FROM sys_user_workbench_pref_request",Integer.class)).isEqualTo(2);
         assertThat(raw.queryForObject("SELECT version FROM sys_user_workbench_pref",Long.class)).isEqualTo(2);
     }
 
@@ -150,7 +158,18 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             SELECT bill,b.id,b.product_id,(SELECT id FROM md_warehouse LIMIT 1),10,8,
                 (now() AT TIME ZONE 'Asia/Shanghai')::date-1,state
             FROM prod_bom b CROSS JOIN (VALUES ('T1','AUDITED'),('T2','AUDITED'),('T3','AUDITED'),
-                ('T4','AUDITED'),('T5','VOID'),('T6','DRAFT')) x(bill,state) WHERE b.code='WB438'
+                ('T4','AUDITED'),('T5','VOID'),('T6','DRAFT'),('T7','AUDITED')) x(bill,state) WHERE b.code='WB438'
+            """);
+        // The first line is full. The second execution still leaves the document pending.
+        raw.update("UPDATE production_task SET completed_qty=qty WHERE bill_no='T1'");
+        raw.update("""
+            UPDATE production_task_parent_line SET managed=true
+            WHERE id=(SELECT id FROM production_task WHERE bill_no='T1')
+            """);
+        raw.update("""
+            UPDATE production_task_parent_line SET managed=true,line_no=2,
+                task_id=(SELECT id FROM production_task WHERE bill_no='T1')
+            WHERE id=(SELECT id FROM production_task WHERE bill_no='T7')
             """);
         raw.update("""
             UPDATE production_task_parent_line l SET closed=t.bill_no='T3',frozen=t.bill_no='T4'
@@ -168,6 +187,12 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
         mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.deadlines.productionTask.length()").value(1))
             .andExpect(jsonPath("$.deadlines.productionTask[0].billNo").value("T1"));
+        mvc.perform(get("/api/lists/production-task-form-list").session(session).header(HEADER,id)
+            .param("view","header").param("columnFilters","""
+                {"pendingTodo":{"operator":"等于","value":"true"}}
+                """))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.rows[0].billNo").value("T1"));
     }
 
     @Test void purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays() throws Exception {

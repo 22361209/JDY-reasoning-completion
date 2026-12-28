@@ -62,6 +62,23 @@ public class WorkbenchLayoutService {
         }
     }
 
+    private ResponseStatusException conflict() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "请求标识已使用或工作台偏好已更新，请重新加载");
+    }
+
+    private Optional<Preferences> receipt(String uid, UUID requestId, byte[] hash) {
+        var rows = db.query("""
+            SELECT request_digest,
+                   jsonb_build_object('pinnedEntries',pinned_entries,'visibleSections',visible_sections,'version',version)::text
+            FROM sys_user_workbench_pref_request WHERE user_id=?::uuid AND request_id=?
+            """, (rs, i) -> {
+                if (!MessageDigest.isEqual(hash, rs.getBytes(1))) throw conflict();
+                // Never disclose pins that are no longer visible to the caller.
+                return decode(rs.getString(2));
+            }, uid, requestId);
+        return rows.stream().findFirst();
+    }
+
     @TenantTransactional
     public Preferences save(Change body) {
         if (body.requestId == null || body.expectedVersion == null || body.expectedVersion < 0
@@ -69,6 +86,12 @@ public class WorkbenchLayoutService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少有效的请求标识或偏好版本");
         }
         boolean reset = Boolean.TRUE.equals(body.reset);
+        var uid = session.currentUserId();
+        var hash = digest(new Change(body.pinnedEntries,
+            body.visibleSections == null ? null : new TreeMap<>(body.visibleSections), reset, body.expectedVersion, body.requestId));
+        var replay = receipt(uid, body.requestId, hash);
+        if (replay.isPresent()) return replay.get();
+
         var pins = reset ? WorkbenchEntries.defaults(user) : body.pinnedEntries;
         Map<String, Boolean> flags = reset ? Map.of() : body.visibleSections;
         if (pins == null || pins.size() > 80 || new HashSet<>(pins).size() != pins.size()
@@ -78,28 +101,24 @@ public class WorkbenchLayoutService {
                 || reset && (body.pinnedEntries != null || body.visibleSections != null)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "工作台入口或显示选项无效，请刷新后重试");
         }
-        var uid = session.currentUserId();
-        var hash = digest(new Change(body.pinnedEntries, new TreeMap<>(flags), reset, body.expectedVersion, body.requestId));
         var entries = json.valueToTree(pins).toString();
         var sections = json.valueToTree(flags).toString();
-        // The unique key serializes first creation. Subsequent writes compare the persisted version,
-        // including reset. A retry may acknowledge only the latest matching command.
-        int inserted = body.expectedVersion == 0 ? db.update("""
-            INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections,version,last_request_id,last_request_digest)
-            VALUES (?::uuid,?::jsonb,?::jsonb,1,?,?) ON CONFLICT (user_id) DO NOTHING
-            """, uid, entries, sections, body.requestId, hash) : 0;
-        if (inserted == 1 || db.update("""
-            UPDATE sys_user_workbench_pref SET pinned_entries=?::jsonb,visible_sections=?::jsonb,updated_at=now(),
-                version=version+1,last_request_id=?,last_request_digest=?
-            WHERE user_id=?::uuid AND version=? AND last_request_id IS DISTINCT FROM ?
-            """, entries, sections, body.requestId, hash, uid, body.expectedVersion, body.requestId) == 1) {
-            return new Preferences(pins, flags, body.expectedVersion + 1);
+        long version = body.expectedVersion + 1;
+        // Reserve the key before changing preferences. A losing CAS rolls back the receipt too.
+        if (db.update("""
+            INSERT INTO sys_user_workbench_pref_request(user_id,request_id,request_digest,version,pinned_entries,visible_sections)
+            VALUES (?::uuid,?,?,?,?::jsonb,?::jsonb) ON CONFLICT (user_id,request_id) DO NOTHING
+            """, uid, body.requestId, hash, version, entries, sections) == 0) {
+            return receipt(uid, body.requestId, hash).orElseThrow(this::conflict);
         }
-        var replay = db.query("""
-            SELECT jsonb_build_object('pinnedEntries',pinned_entries,'visibleSections',visible_sections,'version',version)::text
-            FROM sys_user_workbench_pref WHERE user_id=?::uuid AND version=? AND last_request_id=? AND last_request_digest=?
-            """, (rs, i) -> decode(rs.getString(1)), uid, body.expectedVersion + 1, body.requestId, hash);
-        if (!replay.isEmpty()) return replay.getFirst();
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "工作台偏好已更新，请重新加载");
+        int inserted = body.expectedVersion == 0 ? db.update("""
+            INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections,version)
+            VALUES (?::uuid,?::jsonb,?::jsonb,1) ON CONFLICT (user_id) DO NOTHING
+            """, uid, entries, sections) : 0;
+        if (inserted == 0 && db.update("""
+            UPDATE sys_user_workbench_pref SET pinned_entries=?::jsonb,visible_sections=?::jsonb,updated_at=now(),
+                version=version+1 WHERE user_id=?::uuid AND version=?
+            """, entries, sections, uid, body.expectedVersion) != 1) throw conflict();
+        return new Preferences(pins, flags, version);
     }
 }

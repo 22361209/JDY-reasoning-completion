@@ -23,8 +23,18 @@ public final class PendingTodoQuery {
     public static final String SALES_HEADER = executable("so")
         + " AND EXISTS (SELECT 1 FROM sales_order_line l WHERE l.order_id = so.id AND " + SALES_LINE + ")";
     public static final String SALES_DETAIL = executable("so") + " AND " + SALES_LINE;
-    // Waiting for materials is still unfinished work. Do not depend on issue progress.
-    public static final String PRODUCTION_TASK = executable("t") + " AND t.qty > t.completed_qty";
+    // Each execution identity has its own balance. A parent document is pending if any line is pending.
+    public static final String PRODUCTION_PENDING_LINES = """
+        SELECT b.task_id,b.id,b.due_date
+        FROM production_task_parent_balance b JOIN production_task task ON task.id=b.id
+        WHERE NOT b.closed AND NOT b.frozen AND b.completed_qty + b.scrap_qty < b.planned_qty
+          AND %s
+        """.formatted(executable("task"));
+
+    static String productionTask(boolean byLine) {
+        return "EXISTS (SELECT FROM (" + PRODUCTION_PENDING_LINES + ") pending WHERE pending."
+            + (byLine ? "id" : "task_id") + "=t.id)";
+    }
 
     private PendingTodoQuery() { }
 

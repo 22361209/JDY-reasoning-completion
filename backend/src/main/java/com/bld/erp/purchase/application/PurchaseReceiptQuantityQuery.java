@@ -6,6 +6,17 @@ public final class PurchaseReceiptQuantityQuery {
 
     /** Includes drafts so the very same source snapshot can be used before audit. */
     public static String returnFactsSql() {
+        return returnFactsSql(false);
+    }
+
+    private static String returnFactsSql(boolean dueOnly) {
+        // Select whole return documents. Their stored basis covers every sibling line.
+        String returns = dueOnly ? """
+                WHERE pr.id IN (
+                    SELECT rl.bill_id FROM due_receipt_lines d
+                    JOIN purchase_return_line rl ON rl.source_in_no=d.in_no AND rl.source_line_no=d.in_line_no
+                )
+                """ : "";
         return """
             WITH source_lines AS (
                 SELECT pr.id AS return_id, pr.bill_no, pr.status, pr.version,
@@ -40,6 +51,7 @@ public final class PurchaseReceiptQuantityQuery {
                 LEFT JOIN purchase_in_line il ON il.bill_id = pi.id AND il.line_no = rl.source_line_no
                 LEFT JOIN purchase_order po ON po.bill_no = il.source_order_no
                 LEFT JOIN purchase_order_line ol ON ol.order_id = po.id AND ol.line_no = il.source_line_no
+            """ + returns + """
             ), snapshots AS (
                 SELECT return_id, bool_and(source_valid) AS sources_valid,
                        jsonb_agg(jsonb_build_object(
@@ -71,7 +83,30 @@ public final class PurchaseReceiptQuantityQuery {
 
     /** One row per real order line. No caller-supplied SQL or relation names. */
     public static String sql() {
-        return """
+        return quantities(false);
+    }
+
+    static String dueSql() {
+        return quantities(true);
+    }
+
+    private static String quantities(boolean dueOnly) {
+        String receipts = dueOnly ? """
+            WITH due_orders AS MATERIALIZED (
+                SELECT l.id,po.bill_no,l.line_no
+                FROM purchase_order_line l JOIN purchase_order po ON po.id=l.order_id
+                WHERE l.plan_delivery_date <= ? AND po.status='AUDITED'
+                  AND po.close_status='OPEN' AND po.frozen_status='NORMAL'
+                  AND l.line_close_status='OPEN' AND l.line_frozen_status='NORMAL'
+            ), due_receipt_lines AS MATERIALIZED (
+                SELECT d.id AS order_line_id,pi.bill_no AS in_no,il.line_no AS in_line_no,il.qty,pi.status
+                FROM due_orders d JOIN purchase_in_line il
+                  ON il.source_order_no=d.bill_no AND il.source_line_no=d.line_no
+                JOIN purchase_in pi ON pi.id=il.bill_id
+            ), receipts AS (
+                SELECT order_line_id,SUM(qty) AS gross_received_qty
+                FROM due_receipt_lines WHERE status='AUDITED' GROUP BY order_line_id
+            """ : """
             WITH receipts AS (
                 SELECT ol.id AS order_line_id, SUM(il.qty) AS gross_received_qty
                 FROM purchase_in pi
@@ -79,8 +114,10 @@ public final class PurchaseReceiptQuantityQuery {
                 JOIN purchase_order po ON po.bill_no = il.source_order_no
                 JOIN purchase_order_line ol ON ol.order_id = po.id AND ol.line_no = il.source_line_no
                 WHERE pi.status = 'AUDITED' GROUP BY ol.id
+            """;
+        return receipts + """
             ), return_facts AS (
-            """ + returnFactsSql() + """
+            """ + returnFactsSql(dueOnly) + """
             ), return_totals AS (
                 SELECT order_line_id, SUM(qty) AS total_returned_qty,
                        SUM(CASE WHEN basis_valid THEN qty ELSE 0 END) AS credited_return_qty,
@@ -100,6 +137,7 @@ public final class PurchaseReceiptQuantityQuery {
                        GREATEST(ol.received_qty, COALESCE(r.gross_received_qty, 0) - COALESCE(t.credited_return_qty, 0)) AS effective_received_qty,
                        COALESCE(t.invalid_basis, FALSE) AS invalid_basis
                 FROM purchase_order_line ol JOIN purchase_order po ON po.id=ol.order_id
+                %s
                 JOIN md_product product ON product.id=ol.product_id CROSS JOIN sys_business_params bp
                 LEFT JOIN receipts r ON r.order_line_id = ol.id
                 LEFT JOIN return_totals t ON t.order_line_id = ol.id
@@ -117,6 +155,7 @@ public final class PurchaseReceiptQuantityQuery {
                         ELSE 0 END AS receivable_with_tolerance,
                    source_executable, invalid AS invalid_basis, policy_version, current_limit, order_qty
             FROM checked
-            """.formatted(com.bld.erp.shared.application.QuantityTolerance.PURCHASE);
+            """.formatted(com.bld.erp.shared.application.QuantityTolerance.PURCHASE,
+                dueOnly ? "JOIN due_orders d ON d.id=ol.id" : "");
     }
 }

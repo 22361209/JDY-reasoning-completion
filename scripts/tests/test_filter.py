@@ -192,7 +192,8 @@ class FilterTest(unittest.TestCase):
         self.assertIn("production_task_parent_line", names)
         self.assertLessEqual({"document_print_event", "sales_order_attachment", "sales_order_attachment_request"}, names)
         self.assertIn("sys_user_workbench_pref", names)
-        self.assertEqual(len(names), 76)
+        self.assertIn("sys_user_workbench_pref_request", names)
+        self.assertEqual(len(names), 77)
         self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
 
     def test_lexical_extensions(self):

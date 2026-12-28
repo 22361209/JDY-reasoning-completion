@@ -823,7 +823,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/reports/application/ReportQueryParser.java": [
       "com.bld.erp.Item401And405BackendUnitTest"
@@ -1137,7 +1138,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/DocumentAction.java": [
       "com.bld.erp.ArapCutTest"
@@ -1374,7 +1376,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/api/NotificationProviderSettingsController.java": [
       "com.bld.erp.ArchitectureTest",
@@ -1551,7 +1554,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/application/list/ListQueryContractRegistry.java": [
       "com.bld.erp.ArapCutTest"
@@ -1586,7 +1590,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/application/list/ListQuerySupport.java": [
       "com.bld.erp.BomConcurrencyTest",
@@ -1608,7 +1613,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/application/list/ListStubStateGuard.java": [
       "com.bld.erp.BomConcurrencyTest",
@@ -1630,7 +1636,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/application/list/OperationLogListQueryAdapter.java": [
       "com.bld.erp.ArchitectureTest",
@@ -1653,7 +1660,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/application/list/PurchaseOrderTrackingQuery.java": [
       "com.bld.erp.PurchaseHttpTest"
@@ -1680,7 +1688,8 @@
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
-      "com.bld.erp.WeldLossTest"
+      "com.bld.erp.WeldLossTest",
+      "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java": [
       "com.bld.erp.ArapCutTest",
@@ -6252,6 +6261,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -6288,6 +6298,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -6342,6 +6353,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -6382,6 +6394,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -6415,6 +6428,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -6580,6 +6594,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -11463,6 +11478,7 @@
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
@@ -11762,6 +11778,7 @@
       "backend/src/main/java/com/bld/erp/system/application/BusinessParamsService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -11902,6 +11919,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -12553,7 +12571,8 @@
     "sys_username_reservation": "infra.security",
     "sys_user_role": "infra.security",
     "tenant_runtime_state": "infra.dbpt",
-    "sys_user_workbench_pref": "F001"
+    "sys_user_workbench_pref": "F001",
+    "sys_user_workbench_pref_request": "F001"
   },
   "routes": {
     "/api": [
@@ -14092,7 +14111,7 @@
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "5708d7a8847636ac095b39198828ce9ff75d84c124603c7ede154436ba362e17",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "f1ce250677e4d39bddadb17836fc1dfed3589969cb881ea439648910725fb58d",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "6c48dbea4256a21ba5408828fb9ca4790462251e57b38c475e764a23ee3b23bb",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -14117,13 +14136,13 @@
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
     "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "34dbf7f53a5367b2fd66a23bca8cca15d9660343c2f53841b707701401a6a81b",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
-    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "8ba5274a0d8bb48401aa3b5e3a8ac39423526186b5d767275411cc502c245c7d",
+    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "8b72df0b3733707c39d9147aeba355a84a93ff3bc691704febb4ad6458a489cb",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "cf9c150141e65b8742b6227d74bea69ca5222115b320a1e191020283224fcee7",
     "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "e1f732ef6ec9fd3e08956f6be05194b9c5eb4794df1ba1cf6d11ca9361e6d521",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "0c7a5888c348b6da5880fa842022624d069d8f40004dcd2c973f4dfeba69917a",
     "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "f1c561cf66c3d25ab447904c39313ac4169d87a45dfb9051956ac948e0f4df14",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "5fbcc8c1acb5286451a6becffb2dbbe0209a43ed92e7c472f0fe228a59779b9b",
-    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "dcbb21c8a1e62ae179d2696e9a7795d2e0e1d69eae3ca1c8d8f8bb37377392e5",
+    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "1365c3afb5405017943ba0e0d4225a4f9b3ea897319638ab97046c8c6bff58e0",
     "backend/src/test/java/com/bld/erp/OutsourcingConsumptionTest.java": "7ea402d741aaeec966c8dc82a30cff585d3295ef95b84e81abd3dde852d456e8",
     "backend/src/test/java/com/bld/erp/OutsourcingFixture.java": "a2379498f78ec81183bd6a51f3f7485288555108955765924f00a2a2cf0c6811",
     "backend/src/test/java/com/bld/erp/OutsourcingHardeningTest.java": "f013f5c44917d5b473cf5a0535e27b806e20f38c4c128f99ae237629bd698e33",
@@ -14173,8 +14192,8 @@
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",
     "backend/src/test/java/com/bld/erp/system/tenant/BackupFileTest.java": "bdce78ed67142acee47c0b21e501048da9c36895303db5eb6f1e68f72f7aede5",
     "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6",
-    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "013a783326f80d135fd1218cc19a24cc90380781fcfdd4a0e971efe810226d16",
-    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "0d01ac284adcdca2a13dd3ff989f80e40b12a02cf34e1562687e1ede7c181aa1",
+    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "ac5ed22a652027e5d1838b9219980b2aea1086e6d354992c0978a9ebd9132b03",
+    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "23eb7afb49da79223636fe369de35465fd3986bc4128133d9eeb10bfd82f319c",
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "747040e336c79e45131829366b652e57617cc4221bedfa6cbdd3dedc395ed09d"
   },
   "edges": [
@@ -14236,6 +14255,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
           "sql-write:sys_user_workbench_pref"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
+          "sql-write:sys_user_workbench_pref_request"
         ]
       ],
       "upstreamTestIds": [
@@ -17500,11 +17523,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -17516,11 +17539,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -21810,6 +21841,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -21936,6 +21968,14 @@
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -22029,10 +22069,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -22082,6 +22118,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -24161,6 +24201,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -25695,11 +25740,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -25711,11 +25756,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -29292,7 +29345,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -35094,6 +35147,7 @@
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -35328,6 +35382,14 @@
           "sql:md_warehouse"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -35477,10 +35539,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -35530,6 +35588,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -36668,6 +36730,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -38489,11 +38556,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -38505,11 +38572,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -44154,6 +44229,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -44222,6 +44298,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -44317,10 +44401,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -44370,6 +44450,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -45783,6 +45867,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -47321,11 +47410,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -47337,11 +47426,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -49513,7 +49610,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java",
@@ -52300,6 +52397,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -52368,6 +52466,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -52463,10 +52569,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -52516,6 +52618,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -53051,11 +53157,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -53067,11 +53173,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -56387,7 +56501,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -62742,6 +62856,14 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
           "sql-after-write:sales_order_line:backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java"
         ],
         [
@@ -62954,10 +63076,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -63007,6 +63125,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -64292,7 +64414,12 @@
         "WeldLossTest.weldPureScrap",
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
-        "WeldLossTest.weldThirdsAndAuditRollback"
+        "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
     {
@@ -65045,6 +65172,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -66092,11 +66224,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -66108,11 +66240,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -67544,7 +67684,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java",
@@ -70784,6 +70924,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -70884,6 +71025,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -71003,10 +71152,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -71056,6 +71201,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -72315,6 +72464,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -73129,11 +73283,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -73145,11 +73299,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -74575,7 +74737,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -78258,6 +78420,7 @@
         "backend/src/main/java/com/bld/erp/system/application/list/ListQuerySupport.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
@@ -78375,6 +78538,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -78522,10 +78693,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -78575,6 +78742,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -79132,11 +79303,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -79148,11 +79319,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -82492,6 +82671,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -82572,6 +82752,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -82695,10 +82883,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -82748,6 +82932,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -83273,11 +83461,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -83289,11 +83477,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -84563,7 +84759,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -86309,6 +86505,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -86385,6 +86582,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -86496,10 +86701,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -86549,6 +86750,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -88414,6 +88619,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -90040,11 +90250,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -90056,11 +90266,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -92182,7 +92400,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java",
@@ -96602,6 +96820,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
@@ -96773,6 +96992,14 @@
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -96886,10 +97113,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -96939,6 +97162,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -97569,11 +97796,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -97585,11 +97812,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -97634,10 +97869,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "sql:production_task"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "sql:production_task_parent_balance"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -100538,7 +100769,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java",
@@ -104339,6 +104570,7 @@
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -104629,6 +104861,46 @@
           "sql:production_task_parent_line"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductInAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionSnapshots.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql:production_task"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql:production_task_parent_balance"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -104814,10 +105086,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -104867,6 +105135,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -105601,11 +105873,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -105617,11 +105889,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -110148,6 +110428,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -110290,6 +110571,14 @@
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -110427,10 +110716,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -110480,6 +110765,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -111101,11 +111390,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -111117,11 +111406,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -113533,6 +113830,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -113609,6 +113907,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -113704,10 +114010,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -113757,6 +114059,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -115569,6 +115875,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -117075,11 +117386,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -117091,11 +117402,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -120630,6 +120949,7 @@
         "backend/src/main/java/com/bld/erp/system/application/EmployeeAccountLinkService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java"
@@ -120698,6 +121018,14 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
           "dynamic:43c53861ad7b1843732ea228723fc5622cab1d36f94890fa97e8ec47c889d4e1"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -120793,10 +121121,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -120846,6 +121170,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -122651,6 +122979,11 @@
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
         "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -124144,11 +124477,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -124160,11 +124493,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -131745,6 +132086,7 @@
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/OperationLogListQueryAdapter.java",
+        "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
         "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
         "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
@@ -131985,6 +132327,14 @@
           "java:com.bld.erp.shared.application.AccountTimeZone"
         ],
         [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
           "dynamic:0502e51253e62af35a3c921fb61fba7f10f19bf22aa39af5ba4c5ce80769f14a"
         ],
@@ -132110,10 +132460,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -132163,6 +132509,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -134491,7 +134841,12 @@
         "WeldLossTest.weldPureScrap",
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
-        "WeldLossTest.weldThirdsAndAuditRollback"
+        "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
     {
@@ -137419,11 +137774,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -137435,11 +137790,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -142462,7 +142825,12 @@
         "WeldLossTest.weldPureScrap",
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
-        "WeldLossTest.weldThirdsAndAuditRollback"
+        "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
     {
@@ -152111,6 +152479,34 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "dynamic:d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V18__system_business_params_and_warehouse_cleanup.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V20__production_task_multi_parent_lines.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
           "sql-after-write:sales_order_line:backend/src/main/resources/db/tenant/migration/V16__sales_lean_three_doc_and_hardening.sql"
         ],
         [
@@ -152623,10 +153019,6 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "dynamic:6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:72cf881ee7eeced892f9270195a9fcb92e95814a194861aadab1884d11293aa3"
         ],
         [
@@ -152676,6 +153068,10 @@
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
           "dynamic:e24633d15af75359f624f21f8001226552c422a3516e10bdcb9c2273875fb43c"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+          "dynamic:e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -156425,6 +156821,10 @@
           "sql-after-write:sys_user_workbench_pref:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
         ],
         [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java",
+          "sql-after-write:sys_user_workbench_pref_request:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
@@ -156434,11 +156834,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
+          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -156450,11 +156850,19 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
+          "dynamic:ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -160323,7 +160731,12 @@
         "WeldLossTest.weldPureScrap",
         "WeldLossTest.weldRedFirst",
         "WeldLossTest.weldSourceQuotaAndSecondGeneration",
-        "WeldLossTest.weldThirdsAndAuditRollback"
+        "WeldLossTest.weldThirdsAndAuditRollback",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
+        "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
     {
@@ -161275,7 +161688,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "dynamic:6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904"
+          "dynamic:e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -173646,8 +174059,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-      "expression": ".formatted(com.bld.erp.shared.application.QuantityTolerance.PURCHASE)",
-      "sha256": "6a7dfe7ce41f3d1978924bf8eb33280d0343de30dea4fd0ebe8cb5dc72f08904",
+      "expression": ".formatted(com.bld.erp.shared.application.QuantityTolerance.PURCHASE, dueOnly ? \"JOIN due_orders d ON d.id=ol.id\" : \"\")",
+      "sha256": "e000493cb927b76f52d128b3c140a5fbd1ddca062d3f5b06477ac3e18c2693f8",
       "occurrence": 1,
       "producers": [
         "F010",
@@ -184873,6 +185286,96 @@
       ]
     },
     {
+      "path": "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+      "expression": ".formatted(executable(\"task\"))",
+      "sha256": "d6056179db0f6b0bdf6872417eb5d3da9a4c807f1625348c104c0da619a7c5e0",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt"
+      ],
+      "consumers": [
+        "reader.infra.security"
+      ],
+      "edges": [
+        "f008-to-reader.infra.security",
+        "f010-to-reader.infra.security",
+        "f011-to-reader.infra.security",
+        "f020-to-reader.infra.security",
+        "f022-to-reader.infra.security",
+        "f031-to-reader.infra.security",
+        "f033-to-reader.infra.security",
+        "f034-to-reader.infra.security",
+        "f035-to-reader.infra.security",
+        "f041-to-reader.infra.security",
+        "f056-to-reader.infra.security",
+        "f071-to-reader.infra.security",
+        "f087-to-reader.infra.security",
+        "f093-to-reader.infra.security",
+        "f098-to-reader.infra.security",
+        "infra.dbpt-to-reader.infra.security"
+      ]
+    },
+    {
+      "path": "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+      "expression": "FROM (\" + PRODUCTION_PENDING_LINES + \") pending WHERE pending.\" + (byLine ? \"id\" : \"task_id\") + \"=t.id)\"",
+      "sha256": "60a8529063690da0e5ec314f1c1e9f6dbef3782d77aa42a37fb26845807c40eb",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt"
+      ],
+      "consumers": [
+        "reader.infra.security"
+      ],
+      "edges": [
+        "f008-to-reader.infra.security",
+        "f010-to-reader.infra.security",
+        "f011-to-reader.infra.security",
+        "f020-to-reader.infra.security",
+        "f022-to-reader.infra.security",
+        "f031-to-reader.infra.security",
+        "f033-to-reader.infra.security",
+        "f034-to-reader.infra.security",
+        "f035-to-reader.infra.security",
+        "f041-to-reader.infra.security",
+        "f056-to-reader.infra.security",
+        "f071-to-reader.infra.security",
+        "f087-to-reader.infra.security",
+        "f093-to-reader.infra.security",
+        "f098-to-reader.infra.security",
+        "infra.dbpt-to-reader.infra.security"
+      ]
+    },
+    {
       "path": "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java",
       "expression": "FROM (\" + source.sql() + \") report_row\" + (clauses.isEmpty() ? \"\" : \" WHERE \" + String.join(\" AND \", clauses)) + \") \"",
       "sha256": "4f1758a74f2cd655784c81eb643acf1976ae51660ccf0b2cdf938bcbdfee1c59",
@@ -186770,8 +187273,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "expression": ".formatted(tracking ? \"encode(sha256(convert_to(current_database()||t.id::text,'UTF8')),'hex')\" : \"t.id::text\", documents,\"\"\" trim_scale(totals.completed)::text AS \"goodQty\",trim_scale(totals.scrap)::text AS \"scrapQty\", trim_scale(totals.completed+totals.scrap)::text AS \"processedQty\", trim_scale(totals.remaining)::text AS \"reportableRemaining\",trim_scale(totals.pending)::text AS \"pendingReplenishQty\" \"\"\",PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK), tracking,tracking,tracking?\"id\":\"task_id\",ProductionMaterialQuantityService.outputJoin(\"a\"),tracking?\"id\":\"task_id\",ProductionMaterialQuantityService.materialJoin(), tracking?\"id\":\"task_id\",tracking?\"TRUE\":\"link.id=link.task_id\"))",
-      "sha256": "6aff42728ef4d2d20ea4ee11a81399f129d13276f1e48c6f56d36a54836e1f16",
+      "expression": ".formatted(tracking ? \"encode(sha256(convert_to(current_database()||t.id::text,'UTF8')),'hex')\" : \"t.id::text\", documents,\"\"\" trim_scale(totals.completed)::text AS \"goodQty\",trim_scale(totals.scrap)::text AS \"scrapQty\", trim_scale(totals.completed+totals.scrap)::text AS \"processedQty\", trim_scale(totals.remaining)::text AS \"reportableRemaining\",trim_scale(totals.pending)::text AS \"pendingReplenishQty\" \"\"\",PendingTodoQuery.asText(PendingTodoQuery.productionTask(tracking)), tracking,tracking,tracking?\"id\":\"task_id\",ProductionMaterialQuantityService.outputJoin(\"a\"),tracking?\"id\":\"task_id\",ProductionMaterialQuantityService.materialJoin(), tracking?\"id\":\"task_id\",tracking?\"TRUE\":\"link.id=link.task_id\"))",
+      "sha256": "e5afe28b71d6f1eacfc2652e3bfb29b4540f7b3104f677e23b4aa6164c9db224",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -187076,8 +187579,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": "JOIN (%s) q ON q.order_line_id=l.id WHERE l.plan_delivery_date <= ? AND %s \"\"\".formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
-      "sha256": "b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf",
+      "expression": "FROM (%s) b JOIN production_task doc ON doc.id=b.task_id WHERE b.due_date <= ? \"\"\".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)))",
+      "sha256": "c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -187123,8 +187626,102 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": ".formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
-      "sha256": "32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68",
+      "expression": ".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)))",
+      "sha256": "669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt",
+        "infra.security"
+      ],
+      "consumers": [
+        "reader.F001"
+      ],
+      "edges": [
+        "f008-to-reader.f001",
+        "f010-to-reader.f001",
+        "f011-to-reader.f001",
+        "f020-to-reader.f001",
+        "f022-to-reader.f001",
+        "f031-to-reader.f001",
+        "f033-to-reader.f001",
+        "f034-to-reader.f001",
+        "f035-to-reader.f001",
+        "f041-to-reader.f001",
+        "f056-to-reader.f001",
+        "f071-to-reader.f001",
+        "f087-to-reader.f001",
+        "f093-to-reader.f001",
+        "f098-to-reader.f001",
+        "infra.dbpt-to-reader.f001",
+        "infra.security-to-reader.f001"
+      ]
+    },
+    {
+      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+      "expression": "FROM (%s) q JOIN purchase_order_line l ON l.id=q.order_line_id JOIN purchase_order po ON po.id=l.order_id WHERE %s \"\"\".formatted(PurchaseOrderExecutionQuery.dueReceiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
+      "sha256": "fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt",
+        "infra.security"
+      ],
+      "consumers": [
+        "reader.F001"
+      ],
+      "edges": [
+        "f008-to-reader.f001",
+        "f010-to-reader.f001",
+        "f011-to-reader.f001",
+        "f020-to-reader.f001",
+        "f022-to-reader.f001",
+        "f031-to-reader.f001",
+        "f033-to-reader.f001",
+        "f034-to-reader.f001",
+        "f035-to-reader.f001",
+        "f041-to-reader.f001",
+        "f056-to-reader.f001",
+        "f071-to-reader.f001",
+        "f087-to-reader.f001",
+        "f093-to-reader.f001",
+        "f098-to-reader.f001",
+        "infra.dbpt-to-reader.f001",
+        "infra.security-to-reader.f001"
+      ]
+    },
+    {
+      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+      "expression": ".formatted(PurchaseOrderExecutionQuery.dueReceiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
+      "sha256": "ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628",
       "occurrence": 1,
       "producers": [
         "F008",
