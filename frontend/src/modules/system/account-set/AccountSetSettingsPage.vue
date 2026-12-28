@@ -58,7 +58,7 @@
               {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
             </option>
           </select>
-          <AppButton size="compact" :disabled="busy || !backupName || !open || !current.canInitialize" @click="restore">恢复所选备份</AppButton>
+          <AppButton size="compact" :disabled="busy || !backupName || !canRestore" @click="restore">恢复所选备份</AppButton>
         </div>
         <p>当前账套或备份已锁定期初、有正式库存时禁止覆盖恢复。恢复期间会退出登录，请重新登录后查看任务。</p>
         <div v-for="item in backups" :key="item.backupName" class="resource">
@@ -77,22 +77,25 @@
       <details class="erp-settings-section danger">
         <summary>危险操作区 · 正式启用、重置与历史采购清理</summary>
         <LegacyPurchaseCleanup :key="currentAccountSetCode" :account="currentAccountSetCode" />
-        <p>操作目标　<strong>{{ target }}</strong></p>
-        <div class="line erp-settings-toolbar">
-          <AppButton size="compact" variant="danger" :disabled="busy || !open || !current.initialized" data-testid="account-set-inventory-activate"
-            @click="activate">正式启用当前账套</AppButton>
-          <span>永久锁定库存期初，无法撤销。请先核对期初数量和成本。</span>
-        </div>
-        <p v-if="!current.initialized && open">账套尚未初始化，请先重置后再正式启用。</p>
-        <hr />
-        <h4>重置当前账套 · {{ target }}</h4>
-        <p class="warning">{{ resetWarning }}。请先备份。</p>
-        <p v-if="!canReset">{{ current.cannotInitializeReason || "期初已锁定或状态未确认，无法重置。" }}</p>
-        <div class="line erp-settings-toolbar">
-          <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
-          <input v-model.trim="word" aria-label="重置确认词" placeholder="输入“重置”确认" :disabled="!canReset || busy" />
-          <AppButton size="compact" variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
-        </div>
+        <p v-if="!isAdmin">重置与正式启用账套仅平台超级管理员可操作。</p>
+        <template v-else>
+          <p>操作目标　<strong>{{ target }}</strong></p>
+          <div class="line erp-settings-toolbar">
+            <AppButton size="compact" variant="danger" :disabled="busy || !canActivate" data-testid="account-set-inventory-activate"
+              @click="activate">正式启用当前账套</AppButton>
+            <span>永久锁定库存期初，无法撤销。请先核对期初数量和成本。</span>
+          </div>
+          <p v-if="!current.initialized && open">账套尚未初始化，请先重置后再正式启用。</p>
+          <hr />
+          <h4>重置当前账套 · {{ target }}</h4>
+          <p class="warning">{{ resetWarning }}。请先备份。</p>
+          <p v-if="!canReset">{{ current.cannotInitializeReason || "期初已锁定或状态未确认，无法重置。" }}</p>
+          <div class="line erp-settings-toolbar">
+            <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
+            <input v-model.trim="word" aria-label="重置确认词" placeholder="输入“重置”确认" :disabled="!canReset || busy" />
+            <AppButton size="compact" variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
+          </div>
+        </template>
       </details>
     </div>
 
@@ -180,10 +183,12 @@ const activation = ref<SystemInventoryActivation | null>(null);
 const confirmed = computed(() => !!current.value?.id && current.value.id === activation.value?.accountSetId
   && activation.value.accountSetCode === props.currentAccountSetCode);
 const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
+const canRestore = computed(() => open.value && current.value?.canInitialize === true);
+const canReset = computed(() => props.isAdmin && props.canMaintain && canRestore.value);
+const canActivate = computed(() => props.isAdmin && props.canMaintain && open.value && current.value?.initialized === true);
 const resetWarning = "编号规则将保留。勾选清空业务数据会删除单据、库存和资金转账记录";
 const canRepair = computed(() => props.canMaintain && props.tenantAdmin && confirmed.value && activation.value?.state === "LOCKED"
   && current.value?.openingState === "LOCKED" && current.value.initialized === false);
-const canReset = computed(() => open.value && current.value?.canInitialize === true);
 const busy = ref(false);
 const message = ref("");
 const word = ref("");
@@ -419,18 +424,18 @@ function backup() {
 function restore() {
   const id = current.value?.id;
   const copy=backupName.value;
-  if (!id || !canReset.value || !copy) return;
+  if (!id || !canRestore.value || !copy) return;
   ask("恢复备份","将用备份「"+copy+"」覆盖 "+target.value+" 的现有数据。期初已锁定时禁止恢复，恢复期间会退出登录。",()=>{
-    if (canReset.value && current.value?.id===id && copy===backupName.value)
+    if (canRestore.value && current.value?.id===id && copy===backupName.value)
       void run(() => follow("/current/backups/" + encodeURIComponent(copy) + "/restore", { expectedAccountSetId:id }));
   },props.currentAccountSetCode);
 }
 
 function activate() {
   const id=current.value?.id;
-  if (!id || !open.value || !current.value?.initialized) return;
+  if (!id || !canActivate.value) return;
   ask("正式启用","正式启用 "+target.value+" 将永久锁定库存期初，无法撤销。",()=>{
-    if(open.value && current.value?.id===id && current.value.initialized) void run(()=>activateCurrentInventory(id));
+    if(canActivate.value && current.value?.id===id) void run(()=>activateCurrentInventory(id));
   });
 }
 

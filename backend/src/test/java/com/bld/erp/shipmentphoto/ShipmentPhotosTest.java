@@ -1,5 +1,6 @@
 package com.bld.erp.shipmentphoto;
 
+import com.bld.erp.shared.application.PdfFont;
 import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
@@ -206,7 +207,36 @@ class ShipmentPhotosTest {
         }
     }
 
+    private static String toUnicode(Collection<String> lines) throws IOException {
+        var stream = PdfFont.objects(lines).get(3);
+        var data = stream.substring(stream.indexOf("\nstream\n") + 8,stream.lastIndexOf("\nendstream"));
+        try (var in = new InflaterInputStream(new ByteArrayInputStream(data.getBytes(StandardCharsets.ISO_8859_1)))) {
+            return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
+        }
+    }
+
+    private static void verifyUnicodeSubset() throws IOException {
+        assertEquals("中????      文", PdfFont.clean("中😀𠀀\ud800\ud800\r\n\t\0\u001f\u007f文"));
+        assertEquals("?", PdfFont.clean("\udfff"));
+        assertTrue(toUnicode(Arrays.asList(null, "")).contains("1 beginbfchar\n<0020> <0020>\nendbfchar"));
+        var text = new StringBuilder();
+        for (int i=0; i<201; i++) text.appendCodePoint(0x4ff0+i);
+        var cmap = toUnicode(Arrays.asList(text.toString(),null,"😀\t"));
+        assertFalse(cmap.contains("beginbfrange"));
+        assertTrue(cmap.contains("<0020> <0020>\n<003F> <003F>"));
+        var blocks = java.util.regex.Pattern.compile("(\\d+) beginbfchar\\n([\\s\\S]*?)endbfchar").matcher(cmap);
+        for (int count : List.of(100,100,3)) {
+            assertTrue(blocks.find());
+            assertEquals(count,Integer.parseInt(blocks.group(1)));
+            assertEquals(count,blocks.group(2).lines().count());
+            blocks.group(2).lines().forEach(line -> assertTrue(line.matches("<([0-9A-F]{4})> <\\1>")));
+        }
+        assertFalse(blocks.find());
+        assertTrue(cmap.contains("<4FFF> <4FFF>\n<5000> <5000>"));
+    }
+
     @Test void roundTrip() throws IOException {
+        verifyUnicodeSubset();
         for (Slot slot : photos.slots()) takeAndApprove(photos, slot.key(), slot.sequence() == 1 ? "jpg" : "png");
         var snapshot = photos.approved();
         var entries = unpack(export.export(snapshot, ZIP));

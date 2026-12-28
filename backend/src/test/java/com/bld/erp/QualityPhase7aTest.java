@@ -91,6 +91,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
                     return send("drawings",upload,200);
                 }
             });
+            Path work;
             try {
                 assertThat(admitted.await(10,TimeUnit.SECONDS)).isTrue();
                 assertThat(send("drawings",upload,503).path("message").asText()).contains("转图繁忙");
@@ -99,8 +100,21 @@ class QualityPhase7aTest extends HttpSecurityFixture {
                 assertThat(raw.queryForObject("SELECT count(*) FROM quality_receipt WHERE request_id=?::uuid",
                     Integer.class,upload.get("requestId").asText())).isZero();
                 assertThat(staging(root)).isOne();
+                // Force DirectoryNotEmptyException during close, after the actual commit.
+                try (var entries = Files.list(root)) {
+                    work = entries.filter(p -> p.getFileName().toString().startsWith(".render-"))
+                        .filter(Files::isDirectory).findFirst().orElseThrow();
+                }
+                Files.createDirectories(work.resolve("cleanup-probe/child"));
             } finally { resume.countDown(); }
-            var published=original.get(20,TimeUnit.SECONDS);
+            JsonNode published;
+            try {
+                published=original.get(20,TimeUnit.SECONDS);
+            } finally {
+                Files.delete(work.resolve("cleanup-probe/child"));
+                Files.delete(work.resolve("cleanup-probe"));
+                Files.delete(work);
+            }
             assertThat(send("drawings",upload,200)).isEqualTo(published);
             assertThat(published.get("version").asInt()).isOne();
             assertThat(staging(root)).isZero();
@@ -159,6 +173,8 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         start();
         String stock=stock(),product=raw.queryForObject("SELECT id::text FROM md_product LIMIT 1",String.class);
         var upload=cmd(0).put("productId",product).put("mime","image/png").put("name","part.png").put("data",image("png"));
+        assertThat(send("drawings",upload.deepCopy().put("data","A".repeat(13_981_020)),413)
+            .path("message").asText()).contains("10 MiB");
         send("drawings",upload.deepCopy().put("path","../file"),400);
         send("drawings",upload.deepCopy().put("name","../part.png"),400);
         for(String bad:List.of("<svg></svg>","<html></html>"))

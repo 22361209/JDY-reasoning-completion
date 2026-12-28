@@ -733,6 +733,39 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
             rename("FIRST",id,0,"x",id).andExpect(status().isForbidden());
             mvc.perform(get("/api/system/backup-location").session(session)).andExpect(status().isForbidden());
         } finally { platform.update(sql,"ADMIN",owner); }
+        var raw = openProbe("PLATFORM");
+        raw.update("update tenant_runtime_state set initialized=false");
+        var target = "{\"expectedAccountSetId\":\"" + id + "\"}";
+        var clear = "{\"clearBusinessData\":true," + target.substring(1);
+        var reset = "/api/system/account-sets/current/initialize";
+        var activate = "/api/system/account-sets/current/inventory-activation";
+        var role = "update sys_user_account_set set role_id=(select id from sys_role where code=?) "
+            + "where account_set_id=?::uuid and user_id=(select id from sys_user where username=?)";
+        try {
+            platform.update(sql,"MEMBER",owner);
+            for (String tenantRole : List.of("ADMIN","WAREHOUSE")) {
+                platform.update(role,tenantRole,id,owner);
+                mvc.perform(get("/api/system/session").session(session)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.platformRoleCode").value("MEMBER"))
+                    .andExpect(jsonPath("$.user.roleCode").value(tenantRole));
+                purchasePost(reset,target,403);
+                purchasePost(reset,clear,403);
+                purchasePost(activate,target,403);
+                assertThat(raw.queryForObject("select initialized from tenant_runtime_state",Boolean.class)).isFalse();
+            }
+        } finally {
+            platform.update(role,"ADMIN",id,owner);
+            platform.update(sql,"ADMIN",owner);
+        }
+        purchasePost(reset,clear,200);
+        assertThat(raw.queryForObject("select initialized from tenant_runtime_state",Boolean.class)).isTrue();
+        try {
+            platform.update(sql,"MEMBER",owner);
+            purchasePost(activate,target,403);
+            assertThat(raw.queryForObject("select inventory_opening_locked from tenant_runtime_state",Boolean.class)).isFalse();
+        } finally { platform.update(sql,"ADMIN",owner); }
+        purchasePost(activate,target,200);
+        assertThat(raw.queryForObject("select inventory_opening_locked from tenant_runtime_state",Boolean.class)).isTrue();
     }
 
     @Test void catalogAndLifecycleLogs() throws Exception {

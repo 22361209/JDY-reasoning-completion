@@ -257,9 +257,9 @@ export interface LoginResult {
   session: AuthenticatedSystemSession | null;
 }
 
-export async function fetchSystemSession(): Promise<SystemSession | null> {
+export async function fetchSystemSession(signal?: AbortSignal): Promise<SystemSession | null> {
   try {
-    const response = await fetch("/api/system/session", { signal: AbortSignal.timeout(30000) });
+    const response = await fetch("/api/system/session", { signal: signal ?? AbortSignal.timeout(30000) });
     if (!response.ok) {
       return null;
     }
@@ -307,7 +307,7 @@ export async function fetchPublicAccountSetChoices(): Promise<PublicAccountSetCh
 
 export async function fetchAccountSets(signal?: AbortSignal): Promise<AccountSetPayload> {
   try {
-    const response = await fetch("/api/system/account-sets", {signal});
+    const response = await fetch("/api/system/account-sets", { signal: signal ?? AbortSignal.timeout(30000) });
     if (!response.ok) {
       return { accountSets: [], current: defaultAccountSet() };
     }

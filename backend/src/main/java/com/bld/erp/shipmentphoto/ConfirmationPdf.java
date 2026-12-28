@@ -1,5 +1,6 @@
 package com.bld.erp.shipmentphoto;
 
+import com.bld.erp.shared.application.PdfFont;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -35,7 +36,7 @@ final class ConfirmationPdf {
         var labels = new ArrayList<String>();
         labels.add("货照确认书");
         for (Slot slot : snapshot.slots) labels.addAll(labels(snapshot.order, slot));
-        com.bld.erp.shared.application.PdfFont.objects(labels).forEach(this::object);
+        PdfFont.objects(labels).forEach(this::object);
     }
 
     private static List<String> labels(Order order, Slot slot) {
@@ -44,7 +45,8 @@ final class ConfirmationPdf {
                 slot.line() == null ? "整批与装柜" : "客户料号：" + slot.line().partNo() + "　品名：" + slot.line().product(),
                 (slot.line() == null ? "柜号：" : "行批次：") + slot.key().target(),
                 "拍摄阶段：" + slot.label(), "审核通过：" + revision.reviewer(),
-                "审核时间：" + com.bld.erp.shared.application.AccountTimeZone.formatDateTime(revision.reviewedAt()));
+                "审核时间：" + com.bld.erp.shared.application.AccountTimeZone.formatDateTime(revision.reviewedAt()))
+            .stream().map(PdfFont::clean).toList();
     }
 
     private void page(Order order, Slot slot, byte[] original) throws IOException {
@@ -57,8 +59,11 @@ final class ConfirmationPdf {
         var content = new StringBuilder("BT /F1 20 Tf 42 793 Td ").append(hex("货照确认书")).append(" Tj /F1 11 Tf 0 -12 Td\n");
         int y = 781;
         for (String text : lines) {
-            for (int i = 0; i < text.length(); i += 44) {
-                content.append("0 -16 Td ").append(hex(text.substring(i, Math.min(i + 44, text.length())))).append(" Tj\n");
+            int start = 0;
+            for (int left = text.codePointCount(0, text.length()); left > 0; left -= 44) {
+                int end = text.offsetByCodePoints(start, Math.min(left, 44));
+                content.append("0 -16 Td ").append(hex(text.substring(start, end))).append(" Tj\n");
+                start = end;
                 y -= 16;
             }
         }

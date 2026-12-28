@@ -317,11 +317,13 @@ async function submitPasswordForm() {
 .login-options :is(.login-remember,.text-action) { min-height:44px; }
 .login-remember { cursor: pointer; }
 .login-remember input { margin: 0; width: 16px; height: 16px; accent-color: #175ecc; }
-.login-form button { border: 0; cursor: pointer; }
+.login-form button { border: 0; }
+.login-form button:not(:disabled) { cursor: pointer; }
+.login-form button:disabled { cursor: wait; }
 .login-reveal { display: grid; place-items: center; }
 .login-options .text-action { color: #175ecc; padding: 0; background: transparent; font-size: 14px; }
 .login-options .text-action:hover { text-decoration: underline; }
-.login-form .linear-button:hover { background: #104eac; }
+.login-form .linear-button:not(:disabled):hover { background: #104eac; }
 .message { padding: 12px; margin: 0 0 16px; border-radius: 4px; }
 .message.error { background: #fff0f0; color: #9a2727; }
 .message.success { background: #e9f8ef; color: #176238; }

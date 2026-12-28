@@ -9,6 +9,7 @@ import {
   type PublicAccountSetChoice,
   type SystemAccountSet
 } from "../../services/systemApi";
+import { readWithin } from "../../services/readWithin";
 import { useSessionStore } from "../../stores/session";
 import { useTabStore } from "../../stores/tabs";
 
@@ -77,6 +78,7 @@ export function useShellSession(handles: {
   let accountRefreshEpoch = 0;
   const endingSession = ref(false);
   let sessionTransitionPending = false;
+  let loginRefresh: AbortController | undefined;
   let disposed = false;
 
   onMounted(async () => {
@@ -99,6 +101,7 @@ export function useShellSession(handles: {
 
   onBeforeUnmount(() => {
     disposed = true;
+    loginRefresh?.abort();
     const runtimeWindow = window as SessionRuntimeWindow;
     if (runtimeWindow.__bldSessionRequestContext === sessionRequestContext) {
       delete runtimeWindow.__bldSessionRequestContext;
@@ -110,6 +113,8 @@ export function useShellSession(handles: {
   });
 
   function advanceSessionRequestContext() {
+    loginRefresh?.abort();
+    loginRefresh = undefined;
     sessionRequestContext = {};
     (window as SessionRuntimeWindow).__bldSessionRequestContext = sessionRequestContext;
     return sessionRequestContext;
@@ -152,9 +157,37 @@ export function useShellSession(handles: {
     if (disposed) return;
     const context = advanceSessionRequestContext();
     sessionTransitionPending = true;
-    await refreshAuthorizedAccountSets(context);
-    if (!isCurrentSessionRequest(context)) return;
-    applySystemSession(remoteSession, true);
+    const request = new AbortController();
+    loginRefresh = request;
+    try {
+      // Bound both body reads together. Recheck the cookie after reading the authorized accounts.
+      const { access, current } = await readWithin(async signal => {
+        const access = await fetchAccountSets(signal);
+        signal.throwIfAborted();
+        const current = await fetchSystemSession(signal);
+        return { access, current };
+      }, request.signal);
+      if (!isCurrentSessionRequest(context)) return;
+      const id = remoteSession.tenant.id;
+      const ready = access.accountSets.filter(row => row.status === "READY");
+      if (!current?.authenticated || !remoteSession.user.username || current.user.username !== remoteSession.user.username
+          || !id || current.tenant.id !== id || access.current.id !== id || !ready.some(row => row.id === id)) {
+        loginPageMessage.value = "登录状态或账套授权已变化，请重新登录。";
+        handles.loginPageRef.value?.clearPassword(loginPageMessage.value);
+        return;
+      }
+      accountSets.value = ready;
+      applySystemSession(current, true);
+    } catch {
+      if (!isCurrentSessionRequest(context)) return;
+      loginPageMessage.value = "登录后读取账套授权超时或中断，请检查网络后重新登录。";
+      handles.loginPageRef.value?.clearPassword(loginPageMessage.value);
+    } finally {
+      if (loginRefresh === request) {
+        loginRefresh = undefined;
+        sessionTransitionPending = false;
+      }
+    }
   }
 
   async function refreshAuthorizedAccountSets(context: object) {
@@ -254,6 +287,7 @@ export function useShellSession(handles: {
   }
 
   function handleSessionStorageEvent(event: StorageEvent) {
+    if (event.key === "erp.account.changed" && loginRefresh) loginRefresh.abort();
     if (event.key === "erp.account.changed" && isAuthenticated.value) return reloadAccount();
     if (event.key !== SESSION_INVALIDATION_STORAGE_KEY || !event.newValue) {
       return;

@@ -690,7 +690,7 @@ test("settings use shared overlays and never classify an unknown environment, po
   const accounts=read("modules/system/account-set/AccountSetSettingsPage.vue");
   assert.match(accounts,/action.code!==confirmCode.value/);
   assert.match(accounts,/expectedAccountSetId: row.id, confirmCode/);
-  assert.match(accounts,/canReset.value && current.value\?\.id===id/);
+  assert.match(accounts,/canRestore.value && current.value\?\.id===id/);
   assert.match(read("modules/purchase/LegacyPurchaseCleanup.vue"),/:busy="writing" @close="dispose"/);
 });
 

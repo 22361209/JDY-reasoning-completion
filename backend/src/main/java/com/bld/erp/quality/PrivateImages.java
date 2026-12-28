@@ -17,6 +17,7 @@ import static com.bld.erp.quality.QualityService.check;
 
 @Component
 class PrivateImages {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(PrivateImages.class);
     record Image(byte[] data, String mime, int width, int height) {}
     private final TenantJdbc db;
     PrivateImages(TenantJdbc db) { this.db=db; }
@@ -79,10 +80,15 @@ class PrivateImages {
         @Override public void close() {
             try {
                 try(var entries=Files.newDirectoryStream(work)) {
-                    for(Path entry:entries) Files.delete(entry);
+                    for (Path entry : entries) {
+                        try { Files.delete(entry); }
+                        catch (IOException e) { LOG.warn("未能删除转图临时文件 {}", entry.getFileName(), e); }
+                    }
                 }
                 Files.delete(work);
-            } catch(IOException e) { throw new UncheckedIOException(e); }
+            } catch(IOException | DirectoryIteratorException e) {
+                LOG.warn("未能清理转图临时目录 {}", work.getFileName(), e);
+            }
         }
     }
 
@@ -184,7 +190,7 @@ class PrivateImages {
                         if(process.exitValue()==3) throw new ResponseStatusException(
                             HttpStatus.PAYLOAD_TOO_LARGE,"预览页超过 8 MiB，请降低图纸分辨率");
                         if(process.exitValue()!=0) {
-                            org.slf4j.LoggerFactory.getLogger(PrivateImages.class).warn("转图进程退出，状态码 {}",process.exitValue());
+                            LOG.warn("转图进程退出，状态码 {}",process.exitValue());
                             throw QualityService.RenderFailure.decoder();
                         }
                     } finally { process.destroyForcibly().waitFor(); }

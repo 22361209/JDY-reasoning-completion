@@ -11,13 +11,51 @@ import static java.nio.charset.StandardCharsets.ISO_8859_1;
 /** Both PDF writers use UTF-16BE character codes and reserve object 3 for the font.
  * Keep character codes stable for extraction, mapping them to the subset's new glyph IDs. */
 public final class PdfFont {
+    private static final byte[] FONT_BYTES = loadFont();
+
     private PdfFont() {}
+
+    private static byte[] loadFont() {
+        try (var input = PdfFont.class.getResourceAsStream("/fonts/NotoSansSC-Regular.ttf")) {
+            return Objects.requireNonNull(input, "找不到单据字体").readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException("无法读取单据字体", e);
+        }
+    }
+
+    // Identity-H uses one two-byte code per glyph. Normalize before wrapping and encoding.
+    public static String clean(String text) {
+        if (text == null) return "";
+        var result = new StringBuilder(text.length());
+        text.codePoints().forEach(cp -> {
+            if (cp > 0xFFFF || Character.isSurrogate((char) cp)) result.append('?');
+            else result.append(Character.isISOControl(cp) ? ' ' : (char) cp);
+        });
+        return result.toString();
+    }
+
+    private static String mappings(TreeSet<Integer> codes) {
+        var entries = codes.iterator();
+        var out = new StringBuilder();
+        for (int left = codes.size(); left > 0; left -= 100) {
+            int count = Math.min(left, 100);
+            out.append(count).append(" beginbfchar\n");
+            for (int i = 0; i < count; i++) {
+                var hex = HexFormat.of().withUpperCase().toHexDigits((char) entries.next().intValue());
+                out.append('<').append(hex).append("> <").append(hex).append(">\n");
+            }
+            out.append("endbfchar\n");
+        }
+        return out.toString();
+    }
 
     public static List<String> objects(Collection<String> lines) {
         var codes = new TreeSet<Integer>();
-        for (String line : lines) line.chars().forEach(codes::add);
-        try (var input = PdfFont.class.getResourceAsStream("/fonts/NotoSansSC-Regular.ttf");
-             var data = new RandomAccessReadBuffer(Objects.requireNonNull(input));
+        for (String line : lines) {
+            if (line != null) clean(line).codePoints().forEach(codes::add);
+        }
+        if (codes.isEmpty()) codes.add(0x0020);
+        try (var data = new RandomAccessReadBuffer(FONT_BYTES);
              var font = new TTFParser().parse(data)) {
             var subset = new TTFSubsetter(font);
             subset.setPrefix("BLDERP+");
@@ -50,9 +88,9 @@ public final class PdfFont {
                     /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
                     /CMapName /DocumentUnicode def /CMapType 2 def
                     1 begincodespacerange <0000> <FFFF> endcodespacerange
-                    1 beginbfrange <0000> <FFFF> <0000> endbfrange
+                    %s
                     endcmap CMapName currentdict /CMap defineresource pop end end
-                    """.getBytes(ISO_8859_1)),
+                    """.formatted(mappings(codes)).getBytes(ISO_8859_1)),
                 stream("", map), stream("/Length1 " + bytes.size(), bytes.toByteArray()));
         } catch (IOException e) {
             throw new UncheckedIOException("无法内嵌单据字体", e);

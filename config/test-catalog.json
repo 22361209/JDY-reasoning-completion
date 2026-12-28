@@ -70778,6 +70778,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70801,7 +70803,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70814,6 +70818,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70837,7 +70843,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70850,6 +70858,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70873,7 +70883,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70886,6 +70898,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70909,7 +70923,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70922,6 +70938,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70945,7 +70963,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70958,6 +70978,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70981,7 +71003,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -70994,6 +71018,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -71017,7 +71043,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         },
         {
@@ -71030,6 +71058,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -71053,7 +71083,9 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.dbpt-to-f098",
+            "infra.security-to-f098"
           ]
         }
       ]
@@ -71657,6 +71689,17 @@
         "frontend/public/bld-wordmark.svg",
         "frontend/public/favicon.svg",
         "infra/nginx.prod.conf"
+      ]
+    },
+    "scripts/tests/login-refresh.test.mjs": {
+      "expectedTests": 5,
+      "subjects": [
+        "frontend/src/modules/system/auth/LoginPage.vue",
+        "frontend/src/app/LoginShell.vue",
+        "frontend/src/modules/shell/useShellSession.ts",
+        "frontend/src/services/systemApi.ts",
+        "frontend/src/services/readWithin.ts",
+        "frontend/src/stores/session.ts"
       ]
     }
   },

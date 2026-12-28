@@ -180,15 +180,34 @@ class SpecConsistencyTest {
         assertThat(output.printData("product-in","FIN",DisplayMode.OWN).header()).containsEntry("billNo","FIN");
         db.update("update production_material_issue set status='RED_REVERSED' where bill_no='ISS'");
         assertThatThrownBy(() -> output.printData("material-issue","ISS",DisplayMode.OWN)).hasMessageContaining("409");
-        for (String table : List.of("other_stock_in","other_stock_out","stock_transfer")) {
+        for (String table : List.of("other_stock_in","other_stock_out","stock_transfer","stock_count_loss")) {
             db.update("insert into " + table + "(bill_no,bill_date) values ('ST',current_date)");
             boolean transfer = table.equals("stock_transfer");
             if (transfer) assertThat(output.printData("stock-transfer","ST",DisplayMode.OWN).summary())
                 .containsEntry("totalAmount","0");
             String columns = transfer ? "source_warehouse_id,target_warehouse_id" : "warehouse_id";
-            String values = transfer ? "w.id,(select id from md_warehouse where code<>'CK-001' limit 1)" : "w.id";
+            String values = transfer ? "w.id,(select id from md_warehouse where code='CK-002')" : "w.id";
             db.update("insert into " + table + "_line(bill_id,line_no,product_id,qty," + columns + ") select h.id,1,p.id,1,"
                 + values + " from " + table + " h,md_product p,md_warehouse w where p.code='P' and w.code='CK-001'");
+            var warehouse = str("select name from md_warehouse where code='CK-001'");
+            var destination = str("select name from md_warehouse where code='CK-002'");
+            var type = table.replace('_','-');
+            db.update("update md_warehouse set enabled=false where code in ('CK-001','CK-002')");
+            for (var status : List.of("DRAFT","AUDITED","REVERSED")) {
+                db.update("update " + table + " set status=?",status);
+                var printed = output.printData(type,"ST",DisplayMode.OWN);
+                assertThat(printed.lines().getFirst()).as(type + " " + status)
+                    .containsEntry("warehouse",transfer ? warehouse + " -> " + destination : warehouse);
+                if (transfer) assertThat(printed.header()).containsEntry("fromWarehouse",warehouse).containsEntry("toWarehouse",destination);
+            }
+            if (transfer) {
+                db.update("update md_warehouse set name=' ' where code='CK-002'");
+                assertThat(output.printData(type,"ST",DisplayMode.OWN).header()).containsEntry("toWarehouse","CK-002");
+                db.update("update md_warehouse set name=? where code='CK-002'",destination);
+            }
+            db.update("update md_warehouse set enabled=true where code in ('CK-001','CK-002')");
+            db.update("update " + table + " set status='DRAFT'");
+            if (table.equals("stock_count_loss")) continue;
             String key = table.replace("other_stock","other").replace('_','-') + "-form-list";
             verifyList(table + "_line", key);
             db.update("update "+table+"_line set product_name_snapshot=null,product_code_snapshot=' ',product_unit_snapshot=' '");
@@ -196,7 +215,7 @@ class SpecConsistencyTest {
             var row=output.printData(table.replace('_','-'),"ST",DisplayMode.OWN).lines().getFirst();
             assertThat(row).containsEntry("spec","历史未留存").containsEntry("productName","历史未留存")
                 .containsEntry("productCode","历史未留存").containsEntry("unit","历史未留存")
-                .containsEntry("warehouse","历史未留存").doesNotContainValue("现名");
+                .containsEntry("warehouse",transfer ? warehouse + " -> " + destination : warehouse).doesNotContainValue("现名");
             assertThat(new java.util.ArrayList<>(row.keySet()).indexOf("unit")).isLessThan(new java.util.ArrayList<>(row.keySet()).indexOf("qty"));
             db.update("insert into " + table + "_line(bill_id,line_no,product_id,qty," + columns + ") select h.id,2,p.id,1,"
                 + values + " from " + table + " h,md_product p,md_warehouse w where p.code='Q' and w.code='CK-001'");
@@ -258,7 +277,7 @@ class SpecConsistencyTest {
     }
 
     @Test
-    void purchaseToReceiptAndPrint() {
+    void purchaseToReceiptAndPrint() throws java.io.IOException {
         db.update("update md_product set spec='蓝色-65' where code='P'");
         String date = java.time.LocalDate.now().toString();
         var line = new PurchaseOrderAppService.PurchaseOrderLineRequest(null, "P", "CK-001", TEN, ONE, ZERO,
@@ -280,8 +299,35 @@ class SpecConsistencyTest {
         assertThat(detail.path("qty").decimalValue()).isEqualByComparingTo(TEN);
         assertThat(output.exportCsv("purchase-in",bill).getBody()).contains("蓝色-65");
         assertThat(output.printHtml("purchase-in",bill).getBody()).contains("蓝色-65");
-        var pdf = new String(output.printPdf("purchase-in",bill).getBody(),StandardCharsets.ISO_8859_1);
+        var bytes = output.printPdf("purchase-in",bill).getBody();
+        try (var doc = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+            var font = doc.getPage(0).getResources().getFont(org.apache.pdfbox.cos.COSName.getPDFName("F1"));
+            assertThat(font.isEmbedded()).isTrue();
+            assertThat(font.getFontDescriptor().getFontFile2().getLength()).isBetween(1,512 * 1024);
+            assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(doc)).contains("采购入库单","蓝色-65");
+        }
+        var pdf = new String(bytes,StandardCharsets.ISO_8859_1);
         assertThat(pdf).startsWith("%PDF").contains(HexFormat.of().withUpperCase().formatHex("蓝色-65".getBytes(StandardCharsets.UTF_16BE)));
+        var warehouse = str("select name from md_warehouse where code='CK-001'");
+        db.update("update md_supplier set name='供应商现名',enabled=false where code='S'");
+        db.update("update md_warehouse set name='仓库现名',enabled=false where code='CK-001'");
+        for (var mode : DisplayMode.values()) {
+            assertThat(output.printData("purchase-order",order,mode).header())
+                .containsEntry("counterparty","S").containsEntry("warehouse",warehouse);
+            assertThat(output.printData("purchase-in",bill,mode).lines().getFirst()).containsEntry("warehouse",warehouse);
+        }
+        db.update("update purchase_order set supplier_snapshot_origin='LEGACY_UNKNOWN', supplier_name_snapshot=null, supplier_code_snapshot=null");
+        db.update("update purchase_order_line set warehouse_snapshot_origin='LEGACY_UNKNOWN', warehouse_name_snapshot=' ', warehouse_code_snapshot=null");
+        for (var mode : DisplayMode.values()) {
+            assertThat(output.printData("purchase-order",order,mode).header())
+                .containsEntry("counterparty","历史未留存").containsEntry("warehouse","历史未留存");
+            assertThat(output.printHtml("purchase-order",order,mode).getBody())
+                .contains("供应商：历史未留存","仓库：历史未留存").doesNotContain("供应商现名","仓库现名");
+        }
+        db.update("update purchase_order set supplier_code_snapshot='OLD-S'");
+        db.update("update purchase_order_line set warehouse_code_snapshot='OLD-W'");
+        assertThat(output.printData("purchase-order",order,DisplayMode.BOTH).header())
+            .containsEntry("counterparty","OLD-S").containsEntry("warehouse","OLD-W");
         db.update("update purchase_in_line set product_spec_snapshot=null,product_name_snapshot=null,product_code_snapshot=null,product_unit_snapshot=null");
         assertThat(json.valueToTree(receipts.detail(bill)).at("/lines/0/productCode").asText()).isEqualTo("P");
         assertThat(output.exportCsv("purchase-in",bill).getBody()).contains("蓝色-65").doesNotContain("未维护");

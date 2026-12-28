@@ -163,27 +163,62 @@ test("login blocks duplicate form submits until account refresh and releases on 
   assert.equal(env.lock.value,false);
 });
 
-test("reset refresh unlocks activation for delegated and platform admins with matching account only", async () => {
+test("only platform admins can reset and immediately activate the matching account", async () => {
   const page = readFileSync("frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "utf8");
-  const source = page.slice(page.indexOf("const managed ="),page.indexOf("const resetWarning")) +
+  assert.match(page, /v-if="!isAdmin">[^<]*仅平台超级管理员可操作。<\/p>\s*<template v-else>[\s\S]*@click="activate"[\s\S]*@click="reset"[\s\S]*<\/template>/);
+  const source = page.slice(page.indexOf("const managed ="),page.indexOf("const canRepair")) +
     page.slice(page.indexOf("let refreshQuery:"),page.indexOf("function reload()")) +
-    '\nglobalThis.enabled = () => open.value && current.value.initialized && !busy.value;';
+    page.slice(page.indexOf("function activate()"),page.indexOf("const editing =")) +
+    '\nglobalThis.enabled = () => canActivate.value && !busy.value; globalThis.resetAllowed = () => canReset.value;';
   for (const isAdmin of [false,true]) {
-    const stale = {code:"A",id:"1",openingState:"OPEN",initialized:false,status:"READY"};
+    const stale = {code:"A",id:"1",openingState:"OPEN",canInitialize:true,initialized:false,status:"READY"};
     const fresh = {...stale,initialized:true};
-    let id="1", managedCalls=0;
-    const env = { ...vue, AbortController, props:{isAdmin,canMaintain:true,canManage:true,accountSets:[stale],currentAccountSetCode:"A"},
+    let id="1", managedCalls=0, resets=0, activations=0, accept;
+    let account=stale;
+    const env = { ...vue, AbortController, props:{isAdmin,tenantAdmin:true,canMaintain:true,canManage:true,accountSets:[stale],currentAccountSetCode:"A"},
       readWithin: (fn,signal) => fn(signal), version:1, busy:vue.ref(false), message:vue.ref(""),
       backups:vue.ref([]),backupName:vue.ref(""),emit(){},
-      fetchManagedAccountSets(){ managedCalls++; return {accountSets:[fresh]}; },
-      fetchAccountSets:()=>({accountSets:[fresh]}),
+      ask(title,warning,confirm){ accept=confirm; }, word:vue.ref("重置"), clearBusinessData:vue.ref(true),
+      async initializeCurrentAccountSet(input) {
+        assert.equal(input.expectedAccountSetId,"1");
+        assert.equal(input.clearBusinessData,true);
+        resets++;
+        account=fresh;
+        return {ok:true,message:"初始化成功"};
+      },
+      async activateCurrentInventory(target) { assert.equal(target,"1"); activations++; return {ok:true,message:""}; },
+      fetchManagedAccountSets(){ managedCalls++; return {accountSets:[account]}; },
+      fetchAccountSets:()=>({accountSets:[account]}),
       fetchCurrentInventoryActivation:()=>({activation:{accountSetId:id, accountSetCode:"A", state:"OPEN"}}),
       fetchCurrentAccountSetBackups:()=>({backups:[]}) };
     runInNewContext(stripTypeScriptTypes(source),env);
+    await env.refresh(1);
     assert.equal(env.enabled(),false);
-    await env.run(async()=>({ok:true,message:"初始化成功"}));
-    assert.equal(env.enabled(),true);
-    assert.equal(managedCalls,Number(isAdmin));
+    assert.equal(env.resetAllowed(),isAdmin);
+    env.reset();
+    assert.equal(Boolean(accept),isAdmin);
+    accept?.();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(resets,Number(isAdmin));
+    if (!isAdmin) {
+      account=fresh;
+      await env.refresh(1);
+    }
+    assert.equal(env.enabled(),isAdmin);
+    assert.equal(managedCalls,isAdmin ? 2 : 0);
+    accept=undefined;
+    env.activate();
+    assert.equal(Boolean(accept),isAdmin);
+    if (isAdmin) {
+      env.props.isAdmin=false;
+      accept();
+      assert.equal(activations,0);
+      env.props.isAdmin=true;
+      env.activate();
+      accept();
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.equal(activations,Number(isAdmin));
     id="2";
     await env.run(async()=>({ok:true,message:""}));
     assert.equal(env.enabled(),false);

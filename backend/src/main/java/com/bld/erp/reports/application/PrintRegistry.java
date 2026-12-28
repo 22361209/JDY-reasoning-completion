@@ -3,6 +3,7 @@ package com.bld.erp.reports.application;
 import com.bld.erp.production.application.ProductionSnapshotSql;
 import com.bld.erp.shared.application.AccountTimeZone;
 import com.bld.erp.shared.application.CustomerPo;
+import com.bld.erp.shared.application.PdfFont;
 
 import java.io.ByteArrayOutputStream;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -328,7 +329,7 @@ public class PrintRegistry {
         }
         String permission = category.equals("委外") ? "production.document.read" : documentPermissionPolicy.permissionCode(permissionDocumentType(type), DocumentAction.READ);
         return new PrintDocumentMeta(type, title(type), category, permission.substring(0, permission.lastIndexOf('.')),
-            trace || type.equals("stock-count-loss") ? List.of("DRAFT","AUDITED") : List.of("DRAFT","AUDITED","REVERSED"),
+            trace ? List.of("DRAFT","AUDITED") : List.of("DRAFT","AUDITED","REVERSED"),
             trade ? List.of(DisplayMode.values()) : List.of(DisplayMode.OWN), !trace, trade,
             header.stream().map(c -> field("header",c)).toList(), columns.stream().map(c -> field("line",c)).toList(),
             summary.stream().map(c -> field("summary",c)).toList(), read, manage);
@@ -637,13 +638,12 @@ public class PrintRegistry {
     private DocumentPayload stockCountLossPayload(String billNo, boolean printing) {
         var payload = inventoryBillPayload("stock_count_loss", "stock_count_loss_line", "盘亏单", billNo, printing);
         var status = String.valueOf(payload.header().get("status"));
-        if (!"DRAFT".equals(status) && !"AUDITED".equals(status)) {
+        if (!List.of("DRAFT","AUDITED","REVERSED").contains(status)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "当前盘亏单状态不允许输出");
         }
         return payload;
     }
 
-    // The structured API disables live lookup joins. Legacy renderers retain their original fallback.
     // Correlate the successful approval with this exact bill identity, never its current editor.
     private static String auditor(String table) {
         return """
@@ -653,6 +653,15 @@ public class PrintRegistry {
                  WHERE log.target_type='%s' AND log.target_id=b.id AND log.success AND log.action_code='AUDIT'
                  ORDER BY log.operated_at DESC LIMIT 1),'历史未留存') END AS "auditorName",
             """.formatted(table);
+    }
+
+    // A missing migrated name must not become today's master name on a reprint.
+    // Tables without a snapshot column (sales) retain their original FK lookup.
+    private static String allowMasterLookup(String row, String field) {
+        return """
+            coalesce(to_jsonb(%1$s)->>'%2$s_snapshot_origin' IN ('CAPTURED','INHERITED'),
+                     NOT jsonb_exists(to_jsonb(%1$s),'%2$s_name_snapshot'))
+            """.formatted(row, field);
     }
 
     // Printing always requests frozen product data (including for drafts). Sales
@@ -673,13 +682,13 @@ public class PrintRegistry {
             SELECT %s b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
                    coalesce(nullif(trim(to_jsonb(b)->>'supplier_name_snapshot'),''),
                             nullif(trim(to_jsonb(b)->>'customer_name_snapshot'),''),
-                            nullif(trim(c.name),''),to_jsonb(b)->>'supplier_code_snapshot',
-                            to_jsonb(b)->>'customer_code_snapshot',c.code) AS counterparty,
+                            nullif(trim(c.name),''),nullif(trim(to_jsonb(b)->>'supplier_code_snapshot'),''),
+                            nullif(trim(to_jsonb(b)->>'customer_code_snapshot'),''),c.code,'历史未留存') AS counterparty,
                    b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
                    b.exchange_rate AS "exchangeRate", b.base_amount AS "baseAmount",
                    coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','历史未留存') AS currency
-            FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
-            """.formatted(auditor(table), table, partner, partner), billNo.trim());
+            FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id AND %s WHERE b.bill_no=?
+            """.formatted(auditor(table), table, partner, partner, allowMasterLookup("b",partner)), billNo.trim());
         if (header.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         var tax = table.equals("purchase_plan") ? "tax_rate_snapshot" : "tax_rate";
         var price = table.equals("purchase_plan") ? "unit_price_snapshot" : "unit_price";
@@ -700,7 +709,7 @@ public class PrintRegistry {
                    coalesce(nullif(trim(l.partner_material_name),''),'未维护') AS "partnerName",
                    coalesce(l.product_spec_snapshot,p.spec,'') AS spec, coalesce(l.product_unit_snapshot,p.unit,'') AS unit,
                    coalesce(nullif(trim(to_jsonb(l)->>'warehouse_name_snapshot'),''),nullif(trim(w.name),''),
-                            to_jsonb(l)->>'warehouse_code_snapshot',w.code) AS warehouse, coalesce(trim_scale(l.qty)::text,'') AS qty,
+                            nullif(trim(to_jsonb(l)->>'warehouse_code_snapshot'),''),w.code,'历史未留存') AS warehouse, coalesce(trim_scale(l.qty)::text,'') AS qty,
                    l.exchange_rate AS "exchangeRate", CASE WHEN l.tax_included THEN '是' WHEN NOT l.tax_included THEN '否' END AS "taxIncluded",
                    trim_scale(l.original_unit_price) AS "originalUnitPrice",
                    CASE WHEN l.price_source='UNPRICED' THEN NULL ELSE trim_scale(l.%1$s) END AS "unitPrice",
@@ -708,10 +717,10 @@ public class PrintRegistry {
                         ELSE trim_scale(round(l.%1$s*(1+l.%2$s/100),6)) END AS "taxInclusiveUnitPrice",
                    trim_scale(l.%2$s) AS "taxRate", l.amount, l.tax_amount AS "taxAmount",
                    l.price_tax_total AS "priceTaxTotal", l.base_amount AS "baseAmount", to_jsonb(l)->>'line_remark' AS "lineRemark"
-            FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
+            FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id AND %6$s
             LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
-            """.formatted(price, tax, table, fk, CustomerPo.projection(table)), printing, billNo.trim());
+            """.formatted(price, tax, table, fk, CustomerPo.projection(table), allowMasterLookup("l","warehouse")), printing, billNo.trim());
         var fields = new ArrayList<>(columns(false, mode, purchase ? "采购" : "销售"));
         if (CustomerPo.line(table) != null) {
             header.getFirst().put("customerPoNo", CustomerPo.summary(lines));
@@ -751,10 +760,10 @@ public class PrintRegistry {
             FROM %s l
             JOIN %s b ON b.id = l.bill_id
             LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id
-            LEFT JOIN md_warehouse w ON (NOT ? OR b.status='AUDITED') AND w.id = l.warehouse_id
+            LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """.formatted(lineTable, table), printing, printing, billNo);
+            """.formatted(lineTable, table), printing, billNo);
         return new DocumentPayload(header.get(0), lines);
     }
 
@@ -780,10 +789,10 @@ public class PrintRegistry {
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
-                   coalesce(nullif(trim(to_jsonb(l)->>'source_warehouse_name_snapshot'),''),sw.name,sw.code) AS "fromWarehouse",
-                   coalesce(nullif(trim(to_jsonb(l)->>'target_warehouse_name_snapshot'),''),tw.name,tw.code) AS "toWarehouse",
-                   coalesce(nullif(trim(to_jsonb(l)->>'source_warehouse_name_snapshot'),''),sw.name,sw.code) || ' -> ' ||
-                   coalesce(nullif(trim(to_jsonb(l)->>'target_warehouse_name_snapshot'),''),tw.name,tw.code) AS warehouse,
+                   coalesce(nullif(trim(to_jsonb(l)->>'source_warehouse_name_snapshot'),''),nullif(trim(sw.name),''),sw.code) AS "fromWarehouse",
+                   coalesce(nullif(trim(to_jsonb(l)->>'target_warehouse_name_snapshot'),''),nullif(trim(tw.name),''),tw.code) AS "toWarehouse",
+                   coalesce(nullif(trim(to_jsonb(l)->>'source_warehouse_name_snapshot'),''),nullif(trim(sw.name),''),sw.code) || ' -> ' ||
+                   coalesce(nullif(trim(to_jsonb(l)->>'target_warehouse_name_snapshot'),''),nullif(trim(tw.name),''),tw.code) AS warehouse,
                    l.qty::text AS qty,
                    l.unit_price::text AS "unitPrice",
                    l.amount::text AS amount,
@@ -791,11 +800,11 @@ public class PrintRegistry {
             FROM stock_transfer_line l
             JOIN stock_transfer b ON b.id = l.bill_id
             LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id
-            LEFT JOIN md_warehouse sw ON (NOT ? OR b.status='AUDITED') AND sw.id = l.source_warehouse_id
-            LEFT JOIN md_warehouse tw ON (NOT ? OR b.status='AUDITED') AND tw.id = l.target_warehouse_id
+            LEFT JOIN md_warehouse sw ON sw.id = l.source_warehouse_id
+            LEFT JOIN md_warehouse tw ON tw.id = l.target_warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """, printing, printing, printing, billNo);
+            """, printing, billNo);
         return new DocumentPayload(header.get(0), lines);
     }
 
@@ -1535,22 +1544,20 @@ public class PrintRegistry {
         var objects = new ArrayList<String>();
         objects.add("<< /Type /Catalog /Pages 2 0 R >>");
         objects.add("PAGES_PLACEHOLDER");
+        baseLines.replaceAll(PdfFont::clean);
         var labels = new ArrayList<>(baseLines);
         labels.add("第0123456789联 / 共");
-        objects.addAll(com.bld.erp.shared.application.PdfFont.objects(labels));
+        objects.addAll(PdfFont.objects(labels));
 
         var wrapped = new ArrayList<String>();
         int width = Math.max(1, (page.widthPt()-page.marginLeftPt()-page.marginRightPt())/12);
         for (var text : baseLines) {
-            for (var part : text.split("\\R",-1)) {
-                int offset=0;
-                while (part.codePointCount(offset,part.length()) > width) {
-                    int end = part.offsetByCodePoints(offset,width);
-                    wrapped.add(part.substring(offset,end));
-                    offset=end;
-                }
-                wrapped.add(part.substring(offset));
+            int offset = 0;
+            while (text.length() - offset > width) {
+                wrapped.add(text.substring(offset, offset + width));
+                offset += width;
             }
+            wrapped.add(text.substring(offset));
         }
         int capacity = Math.max(1,(page.heightPt()-page.marginTopPt()-page.marginBottomPt()-30)/20);
         var pageObjectNumbers = new ArrayList<Integer>();
