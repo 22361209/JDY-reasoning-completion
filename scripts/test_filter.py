@@ -55,6 +55,8 @@ def fail(error):
 DIRECTORIES = {
     "backend/src/main/java/com/bld/erp/shipmentphoto/": "F022",
     "frontend/src/features/shipment-photo/": "F022",
+    "backend/src/main/java/com/bld/erp/workbench/": "F001",
+    "frontend/src/modules/workbench/": "F001",
     "backend/src/main/java/com/bld/erp/quality/": "F005",
     "frontend/src/modules/quality/": "F005",
     "backend/src/main/resources/fonts/": "F098",
@@ -396,6 +398,7 @@ TABLE_OWNER = {
     "sys_business_params": "F101",
     "sys_setting": "infra.security",
     "sys_user": "infra.security",
+    "sys_user_workbench_pref": "F001",
     "sys_user_account_set": "infra.security",
     "sys_department": "infra.security",
     "sys_username_reservation": "infra.security",

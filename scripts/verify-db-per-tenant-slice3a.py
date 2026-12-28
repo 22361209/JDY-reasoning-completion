@@ -49,7 +49,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 148)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 149)
             if name == "erp_platform":
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code)
@@ -59,6 +59,8 @@ def restore(backups):
                     WHERE permission_code='document.date.backdate' AND p.enabled""") == "ADMIN"
                 print("Platform V13 material grants and V14 backdate restored")
             else:
+                assert s.query(name, """SELECT pinned_entries->>0,visible_sections->>'stock'
+                    FROM sys_user_workbench_pref WHERE user_id='00000000-0000-0000-0000-000000000438'""") == 'sales-order-form|false'
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
@@ -268,6 +270,8 @@ def verify(work, args, template, parallel):
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         s.query(tenant,"""
+            INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections)
+                VALUES ('00000000-0000-0000-0000-000000000438','["sales-order-form"]','{"stock":false}');
             UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1;
             INSERT INTO sales_order(bill_no,customer_id,bill_date,customer_po_no)
                 SELECT 'DRILL27',id,current_date,'PO-27-001' FROM md_customer LIMIT 1;
