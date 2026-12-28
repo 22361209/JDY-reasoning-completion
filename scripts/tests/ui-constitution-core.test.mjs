@@ -500,7 +500,12 @@ test('remote revalidation merges selected bills, rejects late account replies an
   assert.deepEqual(calls,['SO1','SO2'])
   assert.deepEqual(Array.from(result,x=>x.billNo),['SO1','SO2'])
   assert.equal(result[1].remainingQty,'9007199254740993.0001')
-  assert.equal(api.addAllocation('0.1','0.2'),'0.3')
+  const merge = sourceText('modules/sales/sales-return/SalesReturnForm.vue').match(/current\.qty = addAllocation\([^\n]+;/)[0]
+  for (const [qty, next, expected] of [['0.1','0.2','0.3'],['','10','10'],[' ','10','10'],[0,'10','10']]) {
+    const current = {qty}
+    runInNewContext(merge, {current, line:{qty:next}, addAllocation:api.addAllocation})
+    assert.equal(current.qty, expected)
+  }
   const late=api.refreshSelected(['SO1','SO2'])
   valid=false
   assert.equal(await late,undefined)
@@ -659,6 +664,7 @@ test('document save keeps its rank, disabled save is muted and create paint is n
   for (const color of ['#28b473','#36c281','#1f9d63','#16a34a','#10b981','rgb(0 173 80)','var(--uc-success)'])
     assert.equal(checkConstitution('buttons.css', '.btn-create { background: '+color+' }')[0]?.rule,'green-button',color)
   assert.deepEqual(checkConstitution('status.css','.ok { color: #16a34a }'),[])
+  assert.match(sourceText('styles/workspace.css'), /button\.app-button--source:enabled \{/)
   assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]:disabled[^{}]*\{[^}]*background: #eff2f6/)
 })
 

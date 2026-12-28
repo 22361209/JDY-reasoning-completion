@@ -90,8 +90,19 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         for (var invalid:List.of("0.00005","1e1","100000000000000")) send(put(path),row.put("safetyQty",invalid),400);
         var saved=send(put(path),row.put("safetyQty","0.0001"),200);
         send(put(path),row,409);
+        var create=row.deepCopy();
         row.set("expectedVersion",saved.required("version"));
-        send(put(path),row.put("safetyQty","1"),200);
+        send(put(path),row,400);
+        row.set("id",saved.required("id"));
+        call(delete(path+"/"+saved.required("id").asText()).param("expectedVersion","0"),200);
+        var replacement=send(put(path),create,200);
+        assertThat(replacement.required("id")).isNotEqualTo(saved.required("id"));
+        assertThat(replacement.required("version")).isEqualTo(saved.required("version"));
+        send(put(path),row.put("safetyQty","1"),409);
+        assertThat(db.queryForObject("SELECT safety_qty FROM inv_safety_stock_setting WHERE id=?::uuid",
+            BigDecimal.class,replacement.required("id").asText())).isEqualByComparingTo("0.0001");
+        row.set("id",replacement.required("id"));
+        send(put(path),row,200);
         send(put(path),row,409);
         String lock="/api/document-locks/salesOrder/R2LOCK/";
         send(post(lock+"acquire"),Map.of(),200);
@@ -283,6 +294,23 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             var csv=mvc.perform(get("/api/lists/"+list).session(session).header(HEADER,id)).andReturn().getResponse();
             assertThat(csv.getStatus()).as(list).isEqualTo(200);
             assertThat(csv.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).startsWith("\ufeff");
+        }
+        db.update("UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1");
+        for (var scope:List.of("platform","historical")) {
+            var logId=platform.queryForObject("""
+                INSERT INTO sys_platform_operation_log(module_code,action_code,target_type,success,actor_type,account_set_code,operated_at)
+                VALUES ('SYSTEM','LINK_EMPLOYEE_ACCOUNT','sys_user_account_set',true,'SYSTEM',?,'2026-01-02 02:15:00+00') RETURNING id
+                """,UUID.class,scope.equals("platform")?"platform":"");
+            try {
+                var csv=mvc.perform(get("/api/lists/operation-log-list/export.csv").session(session).header(HEADER,id)
+                    .param("scope",scope).param("dateFrom","2026-01-01").param("dateTo","2026-01-01")
+                    .param("columnFilters",json.writeValueAsString(Map.of("operatedAt",Map.of("operator","包含","value","21:15")))))
+                    .andReturn().getResponse();
+                assertThat(csv.getStatus()).as(scope).isEqualTo(200);
+                assertThat(csv.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains(logId.toString(),"2026-01-01 21:15:00");
+            } finally {
+                platform.update("DELETE FROM sys_platform_operation_log WHERE id=?",logId);
+            }
         }
         call(get("/api/list-presets/not-registered"),403);
         send(post("/api/list-presets/not-registered"),Map.of("name","测试"),403);

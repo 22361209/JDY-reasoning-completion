@@ -953,7 +953,7 @@ const isSalesOrderList = computed(() => props.listKey === "sales-order-form-list
 const isPurchaseOrderList = computed(() => props.listKey === "purchase-order-form-list");
 const isOperationLogList = computed(() => props.listKey === "operation-log-list");
 const canViewOperationLogPlatformScopes = computed(() =>
-  session.userRoleCode.value === "ADMIN"
+  session.isPlatformAdmin.value
     && session.hasPermission("system.audit_log.view")
     && session.hasPermission("system.account_set.manage")
 );
@@ -1025,6 +1025,10 @@ const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
   "task-track-report": "productionTask"
 };
 const canReadCurrentList = computed(() => {
+  if (isOperationLogList.value) return query.scope === "current"
+    ? session.hasPermission("system.audit_log.view") : canViewOperationLogPlatformScopes.value;
+  if (["role-list", "user-role-list"].includes(props.listKey)) return session.hasPermission("system.role_permission.manage");
+  if (props.listKey === "purchase-order-tracking") return session.hasPermission("purchase.order.read");
   if (props.listKey === "product-master-list") return session.hasPermission("master.product.read");
   if (props.listKey === "employee-master-list" && session.hasPermission("system.role_permission.manage")) return true;
   if (maintainPermissionByListKey[props.listKey] === "master.data.manage") return session.hasPermission("master.data.manage");
@@ -1032,7 +1036,7 @@ const canReadCurrentList = computed(() => {
   if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
   const reportType = readOnlyDocumentListTypes[props.listKey];
   if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
-  return !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("read");
+  return hasListDocumentAction("read");
 });
 const maintainPermissionByListKey: Partial<Record<string, string>> = {
   "product-master-list": "master.product.write",
@@ -1921,9 +1925,10 @@ async function reload() {
         reportTotals.value = response.data.totals ?? [];
       }
       const restore = silent && preserveListAnchor();
-      const keys = new Set(selectedRows.value.map(row=>rowKey(row)));
+      const selected = new Map(selectedRows.value.map(row => [rowKey(row), row.version]));
       rows.value = response.data.rows.map(normalizeListRow);
-      if (silent) selectedRows.value = rows.value.filter(row=>keys.has(rowKey(row)));
+      if (silent) selectedRows.value = rows.value.filter(row => selected.has(rowKey(row))
+        && (!isSalesOrderList.value || selected.get(rowKey(row)) === row.version));
       if (restore) void nextTick(restore);
       if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
       total.value = response.data.total;
@@ -1980,7 +1985,6 @@ watch(() => JSON.stringify([
   (props.listKey==="task-track-report" || isKitAnalysisList.value) && session.hasPermission("production.document.read"),
   isInventoryList.value && session.hasPermission("inventory.stock_alert.manage")
 ]), () => {
-  if (!isMasterList.value && !isInventoryList.value && !isBomList.value && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
   if (props.listKey === "task-track-report" || isKitAnalysisList.value) resetProductionColumns();
   invalidateListState();
   void reload();
@@ -2006,8 +2010,8 @@ function toggleAllDisplayedRows(checked: boolean) {
   if (isMasterList.value) for (const row of displayedRows.value) masterMaintenance.rememberSelection(row, checked);
 }
 
-watch(() => [props.listKey, query.page, query.scope, canReadCurrentList.value, props.masterContextSwitching,
-  isDetailView.value, kitAnalysisMode.value], cancelExport, { flush: "sync" });
+watch([canReadCurrentList, listContext, () => query.page, () => query.scope, () => props.masterContextSwitching,
+  isDetailView, kitAnalysisMode], cancelExport, { flush: "sync" });
 
 async function exportCurrentList() {
   if (exporting.value) return;
@@ -2033,7 +2037,7 @@ async function exportCurrentList() {
     });
   if (
     listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
-    || serial !== exportSerial
+    || controller.signal.aborted || serial !== exportSerial
     || listKey !== props.listKey
     || view !== (isDetailView.value ? "detail" : "header")
     || (scope !== null && scope !== query.scope)
@@ -2114,7 +2118,7 @@ async function submitStockAlertSetting() {
     stockAlertSettingsMessage.value = "编辑时不能切换物料或仓库，请重新打开设置。";
     return;
   }
-  await changeStockAlertSetting(() => saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty, expectedVersion: before?.version }), "安全库存设置已保存");
+  await changeStockAlertSetting(() => saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty, id: before?.id, expectedVersion: before?.version }), "安全库存设置已保存");
 }
 
 async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; message: string }>, successMessage: string) {
@@ -2840,6 +2844,10 @@ async function runAuditBatch(action:"audit"|"reverse") {
   const targets=selectedUniqueBillRows.value.map(row=>({no:reviewNumber(row),mutation:auditMutation(type,row,account)}));
   const numbers=targets.map(t=>t.no);
   if (!numbers.length || numbers.some(no=>!no)) return;
+  if (type === "salesOrder" && targets.some(target => !target.mutation)) {
+    batchMessage.value = "销售订单缺少有效版本，请刷新列表后重新勾选。";
+    return;
+  }
   const serial=++batchSerial;
   const controller=batchController=new AbortController();
   const current=()=>serial===batchSerial && !listUnmounted && context===masterListContext() && account===session.accountSetId.value;
@@ -2847,7 +2855,7 @@ async function runAuditBatch(action:"audit"|"reverse") {
   try {
     const results=await runListWrite(listOwner,()=>Promise.all(targets.map(async ({no,mutation})=>{
       // Stock counts require a real header UUID even when the list only supplies a composite line key.
-      if (!mutation && (type.startsWith("stockCount") || type==="salesOrder")) {
+      if (!mutation && type.startsWith("stockCount")) {
         const detail=await previewDocument(type,no,controller.signal,account);
         if (!current() || detail?.head.status!==(action==="audit"?"DRAFT":"AUDITED"))
           return {ok:false,message:"单据状态已变化，请刷新核对"};

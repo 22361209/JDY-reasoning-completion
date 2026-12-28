@@ -149,7 +149,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
       return !validBatchQuantity(value,"stockCount");
     });
     if (missing) {
-      recountError.value = `请重新输入 ${missing.productCode} / ${missing.warehouseCode} 的实盘数量（非负，最多11位整数、4位小数）。`;
+      recountError.value = `请重新输入 ${missing.productCode} / ${missing.warehouseCode} 的实盘数量（非负，最多14位整数、4位小数）。`;
       return;
     }
     const context = requestContext.value;

@@ -129,7 +129,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.doesNotMatch(adapter,/partnerId:|partyCode:/);
   const validate=Function("manual","return "+adapter.match(/validate:(.*),\n/)[1])({value:false});
   assert(validate("A","3","0"));assert.equal(validate("A","3",""),"");
-  for(const [type,limit] of [["purchaseRequisition",12],["otherStockIn",11],["other-stock-in",11],["stockTransfer",11],["materialIssue",14]]){
+  for(const [type,limit] of [["purchaseRequisition",12],["otherStockIn",14],["other-stock-in",14],["stockTransfer",14],["stockCount",14],["materialIssue",14]]){
     const max="9".repeat(limit)+".9999";
     assert(paste.validBatchQuantity(max,type));
     assert.equal(paste.previewRow({...csv,quantity:max},resolved,undefined,{documentType:type}).qty,max);

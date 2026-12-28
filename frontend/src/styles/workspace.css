@@ -753,7 +753,7 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 .erp-shell .action-bar button[data-action="create"].app-button--default:enabled {
   color: var(--uc-primary); border-color: var(--uc-primary); background: white;
 }
-.erp-shell .action-bar button.app-button--source {
+.erp-shell .action-bar button.app-button--source:enabled {
   color: #084f9e; border-color: #3881ca; background: var(--uc-source);
 }
 

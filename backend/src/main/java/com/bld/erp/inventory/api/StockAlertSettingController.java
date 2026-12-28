@@ -83,6 +83,9 @@ public class StockAlertSettingController {
         if (maxQty != null && maxQty.compareTo(safetyQty) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "最高库存不能小于最低安全量");
         }
+        if ((request.id() == null) != (request.expectedVersion() == null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "编辑安全库存须同时提供原记录标识和版本");
+        }
         var rows = request.expectedVersion() == null ? jdbcTemplate.queryForList("""
             INSERT INTO inv_safety_stock_setting (product_id, warehouse_id, safety_qty, max_qty)
             VALUES (?::uuid, ?::uuid, ?, ?)
@@ -90,9 +93,9 @@ public class StockAlertSettingController {
             RETURNING id::text AS id, version
             """, productId, warehouseId, safetyQty, maxQty) : jdbcTemplate.queryForList("""
             UPDATE inv_safety_stock_setting SET safety_qty=?, max_qty=?, updated_at=now(), version=version+1
-            WHERE product_id=?::uuid AND warehouse_id=?::uuid AND version=?
+            WHERE product_id=?::uuid AND warehouse_id=?::uuid AND id=? AND version=?
             RETURNING id::text AS id, version
-            """, safetyQty, maxQty, productId, warehouseId, request.expectedVersion());
+            """, safetyQty, maxQty, productId, warehouseId, request.id(), request.expectedVersion());
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "安全库存设置已变化，请刷新后重新编辑");
         return rows.getFirst();
     }
@@ -169,6 +172,7 @@ public class StockAlertSettingController {
         String warehouseCode,
         @JsonDeserialize(using = DecimalLiteral.Measurement.class) BigDecimal safetyQty,
         @JsonDeserialize(using = DecimalLiteral.Measurement.class) BigDecimal maxQty,
+        UUID id,
         Long expectedVersion
     ) {
     }

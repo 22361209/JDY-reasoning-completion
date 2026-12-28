@@ -731,16 +731,49 @@ test("采购连续回执更新版本，跳号明细按实际行号定位", () =>
   }
 });
 
-test("采购明细批审按表头去重并使用表头标识和版本", async () => {
+test("操作日志引出在同账套撤权时中止，重新授权也不能下载旧响应", async () => {
+  const {computed,reactive,ref,watch,effectScope}=await import("../../frontend/node_modules/vue/index.mjs");
   const page=read("components/DataListPage.vue");
-  const docs=[{billNo:"A"},{billNo:"B"}];
+  for (const scope of ["current","platform","historical"]) {
+    const grants=reactive(new Set(["system.audit_log.view","system.account_set.manage"]));
+    const request=Promise.withResolvers();
+    let signal;
+    const state={computed,ref,watch,AbortController,onBeforeUnmount:noop,
+      session:{isPlatformAdmin:ref(true),hasPermission:code=>grants.has(code)},
+      props:{listKey:"operation-log-list"},query:reactive({page:1,scope}),listContext:ref("same"),
+      listUnmounted:false,isStockReport:ref(false),appliedReport:ref(null),isDetailView:ref(false),
+      kitAnalysisMode:ref("TASK"),isKitAnalysisList:ref(false),listFilters:ref({request:{}}),
+      masterListContext:()=>"same",pageFilterLabels:ref(""),exportMessage:ref(""),
+      listSortParams:noop,productionFilters:noop,exportListRows:(_,params,s)=>{signal=s;return request.promise},
+      URL:{createObjectURL:()=>assert.fail("已撤权的引出不得创建下载链接")}};
+    const effects=effectScope();
+    try {
+      effects.run(()=>run(section(page,"let exportSerial","let operationLogDetailSerial")+
+        section(page,"const isOperationLogList =","const isStockAlertList =")+
+        section(page,"const canReadCurrentList =","const maintainPermissionByListKey")+
+        section(page,"watch([canReadCurrentList, listContext","function closeStockAlertSettings"),state));
+      const pending=state.exportCurrentList();
+      assert.equal(signal.aborted,false);
+      const permission=scope==="platform"?"system.account_set.manage":"system.audit_log.view";
+      grants.delete(permission);
+      assert.equal(signal.aborted,true);
+      grants.add(permission);
+      request.resolve({ok:true,blob:{}});
+      await pending;
+    } finally { effects.stop(); }
+  }
+});
+
+test("销售订单批审反审使用勾选版本，采购明细按表头去重", async () => {
+  const page=read("components/DataListPage.vue");
+  const docs=[{billNo:"A",version:3},{billNo:"B",version:0}];
   const published=[];
   const ctx={query:{page:1,pageSize:200},pendingProductRestore:null,appliedReport:ref(null),quietRefresh:false,reviewNo:ref("A"),
     AbortController,selectedUniqueBillRows:ref(docs),selectedRows:ref(docs),reviewNumber:r=>r.billNo,
     session:{accountSetId:ref("current")},singleDocumentType:()=>"salesOrder",listUnmounted:false,
     documentBatchBusy:ref(false),batchSerial:0,batchController:null,listOwner:{},batchMessage:ref(""),
     masterListContext:()=>1,refreshInPlace:noop,runListWrite:async(_,f,p)=>{const r=await f();p(r);return r;},
-    previewDocument:async()=>({head:{status:"DRAFT",version:3}}),auditDocument:async(_,no,m)=>({ok:no==="A" && m.expectedVersion==="3"}),
+    previewDocument:async()=>assert.fail("禁止从详情补版本"),auditDocument:async(_,no,m)=>({ok:no==="A" && m.expectedVersion==="3"}),
     publishBatch:(_,verb,items)=>published.push([verb,...items])};
   run(read("modules/workspace/assist.ts")+section(page,"function auditMutation","function purchaseMutation")+
     section(page,"async function runAuditBatch","async function submitBatchLifecycle"),ctx);
@@ -752,6 +785,13 @@ test("采购明细批审按表头去重并使用表头标识和版本", async ()
   assert.equal(ctx.auditMutation("stockCount",{documentId:[id],version:1},"x"),undefined);
   assert.equal(ctx.auditMutation("stockCount",{id:id+"-1",version:1},"x"),undefined);
   assert.equal(ctx.auditMutation("stockCountLoss",{documentId:id,version:0},"x").version,"0");
+  for (const action of ["audit","reverse"]) {
+    ctx.selectedUniqueBillRows.value=[docs[0],{billNo:"B"}];
+    await ctx.runAuditBatch(action);
+    assert.match(ctx.batchMessage.value,/刷新列表/);
+    assert.equal(published.length,0);
+  }
+  ctx.selectedUniqueBillRows.value=docs;
   const first=ctx.runAuditBatch("audit");
   const serial=ctx.batchSerial;
   ctx.goPage(2);ctx.changePageSize({target:{value:"500"}});await ctx.reload();
@@ -760,7 +800,10 @@ test("采购明细批审按表头去重并使用表头标识和版本", async ()
   assert(ctx.documentBatchBusy.value);await ctx.runAuditBatch("audit");await first;
   assert.match(ctx.batchMessage.value,/审核完成 1\/2，失败：B/);
   assert.deepEqual(published,[["audit","A"]]);assert.deepEqual(ctx.selectedRows.value,[docs[1]]);
-  ctx.auditDocument=async()=>({ok:true});await ctx.runAuditBatch("audit");
+  ctx.selectedUniqueBillRows.value=[docs[1]];
+  ctx.reverseDocument=async(_,no,m)=>({ok:no==="B" && m.expectedVersion==="0"});
+  await ctx.runAuditBatch("reverse");
+  assert.deepEqual(published.at(-1),["reverse","B"]);
   assert.equal(ctx.selectedRows.value.length,0);assert(!ctx.documentBatchBusy.value);
   assert(!page.includes("if (!silent) invalidateBatch()") && page.includes("if (result.ok) selectedRows.value=[]"));
 

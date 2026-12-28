@@ -474,6 +474,7 @@ class SpecConsistencyTest {
         request.remove("customerPoNo");
         orders.audit(order,com.fasterxml.jackson.databind.node.LongNode.valueOf(1));
         modes("sales-order",order);
+        listVersion("sales-order-form-list",order,2);
         for (var view:List.of("header","detail")) {
             assertThat(page("sales-order-form-list","view",view,"keyword","PO-410","columnFilters",filter("customerPoNo","PO-410"))
                 .at("/rows/0/customerPoNo").asText()).isEqualTo("PO-410");

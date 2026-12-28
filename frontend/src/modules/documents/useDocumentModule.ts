@@ -2494,7 +2494,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     if (/^(stock|otherStock)/.test(config.documentType)) {
       const invalid = nonBlankLines.find(({line}) => !validBatchQuantity(String(line.qty), config.documentType));
-      if (invalid) return {ok:false, message:"第 "+(invalid.index+1)+" 行数量最多11位整数、4位小数。"};
+      if (invalid) return {ok:false, message:"第 "+(invalid.index+1)+" 行数量最多14位整数、4位小数。"};
     }
     const formLines = nonBlankLines.map(({ line }) => line);
     return {

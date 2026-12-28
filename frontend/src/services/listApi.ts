@@ -123,6 +123,7 @@ export interface StockAlertSetting {
 }
 
 export interface StockAlertSettingPayload {
+  id?: string;
   productCode: string;
   warehouseCode: string;
   safetyQty: string;

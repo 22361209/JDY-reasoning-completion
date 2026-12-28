@@ -60,7 +60,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT so.id::text AS id,
-                   so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
+                   so.version AS version, so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    c.name AS customer,
@@ -127,7 +127,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT concat(so.id::text, '-', l.line_no) AS id,
-                   so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
+                   so.version AS version, so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",

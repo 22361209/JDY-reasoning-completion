@@ -1,6 +1,6 @@
 import { inject, onBeforeUnmount } from "vue";
 import type { OrderLineForm } from "../../app/documentModel";
-import { pasteDecimal } from "../../app/entryPaste";
+import { pasteDecimal, pasteQuantity } from "../../app/entryPaste";
 import type { PasteCandidate, PasteRow, PasteRequest } from "../../services/workspaceApi";
 
 export type PasteOptions={
@@ -39,9 +39,7 @@ export function requestPaste(event:ClipboardEvent,options:PasteOptions) {
   event.target?.dispatchEvent(new CustomEvent("entry-preview",{bubbles:true,detail:{text:event.clipboardData?.getData("text/plain"),options}}));
 }
 export function entryQuantity(raw:string,type:string,unit="") {
-  const integers=/^(sales|purchase|deliveryNotice|delivery-notice)/.test(type) ? 12
-    : /^(stock|otherStock|other-stock)/.test(type) ? 11 : 14;
-  return pasteDecimal(raw,unit,integers);
+  return pasteQuantity(raw,type,unit);
 }
 
 export function validBatchQuantity(raw:string,type:string){

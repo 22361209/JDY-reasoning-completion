@@ -256,8 +256,10 @@ public class ListStubController {
                         writer.write('\n');
                     }
                 };
-                if (seedRowsProvider.platformList(listKey)
-                        || ("operation-log-list".equals(listKey) && operationLogListQueryAdapter.platformScope(scope))) {
+                boolean platformLog = "operation-log-list".equals(listKey) && operationLogListQueryAdapter.platformScope(scope);
+                // Resolve TenantContext's lazy request cache before opening the platform snapshot.
+                if (platformLog) com.bld.erp.shared.application.AccountTimeZone.currentZone();
+                if (seedRowsProvider.platformList(listKey) || platformLog) {
                     seedRowsProvider.exportPlatform(listQueryService, request, writeBatch);
                 } else {
                     listQueryService.export(request, seedRowsProvider, writeBatch);
@@ -265,7 +267,11 @@ public class ListStubController {
             }
             response.setContentType("text/csv;charset=UTF-8");
             response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + listKey + "-export.csv\"");
-            java.nio.file.Files.copy(path, response.getOutputStream());
+            try {
+                java.nio.file.Files.copy(path, response.getOutputStream());
+            } catch (java.io.IOException failure) {
+                if (!response.isCommitted()) throw failure;
+            }
         } finally {
             cleanup.abandonGeneration(path, listKey);
         }

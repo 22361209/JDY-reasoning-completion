@@ -47,6 +47,11 @@ export function clipboardRows(text:string) {
   return rows;
 }
 
+export function pasteQuantity(raw:string, type:string, unit="") {
+  const integers = /^(sales|purchase|deliveryNotice|delivery-notice)/.test(type) ? 12 : 14;
+  return pasteDecimal(raw, unit, integers);
+}
+
 export function pasteDecimal(raw:string, unit="", integers=12) {
   const token=unit && raw.endsWith(unit) ? raw.slice(0,-unit.length).trim() : raw.trim();
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6})?$/.test(token)) return "";

@@ -40,6 +40,7 @@
 .mw-shade { position:fixed; inset:0; background:#142b4b59; z-index:1100; }
 .mw-shade nav { position:absolute; inset:0 0 0 auto; width:min(300px,88vw); padding:0 14px var(--nav-space); background:white; overflow:auto; display:flex; flex-direction:column; }
 .mw-shade header { justify-content:space-between; margin-bottom:10px; font-weight:700; font-size:17px; }
+.mw .mw-drawer button.modal-close { width:44px; height:44px; min-width:44px; min-height:44px; top:2px; }
 .mw-shade nav>button { flex:none; width:100%; min-height:52px; text-align:left; font-size:16px; border-radius:8px; }
 .mw-shade nav>button:nth-last-child(2) { margin-top:auto; border-top:1px solid var(--edge); border-radius:0; }
 .mw .mw-danger { color:#a11e35; }

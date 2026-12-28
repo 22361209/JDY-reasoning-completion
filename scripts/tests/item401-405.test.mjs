@@ -87,6 +87,9 @@ test("salesReturn delete version, stock alert delete version, and document CSV U
   const dataList = read("frontend/src/components/DataListPage.vue");
   assert.match(dataList, /deleteStockAlertSetting\(target\.id,\s*target\.version\)/);
 
+  assert.match(dataList, /id: before\?\.id, expectedVersion: before\?\.version/);
+  const controller = read("backend/src/main/java/com/bld/erp/system/api/ListStubController.java");
+  assert.match(controller, /if \(platformLog\) [\w.]+AccountTimeZone\.currentZone\(\);\s*if [^{]+\{\s*seedRowsProvider\.exportPlatform/);
   const docApi = read("frontend/src/services/documentApi.ts");
   assert.match(docApi, /downloadDocumentCsv[\s\S]*?data\.startsWith\("\\ufeff"\)\s*\?\s*data\s*:\s*`\\ufeff\$\{data\}`/);
 });
