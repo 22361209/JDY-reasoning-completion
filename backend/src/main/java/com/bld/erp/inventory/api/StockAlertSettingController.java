@@ -4,8 +4,13 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.LookupService;
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
 import com.bld.erp.system.security.RequirePermission;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import com.bld.erp.system.tenant.TenantJdbc;
@@ -17,6 +22,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,10 +32,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class StockAlertSettingController {
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
+    private final OperationLogService operationLogService;
 
-    public StockAlertSettingController(TenantJdbc jdbcTemplate, LookupService lookupService) {
+    public StockAlertSettingController(
+        TenantJdbc jdbcTemplate,
+        LookupService lookupService,
+        OperationLogService operationLogService
+    ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
+        this.operationLogService = operationLogService;
     }
 
     @GetMapping
@@ -37,14 +49,15 @@ public class StockAlertSettingController {
     public List<Map<String, Object>> list() {
         return jdbcTemplate.queryForList("""
             SELECT s.id::text AS id,
+                   s.version AS version,
                    p.code AS "productCode",
                    p.name AS "productName",
                    COALESCE(p.spec, '') AS spec,
                    p.unit,
                    w.code AS "warehouseCode",
                    w.name AS "warehouseName",
-                   trim(to_char(s.safety_qty, 'FM9999999990.####')) AS "safetyQty",
-                   trim(to_char(s.max_qty, 'FM9999999990.####')) AS "maxQty",
+                   trim_scale(s.safety_qty)::text AS "safetyQty",
+                   trim_scale(s.max_qty)::text AS "maxQty",
                    to_char(s.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM inv_safety_stock_setting s
             JOIN md_product p ON p.id = s.product_id
@@ -72,17 +85,61 @@ public class StockAlertSettingController {
                 max_qty = EXCLUDED.max_qty,
                 updated_at = now(),
                 version = inv_safety_stock_setting.version + 1
-            RETURNING id::text AS id
+            RETURNING id::text AS id, version
             """, productId, warehouseId, safetyQty, maxQty);
     }
 
     @DeleteMapping("/{id}")
     @RequirePermission("inventory.stock_alert.manage")
-    public Map<String, Object> delete(@PathVariable String id) {
-        var deleted = jdbcTemplate.update("DELETE FROM inv_safety_stock_setting WHERE id = ?::uuid", id);
-        if (deleted == 0) {
+    @TenantTransactional
+    public Map<String, Object> delete(
+        @PathVariable String id,
+        @RequestParam(required = false) String expectedVersion,
+        @RequestBody(required = false) JsonNode body
+    ) {
+        var version = BillLifecycleService.parseExpectedVersion(body, expectedVersion);
+        UUID targetId;
+        try {
+            targetId = UUID.fromString(id == null ? "" : id.trim());
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "安全库存设置标识无效");
+        }
+        var rows = jdbcTemplate.queryForList("""
+            SELECT s.id::text AS id,
+                   s.version AS version,
+                   p.code AS product_code,
+                   w.code AS warehouse_code
+            FROM inv_safety_stock_setting s
+            JOIN md_product p ON p.id = s.product_id
+            JOIN md_warehouse w ON w.id = s.warehouse_id
+            WHERE s.id = ?
+            FOR UPDATE OF s
+            """, targetId);
+        if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "安全库存设置不存在");
         }
+        var row = rows.getFirst();
+        if (((Number) row.get("version")).longValue() != version) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "安全库存设置已变化，请刷新后重试");
+        }
+        var deleted = jdbcTemplate.update(
+            "DELETE FROM inv_safety_stock_setting WHERE id = ? AND version = ?",
+            targetId,
+            version
+        );
+        if (deleted != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "安全库存设置已变化，请刷新后重试");
+        }
+        var targetNo = row.get("product_code") + "@" + row.get("warehouse_code");
+        operationLogService.logCurrent(OperationLogCommand.success(
+            "INVENTORY",
+            "DELETE",
+            "inv_safety_stock_setting",
+            targetId,
+            targetNo,
+            OperationLogCommand.state(OperationLogCommand.StateField.VERSION, version),
+            OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "DELETED")
+        ));
         return Map.of("deleted", true);
     }
 

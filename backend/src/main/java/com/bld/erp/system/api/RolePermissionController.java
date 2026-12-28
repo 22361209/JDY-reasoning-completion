@@ -247,7 +247,7 @@ public class RolePermissionController {
     }
     private Map<String,Object> lockedRole(String code,UUID expectedRoleId,Long version) {
         var rows=jdbcTemplate.queryForList("SELECT id,name,enabled,version,builtin_kind FROM sys_role WHERE code=? FOR UPDATE",code);
-        if(rows.isEmpty()) throw conflict("用户组不存在");
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户组不存在");
         var role=rows.getFirst();
         checkRoleAccessAndRevision(code,role,expectedRoleId,version);
         return role;
@@ -309,7 +309,7 @@ public class RolePermissionController {
                               @RequestParam(required=false) UUID expectedRoleId) {
         // Check authority before revealing account details. Repeat under 268 after releasing every tenant connection.
         var candidates=jdbcTemplate.queryForList("SELECT id,version,builtin_kind FROM sys_role WHERE code=?",roleCode);
-        if(candidates.isEmpty()) throw conflict("用户组不存在");
+        if(candidates.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户组不存在");
         var candidate=candidates.getFirst();
         checkRoleAccessAndRevision(roleCode,candidate,expectedRoleId,expectedVersion);
         if(coreIdentity(roleCode,candidate)) throw conflict("系统核心组不可删除");
@@ -434,11 +434,14 @@ public class RolePermissionController {
     @DeleteMapping("/departments/{id}") @PlatformTransactional @RequirePermission("system.role_permission.manage")
     public Object deleteDepartment(@PathVariable UUID id,@RequestParam long expectedVersion) {
         lockTree();
+        var rows=jdbcTemplate.queryForList("SELECT id,version FROM sys_department WHERE id=? FOR UPDATE",id);
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"部门不存在");
+        checkVersion(rows.getFirst(),expectedVersion);
         if(jdbcTemplate.update("""
             DELETE FROM sys_department WHERE id=? AND version=?
               AND NOT EXISTS(SELECT FROM sys_department WHERE parent_id=?)
               AND NOT EXISTS(SELECT FROM sys_user WHERE department_id=?)
-            """,id,expectedVersion,id,id)!=1) throw conflict("部门已变化或仍有子部门、用户，请先转移");
+            """,id,expectedVersion,id,id)!=1) throw conflict("部门仍有子部门或用户，请先转移");
         log("DELETE_DEPARTMENT","sys_department",id,null);
         return Map.of("deleted",true);
     }

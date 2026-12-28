@@ -207,34 +207,107 @@ public class BillLifecycleService {
         return rows.get(0);
     }
 
+    public static Long parseExpectedVersion(com.fasterxml.jackson.databind.JsonNode body, String queryVersion) {
+        if (body != null && !body.isNull() && !body.isMissingNode()) {
+            if (!body.isObject()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供有效的单据版本 expectedVersion");
+            }
+            if (body.has("expectedVersion") && queryVersion != null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请勿重复提供单据版本 expectedVersion");
+            }
+        }
+        String raw = null;
+        if (queryVersion != null) {
+            raw = queryVersion.trim();
+        } else if (body != null && body.isObject() && body.has("expectedVersion")) {
+            var node = body.get("expectedVersion");
+            if (node == null || node.isNull() || !(node.isIntegralNumber() || node.isTextual())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供有效的单据版本 expectedVersion");
+            }
+            raw = node.asText().trim();
+        }
+        if (raw == null || raw.isEmpty() || !raw.matches("0|[1-9][0-9]{0,18}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供有效的单据版本 expectedVersion");
+        }
+        try {
+            return Long.parseLong(raw);
+        } catch (NumberFormatException overflow) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供有效的单据版本 expectedVersion");
+        }
+    }
+
     @TenantTransactional
     public Map<String, Object> deleteDraft(BillLifecycleTarget target, String billNo, String conflictMessage) {
+        return deleteDraftInternal(target, billNo, null, conflictMessage, false);
+    }
+
+    @TenantTransactional
+    public Map<String, Object> deleteDraft(BillLifecycleTarget target, String billNo, Long expectedVersion, String conflictMessage) {
+        if (expectedVersion == null || expectedVersion < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供有效的单据版本 expectedVersion");
+        }
+        return deleteDraftInternal(target, billNo, expectedVersion, conflictMessage, true);
+    }
+
+    private Map<String, Object> deleteDraftInternal(
+        BillLifecycleTarget target,
+        String billNo,
+        Long expectedVersion,
+        String conflictMessage,
+        boolean requireVersion
+    ) {
         if (target != null && ("SALES".equals(target.module()) || "PURCHASE".equals(target.module()))) snapshots.lock();
         guardTarget(target);
+        var normalizedBillNo = billNo == null ? "" : billNo.trim();
         var rows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id, bill_no AS "billNo"
+            SELECT id::text AS id, bill_no AS "billNo", status, version
             FROM %s
-            WHERE bill_no = ? AND status = ?
+            WHERE bill_no = ?
             FOR UPDATE
-            """.formatted(target.headerTable()), billNo, BillStatus.DRAFT.name());
+            """.formatted(target.headerTable()), normalizedBillNo);
         if (rows.isEmpty()) {
+            if (requireVersion) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
+            }
             var reason = conflictMessage == null ? "只有草稿单据可以删除" : conflictMessage;
-            logLifecycleFailure(target.module(), "DELETE", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), reason);
+            logLifecycleFailure(target.module(), "DELETE", target.targetType(), normalizedBillNo, Map.of(), reason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
         }
         var row = rows.get(0);
+        if (!BillStatus.DRAFT.name().equals(String.valueOf(row.get("status")))) {
+            var reason = conflictMessage == null ? "只有草稿单据可以删除" : conflictMessage;
+            logLifecycleFailure(target.module(), "DELETE", target.targetType(), normalizedBillNo, lifecycleState(target.headerTable(), normalizedBillNo), reason);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
+        }
+        long currentVersion = ((Number) row.get("version")).longValue();
+        if (requireVersion && currentVersion != expectedVersion) {
+            var reason = "单据已变化，请刷新后重试";
+            logLifecycleFailure(target.module(), "DELETE", target.targetType(), normalizedBillNo, lifecycleState(target.headerTable(), normalizedBillNo), reason);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
+        }
         if ("purchase_order".equals(target.headerTable())) {
-            PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, billNo));
+            PurchaseOrderPlanSource.lock(jdbcTemplate, PurchaseOrderPlanSource.stored(jdbcTemplate, normalizedBillNo));
+        }
+        var downstream = downstreamImpact(target, normalizedBillNo);
+        if (!downstream.isEmpty()) {
+            var reason = "已有下游影响，禁止删除：" + downstream;
+            logLifecycleFailure(target.module(), "DELETE", target.targetType(), normalizedBillNo, lifecycleState(target.headerTable(), normalizedBillNo), reason);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, reason);
         }
         inventoryTraceLifecycleService.assertNoPostingHistory(row.get("id"));
         jdbcTemplate.update("""
             DELETE FROM %s
             WHERE %s = ?::uuid
             """.formatted(target.lineTable(), target.lineOwnerColumn()), row.get("id"));
-        var deleted = jdbcTemplate.update("""
-            DELETE FROM %s
-            WHERE id = ?::uuid AND status = 'DRAFT'
-            """.formatted(target.headerTable()), row.get("id"));
+        var deleted = requireVersion
+            ? jdbcTemplate.update("""
+                DELETE FROM %s
+                WHERE id = ?::uuid AND status = 'DRAFT' AND version = ?
+                """.formatted(target.headerTable()), row.get("id"), expectedVersion)
+            : jdbcTemplate.update("""
+                DELETE FROM %s
+                WHERE id = ?::uuid AND status = 'DRAFT'
+                """.formatted(target.headerTable()), row.get("id"));
         if (deleted != 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "单据状态已变化，请刷新后重试");
         }
@@ -242,12 +315,12 @@ public class BillLifecycleService {
             target.module(),
             "DELETE",
             target.targetType(),
-            billNo,
+            normalizedBillNo,
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, BillStatus.DRAFT.name()),
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "DELETED"),
             String.valueOf(row.get("id"))
         );
-        return row;
+        return Map.of("id", row.get("id"), "billNo", row.get("billNo"));
     }
 
     @TenantTransactional

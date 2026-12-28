@@ -60,7 +60,7 @@ public class CatalogController {
                        HttpServletResponse response) throws IOException {
         var products=service.export(filter,english);
         var buffer=new java.io.ByteArrayOutputStream();
-        new CatalogExcelExporter().write(products,buffer);
+        new CatalogExcelExporter().write(products,buffer,english);
         download(response,"catalog.xlsx");
         buffer.writeTo(response.getOutputStream());
     }

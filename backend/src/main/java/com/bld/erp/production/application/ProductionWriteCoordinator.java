@@ -425,7 +425,8 @@ public class ProductionWriteCoordinator {
         var rows=db.queryForList("SELECT id,version::bigint AS version,status,close_status,frozen_status FROM "
             +table+" WHERE bill_no=? FOR UPDATE",number);
         if (create && !rows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"生产单号已存在");
-        if (!create && (rows.isEmpty() || !expected.equals(rows.getFirst().get("version")))) throw new VersionConflict();
+        if (!create && rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产单据不存在");
+        if (!create && !expected.equals(rows.getFirst().get("version"))) throw new VersionConflict();
         if (action.equals("AUDIT") && !"DRAFT".equals(rows.getFirst().get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"只有草稿可以审核");
         UUID id=create ? null : (UUID)rows.getFirst().get("id");

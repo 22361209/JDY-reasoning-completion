@@ -413,7 +413,8 @@ public class PrintRegistry {
                 continue;
             }
             Object raw = row.get(key);
-            String text = raw instanceof BigDecimal number ? number.toPlainString() : java.util.Objects.toString(raw, "");
+            String text = raw instanceof BigDecimal number ? number.toPlainString()
+                : com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(raw);
             result.put(key, text.isBlank()
                 ? field.missingPolicy() : text);
         }

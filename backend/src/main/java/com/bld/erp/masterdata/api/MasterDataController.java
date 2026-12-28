@@ -242,10 +242,14 @@ public class MasterDataController {
         if (A140_MASTER_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据不允许删除，请使用正式禁用动作");
         }
-        if (!Set.of("product","warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type))
-            return setEnabled(type, code, false);
         if (expectedVersion == null || expectedVersion < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供资料版本 expectedVersion");
+        if (!Set.of("product","warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type)) {
+            var current = lockMasterData(type, code);
+            if (((Number) current.get("version")).longValue() != expectedVersion)
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
+            return setEnabled(type, code, false);
+        }
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var row = lockMasterData(type, code);
         if (!"DRAFT".equals(row.get("audit_status")))

@@ -251,7 +251,8 @@ class ShipmentPhotosTest {
         }
         assertEquals(12, pages);
         assertEquals(pages, images);
-        for (String term : List.of("远航汽配", "产品正面", "李梅", "SO-01", "控制臂"))
+        for (String term : List.of("远航汽配", "产品正面", "李梅", "SO-01", "控制臂", "2026-12-27 12:00:00"))
             assertTrue(text.contains(HexFormat.of().formatHex(term.getBytes(StandardCharsets.UTF_16BE))));
+        assertFalse(text.contains(HexFormat.of().formatHex("2026-12-27T04:00:00Z".getBytes(StandardCharsets.UTF_16BE))));
     }
 }

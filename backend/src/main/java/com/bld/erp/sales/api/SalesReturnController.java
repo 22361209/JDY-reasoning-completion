@@ -61,8 +61,16 @@ public class SalesReturnController {
 
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.DELETE)
-    public Map<String, Object> deleteDraft(@PathVariable String billNo) {
-        return appService.deleteDraft(billNo);
+    public Map<String, Object> deleteDraft(
+        @PathVariable String billNo,
+        @org.springframework.web.bind.annotation.RequestParam(required = false) String expectedVersion,
+        @RequestBody(required = false) com.fasterxml.jackson.databind.JsonNode body
+    ) {
+        var version = com.bld.erp.shared.application.BillLifecycleService.parseExpectedVersion(body, expectedVersion);
+        lockService.assertWritable("salesReturn", billNo);
+        var result = appService.deleteDraft(billNo, version);
+        lockService.releaseIfOwned("salesReturn", billNo);
+        return result;
     }
 
     @SuppressWarnings("unchecked")

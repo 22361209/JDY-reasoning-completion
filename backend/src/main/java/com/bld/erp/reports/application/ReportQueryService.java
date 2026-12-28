@@ -240,8 +240,8 @@ public final class ReportQueryService {
 
     private PreparedReport prepare(String reportKey, Map<String, List<String>> rawParameters) {
         var spec = registry.require(reportKey);
-        var query = parser.parse(spec, rawParameters);
         permissionService.requirePermission(spec.requiredPermission());
+        var query = parser.parse(spec, rawParameters);
         requireRoutableTenant();
         var dataScopes = resolveDataScopes(spec);
         var plan = planner.plan(spec, query).withDataScopes(dataScopes);

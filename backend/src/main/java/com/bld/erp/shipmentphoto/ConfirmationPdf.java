@@ -57,7 +57,8 @@ final class ConfirmationPdf {
         var lines = List.of("订单号：" + order.orderNo(), "客户：" + order.customer(),
                 slot.line() == null ? "整批与装柜" : "客户料号：" + slot.line().partNo() + "　品名：" + slot.line().product(),
                 (slot.line() == null ? "柜号：" : "行批次：") + slot.key().target(),
-                "拍摄阶段：" + slot.label(), "审核通过：" + revision.reviewer(), "审核时间：" + revision.reviewedAt());
+                "拍摄阶段：" + slot.label(), "审核通过：" + revision.reviewer(),
+                "审核时间：" + com.bld.erp.shared.application.AccountTimeZone.formatDateTime(revision.reviewedAt()));
         var content = new StringBuilder("BT /F1 20 Tf 42 793 Td ").append(hex("货照确认书")).append(" Tj /F1 11 Tf 0 -12 Td\n");
         int y = 781;
         for (String text : lines) {

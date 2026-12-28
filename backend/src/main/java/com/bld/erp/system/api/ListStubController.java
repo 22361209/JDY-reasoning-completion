@@ -355,7 +355,7 @@ public class ListStubController {
     }
 
     private String escapeCell(String field, Object raw) {
-        var value = raw == null ? "" : String.valueOf(raw);
+        var value = raw == null ? "" : com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(raw);
         boolean numeric = raw instanceof Number;
         if (!numeric && com.bld.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
         return escapeCsv(value);

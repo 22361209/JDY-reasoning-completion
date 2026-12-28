@@ -143,7 +143,7 @@ public class ExportDocuments {
                 action==Action.BRANCH ? null : id(result,"id"),expected+1);
             return result;
         } catch (DuplicateKeyException e) {
-            throw conflict("单号、分店编码或明细重复");
+            throw conflict(com.bld.erp.shared.application.DuplicateKeyMessages.resolve(e, "外贸单证唯一记录冲突，请刷新核对"));
         } catch (IllegalArgumentException | ArithmeticException e) {
             throw bad("请核对来源、收款账户、箱规、数量、托盘尺寸及净毛重");
         }

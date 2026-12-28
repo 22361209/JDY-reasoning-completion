@@ -124,7 +124,7 @@ public class VendorPoolQuery {
     }
 
     private static String cell(Object value) {
-        String s = Objects.toString(value,"");
+        String s = com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(value);
         if (s.matches("(?s)^[\\p{Z}\\p{C}]*[=+@＝＋＠－-].*") || s.startsWith("\t") || s.startsWith("\r") || s.startsWith("\n"))
             s = "'"+s;
         return "\"" + s.replace("\"","\"\"") + "\"";

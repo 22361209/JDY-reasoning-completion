@@ -40,6 +40,10 @@ mybatis:
     map-underscore-to-camel-case: true
 
 management:
+  metrics:
+    web:
+      server:
+        max-uri-tags: 512
   endpoints:
     web:
       exposure:

@@ -54,8 +54,16 @@ public class SalesQuoteController {
 
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.DELETE)
-    public Map<String, Object> delete(@PathVariable String billNo) {
-        return appService.delete(billNo);
+    public Map<String, Object> delete(
+        @PathVariable String billNo,
+        @RequestParam(required = false) String expectedVersion,
+        @RequestBody(required = false) com.fasterxml.jackson.databind.JsonNode body
+    ) {
+        var version = com.bld.erp.shared.application.BillLifecycleService.parseExpectedVersion(body, expectedVersion);
+        lockService.assertWritable("salesQuote", billNo);
+        var result = appService.delete(billNo, version);
+        lockService.releaseIfOwned("salesQuote", billNo);
+        return result;
     }
 
     @PostMapping("/{billNo}/valid")

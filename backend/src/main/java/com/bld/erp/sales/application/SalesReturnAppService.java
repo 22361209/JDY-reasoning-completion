@@ -277,13 +277,19 @@ public class SalesReturnAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> deleteDraft(String billNo) {
+    public Map<String, Object> deleteDraft(String billNo, Long expectedVersion) {
+        if (expectedVersion == null || expectedVersion < 0) {
+            throw badRequest("请提供有效的单据版本 expectedVersion");
+        }
         fulfillment.enter();
         snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
         if (!"DRAFT".equals(header.get("status"))) {
             throw conflict("只有草稿销售退货单可以删除");
+        }
+        if (((Number) header.get("version")).longValue() != expectedVersion) {
+            throw conflict("销售退货单已变化，请刷新后重试");
         }
         inventoryTraceLifecycleService.assertNoPostingHistory(header.get("id"));
         var summary = lineSummary(header.get("id"));
@@ -293,8 +299,9 @@ public class SalesReturnAppService {
             summary.quantity()
         );
         var deleted = jdbcTemplate.update(
-            "DELETE FROM sales_return WHERE id = ?::uuid AND status = 'DRAFT'",
-            header.get("id")
+            "DELETE FROM sales_return WHERE id = ?::uuid AND status = 'DRAFT' AND version = ?",
+            header.get("id"),
+            expectedVersion
         );
         if (deleted != 1) {
             throw conflict("销售退货单状态已变化，请刷新后重试");

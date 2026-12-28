@@ -39,4 +39,21 @@ class CatalogExcelExporterTest {
             assertEquals(3,anchor.getTo().getRow());
         }
     }
+
+    @Test void writesEnglishSheetAndHeadersWhenRequested() throws Exception {
+        var data = new ByteArrayOutputStream();
+        new CatalogExcelExporter().write(List.of(
+                new CatalogExcelExporter.Product("FG401", "BLD", "Control Arm", "Car401", "OE-1", "OE-2", null)),
+                data, true);
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(data.toByteArray()))) {
+            var sheet = wb.getSheetAt(0);
+            assertEquals("Product Catalog", sheet.getSheetName());
+            var expected = List.of("Item Code", "Brand", "Product Name", "Fitment", "OE NO.1", "OE NO.2", "Photo");
+            for (int i = 0; i < expected.size(); i++) {
+                assertEquals(expected.get(i), sheet.getRow(0).getCell(i).getStringCellValue());
+            }
+            assertEquals("FG401", sheet.getRow(1).getCell(0).getStringCellValue());
+            assertEquals("Car401", sheet.getRow(1).getCell(3).getStringCellValue());
+        }
+    }
 }

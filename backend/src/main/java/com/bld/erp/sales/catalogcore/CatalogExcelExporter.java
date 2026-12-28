@@ -16,11 +16,19 @@ public final class CatalogExcelExporter {
     private static final int MAX_SIDE = 240;
 
     public void write(List<Product> products, OutputStream out) throws IOException {
+        write(products, out, false);
+    }
+
+    public void write(List<Product> products, OutputStream out, boolean english) throws IOException {
         try (XSSFWorkbook book = new XSSFWorkbook()) {
-            Sheet sheet = book.createSheet("产品目录");
+            Sheet sheet = book.createSheet(english ? "Product Catalog" : "产品目录");
             sheet.createFreezePane(0,1);
             Drawing<?> drawing = sheet.createDrawingPatriarch();
-            cells(sheet.createRow(0),"物料编码","品牌","物料名称","适用车型","OE NO.1","OE NO.2","产品图");
+            if (english) {
+                cells(sheet.createRow(0),"Item Code","Brand","Product Name","Fitment","OE NO.1","OE NO.2","Photo");
+            } else {
+                cells(sheet.createRow(0),"物料编码","品牌","物料名称","适用车型","OE NO.1","OE NO.2","产品图");
+            }
             for (int col=0; col<=6; col++) sheet.setColumnWidth(col,(col >= 3 ? 36 : 22)*256);
             int index = 0;
             for (Product p : products) {

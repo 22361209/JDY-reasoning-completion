@@ -1,0 +1,369 @@
+package com.bld.erp;
+
+import com.bld.erp.system.tenant.TenantContext;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class Item401And405HttpTest extends HttpSecurityFixture {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private JdbcTemplate tenantDb(Map<String, Object> account) {
+        return new JdbcTemplate(new DriverManagerDataSource(
+            NativeFixture.tenantUrl(account.get("databaseName").toString()),
+            System.getenv("BLD_MAINTENANCE_DB_USERNAME"),
+            System.getenv("BLD_MAINTENANCE_DB_PASSWORD")
+        ));
+    }
+
+    @Test
+    void salesFiveDocumentsDeleteEnforcesVersionLockNotFoundAndOperationLog() throws Exception {
+        var account = NativeFixture.create(lifecycle, platform, owner, "S405DEL");
+        var accountId = account.get("id").toString();
+        var userSession = loginAccount("S405DEL");
+        var raw = tenantDb(account);
+
+        raw.execute("""
+            INSERT INTO sales_quote(bill_no, customer_id, bill_date, valid_until, status, version)
+            SELECT 'SQ405', id, current_date, current_date + 7, 'DRAFT', 2 FROM md_customer LIMIT 1;
+            INSERT INTO sales_order(bill_no, customer_id, bill_date, status, version)
+            SELECT 'SO405', id, current_date, 'DRAFT', 3 FROM md_customer LIMIT 1;
+            INSERT INTO delivery_notice(bill_no, customer_id, bill_date, status, version)
+            SELECT 'DN405', id, current_date, 'DRAFT', 4 FROM md_customer LIMIT 1;
+            INSERT INTO sales_out(bill_no, customer_id, bill_date, status, version)
+            SELECT 'SD405', id, current_date, 'DRAFT', 5 FROM md_customer LIMIT 1;
+            INSERT INTO sales_return(bill_no, customer_id, bill_date, status, version)
+            SELECT 'SR405', id, current_date, 'DRAFT', 6 FROM md_customer LIMIT 1;
+            """);
+
+        var docs = List.of(
+            Map.entry("/api/sales-quotes/", Map.entry("SQ405", 2)),
+            Map.entry("/api/sales-orders/", Map.entry("SO405", 3)),
+            Map.entry("/api/delivery-notices/", Map.entry("DN405", 4)),
+            Map.entry("/api/sales-outs/", Map.entry("SD405", 5)),
+            Map.entry("/api/sales-returns/", Map.entry("SR405", 6))
+        );
+
+        // Missing expectedVersion -> 400; missing bill -> 404; stale version -> 409
+        for (var entry : docs) {
+            var base = entry.getKey();
+            var billNo = entry.getValue().getKey();
+            var ver = entry.getValue().getValue();
+            mvc.perform(delete(base + billNo).session(userSession).header(HEADER, accountId))
+                .andExpect(status().isBadRequest());
+            mvc.perform(delete(base + "NO_SUCH_BILL").param("expectedVersion", "0")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isNotFound());
+            mvc.perform(delete(base + billNo).contentType("application/json")
+                    .content("{\"expectedVersion\":" + (ver - 1) + "}")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isConflict());
+        }
+
+        // Quote & DeliveryNotice edit lock held by another active user -> 423 LOCKED
+        var otherUser = platform.queryForMap("""
+            INSERT INTO sys_user(username, display_name, password_hash)
+            SELECT ?, '锁持有人', password_hash FROM sys_user WHERE username = ?
+            RETURNING id, session_generation
+            """, "lock405_" + UUID.randomUUID().toString().substring(0, 8), owner);
+        var scopeToken = UUID.randomUUID();
+        try {
+            platform.update(
+                "INSERT INTO sys_session_account_scope(session_token, user_id, account_set_id, scope_token) VALUES (?, ?, ?::uuid, ?)",
+                scopeToken, otherUser.get("id"), accountId, UUID.randomUUID()
+            );
+            raw.update("""
+                INSERT INTO doc_edit_lock(document_type, bill_no, holder_user_id, holder_username, holder_display_name, expires_at, holder_generation)
+                VALUES ('salesQuote', 'SQ405', ?, 'other', '锁持有人', now() + interval '1 hour', ?),
+                       ('deliveryNotice', 'DN405', ?, 'other', '锁持有人', now() + interval '1 hour', ?)
+                """, otherUser.get("id"), otherUser.get("session_generation"),
+                otherUser.get("id"), otherUser.get("session_generation"));
+            mvc.perform(delete("/api/sales-quotes/SQ405").param("expectedVersion", "2")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isLocked());
+            mvc.perform(delete("/api/delivery-notices/DN405").param("expectedVersion", "4")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isLocked());
+        } finally {
+            raw.update("DELETE FROM doc_edit_lock WHERE holder_user_id = ?", otherUser.get("id"));
+            platform.update("DELETE FROM sys_session_account_scope WHERE session_token = ?", scopeToken);
+            platform.update("DELETE FROM sys_user WHERE id = ?", otherUser.get("id"));
+        }
+
+        // Valid draft delete with exact expectedVersion -> 200 and sys_operation_log DELETE recorded
+        for (var entry : docs) {
+            var base = entry.getKey();
+            var billNo = entry.getValue().getKey();
+            var ver = entry.getValue().getValue();
+            mvc.perform(delete(base + billNo).contentType("application/json")
+                    .content("{\"expectedVersion\":" + ver + "}")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isOk());
+            assertThat(raw.queryForObject(
+                "SELECT count(*) FROM sys_operation_log WHERE target_no = ? AND action_code = 'DELETE' AND success = TRUE",
+                Integer.class, billNo)).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void stockAlertSettingUnitRoleDeptAndCost23505Contracts() throws Exception {
+        var account = NativeFixture.create(lifecycle, platform, owner, "S405MISC");
+        var accountId = account.get("id").toString();
+        var userSession = loginAccount("S405MISC");
+        var raw = tenantDb(account);
+
+        // 1. StockAlertSetting list returns version; delete checks 400/409/404/200 and logs DELETE
+        var productCode = raw.queryForObject("SELECT code FROM md_product WHERE enabled AND audit_status='AUDITED' ORDER BY code LIMIT 1", String.class);
+        var warehouseCode = raw.queryForObject("SELECT code FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code LIMIT 1", String.class);
+        var created = JSON.readTree(mvc.perform(put("/api/inventory/stock-alert-settings")
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json")
+                .content(JSON.writeValueAsString(Map.of(
+                    "productCode", productCode, "warehouseCode", warehouseCode,
+                    "safetyQty", new BigDecimal("5"), "maxQty", new BigDecimal("20")
+                ))))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        var settingId = created.get("id").asText();
+        var listed = JSON.readTree(mvc.perform(get("/api/inventory/stock-alert-settings")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        assertThat(listed.get(0).has("version")).isTrue();
+        var version = listed.get(0).get("version").asLong();
+
+        mvc.perform(delete("/api/inventory/stock-alert-settings/" + settingId)
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isBadRequest());
+        mvc.perform(delete("/api/inventory/stock-alert-settings/" + settingId)
+                .param("expectedVersion", String.valueOf(version + 1))
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isConflict());
+        mvc.perform(delete("/api/inventory/stock-alert-settings/" + UUID.randomUUID())
+                .param("expectedVersion", "0")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/inventory/stock-alert-settings/" + settingId)
+                .param("expectedVersion", String.valueOf(version))
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk());
+        assertThat(raw.queryForObject(
+            "SELECT count(*) FROM sys_operation_log WHERE target_type = 'inv_safety_stock_setting' AND action_code = 'DELETE' AND success = TRUE",
+            Integer.class)).isEqualTo(1);
+
+        // 2. Unit DELETE enforces expectedVersion (400/409/200)
+        raw.update("INSERT INTO md_unit(code, name, decimal_places, enabled, audit_status, version) VALUES ('U405', 'U405', 0, true, 'DRAFT', 2)");
+        mvc.perform(delete("/api/master-data/unit/U405").session(userSession).header(HEADER, accountId))
+            .andExpect(status().isBadRequest());
+        mvc.perform(delete("/api/master-data/unit/U405").param("expectedVersion", "1")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isConflict());
+        mvc.perform(delete("/api/master-data/unit/U405").param("expectedVersion", "2")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk());
+
+        // 3. Role & Department missing targets return 404 after authorization
+        mvc.perform(delete("/api/system/roles/NO_SUCH_ROLE_405").param("expectedVersion", "0")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/system/departments/" + UUID.randomUUID()).param("expectedVersion", "0")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isNotFound());
+
+        // 4. CostController duplicate grade code -> sanitized Chinese 409 (not 400 or 500)
+        var grade1 = UUID.randomUUID();
+        var grade2 = UUID.randomUUID();
+        var gradePayload = JSON.writeValueAsString(Map.of("code", "G405DUP", "name", "测试材质", "density", "7.85", "basePrice", "5.5", "enabled", true));
+        mvc.perform(put("/api/master-data/tube-sheet-costing/grades/" + grade1)
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json").content(gradePayload))
+            .andExpect(status().isOk());
+        var dupResp = mvc.perform(put("/api/master-data/tube-sheet-costing/grades/" + grade2)
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json").content(gradePayload))
+            .andExpect(status().isConflict())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(dupResp).contains("材质牌号编码已存在").doesNotContain("SQL", "md_cost_grade");
+    }
+
+    @Test
+    void salesReturnListNoTrailingDotAndEmptyListChineseCsvHeaders() throws Exception {
+        var account = NativeFixture.create(lifecycle, platform, owner, "S401CSV");
+        var accountId = account.get("id").toString();
+        var userSession = loginAccount("S401CSV");
+        var raw = tenantDb(account);
+
+        // Empty list exports still output full Chinese headers with UTF-8 BOM
+        for (var key : List.of("sales-return-form-list", "purchase-order-form-list", "production-plan-list", "outsourcing-work-order-list")) {
+            var emptyCsv = mvc.perform(get("/api/lists/" + key + "/export.csv")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(emptyCsv).startsWith("\ufeff");
+            var headerLine = emptyCsv.lines().findFirst().orElse("");
+            assertThat(headerLine).contains("单号").doesNotContain("version", "documentId", "billNo");
+        }
+
+        // Insert a sales return with integer qty=2 and tax_rate=13 -> verify no trailing dot in JSON & CSV
+        raw.execute("""
+            INSERT INTO sales_out(bill_no, customer_id, bill_date, status, currency, exchange_rate, fx_status)
+            SELECT 'SD401', id, current_date, 'AUDITED', 'CNY', 1, 'KNOWN' FROM md_customer LIMIT 1;
+            INSERT INTO sales_out_line(bill_id, line_no, product_id, warehouse_id, qty, unit_price, amount, tax_rate, price_tax_total)
+            SELECT h.id, 1, p.id, w.id, 5, 10, 50, 13, 56.5 FROM sales_out h, md_product p, md_warehouse w WHERE h.bill_no = 'SD401' LIMIT 1;
+            INSERT INTO sales_return(bill_no, customer_id, bill_date, status, currency, exchange_rate, fx_status, total_amount)
+            SELECT 'SR401', customer_id, current_date, 'DRAFT', 'CNY', 1, 'KNOWN', 22.6 FROM sales_out WHERE bill_no = 'SD401';
+            INSERT INTO sales_return_line(bill_id, line_no, source_out_line_id, source_out_no, source_line_no,
+                product_id, product_code_snapshot, product_name_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total)
+            SELECT r.id, 1, d.id, 'SD401', 1, d.product_id, 'CP-001', '测试料', d.warehouse_id, 2, 10, 20, 13, 2.6, 22.6
+            FROM sales_return r, sales_out_line d JOIN sales_out h ON h.id = d.bill_id WHERE h.bill_no = 'SD401' AND r.bill_no = 'SR401';
+            """);
+
+        mvc.perform(get("/api/lists/sales-return-form-list").session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows[0].qty").value("2"));
+        var detailJson = mvc.perform(get("/api/lists/sales-return-form-list").param("view", "detail")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows[0].qty").value("2"))
+            .andExpect(jsonPath("$.rows[0].taxRate").value("13"))
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(detailJson).doesNotContain("\"2.\"", "\"13.\"");
+
+        var csv = mvc.perform(get("/api/lists/sales-return-form-list/export.csv").param("view", "detail")
+                .session(userSession).header(HEADER, accountId))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(csv).startsWith("\ufeff单据编号,币种,客户编码,客户名称");
+        assertThat(csv).doesNotContain(",2.,", ",13.,", "version", "documentId", "statusCode");
+
+        // Report export without permission and without params returns 403 (not 400)
+        var grantSql = "UPDATE sys_permission SET enabled = ? WHERE role_id = (SELECT id FROM sys_role WHERE code = 'ADMIN') AND permission_code = 'sales.report.view'";
+        try {
+            platform.update(grantSql, false);
+            mvc.perform(get("/api/reports/sales-detail/export.csv")
+                    .session(userSession).header(HEADER, accountId))
+                .andExpect(status().isForbidden());
+        } finally {
+            platform.update(grantSql, true);
+        }
+    }
+
+    @Test
+    void productionNettingIsolatesOtherPlanAndOtherWarehouseSupplyAnomalies() throws Exception {
+        var account = NativeFixture.create(lifecycle, platform, owner, "S405NET");
+        var accountId = account.get("id").toString();
+        var userSession = loginAccount("S405NET");
+        var raw = tenantDb(account);
+
+        raw.execute("""
+            INSERT INTO md_warehouse(code, name, warehouse_type, enabled, audit_status)
+            VALUES ('CK-B405', '乙仓', '原料仓', true, 'AUDITED')
+            ON CONFLICT (code) DO NOTHING;
+            INSERT INTO md_production_department(code, name, enabled, audit_status)
+            VALUES ('HJ', '焊接车间', true, 'AUDITED'), ('CY', '冲压车间', true, 'AUDITED')
+            ON CONFLICT (code) DO NOTHING;
+            UPDATE md_product SET is_produce = true, is_purchase = true, is_inventory = true,
+                audit_status = 'AUDITED', enabled = true,
+                default_warehouse_id = (SELECT id FROM md_warehouse WHERE code = 'CK-001'),
+                default_warehouse_code = 'CK-001'
+            WHERE code IN ('CP-001', 'PJ-001');
+            INSERT INTO prod_bom(code, product_id, version_no, is_current, enabled, audit_status)
+            SELECT 'BOM405', id, 1, true, true, 'AUDITED' FROM md_product WHERE code = 'CP-001';
+            INSERT INTO prod_bom_line(bom_id, line_no, material_id, qty, material_qty, product_qty, unit_qty, issue_warehouse_id, issue_strategy)
+            SELECT b.id, 1, p.id, 1, 1, 1, 1, w.id, 'ISSUE'
+            FROM prod_bom b, md_product p, md_warehouse w
+            WHERE b.code = 'BOM405' AND p.code = 'PJ-001' AND w.code = 'CK-001';
+            """);
+
+        // Plan A at CK-001 needs 10 of PJ-001; CK-001 has 0 stock (netGap=10)
+        var planAId = raw.queryForObject("""
+            INSERT INTO production_plan(bill_no, source_type, status, department_code)
+            VALUES ('PLAN-A405', 'SELF', 'AUDITED', 'HJ') RETURNING id
+            """, UUID.class);
+        raw.update("""
+            INSERT INTO production_plan_line(plan_id, line_no, product_id, bom_id, bom_version_no, bom_revision,
+                warehouse_id, department_code, planned_qty, due_date, product_unit_snapshot)
+            SELECT ?, 1, p.id, b.id, b.version_no, b.revision, w.id, 'HJ', 10, current_date + 7, p.unit
+            FROM md_product p, prod_bom b, md_warehouse w
+            WHERE p.code = 'CP-001' AND b.code = 'BOM405' AND w.code = 'CK-001'
+            """, planAId);
+
+        // Plan B has missing due_date + broken non-stamping WIP for PJ-001
+        var planBId = raw.queryForObject("""
+            INSERT INTO production_plan(bill_no, source_type, status, department_code)
+            VALUES ('PLAN-B405', 'SELF', 'AUDITED', 'HJ') RETURNING id
+            """, UUID.class);
+        raw.update("""
+            INSERT INTO production_plan_line(plan_id, line_no, product_id, bom_id, bom_version_no, bom_revision,
+                warehouse_id, department_code, planned_qty, due_date, product_unit_snapshot)
+            SELECT ?, 1, p.id, b.id, b.version_no, b.revision, w.id, 'HJ', 5, NULL, p.unit
+            FROM md_product p, prod_bom b, md_warehouse w
+            WHERE p.code = 'CP-001' AND b.code = 'BOM405' AND w.code = 'CK-001'
+            """, planBId);
+        raw.update("""
+            INSERT INTO production_task(bill_no, plan_id, bom_id, product_id, warehouse_id, qty, status, product_unit_snapshot, due_date, department_code)
+            SELECT 'WIP-B405', ?, b.id, p.id, w.id, 10, 'AUDITED', p.unit, current_date + 2, 'HJ'
+            FROM prod_bom b, md_product p, md_warehouse w
+            WHERE b.code = 'BOM405' AND p.code = 'PJ-001' AND w.code = 'CK-001'
+            """, planBId);
+
+        // Warehouse B (CK-B405) has a PO warning (base_amount = null) for PJ-001
+        raw.execute("""
+            INSERT INTO purchase_order(bill_no, supplier_id, bill_date, status, currency, exchange_rate, fx_status)
+            SELECT 'PO-B405', id, current_date, 'AUDITED', 'CNY', 1, 'KNOWN' FROM md_supplier LIMIT 1;
+            INSERT INTO purchase_order_line(order_id, line_no, product_id, warehouse_id, qty, unit_price, amount,
+                price_tax_total, product_unit_snapshot, plan_delivery_date, currency_code, exchange_rate, fx_status, base_amount)
+            SELECT po.id, 1, p.id, w.id, 20, 5, 100, 100, p.unit, current_date + 3, 'CNY', 1, 'KNOWN', NULL
+            FROM purchase_order po, md_product p, md_warehouse w
+            WHERE po.bill_no = 'PO-B405' AND p.code = 'PJ-001' AND w.code = 'CK-B405';
+            """);
+
+        // Preview Plan A -> blockers MUST be empty (Plan B missing due date, Plan B non-stamping WIP, and Warehouse B PO warning must NOT block Plan A!)
+        var previewA = JSON.readTree(mvc.perform(post("/api/production/plans/netting-preview")
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json")
+                .content(JSON.writeValueAsString(Map.of("targetPlanId", planAId.toString()))))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        assertThat(previewA.path("blockers").size()).as("Plan A blockers: %s", previewA.path("blockers")).isZero();
+
+        // Now move the PO warning to Plan A's own warehouse (CK-001) while Plan A has netGap > 0 -> MUST block Plan A!
+        raw.update("UPDATE purchase_order_line SET warehouse_id = (SELECT id FROM md_warehouse WHERE code = 'CK-001') WHERE order_id = (SELECT id FROM purchase_order WHERE bill_no = 'PO-B405')");
+        var blockedA = JSON.readTree(mvc.perform(post("/api/production/plans/netting-preview")
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json")
+                .content(JSON.writeValueAsString(Map.of("targetPlanId", planAId.toString()))))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        assertThat(blockedA.path("blockers").toString()).contains("采购订单有预警");
+
+        // Now add sufficient stock at CK-001 (qty_available = 100) so Plan A has netGap == 0 -> PO warning must NOT block Plan A!
+        raw.execute("""
+            INSERT INTO inv_stock_balance(product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
+            SELECT p.id, w.id, 100, 100, 0 FROM md_product p, md_warehouse w
+            WHERE p.code = 'PJ-001' AND w.code = 'CK-001'
+            ON CONFLICT (product_id, warehouse_id) DO UPDATE SET qty_on_hand = 100, qty_available = 100, qty_reserved = 0;
+            """);
+        var coveredA = JSON.readTree(mvc.perform(post("/api/production/plans/netting-preview")
+                .session(userSession).header(HEADER, accountId)
+                .contentType("application/json")
+                .content(JSON.writeValueAsString(Map.of("targetPlanId", planAId.toString()))))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        assertThat(coveredA.path("blockers").size()).as("Covered Plan A blockers: %s", coveredA.path("blockers")).isZero();
+    }
+}

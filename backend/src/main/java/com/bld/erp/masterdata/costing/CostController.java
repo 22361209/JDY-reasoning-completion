@@ -12,11 +12,21 @@ public class CostController {
     private final CostService service;
     public CostController(CostService service) { this.service=service; }
 
-    @ExceptionHandler({IllegalArgumentException.class,org.springframework.dao.DataIntegrityViolationException.class,
+    @ExceptionHandler({IllegalArgumentException.class,
         org.springframework.http.converter.HttpMessageNotReadableException.class,
         org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
     @ResponseStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
-    public Map<String,String> invalid() { return Map.of("message","请检查核价字段、尺寸、公差及重复编码"); }
+    public Map<String,String> invalid() { return Map.of("message","请检查核价字段、尺寸与公差"); }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public org.springframework.http.ResponseEntity<Map<String,Object>> integrity(
+            org.springframework.dao.DataIntegrityViolationException failure) {
+        if (com.bld.erp.shared.application.DuplicateKeyMessages.isUniqueViolation(failure)) {
+            String message = com.bld.erp.shared.application.DuplicateKeyMessages.resolve(failure, "核价编码或唯一记录已存在，请刷新后重试");
+            return org.springframework.http.ResponseEntity.status(409).body(Map.of("status", 409, "message", message));
+        }
+        return org.springframework.http.ResponseEntity.badRequest().body(Map.of("status", 400, "message", "请检查核价字段、尺寸与公差"));
+    }
 
     @PostMapping("/lookup")
     @RequirePermission(value={D,R,M},anyOf=true)

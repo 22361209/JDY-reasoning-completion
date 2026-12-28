@@ -75,8 +75,16 @@ public class DeliveryNoticeController {
 
     @DeleteMapping("/{billNo}")
     @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.DELETE)
-    public Map<String, Object> delete(@PathVariable String billNo) {
-        return appService.delete(billNo);
+    public Map<String, Object> delete(
+        @PathVariable String billNo,
+        @RequestParam(required = false) String expectedVersion,
+        @RequestBody(required = false) com.fasterxml.jackson.databind.JsonNode body
+    ) {
+        var version = com.bld.erp.shared.application.BillLifecycleService.parseExpectedVersion(body, expectedVersion);
+        lockService.assertWritable("deliveryNotice", billNo);
+        var result = appService.delete(billNo, version);
+        lockService.releaseIfOwned("deliveryNotice", billNo);
+        return result;
     }
 
     @GetMapping("/selectable-lines")

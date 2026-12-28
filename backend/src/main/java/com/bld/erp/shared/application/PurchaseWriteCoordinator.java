@@ -256,6 +256,7 @@ public class PurchaseWriteCoordinator {
         if (batchId==null) lockGraph(no,body);
         Map<String,Object> before=create?Map.of():state(doc,no);
         if (!create) {
+            if (before.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据不存在");
             if (!id.equals(before.get("id"))) throw conflict("单据已删除或标识已变更，请重新打开");
             if (!expectedVersion.equals(before.get("version")))
                 throw new VersionConflict(no+" 当前版本 "+before.get("version")+"，已被其他操作修改，请对照新版后保存");

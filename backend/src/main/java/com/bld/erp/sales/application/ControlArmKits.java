@@ -183,7 +183,8 @@ public class ControlArmKits {
                 request,actor,hash,response.toString());
             return response;
         } catch (DuplicateKeyException e) {
-            throw conflict();
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                com.bld.erp.shared.application.DuplicateKeyMessages.resolve(e, "套装编码、版本或请求号已存在，请刷新核对"));
         } catch (IllegalArgumentException | com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"套装参数或逐箱核对明细不正确");
         } catch (NoSuchAlgorithmException e) {

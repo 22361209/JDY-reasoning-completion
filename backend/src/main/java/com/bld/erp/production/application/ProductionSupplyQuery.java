@@ -47,7 +47,7 @@ public class ProductionSupplyQuery {
         rows.addAll(db.queryForList("SELECT 'purchase' kind,x.* FROM ("+PurchaseOrderExecutionQuery.supply()+") x ORDER BY x.id"));
         // Tracking zeroes remainingQty on warnings. Use its pre-warning balance for open lines.
         var warnings=db.queryForList(PurchaseOrderExecutionQuery.tracking()+"""
-            SELECT e."orderLineId",e.version,e.warning,l.product_id FROM execution e
+            SELECT e."orderLineId",e.version,e.warning,l.product_id,l.warehouse_id,e.unit,e."billNo" AS bill_no,l.line_no FROM execution e
             JOIN purchase_order_line l ON l.id=e."orderLineId"
             WHERE "documentStatus"='AUDITED' AND warning<>'' AND e.available>0
               AND e."closeStatus"='OPEN' AND e."lineCloseStatus"='OPEN' ORDER BY "orderLineId"

@@ -8,6 +8,10 @@ server:
         secure: ${BLD_COOKIE_SECURE:true}
 
 management:
+  metrics:
+    web:
+      server:
+        max-uri-tags: 512
   endpoints:
     web:
       exposure:

@@ -305,10 +305,10 @@ public class DeliveryNoticeAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> delete(String billNo) {
+    public Map<String, Object> delete(String billNo, Long expectedVersion) {
         fulfillment.enter();
         snapshots.lock();
-        return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿发货通知单可以删除");
+        return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, expectedVersion, "只有草稿发货通知单可以删除");
     }
 
     public Map<String, Object> stockSnapshot(String billNo) {

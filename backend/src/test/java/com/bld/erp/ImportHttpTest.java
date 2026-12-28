@@ -35,7 +35,15 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var upload=new org.springframework.mock.web.MockMultipartFile("file",file+".xlsx","application/octet-stream",out.toByteArray());
                 var result=mvc.perform(multipart(base+"jobs/"+type+"/preview").file(upload).session(active).header(HEADER,account));
                 if (invalid) {
-                    result.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("适用类别")));
+                    var badBody = result.andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.status").value("INVALID"))
+                        .andExpect(jsonPath("$.canConfirm").value(false))
+                        .andExpect(jsonPath("$.invalidRows").value(1))
+                        .andExpect(jsonPath("$.rows[0].errors[0].message").value(org.hamcrest.Matchers.containsString("适用类别")))
+                        .andReturn().getResponse().getContentAsByteArray();
+                    String badJob = new com.fasterxml.jackson.databind.ObjectMapper().readTree(badBody).get("id").asText();
+                    mvc.perform(get(base + "jobs/" + badJob + "/errors.xlsx").session(active).header(HEADER, account))
+                        .andExpect(status().isOk());
                 } else {
                     var body=result.andExpect(status().isCreated()).andExpect(jsonPath("$.canConfirm").value(true))
                         .andReturn().getResponse().getContentAsByteArray();

@@ -63,6 +63,10 @@ public class ResponseStatusExceptionHandler {
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ResponseEntity<?> constraint(org.springframework.dao.DataIntegrityViolationException failure, HttpServletRequest request,
                                         jakarta.servlet.http.HttpServletResponse response) {
+        if (com.bld.erp.shared.application.DuplicateKeyMessages.isUniqueViolation(failure)) {
+            return ResponseEntity.status(409).body(Map.of("status", 409, "message",
+                com.bld.erp.shared.application.DuplicateKeyMessages.resolve(failure)));
+        }
         if ("DELETE".equals(request.getMethod()) && failure.getMostSpecificCause() instanceof java.sql.SQLException sql
             && "23503".equals(sql.getSQLState()))
             return ResponseEntity.status(409).body(Map.of("status",409,"message","已有下游引用，无法删除，请先处理关联单据"));

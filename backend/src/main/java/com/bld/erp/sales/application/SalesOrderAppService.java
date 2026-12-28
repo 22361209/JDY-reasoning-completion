@@ -235,10 +235,10 @@ public class SalesOrderAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> delete(String billNo) {
+    public Map<String, Object> delete(String billNo, Long expectedVersion) {
         snapshots.lock();
         fulfillment.protectOrder(billNo);
-        return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, "只有草稿销售订单可以删除");
+        return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, expectedVersion, "只有草稿销售订单可以删除");
     }
 
     public Map<String, Object> detail(String billNo) {

@@ -129,8 +129,6 @@ public class ProductionPreviewService {
             }
             if (supplied!=null && !MessageDigest.isEqual(digest,HexFormat.of().parseHex(supplied.substring(11)))) throw conflict();
             if (steps!=null) steps.addAll(engine.steps);
-            result.put("blockers", ((Collection<?>)result.get("anomalies")).stream()
-                .map(Object::toString).filter(x->!x.startsWith("请购供应商")).toList());
             result.put("previewToken",expires+"."+HexFormat.of().formatHex(digest));
             result.put("expiresAt",expires);
             result.put("businessDate",today.toString());
