@@ -260,7 +260,7 @@ function confirmRoleModal() {
 
 <style scoped>
 .group-dialog .dialog-field { display:grid; gap:6px; }
-.group-dialog [role=alert], .group-dialog button[data-kind=danger]:enabled { color:#a12821; }
+.group-dialog [role=alert] { color:#a12821; }
 .role-layout aside .row { margin-bottom:8px; }
 .group-info { display:grid; min-width:0; gap:4px; padding-block:5px; }
 .codes { display:flex; flex-wrap:wrap; gap:4px; }

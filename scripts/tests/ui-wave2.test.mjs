@@ -104,7 +104,7 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="tone === 'success'" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="tone === 'success' \|\| \/已关闭\|已冻结\|已结案\|红冲\|作废\|已反审核\/\.test\(statusLabel\)" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");

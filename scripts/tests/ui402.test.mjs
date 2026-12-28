@@ -5,6 +5,7 @@ import { columnWidths } from '../../frontend/src/components/table/columnWidths.t
 import { fieldRows } from '../../frontend/src/modules/master-data/fieldRows.ts'
 import { batchModes, matrix, selectPermissions, specialActionLabel } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
 import { orderedRoles, rankBadge } from '../../frontend/src/modules/system/permission/roleDisplay.ts'
+import { pushOverlay } from '../../frontend/src/modules/workspace/overlayStack.ts'
 
 const source = path => readFileSync(new URL('../../frontend/src/' + path, import.meta.url), 'utf8')
 
@@ -117,4 +118,67 @@ test('a preferred fill column still allows complete headers beside the settings 
   assert.equal(narrow.filler,0)
   assert.equal(columnWidths(columns,350,'name',false).widths.get('warehouse'),144)
   assert.equal(columnWidths(columns,350,'name',true,{key:'warehouse',width:134}).widths.get('warehouse'),134)
+})
+
+test('overlayStack yields Escape to an open popover inside the top modal', () => {
+  const prevWin = globalThis.window
+  const prevDoc = globalThis.document
+  const prevInput = globalThis.HTMLInputElement
+  let listener
+  let popoverOpen = true
+  let closed = 0
+  globalThis.HTMLInputElement = class {}
+  globalThis.window = {
+    addEventListener(type, fn) { if (type === 'keydown') listener = fn },
+    removeEventListener(type, fn) { if (type === 'keydown' && listener === fn) listener = undefined }
+  }
+  globalThis.document = { querySelector: () => null }
+  const modal = { classList: { contains: () => false }, contains: () => false, querySelector: sel => sel === ':popover-open' && popoverOpen ? {} : null }
+  const pop = pushOverlay(() => { closed++ }, modal)
+  try {
+    const fire = () => {
+      let prevented = false, stopped = false
+      listener({ key: 'Escape', defaultPrevented: false, isComposing: false, keyCode: 27, repeat: false, target: {},
+        preventDefault() { prevented = true }, stopImmediatePropagation() { stopped = true } })
+      return { prevented, stopped }
+    }
+    assert.deepEqual(fire(), { prevented: false, stopped: false })
+    assert.equal(closed, 0)
+    popoverOpen = false
+    assert.deepEqual(fire(), { prevented: true, stopped: true })
+    assert.equal(closed, 1)
+  } finally {
+    pop()
+    if (prevWin === undefined) delete globalThis.window; else globalThis.window = prevWin
+    if (prevDoc === undefined) delete globalThis.document; else globalThis.document = prevDoc
+    if (prevInput === undefined) delete globalThis.HTMLInputElement; else globalThis.HTMLInputElement = prevInput
+  }
+})
+
+test('single material picker guards IME Escape, resets on disable/unmount and keeps server candidates', () => {
+  const picker = source('shared/ui-constitution/SingleMaterialPicker.vue')
+  assert.match(picker, /@keydown\.esc\.capture="escape"/)
+  assert.match(picker, /function escape\(event:KeyboardEvent\) \{\s*if \(event\.isComposing \|\| event\.keyCode === 229 \|\| event\.repeat\) return\s*reset\(\)/)
+  assert.match(picker, /watch\(\(\) => props\.disabled,[\s\S]*?if \(d && editing\.value\) reset\(\)[\s\S]*?flush: "sync"/)
+  assert.match(picker, /onBeforeUnmount\(\(\) => \{\s*if \(editing\.value\) emit\("searching", false\)/)
+  assert.match(picker, /:maxlength="maxlength"/)
+  assert.match(source('modules/inventory/plant-transfer-core/TransitDesk.vue'), /:disabled="busy \|\| blocked \|\| !visible \|\| !props\.active"/)
+  assert.match(source('modules/quality/QualityWorkbench.vue'), /<SingleMaterialPicker[\s\S]*?:maxlength="100"/)
+  const dual = source('shared/ui-constitution/DualTrackMaterialPicker.vue')
+  assert.match(dual, /!x\.disabled && \(props\.single \|\| matches\(x, text\.value\)\)/)
+  assert.match(dual, /:maxlength="maxlength"/)
+})
+
+test('terminal documents hide collaboration action, danger confirm keeps white text, and P2 details hold', () => {
+  const page = source('components/StandardDocPage.vue')
+  assert.match(page, /:audited="tone === 'success' \|\| \/已关闭\|已冻结\|已结案\|红冲\|作废\|已反审核\/\.test\(statusLabel\)"/)
+  const bar = source('components/ActionBar.vue')
+  assert.equal(bar.match(/co\?\.doc\.value\?\.draft && !audited/g)?.length, 2)
+  assert.match(bar, /!props\.audited && co\?\.doc\.value\?\.draft/)
+  assert.doesNotMatch(bar, /co\?\.doc\.value && !audited/)
+  const matrixPage = source('modules/system/permission/PermissionMatrixPage.vue')
+  assert.match(matrixPage, /\.group-dialog \[role=alert\] \{ color:#a12821; \}/)
+  assert.doesNotMatch(matrixPage, /button\[data-kind=danger\]:enabled\s*\{[^}]*color:\s*#a12821/)
+  assert.match(source('modules/production/product-in/ProductInForm.vue'), /<template #parentSummary>\s*<span v-if="document\.form\.parentLineNo">来源母件行 #\{\{ document\.form\.parentLineNo \}\}<\/span>/)
+  assert.match(source('components/ProductionPlanEntryTable.vue'), /\.master-selector__menu em\)\s*\{[^}]*color: #526579;/)
 })

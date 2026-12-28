@@ -20,6 +20,7 @@ const props = defineProps<{
   pickerTitle?: string
   canCreate?: boolean
   disabled?: boolean
+  maxlength?: number
 }>()
 const emit = defineEmits<{
   'update:modelValue': [string]
@@ -59,7 +60,7 @@ function onInput(event: Event) {
 const expanded = ref(false), active = ref(0)
 const fields = ['code', 'name', 'barcode', 'spec', 'mnemonic'] as const
 const headers = ['编码', '名称', '条码', '规格', '助记码']
-const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && matches(x, text.value)).slice(0, 8))
+const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && (props.single || matches(x, text.value))).slice(0, 8))
 const batch = ref(!!props.dialogOnly), drawer = ref(false)
 const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<HTMLButtonElement>()
 const category = ref(''), query = ref(props.dialogOnly ? text.value : '')
@@ -218,7 +219,7 @@ onBeforeUnmount(() => { request++; close() })
   <div v-if="!dialogOnly" class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
     <input ref="input" :data-entry-selector="selectorId" :data-testid="testId" @focus="emit('load')" @paste="emit('paste',$event)"
       @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" :placeholder="single ? '物料编码、名称或规格' : undefined" aria-label="物料编码或名称" aria-autocomplete="list"
-      :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :value="text" :title="disabled ? text : undefined" autocomplete="off"
+      :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :maxlength="maxlength" :value="text" :title="disabled ? text : undefined" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
       @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">

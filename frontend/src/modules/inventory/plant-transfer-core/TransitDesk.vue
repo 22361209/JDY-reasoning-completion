@@ -162,7 +162,7 @@ function display(row:Record<string,string>,key:string) {
           <h3>待保存明细 · {{ legs.length }} 行</h3>
           <div v-for="(l,i) in legs" :key="legKey(l)" class="leg">
             <b>{{ i+1 }}</b>
-            <SingleMaterialPicker :selected="choices.products.find(p=>p.id===l.productId)" :disabled="busy || blocked"
+            <SingleMaterialPicker :selected="choices.products.find(p=>p.id===l.productId)" :disabled="busy || blocked || !visible || !props.active"
               :search="searchProducts" @clear="l.productId=''" @select="item=>{ l.productId=item.id; if(!choices.products.some(p=>p.id===item.id)) choices.products.push(item) }" />
             <label>源仓<select v-model="l.sourceId"><option value="">请选择</option><option v-for="o in choices.warehouses" :key="o.id" :value="o.id">{{o.name}}</option></select></label>
             <label>目标仓<select v-model="l.targetId"><option value="">请选择</option><option v-for="o in choices.warehouses" :key="o.id" :disabled="o.id===l.sourceId" :value="o.id">{{o.name}}</option></select></label>

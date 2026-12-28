@@ -6,6 +6,7 @@ function escape(event:KeyboardEvent) {
   if (top.modal?.classList?.contains("sales-dialog") && event.target instanceof HTMLInputElement && event.target.type==="search" && event.target.value) return;
   const other=document.querySelector("dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]");
   if (other && other!==top.modal && (!top.modal || top.modal.contains(other))) return;
+  if (top.modal?.querySelector(":popover-open")) return;
   if (!top.modal && document.querySelector(".modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open")) return;
   event.preventDefault();
   event.stopImmediatePropagation();

@@ -19,14 +19,14 @@
       <button ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
         :aria-expanded="expanded" @click="expanded = !expanded">更多 <ControlIcon name="down" /></button>
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
-        <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+        <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
           :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
     </div>
-    <div v-if="documentMode && !(menuCollaboration && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+    <div v-if="documentMode && !(menuCollaboration && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
     <slot />
   </div>
 </template>
@@ -68,7 +68,7 @@ function visible(node:unknown):boolean {
   if (node.type===Fragment) return Array.isArray(node.children) && node.children.some(visible);
   return node.type!==Text || !!String(node.children ?? "").trim();
 }
-function hasCollaboration() { return !!(props.documentMode && !props.audited && co?.doc.value) || !!slots.collaboration?.().some(visible); }
+function hasCollaboration() { return !!(props.documentMode && !props.audited && co?.doc.value?.draft) || !!slots.collaboration?.().some(visible); }
 const bar = ref<HTMLElement>();
 const compactActions = ref(false);
 const menuCollaboration = computed(() => compactActions.value || props.compactExtras);

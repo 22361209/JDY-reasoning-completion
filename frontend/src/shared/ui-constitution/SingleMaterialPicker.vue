@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from "vue"
+import { onBeforeUnmount, ref, watch } from "vue"
 import DualTrackMaterialPicker from "./DualTrackMaterialPicker.vue"
 import type { Material } from "./materialPickerModel"
 
 const props = defineProps<{
   selected?: Material
   disabled?: boolean
+  maxlength?: number
   search: (word:string, signal:AbortSignal) => Promise<Material[]>
 }>()
 const emit = defineEmits<{ select:[item:Material]; clear:[]; searching:[active:boolean] }>()
@@ -31,6 +32,12 @@ watch([word, editing, () => props.disabled], ([query, active, disabled], _, clea
   }, 180)
   cleanup(() => { clearTimeout(timer); controller.abort() })
 })
+watch(() => props.disabled, d => {
+  if (d && editing.value) reset()
+}, { flush: "sync" })
+onBeforeUnmount(() => {
+  if (editing.value) emit("searching", false)
+})
 function update(value:string) {
   editing.value = true
   word.value = value
@@ -42,6 +49,10 @@ function reset() {
   word.value = props.selected?.code ?? ""
   emit("searching",false)
 }
+function escape(event:KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229 || event.repeat) return
+  reset()
+}
 function select([item]:Material[]) {
   editing.value = false
   emit("select",item)
@@ -50,8 +61,8 @@ function select([item]:Material[]) {
 }
 </script>
 <template>
-  <div class="single-material" @focusout="reset" @keydown.esc.capture="reset">
-    <DualTrackMaterialPicker single :disabled="disabled" :items="candidates" :categories="[]" :model-value="word"
+  <div class="single-material" @focusout="reset" @keydown.esc.capture="escape">
+    <DualTrackMaterialPicker single :disabled="disabled" :maxlength="maxlength" :items="candidates" :categories="[]" :model-value="word"
       :message="message" @load="editing=true" @update:model-value="update" @choose="select" />
     <small v-if="selected">{{ selected.name }} {{ selected.spec }}</small>
   </div>

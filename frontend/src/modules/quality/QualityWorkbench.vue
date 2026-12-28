@@ -386,7 +386,7 @@ if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():f
     <FeedbackToast :message="failure || (busy ? '处理中…' : message)" />
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
       <SingleMaterialPicker v-if="engineering" :key="product?.id || 'search'" :selected="product"
-        :disabled="busy || paused" :search="(word,signal)=>api.products(word,signal)" @searching="searchingProduct=$event"
+        :disabled="busy || paused" :maxlength="100" :search="(word,signal)=>api.products(word,signal)" @searching="searchingProduct=$event"
         @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
       <form v-else @submit.prevent="run(find)">
         <input aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>

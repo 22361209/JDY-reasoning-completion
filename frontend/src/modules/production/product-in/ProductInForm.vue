@@ -118,6 +118,9 @@
       <label>模具号<input v-model="document.form.moldNo" type="text" placeholder="选填" data-testid="product-in-mold"
         :disabled="locked || !document.canEdit.value || !!document.form.redSourceBillNo" @input="document.markDirty()" /></label>
     </template>
+    <template #parentSummary>
+      <span v-if="document.form.parentLineNo">来源母件行 #{{ document.form.parentLineNo }}</span>
+    </template>
     <template v-if="canReplenish" #productionFields>
       <div class="replenish-actions">
         <template v-for="(line,index) in document.form.lines" :key="line.lineId ?? index">

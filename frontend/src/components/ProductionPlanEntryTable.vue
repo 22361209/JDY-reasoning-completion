@@ -297,7 +297,7 @@ function watchLines(no:number){
 :deep(.production-plan-entry-table .master-selector__menu em) {
   display: block;
   padding: 7px;
-  color: #7b8da1;
+  color: #526579;
   font-size: 12px;
   font-style: normal;
 }
