@@ -227,15 +227,7 @@ async function submit() {
   } catch (e) { if (!(e instanceof Error && e.name==="AbortError")) message.value = e instanceof Error ? e.message : "提交未确认，请核对单据状态" }
   finally { busy.value = false }
 }
-const footer = ref<HTMLElement>()
-const reserved = ref(0)
 const more = ref(false)
-watch(footer,(el,_,cleanup)=>{
-  if (!el || !props.embedded) return
-  const observer = new ResizeObserver(()=>{reserved.value=el.offsetHeight})
-  observer.observe(el)
-  cleanup(()=>observer.disconnect())
-},{flush:"post"})
 watch(()=>props.paused,()=>{more.value=false})
 </script>
 
@@ -257,7 +249,7 @@ watch(()=>props.paused,()=>{more.value=false})
     </header>
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
-      <div class="q-readings" :style="embedded ? { paddingBottom: reserved+'px' } : undefined">
+      <div class="q-readings">
       <Teleport v-if="embedded && !paused && repository.discard" to="#mw-actions">
         <div @keydown.esc="more=false" @focusout="!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) && (more=false)">
           <button type="button" aria-label="更多" :aria-expanded="more" @click="more=!more">
@@ -318,14 +310,16 @@ watch(()=>props.paused,()=>{more.value=false})
         </div>
       </article>
       </div>
-      <footer ref="footer">
+      <Teleport v-if="!embedded || !paused" to="#mw-bottom" :disabled="!embedded">
+      <component :is="embedded ? 'div' : 'footer'" class="q-tools">
         <div class="q-hint"><strong :class="result.status">{{ statuses[result.status] }}</strong><span v-if="openInputs"> · 有未确认输入</span></div>
         <div :class="embedded ? 'q-actions' : 'q-line'">
-        <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
+        <button type="button" :disabled="busy || conflict" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
         <button v-if="!embedded && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
         <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
         </div>
-      </footer>
+      </component>
+      </Teleport>
     </fieldset>
   </section>
 </template>

@@ -66,7 +66,10 @@ test("denied modules disappear from cards and menu, bookmarks and revocation ret
   assert.match(workspace,/page.value=safePage\(target,rights.value\)/)
 })
 
-test("one top-right drawer highlights the active destination, traps Tab and delegates Escape",()=>{
+test("one left drawer highlights the active destination, traps Tab and delegates Escape",()=>{
+  assert.match(css,/\.mw-shade nav [^}]*inset:0 auto 0 0/)
+  assert.match(css,/@keyframes mw-open [^}]*translateX\(-100%\)/)
+  assert.match(css,/prefers-reduced-motion:no-preference/)
   const nav=workspace.match(/<nav [\s\S]*?<\/nav>/g)
   assert.equal(nav.length,1)
   assert.match(nav[0],/role="dialog" aria-modal="true"[\s\S]*<ModalClose @close="closeMenu"/)
@@ -443,13 +446,13 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   assert.ok(!d.writing.value && !d.sheetDirty.value)
 })
 
-test("mobile shell reserves one row and measures the actual safe-area inspection bar",()=>{
+test("mobile shell reserves a separate safe-area return row shared with inspection actions",()=>{
   const shell=read("MobileShell.vue")
   const sheet=read("../quality/MobileInspectionSheet.vue")
   assert.doesNotMatch(css+workspace,/mw-fab|mw-session/)
   assert.match(css,/--mw-top:env\(safe-area-inset-top, 0px\)/)
-  assert.match(css,/--mw-bar-height:calc\(56px \+ var\(--mw-top\)\)/)
-  assert.match(css,/grid-template-rows:var\(--mw-bar-height\) minmax\(0,1fr\)/)
+  assert.match(css,/--mw-bar-height:calc\(58px \+ var\(--mw-top\)\)/)
+  assert.match(css,/grid-template-rows:var\(--mw-bar-height\) minmax\(0,1fr\) auto/)
   assert.match(css,/\.mw-bar h1[^}]*font-size:18px; font-weight:700; white-space:nowrap/)
   assert.match(css,/\.mw-bar button,[^}]+min-height:48px; min-width:48px/)
   assert.match(css,/\.mw-bar svg[^}]+width:24px; height:24px/)
@@ -459,11 +462,14 @@ test("mobile shell reserves one row and measures the actual safe-area inspection
   assert.match(css,/\.mw-bar h1[^}]*color:#ffffff/)
   assert.match(css,/\.mw #mw-actions button[^}]*color:#ffffff; background:transparent/)
   assert.match(css,/button:enabled:active[^}]*rgba\(255,255,255,0\.22\)/)
-  assert.match(shell,/aria-label="返回"/)
-  assert.match(shell,/aria-label="页面导航"/)
+  assert.match(shell,/<header class="mw-bar">\s*<button ref="toggle" aria-label="页面导航"[^]*?<h1 [^]*?<div id="mw-actions">[^]*?<\/div>\s*<\/header>/)
   assert.match(workspace,/window.confirm\("确认退出登录/)
-  assert.match(sheet,/new ResizeObserver[\s\S]*reserved.value=el.offsetHeight/)
-  assert.match(sheet,/paddingBottom: reserved/)
+  assert.doesNotMatch(shell.match(/<header[^]*?<\/header>/)[0],/返回|emit\('back'/)
+  assert.match(shell,/<footer v-if="!home" id="mw-bottom">[^]*?class="mw-back" @click="\$emit\('back'\)"[^]*?返回/)
+  assert.match(sheet,/Teleport v-if="!embedded \|\| !paused" to="#mw-bottom" :disabled="!embedded"[^]*?保存草稿[^]*?提交检验/)
+  assert.doesNotMatch(sheet,/paddingBottom: reserved/)
+  assert.match(css,/#mw-bottom \{[^}]*grid-row:3;[^}]*grid-template-rows:auto 57px;[^}]*var\(--mw-bottom\)[^}]*border-top:1px solid/)
+  assert.match(css,/#mw-bottom \.q-hint[^}]*line-height:26px/)
   assert.match(sheet,/Teleport[^>]*repository.discard[^>]*#mw-actions/)
-  assert.match(css,/grid-template-columns:1fr 1fr;[^}]*env\(safe-area-inset-bottom\)/)
+  assert.match(css,/--mw-bottom:env\(safe-area-inset-bottom, 0px\)/)
 })

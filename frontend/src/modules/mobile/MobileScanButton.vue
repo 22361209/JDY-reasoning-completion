@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   <input ref="camera" hidden type="file" accept="image/*" capture="environment" @change="selected" @cancel="cancel">
   <Teleport to="body">
     <dialog v-if="owner" ref="dialog" role="dialog" aria-modal="true" aria-label="扫一扫"
-      class="qr-panel" @cancel.prevent="cancel" @pointerdown="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
+      class="qr-panel" @cancel.prevent @pointerdown="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <ModalClose @close="cancel" />
       <h2>扫一扫</h2>
       <p v-if="processing" role="status">正在识别照片…</p>
