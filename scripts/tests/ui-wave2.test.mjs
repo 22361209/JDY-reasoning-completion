@@ -921,7 +921,7 @@ test("outsourcing F7 retains the parent picker across focus transfer but not doc
     source.slice(source.indexOf("function handleSelectorKeydown("), source.indexOf("function selectLineProduct("))
   ].join("\n");
   const state = {
-    props: {kind:"workOrder"}, lines:[{}], lookup:{}, form:{}, canEdit:{value:true},
+    props: {kind:"workOrder"}, lines:[{}], lookup:{}, form:{}, canEdit:{value:true}, supplierRead:{cancel(){}},
     submitting:{value:false}, canSourceSelect:{value:false}, activeSelector:{value:"parent-product"},
     selectorOptions:{value:[{code:"old"}]}, selectorCursorIndex:{value:1}, selectorRequestSeq:1, cancelSearch() {}
   };

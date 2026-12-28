@@ -20,7 +20,29 @@ test("missing or nonpositive quantities never request the full balance", async t
   assert.match(form, /!validQuantity\(lines\[0\]\?\.qty\)/);
 });
 
-test("all four pushes reload source and lines including reused drafts", async t => {
+test("委外加工和四种下推完整回显供应商编码和名称，复用草稿也重载表头明细", async t => {
+  assert.match(form,/单据编号[^]*单据日期[^]*供应商编码[^]*form\.supplierCode[^]*供应商名称[^]*\{\{ form\.supplierName \}\}[^]*<DocumentFacts/);
+  assert.match(form,/form\.supplierCode = source\.supplierCode;\s*form\.supplierName=source\.supplierName;/);
+  const code="GYS-008", name="宁波博材精密汽车零部件加工制造有限公司";
+  const s=workOrderWindow();
+  Object.assign(s,{canEdit:{value:true},supplierRead:readScope(),loadWarehouses(){},
+    fetchMasterCandidates:async(key,query)=>{
+      assert.equal(key,"supplier-master-selector");
+      assert.equal(query.columnFilters.code.value,code);
+      return {ok:true,data:{total:1,rows:[{code,name}]}};
+    }});
+  s.lookup.value={type:"supplier",line:s.lines[0]};
+  s.applyLookup({code,name});
+  assert.deepEqual([s.form.supplierCode,s.form.supplierName],[code,name]);
+  s.form.supplierName="";
+  await s.resolveSupplier();
+  assert.equal(s.form.supplierName,name);
+  for(const kind of ["workOrder","issue","receipt","return","scrap"]) {
+    s.props.kind=kind;
+    s.form.supplierName="旧名称";
+    s.applyDetail({supplierCode:code,supplierName:name,lines:[{qty:1}]});
+    assert.deepEqual([s.form.supplierCode,s.form.supplierName],[code,name]);
+  }
   const requests = [];
   t.mock.method(globalThis, "fetch", (url, options) => {
     requests.push([url, options?.body]);
@@ -99,7 +121,7 @@ function workOrderWindow() {
     AbortController, receiptReads:new AbortController(), actionConfirm:{value:{ask:async()=>"确认",cancel(){}}}, sourceRead: readScope(), detailRead: readScope(), ownerTab:{}, closeSourcePicker(){}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
     hasAction: () => true, invalidateLineTargets() {}, emit() {}
   };
-  const handlers = ["refreshExecution","loadDocument","fetchDetailByKind","advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
+  const handlers = ["resolveSupplier","applyLookup","refreshExecution","loadDocument","fetchDetailByKind","advanceAccessEpoch", "closeLookup", "ensureWarehouses", "refreshSourceBalance","pushBatch","retryDetail","loadWarehouses","lineFromComponentSource","accessStillCurrent", "recalculate", "markDirty", "primaryPush", "secondaryPush", "handlePushResult", "generateFromSource", "save", "submitOnce", "audit", "reverse", "auditByKind", "reverseByKind", "applyDetail", "lineFromDetail",
     "componentFromDetail", "emptyLine", "todayText", "safeVersion", "textValue", "numberValue", "backendStatusLabel"];
   const code = handlers.map(name => {
     const start = form.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
@@ -353,7 +375,7 @@ function poolWindow(returns=false) {
     }
   };
   runInNewContext(stripTypeScriptTypes(script+`
-    Object.assign(globalThis,{open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
+    Object.assign(globalThis,{start,open,refresh,drill,closeFlow,detail,closeDetail,selected,flows,doc,
       warehouses,appliedFilters,supplier,rows,error,from,to,onlyBalance,act,flowError,save,kind,dismiss,flowBusy,busy,display});`),state);
   return {state,calls};
 }
@@ -520,6 +542,8 @@ test("both settlement forms round-trip decimal text and keep inactive warehouse 
   assert.match(source,/inputmode="decimal" v-model="line.qty"/);
   assert.match(source,/!warehouses.some\(w=>w.id===line.warehouseId\)[\s\S]*?disabled>原仓库（已停用或不可选）/);
   assert.doesNotMatch(source,/\{\{[^}]*warehouseId/);
+  assert.match(source,/单据编号[^]*单据日期[^]*供应商编码[^]*doc\.supplierCode[^]*供应商名称[^]*\{\{ doc\.supplierName \}\}[^]*<DocumentFacts/);
+  const vendor={supplierCode:"S1",supplierName:"温州精密企业有限公司"};
   const amount="10000000000000.0001",sent=[];
   t.mock.method(globalThis,"fetch",(_,options)=>{
     sent.push(JSON.parse(options.body));
@@ -527,10 +551,13 @@ test("both settlement forms round-trip decimal text and keep inactive warehouse 
   });
   for(const kind of ["returns","scraps"]) {
     const {state:s,calls}=poolWindow();
+    s.start(vendor,kind);
+    assert.deepEqual([s.doc.value.supplierCode,s.doc.value.supplierName],Object.values(vendor));
     s.open(kind);
     const result=s.detail({billNo:"R"});
-    calls.at(-1).resolve({billNo:"R",status:"DRAFT",lines:[{qty:amount,warehouseId:"old",warehouseCode:"CK-OLD"}]});
+    calls.at(-1).resolve({...vendor,billNo:"R",status:"DRAFT",lines:[{qty:amount,warehouseId:"old",warehouseCode:"CK-OLD"}]});
     await result;
+    assert.deepEqual([s.doc.value.supplierCode,s.doc.value.supplierName],Object.values(vendor));
     const line=s.doc.value.lines[0];
     assert.equal(line.warehouseCode,"CK-OLD");
     assert.equal(line.qty,amount);

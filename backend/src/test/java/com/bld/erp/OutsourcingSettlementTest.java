@@ -103,6 +103,7 @@ class OutsourcingSettlementTest extends OutsourcingFixture {
     }
 
     @Test void settlements() throws Exception {
+        db.update("UPDATE md_supplier SET name='温州精密五金有限公司' WHERE code='S'");
         var w=order();
         db.update("update md_product set is_subcontract=false where code='P'");
         service.auditIssue(no(service.pushIssue(w)),0L);
@@ -110,6 +111,9 @@ class OutsourcingSettlementTest extends OutsourcingFixture {
         var supplier=UUID.fromString(str("select id from md_supplier where code='S'"));
         for(boolean scrap:List.of(false,true)) {
             var big=no(service.saveSettlement(scrap,null,new Settlement(null,supplier,null,null,null,List.of(item(9)))));
+            assertThat(service.settlementDetail(scrap,big)).containsEntry("supplierCode","S")
+                .containsEntry("supplierName","温州精密五金有限公司")
+                .containsKeys("billNo","billDate","createdByName","printCount");
             fails(409,()->service.settle(scrap,big,0L,"audit"));
             service.saveSettlement(scrap,big,new Settlement(0L,supplier,null,null,null,List.of(item(3))));
             service.settle(scrap,big,1L,"audit");

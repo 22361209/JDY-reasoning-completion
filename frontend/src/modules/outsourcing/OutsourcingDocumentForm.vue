@@ -64,7 +64,7 @@
         <button class="joint-issue" type="button" :disabled="submitting" v-if="canAudit && canCreate && form.mode === 'VENDOR_POOL'" @click="orderAction('audit-and-issue')">审核并一键发料</button>
     </template>
     <div class="form-layout outsourcing-document-form" :inert="submitting" :aria-busy="submitting">
-      <section class="form-head-fields outsourcing-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+      <section class="form-head-fields outsourcing-head-fields ordered-doc-head" :class="{ 'compact-fields': fieldsCollapsed }">
         <FieldCollapse v-model="fieldsCollapsed" />
         <label>
           单据编号
@@ -76,15 +76,15 @@
           <BillDate :minimum="session.minimumDate.value" :original="form.originalDate" :today="session.accountToday.value" v-model="form.billDate"  :disabled="kind==='workOrder' ? !canEdit : !batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
         </label>
         <label>
-          委外商编码
+          供应商编码
           <span class="master-selector">
             <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`"
-              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="form.supplierName='';markDirty()" @keydown.f7.prevent="openLookup('supplier')" />
+              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="supplierRead.cancel();form.supplierName='';markDirty()" @change="resolveSupplier" @keydown.f7.prevent="openLookup('supplier')" />
             <button v-if="canSourceSelect || (kind === 'workOrder' && canEdit)" type="button" class="master-selector__open"
               :aria-label="canSourceSelect ? '从源单选择供应商' : '选择供应商'" @click="openLookup('supplier')">…</button>
           </span>
         </label>
-        <label>委外商名称<input readonly :value="form.supplierName" /></label>
+        <label>供应商名称<output class="supplier-full-name" :data-testid="`${testPrefix}-supplier-name`" :title="form.supplierName">{{ form.supplierName }}</output></label>
         <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount" />
         <label>
           {{ sourceLabel }}
@@ -360,6 +360,7 @@ const warehouseMessage = ref("");
 const warehouseRead = createCandidateRead(warehouseLoading);
 const detailRead = readScope();
 const sourceRead = readScope();
+const supplierRead = readScope();
 // Only the follow-up GET uses this signal. A dispatched write must still settle.
 let receiptReads = new AbortController();
 function advanceAccessEpoch() {
@@ -499,6 +500,19 @@ function openLookup(field: "product" | "supplier" | "warehouse", line = lines[0]
   if (field === "warehouse" && !warehouses.value.length) ensureWarehouses();
   const label = { product: "物料", supplier: "供应商", warehouse: "仓库" }[field];
   lookup.value = { type: field === "warehouse" ? "batchWarehouse" : field, label, line };
+}
+async function resolveSupplier() {
+  const code=form.supplierCode.trim();
+  if (!code || !canEdit.value || props.kind!=="workOrder") return;
+  const epoch=accessEpoch;
+  const result=await supplierRead.run(signal=>fetchMasterCandidates("supplier-master-selector", {
+    keyword:"",page:1,pageSize:20,columnFilters:{code:{operator:"等于",value:code}}
+  },signal));
+  if (!result || !accessStillCurrent(epoch,"create") || code!==form.supplierCode || form.supplierName) return;
+  const row=result.ok && result.data?.total===1 ? result.data.rows[0] : undefined;
+  if (row && String(row.code).toUpperCase()===code.toUpperCase()) {
+    form.supplierName=textValue(row.name);
+  } else message.value="未匹配到有效供应商，请按 F7 选择。";
 }
 function applyLookup(option: MasterOption) {
   const target = lookup.value;
@@ -1140,6 +1154,7 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
 
 onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
+  supplierRead.cancel();
   closeLookup();
   closeSuggestions();
 }
@@ -1423,8 +1438,13 @@ function urgentLine(no:number){return co?.urgent.value?.lines.find(item=>item.li
   overflow: auto;
 }
 
-.outsourcing-head-fields {
-  grid-template-columns: repeat(4, minmax(160px, 1fr));
+.outsourcing-head-fields:not(.compact-fields) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.supplier-full-name {
+  display:block; min-height:28px; padding:5px 7px; line-height:18px;
+  font-size:13px; font-weight:400; color:#354961; overflow-wrap:anywhere;
+  white-space:normal; border-bottom:1px solid #bccada;
 }
 
 .outsourcing-document-form :deep(.entry-table tbody tr[data-entry-kind] td) {

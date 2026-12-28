@@ -125,6 +125,7 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
 
     @Test
     void postingAndRollbackChain() throws Exception {
+        db.update("UPDATE md_supplier SET name='宁波精密汽车零部件制造有限公司' WHERE code='S'");
         var w = order();
         db.update("update md_product set is_subcontract=false where code='P'");
         var i = no(service.pushIssue(w));
@@ -137,6 +138,12 @@ class OutsourcingHardeningTest extends OutsourcingFixture {
         db.update("update md_product set is_inventory=false where code in ('P','Q')");
         var a = no(service.pushReturn(r,qty(1)));
         var b = no(service.pushScrap(r,qty(3)));
+        for (var detail : List.of(service.workOrderDetail(w), service.issueDetail(i),
+                service.receiptDetail(r), service.returnDetail(a), service.scrapDetail(b))) {
+            assertThat(detail).containsEntry("supplierCode","S")
+                .containsEntry("supplierName","宁波精密汽车零部件制造有限公司")
+                .containsKeys("billNo","billDate","createdByName","printCount");
+        }
         for (Long stale : java.util.Arrays.asList(null,99L)) {
             fails(409, () -> service.auditReturn(a,stale));
             fails(409, () -> service.auditScrap(b,stale));

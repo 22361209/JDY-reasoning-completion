@@ -73,14 +73,14 @@
         <form v-else-if="doc" ref="panel" class="dialog vendor-sheet" role="dialog" aria-modal="true" aria-labelledby="vendor-title" @submit.prevent="save">
           <ModalClose :disabled="busy" @close="dismiss" />
           <header id="vendor-title">{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</header>
-          <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ formatNumber(doc.qtyBalance) }}</b></p>
+          <p v-if="doc.qtyBalance!=null">当前结余 {{ formatNumber(doc.qtyBalance) }}</p>
           <fieldset :disabled="!editable || busy">
             <div class="vendor-head">
               <label>单据编号<input readonly :value="doc.billNo" placeholder="保存后自动生成" /></label>
               <label>单据日期<BillDate required v-model="doc.billDate" :minimum="session.minimumDate.value"
                 :original="doc.originalDate" :today="session.accountToday.value" /></label>
-              <label>委外商编码<input readonly :value="doc.supplierCode" /></label>
-              <label>委外商名称<input readonly :value="doc.supplierName" /></label>
+              <label>供应商编码<input readonly :value="doc.supplierCode" /></label>
+              <label>供应商名称<output :title="doc.supplierName">{{ doc.supplierName }}</output></label>
               <DocumentFacts :bill-no="doc.billNo" :maker="doc.createdByName" :count="doc.printCount" />
             </div>
             <div v-for="(line,i) in doc.lines" :key="i" class="vendor-line">
@@ -379,6 +379,10 @@ defineExpose({async openReturn(billNo:string, scrap=false) {
 <style scoped>
 .vendor-head { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .vendor-head :deep(input) { width:100%; min-width:0; }
+.vendor-head output {
+  color:var(--erp-color-text); background:white; min-height:30px; padding:4px 7px;
+  border:1px solid var(--erp-color-border); border-radius:4px; overflow-wrap:anywhere; white-space:normal;
+}
 .vendor-page { min-width:0; font-size:var(--uc-font); }
 .vendor-page .vendor-tools { flex-wrap:nowrap; }
 .vendor-tools input:not([type=checkbox]) { flex:0 1 168px; width:0; }
