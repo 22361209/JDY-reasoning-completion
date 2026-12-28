@@ -9,6 +9,7 @@ import { categoryTree, filterMaterials, lookupKey, matches, resolveMaterials, to
 
 const props = defineProps<{
   single?: boolean
+  singleTrigger?: boolean
   items: readonly Material[]
   categories: readonly Category[]
   modelValue?: string
@@ -122,7 +123,7 @@ function leave(e: FocusEvent) {
   if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) close()
 }
 function more() {
-  if (props.single) { open(); return }
+  if (props.single) { input.value?.focus(); open(); return }
   close()
   input.value?.focus()
   emit("load")
@@ -223,7 +224,7 @@ onBeforeUnmount(() => { request++; close() })
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
       @keydown="keyboard($event); if (!$event.defaultPrevented) emit('navigate',$event)" @click="open">
-    <button v-if="!single && !disabled" type="button" class="selector-trigger" :data-testid="testId+'-open-selector'" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
+    <button v-if="(!single || singleTrigger) && !disabled" type="button" class="selector-trigger" :data-testid="testId ? testId+'-open-selector' : undefined" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
     <div ref="panel" popover="manual" class="uc-suggest" :class="{ single }" @mousedown.prevent>
       <div :id="id" role="listbox" aria-label="物料候选" class="options">
         <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>

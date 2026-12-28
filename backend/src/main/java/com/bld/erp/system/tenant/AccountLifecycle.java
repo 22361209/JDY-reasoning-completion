@@ -20,7 +20,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     private org.springframework.context.ApplicationEventPublisher lifecycleEvents;
 
     static final String PLATFORM_VERSION = "14";
-    static final String TENANT_VERSION = "31";
+    static final String TENANT_VERSION = "32";
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final PlatformJdbc db;
     private final MaintenanceChannel ops;
@@ -201,7 +201,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             }
         }
         tenant.update("DELETE FROM doc_edit_lock");
-        // Disabling a pre-V31 account must remain possible before its next migration.
+        // Disabling a pre-V32 account must remain possible before its next migration.
         if (Boolean.TRUE.equals(tenant.queryForObject("SELECT to_regclass('public.inv_transfer_bill') IS NOT NULL",Boolean.class)))
             tenant.update("UPDATE inv_transfer_bill SET editor=NULL,lease=NULL,expires_at=NULL WHERE lease IS NOT NULL OR editor IS NOT NULL OR expires_at IS NOT NULL");
     }

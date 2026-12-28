@@ -5,6 +5,7 @@ import type { Material } from "./materialPickerModel"
 
 const props = defineProps<{
   selected?: Material
+  showTrigger?: boolean
   disabled?: boolean
   maxlength?: number
   search: (word:string, signal:AbortSignal) => Promise<Material[]>
@@ -62,7 +63,7 @@ function select([item]:Material[]) {
 </script>
 <template>
   <div class="single-material" @focusout="reset" @keydown.esc.capture="escape">
-    <DualTrackMaterialPicker single :disabled="disabled" :maxlength="maxlength" :items="candidates" :categories="[]" :model-value="word"
+    <DualTrackMaterialPicker single :single-trigger="showTrigger" :disabled="disabled" :maxlength="maxlength" :items="candidates" :categories="[]" :model-value="word"
       :message="message" @load="editing=true" @update:model-value="update" @choose="select" />
     <small v-if="selected">{{ selected.name }} {{ selected.spec }}</small>
   </div>

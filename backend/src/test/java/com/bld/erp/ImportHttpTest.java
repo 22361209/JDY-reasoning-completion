@@ -172,8 +172,8 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(153);
-        for (String version:List.of("30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(155);
+        for (String version:List.of("31","30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -199,7 +199,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
-            if (baseline==29) {
+            if (baseline>=29) {
                 raw.update("INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES('ZT-29',gen_random_uuid())");
                 assertThat(raw.update("""
                     INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty,unit_cost,received,state)
@@ -244,7 +244,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             raw.execute(grants.lines()
                 .filter(line -> baseline>=30 || !line.contains("sys_user_workbench_pref"))
                 .filter(line -> baseline>=31 || !line.contains("export_template") && !line.contains("catalog_write_receipt"))
-                .filter(line -> baseline>=30 || !line.contains("inv_transfer_bill") && !line.contains("inv_transfer_item"))
+                .filter(line -> baseline>=32 || !line.contains("inv_transfer_bill") && !line.contains("inv_transfer_item"))
                 .filter(line -> baseline>=29 || !line.contains("sales_order_attachment") && !line.contains("document_print_event"))
                 .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
                 .filter(line -> baseline>=24 || !line.contains("shipment_photo_"))
@@ -268,7 +268,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
-                if (baseline==29) {
+                if (baseline>=29) {
                     assertThat(raw.queryForObject("""
                         SELECT count(*)=4 AND count(dispatch_amount)=2 AND count(remaining_amount)=2 AND
                            bool_and(NOT short_confirmed AND settled=0 AND in_transit=CASE WHEN received=0 THEN 10 ELSE 0 END
@@ -342,7 +342,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("31");
+                    String.class)).isEqualTo("32");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -396,7 +396,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("31");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("32");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

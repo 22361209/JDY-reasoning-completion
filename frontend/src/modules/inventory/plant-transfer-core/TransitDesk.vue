@@ -186,7 +186,7 @@ async function edit() {
   editing.value=true;
   await read(availability);
 }
-async function save() {
+async function save(addAnother=false) {
   const b=bill.value!;
   if(!incoming.value && !await read(availability)) return;
   if(!current() || b!==bill.value) return;
@@ -203,7 +203,7 @@ async function save() {
     reset();
     bill.value=undefined;
   })) return;
-  await read(signal=>open(id,signal));
+  await read(signal=>addAnother?create(kind.value,signal):open(id,signal));
 }
 async function mutate(action:string) {
   const description=action==="DELETE_DRAFT"?"删除草稿":action==="AUDIT"?"审核并记账":"反审核并冲回库存";
@@ -313,7 +313,10 @@ async function print() {
         </template>
         <template v-else>
           <button v-if="incoming && !bill.id" class="primary" @click="read(selectSource)">选源单</button>
-          <button v-if="editing" class="primary-action" @click="save">保存</button>
+          <template v-if="editing">
+            <button class="primary-action" @click="save()">保存</button>
+            <button class="primary" @click="save(true)">保存并新增</button>
+          </template>
           <span v-else-if="bill.archived">如需再次收货，请另建调拨入库单</span>
           <template v-else-if="bill.status==='DRAFT'">
             <button v-if="writable" @click="edit">编辑</button>
@@ -359,7 +362,7 @@ async function print() {
             :rows="bill.lines" :row-key="rowKey" fill-column="remark" :show-tools="false">
             <template #cell="{row:l,column:{key},rowIndex:index}">
               <template v-if="key==='index'">{{ index+1 }}</template>
-              <SingleMaterialPicker v-else-if="key==='code' && editing && !incoming" :search="lookup"
+              <SingleMaterialPicker v-else-if="key==='code' && editing && !incoming" show-trigger :search="lookup"
                 :disabled="busy || blocked || !visible || !props.active"
                 :selected="l.productId?{...l,id:l.productId}:undefined" @select="item=>material(l,item)" @clear="material(l)" />
               <template v-else-if="key==='available' || key==='due'">{{ quantity(l[key]??"—") }}</template>
@@ -426,7 +429,8 @@ async function print() {
 <style scoped>
 .transfer-desk {height:100%;overflow:auto;padding:16px;background:#f4f7fb;color:#203751;font:14px/1.5 system-ui}
 fieldset,dialog {border:1px solid #cedbea;background:white;color:#203751;min-width:0;margin:0;padding:18px;border-radius:8px}
-dialog {margin:auto;width:min(820px,90vw);max-height:80vh;overflow:auto}
+dialog {margin:auto;padding:12px 16px 16px;width:min(800px,90vw);max-height:80vh;overflow:auto}
+dialog header {padding-bottom:9px}
 dialog::backdrop {background:#15284466}
 header,form {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header {padding-bottom:14px;border-bottom:1px solid #dbe4ee}
@@ -455,11 +459,14 @@ form input,header>input {width:248px}
 label {display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:10px}
 .grid {overflow:auto;margin:16px 0;min-height:270px}
 .transfer-desk :deep(.table-core-frame) {height:clamp(290px,48vh,620px)}
+.transfer-desk dialog :deep(.table-core-frame) {height:240px}
+.transfer-desk :deep(.table-core-frame td > button:is(.danger,.primary)) {border-color:#59738e!important}
+.transfer-desk :deep(.table-core-frame td > button.primary) {color:#114e89!important;background:#e0efff!important}
 .grid :deep(td) {padding:4px 6px}
 .grid :deep(:is(th,td)) {box-sizing:border-box}
 .grid :deep(.table-core-column-resizer) {cursor:col-resize;z-index:2;pointer-events:auto}
 .grid :deep(.table-core-column-resizer::after) {width:1px}
-.grid :deep(.single-material input) {border-color:#657f9b}
+.grid :deep(.single-material .uc-lookup),.grid :deep(.single-material input) {border-color:#657f9b}
 .grid :deep(.single-material small) {display:none}
 .numeric {text-align:right;font-variant-numeric:tabular-nums}
 .transfer-print {display:none}

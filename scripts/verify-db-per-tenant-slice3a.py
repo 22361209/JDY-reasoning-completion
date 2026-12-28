@@ -31,13 +31,13 @@ def transfer_sample(tenant):
     # The first line is partially received from a mixed lot. The second is fully lost.
     s.query(tenant, """
         BEGIN;
-        INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES ('DBCK31',gen_random_uuid());
+        INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES ('DBCK32',gen_random_uuid());
         INSERT INTO inv_transfer_bill(id,kind,bill_no,bill_date,dispatch_id,source_id,target_id,actor,maker,status,version,remark)
         SELECT CASE WHEN k='OUT' THEN d.id ELSE gen_random_uuid() END,k,
-               CASE WHEN k='OUT' THEN 'DBCK31' ELSE 'DBRK31' END,current_date,
-               CASE WHEN k='IN' THEN d.id END,a.id,b.id,d.actor,'仓管','AUDITED',1,'V31'
+               CASE WHEN k='OUT' THEN 'DBCK32' ELSE 'DBRK32' END,current_date,
+               CASE WHEN k='IN' THEN d.id END,a.id,b.id,d.actor,'仓管','AUDITED',1,'V32'
         FROM inv_transfer_dispatch d,md_warehouse a,md_warehouse b,unnest(array['OUT','IN']) k
-        WHERE d.bill_no='DBCK31' AND a.code='CK-001' AND b.code='CK-002';
+        WHERE d.bill_no='DBCK32' AND a.code='CK-001' AND b.code='CK-002';
         INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty,unit_cost,received,state,
             version,dispatch_amount,remaining_amount,dispatch_unknown_qty,remaining_unknown_qty,short_confirmed,settled)
         SELECT b.id,p.id,b.source_id,b.target_id,6,NULL,4,'DISPATCHED_IN_TRANSIT',2,10.01,5.00,2,0,false,0
@@ -121,9 +121,9 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 152)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 154)
             if name != "erp_platform":
-                assert s.query(name, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "153"
+                assert s.query(name, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "155"
             if name == "erp_platform":
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code)
@@ -146,8 +146,8 @@ def restore(backups):
                     AND payload_hash=decode(repeat('ab',32),'hex') AND result='{"saved":3}'::jsonb""")=="1"
                 restored = transfer_snapshot(name)
                 for table, rows in expected.items():
-                    assert restored[table] == rows, f"V31 transfer restore mismatch in {table}"
-                print("V31 transfer bills, shortages, cost components and postings restored")
+                    assert restored[table] == rows, f"V32 transfer restore mismatch in {table}"
+                print("V32 transfer bills, shortages, cost components and postings restored")
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
@@ -356,7 +356,7 @@ def verify(work, args, template, parallel):
     env['BLD_PRIVATE_ROOT'] = str(private)
     env["BLD_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
     for letter in "ab":
-        env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32, verify_v30=template and letter == "b")]
+        env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]
     if args == ["--drill"]:
         s.run("java","-cp",s.classpath,java,"erp_platform",s.MAINT,"platform/migration",
               PGPASSWORD=s.KEYS[s.MAINT])
