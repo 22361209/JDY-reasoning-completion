@@ -160,7 +160,7 @@ class TemplateTests(unittest.TestCase):
         classes = {n: {"check": 1} for n in ("Base", "A", "B", "C")}
         with patch.object(test_catalog, "PARALLEL", groups), patch.object(dbpt_runtime, "verify_environment"), \
                 patch.object(test_catalog.subprocess, "Popen", side_effect=spawn), \
-                patch.object(dbpt_runtime, "stop_group"), \
+                patch.object(dbpt_runtime, "reap_registered"), \
                 patch.dict(os.environ, DBPT_A="a", DBPT_B="b", DBPT_OUTSOURCING_URL="baseline"):
             folders = test_catalog.run_groups(work, target, classes, run, sha, True)
         self.assertEqual(len(set(folders)), 4)
@@ -278,7 +278,8 @@ class PairTests(unittest.TestCase):
         for wrong in (True, False):
             prefix = gates.gate_receipts.Prefix(work, lambda: {"head": sha}, False)
 
-            def finish(commands, path, verify):
+            def finish(commands, path, verify, *, reports):
+                reports.update({name: dict(clean=True) for name in commands})
                 data = dict(sha="f"*40 if wrong else sha, ok=True, seconds={}, dist="d"*64,
                             pythonTests=150, node={}, static={})
                 (path / "frontend.log").write_text(json.dumps(data))
@@ -295,14 +296,236 @@ class PairTests(unittest.TestCase):
 
     def test_mutation_partition_and_partial_counts(self):
         from scripts.tests import test_edge_mutations
-        groups = gates.python_groups()
+        plan = gates.python_plan()
+        groups = [args for args, expected in plan]
         self.assertEqual(set(groups[0]), set(gates.PY_TESTS) - {"scripts/tests/test_edge_mutations.py"})
         wanted = unittest.defaultTestLoader.loadTestsFromModule(test_edge_mutations)
         self.assertCountEqual([case.id() for suite in wanted for case in suite],
                               [name for group in groups[1:] for name in group])
-        with patch.object(gates.sp, "run", return_value=Mock(returncode=0, stderr="Ran 1 tests in 1.0s\n\nOK")), \
-                self.assertRaisesRegex(RuntimeError, "Mutation lane count drift"):
-            gates.python_tests(dict(seconds={}))
+        for _, names in plan:
+            with self.subTest(module=names[0]):
+                for bad in (names[:-1], [*names[:-1], names[0]], [*names[:-1], "other.case"]):
+                    stderr = "".join(f"PASS {name}\n" for name in bad) + f"Ran {len(bad)} tests in 1.0s\n\nOK"
+                    with self.assertRaisesRegex(RuntimeError, "lane identity drift"):
+                        gates.python_receipt(Mock(returncode=0, stderr=stderr), names)
+        single = Mock(returncode=0, stderr="PASS one\nRan 1 test in 0.01s\n\nOK")
+        self.assertEqual(gates.python_receipt(single, ["one"]), ["one"])
+
+
+class LifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.sha = "a"*40
+
+    def prefix(self):
+        prefix = gates.gate_receipts.Prefix(self.work, lambda: {"head": self.sha}, False)
+        prefix.passed_pair(dict(sha=self.sha, dist="d"*64, slice1=[{}]))
+        prefix.passed("slice3a", {"slice3a": [{}]})
+        return prefix
+
+    def gone(self, pid):
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(pid, 0)
+
+    def test_python_failure_and_timeout_stop_stubborn_lanes(self):
+        for mode, error in (("fail", RuntimeError), ("timeout", subprocess.TimeoutExpired)):
+            with self.subTest(mode=mode):
+                root = self.work / mode
+                root.mkdir()
+                plan = [([str(root), str(i)], ["expected"]) for i in range(4)]
+                code = """
+import os, pathlib, signal, sys, time
+root, lane = pathlib.Path(sys.argv[1]), sys.argv[2]
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+(root / lane).write_text(str(os.getpid()))
+if lane == "0" and root.name == "fail":
+    while len(list(root.iterdir())) < 4: time.sleep(.01)
+    raise SystemExit(7)
+time.sleep(20)
+"""
+                start = time.monotonic()
+                with patch.object(gates, "python_plan", return_value=plan), \
+                        patch.object(gates, "PYTHON_RUNNER", code), self.assertRaises(error):
+                    gates.python_tests(dict(seconds={}), timeout=.7 if mode == "timeout" else 12)
+                self.assertLess(time.monotonic()-start, 7)
+                self.assertEqual(len(list(root.iterdir())), 4)
+                for path in root.iterdir():
+                    self.gone(int(path.read_text()))
+
+    def test_shard_termination_is_broadcast_before_waiting(self):
+        children = [Mock(pid=os.getpgrp()+100+i) for i in range(4)]
+        for proc in children:
+            proc.poll.return_value = 0
+        signals = []
+        killed = set()
+
+        def send(pid, sig):
+            if sig:
+                signals.append((pid, sig))
+            if sig == signal.SIGKILL:
+                killed.add(pid)
+            if not sig and pid in killed:
+                raise ProcessLookupError
+
+        with patch.object(os, "killpg", side_effect=send), patch.object(time, "sleep") as pause:
+            dbpt_runtime.stop_groups(children, 0, 0)
+        self.assertEqual(signals, [(proc.pid, sig) for sig in (signal.SIGTERM, signal.SIGKILL) for proc in children])
+        pause.assert_not_called()
+
+    def test_interrupt_between_launch_and_registration(self):
+        launch = subprocess.Popen
+        started = []
+
+        def interrupt(*args, **kwargs):
+            proc = launch(*args, **kwargs)
+            started.append(proc)
+            signal.raise_signal(signal.SIGTERM)
+            return proc
+
+        with patch.object(subprocess, "Popen", side_effect=interrupt), self.assertRaises(SystemExit) as caught:
+            runner.wait_backend(command=[sys.executable, "-B", "-c", "import time;time.sleep(20)"],
+                                env=os.environ.copy())
+        self.assertEqual(caught.exception.code, 143)
+        self.gone(started[0].pid)
+
+    def test_independent_owner_receipts_reject_residual_and_missing_evidence(self):
+        run, cid, volume = "a"*32, "b"*64, "c"*64
+        events = (f"begin 42\nintent pg {run}\ncreated pg {run} {cid}\nvolume pg {run} {volume}\n"
+                  f"removed pg {run} {cid}\nend 42\n")
+        for source, ps, volumes, clean in ((events, "", "", True), (events, cid, "", False),
+                                           (events, "", volume, False), (events[:-7], "", "", False),
+                                           (events[:-1], "", "", False)):
+            row = {}
+            with patch.object(gates.db, "docker", side_effect=[ps, volumes]):
+                gates.db.audit_owner(io.BytesIO(source.encode()), 42, row)
+            self.assertIs(row["clean"], clean)
+            self.assertEqual(row["services"][0]["id"], cid)
+
+    def test_shared_grace_never_hides_primary(self):
+        owners = {name: (Mock(pid=i), None) for i, name in enumerate(("chrome", "drill"), 100)}
+        for proc, _ in owners.values():
+            proc.poll.return_value = None
+            proc.wait.side_effect = subprocess.TimeoutExpired("owner", 60)
+        with patch.object(gates.db, "stop_groups"), patch.object(gates.db, "audit_owner"), \
+                patch.object(gates.time, "monotonic", side_effect=[10, 11, 71]), \
+                self.assertRaisesRegex(RuntimeError, "first failure"):
+            try:
+                raise RuntimeError("first failure")
+            finally:
+                gates.finish_owners(owners, {name: {} for name in owners})
+        for (proc, _), timeout in zip(owners.values(), (59, 0)):
+            proc.terminate.assert_called_once()
+            proc.wait.assert_called_once_with(timeout=timeout)
+
+    def test_hanging_stage_after_peer_passed(self):
+        done = []
+        reports = {}
+        commands = {"frontend": [sys.executable, "-c", "pass"],
+                    "slice1": [sys.executable, "-c", "import signal,time; "
+                               "signal.signal(signal.SIGTERM,signal.SIG_IGN); time.sleep(20)"]}
+        with patch.dict(gates.STAGE_TIMEOUT, slice1=.6), self.assertRaises(subprocess.TimeoutExpired) as caught:
+            gates.supervise_pair(commands, self.work, lambda *args: done.append(args[0]), reports=reports, grace=.15)
+        self.assertEqual(caught.exception.cmd, "slice1")
+        self.assertEqual(done, ["frontend"])
+        self.assertTrue(reports["slice1"]["timedOut"])
+        for report in reports.values():
+            self.gone(report["pid"])
+
+    def test_nested_launcher_shares_only_the_private_receipt_channel(self):
+        code = """
+from scripts import dbpt_runtime as db
+import os, subprocess, sys
+with db.resource_owner():
+    assert 'DBPT_OWNER_FD' not in os.environ
+    env = os.environ.copy()
+    fds = db.inherit_owner(env)
+    script = 'from scripts import dbpt_runtime as db; import os\\nwith db.resource_owner(): assert "DBPT_OWNER_FD" not in os.environ'
+    child = subprocess.Popen(['bash', '-c', 'exec "$@"', 'launch', sys.executable, '-B', '-c', script],
+                             start_new_session=True, pass_fds=fds, env=env)
+    db.event('group', child.pid)
+    try:
+        assert child.wait(timeout=5) == 0
+    finally:
+        db.reap_registered([child])
+"""
+        summary = {}
+        gates.supervised(summary, None, {"slice3a": [sys.executable, "-B", "-c", code]}, self.work,
+                         lambda _, status, elapsed: self.assertEqual(status, 0))
+        row = summary["cleanup"]["slice3a"]
+        self.assertTrue(row["clean"])
+        self.assertEqual(len(row["groups"]), 1)
+        self.gone(row["groups"][0])
+
+    def test_lost_owner_recovers_separate_descendant(self):
+        code = """
+from scripts import dbpt_runtime as db
+import os, subprocess, sys
+with db.resource_owner():
+    child = subprocess.Popen([sys.executable, "-c", "import signal,time; "
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN); print('ready',flush=True); time.sleep(20)"],
+        stdout=subprocess.PIPE, start_new_session=True)
+    db.event("group", child.pid)
+    child.stdout.readline()
+    os._exit(7)
+"""
+        reports = {}
+        with self.assertRaisesRegex(RuntimeError, "original"):
+            gates.supervise_pair({"chrome": [sys.executable, "-B", "-c", code]}, self.work,
+                                 Mock(side_effect=RuntimeError("original")), reports=reports)
+        row = reports["chrome"]
+        self.assertFalse(row["clean"])
+        self.assertEqual(len(row["groups"]), 1)
+        self.gone(row["groups"][0])
+
+    def test_cancelled_service_failure_invalidates_prior_prefix(self):
+        marker = self.work / "ready"
+        code = """
+from scripts import dbpt_runtime as db
+import signal, sys, time, pathlib
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+with db.resource_owner():
+    db.event("intent", "pg", "a"*32)
+    db.event("created", "pg", "a"*32, "b"*64)
+    db.event("volume", "pg", "a"*32, "c"*64)
+    pathlib.Path(sys.argv[1]).touch()
+    time.sleep(20)
+"""
+        fail = ("import pathlib,sys,time\nwhile not pathlib.Path(sys.argv[1]).exists(): time.sleep(.01)\n"
+                "raise SystemExit(7)")
+        commands = {stage: [sys.executable, "-B", "-c", script, str(marker)]
+                    for stage, script in (("drill", fail), ("chrome", code))}
+        prefix = self.prefix()
+        summary = dict(sha=self.sha, seconds={})
+        with patch.object(gates, "peer_commands", return_value=commands), \
+                patch.object(gates.db, "docker", side_effect=["b"*64, "c"*64]), \
+                self.assertRaisesRegex(RuntimeError, "Backend command failed"):
+            gates.pair(summary, self.work, prefix, "chrome", "drill")
+        row = summary["cleanup"]["chrome"]
+        self.assertEqual(row["services"][0]["volume"], "c"*64)
+        self.assertFalse(row["clean"])
+        self.assertFalse(summary["cleanup"]["drill"]["clean"])
+        prefix.save()
+        self.assertFalse(prefix.path.exists())
+        self.assertFalse(prefix.done)
+
+    def test_drill_pass_chrome_fail_caches_only_old_prefix(self):
+        prefix = self.prefix()
+        summary = dict(sha=self.sha, seconds={})
+
+        def finish(commands, work, verify, *, reports):
+            reports.update({stage: dict(clean=True) for stage in commands})
+            (work / "chrome.log").write_text(json.dumps(dict(sha=self.sha, failure={"stage": "chrome"})))
+            verify("drill", 0, .2)
+            verify("chrome", 1, .3)
+
+        with patch.object(gates, "supervise_pair", side_effect=finish), \
+                patch.object(gates, "verify_backend", side_effect=lambda s, *_: s.update(drill=[{}])), \
+                self.assertRaisesRegex(RuntimeError, "UI stage failed"):
+            gates.pair(summary, self.work, prefix, "chrome", "drill")
+        self.assertTrue(summary["drill"])
+        prefix.save()
+        resumed = gates.gate_receipts.Prefix(self.work, prefix.current_binding, True)
+        self.assertEqual(resumed.pending, ["frontend", "slice1", "slice3a"])
 
 
 class TierTests(unittest.TestCase):
@@ -343,6 +566,14 @@ class ResumeTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.identity = {"head": "a"*40, "base": "b"*40, "lock": "c"*64}
+        self.tools = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name in ("java", "node"):
+            self.tool(self.tools / name, "21.0.1")
+        self.enterContext(patch.dict(os.environ, PATH=str(self.tools) + os.pathsep + os.environ["PATH"]))
+
+    def tool(self, path, version):
+        path.write_text("#!/bin/sh\necho " + version + "\n")
+        path.chmod(0o700)
 
     def create(self):
         prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, False)
@@ -406,6 +637,33 @@ class ResumeTests(unittest.TestCase):
                 self.create()
                 self.assertFalse(gates.gate_receipts.Prefix(self.root, lambda: identity, True).skip("frontend", {}))
 
+    def test_node_and_java_patch_or_path_change_invalidates_receipt(self):
+        git = self.repository()
+        head = git("rev-parse", "HEAD")
+
+        def bind():
+            return gates.gate_receipts.binding(self.root, head, head, {})
+
+        for name in ("node", "java"):
+            for change in ("version", "path"):
+                with self.subTest(name=name, change=change), patch.dict(os.environ):
+                    self.identity = bind()
+                    self.create()
+                    prefix = gates.gate_receipts.Prefix(self.root, bind, True)
+                    if change == "version":
+                        self.tool(self.tools / name, "21.0.2")
+                    else:
+                        alt = self.tools / "alternate"
+                        alt.mkdir(exist_ok=True)
+                        self.tool(alt / name, "21.0.1")
+                        os.environ["PATH"] = str(alt) + os.pathsep + os.environ["PATH"]
+                    with self.assertRaisesRegex(RuntimeError, "Gate inputs changed"):
+                        prefix.verify_inputs()
+                    self.assertFalse(prefix.pending)
+                    self.create()
+                    self.assertFalse(gates.gate_receipts.Prefix(self.root, bind, True).pending)
+                    self.tool(self.tools / name, "21.0.1")
+
     def test_renderer_reported_version_alone_invalidates_receipt(self):
         git = self.repository()
         head = git("rev-parse", "HEAD")
@@ -452,7 +710,8 @@ class ResumeTests(unittest.TestCase):
 
         env = dict(PATH=os.environ["PATH"], BLD_QUALITY_PYTHON=sys.executable, BASE_SHA=head)
 
-        def complete_slice(commands, work, verify):
+        def complete_slice(commands, work, verify, *, reports):
+            reports.update({name: dict(clean=True) for name in commands})
             (work / "slice1.log").touch()
             verify("slice1", 0, 1.0)
 
@@ -523,7 +782,8 @@ class ResumeTests(unittest.TestCase):
             summary["slice3a"] = [dict(service="pg")]
             prefix.passed("slice3a", summary)
 
-        def complete(commands, work, verify):
+        def complete(commands, work, verify, *, reports):
+            reports.update({name: dict(clean=True) for name in commands})
             ui, database = commands
             data = dict(ok=True, sha=self.identity["head"], seconds={})
             if ui == "frontend":

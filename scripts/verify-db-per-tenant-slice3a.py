@@ -155,12 +155,19 @@ def restore(backups):
 stop_group = dbpt_runtime.stop_group
 
 
-def wait_backend(child):
+def wait_backend(child=None, *, command=None, env=None, timeout=900):
     try:
-        status = child.wait()
+        if command is not None:
+            with dbpt_runtime.deferred_signals():
+                fds = dbpt_runtime.inherit_owner(env)
+                child = subprocess.Popen(command, env=env, cwd=s.ROOT, start_new_session=True, pass_fds=fds)
+                dbpt_runtime.event("group", child.pid)
+        status = child.wait(timeout=timeout)
         dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
     finally:
-        stop_group(child)
+        if child is not None:
+            stop_group(child)
+            dbpt_runtime.event("gone", child.pid)
 
 
 def execution_options(argv, env):
@@ -384,7 +391,7 @@ def verify(work, args, template, parallel):
         (directory / '1').write_bytes(PNG)
         (directory / '1').chmod(0o600)
         return drill(work)
-    for key in ("DBPT_TENANT_TEMPLATE", "DBPT_SHARD_PLATFORM", "DBPT_CLONE_SUITES", "DBPT_SHARDS"):
+    for key in ("DBPT_TENANT_TEMPLATE", "DBPT_SHARD_PLATFORM", "DBPT_SHARD_INDEX", "DBPT_CLONE_SUITES", "DBPT_SHARDS"):
         env.pop(key, None)
     if template:
         env["DBPT_TENANT_TEMPLATE"] = prepare_template()
@@ -406,9 +413,8 @@ def verify(work, args, template, parallel):
                    DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
         # Stop the whole private Maven process group before dropping its databases.
         # Popen.__exit__ would wait without a bound after a cleanup timeout.
-        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh", *args], env=env,
-                                 cwd=s.ROOT, start_new_session=True)
-        wait_backend(child)
+        wait_backend(command=[s.ROOT / "scripts/backend-test.sh", *args], env=env,
+                     timeout=900 if parallel else 2400)
         audit_platforms(env["DBPT_RUN_ID"], parallel)
 
 
@@ -423,7 +429,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions required")
     parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=parent) as path:
+    with dbpt_runtime.resource_owner(), tempfile.TemporaryDirectory(dir=parent) as path:
         s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
         bootstrap = {"BLD_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
                      "BLD_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}

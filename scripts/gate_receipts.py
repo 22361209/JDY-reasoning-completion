@@ -36,7 +36,25 @@ def input_manifest(root):
     return digest.hexdigest()
 
 
+def tool_versions():
+    tools = {}
+    for name, option in (("node", "--version"), ("java", "-version")):
+        path = shutil.which(name)
+        require(path, "Missing " + name)
+        real = Path(path).resolve(strict=True)
+        version = subprocess.check_output([path, option], stderr=subprocess.STDOUT, text=True, timeout=10).strip()
+        require(real.is_file() and version, "Invalid " + name)
+        tools[name] = [path, str(real), version]
+    return tools
+
+
+def tool_digest(tools):
+    return hashlib.sha256(json.dumps(tools, sort_keys=True).encode()).hexdigest()
+
+
 def binding(root, head, base, versions, selection=()):
+    tools = tool_versions()
+    require("toolDigest" not in versions or versions["toolDigest"] == tool_digest(tools), "Gate tools changed")
     lock = hashlib.sha256(json.dumps(versions, sort_keys=True).encode())
     for name in ("config/test-runtime.json", "package-lock.json", "frontend/package-lock.json",
                  "backend/pom.xml", "backend/.mvn/wrapper/maven-wrapper.properties"):
@@ -55,7 +73,7 @@ def binding(root, head, base, versions, selection=()):
     require(version, "Missing quality interpreter version")
     selected = hashlib.sha256(json.dumps(selection, sort_keys=True).encode()).hexdigest()
     return dict(head=head, base=base, lock=lock.hexdigest(), inputs=input_manifest(root),
-                renderer=[str(executable), str(renderer), binary, version], selection=selected)
+                renderer=[str(executable), str(renderer), binary, version], selection=selected, tools=tools)
 
 
 def private_file(path):
@@ -81,6 +99,7 @@ class Prefix:
         self.key = private_file(key)
         require(len(self.key) == 32, "Invalid local key")
         self.path = root / "prefix.json"
+        self.invalid = False
         self.done = []
         self.pending = []
         self.dist = None
@@ -100,13 +119,18 @@ class Prefix:
                 except (ValueError, KeyError, TypeError):
                     pass
 
+    def invalidate(self):
+        self.pending.clear()
+        self.done.clear()
+        self.dist = None
+        self.invalid = True
+
     def verify_inputs(self):
         try:
             require(self.current_binding() == self.identity, "Gate inputs changed")
         except Exception:
             # A later restoration must never revalidate a rejected prefix.
-            self.pending.clear()
-            self.done.clear()
+            self.invalidate()
             raise
 
     def sign(self, payload):
@@ -134,7 +158,7 @@ class Prefix:
         self.done.append(stage)
 
     def save(self):
-        if len(self.done) < 2:
+        if self.invalid or len(self.done) < 2:
             return
         payload = dict(identity=self.identity, cleanPass=self.done, dist=self.dist)
         record = dict(payload=payload, signature=self.sign(payload))

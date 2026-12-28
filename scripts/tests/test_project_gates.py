@@ -44,6 +44,16 @@ class ProjectGates(unittest.TestCase):
             with self.subTest(i=i), self.assertRaisesRegex(RuntimeError, "Insufficient"):
                 gates.resources(*values)
 
+    def test_capacity_by_command(self):
+        for command, host, docker in (("preflight", 6016, 1664), ("all", 6016, 1664),
+                                      ("backend", 6016, 896), ("module", 6016, 896),
+                                      ("chrome", 3968, 896)):
+            with self.subTest(command=command):
+                gates.resources(6144, 3072, host, docker, command)
+                for ram, container in ((host - 1, docker), (host, docker - 1)):
+                    with self.assertRaisesRegex(RuntimeError, "Insufficient memory"):
+                        gates.resources(6144, 3072, ram, container, command)
+
     def test_missing_secrets(self):
         for key in gates.credentials():
             values = gates.credentials()

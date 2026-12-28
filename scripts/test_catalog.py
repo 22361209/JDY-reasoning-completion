@@ -275,11 +275,14 @@ def supervise_shards(jobs, timeout=SHARD_TIMEOUT):
         for sig in (signal.SIGINT, signal.SIGTERM):
             handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
         with ThreadPoolExecutor(max_workers=len(jobs)) as pool, ExitStack() as cleanup:
+            children = []
+            cleanup.callback(runtime.reap_registered, children)
             futures = []
             for command, env, verify in jobs:
                 interrupted()
                 child = subprocess.Popen(command, env=env, cwd=BACKEND, start_new_session=True)
-                cleanup.callback(runtime.stop_group, child, 1.0, 2.0)
+                children.append(child)
+                runtime.event("group", child.pid)
                 futures.append(pool.submit(finish, child, verify))
             while True:
                 interrupted()
@@ -398,4 +401,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with runtime.resource_owner():
+        main()

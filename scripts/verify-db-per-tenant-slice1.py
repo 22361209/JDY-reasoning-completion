@@ -681,7 +681,7 @@ if __name__ == '__main__':
     os.chdir(ROOT)
     parent = ROOT / 'verification/runs/dbpt'
     parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=parent) as directory:
+    with dbpt_runtime.resource_owner(), tempfile.TemporaryDirectory(dir=parent) as directory:
         work = Path(directory)
         print('Private build and disposable postgres:16 owned by this run', work, flush=True)
         shutil.copytree('backend/src/main', work / 'src/main')

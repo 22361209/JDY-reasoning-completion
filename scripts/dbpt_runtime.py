@@ -16,59 +16,185 @@ LABEL = "com.bld.dbpt.run"
 SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
 
 
-def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
-    """Reap the private launcher and wait for its entire session's process group."""
-    pgid = child.pid
-    if pgid is None or pgid <= 0 or pgid == os.getpgrp():
-        raise RuntimeError(f"Unsafe DBPT pgid={pgid}")
-
-    primary = sys.exc_info()[1]
-    pending = None
+@contextmanager
+def deferred_signals():
+    pending = []
     handlers = {}
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
+        yield
+    finally:
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
+    if pending:
+        raise SystemExit(128 + pending[0])
 
-    def defer(sig, frame):
-        nonlocal pending
-        if pending is None:
-            pending = sig
 
-    def send(sig):
+def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
+    stop_groups([child], term_timeout, kill_timeout)
+
+
+def stop_groups(children, term_timeout=1.0, kill_timeout=2.0, *, orphans=()):
+    """Broadcast first. Each escalation has one deadline across all groups."""
+    pending = {child.pid: child for child in children}
+    pending.update(dict.fromkeys(orphans))
+    for pgid in pending:
+        if not pgid or pgid <= 1 or pgid == os.getpgrp():
+            raise RuntimeError(f"Unsafe DBPT pgid={pgid}")
+
+    def send(pgid, sig):
         try:
             os.killpg(pgid, sig)
         except ProcessLookupError:
             return False
         except PermissionError:
-            # No permission is not proof of exit. Keep the deadline in force.
-            return True
+            pass  # No permission is not proof of exit.
         return True
 
-    def gone():
-        exited = child.poll() is not None
-        return not send(0) and exited
+    def active():
+        for pgid, child in list(pending.items()):
+            exited = child is None or child.poll() is not None
+            if not send(pgid, 0) and exited:
+                del pending[pgid]
+        return bool(pending)
 
+    primary = sys.exc_info()[1]
     try:
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            handlers[sig] = signal.signal(sig, defer)
-        if not gone():
+        with deferred_signals():
             for sig, timeout in ((signal.SIGTERM, term_timeout), (signal.SIGKILL, kill_timeout)):
+                if not active():
+                    break
                 deadline = time.monotonic() + timeout
-                send(sig)
-                while not gone():
+                for pgid in pending:
+                    send(pgid, sig)
+                while active():
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         break
                     time.sleep(min(.05, remaining))
                 else:
                     break
-            else:
-                raise RuntimeError(f"DBPT pgid={pgid} timed out after SIGTERM "
-                                   f"({term_timeout}s) and SIGKILL ({kill_timeout}s)")
-    finally:
-        for sig, handler in handlers.items():
-            signal.signal(sig, handler)
+            if pending:
+                raise RuntimeError(f"DBPT pgid={','.join(map(str, pending))} timed out after SIGTERM and SIGKILL")
+    except SystemExit:
+        if primary is None:
+            raise
 
-    # Never mask the launcher's failure or the original interruption.
-    if pending is not None and primary is None:
-        raise SystemExit(128 + pending)
+
+# An unlinked file inherited only by trusted launchers. Do not parse group
+# identities from subprocess logs or pass the descriptor to application code.
+_owner_fd = None
+
+
+@contextmanager
+def resource_owner():
+    global _owner_fd
+    raw = os.environ.pop("DBPT_OWNER_FD", None)
+    if raw is None:
+        yield
+        return
+    fd = int(raw)
+    require(fd > 2 and _owner_fd is None, "Invalid owner channel")
+    os.set_inheritable(fd, False)
+    _owner_fd = fd
+    try:
+        event("begin", os.getpid())
+        try:
+            yield
+        finally:
+            event("end", os.getpid())
+    finally:
+        _owner_fd = None
+        os.close(fd)
+
+
+def inherit_owner(env):
+    if _owner_fd is None:
+        return ()
+    env["DBPT_OWNER_FD"] = str(_owner_fd)
+    return (_owner_fd,)
+
+
+def event(*fields):
+    if _owner_fd is not None:
+        line = (" ".join(map(str, fields)) + "\n").encode("ascii")
+        require(os.write(_owner_fd, line) == len(line), "Incomplete resource record")
+
+
+def reap_registered(children):
+    stop_groups(children)
+    for proc in children:
+        event("gone", proc.pid)
+
+
+def audit_owner(stream, pid, report):
+    """Recover registered descendant groups even after an uncatchable owner exit."""
+    stream.seek(0)
+    owners, groups, resources = set(), set(), {}
+    report.update(clean=False, groups=[], services=[])
+    valid = False
+    data = stream.read()
+    if not data.endswith(b"\n"):
+        report["incomplete"] = True
+    for line in data.decode("ascii", errors="replace").split("\n")[:-1]:
+        match = re.fullmatch(r"(begin|end|group|gone) ([1-9][0-9]{0,9})", line)
+        if match:
+            action, number = match[1], int(match[2])
+            current = owners if action in ("begin", "end") else groups
+            if action in ("begin", "group"):
+                if number in current:
+                    report["incomplete"] = True
+                if action == "begin" and number == pid:
+                    valid = True
+                current.add(number)
+                if action == "group":
+                    report["groups"].append(number)
+            else:
+                if number not in current:
+                    report["incomplete"] = True
+                current.discard(number)
+            continue
+        match = re.fullmatch(r"(intent|created|volume|removed) (pg|redis) ([a-f0-9]{32})(?: ([a-f0-9]{64}))?", line)
+        if not match:
+            report["incomplete"] = True
+            continue
+        action, kind, run, value = match.groups()
+        key = (kind, run)
+        if action == "intent":
+            if value or key in resources:
+                report["incomplete"] = True
+            resources[key] = dict(service=kind, run=run)
+            report["services"].append(resources[key])
+        elif key not in resources or not value:
+            report["incomplete"] = True
+        elif action == "created" and "id" not in resources[key]:
+            resources[key]["id"] = value
+        elif action == "volume" and "id" in resources[key] and "volume" not in resources[key]:
+            resources[key]["volume"] = value
+        elif (action == "removed" and resources[key].get("id") == value and "volume" in resources[key]
+              and not resources[key].get("removed")):
+            resources[key]["removed"] = True
+        else:
+            report["incomplete"] = True
+    if groups:
+        report["unconfirmedGroups"] = sorted(groups)
+        stop_groups([], orphans=groups)
+    for pgid in set(report["groups"]) - groups:
+        try:
+            os.killpg(pgid, 0)
+        except ProcessLookupError:
+            continue
+        report["incomplete"] = True  # Never signal an already released identity.
+    # Independently verify absence after launcher and descendant teardown.
+    if resources:
+        containers = set(docker("ps", "-a", "--no-trunc", "--format", "{{.ID}}", timeout=10).splitlines())
+        volumes = set(docker("volume", "ls", "--format", "{{.Name}}", timeout=10).splitlines())
+        for row in report["services"]:
+            row["absent"] = bool(row.get("removed") and row.get("volume")
+                                 and row["id"] not in containers and row["volume"] not in volumes)
+    report["clean"] = bool(valid and not owners and not groups and not report.get("incomplete")
+                           and all(row["absent"] for row in report["services"]))
 
 
 def runtime():
@@ -123,8 +249,8 @@ def clean_options():
     os.environ["MAVEN_SKIP_RC"] = "true"
 
 
-def docker(*args, env=None):
-    result = subprocess.run(["docker", *args], env=env, capture_output=True, text=True)
+def docker(*args, env=None, timeout=None):
+    result = subprocess.run(["docker", *args], env=env, capture_output=True, text=True, timeout=timeout)
     require(result.returncode == 0, f"Docker {args[0]} failed")
     return result.stdout.strip()
 
@@ -273,12 +399,15 @@ def service(kind, run_id, password=None, bootstrap=None):
     try:
         print("Creating DBPT", kind, run_id, flush=True)
         volume = None
+        event("intent", kind, run_id)
         cid = docker(*opts, env=env)
         try:
             require(re.fullmatch("[a-f0-9]{64}", cid), "Invalid create receipt")
+            event("created", kind, run_id, cid)
             print("Created", kind, cid, flush=True)
             docker("start", cid)
             info, volume = inspect_owned(cid, run_id, kind)
+            event("volume", kind, run_id, volume)
             print("Volume", volume, flush=True)
             for sig in signals:
                 signal.signal(sig, interrupt)
@@ -302,6 +431,7 @@ def service(kind, run_id, password=None, bootstrap=None):
                 signal.signal(sig, defer)
             if volume is not None:
                 remove(cid, run_id, kind, volume)
+                event("removed", kind, run_id, cid)
             elif re.fullmatch("[a-f0-9]{64}", cid):
                 # An unsuccessful start may have no data mount yet.
                 info, = json.loads(docker("inspect", "--type", "container", cid))

@@ -54,51 +54,11 @@ def check_credentials(values):
         require(bool(values.get(name)), "Missing temporary credentials")
 
 
-@contextmanager
-def deferred_signals():
-    pending = []
-    handlers = {}
-    try:
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
-        yield
-    finally:
-        for sig, handler in handlers.items():
-            signal.signal(sig, handler)
-    if pending:
-        raise SystemExit(128 + pending[0])
+deferred_signals = db.deferred_signals
 
 
 def stop_group(proc):
-    pgid = proc.pid
-    require(pgid and pgid > 0 and pgid != os.getpgrp(), "Unsafe process group")
-
-    def send(sig):
-        try:
-            os.killpg(pgid, sig)
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            pass  # Do not infer exit from a permission failure.
-        return True
-
-    def gone():
-        exited = proc.poll() is not None
-        return not send(0) and exited
-
-    with deferred_signals():
-        for sig, timeout in ((signal.SIGTERM, 15), (signal.SIGKILL, 5)):
-            if gone():
-                return
-            send(sig)
-            deadline = time.monotonic() + timeout
-            while not gone():
-                if time.monotonic() >= deadline:
-                    break
-                time.sleep(.05)
-            else:
-                return
-        raise RuntimeError("Process group cleanup timeout")
+    db.stop_group(proc, 15, 5)
 
 
 @contextmanager
@@ -107,6 +67,7 @@ def child(cmd, *, receipt=None, **options):
     try:
         with deferred_signals():
             proc = sp.Popen(cmd, start_new_session=True, **options)
+            db.event("group", proc.pid)
         yield proc
     finally:
         primary = sys.exc_info()[1]
@@ -114,6 +75,7 @@ def child(cmd, *, receipt=None, **options):
             raise
         try:
             stop_group(proc)
+            db.event("gone", proc.pid)
             if receipt is not None:
                 receipt.append(True)
         except BaseException as error:
@@ -220,11 +182,11 @@ def resources(host_disk, docker_disk, host_ram, docker_ram, command="all"):
     containers = sum(CFG[n]["memoryMiB"] for n in ("pg", "redis"))
     require(host_disk >= limits["hostDisk"] and docker_disk >= limits["dockerDisk"], "Insufficient disk")
     # Four Surefire heaps plus Maven launchers. Drill and Chrome may each own a PG.
-    extra_pg = CFG["pg"]["memoryMiB"] if command == "all" else 0
-    shards = 4 * (1024 + 256) if command in ("all", "backend", "module") else 0
+    extra_pg = CFG["pg"]["memoryMiB"] if command in ("all", "preflight") else 0
+    shards = 4 * (1024 + 256) if command in ("all", "preflight", "backend", "module") else 0
     require(docker_ram >= containers + extra_pg and
             host_ram >= max(limits["node"], shards + containers, 2 * limits["jvm"] + containers,
-                            limits["jvm"] + limits["chrome"] + containers), "Insufficient memory")
+                            limits["jvm"] + limits["chrome"] + containers + extra_pg), "Insufficient memory")
 
 
 def host_memory():
@@ -269,10 +231,11 @@ def preflight(summary):
     runtime = ROOT/"node_modules/playwright-core"
     lock = json.loads((ROOT/"package-lock.json").read_text())["packages"]["node_modules/playwright-core"]
     require(lock["version"] == CFG["playwright"], "Playwright lock drift")
-    java = sp.check_output(
-        ["java", "-version"], stderr=sp.STDOUT, text=True)
+    tools = gate_receipts.tool_versions()
+    java = tools["java"][2]
     osinfo = platform.freedesktop_os_release() if sys.platform == "linux" else {}
-    actual = dict(node=output("node", "-v").removeprefix("v"), npm=output("npm", "-v"),
+    actual = dict(node=tools["node"][2].removeprefix("v"), npm=output("npm", "-v"),
+                  toolDigest=gate_receipts.tool_digest(tools),
                   python=list(sys.version_info[:2]), jdk=int(re.search(r'version "(\d+)', java)[1]),
                   maven=re.search(r"^Apache Maven (\d+\.\d+\.\d+)\b", output("./mvnw", "-v", cwd=BACK))[1],
                   playwright=lock["version"], chromium=CFG["chromium"],
@@ -332,11 +295,14 @@ def checkout(sha):
             not output("git", "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"), "Checkout drift")
 
 
-def stage_boundary(sha, prefix):
+def stage_boundary(summary, prefix):
     if prefix:
         prefix.verify_inputs()  # Includes checkout, actual working bytes, modes and selection.
     else:
-        checkout(sha)
+        checkout(summary["sha"])
+        digest = summary.get("versions", {}).get("toolDigest")
+        if digest:
+            require(digest == gate_receipts.tool_digest(gate_receipts.tool_versions()), "Gate tools changed")
 
 
 def base_ref():
@@ -441,7 +407,7 @@ def build(summary, work):
 
 
 def python_result(result):
-    match = re.search(r"^Ran (\d+) tests in [0-9.]+s\s+OK\s*\Z", result.stderr, re.M)
+    match = re.search(r"^Ran (\d+) tests? in [0-9.]+s\s+OK\s*\Z", result.stderr, re.M)
     require(result.returncode == 0 and match and int(match[1]) > 0, "Python tests failed")
     return int(match[1])
 
@@ -559,17 +525,20 @@ def backend_failure(stage, status, log):
     return result
 
 
-def python_groups():
-    # Each mutation copies its own tree and runs a fresh, full scanner. Discover
-    # IDs at runtime so newly added cases cannot silently miss a lane.
+PYTHON_TIMEOUT = 240
+PYTHON_RUNNER = """
+import signal, sys, unittest
+signal.signal(signal.SIGTERM, signal.default_int_handler)
+class Result(unittest.TextTestResult):
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.stream.writeln("\\nPASS " + test.id())
+unittest.main(module=None, testRunner=unittest.TextTestRunner(resultclass=Result))
+"""
+
+
+def python_plan():
     import unittest
-    edge = "scripts/tests/test_edge_mutations.py"
-    loader = unittest.TestLoader()
-    sys.path.insert(0, str(ROOT))
-    try:
-        suite = loader.loadTestsFromName(edge[:-3].replace("/", "."))
-    finally:
-        sys.path.pop(0)
 
     def ids(items):
         for item in items:
@@ -578,44 +547,77 @@ def python_groups():
             else:
                 yield item.id()
 
-    names = list(ids(suite))
-    require(edge in PY_TESTS and not loader.errors and names and len(set(names)) == len(names),
-            "Mutation discovery failed")
-    lanes = min(3, len(names))
-    return [[name for name in PY_TESTS if name != edge], *(names[i::lanes] for i in range(lanes))]
+    loader = unittest.TestLoader()
+    modules = {}
+    sys.path.insert(0, str(ROOT))
+    try:
+        for path in PY_TESTS:
+            module = path[:-3].replace("/", ".")
+            names = list(ids(loader.loadTestsFromName(module)))
+            require(not loader.errors and names and all(n.startswith(module + ".") for n in names),
+                    "Python file discovery failed: " + path)
+            modules[path] = names
+    finally:
+        sys.path.pop(0)
+    mutations = modules.pop("scripts/tests/test_edge_mutations.py")
+    main = [name for names in modules.values() for name in names]
+    require(len(modules) == 6 and len(mutations) >= 3 and len(set(main + mutations)) == len(main + mutations),
+            "Python partition drift")
+    lanes = [mutations[i::3] for i in range(3)]
+    return [(list(modules), main), *((lane, lane) for lane in lanes)]
 
 
-def python_tests(summary):
-    def execute(group):
-        start = time.monotonic()
-        # Let unittest unwind its own temporary directories and private test
-        # sessions on cancellation of the frontend process group.
-        launch = ("import signal,unittest; "
-                  "signal.signal(signal.SIGTERM,signal.default_int_handler); unittest.main(module=None)")
-        result = sp.run([sys.executable, "-B", "-c", launch, *group], capture_output=True, text=True)
-        return result, round(time.monotonic() - start, 3)
+def python_receipt(result, expected):
+    count = python_result(result)
+    actual = re.findall(r"^PASS (.+)$", result.stderr, re.M)
+    require(count == len(expected) and sorted(actual) == sorted(expected), "Python lane identity drift")
+    return actual
 
-    groups = python_groups()
-    counts = {}
-    with ThreadPoolExecutor(max_workers=len(groups)) as pool:
-        workers = {pool.submit(execute, group): i for i, group in enumerate(groups)}
-        for future in as_completed(workers):
-            index = workers[future]
-            result, seconds = future.result()
+
+def python_tests(summary, timeout=PYTHON_TIMEOUT):
+    def execute(proc, start, expected):
+        stdout, stderr = proc.communicate(timeout=max(0, start + timeout - time.monotonic()))
+        result = sp.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+        try:
+            names = python_receipt(result, expected)
+        except RuntimeError as error:
+            detail = failure("python", result.returncode)
+            for name in PY_TESTS:
+                module = re.escape(name[:-3].replace("/", "."))
+                if re.search(r"^(?:ERROR|FAIL): .*?\("+module+r"[.)]", stderr[-32768:], re.M):
+                    detail["failedFiles"].append(name)
+            error.detail = detail
+            raise
+        return names, round(time.monotonic() - start, 3)
+
+    plan = python_plan()
+    actual = []
+    children = []
+    with (contextlib.ExitStack() as pipes, ThreadPoolExecutor(max_workers=len(plan)) as pool,
+          contextlib.ExitStack() as cleanup):
+        futures = {}
+        # ExitStack runs before the executor joins any communicate() waiter.
+        cleanup.callback(db.reap_registered, children)
+        for index, (args, expected) in enumerate(plan):
+            with deferred_signals():
+                start = time.monotonic()
+                proc = sp.Popen([sys.executable, "-B", "-c", PYTHON_RUNNER, *args],
+                                stdout=sp.PIPE, stderr=sp.PIPE, text=True, start_new_session=True)
+                children.append(proc)
+                db.event("group", proc.pid)
+                pipes.enter_context(proc.stdout)
+                pipes.enter_context(proc.stderr)
+            futures[pool.submit(execute, proc, start, expected)] = index
+        for future in as_completed(futures):
             try:
-                count = python_result(result)
-                require(not index or count == len(groups[index]), "Mutation lane count drift")
-            except RuntimeError:
-                detail = failure("python", result.returncode)
-                for name in PY_TESTS:
-                    module = re.escape(name[:-3].replace("/", "."))
-                    if re.search(r"^(?:ERROR|FAIL): .*?\("+module+r"[.)]", result.stderr[-32768:], re.M):
-                        detail["failedFiles"].append(name)
-                summary["failure"] = detail
+                names, seconds = future.result()
+            except Exception as error:
+                summary["failure"] = getattr(error, "detail", failure("python", None))
                 raise
-            counts[index] = count
-            summary["seconds"]["pythonLane" + str(index)] = seconds
-    summary["pythonTests"] = sum(counts.values())
+            actual.extend(names)
+            summary["seconds"]["pythonLane" + str(futures[future])] = seconds
+    require(sorted(actual) == sorted(name for _, names in plan for name in names), "Python union drift")
+    summary["pythonTests"] = len(actual)
 
 
 def frontend(summary, work):
@@ -695,51 +697,55 @@ def backend(summary, work, selection, *, migration_only=False, prefix=None, stag
     if stages is None:
         stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
     for stage in stages:
-        stage_boundary(summary["sha"], prefix)
+        stage_boundary(summary, prefix)
         if prefix and prefix.skip(stage, summary):
             continue
         command = [sys.executable, "-B", "scripts/verify-db-per-tenant-" +
                    ("slice1" if stage == "slice1" else "slice3a") + ".py"]
-        log = work / stage
+        log = work / (stage + ".log")
         samples = work / "samples"
+        reaped = []
 
         def execute():
-            with log.open("w") as stream, samples.open("w") as sink, child(
-                    command + (["--drill"] if stage == "drill" else selection),
-                    stdout=stream, stderr=sp.STDOUT) as proc:
+            with samples.open("w") as sink, contextlib.ExitStack() as cleanup:
                 monitor = None
-                try:
-                    while stage == "slice3a" and proc.poll() is None:
-                        text = log.read_text()
-                        match = re.search(r"^Created pg ([a-f0-9]{64})$", text, re.M)
-                        if match and "PG16 SHOW" in text:
-                            monitor = sp.Popen(["docker", "exec", "-i", match[1], "psql", "-XqAt",
-                                                "-U", "postgres", "postgres"], stdin=sp.PIPE, stdout=sink,
-                                               stderr=sp.DEVNULL, text=True)
-                            monitor.stdin.write("select count(*)-1 from pg_stat_activity "
-                                                "where backend_type='client backend'\n\\watch 0.2\n")
-                            monitor.stdin.flush()
-                            break
-                        time.sleep(.25)
-                    status = proc.wait()
+
+                def tick():
+                    nonlocal monitor
+                    if stage != "slice3a" or monitor is not None:
+                        return
+                    text = log.read_text()
+                    match = re.search(r"^Created pg ([a-f0-9]{64})$", text, re.M)
+                    if not match or "PG16 SHOW" not in text:
+                        return
+                    with deferred_signals():
+                        monitor = cleanup.enter_context(child(
+                            ["docker", "exec", "-i", match[1], "psql", "-XqAt", "-U", "postgres", "postgres"],
+                            receipt=reaped, stdin=sp.PIPE, stdout=sink, stderr=sp.DEVNULL, text=True))
+                    monitor.stdin.write("select count(*)-1 from pg_stat_activity "
+                                        "where backend_type='client backend'\n\\watch 0.2\n")
+                    monitor.stdin.flush()
+
+                def verify(name, status, elapsed):
                     if status:
                         summary["failure"] = failure(stage, status)
                         with contextlib.suppress(Exception):
                             summary["failure"] = backend_failure(stage, status, log)
                         raise RuntimeError("Backend command failed")
-                finally:
-                    if monitor:
-                        monitor.stdin.close()
-                        try:
-                            monitor.wait(timeout=5)
-                        except sp.TimeoutExpired:
-                            monitor.kill()
-                            monitor.wait()
 
-        timed(summary, stage, execute)
+                args = ["--drill"] if stage == "drill" else selection
+                supervised(summary, prefix, {stage: command + args}, work, verify, tick=tick)
+
+        try:
+            timed(summary, stage, execute)
+        finally:
+            if False in reaped:
+                summary["cleanup"][stage]["clean"] = False
+                if prefix:
+                    prefix.invalidate()
         summary["failure"] = dict(failure(stage, 0), category="verification")
         verify_backend(summary, stage, log, samples, suites, tests)
-        stage_boundary(summary["sha"], prefix)
+        stage_boundary(summary, prefix)
         summary.pop("failure")
         if prefix:
             prefix.passed(stage, summary)
@@ -748,7 +754,11 @@ def backend(summary, work, selection, *, migration_only=False, prefix=None, stag
 def ui_worker(stage, sha, folder):
     """Internal process entry. No public CLI option and no receipt signing authority."""
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    work = Path(folder)
+    with db.resource_owner():
+        run_ui(stage, sha, Path(folder))
+
+
+def run_ui(stage, sha, work):
     summary = dict(sha=sha, seconds={})
     try:
         checkout(sha)
@@ -774,46 +784,107 @@ def peer_commands(ui, database, sha, work):
     }
 
 
-def supervise_pair(commands, work, verify):
-    # Signal Docker owners individually first. A group-wide TERM during
-    # docker create/rm could interrupt the CLI while service() defers signals.
-    running = {}
+STAGE_TIMEOUT = {"frontend": 480, "slice1": 360, "slice3a": 1200, "drill": 360, "chrome": 360}
+
+
+def finish_owners(owners, reports, grace=60):
+    # Signal the owners first. Group-wide TERM can interrupt docker create/rm
+    # even when the Python service context defers signals.
+    deadline = time.monotonic() + grace
+    for stage, (proc, journal) in owners.items():
+        try:
+            if proc.poll() is None:
+                proc.terminate()
+        except OSError:
+            reports[stage]["signalFailed"] = True
+    for stage, (proc, journal) in owners.items():
+        try:
+            proc.wait(timeout=max(0, deadline - time.monotonic()))
+        except sp.TimeoutExpired:
+            pass  # Do not skip any owner's grace period or replace the first error.
+        except OSError:
+            reports[stage]["waitFailed"] = True
+    try:
+        db.stop_groups([proc for proc, _ in owners.values()])
+    except Exception:
+        for stage in owners:
+            reports[stage]["groupFailed"] = True
+    for stage, (proc, journal) in owners.items():
+        row = reports[stage]
+        try:
+            db.audit_owner(journal, proc.pid, row)
+            if any(key in row for key in ("groupFailed", "waitFailed", "signalFailed")):
+                row["clean"] = False
+        except Exception as error:
+            row.update(clean=False, auditError=type(error).__name__)
+
+
+def supervise_pair(commands, work, verify, *, reports=None, tick=None, grace=60):
+    reports = {} if reports is None else reports
+    owners, running = {}, {}
     with contextlib.ExitStack() as cleanup:
         try:
             for stage, command in commands.items():
                 temp = work / (stage + "-tmp")
                 temp.mkdir(mode=0o700)
                 stream = cleanup.enter_context((work / (stage + ".log")).open("x"))
+                journal = cleanup.enter_context(tempfile.TemporaryFile(dir=work))
+                fd = journal.fileno()
+                reports[stage] = dict(clean=False)
                 with deferred_signals():
+                    running[stage] = time.monotonic()
                     proc = sp.Popen(command, cwd=ROOT, start_new_session=True, stdout=stream,
                                     stderr=sp.DEVNULL if stage in ("frontend", "chrome") else sp.STDOUT,
-                                    env=dict(os.environ, TMPDIR=str(temp), GIT_OPTIONAL_LOCKS="0"))
-                    cleanup.callback(stop_group, proc)
-                    running[stage] = (proc, time.monotonic())
+                                    pass_fds=(fd,), env=dict(os.environ, DBPT_OWNER_FD=str(fd),
+                                                           TMPDIR=str(temp), GIT_OPTIONAL_LOCKS="0"))
+                    owners[stage] = (proc, journal)
+                    reports[stage]["pid"] = proc.pid
             while running:
-                for stage, (proc, start) in list(running.items()):
+                for stage, start in list(running.items()):
+                    proc, _ = owners[stage]
                     status = proc.poll()
+                    elapsed = time.monotonic() - start
+                    if elapsed >= STAGE_TIMEOUT[stage]:
+                        reports[stage]["timedOut"] = True
+                        raise sp.TimeoutExpired(stage, STAGE_TIMEOUT[stage])
                     if status is not None:
                         del running[stage]
-                        verify(stage, status, round(time.monotonic() - start, 3))
+                        verify(stage, status, round(elapsed, 3))
                 if running:
+                    if tick:
+                        tick()
                     time.sleep(.05)
         finally:
-            with deferred_signals():
-                for stage, (proc, _) in running.items():
-                    if stage != "frontend" and proc.poll() is None:
-                        proc.terminate()
-                for stage, (proc, _) in running.items():
-                    if stage != "frontend":
-                        # Let service() finish exact-ID teardown, including nested
-                        # Chrome subprocess groups, before the group fallback.
-                        proc.wait(timeout=60)
+            primary = sys.exc_info()[1]
+            try:
+                with deferred_signals():
+                    finish_owners(owners, reports, grace)
+            except BaseException as error:
+                if primary is None:
+                    raise
+                primary.add_note("Stage cleanup: " + type(error).__name__)
+
+
+def supervised(summary, prefix, commands, work, verify, **options):
+    reports = summary.setdefault("cleanup", {})
+    try:
+        supervise_pair(commands, work, verify, reports=reports, **options)
+    except sp.TimeoutExpired as error:
+        stage = error.cmd if isinstance(error.cmd, str) and error.cmd in commands else "verification"
+        summary["stage"] = stage
+        summary["failure"] = dict(failure(stage, None), category="timeout")
+        raise
+    finally:
+        clean = all(reports.get(name, {}).get("clean") is True for name in commands)
+        if not clean and prefix:
+            prefix.invalidate()
+    require(clean, "Unconfirmed stage cleanup")
 
 
 def pair(summary, work, prefix, ui, database):
     sha = summary["sha"]
     summary["stage"] = ui + "+" + database
-    stage_boundary(sha, prefix)
+    stage_boundary(summary, prefix)
 
     def verify(stage, status, seconds):
         summary["stage"] = stage
@@ -836,12 +907,12 @@ def pair(summary, work, prefix, ui, database):
                 summary["failure"] = backend_failure(stage, status, log)
                 raise RuntimeError("Backend command failed")
             verify_backend(summary, stage, log)
-        stage_boundary(sha, prefix)
+        stage_boundary(summary, prefix)
         summary.pop("failure")
 
-    supervise_pair(peer_commands(ui, database, sha, work), work, verify)
+    supervised(summary, prefix, peer_commands(ui, database, sha, work), work, verify)
     verify_dist(summary, work)
-    stage_boundary(sha, prefix)
+    stage_boundary(summary, prefix)
     if prefix:
         if ui == "frontend":
             prefix.passed_pair(summary)
@@ -851,26 +922,26 @@ def pair(summary, work, prefix, ui, database):
 
 def all_stages(summary, work, prefix):
     sha = summary["sha"]
-    stage_boundary(sha, prefix)
+    stage_boundary(summary, prefix)
     if prefix and prefix.skip("frontend", summary):
         require(prefix.skip("slice1", summary), "Incomplete opening pair")
     else:
         pair(summary, work, prefix, "frontend", "slice1")
     backend(summary, work, [], prefix=prefix, stages=["slice3a"])
-    stage_boundary(sha, prefix)
+    stage_boundary(summary, prefix)
     if "dist" not in summary:
         timed(summary, "rootInstall", lambda: output("npm", "ci", "--ignore-scripts"))
         timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
         build(summary, work)
         if summary["dist"] != prefix.dist:
-            prefix.done.clear()
+            prefix.invalidate()
             raise RuntimeError("Resumed asset drift")
     verify_dist(summary, work)
-    stage_boundary(sha, prefix)
+    stage_boundary(summary, prefix)
     if prefix and prefix.skip("drill", summary):
         timed(summary, "chrome", lambda: chrome(summary, work, credentials()))
         verify_dist(summary, work)
-        stage_boundary(sha, prefix)
+        stage_boundary(summary, prefix)
     else:
         pair(summary, work, prefix, "chrome", "drill")
 
@@ -950,7 +1021,7 @@ def run(args, summary):
                         if measured:
                             summary["seconds"]["backend"] = round(sum(measured), 3)
                 for phase in phases:
-                    stage_boundary(sha, prefix)
+                    stage_boundary(summary, prefix)
                     if phase == "frontend":
                         timed(summary, phase, lambda: frontend(summary, work))
                     elif phase == "backend":
@@ -963,12 +1034,12 @@ def run(args, summary):
                         timed(summary, phase, lambda: chrome(summary, work, values))
                     if "dist" in summary:
                         verify_dist(summary, work)
-                    stage_boundary(sha, prefix)
+                    stage_boundary(summary, prefix)
             except Exception as exc:
                 error = exc
         # Publish only after successful temporary workspace cleanup. A completed
         # all run consumes its prefix and is never reusable as a new gate.
-        if prefix:
+        if prefix and not prefix.invalid:
             prefix.verify_inputs()
         if error:
             if prefix:
