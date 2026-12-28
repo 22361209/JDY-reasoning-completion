@@ -17,6 +17,10 @@ async function nativeDetector() {
 }
 
 export function createScanner(signal: AbortSignal) {
+  function checkActive() {
+    if (signal.aborted) throw signal.reason ?? new DOMException("已取消扫码", "AbortError");
+  }
+
   // Some WebViews advertise BarcodeDetector but never resolve detection.
   async function deadline<T>(job: Promise<T>, ms: number) {
     let timeout: number | undefined;
@@ -41,64 +45,109 @@ export function createScanner(signal: AbortSignal) {
   let worker: Worker | undefined;
   let stream: MediaStream | undefined;
   let video: HTMLVideoElement | undefined;
-  let photoUrl = "";
+  let workerFailed = false;
   let timer: number | undefined;
 
-  function releasePhoto() {
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = "";
-  }
   signal.addEventListener("abort", () => {
     clearTimeout(timer);
     stream?.getTracks().forEach(track => track.stop());
     if (video) video.srcObject = null;
     worker?.terminate();
-    releasePhoto();
     canvas.width = canvas.height = 0;
   }, {once:true});
 
-  async function offline(image: ImageData) {
-    // Keep perspective sampling and error correction off the UI thread.
-    const decoder = worker ??= new Worker(new URL("./qrWorker.ts", import.meta.url), {type:"module"});
-    return deadline(new Promise<string | null>((resolve, reject) => {
-      decoder.onmessage = event => resolve(event.data);
-      decoder.onerror = reject;
-      decoder.postMessage(image, [image.data.buffer]);
-    }), 5000);
+  async function offline(context: CanvasRenderingContext2D) {
+    function pixels() {
+      return context.getImageData(0, 0, canvas.width, canvas.height);
+    }
+    if (!workerFailed) {
+      try {
+        const decoder = worker ??= new Worker(new URL("./qrWorker.ts", import.meta.url), {type:"module"});
+        const image = pixels();
+        return await deadline(new Promise<string | null>((resolve, reject) => {
+          decoder.onmessage = event => resolve(event.data);
+          decoder.onerror = decoder.onmessageerror = reject;
+          decoder.postMessage(image, [image.data.buffer]);
+        }), 5000);
+      } catch {
+        checkActive();
+        worker?.terminate();
+        worker = undefined;
+        workerFailed = true;
+      }
+    }
+    // Transfer detaches the original buffer. Yield and read this same frame again.
+    const { decodeQr } = await deadline(import("./qrDecoderCore.ts"), 5000);
+    await new Promise(resolve => window.setTimeout(resolve, 0));
+    checkActive();
+    return decodeQr(pixels());
   }
 
-  async function frame(source: HTMLVideoElement | HTMLImageElement, width: number, height: number, crop = 1) {
-    signal.throwIfAborted();
-    if (!context || !width || !height) return null;
-    const limit = source === video ? 800 : 1280;
-    const scale = Math.min(1, limit / Math.max(width, height));
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    context.filter = crop < 1 ? "contrast(145%)" : "none";
-    context.drawImage(source, width*(1-crop)/2, height*(1-crop)/2, width*crop, height*crop,
-      0, 0, canvas.width, canvas.height);
+  async function frame(source: CanvasImageSource, width: number, height: number, limit: number, crop = 1) {
+    checkActive();
+    if (!context) throw new Error("无法读取照片像素");
+    if (!width || !height) return null;
+    const w = width * crop, h = height * crop;
+    const scale = Math.min(1, limit / Math.max(w, h));
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    // The smallest full frame smooths screen moiré when native detection is unavailable.
+    if (limit === 600) {
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+    }
+    context.drawImage(source, (width-w)/2, (height-h)/2, w, h, 0, 0, canvas.width, canvas.height);
     if (detector) {
       try {
-        const match = (await deadline(detector.detect(canvas), 800))[0];
+        const match = (await deadline(detector.detect(canvas), 3000))[0];
         if (match?.rawValue) return match.rawValue;
       } catch { detector = undefined; }
     }
-    signal.throwIfAborted();
-    return offline(context.getImageData(0, 0, canvas.width, canvas.height));
+    checkActive();
+    return offline(context);
+  }
+
+  async function scanPhoto(source: CanvasImageSource, width: number, height: number) {
+    detector = await deadline(nativeDetector(), 3000).catch(() => undefined);
+    let failure: unknown;
+    for (const [limit, crop] of [[1600, 1], [960, 1], [600, 1], [1280, 0.65], [1280, 0.4]]) {
+      try {
+        const value = await frame(source, width, height, limit, crop);
+        if (value) return value;
+      } catch (error) {
+        checkActive();
+        failure = error;
+      }
+    }
+    if (failure) throw failure;
+    return null;
   }
 
   async function photo(file: File) {
+    checkActive();
+    if (typeof createImageBitmap === "function") {
+      const pending = Promise.resolve().then(() => createImageBitmap(file));
+      const bitmap = await deadline(pending, 10000).catch(() => {
+        // The browser may finish decoding after cancellation or timeout.
+        void pending.then(late => late.close(), () => {});
+        checkActive();
+      });
+      if (bitmap) {
+        try {
+          return await scanPhoto(bitmap, bitmap.width, bitmap.height);
+        } finally {
+          bitmap.close();
+        }
+      }
+    }
     const image = new Image();
+    const url = URL.createObjectURL(file);
     try {
-      photoUrl = URL.createObjectURL(file);
-      image.src = photoUrl;
+      image.src = url;
       await deadline(image.decode(), 10000);
-      signal.throwIfAborted();
-      detector = await deadline(nativeDetector(), 600).catch(() => undefined);
-      return await frame(image, image.naturalWidth, image.naturalHeight)
-        || await frame(image, image.naturalWidth, image.naturalHeight, 0.65);
+      return await scanPhoto(image, image.naturalWidth, image.naturalHeight);
     } finally {
-      releasePhoto();
+      URL.revokeObjectURL(url);
       image.removeAttribute("src");
     }
   }
@@ -117,11 +166,11 @@ export function createScanner(signal: AbortSignal) {
     stream.getVideoTracks()[0]?.addEventListener("ended", fail, {signal});
     target.srcObject = media;
     await deadline(target.play(), 5000);
-    signal.throwIfAborted();
-    detector = await deadline(nativeDetector(), 600).catch(() => undefined);
+    checkActive();
+    detector = await deadline(nativeDetector(), 3000).catch(() => undefined);
     async function sample() {
       try {
-        const result = await frame(target, target.videoWidth, target.videoHeight);
+        const result = await frame(target, target.videoWidth, target.videoHeight, 800);
         if (signal.aborted) return;
         if (result) found(result);
         else timer = window.setTimeout(sample, 200);

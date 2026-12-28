@@ -9,6 +9,7 @@ import { routeMobileQr } from "../../frontend/src/modules/mobile/mobileQrRouter.
 import { createScanner } from "../../frontend/src/modules/mobile/qrScanner.ts";
 
 const read = path => readFileSync(new URL("../../"+path, import.meta.url), "utf8");
+const wechat = "https://u.wechat.com/xxx";
 const ticket = "BLD-PT:1:" + "Ab9-_".repeat(8) + "xYz";
 
 function pixels(text, scale, invert = false) {
@@ -31,6 +32,7 @@ test("printQr pixels round-trip opaque transfer tickets with rotation and invers
   }
   const external = "https://example.org/?a=1";
   assert.equal(decodeQr(pixels(external,6)),external);
+  assert.equal(decodeQr(pixels(wechat,42)),wechat); // above the old 1280² limit
   const blank = pixels(ticket,4);
   blank.data.fill(255);
   assert.equal(decodeQr(blank),null);
@@ -47,16 +49,16 @@ test("mobile QR dispatch uses current rights and never dispatches URLs or malfor
   assert.equal(route(ticket), "您没有跨厂扫码签收权限，无法处理此跟车码");
   permissions.add("inventory.transfer.receive");
   for (const invalid of ["", "123456", ticket+"\n", ticket.slice(0,-1), ticket+"?", ticket.replace(":1:",":2:"),
-      "https://example.org/"+ticket, "javascript:alert(1)"]) {
+      wechat, "https://example.org/"+ticket, "javascript:alert(1)"]) {
     assert.equal(route(invalid), "未识别的业务二维码，请对准 ERP 单据或跟车码");
   }
   assert.deepEqual(calls,[ticket]);
 });
 
-test("closing during camera permission stops every late track without attaching video", async t => {
+function globals(t) {
   const descriptors = new Map();
   function override(key, value) {
-    descriptors.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
+    if (!descriptors.has(key)) descriptors.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
     Object.defineProperty(globalThis,key,{value, configurable:true});
   }
   t.after(() => {
@@ -65,6 +67,11 @@ test("closing during camera permission stops every late track without attaching 
       else delete globalThis[key];
     }
   });
+  return override;
+}
+
+test("closing during camera permission stops every late track without attaching video", async t => {
+  const override = globals(t);
   const request = Promise.withResolvers();
   const canvas = {getContext: () => ({}), width:640, height:480};
   override("document",{createElement: () => canvas});
@@ -126,33 +133,42 @@ test("the login shell loads only the selected workspace after authentication", (
   assert.match(shell,/desktopVisited\.value = !mobile\.value/);
 });
 
-test("scan dialog failure aborts before live capture and same-name photographs can be reselected", async t => {
-  const vue = createRequire(new URL("../../frontend/package.json", import.meta.url))("vue");
-  const scope = vue.effectScope(), events = [], signals = [], photos = [];
+const vue = createRequire(new URL("../../frontend/package.json", import.meta.url))("vue");
+
+function scanButton(t, overrides = {}) {
+  const scope = vue.effectScope(), events = [];
   const source = read("frontend/src/modules/mobile/MobileScanButton.vue");
   const script = source.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"");
   const props = vue.reactive({disabled:false});
-  let live = 0, clicks = 0;
+  let dispose;
   const env = {
     ref:vue.ref, shallowRef:vue.shallowRef, computed:vue.computed, watch:vue.watch, nextTick:vue.nextTick,
-    defineProps:()=>props, defineEmits:()=> (...event)=>events.push(event), onBeforeUnmount(){},
+    defineProps:()=>props, defineEmits:()=> (...event)=>events.push(event), onBeforeUnmount(fn){ dispose=fn; },
+    onMounted:fn=>fn(), sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
     document:new EventTarget(), window:new EventTarget(), isDeliveryEntryAccessible:()=>true,
     useSessionStore:()=>({masterDataSessionKey:vue.ref("S"),accountSetId:vue.ref("A"),hasPermission:()=>true}),
-    mobileRights, mobileScope:()=>"scope", dialogDismiss:()=>({}), canStream:()=>true,
+    mobileRights, routeMobileQr, mobileScope:(user,account,rights)=>JSON.stringify([user,account,rights]), dialogDismiss:()=>({}), canStream:()=>true,
     showLayer(){throw Error("showModal failed")},
-    createScanner(signal){
-      signals.push(signal);
-      return {live:async()=>live++,photo:async file=>{ photos.push(file.name); return null; }};
-    }
+    ...overrides
   };
-  t.after(()=>scope.stop());
+  t.after(()=>{ dispose(); scope.stop(); });
   const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+
-    ";return {open,dialog,preview,camera,owner,photograph,selected}")(...Object.values(env)));
+    ";return {open,dialog,preview,camera,owner,photograph,selected,processing,cancel}")(...Object.values(env)));
   d.preview.value={};
   scope.run(()=>vue.watch(d.owner, owner=>{ d.dialog.value=owner ? {} : undefined; }));
+  return { d, env, events, source, props };
+}
+
+test("scan dialog failure aborts before live capture and same-name photographs can be reselected", async t => {
+  let live = 0, clicks = 0;
+  const photos = [];
+  const {d,events,source,props} = scanButton(t, {
+    createScanner:()=>({live:async()=>live++,photo:async file=>{photos.push(file.name); return ticket;}})
+  });
   d.open();
+  const signal = d.owner.value.signal;
   await vue.nextTick();
-  assert.ok(signals[0].aborted && !d.owner.value);
+  assert.ok(signal.aborted && !d.owner.value);
   assert.equal(live,0);
   assert.deepEqual(events.at(-1),["notice","无法打开扫码窗口，请重试"]);
   assert.match(source,/@pointerdown\.capture="dismiss.pointerdown"/);
@@ -164,7 +180,228 @@ test("scan dialog failure aborts before live capture and same-name photographs c
     props.disabled=disabled;
     await d.selected();
     assert.equal(input.value,"");
+    assert.deepEqual(events.at(-1),disabled ? ["notice","当前无法签收，请稍后重新扫码"] : ["receive",ticket]);
   }
   assert.equal(clicks,3);
-  assert.deepEqual(photos,["image.jpg","image.jpg"]);
+  assert.deepEqual(photos,["image.jpg","image.jpg","image.jpg"]);
+});
+
+test("Android camera return and background scope changes preserve the file and pending decode", async t => {
+  const photo = Promise.withResolvers(), calls = [];
+  const receive = vue.ref(true);
+  const {d,env,events,source} = scanButton(t, {
+    useSessionStore:()=>({masterDataSessionKey:{value:"S"},accountSetId:{value:"A"},hasPermission:()=>receive.value}),
+    canStream:()=>false, showLayer:()=>()=>{},
+    createScanner:signal=>({photo(file){ calls.push([signal,file.name]); return photo.promise; }})
+  });
+  const input = d.camera.value = {click(){}, onchange:d.selected, files:[{name:"android.jpg"}]};
+  const hide = () => {
+    env.document.hidden=true;
+    env.window.dispatchEvent(new Event("pagehide"));
+    env.document.dispatchEvent(new Event("visibilitychange"));
+  };
+  d.open();
+  hide();
+  const pending = input.onchange();
+  await vue.nextTick();
+  assert.equal(d.processing.value,true);
+  assert.match(source,/v-if="processing" role="status">正在识别二维码…/);
+  hide();
+  receive.value=false;
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][1],"android.jpg");
+  assert.equal(calls[0][0].aborted,false);
+  photo.resolve(wechat);
+  await pending;
+  assert.deepEqual(events.at(-1),["notice","未识别的业务二维码，请对准 ERP 单据或跟车码"]);
+  assert.equal(d.processing.value,false);
+});
+
+test("only live capture stops on hide, stale photo completion cannot dispatch a ticket", async t => {
+  const photo = Promise.withResolvers();
+  const {d,env,events} = scanButton(t, {
+    showLayer:()=>()=>{}, createScanner:()=>({live:async()=>{},photo:()=>photo.promise})
+  });
+  for (const cause of ["visibilitychange","pagehide"]) {
+    d.open();
+    await vue.nextTick();
+    const signal = d.owner.value.signal;
+    env.document.hidden=true;
+    (cause==="pagehide" ? env.window : env.document).dispatchEvent(new Event(cause));
+    assert.ok(signal.aborted);
+  }
+  d.camera.value={click(){},files:[{}]};
+  d.photograph();
+  const pending=d.selected();
+  d.cancel();
+  photo.resolve(ticket);
+  await pending;
+  assert.deepEqual(events.at(-1),["notice","已取消扫码"]);
+  assert.ok(!events.some(([key])=>key==="receive"));
+});
+
+test("a blurry image and a decoder exception each produce a visible Chinese notice", async t => {
+  const {d,events} = scanButton(t, {
+    showLayer:()=>()=>{}, createScanner:()=>({photo:async file=>{if(file.fail) throw Error("internal"); return null;}})
+  });
+  for (const fail of [false,true]) {
+    d.camera.value={click(){}, files:[{fail}]};
+    d.photograph();
+    await d.selected();
+    assert.deepEqual(events.at(-1),["notice",fail ? "二维码识别出错，请重新拍照或更换浏览器重试" :
+      "未在照片中识别到清晰二维码，请靠近对焦后重拍"]);
+  }
+});
+
+test("12 MP photo uses three full frames and centered crops, then re-reads transferred pixels on worker failure", async t => {
+  const override=globals(t), frames=[], stops=[], closes=[];
+  override("window",{setTimeout});
+  override("createImageBitmap",async()=>({width:4000,height:3000,close:()=>closes.push(1)}));
+  override("document",{createElement:()=>({getContext:()=>({
+    drawImage(_, ...args){
+      frames.push(args);
+      if (args[6]===600) {
+        assert.equal(this.imageSmoothingEnabled,true);
+        assert.equal(this.imageSmoothingQuality,"high");
+      }
+    },
+    getImageData(){return pixels(wechat,5);}
+  })})});
+  override("Worker",class {
+    postMessage(image, transfer) {
+      structuredClone(image,{transfer});
+      if (frames.length<5) this.onmessage({data:null});
+      else this.onerror(new Error("worker failed"));
+    }
+    terminate(){stops.push(1);}
+  });
+  const controller=new AbortController();
+  try {
+    assert.equal(await createScanner(controller.signal).photo({}),wechat);
+    assert.deepEqual(frames,[
+      [0,0,4000,3000,0,0,1600,1200], [0,0,4000,3000,0,0,960,720],
+      [0,0,4000,3000,0,0,600,450], [700,525,2600,1950,0,0,1280,960], [1200,900,1600,1200,0,0,1280,960]
+    ]);
+  } finally { controller.abort(); }
+  assert.equal(stops.length,1);
+  assert.equal(closes.length,1);
+});
+
+test("worker timeout or blocked constructor falls back to main thread and releases object URLs", async t => {
+  const override=globals(t), urls=[], revoked=[];
+  override("createImageBitmap",undefined);
+  override("URL",class extends URL {
+    static createObjectURL(){const url="blob:"+urls.length; urls.push(url); return url;}
+    static revokeObjectURL(url){revoked.push(url);}
+  });
+  override("Image",class { naturalWidth=800; naturalHeight=600; async decode(){} removeAttribute(){} });
+  let stalled=false;
+  override("window",{setTimeout:(fn,ms)=>setTimeout(fn,stalled && ms===5000 ? 0 : ms)});
+  override("document",{createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>pixels(ticket,4)})})});
+  let terminated=0;
+  for (const blocked of [false,true]) {
+    override("Worker",class {
+      constructor(){if (blocked) throw Error("blocked");}
+      postMessage(){stalled=true;}
+      terminate(){stalled=false; terminated++;}
+    });
+    const controller=new AbortController();
+    try { assert.equal(await createScanner(controller.signal).photo({}),ticket); }
+    finally { controller.abort(); }
+  }
+  assert.equal(terminated,1);
+  assert.equal(urls.length,2);
+  assert.deepEqual(revoked,urls);
+});
+
+test("a bitmap arriving after cancellation is closed exactly once",async t=>{
+  const override=globals(t), pending=Promise.withResolvers();
+  override("window",{setTimeout});
+  override("document",{createElement:()=>({getContext:()=>({})})});
+  override("createImageBitmap",()=>pending.promise);
+  const controller=new AbortController();
+  const job=createScanner(controller.signal).photo({});
+  await Promise.resolve();
+  controller.abort();
+  await assert.rejects(job,{name:"AbortError"});
+  let closed=0;
+  pending.resolve({close:()=>closed++});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(closed,1);
+});
+
+test("reload during camera capture reports a retry once and stores no photo or ticket", t=>{
+  const storage=new Map();
+  const sessionStorage={setItem:(key,value)=>storage.set(key,value), getItem:key=>storage.get(key),
+    removeItem:key=>storage.delete(key)};
+  const {d}=scanButton(t,{sessionStorage});
+  d.camera.value={click(){}};
+  d.photograph();
+  assert.equal(storage.size,1);
+  assert.match([...storage.values()][0],/^\d+$/);
+  assert.deepEqual(scanButton(t,{sessionStorage}).events,[["notice","拍照期间页面已重新加载，请重新点击扫一扫拍照"]]);
+  assert.equal(storage.size,0);
+});
+
+test("mobile result survives a scope refresh and only expires after returning to the foreground", t=>{
+  const workspace=read("frontend/src/modules/mobile/MobileWorkspace.vue");
+  const src=workspace.slice(workspace.indexOf("const scanNotice"),workspace.indexOf("const entries"));
+  const scope=vue.effectScope(), document=new EventTarget();
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const env={ref:vue.ref,watch:vue.watch,onBeforeUnmount:vue.onScopeDispose,
+    window:{setTimeout,clearTimeout}, document, page:vue.ref("home"),scope:vue.ref("before"),locked:vue.ref(false)};
+  const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(src)+
+    ";return {scanNotice,showScanNotice,initialTicket}")(...Object.values(env)));
+  t.after(()=>scope.stop());
+  d.initialTicket.value=ticket;
+  document.hidden=true;
+  d.showScanNotice("识别结果");
+  env.scope.value="after";
+  assert.equal(d.initialTicket.value,"");
+  t.mock.timers.tick(15000);
+  assert.equal(d.scanNotice.value,"识别结果");
+  document.hidden=false;
+  document.dispatchEvent(new Event("visibilitychange"));
+  t.mock.timers.tick(6500);
+  assert.equal(d.scanNotice.value,"");
+  const styles=read("frontend/src/modules/mobile/mobile.css");
+  assert.match(styles,/\.mw-scan-notice \{[^}]*position:fixed;[^}]*z-index:950;/);
+  assert.match(styles,/\.mw \.mw-shop \.handheld \{[^}]*z-index:auto;/);
+  assert.match(workspace,/@scan-notice="showScanNotice"/);
+  assert.match(workspace,/<ModalClose inline @close="showScanNotice/);
+  assert.match(read("frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue"),/@scan-notice="emit\('scanNotice'/);
+  assert.match(read("frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue"),/@notice="scanNotice"/);
+});
+
+test("iOS accepts camera images and falls back on bitmap throw or rejection without leaking URLs",async t=>{
+  assert.match(read("frontend/src/modules/mobile/MobileScanButton.vue"),/accept="image\/\*" capture="environment"/);
+  const override=globals(t), revoked=[], drawn=[];
+  override("window",{setTimeout});
+  override("Worker",undefined);
+  override("URL",class extends URL {
+    static createObjectURL(file){return "blob:"+file.name;}
+    static revokeObjectURL(url){revoked.push(url);}
+  });
+  override("Image",class {
+    naturalWidth=4000; naturalHeight=3000;
+    async decode(){ if(this.src==="blob:bad") throw Error("invalid photo"); }
+    removeAttribute(){}
+  });
+  override("document",{createElement:()=>({getContext:()=>({
+    drawImage(img){drawn.push(img.src);},getImageData:()=>pixels(wechat,4)
+  })})});
+  override("createImageBitmap",file=>{
+    if (file.name==="sync") throw Error("unsupported");
+    return Promise.reject(Error("unsupported format"));
+  });
+  for (const name of ["sync","async","bad"]) {
+    const controller=new AbortController();
+    try {
+      const result=createScanner(controller.signal).photo({name});
+      if (name==="bad") await assert.rejects(result,/invalid photo/);
+      else assert.equal(await result,wechat);
+    } finally { controller.abort(); }
+  }
+  assert.deepEqual(drawn,["blob:sync","blob:async"]);
+  assert.deepEqual(revoked,[...drawn,"blob:bad"]);
 });

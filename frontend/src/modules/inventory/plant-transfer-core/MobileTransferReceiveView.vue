@@ -20,7 +20,7 @@ const props = defineProps<{
   refresh: () => Promise<boolean>;
 }>();
 
-const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
+const emit=defineEmits<{leave:[];dirty:[value:boolean];scanNotice:[text:string]}>();
 const code = ref("");
 const container = ref<HTMLElement>();
 const chosen = ref<PendingTransfer>();
@@ -96,6 +96,11 @@ function confirmSwitch() {
   }
   chosen.value = undefined;
   choose(target);
+}
+
+function scanNotice(text:string) {
+  if (props.embedded) emit("scanNotice", text);
+  else message.value = text;
 }
 
 function scanTicket(ticket:string, fresh=false) {
@@ -202,7 +207,7 @@ defineExpose({scanTicket,goBack(){
     <form v-if="!unavailable" @submit.prevent="scan()">
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
-      <MobileScanButton compact :disabled="!active || busy || uncertain || !!switchTarget" @receive="scanTicket" @notice="message=$event" />
+      <MobileScanButton compact :disabled="!active || busy || uncertain || !!switchTarget" @receive="scanTicket" @notice="scanNotice" />
       <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent>

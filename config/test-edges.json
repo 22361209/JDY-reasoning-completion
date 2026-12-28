@@ -11968,6 +11968,7 @@
       "frontend/src/modules/mobile/MobileScanButton.vue"
     ],
     "frontend/src/modules/mobile/qrDecoderCore.ts": [
+      "frontend/src/modules/mobile/qrScanner.ts",
       "frontend/src/modules/mobile/qrWorker.ts"
     ]
   },

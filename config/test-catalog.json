@@ -71642,8 +71642,12 @@
       ]
     },
     "scripts/tests/mobile-scan.test.mjs": {
-      "expectedTests": 7,
+      "expectedTests": 16,
       "subjects": [
+        "frontend/src/modules/mobile/mobile.css",
+        "frontend/src/modules/mobile/MobileWorkspace.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
         "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/print/printQr.ts",
         "frontend/src/modules/mobile/qrDecoderCore.ts",

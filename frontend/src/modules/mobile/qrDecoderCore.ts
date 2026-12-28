@@ -1650,7 +1650,7 @@ function decodeData(data: Uint8ClampedArray, version: number) {
 }
 
 export function decodeQr({data,width,height}: Pick<ImageData, "data" | "width" | "height">): string | null {
-  if (width < 40 || height < 40 || width * height > 1280 ** 2 || data.length !== width * height * 4) return null;
+  if (width < 40 || height < 40 || width * height > 1600 ** 2 || data.length !== width * height * 4) return null;
   const {binarized, inverted} = binarize(data, width, height);
   for (const frame of [binarized, inverted]) {
     for (const location of locate(frame) ?? []) {

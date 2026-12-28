@@ -33,14 +33,31 @@ const receive = ref<InstanceType<typeof ReceiveDesk>>()
 const weldingCode = ref(props.initial === "welding" ? new URLSearchParams(location.hash.split("?")[1]).get("code") || "" : "")
 const keyword = ref("")
 const scanNotice = ref("")
+let noticeTimer: number | undefined
+function scheduleDismiss() {
+  window.clearTimeout(noticeTimer)
+  if (scanNotice.value && !document.hidden) {
+    noticeTimer = window.setTimeout(() => scanNotice.value = "", 6500)
+  }
+}
+function showScanNotice(message:string) {
+  scanNotice.value = message
+  scheduleDismiss()
+}
+document.addEventListener("visibilitychange", scheduleDismiss)
+onBeforeUnmount(()=>{
+  window.clearTimeout(noticeTimer)
+  document.removeEventListener("visibilitychange", scheduleDismiss)
+})
 const initialTicket = ref("")
 function receiveScan(ticket:string) {
   if (!rights.value.receive || page.value !== "home" || locked.value) return
   navigate("receive", false, ticket)
 }
 watch([page,scope,locked],()=>{
-  initialTicket.value = scanNotice.value = ""
+  initialTicket.value = ""
 },{flush:"sync"})
+watch([page,locked],()=>showScanNotice(""),{flush:"sync"})
 const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
   {id:"catalog", label:"产品目录", title:"产品目录", hint:"查号码、车型与包装规格"},
@@ -137,10 +154,13 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
     <template v-else>
       <MobileShell ref="shell" :back-disabled="backDisabled" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
         :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''">
-        <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="scanNotice=$event" />
+        <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="showScanNotice" />
       </MobileShell>
+      <div v-if="scanNotice" class="mw-scan-notice">
+        <span role="status">{{ scanNotice }}</span>
+        <ModalClose inline @close="showScanNotice('')" />
+      </div>
       <div v-if="page==='home'" class="mw-home">
-        <p v-if="scanNotice" role="status" class="mw-scan-notice">{{ scanNotice }}</p>
         <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
@@ -164,7 +184,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @writing="weldingWriting=$event" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
-          active embedded :initial-ticket="initialTicket" @consumed="initialTicket=''" @leave="navigate('home',true)" />
+          active embedded :initial-ticket="initialTicket" @scan-notice="showScanNotice" @consumed="initialTicket=''" @leave="navigate('home',true)" />
       </div>
       <div v-if="expanded" class="mw-shade" @pointerdown.capture="shadeDown"
         @pointercancel="pressedOutside=false" @click="shadeClick">

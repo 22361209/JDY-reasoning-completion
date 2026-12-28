@@ -7,7 +7,7 @@ import { encodeTransferQr, sameReceiptLine, type Receipt, type PendingTransfer }
 import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
 const props=defineProps<{active:boolean;embedded?:boolean;initialTicket?:string}>();
-const emit=defineEmits<{leave:[];consumed:[];dirty:[value:boolean]}>();
+const emit=defineEmits<{leave:[];consumed:[];dirty:[value:boolean];scanNotice:[text:string]}>();
 const {api,can,scope,current,error,blocked,run,busy,writing,read,readDenied,cancelRead}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
@@ -142,7 +142,7 @@ watch(()=>props.active,on=>{
 </script>
 <template>
   <section class="handheld">
-    <MobileTransferReceiveView ref="view" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
+    <MobileTransferReceiveView ref="view" @scan-notice="emit('scanNotice', $event)" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message}">

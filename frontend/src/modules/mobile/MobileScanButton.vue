@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy";
 import { useSessionStore } from "../../stores/session";
 import { dialogDismiss, showLayer } from "../workspace/overlayStack";
@@ -18,12 +18,39 @@ const dialog = ref<HTMLDialogElement>();
 const fallback = ref(false);
 const processing = ref(false);
 const owner = shallowRef<AbortController>();
-let waitingForFile = false;
+// A system file picker can hide the whole page. Only live video owns background cleanup.
+function identity() {
+  return [session.masterDataSessionKey.value, session.accountSetId.value] as const;
+}
+let waitingForFile: ReturnType<typeof identity> | undefined;
+
+// A discarded tab cannot recover the file. Keep only a short-lived timestamp, never the QR or photo.
+const pendingKey = "erp.mobile.scan.pending";
+function markPicker(open:boolean) {
+  try {
+    if (open) sessionStorage.setItem(pendingKey, String(Date.now()));
+    else sessionStorage.removeItem(pendingKey);
+  } catch { /* Storage is optional in private browsing. */ }
+}
+onMounted(() => {
+  let started: number;
+  try { started = Number(sessionStorage.getItem(pendingKey)); }
+  catch { return; }
+  if (!started) return;
+  markPicker(false);
+  const age = Date.now() - started;
+  if (age >= 0 && age < 120000) emit("notice", "拍照期间页面已重新加载，请重新点击扫一扫拍照");
+});
+
+function stopLive() {
+  if (owner.value && !processing.value && !fallback.value) stop();
+}
 
 function stop() {
   owner.value?.abort();
   owner.value = undefined;
-  waitingForFile = false;
+  if (waitingForFile) markPicker(false);
+  waitingForFile = undefined;
   processing.value = fallback.value = false;
 }
 function cancel() {
@@ -31,59 +58,76 @@ function cancel() {
   emit("notice", "已取消扫码");
 }
 const dismiss = dialogDismiss(cancel);
-watch([scope, () => props.disabled], stop, {flush:"sync"});
+watch([scope, () => props.disabled], stopLive, {flush:"sync"});
 watch(dialog, (panel, _, cleanup) => {
   if (!panel) return;
   try { cleanup(showLayer(panel, cancel)); }
   catch {
+    if (processing.value) return emit("notice", "正在识别二维码…");
     stop();
     emit("notice", "无法打开扫码窗口，请重试");
   }
 }, {flush:"post"});
 
-function start() {
+function start([user, account] = identity()) {
   stop();
   emit("notice", "");
   const current = owner.value = new AbortController();
-  const scanner = createScanner(current.signal);
+
   function found(text: string) {
-    if (current.signal.aborted || props.disabled) return;
+    if (current.signal.aborted) return;
     stop();
-    const message = routeMobileQr(text, rights.value, {receive: ticket => emit("receive", ticket)});
+    if (user !== session.masterDataSessionKey.value || account !== session.accountSetId.value) {
+      return emit("notice", "登录或账套已切换，请重新扫码");
+    }
+    const message = routeMobileQr(text, rights.value, {
+      receive(ticket) {
+        if (props.disabled) return emit("notice", "当前无法签收，请稍后重新扫码");
+        emit("notice", "");
+        emit("receive", ticket);
+      }
+    });
     if (message) emit("notice", message);
   }
-  return { current, scanner, found };
+  return { current, found };
 }
 function photograph() {
   stop();
   emit("notice", "");
-  waitingForFile = true;
-  if (camera.value) camera.value.value = "";
-  camera.value?.click();
+  waitingForFile = identity();
+  markPicker(true);
+  try {
+    if (!camera.value) throw new Error();
+    camera.value.value = "";
+    camera.value.click();
+  } catch {
+    stop();
+    emit("notice", "无法打开系统相机，请检查浏览器拍照权限");
+  }
 }
 async function selected() {
   const input = camera.value;
   if (!input) return;
   const file = input.files?.[0];
   input.value = "";
-  if (!waitingForFile || props.disabled) return;
+  if (!waitingForFile) return;
   if (!file) return cancel();
-  const {current, scanner, found} = start();
+  const {current, found} = start(waitingForFile);
   processing.value = true;
   try {
-    const result = await scanner.photo(file);
+    const result = await createScanner(current.signal).photo(file);
     if (current.signal.aborted) return;
     if (result) return found(result);
-    emit("notice", "照片中未找到二维码，请对准完整二维码重新拍摄");
+    emit("notice", "未在照片中识别到清晰二维码，请靠近对焦后重拍");
   } catch {
-    if (!current.signal.aborted) emit("notice", "照片识别失败，请重新拍摄清晰的二维码");
+    if (!current.signal.aborted) emit("notice", "二维码识别出错，请重新拍照或更换浏览器重试");
   } finally {
     if (owner.value === current) stop();
   }
 }
 function open() {
   if (!canStream()) return photograph();
-  const {current, scanner, found} = start();
+  const {current, found} = start();
   function unavailable() {
     if (current.signal.aborted) return;
     current.abort();
@@ -91,17 +135,19 @@ function open() {
   }
   void nextTick(() => {
     const target = preview.value;
-    if (target && !current.signal.aborted) void scanner.live(target, found, unavailable).catch(unavailable);
+    if (!target || current.signal.aborted) return;
+    try { void createScanner(current.signal).live(target, found, unavailable).catch(unavailable); }
+    catch { unavailable(); }
   });
 }
 function hide() {
-  if (document.hidden && !waitingForFile) stop();
+  if (document.hidden) stopLive();
 }
 document.addEventListener("visibilitychange", hide);
-window.addEventListener("pagehide", stop);
+window.addEventListener("pagehide", stopLive);
 onBeforeUnmount(() => {
   document.removeEventListener("visibilitychange", hide);
-  window.removeEventListener("pagehide", stop);
+  window.removeEventListener("pagehide", stopLive);
   stop();
 });
 </script>
@@ -113,13 +159,13 @@ onBeforeUnmount(() => {
       <path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 7v1m4-1v1m4-1v1M8 16v1m4-1v1m4-1v1"/>
     </svg>扫一扫
   </button>
-  <input ref="camera" hidden type="file" accept="image/*" capture="environment" @change="selected" @cancel="cancel">
+  <input ref="camera" class="qr-file" tabindex="-1" aria-hidden="true" type="file" accept="image/*" capture="environment" @change="selected" @cancel="cancel">
   <Teleport to="body">
     <dialog v-if="owner" ref="dialog" role="dialog" aria-modal="true" aria-label="扫一扫"
       class="qr-panel" @cancel.prevent @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <ModalClose @close="cancel" />
       <h2>扫一扫</h2>
-      <p v-if="processing" role="status">正在识别照片…</p>
+      <p v-if="processing" role="status">正在识别二维码…</p>
       <template v-else>
         <p v-if="fallback" role="status">摄像头不可用，请拍照识码或在签收页输入跟车码。</p>
         <template v-else>
@@ -133,6 +179,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+input.qr-file {
+  position:fixed; top:0; left:0; width:1px; height:1px; min-height:0; padding:0; border:0;
+  opacity:0; pointer-events:none;
+}
 button.qr-scan {
   display:flex; justify-content:center; align-items:center; gap:9px;
   border:1px solid #104fa8; border-radius:12px; color:white; background:#104fa8;
