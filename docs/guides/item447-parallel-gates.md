@@ -2,14 +2,14 @@
 
 ## 预算与预测
 
-时间样本取自一期 5e23d48a 双槽收据。表内仅累计该轮 Surefire XML 秒数，四片同起且片内顺序执行。禁止将预测写作全量实测。
+时间样本取自一期 5e23d48a 双槽收据。类数和项数按事项 438 合入后 71 类 627 项核对。表内仅累计一期 Surefire XML 秒数，尚不含两个工作台类及 V30 的额外开销，四片同起且片内顺序执行。禁止将预测写作全量实测。
 
 | 片 | 类 / 项 | XML 秒 | 平台库 | Spring Redis DB |
 |---|---:|---:|---|---:|
-| 0 | 37 / 230 | 174.563 | erp_platform | 1 |
+| 0 | 38 / 233 | 174.563 | erp_platform | 1 |
 | 1 | 11 / 169 | 172.484 | bld_platform_运行号_1 | 2 |
 | 2 | 9 / 126 | 171.940 | bld_platform_运行号_2 | 3 |
-| 3 | 12 / 94 | 171.297 | bld_platform_运行号_3 | 4 |
+| 3 | 13 / 99 | 171.297 | bld_platform_运行号_3 | 4 |
 
 一期 slice3a 除分组外约 48.6 秒，加最长片约 174.6 秒，静态推算约 223 秒，尚未包含四 JVM 竞争和新上下文成本。若开头两路约 71 秒、结尾两路约 34 秒，沿用此前约 29 秒预检及未归入子阶段的开销，整轮约 357 秒，距 480 秒有约 123 秒余量。实际需复核 PG 写盘、模板锁排队、连接峰值、内存和逐片耗时。全量预检至少要求宿主可用 6016 MiB、Docker 可用 1664 MiB，四片各限 Maven 堆 256 MiB、Surefire 堆 1024 MiB，单片仍限 600 秒。
 
@@ -22,14 +22,15 @@
 - `NativeFixture.create` 用独立请求，生产 `AccountLifecycle` 第 55、229–232 行按随机 database UUID 构造物理库，运行角色随库名。固定业务编码限于各片平台。清扫仍走 OwnedTenantCleanup。各片共享一次性 PG 实例、只读封板模板和连接预算，模板复制仍在 postgres 库同会话持有 (447,1) 锁。仅一期原 33 类可对指定 CREATE 请求克隆。FIRST、恢复、升级及下表标为真迁移的类不启用克隆。
 - `verify-db-per-tenant-slice3a.py` 在 Spring 前准备平台，完成后逐库运行 check-default-accounts.sql 和 FIRST READY 检查。任何进程、XML、超时、信号或清理失败均阻断通过。
 
-| 片 | 原串行类 | 独立状态证据与共享风险处理 |
+| 片 | 测试类 | 独立状态证据与共享风险处理 |
 |---|---|---|
 | 0 | ImportHttpTest | 17、68、123 行建不同业务账套，797 行按当前库查锁，真迁移 |
 | 0 | AccountSetModernizationTest | 39–41 行随机账套，211、246、277–305 行媒体、备份和 Redis 邻键仅在片内，真迁移 |
 | 0 | ImportDrainRaceTest | 27–29、95–96 行分别创建被排空和健康库，真迁移 |
 | 0 | ProductionPreviewTest | 61–64 行仅连返回的库，1068、1111 行按阻塞者 PID，80731/678 仅本类使用 |
 | 0 | DbPerTenantIsolationTest | 297–305 行固定 A/B 专用库，其他片没有 DBPT_A、DBPT_B |
-| 0 | OutsourcingBaselineIT | 16–25 行独占 outsourcing_baseline，空库逐项核对 29 次迁移与重跑 |
+| 0 | OutsourcingBaselineIT | 16–25 行独占 outsourcing_baseline，空库逐项核对 30 次迁移与重跑 |
+| 0 | workbench.WorkbenchTest | 16–53 行使用 Mockito 模拟权限及 TenantJdbc，纯内存校验，无物理库和文件写入 |
 | 0 | ArchitectureTest | 104、207、231 行只读源码、迁移和冻结文件 |
 | 0 | BldErpApplicationTests | 11–24 行检查片内平台连接池，不创建共用租户 |
 | 0 | ArapCutTest | 29–31 行随机 actor 和账套 |
@@ -54,6 +55,7 @@
 | 3 | CollaborationTest | 21–22 行 TASK 随机码，960 行按当前库查锁 |
 | 3 | WeldingSopHttpTest | 23 行 SOP 随机码，146 行渲染锁与质检同片顺序执行 |
 | 3 | ShipmentPhotoHttpTest | 26 行 PH 随机码，132 行按媒体根、账套、库及文件 ID 定位 |
+| 3 | WorkbenchHttpTest | 12–23 行按 NativeFixture.create 返回的独立物理库直连，真迁移至 V30。86–103 行的固定角色仅在片内平台创建及删除，134 行并发编辑同一测试账套 |
 | 3 | CostHttpTest | 23–24 行 COST 随机码建库 |
 
 一期已并行的 BOM 四类沿用 BomTestFixture，ReportConsistencyTest 第 61 行和 SpecConsistencyTest 第 70 行分别建库。委外三类沿用 OutsourcingFixture，ErpTestRebuildTest、ProductionPostingTest、WeldLossTest 沿用 RebuildFixture。其余纯单元类保留在片 0。
@@ -67,6 +69,6 @@
 ## 双审后的执行与回收
 
 - `preflight` 与 `all` 共用 6016 MiB 宿主、1664 MiB Docker 下限。后端及模块为 6016/896，独立 Chrome 为 3968/896。Node 和 Java 同时绑定命令路径、解析后真实路径和完整版本。阶段边界重新采样，补丁版变化也使旧前缀失效。
-- 前端、slice1、slice3a、灾备和 Chrome 的上限依次为 480、360、1200、360、360 秒。Python 每路 240 秒，按文件发现用例，核对每路通过的完整 ID、次数与总并集。Java 每片 600 秒不变。Python 和 Java 分片失败先向全部未退出组发送 TERM，共享一秒等待，再共享两秒强制清理。
-- 外层取消先通知各持有者，给全部进程共计 60 秒执行容器清理，再回收进程组。父层通过专用匿名文件核销嵌套进程组、容器和匿名卷，复查完整 ID 的缺席。应用和测试进程不继承此文件描述符。信号窗口覆盖启动到登记。收到不完整记录、持有者失联或核销失败时，不保存任何前缀。摘要的 cleanup 按阶段保留脱敏身份，出现 clean=false 须按精确身份复核；不得靠前缀批量清理。
+- 前端、slice1、slice3a、灾备和 Chrome 的上限依次为 480、360、1200、360、360 秒。Python 每路 240 秒，按文件发现用例，核对每路通过的完整 ID、次数与总并集。Java 每片 600 秒不变。各路失败先向全部未退出组发送 TERM，再共享两秒 KILL 窗口。Java 分片 TERM 共等一秒。Python 外层共等 15 秒，覆盖负测中间层 8 秒和最内层 1 秒的 TERM 等待、强制清理和核销。
+- 外层取消先通知各持有者，给全部进程共计 60 秒执行容器清理，再回收进程组。父层通过专用匿名文件核销嵌套进程组、容器和匿名卷，复查完整 ID 的缺席。应用和测试进程不继承此文件描述符。Python 负测另用匿名文件登记独立会话，仅允许进程组登记和核销，不触发容器查询。外层补收未核销的组，清理未知阻断续跑。信号窗口覆盖启动到登记，嵌套清理到最外层结束后才兑现首个信号，进程组权限异常仍检查容器和卷。收到不完整记录、持有者失联或核销失败时，不保存任何前缀。摘要的 cleanup 按阶段保留脱敏身份，出现 clean=false 须按精确身份复核；不得靠前缀批量清理。
 - 两侧清理均可证实时，若恢复已通过而 Chrome 失败，可复用前缀最多到 slice3a。成功门禁仍不保存可复用前缀。离线进程故障测试不构成容器清理实测。

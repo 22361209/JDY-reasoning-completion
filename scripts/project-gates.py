@@ -527,8 +527,11 @@ def backend_failure(stage, status, log):
 
 PYTHON_TIMEOUT = 240
 PYTHON_RUNNER = """
-import signal, sys, unittest
+import os, signal, sys, unittest
+from scripts import tests
 signal.signal(signal.SIGTERM, signal.default_int_handler)
+tests.group_fd = int(os.environ.pop("DBPT_TEST_GROUP_FD"))
+os.set_inheritable(tests.group_fd, False)
 class Result(unittest.TextTestResult):
     def addSuccess(self, test):
         super().addSuccess(test)
@@ -574,7 +577,30 @@ def python_receipt(result, expected):
     return actual
 
 
-def python_tests(summary, timeout=PYTHON_TIMEOUT):
+@contextmanager
+def fixture_groups():
+    # A separate anonymous ledger for real sessions created by cancellation
+    # tests. Never expose the stage's owner channel to a unittest process.
+    with tempfile.TemporaryFile() as journal:
+        try:
+            yield journal.fileno()
+        finally:
+            primary = sys.exc_info()[1]
+            try:
+                with deferred_signals():
+                    report = {}
+                    db.audit_owner(journal, None, report, groups_only=True)
+                    require(report["clean"], f"Unconfirmed Python fixture groups: {report}")
+            except BaseException as error:
+                # Even if a sibling already failed, forbid reuse of a prior prefix.
+                if not isinstance(error, SystemExit):
+                    db.event("fixture-cleanup-failed")
+                if primary is None:
+                    raise
+                primary.add_note("Fixture cleanup: " + str(error))
+
+
+def python_tests(summary, timeout=PYTHON_TIMEOUT, *, term_timeout=15.0):
     def execute(proc, start, expected):
         stdout, stderr = proc.communicate(timeout=max(0, start + timeout - time.monotonic()))
         result = sp.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
@@ -593,15 +619,17 @@ def python_tests(summary, timeout=PYTHON_TIMEOUT):
     plan = python_plan()
     actual = []
     children = []
-    with (contextlib.ExitStack() as pipes, ThreadPoolExecutor(max_workers=len(plan)) as pool,
+    with (fixture_groups() as fd, contextlib.ExitStack() as pipes, ThreadPoolExecutor(max_workers=len(plan)) as pool,
           contextlib.ExitStack() as cleanup):
         futures = {}
         # ExitStack runs before the executor joins any communicate() waiter.
-        cleanup.callback(db.reap_registered, children)
+        # Leave the unittest owner time for inner TERM + KILL + group audit.
+        cleanup.callback(db.reap_registered, children, term_timeout, 2.0)
         for index, (args, expected) in enumerate(plan):
             with deferred_signals():
                 start = time.monotonic()
                 proc = sp.Popen([sys.executable, "-B", "-c", PYTHON_RUNNER, *args],
+                                env=dict(os.environ, DBPT_TEST_GROUP_FD=str(fd)), pass_fds=(fd,),
                                 stdout=sp.PIPE, stderr=sp.PIPE, text=True, start_new_session=True)
                 children.append(proc)
                 db.event("group", proc.pid)
@@ -673,7 +701,7 @@ def verify_backend(summary, stage, log, samples=None, suites=None, tests=None):
     summary[stage] = receipts(text, kinds[stage])
     if stage == "slice1":
         summary["migrationChecks"] = [line for line in text.splitlines()
-            if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28", "V28 -> V29"))]
+            if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28", "V28 -> V29", "V29 -> V30"))]
     if stage == "drill":
         results = [json.loads(line) for line in text.splitlines() if line.startswith("{")]
         require(len(results) == 4 and all(item["ok"] is True for item in results), "Drill verification")

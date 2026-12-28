@@ -16,19 +16,35 @@ LABEL = "com.bld.dbpt.run"
 SERVICES = {"pg": (5432, "/var/lib/postgresql/data"), "redis": (6379, "/data")}
 
 
+_defer_depth = 0
+_defer_pending = []
+
+
 @contextmanager
 def deferred_signals():
-    pending = []
+    """Only the outermost main-thread cleanup may deliver a deferred signal."""
+    global _defer_depth
+    if _defer_depth:
+        _defer_depth += 1
+        try:
+            yield
+        finally:
+            _defer_depth -= 1
+        return
+
     handlers = {}
+    _defer_pending.clear()
     try:
         for sig in (signal.SIGINT, signal.SIGTERM):
-            handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
+            handlers[sig] = signal.signal(sig, lambda num, _: _defer_pending.append(num))
+        _defer_depth = 1
         yield
     finally:
+        _defer_depth = 0
         for sig, handler in handlers.items():
             signal.signal(sig, handler)
-    if pending:
-        raise SystemExit(128 + pending[0])
+    if _defer_pending:
+        raise SystemExit(128 + _defer_pending[0])
 
 
 def stop_group(child, term_timeout=10.0, kill_timeout=5.0):
@@ -117,30 +133,44 @@ def inherit_owner(env):
 
 
 def event(*fields):
-    if _owner_fd is not None:
+    write_record(_owner_fd, *fields)
+
+
+def write_record(fd, *fields):
+    if fd is not None:
         line = (" ".join(map(str, fields)) + "\n").encode("ascii")
-        require(os.write(_owner_fd, line) == len(line), "Incomplete resource record")
+        require(os.write(fd, line) == len(line), "Incomplete resource record")
 
 
-def reap_registered(children):
-    stop_groups(children)
-    for proc in children:
-        event("gone", proc.pid)
+def reap_registered(children, term_timeout=1.0, kill_timeout=2.0):
+    primary = sys.exc_info()[1]
+    try:
+        with deferred_signals():
+            stop_groups(children, term_timeout, kill_timeout)
+            for proc in children:
+                event("gone", proc.pid)
+    except BaseException as error:
+        if primary is None:
+            raise
+        primary.add_note("Group cleanup: " + type(error).__name__)
 
 
-def audit_owner(stream, pid, report):
+def audit_owner(stream, pid, report, *, groups_only=False):
     """Recover registered descendant groups even after an uncatchable owner exit."""
     stream.seek(0)
     owners, groups, resources = set(), set(), {}
     report.update(clean=False, groups=[], services=[])
-    valid = False
+    valid = groups_only
     data = stream.read()
-    if not data.endswith(b"\n"):
+    if not data.endswith(b"\n") and (data or not groups_only):
         report["incomplete"] = True
     for line in data.decode("ascii", errors="replace").split("\n")[:-1]:
         match = re.fullmatch(r"(begin|end|group|gone) ([1-9][0-9]{0,9})", line)
         if match:
             action, number = match[1], int(match[2])
+            if groups_only and action not in ("group", "gone"):
+                report["incomplete"] = True
+                continue
             current = owners if action in ("begin", "end") else groups
             if action in ("begin", "group"):
                 if number in current:
@@ -155,6 +185,12 @@ def audit_owner(stream, pid, report):
                     report["incomplete"] = True
                 current.discard(number)
             continue
+        if not groups_only and line == "fixture-cleanup-failed":
+            report.update(incomplete=True, fixtureCleanupFailed=True)
+            continue
+        if groups_only:
+            report["incomplete"] = True
+            continue  # A fixture ledger cannot initiate Docker probes.
         match = re.fullmatch(r"(intent|created|volume|removed) (pg|redis) ([a-f0-9]{32})(?: ([a-f0-9]{64}))?", line)
         if not match:
             report["incomplete"] = True
@@ -179,12 +215,17 @@ def audit_owner(stream, pid, report):
             report["incomplete"] = True
     if groups:
         report["unconfirmedGroups"] = sorted(groups)
-        stop_groups([], orphans=groups)
+        try:
+            stop_groups([], orphans=groups)
+        except (OSError, RuntimeError) as error:
+            report.update(incomplete=True, orphanError=type(error).__name__)
     for pgid in set(report["groups"]) - groups:
         try:
             os.killpg(pgid, 0)
         except ProcessLookupError:
             continue
+        except PermissionError as error:
+            report.setdefault("probeErrors", {})[str(pgid)] = type(error).__name__
         report["incomplete"] = True  # Never signal an already released identity.
     # Independently verify absence after launcher and descendant teardown.
     if resources:

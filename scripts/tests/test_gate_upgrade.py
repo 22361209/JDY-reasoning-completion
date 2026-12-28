@@ -15,7 +15,7 @@ import threading
 import subprocess
 from unittest.mock import Mock, patch
 
-from scripts import dbpt_runtime, test_catalog, test_filter
+from scripts import dbpt_runtime, test_catalog, test_filter, tests
 from scripts.tests.test_project_gates import gates
 
 
@@ -103,7 +103,12 @@ class TemplateTests(unittest.TestCase):
         groups = test_catalog.partition(classes, True)
         self.assertEqual(len(groups), 4)
         self.assertEqual([(len(g), sum(sum(v.values()) for v in g.values())) for g in groups],
-                         [(37, 230), (11, 169), (9, 126), (12, 94)])
+                         [(38, 233), (11, 169), (9, 126), (13, 99)])
+        self.assertEqual((len(classes), sum(sum(v.values()) for v in classes.values())), (71, 627))
+        self.assertEqual(set().union(*test_catalog.PARALLEL), set(classes))
+        for index, name in ((0, "com.bld.erp.workbench.WorkbenchTest"), (3, "com.bld.erp.WorkbenchHttpTest")):
+            self.assertIn(name, groups[index])
+            self.assertNotIn(name, test_catalog.CLONABLE)
         with self.assertRaisesRegex(RuntimeError, "shard cases"):
             test_catalog.partition({**classes, "unreviewed": {"run": 1}}, True)
         self.assertFalse(test_catalog.shardable(set(classes) - groups[0].keys()))
@@ -208,7 +213,9 @@ class ShardFailureTests(unittest.TestCase):
                 jobs = [([sys.executable, "-B", "-c", code], os.environ.copy(), verify)
                         for code in (first, stubborn if mode == "failed" else sleepy, sleepy, sleepy)]
                 start = time.monotonic()
-                with patch.object(subprocess, "Popen", side_effect=spawn), self.assertRaises(error) as caught:
+                with patch.object(subprocess, "Popen", side_effect=spawn), \
+                        patch.object(dbpt_runtime, "_owner_fd", getattr(tests, "group_fd", None)), \
+                        self.assertRaises(error) as caught:
                     test_catalog.supervise_shards(jobs, timeout=.5 if mode == "timeout" else 10)
                 self.assertLess(time.monotonic() - start, 8)
                 self.assertEqual(len(children), 4)
@@ -316,6 +323,9 @@ class LifecycleTests(unittest.TestCase):
     def setUp(self):
         self.work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.sha = "a"*40
+        # Only real nested sessions use the fixture ledger. The runner closes
+        # inheritance before unittest discovery, including mocked Docker tests.
+        self.enterContext(patch.object(gates.db, "_owner_fd", getattr(tests, "group_fd", None)))
 
     def prefix(self):
         prefix = gates.gate_receipts.Prefix(self.work, lambda: {"head": self.sha}, False)
@@ -346,11 +356,113 @@ time.sleep(20)
                 start = time.monotonic()
                 with patch.object(gates, "python_plan", return_value=plan), \
                         patch.object(gates, "PYTHON_RUNNER", code), self.assertRaises(error):
-                    gates.python_tests(dict(seconds={}), timeout=.7 if mode == "timeout" else 12)
+                    gates.python_tests(dict(seconds={}), timeout=.7 if mode == "timeout" else 12, term_timeout=1)
                 self.assertLess(time.monotonic()-start, 7)
                 self.assertEqual(len(list(root.iterdir())), 4)
                 for path in root.iterdir():
                     self.gone(int(path.read_text()))
+
+    def test_sibling_failure_during_stubborn_fixture_reaps_nested_sessions(self):
+        case = "scripts.tests.test_gate_upgrade.LifecycleTests.test_python_failure_and_timeout_stop_stubborn_lanes"
+        plan = [([case], [case]), (["fail-peer"], ["peer"])]
+        code = """
+import os, pathlib, sys, time
+if sys.argv[1] == 'fail-peer':
+    root = pathlib.Path(os.environ["TMPDIR"])
+    while len(list(root.glob("*/fail/[0-3]"))) < 4:
+        time.sleep(.01)
+    raise SystemExit(7)
+""" + gates.PYTHON_RUNNER
+        audit = gates.db.audit_owner
+        records = []
+
+        def inspect(stream, pid, report, **kwargs):
+            audit(stream, pid, report, **kwargs)
+            records.append(report)
+
+        with patch.dict(os.environ, TMPDIR=str(self.work)), patch.object(gates, "python_plan", return_value=plan), \
+                patch.object(gates, "PYTHON_RUNNER", code), patch.object(gates.db, "audit_owner", inspect), \
+                self.assertRaises(RuntimeError):
+            gates.python_tests(dict(seconds={}), timeout=12, term_timeout=8)
+        row, = records
+        self.assertTrue(row["clean"], row)
+        self.assertGreaterEqual(len(row["groups"]), 4)
+        for pid in row["groups"]:
+            self.gone(pid)
+
+    def test_fixture_orphan_recovery_rejects_receipt_and_preserves_primary(self):
+        code = """
+from scripts import dbpt_runtime as db
+import os, signal, subprocess, sys
+with db.deferred_signals():
+    child = subprocess.Popen([sys.executable, "-c", "import signal,time;"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN);print('ready',flush=True);time.sleep(20)"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+    db.write_record(int(os.environ["DBPT_TEST_GROUP_FD"]), "group", child.pid)
+child.stdout.readline()
+os._exit(7)
+"""
+        audit = gates.db.audit_owner
+        groups = []
+
+        def inspect(stream, pid, report, **kwargs):
+            audit(stream, pid, report, **kwargs)
+            if kwargs.get("groups_only"):
+                groups.extend(report["unconfirmedGroups"])
+
+        with patch.object(gates.db, "audit_owner", inspect), \
+                patch.object(gates, "python_plan", return_value=[([], ["case"])]), \
+                patch.object(gates, "PYTHON_RUNNER", code), patch.object(gates.db, "docker") as docker, \
+                tempfile.TemporaryFile() as owner, patch.object(gates.db, "_owner_fd", owner.fileno()):
+            gates.db.event("begin", 42)
+            with self.assertRaises(RuntimeError) as caught:
+                gates.python_tests(dict(seconds={}), timeout=8, term_timeout=1)
+            gates.db.event("end", 42)
+            row = {}
+            gates.db.audit_owner(owner, 42, row)
+            self.assertFalse(row["clean"])
+            self.assertTrue(row["fixtureCleanupFailed"])
+            self.assertEqual(len(groups), 1)
+            self.gone(groups[0])
+            self.assertEqual(len(row["groups"]), 1)
+            self.gone(row["groups"][0])
+            self.assertIn("Unconfirmed Python fixture groups", caught.exception.__notes__[0])
+            docker.assert_not_called()
+
+    def test_term_in_nested_stop_waits_for_both_audits(self):
+        commands = {name: [sys.executable, "-B", "-c", "pass"] for name in ("frontend", "slice1")}
+        killpg = os.killpg
+        audited = []
+        sent = False
+
+        def inject(pid, sig):
+            nonlocal sent
+            if not sent:
+                sent = True
+                signal.raise_signal(signal.SIGTERM)
+            return killpg(pid, sig)
+
+        reports = {}
+        with patch.object(os, "killpg", inject), \
+                patch.object(gates.db, "audit_owner", side_effect=lambda _, pid, row: audited.append(pid)), \
+                self.assertRaises(SystemExit) as caught:
+            gates.supervise_pair(commands, self.work, lambda *args: None, reports=reports)
+        self.assertEqual(caught.exception.code, 143)
+        self.assertEqual(audited, [reports[name]["pid"] for name in commands])
+        for pid in audited:
+            self.gone(pid)
+
+    def test_term_during_reap_records_gone_and_preserves_primary(self):
+        def interrupt(*args):
+            signal.raise_signal(signal.SIGTERM)
+
+        with patch.object(gates.db, "stop_groups", interrupt), patch.object(gates.db, "event") as record, \
+                self.assertRaisesRegex(RuntimeError, "primary"):
+            try:
+                raise RuntimeError("primary")
+            finally:
+                gates.db.reap_registered([Mock(pid=42)])
+        record.assert_called_once_with("gone", 42)
 
     def test_shard_termination_is_broadcast_before_waiting(self):
         children = [Mock(pid=os.getpgrp()+100+i) for i in range(4)]
@@ -400,6 +512,20 @@ time.sleep(20)
                 gates.db.audit_owner(io.BytesIO(source.encode()), 42, row)
             self.assertIs(row["clean"], clean)
             self.assertEqual(row["services"][0]["id"], cid)
+
+    def test_denied_group_cleanup_still_checks_container_and_volume(self):
+        run, cid, volume = "a"*32, "b"*64, "c"*64
+        events = (f"begin 42\ngroup 43\ngroup 44\ngone 44\nintent pg {run}\ncreated pg {run} {cid}\n"
+                  f"volume pg {run} {volume}\nremoved pg {run} {cid}\nend 42\n")
+        row = {}
+        with patch.object(gates.db, "stop_groups", side_effect=PermissionError), \
+                patch.object(os, "killpg", side_effect=PermissionError), \
+                patch.object(gates.db, "docker", side_effect=["", ""]):
+            gates.db.audit_owner(io.BytesIO(events.encode()), 42, row)
+        self.assertFalse(row["clean"])
+        self.assertTrue(row["services"][0]["absent"])
+        self.assertEqual(row["orphanError"], "PermissionError")
+        self.assertEqual(row["probeErrors"], {"44": "PermissionError"})
 
     def test_shared_grace_never_hides_primary(self):
         owners = {name: (Mock(pid=i), None) for i, name in enumerate(("chrome", "drill"), 100)}
@@ -459,19 +585,38 @@ with db.resource_owner():
     def test_lost_owner_recovers_separate_descendant(self):
         code = """
 from scripts import dbpt_runtime as db
-import os, subprocess, sys
+import os, signal, subprocess, sys
+signal.signal(signal.SIGTERM, signal.default_int_handler)
 with db.resource_owner():
-    child = subprocess.Popen([sys.executable, "-c", "import signal,time; "
-        "signal.signal(signal.SIGTERM, signal.SIG_IGN); print('ready',flush=True); time.sleep(20)"],
-        stdout=subprocess.PIPE, start_new_session=True)
-    db.event("group", child.pid)
+    with db.deferred_signals():
+        child = subprocess.Popen([sys.executable, "-c", "import signal,time; "
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN); print('ready',flush=True); time.sleep(20)"],
+            stdout=subprocess.PIPE, start_new_session=True)
+        db.event("group", child.pid)
+        if "FIXTURE_FD" in os.environ:
+            db.write_record(int(os.environ["FIXTURE_FD"]), "group", child.pid)
     child.stdout.readline()
     os._exit(7)
 """
+        launch = subprocess.Popen
+
+        def register(*args, **kwargs):
+            kwargs["env"].pop("FIXTURE_FD", None)
+            if hasattr(tests, "group_fd"):
+                kwargs["pass_fds"] += (tests.group_fd,)
+                kwargs["env"]["FIXTURE_FD"] = str(tests.group_fd)
+            return launch(*args, **kwargs)
+
         reports = {}
-        with self.assertRaisesRegex(RuntimeError, "original"):
-            gates.supervise_pair({"chrome": [sys.executable, "-B", "-c", code]}, self.work,
-                                 Mock(side_effect=RuntimeError("original")), reports=reports)
+        try:
+            with patch.object(subprocess, "Popen", register), self.assertRaisesRegex(RuntimeError, "original"):
+                gates.supervise_pair({"chrome": [sys.executable, "-B", "-c", code]}, self.work,
+                                     Mock(side_effect=RuntimeError("original")), reports=reports, grace=.5)
+        finally:
+            with gates.deferred_signals():
+                for pid in reports.get("chrome", {}).get("groups", []):
+                    self.gone(pid)
+                    gates.db.event("gone", pid)
         row = reports["chrome"]
         self.assertFalse(row["clean"])
         self.assertEqual(len(row["groups"]), 1)

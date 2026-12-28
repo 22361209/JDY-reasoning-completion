@@ -200,7 +200,7 @@ PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for 
     sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
     sales.lean3doc.ShortShipAndReturnPolicyTest shipmentphoto.ShipmentPhotosTest
     system.api.SystemHealthControllerTest system.application.AccountTargetTest
-    system.security.RegressionOwnedRuntimeContextTest system.tenant.BackupFileTest
+    system.security.RegressionOwnedRuntimeContextTest system.tenant.BackupFileTest workbench.WorkbenchTest
     """,
     """
     BomConcurrencyTest BomHardeningTest BomPurchaseFlowTest BomUpgradeTest ReportConsistencyTest
@@ -214,7 +214,7 @@ PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for 
     """
     SalesCatalogAndInquiryTest QualityPhase7aTest TradeHttpTest PurchaseHttpTest BusinessParamsTest
     MultiPlantTransferAndRelayTest Item411SecurityAndInventoryHardeningTest DbPerTenantHttpSecurityTest
-    CollaborationTest WeldingSopHttpTest ShipmentPhotoHttpTest CostHttpTest
+    CollaborationTest WeldingSopHttpTest ShipmentPhotoHttpTest CostHttpTest WorkbenchHttpTest
     """,
 ))
 
@@ -401,5 +401,6 @@ def main():
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     with runtime.resource_owner():
         main()

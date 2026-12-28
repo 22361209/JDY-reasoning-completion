@@ -9,7 +9,7 @@ import signal
 import unittest
 from unittest.mock import Mock, patch
 
-from scripts import dbpt_runtime as runtime
+from scripts import dbpt_runtime as runtime, tests
 
 
 class RuntimeTest(unittest.TestCase):
@@ -265,10 +265,19 @@ class StopGroupTest(unittest.TestCase):
             spec.loader.exec_module(cls.runner)
 
     def launch(self, script):
-        child = subprocess.Popen([sys.executable, "-c", script], start_new_session=True,
-                                 stdout=subprocess.PIPE, text=True)
-        self.addCleanup(child.stdout.close)
-        self.addCleanup(self.runner.stop_group, child, .2, 1.0)
+        fd = getattr(tests, "group_fd", None)
+
+        def finish():
+            with runtime.deferred_signals():
+                self.runner.stop_group(child, .2, 1.0)
+                runtime.write_record(fd, "gone", child.pid)
+
+        with runtime.deferred_signals():
+            child = subprocess.Popen([sys.executable, "-c", script], start_new_session=True,
+                                     stdout=subprocess.PIPE, text=True)
+            self.addCleanup(child.stdout.close)
+            self.addCleanup(finish)
+            runtime.write_record(fd, "group", child.pid)
         return child
 
     def stubborn(self):

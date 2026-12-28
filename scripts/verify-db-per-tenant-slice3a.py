@@ -420,20 +420,21 @@ def verify(work, args, template, parallel):
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, signal.default_int_handler)
-    import test_filter
-    args, template, parallel = execution_options(sys.argv[1:], os.environ)
-    selected, _ = test_filter.guard(args, os.environ, drill=True)
-    import test_catalog
-    parallel = parallel and test_catalog.shardable(selected)
-    template = template and (selected is None or bool(test_catalog.CLONABLE.intersection(selected)))
-    if not __debug__:
-        raise RuntimeError("Assertions required")
-    parent.mkdir(parents=True, exist_ok=True)
-    with dbpt_runtime.resource_owner(), tempfile.TemporaryDirectory(dir=parent) as path:
-        s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
-        bootstrap = {"BLD_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
-                     "BLD_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
-        with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
-            backups = verify(Path(path), args, template, parallel)
-        if args == ["--drill"]:
-            restore(backups)
+    with dbpt_runtime.resource_owner():
+        import test_filter
+        args, template, parallel = execution_options(sys.argv[1:], os.environ)
+        selected, _ = test_filter.guard(args, os.environ, drill=True)
+        import test_catalog
+        parallel = parallel and test_catalog.shardable(selected)
+        template = template and (selected is None or bool(test_catalog.CLONABLE.intersection(selected)))
+        if not __debug__:
+            raise RuntimeError("Assertions required")
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as path:
+            s.KEYS["erp_platform_runtime"] = secrets.token_hex(32)
+            bootstrap = {"BLD_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
+                         "BLD_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
+            with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
+                backups = verify(Path(path), args, template, parallel)
+            if args == ["--drill"]:
+                restore(backups)
