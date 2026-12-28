@@ -18,9 +18,9 @@
       </header>
       <p v-if="options?.hint">{{ options.hint }}</p>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
-      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
+      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th v-if="hasPo">客户订单号</th><th>物料</th><th>校验</th></tr></thead>
         <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
-          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td>
+          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td><td v-if="hasPo">{{ row.customerPoNo }}</td>
           <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
             <option :value="undefined">请选择</option>
             <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
@@ -90,6 +90,7 @@ let controller:AbortController|undefined, options:PasteOptions|undefined;
 const inputs=ref<ReturnType<typeof pasteColumns>>([]), results=ref<PasteRow[]>([]);
 const choices=ref<Record<number,PasteCandidate>>({});
 const notice=ref(""),busy=ref(false),onlyErrors=ref(false);
+const hasPo=computed(()=>inputs.value.some(row=>row.customerPoNo!==undefined) && options?.documentType==="salesOrder");
 const hasPrice=computed(()=>inputs.value.some(row=>!!row.price));
 watch(()=>active() && !!grid.grid?.editable(),ok=>{
   if(!ok){clear();if(dialog.value?.open || controller) close();}
@@ -211,7 +212,8 @@ async function apply(){
   busy.value=true;
   const done=capture();
   try {
-    const error=await op.apply(ready.value.map(({result,item,qty,price})=>({
+    const error=await op.apply(ready.value.map(({result,item,qty,price,customerPoNo})=>({
+      ...(op.documentType==="salesOrder" ? {customerPoNo} : {}),
       productId:item!.productId,productCode:item!.code,productName:item!.name,spec:item!.spec,unit:item!.unit,
       warehouseCode:result.warehouseCode || op.fallback || "",qty,unitPrice:price||null,priceSource:price?"MANUAL":"UNPRICED",taxRate:13,lineRemark:""
     })),controller.signal);

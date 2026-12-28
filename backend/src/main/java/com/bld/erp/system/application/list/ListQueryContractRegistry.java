@@ -202,6 +202,7 @@ public class ListQueryContractRegistry {
                     "warehouseCode",
                     "customerMaterialCode",
                     "customerOrderNo",
+                    "customerPoNo",
                     "supplierMaterialCode",
                     "partyId",
                     "partyCode",

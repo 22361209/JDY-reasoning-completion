@@ -576,11 +576,13 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const sale=structuredClone(edge);
   sale.codeMode="BOTH";
   sale.documentType="sales-out";
+  sale.header.fields.push({key:"customerPoNo",label:"客户订单号",visible:true});
   sale.table.columns=["customerPoNo","ownCode","partnerCode","ownName","qty","amount","partnerName"]
     .map((key,i)=>({key,label:key,visible:i<6,widthPct:i===5?20:16}));
   const delivery=paginate(sale,{...blank,documentType:"sales-out",displayMode:"PARTNER",lines:[
     {customerPoNo:"PO-A",partnerCode:"HT-1",partnerName:"客户件",ownCode:"内码",ownName:"内部件",qty:"1234.000",amount:"12000.1"}
   ]});
+  assert.doesNotMatch(read("modules/print/PrintRenderer.vue"), /v-if="field.visible"/);
   assert.deepEqual(delivery.columns.map(c=>c.key),["customerPoNo","partnerCode","partnerName","qty","amount"]);
   assert.deepEqual(delivery.pages[0].rows[0].cells,["PO-A","HT-1","客户件","1,234","12,000.10"]);
   const first=paginate(edge,blank).pages;
@@ -909,4 +911,19 @@ test("commercial ticket matrix keeps four clear modules and renders black vector
   const matrix=qrMatrix(value), qr=ticketQr(value);
   assert.equal(qr.viewBox,[-4,-4,matrix.length+8,matrix.length+8].join(" "));
   assert.equal(qr.path.split("M").length-1,matrix.flat().filter(Boolean).length);
+});
+
+test("销售订单按分录录入和粘贴客户订单号，填满仅补已选物料的空白行", async () => {
+  const {customerPoFill} = await import("../../frontend/src/modules/sales/sales-order/linePo.ts");
+  const {pasteColumns} = await import("../../frontend/src/app/entryPaste.ts");
+  const rows = pasteColumns("物料编码\t数量\t客户订单号\nP\t1\tPO-A\nQ\t2\tPO-B\nR\t1\t ")
+    .map(row => ({productCode:row.rawCode, customerPoNo:row.customerPoNo}));
+  rows.push({productCode:"", customerPoNo:""});
+  assert.deepEqual(rows.map(row=>row.customerPoNo),["PO-A","PO-B","",""]);
+  customerPoFill(rows)();
+  assert.deepEqual(rows.map(row=>row.customerPoNo),["PO-A","PO-B","PO-A",""]);
+  assert.equal(customerPoFill(rows),undefined);
+  assert.equal(customerPoFill([{productCode:"P",customerPoNo:" "}]),undefined);
+  assert.doesNotMatch(read("components/DocumentForm.vue"), /customerPoNo/);
+  assert.match(read("components/EntryTable.vue"), /testPrefix === 'sales' && isDraft/);
 });

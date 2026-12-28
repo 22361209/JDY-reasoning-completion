@@ -1,5 +1,6 @@
 package com.bld.erp.system.application.list;
 
+import com.bld.erp.shared.application.CustomerPo;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class SalesOrderListQueryAdapter implements ListQueryAdapter {
+    private static final String ORDER_POS = CustomerPo.summary("sales_order", "so");
     private final TenantJdbc jdbcTemplate;
 
     public SalesOrderListQueryAdapter(TenantJdbc jdbcTemplate) {
@@ -60,7 +62,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT so.id::text AS id,
-                   so.version AS version, so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
+                   so.version AS version, so.bill_no AS "billNo", %s AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    c.name AS customer,
@@ -96,7 +98,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    COALESCE(so.remark, '') AS remark,
                    COALESCE(so.owner_name, '') AS owner
             """.formatted(
-                PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER),
+                ORDER_POS, PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER),
                 HEADER_QTY_TEXT,
                 HEADER_SHIPPED_QTY_TEXT,
                 HEADER_REMAINING_QTY_TEXT,
@@ -127,7 +129,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT concat(so.id::text, '-', l.line_no) AS id,
-                   so.version AS version, so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
+                   so.version AS version, so.bill_no AS "billNo", l.customer_po_no AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
@@ -203,7 +205,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ? OR so.customer_po_no ILIKE ?
+                    so.bill_no ILIKE ?
                     OR c.code ILIKE ?
                     OR c.name ILIKE ?
                     OR COALESCE(so.remark, '') ILIKE ?
@@ -213,7 +215,8 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                         JOIN md_product product ON product.id = line.product_id
                         WHERE line.order_id = so.id
                           AND (
-                            COALESCE(line.product_code_snapshot, product.code, '') ILIKE ?
+                            line.customer_po_no ILIKE ?
+                            OR COALESCE(line.product_code_snapshot, product.code, '') ILIKE ?
                             OR COALESCE(line.product_name_snapshot, product.name, '') ILIKE ?
                             OR COALESCE(line.product_spec_snapshot, product.spec, '') ILIKE ?
                             OR COALESCE(line.customer_material_code, '') ILIKE ?
@@ -231,7 +234,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ? OR so.customer_po_no ILIKE ?
+                    so.bill_no ILIKE ? OR l.customer_po_no ILIKE ?
                     OR c.code ILIKE ?
                     OR c.name ILIKE ?
                     OR COALESCE(so.remark, '') ILIKE ?
@@ -255,6 +258,10 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             }
             var operator = filter.getOrDefault("operator", "包含");
             var value = filter.getOrDefault("value", "");
+            if ("customerPoNo".equals(field) && ORDER_POS.equals(expression)) {
+                where.append(" AND ").append(CustomerPo.headerMatch("sales_order", operator, value, args));
+                return;
+            }
             switch (operator) {
                 case "不包含" -> {
                     where.append(" AND ").append(expression).append(" NOT ILIKE ?");
@@ -310,7 +317,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER));
         expressions.put("billNo", "so.bill_no");
-        expressions.put("customerPoNo", "so.customer_po_no");
+        expressions.put("customerPoNo", ORDER_POS);
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");
         expressions.put("billDate", "to_char(so.bill_date, 'YYYY-MM-DD')");
@@ -340,6 +347,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_DETAIL));
         expressions.put("partner", "c.name");
+        expressions.put("customerPoNo", "l.customer_po_no");
         expressions.put("lineNo", "l.line_no::text");
         expressions.put("productCode", "COALESCE(l.product_code_snapshot, p.code, '')");
         expressions.put("productName", "COALESCE(l.product_name_snapshot, p.name, '')");
@@ -367,7 +375,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var expressions = new LinkedHashMap<String, String>();
         expressions.put("currency", "so.currency");
         expressions.put("billNo", "so.bill_no");
-        expressions.put("customerPoNo", "so.customer_po_no");
+        expressions.put("customerPoNo", ORDER_POS);
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");
         expressions.put("billDate", "so.bill_date");
@@ -383,6 +391,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> detailSortExpressions() {
         var expressions = new LinkedHashMap<>(headerSortExpressions());
+        expressions.put("customerPoNo", "l.customer_po_no");
         expressions.put("lineNo", "l.line_no");
         expressions.put("productCode", "COALESCE(l.product_code_snapshot, p.code, '')");
         expressions.put("productName", "COALESCE(l.product_name_snapshot, p.name, '')");

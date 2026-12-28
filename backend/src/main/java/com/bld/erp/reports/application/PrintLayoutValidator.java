@@ -146,7 +146,20 @@ final class PrintLayoutValidator {
         if (columns) require(sum.subtract(new BigDecimal("100")).abs().compareTo(new BigDecimal("0.01")) <= 0);
     }
 
+    // Retire only the V27 header binding on a copy or a freshly parsed revision.
+    static void removeLegacyPo(String type, ObjectNode layout) {
+        if (!CommercialPrint.SALES.contains(type)) return;
+        if (layout.at("/header/fields") instanceof com.fasterxml.jackson.databind.node.ArrayNode fields) {
+            for (int i = fields.size() - 1; i >= 0; i--)
+                if ("customerPoNo".equals(fields.get(i).path("key").asText())) fields.remove(i);
+        }
+    }
+
     static ObjectNode validate(PrintDocumentMeta meta, JsonNode root) {
+        if (CommercialPrint.SALES.contains(meta.documentType()) && root.isObject()) {
+            root = root.deepCopy();
+            removeLegacyPo(meta.documentType(), (ObjectNode) root);
+        }
         if (root.path("schemaVersion").isInt() && root.get("schemaVersion").intValue()==2)
             return validateV2(meta,root);
         keys(root,"schemaVersion","documentType","page","codeMode","header","table","summary","signatures","footer");

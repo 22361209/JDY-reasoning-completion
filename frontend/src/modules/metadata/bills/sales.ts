@@ -111,10 +111,10 @@ export const salesOrderBillDefinition: BillDefinition = {
       { field: "owner", title: "经办人", width: 120, visible: true }
     ],
     detail: [
-      ...salesOrderDetailColumns.slice(0, 8),
+      ...salesOrderDetailColumns.slice(0, 9),
       { field: "closeStatusLabel", title: "关闭状态", width: 110, visible: true },
       { field: "frozenStatusLabel", title: "冻结状态", width: 110, visible: true },
-      ...salesOrderDetailColumns.slice(8),
+      ...salesOrderDetailColumns.slice(9),
       ...sourceDetailColumns
     ]
   },

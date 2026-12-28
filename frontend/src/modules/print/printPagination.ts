@@ -81,7 +81,8 @@ function displayColumns(layout: PrintLayout, mode: PrintData["displayMode"], typ
     own.visible = mode!=="PARTNER";
     partner.visible = mode==="PARTNER" || (mode==="BOTH" && suffix==="Code");
   }
-  const shown = columns.filter(c => c.visible);
+  const shown = columns.filter(c => c.visible && (mode !== "PARTNER" ||
+    !["ownCode","ownName","productCode","productName","sourceOrderNo","sourceBillNo"].includes(c.key)));
   if (mode==="PARTNER") {
     const name = shown.findIndex(c=>c.key==="partnerName");
     const code = shown.findIndex(c=>c.key==="partnerCode");
@@ -128,7 +129,7 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   const box = paperBox(layout.page);
   const {innerWidth:w,innerHeight:h} = box;
   const columns = displayColumns(layout,data.displayMode,data.documentType ?? data.template.documentType ?? layout.documentType);
-  const fields = layout.header.fields.filter(f => f.visible).map(f => f.label+"："+(data.header[f.key] ?? ""));
+  const fields = layout.header.fields.filter(f => f.visible && f.key !== "customerPoNo").map(f => f.label+"："+(data.header[f.key] ?? ""));
   if (layout.header.showPrintTime) fields.push("打印时间：0000/00/00 00:00:00");
   const grid = w>=130 ? 3 : 2;
   let headerHeight = 5;

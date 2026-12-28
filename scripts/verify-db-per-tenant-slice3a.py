@@ -59,6 +59,8 @@ def restore(backups):
             else:
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
+                assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
+                    WHERE o.bill_no='DRILL27' ORDER BY l.line_no""").splitlines() == ["PO-A","PO-B"]
                 assert s.query(name,"""SELECT count(*) FROM md_product_name_category x
                     JOIN md_product_name n ON n.id=x.name_id JOIN md_product_category c ON c.id=x.category_id
                     WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='YCL'
@@ -237,6 +239,9 @@ def verify(work):
             UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1;
             INSERT INTO sales_order(bill_no,customer_id,bill_date,customer_po_no)
                 SELECT 'DRILL27',id,current_date,'PO-27-001' FROM md_customer LIMIT 1;
+            INSERT INTO sales_order_line(order_id,line_no,product_id,qty,unit_price,amount,customer_po_no)
+                SELECT id,n,(SELECT id FROM md_product LIMIT 1),1,1,1,CASE WHEN n=1 THEN 'PO-A' ELSE 'PO-B' END
+                FROM sales_order CROSS JOIN generate_series(1,2) n WHERE bill_no='DRILL27';
             UPDATE md_product_category SET default_is_inventory=false,default_unit_code='PCS',
                 default_warehouse_code='CK-001' WHERE code='YCL';
             INSERT INTO md_product_name(code,name,is_universal) VALUES ('V25-ROUNDTRIP','还原演练专用',false);

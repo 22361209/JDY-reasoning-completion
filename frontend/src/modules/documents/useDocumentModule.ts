@@ -515,7 +515,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     applyConfiguredParty();
     form.department = config.defaultDepartment;
     form.ownerName = runtime.userName() || "本地管理员";
-    form.customerPoNo = "";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
     form.status = "DRAFT";
@@ -589,7 +588,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }).filter(Boolean);
       snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor ?? "历史未留存"), ...names].join("　");
     }
-    form.customerPoNo = document.customerPoNo ?? "";
     form.remark = document.remark || "";
     form.enabled = document.enabled ?? true;
     form.validUntil = document.validUntil || (config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined);
@@ -885,7 +883,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     Object.assign(form,sourceFx(draft),{partyId:undefined});
     form.department = draft.department;
     form.ownerName = draft.ownerName;
-    form.customerPoNo = "";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
     form.status = "DRAFT";
@@ -1009,7 +1006,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined,
             department: form.department,
             ownerName: form.ownerName,
-            customerPoNo: form.customerPoNo?.trim(),
             remark: form.remark,
             validUntil: form.validUntil,
             parentLineId: form.parentLineId,
@@ -2366,6 +2362,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       lineRemark: "",
       customerMaterialCode: "",
       supplierMaterialCode: "",
+      customerPoNo: "",
       customerOrderNo: "",
       planDeliveryDate: defaultPlanDeliveryDateForDocument()
     };
@@ -2386,6 +2383,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       lineRemark: "",
       customerMaterialCode: "",
       supplierMaterialCode: "",
+      customerPoNo: "",
       customerOrderNo: "",
       planDeliveryDate: defaultPlanDeliveryDateForDocument(),
       ...(config.newLineDefaults?.(form) ?? {}),
@@ -2524,6 +2522,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         sourceOrderNo: line.sourceOrderNo,
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
+        ...(config.saveType === "salesOrder" ? { customerPoNo: line.customerPoNo?.trim() } : {}),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
         qty: String(line.qty ?? "").trim(),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:stockDecimalText ? String(line.unitPrice ?? 0) : line.unitPrice ?? 0,taxRate:line.taxRate??13}),
@@ -2702,6 +2701,7 @@ function isBlankEntryLine(line: OrderLineForm) {
     && !/[1-9]/.test(line.scrapQty ?? "") && !line.scrapReason?.trim()
     && !String(line.productName ?? "").trim()
     && !String(line.spec ?? "").trim()
+    && !line.customerPoNo?.trim()
     && !String(line.lineRemark ?? "").trim()
     && normalizedQty(line.qty) === 0
     && normalizedQty(line.unitPrice ?? 0) === 0;

@@ -80,12 +80,15 @@ public class SalesOrderAppService {
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
         long expected = creating ? 0 : requireVersion(request.expectedVersion());
-        String previousPo = null;
+        List<String> previousPos = List.of();
         if (!creating) {
             var drafts = jdbcTemplate.queryForList(
-                "SELECT version, customer_po_no FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE", billNo);
+                "SELECT version FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE", billNo);
             if (drafts.isEmpty() || ((Number) drafts.getFirst().get("version")).longValue() != expected) throw staleDraft();
-            previousPo = (String) drafts.getFirst().get("customer_po_no");
+            previousPos = jdbcTemplate.queryForList("""
+                SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
+                WHERE o.bill_no=? ORDER BY l.line_no
+                """, String.class, billNo);
             fulfillment.protectOrder(billNo);
             com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
         }
@@ -99,27 +102,30 @@ public class SalesOrderAppService {
         var currency = normalizeCurrency(request.currency());
         var date = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
         var remark = validationService.optionalText(request.remark());
-        var po = validationService.optionalText(request.customerPoNo());
-        if (po != null && po.codePointCount(0, po.length()) > 100)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "客户订单号不能超过100字");
+        var linePos = request.lines().stream().map(line -> {
+            var po = validationService.optionalText(line.customerPoNo());
+            if (po != null && po.codePointCount(0, po.length()) > 100)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "客户订单号不能超过100字");
+            return po;
+        }).toList();
         Map<String, Object> order;
         if (creating) {
             order = jdbcTemplate.queryForMap("""
-                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, customer_po_no, created_by, created_by_name)
-                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?, ?::uuid, ?)
-                RETURNING id::text AS id, customer_po_no AS "customerPoNo", bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, po, createdBy, currentSessionService.currentDisplayName());
+                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
+                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid, ?)
+                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy, currentSessionService.currentDisplayName());
         } else {
             var updated = jdbcTemplate.queryForList("""
                 UPDATE sales_order
                 SET customer_id = ?::uuid, bill_date = ?, department = ?, total_amount = ?,
-                    currency = ?, owner_name = ?, remark = ?, customer_po_no = ?, updated_at = now(), version = version + 1,
+                    currency = ?, owner_name = ?, remark = ?, updated_at = now(), version = version + 1,
                     out_status = 'NOT_OUT', close_status = 'OPEN', close_mode = NULL,
                     close_reason = NULL, closed_by = NULL, closed_at = NULL,
                     frozen_status = 'NORMAL', frozen_reason = NULL, frozen_by = NULL, frozen_at = NULL
                 WHERE bill_no = ? AND status = 'DRAFT' AND version = ?
-                RETURNING id::text AS id, customer_po_no AS "customerPoNo", bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, po, billNo, expected);
+                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, billNo, expected);
             if (updated.isEmpty()) throw staleDraft();
             order = updated.getFirst();
             jdbcTemplate.update("DELETE FROM sales_order_line WHERE order_id = ?::uuid", order.get("id"));
@@ -131,8 +137,8 @@ public class SalesOrderAppService {
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded()));
             jdbcTemplate.update("""
-                INSERT INTO sales_order_line (order_id, line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date)
-                VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO sales_order_line (order_id, line_no, source_order_no, source_line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, tax_rate, tax_amount, price_tax_total, customer_material_code, customer_order_no, line_remark, plan_delivery_date, customer_po_no)
+                VALUES (?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 orderId,
                 lineNo,
@@ -152,7 +158,8 @@ public class SalesOrderAppService {
                 validationService.optionalText(line.customerMaterialCode()),
                 validationService.optionalText(line.customerOrderNo()),
                 validationService.optionalText(line.lineRemark()),
-                optionalDate(line.planDeliveryDate())
+                optionalDate(line.planDeliveryDate()),
+                linePos.get(lineNo - 1)
             );
             lineNo += 1;
         }
@@ -161,8 +168,8 @@ public class SalesOrderAppService {
         if (!creating) {
             logs.logCurrent(OperationLogCommand.success("SALES", "UPDATE", BILL_TABLE,
                 java.util.UUID.fromString(orderId.toString()), billNo, OperationLogCommand.ActorMode.CURRENT_USER, null,
-                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, expected, OperationLogCommand.StateField.CUSTOMER_PO_NO, previousPo),
-                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, saved.get("version"), OperationLogCommand.StateField.CUSTOMER_PO_NO, po), null));
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, expected, OperationLogCommand.StateField.LINE_CUSTOMER_PO_NOS, previousPos),
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, saved.get("version"), OperationLogCommand.StateField.LINE_CUSTOMER_PO_NOS, linePos), null));
         }
         return saved;
     }
@@ -260,7 +267,7 @@ public class SalesOrderAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT so.customer_po_no AS "customerPoNo",so.bill_no AS "billNo",so.version AS "sourceVersion",
+            SELECT l.customer_po_no AS "customerPoNo",so.bill_no AS "billNo",so.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -473,15 +480,8 @@ public class SalesOrderAppService {
         List<SalesOrderLineRequest> lines,
         JsonNode expectedVersion,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus,
-        String customerPoNo
+        String fxStatus
     ) implements TradeSnapshots.Draft {
-        public SalesOrderDraftRequest(String billNo, String customerCode, String billDate, String department,
-                String ownerName, String remark, String currency, List<SalesOrderLineRequest> lines,
-                JsonNode expectedVersion, BigDecimal exchangeRate, String fxStatus) {
-            this(billNo, customerCode, billDate, department, ownerName, remark, currency, lines,
-                expectedVersion, exchangeRate, fxStatus, null);
-        }
         public SalesOrderDraftRequest(String billNo,
                 String customerCode,
                 String billDate,
@@ -541,7 +541,8 @@ public class SalesOrderAppService {
         String partnerMaterialName,
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus,
+        String customerPoNo
     ) implements TradeSnapshots.Line {
         public SalesOrderLineRequest(String productId,
                 String productCode,
@@ -555,7 +556,15 @@ public class SalesOrderAppService {
                 String customerOrderNo,
                 String lineRemark,
                 String planDeliveryDate) {
-            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null, null, null, null, null, null, null);
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate, customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null);
+        }
+
+        public SalesOrderLineRequest(String productId, String productCode, String warehouseCode, String sourceOrderNo,
+                Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, BigDecimal taxRate, String customerMaterialCode,
+                String customerOrderNo, String lineRemark, String planDeliveryDate, String customerPoNo) {
+            this(productId, productCode, warehouseCode, sourceOrderNo, sourceLineNo, qty, unitPrice, taxRate,
+                customerMaterialCode, customerOrderNo, lineRemark, planDeliveryDate, null, null, null, null, null,
+                null, null, null, null, null, null, customerPoNo);
         }
 
     }

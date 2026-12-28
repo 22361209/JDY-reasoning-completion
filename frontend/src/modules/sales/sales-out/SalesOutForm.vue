@@ -141,7 +141,7 @@
     title="选择发货通知单"
     :description="`${document.form.partyCode || '未限定客户'} ${document.form.partyName || ''} 已审核且有剩余可出数量的发货通知明细。`"
     v-model:keyword="sourceSelectorKeyword"
-    search-placeholder="客户/商品/订单号"
+    search-placeholder="客户/商品/订单号/客户订单号"
     :loading="sourceSelectorLoading"
     :rows="sourceSelectorRows"
     :columns="sourceSelectorColumns"
@@ -260,6 +260,7 @@ const document = useSalesOutDocument({
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "发货通知单", width: 150, visible: true },
+  { key: "customerPoNo", title: "客户订单号", width: 158, visible: true },
   { key: "lineNo", title: "行号", width: 70, visible: true },
   { key: "customer", title: "客户", width: 190, visible: true },
   { key: "billDate", title: "日期", width: 120, visible: true },
@@ -310,6 +311,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
   const line = row as SelectableDeliveryNoticeLine;
   const values: Record<string, string | number> = {
     billNo: String(line.billNo ?? ""),
+    customerPoNo: String(line.customerPoNo ?? ""),
     lineNo: `#${line.lineNo ?? ""}`,
     customer: `${line.customerCode ?? ""} ${line.customer || ""}`.trim(),
     billDate: String(line.billDate ?? ""),

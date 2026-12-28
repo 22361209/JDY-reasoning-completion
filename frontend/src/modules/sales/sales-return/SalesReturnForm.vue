@@ -100,7 +100,7 @@
     title="选择销售出库单"
     description="选择同一客户、同一币种且仍有正式剩余可退数量的已审核销售出库明细。"
     v-model:keyword="sourceSelectorKeyword"
-    search-placeholder="客户/物料/销售出库单号"
+    search-placeholder="客户/物料/销售出库单号/客户订单号"
     :loading="sourceSelectorLoading"
     :rows="sourceSelectorRows"
     :columns="sourceSelectorColumns"
@@ -170,6 +170,7 @@ const document = useSalesReturnDocument({
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "销售出库单", width: 150, visible: true },
+  { key: "customerPoNo", title: "客户订单号", width: 158, visible: true },
   { key: "lineNo", title: "源行", width: 70, visible: true },
   { key: "customer", title: "客户", width: 190, visible: true },
   { key: "billDate", title: "日期", width: 120, visible: true },
@@ -390,6 +391,7 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
   const line = row as SelectableSalesOutLine;
   const values: Record<string, string | number> = {
     billNo: String(line.billNo ?? ""),
+    customerPoNo: String(line.customerPoNo ?? ""),
     lineNo: `#${line.lineNo ?? ""}`,
     customer: `${line.customerCode ?? ""} ${line.customer || ""}`.trim(),
     billDate: String(line.billDate ?? ""),

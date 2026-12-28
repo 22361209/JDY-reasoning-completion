@@ -255,7 +255,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.rows[0].qty").value("2"))
             .andExpect(jsonPath("$.rows[0].taxRate").value("13"))
             .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(detailJson).doesNotContain("\"2.\"", "\"13.\"");
+        assertThat(detailJson).contains("\"customerPoNo\":null").doesNotContain("\"2.\"", "\"13.\"");
 
         var csv = mvc.perform(get("/api/lists/sales-return-form-list/export.csv").param("view", "detail")
                 .session(userSession).header(HEADER, accountId))

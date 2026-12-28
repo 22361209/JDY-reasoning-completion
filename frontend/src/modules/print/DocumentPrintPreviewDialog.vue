@@ -83,7 +83,7 @@ function manage(design: boolean) {
 const layout=computed(()=>{
   const l=data.value?.layout;
   if(l?.schemaVersion!==2) return;
-  return {...l,codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available,props.type)}};
+  return {...l,header:{...l.header,fields:l.header.fields.filter(field=>field.key!=="customerPoNo")},codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available,props.type)}};
 });
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
 const printing = ref(false);

@@ -66,8 +66,6 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     { key: "partyCode", title: options.partyCodeLabel || "客户编码", width: 118, visible: options.showPartyCodeColumn !== false },
     { key: "customerMaterialCode", title: "客户料号", width: 150, visible: Boolean(options.showCustomerMaterialCodeColumn) },
     { key: "supplierMaterialCode", title: "供应商料号", width: 150, visible: Boolean(options.showSupplierMaterialCodeColumn) },
-    ...(["sales-out","delivery-notice","sales-return"].includes(options.testPrefix ?? "")
-      ? [{ key: "customerPoNo", title: "客户订单号", width: 150, visible: true }] as EntryColumn[] : []),
     { key: "customerOrderNo", title: options.testPrefix === "sales-quote" ? "客户订单号" : "原分录订单号", width: 150, visible: Boolean(options.showCustomerOrderNoColumn) },
     { key: "executedQty", title: options.executionQtyLabel || "已执行", width: 104, visible: options.showExecutionColumns && options.showExecutedQtyColumn !== false, numeric: true },
     { key: "remainingQty", title: options.remainingQtyLabel || "剩余", width: 104, visible: options.showExecutionColumns, numeric: true },
@@ -86,6 +84,9 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     columns.splice(3,0,
       {key:"partnerMaterialCode",title:labels.code,width:176,visible:display!=="OWN"},
       {key:"partnerMaterialName",title:labels.name,width:174,visible:display!=="OWN"});
+  }
+  if (["sales", "sales-out", "delivery-notice", "sales-return"].includes(options.testPrefix ?? "")) {
+    columns.splice(3, 0, { key: "customerPoNo", title: "客户订单号", width: 158, visible: true });
   }
   const requiredVisibleKeys = new Set(options.requiredVisibleColumnKeys ?? []);
   return columns.map((column) => requiredVisibleKeys.has(column.key)

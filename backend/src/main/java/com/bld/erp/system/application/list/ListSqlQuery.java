@@ -1,5 +1,6 @@
 package com.bld.erp.system.application.list;
 import com.bld.erp.masterdata.application.FitmentReads;
+import com.bld.erp.shared.application.CustomerPo;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +37,12 @@ public final class ListSqlQuery {
         var args = new ArrayList<Object>(source.params());
         var clauses = new ArrayList<String>();
         boolean products = allowed && "product-master-list".equals(request.listKey());
+        String poTable = "header".equals(request.normalizedView()) ? switch (request.listKey()) {
+            case "sales-out-list", "sales-out-form-list" -> "sales_out";
+            case "sales-return-form-list" -> "sales_return";
+            case "delivery-notice-form-list" -> "delivery_notice";
+            default -> null;
+        } : null;
         for (var token : support.keywordTokens(request.keyword())) {
             if (contract.keywordFields().isEmpty()) {
                 clauses.add("EXISTS (SELECT 1 FROM jsonb_each_text(normalized.row) value WHERE strpos(value.value, ?) > 0)");
@@ -43,6 +50,10 @@ public final class ListSqlQuery {
             } else {
                 var fields = new ArrayList<String>();
                 for (var field : contract.keywordFields()) {
+                    if (poTable != null && field.equals("customerPoNo")) {
+                        fields.add(CustomerPo.headerMatch(poTable, "包含", token, args));
+                        continue;
+                    }
                     fields.add("strpos(" + field(args, field) + ", ?) > 0"); args.add(token);
                 }
                 clauses.add("(" + String.join(" OR ", fields) + ")");
@@ -97,6 +108,11 @@ public final class ListSqlQuery {
                     )%s SELECT EXISTS (SELECT 1 FROM branch%s) AND (%s))
                     """.formatted(descendants,cycle,valid,matches.formatted(valid)));
                 args.add(entry.getValue().getOrDefault("value",""));
+                continue;
+            }
+            if (poTable != null && entry.getKey().equals("customerPoNo")) {
+                var filter = entry.getValue();
+                clauses.add(CustomerPo.headerMatch(poTable, filter.getOrDefault("operator","包含"), filter.getOrDefault("value",""), args));
                 continue;
             }
             var expression = field(args, entry.getKey());

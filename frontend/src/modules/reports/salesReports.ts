@@ -192,7 +192,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "lineNo", title: "行", width: 56, minWidth: 56, align: "right", sortField: "lineNo", format: "integer" },
       { key: "planDeliveryDate", title: "预计交期", width: 103, sortField: "planDeliveryDate", format: "date" },
       { key: "customerName", title: "客户", width: 105, sortField: "customerName" },
-      { key: "customerOrderNo", title: "客户 PO", width: 96 },
+      { key: "customerOrderNo", title: "客户 PO", width: 150 },
       { key: "productCode", title: "物料编码", width: 90, sortField: "productCode" },
       { key: "customerMaterialCode", title: "客户料号", width: 85 },
       { key: "positionName", title: "左右件", width: 61 },

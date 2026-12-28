@@ -233,7 +233,7 @@ public class SalesReportQuerySpec {
                    bill.currency AS "currency",
                    line.plan_delivery_date AS "planDeliveryDate",
                    bill.id AS "sourceOrderId", line.id AS "sourceOrderLineId", bill.version,
-                   line.customer_order_no AS "customerOrderNo", line.customer_material_code AS "customerMaterialCode",
+                   COALESCE(NULLIF(line.customer_po_no, ''), line.customer_order_no) AS "customerOrderNo", line.customer_material_code AS "customerMaterialCode",
                    product.position_name AS "positionName", line.line_closed AS "lineClosed",
                    line.closed_short_qty AS "closedShortQty", line.reship_qty AS "reshipQty",
                    COALESCE(stock.qty_available,0) AS "availableQty",

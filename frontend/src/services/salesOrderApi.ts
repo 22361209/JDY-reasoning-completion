@@ -8,7 +8,6 @@ export interface SalesOrderDraftPayload {
   billDate: string;
   department: string;
   ownerName: string;
-  customerPoNo?: string;
   lines: Array<{
     sourceOrderId?: string;
     sourceOrderLineId?: string;
@@ -40,7 +39,6 @@ export interface SalesOrderDetail {
     department: string;
     ownerName: string;
     createdByName?: string;
-    customerPoNo?: string;
     remark?: string;
     status: string;
     closeStatus?: string;

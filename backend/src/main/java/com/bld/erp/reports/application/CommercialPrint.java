@@ -206,7 +206,7 @@ final class CommercialPrint {
             th,tfoot{background:#f1f5f9;font-weight:600}thead { display: table-header-group; }
             tr, tfoot, .sign-footer { break-inside: avoid; }
             tfoot{display:table-row-group}tfoot td{padding:2.5mm}
-            .code{word-break:keep-all;overflow-wrap:break-word;max-width:42mm}
+            .code{word-break:keep-all;overflow-wrap:anywhere;max-width:42mm}
             .remark{min-width:140px;overflow-wrap:break-word;max-width:54mm}
             .sign-footer{margin:7mm 0;line-height:9mm}.seal{padding:1mm 5mm;border:1px dashed #64748b}
             footer{border-top:1px solid #64748b;padding-top:2mm}

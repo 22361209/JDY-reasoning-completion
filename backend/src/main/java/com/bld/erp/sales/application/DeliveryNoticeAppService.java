@@ -15,6 +15,7 @@ import java.util.Map;
 import com.bld.erp.inventory.application.InventoryPostingCommand;
 import com.bld.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.bld.erp.inventory.application.InventoryPostingService;
+import com.bld.erp.shared.application.CustomerPo;
 import com.bld.erp.shared.application.DocumentSourceProjection;
 import com.bld.erp.shared.application.BillLifecycleService;
 import com.bld.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
@@ -232,7 +233,7 @@ public class DeliveryNoticeAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT (SELECT customer_po_no FROM sales_order WHERE id=l.source_order_id) AS "customerPoNo",
+            SELECT %s AS "customerPoNo",
                    dn.bill_no AS "billNo", dn.id AS "sourceNoticeId",dn.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
@@ -300,7 +301,7 @@ public class DeliveryNoticeAppService {
               AND dn.close_status='OPEN' AND dn.frozen_status='NORMAL' AND NOT l.line_closed AND l.line_frozen_status='NORMAL'
               AND (l.picking_qty+l.packed_qty) > 0
             ORDER BY dn.bill_date DESC, dn.bill_no DESC, l.line_no
-            """, customerCode == null ? "" : customerCode.trim());
+            """.formatted(CustomerPo.NOTICE), customerCode == null ? "" : customerCode.trim());
         return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
             "lines", DocumentSourceProjection.projectRows("delivery-notice-source-selector", rows));
     }

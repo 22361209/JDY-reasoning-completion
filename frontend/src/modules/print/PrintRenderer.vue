@@ -11,7 +11,7 @@
           <div class="erp-title">{{ model.title }}</div>
           <div class="erp-fields" :style="{gridTemplateColumns:'repeat('+model.grid+',minmax(0,1fr))'}">
             <template v-for="field in layout.header.fields" :key="field.key">
-              <span v-if="field.visible" :class="{identifier:['billNo','billDate'].includes(field.key)}">{{ field.label }}：{{ data.header[field.key] }}</span>
+              <span v-if="field.visible && field.key !== 'customerPoNo'" :class="{identifier:['billNo','billDate'].includes(field.key)}">{{ field.label }}：{{ data.header[field.key] }}</span>
             </template>
             <span v-if="layout.header.showPrintTime">打印时间：{{ time }}</span>
           </div>

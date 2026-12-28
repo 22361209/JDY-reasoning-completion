@@ -27,7 +27,6 @@ interface DocumentDraftPayload extends ProductionFields {
   currency?: import("./partnerMaterialPriceApi").CurrencyCode;
   department: string;
   ownerName: string;
-  customerPoNo?: string;
   remark?: string;
   validUntil?: string;
   lines: Array<import("../app/documentModel").SalesBinding & {
@@ -300,7 +299,6 @@ export interface DocumentDetail {
     department?: string;
     ownerName?: string;
     createdByName?: string;
-    customerPoNo?: string;
     remark?: string;
     status: string;
     closeStatus?: string;
@@ -768,7 +766,6 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     ...(payload.currency ? { currency: payload.currency, exchangeRate: payload.exchangeRate } : {}),
     department: payload.department,
     ownerName: payload.ownerName,
-    ...(type === "salesOrder" ? { customerPoNo: payload.customerPoNo } : {}),
     remark: payload.remark,
     validUntil: payload.validUntil,
     lines: payload.lines

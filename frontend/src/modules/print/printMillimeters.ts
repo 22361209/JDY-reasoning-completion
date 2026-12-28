@@ -113,7 +113,8 @@ export function paginateMm(l:Layout,data:PrintData,selected:number[],qr:boolean,
   const labels=copyOptions(p);
   const copies=labels.map((label,index)=>({label,index})).filter(c=>selected.includes(c.index));
   if(!copies.length) throw new Error("请至少选择一联");
-  const columns=t.columns.filter(c=>c.visible).map(c=>({...c,label:printColumnLabel(l.documentType,c.key,c.label)}));
+  const columns=t.columns.filter(c=>c.visible && (l.codeMode!=="PARTNER" ||
+    !["ownCode","ownName","productCode","productName","sourceOrderNo","sourceBillNo"].includes(c.key))).map(c=>({...c,label:printColumnLabel(l.documentType,c.key,c.label)}));
   let wrapped=0;
   const cache=new Map<string,number>();
   function wrap(text:string,style:Style,width:number,truncate=false) {
@@ -149,7 +150,7 @@ export function paginateMm(l:Layout,data:PrintData,selected:number[],qr:boolean,
     return lines;
   }
   const size=(text:string,style:Style,width=w)=>text?line(style)*wrap(text,style,width-.5).length:0;
-  const fields=h.fields.filter(f=>f.visible).map(f=>f.label+"："+(data.header[f.key]??""));
+  const fields=h.fields.filter(f=>f.visible && f.key!=="customerPoNo").map(f=>f.label+"："+(data.header[f.key]??""));
   if(h.showPrintTime) fields.push("打印时间："+time);
   const title=h.titleOverride||data.template.documentTitle;
   const heading=w-(qr?21:0);

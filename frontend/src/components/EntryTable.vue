@@ -91,6 +91,12 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
+            <input
+              v-else-if="column.key === 'customerPoNo' && testPrefix === 'sales' && isDraft"
+              :value="line.customerPoNo" :data-testid="`sales-line-po-${lineIndex}`"
+              :aria-label="`第 ${lineIndex + 1} 行客户订单号`"
+              @input="editCustomerPo(line, $event)" @keydown="handleLineCellKeydown($event, lineIndex)"
+            />
             <span v-else-if="column.key === 'customerPoNo'" class="entry-cell-value" :title="line.customerPoNo">{{ line.customerPoNo }}</span>
             <input
               v-else-if="column.key === 'customerOrderNo'"
@@ -1159,6 +1165,15 @@ function formatQty(value: number | string | undefined) {
 
 function productInfo(line: EntryLine) {
   return entryProductInfo(line, props.selectorOptions);
+}
+
+function editCustomerPo(line: EntryLine, event: Event) {
+  if (!props.isDraft || props.testPrefix !== "sales") return;
+  const input = event.target as HTMLInputElement;
+  const value = Array.from(input.value).slice(0, 100).join("");
+  if (value !== input.value) input.value = value;
+  line.customerPoNo = value;
+  emit("markDirty");
 }
 
 function handleEntryPaste(event: ClipboardEvent, startIndex: number) {

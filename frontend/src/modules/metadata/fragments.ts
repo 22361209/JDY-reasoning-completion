@@ -83,7 +83,9 @@ export const salesDetailBaseColumns: ListColumnDefinition[] = [
 ];
 
 export const salesOrderDetailColumns: ListColumnDefinition[] = [
-  ...salesDetailBaseColumns.slice(0, 17),
+  ...salesDetailBaseColumns.slice(0, 1),
+  { field: "customerPoNo", title: "客户订单号", width: 158, visible: true },
+  ...salesDetailBaseColumns.slice(1, 17).map(c => c.field === "customerOrderNo" ? { ...c, title: "原分录订单号" } : c),
   { field: "shippedQty", title: "已出库数量", width: 120, align: "right", visible: true },
   { field: "remainingQty", title: "未出库数量", width: 120, align: "right", visible: true },
   ...salesDetailBaseColumns.slice(17)
@@ -108,7 +110,8 @@ export const salesEntryColumns: EntryColumnDefinition[] = [
   { field: "grossWeight", title: "毛重", width: 88, align: "right", visible: true, editable: false, renderer: "amount" },
   { field: "warehouse", title: "仓库", width: 96, visible: true, editable: true, renderer: "master", bulkFill: true },
   { field: "customerMaterialCode", title: "客户料号", width: 136, visible: true, editable: true, renderer: "text" },
-  { field: "customerOrderNo", title: "客户订单号", width: 136, visible: true, editable: true, renderer: "text" },
+  { field: "customerPoNo", title: "客户订单号", width: 158, visible: true, editable: true, renderer: "text" },
+  { field: "customerOrderNo", title: "原分录订单号", width: 136, visible: true, editable: true, renderer: "text" },
   { field: "qty", title: "数量", width: 96, align: "right", visible: true, editable: true, renderer: "qty", bulkFill: true },
   { field: "unitPrice", title: "单价", width: 116, align: "right", visible: true, editable: true, renderer: "price", bulkFill: true },
   { field: "taxInclusiveUnitPrice", title: "含税单价", width: 116, align: "right", visible: true, editable: false, renderer: "amount" },
@@ -121,7 +124,8 @@ export const salesEntryColumns: EntryColumnDefinition[] = [
 ];
 
 export const salesQuoteEntryColumns: EntryColumnDefinition[] = [
-  ...salesEntryColumns.filter((column) => column.field !== "planDeliveryDate")
+  ...salesEntryColumns.filter(c => !["planDeliveryDate", "customerPoNo"].includes(c.field))
+    .map(c => c.field === "customerOrderNo" ? { ...c, title: "客户订单号" } : c)
 ];
 
 export const sourceEntryColumns: EntryColumnDefinition[] = [

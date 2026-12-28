@@ -372,7 +372,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) > 0
-            """.formatted("so.customer_po_no"), List.of(), sourceFields(
+            """.formatted("l.customer_po_no"), List.of(), sourceFields(
                 "customerPoNo",
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
                 "sourceOrderId","sourceOrderLineId","sourceVersion","lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",

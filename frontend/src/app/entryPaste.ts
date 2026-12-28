@@ -65,7 +65,8 @@ export function pasteColumns(text:string) {
   return (header ? rows.slice(1) : rows).map((cells,rowIndex)=>{
     const get=(key:string,index:number)=>cellByHeader(cells,header,key,header ? -1 : index);
     return {rowIndex,rawCode:header && header.productCode===undefined ? get("productName",-1) : get("productCode",0),rawWarehouse:get("warehouseCode",cells.length===2?-1:1)||get("warehouseName",-1),
-      quantity:get("qty",cells.length===2?1:2),price:get("unitPrice",3)};
+      quantity:get("qty",cells.length===2?1:2),price:get("unitPrice",3),
+      ...(header?.customerPoNo !== undefined ? {customerPoNo:get("customerPoNo",-1)} : {})};
   });
 }
 
@@ -203,6 +204,9 @@ function headerFieldName(cell: string) {
     quantity: "qty",
     单价: "unitPrice",
     价格: "unitPrice",
+    客户订单号: "customerPoNo",
+    客户po: "customerPoNo",
+    customerpono: "customerPoNo",
     unitprice: "unitPrice",
     price: "unitPrice"
   };

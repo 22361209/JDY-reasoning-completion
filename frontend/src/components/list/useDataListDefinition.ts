@@ -949,10 +949,13 @@ function normalizeListDefinition(listKey: string, definition: RawListDefinition)
   const columns = withLifecycleDisplayColumns(listKey, definition);
   includeCustomerPo(listKey,columns);
   const fields = columns.map((column) => column.field);
+  const search = definition.searchFields?.length ? definition.searchFields : searchFieldsFromPlaceholder(definition.keywordPlaceholder, fields);
+  const po = fields.includes("customerPoNo");
   return {
     ...definition,
     columns,
-    searchFields: definition.searchFields?.length ? definition.searchFields : searchFieldsFromPlaceholder(definition.keywordPlaceholder, fields),
+    keywordPlaceholder: po ? definition.keywordPlaceholder + "、客户订单号" : definition.keywordPlaceholder,
+    searchFields: po ? [...new Set([...search, "customerPoNo"])] : search,
     dateField: definition.dateField ?? defaultDateField(listKey, fields),
     supportsQuickDateFilter: definition.supportsQuickDateFilter ?? defaultSupportsDateFilter(listKey, fields),
     lifecycleColumns: definition.lifecycleColumns ?? defaultLifecycleColumns(fields)

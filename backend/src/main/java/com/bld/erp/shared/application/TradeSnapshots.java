@@ -718,9 +718,6 @@ public class TradeSnapshots {
                 l.product_spec_snapshot AS spec,l.product_unit_snapshot AS unit
             FROM %s_line l JOIN %s b ON b.id=l.%s WHERE b.bill_no=? ORDER BY l.line_no
             """.formatted(CustomerPo.projection(kind.table),kind.price(),kind.tax(),kind.price(),kind.tax(),kind.table,kind.table,kind.fk),no);
-        if (CustomerPo.line(kind.table) != null)
-            head.put("customerPoNo", kind == Kind.SALES_ORDER && !data.isEmpty()
-                ? data.getFirst().get("customerPoNo") : CustomerPo.summary(data));
         var byNo=new HashMap<Object,Map<String,Object>>();
         for (var row:data) byNo.put(row.get("lineNo"),row);
         result.put("lines",lines.stream().map(line -> {

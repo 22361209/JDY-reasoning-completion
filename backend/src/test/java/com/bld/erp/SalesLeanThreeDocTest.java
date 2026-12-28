@@ -35,9 +35,9 @@ class SalesLeanThreeDocTest extends RebuildFixture {
     String order(int qty) { return order(qty,1,"C","CNY",1); }
 
     String order(int qty,int price,String customer,String currency,int fx) {
-        var line=new SalesOrderLineRequest(null,"P",W,null,null,valueOf(qty),valueOf(price),ZERO,null,"PO",null,null);
+        var line=new SalesOrderLineRequest(null,"P",W,null,null,valueOf(qty),valueOf(price),ZERO,null,"PO",null,null,"  PO-"+price+"  ");
         var bill=no(orders.saveDraft(new SalesOrderDraftRequest(null,customer,DATE,null,null,null,currency,
-            List.of(line),null,valueOf(fx),null,"  PO-"+price+"  ")));
+            List.of(line),null,valueOf(fx),null)));
         orders.audit(bill,com.fasterxml.jackson.databind.node.LongNode.valueOf(0));
         return bill;
     }
@@ -82,7 +82,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
     void stock(int onHand,int picking,int packed) {
         var sql=reports.salesOrderTrackingReportQuerySpec().sourceSql();
         var row=db.queryForMap(sql);
-        assertThat(row.get("customerOrderNo")).isEqualTo("PO");
+        assertThat(row.get("customerOrderNo")).isEqualTo(str("SELECT COALESCE(customer_po_no,customer_order_no) FROM sales_order_line"));
         assertThat(((Number)row.get("pickingQty")).intValue()).isEqualTo(picking);
         assertThat(((Number)row.get("packedQty")).intValue()).isEqualTo(packed);
         assertThat(((Number)row.get("availableQty")).intValue()).isEqualTo(onHand-picking-packed);
@@ -101,6 +101,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var gross="9999999999999999.12345678";
         db.update("UPDATE md_product SET net_weight_kg=0.00125000,gross_weight_kg=9999999999999999.12345678 WHERE code='P'");
         var o=order(2);
+        assertThat(db.queryForMap(reports.salesOrderTrackingReportQuerySpec().sourceSql())).containsEntry("customerOrderNo","PO-1");
         var n=notice(source(o,2,1));
         packing.report(n,all(1));
         var bill=out(line(o,n,1,2,1,false,null));
@@ -109,7 +110,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         db.update("UPDATE md_product SET net_weight_kg=1,gross_weight_kg=2 WHERE code='P'");
         for (var doc:List.of(orders.detail(o),notices.detail(n),outs.detail(bill),returns.detail(refund))) {
             var row=json.valueToTree(doc).at("/lines/0");
-            assertThat(json.valueToTree(doc).at(doc.containsKey("order") ? "/order/customerPoNo" : "/document/customerPoNo").asText()).isEqualTo("PO-1");
+            assertThat(json.valueToTree(doc).at(doc.containsKey("order") ? "/order/customerPoNo" : "/document/customerPoNo").isMissingNode()).isTrue();
             assertThat(row.path("customerPoNo").asText()).isEqualTo("PO-1");
             assertThat(row.path("netWeight").asText()).isEqualTo(net);
             assertThat(row.path("grossWeight").asText()).isEqualTo(gross);
@@ -315,11 +316,11 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         lifecycle.unfreezeBill(NOTICE,m,"放行");
         outs.audit(bill,0L);
         var mixed=json.valueToTree(outs.detail(bill));
-        assertThat(mixed.at("/document/customerPoNo").asText()).isEqualTo("PO-1、PO-2");
+        assertThat(mixed.at("/document/customerPoNo").isMissingNode()).isTrue();
         assertThat(mixed.at("/lines/0/customerPoNo").asText()).isEqualTo("PO-1");
         assertThat(mixed.at("/lines/1/customerPoNo").asText()).isEqualTo("PO-2");
         assertThat(mixed.at("/lines/2/customerPoNo").asText()).isEqualTo("PO-2");
-        assertThat(json.valueToTree(notices.detail(n)).at("/document/customerPoNo").asText()).isEqualTo("PO-1、PO-2");
+        assertThat(json.valueToTree(notices.detail(n)).at("/document/customerPoNo").isMissingNode()).isTrue();
         assertThat(num("SELECT sum(qty*original_unit_price) FROM sales_out_line")).isEqualTo(8);
         balance(5,0);
     }
@@ -694,6 +695,8 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         stock(9,2,0);
         conflict(()->outs.audit(shipped.get(1),2L));
         var red=no(outs.redReverse(shipped.get(2),new RedReverseRequest(null,DATE,null)));
+        for (var no:List.of(shipped.get(2),red))
+            assertThat(json.valueToTree(outs.detail(no)).at("/lines/0/customerPoNo").isNull()).isTrue();
         outs.audit(red,0L);
         stock(10,2,0);
         var replacement=notice(source(order,7,1));

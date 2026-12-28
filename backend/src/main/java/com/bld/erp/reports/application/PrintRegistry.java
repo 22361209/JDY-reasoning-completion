@@ -295,7 +295,6 @@ public class PrintRegistry {
         if (type.equals("product-in")) header.add(new Column("moldNo","模具号"));
         if (trade) header.add(new Column("currency","币种"));
         if (!production) header.add(new Column("auditorName","审核"));
-        if (CommercialPrint.SALES.contains(type)) header.add(new Column("customerPoNo","客户订单号"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
         var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null, category));
@@ -339,7 +338,7 @@ public class PrintRegistry {
         var result = new LinkedHashMap<String,String>();
         for (var field : fields) {
             String key = field.key();
-            if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && (key.startsWith("own") || internalNumber(key))) continue;
+            if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && (key.startsWith("own") || key.equals("productCode") || key.equals("productName") || internalNumber(key))) continue;
             if (unpriced(row,key)) {
                 result.put(key, "");
                 continue;
@@ -723,7 +722,6 @@ public class PrintRegistry {
             """.formatted(price, tax, table, fk, CustomerPo.projection(table), allowMasterLookup("l","warehouse")), printing, billNo.trim());
         var fields = new ArrayList<>(columns(false, mode, purchase ? "采购" : "销售"));
         if (CustomerPo.line(table) != null) {
-            header.getFirst().put("customerPoNo", CustomerPo.summary(lines));
             fields.add(1,new Column("customerPoNo","客户订单号"));
         }
         return new DocumentPayload(header.getFirst(), lines, mode, fields);
@@ -1097,6 +1095,7 @@ public class PrintRegistry {
     private ObjectNode checkedLayout(String type, Object raw, Object version, boolean standard) {
         conflict(raw!=null && version!=null);
         var layout = stored(raw.toString());
+        removeLegacyPo(type, layout);
         var schema = layout.path("schemaVersion");
         conflict(schema.isInt() && version.equals(schema.intValue()));
         // Only rewrite known defaults on a freshly parsed layout, never the stored revision.
@@ -1743,13 +1742,14 @@ public class PrintRegistry {
         private static Map<String,Object> externalFields(Map<String,Object> row) {
             var copy = new LinkedHashMap<>(row);
             copy.keySet().removeIf(PrintRegistry::internalNumber);
+            copy.keySet().removeAll(List.of("ownCode", "ownName", "productCode", "productName"));
             return copy;
         }
 
         DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines,DisplayMode mode) { this(header,lines,mode,null); }
 
         List<Column> extras() {
-            return List.of(new Column("customerPoNo","客户订单号"),new Column("moldNo","模具号"),new Column("supplierCode","供应商编码"),
+            return List.of(new Column("moldNo","模具号"),new Column("supplierCode","供应商编码"),
                 new Column("sourceBillNo","来源单号"),new Column("remark","备注")).stream()
                 .filter(c -> header.get(c.key()) != null).toList();
         }

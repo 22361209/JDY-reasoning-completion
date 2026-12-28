@@ -349,6 +349,71 @@ class SpecConsistencyTest {
     @Autowired PurchasePlanAppService plans;
     @Autowired SalesPriceMemoryService memory;
 
+    @Test
+    void customerPoFollowsEachSourceLine() throws Exception {
+        var warehouse = "CK-001";
+        var date = java.time.LocalDate.now().toString();
+        var pos = List.of("PO-A", "PO-B", "PO-C");
+        var lines = List.of("PO-A", "PO-B", "PO-A").stream().map(po ->
+            new SalesOrderAppService.SalesOrderLineRequest(null,"P",warehouse,null,null,ONE,ONE,ZERO,null,"OLD",null,null,po)).toList();
+        var order = orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(null,"C",date,null,null,null,lines))
+            .get("billNo").toString();
+        var other = orders.saveDraft(new SalesOrderAppService.SalesOrderDraftRequest(null,"C",date,null,null,null,
+            List.of(new SalesOrderAppService.SalesOrderLineRequest(null,"P",warehouse,null,null,ONE,ONE,ZERO,null,null,null,null,"PO-C"))))
+            .get("billNo").toString();
+        for (var no: List.of(order,other)) orders.audit(no,com.fasterxml.jackson.databind.node.LongNode.valueOf(0));
+        var key = "sales-order-form-list";
+        var header = page(key,"view","header","keyword","PO-B","columnFilters",filter("customerPoNo","PO-B"));
+        assertThat(header.at("/rows/0/customerPoNo").asText()).isEqualTo("PO-A、PO-B");
+        assertThat(call(key,true,"keyword","PO-B","view","header")).contains("PO-A、PO-B");
+        var detail = page(key,"view","detail","keyword","PO-B");
+        assertThat(detail.path("rows").size()).isOne();
+        assertThat(detail.at("/rows/0/lineNo").asInt()).isEqualTo(2);
+        assertThat(page(key,"view","detail","sortField","customerPoNo","sortOrder","desc")
+            .at("/rows/0/customerPoNo").asText()).isEqualTo("PO-C");
+        checkPoSource("sales-order-source-selector");
+        var notice = notices.saveDraft(new DeliveryNoticeAppService.DeliveryNoticeDraftRequest(null,null,"C",date,null,null,null,null,
+            List.of(new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null,"P",warehouse,order,1,ONE,ONE,ZERO,null,null,null,null),
+                    new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null,"P",warehouse,order,2,ONE,ONE,ZERO,null,null,null,null),
+                    new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null,"P",warehouse,other,1,ONE,ONE,ZERO,null,null,null,null))))
+            .get("billNo").toString();
+        notices.audit(notice,0L);
+        checkPoSource("delivery-notice-source-selector");
+        var out = shipments.saveDraft(new SalesOutAppService.SalesOutDraftRequest(null,null,"C",date,null,null,null,"CNY",
+            List.of(1,2,3).stream().map(n -> new SalesOutAppService.SalesOutLineRequest(null,"P",warehouse,n==3?other:order,n==3?1:n,
+                notice,n,ONE,ONE,ZERO,null,null,null,null,true,null)).toList(),null)).get("billNo").toString();
+        shipments.audit(out,0L);
+        checkPoSource("sales-out-return-source-selector");
+        var refund = json.valueToTree(salesReturns.saveDraft(new SalesReturnAppService.SalesReturnDraftRequest(null,null,date,null,
+            List.of(1,2,3).stream().map(n -> new SalesReturnAppService.SalesReturnLineRequest(out,n,ONE,null)).toList())))
+            .at("/document/billNo").asText();
+        postReturn(refund,false);
+        for (var entry:Map.of("delivery-notice",notice,"sales-out",out,"sales-return",refund).entrySet()) {
+            var list = entry.getKey()+"-form-list";
+            assertThat(page(list,"keyword","PO-B","view","header","columnFilters",filter("customerPoNo","PO-B")).at("/rows/0/customerPoNo").asText()).isEqualTo("PO-A、PO-B、PO-C");
+            var rows = page(list,"view","detail","keyword","PO-B").path("rows");
+            assertThat(rows.size()).isOne();
+            assertThat(rows.get(0).path("customerPoNo").asText()).isEqualTo("PO-B");
+            for (var mode:DisplayMode.values()) {
+                var data = output.printData(entry.getKey(),entry.getValue(),mode);
+                assertThat(data.header()).doesNotContainKey("customerPoNo");
+                assertThat(data.lines()).extracting(row -> row.get("customerPoNo")).containsExactlyElementsOf(pos);
+                var html = output.printHtml(entry.getKey(),entry.getValue(),mode).getBody();
+                assertThat(html.substring(0,html.indexOf("<table"))).doesNotContain("客户订单号","PO-A");
+                assertThat(html).containsSubsequence("客户订单号","PO-A","PO-B","PO-C");
+                if (mode==DisplayMode.PARTNER)
+                    assertThat(data.lines()).allSatisfy(row -> assertThat(row).doesNotContainKeys(
+                        "ownCode","ownName","productCode","productName","sourceOrderNo","sourceBillNo"));
+            }
+        }
+    }
+
+    private void checkPoSource(String list) throws Exception {
+        var rows = page(list,"keyword","PO-B","view","detail").path("rows");
+        assertThat(rows.size()).as(list).isOne();
+        assertThat(rows.get(0).path("customerPoNo").asText()).isEqualTo("PO-B");
+    }
+
     private void modes(String type, String no) {
         for (var mode:DisplayMode.values()) {
             var data=output.printData(type,no,mode);
@@ -385,7 +450,8 @@ class SpecConsistencyTest {
                 assertThat(html).contains("297mm 210mm","<tfoot>","本位币含税合计","0.051234","已审核")
                     .doesNotContain("原始单价","含税单价","标准套打模板","纸张：","AUDITED");
                 if (!type.startsWith("purchase")) {
-                    assertThat(data.header()).containsEntry("customerPoNo","PO-410");
+                    assertThat(data.header()).doesNotContainKey("customerPoNo");
+                    assertThat(data.layout().at("/header/fields").toString()).doesNotContain("customerPoNo");
                     assertThat(data.lines()).allSatisfy(row -> assertThat(row).containsEntry("customerPoNo","PO-410"));
                     assertThat(html).contains("<th>客户订单号</th>","PO-410");
                     assertThat(csv).contains("客户订单号","PO-410");
@@ -516,23 +582,24 @@ class SpecConsistencyTest {
             .hasMessageContaining("409");
         request.remove("exchangeRate");
         request.put("currencyCode"," JPY ");
-        request.put("customerPoNo","P".repeat(101));
+        line.put("customerPoNo","𠮷".repeat(101));
         assertThatThrownBy(() -> orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class)))
             .hasMessageContaining("400");
-        request.put("customerPoNo","   ");
+        line.put("customerPoNo","   ");
         var draft=orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class));
         var order=draft.get("billNo").toString();
-        assertThat(draft).containsEntry("customerPoNo",null);
+        assertThat(draft).doesNotContainKey("customerPoNo");
+        assertThat(str("SELECT customer_po_no FROM sales_order_line")).isNull();
         request.put("billNo",order);
         request.put("expectedVersion",draft.get("version"));
-        request.put("customerPoNo","  PO-410  ");
+        line.put("customerPoNo","  PO-410  ");
         var edit=json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class);
-        assertThat(orders.saveDraft(edit)).containsEntry("customerPoNo","PO-410");
+        assertThat(orders.saveDraft(edit)).doesNotContainKey("customerPoNo");
         assertThatThrownBy(()->orders.saveDraft(edit)).hasMessageContaining("409");
-        assertThat(str("select after_state->>'customerPoNo' from sys_operation_log where target_type='sales_order' and action_code='UPDATE' and success")).isEqualTo("PO-410");
+        assertThat(str("select after_state->'lineCustomerPoNos'->>0 from sys_operation_log where target_type='sales_order' and action_code='UPDATE' and success")).isEqualTo("PO-410");
         request.remove("billNo");
         request.remove("expectedVersion");
-        request.remove("customerPoNo");
+        line.remove("customerPoNo");
         orders.audit(order,com.fasterxml.jackson.databind.node.LongNode.valueOf(1));
         modes("sales-order",order);
         listVersion("sales-order-form-list",order,2);
@@ -589,6 +656,7 @@ class SpecConsistencyTest {
             assertThat(memory.unitPrice("C","P",onlyOut).get("sourceBillNo")).isEqualTo(out);
             shipments.redReverse(out,new SalesOutAppService.RedReverseRequest(null,"2026-12-22","伪造"));
             var red=str("select bill_no from sales_out where red_source_bill_id is not null");
+            assertThat(json.valueToTree(shipments.detail(red)).at("/lines/0/customerPoNo").isNull()).isTrue();
             var signed=str("select total_amount from sales_out where red_source_bill_id is not null");
             assertThat(signed).startsWith("-");
             assertThat(csvExport("sales-out-list", red))

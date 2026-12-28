@@ -201,7 +201,6 @@ export interface OrderForm {
   outputMode?: import("./displayMode").DisplayMode;
   department: string;
   ownerName: string;
-  customerPoNo?: string;
   remark?: string;
   enabled?: boolean;
   validUntil?: string;

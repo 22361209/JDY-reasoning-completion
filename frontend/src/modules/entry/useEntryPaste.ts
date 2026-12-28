@@ -56,11 +56,12 @@ export async function verifyPasteCodes<T>(codes:string[],signal:AbortSignal,veri
   return verified;
 }
 
-export function previewRow(input:{quantity:string;price:string;rawCode:string;rawWarehouse:string},row:PasteRow,choice?:PasteCandidate,options?:PasteOptions) {
+export function previewRow(input:{customerPoNo?:string;quantity:string;price:string;rawCode:string;rawWarehouse:string},row:PasteRow,choice?:PasteCandidate,options?:PasteOptions) {
   const item=row.status==="UNIQUE"?row.candidates[0]:row.candidates.find(c=>c.productId===choice?.productId);
   const qty=entryQuantity(input.quantity,options?.documentType??"",item?.unit);
   const price=pasteDecimal(input.price);
-  const error=!input.rawCode?"缺少编码":row.status==="NOT_FOUND"?"未找到物料":
+  const error=options?.documentType==="salesOrder" && Array.from(input.customerPoNo ?? "").length>100 ? "客户订单号不能超过100字" :
+    !input.rawCode?"缺少编码":row.status==="NOT_FOUND"?"未找到物料":
     row.warehouseStatus || input.rawWarehouse && !row.warehouseCode?"仓库未匹配":
     !item?"请选择物料":!qty || !/[1-9]/.test(qty)?"数量无效":(qty.split(".")[1]?.length??0)>4?"数量最多四位小数":
     input.price && options && /^(bom|productionPlan|outsourcing|materialScrap)/.test(options.documentType)?"此单不支持粘贴单价":

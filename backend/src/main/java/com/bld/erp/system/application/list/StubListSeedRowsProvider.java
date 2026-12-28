@@ -405,7 +405,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 """);
             case "sales-order-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
-                       so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
+                       so.bill_no AS "billNo", l.customer_po_no AS "customerPoNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
