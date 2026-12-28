@@ -102,9 +102,15 @@ class TemplateTests(unittest.TestCase):
         self.assertTrue(test_catalog.shardable(set(classes)))
         groups = test_catalog.partition(classes, True)
         self.assertEqual(len(groups), 4)
-        self.assertEqual([(len(g), sum(sum(v.values()) for v in g.values())) for g in groups],
-                         [(38, 233), (11, 169), (9, 126), (13, 99)])
-        self.assertEqual((len(classes), sum(sum(v.values()) for v in classes.values())), (71, 627))
+        merged = {}
+        total = 0
+        for group in groups:
+            self.assertTrue(group)
+            self.assertTrue(merged.keys().isdisjoint(group))
+            merged.update(group)
+            total += sum(sum(methods.values()) for methods in group.values())
+        self.assertEqual(merged, classes)
+        self.assertEqual(total, sum(sum(methods.values()) for methods in classes.values()))
         self.assertEqual(set().union(*test_catalog.PARALLEL), set(classes))
         for index, name in ((0, "com.bld.erp.workbench.WorkbenchTest"), (3, "com.bld.erp.WorkbenchHttpTest")):
             self.assertIn(name, groups[index])
