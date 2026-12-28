@@ -18,13 +18,15 @@
       </header>
       <p v-if="options?.hint">{{ options.hint }}</p>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
-      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th v-if="hasPo">客户订单号</th><th>物料</th><th>校验</th></tr></thead>
+      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
         <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
-          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td><td v-if="hasPo">{{ row.customerPoNo }}</td>
+          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td>
           <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
             <option :value="undefined">请选择</option>
             <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
-          </select><span v-else>{{ row.item?.name }}</span></td>
+          </select><span v-else>{{ row.item?.name }}</span>
+            <div v-if="hasPo" class="preview-po">客户订单号 {{ row.customerPoNo || "—" }}</div>
+          </td>
           <td>{{ row.error || '就绪' }}</td>
         </tr></tbody></table></div>
     </dialog>
@@ -357,6 +359,7 @@ onMounted(()=>window.addEventListener("keydown",hotkey,true));
 onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
 </script>
 <style scoped>
+.preview-po{max-width:32ch;white-space:normal;overflow-wrap:anywhere}
 .paste-start{height:30px;max-width:228px;border:1px solid #bccbdd;padding-inline:10px}
 
 .paste{width:min(780px,90vw);border:0;border-radius:8px;padding:18px;color:#203552}
