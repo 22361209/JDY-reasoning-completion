@@ -223,6 +223,7 @@ public class StockTransferAppService {
 
     private void insertLines(Object billId, List<StockTransferLineRequest> lines) {
         var lineNo = 1;
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);
             var sourceWarehouseCode = validationService.required(line.warehouseCode(), "源仓库");
@@ -243,7 +244,7 @@ public class StockTransferAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT b.id::text AS "sourceBillId", l.id::text AS "sourceBillLineId",
                    b.bill_no AS "sourceBillNo", b.bill_date AS "sourceBillDate",
                    p.code AS "productCode",
@@ -257,7 +258,7 @@ public class StockTransferAppService {
             JOIN stock_transfer b ON b.id = l.bill_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, billNo));
     }
 
     private BigDecimal positive(BigDecimal value, String label) {

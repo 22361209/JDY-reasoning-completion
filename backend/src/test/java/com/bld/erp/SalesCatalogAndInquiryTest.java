@@ -279,17 +279,22 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         assertThat(db.queryForObject("SELECT catalog_visible FROM md_product WHERE code='PJ-014'",Boolean.class)).isFalse();
         String batch="/api/master-data/product/batch-attributes";
         var target=Map.of("id",product,"version",0);
-        var payload=Map.of("rows",List.of(target,Map.of("id",UUID.randomUUID(),"version",0)),
+        var payload=Map.of("requestId",UUID.randomUUID(),"rows",List.of(target,Map.of("id",UUID.randomUUID(),"version",0)),
             "changes",Map.of("catalogVisible",false,"brand","437"));
         permission("master.product.write",false);
         try { send(post(batch),payload,403); }
         finally { permission("master.product.write",true); }
-        send(post(batch),Map.of("rows",List.of(Map.of("id",product,"version",0.5)),
+        send(post(batch),Map.of("requestId",UUID.randomUUID(),"rows",List.of(Map.of("id",product,"version",0.5)),
             "changes",Map.of("catalogVisible",false)),400);
         var result=send(post(batch),payload,200);
         assertThat(result.path("succeeded").asInt()).isOne();
         assertThat(result.path("skipped").size()).isOne();
-        assertThat(send(post(batch),payload,200).path("succeeded").asInt()).isZero();
+        assertThat(send(post(batch),payload,200)).isEqualTo(result);
+        send(post(batch),Map.of("requestId",payload.get("requestId"),"rows",List.of(target),
+            "changes",Map.of("brand","changed")),409);
+        var fresh=new HashMap<String,Object>(payload);
+        fresh.put("requestId",UUID.randomUUID());
+        assertThat(send(post(batch),fresh,200).path("succeeded").asInt()).isZero();
         assertThat(db.queryForObject("SELECT audit_status='AUDITED' AND version=1 AND brand='437' FROM md_product WHERE id=?",
             Boolean.class,product)).isTrue();
         assertThat(json.readTree(call(get(C).param("q","CP001"),200)).size()).isZero();
@@ -316,9 +321,21 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         var draft=json.createObjectNode().put("name","437 Test").put("language","en").put("heading","BLD")
             .put("logo","").put("contact","").put("enabled",true).put("includePrice",true);
         draft.putArray("columns").add("price").add("bld");
+        draft.put("requestId",UUID.randomUUID().toString());
         var id=send(post(manage),draft,200).required("id").asText();
+        assertThat(send(post(manage),draft,200).required("id").asText()).isEqualTo(id);
+        assertThat(json.readTree(call(get(manage).param("size","1"),200)).required(0).has("logo")).isFalse();
+        assertThat(json.readTree(call(get(manage+"/"+id),200)).has("logo")).isTrue();
+        draft.put("heading","Other");
+        send(post(manage),draft,409);
+        draft.put("requestId",UUID.randomUUID().toString()).put("id",id).put("version",0.5);
+        send(post(manage),draft,400);
+        draft.put("version","0");
+        send(post(manage),draft,400);
         draft.put("id",id).put("version",0).put("primary",true);
         send(post(manage),draft,200);
+        send(post(manage),draft,200);
+        draft.put("requestId",UUID.randomUUID().toString());
         send(post(manage),draft,409);
         permission("sales.catalogPrice.read",false);
         try {

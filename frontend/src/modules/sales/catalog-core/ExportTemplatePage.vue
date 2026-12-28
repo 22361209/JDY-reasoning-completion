@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
-import { col, useSales } from "./salesApi"
+import { col, useSales, writeRequest, englishText } from "./salesApi"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import SalesDialog from "./SalesDialog.vue"
 
@@ -14,18 +14,41 @@ const keys=Object.keys(titles) as Key[]
 const pack=keys.slice(keys.indexOf("packQty"))
 const {api,run,busy,notice,error}=useSales()
 const path="sales/catalog/templates/manage"
-const rows=ref<Template[]>([])
+type Summary=Omit<Template,"contact"|"columns"|"logo">
+const rows=ref<Summary[]>([])
+const request=writeRequest()
+const page=ref(1), size=20, more=ref(false)
+const heading={zh:"BLD   |   产品目录",en:"BLD   |   PRODUCT CATALOG"}
 const columns=[col("name","模板名称",180),col("language","目录语言",90),col("heading","公司抬头",210),
   col("includePrice","目录价",86),col("includePackaging","装箱包装",92),col("status","状态",106),col("actions","操作",230)]
 const draft=ref<Template>()
 const order=ref<Key[]>([])
 const selected=computed(()=>order.value.filter(key=>draft.value?.columns.includes(key)))
-async function load() { rows.value=await api<Template[]>(path) }
+async function load(n=page.value) {
+  const items=await api<Summary[]>(path+"?size="+size+"&page="+n)
+  if (!items.length && n>1) { more.value=false; return }
+  page.value=n
+  rows.value=items
+  more.value=items.length===size
+}
+async function detail(row:Summary) {
+  const value=await api<Template>(path+"/"+row.id)
+  if (value.version!==row.version) throw Error("模板已变化，请刷新后重试")
+  return value
+}
+function changeLanguage() {
+  const value=draft.value!
+  if (Object.values(heading).includes(value.heading)) value.heading=heading[value.language]
+  if (value.language==="en") {
+    value.heading=englishText(value.heading)||heading.en
+    value.contact=englishText(value.contact)
+  }
+}
 onMounted(()=>run(load))
 function edit(source?:Template,copy=false) {
   error.value=notice.value=""
   const value:Template=source?{...source,columns:[...source.columns]}:{
-    name:"",heading:"BLD   |   产品目录",contact:"",logo:"",language:"zh",primary:false,enabled:true,
+    name:"",heading:heading.zh,contact:"",logo:"",language:"zh",primary:false,enabled:true,
     includePrice:false,includePackaging:false,columns:keys.slice(0,7)
   }
   if (copy) Object.assign(value,{id:undefined,version:undefined,name:value.name+" 副本",primary:false,enabled:true})
@@ -55,7 +78,10 @@ function upload(event:Event) {
   }))
 }
 async function persist(value:Template) {
-  await api(path,value)
+  if (value.language==="en" && (!englishText(value.heading) || value.contact!==englishText(value.contact)))
+    throw Error("英文模板的抬头和联系方式请使用英文")
+  await api(path,request.body(value))
+  request.done()
   draft.value=undefined
   notice.value="模板已保存"
   await load()
@@ -80,18 +106,23 @@ function save() {
         <template v-else-if="key==='status'">{{ row.primary?'默认模板':row.enabled?'已启用':'已停用' }}</template>
         <template v-else-if="key==='includePrice'||key==='includePackaging'">{{ row[key]?'包含':'不含' }}</template>
         <div v-else-if="key==='actions'">
-          <button class="uc-link" :disabled="busy" @click="edit(row)">编辑</button>
-          <button class="uc-link" :disabled="busy" @click="edit(row,true)">复制</button>
-          <button class="uc-link" v-if="!row.primary && row.enabled" :disabled="busy" @click="run(()=>persist({...row,primary:true}))">设为默认</button>
-          <button class="uc-link" v-if="!row.primary" :disabled="busy" @click="run(()=>persist({...row,enabled:!row.enabled}))">{{ row.enabled?'停用':'启用' }}</button>
+          <button class="uc-link" :disabled="busy" @click="run(async()=>edit(await detail(row)))">编辑</button>
+          <button class="uc-link" :disabled="busy" @click="run(async()=>edit(await detail(row),true))">复制</button>
+          <button class="uc-link" v-if="!row.primary && row.enabled" :disabled="busy" @click="run(async()=>persist({...await detail(row),primary:true}))">设为默认</button>
+          <button class="uc-link" v-if="!row.primary" :disabled="busy" @click="run(async()=>persist({...await detail(row),enabled:!row.enabled}))">{{ row.enabled?'停用':'启用' }}</button>
         </div>
         <template v-else>{{ row[key] }}</template>
       </template>
     </TableCore>
+    <footer class="uc-bar">
+      <button class="uc-btn" :disabled="busy || page===1" @click="run(()=>load(page-1))">上一页</button>
+      <span>第 {{page}} 页</span>
+      <button class="uc-btn" :disabled="busy || !more" @click="run(()=>load(page+1))">下一页</button>
+    </footer>
     <SalesDialog v-if="draft" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
       <fieldset class="sales-form editor" :disabled="busy">
         <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
-        <label>目录语言<select v-model="draft.language" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
+        <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
         <label class="span">公司抬头<input v-model.trim="draft.heading" maxlength="160"></label>
         <label class="span">底部联系方式<input v-model.trim="draft.contact" maxlength="240"></label>
         <label class="span">Logo<input type="file" accept="image/png,image/jpeg" @change="upload">

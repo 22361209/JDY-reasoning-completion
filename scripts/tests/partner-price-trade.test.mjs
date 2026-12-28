@@ -149,12 +149,12 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert.equal(await source.warehouse("BAD",signal),false);
   assert.match(host,/rawWarehouse \|\| item\?\.defaultWarehouseCode/);
   assert.match(host,/warehouseStatus:invalid\?"WAREHOUSE_UNRESOLVED"/);
-  const runKey=Function("props","tabs","shortcut","canSubmit","document","active","root","grid",
+  const runKey=Function("props","tabs","shortcut","canSubmit","document","active","saveCommand","grid","validateDate",
     stripTypeScriptTypes(host.slice(host.indexOf("function hotkey("),host.indexOf('provide("entry-validation"')))+"return hotkey");
   let prevented=0,clicked=0;
-  const save={disabled:false,getClientRects:()=>[{}],closest:()=>null,click:()=>clicked++};
+  const save={disabled:false};
   const hotkey=runKey({tab:{id:1,documentType:"purchaseOrder"}},{activeTab:{value:{id:1}}},shortcut,canSubmit,
-    {querySelector:()=>null},()=>true,{value:{querySelector:()=>save}},{grid:{editable:()=>!save.disabled}});
+    {querySelector:()=>null},()=>true,()=>{clicked++;return true},{grid:{editable:()=>!save.disabled}},()=>true);
   const event={key:"s",ctrlKey:true,preventDefault:()=>prevented++};
   save.disabled=true;hotkey(event);assert.equal(prevented,0);
   save.disabled=false;hotkey(event);assert.equal(prevented,1);assert.equal(clicked,1);

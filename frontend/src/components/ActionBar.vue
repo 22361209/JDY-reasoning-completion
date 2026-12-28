@@ -65,6 +65,15 @@ const emit = defineEmits<{
 import { collaborationKey } from "../modules/collaboration/collaboration";
 const co = inject(collaborationKey, null);
 const slots = useSlots();
+// The save command remains available even when the overflow panel has no mounted buttons.
+const registerSave=inject<((save:()=>boolean)=>()=>void) | undefined>("entry-save",undefined);
+const unregisterSave=props.documentMode ? registerSave?.(()=>{
+  const save=props.actions.find(a=>a.key==="save");
+  if (!save || save.visible===false || save.enabled===false) return false;
+  emit("action","save");
+  return true;
+}) : undefined;
+onBeforeUnmount(()=>unregisterSave?.());
 function visible(node:unknown):boolean {
   if (!isVNode(node)) return typeof node==="string" && !!node.trim();
   if (node.type===Comment || node.props?.hidden || node.props?.style?.display==="none") return false;

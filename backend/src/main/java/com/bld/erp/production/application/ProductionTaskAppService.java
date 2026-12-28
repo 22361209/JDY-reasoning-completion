@@ -321,9 +321,13 @@ public class ProductionTaskAppService {
         BomIntegrity.validate(jdbcTemplate, bomId);
         var productId = String.valueOf(bom.get("productId"));
         var userId = currentSessionService.currentUserId();
-        productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.BOM_PARENT);
         var materials = jdbcTemplate.queryForList(
             "SELECT DISTINCT material_id::text AS id FROM prod_bom_line WHERE bom_id = ?::uuid ORDER BY id", bomId);
+        var ids = new java.util.ArrayList<String>();
+        ids.add(productId);
+        materials.forEach(row -> ids.add((String)row.get("id")));
+        productSnapshotService.lockReferences(ids, id -> id, id -> null);
+        productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.BOM_PARENT);
         for (var material : materials) {
             productSnapshotService.resolveForReference(String.valueOf(material.get("id")), null, "BOM子件", Capability.INVENTORY);
         }

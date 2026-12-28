@@ -2,6 +2,9 @@ package com.bld.erp.shared.application;
 
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.List;
+import java.util.HashSet;
+import java.util.function.Function;
 import java.util.UUID;
 
 import com.bld.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
@@ -60,6 +63,45 @@ public class ProductSnapshotService {
         return resolve(productId, productCode, label, true, required);
     }
 
+    /** Resolve both identity forms in one ordered statement, without reordering document lines.
+     * A missing key must fail here, before a later lookup can discover a newly inserted row. */
+    @TenantTransactional(propagation = Propagation.MANDATORY)
+    public <T> void lockReferences(List<T> lines, Function<T,String> id, Function<T,String> code) {
+        var ids = new HashSet<UUID>();
+        var codes = new HashSet<String>();
+        for (var line : lines) {
+            if (line == null) continue; // The document owns empty-line validation.
+            var value = id.apply(line);
+            if (value != null && !value.isBlank()) {
+                try { ids.add(UUID.fromString(value.trim())); }
+                catch (IllegalArgumentException invalid) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "商品UUID格式不正确");
+                }
+            } else {
+                var key = code.apply(line);
+                if (key != null && !key.isBlank()) codes.add(key.trim());
+            }
+        }
+        if (ids.isEmpty() && codes.isEmpty()) return;
+        var rows = jdbcTemplate.queryForList("""
+            SELECT id, code FROM md_product
+            WHERE id = ANY(?::uuid[]) OR code = ANY(?::text[])
+            ORDER BY id ASC FOR SHARE
+            """, ids.toArray(UUID[]::new), codes.toArray(String[]::new));
+        for (var row : rows) {
+            ids.remove(row.get("id"));
+            codes.remove(row.get("code"));
+        }
+        if (!ids.isEmpty() || !codes.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "商品不存在、未审核或已禁用");
+    }
+
+    @TenantTransactional(propagation = Propagation.MANDATORY)
+    public List<Map<String,Object>> lockPostingLines(List<Map<String,Object>> lines) {
+        lockReferences(lines, row -> null, row -> (String)row.get("productCode"));
+        return lines;
+    }
+
     /** Lock the draft header before reading its replaceable lines. Never rewrite snapshots. */
     @TenantTransactional(propagation = Propagation.MANDATORY)
     public void requireForBill(BillLifecycleTarget target, String billNo, Capability... required) {
@@ -76,6 +118,7 @@ public class ProductSnapshotService {
         var productIds = jdbcTemplate.queryForList("SELECT DISTINCT product_id::text AS id FROM "
             + target.lineTable() + " WHERE " + target.lineOwnerColumn() + " = ?::uuid ORDER BY id",
             headers.get(0).get("id"));
+        lockReferences(productIds, row -> (String)row.get("id"), row -> null);
         for (var row : productIds) {
             resolve(String.valueOf(row.get("id")), null, "单据物料", true, required);
         }

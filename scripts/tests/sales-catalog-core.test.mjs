@@ -30,6 +30,7 @@ const { h } = frontend("vue")
 const session = {accountSetId:{value:"tenant"},hasPermission:k=>rights.includes(k)}
 let rights = []
 const api = compile(read("salesApi.ts"),{
+  "../../../services/clientUuid":compile(read("../../../services/clientUuid.ts")),
   "../../../stores/session":{useSessionStore:()=>session},
   "../../../shared/ui-constitution/numberFormat":await import("../../frontend/src/shared/ui-constitution/numberFormat.ts")
 })
@@ -362,4 +363,62 @@ test("workbench draft survives cancelled switching and tab close requests confir
   tabs.cancelClose()
   assert.match(read("../../../app/App.vue"),/entry.id==='sales-inquiries' \|\| !accountSetSwitching/)
   view.dispose()
+})
+
+test("catalog template lookup cannot replace an editor or reopen a departed tab",async t=>{
+  rights=["sales.catalog.read","sales.catalog.manage"]
+  const props=frontend("vue").reactive({active:true,inCatalog:true,account:"tenant"})
+  let finish,signal
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    if (!url.includes("/templates")) return Response.json([])
+    signal=options.signal
+    return new Promise(resolve=>{finish=()=>resolve(Response.json([{id:"test",language:"zh",primary:true}]))})
+  })
+  const view=mountSetup("CatalogPage.vue",dependencies,props)
+  const w=view.state
+  try {
+    await new Promise(resolve=>setImmediate(resolve))
+    let pending=w.chooseTemplate()
+    w.open("profile",{productId:"a"})
+    w.draft.value.itemNameEn="Unsent"
+    assert.ok(signal.aborted)
+    finish()
+    await pending
+    assert.equal(w.edit.value,"profile")
+    assert.equal(w.draft.value.itemNameEn,"Unsent")
+    w.closeDialog()
+    pending=w.chooseTemplate()
+    props.active=false
+    assert.ok(signal.aborted)
+    finish()
+    await pending
+    assert.equal(w.edit.value,undefined)
+    props.active=true
+    pending=w.chooseTemplate()
+    w.openFitment({productId:"a"})
+    assert.ok(signal.aborted)
+    finish()
+    await pending
+    assert.equal(w.fitment.value.productId,"a")
+    assert.equal(w.edit.value,undefined)
+    w.fitment.value=undefined
+    pending=w.chooseTemplate()
+    rights=[]
+    finish()
+    await pending
+    assert.equal(w.edit.value,undefined)
+  } finally {view.dispose();rights=[]}
+})
+
+test("catalog writes retain uncertain request ids, and English layouts suppress untranslated data",()=>{
+  const request=api.writeRequest()
+  const id=request.body({version:1}).requestId
+  assert.equal(request.body({version:1}).requestId,id)
+  assert.notEqual(request.body({version:2}).requestId,id)
+  request.done()
+  const next=request.body({version:1}).requestId
+  request.done()
+  assert.notEqual(request.body({version:1}).requestId,next)
+  for(const value of ["BLD 中文目录","外箱 30×40","黑色",null]) assert.equal(api.englishText(value),"")
+  assert.equal(api.englishText("300×400 mm"),"300×400 mm")
 })

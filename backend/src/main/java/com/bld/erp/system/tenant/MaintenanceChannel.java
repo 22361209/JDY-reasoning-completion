@@ -87,7 +87,9 @@ public final class MaintenanceChannel {
             var db = tenant(name);
             String role = checked(name)+"_rt";
             if (Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM pg_roles WHERE rolname=?)",Boolean.class,role))) {
-                db.execute("GRANT SELECT, INSERT, UPDATE ON export_template TO " + role
+                db.execute("GRANT SELECT, INSERT ON catalog_write_receipt TO " + role
+                    + "; REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON catalog_write_receipt FROM " + role
+                    + "; GRANT SELECT, INSERT, UPDATE ON export_template TO " + role
                     + "; REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON export_template FROM " + role);
             }
         }
@@ -144,6 +146,8 @@ public final class MaintenanceChannel {
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station FROM %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE sales_prospect_no TO %1$s;
+            GRANT SELECT, INSERT ON catalog_write_receipt TO %1$s;
+            REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON catalog_write_receipt FROM %1$s;
             GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect, export_template TO %1$s;
             REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect, export_template FROM %1$s;
             GRANT SELECT, INSERT ON sales_inquiry_record TO %1$s;
@@ -211,10 +215,10 @@ public final class MaintenanceChannel {
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?, t, 'SELECT') AND
                 has_table_privilege(?, t, 'INSERT') = (t NOT IN ('md_cost_revision','sys_business_params')) AND
-                has_table_privilege(?, t, 'UPDATE') = (t <> 'md_cost_audit') AND
+                has_table_privilege(?, t, 'UPDATE') = (t NOT IN ('md_cost_audit','catalog_write_receipt')) AND
                 has_table_privilege(?, t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','export_template','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
+            FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','export_template','catalog_write_receipt','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
             """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT count(DISTINCT t)=29 AND bool_and(

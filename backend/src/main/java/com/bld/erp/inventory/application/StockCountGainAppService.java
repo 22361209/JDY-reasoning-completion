@@ -158,6 +158,7 @@ public class StockCountGainAppService {
         current.forEach(line -> byId.put((String) line.get("lineId"), line));
         var seen = new HashSet<String>();
         // Validate the complete request before updating any persisted source line.
+        productSnapshotService.lockReferences(requested, line -> line.productId(), line -> line.productCode());
         for (var line : requested) {
             if (line == null) throw badRequest("来源分录不能为空");
             var id = uuid(line.lineId(), "来源盈亏行身份");
@@ -239,6 +240,7 @@ public class StockCountGainAppService {
 
     private void insertLines(Object billId, List<StockCountGainLineRequest> lines) {
         var lineNo = 1;
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
@@ -253,7 +255,7 @@ public class StockCountGainAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT b.id::text AS "sourceBillId", l.id::text AS "sourceBillLineId",
                    b.bill_date AS "sourceBillDate",
                    p.code AS "productCode", w.code AS "warehouseCode", l.qty
@@ -263,7 +265,7 @@ public class StockCountGainAppService {
             JOIN stock_count_gain b ON b.id = l.bill_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, billNo));
     }
 
     private BigDecimal positive(BigDecimal value, String label) {

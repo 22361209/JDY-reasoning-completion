@@ -533,6 +533,7 @@ public class MaterialIssueAppService {
                 }
             }
         }
+        productSnapshotService.lockReferences(lines, line -> (String)line.get("productId"), line -> null);
         var insertedLines = 0;
         for (var index = 0; index < lines.size(); index++) {
             var line = lines.get(index);

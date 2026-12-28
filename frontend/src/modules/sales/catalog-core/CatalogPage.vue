@@ -3,7 +3,7 @@ import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
-import { checkPrice, col, decimal, useSales } from "./salesApi"
+import { checkPrice, col, decimal, englishText, useSales } from "./salesApi"
 import { packagingError, packagingLabels, type Packaging } from "./catalogModel"
 
 import MasterDialog from "../../master-data/MasterDialog.vue"
@@ -38,7 +38,7 @@ const packaging={netKg:"netWeightKg",grossKg:"grossWeightKg",unitsPerBox:"packQt
 const page=ref(1), english=ref(false)
 type Item = Partial<Record<keyof typeof fields | typeof packaging[keyof typeof packaging] |
   "standardCatalogPrice" | "modelsZh" | "modelsEn", string | null>> & {
-  productId:string, bld:string, version:number, profileVersion:number, total:number,
+  productId:string, bld:string, spec?:string, version:number, profileVersion:number, total:number,
   catalogVisibleZh:boolean, catalogVisibleEn:boolean, enabled:boolean, hasImage:boolean
 }
 const items=ref<Item[]>([])
@@ -60,8 +60,12 @@ const columns=computed(()=>[
   ...(manage||packEdit||priceEdit||props.fitmentManage?[col("actions","维护",props.fitmentManage?208:136)]:[])
 ])
 const rows=computed(()=>items.value.map(r=>({
-  ...r,brand:english.value?r.brandSeriesEn:r.brandSeries,item:english.value?r.itemNameEn:r.itemNameZh,
-  models:english.value?r.modelsEn:r.modelsZh,state:r.enabled?(english.value?r.productStateEn:r.productState):"已停用",
+  ...r,brand:english.value?englishText(r.brandSeriesEn):r.brandSeries,item:english.value?englishText(r.itemNameEn):r.itemNameZh,
+  models:english.value?englishText(r.modelsEn):r.modelsZh,
+  spec:english.value?englishText(r.spec):r.spec,
+  outerBoxSpec:english.value?englishText(r.outerBoxSpec):r.outerBoxSpec,
+  innerBagSpec:english.value?englishText(r.innerBagSpec):r.innerBagSpec,
+  state:r.enabled?(english.value?englishText(r.productStateEn):r.productState):(english.value?"Discontinued":"已停用"),
   price:prices?decimal(r.standardCatalogPrice):"",visibility:[r.catalogVisibleZh?"中":"",r.catalogVisibleEn?"英":""].filter(Boolean).join(" / ")
 })))
 let epoch=0
@@ -115,6 +119,8 @@ const draft=ref<Record<string,string>>({})
 const zh=ref(false),en=ref(false),amount=ref("")
 const pack=ref({} as Packaging)
 function open(kind:Exclude<typeof edit.value,undefined>,row:Item) {
+  cancelChoices()
+  row=items.value.find(item=>item.productId===row.productId) ?? row
   current.value=row
   error.value=""
   edit.value=kind
@@ -165,11 +171,54 @@ const choices=computed(()=>templates.value.filter(t=>t.language===language.value
 function selectDefault() {
   templateId.value=(choices.value.find(t=>t.primary)||choices.value[0])?.id||""
 }
+let choiceEpoch=0
+let choiceRequest:AbortController | undefined
+const choosing=ref(false)
+function cancelChoices() {
+  ++choiceEpoch
+  choiceRequest?.abort()
+  choiceRequest=undefined
+  choosing.value=false
+}
+defineExpose({cancelChoices})
+onBeforeUnmount(cancelChoices)
+const inCatalog=computed(()=>props.active!==false && props.inCatalog!==false && can("sales.catalog.read"))
+watch([inCatalog,()=>props.account],()=>{
+  cancelChoices()
+  if (edit.value==="export") closeDialog()
+},{flush:"sync"})
+function openFitment(row:Item) {
+  cancelChoices()
+  fitment.value=row
+}
 async function chooseTemplate() {
-  templates.value=await api<Choice[]>(path+"/templates")
-  language.value=english.value?"en":"zh"
-  selectDefault()
-  edit.value="export"
+  if (!inCatalog.value || edit.value || fitment.value || dirty.value || busy.value) return
+  cancelChoices()
+  const epoch=choiceEpoch
+  const request=choiceRequest=new AbortController()
+  choosing.value=true
+  error.value=""
+  const timer=setTimeout(()=>{
+    if (choiceEpoch!==epoch) return
+    cancelChoices()
+    error.value="读取导出模板超时，请重试"
+  },15000)
+  request.signal.addEventListener("abort",()=>clearTimeout(timer),{once:true})
+  try {
+    const result=await requestsFor(request.signal).api<Choice[]>(path+"/templates")
+    if (request.signal.aborted || epoch!==choiceEpoch || !inCatalog.value || !can("sales.catalog.read")
+        || edit.value || fitment.value || dirty.value || busy.value) return
+    templates.value=result
+    language.value=english.value?"en":"zh"
+    selectDefault()
+    edit.value="export"
+  } catch (cause) {
+    if (epoch===choiceEpoch && !request.signal.aborted)
+      error.value=cause instanceof Error ? cause.message : "读取导出模板失败"
+  } finally {
+    clearTimeout(timer)
+    if (choiceEpoch===epoch) { choosing.value=false; choiceRequest=undefined }
+  }
 }
 async function output() {
   const params=new URLSearchParams(applied)
@@ -192,7 +241,7 @@ async function output() {
       <button class="uc-btn" data-kind="primary" :disabled="busy">查询</button>
       <button type="button" class="uc-btn" :aria-pressed="!english" @click="english=false">中文</button>
       <button type="button" class="uc-btn" :aria-pressed="english" @click="english=true">English</button>
-      <button type="button" class="uc-btn" :disabled="busy || !total" @click="run(chooseTemplate)">导出目录</button>
+      <button type="button" class="uc-btn" :disabled="busy || choosing || !total" @click="chooseTemplate">导出目录</button>
     </form>
     <FeedbackToast v-if="!edit" :message="error || notice" />
     <div v-if="!total && (!error || edit)" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>
@@ -204,7 +253,7 @@ async function output() {
           <span v-else>—</span>
         </template>
         <span v-else-if="key==='actions'">
-          <button v-if="fitmentManage" class="uc-link" @click="fitment=row">适配/OE</button>
+          <button v-if="fitmentManage" class="uc-link" @click="openFitment(row)">适配/OE</button>
           <button v-if="manage" class="uc-link" @click="open('profile',row)">目录</button>
           <button v-if="packEdit" class="uc-link" @click="open('packaging',row)">包装</button>
           <button v-if="priceEdit" class="uc-link" @click="open('price',row)">调价</button>

@@ -2,6 +2,7 @@ import { computed, inject, onBeforeUnmount, ref } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { useSessionStore } from "../../../stores/session"
 import type { TableCoreColumn } from "../../../components/table/TableCore.vue"
+import { clientUuid } from "../../../services/clientUuid"
 import type { Mode } from "./catalogModel"
 
 export function col(key:string, title:string, width:number, align:TableCoreColumn["align"]="left"): TableCoreColumn {
@@ -77,6 +78,7 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
     if (!response.ok) {
       if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
         throw new Error("账套已切换，请刷新页面后重新打开")
+      if (response.status===503) throw new Error("服务繁忙，请稍后重试")
       if (response.status===413) throw new Error("文件或请求过大，请分批处理")
       if (response.status===403) throw new Error("没有操作权限或请求来源不符，请刷新后重试")
       const text=await receive(response.text())
@@ -106,6 +108,23 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
     return res.headers.get("X-Inquiry-Id")
   }
   return {api,picture,download}
+}
+
+// Keep the same identity for an uncertain retry, never reuse it for edited input.
+export function writeRequest() {
+  let previous="", id=""
+  return {
+    body<T extends object>(value:T) {
+      const payload=JSON.stringify(value)
+      if (!id || payload!==previous) { previous=payload; id=clientUuid() }
+      return {...value,requestId:id}
+    },
+    done() { previous=id="" }
+  }
+}
+
+export function englishText(value?:string|null) {
+  return value && !/\p{Script=Han}/u.test(value) ? value : ""
 }
 
 export function useSales() {

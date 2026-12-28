@@ -2193,7 +2193,7 @@ test("391 ActionConfirm cancellation invalidates a pending mount and releases th
     const source=read("modules/"+file+".vue");
     assert.match(source,/actionConfirm.value\?\.cancel\(\)/);
     const reverse=section(source,"async function reverse()","\n}");
-    assert.ok(reverse.indexOf("ask(")<reverse.search(/saving.value = true|busy.value=true|await submitOnce/));
+    assert.ok(reverse.indexOf("ask(")<reverse.search(/saving.value = true|busy.value=true|beginRequest\(\)|await submitOnce/));
     if(!file.includes("production-plan")) for(const state of ["stale","loadingDetail","pendingWrites","settling","externallyDeleted"])
       assert.ok(source.includes("!ownerTab."+state));
   }

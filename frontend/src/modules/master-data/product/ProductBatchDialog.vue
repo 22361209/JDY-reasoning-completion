@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from "vue"
 import MasterDialog from "../MasterDialog.vue"
 import { useSessionStore } from "../../../stores/session"
-import { useSales } from "../../sales/catalog-core/salesApi"
+import { useSales, writeRequest } from "../../sales/catalog-core/salesApi"
 import { productMasterFields } from "./fields"
 import { maySetOverrides, overrideFields, overrideValue } from "./overrides"
 import { withProductBatch } from "../useMasterDataMaintenance"
@@ -12,6 +12,7 @@ const props=defineProps<{rows:Record<string,unknown>[]}>()
 const emit=defineEmits<{close:[],saved:[]}>()
 const session=useSessionStore()
 const {busy,error,api,run}=useSales()
+const request=writeRequest()
 const keys=["catalogVisible","defaultWarehouseCode","defaultSupplierCode",...overrideFields,"brand",
   "surfaceTreatment","defaultWorkshop","category","name","isPurchase","isSale","isInventory","isProduce","isSubcontract"]
 const fields=computed(()=>keys.filter(k=>!overrideFields.includes(k)||maySetOverrides(session))
@@ -32,7 +33,8 @@ async function apply() {
   if (!picked.value.length || picked.value.length!==Object.keys(changes).length) throw Error("请重新选择可修改属性")
   const rows=props.rows.map(row=>({id:row.id,version:masterVersion(row.version)}))
   if (rows.some(r=>!r.id||r.version===null)) throw Error("物料信息不完整，请刷新后重选")
-  result.value=await withProductBatch(()=>api("master-data/product/batch-attributes",{rows,changes}))
+  result.value=await withProductBatch(()=>api("master-data/product/batch-attributes",request.body({rows,changes})))
+  request.done()
   emit("saved")
 }
 </script>

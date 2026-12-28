@@ -50,7 +50,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 149)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 150)
             if name == "erp_platform":
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code)

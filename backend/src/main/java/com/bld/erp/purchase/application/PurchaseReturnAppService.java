@@ -393,7 +393,7 @@ public class PurchaseReturnAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT pr.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",
                    pr.bill_no AS "sourceBillNo",
@@ -410,7 +410,7 @@ public class PurchaseReturnAppService {
             JOIN purchase_return pr ON pr.id = l.bill_id
             WHERE pr.bill_no = ?
             ORDER BY l.product_id, l.warehouse_id, l.id
-            """, billNo);
+            """, billNo));
     }
 
     private PostingContext inventoryContext(
@@ -449,6 +449,7 @@ public class PurchaseReturnAppService {
             .map(line -> requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"))
             .toList());
         var currencies = new LinkedHashSet<String>();
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var sourceBillNo = requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单");
             var sourceLineNo = requiredStoredSourceLine(line.sourceLineNo());

@@ -41,6 +41,14 @@ class CatalogExcelExporterTest {
     }
 
     @Test void customOrderAndStreamedImages() throws Exception {
+        var budget=new CatalogExcelExporter.Budget();
+        for (int i=0;i<CatalogExcelExporter.MAX_ROWS;i++) budget.row();
+        assertThrows(CatalogExcelExporter.LimitExceeded.class,budget::row);
+        var chunk=new byte[1024*1024];
+        for (int i=0;i<40;i++) budget.picture(chunk);
+        assertThrows(CatalogExcelExporter.LimitExceeded.class,()->budget.picture(new byte[1]));
+        assertEquals("",CatalogExcelExporter.englishText("Outer 外箱"));
+        assertEquals("300×200",CatalogExcelExporter.englishText("300×200"));
         var keys=List.of("photo","name","packQty","price");
         assertTrue(CatalogExcelExporter.valid(keys,true,true));
         assertFalse(CatalogExcelExporter.valid(List.of("name","name"),false,false));

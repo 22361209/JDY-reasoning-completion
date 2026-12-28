@@ -545,6 +545,7 @@ public class SalesOutAppService {
 
     private void insertLines(Object billId, String defaultSourceOrderNo, List<SalesOutLineRequest> lines) {
         var lineNo = 1;
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
@@ -604,7 +605,7 @@ public class SalesOutAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT so.id::text AS "sourceBillId", COALESCE(d.source_order_id,o.id)::text AS "sourceOrderId",
                    so.source_order_id AS "headerOrderId",l.legacy_direct,l.product_id,l.warehouse_id,
                    l.id::text AS "sourceBillLineId",
@@ -630,7 +631,7 @@ public class SalesOutAppService {
             JOIN sales_out so ON so.id = l.bill_id
             WHERE so.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, billNo));
     }
 
     private Map<String, Object> lockSourceHeader(String billNo, String conflictMessage) {

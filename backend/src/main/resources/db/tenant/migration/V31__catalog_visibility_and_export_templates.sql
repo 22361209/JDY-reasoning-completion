@@ -38,3 +38,14 @@ SELECT name,lang,title,footer,'["bld","photo","brand","name","models","oe1","oe2
 FROM (VALUES ('BLD 中文品牌版','zh','BLD   |   产品目录','BLD   ·   询价与订货请联系销售代表'),
              ('BLD English','en','BLD   |   PRODUCT CATALOG','BLD   ·   Contact your sales representative for orders and enquiries'))
      AS presets(name,lang,title,footer);
+
+-- Master and system configuration survive business data clearing. Keep their receipts too.
+CREATE TABLE catalog_write_receipt (
+    actor_id uuid NOT NULL,
+    request_id uuid NOT NULL,
+    operation varchar(32) NOT NULL,
+    payload_hash bytea NOT NULL,
+    result jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (actor_id, request_id)
+);

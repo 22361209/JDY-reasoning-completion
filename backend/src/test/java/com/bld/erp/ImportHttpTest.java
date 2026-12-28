@@ -208,7 +208,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             if (baseline==17) assertThat(raw.update("update md_warehouse set allow_negative_stock=true where code='CK-001'")).isOne();
             raw.execute(grants.lines()
-                .filter(line -> baseline>=31 || !line.contains("export_template"))
+                .filter(line -> baseline>=31 || !line.contains("export_template") && !line.contains("catalog_write_receipt"))
                 .filter(line -> baseline>=29 || !line.contains("sales_order_attachment") && !line.contains("document_print_event"))
                 .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
                 .filter(line -> baseline>=24 || !line.contains("shipment_photo_"))

@@ -345,6 +345,7 @@ public class PurchaseOrderAppService {
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = normalizeCurrency(request.currency());
+        productSnapshotService.lockReferences(request.lines(), line -> line.productId(), line -> line.productCode());
         var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
             line.productId(), line.productCode(), "商品", Capability.PURCHASE)).toList();
         var totals = new HashMap<UUID,BigDecimal>();

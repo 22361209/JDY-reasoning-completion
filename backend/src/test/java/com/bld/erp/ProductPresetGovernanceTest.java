@@ -122,7 +122,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         values.put("code","D437");
         var second=master.create("product",values);
         assertThat(second).containsEntry("catalogVisible","否");
-        var result=master.attributes(mapper.convertValue(Map.of("rows",List.of(
+        var result=master.attributes(mapper.convertValue(Map.of("requestId",UUID.randomUUID(),"rows",List.of(
             Map.of("id",id(first),"version",0),Map.of("id",id(second),"version",0)),
             "changes",Map.of("name","专用测试件","brand","BLD")),com.bld.erp.masterdata.application.MasterDataPatchService.Batch.class));
         assertThat(result.succeeded()).isOne();

@@ -94,7 +94,7 @@ test("L5 cancel precedes submit and cannot submit either form", () => {
 
 test("保存并新增只在保存成功且草稿干净时打开同类新单", async () => {
   const source=component("StandardDocument");
-  const state={creating:{value:false},disposed:false,context:0,props:{locked:false,canCreate:true,showCreate:true,
+  const state={validateDate:()=>true,creating:{value:false},disposed:false,context:0,props:{locked:false,canCreate:true,showCreate:true,
     canSave:true,dirty:true},saveDraft:undefined,newTab:()=>state.opened++,opened:0,nextTick:async()=>{},validate:()=>{}};
   runInNewContext(stripTypeScriptTypes(source.slice(source.indexOf("async function requestCreate"),source.indexOf("</script>"))),state);
   for(const saved of [false,undefined,true]) {
@@ -117,3 +117,34 @@ test("保存并新增只在保存成功且草稿干净时打开同类新单", as
   await state.requestCreate();
   assert.equal(state.opened,3);
 });
+
+test("blank form entry stays clean and a superseded requisition cannot release a newer request",async()=>{
+  const app=read("app/App.vue")
+  assert.doesNotMatch(app.slice(app.indexOf("async function openCreateDocumentFromList"),app.indexOf("function createListRecordTarget")),/markActiveDirty\(/)
+  const source=read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue")
+  const state={busy:{value:false}}
+  runInNewContext(stripTypeScriptTypes(source.slice(source.indexOf("let busyOwner:"),source.indexOf("watch(busy,"))),state)
+  const old=state.beginRequest(), current=state.beginRequest()
+  old()
+  assert.equal(state.busy.value,true)
+  current()
+  assert.equal(state.busy.value,false)
+  const save=source.slice(source.indexOf("async function save()"),source.indexOf("async function audit()"))
+  assert.match(save,/finally \{ release\(\); \}/)
+  let finish;
+  Object.assign(state,{form:{remark:"保留"},tradeForm:{},entryLines:{value:[{supplierCode:"S",qty:1}]},
+    validation:{value:0},message:{value:""},manual:{value:true},canSave:{value:true},quantityError:{value:""},
+    pricePayload:()=>({}),requestKey:{get:()=>"retry"},checkTrade:()=>"",optionalNumber:()=>undefined,
+    accessEpoch:0,active:{value:true},canRead:{value:true},mountedKey:"A",sessionKey:()=>"A",
+    accessStillCurrent:epoch=>epoch===state.accessEpoch,
+    savePurchaseRequisitionDraft:()=>new Promise(resolve=>{finish=resolve})});
+  runInNewContext(stripTypeScriptTypes(save),state);
+  const pending=state.save();
+  assert.equal(state.busy.value,true);
+  state.accessEpoch++;
+  finish({ok:true,data:{}});
+  assert.equal(await pending,false);
+  assert.equal(state.busy.value,false);
+  assert.equal(state.form.remark,"保留");
+  assert.match(state.message.value,/权限已变化/);
+})

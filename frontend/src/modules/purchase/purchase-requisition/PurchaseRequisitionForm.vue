@@ -166,6 +166,16 @@ const productOpen=ref(false);
 const converting=ref(false);
 const manual=ref(false);
 const busy=ref(false);
+let busyOwner: symbol | undefined;
+function beginRequest() {
+  const owner=busyOwner=Symbol();
+  busy.value=true;
+  return () => {
+    if (busyOwner!==owner) return;
+    busyOwner=undefined;
+    busy.value=false;
+  };
+}
 watch(busy, value=>{ props.cache.settling(value); },{flush:"sync"});
 const versionConflict=ref(false);
 const requestKey=retryKey();
@@ -174,6 +184,7 @@ const canCreate = computed(() => hasAction("create"));
 import { readScope } from "../../../services/readScope";
 const detailRead=readScope();
 let accessEpoch = 0;
+let keepPendingDraft=false;
 function hasAction(action: DocumentPermissionAction) {
   return active.value && hasDocumentPermission(session.hasPermission, "purchaseRequisition", action);
 }
@@ -188,9 +199,11 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
   accessEpoch += 1;
   versionConflict.value=false;
   generated.value=[];
-  requestKey.reset();
+  if (!busy.value && !props.dirty) requestKey.reset();
   closeSupplierLookup(); closeSupplierSelector();
-  if (canRead.value && !canCreate.value && props.dirty && !busy.value) {
+  if (canCreate.value) keepPendingDraft=false;
+  else if (busy.value && props.dirty) keepPendingDraft=true;
+  if (canRead.value && !canCreate.value && props.dirty && !busy.value && !keepPendingDraft) {
     emit("clearDirty");
     if (form.billNo) {
       void loadDocument(form.billNo);
@@ -297,6 +310,7 @@ function startNew() {
   closeSupplierSelector();
   if(!canCreate.value) return;
   ++accessEpoch;
+  busyOwner=undefined;
   busy.value=false;
   requestKey.reset();
   generated.value=[];
@@ -341,14 +355,15 @@ async function retire(voided:boolean) {
   const reason=voided?window.prompt("请输入作废原因")?.trim():undefined;
   if(voided?!reason:!window.confirm("确认删除此手工草稿？")) return;
   const epoch=++accessEpoch;
-  busy.value=true;
-  const res=await retireRequest(form.billNo,form.documentId,form.version,reason);
-  if(!accessStillCurrent(epoch,"delete")) return;
-  versionConflict.value=res.versionConflict===true;
-  if(!res.ok) message.value=res.message;
-  else if(voided) await loadDocument(form.billNo);
-  else { status.value="DELETED"; emit("showExisting"); }
-  if(epoch===accessEpoch) busy.value=false;
+  const release=beginRequest();
+  try {
+    const res=await retireRequest(form.billNo,form.documentId,form.version,reason);
+    if(!accessStillCurrent(epoch,"delete")) return;
+    versionConflict.value=res.versionConflict===true;
+    if(!res.ok) message.value=res.message;
+    else if(voided) await loadDocument(form.billNo);
+    else { status.value="DELETED"; emit("showExisting"); }
+  } finally { release(); }
 }
 
 async function loadDocument(billNo: string) {
@@ -358,22 +373,23 @@ async function loadDocument(billNo: string) {
   closeSupplierSelector();
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
-  busy.value=true;
-  const result = await detailRead.run(signal=>fetchPurchaseRequisitionDetail(billNo,signal));
-  if (requestEpoch===accessEpoch) busy.value=false;
-  if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
-    return false;
-  }
-  if (!result) { message.value="详情读取超时，请重试"; return false; }
-  versionConflict.value=result.versionConflict===true;
-  if (!result.ok || !result.data) {
-    message.value = result.message || "采购申请加载失败。";
-    return false;
-  }
-  applyDetail(result.data);
-  message.value = "";
-  emit("clearDirty");
-  return form.billNo===billNo;
+  const release=beginRequest();
+  try {
+    const result = await detailRead.run(signal=>fetchPurchaseRequisitionDetail(billNo,signal));
+    if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
+      return false;
+    }
+    if (!result) { message.value="详情读取超时，请重试"; return false; }
+    versionConflict.value=result.versionConflict===true;
+    if (!result.ok || !result.data) {
+      message.value = result.message || "采购申请加载失败。";
+      return false;
+    }
+    applyDetail(result.data);
+    message.value = "";
+    emit("clearDirty");
+    return form.billNo===billNo;
+  } finally { release(); }
 }
 
 function markDirty() {
@@ -573,45 +589,54 @@ async function save() {
   const requestEpoch = ++accessEpoch;
   const invalid = quantityError.value || (!entryLines.value.length ? "请至少添加一行请购物料。" : checkTrade(tradeForm));
   if (invalid) { validation.value++; message.value=invalid; return; }
-  busy.value=true;
-  const result = await savePurchaseRequisitionDraft({
-    requestId:form.billNo?undefined:requestKey.get(),remark:form.remark,
-    billNo: form.billNo,
-    currency:tradeForm.currency, exchangeRate:tradeForm.exchangeRate,
-    documentId: form.documentId, expectedVersion: optionalNumber(form.version),
-    lines: entryLines.value.map((line) => ({
-      ...pricePayload(line as unknown as OrderLineForm),
-      id: line.id||undefined,
-      productId:manual.value?line.productId:undefined,productCode:manual.value?line.productCode:undefined,
-      warehouseCode:line.warehouseCode,needDate:line.needDate||null,planDeliveryDate:line.planDeliveryDate||null,
-      lineRemark:line.lineRemark,supplierId:line.supplierId||undefined,
-      qty: String(line.qty),
-      supplierCode: line.supplierCode.trim()
-    }))
-  });
-  if (requestEpoch===accessEpoch) busy.value=false;
-  if (!accessStillCurrent(requestEpoch, "create")) return;
-  if (!result) { message.value="详情读取超时，请重试"; return false; }
-  versionConflict.value=result.versionConflict===true;
-  if (!result.ok || !result.data) {
-    message.value = result.message || "采购申请保存失败。";
-    return;
-  }
-  applyDetail(result.data);
-  message.value = `采购申请已保存：${form.billNo}`;
-  emit("clearDirty");
+  const release=beginRequest();
+  try {
+    const result = await savePurchaseRequisitionDraft({
+      requestId:form.billNo?undefined:requestKey.get(),remark:form.remark,
+      billNo: form.billNo,
+      currency:tradeForm.currency, exchangeRate:tradeForm.exchangeRate,
+      documentId: form.documentId, expectedVersion: optionalNumber(form.version),
+      lines: entryLines.value.map((line) => ({
+        ...pricePayload(line as unknown as OrderLineForm),
+        id: line.id||undefined,
+        productId:manual.value?line.productId:undefined,productCode:manual.value?line.productCode:undefined,
+        warehouseCode:line.warehouseCode,needDate:line.needDate||null,planDeliveryDate:line.planDeliveryDate||null,
+        lineRemark:line.lineRemark,supplierId:line.supplierId||undefined,
+        qty: String(line.qty),
+        supplierCode: line.supplierCode.trim()
+      }))
+    });
+    if (!accessStillCurrent(requestEpoch, "create")) {
+      if (busy.value && active.value && canRead.value && sessionKey()===mountedKey)
+        message.value="保存期间权限已变化，草稿已保留，请核对保存结果。";
+      return false;
+    }
+    if (!result) { message.value="详情读取超时，请重试"; return false; }
+    versionConflict.value=result.versionConflict===true;
+    if (!result.ok || !result.data) {
+      message.value = result.message || "采购申请保存失败。";
+      return;
+    }
+    applyDetail(result.data);
+    message.value = `采购申请已保存：${form.billNo}`;
+    emit("clearDirty");
     return true;
+  } catch {
+    if (accessStillCurrent(requestEpoch,"create")) message.value="保存响应异常，草稿已保留，请重试。";
+    return false;
+  } finally { release(); }
 }
 
 async function audit() {
   message.value = "";
   if (!canAudit.value) return;
   const requestEpoch = ++accessEpoch;
-  busy.value=true;
-  const result = await auditPurchaseRequisition(form.billNo, form.documentId, form.version);
-  if (requestEpoch===accessEpoch) busy.value=false;
-  if (!accessStillCurrent(requestEpoch, "audit")) return;
-  applyLifecycleResult(result, "采购申请已审核");
+  const release=beginRequest();
+  try {
+    const result = await auditPurchaseRequisition(form.billNo, form.documentId, form.version);
+    if (!accessStillCurrent(requestEpoch, "audit")) return;
+    applyLifecycleResult(result, "采购申请已审核");
+  } finally { release(); }
 }
 
 async function reverse() {
@@ -619,11 +644,12 @@ async function reverse() {
   if (!canReverse.value || !await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。确认反审核？")) return;
   if (!accessStillCurrent(current,"reverse") || !canReverse.value || no!==form.billNo || version!==form.version) return;
   const requestEpoch = ++accessEpoch;
-  busy.value=true;
-  const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
-  if (requestEpoch===accessEpoch) busy.value=false;
-  if (!accessStillCurrent(requestEpoch, "reverse")) return;
-  applyLifecycleResult(result, "采购申请已反审核，状态回到草稿");
+  const release=beginRequest();
+  try {
+    const result = await reversePurchaseRequisition(form.billNo, form.documentId, form.version);
+    if (!accessStillCurrent(requestEpoch, "reverse")) return;
+    applyLifecycleResult(result, "采购申请已反审核，状态回到草稿");
+  } finally { release(); }
 }
 
 function applyLifecycleResult(

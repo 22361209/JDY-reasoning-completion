@@ -3,6 +3,7 @@ package com.bld.erp.masterdata.application;
 import static com.bld.erp.masterdata.application.MasterDataFields.*;
 
 import java.math.BigDecimal;
+import com.bld.erp.shared.application.CatalogWriteReceipts;
 import com.bld.erp.system.security.CurrentPermissionService;
 import com.bld.erp.system.application.BusinessParamsService;
 import java.util.ArrayList;
@@ -27,7 +28,10 @@ public class MasterDataPatchService {
 
     private final ProductFitmentService fitment;
 
-    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment) {
+    private final CatalogWriteReceipts receipts;
+
+    public MasterDataPatchService(TenantJdbc jdbcTemplate, ProductFitmentService fitment, CatalogWriteReceipts receipts) {
+        this.receipts = receipts;
         this.fitment = fitment;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -43,7 +47,7 @@ public class MasterDataPatchService {
     }
 
     public record Target(UUID id, JsonNode version) {}
-    public record Batch(List<Target> rows, Map<String,JsonNode> changes) {}
+    public record Batch(UUID requestId, List<Target> rows, Map<String,JsonNode> changes) {}
     public record Skipped(String code, String reason) {}
     public record BatchResult(int succeeded, List<Skipped> skipped) {}
     private static final Set<String> STRUCTURAL = Set.of("category","categoryId","categoryCode","name",
@@ -63,6 +67,11 @@ public class MasterDataPatchService {
                 if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("比例请填写普通十进制文本");
             } else if (!COMMON.contains(key) && !STRUCTURAL.contains(key)) throw badRequest("不允许批量修改此属性");
         }
+        return receipts.once(batch.requestId(), "PRODUCT_BATCH", batch, BatchResult.class, () -> applyBatch(batch,log));
+    }
+
+    private BatchResult applyBatch(Batch batch, java.util.function.Consumer<PatchResult> log) {
+        var changes=batch.changes();
         var targets=new LinkedHashMap<UUID,Long>();
         var skipped=new ArrayList<Skipped>();
         for (var row:batch.rows()) {
@@ -71,7 +80,7 @@ public class MasterDataPatchService {
                     || targets.put(row.id(),row.version().longValue())!=null) throw badRequest("物料或版本无效，请重新勾选");
         }
         FitmentWriteLock.acquire(jdbcTemplate);
-        var locked=jdbcTemplate.queryForList("SELECT id,code FROM md_product WHERE id=ANY(?::uuid[]) ORDER BY id FOR UPDATE",
+        var locked=jdbcTemplate.queryForList("SELECT id,code FROM md_product WHERE id=ANY(?::uuid[]) ORDER BY id ASC FOR UPDATE",
             (Object)targets.keySet().toArray(UUID[]::new));
         var refs=Collections.disjoint(STRUCTURAL,changes.keySet()) ? Set.<UUID>of()
             : new MasterReferences(jdbcTemplate).referenced("md_product",targets.keySet());

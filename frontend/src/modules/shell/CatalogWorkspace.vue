@@ -14,6 +14,7 @@ const emit = defineEmits<{
   dirty: [value: boolean]; writing: [value: boolean]; import: [type: "productVehicle" | "productOe"];
 }>();
 const view = ref<View>(props.fitment && (!props.catalog || props.shortcut) ? "fitment" : "catalog");
+const catalogPage=ref<InstanceType<typeof CatalogPage>>();
 const visited = ref(view.value === "catalog");
 const dirty = ref(false);
 const writing = ref(false);
@@ -29,6 +30,7 @@ function lock(value: boolean) {
 function select(next: View) {
   if (view.value === next || writing.value) return;
   if (dirty.value && !window.confirm("放弃未保存的适配修改？")) return;
+  catalogPage.value?.cancelChoices();
   change(false);
   if (next === "catalog") visited.value = true;
   view.value = next;
@@ -48,7 +50,7 @@ watch(() => props.revision, () => revision.value++);
         <button :disabled="dirty || writing" @click="emit('import','productOe')">批量导入 OE 互换码</button>
       </template>
     </nav>
-    <CatalogPage v-if="catalog && visited" v-show="view === 'catalog'" :revision="revision" :in-catalog="view==='catalog'" :active="active && view==='catalog'" :account="account" :fitment-manage="manage" @dirty="change" @writing="lock" />
+    <CatalogPage ref="catalogPage" v-if="catalog && visited" v-show="view === 'catalog'" :revision="revision" :in-catalog="view==='catalog'" :active="active && view==='catalog'" :account="account" :fitment-manage="manage" @dirty="change" @writing="lock" />
     <ProductFitmentPage v-if="fitment && view === 'fitment'" :account="account" :manage="manage" :active="active"
       :revision="revision" @dirty="change" @writing="lock" @saved="revision++" />
     <VehicleDictionary v-if="fitment && manage && view === 'dictionary'" :account="account" :manage="manage" :revision="props.revision"

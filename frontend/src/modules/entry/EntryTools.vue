@@ -312,21 +312,32 @@ function firstInvalid(msg = ""){
   if(invalid && invalid!==marked){reveal(invalid);return;}
   if(msg && /请输入|请核对|请先核对|实发量须大于|请从|请至少|缺少|报废仓|须为|找不到|不允许|第\s*\d+\s*行|不能|无效|请填写|至少保留|请选择|必须|必填|不合法|不正确|请先选择/.test(msg)) locate(fieldError(msg));
 }
+function validateDate() {
+  clearError();
+  const badDate = root.value?.querySelector<HTMLInputElement>(".bill-date input:invalid:not(:disabled)");
+  if (badDate) {
+    reveal(badDate);
+    badDate.reportValidity();
+    return false;
+  }
+  requestAnimationFrame(() => firstInvalid());
+  return true;
+}
+provide("entry-date-validation",validateDate);
+let saveCommand:(()=>boolean)|undefined;
+provide("entry-save",(save:()=>boolean)=>{
+  saveCommand=save;
+  return ()=>{ if(saveCommand===save) saveCommand=undefined; };
+});
 function beforeAction(event:MouseEvent){
   const button=(event.target as HTMLElement).closest("button");
   if(!button || !props.tab.documentType || !active()) return;
   const id=button.dataset.testid??"";
   if(/^(save|audit)-/.test(id)){
-    clearError();
-    const badDate = root.value?.querySelector<HTMLInputElement>(".bill-date input:invalid:not(:disabled)");
-    if (badDate) {
+    if (!validateDate()) {
       event.preventDefault();
       event.stopPropagation();
-      reveal(badDate);
-      badDate.reportValidity();
-      return;
     }
-    requestAnimationFrame(() => firstInvalid());
   } else if(/insert|delete-line|remove|copy-line|add-line|line-copy|line-delete/.test(id) ||
       /插入|删除本行|删除行|移除|新增行|批量填充/.test(button.title+button.innerText)){
     const done=capture();requestAnimationFrame(()=>done?.());
@@ -346,10 +357,8 @@ function hotkey(e:KeyboardEvent){
     if(tabs.activeTabId.value===target.id) e.preventDefault();
   } else if(action==="undo" && undoable.value){e.preventDefault();undo();}
   else if(action==="save" && props.tab.documentType && canSubmit(active(),!!props.tab.pendingWrites,!!props.tab.settling,e.repeat)){
-    const save=root.value?.querySelector<HTMLButtonElement>('[data-testid="save-sales-order"],[data-testid="save-document"]');
-    if(!save || save.disabled || !save.getClientRects().length || save.closest("[inert]") || grid.grid && !grid.grid.editable()) return;
-    e.preventDefault();
-    save.click();
+    if (!saveCommand || grid.grid && !grid.grid.editable()) return;
+    if (!validateDate() || saveCommand()) e.preventDefault();
   }
 }
 provide("entry-validation", (message:string) => {

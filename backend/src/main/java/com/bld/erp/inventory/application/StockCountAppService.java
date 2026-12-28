@@ -182,6 +182,7 @@ public class StockCountAppService {
         baselines.lockAccount(request.expectedAccountSetId());
         var planned = new ArrayList<PlannedLine>();
         var seen = new HashSet<String>();
+        productSnapshotService.lockReferences(request.lines(), line -> line.productId(), line -> line.productCode());
         for (var line : request.lines()) {
             if (line == null) throw badRequest("分录不能为空");
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);

@@ -30,7 +30,7 @@ class OutsourcingBaselineIT {
                 "V26__business_params_default_timezone.sql", "V27__sales_order_customer_po_no.sql",
                 "V28__sales_order_line_customer_po_no.sql", "V29__doc_print_count_and_sales_attachments.sql",
                 "V31__catalog_visibility_and_export_templates.sql");
-        assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'",Integer.class)).isEqualTo(149);
+        assertThat(db.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'",Integer.class)).isEqualTo(150);
         assertThat(flyway.info().current().getVersion().toString()).isEqualTo("31");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));

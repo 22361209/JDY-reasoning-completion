@@ -112,8 +112,22 @@ public class CatalogService {
         return ProductAttachmentValidator.catalogImage((String)row.get("image_file_names"),(String)row.get("image_file_data"));
     }
 
+    // SXSSF spills rows, but picture parts and drawing anchors remain in memory.
+    private static final java.util.concurrent.Semaphore EXPORTS = new java.util.concurrent.Semaphore(2);
+
     @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public void export(Filter f,boolean english,UUID templateId,boolean prices,OutputStream out) throws IOException {
+        if (!EXPORTS.tryAcquire()) throw new ResponseStatusException(SERVICE_UNAVAILABLE,"目录导出繁忙，请稍后重试");
+        try {
+            streamCatalog(f,english,templateId,prices,out);
+        } catch (CatalogExcelExporter.LimitExceeded limit) {
+            throw new ResponseStatusException(BAD_REQUEST,limit.getMessage());
+        } finally {
+            EXPORTS.release();
+        }
+    }
+
+    private void streamCatalog(Filter f,boolean english,UUID templateId,boolean prices,OutputStream out) throws IOException {
         var template=templates.resolve(templateId,english,prices);
         var keys=CatalogExcelExporter.selected(template.columns(),template.includePrice(),template.includePackaging());
         var layout=new CatalogExcelExporter.Layout(english,keys,template.heading(),template.logo(),template.contact());
@@ -123,6 +137,7 @@ public class CatalogService {
         var mapper=new org.springframework.jdbc.core.ColumnMapRowMapper();
         new CatalogExcelExporter().write(layout,sink->db.query(query(template.includePrice(),false),ps->{
             ps.setFetchSize(64);
+            ps.setMaxRows(CatalogExcelExporter.MAX_ROWS+1);
             new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(args).setValues(ps);
         },(org.springframework.jdbc.core.RowCallbackHandler)rs->{
             var r=mapper.mapRow(rs,0);
@@ -131,7 +146,8 @@ public class CatalogService {
             values.put("brand",r.get(english?"brandSeriesEn":"brandSeries"));
             values.put("name",r.get(english?"itemNameEn":"itemNameZh"));
             values.put("models",r.get(english?"modelsEn":"modelsZh"));
-            values.put("state",r.get(english?"productStateEn":"productState"));
+            values.put("state",Boolean.TRUE.equals(r.get("enabled")) ? r.get(english?"productStateEn":"productState")
+                : english ? "Discontinued" : "已停用");
             values.put("spec",r.get("spec"));
             values.put("oe1",r.get("oeNo1"));
             values.put("oe2",r.get("oeNo2"));

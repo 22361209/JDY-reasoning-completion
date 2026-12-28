@@ -20,6 +20,31 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 /** Sheet rows spill to private disk. Only reduced, metadata-free images enter the drawing. */
 public final class CatalogExcelExporter {
     private static final int MAX_SIDE=240;
+    public static final int MAX_ROWS=5_000;
+    private static final long MAX_PICTURE_BYTES=40L*1024*1024;
+
+    public static final class LimitExceeded extends RuntimeException {
+        public LimitExceeded(String message) { super(message); }
+    }
+
+    static final class Budget {
+        private long embedded;
+        private int rows;
+        void row() {
+            if (++rows>MAX_ROWS) throw new LimitExceeded("单次目录最多导出 5000 行，请缩小搜索范围");
+        }
+        byte[] picture(byte[] jpeg) {
+            embedded+=jpeg.length;
+            if (embedded>MAX_PICTURE_BYTES)
+                throw new LimitExceeded("目录缩略图合计超过 40 MiB，请缩小搜索范围或选用无图模板");
+            return jpeg;
+        }
+    }
+
+    public static String englishText(String value) {
+        return value==null || value.codePoints().anyMatch(c -> Character.UnicodeScript.of(c)==Character.UnicodeScript.HAN)
+            ? "" : value;
+    }
     private record Column(String zh,String en,int width) {}
     private static final Map<String,Column> COLUMNS=Map.ofEntries(
         Map.entry("bld",new Column("物料编码","Item Code",22)), Map.entry("brand",new Column("品牌","Brand",22)),
@@ -82,6 +107,7 @@ public final class CatalogExcelExporter {
         } catch (UncheckedIOException e) { throw e.getCause(); }
     }
     private static void render(SXSSFWorkbook book,Layout layout,Consumer<Consumer<Entry>> source) throws IOException {
+        var budget=new Budget();
         var sheet=book.createSheet(layout.english?"Product Catalog":"产品目录");
         var drawing=sheet.createDrawingPatriarch();
         var title=style(book,IndexedColors.DARK_BLUE,true);
@@ -94,9 +120,10 @@ public final class CatalogExcelExporter {
         if (logo) {
             var row=sheet.createRow(0);
             row.setHeightInPoints(68);
-            addPicture(book,drawing,0,0,logo(layout.logo));
+            addPicture(book,drawing,0,0,budget.picture(logo(layout.logo)));
         }
-        if (!layout.heading.isBlank()) banner(sheet,last,layout.heading,title);
+        var heading=layout.english ? englishText(layout.heading) : layout.heading;
+        if (!heading.isBlank()) banner(sheet,last,heading,title);
         var head=sheet.createRow(sheet.getPhysicalNumberOfRows());
         head.setHeightInPoints(26);
         sheet.createFreezePane(0,head.getRowNum()+1);
@@ -107,16 +134,20 @@ public final class CatalogExcelExporter {
         }
         int[] index={head.getRowNum()};
         source.accept(entry->{
+            budget.row();
             var row=sheet.createRow(++index[0]);
             row.setHeightInPoints(photo>=0?118:48);
-            for (int i=0;i<keys.size();i++) cell(row,i,Objects.toString(entry.values.get(keys.get(i)),""),
-                index[0]%2==0?odd:even);
+            for (int i=0;i<keys.size();i++) {
+                String text=Objects.toString(entry.values.get(keys.get(i)),"");
+                cell(row,i,layout.english ? englishText(text) : text,index[0]%2==0?odd:even);
+            }
             if (photo>=0 && entry.image!=null) {
-                try { addPicture(book,drawing,photo,index[0],thumbnail(entry.image)); }
+                try { addPicture(book,drawing,photo,index[0],budget.picture(thumbnail(entry.image))); }
                 catch (IOException e) { throw new UncheckedIOException(e); }
             }
         });
-        if (!layout.contact.isBlank()) banner(sheet,last,layout.contact,title);
+        var contact=layout.english ? englishText(layout.contact) : layout.contact;
+        if (!contact.isBlank()) banner(sheet,last,contact,title);
     }
     private static void addPicture(Workbook book,Drawing<?> drawing,int col,int row,byte[] bytes) {
         ClientAnchor anchor=book.getCreationHelper().createClientAnchor();

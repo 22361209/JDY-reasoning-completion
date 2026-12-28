@@ -364,6 +364,11 @@ public class PurchaseRequisitionAppService {
             currentById.put(String.valueOf(line.get("id")), line);
         }
 
+        productSnapshotService.lockReferences(request.lines(), line -> {
+            if (manual && (line.id()==null || line.productId()!=null || line.productCode()!=null)) return line.productId();
+            var storedLine = currentById.get(line.id());
+            return storedLine == null ? null : storedLine.get("productId").toString();
+        }, line -> manual ? line.productCode() : null);
         var requestedIds = new HashSet<String>();
         var changes = new ArrayList<DraftLineChange>();
         var inputs=new ArrayList<PurchaseRequisitionLineDraftRequest>();

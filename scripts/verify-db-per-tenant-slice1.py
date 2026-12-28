@@ -107,7 +107,7 @@ def check(kind, db):
         assert query(db, """SELECT r.builtin_kind FROM sys_permission p JOIN sys_role r ON r.id=p.role_id
             WHERE p.enabled AND permission_code='document.date.backdate'""") == 'ADMIN'
     names = tables(db)
-    assert len(names) == (20 if platform else 149)
+    assert len(names) == (20 if platform else 150)
     assert names == PLATFORM if platform else names.isdisjoint(PLATFORM)
     assert names.isdisjoint(RETIRED)
     assert query(db, "SELECT version,type,script,success FROM flyway_schema_history ORDER BY installed_rank") == (
@@ -423,10 +423,10 @@ def provision(db, upgrade=False, reset_fixture=False):
         verify_transfer_grants(db,role)
         assert query(db, """SELECT bool_and(has_table_privilege(t, 'SELECT') AND
                 has_table_privilege(t, 'INSERT') = (t NOT IN ('md_cost_revision','sys_business_params')) AND
-                has_table_privilege(t, 'UPDATE') = (t <> 'md_cost_audit') AND
+                has_table_privilege(t, 'UPDATE') = (t NOT IN ('md_cost_audit','catalog_write_receipt')) AND
                 has_table_privilege(t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(t, 'TRUNCATE,REFERENCES,TRIGGER'))
-            FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','export_template','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t""", role)=='t'
+            FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','export_template','catalog_write_receipt','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t""", role)=='t'
         for table in ('shipment_photo_task','shipment_photo_slot','shipment_photo_file','shipment_photo_receipt','sales_export_consignee','sales_export_terms','sales_export_doc','sales_export_receipt','sales_export_doc_line','sales_kit','sales_kit_revision','sales_kit_part','sales_kit_offer','sales_kit_receipt','sales_kit_dispatch','sales_kit_dispatch_line','welding_sop','welding_sop_revision','welding_sop_version','welding_sop_step','welding_sop_file','quality_drawing','quality_inspection','quality_spec','quality_file','quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record'):
             assert query(db,f"SELECT has_table_privilege('{table}','SELECT') AND has_table_privilege('{table}','INSERT') AND NOT has_table_privilege('{table}','UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')",role)=='t'
             expected = {'shipment_photo_task':['status','version'],'shipment_photo_slot':['enabled','revision','status'],'sales_export_doc':['status','version'],'sales_export_consignee':['details','version'],'sales_kit':['revision','version'],'welding_sop':['revision'],'welding_sop_version':['revision','status'],'sales_inquiry_record':['customer_id','customer_type','prospect_id'], 'quality_drawing': ['status'], 'quality_inspection': ['revision','status']}.get(table, [])

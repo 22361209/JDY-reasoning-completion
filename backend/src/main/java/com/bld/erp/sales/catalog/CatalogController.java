@@ -61,7 +61,12 @@ public class CatalogController {
     public Object choices() { return templates.choices(access.permissions().hasPermission(PRICE)); }
 
     @GetMapping("/templates/manage") @RequirePermission(ExportTemplates.MANAGE_TEMPLATE)
-    public Object templates() { return templates.list(); }
+    public Object templates(@RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="20") int size) {
+        return templates.list(page,size);
+    }
+
+    @GetMapping("/templates/manage/{id}") @RequirePermission(ExportTemplates.MANAGE_TEMPLATE)
+    public Object template(@PathVariable UUID id) { return templates.detail(id); }
 
     @PostMapping("/templates/manage") @RequirePermission(ExportTemplates.MANAGE_TEMPLATE)
     public Object save(@RequestBody ExportTemplates.Layout layout) {

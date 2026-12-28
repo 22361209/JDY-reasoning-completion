@@ -211,6 +211,7 @@ public class PurchaseInAppService {
             redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, existingNo, "采购入库单");
         }
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
+        productSnapshotService.lockReferences(request.lines(), line -> line.productId(), line -> line.productCode());
         var products = request.lines().stream().map(line -> productSnapshotService.resolveForReference(
             line.productId(), line.productCode(), "商品", Capability.PURCHASE, Capability.INVENTORY)).toList();
         var existingId = receiptQuantities.lockReceiptDraft(existingNo, request, supplierId, products);
@@ -486,7 +487,7 @@ public class PurchaseInAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT pi.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",
                    pi.bill_no AS "sourceBillNo",
@@ -503,7 +504,7 @@ public class PurchaseInAppService {
             JOIN purchase_in pi ON pi.id = l.bill_id
             WHERE pi.bill_no = ?
             ORDER BY l.product_id, l.warehouse_id, l.id
-            """, billNo);
+            """, billNo));
     }
 
     private PostingContext inventoryContext(

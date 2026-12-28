@@ -324,6 +324,7 @@ public class DeliveryNoticeAppService {
 
     private void insertLines(Object billId, String defaultSourceOrderNo, List<DeliveryNoticeLineRequest> lines) {
         var lineNo = 1;
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
@@ -439,7 +440,7 @@ public class DeliveryNoticeAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT dn.id::text AS "sourceBillId",
                    l.id::text AS "sourceBillLineId",
                    dn.bill_date AS "sourceBillDate",
@@ -459,7 +460,7 @@ public class DeliveryNoticeAppService {
             JOIN delivery_notice dn ON dn.id = l.bill_id
             WHERE dn.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, billNo));
     }
 
     private List<Map<String, Object>> stockRowsForBill(String billNo) {

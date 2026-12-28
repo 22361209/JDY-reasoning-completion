@@ -139,6 +139,7 @@ public class SalesOrderAppService {
         }
         var orderId = order.get("id");
         var lineNo = 1;
+        productSnapshotService.lockReferences(request.lines(), line -> line.productId(), line -> line.productCode());
         for (var line : request.lines()) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");

@@ -224,6 +224,7 @@ public class OtherStockInAppService {
 
     private void insertLines(Object billId, List<OtherStockInLineRequest> lines) {
         var lineNo = 1;
+        productSnapshotService.lockReferences(lines, line -> line.productId(), line -> line.productCode());
         for (var line : lines) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
@@ -250,7 +251,7 @@ public class OtherStockInAppService {
     }
 
     private List<Map<String, Object>> postingLines(String billNo) {
-        return jdbcTemplate.queryForList("""
+        return productSnapshotService.lockPostingLines(jdbcTemplate.queryForList("""
             SELECT b.id::text AS "sourceBillId", l.id::text AS "sourceBillLineId",
                    b.bill_date AS "sourceBillDate",
                    p.code AS "productCode", w.code AS "warehouseCode", l.qty
@@ -260,7 +261,7 @@ public class OtherStockInAppService {
             JOIN other_stock_in b ON b.id = l.bill_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """, billNo));
     }
 
     private void checkRevision(String billNo, DocumentRevision revision) {

@@ -176,6 +176,13 @@ public class ProductInAppService {
         var existingDraft = lockExistingDraft(productInBillNo);
         var sourceTaskNo = validationService.required(request.sourceOrderNo(), "生产任务单号");
         var task = completionTask(sourceTaskNo);
+        record ProductKey(String id, String code) {}
+        var keys = new java.util.ArrayList<ProductKey>();
+        keys.add(new ProductKey(String.valueOf(task.get("product_id")), null));
+        if (request.lines() != null) for (var line : request.lines()) {
+            if (line != null) keys.add(new ProductKey(line.productId(), line.productCode()));
+        }
+        productSnapshotService.lockReferences(keys, ProductKey::id, ProductKey::code);
         productSnapshotService.resolveForReference(String.valueOf(task.get("product_id")), null,
             "完工商品", Capability.PRODUCE, Capability.INVENTORY);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, productInBillNo, "产品入库单");

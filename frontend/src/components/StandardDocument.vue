@@ -216,6 +216,7 @@ function handleAction(key: string) {
 }
 
 const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);
+const validateDate=inject<()=>boolean>("entry-date-validation",()=>true);
 const saveDraft=inject<typeof props.saveForNew>("document-save-for-new",undefined);
 async function requestCreate() {
   const audited = props.statusLabel === "已审核";
@@ -230,6 +231,7 @@ async function requestCreate() {
     else emit("create");
   }
   if (audited || !props.dirty) return openBlank();
+  if (!validateDate()) return;
   const save=props.saveForNew ?? saveDraft;
   if (!save || !props.canSave) {
     validate("当前草稿无法保存，请核对单据状态和权限。");

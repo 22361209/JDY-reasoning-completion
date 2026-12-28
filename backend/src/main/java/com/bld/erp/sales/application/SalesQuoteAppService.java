@@ -113,6 +113,7 @@ public class SalesQuoteAppService {
         var quoteId = quote.get("id");
         jdbcTemplate.update("DELETE FROM sales_quote_line WHERE quote_id = ?::uuid", quoteId);
         var lineNo = 1;
+        productSnapshotService.lockReferences(request.lines(), line -> line.productId(), line -> line.productCode());
         for (var line : request.lines()) {
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
             var warehouseId = optionalWarehouseId(line.warehouseCode());

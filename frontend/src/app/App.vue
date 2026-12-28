@@ -2531,7 +2531,6 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
   await nextTick();
   if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
   target.ref.value?.startNew();
-  markActiveDirty();
 }
 
 watch(tabs.activeTabId,()=>{
@@ -2613,10 +2612,6 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
       await target.open(payload.row, payload.mode);
     } finally {
       opened.tab.pendingWrites = Math.max(0, (opened.tab.pendingWrites ?? 0) - 1);
-    }
-    if (!current() || tabs.activeTabId.value!==opened.tab.id) return;
-    if (!payload.row) {
-      markActiveDirty();
     }
   }
 }
