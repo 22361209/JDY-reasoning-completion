@@ -34,6 +34,11 @@ public class CurrentPermissionService {
         return "ADMIN".equals(currentSessionService.platformRoleCode());
     }
 
+    /** Account menu grants only. Never widen a tenant menu using a platform role. */
+    public boolean hasAccountMenuPermission(String code) {
+        return Boolean.TRUE.equals(CurrentSessionService.transactionPermission(code));
+    }
+
     public boolean hasPermission(String permissionCode) {
         if (permissionCode == null || permissionCode.isBlank()) return false;
         var scoped=CurrentSessionService.preparedPermission(permissionCode);

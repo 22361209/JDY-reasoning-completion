@@ -124,6 +124,8 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
+            REVOKE ALL ON sys_user_workbench_pref FROM %1$s;
+            GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at) ON sys_user_workbench_pref TO %1$s;
             GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
             REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO %1$s;
@@ -148,6 +150,16 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE ON md_cost_audit FROM %1$s;
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT has_table_privilege(?, 'sys_user_workbench_pref','SELECT')
+               AND has_table_privilege(?, 'sys_user_workbench_pref','INSERT')
+               AND has_table_privilege(?, 'sys_user_workbench_pref','TRUNCATE')
+               AND NOT has_table_privilege(?, 'sys_user_workbench_pref','UPDATE,DELETE,REFERENCES,TRIGGER')
+               AND count(*)=4
+               AND bool_and(has_column_privilege(?,attrelid,attname,'UPDATE')=(attname IN ('pinned_entries','visible_sections','updated_at'))
+                   AND NOT has_column_privilege(?,attrelid,attname,'REFERENCES'))
+            FROM pg_attribute WHERE attrelid='sys_user_workbench_pref'::regclass AND attnum>0 AND NOT attisdropped
+            """,Boolean.class,role,role,role,role,role,role))) throw new IllegalStateException("工作台偏好授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT bool_and(has_table_privilege(?,t,'SELECT') AND has_table_privilege(?,t,'INSERT')
               AND has_table_privilege(?,t,'DELETE')=(t='sales_order_attachment')

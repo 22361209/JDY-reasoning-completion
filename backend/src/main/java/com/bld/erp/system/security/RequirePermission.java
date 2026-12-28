@@ -40,6 +40,7 @@ public @interface RequirePermission {
         REPORT(
             "/api/reports/{reportKey}",
             "/api/reports/{reportKey}/export.csv"),
+        WORKBENCH("/api/workbench/summary", "/api/workbench/preferences"),
         WORKSPACE(
             "/api/workspace/line-context",
             "/api/workspace/quick-search"),

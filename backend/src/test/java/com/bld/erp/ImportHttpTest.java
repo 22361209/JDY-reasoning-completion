@@ -81,6 +81,11 @@ class ImportHttpTest extends HttpSecurityFixture {
             try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
             finally { raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt"); }
         }
+        for (String permission:List.of("UPDATE","UPDATE(user_id)","DELETE","REFERENCES","REFERENCES(updated_at)","TRIGGER")) {
+            raw.execute("GRANT "+permission+" ON sys_user_workbench_pref TO PUBLIC");
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("工作台偏好授权"); }
+            finally { raw.execute("REVOKE "+permission+" ON sys_user_workbench_pref FROM PUBLIC"); }
+        }
         // Effective privileges inherited from PUBLIC survive repair of the runtime role itself.
         for (String permission:List.of("UPDATE","DELETE","REFERENCES","TRIGGER","UPDATE(payload_sha256)","REFERENCES(status)")) {
             raw.execute("GRANT "+permission+" ON sales_order_attachment_request TO PUBLIC");
@@ -144,7 +149,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -181,7 +186,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                     SELECT o.id,n,(SELECT id FROM md_product LIMIT 1),1,1,1,'legacy'
                     FROM sales_order o CROSS JOIN generate_series(1,2) n WHERE o.bill_no='OLD27'
                     """)).isEqualTo(2);
-                if (baseline==28) assertThat(raw.update("UPDATE sales_order_line SET customer_po_no='LINE-28' WHERE customer_order_no='legacy'")).isEqualTo(2);
+                if (baseline>=28) assertThat(raw.update("UPDATE sales_order_line SET customer_po_no='LINE-28' WHERE customer_order_no='legacy'")).isEqualTo(2);
                 if (baseline==26) assertThat(raw.update("UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1")).isOne();
             }
             if (baseline==19) {
@@ -197,6 +202,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             if (baseline==17) assertThat(raw.update("update md_warehouse set allow_negative_stock=true where code='CK-001'")).isOne();
             raw.execute(grants.lines()
+                .filter(line -> baseline>=30 || !line.contains("sys_user_workbench_pref"))
                 .filter(line -> baseline>=29 || !line.contains("sales_order_attachment") && !line.contains("document_print_event"))
                 .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
                 .filter(line -> baseline>=24 || !line.contains("shipment_photo_"))
@@ -225,13 +231,14 @@ class ImportHttpTest extends HttpSecurityFixture {
                        AND NOT has_column_privilege(?, 'sales_order_attachment_request','payload_sha256','UPDATE')
                        AND NOT has_table_privilege(?, 'sales_order_attachment_request','DELETE')
                     """,Boolean.class,runtime,runtime,runtime)).isTrue();
+                assertThat(raw.queryForObject("SELECT count(*) FROM sys_user_workbench_pref",Integer.class)).isZero();
                 if (baseline>=25) {
                     assertThat(raw.queryForObject("SELECT default_time_zone FROM sys_business_params WHERE id=1",String.class))
                         .isEqualTo(baseline==26 ? "America/New_York" : "Asia/Shanghai");
                     assertThat(raw.queryForList("""
                         SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
                         WHERE o.bill_no='OLD27' AND l.customer_order_no='legacy'
-                        """,String.class)).containsExactly(baseline==28 ? "LINE-28" : baseline==27 ? "PO-27" : null, baseline==28 ? "LINE-28" : baseline==27 ? "PO-27" : null);
+                        """,String.class)).containsExactly(baseline>=28 ? "LINE-28" : baseline==27 ? "PO-27" : null, baseline>=28 ? "LINE-28" : baseline==27 ? "PO-27" : null);
                     if (baseline<27) assertThat(raw.update("UPDATE sales_order SET customer_po_no='PO-27' WHERE bill_no='OLD27' AND customer_po_no IS NULL")).isOne();
                     assertThat(raw.queryForObject("SELECT customer_po_no FROM sales_order WHERE bill_no='OLD27'",String.class)).isEqualTo("PO-27");
                 }
@@ -271,7 +278,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("29");
+                    String.class)).isEqualTo("30");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -325,7 +332,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("29");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("30");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

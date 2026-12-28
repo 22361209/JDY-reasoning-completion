@@ -213,6 +213,10 @@ class ArchitectureTest {
                 }
             }
             if (channel.equals("tenant")) {
+                var v30 = directory.resolve("V30__workbench_user_layout.sql");
+                assertEquals(v30, versions.get(30));
+                assertEquals("1b31f666a45e7c42ef5a6d7b644c2f747819462fb8cb2beba950782789dcd178",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v30))));
                 var v28 = directory.resolve("V28__sales_order_line_customer_po_no.sql");
                 assertEquals(v28, versions.get(28));
                 assertEquals("679ed2cc8c7bcfc64c187c87d3311a1024b20c6172c70f2fc386f991a2c07135",

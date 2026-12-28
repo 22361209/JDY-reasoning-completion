@@ -99,7 +99,7 @@ public class AccountSetInitializationService {
                 sales_order_attachment_request, sales_order_attachment, document_print_event,
                 sys_print_template_revision, sys_print_template,
                 doc_edit_lock,
-                sys_list_filter_preset,
+                sys_list_filter_preset, sys_user_workbench_pref,
                 md_import_batch,
                 inv_stock_balance,
                 inv_stock_opening,

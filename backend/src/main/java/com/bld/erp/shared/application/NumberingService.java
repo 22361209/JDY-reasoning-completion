@@ -561,9 +561,9 @@ public class NumberingService {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
     }
 
-    static List<NumberingRule> workspaceRules() { return RULE_REGISTRY; }
+    public static List<NumberingRule> workspaceRules() { return RULE_REGISTRY; }
 
-    record NumberingRule(String documentType, String prefix, String tableName, String label) {
+    public record NumberingRule(String documentType, String prefix, String tableName, String label) {
     }
 
     private record RuleRow(

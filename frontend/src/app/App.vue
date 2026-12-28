@@ -99,6 +99,7 @@
             <ShellIcon name="关闭" />
           </button>
         </div>
+        <p v-if="layoutError" role="alert">{{ layoutError }} <button type="button" @click="layout()">重试</button></p>
         <div v-if="activeModule.excluded" class="module-shell">
           <strong>{{ activeModuleName }}</strong>
           <span>该模块不进入首版深层业务，只保留可见壳层。</span>
@@ -126,6 +127,8 @@
                 >
                   查询
                 </button>
+                <PinButton :label="entry.label" :pinned="workbenchPrefs?.pinnedEntries.includes(entry.id) ?? false"
+                  :disabled="saving || !workbenchPrefs" @toggle="toggle(entry.id)" />
               </div>
             </div>
           </section>
@@ -176,7 +179,7 @@
           </div>
           <button v-if="tabsOverflow" type="button" class="tab-page" aria-label="向右滚动页签" @click="scrollTabs(1)">›</button>
         </nav>
-        <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
+        <HomeFeatureSearch v-if="tabs.activeTab.value.kind !== 'home'" :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
         <ReleaseNotesEntry @click="tabs.openTab({ id: 'changelog', title: '更新日志', module: '帮助', kind: 'shell', dirty: false })" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
         <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
@@ -284,62 +287,16 @@
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
         <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
-        <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
-          <section class="home-head">
-            <div>
-              <p data-testid="home-account-set-summary">{{ session.tenantName.value }} · {{ session.accountSetCode.value }}</p>
-            </div>
-            <div v-if="homeCreateEntries.length" class="home-create">
-              <button
-                v-for="entry in homeCreateEntries"
-                :key="entry.id"
-                type="button"
-                :class="{ 'primary-action': entry === homeCreateEntries.at(-1) }"
-                :disabled="accountSetSwitching"
-                @click="openEntry(entry)"
-              >
-                <ShellIcon name="新增" :size="16" />新增{{ entry.label }}
-              </button>
-            </div>
-          </section>
-          <section v-if="authorizedHomePendingTodos.length" class="home-todos" aria-label="业务待办" data-testid="home-pending-todos">
-            <div v-for="todo in authorizedHomePendingTodos" :key="todo.listKey" class="home-todo" :data-testid="`home-todo-${todo.listKey}`">
-              <button
-                type="button"
-                :disabled="accountSetSwitching || homePendingTodoStates[todo.listKey]?.forbidden"
-                :data-testid="`home-todo-open-${todo.listKey}`"
-                @click="openHomePendingTodo(todo)"
-              >
-                <span>{{ todo.label }}</span>
-                <strong :data-testid="`home-todo-count-${todo.listKey}`" :aria-label="`${todo.label}单据数量`">{{ homePendingTodoStates[todo.listKey]?.loading ? "…" : homePendingTodoStates[todo.listKey]?.total ?? "—" }}</strong>
-                <span class="home-todo__link">查看单据<ShellIcon name="查看" :size="15" /></span>
-              </button>
-              <p v-if="homePendingTodoStates[todo.listKey]?.message" class="form-message">{{ homePendingTodoStates[todo.listKey]?.message }}</p>
-            </div>
-          </section>
-          <h3 v-if="homeQuickGroups.length">常用功能</h3>
-          <div v-if="homeQuickGroups.length" class="quick-grid">
-            <section v-for="group in homeQuickGroups" :key="group.module" class="quick-card">
-              <div class="quick-card__head">
-                <ShellIcon :name="group.module" />
-                <strong>{{ group.module }}</strong>
-                <span>{{ group.entries.length }}</span>
-              </div>
-              <div class="quick-card__body">
-                <button
-                  v-for="entry in group.entries"
-                  :key="entry.id"
-                  type="button"
-                  class="quick-entry"
-                  @click="openEntry(entry)"
-                >
-                  {{ entry.label }}<small v-if="deliveryEntryLabel(entry.id)" class="delivery-entry-label"> · {{ deliveryEntryLabel(entry.id) }}</small>
-                </button>
-              </div>
-            </section>
-          </div>
-          <p v-else class="home-empty">当前账号暂无可用功能，请联系管理员。</p>
-        </div>
+        <WorkbenchPage v-else-if="tabs.activeTab.value.kind === 'home'"
+          :account="[session.tenantName.value, session.accountSetCode.value].filter(Boolean).join(' · ')"
+          :entries="homeQuickGroups" :recent="recentPages" :preferences="workbenchPrefs" :saving="saving"
+          :summary="summary" :layout-error="layoutError" :summary-error="summaryError"
+          @open="openWorkbenchEntry" @document="openWorkbenchDocument" @resume="resumePage"
+          @toggle="toggle" @move="reorder" @save="layout" @reload="layout()" @refresh="refreshWorkbench">
+          <template #search>
+            <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
+          </template>
+        </WorkbenchPage>
         <ReleaseNotesPage v-else-if="activeEntryId === 'changelog'" />
         <div v-else-if="tabs.activeTab.value.kind === 'panel'" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
@@ -1030,7 +987,10 @@ import { ReleaseNotesEntry, ReleaseNotesPage } from "../modules/changelog";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { fitmentShortcut, implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
-import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
+import WorkbenchPage from "../modules/workbench/WorkbenchPage.vue";
+import PinButton from "../modules/workbench/PinButton.vue";
+import { useWorkbench } from "../modules/workbench/useWorkbench";
+import { remember, type Recent } from "../modules/workbench/model";
 import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
 import {renamePrintTemplate,archivePrintTemplate} from "../services/documentApi";
@@ -1642,17 +1602,21 @@ const authorizedHomePendingTodos = computed(() => {
 });
 const homeSessionContext = computed(() => JSON.stringify([
   isAuthenticated.value, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
-  session.permissionCodes.value, accountSetSwitching.value
+  session.permissionCodes.value, session.isPlatformAdmin.value, accountSetSwitching.value
 ]));
 
-const { states: homePendingTodoStates } = useHomePendingTodos({
-  isActive: () => active && isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
-  contextKey: () => homeSessionContext.value,
-  definitions: () => authorizedHomePendingTodos.value
-});
+const recentPages = ref<Recent[]>([]);
+const { preferences: workbenchPrefs, summary, saving, layoutError, summaryError, layout, toggle, reorder, refresh: refreshWorkbench } =
+  useWorkbench(
+    () => active && isAuthenticated.value && session.masterDataSessionKey.value && !accountSetSwitching.value &&
+      session.accountSetId.value ? homeSessionContext.value : "",
+    () => session.accountSetId.value,
+    () => tabs.activeTabId.value === "home"
+  );
 watch(homeSessionContext, () => {
   keyword.value = "";
   recentIds.value = [];
+  recentPages.value = [];
   savedProductFilters.value = undefined;
   for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
 }, { flush: "sync" });
@@ -1663,23 +1627,39 @@ tabs.onBeforeClose((tab) => {
   if (tab.id === "product-master-list") savedProductFilters.value = undefined;
   delete pendingTodosByList[tab.id];
 });
-const homeCreateEntries = computed(() => {
-  const entries = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries));
-  return [purchaseOrderTabId, "sales-order-form", "material-issue-form", "purchase-in-form"].flatMap(id => {
-    const entry = entries.find(candidate => candidate.id === id);
-    if (!entry || !canShowEntry(entry)) return [];
-    return hasDocumentPermission(session.hasPermission, documentPermissionTypeByTabId(id), "create") ? [entry] : [];
+const homeQuickGroups = computed(() => typedModuleCatalog.flatMap(module =>
+  module.groups.flatMap(group => group.entries.filter(canShowEntry))));
+watch([tabs.activeTabId, () => tabs.activeTab.value.billNo, () => tabs.activeTab.value.loadingDetail], () => {
+  const tab = tabs.activeTab.value;
+  if (!active || !isAuthenticated.value || accountSetSwitching.value || tab.loadFailed || tab.loadingDetail || tab.externallyDeleted) return;
+  const entry = homeQuickGroups.value.find(e => e.id === deliveryCatalogEntryId(tab.entryId ?? tab.id));
+  if (!entry) return;
+  const type = tab.documentType === "outsourcingIn" ? "outsourcingReceipt" : tab.documentType;
+  const billNo = type && type !== "bom" ? tab.billNo : undefined;
+  recentPages.value = remember(recentPages.value, {
+    id: tab.id, entryId: entry.id, list: tab.kind === "list", title: tab.baseTitle || entry.label, type, billNo
   });
-});
-const homeQuickGroups = computed(() => typedModuleCatalog
-  .map((module) => ({
-    module: module.name,
-    entries: module.groups
-      .flatMap((group) => group.entries)
-      .filter(canShowEntry)
-      .slice(0, 6)
-  }))
-  .filter((group) => group.entries.length > 0));
+}, { flush: "post" });
+
+function openWorkbenchEntry(id: string, pending = false) {
+  const entry = homeQuickGroups.value.find(item => item.id === id);
+  if (!entry || accountSetSwitching.value) return;
+  if (pending) {
+    const todo = authorizedHomePendingTodos.value.find(item => item.entryId === id);
+    if (todo) openHomePendingTodo(todo);
+  } else void openEntry(entry);
+}
+function openWorkbenchDocument(type: string, billNo: string) {
+  void openDirect({ kind: "document", documentType: type, billNo, code: billNo, displayName: billNo });
+}
+function resumePage(item: Recent) {
+  const entry = homeQuickGroups.value.find(e => e.id === item.entryId);
+  if (!entry || accountSetSwitching.value) return;
+  if (tabs.tabs.value.some(tab => tab.id === item.id)) selectWorkTab(item.id);
+  else if (item.type && item.billNo) openWorkbenchDocument(item.type, item.billNo);
+  else if (item.list) openQueryEntry(entry);
+  else void openEntry(entry);
+}
 const pageSubtitle = computed(() => {
   if (tabs.activeTab.value.kind === "report") {
     return "查询条件、结果表、列设置和打印/引出入口在统一工作区内承载。";
@@ -2043,7 +2023,7 @@ function openHomeSearchEntry(entry: ShellEntry) {
 function openHomePendingTodo(todo: HomePendingTodoDefinition) {
   if (accountSetSwitching.value) return;
   const authorized = authorizedHomePendingTodos.value.find((item) => item.listKey === todo.listKey);
-  if (!authorized || homePendingTodoStates.value[todo.listKey]?.forbidden) return;
+  if (!authorized) return;
   void openEntry({ ...authorized.entry, id: authorized.listKey, mode: "list", dirty: false }, null, {
     label: authorized.label,
     revision: ++pendingTodoRevision

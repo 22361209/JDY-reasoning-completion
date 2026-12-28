@@ -102,6 +102,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             || (pattern.startsWith("/api/reports/") && request.getAttribute(org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
                     instanceof java.util.Map<?,?> params && "sales-order-tracking".equals(params.get("reportKey")))
             || pattern.startsWith("/api/quality/") || pattern.startsWith("/api/collaboration/") || pattern.startsWith("/api/workspace/")
+            || pattern.startsWith("/api/workbench/")
             || pattern.startsWith("/api/master-data/tube-sheet-costing/")
             || pattern.startsWith("/api/outsourcing/") && pattern.endsWith("/{billNo}")
             || Set.of("/api/sales-outs/{billNo}", "/api/stock-transfers/{billNo}",
