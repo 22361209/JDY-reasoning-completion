@@ -72337,7 +72337,7 @@
   ],
   "nodeSuites": {
     "scripts/tests/release-notes.test.mjs": {
-      "expectedTests": 5,
+      "expectedTests": 6,
       "subjects": [
         "frontend/src/modules/changelog/releaseNotes.ts",
         "frontend/src/modules/changelog/ReleaseNotesPage.vue",

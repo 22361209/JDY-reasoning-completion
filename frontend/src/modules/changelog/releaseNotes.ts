@@ -87,15 +87,18 @@ export function hasUnreadRelease(seen: string | null, latest = LATEST_RELEASE_VE
 }
 
 const seenVersion = ref<string | null>(null)
+let memorySeenVersion: string | null = null
 export const unread = computed(() => hasUnreadRelease(seenVersion.value))
 
 export function refreshSeenVersion() {
+  if (memorySeenVersion === LATEST_RELEASE_VERSION) return
   try {
     seenVersion.value = localStorage.getItem(SEEN_VERSION_KEY)
   } catch { /* 存储不可用时沿用当前窗口的已读状态。 */ }
 }
 
 export function markReleaseSeen() {
+  memorySeenVersion = LATEST_RELEASE_VERSION
   seenVersion.value = LATEST_RELEASE_VERSION
   try {
     localStorage.setItem(SEEN_VERSION_KEY, LATEST_RELEASE_VERSION)
