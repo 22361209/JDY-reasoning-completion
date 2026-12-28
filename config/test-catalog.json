@@ -72336,6 +72336,18 @@
     }
   ],
   "nodeSuites": {
+    "scripts/tests/release-notes.test.mjs": {
+      "expectedTests": 5,
+      "subjects": [
+        "frontend/src/modules/changelog/releaseNotes.ts",
+        "frontend/src/modules/changelog/ReleaseNotesPage.vue",
+        "frontend/src/modules/changelog/ReleaseNotesEntry.vue",
+        "frontend/src/modules/changelog/index.ts",
+        "frontend/src/modules/mobile/mobileModel.ts",
+        "frontend/src/modules/mobile/MobileWorkspace.vue",
+        "frontend/src/app/App.vue"
+      ]
+    },
     "scripts/tests/async-pages.test.mjs": {
       "expectedTests": 4,
       "subjects": [

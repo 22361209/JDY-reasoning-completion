@@ -9,6 +9,7 @@ import { modalLayer } from "../workspace/overlayStack"
 import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
 import MobileScanButton from "./MobileScanButton.vue"
 import MobileShell from "./MobileShell.vue"
+import { ReleaseNotesEntry, ReleaseNotesPage } from "../changelog"
 import "./mobile.css"
 
 const QualityWorkbench = asyncPage(() => import("../quality/QualityWorkbench.vue"))
@@ -153,7 +154,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
     <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
     <template v-else>
       <MobileShell ref="shell" :back-disabled="backDisabled" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
-        :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''">
+        :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : page==='changelog' ? '更新日志' : allowed.find(item=>item.id===page)?.title || ''">
         <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="showScanNotice" />
       </MobileShell>
       <div v-if="scanNotice" class="mw-scan-notice">
@@ -174,6 +175,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         </button>
         <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
       </div>
+      <ReleaseNotesPage v-if="page==='changelog'" />
       <ShipmentPhotoPage ref="photos" v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
         :capture="rights.capture" @writing="photoWriting=$event" @conflict="locked=true" />
       <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
@@ -192,6 +194,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
           <header>页面导航<ModalClose @close="closeMenu" /></header>
           <button v-for="entry in allowed" :key="entry.id" :aria-current="entry.id===page?'page':undefined"
             @click="navigate(entry.id)">{{ entry.label }}</button>
+          <ReleaseNotesEntry :aria-current="page==='changelog'?'page':undefined" @click="navigate('changelog')" />
           <button @click="navigate('desktop')">切回电脑版</button>
           <button class="mw-danger" @click="navigate('logout')">退出登录</button>
         </nav>

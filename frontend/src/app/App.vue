@@ -177,6 +177,7 @@
           <button v-if="tabsOverflow" type="button" class="tab-page" aria-label="向右滚动页签" @click="scrollTabs(1)">›</button>
         </nav>
         <HomeFeatureSearch :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
+        <ReleaseNotesEntry @click="tabs.openTab({ id: 'changelog', title: '更新日志', module: '帮助', kind: 'shell', dirty: false })" />
         <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
         <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
       </header>
@@ -339,6 +340,7 @@
           </div>
           <p v-else class="home-empty">当前账号暂无可用功能，请联系管理员。</p>
         </div>
+        <ReleaseNotesPage v-else-if="activeEntryId === 'changelog'" />
         <div v-else-if="tabs.activeTab.value.kind === 'panel'" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
           <div class="empty-shell">请选择功能名称、查询小按钮或直达新增入口继续。</div>
@@ -1024,6 +1026,7 @@ import { readScope } from "../services/readScope";
 import { onDocumentMutated } from "../modules/workspace/workspaceEvents";
 import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/tabs";
 import QuickHelp from "../modules/shell/QuickHelp.vue";
+import { ReleaseNotesEntry, ReleaseNotesPage } from "../modules/changelog";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
 import { fitmentShortcut, implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
