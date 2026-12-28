@@ -1,7 +1,7 @@
 .print-renderer { background: #e5ebf1; padding: 12px; overflow: auto; min-height: 0; text-align: center; }
 .print-stage { display: block; font-size: 12px; color: #436485; margin-bottom: 8px; }
 .erp-paper, .erp-paper * { box-sizing: border-box; margin: 0; padding: 0; }
-.erp-paper { display: block; margin: 0 auto 16px; background: white; box-shadow: 0 2px 10px #20354b26; color: #161e26; text-align: left; font: 2.6mm/4mm Arial, "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-wrap; }
+.erp-paper { display: block; margin: 0 auto 16px; background: white; box-shadow: 0 2px 10px #20354b26; color: #111827; text-align: left; font: 2.6mm/4mm Arial, "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: break-word; white-space: pre-wrap; }
 .erp-sheet { display: flex; flex-direction: column; height: 100%; outline: 1px dashed #cad4dd; }
 .erp-sheet > * { flex-shrink: 0; }
 .erp-company { font: bold 3.4mm/5mm sans-serif; text-align: center; }
@@ -10,6 +10,10 @@
 .erp-paper table { min-width: 0; margin-top: 1mm; width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 4mm; }
 .erp-paper th, .erp-paper td { height: auto; color: inherit; padding: 0 .35mm; border: .2mm solid #35404a; white-space: pre; vertical-align: middle; font: inherit; }
 .erp-paper th { background: #edf1f5; text-align: center; font-weight: 600; }
+.erp-paper .identifier { white-space:nowrap; }
+.erp-paper thead { display:table-header-group; }
+.erp-paper :is(tr,tfoot,.erp-sign) { break-inside:avoid; }
+.erp-paper tfoot td { white-space:pre-wrap; font-weight:600; text-align:left; background:#f1f5f9; }
 .erp-paper .missing { color: #874700; background: #fff3ce; }
 .erp-end { margin-top: 2mm; text-align: right; }
 .erp-sign { margin-top: 3mm; line-height: 5mm; text-align: left; }

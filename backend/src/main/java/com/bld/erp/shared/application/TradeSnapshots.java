@@ -700,10 +700,11 @@ public class TradeSnapshots {
         no = no.trim();
         String key=payload.containsKey("order")?"order":"document";
         var result=new LinkedHashMap<>(payload);
-        result.put(key,header(kind,no,(Map<String,Object>)payload.get(key)));
+        var head = header(kind,no,(Map<String,Object>)payload.get(key));
+        result.put(key, head);
         var lines=(List<Map<String,Object>>)payload.get("lines");
         var data=db.queryForList("""
-            SELECT l.id::text AS "lineId",l.line_no AS "lineNo",l.currency_code AS currency,l.currency_code AS "currencyCode",
+            SELECT %s l.id::text AS "lineId",l.line_no AS "lineNo",l.currency_code AS currency,l.currency_code AS "currencyCode",
                 l.exchange_rate AS "exchangeRate",l.fx_status AS "fxStatus",l.base_amount AS "baseAmount",
                 l.base_net_amount AS "baseNetAmount",l.base_tax_amount AS "baseTaxAmount",
                 l.partner_mapping_id AS "partnerMappingId",l.partner_material_code AS "partnerMaterialCode",
@@ -716,7 +717,10 @@ public class TradeSnapshots {
                 l.product_code_snapshot AS "productCode",l.product_name_snapshot AS "productName",
                 l.product_spec_snapshot AS spec,l.product_unit_snapshot AS unit
             FROM %s_line l JOIN %s b ON b.id=l.%s WHERE b.bill_no=? ORDER BY l.line_no
-            """.formatted(kind.price(),kind.tax(),kind.price(),kind.tax(),kind.table,kind.table,kind.fk),no);
+            """.formatted(CustomerPo.projection(kind.table),kind.price(),kind.tax(),kind.price(),kind.tax(),kind.table,kind.table,kind.fk),no);
+        if (CustomerPo.line(kind.table) != null)
+            head.put("customerPoNo", kind == Kind.SALES_ORDER && !data.isEmpty()
+                ? data.getFirst().get("customerPoNo") : CustomerPo.summary(data));
         var byNo=new HashMap<Object,Map<String,Object>>();
         for (var row:data) byNo.put(row.get("lineNo"),row);
         result.put("lines",lines.stream().map(line -> {

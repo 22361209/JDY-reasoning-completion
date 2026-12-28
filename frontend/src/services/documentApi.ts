@@ -27,6 +27,7 @@ interface DocumentDraftPayload extends ProductionFields {
   currency?: import("./partnerMaterialPriceApi").CurrencyCode;
   department: string;
   ownerName: string;
+  customerPoNo?: string;
   remark?: string;
   validUntil?: string;
   lines: Array<import("../app/documentModel").SalesBinding & {
@@ -53,6 +54,7 @@ interface DocumentDraftPayload extends ProductionFields {
 	    sourceLineNo?: number;
 	    customerMaterialCode?: string;
 	    supplierMaterialCode?: string;
+	    customerPoNo?: string;
 	    customerOrderNo?: string;
 	    qty: number | string;
     unitPrice: number | string | null;
@@ -229,6 +231,7 @@ export function getPrintSampleData(type: string, options: PreviewOptions & { dis
 }
 
 export interface PrintTemplateConfig {
+  printedAt?: string;
   version?: number; isBuiltin?: boolean; hasDraft?: boolean; effective?: boolean;
   publishedRevisionNo?: number; draftRevisionNo?: number; editLayout?: VersionedLayout; publicBaseUrl?: string;
   documentType: string;
@@ -297,6 +300,7 @@ export interface DocumentDetail {
     department?: string;
     ownerName?: string;
     createdByName?: string;
+    customerPoNo?: string;
     remark?: string;
     status: string;
     closeStatus?: string;
@@ -342,6 +346,7 @@ export interface DocumentDetail {
     sourceDeliveryLineNo?: number | string;
     customerMaterialCode?: string;
     supplierMaterialCode?: string;
+    customerPoNo?: string;
     customerOrderNo?: string;
     productId?: string;
     productCode?: string;
@@ -763,6 +768,7 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     ...(payload.currency ? { currency: payload.currency, exchangeRate: payload.exchangeRate } : {}),
     department: payload.department,
     ownerName: payload.ownerName,
+    ...(type === "salesOrder" ? { customerPoNo: payload.customerPoNo } : {}),
     remark: payload.remark,
     validUntil: payload.validUntil,
     lines: payload.lines

@@ -84,6 +84,7 @@ export interface OrderLineForm extends SalesBinding {
   sourceDeliveryLineNo?: number;
   customerMaterialCode?: string;
   supplierMaterialCode?: string;
+  customerPoNo?: string;
   customerOrderNo?: string;
   qty: number | string;
   executedQty?: number | string;
@@ -200,6 +201,7 @@ export interface OrderForm {
   outputMode?: import("./displayMode").DisplayMode;
   department: string;
   ownerName: string;
+  customerPoNo?: string;
   remark?: string;
   enabled?: boolean;
   validUntil?: string;

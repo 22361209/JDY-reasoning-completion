@@ -1,5 +1,6 @@
 package com.bld.erp.system.application.list;
 
+import com.bld.erp.shared.application.CustomerPo;
 import com.bld.erp.production.application.ProductionSnapshotSql;
 import com.bld.erp.masterdata.application.FitmentReads;
 
@@ -393,7 +394,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 """);
             case "sales-order-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
-                       so.bill_no AS "billNo",
+                       so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -492,7 +493,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_LINE), PurchaseOrderExecutionQuery.receiptSources()));
             case "sales-out-list", "sales-out-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id, so.version,
-                       so.bill_no AS "billNo",
+                       so.bill_no AS "billNo", %s AS "customerPoNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -533,10 +534,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY so.updated_at DESC, l.line_no
-                """);
+                """.formatted(CustomerPo.OUT));
             case "delivery-notice-form-list" -> queryDetailRows("""
                 SELECT concat(dn.id::text, '-', l.line_no) AS id, dn.version,
-                       dn.bill_no AS "billNo",
+                       dn.bill_no AS "billNo", %s AS "customerPoNo",
                        c.code AS "customerCode",
                        COALESCE(l.partner_material_code,l.customer_material_code, '') AS "customerMaterialCode",
                        COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -576,7 +577,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY dn.updated_at DESC, l.line_no
-                """);
+                """.formatted(CustomerPo.NOTICE));
             case "purchase-in-list", "purchase-in-form-list" -> queryDetailRows("""
                 SELECT concat(pi.id::text, '-', l.line_no) AS id, pi.id::text AS "documentId", pi.version,
                        pi.bill_no AS "billNo",
@@ -657,7 +658,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 """);
             case "sales-return-form-list" -> queryDetailRows("""
                 SELECT concat(sr.id::text, '-', l.line_no) AS id,
-                       sr.bill_no AS "billNo",
+                       sr.bill_no AS "billNo", %s AS "customerPoNo",
                        c.code AS "customerCode",
                        to_char(sr.bill_date, 'YYYY-MM-DD') AS "billDate",
                        c.name AS partner,
@@ -699,7 +700,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_product p ON p.id = l.product_id
                 JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY sr.updated_at DESC, l.line_no
-                """);
+                """.formatted(CustomerPo.RETURN));
             case "material-issue-list", "material-issue-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
                 SELECT concat(i.id::text, '-', l.line_no) AS id,
                        i.bill_no AS "billNo",
@@ -1574,7 +1575,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source salesOutRows() {
         return source("""
             SELECT so.id::text AS id, so.version,
-                   so.bill_no AS "billNo",
+                   so.bill_no AS "billNo", %s AS "customerPoNo",
                    so.currency AS "currencyCode", so.exchange_rate AS "exchangeRate", so.fx_status AS "fxStatus",
                    so.base_amount AS "baseAmount", so.base_net_amount AS "baseNetAmount", so.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
@@ -1612,13 +1613,13 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = so.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY so.updated_at DESC
-            """);
+            """.formatted(CustomerPo.summary("sales_out", "so")));
     }
 
     private ListSqlQuery.Source salesReturnRows() {
         return source("""
             SELECT sr.id::text AS id,
-                   sr.bill_no AS "billNo",
+                   sr.bill_no AS "billNo", %s AS "customerPoNo",
                    sr.currency AS "currencyCode", sr.exchange_rate AS "exchangeRate", sr.fx_status AS "fxStatus",
                    sr.base_amount AS "baseAmount", sr.base_net_amount AS "baseNetAmount", sr.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
@@ -1659,14 +1660,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 GROUP BY bill_id
             ) sources ON sources.bill_id = sr.id
             ORDER BY sr.updated_at DESC
-            """);
+            """.formatted(CustomerPo.summary("sales_return", "sr")));
     }
 
     private ListSqlQuery.Source deliveryNoticeRows() {
         return source("""
             SELECT dn.id::text AS id, dn.version,progress."packingStatus",progress."totalCartons",
                    progress."pickingQty",progress."packedQty",extra."releasedQty",extra."cartonCount",extra."shippingMark",
-                   dn.bill_no AS "billNo",
+                   dn.bill_no AS "billNo", %s AS "customerPoNo",
                    dn.currency AS "currencyCode", dn.exchange_rate AS "exchangeRate", dn.fx_status AS "fxStatus",
                    dn.base_amount AS "baseAmount", dn.base_net_amount AS "baseNetAmount", dn.base_tax_amount AS "baseTaxAmount",
                    c.code AS "customerCode",
@@ -1707,7 +1708,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = dn.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY dn.updated_at DESC
-            """.formatted(com.bld.erp.sales.application.PackingService.PROGRESS_SQL));
+            """.formatted(CustomerPo.summary("delivery_notice", "dn"), com.bld.erp.sales.application.PackingService.PROGRESS_SQL));
     }
 
     private ListSqlQuery.Source otherStockInRows() {

@@ -299,6 +299,7 @@ interface DocumentFormState {
   billDate: string;
   department: string;
   ownerName: string;
+  customerPoNo?: string;
   remark?: string;
   status: "DRAFT" | "AUDITED" | "REVERSED" | "VOIDED" | "RED_REVERSED";
   validUntil?: string;
@@ -642,6 +643,9 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
       readonly: true
     });
   }
+  if (props.printType === "sales-order") {
+    fields.push({ name: "customerPoNo", label: "客户订单号", testId: "sales-customer-po-no" });
+  }
   fields.push({
     name: "remark",
     label: "单据备注",
@@ -667,6 +671,7 @@ function documentHeadFieldValue(name: string) {
     billNo: props.form.billNo ?? "",
     department: props.form.department ?? "",
     ownerName: props.form.ownerName ?? "",
+    customerPoNo: props.form.customerPoNo ?? "",
     remark: props.form.remark ?? ""
   };
   return values[name] ?? "";
@@ -689,6 +694,8 @@ function updateDocumentHeadField(name: string, value: string) {
       return;
     }
     props.form.department = value;
+  } else if (name === "customerPoNo" && props.printType === "sales-order") {
+    props.form.customerPoNo = Array.from(value).slice(0, 100).join("");
   } else if (name === "remark") {
     props.form.remark = value;
   } else {

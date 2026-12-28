@@ -70,6 +70,7 @@ public record OperationLogCommand(
         AMOUNT("amount"),
         CURRENCY("currency"),
         VERSION("version"),
+        CUSTOMER_PO_NO("customerPoNo"),
         PURCHASE_ENABLED("purchaseOverReceiptEnabled"), PURCHASE_PERCENT("purchaseOverReceiptPct"),
         PURCHASE_FIXED("purchaseOverReceiptFixed"), PRODUCTION_ENABLED("productionOverCompletionEnabled"),
         PRODUCTION_PERCENT("productionOverCompletionPct"), PRODUCTION_FIXED("productionOverCompletionFixed"),

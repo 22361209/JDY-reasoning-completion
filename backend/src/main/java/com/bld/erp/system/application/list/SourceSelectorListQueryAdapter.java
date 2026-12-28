@@ -1,5 +1,6 @@
 package com.bld.erp.system.application.list;
 
+import com.bld.erp.shared.application.CustomerPo;
 import com.bld.erp.production.application.ProductionSnapshotSql;
 
 import com.bld.erp.purchase.application.PurchaseOrderExecutionQuery;
@@ -301,7 +302,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec salesOrderSpec() {
         return new SourceQuerySpec("""
-            SELECT so.bill_no AS "billNo",
+            SELECT so.bill_no AS "billNo", %s AS "customerPoNo",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -371,7 +372,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
               AND GREATEST(0, l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty - COALESCE(notice.noticed_qty, 0)) > 0
-            """, List.of(), sourceFields(
+            """.formatted("so.customer_po_no"), List.of(), sourceFields(
+                "customerPoNo",
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
                 "sourceOrderId","sourceOrderLineId","sourceVersion","lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "shippedQty", "remainingQty", "availableNoticeQty",
@@ -383,7 +385,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec deliveryNoticeSpec() {
         return new SourceQuerySpec("""
-            SELECT dn.bill_no AS "billNo",
+            SELECT dn.bill_no AS "billNo", %s AS "customerPoNo",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -450,7 +452,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             WHERE dn.status = 'AUDITED'
               AND dn.close_status='OPEN' AND dn.frozen_status='NORMAL' AND NOT l.line_closed AND l.line_frozen_status='NORMAL'
               AND (l.picking_qty+l.packed_qty) > 0
-            """, List.of(), sourceFields(
+            """.formatted(CustomerPo.NOTICE), List.of(), sourceFields(
+                "customerPoNo",
                 "billNo", "customerCode", "customer", "billDate", "currency", "department", "ownerName",
                 "sourceNoticeId","noticeLineId","sourceVersion","pickingQty","packedQty","cartonCount","shippingMark",
                 "lineNo", "sourceOrderNo", "sourceLineNo", "productId", "productCode", "productName", "spec",
@@ -462,7 +465,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec salesOutReturnSpec() {
         return new SourceQuerySpec("""
-            SELECT so.bill_no AS "billNo",
+            SELECT so.bill_no AS "billNo", %s AS "customerPoNo",
                    so.bill_no AS "sourceOutNo",
                    l.line_no AS "lineNo",
                    l.line_no AS "sourceLineNo",
@@ -517,7 +520,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                     AND red.status <> 'VOID'
               )
               AND GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) > 0
-            """, List.of(), sourceFields(
+            """.formatted(CustomerPo.OUT), List.of(), sourceFields(
+                "customerPoNo",
                 "billNo", "sourceOutNo", "lineNo", "sourceLineNo", "sourceOutLineId", "customerId", "customerCode", "customer",
                 "billDate", "currency", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseId", "warehouseCode", "warehouse", "sourceQty", "returnedQty", "remainingQty", "unitPrice",

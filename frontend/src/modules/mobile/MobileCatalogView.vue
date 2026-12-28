@@ -47,7 +47,6 @@ onMounted(()=>search())
 <template>
   <section class="mw-list">
     <header>
-      <h1>产品目录</h1>
       <form class="mw-row" @submit.prevent="loading ? channel.cancel() : search()">
         <input v-model="keyword" aria-label="目录号码查询" enterkeyhint="search" maxlength="120"
           :placeholder="rights.customer?'OE 号、客户料号、物料或车型':'OE 号、物料编码、名称或车型'" />

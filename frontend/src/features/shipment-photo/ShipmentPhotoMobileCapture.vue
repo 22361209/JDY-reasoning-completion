@@ -43,8 +43,7 @@ async function upload() {
   <section class="sp-photo sp-mobile" aria-label="现场拍照">
     <header class="sp-bar">
       <strong>{{ doc?.shipmentNo || '现场拍照' }}</strong>
-      <button class="uc-btn" :disabled="writing" @click="emit('back')">列表</button>
-      <button class="uc-btn" type="button" :disabled="reading" @click="refresh">{{ reading ? '刷新中' : '刷新' }}</button>
+      <Teleport to="#mw-actions"><button type="button" :disabled="reading || writing" @click="refresh">刷新</button></Teleport>
     </header>
     <div v-if="error" class="sp-alert" role="alert">{{ error }}</div>
     <template v-if="doc">
@@ -64,7 +63,7 @@ async function upload() {
           </section>
         </div>
         <details v-if="doc.requirements.length">
-          <summary>包装与打标要求</summary>
+          <summary><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>包装与打标要求</summary>
           <p v-for="(item, index) in doc.requirements" :key="index">{{ item.label }} · {{ item.text }}</p>
         </details>
         <input ref="input" hidden type="file" accept="image/jpeg,image/png,image/webp" capture="environment" @change="upload">

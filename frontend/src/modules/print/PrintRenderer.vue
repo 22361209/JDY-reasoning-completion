@@ -11,7 +11,7 @@
           <div class="erp-title">{{ model.title }}</div>
           <div class="erp-fields" :style="{gridTemplateColumns:'repeat('+model.grid+',minmax(0,1fr))'}">
             <template v-for="field in layout.header.fields" :key="field.key">
-              <span v-if="field.visible">{{ field.label }}：{{ data.header[field.key] }}</span>
+              <span v-if="field.visible" :class="{identifier:['billNo','billDate'].includes(field.key)}">{{ field.label }}：{{ data.header[field.key] }}</span>
             </template>
             <span v-if="layout.header.showPrintTime">打印时间：{{ time }}</span>
           </div>
@@ -20,14 +20,14 @@
             <colgroup><col v-for="c in model.columns" :key="c.key" :style="{width:c.widthPct+'%'}" /></colgroup>
             <thead v-if="sheet.repeat"><tr :style="{height:model.headHeight+'mm'}"><th v-for="(label,i) in model.labels" :key="i">{{ label }}</th></tr></thead>
             <tbody><tr v-for="(row,index) in sheet.rows" :key="index" :style="{height:row.height+'mm'}">
-              <td v-for="(value,i) in row.cells" :key="i" :style="{textAlign:model.columns[i].align}"
+              <td v-for="(value,i) in row.cells" :key="i" :style="model.cellStyle(i,value)"
                 :class="{missing:/未维护|历史未留存/.test(value.replaceAll('\n',''))}">{{ value }}</td>
             </tr></tbody>
+            <tfoot v-if="sheet.end && model.summary"><tr><td :colspan="model.columns.length">{{ model.summary }}</td></tr></tfoot>
           </table>
           <div v-if="sheet.end" class="erp-end">
-            <div v-if="model.summary">{{ model.summary }}</div>
             <div v-if="model.signatures" class="erp-sign">{{ model.signatures }}</div>
-            <div v-if="layout.signatures.showSeal" class="erp-seal">盖章</div>
+            <div v-if="layout.signatures.showSeal" class="erp-seal">公司章</div>
           </div>
           <footer>{{ printFooter(data.documentType, data.template.templateCode, layout.footer.footerNote) }}
             <div>第 {{ sheet.copy }} 联 / 共 {{ layout.page.copies }} 联　<span v-if="layout.footer.showPageNumber">第 {{ sheet.no }} 页 / 共 {{ sheet.count }} 页</span></div>
@@ -46,7 +46,7 @@ import { paginate } from "./printPagination";
 import "./printRenderer.css";
 
 const props = defineProps<{layout:PrintLayout; data:PrintData; zoom?:number; allowUnbalancedWidths?:boolean; maxRows?:number; stageBadge?:"draft"|"published"|"builtin"}>();
-const time = new Date().toLocaleString("zh-CN",{hour12:false});
+const time = computed(()=>props.data.template.printedAt ?? "");
 const host = ref<HTMLElement>();
 const width = ref(640);
 const observer = new ResizeObserver(entries => { width.value = Math.max(100, entries[0].contentRect.width); });

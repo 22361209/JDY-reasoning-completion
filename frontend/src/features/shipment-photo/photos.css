@@ -108,7 +108,9 @@
 .sp-mobile .sp-track { margin: 6px 0; height: 5px; background: #e2eaf4; border-radius: 4px; overflow: hidden; }
 .sp-mobile .sp-track > div { background: var(--uc-primary); height: 100%; }
 .sp-mobile details { margin-top: 8px; }
-.sp-mobile summary { color: #084e99; cursor: pointer; }
+.sp-mobile summary::-webkit-details-marker { display:none; }
+.sp-mobile details[open] summary svg { transform:rotate(90deg); }
+.sp-mobile summary { display:flex; align-items:center; gap:6px; min-height:44px; list-style:none; color: #084e99; cursor: pointer; }
 .sp-mobile h3 { margin: 14px 0 8px; }
 .sp-mobile article { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .sp-mobile article > :last-child { flex: none; }
@@ -116,7 +118,7 @@
 .sp-mobile .sp-progress .sp-no-rejections { color: #48596e; }
 .sp-mobile article[data-state=REJECTED] .uc-btn { padding-inline: 5px; }
 .sp-mobile article .sp-alert { text-wrap: balance; }
-.sp-mobile article strong { display: block; font-size: 15px; color: var(--uc-ink); }
+.sp-mobile article strong { text-wrap:pretty; display: block; font-size: 15px; color: var(--uc-ink); }
 .sp-mobile small { font-size: 12px; }
 .sp-photo button.sp-link, .sp-photo .sp-list td button.sp-link {
   font:inherit; color:#134da5; cursor:pointer; background:transparent; border:0; box-shadow:none;
@@ -173,7 +175,7 @@
   .sp-page .sp-body { grid-template-columns:minmax(320px,44%) minmax(0,1fr); }
   .sp-page .uc-row { --uc-columns:26px minmax(0,1fr) minmax(0,1.4fr) 66px; }
 }
-.mw .sp-hand { height:calc(100% - var(--nav-space)); font-size:14px; background:#f3f6fa; }
+.mw .sp-hand { height:100%; font-size:14px; background:#f3f6fa; }
 .sp-hand .sp-bar input { min-width:0; flex:1; height:44px; }
 .sp-hand .sp-bar .uc-btn { min-height:44px; }
 .sp-hand .sp-mobile .sp-bar strong { font-size:14px; }

@@ -13,7 +13,8 @@ const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
 const uncertain=ref(false),forbidden=ref(false),edited=ref(false);
 const flow={busy,writing,uncertain};
-defineExpose({writing,uncertain,edited});
+const view=ref<InstanceType<typeof MobileTransferReceiveView>>();
+defineExpose({writing,uncertain,edited,goBack:()=>view.value?.goBack()});
 const notice=ref("");
 useTransferDirty(()=>!blocked.value && (edited.value || uncertain.value || !!recovery.value),emit);
 function fail(e:unknown):never {
@@ -131,7 +132,7 @@ watch(()=>props.active,on=>{
 </script>
 <template>
   <section class="handheld">
-    <MobileTransferReceiveView :embedded="embedded" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
+    <MobileTransferReceiveView ref="view" :embedded="embedded" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message}">

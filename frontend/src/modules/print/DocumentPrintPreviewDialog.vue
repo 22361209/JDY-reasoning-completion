@@ -19,7 +19,7 @@
             :disabled="printing || !data" title="0 自动分页，1 至 50 仅本次生效" :aria-invalid="!validRows">
         </label>
         <select v-if="trade" v-model="mode" aria-label="编码口径" :disabled="printing || downloading" @change="load(mode)">
-          <option v-for="(label,key) in modes(type)" :key="key" :value="key">{{ label }}</option>
+          <option v-for="(label,key) in printModes(type)" :key="key" :value="key">{{ label }}</option>
         </select>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
         <button class="erp-settings-button" @click="clean=true">全屏白底</button>
@@ -47,7 +47,7 @@ import SettingsDialog from "../../components/SettingsDialog.vue";
 import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
-import { modes, partnerLabels, type DisplayMode } from "../../app/displayMode";
+import { printModes, partnerLabels, type DisplayMode } from "../../app/displayMode";
 import { buildPrintExportFilename } from "./printLayout";
 import {modeColumns,widths} from "./printMillimeters";
 import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";

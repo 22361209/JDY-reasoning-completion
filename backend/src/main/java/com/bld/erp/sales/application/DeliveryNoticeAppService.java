@@ -232,7 +232,8 @@ public class DeliveryNoticeAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT dn.bill_no AS "billNo", dn.id AS "sourceNoticeId",dn.version AS "sourceVersion",
+            SELECT (SELECT customer_po_no FROM sales_order WHERE id=l.source_order_id) AS "customerPoNo",
+                   dn.bill_no AS "billNo", dn.id AS "sourceNoticeId",dn.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(dn.bill_date, 'YYYY-MM-DD') AS "billDate",

@@ -197,9 +197,9 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   const designer = read("modules/print/PrintTemplateDesigner.vue");
   const dialog = read("modules/print/DocumentPrintPreviewDialog.vue");
   const v2Editor = read("modules/print/PrintLayoutEditor.vue");
-  assert.match(designer, /in modes\(form.documentType\)/);
-  assert.match(v2Editor, /in modes\(l.documentType\)/);
-  assert.match(dialog, /in modes\(type\)/);
+  assert.match(designer, /in printModes\(form.documentType\)/);
+  assert.match(v2Editor, /in printModes\(l.documentType\)/);
+  assert.match(dialog, /in printModes\(type\)/);
   for (const file of [designer, v2Editor, dialog]) assert.doesNotMatch(file, /我方|对方|商品编码|产品名称/);
   for (const file of [designer, dialog, read("modules/print/PrintSettingsView.vue")]) assert.match(file, /<FeedbackToast /);
   assert.match(designer, /<fieldset[^>]+form.isBuiltin[^>]+@input="edited" @change="edited"/);
@@ -537,7 +537,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     for (let copies=1;copies<=5;copies++) {
       layout.page.copies=copies;
       const {pages,summary}=paginate(layout,data);
-      assert.ok(summary.includes("1.2300"));
+      assert.equal(summary,"合计：1.23");
       assert.equal(pages.filter(p=>p.end).length,copies);
       assert.ok(pages.every(p=>p.repeat && p.remaining>=0 && p.end===(p.no===p.count)));
       const last=pages.filter(p=>p.copy===copies);
@@ -573,6 +573,16 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   edge.table.columns.forEach(c=>c.widthPct=50);
   edge.signatures.visible=edge.signatures.showSeal=edge.summary.visible=false;
   const blank={...data,lines:[]};
+  const sale=structuredClone(edge);
+  sale.codeMode="BOTH";
+  sale.documentType="sales-out";
+  sale.table.columns=["customerPoNo","ownCode","partnerCode","ownName","qty","amount","partnerName"]
+    .map((key,i)=>({key,label:key,visible:i<6,widthPct:i===5?20:16}));
+  const delivery=paginate(sale,{...blank,documentType:"sales-out",displayMode:"PARTNER",lines:[
+    {customerPoNo:"PO-A",partnerCode:"HT-1",partnerName:"客户件",ownCode:"内码",ownName:"内部件",qty:"1234.000",amount:"12000.1"}
+  ]});
+  assert.deepEqual(delivery.columns.map(c=>c.key),["customerPoNo","partnerCode","partnerName","qty","amount"]);
+  assert.deepEqual(delivery.pages[0].rows[0].cells,["PO-A","HT-1","客户件","1,234","12,000.10"]);
   const first=paginate(edge,blank).pages;
   assert.equal(first.length,1);
   assert.equal(first[0].end,false);
@@ -891,4 +901,12 @@ test("V1 缺少签字项及 V2 打开后直接返回均不升级、不补项、�
     assert.equal(JSON.stringify(layout),original);
   }
   assert.doesNotMatch(app,/upgradeV1LayoutToV2/);
+});
+
+test("commercial ticket matrix keeps four clear modules and renders black vectors", async () => {
+  const {qrMatrix,ticketQr}=await import("../../frontend/src/modules/print/printQr.ts");
+  const value="BLD-PT:1:"+"A".repeat(43);
+  const matrix=qrMatrix(value), qr=ticketQr(value);
+  assert.equal(qr.viewBox,[-4,-4,matrix.length+8,matrix.length+8].join(" "));
+  assert.equal(qr.path.split("M").length-1,matrix.flat().filter(Boolean).length);
 });

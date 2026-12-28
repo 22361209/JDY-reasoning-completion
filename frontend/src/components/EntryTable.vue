@@ -91,6 +91,7 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
+            <span v-else-if="column.key === 'customerPoNo'" class="entry-cell-value" :title="line.customerPoNo">{{ line.customerPoNo }}</span>
             <input
               v-else-if="column.key === 'customerOrderNo'"
               v-model="line.customerOrderNo"
@@ -791,6 +792,7 @@ function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: numb
       return line.customerMaterialCode ?? "";
     case "supplierMaterialCode":
       return line.supplierMaterialCode ?? "";
+    case "customerPoNo": return line.customerPoNo ?? "";
     case "customerOrderNo":
       return line.customerOrderNo ?? "";
     case "qty":

@@ -100,7 +100,7 @@ function selectableLineToFormLine(line: SelectableDeliveryNoticeLine): OrderLine
     priceTaxTotal: line.priceTaxTotal,
     taxRate: line.taxRate ?? 13,
     customerMaterialCode: String(line.customerMaterialCode ?? ""),
-    customerOrderNo: String(line.customerOrderNo ?? ""),
+    customerPoNo: String(line.customerPoNo ?? ""), customerOrderNo: String(line.customerOrderNo ?? ""),
     lineRemark: String(line.lineRemark ?? ""),
     planDeliveryDate: String(line.planDeliveryDate ?? ""),
     stockOnHand: line.stockOnHand,

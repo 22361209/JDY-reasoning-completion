@@ -336,6 +336,7 @@ function selectableLineToFormLine(line: SelectableSalesOutLine): OrderLineForm {
     netWeight: line.netWeight ?? "",
     grossWeight: line.grossWeight ?? "",
     warehouseCode: String(line.warehouseCode ?? ""),
+    customerPoNo: String(line.customerPoNo ?? ""),
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     qty: String(line.remainingQty ?? ""),

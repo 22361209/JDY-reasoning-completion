@@ -4,7 +4,7 @@ import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import { clientUuid } from "../../../services/clientUuid";
-import { qrMatrix } from "../../print/printQr";
+import TransitTicket from "./TransitTicket.vue";
 import { receiptDifference } from "./plantTransferModel";
 import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer";
 import { quantity, ScopeConflict, type Options, type Shipment, type Variance, type Leg } from "./transferApi";
@@ -111,7 +111,6 @@ function submit() {
   });
 }
 function printTickets(){window.print();}
-const cells=(ticket:string)=>qrMatrix(ticket).flatMap((row,y)=>row.map((bit,x)=>bit?`M${x} ${y}h1v1h-1z`:"")).join("");
 function display(row:Record<string,string>,key:string) {
   const value=row[key];
   return ["dispatchQty","receivedQty","shortage","variancePending","lost"].includes(key)?quantity(value):value;
@@ -188,13 +187,9 @@ function display(row:Record<string,string>,key:string) {
         <template v-else>
           <p v-if="selected.state==='DRAFT'">操作适用于整张调拨单，共 {{manifest.length}} 行。</p>
           <article v-for="line in manifest" :key="line.lineId">
-            <b>{{line.billNo}} · {{line.material}}</b>
-            <p>{{line.source}} → {{line.destination}} · {{quantity(line.dispatchQty)}} · {{labels[line.state]}}</p>
-            <template v-if="line.ticket">
-              <svg :viewBox="'-4 -4 '+(qrMatrix(line.ticket).length+8)+' '+(qrMatrix(line.ticket).length+8)" aria-label="跟车二维码" shape-rendering="crispEdges"><path :d="cells(line.ticket)"/></svg>
-              <div>{{line.ticket}}</div>
-            </template>
-            <span v-else-if="line.state===inFlight">票据已过期，请换票</span>
+            <TransitTicket v-if="line.ticket" :line="line" :status="labels[line.state]" />
+            <b v-else>{{line.billNo}} · {{line.material}} · {{line.source}} → {{line.destination}} · {{quantity(line.dispatchQty)}} · {{labels[line.state]}}</b>
+            <span v-if="!line.ticket && line.state===inFlight">票据已过期，请换票</span>
           </article>
         </template>
       </fieldset>
@@ -237,12 +232,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .leg input,.leg select{display:block;width:170px}
 .leg label:first-child select{width:255px}
 footer{justify-content:flex-end;margin-top:18px}
-article{border-top:1px dashed #94aac1;padding:14px 0;break-inside:avoid;overflow-wrap:anywhere}
-svg{width:175px;display:block;fill:black;background:white}
+article{border-top:1px dashed #94aac1;padding:14px 0;break-inside:avoid;overflow-wrap:break-word}
+
 @media print{
   :global(body:has(.transit dialog[open]) #app){visibility:hidden}
   dialog[open]{visibility:visible;position:absolute;inset:0;margin:0;max-height:none;overflow:visible}
-  dialog::backdrop,footer{display:none}
+  dialog[open] > :not(fieldset),fieldset > :not(article),article:not(:has(.ticket)),dialog::backdrop,footer{display:none}
 }
 input::placeholder { color:#4b5c70; opacity:1; }
 </style>

@@ -8,6 +8,10 @@ export function partnerLabels(type = "") {
 export function modes(type?: string) {
   return { OWN:"物料编码", PARTNER:partnerLabels(type).code, BOTH:"双显" };
 }
+export function printModes(type:string) {
+  return /^(salesorder|salesout|deliverynotice|salesreturn)$/.test(type.toLowerCase().replace(/[-_]/g,""))
+    ? { BOTH:"双显（本厂+客户）", PARTNER:"仅客户（隐藏本厂号，带客户订单号）", OWN:"仅本厂" } : modes(type);
+}
 export type DisplayMode = keyof ReturnType<typeof modes>;
 
 // Match only the defaults previously emitted for each binding, without trimming custom labels.
@@ -31,12 +35,12 @@ export function printColumnLabel(type: string, key: string, label: string) {
 export function preferenceKey(userId:string, accountSetId:string, type:string) {
   return "trade-display:"+JSON.stringify([userId,accountSetId,type]);
 }
-export function readMode(key:string):DisplayMode {
+export function readMode(key:string, fallback:DisplayMode="OWN"):DisplayMode {
   try {
     const mode = localStorage.getItem(key);
-    if (mode==="PARTNER" || mode==="BOTH") return mode;
+    if (mode==="OWN" || mode==="PARTNER" || mode==="BOTH") return mode;
   } catch { /* storage disabled */ }
-  return "OWN";
+  return fallback;
 }
 
 export function trackingFieldVisible(field:string, mode:DisplayMode) {

@@ -193,19 +193,25 @@ function back(force=false) {
   search.value=""
   void list()
 }
+function goBack(){
+  if (!opened.value && !currentCode && !choosing.value) return false
+  back()
+  return true
+}
+defineExpose({goBack})
 </script>
 
 <template>
   <section class="welding-desk" :class="{mobile}" aria-label="焊接图解 SOP">
     <template v-if="opened">
-      <div v-if="!editing" class="uc-bar">
+      <div v-if="!editing && !mobile" class="uc-bar">
         <button class="uc-btn" :disabled="writeBusy" @click="back()">返回列表</button>
         <strong>车间作业指导书</strong>
       </div>
       <div class="scroll">
         <WeldingSopEditor v-if="editing" :sop="opened.sop" :context-key="scope" :parts="parts"
           :bom-code="bomCode" :stale="stale" @back="back()" :images="images" :upload="upload" :commit="commit" :discard="opened.discard" :has-draft="opened.hasDraft" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
-        <WeldingSopViewer v-else :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
+        <WeldingSopViewer v-else :mobile="mobile" :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
       </div>
       <FeedbackToast v-if="error" :message="error" />
       <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent>
@@ -218,9 +224,9 @@ function back(force=false) {
     </template>
     <template v-else>
       <form class="uc-bar" @submit.prevent="list(choosing)">
-        <button v-if="mobile" type="button" class="uc-btn" @click="stopReading();emit('leave')">退出看图</button>
+
         <button v-if="manage && !choosing" type="button" class="uc-btn" data-kind="create" :disabled="writeBusy" @click="search='';list(true)">+ 新建 SOP</button>
-        <button v-if="reading && !choosing && currentCode" type="button" class="uc-btn" @click="back()">返回列表</button>
+        <button v-if="!mobile && reading && !choosing && currentCode" type="button" class="uc-btn" @click="back()">返回列表</button>
         <template v-if="choosing">
           <button type="button" class="uc-btn" :disabled="writeBusy" @click="search='';list()">返回列表</button>
           <strong>选择待编制物料</strong>

@@ -3319,7 +3319,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
       sourceOrderNo: String(line.sourceOrderNo ?? ""),
       sourceLineNo: Number(line.sourceLineNo ?? line.lineNo ?? 0),
-      unit: line.unit, customerMaterialCode: line.customerMaterialCode, customerOrderNo: line.customerOrderNo,
+      unit: line.unit, customerMaterialCode: line.customerMaterialCode, customerPoNo: line.customerPoNo, customerOrderNo: line.customerOrderNo,
       sourceNoticeId: result.data!.document.id, sourceNoticeLineId: line.noticeLineId,
       sourceVersion: result.data!.document.version, pickingQty: line.pickingQty, packedQty: line.packedQty,
       sourceDeliveryNoticeNo: sourceBillNo,
@@ -3439,7 +3439,7 @@ function normalizedOptionalInt(value: number | string | undefined) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
-function toPendingPushLine(line: { lineNo?: number | string; productId?: string; productCode?: string; productName?: string; spec?: string; warehouseCode?: string; qty?: number | string; unitPrice?: number | string; shippedQty?: number | string; receivedQty?: number | string; remainingQty?: number | string; availableNoticeQty?: number | string; customerMaterialCode?: string; customerOrderNo?: string; lineRemark?: string; planDeliveryDate?: string }, executedField: "shippedQty" | "receivedQty"): PendingPushLine {
+function toPendingPushLine(line: { lineNo?: number | string; productId?: string; productCode?: string; productName?: string; spec?: string; warehouseCode?: string; qty?: number | string; unitPrice?: number | string; shippedQty?: number | string; receivedQty?: number | string; remainingQty?: number | string; availableNoticeQty?: number | string; customerMaterialCode?: string; customerPoNo?: string; customerOrderNo?: string; lineRemark?: string; planDeliveryDate?: string }, executedField: "shippedQty" | "receivedQty"): PendingPushLine {
   const sourceQty = normalizedQty(line.qty);
   const executedQty = normalizedQty(line[executedField]);
   const remainingQty = remainingLineQty(line);
@@ -3457,6 +3457,7 @@ function toPendingPushLine(line: { lineNo?: number | string; productId?: string;
     qty: String(line.remainingQty ?? remainingQty),
     ...tradeSnapshot(line), priceSource:"SOURCE", taxRate:(line as {taxRate?:string|number}).taxRate ?? 13,
     customerMaterialCode: String(line.customerMaterialCode ?? ""),
+    customerPoNo: String(line.customerPoNo ?? ""),
     customerOrderNo: String(line.customerOrderNo ?? ""),
     lineRemark: String(line.lineRemark ?? ""),
     planDeliveryDate: String(line.planDeliveryDate ?? "")

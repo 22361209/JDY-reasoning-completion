@@ -79,9 +79,14 @@ function displayColumns(layout: PrintLayout, mode: PrintData["displayMode"], typ
     if (!partner || !own || !(own.visible || partner.visible)) continue;
     if (mode==="BOTH" && layout.codeMode==="BOTH") continue;
     own.visible = mode!=="PARTNER";
-    partner.visible = mode!=="OWN";
+    partner.visible = mode==="PARTNER" || (mode==="BOTH" && suffix==="Code");
   }
   const shown = columns.filter(c => c.visible);
+  if (mode==="PARTNER") {
+    const name = shown.findIndex(c=>c.key==="partnerName");
+    const code = shown.findIndex(c=>c.key==="partnerCode");
+    if (name>code+1 && code>=0) shown.splice(code+1,0,...shown.splice(name,1));
+  }
   for (const c of shown) if (!c.widthPct) c.widthPct = 3;
   const total = shown.reduce((s,c) => s+Number(c.widthPct),0);
   return shown.map(c => ({...c,widthPct: 100*c.widthPct/total}));
@@ -96,6 +101,18 @@ function wrap(text: string, mm: number, font = 2.6) {
     const chars = Array.from(part);
     return Array.from({length:Math.max(1,Math.ceil(chars.length/count))},(_,i) => chars.slice(i*count,(i+1)*count).join(""));
   });
+}
+
+const numeric = new Set(["lineNo","qty","completedQty","totalCompleted","totalQty","unitPrice","taxRate"]);
+const money = new Set(["amount","taxAmount","priceTaxTotal","baseAmount","netTotal","taxTotal","grossTotal","totalAmount"]);
+
+// Preserve the server's decimal strings, including quantities beyond Number.MAX_SAFE_INTEGER.
+function paperValue(key:string, raw:string) {
+  if (!(numeric.has(key) || money.has(key)) || !/^-?\d+(?:\.\d+)?$/.test(raw)) return raw;
+  const [whole, fraction=""] = raw.split(".");
+  const tail=money.has(key) ? fraction.padEnd(2,"0").slice(0,2) : fraction.replace(/0+$/,"");
+  const digits=key==="lineNo" ? whole : whole.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  return tail ? digits+"."+tail : digits;
 }
 
 export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWidths=false, maxRows=0) {
@@ -123,9 +140,12 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   if (layout.header.headerNote) headerHeight += wrap(layout.header.headerNote,w).length*4;
   const footer = 8+4*wrap(layout.footer.footerNote,w).length;
   const summary = layout.summary.visible ? layout.summary.fields.filter(f => f.visible)
-    .map(f => f.label+"："+(data.summary[f.key] ?? "")).join("　") : "";
+    .map(f => f.label+"："+paperValue(f.key,data.summary[f.key] ?? "")).join("　") : "";
   const slots = layout.signatures.visible ? layout.signatures.slots.filter(s => s.visible) : [];
-  const signatures = slots.map(s => s.label+"：________").join("　");
+  const signatures = slots.map(s => {
+    const name=s.key==="maker" ? data.header.createdByName : s.key==="auditor" ? data.header.auditorName : "";
+    return s.label+"："+(name || "________");
+  }).join("　");
   const hasEnd = !!(summary || signatures || layout.signatures.showSeal);
   const endHeight = !hasEnd ? 0 : 5+(summary ? wrap(summary,w).length*4 : 0)
     + (signatures ? wrap(signatures,w).length*5+4 : 0)+(layout.signatures.showSeal ? 13 : 0);
@@ -134,8 +154,9 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   if (!columns.length || font<1) throw new Error("列宽不足");
   let wrapped = 0;
   const cells = (line?: Line) => columns.map((c,i) => {
-    const text = line ? line[c.key] ?? "" : c.label;
-    const lines = wrap(text,widths[i],font);
+    const text = line ? paperValue(c.key,line[c.key] ?? "") : c.label;
+    const number = line && (numeric.has(c.key) || money.has(c.key)) && /^-?[\d,.]+$/.test(text);
+    const lines = number ? [text] : wrap(text,widths[i],font);
     wrapped += lines.length;
     if (wrapped>200000) throw new Error("总折行数超限");
     return lines;
@@ -176,5 +197,11 @@ export function paginate(layout: PrintLayout, data: PrintData, allowUnbalancedWi
   page.end = hasEnd;
   const pages = Array.from({length:layout.page.copies},(_,copy) =>
     sheets.map((sheet,i) => ({...sheet,copy:copy+1,no:i+1,count:sheets.length}))).flat();
-  return {box,columns,title,grid,labels:labels.map(cell => cell.join("\n")),headHeight,font,summary,signatures,pages};
+  const cellStyle = (i:number,value:string) => {
+    const column=columns[i];
+    if (!(numeric.has(column.key) || money.has(column.key)) || !/^-?[\d,.]+$/.test(value))
+      return {textAlign:column.align};
+    return {textAlign:"right" as const, whiteSpace:"nowrap" as const, fontSize:Math.min(font,widths[i]/(.58*value.length))+"mm"};
+  };
+  return {box,columns,cellStyle,title,grid,labels:labels.map(cell => cell.join("\n")),headHeight,font,summary,signatures,pages};
 }

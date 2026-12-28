@@ -173,11 +173,19 @@ function reload() {
   message.value = "";
   void props.refresh();
 }
+defineExpose({goBack(){
+  if(!chosen.value) return false;
+  if(!busy.value && !uncertain.value && (!edited.value || window.confirm("实收数量尚未提交，放弃修改并返回？"))) {
+    generation++; chosen.value=undefined; actual.value=""; message.value="";
+  }
+  return true;
+}});
 </script>
 
 <template>
   <main ref="container" class="receive">
-    <header>
+    <Teleport v-if="embedded" to="#mw-actions"><button type="button" :disabled="busy || blocked" @click="reload">刷新</button></Teleport>
+    <header v-else>
       <button v-if="!embedded" type="button" :disabled="writing || uncertain" @click="leave">返回</button>
       <h1>{{ auditLabels.action.TRANSFER_RECEIVE }}</h1>
       <button type="button" :disabled="busy || blocked" @click="reload">刷新清单</button>
@@ -197,7 +205,7 @@ function reload() {
       <button type="button" class="danger-action" @click="confirmSwitch">放弃修改并切换</button>
     </dialog>
     <article v-if="!unavailable && selected && !code" class="card">
-      <div class="route">{{ selected.source }} → {{ selected.destination }}</div>
+      <div class="route">{{ selected.source }} <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="至"><path d="M2 8h16m-6-6 6 6-6 6"/></svg> {{ selected.destination }}</div>
       <h2>{{ selected.material }}</h2>
       <small>{{ selected.billNo }}</small>
       <p>实发 <strong>{{ selected.dispatchQty }}</strong> {{ selected.unit }}</p>
@@ -229,7 +237,7 @@ function reload() {
       <p v-if="!rows.length">暂无待签收货物</p>
       <button v-for="row in rows" :key="row.ticket" class="item" type="button" :disabled="busy || uncertain"
         :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
-        <span>{{ row.source }} → {{ row.destination }} · {{ row.billNo }}</span>
+        <span>{{ row.source }} <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="至"><path d="M2 8h16m-6-6 6 6-6 6"/></svg> {{ row.destination }} · {{ row.billNo }}</span>
         <b>{{ row.material }}</b>
         <span>实发 {{ row.dispatchQty }} {{ row.unit }}</span>
       </button>
@@ -241,11 +249,11 @@ function reload() {
 .receive, .receive * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
 .receive {
   max-height: 100%; overflow-y: auto;
-  width: 100%; max-width: 30rem; margin: auto; padding: 16px; color: #142d3b;
+  width: 100%; max-width: 30rem; margin: auto; padding: 8px 12px; color: #142d3b;
   background: #f2f6f7; font: 16px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
 header, form { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
-form, .card, h2 { margin: 14px 0 8px; }
+form, .card, h2 { margin: 6px 0 8px; }
 h1 { font-size: 21px; margin: 0; }
 h2 { font-size: 19px; }
 button, input {
@@ -254,13 +262,13 @@ button, input {
 }
 button { flex: none; font-weight: 650; cursor: pointer; white-space: normal; }
 input { width: 100%; }
-.card, .item { display: block; padding: 16px; border-radius: 14px; background: white; }
+.card, .item { display: block; padding: 12px; border-radius: 14px; background: white; }
 .card { border: 2px solid #0958ad; }
 .route { color: #174f87; font-weight: 700; }
 small, .item span { font-size: 15px; color: #374f5c; }
 strong, label input { font-size: 26px; font-weight: 700; }
 label input { margin-top: 4px; }
-.difference { min-height: 61px; }
+.difference { min-height: 42px; margin-block: 8px; }
 .warn { color: #a22419; font-weight: 650; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }
@@ -273,4 +281,5 @@ dialog button { width: 100%; margin-top: 8px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }
 .receive :disabled { background: #dfe7eb; color: #334956; border-color: #83959e; cursor: default; }
 input::placeholder { color:#35465a; }
+svg { vertical-align:middle; }
 </style>

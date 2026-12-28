@@ -10,6 +10,7 @@ import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
 import ReceiveDesk from "../inventory/plant-transfer-core/ReceiveDesk.vue"
 import ShipmentPhotoPage from "../../features/shipment-photo/ShipmentPhotoPage.vue"
 import MobileCatalogView from "./MobileCatalogView.vue"
+import MobileShell from "./MobileShell.vue"
 import "./mobile.css"
 
 const props = defineProps<{signal:AbortSignal; initial:MobilePage}>()
@@ -28,15 +29,25 @@ const weldingCode = ref(props.initial === "welding" ? new URLSearchParams(locati
 const keyword = ref("")
 const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
-  {id:"catalog", label:"查看目录（号码查询）", title:"查看产品目录", hint:"查号码、车型与包装规格"},
-  {id:"photos", label:"出货货照", title:"出货货照", hint:rights.value.capture ? "按环节拍照、查看驳回原因并重拍" : "查看拍照进度与审核结果"},
+  {id:"catalog", label:"产品目录", title:"产品目录", hint:"查号码、车型与包装规格"},
   {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验履历"},
-  {id:"welding", label:"焊接图解 SOP", title:"焊接图解 SOP", hint:"按物料查看现行作业指导书"},
+  {id:"welding", label:"焊接作业指导书", title:"焊接作业指导书", hint:"按物料查看现行作业指导书"},
+  {id:"photos", label:"出货货照", title:"出货货照", hint:rights.value.capture ? "按环节拍照、查驳回原因并重拍" : "查看拍照进度与审核结果"},
   {id:"receive", label:"跨厂扫码签收", title:"跨厂扫码签收", hint:"扫跟车码、核对实收数量"}
 ] as const)
 const allowed = computed(()=>entries.value.filter(item=>rights.value[item.id]))
 const menu = ref<HTMLElement>()
-const toggle = ref<HTMLButtonElement>()
+const shell = ref<InstanceType<typeof MobileShell>>()
+const toggle = computed(()=>shell.value?.toggle)
+const welding = ref<InstanceType<typeof WeldingDesk>>()
+const photos = ref<InstanceType<typeof ShipmentPhotoPage>>()
+function back(){
+  if (page.value==="welding" && welding.value?.goBack()) return
+  if (page.value==="photos" && photos.value?.goBack()) return
+  if (page.value==="quality" && quality.value?.goBack()) return
+  if (page.value==="receive" && receive.value?.goBack()) return
+  navigate("home")
+}
 const expanded = ref(false)
 function reload() { window.location.reload() }
 function closeMenu() { expanded.value=false }
@@ -78,6 +89,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
     if (receive.value.edited && !window.confirm("实收数量尚未提交，放弃修改并返回？")) return
   }
   if (quality.value?.writing) return window.alert("请等待检验操作完成。")
+  if (target==="logout" && !window.confirm("确认退出登录？")) return
   if (target==="desktop" || target==="logout") {
     if (quality.value && !quality.value.leave()) return
     if (target==="desktop") emit("desktop")
@@ -95,20 +107,9 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
   <main class="mw" :data-page="page">
     <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
     <template v-else>
+      <MobileShell ref="shell" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
+        :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''" />
       <div v-if="page==='home'" class="mw-home">
-        <header class="mw-row">
-          <div class="mw-identity"><strong>{{ session.tenantName.value || session.accountSetCode.value }}</strong>
-            <span>{{ session.userName.value }}</span></div>
-        </header>
-        <h1>工作台</h1>
-        <form v-if="rights.catalog" class="mw-quick" @submit.prevent="navigate('catalog')">
-          <label for="quick-number">号码快查</label>
-          <div class="mw-row">
-            <input id="quick-number" v-model="keyword" type="search" enterkeyhint="search" maxlength="120"
-              :placeholder="rights.customer?'OE 号、客户料号、物料':'OE 号、物料编码或名称'" />
-            <button class="mw-primary">查询</button>
-          </div>
-        </form>
         <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
@@ -121,33 +122,28 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
         </button>
         <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
-        <div class="mw-row mw-session">
-          <button class="mw-link" @click="navigate('logout')">退出登录</button>
-          <button class="mw-link" @click="navigate('desktop')">切回电脑版</button>
-        </div>
       </div>
-      <ShipmentPhotoPage v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
+      <ShipmentPhotoPage ref="photos" v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
         :capture="rights.capture" @writing="photoWriting=$event" @conflict="locked=true" />
       <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
         v-model="keyword" :rights="rights" @conflict="locked=true" />
       <QualityWorkbench v-if="visited && rights.quality" v-show="page==='quality'" ref="quality"
         :key="String(rights.record)" :signal="signal" :paused="page!=='quality'" mobile embedded @dirty="dirty=$event" />
       <div v-if="page==='welding' || page==='receive'" class="mw-shop">
-        <button class="mw-link" @click="navigate('home')">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
-          返回工作台
-        </button>
-        <WeldingDesk v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
+        <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
           active embedded @leave="navigate('home',true)" />
       </div>
-      <button ref="toggle" class="mw-fab" :aria-expanded="expanded" @click="expanded=true">导航</button>
       <div v-if="expanded" class="mw-shade" @click.self="closeMenu">
         <nav ref="menu" aria-label="手机导航" @keydown.tab="cycle">
+          <header>页面导航<button aria-label="关闭页面导航" @click="closeMenu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+          </button></header>
           <button v-for="entry in allowed" :key="entry.id" :aria-current="entry.id===page?'page':undefined"
             @click="navigate(entry.id)">{{ entry.label }}</button>
           <button @click="navigate('desktop')">切回电脑版</button>
+          <button class="mw-danger" @click="navigate('logout')">退出登录</button>
         </nav>
       </div>
     </template>

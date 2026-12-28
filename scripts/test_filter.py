@@ -140,6 +140,7 @@ EXCEPTIONS = {
     "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java": "F034",
     "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java": "F031",
     "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReturnAppService.java": "F035",
+    "backend/src/main/java/com/bld/erp/reports/application/CommercialPrint.java": "F009",
     "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java": "F009",
     "backend/src/main/java/com/bld/erp/reports/application/PrintLayoutValidator.java": "F009",
     "backend/src/main/java/com/bld/erp/reports/api/DocumentOutputController.java": "F009",

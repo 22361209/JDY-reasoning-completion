@@ -36,7 +36,7 @@
           账套
           <select v-model="auth.loginForm.accountSetCode" data-testid="login-account-set" required>
             <option v-for="accountSet in accountSets" :key="accountSet.code" :value="accountSet.code">
-              {{ accountSet.name }} / {{ accountSet.code }}
+              [{{ accountSet.code }}] {{ accountSet.name }}
             </option>
           </select>
           <ShellIcon name="展开" :size="16" />
@@ -236,7 +236,7 @@ async function submitPasswordForm() {
 }
 
 .login-form input::placeholder {
-  color: #8290a3;
+  color: #64748b;
 }
 
 .login-password {
@@ -312,6 +312,7 @@ async function submitPasswordForm() {
 }
 
 .login-options { justify-content: space-between; }
+.login-options :is(.login-remember,.text-action) { min-height:44px; }
 .login-remember { cursor: pointer; }
 .login-remember input { margin: 0; width: 16px; height: 16px; accent-color: #175ecc; }
 .login-form button { border: 0; cursor: pointer; }

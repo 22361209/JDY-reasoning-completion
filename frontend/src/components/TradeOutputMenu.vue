@@ -2,14 +2,14 @@
 import { pushOverlay, restoreFocus } from "../modules/workspace/overlayStack";
 import { computed, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
-import { modes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
+import { printModes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
 import { tradeOutput } from "../services/tradeOutput";
 const props=defineProps<{form:OrderForm; allowed:boolean}>();
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!)+":output");
 watch([key,()=>props.form.billNo,()=>props.form],()=> {
-  props.form.outputMode=readMode(key.value);
+  props.form.outputMode=readMode(key.value, "BOTH");
 },{immediate:true});
 function select(event:Event) {
   const mode=(event.target as HTMLSelectElement).value as DisplayMode;
@@ -60,7 +60,7 @@ function output(path:string) {
   <div ref="menu" v-if="allowed && form.billNo" class="output-menu">
     <button type="button" :aria-expanded="open" @click="open = !open">打印导出</button>
     <div ref="panel" v-if="open" class="command-panel">
-      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in modes(form.tradeType)" :key="k" :value="k">{{ title }}</option></select></label>
+      <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in printModes(form.tradeType ?? '')" :key="k" :value="k">{{ title }}</option></select></label>
       <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="output(path)">{{ path.split('.')[1].toUpperCase() }}</button>
     </div>
   </div>

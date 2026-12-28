@@ -108,7 +108,7 @@ test('弹窗集中管理焦点、关闭、遮罩手势和写锁',()=>{
   assert.match(feature('ShipmentCreate.vue'),/<ShipmentDialog /)
 })
 
-test('移动首页和左下角文字导航共用授权，现场上传须有拍摄权',()=>{
+test('移动首页和右上角抽屉导航共用授权，现场上传须有拍摄权',()=>{
   const mobile=read('modules/mobile/MobileWorkspace.vue')
   for(const code of ['capture','view','review']){
     const rights=mobileRights(k=>k==='sales.shipment_photo.'+code,()=>true)
@@ -118,9 +118,9 @@ test('移动首页和左下角文字导航共用授权，现场上传须有拍�
   assert.match(mobile,/id:"photos", label:"出货货照"/)
   assert.match(mobile,/v-for="item in allowed.slice\(1\)"/)
   assert.match(mobile,/v-for="entry in allowed"/)
-  assert.doesNotMatch(mobile.split('<nav ref="menu"')[1].split('</nav>')[0],/<svg/)
+  assert.match(mobile.split('<nav ref="menu"')[1].split('</nav>')[0],/关闭页面导航[\s\S]*<svg/)
   assert.match(feature('ShipmentPhotoMobileCapture.vue'),/props.capture && canUpload/)
-  assert.match(feature('photos.css'),/100% - var\(--nav-space\)/)
+  assert.match(feature('photos.css'),/\.mw \.sp-hand \{ height:100%/)
 })
 
 test('页签稳定身份仅由用户、账套、货照权限决定',()=>{

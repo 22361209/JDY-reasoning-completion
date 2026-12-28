@@ -317,8 +317,21 @@ class SpecConsistencyTest {
             assertThat(pdf).startsWith("%PDF");
             var hex=HexFormat.of().withUpperCase();
             assertThat(csv).startsWith("\ufeff").contains("汇率","0.051234","含税录入","原始单价","单位","含税单价","税率","税额","本位币含税金额").doesNotContain("P / =CODE");
-            assertThat(html).contains("本位币含税金额","0.051234","原始单价","含税单价");
-            assertThat(pdf).contains(hex.formatHex("含税金额".getBytes(StandardCharsets.UTF_16BE)));
+            boolean compact = Set.of("sales-order","delivery-notice","sales-out","sales-return","purchase-order").contains(type);
+            if (compact) {
+                assertThat(data.summary()).containsKeys("totalQty","netTotal","taxTotal","grossTotal");
+                assertThat(data.layout().at("/page/orientation").asText()).isEqualTo("LANDSCAPE");
+                assertThat(html).contains("297mm 210mm","<tfoot>","本位币含税合计","0.051234","已审核")
+                    .doesNotContain("原始单价","含税单价","标准套打模板","纸张：","AUDITED");
+                if (!type.startsWith("purchase")) {
+                    assertThat(data.header()).containsEntry("customerPoNo","PO-410");
+                    assertThat(data.lines()).allSatisfy(row -> assertThat(row).containsEntry("customerPoNo","PO-410"));
+                    assertThat(html).contains("<th>客户订单号</th>","PO-410");
+                    assertThat(csv).contains("客户订单号","PO-410");
+                }
+                if (mode==DisplayMode.PARTNER) assertThat(html).doesNotContain("<th>物料编码","<th>物料名称");
+            } else assertThat(html).contains("本位币含税金额","0.051234","原始单价","含税单价");
+            assertThat(pdf).contains(hex.formatHex((compact?"含税合计":"含税金额").getBytes(StandardCharsets.UTF_16BE)));
             var partner = type.startsWith("purchase-") ? "供应商" : "客户";
             for (boolean own : List.of(true, false)) {
                 boolean visible = mode==DisplayMode.BOTH || own==(mode==DisplayMode.OWN);
@@ -330,7 +343,7 @@ class SpecConsistencyTest {
             }
             if (mode!=DisplayMode.OWN) {
                 assertThat(csv).contains("'=CODE");
-                assertThat(html).contains("&lt;script&gt;");
+                if (!compact || mode==DisplayMode.PARTNER) assertThat(html).contains("&lt;script&gt;");
                 assertThat(pdf).contains(hex.formatHex("=CODE".getBytes(StandardCharsets.UTF_16BE)));
             } else {
                 assertThat(csv).doesNotContain("=CODE");
@@ -438,10 +451,29 @@ class SpecConsistencyTest {
             .hasMessageContaining("409");
         request.remove("exchangeRate");
         request.put("currencyCode"," JPY ");
-        var order=orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class))
-            .get("billNo").toString();
+        request.put("customerPoNo","P".repeat(101));
+        assertThatThrownBy(() -> orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class)))
+            .hasMessageContaining("400");
+        request.put("customerPoNo","   ");
+        var draft=orders.saveDraft(json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class));
+        var order=draft.get("billNo").toString();
+        assertThat(draft).containsEntry("customerPoNo",null);
+        request.put("billNo",order);
+        request.put("expectedVersion",draft.get("version"));
+        request.put("customerPoNo","  PO-410  ");
+        var edit=json.convertValue(request,SalesOrderAppService.SalesOrderDraftRequest.class);
+        assertThat(orders.saveDraft(edit)).containsEntry("customerPoNo","PO-410");
+        assertThatThrownBy(()->orders.saveDraft(edit)).hasMessageContaining("409");
+        assertThat(str("select after_state->>'customerPoNo' from sys_operation_log where target_type='sales_order' and action_code='UPDATE' and success")).isEqualTo("PO-410");
+        request.remove("billNo");
+        request.remove("expectedVersion");
+        request.remove("customerPoNo");
         orders.audit(order);
         modes("sales-order",order);
+        for (var view:List.of("header","detail")) {
+            assertThat(page("sales-order-form-list","view",view,"keyword","PO-410","columnFilters",filter("customerPoNo","PO-410"))
+                .at("/rows/0/customerPoNo").asText()).isEqualTo("PO-410");
+        }
         var bucket=new SalesPriceMemoryService.Bucket(Currency.JPY,null,"=code","PCS",false);
         assertThat(memory.unitPrice("C","P",bucket).get("unitPrice").toString()).isEqualTo("1.234567");
         assertThat(memory.unitPriceSources("C","P",bucket)).containsKey("buckets");
@@ -515,6 +547,12 @@ class SpecConsistencyTest {
             assertThat(json.valueToTree(salesReturns.detail(" "+no+" ")).at("/document/billNo").asText()).isEqualTo(no);
             postReturn(no, false);
             modes("sales-return",no);
+            if (i==0) for (var key:List.of("sales-order-form-list","delivery-notice-form-list","sales-out-list","sales-return-form-list")) {
+                for (var view:List.of("header","detail")) {
+                    assertThat(page(key,"view",view).at("/rows/0/customerPoNo").asText()).as(key+" "+view).isEqualTo("PO-410");
+                    assertThat(call(key,true,"view",view)).as(key+" "+view).contains("客户订单号","PO-410");
+                }
+            }
         }
         assertThat(str("select sum(base_amount)=(select base_amount from sales_out) from sales_return")).isEqualTo("t");
         assertThat(str("select sum(price_tax_total)=(select total_amount from sales_out) from sales_return_line")).isEqualTo("t");
@@ -569,7 +607,7 @@ class SpecConsistencyTest {
         assertThat(output.printData("purchase-requisition","REQ",DisplayMode.OWN).lines().getFirst())
             .containsEntry("unitPrice","").containsEntry("taxInclusiveUnitPrice","").containsEntry("amount","");
         assertThat(output.printHtml("purchase-requisition","REQ").getBody())
-            .contains("<td class=\"amount\"></td><td class=\"amount\"></td>");
+            .contains("<td class=\"num\"></td><td class=\"num\"></td>");
         assertThat(output.exportCsv("purchase-requisition","REQ").getBody()).contains("\"\",\"\",\"\",\"\"");
         var unpricedPdf=new String(output.printPdf("purchase-requisition","REQ").getBody(),StandardCharsets.ISO_8859_1);
         assertThat(unpricedPdf).contains(HexFormat.of().withUpperCase().formatHex("金额：    含税单价：".getBytes(StandardCharsets.UTF_16BE)));

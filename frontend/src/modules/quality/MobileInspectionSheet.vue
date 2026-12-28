@@ -29,6 +29,7 @@ import "./quality.css"
 // Parent mounts a fresh instance per immutable inspection snapshot and operator.
 const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
+  embedded?:boolean; paused?:boolean
   accountSetId: string; inspectionKey: string; items: (Item & Balloon & { page: number })[]
   samples: number; page: Page; src: string; repository: InspectionRepository
   pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
@@ -226,6 +227,16 @@ async function submit() {
   } catch (e) { if (!(e instanceof Error && e.name==="AbortError")) message.value = e instanceof Error ? e.message : "提交未确认，请核对单据状态" }
   finally { busy.value = false }
 }
+const footer = ref<HTMLElement>()
+const reserved = ref(0)
+const more = ref(false)
+watch(footer,(el,_,cleanup)=>{
+  if (!el || !props.embedded) return
+  const observer = new ResizeObserver(()=>{reserved.value=el.offsetHeight})
+  observer.observe(el)
+  cleanup(()=>observer.disconnect())
+},{flush:"post"})
+watch(()=>props.paused,()=>{more.value=false})
 </script>
 
 <template>
@@ -246,7 +257,15 @@ async function submit() {
     </header>
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
-      <div class="q-readings">
+      <div class="q-readings" :style="embedded ? { paddingBottom: reserved+'px' } : undefined">
+      <Teleport v-if="embedded && !paused && repository.discard" to="#mw-actions">
+        <div @keydown.esc="more=false" @focusout="!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) && (more=false)">
+          <button type="button" aria-label="更多" :aria-expanded="more" @click="more=!more">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h.3M12 12h.3M20 12h.3" stroke-width="3"/></svg>
+          </button>
+          <div v-if="more" class="q-more"><button class="mw-danger" :disabled="busy || blocked || conflict" @mousedown.prevent @click="more=false;discard()">删除草稿</button></div>
+        </div>
+      </Teleport>
       <p v-if="store.localOnly" class="q-sync">本机草稿，请在一个页面内录入。</p>
       <article v-for="(item,i) in items" :key="item.id"
         :ref="el => bindCard(item.id,el)"
@@ -299,12 +318,13 @@ async function submit() {
         </div>
       </article>
       </div>
-      <footer class="q-line">
+      <footer ref="footer">
+        <div class="q-hint"><strong :class="result.status">{{ statuses[result.status] }}</strong><span v-if="openInputs"> · 有未确认输入</span></div>
+        <div :class="embedded ? 'q-actions' : 'q-line'">
         <button type="button" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
-        <strong :class="result.status">{{ statuses[result.status] }}</strong>
-        <small v-if="openInputs">有未确认输入</small>
-        <button v-if="repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
+        <button v-if="!embedded && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
         <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
+        </div>
       </footer>
     </fieldset>
   </section>

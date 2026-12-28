@@ -97,3 +97,10 @@ export function qrMatrix(url:string) {
   }
   throw new Error("二维码地址过长，请缩短公网域名路径");
 }
+
+export function ticketQr(value:string) {
+  const matrix = qrMatrix(value);
+  const size = matrix.length + 8;
+  return { viewBox: `-4 -4 ${size} ${size}`,
+    path: matrix.flatMap((row,y)=>row.map((bit,x)=>bit ? `M${x} ${y}h1v1h-1z` : "")).join("") };
+}

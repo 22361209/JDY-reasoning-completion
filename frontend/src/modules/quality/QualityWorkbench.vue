@@ -48,7 +48,12 @@ const selectedItem=computed(()=>items.value.find(i=>i.id===selected.value))
 const pageNumber=ref(1),message=ref(""),failure=ref("")
 const reading=ref(false),writing=ref(false)
 const busy=computed(()=>reading.value || writing.value)
-defineExpose({busy,writing,leave})
+function goBack(){
+  if(mode.value!=="sheet" && mode.value!=="detail") return false
+  if(!busy.value) void run(()=>list())
+  return true
+}
+defineExpose({busy,writing,leave,goBack})
 const status={DRAFT:"录入中",PASSED:"合格",FAILED:"不合格"}
 const emptyFields=():Fields=>({purpose:"首件",mold:"",heat:"",location:"",task:""})
 const fields=ref(emptyFields())
@@ -372,7 +377,7 @@ if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():f
   <section class="qw" :inert="paused" :class="{hand:mobile}" :data-mode="mode">
     <h2 v-if="!mobile && mode!=='list'" class="semantic-title">{{ title }}</h2>
     <div v-if="mobile || doc || source" class="qw-top">
-      <h2 v-if="mobile">现场检验</h2>
+      <h2 v-if="mobile && !embedded">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
         <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }} · {{ doc.snapshot.purpose || "日常" }}<b v-if="embedded" :class="doc.status">{{ status[doc.status] }}</b></strong>
         <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
@@ -382,7 +387,7 @@ if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():f
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
-      <div class="qw-actions">
+      <div v-if="!embedded || mode!=='sheet'" class="qw-actions">
         <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">{{ embedded && mode==='sheet' ? '+ 新建' : '+ 新建检验' }}</button>
         <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验履历" : "我的草稿" }}</button>
         <template v-if="mobile && !embedded">
@@ -476,7 +481,7 @@ if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():f
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
     </div>
     <template v-else>
-      <MobileInspectionSheet @discarded="resetView();mode='start';message='检验草稿已删除'" v-if="mode==='sheet' && doc" :key="draftKey"
+      <MobileInspectionSheet :embedded="embedded" :paused="paused" @discarded="resetView();mode='start';message='检验草稿已删除'" v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
         :page="page" :page-number="pageNumber" :page-count="shown.pages.length" :src="src"
         @dirty="dirty" :repository="repository" :signal="signal" :initial="doc.readings" :photo-count="doc.photos.length" @page="pageNumber=$event" />

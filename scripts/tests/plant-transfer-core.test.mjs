@@ -126,7 +126,8 @@ test("S2 follows the blue action and secure context constraints on every surface
     assert.deepEqual(checkConstitution(file,read(file)),[]);
   }
   assert.match(read("TransitDesk.vue"),/<TableCore/);
-  assert.match(read("TransitDesk.vue"),/qrMatrix\(/);
+  assert.match(read("TransitDesk.vue"),/<TransitTicket/);
+  assert.match(read("TransitTicket.vue"),/ticketQr\(/);
 });
 
 test("account conflicts take priority and stop subsequent requests",async t=>{

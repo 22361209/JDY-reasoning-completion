@@ -302,8 +302,8 @@ public class ListExportColumnProvider {
                 col("remark", "整单备注"), col("owner", "经办人")
             );
             case "sales-order-form-list" -> detail ? List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
-                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "客户订单号"), col("billDate", "单据日期"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
+                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "原分录订单号"), col("billDate", "单据日期"),
                 col("planDeliveryDate", "预计交期"), col("status", "审核状态"), col("lineNo", "行号"),
                 col("productCode", "物料编码"), col("productName", "物料名称"), col("spec", "规格型号"), col("unit", "单位"),
                 col("netWeight", "净重"), col("grossWeight", "毛重"), col("warehouse", "仓库"), col("qty", "数量"),
@@ -311,22 +311,22 @@ public class ListExportColumnProvider {
                 col("taxRate", "税率"), col("amount", "金额"), col("priceTaxTotal", "含税金额"),
                 col("lineRemark", "行备注"), col("sourceBillNo", "源单号"), col("sourceLineNo", "源行号")
             ) : List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
                 col("billDate", "单据日期"), col("status", "状态"), col("outStatus", "出库状态"), col("qty", "数量"),
                 col("shippedQty", "已出库数量"), col("remainingQty", "未出库数量"), col("amount", "金额"),
                 col("priceTaxTotal", "含税金额"), col("exchangeRate", "汇率"), col("baseAmount", "本位币含税金额"),
                 col("remark", "整单备注"), col("owner", "经办人")
             );
             case "delivery-notice-form-list" -> detail ? List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
-                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "客户订单号"), col("billDate", "单据日期"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
+                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "原分录订单号"), col("billDate", "单据日期"),
                 col("planDeliveryDate", "预计交期"), col("status", "审核状态"), col("lineNo", "行号"),
                 col("productCode", "物料编码"), col("productName", "物料名称"), col("spec", "规格型号"), col("unit", "单位"),
                 col("netWeight", "净重"), col("grossWeight", "毛重"), col("warehouse", "仓库"), col("qty", "数量"),
                 col("unitPrice", "单价"), col("taxRate", "税率"), col("amount", "金额"), col("priceTaxTotal", "含税金额"),
                 col("lineRemark", "行备注"), col("sourceBillNo", "源单号"), col("sourceLineNo", "源行号")
             ) : List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("packingStatus", "打包进度"), col("totalCartons", "总箱数"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("packingStatus", "打包进度"), col("totalCartons", "总箱数"),
                 col("pickingQty", "待拣打包中"), col("packedQty", "已打包待发"), col("releasedQty", "已释放"),
                 col("cartonCount", "行箱数合计"), col("shippingMark", "唛头"), col("customerCode", "客户编码"),
                 col("customer", "客户名称"), col("billDate", "单据日期"), col("planDeliveryDate", "预计交期"),
@@ -334,20 +334,20 @@ public class ListExportColumnProvider {
                 col("remark", "整单备注"), col("sourceBillNo", "源销售订单"), col("warehouse", "仓库")
             );
             case "sales-out-list", "sales-out-form-list" -> detail ? List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
-                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "客户订单号"), col("billDate", "单据日期"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
+                col("customerMaterialCode", "客户料号"), col("customerOrderNo", "原分录订单号"), col("billDate", "单据日期"),
                 col("planDeliveryDate", "预计交期"), col("status", "审核状态"), col("lineNo", "行号"),
                 col("productCode", "物料编码"), col("productName", "物料名称"), col("spec", "规格型号"), col("unit", "单位"),
                 col("netWeight", "净重"), col("grossWeight", "毛重"), col("warehouse", "仓库"), col("qty", "数量"),
                 col("unitPrice", "单价"), col("taxRate", "税率"), col("amount", "金额"), col("priceTaxTotal", "含税金额"),
                 col("lineRemark", "行备注"), col("sourceBillNo", "源单号"), col("sourceLineNo", "源行号")
             ) : List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
                 col("billDate", "单据日期"), col("status", "状态"), col("amount", "金额"), col("priceTaxTotal", "含税金额"),
                 col("exchangeRate", "汇率"), col("baseAmount", "本位币含税金额"), col("remark", "整单备注"), col("warehouse", "仓库")
             );
             case "sales-return-form-list" -> detail ? List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("partner", "客户名称"),
                 col("billDate", "单据日期"), col("status", "审核状态"), col("lineNo", "行号"),
                 col("sourceBillNo", "源销售出库单"), col("sourceLineNo", "源行号"), col("productCode", "物料编码"),
                 col("productName", "物料名称"), col("spec", "规格型号"), col("unit", "单位"),
@@ -355,7 +355,7 @@ public class ListExportColumnProvider {
                 col("qty", "退货数量"), col("unitPrice", "单价"), col("taxRate", "税率"), col("taxAmount", "税额"),
                 col("amount", "金额"), col("priceTaxTotal", "含税金额"), col("lineRemark", "行备注")
             ) : List.of(
-                col("billNo", "单据编号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
+                col("billNo", "单据编号"), col("customerPoNo", "客户订单号"), col("currency", "币种"), col("customerCode", "客户编码"), col("customer", "客户名称"),
                 col("billDate", "单据日期"), col("status", "状态"), col("qty", "退货数量"), col("amount", "金额"),
                 col("priceTaxTotal", "含税金额"), col("exchangeRate", "汇率"), col("baseAmount", "本位币含税金额"),
                 col("sourceBillNo", "源销售出库单"), col("warehouse", "仓库"), col("remark", "整单备注"), col("owner", "经办人")

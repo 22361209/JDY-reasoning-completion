@@ -233,9 +233,9 @@ public class ListQueryContractRegistry {
                 true
             );
             case "sales-quote-form-list", "delivery-notice-form-list", "sales-out-list", "sales-out-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "customerPoNo", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "sales-return-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "customerCode", "customer", "partner", "currency", "productCode", "productName", "spec", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "customerPoNo", "sourceBillNo", "customerCode", "customer", "partner", "currency", "productCode", "productName", "spec", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "purchase-order-form-list", "purchase-in-list", "purchase-in-form-list", "purchase-return-list", "purchase-return-form-list" ->
                 new ListQueryContract(listKey, normalizedView, List.of("billNo", "supplierCode", "supplier", "partner", "productCode", "productName", "spec", "sourceBillNo", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "purchase-requisition-list" ->
@@ -312,7 +312,7 @@ public class ListQueryContractRegistry {
         return new ListQueryContract(
             "sales-order-form-list",
             view,
-            List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "remark", "lineRemark"),
+            List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "customerPoNo", "remark", "lineRemark"),
             "billDate",
             "header".equals(view) ? "exists" : "join",
             view,

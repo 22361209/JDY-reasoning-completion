@@ -8,6 +8,7 @@ export interface SalesOrderDraftPayload {
   billDate: string;
   department: string;
   ownerName: string;
+  customerPoNo?: string;
   lines: Array<{
     sourceOrderId?: string;
     sourceOrderLineId?: string;
@@ -22,6 +23,7 @@ export interface SalesOrderDraftPayload {
     unitPrice: number;
 	    taxRate?: number;
 	    customerMaterialCode?: string;
+	    customerPoNo?: string;
 	    customerOrderNo?: string;
 	    lineRemark?: string;
     planDeliveryDate?: string;
@@ -38,6 +40,7 @@ export interface SalesOrderDetail {
     department: string;
     ownerName: string;
     createdByName?: string;
+    customerPoNo?: string;
     remark?: string;
     status: string;
     closeStatus?: string;
@@ -69,6 +72,7 @@ export interface SalesOrderDetail {
     taxAmount?: number | string;
 	    priceTaxTotal?: number | string;
 	    customerMaterialCode?: string;
+	    customerPoNo?: string;
 	    customerOrderNo?: string;
 	    lineRemark?: string;
     planDeliveryDate?: string;
@@ -103,6 +107,7 @@ export interface SelectableSalesOrderLine extends SalesBinding {
   taxAmount?: number | string;
 	  priceTaxTotal?: number | string;
 	  customerMaterialCode?: string;
+	  customerPoNo?: string;
 	  customerOrderNo?: string;
 	  lineRemark?: string;
   planDeliveryDate?: string;

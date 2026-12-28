@@ -117,6 +117,11 @@ onBeforeUnmount(() => {
   unmounted = true
   resetEditor()
 })
+defineExpose({goBack(){
+  if(!shipmentId.value) return false
+  open('')
+  return true
+}})
 </script>
 <template>
   <section class="sp-photo sp-page" :class="{ 'sp-hand':mobile }" aria-label="出货货照">

@@ -558,8 +558,10 @@ public class TransitService {
     public List<Map<String,Object>> manifest(UUID header) {
         transferActor(SEND);
         retireExpired(db);
-        return printable(db.queryForList("""
-            SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.code material,s.name source,
+        var rows = printable(db.queryForList("""
+            SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.code material,p.name,p.spec,p.unit,s.name source,
+                (SELECT j.created_at FROM inv_transfer_journal j WHERE j.subject=h.id AND j.action='DISPATCH'
+                 ORDER BY j.created_at LIMIT 1) AS "dispatchedAt",
                 t.name destination,l.qty::text AS "dispatchQty",l.received::text AS "receivedQty",
                 v.id AS "caseId",v.variance_pending::text AS "variancePending",k.ticket_token_enc AS encrypted,k.ticket_hash,k.expires_at AS "expiresAt"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
@@ -569,6 +571,9 @@ public class TransitService {
               AND k.expires_at>clock_timestamp() AND k.version=l.version AND k.target_id=l.target_id
             WHERE l.dispatch_id=? ORDER BY l.id
             """,account(),header));
+        for (var row : rows) row.put("dispatchDate",
+            com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(row.remove("dispatchedAt")).split(" ")[0]);
+        return rows;
     }
 
     public List<Map<String,Object>> variances() {

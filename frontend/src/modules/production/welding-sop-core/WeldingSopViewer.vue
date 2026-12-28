@@ -5,8 +5,9 @@ import SopPhoto from "./SopPhoto.vue"
 import { linkedParts, requirements, toInspectionChecklist, validate, type Part, type Sop } from "./weldingSopModel"
 
 // Mount a new keyed instance for each authenticated context.
-const props = defineProps<{ embedded?: boolean; allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
+const props = defineProps<{ mobile?: boolean; embedded?: boolean; allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
 const emit = defineEmits<{ sync: [items: ReturnType<typeof toInspectionChecklist>] }>()
+const showChange = ref(false)
 const expanded = ref(false)
 let release: (() => void) | undefined
 watch(expanded, open => {
@@ -37,13 +38,15 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         <h1><template v-if="!embedded || expanded">{{ sop.productCode }} · </template> {{ sop.productName }}</h1>
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
         <ModalClose v-if="expanded" aria-label="关闭全屏预览" @close="expanded = false" />
+        <Teleport v-else-if="mobile" to="#mw-actions"><button @click="expanded=true">全屏</button></Teleport>
         <button v-else type="button" @click="expanded = true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
           </svg>全屏
         </button>
       </header>
-      <p v-if="sop.changeReason">本版变更 · {{ sop.changeReason }}</p>
+      <button v-if="mobile && sop.changeReason" class="change" :aria-expanded="showChange" @click="showChange=!showChange">本版变更 · {{ sop.changeReason }}</button>
+      <p v-else-if="sop.changeReason">本版变更 · {{ sop.changeReason }}</p>
       <div class="guide">
       <section>
         <h2>01　待焊子件</h2>
@@ -113,7 +116,11 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
   </article>
 </template>
 
-<style scoped src="./welding.css"></style>
+<style scoped src="./welding.css">.mobile .welding:not(.expanded) header { position:static; margin:0; gap:6px; padding:4px 0; }
+.mobile .welding:not(.expanded) h1 { order:-1; flex:1 1 100%; font-size:16px; }
+.welding button.change { display:block; width:100%; text-align:left; background:transparent; color:#334155; padding:0; border:0; }
+.change[aria-expanded=false] { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
 <style scoped>
 .welding:not(.expanded) { padding:12px }
 @media (min-width:769px) {
@@ -143,4 +150,8 @@ b { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px
 .requirement { display: block; text-align: left; margin-bottom: 8px; width: 100%; padding: 12px; }
 ol { list-style: none; padding: 0; }
 li { padding: 10px 0; border-bottom: 1px solid #dce4ee; }
+.mobile .welding:not(.expanded) header { position:static; margin:0; gap:6px; padding:4px 0; }
+.mobile .welding:not(.expanded) h1 { order:-1; flex:1 1 100%; font-size:16px; }
+.welding button.change { display:block; width:100%; text-align:left; background:transparent; color:#334155; padding:0; border:0; }
+.change[aria-expanded=false] { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>

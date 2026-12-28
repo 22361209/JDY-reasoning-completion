@@ -5,7 +5,7 @@ import type { PendingTransfer, Receipt, Light } from "./plantTransferModel";
 export interface Option { id:string; code:string; name:string; unit?:string }
 export interface Options { warehouses:Option[]; products:Option[] }
 export interface Leg { productId:string; sourceId:string; targetId:string; qty:string; completionLineId?:string }
-export interface Shipment extends PendingTransfer { dispatchId:string; state:string; name:string; expired:boolean; receivedQty:string }
+export interface Shipment extends PendingTransfer { spec?:string; dispatchDate?:string; dispatchId:string; state:string; name:string; expired:boolean; receivedQty:string }
 export interface Variance extends Shipment { id:string; shortage:string; variancePending:string; lost:string }
 export interface Station {
   taskId:string; taskNo:string; warehouseId:string; warehouse:string; operation:string; version:string; threshold:string;

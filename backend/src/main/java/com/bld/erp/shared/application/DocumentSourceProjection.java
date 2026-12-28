@@ -24,10 +24,12 @@ public final class DocumentSourceProjection {
             "customerCode", "customer", "billDate", "validUntil", "department", "sourceQty",
             "customerMaterialCode", "customerOrderNo", "planDeliveryDate")),
         Map.entry("sales-order-source-selector", lineFields(
+            "customerPoNo",
             "sourceOrderId","sourceOrderLineId","sourceVersion","availableNoticeQty",
             "customerCode", "customer", "billDate", "currency", "department", "remainingQty",
             "customerMaterialCode", "customerOrderNo", "planDeliveryDate")),
         Map.entry("delivery-notice-source-selector", lineFields(
+            "customerPoNo",
             "sourceNoticeId","noticeLineId","sourceVersion","pickingQty","packedQty","cartonCount","shippingMark",
             "customerCode", "customer", "billDate", "currency", "department", "sourceOrderNo", "sourceLineNo",
             "sourceQty", "shippedQty", "remainingQty", "customerMaterialCode", "customerOrderNo", "planDeliveryDate",
@@ -45,6 +47,7 @@ public final class DocumentSourceProjection {
             "version",
             "supplierCode", "supplier", "billDate", "department", "sourceQty", "returnedQty", "remainingQty")),
         Map.entry("sales-out-return-source-selector", lineFields(
+            "customerPoNo",
             "sourceOutNo", "sourceLineNo", "sourceOutLineId", "customerId", "customerCode", "customer",
             "billDate", "currency", "warehouseId", "warehouse", "sourceQty", "returnedQty", "remainingQty")),
         Map.entry("production-task-source-selector", Set.of("parentLineId","parentLineNo","warehouseName","currentProductName","currentWarehouseName","currentDepartmentName","currentWorkshopName",

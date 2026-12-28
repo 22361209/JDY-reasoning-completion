@@ -63,7 +63,7 @@
         <label>每页固定行<input v-model.number="t.fixedRowsPerPage" type="number" min="0" max="50" title="0 为自动分页" /></label>
         <label>超长<select v-model="t.overflowMode"><option value="WRAP">折行</option><option value="TRUNCATE">截断</option></select></label>
         <label><input v-model="t.repeatHead" type="checkbox" />重复表头</label>
-        <label v-if="trade">编码<select v-model="l.codeMode" @change="t.columns=modeColumns(t.columns,l.codeMode,undefined,l.documentType)"><option v-for="(label,key) in modes(l.documentType)" :key="key" :value="key">{{ label }}</option></select></label>
+        <label v-if="trade">编码<select v-model="l.codeMode" @change="t.columns=modeColumns(t.columns,l.codeMode,undefined,l.documentType)"><option v-for="(label,key) in printModes(l.documentType)" :key="key" :value="key">{{ label }}</option></select></label>
       </div>
       <div v-for="(c,i) in t.columns" :key="c.key" class="pt-row pt-column" v-bind="drop(t.columns,i)">
         <button v-bind="handle(t.columns,i)">⋮⋮</button>
@@ -104,7 +104,7 @@
 </template>
 <script setup lang="ts">
 import {computed} from "vue";
-import {modes} from "../../app/displayMode";
+import {printModes} from "../../app/displayMode";
 import {carbonDefaults,paperPresets,type PrintLayoutV2} from "./printLayout";
 import {modeColumns,widths} from "./printMillimeters";
 import {usePrintReorder} from "./usePrintReorder";

@@ -3,6 +3,8 @@ package com.bld.erp.sales.application;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import com.bld.erp.shared.application.TradeSnapshots;
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
 import com.bld.erp.shared.application.DocumentFxCalculator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
@@ -36,6 +38,7 @@ public class SalesOrderAppService {
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_order_line", "order_id", "SALES", "sales_order");
 
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.SALES_ORDER;
+    private final OperationLogService logs;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final SalesFulfillment fulfillment;
@@ -48,7 +51,7 @@ public class SalesOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public SalesOrderAppService(
-        TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
+        TradeSnapshots snapshots, TenantJdbc jdbcTemplate, OperationLogService logs,
         LookupService lookupService,
         ValidationService validationService,
         BillLifecycleService lifecycleService,
@@ -58,6 +61,7 @@ public class SalesOrderAppService {
         ProductSnapshotService productSnapshotService
     ) {
         this.snapshots = snapshots;
+        this.logs = logs;
         this.jdbcTemplate = jdbcTemplate;
         this.fulfillment = new SalesFulfillment(jdbcTemplate);
         this.lookupService = lookupService;
@@ -76,11 +80,12 @@ public class SalesOrderAppService {
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
         long expected = creating ? 0 : requireVersion(request.expectedVersion());
+        String previousPo = null;
         if (!creating) {
-            var versions = jdbcTemplate.queryForList(
-                "SELECT version FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE",
-                Long.class, billNo);
-            if (versions.isEmpty() || versions.getFirst() != expected) throw staleDraft();
+            var drafts = jdbcTemplate.queryForList(
+                "SELECT version, customer_po_no FROM sales_order WHERE bill_no = ? AND status = 'DRAFT' FOR UPDATE", billNo);
+            if (drafts.isEmpty() || ((Number) drafts.getFirst().get("version")).longValue() != expected) throw staleDraft();
+            previousPo = (String) drafts.getFirst().get("customer_po_no");
             fulfillment.protectOrder(billNo);
             com.bld.erp.production.application.ProductionLinks.check(jdbcTemplate,"sales_order",billNo);
         }
@@ -94,24 +99,27 @@ public class SalesOrderAppService {
         var currency = normalizeCurrency(request.currency());
         var date = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
         var remark = validationService.optionalText(request.remark());
+        var po = validationService.optionalText(request.customerPoNo());
+        if (po != null && po.codePointCount(0, po.length()) > 100)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "客户订单号不能超过100字");
         Map<String, Object> order;
         if (creating) {
             order = jdbcTemplate.queryForMap("""
-                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
-                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid, ?)
-                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy, currentSessionService.currentDisplayName());
+                INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, customer_po_no, created_by, created_by_name)
+                VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?, ?::uuid, ?)
+                RETURNING id::text AS id, customer_po_no AS "customerPoNo", bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, po, createdBy, currentSessionService.currentDisplayName());
         } else {
             var updated = jdbcTemplate.queryForList("""
                 UPDATE sales_order
                 SET customer_id = ?::uuid, bill_date = ?, department = ?, total_amount = ?,
-                    currency = ?, owner_name = ?, remark = ?, updated_at = now(), version = version + 1,
+                    currency = ?, owner_name = ?, remark = ?, customer_po_no = ?, updated_at = now(), version = version + 1,
                     out_status = 'NOT_OUT', close_status = 'OPEN', close_mode = NULL,
                     close_reason = NULL, closed_by = NULL, closed_at = NULL,
                     frozen_status = 'NORMAL', frozen_reason = NULL, frozen_by = NULL, frozen_at = NULL
                 WHERE bill_no = ? AND status = 'DRAFT' AND version = ?
-                RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, billNo, expected);
+                RETURNING id::text AS id, customer_po_no AS "customerPoNo", bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
+                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, po, billNo, expected);
             if (updated.isEmpty()) throw staleDraft();
             order = updated.getFirst();
             jdbcTemplate.update("DELETE FROM sales_order_line WHERE order_id = ?::uuid", order.get("id"));
@@ -149,7 +157,14 @@ public class SalesOrderAppService {
             lineNo += 1;
         }
         requireActiveQuotes(billNo);
-        return snapshots.save(KIND, billNo, request, previous, order);
+        var saved = snapshots.save(KIND, billNo, request, previous, order);
+        if (!creating) {
+            logs.logCurrent(OperationLogCommand.success("SALES", "UPDATE", BILL_TABLE,
+                java.util.UUID.fromString(orderId.toString()), billNo, OperationLogCommand.ActorMode.CURRENT_USER, null,
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, expected, OperationLogCommand.StateField.CUSTOMER_PO_NO, previousPo),
+                OperationLogCommand.state(OperationLogCommand.StateField.VERSION, saved.get("version"), OperationLogCommand.StateField.CUSTOMER_PO_NO, po), null));
+        }
+        return saved;
     }
 
     private void requireActiveQuotes(String no) {
@@ -256,7 +271,7 @@ public class SalesOrderAppService {
     public Map<String, Object> selectableLines(String customerCode) {
         TenantContext.requireTenant();
         var rows = jdbcTemplate.queryForList("""
-            SELECT so.bill_no AS "billNo",so.version AS "sourceVersion",
+            SELECT so.customer_po_no AS "customerPoNo",so.bill_no AS "billNo",so.version AS "sourceVersion",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -469,8 +484,15 @@ public class SalesOrderAppService {
         List<SalesOrderLineRequest> lines,
         JsonNode expectedVersion,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus,
+        String customerPoNo
     ) implements TradeSnapshots.Draft {
+        public SalesOrderDraftRequest(String billNo, String customerCode, String billDate, String department,
+                String ownerName, String remark, String currency, List<SalesOrderLineRequest> lines,
+                JsonNode expectedVersion, BigDecimal exchangeRate, String fxStatus) {
+            this(billNo, customerCode, billDate, department, ownerName, remark, currency, lines,
+                expectedVersion, exchangeRate, fxStatus, null);
+        }
         public SalesOrderDraftRequest(String billNo,
                 String customerCode,
                 String billDate,

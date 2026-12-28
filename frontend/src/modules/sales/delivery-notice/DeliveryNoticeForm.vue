@@ -380,7 +380,7 @@ function selectableLineToFormLine(line: SelectableSalesOrderLine): OrderLineForm
     taxAmount: line.taxAmount,
 	    priceTaxTotal: line.priceTaxTotal,
 	    customerMaterialCode: String(line.customerMaterialCode ?? ""),
-	    customerOrderNo: String(line.customerOrderNo ?? ""),
+	    customerPoNo: String(line.customerPoNo ?? ""), customerOrderNo: String(line.customerOrderNo ?? ""),
 	    lineRemark: String(line.lineRemark ?? ""),
     planDeliveryDate: String(line.planDeliveryDate ?? "")
   };

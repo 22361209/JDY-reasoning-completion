@@ -77,7 +77,6 @@ const url=computed(()=>page.value.qrCode.enabled?buildCloudScanQrUrl(props.data.
   session.accountSetId.value,props.data.documentType,props.data.header.billNo):"");
 const scale=computed(()=>props.zoom||Math.max(.1,(width.value-4)*25.4/96/page.value.widthMm));
 const observer=new ResizeObserver(entries=>width.value=entries[0].contentRect.width);
-const time=new Date().toLocaleString("zh-CN",{hour12:false});
 const canvas=document.createElement("canvas").getContext("2d")!;
 onMounted(async()=>{observer.observe(host.value!);await document.fonts.ready;ready.value=true;});
 let drag:AbortController|undefined;
@@ -108,7 +107,7 @@ const result=computed(()=>{
     const l=props.layout;
     if(!isPrintLayoutV2(l)) throw new Error(widths(l).warning||"请检查纸张、字号、文本与可见列宽等版式设置");
     const matrix=url.value?qrMatrix(url.value):undefined;
-    const model=paginateMm(l,props.data,props.selected??Array.from({length:l.page.copies},(_,i)=>i),!!matrix,time,
+    const model=paginateMm(l,props.data,props.selected??Array.from({length:l.page.copies},(_,i)=>i),!!matrix,props.data.template.printedAt ?? "",
       (text,font)=>{canvas.font=font;return canvas.measureText(text).width;});
     return {model,matrix};
   } catch(e) {return {error:e instanceof Error?e.message:"版式无法分页"};}

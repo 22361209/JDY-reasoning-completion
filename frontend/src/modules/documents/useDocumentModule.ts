@@ -132,6 +132,7 @@ type PreparedEntryLines = {
     sourceDeliveryLineNo?: number;
     customerMaterialCode?: string;
     supplierMaterialCode?: string;
+    customerPoNo?: string;
     customerOrderNo?: string;
   }[];
   removedBlankCount: number;
@@ -509,6 +510,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     applyConfiguredParty();
     form.department = config.defaultDepartment;
     form.ownerName = runtime.userName() || "本地管理员";
+    form.customerPoNo = "";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
     form.status = "DRAFT";
@@ -582,6 +584,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }).filter(Boolean);
       snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor ?? "历史未留存"), ...names].join("　");
     }
+    form.customerPoNo = document.customerPoNo ?? "";
     form.remark = document.remark || "";
     form.enabled = document.enabled ?? true;
     form.validUntil = document.validUntil || (config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined);
@@ -631,6 +634,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         sourcePurchasePlanLineNo: normalizedOptionalInt(line.sourcePurchasePlanLineNo),
         customerMaterialCode: String(line.customerMaterialCode ?? ""),
         supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
+        customerPoNo: String(line.customerPoNo ?? ""),
         customerOrderNo: String(line.customerOrderNo ?? ""),
         qty: String(line.qty ?? ""),
         executedQty: documentLineExecutedQty(line),
@@ -876,6 +880,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     Object.assign(form,sourceFx(draft),{partyId:undefined});
     form.department = draft.department;
     form.ownerName = draft.ownerName;
+    form.customerPoNo = "";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
     form.status = "DRAFT";
@@ -897,6 +902,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       sourceLineNo: line.sourceLineNo,
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
+	      customerPoNo: String(line.customerPoNo ?? ""),
 	      customerOrderNo: String(line.customerOrderNo ?? ""),
 	      qty: String(line.qty ?? ""),
       ...snapshot(line),
@@ -998,6 +1004,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
             currency: form.currency, exchangeRate: form.tradeType ? form.exchangeRate : undefined,
             department: form.department,
             ownerName: form.ownerName,
+            customerPoNo: form.customerPoNo?.trim(),
             remark: form.remark,
             validUntil: form.validUntil,
             parentLineId: form.parentLineId,

@@ -14,7 +14,7 @@
       <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
     </header>
     <div class="opening-stock-table">
-      <TableCore fill-column="remark"
+      <TableCore whole-blank-rows fill-column="remark"
         ref="table"
         kind="entry"
         test-id="opening-stock-table-core"
@@ -29,8 +29,11 @@
           <span>保存时包含筛选隐藏的行</span>
         </template>
         <template #cell="{ row, column, rowIndex }">
-          <button v-if="column.key === 'rowNo' && row.id && canEdit" type="button" class="reset-stock"
+          <span v-if="column.key === 'rowNo' && row.id" class="saved-index" :tabindex="canEdit ? 0 : undefined">
+            <span>{{ rowIndex+1 }}</span>
+            <button v-if="canEdit" type="button" class="reset-stock"
             :aria-label="'归零 ' + row.productCode + ' ' + row.warehouseCode" @click="updateAmount(row, 'qty', '0')">归零</button>
+          </span>
           <EntryRowActions v-else-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
             @add="addRow(row)" @remove="removeRow(row)" />
           <input
@@ -43,6 +46,8 @@
           <input
             v-else-if="column.key === 'warehouseCode'"
             v-model.trim="row.warehouseCode"
+            @input="row.warehouseName=''"
+            @blur="resolveWarehouse(row)"
             :disabled="!canEdit || !!row.id" class="stock-key"
             :data-testid="`opening-warehouse-code-${rowIndex + 1}`"
           />
@@ -109,7 +114,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import { fetchProductCandidates } from "../../../services/masterCandidateApi";
+import { fetchProductCandidates, fetchMasterCandidates } from "../../../services/masterCandidateApi";
 import { useSessionStore } from "../../../stores/session";
 import { fetchOpeningStockRows, saveOpeningStockRows, isOpeningStockLine, openingDecimal, type OpeningStockRow } from "../../../services/openingStockApi";
 import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
@@ -171,10 +176,30 @@ onMounted(() => {
   void loadRows();
 });
 
+const warehouseRequests = new Map<OpeningStockRow, AbortController>();
+async function resolveWarehouse(row: OpeningStockRow) {
+  warehouseRequests.get(row)?.abort();
+  const code = row.warehouseCode;
+  if (!canEdit.value || row.id || !code || rowsAccountSetId.value !== session.accountSetId.value) return;
+  const controller = new AbortController();
+  warehouseRequests.set(row,controller);
+  try {
+    const result = await fetchMasterCandidates("warehouse-master-selector", {
+      keyword:"", page:1, pageSize:2, columnFilters:{code:{operator:"等于",value:code}}
+    },controller.signal);
+    if (controller.signal.aborted || row.warehouseCode !== code || !rows.value.includes(row)) return;
+    const match = result.ok && result.data?.total === 1 ? result.data.rows[0] : undefined;
+    row.warehouseName = match?.code === code ? String(match.name ?? "") : "";
+  } finally {
+    if (warehouseRequests.get(row) === controller) warehouseRequests.delete(row);
+  }
+}
 const productRequests = new Map<OpeningStockRow, AbortController>();
 function cancelProductRequests() {
   for (const controller of productRequests.values()) controller.abort();
   productRequests.clear();
+  for (const controller of warehouseRequests.values()) controller.abort();
+  warehouseRequests.clear();
 }
 watch([rows, session.accountSetId, session.masterDataSessionKey], cancelProductRequests, { flush: "sync" });
 
@@ -369,6 +394,19 @@ async function saveRows() {
 </style>
 
 <style scoped>
+.opening-stock-activation summary { list-style:none; }
+.opening-stock-activation summary::-webkit-details-marker { display:none; }
+.opening-stock-activation summary::before { content:""; display:inline-block; background:currentColor; width:7px; height:7px; border-radius:50%; margin:0 7px 2px 0; }
+.opening-stock-table :deep(.table-viewport.with-settings) { grid-template-columns:minmax(0,1fr); }
+.opening-stock-table :deep(.table-core-inner),.opening-stock-table :deep(.gear-anchor) { grid-area:1/1; }
+.opening-stock-table :deep(.gear-anchor) { justify-self:end; align-self:start; z-index:4; height:var(--erp-table-row-header); }
+.opening-stock-table :deep(th:last-child) { padding-right:34px; }
+.opening-stock-table :deep(td:has(.stock-key:disabled)) { background:#edf2f6; }
+.saved-index { display:grid; place-items:center; }
+.saved-index>* { grid-area:1/1; }
+.saved-index .reset-stock { opacity:0; pointer-events:none; }
+.opening-stock-table :deep(tr:is(:hover,:focus-within)) .reset-stock { opacity:1; pointer-events:auto; }
+.opening-stock-table :deep(tr:is(:hover,:focus-within)) .saved-index>span:has(+button) { visibility:hidden; }
 .reset-stock { color:#923420; background:#fff; border:1px solid #c3998b; border-radius:4px; padding:2px 6px; cursor:pointer; }
-.stock-key:disabled { color:#334b62; -webkit-text-fill-color:#334b62; background:#edf2f6; opacity:1; }
+.stock-key:disabled { color:#334b62; -webkit-text-fill-color:#334b62; background:transparent; opacity:1; }
 </style>

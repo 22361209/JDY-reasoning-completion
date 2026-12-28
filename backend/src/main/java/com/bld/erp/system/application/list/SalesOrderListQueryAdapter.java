@@ -60,7 +60,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT so.id::text AS id,
-                   so.bill_no AS "billNo",
+                   so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    c.name AS customer,
@@ -127,7 +127,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT concat(so.id::text, '-', l.line_no) AS id,
-                   so.bill_no AS "billNo",
+                   so.bill_no AS "billNo", so.customer_po_no AS "customerPoNo",
                    %s AS "pendingTodo",
                    c.code AS "customerCode",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
@@ -203,7 +203,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ?
+                    so.bill_no ILIKE ? OR so.customer_po_no ILIKE ?
                     OR c.code ILIKE ?
                     OR c.name ILIKE ?
                     OR COALESCE(so.remark, '') ILIKE ?
@@ -223,7 +223,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                     )
                 )
                 """);
-            appendRepeatedLike(args, token, 10);
+            appendRepeatedLike(args, token, 11);
         }
     }
 
@@ -231,7 +231,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ?
+                    so.bill_no ILIKE ? OR so.customer_po_no ILIKE ?
                     OR c.code ILIKE ?
                     OR c.name ILIKE ?
                     OR COALESCE(so.remark, '') ILIKE ?
@@ -243,7 +243,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                     OR COALESCE(l.line_remark, '') ILIKE ?
                 )
                 """);
-            appendRepeatedLike(args, token, 10);
+            appendRepeatedLike(args, token, 11);
         }
     }
 
@@ -310,6 +310,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER));
         expressions.put("billNo", "so.bill_no");
+        expressions.put("customerPoNo", "so.customer_po_no");
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");
         expressions.put("billDate", "to_char(so.bill_date, 'YYYY-MM-DD')");
@@ -366,6 +367,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var expressions = new LinkedHashMap<String, String>();
         expressions.put("currency", "so.currency");
         expressions.put("billNo", "so.bill_no");
+        expressions.put("customerPoNo", "so.customer_po_no");
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");
         expressions.put("billDate", "so.bill_date");

@@ -80,7 +80,8 @@ public class DocumentOutputController {
     @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print.html")
     public ResponseEntity<String> printHtml(@PathVariable String documentType, @PathVariable String billNo,
-            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+            @org.springframework.web.bind.annotation.RequestParam(required = false) DisplayMode displayMode) {
+        if (displayMode == null) return registry.printHtml(documentType,billNo);
         return registry.printHtml(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
     }
 
@@ -118,7 +119,8 @@ public class DocumentOutputController {
     @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print.pdf")
     public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo,
-            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "OWN") DisplayMode displayMode) {
+            @org.springframework.web.bind.annotation.RequestParam(required = false) DisplayMode displayMode) {
+        if (displayMode == null) return registry.printPdf(documentType,billNo);
         return registry.printPdf(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
     }
 

@@ -1,6 +1,8 @@
 package com.bld.erp.reports.application;
 
 import com.bld.erp.production.application.ProductionSnapshotSql;
+import com.bld.erp.shared.application.AccountTimeZone;
+import com.bld.erp.shared.application.CustomerPo;
 
 import java.io.ByteArrayOutputStream;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -9,7 +11,6 @@ import com.bld.erp.shared.application.OperationLogCommand;
 import static com.bld.erp.reports.application.PrintLayoutValidator.*;
 import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -90,7 +91,7 @@ public class PrintRegistry {
 
     @TenantTransactional(readOnly = true)
     public ResponseEntity<String> printHtml(String documentType, String billNo) {
-        return printHtml(documentType, billNo, DisplayMode.OWN);
+        return printHtml(documentType, billNo, CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN);
     }
 
     @TenantTransactional(readOnly = true)
@@ -98,93 +99,9 @@ public class PrintRegistry {
             DisplayMode displayMode) {
         var payload = payload(documentType, billNo, displayMode);
         var template = effectiveTemplate(documentType);
-        var page = pageSpec(template);
-        var html = new StringBuilder("""
-            <!doctype html>
-            <html lang="zh-CN">
-            <head>
-              <meta charset="utf-8">
-              <title>PRINT_TITLE</title>
-              <style>
-                @page { size: PRINT_SIZE; margin: PRINT_MARGIN; }
-                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2937; margin: 28px; }
-                .template-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 8px; font-size: 12px; color: #4b5563; }
-                .template-head strong { display: block; color: #111827; font-size: 15px; }
-                h1 { font-size: 20px; margin: 0 0 18px; text-align: center; }
-                .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 18px; font-size: 12px; margin-bottom: 16px; }
-                .print-params { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; font-size: 11px; color: #64748b; }
-                table { overflow-wrap: anywhere; width: 100%; border-collapse: collapse; font-size: 12px; }
-                th, td { border: 1px solid #d8e0eb; padding: 7px 8px; text-align: left; }
-                th { background: #f3f7fb; }
-                .amount { text-align: right; }
-                .remark { min-width: 150px; white-space: normal; line-height: 1.5; }
-                .copy-badges { display: flex; gap: 8px; margin: 16px 0 0; font-size: 11px; color: #475569; }
-                .copy-badges span { border: 1px solid #d8e0eb; padding: 4px 8px; border-radius: 3px; background: #f8fafc; }
-                .signature { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; font-size: 12px; }
-                .signature div { border-top: 1px solid #9ca3af; padding-top: 8px; }
-                .seal { width: 116px; height: 72px; border: 1px dashed #9ca3af; display: grid; place-items: center; color: #6b7280; justify-self: end; }
-                .footer-note { margin-top: 14px; font-size: 11px; color: #6b7280; }
-              </style>
-            </head>
-            <body>
-            """.replace("PRINT_TITLE", escapeHtml(title(documentType)))
-            .replace("PRINT_SIZE", page.cssSize())
-            .replace("PRINT_MARGIN", page.cssMargin()));
-        html.append("<section class=\"template-head\">")
-            .append("<div><strong>").append(escapeHtml(template.companyName())).append("</strong>")
-            .append("<span>").append(escapeHtml(template.headerNote())).append("</span></div>")
-            .append("<div>").append(escapeHtml(template.templateName())).append("</div>")
-            .append("</section>");
-        html.append("<h1>").append(escapeHtml(title(documentType))).append("</h1>");
-        html.append("<section class=\"meta\">")
-            .append("<div>单据编号：").append(escapeHtml(String.valueOf(payload.header().get("billNo")))).append("</div>")
-            .append("<div>往来单位：").append(escapeHtml(counterparty(payload))).append("</div>")
-            .append("<div>业务日期：").append(escapeHtml(String.valueOf(payload.header().get("billDate")))).append("</div>")
-            .append("<div>状态：").append(escapeHtml(String.valueOf(payload.header().get("status")))).append("</div>");
-        for (var c : payload.extras()) html.append("<div>").append(c.title()).append("：")
-            .append(escapeHtml(c.value(payload.header()))).append("</div>");
-        var redSourceBillNo = String.valueOf(payload.header().getOrDefault("redSourceBillNo", ""));
-        if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
-            html.append("<div>来源原单：").append(escapeHtml(redSourceBillNo)).append("</div>");
-        }
-        if (payload.header().containsKey("currency"))
-            html.append("<div>币种：").append(escapeHtml(payload.header().get("currency").toString())).append("</div>");
-        if (payload.mode()!=null) html.append("<div>汇率：").append(payload.summary("exchangeRate"))
-            .append("</div><div>本位币含税合计：").append(payload.summary("baseAmount")).append("</div>");
-        html.append("</section>");
-        html.append("<section class=\"print-params\">")
-            .append("<div>纸张：").append(escapeHtml(template.paperSize())).append("</div>")
-            .append("<div>方向：").append(escapeHtml(orientationLabel(template.pageOrientation()))).append("</div>")
-            .append("<div>边距：上").append(template.marginTopMm()).append(" / 右").append(template.marginRightMm()).append(" / 下").append(template.marginBottomMm()).append(" / 左").append(template.marginLeftMm()).append(" mm</div>")
-            .append("<div>联次：").append(template.copyCount()).append("联</div>")
-            .append("</section>");
-        var columns = payload.columns();
-        html.append("<table><thead><tr>");
-        for (var column : columns) html.append("<th>").append(column.title()).append("</th>");
-        html.append("</tr></thead><tbody>");
-        for (var line : payload.lines()) {
-            html.append("<tr>");
-            for (var column : columns) html.append(column.numeric() ? "<td class=\"amount\">" : "<td>")
-                .append(escapeHtml(column.value(line))).append("</td>");
-            html.append("</tr>");
-        }
-        html.append("</tbody></table>");
-        if (template.showSignature()) {
-            html.append("<section class=\"signature\"><div>制单：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("createdByName", "")))).append("</div><div>审核：").append(escapeHtml(String.valueOf(payload.header().getOrDefault("auditorName", "")))).append("</div><div>财务：</div><div>仓管：</div></section>");
-        }
-        if (template.showSeal()) {
-            html.append("<section class=\"seal\">公司章</section>");
-        }
-        html.append("<section class=\"copy-badges\">");
-        for (var copy = 1; copy <= template.copyCount(); copy += 1) {
-            html.append("<span>第").append(copy).append("联 / 共").append(template.copyCount()).append("联</span>");
-        }
-        html.append("</section>");
-        html.append("<p class=\"footer-note\">").append(escapeHtml(template.footerNote())).append("</p>");
-        html.append("</body></html>");
         return ResponseEntity.ok()
             .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
-            .body(html.toString());
+            .body(CommercialPrint.render(documentType, title(documentType), payload, template, pageSpec(template)));
     }
 
     @TenantTransactional(readOnly = true)
@@ -296,7 +213,7 @@ public class PrintRegistry {
 
     @TenantTransactional(readOnly = true)
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo) {
-        return printPdf(documentType, billNo, DisplayMode.OWN);
+        return printPdf(documentType, billNo, CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN);
     }
 
     @TenantTransactional(readOnly = true)
@@ -308,7 +225,7 @@ public class PrintRegistry {
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fileName, StandardCharsets.UTF_8).build().toString())
             .contentType(MediaType.APPLICATION_PDF)
-            .body(renderPdf(title(documentType), payload, template));
+            .body(renderPdf(documentType, payload, template));
     }
 
     public enum DisplayMode { OWN, PARTNER, BOTH }
@@ -371,15 +288,18 @@ public class PrintRegistry {
         boolean trade = category.equals("销售") || category.equals("采购");
         boolean production = category.equals("生产");
         var header = new ArrayList<>(List.of(new Column("billNo","单据编号"), new Column("billDate","业务日期"),
-            new Column("status","状态"), new Column("counterparty","往来单位"), new Column("createdByName","制单")));
+            new Column("status","状态"), new Column("counterparty",trade ? (category.equals("采购") ? "供应商" : "客户") : "往来单位"), new Column("createdByName","制单")));
         if (production) header.addAll(List.of(new Column("auditorName","审核"), new Column("currentWorkshopName","车间现名参考"),
             new Column("redSourceBillNo","红冲原单号")));
         if (type.equals("product-in")) header.add(new Column("moldNo","模具号"));
         if (trade) header.add(new Column("currency","币种"));
+        if (!production) header.add(new Column("auditorName","审核"));
+        if (CommercialPrint.SALES.contains(type)) header.add(new Column("customerPoNo","客户订单号"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
         var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null, category));
         if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
+        if (CommercialPrint.SALES.contains(type)) columns.add(1,new Column("customerPoNo","客户订单号"));
         columns.add(new Column("netWeight","净重",true));
         columns.add(new Column("grossWeight","毛重",true));
         if (type.equals("delivery-notice")) columns.addAll(List.of(
@@ -394,6 +314,17 @@ public class PrintRegistry {
             columns = traceColumns(type);
             summary.clear();
             summary.add(new Column("totalQty","合计数量",true));
+        }
+        if (CommercialPrint.landscape(type)) {
+            header.addAll(List.of(new Column("exchangeRate","汇率",true),new Column("taxBasis","含税录入"),
+                new Column("taxRates","税率"),new Column("warehouse","仓库")));
+            summary.addAll(List.of(new Column("totalQty","合计数量",true),new Column("netTotal","未税金额",true),
+                new Column("taxTotal","税额",true),new Column("grossTotal","含税合计",true),new Column("amountUpper","价税合计（人民币大写）")));
+        } else if (type.equals("production-task")) {
+            summary.add(new Column("totalCompleted","完工量合计",true));
+        } else if (type.equals("stock-transfer")) {
+            header.addAll(List.of(new Column("fromWarehouse","调出仓"),new Column("toWarehouse","调入仓"),new Column("vehicle","承运车辆")));
+            summary.add(0,new Column("totalQty","合计数量",true));
         }
         String permission = category.equals("委外") ? "production.document.read" : documentPermissionPolicy.permissionCode(permissionDocumentType(type), DocumentAction.READ);
         return new PrintDocumentMeta(type, title(type), category, permission.substring(0, permission.lastIndexOf('.')),
@@ -412,7 +343,7 @@ public class PrintRegistry {
                 result.put(key, "");
                 continue;
             }
-            Object raw = row.get(key);
+            Object raw = key.equals("status") ? CommercialPrint.status(row.get(key)) : row.get(key);
             String text = raw instanceof BigDecimal number ? number.toPlainString()
                 : com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(raw);
             result.put(key, text.isBlank()
@@ -459,15 +390,19 @@ public class PrintRegistry {
             name = account == null ? "" : java.util.Objects.toString(account.get("name"),"").trim();
         }
         template.put("companyName",name);
+        template.put("printedAt",AccountTimeZone.formatDateTime(java.time.Instant.now()));
         ((ObjectNode)layout.get("header")).put("companyName",name);
         if (sample) return new PrintDocumentPayload(type,display,sample(meta.headerFields(),display),
             List.of(sample(meta.lineColumns(),display)),sample(meta.summaryFields(),display),template,layout);
         var data = entry(type).loader().load(billNo,display,true);
         if (!meta.allowedStatuses().contains(data.header().get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
-        return new PrintDocumentPayload(type,display,values(data.header(),meta.headerFields(),display),
+        var fields=CommercialPrint.previewFields(type,data);
+        if ("published".equals(stage) && (row==null || row.get("publishedRevisionNo")==null) && CommercialPrint.compact(type))
+            PrintLayoutValidator.paperDefaults(layout,type,data);
+        return new PrintDocumentPayload(type,display,values(fields,meta.headerFields(),display),
             data.lines().stream().map(line -> values(line,meta.lineColumns(),display)).toList(),
-            values(data.header(),meta.summaryFields(),display),template,layout);
+            values(fields,meta.summaryFields(),display),template,layout);
     }
 
     @FunctionalInterface
@@ -670,9 +605,9 @@ public class PrintRegistry {
         return entry.loader().load(billNo, mode, false);
     }
 
-    private static String counterparty(DocumentPayload payload) {
+    static String counterparty(DocumentPayload payload) {
         var current=payload.header().get("currentWorkshopName");
-        return String.valueOf(payload.header().get("counterparty"))+
+        return java.util.Objects.toString(payload.header().get("counterparty"),"")+
             (current==null ? "" : "（车间现名参考："+current+"）");
     }
 
@@ -709,6 +644,17 @@ public class PrintRegistry {
     }
 
     // The structured API disables live lookup joins. Legacy renderers retain their original fallback.
+    // Correlate the successful approval with this exact bill identity, never its current editor.
+    private static String auditor(String table) {
+        return """
+            CASE WHEN b.status IN ('AUDITED','APPROVED','CLOSED') THEN
+              coalesce(to_jsonb(b)->>'auditor_name_snapshot',
+                (SELECT coalesce(log.actor_display_name,log.actor_username) FROM sys_operation_log log
+                 WHERE log.target_type='%s' AND log.target_id=b.id AND log.success AND log.action_code='AUDIT'
+                 ORDER BY log.operated_at DESC LIMIT 1),'历史未留存') END AS "auditorName",
+            """.formatted(table);
+    }
+
     private DocumentPayload tradePayload(String table, String billNo, DisplayMode mode, boolean historical) {
         TenantContext.requireTenant();
         boolean purchase = table.startsWith("purchase_");
@@ -721,18 +667,18 @@ public class PrintRegistry {
             default -> "bill_id";
         };
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name','') AS "createdByName",
+            SELECT %s b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
                    coalesce(to_jsonb(b)->>'supplier_name_snapshot', to_jsonb(b)->>'customer_name_snapshot', CASE WHEN NOT ? THEN c.name END) AS counterparty,
                    b.bill_date AS "billDate", b.status, coalesce(b.total_amount::text,'') AS "totalAmount",
                    b.exchange_rate AS "exchangeRate", b.base_amount AS "baseAmount",
                    coalesce(to_jsonb(b)->>'currency_code',to_jsonb(b)->>'currency','历史未留存') AS currency
             FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=?
-            """.formatted(table, partner, partner), historical, billNo.trim());
+            """.formatted(auditor(table), table, partner, partner), historical, billNo.trim());
         if (header.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         var tax = table.equals("purchase_plan") ? "tax_rate_snapshot" : "tax_rate";
         var price = table.equals("purchase_plan") ? "unit_price_snapshot" : "unit_price";
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo", coalesce(to_jsonb(l)->>'source_in_no',to_jsonb(l)->>'source_out_no',
+            SELECT %5$s l.line_no AS "lineNo", coalesce(to_jsonb(l)->>'source_in_no',to_jsonb(l)->>'source_out_no',
                    to_jsonb(l)->>'source_delivery_notice_no',to_jsonb(l)->>'source_purchase_plan_no',
                    to_jsonb(l)->>'source_order_no',to_jsonb(l)->>'source_requisition_no',
                    nullif(btrim(to_jsonb(l)->>'source_plan_no'),''),'') AS "sourceOrderNo",
@@ -758,20 +704,25 @@ public class PrintRegistry {
             FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON NOT ? AND w.id=l.warehouse_id
             LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
-            """.formatted(price, tax, table, fk), historical, historical, billNo.trim());
-        return new DocumentPayload(header.getFirst(), lines, mode, columns(false, mode, purchase ? "采购" : "销售"));
+            """.formatted(price, tax, table, fk, CustomerPo.projection(table)), historical, historical, billNo.trim());
+        var fields = new ArrayList<>(columns(false, mode, purchase ? "采购" : "销售"));
+        if (CustomerPo.line(table) != null) {
+            header.getFirst().put("customerPoNo", CustomerPo.summary(lines));
+            fields.add(1,new Column("customerPoNo","客户订单号"));
+        }
+        return new DocumentPayload(header.getFirst(), lines, mode, fields);
     }
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo, boolean historical) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
+            SELECT %s b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
                    COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
                    b.total_amount AS "totalAmount"
             FROM %s b
             WHERE b.bill_no = ?
-            """.formatted(table), historical ? null : documentLabel, billNo);
+            """.formatted(auditor(table), table), historical ? null : documentLabel, billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, documentLabel + "不存在");
         }
@@ -801,14 +752,14 @@ public class PrintRegistry {
 
     private DocumentPayload stockTransferPayload(String billNo, boolean historical) {
         var header = jdbcTemplate.queryForList("""
-            SELECT b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name','') AS "createdByName",
+            SELECT %s b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
                    COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
                    (SELECT COALESCE(SUM(amount), 0) FROM stock_transfer_line WHERE bill_id=b.id) AS "totalAmount"
             FROM stock_transfer b
             WHERE b.bill_no = ?
-            """, historical ? null : "仓储部", billNo);
+            """.formatted(auditor("stock_transfer")), historical ? null : "仓储部", billNo);
         if (header.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "调拨单不存在");
         }
@@ -821,6 +772,8 @@ public class PrintRegistry {
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
+                   coalesce(sw.name,to_jsonb(l)->>'source_warehouse_name_snapshot') AS "fromWarehouse",
+                   coalesce(tw.name,to_jsonb(l)->>'target_warehouse_name_snapshot') AS "toWarehouse",
                    coalesce(sw.name,to_jsonb(l)->>'source_warehouse_name_snapshot') || ' -> ' ||
                    coalesce(tw.name,to_jsonb(l)->>'target_warehouse_name_snapshot') AS warehouse,
                    l.qty::text AS qty,
@@ -844,7 +797,7 @@ public class PrintRegistry {
         boolean vendor = type.startsWith("outsourcing-");
         if (vendor) fields.add(new Column("supplierCode","供应商编码"));
         else fields.addAll(List.of(new Column("createdByName","制单"),new Column("auditorName","审核")));
-        fields.add(new Column("counterparty",vendor ? "供应商" : type.equals("production-plan") ? "部门" : "车间"));
+        fields.add(new Column("counterparty",vendor ? "供应商" : type.equals("production-plan") ? "部门" : "生产车间"));
         if (!type.equals("production-plan")) fields.add(new Column("sourceBillNo","来源单号"));
         if (!List.of("production-task","outsourcing-return","outsourcing-scrap").contains(type))
             fields.add(new Column("remark","备注"));
@@ -1008,7 +961,7 @@ public class PrintRegistry {
         return "\"" + safe.replace("\"", "\"\"") + "\"";
     }
 
-    private String escapeHtml(String value) {
+    static String escapeHtml(String value) {
         return (value == null ? "" : value)
             .replace("&", "&amp;")
             .replace("<", "&lt;")
@@ -1021,7 +974,13 @@ public class PrintRegistry {
         var active = selected(rows(type,role,false),role);
         if (active != null && Integer.valueOf(2).equals(active.get("publishedSchema")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"新版模板请使用浏览器打印或另存为 PDF");
-        return withCompany(active == null ? builtin("STANDARD") : templateFromRow(active));
+        return withCompany(standardPage(type,active == null ? builtin("STANDARD") : templateFromRow(active)));
+    }
+
+    private PrintTemplate standardPage(String type,PrintTemplate t) {
+        if (!CommercialPrint.landscape(type) || !List.of("STANDARD",BUILTIN).contains(t.templateCode()) || !"A4".equals(t.paperSize())) return t;
+        return new PrintTemplate(t.templateCode(),t.templateName(),t.roleCode(),t.companyName(),t.headerNote(),t.footerNote(),
+            t.showSignature(),t.showSeal(),t.isDefault(),"A4","LANDSCAPE",t.marginTopMm(),t.marginRightMm(),t.marginBottomMm(),t.marginLeftMm(),t.copyCount(),t.enabled());
     }
 
     private PrintTemplate withCompany(PrintTemplate t) {
@@ -1182,7 +1141,7 @@ public class PrintRegistry {
     }
 
     private Map<String,Object> describe(String type, Map<String,Object> row, boolean manager, boolean current) {
-        var result = templateResponse(type,row == null ? builtin(BUILTIN) : templateFromRow(row));
+        var result = templateResponse(type,standardPage(type,row == null ? builtin(BUILTIN) : templateFromRow(row)));
         result.put("isBuiltin",row == null);
         if (row == null) result.put("isDefault",current);
         result.put("effective",current);
@@ -1514,43 +1473,56 @@ public class PrintRegistry {
         );
     }
 
-    private byte[] renderPdf(String title, DocumentPayload payload, PrintTemplate template) {
+    private byte[] renderPdf(String type, DocumentPayload payload, PrintTemplate template) {
+        var title=title(type);
+        boolean task=type.equals("production-task"), transfer=type.equals("stock-transfer");
+        boolean priced=CommercialPrint.priced(payload);
+        var fields=CommercialPrint.previewFields(type,payload);
         var page = pageSpec(template);
         var baseLines = new ArrayList<String>();
-        baseLines.add("纸张：" + template.paperSize() + "    方向：" + orientationLabel(template.pageOrientation())
-            + "    边距：" + template.marginTopMm() + "/" + template.marginRightMm() + "/" + template.marginBottomMm() + "/" + template.marginLeftMm() + "mm"
-            + "    联次：" + template.copyCount() + "联");
         baseLines.add(template.companyName());
-        baseLines.add(template.headerNote() + "    模板：" + template.templateName());
+        baseLines.add(template.headerNote());
+        baseLines.add("打印时间：" + AccountTimeZone.formatDateTime(java.time.Instant.now()));
         baseLines.add(title);
         baseLines.add("单据编号：" + payload.header().get("billNo"));
-        baseLines.add("往来单位：" + counterparty(payload));
+        if (transfer) {
+            if (CommercialPrint.sameWarehouse(payload))
+                baseLines.add("调出仓："+fields.get("fromWarehouse")+"    调入仓："+fields.get("toWarehouse"));
+            baseLines.add("承运车辆："+fields.get("vehicle"));
+        } else {
+            String label=task?"生产车间":type.startsWith("purchase-")?"供应商":type.startsWith("sales-")?"客户":"往来单位";
+            baseLines.add(label+"："+counterparty(payload));
+        }
         var redSourceBillNo = String.valueOf(payload.header().getOrDefault("redSourceBillNo", ""));
         if (!redSourceBillNo.isBlank() && !"null".equals(redSourceBillNo)) {
             baseLines.add("来源原单：" + redSourceBillNo);
         }
-        if (payload.header().containsKey("currency")) baseLines.add("币种：" + payload.header().get("currency"));
-        if (payload.mode()!=null) baseLines.add("汇率：" + payload.summary("exchangeRate")
-            + "    本位币含税合计：" + payload.summary("baseAmount"));
-        for (var c : payload.extras()) baseLines.add(c.title()+"："+c.value(payload.header()));
-        baseLines.add("业务日期：" + payload.header().get("billDate") + "    状态：" + payload.header().get("status") + "    合计：" + payload.header().getOrDefault("totalAmount",payload.header().get("totalQty")));
-        var columns = payload.columns();
+        if (CommercialPrint.landscape(type)) {
+            if (priced) baseLines.add("币种："+fields.get("currency")+"    汇率："+payload.summary("exchangeRate")
+                +"    含税录入："+fields.get("taxBasis")+"    税率："+fields.get("taxRates"));
+            baseLines.add("仓库："+fields.get("warehouse"));
+        } else if (payload.mode()!=null) {
+            baseLines.add("币种："+fields.get("currency")+"    汇率："+payload.summary("exchangeRate")
+                +"    本位币含税合计："+payload.summary("baseAmount"));
+        }
+        for (var c : payload.extras()) baseLines.add(c.title()+"："+c.value(fields));
+        baseLines.add("业务日期："+fields.get("billDate")+"    状态："+CommercialPrint.status(fields.get("status")));
+        var columns=CommercialPrint.paperColumns(type,payload);
         for (var line : payload.lines()) {
             for (int i=0; i<columns.size(); i+=3) {
                 var group = columns.subList(i, Math.min(i+3,columns.size()));
-                baseLines.add(String.join("    ", group.stream().map(c -> c.title()+"："+c.value(line)).toList()));
+                baseLines.add(String.join("    ", group.stream().map(c -> c.title()+"："+CommercialPrint.value(c,line)).toList()));
             }
         }
-        baseLines.add("");
+        baseLines.add(CommercialPrint.totals(type,payload));
         if (template.showSignature()) {
-            baseLines.add("制单：" + payload.header().getOrDefault("createdByName", "") + "    审核：" + payload.header().getOrDefault("auditorName","____________"));
-            baseLines.add("财务：____________    仓管：____________");
+            baseLines.add((task?"生管制单：":"制单：")+java.util.Objects.toString(fields.get("createdByName"),"________")
+                +"    审核："+java.util.Objects.toString(fields.get("auditorName"),"________"));
+            baseLines.add(task?"车间领班：________    质检：________":transfer?
+                "发货仓管：______    承运司机：______    收货签收：______":"财务：________    仓管：________");
         }
-        if (template.showSeal()) {
-            baseLines.add("公司章：________________");
-        }
-        baseLines.add("打印日期：" + LocalDate.now());
-        baseLines.add("归档提示：" + template.footerNote());
+        if (template.showSeal() && !task && !transfer) baseLines.add("公司章：________________");
+        baseLines.add(template.footerNote());
 
         var objects = new ArrayList<String>();
         objects.add("<< /Type /Catalog /Pages 2 0 R >>");
@@ -1723,7 +1695,7 @@ public class PrintRegistry {
             };
     }
 
-    private record Column(String key, String title, boolean numeric) {
+    record Column(String key, String title, boolean numeric) {
         Column(String key, String title) { this(key,title,false); }
 
         String value(Map<String,Object> line) {
@@ -1739,11 +1711,11 @@ public class PrintRegistry {
         }
     }
 
-    private record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode, List<Column> custom) {
+    record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode, List<Column> custom) {
         DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines,DisplayMode mode) { this(header,lines,mode,null); }
 
         List<Column> extras() {
-            return List.of(new Column("moldNo","模具号"),new Column("supplierCode","供应商编码"),
+            return List.of(new Column("customerPoNo","客户订单号"),new Column("moldNo","模具号"),new Column("supplierCode","供应商编码"),
                 new Column("sourceBillNo","来源单号"),new Column("remark","备注")).stream()
                 .filter(c -> header.get(c.key()) != null).toList();
         }
@@ -1756,7 +1728,7 @@ public class PrintRegistry {
 
         List<Column> columns() {
             if (custom != null) return custom;
-            return PrintRegistry.columns(header.containsKey("auditorName"), mode, "");
+            return PrintRegistry.columns(header.containsKey("currentWorkshopName"), mode, "");
         }
     }
 
@@ -1783,7 +1755,7 @@ public class PrintRegistry {
         return List.copyOf(result);
     }
 
-    private record PrintTemplate(
+    record PrintTemplate(
         String templateCode,
         String templateName,
         String roleCode,
@@ -1804,7 +1776,7 @@ public class PrintRegistry {
     ) {
     }
 
-    private record PageSpec(
+    record PageSpec(
         int widthPt,
         int heightPt,
         int marginTopPt,

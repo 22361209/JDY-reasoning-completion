@@ -11,7 +11,7 @@ const query=computed(()=>numberKey(props.keyword))
 function hit(text:string) { return !!query.value && numberKey(text).includes(query.value) }
 function first(list:string[]) { return list.find(hit) || list[0] || "—" }
 const values=computed(()=>[
-  ["物料编码",props.row.bld],
+
   ["OE 号",first(lines(props.row.oeNo1))],
   ...(lines(props.row.oeNo2).some(hit)?[["品牌号",first(lines(props.row.oeNo2))]]:[]),
   ...(props.rights.customer?[["客户料号",props.row.customerHit || (loading.value?"读取中…":first(codes.value))]]:[]),
@@ -29,6 +29,9 @@ const values=computed(()=>[
     </span>
     <span class="mw-values">
       <strong aria-label="物料名称">{{ row.itemNameZh || row.name }}</strong>
+      <b :class="{ 'mw-hit': hit(row.bld) }">{{ row.bld }}</b>
+    </span>
+    <span class="mw-values mw-specs">
       <span v-for="[label,value] in values" :key="label">
         <span>{{ label }}</span><b :class="{ 'mw-hit':hit(value) }">{{ value }}</b>
       </span>

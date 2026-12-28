@@ -66,17 +66,17 @@ test("denied modules disappear from cards and menu, bookmarks and revocation ret
   assert.match(workspace,/page.value=safePage\(target,rights.value\)/)
 })
 
-test("one floating text menu highlights the active destination, traps Tab and delegates Escape",()=>{
+test("one top-right drawer highlights the active destination, traps Tab and delegates Escape",()=>{
   const nav=workspace.match(/<nav [\s\S]*?<\/nav>/g)
   assert.equal(nav.length,1)
-  assert.doesNotMatch(nav[0],/svg|Icon|img|<i\b/)
+  assert.match(nav[0],/关闭页面导航[\s\S]*<svg/)
   assert.match(nav[0],/in allowed/)
   assert.match(nav[0],/aria-current/)
   assert.match(nav[0],/@keydown.tab="cycle"/)
   assert.match(workspace,/pushOverlay\(closeMenu\)/)
   assert.match(workspace,/restoreFocus\(toggle.value/)
   assert.match(workspace,/@click.self="closeMenu"/)
-  assert.match(workspace,/class="mw-fab".*>导航<\/button>/)
+  assert.match(workspace,/<MobileShell /)
   assert.doesNotMatch(workspace,/<footer/)
 })
 
@@ -200,7 +200,7 @@ test("mobile palette has AA contrast, no solid green control, pictographs, nativ
   assert.doesNotMatch(css,/background[^;}]*(green|#0[89a-f]([0-9a-f])?[0-7][0-9a-f]{0,2}\b)/i)
   const lum=color=>color.match(/../g).map(s=>parseInt(s,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
     .reduce((n,c,i)=>n+c*[.2126,.7152,.0722][i],0)
-  for (const [fg,bg] of [["0f172a","ffffff"],["162d49","f2f6fb"],["475d76","ffffff"],["104fa8","e9f2ff"],["ffffff","104fa8"],["623400","ffedb0"],["214875","deebfc"]]) {
+  for (const [fg,bg] of [["a11e35","ffffff"],["162d49","f2f6fb"],["475d76","ffffff"],["104fa8","e9f2ff"],["ffffff","104fa8"],["623400","ffedb0"],["334155","eff5ff"]]) {
     assert.ok(css.includes("#"+fg)||fg==="ffffff")
     assert.ok((Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05)>=4.5)
   }
@@ -443,14 +443,16 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   assert.ok(!d.writing.value && !d.sheetDirty.value)
 })
 
-test("neutral lower-left menu clears the sticky inspection actions and vanishes behind dialogs",()=>{
-  const fab=css.match(/\.mw \.mw-fab \{([^}]+)}/)[1]
-  assert.match(fab,/position:fixed; bottom:var\(--nav-offset\); left:14px/)
-  assert.match(fab,/background:#ffffff; border:1px solid #cbd5e1/)
-  assert.match(fab,/color:#0f172a/)
-  assert.match(css,/\.mw-shade nav \{[^}]*bottom:var\(--nav-space\); left:14px/)
-  assert.match(css,/dialog\[open\][^}]+visibility:hidden/)
-  assert.match(css,/--nav-offset:calc\(var\(--bar-height\) \+ 12px \+ env\(safe-area-inset-bottom\)\)/)
-  assert.match(css,/\.mw \.qw\.hand \{ height:100dvh/)
-  assert.match(css,/data-mode=sheet[^}]*background:#fff; color:var\(--accent\)/)
+test("mobile shell reserves one row and measures the actual safe-area inspection bar",()=>{
+  const shell=read("MobileShell.vue")
+  const sheet=read("../quality/MobileInspectionSheet.vue")
+  assert.doesNotMatch(css+workspace,/mw-fab|mw-session/)
+  assert.match(css,/grid-template-rows:48px minmax\(0,1fr\)/)
+  assert.match(shell,/aria-label="返回"/)
+  assert.match(shell,/aria-label="页面导航"/)
+  assert.match(workspace,/window.confirm\("确认退出登录/)
+  assert.match(sheet,/new ResizeObserver[\s\S]*reserved.value=el.offsetHeight/)
+  assert.match(sheet,/paddingBottom: reserved/)
+  assert.match(sheet,/Teleport[^>]*repository.discard[^>]*#mw-actions/)
+  assert.match(css,/grid-template-columns:1fr 1fr;[^}]*env\(safe-area-inset-bottom\)/)
 })

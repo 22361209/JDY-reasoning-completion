@@ -360,15 +360,65 @@ final class PrintLayoutValidator {
         }
     }
 
+    private static void commercialColumns(ObjectNode layout,List<PrintRegistry.Column> columns) {
+        var list = (com.fasterxml.jackson.databind.node.ArrayNode)layout.at("/table/columns");
+        var fields = new java.util.LinkedHashMap<String,ObjectNode>();
+        list.forEach(n -> fields.put(n.path("key").asText(),(ObjectNode)n));
+        list.removeAll();
+        int index=0;
+        for (var column:columns) {
+            var item=fields.remove(column.key());
+            if (item == null) throw new IllegalStateException(column.key());
+            int width=10000/columns.size();
+            list.add(item.put("label",column.title()).put("visible",true)
+                .put("widthPct",BigDecimal.valueOf(++index==columns.size()?10000-width*(index-1):width,2)));
+        }
+        fields.values().forEach(n -> list.add(n.put("visible",false)));
+    }
+
+    // Only generated layouts change with the document. Never rewrite a user's published revision.
+    static void paperDefaults(ObjectNode layout,String type,PrintRegistry.DocumentPayload data) {
+        boolean priced=CommercialPrint.priced(data);
+        boolean local="CNY".equals(data.header().get("currency"));
+        boolean same=CommercialPrint.sameWarehouse(data);
+        if (!CommercialPrint.landscape(type)) ((ObjectNode)layout.get("signatures")).put("showSeal",false);
+        commercialColumns(layout,CommercialPrint.columns(type,PrintRegistry.DisplayMode.BOTH,priced,same));
+        for (var item:layout.at("/header/fields")) {
+            String key=item.path("key").asText();
+            if (Set.of("createdByName","auditorName").contains(key)
+                    || type.equals("stock-transfer") && (key.equals("counterparty") || !same && key.endsWith("Warehouse"))
+                    || !priced && Set.of("currency","taxBasis","taxRates","exchangeRate").contains(key))
+                ((ObjectNode)item).put("visible",false);
+        }
+        for (var item:layout.at("/summary/fields")) {
+            String key=item.path("key").asText();
+            if (type.equals("production-task") && key.equals("totalQty")) ((ObjectNode)item).put("label","计划量合计");
+            if (CommercialPrint.landscape(type)) ((ObjectNode)item).put("visible",key.equals("totalQty") ||
+                priced && Set.of("netTotal","taxTotal","grossTotal",local?"amountUpper":"baseAmount").contains(key));
+        }
+    }
+
     static ObjectNode merge(PrintDocumentMeta meta, Map<String,Object> row, ObjectNode layout) {
         if (layout == null) {
             layout = JSON.createObjectNode().put("schemaVersion",1).put("documentType",meta.documentType()).put("codeMode","OWN");
             defaults(layout.putObject("header").put("titleOverride","").put("showPrintTime",true),"fields",meta.headerFields());
             defaults(layout.putObject("table").put("repeatHead",true),"columns",meta.lineColumns());
+            if (CommercialPrint.compact(meta.documentType())) {
+                var columns = CommercialPrint.columns(meta.documentType(),PrintRegistry.DisplayMode.BOTH,true,true);
+                if (CommercialPrint.landscape(meta.documentType())) layout.put("codeMode","BOTH");
+                commercialColumns(layout,columns);
+            }
             defaults(layout.putObject("summary").put("visible",true).put("showInWords",false),"fields",meta.summaryFields());
             var slots = layout.putObject("signatures").putArray("slots");
             slots.addObject().put("key","maker").put("label","制单").put("visible",true);
             slots.addObject().put("key","auditor").put("label","审核").put("visible",true);
+            if (CommercialPrint.compact(meta.documentType())) {
+                boolean task=meta.documentType().equals("production-task"), transfer=meta.documentType().equals("stock-transfer");
+                if (task) ((ObjectNode)slots.get(0)).put("label","生管制单");
+                slots.addObject().put("key","finance").put("label",task?"车间领班":transfer?"发货仓管":"财务").put("visible",true);
+                slots.addObject().put("key","warehouse").put("label",task?"质检":transfer?"承运司机":"仓管").put("visible",true);
+                if (transfer) slots.addObject().put("key","receiver").put("label","收货签收").put("visible",true);
+            }
             layout.putObject("footer").put("showPageNumber",true);
         }
         var margins = layout.putObject("page").put("size",row.get("paperSize").toString())

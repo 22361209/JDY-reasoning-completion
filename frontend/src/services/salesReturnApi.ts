@@ -4,6 +4,7 @@ import type { OrderForm, OrderLineForm } from "../app/documentModel";
 import { fetchSourceSelectorRows } from "./sourceSelectorListApi";
 
 export interface SelectableSalesOutLine {
+  customerPoNo?: string;
   billNo: string;
   lineNo: number | string;
   customerCode: string;

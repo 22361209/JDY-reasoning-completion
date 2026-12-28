@@ -937,8 +937,17 @@ const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
   ]
 });
 
+function includeCustomerPo(listKey:string, columns:ListColumn[]) {
+  if (!["sales-order-form-list","sales-return-form-list","sales-out-list","sales-out-form-list","delivery-notice-form-list"].includes(listKey)) return;
+  const legacy = columns.find(c=>c.field==="customerOrderNo");
+  if (legacy) legacy.title="原分录订单号";
+  if (!columns.some(c=>c.field==="customerPoNo"))
+    columns.splice(1,0,{field:"customerPoNo",title:"客户订单号",width:160,visible:true});
+}
+
 function normalizeListDefinition(listKey: string, definition: RawListDefinition): ListDefinition {
   const columns = withLifecycleDisplayColumns(listKey, definition);
+  includeCustomerPo(listKey,columns);
   const fields = columns.map((column) => column.field);
   return {
     ...definition,
@@ -1096,6 +1105,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "status", title: "审核状态", width: 100, visible: true },
         { field: "currency", title: "币种", width: 80, visible: true },
         { field: "lineNo", title: "行号", width: 80, align: "right", visible: true },
+        { field:"customerPoNo", title:"客户订单号", width:160, visible:true },
         { field: "sourceBillNo", title: "源销售出库单", width: 170, visible: true },
         { field: "sourceLineNo", title: "源行号", width: 90, align: "right", visible: true },
         { field: "productCode", title: "物料编码", width: 130, visible: true },
@@ -1146,6 +1156,7 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
     const metadataDefinition = billDefinition.value;
     if (metadataDefinition) {
       const columns=metadataDefinition.listViews.detail.map(column=>column.field==="taxInclusiveUnitPrice"?{...column,width:190}:{...column});
+      includeCustomerPo(listKey(),columns);
       if (tradeLists.has(listKey()) && !columns.some(c=>c.field==="currency")) columns.splice(1,0,currencyColumn());
       return columns;
     }
@@ -1166,7 +1177,8 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
     const customerOnlyColumns: ListColumn[] = isSales
       ? [
           { field: "customerMaterialCode", title: "客户料号", width: 150, visible: true },
-          { field: "customerOrderNo", title: "客户订单号", width: 150, visible: true },
+          ...(listKey() === "sales-quote-form-list" ? [] : [{ field:"customerPoNo", title:"客户订单号", width:160, visible:true }]),
+          { field: "customerOrderNo", title: listKey() === "sales-quote-form-list" ? "客户订单号" : "原分录订单号", width: 150, visible: true },
           { field: "planDeliveryDate", title: "预计交期", width: 120, visible: true }
         ]
       : [];

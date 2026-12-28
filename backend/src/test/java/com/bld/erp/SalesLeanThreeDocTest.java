@@ -37,7 +37,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
     String order(int qty,int price,String customer,String currency,int fx) {
         var line=new SalesOrderLineRequest(null,"P",W,null,null,valueOf(qty),valueOf(price),ZERO,null,"PO",null,null);
         var bill=no(orders.saveDraft(new SalesOrderDraftRequest(null,customer,DATE,null,null,null,currency,
-            List.of(line),null,valueOf(fx),null)));
+            List.of(line),null,valueOf(fx),null,"  PO-"+price+"  ")));
         orders.audit(bill);
         return bill;
     }
@@ -109,11 +109,14 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         db.update("UPDATE md_product SET net_weight_kg=1,gross_weight_kg=2 WHERE code='P'");
         for (var doc:List.of(orders.detail(o),notices.detail(n),outs.detail(bill),returns.detail(refund))) {
             var row=json.valueToTree(doc).at("/lines/0");
+            assertThat(json.valueToTree(doc).at(doc.containsKey("order") ? "/order/customerPoNo" : "/document/customerPoNo").asText()).isEqualTo("PO-1");
+            assertThat(row.path("customerPoNo").asText()).isEqualTo("PO-1");
             assertThat(row.path("netWeight").asText()).isEqualTo(net);
             assertThat(row.path("grossWeight").asText()).isEqualTo(gross);
         }
         for (var key:List.of("sales-order","delivery-notice","sales-out","sales-return")) {
             var row=lists.seedRows(key+"-form-list","detail",10).getFirst();
+            assertThat(row.get("customerPoNo")).as(key).isEqualTo("PO-1");
             assertThat(row.get("netWeight")).as(key).isEqualTo(net);
             assertThat(row.get("grossWeight")).as(key).isEqualTo(gross);
         }
@@ -311,6 +314,12 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         balance(10,5);
         lifecycle.unfreezeBill(NOTICE,m,"放行");
         outs.audit(bill,0L);
+        var mixed=json.valueToTree(outs.detail(bill));
+        assertThat(mixed.at("/document/customerPoNo").asText()).isEqualTo("PO-1、PO-2");
+        assertThat(mixed.at("/lines/0/customerPoNo").asText()).isEqualTo("PO-1");
+        assertThat(mixed.at("/lines/1/customerPoNo").asText()).isEqualTo("PO-2");
+        assertThat(mixed.at("/lines/2/customerPoNo").asText()).isEqualTo("PO-2");
+        assertThat(json.valueToTree(notices.detail(n)).at("/document/customerPoNo").asText()).isEqualTo("PO-1、PO-2");
         assertThat(num("SELECT sum(qty*original_unit_price) FROM sales_out_line")).isEqualTo(8);
         balance(5,0);
     }

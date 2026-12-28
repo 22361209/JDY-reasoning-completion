@@ -3,6 +3,7 @@ export interface EntryLine {
   productId?: string;
   customerMaterialCode?: string;
   supplierMaterialCode?: string;
+  customerPoNo?: string;
   customerOrderNo?: string;
   productCode: string;
   productName?: string;
@@ -69,6 +70,7 @@ export type EntryColumnKey =
   | "partyCode"
   | "customerMaterialCode"
   | "supplierMaterialCode"
+  | "customerPoNo"
   | "customerOrderNo"
   | "productCode"
   | "productName"
