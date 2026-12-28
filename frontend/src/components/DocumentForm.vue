@@ -416,7 +416,6 @@ const props = withDefaults(defineProps<{
   showPartyHeadFields?: boolean;
   showSourceOrderNoHeadField?: boolean;
   sourceOrderNoHeadReadonly?: boolean;
-  showOwnerNameHeadField?: boolean;
   billDateLabel?: string;
   departmentLabel?: string;
   sourceOrderNoLabel?: string;
@@ -483,7 +482,6 @@ const props = withDefaults(defineProps<{
   showPartyHeadFields: true,
   showSourceOrderNoHeadField: false,
   sourceOrderNoHeadReadonly: false,
-  showOwnerNameHeadField: true,
   showPriceAmountColumns: true,
   showExport: true,
   showPrint: true,
@@ -589,7 +587,6 @@ const documentHeadFields = computed<FieldDefinition[]>(() => {
   });
   if(props.showValidUntil) fields.push({name:"validUntil",type:"date",label:"报价有效期",testId:prefix+"-valid-until"});
   fields.push({name:"department",label:props.departmentLabel,testId:prefix+"-department",readonly:props.departmentReadonly});
-  if(props.showOwnerNameHeadField) fields.push({name:"ownerName",label:"经办人",testId:prefix+"-owner-name",readonly:true});
   fields.push({name:"remark",label:"单据备注",type:"textarea",testId:prefix+"-remark",span:3});
   return fields;
 });
@@ -605,7 +602,6 @@ function documentHeadFieldValue(name: string) {
     department: props.form.department ?? "",
     createdByName: props.form.billNo ? props.form.createdByName || "历史未留存" : session.userName.value,
     printCount: String(props.form.printCount ?? 0),
-    ownerName: props.form.ownerName ?? "",
     remark: props.form.remark ?? ""
   };
   return values[name] ?? "";

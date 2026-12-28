@@ -66,7 +66,8 @@
         </label>
         <label>
           统一生产部门
-          <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
+          <WorkshopInput :code="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit"
+            @change="form.departmentCode=$event.departmentCode; markDirty()" />
         </label>
         <label v-if="!collapsed && form.sourceType==='SELF'" data-field="remark">单据备注<textarea rows="1" v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
         <span v-if="legacySales">历史销售计划未关联订单行</span>
@@ -117,6 +118,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkshopInput from "../WorkshopInput.vue";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
@@ -306,11 +308,13 @@ function redactSources() {
     delete line.allocatableQty;
   }
 }
-watch(canSales,redactSources,{immediate:true,flush:"sync"});
+watch(canSales,()=>{ if (active.value) redactSources(); },{immediate:true,flush:"sync"});
 watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value,
   [...new Set(session.permissionCodes.value.filter(code => code.startsWith("production.task.")))].sort()]),
   () => actionConfirm.value?.cancel(), { flush: "sync" });
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
+  // Unmount cancels reads, but the tab still needs its form snapshot.
+  if (!active.value) return;
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
   if (previous && canRead.value && next.slice(0,3).every((value,index) => value === previous[index])) {

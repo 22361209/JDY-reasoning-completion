@@ -1348,11 +1348,25 @@ class ProductionPreviewTest {
         var draft=json.createObjectNode().put("requestId",UUID.randomUUID().toString());
         var lines=draft.putArray("parentLines");
         for (int i=0;i<3;i++) lines.add(product.deepCopy().put("dueDate","2027-01-0"+(i+1)));
+        raw.update("UPDATE md_production_department SET name='焊接车间' WHERE code='HJ'");
+        raw.update("""
+            INSERT INTO md_production_department(code,name,enabled,audit_status) VALUES
+              ('HJ2','焊接车间',true,'AUDITED'),('HJ3','未审车间',true,'DRAFT'),('HJ4','停用车间',false,'AUDITED')
+            """);
+        var firstLine=(com.fasterxml.jackson.databind.node.ObjectNode)lines.get(0);
+        for (String name:List.of("焊接","未审车间","停用车间","焊接车间")) {
+            firstLine.put("departmentCode",name);
+            var message=call(tasks,draft,400).path("message").asText();
+            assertThat(message).contains(name.equals("焊接车间")?"重名":"未审核或已禁用");
+        }
+        raw.update("UPDATE md_production_department SET enabled=false WHERE code='HJ2'");
         call(tasks,draft.deepCopy().set("parentLines",json.createArrayNode().add(product.deepCopy().put("plannedQty","1e200000"))),400);
         var saved=call(tasks,draft,201);
         var no=saved.get("billNo").asText();
         var path=tasks+"/"+no;
         assertThat(saved.path("parentLines").size()).isEqualTo(3);
+        assertThat(saved.at("/parentLines/0/departmentCode").asText()).isEqualTo("HJ");
+        assertThat(saved.at("/parentLines/0/departmentName").asText()).isEqualTo("焊接车间");
         assertThat(call(tasks,draft,201).get("billNo").asText()).isEqualTo(no);
         String firstId=saved.at("/parentLines/0/parentLineId").asText();
         String secondId=saved.at("/parentLines/1/parentLineId").asText();

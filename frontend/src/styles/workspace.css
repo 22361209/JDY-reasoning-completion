@@ -626,7 +626,6 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
   .list-toolbar .audit-switch button { padding-inline: 7px; }
 }
 .document-page .detail-retry { align-self:flex-start; width:fit-content; flex:none }
-.document-page .action-bar .joint-issue { border:1px solid #2563eb; background:white; color:#174bb7 }
 .source-selector-footer > .dialog-actions { margin:0 0 0 auto; padding:0; flex:none }
 .source-selector-footer .source-selector-pagination { flex-wrap:wrap; max-width:100% }
 
@@ -685,15 +684,11 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
 .standard-doc .detail-toggle { color:var(--uc-primary); }
 .standard-doc .document-command-actions > .action-bar { flex:none; }
 .standard-doc:not(:has(.cash-transfer-form)) .detail-toggle + .uc-pager { margin-left:0; }
-@media (max-width:1200px) {
-  .erp-shell .standard-doc .action-bar > button,
-  .erp-shell .standard-doc .command-trigger { padding-inline:8px; }
-  .erp-shell .standard-doc .action-bar { gap:5px; }
-}
+.erp-shell :is(.standard-doc,.transfer-desk) { --doc-field-line:#718299; }
 .erp-shell .standard-doc .form-head-fields { gap:5px 18px; padding-block:7px; box-shadow:none; border-radius:2px; }
 .erp-shell .standard-doc .form-head-fields label { font-size:12px; gap:2px; }
 .erp-shell .standard-doc :is(.form-head-fields,.cash-transfer-grid) :is(input:not([type=checkbox],[type=radio]), select, textarea) {
-  border:0; border-bottom:1px solid #bbc8d7; box-shadow:none; border-radius:0; background:transparent; font-size:13px; min-height:25px; height:26px; padding-block:1px;
+  border:0; border-bottom:1px solid var(--doc-field-line); box-shadow:none; border-radius:0; background:transparent; font-size:13px; min-height:25px; height:26px; padding-block:1px;
 }
 .standard-doc :is(.form-head-fields, .cash-transfer-grid) > [data-field="remark"] {
   grid-column: 1 / -1;
@@ -711,7 +706,7 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
   min-height: 30px;
   padding: 4px 8px;
   border: 0;
-  border-bottom: 1px solid #bbc8d7;
+  border-bottom: 1px solid var(--doc-field-line,#bbc8d7);
   border-radius: 0;
   font: inherit;
   font-size: 13px;
@@ -750,7 +745,7 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled:hover {
   background: var(--erp-color-primary-hover);
 }
-.erp-shell .action-bar button[data-action="create"].app-button--default:enabled {
+.erp-shell .master-record-page .action-bar button[data-action="create"].app-button--default:enabled {
   color: var(--uc-primary); border-color: var(--uc-primary); background: white;
 }
 .erp-shell .action-bar button.app-button--source:enabled {
@@ -954,6 +949,19 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
   & > :is(.selector-trigger,.master-selector__open) {
     position:absolute; inset:0 0 0 auto; transform:none; width:26px; height:26px; padding:0 0 5px; color:#405875;
   }
+}
+/* A document header owns one continuous underline, including the ellipsis hit area.
+   Table cells, dialogs and list filters keep the boxed lookup above. */
+.erp-shell :is(.standard-doc :is(.form-head-fields,.cash-transfer-grid),.transfer-desk > fieldset > .fields)
+  :is(.uc-lookup,.master-selector,.master-lookup-control):not(.in-cell):has(> :is(.selector-trigger,.master-selector__open)):not(:where(.dialog *,[role="dialog"] *,.list-filter *)) {
+  height:26px;
+  border:0;
+  border-bottom:1px solid var(--doc-field-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  &:focus-within { border-bottom:2px solid var(--erp-color-primary); }
+  & > :is(.selector-trigger,.master-selector__open) { border-radius:0; }
 }
 .erp-shell .standard-doc .form-head-fields.ordered-doc-head > :is([data-field]:not([data-field="remark"]),.trade-rate,.trade-currency,.source-order-field) { order:0 !important; }
 @media (min-width:1050px) {

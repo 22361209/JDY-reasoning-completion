@@ -1,5 +1,5 @@
 <template>
-  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null }]">
+  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null, 'doc-toolbar': documentMode && !masterRecord }]">
     <template v-for="action in orderedActions" :key="action.key">
       <AppButton
         :variant="action.variant"
@@ -29,7 +29,11 @@
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
     </div>
-    <div v-if="hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+    <div v-if="hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot">
+      <slot name="collaboration" />
+      <button v-if="co?.doc.value?.draft && !audited" type="button" title="发待办 / 催审核" aria-label="发待办 / 催审核"
+        @click="co.begin(co.doc.value)"><span class="doc-wide-label">发待办 / 催审核</span><span class="doc-short-label">待办</span></button>
+    </div>
     <slot />
   </div>
 </template>
@@ -46,6 +50,7 @@ const props = withDefaults(defineProps<{
   barClass?: string;
   selectedCount?: number;
   documentMode?: boolean;
+  masterRecord?: boolean;
   audited?: boolean;
   compactExtras?: boolean;
   overflowKeys?: string[];
@@ -88,6 +93,7 @@ const hiddenStyle={position:"absolute",visibility:"hidden",pointerEvents:"none",
 let observer: ResizeObserver | undefined;
 let frame=0;
 let collaborationWidth=0;
+let lastHostWidth=0;
 function schedule() {
   if (frame) return;
   frame=requestAnimationFrame(()=>{frame=0; measure();});
@@ -95,6 +101,15 @@ function schedule() {
 function measure() {
   const el=bar.value, host=el?.parentElement;
   if (!el || !host || !host.clientWidth || props.barClass.includes("list-create")) return;
+  // A hidden collaboration group has no current width after a container breakpoint changes.
+  if (lastHostWidth!==host.clientWidth) {
+    lastHostWidth=host.clientWidth;
+    if (menuCollaboration.value) {
+      menuCollaboration.value=false;
+      schedule();
+      return;
+    }
+  }
   const visibleChildren=(node:HTMLElement)=>Array.from(node.children).filter((c):c is HTMLElement=>
     c instanceof HTMLElement && getComputedStyle(c).display!=="none" && getComputedStyle(c).position!=="absolute"
     && getComputedStyle(c).position!=="fixed");
@@ -166,7 +181,7 @@ function fitActions(actions:ActionBarItem[], widths:Map<string,number>, availabl
   }
   return {keys,collaboration};
 }
-const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode));
+const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode, props.masterRecord));
 const orderedActions = computed(() => {
   const actions = normalizedActions.value.slice();
   if (!props.documentMode) return actions;

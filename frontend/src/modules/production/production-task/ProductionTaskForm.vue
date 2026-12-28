@@ -110,6 +110,12 @@
         <template v-else-if="selected">
           <label><span>任务来源</span><input :value="sourceKindLabel" readonly /></label>
           <label><span>母件行数</span><input :value="form.parentGrid.rows.length" readonly /></label>
+          <label v-if="form.parentGrid.rows.length === 1"><span>生产车间</span>
+            <WorkshopInput v-if="canSave" data-testid="production-task-department"
+              :code="selected.departmentCode" :name="selected.departmentName"
+              @change="Object.assign(selected!, $event); markDirty()" />
+            <input v-else :value="selected.departmentName || selected.departmentCode" readonly />
+          </label>
           <label v-if="selected.progress"><span>当前母件进度</span><input :value="selected.progress === 'COMPLETED' ? '已完结' : selected.progress === 'PARTIAL' ? '部分完工' : '进行中'" readonly /></label>
           <label data-field="remark" class="task-remark">
             <span>当前母件行备注</span>
@@ -301,6 +307,7 @@ import RoutingGuide from "../routing/RoutingGuide.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import {useEntryGrid} from "../../entry/useEntryPaste";
 import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";
+import WorkshopInput from "../WorkshopInput.vue";
 import { createGrid, type Grid } from "../multiparent/masterDetailModel";
 import { frozenGrid, parentPayload } from "../multiparent/taskBinding";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
@@ -549,6 +556,8 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
   [...new Set(session.permissionCodes.value.filter(code => code.startsWith("production.task.")))].sort()]),
   () => actionConfirm.value?.cancel(), { flush: "sync" });
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
+  // Unmount cancels reads, but the tab still needs its form snapshot.
+  if (!active.value) return;
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
   if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) {

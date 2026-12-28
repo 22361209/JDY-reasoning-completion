@@ -174,6 +174,7 @@ export function edit(grid: Grid, id: number, patch: Partial<Fields>, catalog: re
     row.warehouse = row.bom?.warehouse ?? "";
     row.productId = undefined;
     row.departmentCode = "";
+    row.departmentName = "";
     row.sourceLineId = "";
   }
   if (!row.bom) {

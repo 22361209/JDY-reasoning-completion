@@ -15,7 +15,7 @@ const props = defineProps<{
   unavailable?: boolean;
   flow: {busy:Readonly<Ref<boolean>>;writing:Ref<boolean>;uncertain:Ref<boolean>};
   pending: readonly PendingTransfer[];
-  verify: (row: PendingTransfer) => Promise<boolean>;
+  verify: (row: PendingTransfer|string) => Promise<boolean>;
   receive: (receipt: Receipt) => Promise<void>;
   cancel?: (row: PendingTransfer) => Promise<void>;
   refresh: () => Promise<boolean>;
@@ -116,7 +116,8 @@ async function scan(fresh=false) {
   if (busy.value || uncertain.value || switchTarget.value) return;
   const raw=code.value.trim();
   let row = parseTransferQr(raw, rows.value);
-  if(!fresh && !row && /^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw)) {
+  const ticket=/^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw);
+  if(!fresh && !row && ticket) {
     const current=generation;
     message.value="";
     if(!await props.refresh()) return;
@@ -128,6 +129,12 @@ async function scan(fresh=false) {
   const edited = chosen.value && actual.value !== chosen.value.dispatchQty;
   if (!row) {
     if (!edited) chosen.value = undefined;
+    if(ticket) {
+      // Ask for a diagnosis only. A scan missing from the authorized list must never select a row.
+      message.value="";
+      await props.verify(raw);
+      return;
+    }
     message.value = "未找到待签收货物，请核对跟车码或刷新清单";
     return;
   }

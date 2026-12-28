@@ -93,11 +93,14 @@ class FilterTest(unittest.TestCase):
             sales.catalogcore.CatalogExcelExporterTest sales.catalogcore.CatalogMatchEngineTest
             sales.catalogcore.InquiryExcelEngineTest
         """)
+        # Shared attachment validation is exercised by the real catalogue workbook export.
+        home = security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names(
+            "shipmentphoto.ShipmentPhotosTest sales.catalogcore.CatalogExcelExporterTest")
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
-            "workbench": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names("shipmentphoto.ShipmentPhotosTest"),
-            "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names("shipmentphoto.ShipmentPhotosTest"),
+            "workbench": home,
+            "F009": home,
             # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
             "collaboration": security | transaction_rules,
             "routing": names("""

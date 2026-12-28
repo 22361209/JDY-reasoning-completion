@@ -88,7 +88,8 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             platform.update(change,"WB438",id);
             mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.metrics").isEmpty())
-                .andExpect(jsonPath("$.deadlines").isEmpty()).andExpect(jsonPath("$.approvals").doesNotExist());
+                .andExpect(jsonPath("$.deadlines").isEmpty()).andExpect(jsonPath("$.approvals").doesNotExist())
+                .andExpect(jsonPath("$.productionTaskDeadlines").doesNotHaveJsonPath());
             mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
@@ -160,6 +161,7 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             FROM prod_bom b CROSS JOIN (VALUES ('T1','AUDITED'),('T2','AUDITED'),('T3','AUDITED'),
                 ('T4','AUDITED'),('T5','VOID'),('T6','DRAFT'),('T7','AUDITED')) x(bill,state) WHERE b.code='WB438'
             """);
+        raw.update("UPDATE production_task SET department_code=CASE WHEN bill_no='T7' THEN 'CY' ELSE 'HJ' END");
         // The first line is full. The second execution still leaves the document pending.
         raw.update("UPDATE production_task SET completed_qty=qty WHERE bill_no='T1'");
         raw.update("""
@@ -186,13 +188,76 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             """);
         mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.deadlines.productionTask.length()").value(1))
-            .andExpect(jsonPath("$.deadlines.productionTask[0].billNo").value("T1"));
+            .andExpect(jsonPath("$.deadlines.productionTask[0].billNo").value("T1"))
+            .andExpect(jsonPath("$.productionTaskDeadlines.totalCount").value(1))
+            .andExpect(jsonPath("$.productionTaskDeadlines.workshops[?(@.workshopCode=='CY')].items[0].billNo")
+                .value(org.hamcrest.Matchers.contains("T1")))
+            .andExpect(jsonPath("$.productionTaskDeadlines.workshops[?(@.workshopCode=='HJ')].totalCount")
+                .value(org.hamcrest.Matchers.contains(0)));
         mvc.perform(get("/api/lists/production-task-form-list").session(session).header(HEADER,id)
             .param("view","header").param("columnFilters","""
                 {"pendingTodo":{"operator":"等于","value":"true"}}
                 """))
             .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.rows[0].billNo").value("T1"));
+    }
+
+    @Test void workshopDeadlinesHaveIndependentTopEight() throws Exception {
+        var raw = account("WB476");
+        raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'WB476',id FROM md_product LIMIT 1");
+        raw.update("""
+            INSERT INTO md_production_department(code,name,enabled,audit_status)
+            VALUES ('WB0','装配车间',true,'AUDITED'),('OLD','原车间',false,'AUDITED'),('HIDDEN','未审车间',true,'DRAFT')
+            """);
+        raw.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,due_date,status,department_code,workshop_id)
+            SELECT x.bill,b.id,b.product_id,(SELECT id FROM md_warehouse LIMIT 1),10,
+                   (now() AT TIME ZONE 'Asia/Shanghai')::date+x.days,'AUDITED',x.dept,
+                   (SELECT id FROM md_production_department WHERE code=x.dept)
+            FROM prod_bom b CROSS JOIN (
+                SELECT 'W'||lpad(n::text,2,'0') AS bill, CASE WHEN n<=9 THEN -2 ELSE 0 END AS days,'HJ' AS dept
+                FROM generate_series(1,11) n
+                UNION ALL VALUES ('PRESS1',-1,'CY'),('PRESS2',3,'CY'),('NEXT',4,'WB0'),('HISTORY',0,'OLD'),('NONE',0,NULL)
+            ) x WHERE b.code='WB476'
+            """);
+        // Two workshops need the same header. Count it once in the original, unpartitioned summary.
+        raw.update("UPDATE production_task_parent_line SET managed=true WHERE id=(SELECT id FROM production_task WHERE bill_no='W01')");
+        raw.update("""
+            UPDATE production_task_parent_line SET managed=true,line_no=2,
+                task_id=(SELECT id FROM production_task WHERE bill_no='W01')
+            WHERE id=(SELECT id FROM production_task WHERE bill_no='PRESS1')
+            """);
+        var response = mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.deadlines.productionTask.length()").value(8))
+            .andExpect(jsonPath("$.productionTaskDeadlines.totalCount").value(14))
+            .andExpect(jsonPath("$.productionTaskDeadlines.overdueCount").value(9))
+            .andExpect(jsonPath("$.productionTaskDeadlines.dueSoonCount").value(5))
+            .andReturn().getResponse();
+        var cards = new java.util.LinkedHashMap<String,com.fasterxml.jackson.databind.JsonNode>();
+        for (var card : new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray())
+                .path("productionTaskDeadlines").path("workshops")) {
+            assertThat(cards.put(card.required("workshopCode").asText(),card)).isNull();
+        }
+        assertThat(cards).containsKeys("HJ","CY","WB0","OLD","").doesNotContainKey("HIDDEN");
+        var keys = new java.util.ArrayList<>(cards.keySet());
+        assertThat(keys.indexOf("WB0")).isLessThan(keys.indexOf("OLD")).isLessThan(keys.indexOf(""));
+        var welding = cards.get("HJ");
+        assertThat(welding.path("workshopName").asText()).isEqualTo("焊接车间");
+        assertThat(welding.path("overdueCount").asInt()).isEqualTo(9);
+        assertThat(welding.path("dueSoonCount").asInt()).isEqualTo(2);
+        assertThat(welding.path("totalCount").asInt()).isEqualTo(11);
+        assertThat(welding.path("items").size()).isEqualTo(8);
+        assertThat(welding.at("/items/7/billNo").asText()).isEqualTo("W08");
+        var pressing = cards.get("CY");
+        assertThat(pressing.path("workshopName").asText()).isEqualTo("冲压车间");
+        assertThat(pressing.path("items").size()).isEqualTo(2);
+        assertThat(pressing.at("/items/0/billNo").asText()).isEqualTo("W01");
+        assertThat(pressing.at("/items/0/days").asInt()).isEqualTo(-1);
+        assertThat(pressing.at("/items/1/days").asInt()).isEqualTo(3);
+        assertThat(cards.get("WB0").required("items").size()).isZero();
+        assertThat(cards.get("OLD").at("/items/0/billNo").asText()).isEqualTo("HISTORY");
+        assertThat(cards.get("").path("workshopName").asText()).isEqualTo("其他/未分车间");
+        assertThat(cards.get("").at("/items/0/billNo").asText()).isEqualTo("NONE");
     }
 
     @Test void purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays() throws Exception {

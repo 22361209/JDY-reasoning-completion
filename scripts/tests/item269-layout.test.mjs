@@ -182,3 +182,55 @@ test("22 张单据均在写入或回执未完成时阻止保存并新增", () =>
   }
   assert.match(read("modules/documents/useDraftReceipt.ts"),/get blocked\(\) \{ return writing.value \|\| needsDetail.value/);
 });
+
+test("sales order commands fit before and after saving at 1440 and collapse on smaller workbenches",()=>{
+  const bar=component("ActionBar"),state={};
+  runInNewContext(stripTypeScriptTypes(bar.slice(bar.indexOf("const critical ="),bar.indexOf("const normalizedActions ="))),state);
+  const css=read("styles/shell.css").split("@container workbench (min-width: 900px)")[1].split("/*")[0];
+  assert.match(css,/gap:2px/);
+  assert.match(css,/--doc-padding:2px/);
+  assert.match(css,/doc-wide-label \{ display:none/);
+  assert.match(component("StandardDocPage"),/class="doc-wide-label"/);
+  assert.match(bar,/class="doc-short-label">待办/);
+  // Text widths at 12px, plus borders and padding. Both rails stay open.
+  const keys=["save","create","sourceSelect","audit","reverse","close","unclose","freeze","unfreeze","void","delete","export","print"];
+  for(const viewport of [1440,1200,1024]) for(const saved of [false,true]) {
+    const wide=viewport===1440, gap=2;
+    const widths=new Map(keys.map(key=>[key,(key==="create"?60:key==="sourceSelect"||key==="reverse"||key==="unclose"?36:24)+(wide?6:10)]));
+    const host=viewport-184-240-(wide?44:20);
+    const identity=saved?148:132, pager=wide?84:88, toggle=wide?28:80;
+    const available=host-1-identity-pager-toggle-(saved?(wide?54:60):0)-(saved?4:3)*(wide?2:3);
+    const stock=wide?54:58;
+    const collaboration=stock+(saved?(wide?32:96):0);
+    const fit=state.fitActions(keys.map(key=>({key})),widths,available,gap,56,collaboration,{documentMode:true});
+    assert.equal(fit.collaboration,!wide,viewport+" saved="+saved);
+    if(wide) assert.equal(fit.keys.size,0);
+    const visible=[...widths].filter(([key])=>!fit.keys.has(key)).map(([,width])=>width);
+    visible.push(fit.collaboration?56:collaboration);
+    assert.ok(visible.reduce((total,w)=>total+w+gap,-gap)<=available);
+  }
+});
+
+test("document slots, ordinary commands and transfer headers share one button box and palette",()=>{
+  const shell=read("styles/shell.css");
+  const common=shell.slice(shell.indexOf("/* Apply one control box"),shell.indexOf(".doc-short-label"));
+  for(const selector of [".doc-toolbar > button",'[data-slot="doc-collab-action-slot"] > button',
+    ".command-menu > .command-trigger",".doc-output > button",".detail-toggle",".uc-pager > button"])
+    assert.ok(common.includes(selector),selector);
+  for(const rule of ["display:inline-flex","align-items:center","justify-content:center",
+    "height:var(--erp-control-height-regular)","min-height:var(--erp-control-height-regular)",
+    "font:500 var(--uc-font)/1 var(--erp-font-family)","padding:0 var(--doc-padding,10px)",
+    "border:1px solid var(--erp-color-border)","border-radius:var(--erp-radius-sm)","background:var(--uc-default)",
+    "border-color:#86b6ee","background:var(--erp-accent-soft)"]) assert.ok(common.includes(rule),rule);
+  assert.match(read("styles/tokens.css"),/--erp-control-height-regular: 32px/);
+  assert.match(component("ActionBar"),/'doc-toolbar': documentMode && !masterRecord/);
+  assert.match(component("StandardDocument"),/TradeOutputMenu[^>]*class="doc-output"/);
+  assert.match(read("modules/inventory/plant-transfer-core/TransitDesk.vue"),/'doc-toolbar': bill/);
+  for (const saved of [false,true]) {
+    const keys=["create","audit","reverse","void","print","delete","export","sourceSelect"];
+    if(!saved) keys.push("save");
+    const actions=normalizeActions(keys.map((key,order)=>({key,order,enabled:true})),true);
+    for(const action of actions)
+      assert.equal(action.variant,action.key==="save"?"primary":action.key==="sourceSelect"?"source":"default");
+  }
+});

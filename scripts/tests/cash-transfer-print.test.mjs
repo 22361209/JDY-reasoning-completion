@@ -914,19 +914,44 @@ test("commercial ticket matrix keeps four clear modules and renders black vector
   assert.equal(qr.path.split("M").length-1,matrix.flat().filter(Boolean).length);
 });
 
-test("销售订单按分录录入和粘贴客户订单号，填满仅补已选物料的空白行", async () => {
-  const {customerPoFill} = await import("../../frontend/src/modules/sales/sales-order/linePo.ts");
+test("销售订单客户订单号用标准列头批填，只补可见的已选物料空白行", async () => {
   const {pasteColumns} = await import("../../frontend/src/app/entryPaste.ts");
-  const rows = pasteColumns("物料编码\t数量\t客户订单号\nP\t1\tPO-A\nQ\t2\tPO-B\nR\t1\t ")
+  const lines = pasteColumns("物料编码\t数量\t客户订单号\nP\t1\tPO-A\nQ\t2\tPO-B\nR\t1\t ")
     .map(row => ({productCode:row.rawCode, customerPoNo:row.customerPoNo}));
-  rows.push({productCode:"", customerPoNo:""});
-  assert.deepEqual(rows.map(row=>row.customerPoNo),["PO-A","PO-B","",""]);
-  customerPoFill(rows)();
-  assert.deepEqual(rows.map(row=>row.customerPoNo),["PO-A","PO-B","PO-A",""]);
-  assert.equal(customerPoFill(rows),undefined);
-  assert.equal(customerPoFill([{productCode:"P",customerPoNo:" "}]),undefined);
+  lines.push({productCode:"",customerPoNo:""},{productCode:"HIDDEN",customerPoNo:""});
+  const source=read("components/EntryTable.vue"), columns=read("components/entry-table/useEntryTableColumns.ts");
+  const build=execute(columns.slice(columns.indexOf("function buildDefaultEntryColumns"),columns.indexOf("export function isColumnAvailable"))
+    +"return buildDefaultEntryColumns;",{});
+  const column=testPrefix=>build({testPrefix}).find(c=>c.key==="customerPoNo");
+  const po=column("sales");
+  for (const prefix of ["sales-out","delivery-notice","sales-return"]) assert.equal(column(prefix).bulkFillable,false);
+  assert.doesNotMatch(read("modules/sales/sales-order/SalesOrderForm.vue"),/PO 填满空行|sales-fill-line-po|applyPo|customerPoFill/);
   assert.doesNotMatch(read("components/DocumentForm.vue"), /customerPoNo/);
-  assert.match(read("components/EntryTable.vue"), /testPrefix === 'sales' && isDraft/);
+  assert.match(source,/bulkFillable: canBulkFill\(column\)/);
+  assert.match(source,/@column-bulk-fill="openEntryBulkFill"/);
+  assert.match(source,/data-testid="entry-bulk-po-ok" @click="applyBulkPo"/);
+  const props={testPrefix:"sales",isDraft:true,lines}, events=[];
+  const table={value:{rendered:[po],rowVisible:(_line,i)=>i!==4}};
+  const section=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end));
+  const api=execute(section("const bulkPo =","const bulkDateValue =")
+    +section("function canBulkFill","const totalQty =")+section("function applyBulkPo","function applyBulkWarehouse")
+    +"return {canBulkFill,applyBulkPo,bulkPo};",{
+      props, table, ref:value=>({value}), computed:f=>({get value(){return f()}}),
+      bulkFillColumnKey:{value:po.key}, emit:e=>events.push(e),
+      beginUndo:()=>()=>events.push("undo"),closeFloatingPanels:()=>events.push("close")
+    });
+  assert.equal(api.canBulkFill(po),true);
+  api.bulkPo.value="长".repeat(101);
+  api.applyBulkPo();
+  api.bulkPo.value=" PO-A ";
+  props.isDraft=false;
+  assert.equal(api.canBulkFill(po),false);
+  api.applyBulkPo();
+  assert.deepEqual(events,[]);
+  props.isDraft=true;
+  api.applyBulkPo();
+  assert.deepEqual(lines.map(row=>row.customerPoNo),["PO-A","PO-B","PO-A","",""]);
+  assert.deepEqual(events,["markDirty","undo","close"]);
 });
 
 test("统一表头与反日期授权按账套日历区分原草稿日期", async () => {
@@ -935,6 +960,9 @@ test("统一表头与反日期授权按账套日历区分原草稿日期", async
   const fields=execute(source.slice(source.indexOf("const documentHeadFields ="),source.indexOf("return fields;")+14)
     + "\n});return documentHeadFields;",{headerOrder,computed:fn=>fn(),props:{testPrefix:"purchase",form:{tradeType:"purchaseOrder"},showPartyHeadFields:true,partyLabel:"供应商"}});
   assert.deepEqual(fields.slice(0,7).map(x=>x.label),["单据编号","单据日期","供应商编码","供应商名称","制单人员","币种","打印次数"]);
+  assert.doesNotMatch(source,/showOwnerNameHeadField|经办人|-owner-name/);
+  assert.equal(fields.filter(field=>field.name==="createdByName" && field.readonly).length,1);
+  assert.deepEqual(fields.slice(-2).map(field=>field.name),["department","remark"]);
   const instant=new Date("2026-12-28T01:00:00Z");
   assert.equal(todayIn("America/New_York",instant),"2026-12-27");
   const today=todayIn("Asia/Shanghai",instant);
@@ -950,7 +978,7 @@ test("统一表头与反日期授权按账套日历区分原草稿日期", async
   assert.deepEqual(selectPermissions(catalog,[],[],"toggle",{code}),[]);
 });
 
-test("销售订单附件只在可编辑草稿提供增删，复合输入框外圈独占焦点",()=>{
+test("销售订单附件只在可编辑草稿提供增删，复合输入框由外层统一显示焦点",()=>{
   assert.match(read("modules/sales/sales-order/SalesOrderForm.vue"),/:editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'"/);
   const files=read("modules/sales/sales-order/SalesOrderAttachments.vue");
   assert.match(files,/v-if="!billNo">保存草稿后即可上传订单附件/);
@@ -961,6 +989,21 @@ test("销售订单附件只在可编辑草稿提供增删，复合输入框外�
   assert.match(css,/td:has\(input:enabled:focus\):not\(:has\(\.uc-lookup,\.master-selector,\.master-lookup-control\)\)/);
   assert.match(css,/:focus-within[^}]*box-shadow:0 0 0 1px/);
   assert.match(css,/input \{[^}]*padding:0 28px/);
+  const header=css.split("/* A document header owns")[1].split(".erp-shell .standard-doc .form-head-fields.ordered-doc-head")[0];
+  for (const selector of [".standard-doc :is(.form-head-fields,.cash-transfer-grid)",".transfer-desk > fieldset > .fields",
+    ".uc-lookup,.master-selector,.master-lookup-control",":not(.in-cell)",":has(> :is(.selector-trigger,.master-selector__open))",
+    ':not(:where(.dialog *,[role="dialog"] *,.list-filter *))']) assert.ok(header.includes(selector),selector);
+  assert.match(header,/border:0;\s*border-bottom:1px solid var\(--doc-field-line\);\s*border-radius:0;\s*background:transparent;\s*box-shadow:none;/);
+  assert.match(header,/:focus-within \{ border-bottom:2px solid var\(--erp-color-primary\);/);
+  assert.match(css,/& > input, & > :is\(\.selector-trigger,\.master-selector__open\) \{\s*border:0 !important; outline:none !important; box-shadow:none !important; background:transparent !important;/);
+  const contrastOnWhite = hex => {
+    const channels=hex.match(/../g).map(pair=>parseInt(pair,16)/255)
+      .map(c=>c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
+    return 1.05/(0.05+0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2]);
+  };
+  assert.ok(contrastOnWhite(css.match(/--doc-field-line:#(\w+)/)[1])>=3);
+  assert.ok(contrastOnWhite(read("shared/ui-constitution/constitution.css").match(/--uc-primary: #(\w+)/)[1])>=4.5);
+  assert.ok(contrastOnWhite(css.match(/padding:0 0 5px; color:#(\w+)/)[1])>=4.5);
 });
 
 for(const [side,tradeType,label] of [["customer","salesOrder","客户"],["supplier","purchaseOrder","供应商"]]) {

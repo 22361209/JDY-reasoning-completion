@@ -139,12 +139,6 @@
         :order-id="document.form.documentId" :expected-version="document.form.version"
         :editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'" />
     </template>
-    <template #collaboration>
-      <button v-if="document.isDraft.value && document.canEdit.value && !locked" type="button"
-        class="po-fill" :disabled="!fillPo" data-testid="sales-fill-line-po"
-        title="用第一个客户订单号填入已选物料的空白行，保留已有订单号"
-        @click="applyPo">PO 填满空行</button>
-    </template>
   </DocumentForm>
   <SourceSelectorDialog
     :picker="sourceSelector"
@@ -192,7 +186,6 @@ import { addAllocation, useSourceSelectorLifecycle } from "../../../app/sourceSe
 import { getBillDefinition, pushDownAction, sourceSelectAction } from "../../metadata/registry";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectableSalesQuoteLines, type SelectableSalesQuoteLine } from "../../../services/salesQuoteApi";
-import { customerPoFill } from "./linePo";
 import { useSalesOrderDocument } from "./useSalesOrderDocument";
 
 const billDefinition = getBillDefinition("salesOrder");
@@ -234,13 +227,6 @@ const document = useSalesOrderDocument({
   clearDirty: () => emit("clearDirty"),
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
-
-const fillPo = computed(() => customerPoFill(document.form.lines));
-function applyPo() {
-  if (!document.canEdit.value || props.locked || !fillPo.value) return;
-  fillPo.value();
-  document.markDirty();
-}
 
 const showPushDownSalesOut = computed(() => (
   document.form.status === "AUDITED" &&
@@ -519,18 +505,3 @@ watch(() => {
   cleanup(() => { clearTimeout(timer); controller.abort(); });
 }, { immediate: true, flush: "sync" });
 </script>
-
-<style scoped>
-.po-fill {
-  background: #fff;
-  border: 1px solid #9cb8db;
-  border-radius: 4px;
-  padding: 0 10px;
-  height: 28px;
-  color: #154fa0;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.po-fill:hover:enabled { background: #edf5ff; }
-.po-fill:disabled { color: #52627a; border-color: #ccd5e1; cursor: default; }
-</style>

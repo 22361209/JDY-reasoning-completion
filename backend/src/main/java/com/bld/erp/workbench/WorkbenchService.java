@@ -18,8 +18,13 @@ import org.springframework.transaction.annotation.Isolation;
 public class WorkbenchService {
     public record Deadline(String billNo, String date, long days) {}
     public record Approval(String type, String label, long total, List<String> bills) {}
+    public record Workshop(String workshopCode, String workshopName, long overdueCount, long dueSoonCount,
+                           long totalCount, List<Deadline> items) {}
+    public record ProductionDeadlines(long overdueCount, long dueSoonCount, long totalCount, List<Workshop> workshops) {}
     public record Summary(String today, String timeZone, Map<String,String> metrics,
-                          Map<String,List<Deadline>> deadlines, List<Approval> approvals) {}
+                          Map<String,List<Deadline>> deadlines, List<Approval> approvals,
+                          @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                          ProductionDeadlines productionTaskDeadlines) {}
 
     private final TenantJdbc db;
     private final CurrentPermissionService user;
@@ -55,12 +60,11 @@ public class WorkbenchService {
                 WHERE l.plan_delivery_date <= ? AND %s
                 """.formatted(PendingTodoQuery.SALES_DETAIL)));
         }
+        ProductionDeadlines production = null;
         if (user.hasPermission("production.task.read")) {
-            deadlines.put("productionTask", due(today, """
-                SELECT doc.bill_no, b.due_date AS due
-                FROM (%s) b JOIN production_task doc ON doc.id=b.task_id
-                WHERE b.due_date <= ?
-                """.formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)));
+            var firstEight = new ArrayList<Deadline>();
+            production = productionDeadlines(today, firstEight);
+            deadlines.put("productionTask", firstEight);
         }
         if (user.hasPermission("purchase.order.read")) {
             deadlines.put("purchaseOrder", due(today, """
@@ -86,7 +90,61 @@ public class WorkbenchService {
                       WHERE state='DISPATCHED_IN_TRANSIT') in_transit
                 """));
         }
-        return new Summary(today.toString(), AccountTimeZone.currentZone().getId(), metrics, deadlines, approvals());
+        return new Summary(today.toString(), AccountTimeZone.currentZone().getId(), metrics, deadlines, approvals(), production);
+    }
+
+    private ProductionDeadlines productionDeadlines(LocalDate today, List<Deadline> firstEight) {
+        // Group on the execution's workshop, but link to the parent document. The rollup counts
+        // each document once globally even when it has outstanding lines in several workshops.
+        record Ranked(String code, String name, long overdue, long total, Deadline item) {}
+        var rows = db.query("""
+            WITH pending AS (
+                SELECT doc.bill_no, b.due_date,
+                    coalesce(current_dept.code, nullif(btrim(t.workshop_code_snapshot),''),
+                             nullif(btrim(t.department_code),''), nullif(btrim(t.department_code_snapshot),''), '') AS workshop_key,
+                    coalesce(nullif(btrim(t.workshop_name_snapshot),''), nullif(btrim(t.department_name_snapshot),'')) AS label
+                FROM (%s) b JOIN production_task doc ON doc.id=b.task_id
+                JOIN production_task t ON t.id=b.id
+                LEFT JOIN md_production_department current_dept ON current_dept.id=t.workshop_id
+                WHERE b.due_date <= ?
+            ), bills AS (
+                SELECT workshop_key, bill_no, min(due_date) AS due, max(label) AS historical_name
+                FROM pending GROUP BY GROUPING SETS ((workshop_key,bill_no), (bill_no))
+            ), ranked AS (
+                SELECT bills.*, row_number() OVER (PARTITION BY workshop_key ORDER BY due,bill_no) AS rn,
+                    count(*) FILTER (WHERE due < ?) OVER (PARTITION BY workshop_key) AS overdue,
+                    count(*) OVER (PARTITION BY workshop_key) AS total
+                FROM bills
+            )
+            SELECT coalesce(r.workshop_key,d.code) AS code,
+                   CASE WHEN r.workshop_key='' THEN '其他/未分车间'
+                        ELSE coalesce(d.name,r.historical_name,r.workshop_key) END AS name,
+                   r.bill_no, r.due, r.overdue, r.total
+            FROM (SELECT * FROM ranked WHERE rn<=8) r
+            FULL JOIN md_production_department d ON d.code=r.workshop_key
+            WHERE r.bill_no IS NOT NULL OR (d.enabled AND d.audit_status='AUDITED')
+            ORDER BY CASE WHEN d.enabled AND d.audit_status='AUDITED' THEN 0 ELSE 1 END,
+                     d.system_no, r.workshop_key, r.rn
+            """.formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES), (rs,i) -> {
+                var due = rs.getObject("due", LocalDate.class);
+                return new Ranked(rs.getString("code"), rs.getString("name"), rs.getLong("overdue"),
+                    rs.getLong("total"), due==null ? null : deadline(rs.getString("bill_no"), due, today));
+            }, today.plusDays(3), today);
+        var groups = new LinkedHashMap<String,Workshop>();
+        long overdue = 0, total = 0;
+        for (var row : rows) {
+            // SQL NULL is the global grouping set. Empty string is a real unassigned group.
+            if (row.code()==null) {
+                overdue = row.overdue();
+                total = row.total();
+                firstEight.add(row.item());
+            } else {
+                var workshop = groups.computeIfAbsent(row.code(), code -> new Workshop(code, row.name(),
+                    row.overdue(), row.total()-row.overdue(), row.total(), new ArrayList<>()));
+                if (row.item()!=null) workshop.items().add(row.item());
+            }
+        }
+        return new ProductionDeadlines(overdue, total-overdue, total, List.copyOf(groups.values()));
     }
 
     private String count(String source) {

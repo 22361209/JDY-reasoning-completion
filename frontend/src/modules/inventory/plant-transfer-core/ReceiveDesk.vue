@@ -80,12 +80,12 @@ async function loadPending(signal:AbortSignal) {
   } catch(e) { signal.throwIfAborted(); fail(e); }
 }
 function refresh() { return read(loadPending); }
-function verify(row:PendingTransfer) {
+function verify(row:PendingTransfer|string) {
   return read(async signal=>{
     try {
-      const checked=await api.verify(encodeTransferQr(row.ticket),signal);
+      const checked=await api.verify(typeof row==="string" ? row : encodeTransferQr(row.ticket),signal);
       signal.throwIfAborted();
-      if(!current() || !sameReceiptLine(row,normalizeTicket(checked))) throw new Error("跟车票已更新，请刷新清单");
+      if(!current() || typeof row==="string" || !sameReceiptLine(row,normalizeTicket(checked))) throw new Error("跟车票已更新，请刷新清单");
     } catch(e) { signal.throwIfAborted(); fail(e); }
   });
 }

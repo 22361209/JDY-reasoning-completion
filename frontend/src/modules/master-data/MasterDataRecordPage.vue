@@ -16,7 +16,7 @@
           <strong :title="recordLabel">{{ recordLabel }}</strong>
           <DocStamp :label="statusLabel" :tone="stampTone" data-testid="document-status" />
         </div>
-        <ActionBar document-mode :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
+        <ActionBar document-mode master-record :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
     <RoutingGuide v-if="masterType==='product' && persisted && productId && readOnly" active compact

@@ -55,6 +55,7 @@ import org.apache.poi.xssf.eventusermodel.XSSFReader;
 import org.apache.poi.xssf.eventusermodel.XSSFSheetXMLHandler;
 import org.apache.poi.xssf.model.SharedStrings;
 import org.apache.poi.xssf.model.Styles;
+import com.bld.erp.shared.application.StreamingWorkbook;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFComment;
 import org.springframework.http.HttpStatus;
@@ -157,7 +158,7 @@ public final class MasterDataImportWorkbookService {
      * Creates a formula-free .xlsx receipt. The supplied list may combine parser and live database validation errors.
      */
     byte[] bomReceipt(MasterDataImportDefinitionRegistry.ImportDefinition definition, List<ParsedRow> rows) {
-        var book = new SXSSFWorkbook(50);
+        var book = StreamingWorkbook.create(50, false, false);
         try (book; var output = new ByteArrayOutputStream()) {
             var style = textStyle(book);
             var sheet = book.createSheet("BOM 回执");
@@ -199,7 +200,7 @@ public final class MasterDataImportWorkbookService {
 
     byte[] fitmentReceipt(MasterDataImportDefinitionRegistry.ImportDefinition definition,
                           List<MasterDataImportService.StoredRow> rows,FitmentImportService.Summary plan) {
-        var book=new SXSSFWorkbook(100);
+        var book=StreamingWorkbook.create(100, false, false);
         try (book; var out=new ByteArrayOutputStream()) {
             var sheet=book.createSheet("预检回执");
             var style=textStyle(book);
@@ -266,7 +267,7 @@ public final class MasterDataImportWorkbookService {
                 .sorted(Comparator.comparingInt(ReceiptError::rowNo))
                 .toList();
 
-        var workbook = new SXSSFWorkbook(null, 100, true, true);
+        var workbook = StreamingWorkbook.create(100, true, true);
         try (workbook; var output = new ByteArrayOutputStream()) {
             var sheet = workbook.createSheet("错误回执");
             sheet.createFreezePane(0, 2);

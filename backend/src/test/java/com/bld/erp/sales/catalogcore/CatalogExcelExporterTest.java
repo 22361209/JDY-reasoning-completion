@@ -22,6 +22,8 @@ class CatalogExcelExporterTest {
         new CatalogExcelExporter().write(List.of(
                 new CatalogExcelExporter.Product("B1","","","甲".repeat(32766)+"🚗","","",null),
                 new CatalogExcelExporter.Product("=1+2","品牌","=CMD()","车型","0012","",photo())),data);
+        assertEquals("Catalog.xlsx", com.bld.erp.shared.application.PrivateAttachmentStore
+                .identify("Catalog.xlsx",data.toByteArray()).name());
         try (var wb = new XSSFWorkbook(new ByteArrayInputStream(data.toByteArray()))) {
             var sheet = wb.getSheetAt(0);
             assertEquals("物料编码",sheet.getRow(0).getCell(0).getStringCellValue());

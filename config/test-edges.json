@@ -1015,6 +1015,7 @@
       "com.bld.erp.TradeHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/sales/catalogcore/CatalogExcelExporter.java": [
+      "com.bld.erp.Item401And405HttpTest",
       "com.bld.erp.sales.catalogcore.CatalogExcelExporterTest"
     ],
     "backend/src/main/java/com/bld/erp/sales/catalogcore/CatalogMatchEngine.java": [
@@ -1311,7 +1312,8 @@
     ],
     "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java": [
       "com.bld.erp.Item401And405BackendUnitTest",
-      "com.bld.erp.Item401And405HttpTest"
+      "com.bld.erp.Item401And405HttpTest",
+      "com.bld.erp.sales.catalogcore.CatalogExcelExporterTest"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java": [
       "com.bld.erp.ArapCutTest",
@@ -2826,7 +2828,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     "session-controller-print-import": {
@@ -3782,7 +3785,6 @@
     "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts": "F022",
     "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue": "F022",
     "frontend/src/modules/sales/sales-order/SalesOrderForm.vue": "F022",
-    "frontend/src/modules/sales/sales-order/linePo.ts": "F022",
     "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts": "F022",
     "frontend/src/modules/sales/sales-out/SalesOutForm.vue": "F022",
     "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts": "F022",
@@ -3915,7 +3917,9 @@
     "frontend/src/modules/production/routing/RoutingGuide.vue": "F108",
     "frontend/src/modules/production/routing/routingApi.ts": "F108",
     "frontend/src/modules/production/routing/routingModel.ts": "F108",
-    "frontend/src/modules/inventory/plant-transfer-core/printGuidance.ts": "F041"
+    "frontend/src/modules/inventory/plant-transfer-core/printGuidance.ts": "F041",
+    "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java": "F098",
+    "frontend/src/modules/production/WorkshopInput.vue": "F056"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -5578,7 +5582,8 @@
       "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java"
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
     ],
     "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataFields.java": [
       "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java",
@@ -5749,6 +5754,7 @@
       "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "frontend/src/services/listApi.ts",
       "frontend/src/services/masterDataImportApi.ts",
       "frontend/src/services/partnerMaterialPriceApi.ts"
@@ -8714,7 +8720,6 @@
       "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
       "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue",
       "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-      "frontend/src/modules/sales/sales-order/linePo.ts",
       "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
       "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
       "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
@@ -8926,6 +8931,7 @@
       "frontend/src/modules/master-data/product/presets.ts",
       "frontend/src/modules/master-data/useMasterLookups.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/production/WorkshopInput.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/production/production-plan/ProductionPlanForm.vue"
     ],
@@ -9049,6 +9055,7 @@
       "frontend/src/components/SourceSelectorDialog.vue",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/production/WorkshopInput.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
@@ -9285,6 +9292,7 @@
       "frontend/src/modules/print/PrintMillimeterRenderer.vue",
       "frontend/src/modules/print/PrintTemplateDesigner.vue",
       "frontend/src/modules/production/ProductionConflict.vue",
+      "frontend/src/modules/production/WorkshopInput.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
@@ -11165,9 +11173,6 @@
       "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
       "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue"
     ],
-    "frontend/src/modules/sales/sales-order/linePo.ts": [
-      "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"
-    ],
     "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts": [
       "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"
     ],
@@ -12917,6 +12922,15 @@
     "frontend/src/modules/inventory/plant-transfer-core/printGuidance.ts": [
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java": [
+      "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportWorkbookService.java",
+      "backend/src/main/java/com/bld/erp/sales/catalogcore/CatalogExcelExporter.java"
+    ],
+    "frontend/src/modules/production/WorkshopInput.vue": [
+      "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue"
     ]
   },
   "tables": {
@@ -14696,9 +14710,9 @@
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
     "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "b140d6e33a37e188360ba433662c027372e6efe7af1c4cf20ae1689261d9f169",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "cf9c150141e65b8742b6227d74bea69ca5222115b320a1e191020283224fcee7",
-    "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "e1f732ef6ec9fd3e08956f6be05194b9c5eb4794df1ba1cf6d11ca9361e6d521",
+    "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "da178d3e48b5e5a5e8433b867e48ed6082f1e85c0456b64de3428d5570301001",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "99178fdc51bae7008a557341c6baf1e68bcf1fd2af06bd989921f632b6a84485",
-    "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "c18dd9f9ef38442f82c9caf209703c7e1b3d7e144b6840ecd5d5d844a9233b61",
+    "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "318b925ddc133894edc6dd344c709c7f5db47a9b797e8d5daf66aadfbad81f03",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "5fbcc8c1acb5286451a6becffb2dbbe0209a43ed92e7c472f0fe228a59779b9b",
     "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "662ade214e2d789214ce5d25b2edb6cb7b40af2c4871804ea35499e120b0fc36",
     "backend/src/test/java/com/bld/erp/OutsourcingConsumptionTest.java": "7ea402d741aaeec966c8dc82a30cff585d3295ef95b84e81abd3dde852d456e8",
@@ -14713,7 +14727,7 @@
     "backend/src/test/java/com/bld/erp/ProductPresetGovernanceTest.java": "d7ff4b5c51fbbb77aeef689fcb6a24e4daf0dd5f9acfabc29ffed7f478477a43",
     "backend/src/test/java/com/bld/erp/ProductionHttpTest.java": "9d8a7bfa7649304a391502abf4d500db9504006a35cc1b2fe38933b97876e3c1",
     "backend/src/test/java/com/bld/erp/ProductionPostingTest.java": "978cfbd62e7e01e893d93844efb1cff4597d5b743f7c4d902a9b7634b45df784",
-    "backend/src/test/java/com/bld/erp/ProductionPreviewTest.java": "c8cc61325e4d1f8886b2c005a4b5c21c0c5588ece58a7aa7ee76f50a4a56579c",
+    "backend/src/test/java/com/bld/erp/ProductionPreviewTest.java": "e4e09d46c0447135fc87c3819c92361d8345fb213d7d01f6c7f3622e105fe4eb",
     "backend/src/test/java/com/bld/erp/PurchaseHttpTest.java": "3628cbdd2413e40e648b650dd9688b5d008791639d1ca816b489b3b7f1f6055a",
     "backend/src/test/java/com/bld/erp/QualityPhase7aTest.java": "d13c86ecaf8b90ef1f48132fcd02c7a54e3a7b77e246172fffdb59878e25b8bc",
     "backend/src/test/java/com/bld/erp/RebuildFixture.java": "4e3ecbde10cb4b19b701caf19ca375713cc2b729e6b20acd63f487ddebb144b9",
@@ -14736,7 +14750,7 @@
     "backend/src/test/java/com/bld/erp/masterdata/costing/CostMathTest.java": "effeb48dd9c63b9e092842d732f3121f56ba14abdc7f709cbae0694858cd5578",
     "backend/src/test/java/com/bld/erp/production/multiparent/MultiParentTaskEngineTest.java": "5262d19b1015b3a27f1e0eb9d270597a640c2fee755223f0bbf169afbe7dc69c",
     "backend/src/test/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicyTest.java": "37940df5782a178c00a5471fc49d10f784d7bc3c207fae972c6f4d5c7520764c",
-    "backend/src/test/java/com/bld/erp/sales/catalogcore/CatalogExcelExporterTest.java": "481849eea75d7670bb98242544140a02b4f8091bb99aaefed4eb6e74d9822d96",
+    "backend/src/test/java/com/bld/erp/sales/catalogcore/CatalogExcelExporterTest.java": "21021e85598e14c6f40405d7d330703511fb1d782d5701a02f1ca34fac65616c",
     "backend/src/test/java/com/bld/erp/sales/catalogcore/CatalogMatchEngineTest.java": "1ff27673ca698952bcdc842fcb9ebd22da4590a6eb8978c2d0e04ec145d43ce4",
     "backend/src/test/java/com/bld/erp/sales/catalogcore/InquiryExcelEngineTest.java": "0927d9e449f89eda523205e5e181300e1f1f77ea255346ca09f72d76a6542f4b",
     "backend/src/test/java/com/bld/erp/sales/exportdoccore/ExportDocCoreTest.java": "91cf9f0d2067db8e68b21ba1a95b5085b10942811f0a80b336838d8ef8d919b7",
@@ -14750,7 +14764,7 @@
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",
     "backend/src/test/java/com/bld/erp/system/tenant/BackupFileTest.java": "bdce78ed67142acee47c0b21e501048da9c36895303db5eb6f1e68f72f7aede5",
     "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6",
-    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "ac5ed22a652027e5d1838b9219980b2aea1086e6d354992c0978a9ebd9132b03",
+    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "f84316509a81152233fb0842081e2e11341dfbe7316b7bee9d95d06db22ace58",
     "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "23eb7afb49da79223636fe369de35465fd3986bc4128133d9eeb10bfd82f319c",
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "2921db7a4dcedebe38f2756a8d5e1ecd8543d51e0af76bfaf143814b253a6d01",
     "backend/src/test/java/com/bld/erp/inventory/planttransfer/TransferBillsTest.java": "c392ff04f9034de9b0538e0f33a51c009f73ad75c48760cda9642e8496126a9d",
@@ -14793,6 +14807,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -14827,6 +14842,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -14991,7 +15007,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -17777,7 +17794,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -18240,7 +18258,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -18258,6 +18277,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -18267,10 +18290,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -18286,7 +18305,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -18356,6 +18375,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -18840,7 +18860,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -23552,6 +23573,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -25196,6 +25218,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -25237,6 +25260,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/ValidationService.java",
@@ -25540,6 +25564,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -26386,6 +26414,10 @@
         "BusinessParamsTest.platformAdminWithMemberAccountAndStaleHeaders",
         "BusinessParamsTest.processedOutputRequiresEveryNetMaterial",
         "BusinessParamsTest.surplusIssuesAndReturnAfterOverCompletionAllowClose",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CollaborationTest.accountBoundaries",
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
@@ -26728,7 +26760,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -26746,6 +26779,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -26755,10 +26792,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -26774,7 +26807,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -26787,6 +26820,18 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "sql-after-write:md_production_department:backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "sql-after-write:md_production_department:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataCreateService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "sql:md_production_department"
         ]
       ],
       "upstreamTestIds": [
@@ -26848,6 +26893,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -27846,7 +27892,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -36466,7 +36513,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -37570,6 +37618,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -38098,6 +38147,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -38902,6 +38952,7 @@
         "backend/src/main/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicy.java",
         "frontend/src/components/ProductionPlanEntryTable.vue",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
@@ -39107,6 +39158,10 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "flow:bom-plan-snapshot"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
           "flow:bom-plan-snapshot"
         ],
         [
@@ -39971,6 +40026,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -39980,10 +40039,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -39999,7 +40054,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -40114,6 +40169,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -40977,7 +41033,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -46551,6 +46608,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -47419,6 +47477,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -47460,6 +47519,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/ValidationService.java",
@@ -47763,6 +47823,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -48617,6 +48681,10 @@
         "BusinessParamsTest.platformAdminWithMemberAccountAndStaleHeaders",
         "BusinessParamsTest.processedOutputRequiresEveryNetMaterial",
         "BusinessParamsTest.surplusIssuesAndReturnAfterOverCompletionAllowClose",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CollaborationTest.accountBoundaries",
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
@@ -48959,7 +49027,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -48972,6 +49041,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -48981,10 +49054,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -49000,7 +49069,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -49082,6 +49151,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -49864,7 +49934,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -54845,6 +54916,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -54865,6 +54937,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -54874,10 +54950,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -54893,7 +54965,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -55102,6 +55174,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -56111,7 +56184,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -64780,7 +64854,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -66032,6 +66107,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -66090,6 +66166,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -66608,7 +66685,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -66922,7 +67000,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -67384,6 +67463,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -68489,6 +68569,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -68498,10 +68582,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -68517,7 +68597,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -68568,6 +68648,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -68983,7 +69064,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -74100,6 +74182,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -74422,7 +74505,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -74890,6 +74974,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -75755,6 +75840,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -75764,10 +75853,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -75783,7 +75868,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -75864,6 +75949,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -76311,7 +76397,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -80832,7 +80919,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -81901,6 +81989,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -81916,6 +82005,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -81925,10 +82018,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -81944,7 +82033,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -82001,6 +82090,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -82432,7 +82522,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -86174,6 +86265,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -86189,6 +86281,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -86198,10 +86294,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -86217,7 +86309,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -86262,6 +86354,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -86661,7 +86754,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -90091,6 +90185,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -90218,7 +90313,6 @@
         "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts",
         "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
         "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-        "frontend/src/modules/sales/sales-order/linePo.ts",
         "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
         "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
         "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
@@ -90697,10 +90791,6 @@
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-          "flow:posting-tax-number-reversal"
-        ],
-        [
-          "frontend/src/modules/sales/sales-order/linePo.ts",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -91522,6 +91612,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -92050,6 +92141,7 @@
         "backend/src/main/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicy.java",
         "frontend/src/components/ProductionPlanEntryTable.vue",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
@@ -92255,6 +92347,10 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "flow:posting-tax-number-reversal"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -93227,6 +93323,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -93236,10 +93336,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -93255,7 +93351,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -93391,6 +93487,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -93892,7 +93989,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -100256,7 +100354,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -101270,6 +101369,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -101285,6 +101385,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -101294,10 +101398,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -101313,7 +101413,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -101483,6 +101583,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -102351,7 +102452,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -108323,7 +108425,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -109640,6 +109743,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -109655,6 +109759,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -109664,10 +109772,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -109683,7 +109787,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -109784,6 +109888,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -110383,7 +110488,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -115278,6 +115384,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -115293,6 +115400,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -115302,10 +115413,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -115321,7 +115428,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -115377,6 +115484,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -115798,7 +115906,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -118556,6 +118665,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -118683,7 +118793,6 @@
         "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts",
         "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
         "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-        "frontend/src/modules/sales/sales-order/linePo.ts",
         "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
         "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
         "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
@@ -119162,10 +119271,6 @@
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-          "flow:posting-tax-number-reversal"
-        ],
-        [
-          "frontend/src/modules/sales/sales-order/linePo.ts",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -119913,6 +120018,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -120367,6 +120473,7 @@
         "backend/src/main/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicy.java",
         "frontend/src/components/ProductionPlanEntryTable.vue",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
@@ -120572,6 +120679,10 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "flow:posting-tax-number-reversal"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -121433,6 +121544,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -121442,10 +121557,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -121461,7 +121572,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -121520,6 +121631,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -121939,7 +122051,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -125815,6 +125928,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -125942,7 +126056,6 @@
         "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts",
         "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
         "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-        "frontend/src/modules/sales/sales-order/linePo.ts",
         "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
         "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
         "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
@@ -126421,10 +126534,6 @@
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-          "flow:posting-tax-number-reversal"
-        ],
-        [
-          "frontend/src/modules/sales/sales-order/linePo.ts",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -127166,6 +127275,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -127614,6 +127724,7 @@
         "backend/src/main/java/com/bld/erp/production/weldingsopcore/WeldingSopPolicy.java",
         "frontend/src/components/ProductionPlanEntryTable.vue",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
@@ -127819,6 +127930,10 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "flow:posting-tax-number-reversal"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
           "flow:posting-tax-number-reversal"
         ],
         [
@@ -128673,6 +128788,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -128682,10 +128801,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -128701,7 +128816,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -128777,6 +128892,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -129037,6 +129153,7 @@
       "consumer": "reader.F008",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java",
+        "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportWorkbookService.java",
         "frontend/src/modules/master-data/import/MasterDataImportPage.vue"
       ],
       "contractFields": [
@@ -129047,6 +129164,10 @@
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java",
           "java:com.bld.erp.shared.application.OperationLogService"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportWorkbookService.java",
+          "java:com.bld.erp.shared.application.StreamingWorkbook"
         ],
         [
           "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
@@ -129277,7 +129398,24 @@
         "ProductPresetGovernanceTest.selectorDoesNotGrantProductLedger",
         "ProductPresetGovernanceTest.unitAndCategoryIntegerContracts",
         "ProductPresetGovernanceTest.unitTemplateUsesTheSameIntegerContract",
-        "ProductPresetGovernanceTest.universalRejectsBindingsUnlessCleared"
+        "ProductPresetGovernanceTest.universalRejectsBindingsUnlessCleared",
+        "SpecConsistencyTest.csvPrefixesAndMultiPagePdf",
+        "SpecConsistencyTest.customerPoFollowsEachSourceLine",
+        "SpecConsistencyTest.mappingPriceFreezesBeforeQuantityChanges",
+        "SpecConsistencyTest.negativeCountDifferenceAndText",
+        "SpecConsistencyTest.orderComponentsCountOnce",
+        "SpecConsistencyTest.partnerTemplatesExposeCurrencyAndRemainImportable",
+        "SpecConsistencyTest.productionPlanSourceInRequisitionOutputs",
+        "SpecConsistencyTest.purchaseFxChain",
+        "SpecConsistencyTest.purchaseToReceiptAndPrint",
+        "SpecConsistencyTest.rateValidationAndDefaultCurrencies",
+        "SpecConsistencyTest.redReceiptCopiesSixDecimals",
+        "SpecConsistencyTest.redSalesExcludedFromHistory",
+        "SpecConsistencyTest.requisitionGroupsBySupplierAndFrozenRate",
+        "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
+        "SpecConsistencyTest.salesFxChain",
+        "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
       ]
     },
     {
@@ -129753,7 +129891,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -130644,6 +130783,7 @@
         "backend/src/main/java/com/bld/erp/sales/catalog/ExportTemplates.java",
         "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
         "backend/src/main/java/com/bld/erp/sales/catalog/ProspectService.java",
+        "backend/src/main/java/com/bld/erp/sales/catalogcore/CatalogExcelExporter.java",
         "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
         "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java",
         "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -130679,7 +130819,6 @@
         "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts",
         "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
         "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-        "frontend/src/modules/sales/sales-order/linePo.ts",
         "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
         "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
         "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
@@ -131149,6 +131288,10 @@
           "java:com.bld.erp.shared.application.*"
         ],
         [
+          "backend/src/main/java/com/bld/erp/sales/catalogcore/CatalogExcelExporter.java",
+          "java:com.bld.erp.shared.application.StreamingWorkbook"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
           "java:com.bld.erp.shared.application.DuplicateKeyMessages.resolve"
         ],
@@ -131485,10 +131628,6 @@
           "ts:../../metadata/registry"
         ],
         [
-          "frontend/src/modules/sales/sales-order/linePo.ts",
-          "ts:../../../app/documentModel"
-        ],
-        [
           "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
           "ts:../../../app/documentModel"
         ],
@@ -131687,6 +131826,10 @@
         "BomPurchaseFlowTest.sameVersionAcrossTwoPurchaseConnections",
         "BomPurchaseFlowTest.separatePurchaseTargetsAndDeleteReplay",
         "BomPurchaseFlowTest.swapRequisitionAndAuditCompeteOnSameOrder",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "ControlArmKitHttpTest.grantsAndTenantIsolation",
         "ControlArmKitHttpTest.inventoryRevokedBeforeKitDispatch",
         "ControlArmKitHttpTest.splitAndConcurrentPacking",
@@ -134238,6 +134381,7 @@
         "backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java",
         "frontend/src/components/ProductionPlanEntryTable.vue",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
@@ -134582,6 +134726,14 @@
         [
           "frontend/src/modules/production/ProductionConflict.vue",
           "ts:../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
+          "ts:../../services/masterCandidateApi"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
+          "ts:../../services/readScope"
         ],
         [
           "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
@@ -137611,6 +137763,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -139038,7 +139191,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -139344,7 +139498,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -140109,6 +140264,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/ValidationService.java",
@@ -140412,6 +140568,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -141242,6 +141402,10 @@
         "BusinessParamsTest.platformAdminWithMemberAccountAndStaleHeaders",
         "BusinessParamsTest.processedOutputRequiresEveryNetMaterial",
         "BusinessParamsTest.surplusIssuesAndReturnAfterOverCompletionAllowClose",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CollaborationTest.accountBoundaries",
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
@@ -141584,7 +141748,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -142579,6 +142744,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -142608,6 +142774,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -142617,10 +142787,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -142636,7 +142802,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -142677,6 +142843,10 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "sql-after-write:inv_transfer_dispatch_line:backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "sql-after-write:md_production_department:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -142806,6 +142976,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -144140,7 +144311,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -147978,7 +148150,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -156292,6 +156465,10 @@
         "BusinessParamsTest.platformAdminWithMemberAccountAndStaleHeaders",
         "BusinessParamsTest.processedOutputRequiresEveryNetMaterial",
         "BusinessParamsTest.surplusIssuesAndReturnAfterOverCompletionAllowClose",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CollaborationTest.accountBoundaries",
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
@@ -156595,7 +156772,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -160473,6 +160651,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -161171,7 +161350,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -161210,6 +161390,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/ValidationService.java",
@@ -161513,6 +161694,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
           "flow:session-controller-print-import"
         ],
         [
@@ -162356,6 +162541,10 @@
         "BusinessParamsTest.platformAdminWithMemberAccountAndStaleHeaders",
         "BusinessParamsTest.processedOutputRequiresEveryNetMaterial",
         "BusinessParamsTest.surplusIssuesAndReturnAfterOverCompletionAllowClose",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
+        "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+        "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CollaborationTest.accountBoundaries",
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
@@ -162698,7 +162887,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -162771,6 +162961,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:1f038f99f6dd5f0f0648d519d5152dc47a9e3c97bd9750674a905a81657a0f39"
         ],
         [
@@ -162780,10 +162974,6 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -162799,7 +162989,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b"
+          "dynamic:c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -162914,6 +163104,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -164066,7 +164257,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -166750,7 +166942,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -169062,6 +169255,7 @@
         "backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java",
         "backend/src/main/java/com/bld/erp/production/application/RelayKanban.java",
         "frontend/src/modules/production/ProductionConflict.vue",
+        "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
         "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
         "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
@@ -169894,6 +170088,10 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/modules/production/WorkshopInput.vue",
           "ts:../../stores/session"
         ],
         [
@@ -172767,7 +172965,8 @@
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
-        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
+        "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight"
       ]
     },
     {
@@ -174240,6 +174439,7 @@
         "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
         "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
+        "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
@@ -193839,100 +194039,6 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": "FROM (%s) b JOIN production_task doc ON doc.id=b.task_id WHERE b.due_date <= ? \"\"\".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)))",
-      "sha256": "c30e90cbfd5af9c50482bdb2150dae43ff44e3eba618759bdc6c3b148bb1d18b",
-      "occurrence": 1,
-      "producers": [
-        "F008",
-        "F010",
-        "F011",
-        "F020",
-        "F022",
-        "F031",
-        "F033",
-        "F034",
-        "F035",
-        "F041",
-        "F056",
-        "F071",
-        "F087",
-        "F093",
-        "F098",
-        "infra.dbpt",
-        "infra.security"
-      ],
-      "consumers": [
-        "reader.F001"
-      ],
-      "edges": [
-        "f008-to-reader.f001",
-        "f010-to-reader.f001",
-        "f011-to-reader.f001",
-        "f020-to-reader.f001",
-        "f022-to-reader.f001",
-        "f031-to-reader.f001",
-        "f033-to-reader.f001",
-        "f034-to-reader.f001",
-        "f035-to-reader.f001",
-        "f041-to-reader.f001",
-        "f056-to-reader.f001",
-        "f071-to-reader.f001",
-        "f087-to-reader.f001",
-        "f093-to-reader.f001",
-        "f098-to-reader.f001",
-        "infra.dbpt-to-reader.f001",
-        "infra.security-to-reader.f001"
-      ]
-    },
-    {
-      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": ".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES)))",
-      "sha256": "669b97e1e4cfcb7fec7e25b3fb257c6e3afa161d9f862fd41066b46caebe6a80",
-      "occurrence": 1,
-      "producers": [
-        "F008",
-        "F010",
-        "F011",
-        "F020",
-        "F022",
-        "F031",
-        "F033",
-        "F034",
-        "F035",
-        "F041",
-        "F056",
-        "F071",
-        "F087",
-        "F093",
-        "F098",
-        "infra.dbpt",
-        "infra.security"
-      ],
-      "consumers": [
-        "reader.F001"
-      ],
-      "edges": [
-        "f008-to-reader.f001",
-        "f010-to-reader.f001",
-        "f011-to-reader.f001",
-        "f020-to-reader.f001",
-        "f022-to-reader.f001",
-        "f031-to-reader.f001",
-        "f033-to-reader.f001",
-        "f034-to-reader.f001",
-        "f035-to-reader.f001",
-        "f041-to-reader.f001",
-        "f056-to-reader.f001",
-        "f071-to-reader.f001",
-        "f087-to-reader.f001",
-        "f093-to-reader.f001",
-        "f098-to-reader.f001",
-        "infra.dbpt-to-reader.f001",
-        "infra.security-to-reader.f001"
-      ]
-    },
-    {
-      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "expression": "FROM (%s) q JOIN purchase_order_line l ON l.id=q.order_line_id JOIN purchase_order po ON po.id=l.order_id WHERE %s \"\"\".formatted(PurchaseOrderExecutionQuery.dueReceiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
       "sha256": "fb1d5b3c8080de355c1cf8a6ddedecde009d22738dc7ab2494da157174aa454a",
       "occurrence": 1,
@@ -193982,6 +194088,100 @@
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "expression": ".formatted(PurchaseOrderExecutionQuery.dueReceiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
       "sha256": "ba95c6f97cdef51d7b48ea3717685ed3b08ca5ff17fb2190158d3737628bf628",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt",
+        "infra.security"
+      ],
+      "consumers": [
+        "reader.F001"
+      ],
+      "edges": [
+        "f008-to-reader.f001",
+        "f010-to-reader.f001",
+        "f011-to-reader.f001",
+        "f020-to-reader.f001",
+        "f022-to-reader.f001",
+        "f031-to-reader.f001",
+        "f033-to-reader.f001",
+        "f034-to-reader.f001",
+        "f035-to-reader.f001",
+        "f041-to-reader.f001",
+        "f056-to-reader.f001",
+        "f071-to-reader.f001",
+        "f087-to-reader.f001",
+        "f093-to-reader.f001",
+        "f098-to-reader.f001",
+        "infra.dbpt-to-reader.f001",
+        "infra.security-to-reader.f001"
+      ]
+    },
+    {
+      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+      "expression": "FROM (%s) b JOIN production_task doc ON doc.id=b.task_id JOIN production_task t ON t.id=b.id LEFT JOIN md_production_department current_dept ON current_dept.id=t.workshop_id WHERE b.due_date <= ? ), bills AS ( SELECT workshop_key, bill_no, min(due_date) AS due, max(label) AS historical_name FROM pending GROUP BY GROUPING SETS ((workshop_key,bill_no), (bill_no)) ), ranked AS ( SELECT bills.*, row_number() OVER (PARTITION BY workshop_key ORDER BY due,bill_no) AS rn, count(*) FILTER (WHERE due < ?) OVER (PARTITION BY workshop_key) AS overdue, count(*) OVER (PARTITION BY workshop_key) AS total FROM bills ) SELECT coalesce(r.workshop_key,d.code) AS code, CASE WHEN r.workshop_key='' THEN '其他/未分车间' ELSE coalesce(d.name,r.historical_name,r.workshop_key) END AS name, r.bill_no, r.due, r.overdue, r.total FROM (SELECT * FROM ranked WHERE rn<=8) r FULL JOIN md_production_department d ON d.code=r.workshop_key WHERE r.bill_no IS NOT NULL OR (d.enabled AND d.audit_status='AUDITED') ORDER BY CASE WHEN d.enabled AND d.audit_status='AUDITED' THEN 0 ELSE 1 END, d.system_no, r.workshop_key, r.rn \"\"\".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES), (rs,i) ->",
+      "sha256": "0d988e59015613f33f817a91d14261ac5b1e2c8ddb010f83a83f6f7aacb9d314",
+      "occurrence": 1,
+      "producers": [
+        "F008",
+        "F010",
+        "F011",
+        "F020",
+        "F022",
+        "F031",
+        "F033",
+        "F034",
+        "F035",
+        "F041",
+        "F056",
+        "F071",
+        "F087",
+        "F093",
+        "F098",
+        "infra.dbpt",
+        "infra.security"
+      ],
+      "consumers": [
+        "reader.F001"
+      ],
+      "edges": [
+        "f008-to-reader.f001",
+        "f010-to-reader.f001",
+        "f011-to-reader.f001",
+        "f020-to-reader.f001",
+        "f022-to-reader.f001",
+        "f031-to-reader.f001",
+        "f033-to-reader.f001",
+        "f034-to-reader.f001",
+        "f035-to-reader.f001",
+        "f041-to-reader.f001",
+        "f056-to-reader.f001",
+        "f071-to-reader.f001",
+        "f087-to-reader.f001",
+        "f093-to-reader.f001",
+        "f098-to-reader.f001",
+        "infra.dbpt-to-reader.f001",
+        "infra.security-to-reader.f001"
+      ]
+    },
+    {
+      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+      "expression": ".formatted(PendingTodoQuery.PRODUCTION_PENDING_LINES), (rs,i) ->",
+      "sha256": "c53e941624f4a5b6a4ed20fde45958f471a9465418e731b66bd2ec3cd0435573",
       "occurrence": 1,
       "producers": [
         "F008",

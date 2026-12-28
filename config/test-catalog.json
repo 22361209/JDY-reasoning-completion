@@ -1,6 +1,6 @@
 {
   "expectedClasses": 73,
-  "expectedTests": 653,
+  "expectedTests": 654,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -56809,6 +56809,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -57009,6 +57010,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -57210,6 +57212,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -57413,6 +57416,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -57609,6 +57613,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -57819,6 +57824,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -58017,6 +58023,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -58217,6 +58224,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -58415,6 +58423,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -58616,6 +58625,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f020",
@@ -58820,6 +58830,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f020",
@@ -59024,6 +59035,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f020",
@@ -59223,6 +59235,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -59423,6 +59436,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -59623,6 +59637,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -59826,6 +59841,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -60021,6 +60037,7 @@
             "f098-to-f029",
             "f098-to-f031",
             "f098-to-f033",
+            "f098-to-reader.f008",
             "f098-to-reader.f009",
             "f098-to-reader.f010",
             "f098-to-reader.f022",
@@ -72490,6 +72507,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
@@ -72516,6 +72535,10 @@
             "f041-to-f022",
             "f093-to-f022",
             "f098-to-f022",
+            "f098-to-reader.f022",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-reader.f098",
+            "infra.security-to-f098",
             "infra.security-to-reader.f022"
           ]
         },
@@ -72529,6 +72552,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
@@ -72555,6 +72580,10 @@
             "f041-to-f022",
             "f093-to-f022",
             "f098-to-f022",
+            "f098-to-reader.f022",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-reader.f098",
+            "infra.security-to-f098",
             "infra.security-to-reader.f022"
           ]
         },
@@ -72568,6 +72597,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
@@ -72594,6 +72625,10 @@
             "f041-to-f022",
             "f093-to-f022",
             "f098-to-f022",
+            "f098-to-reader.f022",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-reader.f098",
+            "infra.security-to-f098",
             "infra.security-to-reader.f022"
           ]
         },
@@ -72607,6 +72642,8 @@
             "precision"
           ],
           "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
             "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
@@ -72633,6 +72670,10 @@
             "f041-to-f022",
             "f093-to-f022",
             "f098-to-f022",
+            "f098-to-reader.f022",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-reader.f098",
+            "infra.security-to-f098",
             "infra.security-to-reader.f022"
           ]
         }
@@ -76243,7 +76284,7 @@
     },
     {
       "fqcn": "com.bld.erp.WorkbenchHttpTest",
-      "expectedTests": 5,
+      "expectedTests": 6,
       "cases": [
         {
           "caseId": "WorkbenchHttpTest.preferencesUseSessionAndAccount",
@@ -76640,6 +76681,104 @@
         {
           "caseId": "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
           "method": "purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
+          "invocation": 1,
+          "capability": "F001",
+          "layer": "pg",
+          "risk": [
+            "acl",
+            "tx"
+          ],
+          "edges": [
+            "f001-to-reader.f098",
+            "f001-to-reader.infra.security",
+            "f005-to-reader.f001",
+            "f005-to-reader.infra.dbpt",
+            "f005-to-reader.infra.security",
+            "f008-to-reader.f001",
+            "f008-to-reader.f009",
+            "f008-to-reader.infra.security",
+            "f010-to-f029",
+            "f010-to-f098",
+            "f010-to-reader.f001",
+            "f010-to-reader.f009",
+            "f010-to-reader.infra.dbpt",
+            "f010-to-reader.infra.security",
+            "f011-to-f029",
+            "f011-to-reader.f001",
+            "f011-to-reader.f009",
+            "f011-to-reader.infra.security",
+            "f020-to-f029",
+            "f020-to-f098",
+            "f020-to-reader.f001",
+            "f020-to-reader.f009",
+            "f020-to-reader.infra.security",
+            "f022-to-reader.f001",
+            "f022-to-reader.f009",
+            "f022-to-reader.infra.dbpt",
+            "f022-to-reader.infra.security",
+            "f029-to-reader.f001",
+            "f029-to-reader.infra.security",
+            "f031-to-f009",
+            "f031-to-f029",
+            "f031-to-reader.f001",
+            "f031-to-reader.f009",
+            "f031-to-reader.infra.security",
+            "f033-to-f009",
+            "f033-to-f029",
+            "f033-to-reader.f001",
+            "f033-to-reader.f009",
+            "f033-to-reader.f098",
+            "f033-to-reader.infra.security",
+            "f034-to-reader.f001",
+            "f034-to-reader.f009",
+            "f034-to-reader.infra.security",
+            "f035-to-reader.f001",
+            "f035-to-reader.f009",
+            "f035-to-reader.infra.security",
+            "f041-to-f029",
+            "f041-to-reader.f001",
+            "f041-to-reader.f009",
+            "f041-to-reader.infra.dbpt",
+            "f041-to-reader.infra.security",
+            "f056-to-reader.f001",
+            "f056-to-reader.f009",
+            "f056-to-reader.infra.dbpt",
+            "f056-to-reader.infra.security",
+            "f071-to-reader.f001",
+            "f071-to-reader.f009",
+            "f071-to-reader.infra.security",
+            "f087-to-reader.f001",
+            "f087-to-reader.f009",
+            "f087-to-reader.infra.security",
+            "f093-to-f029",
+            "f093-to-reader.f001",
+            "f093-to-reader.f009",
+            "f093-to-reader.infra.security",
+            "f098-to-f029",
+            "f098-to-reader.f001",
+            "f098-to-reader.f009",
+            "f098-to-reader.infra.security",
+            "f101-to-reader.infra.dbpt",
+            "f101-to-reader.infra.security",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-infra.security",
+            "infra.dbpt-to-reader.f001",
+            "infra.dbpt-to-reader.f009",
+            "infra.dbpt-to-reader.f029",
+            "infra.dbpt-to-reader.f098",
+            "infra.dbpt-to-reader.infra.security",
+            "infra.security-to-f009",
+            "infra.security-to-f098",
+            "infra.security-to-reader.f001",
+            "infra.security-to-reader.f009",
+            "infra.security-to-reader.f029",
+            "infra.security-to-reader.f098",
+            "infra.security-to-reader.infra.dbpt"
+          ]
+        },
+        {
+          "caseId": "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
+          "method": "workshopDeadlinesHaveIndependentTopEight",
           "invocation": 1,
           "capability": "F001",
           "layer": "pg",
@@ -78290,7 +78429,7 @@
       ]
     },
     "scripts/tests/workbench.test.mjs": {
-      "expectedTests": 9,
+      "expectedTests": 10,
       "subjects": [
         "frontend/src/modules/workbench/PinButton.vue",
         "frontend/src/modules/workbench/WorkbenchPage.vue",
@@ -78381,7 +78520,7 @@
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
       "count": 20,
-      "sha256": "434b4980e64684e743c6f11adb2f0b72c7bc48e87317f50e99012fc1d17a349e"
+      "sha256": "37ca6f67136dbb30d4f5edc674ff5ad9d9ac56972a433f02abb1d04504c80cef"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 25,
@@ -78408,8 +78547,8 @@
       "sha256": "33c547aeb7e3ce63ec590ad3cd3622d9cf2f6188768c0f032ca3af536874dd20"
     },
     "scripts/tests/item269-layout.test.mjs": {
-      "count": 11,
-      "sha256": "4db63d246908bc76acc1941789f72683edf3880f6584848100ebc9c0a7048026"
+      "count": 13,
+      "sha256": "29e3d54cef10fa544ed78f21dacb535bc8d0c32d12438ebb7d8f2eb69fa135c2"
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
@@ -78468,8 +78607,8 @@
       "sha256": "90d6e4c3f36bb326c7b10118ee58a3c26d49a1edef6e0f63f5647129ad955b6e"
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
-      "count": 17,
-      "sha256": "3612c784476fd20bf601cee600be4d072aa1e3c2151581d38e26d066ae0dc757"
+      "count": 18,
+      "sha256": "54436851e30056a4d96fd303a56cd524d5ea6330bc45389b184d0aaa5d3b1a7c"
     },
     "scripts/tests/production-s1.test.mjs": {
       "count": 9,
@@ -78477,7 +78616,7 @@
     },
     "scripts/tests/production-s2a.test.mjs": {
       "count": 9,
-      "sha256": "1a643aba3ce0f2327b00fa63c9960ee3f9e9bea81908b27a61cf4654614066d4"
+      "sha256": "6424fbdb2a5124939b7413841c8b91b4f7d543b8f07ae2d90759f58e2baf7d44"
     },
     "scripts/tests/production-s2b2.test.mjs": {
       "count": 24,
@@ -78573,7 +78712,7 @@
     },
     "scripts/tests/ui-wave1.test.mjs": {
       "count": 8,
-      "sha256": "4cfa985d301eaeefeccec9c10ee6b9b6969161f6e28cd24b0dca8ad57ee18052"
+      "sha256": "5f0396c3b2130c8475476026e230ec595aca73cc75af2f874be97631347e6d6c"
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 72,
@@ -78588,16 +78727,16 @@
       "sha256": "50180bfe9094cc0deb15b1126ed7ef6f3b5b33491835304da5a59e4516d57a68"
     },
     "scripts/tests/workbench.test.mjs": {
-      "count": 9,
-      "sha256": "3f7259dc506bfc120c8e7f70d2f91951c3cdc26bb052d5586cb35249d86324ef"
+      "count": 10,
+      "sha256": "f9c25bacf9ec5f57d7201494b9698631db47c324678fb129a29c829132103c69"
     },
     "scripts/tests/two-step-transfer.test.mjs": {
       "count": 10,
       "sha256": "a0db5b871399cc3946ac1868ad7ff4695436fa9eec66aae687a9484178f103ed"
     },
     "scripts/tests/production-routing.test.mjs": {
-      "count": 13,
-      "sha256": "38d6f5ebe45366d9034a8c07530166b6c2060a99bbb59970f71232b9f2d82398"
+      "count": 15,
+      "sha256": "343841f293b690340b8c980f93fa280cc6ff78236c9d90909126cb42378e5999"
     }
   }
 }

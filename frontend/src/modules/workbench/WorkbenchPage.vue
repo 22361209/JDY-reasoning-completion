@@ -26,19 +26,13 @@
     <section v-if="visible('pins')" class="wb-box">
       <h2>我的常用入口</h2>
       <div v-if="pins.length" class="wb-grid">
-        <div v-for="(entry,index) in pins" :key="entry.id" class="wb-tile"
+        <div v-for="entry in pins" :key="entry.id" class="wb-tile"
           :draggable="!locked" @dragstart="start($event,entry.id)" @dragend="dragging=''"
           @dragover.prevent @drop.prevent="drop(entry.id)">
           <button type="button" class="wb-link" @click="emit('open',entry.id)">
             <ShellIcon :name="entry.module" :size="17" /><span>{{ entry.label }}</span>
           </button>
-          <div class="wb-edit">
-            <button type="button" :aria-label="'左移'+entry.label" :disabled="locked || !index"
-              @click="emit('move',entry.id,pins[index-1].id)"><ShellIcon class="wb-left" name="右侧" :size="15"/></button>
-            <button type="button" :aria-label="'右移'+entry.label" :disabled="locked || index===pins.length-1"
-              @click="emit('move',entry.id,pins[index+1].id)"><ShellIcon name="右侧" :size="15"/></button>
-            <PinButton :label="entry.label" pinned :disabled="locked" @toggle="emit('toggle',entry.id)" />
-          </div>
+          <PinButton class="wb-unpin" :label="entry.label" pinned :disabled="locked" @toggle="emit('toggle',entry.id)" />
         </div>
       </div>
       <p v-else-if="preferences">在左侧菜单点击功能旁的星标，即可添加常用入口。</p>
@@ -53,14 +47,20 @@
         <strong>{{ displayMetric(summary.metrics[metric.key]) }}</strong>
       </button>
     </section>
-    <div v-if="summary && visible('deadlines') && shownWarnings.length" class="wb-columns">
-      <section v-for="card in shownWarnings" :key="card.key" class="wb-box">
-        <h2>{{ card.label }} · 交期预警
-          <button type="button" @click="emit('open',card.entry,true)">查看待办</button>
+    <div v-if="summary && visible('deadlines') && shownWarnings.length" class="wb-deadlines" aria-label="交期预警">
+      <section v-for="card in shownWarnings" :key="card.id" class="wb-box">
+        <h2>
+          <span :title="card.workshop?.workshopCode">{{ card.title }}</span>
+          <button type="button" @click="emit('open',card.entry,true)">{{ card.workshop ? '全部生产待办' : '查看待办' }}</button>
         </h2>
-        <p v-if="!summary.deadlines[card.key].length">暂无超期或 3 天内到期的单据</p>
-        <div class="wb-scroll">
-          <button type="button" class="wb-row" v-for="row in summary.deadlines[card.key]" :key="row.billNo"
+        <div v-if="card.workshop" class="wb-counts">
+          <b class="late">超期 {{ card.workshop.overdueCount }}</b>
+          <b>临期 {{ card.workshop.dueSoonCount }}</b>
+          <small v-if="card.workshop.totalCount>card.items.length">仅显示最急 {{ card.items.length }} 张</small>
+        </div>
+        <p v-if="!card.items.length">暂无临期/超期</p>
+        <div v-else class="wb-scroll">
+          <button type="button" class="wb-row" v-for="row in card.items" :key="row.billNo"
             @click="emit('document',card.key,row.billNo)">
             <span :title="row.billNo">{{ row.billNo }}</span>
             <time>{{ row.date }}</time><b :class="{ late:row.days<0 }">{{ countdown(row.days) }}</b>
@@ -105,7 +105,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ShellIcon from "../shell/ShellIcon.vue";
 import type { HomeNavigationEntry } from "../shell/homeNavigation";
 import PinButton from "./PinButton.vue";
-import { countdown, displayMetric, metrics, warnings, type Preferences, type Summary, type Recent } from "./model";
+import { countdown, displayMetric, metrics, warnings, type Deadline, type Preferences, type Summary, type Recent, type Workshop } from "./model";
 
 const props = defineProps<{
   account: string; entries: HomeNavigationEntry[]; preferences?: Preferences; saving: boolean; summary?: Summary;
@@ -150,7 +150,32 @@ const pins = computed(() => (props.preferences?.pinnedEntries || []).flatMap(id 
 const availableMetrics = computed(() => metrics.filter(item => menu.value.has(item.entry) && props.summary?.metrics[item.key] != null));
 const availableWarnings = computed(() => warnings.filter(item => menu.value.has(item.entry) && props.summary?.deadlines[item.key]));
 const shownMetrics = computed(() => availableMetrics.value.filter(item => visible(item.key)));
-const shownWarnings = computed(() => availableWarnings.value.filter(item => visible(item.key)));
+type WarningCard = { id:string; key:string; entry:string; title:string; items:Deadline[]; workshop?:Workshop };
+const shownWarnings = computed(() => {
+  const cards:WarningCard[] = [];
+  const summary = props.summary;
+  if (!summary) return cards;
+  // Both the accessible menu and the authorized summary must include the document.
+  const allowed = availableWarnings.value.filter(item => visible(item.key));
+  for (const card of allowed.filter(item => item.key !== "productionTask")) {
+    cards.push({...card, id:card.key, title:card.label+"临期/超期", items:summary.deadlines[card.key]});
+  }
+  const task = allowed.find(item => item.key === "productionTask");
+  if (!task) return cards;
+  const groups = summary.productionTaskDeadlines?.workshops;
+  if (!groups?.length) {
+    cards.push({...task, id:task.key, title:"生产任务临期/超期", items:summary.deadlines[task.key]});
+    return cards;
+  }
+  const names = new Map<string,number>();
+  for (const group of groups) names.set(group.workshopName,(names.get(group.workshopName) ?? 0)+1);
+  for (const workshop of groups) {
+    const {workshopCode,workshopName,items} = workshop;
+    const name = names.get(workshopName)! > 1 ? workshopName+"（"+workshopCode+"）" : workshopName;
+    cards.push({...task, id:task.key+":"+workshopCode, title:name+" · 生产任务", items, workshop});
+  }
+  return cards;
+});
 const anyVisible = computed(() => visible("pins") || visible("recent") || (visible("reports") && reports.value.length)
   || (visible("approvals") && props.summary?.approvals) || (visible("metrics") && shownMetrics.value.length)
   || (visible("deadlines") && shownWarnings.value.length));
@@ -159,7 +184,7 @@ const options = computed(() => {
   for (const [key,label,cards] of [["metrics","今日核心指标",availableMetrics.value],["deadlines","交期预警",availableWarnings.value]] as const) {
     if (!cards.length) continue;
     items.push({ key, label, sub: false });
-    items.push(...cards.map(card => ({ key: card.key, label: card.label, sub: true })));
+    items.push(...cards.map(card => ({ key: card.key, label: card.label + (key==="deadlines" ? "临期/超期" : ""), sub: true })));
   }
   if (props.summary?.approvals) items.push({ key: "approvals", label: "待我审核", sub: false });
   items.push({ key: "recent", label: "最近打开", sub: false });

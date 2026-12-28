@@ -397,10 +397,35 @@ public class TransitService {
                 """,UUID.class,account(),hash);
             if(!targets.isEmpty()) requireKeeper(targets.getFirst());
         }
+        if(matches.isEmpty() && token.matches("BLD-PT:1:[A-Za-z0-9_-]{43}") && retiredByPartialReceipt(hash)) {
+            throw new ResponseStatusException(CONFLICT,
+                "该跟车码已随前次部分签收失效，请重打最新跟车联，或直接点击下方待签收单据办理签收");
+        }
         if(matches.size()!=1) throw new ResponseStatusException(CONFLICT,"票据失效或不属于当前仓管");
         // The hash index locates a candidate. Authenticate both the scan and the stored copy.
         checkTicket((String)matches.getFirst().get("ticket_hash"),token);
         return printable(matches).getFirst();
+    }
+
+    // Only diagnose a retired digest for an authorized, still receivable line. Never return its replacement.
+    private boolean retiredByPartialReceipt(String hash) {
+        UUID[] allowed=targets();
+        return Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (
+                SELECT 1 FROM inv_transfer_journal j
+                JOIN inv_transfer_dispatch_line l ON l.id=j.subject
+                JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.target_id=l.target_id AND k.version=l.version
+                JOIN md_product p ON p.id=l.product_id
+                JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
+                WHERE j.action='PARTIAL_RECEIPT_TICKET' AND j.payload->>'hash'=?
+                  AND j.payload->>'account'=k.account_id::text AND j.payload->>'target'=k.target_id::text
+                  AND k.account_id=? AND k.consumed_at IS NULL AND k.expires_at>statement_timestamp()
+                  AND l.state='DISPATCHED_IN_TRANSIT' AND l.in_transit>0 AND l.received>0
+                  AND p.enabled AND p.audit_status='AUDITED' AND s.enabled AND s.audit_status='AUDITED'
+                  AND t.enabled AND t.audit_status='AUDITED' AND k.ticket_token_enc IS NOT NULL
+                  AND (?::uuid[] IS NULL OR l.target_id=ANY(?::uuid[]))
+            )
+            """,Boolean.class,hash,account(),allowed,allowed));
     }
 
     private List<Map<String,Object>> pendingRows(String hash,String billNo) {
@@ -758,6 +783,17 @@ public class TransitService {
             var result=changed.getFirst();
             var remaining=(BigDecimal)result.get("in_transit");
             var received=(BigDecimal)result.get("received");
+            if(!reverse && delta.signum()>0 && remaining.signum()>0) {
+                // Both desk and mobile receipts rotate the same ticket in this transaction.
+                db.update("""
+                    INSERT INTO inv_transfer_journal(request_id,actor,action,subject,payload,result)
+                    SELECT gen_random_uuid(),?,'PARTIAL_RECEIPT_TICKET',line_id,
+                        jsonb_build_object('hash',ticket_hash,'account',account_id,'target',target_id,
+                                           'version',version,'receipt',?::uuid),'{}'::jsonb
+                    FROM inv_transfer_scan_ticket
+                    WHERE line_id=? AND account_id=? AND target_id=? AND version=? AND expires_at>statement_timestamp()
+                    """,transferActor(RECEIVE),request,f.id,account(),f.target,f.version);
+            }
             renew(f,remaining);
             if(!row.confirmShortage()) pipeline.post(PostingContext.inventory(InventoryPostingCommand.document(f.code,f.to,delta,
                 reverse?"TRANSFER_RECEIVE_REVERSE":"TRANSFER_RECEIVE","IN_TRANSIT_TRANSFER",b.id(),row.id(),

@@ -16,7 +16,6 @@
     :show-party-head-fields="false"
     :show-source-order-no-head-field="true"
     :source-order-no-head-readonly="true"
-    :show-owner-name-head-field="false"
     bill-date-label="单据日期"
     department-label="领料车间"
     source-order-no-label="选源单"

@@ -321,7 +321,7 @@ async function print() {
   <section v-else class="transfer-desk">
     <p v-if="error" role="alert">{{ error }}</p>
     <fieldset v-if="!blocked" :disabled="busy">
-      <header>
+      <header :class="{ 'doc-toolbar': bill }">
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
         <div v-if="bill" class="status-group">
           <span class="status-stamp" :class="bill.status==='AUDITED'?'audited':'draft'" data-testid="document-status">{{ stage(bill) }}</span>
@@ -335,20 +335,20 @@ async function print() {
           </form>
         </template>
         <template v-else>
-          <button v-if="incoming && !bill.id" class="primary" @click="read(selectSource)">选源单</button>
+          <button v-if="incoming && !bill.id" data-action="sourceSelect" @click="read(selectSource)">选源单</button>
           <template v-if="editing">
-            <button class="primary-action" @click="save()">保存</button>
-            <button class="primary" @click="save(true)">保存并新增</button>
+            <button class="primary-action" data-action="save" @click="save()">保存</button>
+            <button data-action="create" @click="save(true)">保存并新增</button>
           </template>
           <span v-else-if="bill.archived">如需再次收货，请另建调拨入库单</span>
           <template v-else-if="bill.status==='DRAFT'">
             <button v-if="writable" @click="edit">编辑</button>
-            <button v-if="incoming || permitted('audit')" class="primary" @click="mutate('AUDIT')">审核</button>
-            <button v-if="permitted('delete')" class="danger" @click="mutate('DELETE_DRAFT')">删除</button>
+            <button v-if="incoming || permitted('audit')" @click="mutate('AUDIT')">审核</button>
+            <button v-if="permitted('delete')" @click="mutate('DELETE_DRAFT')">删除</button>
           </template>
           <template v-else>
             <button v-if="!incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理'"
-              class="primary" @click="read(signal=>selectSource(signal,true))">下推调拨入库单</button>
+              @click="read(signal=>selectSource(signal,true))">下推调拨入库单</button>
             <button v-if="permitted('reverse')" @click="mutate('REVERSE_AUDIT')">反审核</button>
             <button @click="print">打印{{ !incoming && permitted("audit") ? " / 跟车联" : "" }}</button>
           </template>

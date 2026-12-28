@@ -121,6 +121,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
   }
   watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], (next, previous) => {
+    // Unmount cancels reads, but the tab still needs its form snapshot.
+    if (!active.value) return;
     // Returning from the print frame refreshes the session even when access is unchanged.
     if (previous && next.every((value,index) => value === previous[index])) return;
     if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) {

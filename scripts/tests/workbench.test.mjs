@@ -108,6 +108,19 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
     saving:false,layoutError:"",summaryError:"",recent:[]
   }));
   const first=await render({});
+  assert.match(first,/wb-tile[^>]+draggable="true"/);
+  assert.doesNotMatch(first,/左移|右移|wb-edit|wb-left/);
+  const page=read("frontend/src/modules/workbench/WorkbenchPage.vue");
+  assert.match(page,/class="wb-link" @click="emit\('open',entry.id\)"/);
+  assert.match(page,/<PinButton class="wb-unpin".*pinned.*@toggle="emit\('toggle',entry.id\)"/);
+  assert.match(read("frontend/src/modules/workbench/workbench.css"),/\.wb-tile:not\(:hover,:focus-within\) \.wb-unpin/);
+  const events=[];
+  const drag=page.slice(page.indexOf("const dragging ="),page.indexOf("</script>"));
+  const {start,drop}=Function("ref","emit",stripTypeScriptTypes(drag)+";return {start,drop}")(vue.ref,(...args)=>events.push(args));
+  start({},"sales-order-form");
+  drop("production-task-form");
+  drop("sales-order-form");
+  assert.deepEqual(events,[["move","sales-order-form","production-task-form"]]);
   assert.match(first,/wb-config-head.*自定义工作台.*关闭自定义工作台/s);
   for (const text of ["Asia/Shanghai","超期 1 天","剩 0 天","剩 1 天","BILL-0","BILL-1","BILL-2","暂无待审核单据"])
     assert.ok(first.includes(text),text);
@@ -253,4 +266,34 @@ test("customize closes on button, Escape, outside press and workbench context ch
     }
   } finally { app.unmount(); }
   assert.equal(handlers.size,0);
+});
+
+test("production warnings render separate workshops after trade cards under one permission and preference",async()=>{
+  const Page=workbenchPage();
+  const entries=model.warnings.map(card=>({id:card.entry,label:card.label,module:"工厂",mode:"form"}));
+  const item=billNo=>({billNo,date:"2026-12-29",days:0});
+  const deadlines={salesOrder:[item("SO-1")],purchaseOrder:[item("PO-1")],productionTask:[item("GLOBAL")]};
+  const workshops=[
+    {workshopCode:"CY",workshopName:"冲压车间",totalCount:1,overdueCount:0,dueSoonCount:1,items:[item("CY-1")]},
+    {workshopCode:"HJ",workshopName:"焊接车间",totalCount:11,overdueCount:9,dueSoonCount:2,
+      items:Array.from({length:8},(_,i)=>item("HJ-"+(i+1)))},
+    {workshopCode:"ZP",workshopName:"装配车间",totalCount:0,overdueCount:0,dueSoonCount:0,items:[]}
+  ];
+  const render=(visibleSections={},menu=entries,allowed=deadlines)=>frontend("vue/server-renderer").renderToString(vue.h(Page,{
+    account:"A",entries:menu,preferences:{pinnedEntries:[],visibleSections},recent:[],saving:false,layoutError:"",summaryError:"",
+    summary:{today:"2026-12-29",metrics:{},deadlines:allowed,productionTaskDeadlines:{workshops},approvals:null}
+  }));
+  const page=await render();
+  assert.match(page,/SO-1.*PO-1.*冲压车间 · 生产任务.*CY-1.*焊接车间 · 生产任务.*超期 9.*临期 2.*仅显示最急 8 张.*HJ-8.*装配车间 · 生产任务.*暂无临期\/超期/s);
+  assert.equal(page.match(/生产任务临期\/超期/g)?.length,1);
+  assert.doesNotMatch(page,/GLOBAL/);
+  for(const hidden of [await render({productionTask:false}),
+      await render({},entries.filter(e=>e.id!=="production-task-form")),
+      await render({},entries,{salesOrder:deadlines.salesOrder,purchaseOrder:deadlines.purchaseOrder})]){
+    assert.doesNotMatch(hidden,/冲压车间|焊接车间|装配车间|HJ-8|CY-1|GLOBAL/);
+    assert.match(hidden,/SO-1.*PO-1/s);
+  }
+  assert.doesNotMatch(await render({deadlines:false}),/HJ-8|CY-1|SO-1|PO-1/);
+  assert.match(read("frontend/src/modules/workbench/WorkbenchPage.vue"),/@click="emit\('document',card.key,row.billNo\)"/);
+  assert.match(read("frontend/src/modules/workbench/workbench.css"),/\.wb-deadlines \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });

@@ -747,29 +747,67 @@
   .workbench > .content-area { padding-inline: 10px; }
 }
 
-/* Fit document commands before moving overflow actions into the menu. */
+/* Apply one control box to registered commands, business slots and adjacent document tools.
+   Direct children only: menu items and dialogs have their own interaction rules. */
+.erp-shell .workbench :is(
+  .doc-toolbar > button,
+  .doc-toolbar > [data-slot="doc-collab-action-slot"] > button,
+  .doc-toolbar > .command-menu > .command-trigger,
+  .standard-doc .document-command-actions > .doc-output > button,
+  .standard-doc .document-command-actions > .detail-toggle,
+  .standard-doc .document-command-actions > .uc-pager > button
+) {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  gap:4px;
+  height:var(--erp-control-height-regular);
+  min-height:var(--erp-control-height-regular);
+  min-width:var(--doc-button-min,28px);
+  padding:0 var(--doc-padding,10px);
+  margin:0;
+  font:500 var(--uc-font)/1 var(--erp-font-family);
+  white-space:nowrap;
+  border:1px solid var(--erp-color-border);
+  border-radius:var(--erp-radius-sm);
+  color:var(--uc-ink);
+  background:var(--uc-default);
+  box-shadow:none;
+  transform:none;
+  cursor:pointer;
+  &:enabled:hover { color:#084f9e; border-color:#86b6ee; background:var(--erp-accent-soft); }
+  &[data-action="save"]:enabled { color:white; border-color:var(--uc-primary); background:var(--uc-primary); }
+  &[data-action="save"]:enabled:hover { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); }
+  &[data-action="sourceSelect"]:enabled { color:#084f9e; border-color:#3881ca; background:var(--uc-source); }
+  &:disabled { opacity:1; color:var(--uc-muted); background:#eff2f6; border-color:var(--uc-border); cursor:not-allowed; }
+  &:focus-visible { outline:2px solid var(--uc-primary); outline-offset:1px; }
+}
+.doc-toolbar > [data-slot="doc-collab-action-slot"] { gap:inherit; }
+.standard-doc .document-command-actions > .uc-pager { --doc-padding:4px; --doc-button-min:26px; }
+.doc-short-label { display:none; }
+
 @container workbench (max-width: 1260px) {
+  .workbench .standard-doc .document-command-actions, .workbench .doc-toolbar { --doc-padding:5px; }
   .erp-shell .workbench .standard-doc .document-command-actions,
-  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 3px; }
-  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, [data-slot="doc-collab-action-slot"] > button, .command-trigger, .detail-toggle, .output-menu > button) {
-    padding-inline: 5px;
-    font-size: 12px;
-  }
-  .erp-shell .workbench .standard-doc .document-command-actions [data-slot="doc-collab-action-slot"] > button { padding-inline:3px; }
-  .workbench .standard-doc .uc-pager button { min-width: 21px; padding-inline: 3px; }
-  .workbench .standard-doc .document-command-actions .uc-stamp { font-size: 14px; padding-inline: 4px; margin-inline: 2px; }
+  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:3px; }
+  .workbench .standard-doc .document-command-actions > .uc-pager { --doc-button-min:21px; --doc-padding:2px; }
+  .workbench .standard-doc .document-command-actions .uc-stamp { font-size:14px; padding-inline:4px; margin-inline:2px; }
 }
 
 @container workbench (max-width: 1080px) {
-  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 2px; }
-  .erp-shell .workbench .standard-doc .document-command-actions .action-bar > button { padding-inline:4px; }
+  .workbench .standard-doc .document-command-actions, .workbench .doc-toolbar { --doc-padding:4px; }
+  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:2px; }
 }
 
-/* A draft sales order also carries stock, PO and collaboration commands. */
-@container workbench (min-width: 900px) and (max-width: 1080px) {
-  .erp-shell .workbench .standard-doc .document-command-actions { gap:2px; }
-  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, .detail-toggle) { padding-inline:2px; }
-  .workbench .standard-doc .uc-pager button { min-width:20px; padding-inline:2px; }
+/* A saved sales order also carries stock, output and collaboration commands. */
+@container workbench (min-width: 900px) and (max-width: 1160px) {
+  .erp-shell .workbench .standard-doc .document-command-actions,
+  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:2px; --doc-padding:2px; }
+  .workbench .standard-doc .document-command-actions .doc-wide-label { display:none; }
+  .workbench .standard-doc .document-command-actions .doc-short-label { display:inline; }
+  .workbench .standard-doc .document-command-actions > .uc-pager { --doc-button-min:20px; --doc-padding:1px; }
 }
 
 /* Keep the phone bell reachable even after resizing with navigation expanded. */

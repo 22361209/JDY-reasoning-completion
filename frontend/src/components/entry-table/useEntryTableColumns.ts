@@ -86,7 +86,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
       {key:"partnerMaterialName",title:labels.name,width:174,visible:display!=="OWN"});
   }
   if (["sales", "sales-out", "delivery-notice", "sales-return"].includes(options.testPrefix ?? "")) {
-    columns.splice(3, 0, { key: "customerPoNo", title: "客户订单号", width: 158, visible: true });
+    columns.splice(3, 0, { key: "customerPoNo", title: "客户订单号", width: 158, visible: true, bulkFillable: options.testPrefix === "sales" });
   }
   const requiredVisibleKeys = new Set(options.requiredVisibleColumnKeys ?? []);
   return columns.map((column) => requiredVisibleKeys.has(column.key)

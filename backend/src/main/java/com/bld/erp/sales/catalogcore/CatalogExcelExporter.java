@@ -16,6 +16,7 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.TempFile;
 import org.apache.poi.util.TempFileCreationStrategy;
+import com.bld.erp.shared.application.StreamingWorkbook;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
 /** Sheet rows spill to private disk. Only reduced, metadata-free images enter the drawing. */
@@ -99,7 +100,7 @@ public final class CatalogExcelExporter {
     public void write(Layout layout,Consumer<Consumer<Entry>> source,OutputStream out) throws IOException {
         try (var files=new PrivateFiles()) {
             TempFile.withStrategy(files,()->{
-                try (var book=new SXSSFWorkbook(40)) {
+                try (var book=StreamingWorkbook.create(40, false, false)) {
                     render(book,layout,source);
                     book.write(out);
                     return true;

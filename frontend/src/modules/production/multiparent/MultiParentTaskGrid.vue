@@ -23,9 +23,12 @@
           </span>
           <BillDate v-else-if="table.parent && editable && (key === 'start' || key === 'due')"
             :model-value="row[key]" @update:model-value="patch(row.id,key,$event)" />
-          <input v-else-if="table.parent && editable && (key === 'qty' || key === 'departmentCode')"
-            :aria-label="columnLabel(key,rowIndex)" :value="row[key]" :inputmode="key === 'qty' ? 'decimal' : 'text'"
-            @input="input(row,key,$event)" @blur="key === 'qty' && normalize(row)" />
+          <WorkshopInput v-else-if="table.parent && editable && key === 'departmentCode'"
+            :aria-label="columnLabel(key,rowIndex)" :code="row.departmentCode" :name="row.departmentName"
+            @change="change(patchRow(grid,row.id,$event))" />
+          <input v-else-if="table.parent && editable && key === 'qty'"
+            :aria-label="columnLabel(key,rowIndex)" :value="row[key]" inputmode="decimal"
+            @input="input(row,key,$event)" @blur="normalize(row)" />
           <span v-else-if="table.parent && key === 'name' && rowStatus(row)" class="entry-cell-value" :title="display(row,key)">
             <span class="parent-status">{{ rowStatus(row) }}</span>{{ display(row,key) }}
           </span>
@@ -51,6 +54,7 @@ import { useSessionStore } from "../../../stores/session";
 import { useTabStore } from "../../../stores/tabs";
 import { readScope } from "../../../services/readScope";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import WorkshopInput from "../WorkshopInput.vue";
 import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";

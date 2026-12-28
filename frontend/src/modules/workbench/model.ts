@@ -1,10 +1,13 @@
 export type Preferences = { version: number; pinnedEntries: string[]; visibleSections: Record<string, boolean> };
 export type Deadline = { billNo: string; date: string; days: number };
+export type DeadlineCounts = { overdueCount: number; dueSoonCount: number; totalCount: number };
+export type Workshop = DeadlineCounts & { workshopCode: string; workshopName: string; items: Deadline[] };
 export type Summary = {
   today: string;
   timeZone: string;
   metrics: Record<string, string>;
   deadlines: Record<string, Deadline[]>;
+  productionTaskDeadlines?: DeadlineCounts & { workshops: Workshop[] };
   approvals: { type: string; label: string; total: number; bills: string[] }[] | null;
 };
 export type Recent = { id: string; entryId: string; title: string; list: boolean; type?: string; billNo?: string };

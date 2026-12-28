@@ -444,6 +444,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }, { flush: "sync" });
 
   watch(() => JSON.stringify([canRead.value,canCreate.value,hasAction("audit"),hasAction("reverse"),hasAction("delete")]), () => {
+    if (stockCountDisposed.value) return;
     if (purchase && !canCreate.value) purchaseRetry = {};
     if (manufacturing && !canRead.value) { resetProductionInteraction(versionConflict,message,clearDocumentDirty); resetToEmptyDocument(); }
     clearConflict();

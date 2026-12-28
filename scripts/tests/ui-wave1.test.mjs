@@ -38,21 +38,21 @@ test("print menu starts at its trigger and clamps to both content edges", () => 
 test("367 master view prioritizes available audit, otherwise edit, with a single primary action", () => {
   const record = read("modules/master-data/MasterDataRecordPage.vue");
   assert.match(record,/defineAction\("save", \{ visible: props.canMaintain && !props.readOnly/);
-  assert.match(record,/class="document-identity"[^]*<DocStamp[^]*<ActionBar document-mode/);
+  assert.match(record,/class="document-identity"[^]*<DocStamp[^]*<ActionBar document-mode master-record/);
   assert.doesNotMatch(record,/button\[data-action="create"\]\.app-button--default:enabled/);
   assert.match(workspace,/button\[data-action="create"\]\.app-button--default:enabled \{[^}]*border-color: var\(--uc-primary\)/);
   assert.match(record,/canAuditMasterDraft\(props.auditState\)/);
   assert.match(record,/defineAction\("audit",[^]*isMasterDataDraft\(protectedAuditStatus.value\)[^]*enabled: canAudit.value/);
   assert.match(workspace,/\.master-record-page \.document-command-actions > \.action-bar \{[^}]*flex-wrap: nowrap/);
   for (const [keys,primary] of [[["edit","create","audit"],"audit"],[["edit","create"],"edit"],[["save","create","audit"],"save"]]) {
-    const actions=normalizeActions(keys.map(key=>defineAction(key,{enabled:true})),true);
+    const actions=normalizeActions(keys.map(key=>defineAction(key,{enabled:true})),true,true);
     assert.deepEqual(actions.filter(item=>item.variant==="primary").map(item=>item.key),[primary]);
     assert.equal(actions.find(item=>item.key==="create").variant,"default");
   }
   assert.doesNotMatch(record, /master-record-foot|master-record-bottom-(save|delete)/);
   assert.match(record, /testId: "master-record-delete"/);
   assert.match(read("components/ActionBar.vue"), /fixedOrder = \[[^\]]*"edit"/);
-  assert.equal(normalizeActions([defineAction("edit")], true)[0].variant, "primary");
+  assert.equal(normalizeActions([defineAction("edit")], true, true)[0].variant, "primary");
   assert.equal(actionVariant("edit", false), "default");
   assert.deepEqual(normalizeActions([defineAction("edit"), defineAction("save")], true).map(a => a.variant),
     ["primary", "default"]);

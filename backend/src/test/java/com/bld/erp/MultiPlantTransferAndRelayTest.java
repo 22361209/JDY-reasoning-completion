@@ -121,6 +121,11 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         input.put("receivedQty",484);
         call(url,input,409);
         call(url,receipt(ticket,485),409);
+        var scan=Map.of("ticket",ticket.get("ticket").asText());
+        assertThat(call(API+"tickets/verify",scan,409).path("message").asText())
+            .contains("前次部分签收失效","最新跟车联","下方待签收单据");
+        assertThat(call(API+"tickets/verify",Map.of("ticket","BLD-PT:1:"+"x".repeat(43)),409).toString())
+            .doesNotContain("部分签收");
         assertThat(stock(target)).isEqualTo(485);
         assertThat(n("SELECT variance_pending FROM inv_transfer_variance_case")).isEqualTo(15);
         drain();
@@ -143,6 +148,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             call(resolution,action,200);
             assertThat(stock(target)+stock(source)+n("SELECT variance_pending+lost FROM inv_transfer_variance_case")).isEqualTo(600);
         }
+        assertThat(call(API+"tickets/verify",scan,409).toString()).doesNotContain("部分签收");
         call(resolution,Map.of("requestId",UUID.randomUUID(),"version",3,"kind","RETURN","qty",1),409);
         assertThat(n("SELECT count(*) FROM inv_stock_txn WHERE source_bill_type='IN_TRANSIT_TRANSFER' AND unit_cost=7")).isEqualTo(4);
         assertThat(n("SELECT unit_cost FROM inv_stock_balance WHERE product_id=? AND warehouse_id=?",product,target)).isEqualTo(7);
@@ -231,7 +237,12 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         UUID ownTarget=target;
         target=secondTarget();
         var other=ship(7);
+        var partial=ship(3);
+        call(path(partial)+"/receive",receipt(partial,1),200);
+        var retired=Map.of("ticket",partial.get("ticket").asText());
+        assertThat(call(API+"tickets/verify",retired,409).toString()).contains("前次部分签收失效");
         useWarehouseGrant();
+        assertThat(call(API+"tickets/verify",retired,409).toString()).doesNotContain("部分签收");
         var rows=pending(200);
         assertThat(rows.size()).isOne();
         assertThat(rows.get(0).get("lineId")).isEqualTo(own.get("lineId"));
@@ -242,7 +253,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         mvc.perform(get(API+"pending").param("billNo",bill).session(session).header(HEADER,id)).andExpect(status().isForbidden());
         call(API+"tickets/verify",Map.of("ticket",other.get("ticket").asText()),403);
         call(path(other)+"/receive",receipt(other,7),403);
-        assertThat(stock(target)).isZero();
+        assertThat(stock(target)).isOne();
         raw.update("UPDATE md_warehouse SET manager='仓管乙' WHERE manager='仓管甲'");
         var missing=pending(403);
         assertThat(missing.path("code").asText()).isEqualTo("TRANSFER_KEEPER_REQUIRED");
@@ -770,7 +781,12 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(stock(target)).isZero();
         var line=uuid("SELECT id FROM inv_transfer_dispatch_line");
         var receipts=new ArrayList<String>();
+        var previousTickets=new ArrayList<String>();
         for(int batch=0;batch<3;batch++) {
+            var currentTicket=pending(200).at("/0/ticket").asText();
+            assertThat(currentTicket).startsWith("BLD-PT:1:").isNotIn(previousTickets);
+            call(API+"tickets/verify",Map.of("ticket",currentTicket),200);
+            previousTickets.add(currentTicket);
             var body=new HashMap<>(outbound(10));
             body.put("dispatchId",dispatch);
             body.put("lines",List.of(Map.of("lineId",line,"productId",product,"qty",10)));
@@ -781,6 +797,11 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             var audit=command(key,0);
             audit.put("dispatchId",dispatch);
             call(API+"bills/IN/AUDIT",audit,200);
+            for(var oldTicket:previousTickets) {
+                String message=call(API+"tickets/verify",Map.of("ticket",oldTicket),409).path("message").asText();
+                if(batch<2) assertThat(message).contains("前次部分签收失效");
+                else assertThat(message).doesNotContain("部分签收");
+            }
             if(batch==0) raw.update("UPDATE inv_stock_balance SET qty_reserved=8,qty_available=2 WHERE warehouse_id=?",target);
         }
         assertThat(stock(target)).isEqualTo(30);

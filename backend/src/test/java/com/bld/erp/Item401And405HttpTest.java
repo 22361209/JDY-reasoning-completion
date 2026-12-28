@@ -1,5 +1,7 @@
 package com.bld.erp;
 
+import com.bld.erp.sales.catalogcore.CatalogExcelExporter;
+
 import com.bld.erp.system.tenant.TenantContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -592,14 +594,25 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         }
         var list=JSON.readTree(upload(files,"order.xlsx",workbook,200));
         assertThat(list.size()).isEqualTo(3);
-        for (var file:list) {
+        var catalog=new java.io.ByteArrayOutputStream();
+        new CatalogExcelExporter().write(List.of(
+            new CatalogExcelExporter.Product("BLD-476","BLD","Arm","A","OE1","",null)),catalog,true);
+        var attachments=JSON.readTree(upload(files,"Catalog.xlsx",catalog.toByteArray(),200));
+        assertThat(attachments.size()).isEqualTo(4);
+        boolean downloadedCatalog=false;
+        for (var file:attachments) {
             var response=mvc.perform(get(files+"/"+file.path("id").asText()).param("inline","1")
                 .session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
+            if ("Catalog.xlsx".equals(file.path("fileName").asText())) {
+                assertThat(response.getContentAsByteArray()).isEqualTo(catalog.toByteArray());
+                downloadedCatalog=true;
+            }
             assertThat(response.getHeader("Content-Disposition")).startsWith(
                 file.path("fileName").asText().endsWith(".xlsx")?"attachment;":"inline;");
             assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
             assertThat(response.getHeader("Cache-Control")).isEqualTo("private, no-store");
         }
+        assertThat(downloadedCatalog).isTrue();
         var downloaded=mvc.perform(get(files+"/"+pdfId).session(session).header(HEADER,id)).andReturn().getResponse();
         assertThat(downloaded.getHeader("Content-Disposition")).startsWith("attachment; filename*=UTF-8''");
         assertThat(downloaded.getContentAsByteArray()).isEqualTo(pdf);
@@ -620,7 +633,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         assertThat(dir).isEmptyDirectory();
         assertThat(db.queryForList("""
             SELECT action_code FROM sys_operation_log WHERE target_type='sales_order_attachment' AND success
-            """,String.class)).containsExactlyInAnyOrder("UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","DELETE_ATTACHMENT");
+            """,String.class)).containsExactlyInAnyOrder("UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","DELETE_ATTACHMENT");
     }
 
     private UUID attachmentOrder=UUID.randomUUID();

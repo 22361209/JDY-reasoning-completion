@@ -259,3 +259,42 @@ test("mobile can confirm a full shortage but never silently posts an empty recei
   const receipt=await api.receive({lineId:"1",ticket:"t",version:1,receivedQty:"0",confirmShortage:true},"r");
   assert.equal(receipt.billNo,"DBRK1");
 });
+
+test("a rotated ticket requests guidance without selecting the replacement or posting a receipt",async t=>{
+  const old=encodeTransferQr("a".repeat(43)),fresh=encodeTransferQr("b".repeat(43));
+  const pending=normalizeTicket({ticket:fresh,lineId:"L",version:"2",dispatchQty:"3"});
+  const hint="该跟车码已随前次部分签收失效，请重打最新跟车联，或直接点击下方待签收单据办理签收";
+  const sent=[],errors=[];
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    sent.push([url,JSON.parse(init.body)]);
+    return Response.json({message:hint},{status:409});
+  });
+  const api=transferApi("A",new AbortController().signal,()=>"A");
+  const run=(fn,env)=>Function(...Object.keys(env),"return "+stripTypeScriptTypes("("+fn+")"))(...Object.values(env));
+  const desk=read("ReceiveDesk.vue");
+  const verify=run(desk.slice(desk.indexOf("function verify("),desk.indexOf("async function receive(")),{
+    api,encodeTransferQr,sameReceiptLine,normalizeTicket,current:()=>true,
+    fail(e){throw e},async read(action){
+      try {await action(new AbortController().signal);return true}
+      catch(e){errors.push(e.message);return false}
+    }
+  });
+  const view=read("MobileTransferReceiveView.vue");
+  const chosen={value:pending},actual={value:"2"},code={value:old},message={value:""};
+  let refreshes=0;
+  const scan=run(view.slice(view.indexOf("async function scan("),view.indexOf("async function confirmReceipt(")),{
+    busy:{},uncertain:{},switchTarget:{},chosen,actual,code,message,generation:0,rows:{value:[pending]},
+    nextTick:async()=>{},parseTransferQr,props:{verify,async refresh(){refreshes++;return true}}
+  });
+  await scan();
+  code.value=old;
+  await scan(true);
+  code.value="不是跟车码";
+  await scan();
+  assert.equal(refreshes,1);
+  assert.deepEqual(sent,Array(2).fill(["/api/inventory/in-transit/tickets/verify",{ticket:old}]));
+  assert.deepEqual(errors,[hint,hint]);
+  assert.match(message.value,/未找到/);
+  assert.equal(chosen.value,pending);
+  assert.equal(actual.value,"2");
+});

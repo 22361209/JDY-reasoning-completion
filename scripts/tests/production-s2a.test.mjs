@@ -127,7 +127,11 @@ test("plan source selection preserves entries and drops stale work on permission
   assert.equal(canPush(),false);
   const watch=between(form,"watch(() => [session.",'flush: "sync" });');
   assert.match(watch,/canRead.value,canCreate.value[^]*?planId.value=""/);
-  s.canRead=ref(true); s.canCreate=ref(true); runInNewContext(watch,s);
+  s.active=ref(false); s.canRead=ref(true); s.canCreate=ref(true); runInNewContext(watch,s);
+  s.reset();
+  assert.equal(s.form.billNo,"plan");
+  assert.equal(s.entryLines.value[0].sourceSalesOrderLineId,"new");
+  s.active.value=true;
   assert.deepEqual(Array.from(s.keys()),["session","a","code",true,true]);
   const deferred=Promise.withResolvers();
   s.resolveCurrentBom=()=>deferred.promise;

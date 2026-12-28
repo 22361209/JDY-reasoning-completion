@@ -337,3 +337,107 @@ test("optional guidance failures allow transfer and ticket printing, account con
     assert.deepEqual(manifest.value,conflict?[]:lines)
   }
 })
+
+import {createGrid} from "../../frontend/src/modules/production/multiparent/masterDetailModel.ts"
+import {frozenGrid} from "../../frontend/src/modules/production/multiparent/taskBinding.ts"
+import {readScope} from "../../frontend/src/services/readScope.ts"
+
+function setupSource(source,env,fields) {
+  const body=source.replace(/^import [^;]+;/gm,"").replace(/^export /gm,"")
+  return Function(...Object.keys(env),stripTypeScriptTypes(body)+";return {"+fields+"}")(...Object.values(env))
+}
+
+test("returning to an audited production task from a warning or a tab restores lines and routing before refresh",async t=>{
+  const h=harness(t)
+  const task=read("modules/production/production-task/ProductionTaskForm.vue")
+  const setup=task.split('<script setup lang="ts">')[1].split("</script>")[0]
+  const renderer=vue.createRenderer({
+    createElement:tag=>({tag}),createText:text=>({text}),createComment:()=>({}),
+    insert(el,parent){parent.child=el;el.parent=parent},remove(el){delete el.parent.child},
+    parentNode:el=>el.parent,nextSibling:()=>null,setElementText(el,text){el.text=text},patchProp(el,k,old,value){el[k]=value}
+  })
+  const tab={id:"task",documentKey:"SCRW000001"},store=new Map(),requests=[]
+  const session={accountSetId:vue.ref("FIRST"),accountSetCode:vue.ref("FIRST"),masterDataSessionKey:vue.ref("first"),
+    permissionCodes:vue.ref(["production.task.read"])}
+  const env={...vue,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
+    tabSessions:{slot:id=>{assert.equal(id,tab.id);return store}},resetProductionDraft(){},useEntryGrid(){},
+    productionDraftId:()=>"new",readScope,createGrid,frozenGrid,defineExpose(){},defineProps:()=>({dirty:false}),
+    defineEmits:()=>()=>{},hasDocumentPermission:(_,type,action)=>session.permissionCodes.value.includes("production.task."+action),
+    resetProductionInteraction:(_conflict,_msg,clear)=>clear(),
+    fetchProductionTaskDetail(no){requests.push(no);return Promise.resolve({ok:true,data:{
+      document:{billNo:no,status:"AUDITED",sourceKind:"MANUAL",version:7,department:"西厂"},
+      productInfo:{productId:"a",productCode:"CP"},lines:[{productCode:"PJ"}],
+      parentLines:[{managed:true,parentLineId:"P",productId:"a",productCode:"CP",departmentName:"西厂",materials:[{productCode:"PJ"}]}]
+    }})}}
+  env.rememberForm=setupSource(read("modules/workspace/tabState.ts"),env,"rememberForm").rememberForm
+  const guide=vue.compile(task.match(/<RoutingGuide active[^]*?\/>/)[0])
+  const root={},page=vue.ref("task")
+  let model
+  const Task={setup(){
+    model=setupSource(setup,env,"loadByBillNo,form,statusLabel,routingProductId,selected,productInfo,taskHead,expectedVersion")
+    const ctx=vue.proxyRefs(model)
+    return ()=>vue.h("article",{heading:ctx.form.billNo+" "+ctx.statusLabel+" "+ctx.selected?.details[0]?.code},[guide(ctx,[])])
+  }}
+  const app=renderer.createApp({render:()=>page.value==="task"?vue.h(Task,{key:tab.id}):vue.h("home")})
+  app.component("RoutingGuide",{props:{active:Boolean,ids:Array,place:String,code:String},setup(props){
+    const {rows}=h.env.useGuidance(()=>({ids:props.ids,active:props.active,code:props.code}))
+    return ()=>vue.h("aside",printChain(rows.value,props.place||""))
+  }})
+  async function checkRoute(){
+    const request=h.pending.shift()
+    assert.ok(request?.url.endsWith("/guidance?productIds=a"))
+    request.resolve(Response.json(steps))
+    await turn()
+    assert.match(root.child.child.text,/【本步】焊接（西厂）→ 送电泳厂.*电泳（电泳厂）→ 入成品仓/)
+  }
+  app.mount(root)
+  assert.equal(await model.loadByBillNo(tab.documentKey),true)
+  await checkRoute()
+  for(const entry of ["交期预警","顶部页签"]) {
+    page.value="home"
+    await vue.nextTick()
+    const saved=JSON.parse(store.get("form"))
+    assert.equal(saved.form.billNo,tab.documentKey,entry)
+    assert.equal(saved.form.status,"AUDITED")
+    assert.equal(saved.materialLines[0].productCode,"PJ")
+    page.value="task"
+    await vue.nextTick()
+    assert.equal(root.child.heading,"SCRW000001 已审核 PJ",entry)
+    assert.equal(model.expectedVersion.value,"7")
+    await checkRoute()
+    assert.equal(root.child.heading,"SCRW000001 已审核 PJ",entry)
+  }
+  assert.deepEqual(requests,Array(3).fill(tab.documentKey))
+  session.permissionCodes.value=[]
+  assert.equal(model.form.billNo,"")
+  assert.equal(model.form.status,"DRAFT")
+  app.unmount()
+})
+
+test("workshop suggestions use approved candidates, preserve exact text and clear stale names",async t=>{
+  const h=harness(t),requests=[],changes=[]
+  const code=read("modules/production/WorkshopInput.vue").split('<script setup lang="ts">')[1].split("</script>")[0]
+  const input=setupSource(code,{...h.env,readScope,useId:()=>"workshops",defineOptions(){},
+    defineEmits:()=>((_event,patch)=>changes.push(patch)),
+    fetchMasterCandidates(key,query,signal){
+      const reply=Promise.withResolvers()
+      requests.push({key,query,signal,...reply})
+      return reply.promise
+    }},"suggest,input,options")
+  const pending=input.suggest("")
+  input.input({target:{value:"焊接车间"}})
+  assert.equal(requests[0].signal.aborted,true)
+  assert.equal(requests[1].key,"production-department-list")
+  assert.equal(requests[1].query.keyword,"焊接车间")
+  requests[1].resolve({ok:true,data:{rows:[{code:"HJ",name:"焊接车间"}]}})
+  await pending
+  await turn()
+  input.input({target:{value:"HJ"}})
+  input.input({target:{value:"CY"}})
+  assert.deepEqual(changes,[{departmentCode:"焊接车间",departmentName:""},{departmentCode:"HJ",departmentName:"焊接车间"},
+    {departmentCode:"CY",departmentName:""}])
+  h.unmount()
+  assert.equal(requests.at(-1).signal.aborted,true)
+  for(const path of ["multiparent/MultiParentTaskGrid","production-task/ProductionTaskForm"])
+    assert.match(read("modules/production/"+path+".vue"),/<WorkshopInput/)
+})

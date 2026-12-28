@@ -71,9 +71,9 @@ export function defineAction(key: string, overrides: Partial<ActionBarItem> = {}
   };
 }
 
-export function normalizeActions(actions: ActionBarItem[], documentMode = false): ActionBarItem[] {
+export function normalizeActions(actions: ActionBarItem[], documentMode = false, masterRecord = false): ActionBarItem[] {
   const visible = actions.filter(action => action.visible !== false);
-  const viewMode = documentMode && !visible.some(action => action.key === "save");
+  const viewMode = documentMode && masterRecord && !visible.some(action => action.key === "save");
   const viewPrimary = visible.some(action => action.key === "audit" && action.enabled === true) ? "audit" : "edit";
   return visible
     .map((action) => ({

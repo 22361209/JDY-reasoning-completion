@@ -331,7 +331,14 @@
     @click.stop
     @mousedown.stop
   >
-    <template v-if="bulkFillColumnKey === 'planDeliveryDate'">
+    <template v-if="bulkFillColumnKey === 'customerPoNo'">
+      <label>客户订单号 <input ref="bulkPoInput" v-model="bulkPo" data-testid="entry-bulk-po-input"
+        placeholder="仅补空白行" @keydown.enter.prevent="!$event.isComposing && applyBulkPo()" /></label>
+      <button type="button" class="primary-action" :disabled="!validBulkPo || !bulkTargetIndexes.length"
+        data-testid="entry-bulk-po-ok" @click="applyBulkPo">确定</button>
+      <small class="column-bulk-message">{{ Array.from(bulkPo.trim()).length > 100 ? "客户订单号不能超过100字" : "保留已有订单号" }}</small>
+    </template>
+    <template v-else-if="bulkFillColumnKey === 'planDeliveryDate'">
       <strong>批量填充日期</strong>
       <BillDate v-model="bulkDateValue" data-testid="entry-bulk-date-input" @keydown.enter.prevent="applyBulkDate" />
       <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-date-ok" @click="applyBulkDate">确定</button>
@@ -658,6 +665,9 @@ onMounted(() => {
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
 const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);
+const bulkPo = ref("");
+const bulkPoInput = ref<HTMLInputElement>();
+const validBulkPo = computed(() => !!bulkPo.value.trim() && Array.from(bulkPo.value.trim()).length <= 100);
 const bulkDateValue = ref("");
 const bulkWarehouseValue = ref("");
 const bulkQtyValue = ref("");
@@ -698,6 +708,7 @@ const bulkTargetIndexes = computed(() => {
   const indexes: number[] = [];
   props.lines.forEach((line, index) => {
     const eligible = line.productCode?.trim() || (key !== "unitPrice" && line.productName?.trim());
+    if (key === "customerPoNo" && (!line.productCode?.trim() || line.customerPoNo?.trim())) return;
     if (key === "taxRate" && (!line.productCode?.trim() || priceLocked(line))) return;
     if (eligible && (key !== "unitPrice" || bulkEligible(line) && (props.enableSalesPriceBulk !== true || canReadHistory(line))) && grid.rowVisible(line, index)) indexes.push(index);
   });
@@ -873,6 +884,11 @@ function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
   bulkFillColumnKey.value = column.key as EntryColumnKey;
   bulkFillLeft.value = Math.max(8, Math.min(rect.left, window.innerWidth - (column.key === "unitPrice" ? 610 : 470)));
   bulkFillTop.value = Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 160));
+  if (column.key === "customerPoNo") {
+    bulkPo.value = props.lines.find((line, index) => line.productCode?.trim() && line.customerPoNo?.trim()
+      && table.value?.rowVisible(line, index))?.customerPoNo?.trim() ?? "";
+    void nextTick(() => bulkPoInput.value?.select());
+  }
   if (column.key === "planDeliveryDate") {
     bulkDateValue.value = normalizeDateInput(props.batchPlanDeliveryDate || bulkDateValue.value) || "";
   }
@@ -916,6 +932,18 @@ function closeFloatingPanels() {
   bulkPriceRequestSeq += 1;
   bulkFillColumnKey.value = "";
   document.removeEventListener("click", closeFloatingPanels);
+}
+
+function applyBulkPo() {
+  if (bulkFillColumnKey.value !== "customerPoNo" || !props.isDraft || props.testPrefix !== "sales"
+      || props.sourceLockedLines || !validBulkPo.value) return;
+  const indexes = bulkTargetIndexes.value;
+  if (!indexes.length) return;
+  const finish = beginUndo();
+  for (const index of indexes) props.lines[index].customerPoNo = bulkPo.value.trim();
+  emit("markDirty");
+  finish?.();
+  closeFloatingPanels();
 }
 
 function applyBulkWarehouse() {

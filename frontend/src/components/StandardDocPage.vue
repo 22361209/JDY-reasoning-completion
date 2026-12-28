@@ -49,7 +49,10 @@ onDeactivated(() => { full.value = false; });
         </div>
         <slot name="actions" :audited="isReadOnlyDocument(statusLabel)" />
         <button ref="toggle" type="button" class="uc-link detail-toggle" :aria-pressed="full"
-          data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" /> {{ full ? "退出全屏" : "明细全屏" }}</button>
+          :aria-label="full ? '退出全屏' : '明细全屏'" :title="full ? '退出全屏' : '明细全屏'"
+          data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" />
+          <span class="doc-wide-label">{{ full ? "退出全屏" : "明细全屏" }}</span>
+        </button>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"
           :busy="!sequence?.current || sequence.busy" @change="turn" />
       </template>
