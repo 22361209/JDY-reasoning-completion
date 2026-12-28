@@ -817,8 +817,70 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         call(base+"AUDIT",command(audited,0),200);
         call(base+"DELETE_DRAFT",command(audited,1),409);
         call(base+"REVERSE_AUDIT",command(audited,1),200);
-        call(base+"DELETE_DRAFT",command(audited,1),409);
+        call(base+"DELETE_DRAFT",command(audited,2),409);
         assertThat(n("SELECT count(*) FROM inv_transfer_bill WHERE status='DRAFT'")).isOne();
+    }
+
+    private JsonNode ordinaryStock(String route,int qty) throws Exception {
+        var saved=call(route+"/draft",Map.of("expectedAccountSetId",id,"billDate",java.time.LocalDate.now().toString(),
+            "department","库存","ownerName","测试","lines",List.of(Map.of("warehouseCode","DST","productCode","CP-001","qty",String.valueOf(qty)))),201);
+        return call(route+"/"+saved.path("billNo").asText()+"/audit",revision(saved),200);
+    }
+
+    private Map<String,Object> revision(JsonNode document) {
+        return Map.of("expectedAccountSetId",id,"documentId",document.required("id").asText(),
+            "expectedVersion",document.required("version").asText());
+    }
+
+    private String pricedReceipt() throws Exception {
+        raw.update("INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,unit_cost,amount) VALUES(?,?,3,3,0.333333,1)",product,target);
+        var out=call(API+"bills/OUT/SAVE",outbound(2),200).required("id").asText();
+        call(API+"bills/OUT/AUDIT",command(out,0),200);
+        var ticket=pending(200).get(0);
+        call(path(ticket)+"/receive",receipt(ticket,2),200);
+        return out;
+    }
+
+    @Test void ordinaryReceiptReversesBeforePricedTransfer() throws Exception {
+        var out=pricedReceipt();
+        var route="/api/other-stock-ins";
+        var ordinary=ordinaryStock(route,4);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND mixed_unknown_qty=4 AND mixed_known_amount=15",target)).isOne();
+        call(route+"/"+ordinary.required("billNo").asText()+"/reverse",revision(ordinary),200);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND amount=15 AND unit_cost=3 AND mixed_unknown_qty IS NULL",target)).isOne();
+        reverseReceiptAndDispatch(out);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=3 AND amount=1.00 AND unit_cost=0.333333 AND mixed_unknown_qty IS NULL",target)).isOne();
+    }
+
+    @Test void ordinaryIssuePreservesMixedSubtotal() throws Exception {
+        pricedReceipt();
+        ordinaryStock("/api/other-stock-ins",4);
+        ordinaryStock("/api/other-stock-outs",2);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=7 AND mixed_unknown_qty=2 AND mixed_known_amount=15 AND unit_cost IS NULL",target)).isOne();
+        ordinaryStock("/api/other-stock-outs",3);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=4 AND amount=12 AND unit_cost=3 AND mixed_unknown_qty IS NULL",target)).isOne();
+    }
+
+    private void reverseReceiptAndDispatch(String out) throws Exception {
+        var bill=uuid("SELECT id FROM inv_transfer_bill WHERE kind='IN'").toString();
+        var reverse=command(bill,1);
+        reverse.put("dispatchId",out);
+        call(API+"bills/IN/REVERSE_AUDIT",reverse,200);
+        var delete=command(bill,2);
+        delete.put("dispatchId",out);
+        call(API+"bills/IN/DELETE_DRAFT",delete,409);
+        call(API+"bills/OUT/REVERSE_AUDIT",command(out,1),200);
+    }
+
+    @Test void zeroReceiptAuditHistoryBlocksDeletionWithoutStockMovement() throws Exception {
+        var out=call(API+"bills/OUT/SAVE",outbound(1),200).required("id").asText();
+        call(API+"bills/OUT/AUDIT",command(out,0),200);
+        var ticket=pending(200).get(0);
+        var zero=receipt(ticket,0);
+        zero.put("confirmShortage",true);
+        call(path(ticket)+"/receive",zero,200);
+        assertThat(n("SELECT count(*) FROM inv_stock_txn WHERE txn_type='TRANSFER_RECEIVE'")).isZero();
+        reverseReceiptAndDispatch(out);
     }
 
     @Test void mixedCostDispatchRoundTripAndLegacyReadOnly() throws Exception {

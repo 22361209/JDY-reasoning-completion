@@ -27,6 +27,65 @@ PRINT_DIGEST = hashlib.sha256(b"PRINT\nBOTH\nSTANDARD").hexdigest()
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 
 
+def transfer_sample(tenant):
+    # The first line is partially received from a mixed lot. The second is fully lost.
+    s.query(tenant, """
+        BEGIN;
+        INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES ('DBCK30',gen_random_uuid());
+        INSERT INTO inv_transfer_bill(id,kind,bill_no,bill_date,dispatch_id,source_id,target_id,actor,maker,status,version,remark)
+        SELECT CASE WHEN k='OUT' THEN d.id ELSE gen_random_uuid() END,k,
+               CASE WHEN k='OUT' THEN 'DBCK30' ELSE 'DBRK30' END,current_date,
+               CASE WHEN k='IN' THEN d.id END,a.id,b.id,d.actor,'仓管','AUDITED',1,'V30'
+        FROM inv_transfer_dispatch d,md_warehouse a,md_warehouse b,unnest(array['OUT','IN']) k
+        WHERE d.bill_no='DBCK30' AND a.code='CK-001' AND b.code='CK-002';
+        INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty,unit_cost,received,state,
+            version,dispatch_amount,remaining_amount,dispatch_unknown_qty,remaining_unknown_qty,short_confirmed,settled)
+        SELECT b.id,p.id,b.source_id,b.target_id,6,NULL,4,'DISPATCHED_IN_TRANSIT',2,10.01,5.00,2,0,false,0
+        FROM inv_transfer_bill b,md_product p WHERE b.kind='OUT' AND p.code='CP-001'
+        UNION ALL
+        SELECT b.id,p.id,b.source_id,b.target_id,3,1.23,0,'RECEIVED_WITH_VARIANCE',3,3.69,0,0,0,true,3
+        FROM inv_transfer_bill b,md_product p WHERE b.kind='OUT' AND p.code='PJ-014';
+        INSERT INTO inv_transfer_item(bill_id,revision,line_no,dispatch_line_id,product_id,code,name,spec,unit,qty,confirm_shortage,due,remark)
+        SELECT b.id,b.revision,CASE WHEN l.short_confirmed THEN 2 ELSE 1 END,CASE WHEN b.kind='IN' THEN l.id END,
+            p.id,p.code,p.name,p.spec,p.unit,CASE WHEN b.kind='OUT' THEN l.qty ELSE l.received END,
+            b.kind='IN' AND l.short_confirmed,CASE WHEN b.kind='IN' THEN l.qty END,'分批与核损'
+        FROM inv_transfer_bill b JOIN inv_transfer_dispatch_line l ON l.dispatch_id=coalesce(b.dispatch_id,b.id)
+        JOIN md_product p ON p.id=l.product_id;
+        INSERT INTO inv_transfer_variance_case(line_id,shortage,variance_pending,lost,closed_at)
+        SELECT id,qty-received,in_transit,settled,CASE WHEN short_confirmed THEN now() END FROM inv_transfer_dispatch_line;
+        INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor,loss_amount,loss_known_amount,loss_unknown_qty)
+        SELECT gen_random_uuid(),id,'LOSS',lost,'全损',gen_random_uuid(),3.69,3.69,0 FROM inv_transfer_variance_case WHERE lost>0;
+        INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,source_bill_line_id,
+            source_bill_no,source_bill_date,posting_action,qty_on_hand_after,trace_quality,unit_cost,amount,
+            transfer_known_amount,transfer_unknown_qty,transfer_prior_amount,transfer_prior_unknown_qty,transfer_prior_unit)
+        SELECT 'TRANSFER_DISPATCH',l.product_id,l.source_id,-l.qty,'IN_TRANSIT_TRANSFER',b.id,l.id,b.bill_no,b.bill_date,
+            'AUDIT',0,'EXACT',l.unit_cost,-l.qty*l.unit_cost,-l.dispatch_amount,-l.dispatch_unknown_qty,
+            l.dispatch_amount,l.dispatch_unknown_qty,l.dispatch_amount/(l.qty-l.dispatch_unknown_qty)
+        FROM inv_transfer_bill b JOIN inv_transfer_dispatch_line l ON l.dispatch_id=b.id;
+        INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,mixed_known_amount,mixed_known_unit,mixed_unknown_qty)
+        SELECT product_id,target_id,received,received,5.01,2.505,2 FROM inv_transfer_dispatch_line WHERE received>0;
+        INSERT INTO inv_stock_txn(txn_type,product_id,warehouse_id,qty_delta,source_bill_type,source_bill_id,source_bill_line_id,
+            source_bill_no,source_bill_date,posting_action,qty_on_hand_after,trace_quality,transfer_reserved_at_receipt,
+            transfer_known_amount,transfer_unknown_qty,transfer_prior_amount,transfer_prior_unknown_qty,transfer_prior_unit)
+        SELECT 'TRANSFER_RECEIVE',i.product_id,b.target_id,i.qty,'IN_TRANSIT_TRANSFER',b.id,i.id,b.bill_no,b.bill_date,
+            'AUDIT',i.qty,'EXACT',0,5.01,2,0,0,NULL FROM inv_transfer_bill b JOIN inv_transfer_item i ON b.id=i.bill_id
+        WHERE b.kind='IN' AND i.qty>0;
+        COMMIT;
+        """, s.MAINT)
+
+
+def transfer_snapshot(name):
+    # Exact row JSON checks every column (including NULLs, generated values, IDs and timestamps).
+    result = {}
+    for table, count in (("inv_transfer_dispatch", 1), ("inv_transfer_bill", 2), ("inv_transfer_item", 4),
+                         ("inv_transfer_dispatch_line", 2), ("inv_transfer_variance_case", 2),
+                         ("inv_transfer_variance_action", 1), ("inv_stock_balance", 1), ("inv_stock_txn", 3)):
+        rows = s.query(name, f"SELECT jsonb_agg(to_jsonb(t) ORDER BY id)::text FROM {table} t")
+        assert len(json.loads(rows)) == count, table
+        result[table] = rows
+    return result
+
+
 def drill(work):
     backups = []
     for name in ["erp_platform","erp_t_"+"a"*32]:
@@ -36,7 +95,7 @@ def drill(work):
         print(name,result["tables"],"tables",flush=True)
         folder = result["directory"]
         print(s.run(*cli,"verify","--directory",folder))
-        backups.append((name, folder))
+        backups.append((name, folder, None if name == "erp_platform" else transfer_snapshot(name)))
     return backups
 
 
@@ -44,7 +103,7 @@ def restore(backups):
     cli = [sys.executable,"-B",s.ROOT/"scripts/erp-backup.py"]
     with dbpt_runtime.service("pg", secrets.token_hex(16), s.KEYS[s.ADMIN]) as (target, _, _):
         s.cid = target
-        for name, folder in backups:
+        for name, folder, expected in backups:
             root = Path(folder).parent / "restored-images"
             print(s.run(*cli,"restore","--directory",folder,"--container",target[:32],
                         "--user","postgres","--database","postgres","--target-database",name,
@@ -71,6 +130,10 @@ def restore(backups):
                 assert s.query(name, """SELECT count(*) FROM catalog_write_receipt WHERE operation='DRILL31'
                     AND actor_id='00000000-0000-0000-0000-000000000030' AND request_id='00000000-0000-0000-0000-000000000031'
                     AND payload_hash=decode(repeat('ab',32),'hex') AND result='{"saved":3}'::jsonb""")=="1"
+                restored = transfer_snapshot(name)
+                for table, rows in expected.items():
+                    assert restored[table] == rows, f"V30 transfer restore mismatch in {table}"
+                print("V30 transfer bills, shortages, cost components and postings restored")
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
@@ -410,6 +473,7 @@ def verify(work, args, template, parallel):
         directory.mkdir(mode=0o700)
         (directory / '1').write_bytes(PNG)
         (directory / '1').chmod(0o600)
+        transfer_sample(tenant)
         return drill(work)
     for key in ("DBPT_TENANT_TEMPLATE", "DBPT_SHARD_PLATFORM", "DBPT_SHARD_INDEX", "DBPT_CLONE_SUITES", "DBPT_SHARDS"):
         env.pop(key, None)

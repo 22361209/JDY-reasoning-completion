@@ -104,6 +104,17 @@ class ImportHttpTest extends HttpSecurityFixture {
             try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("附件请求授权"); }
             finally { raw.execute("REVOKE "+permission+" ON sales_order_attachment_request FROM PUBLIC"); }
         }
+        for (String table:List.of("inv_transfer_bill","inv_transfer_item")) {
+            for (String permission:List.of("UPDATE","DELETE","TRUNCATE","TRIGGER","REFERENCES","UPDATE(id)","REFERENCES(id)",
+                    table.equals("inv_transfer_bill")?"UPDATE(maker)":"UPDATE(qty)")) {
+                raw.execute("GRANT "+permission+" ON "+table+" TO PUBLIC");
+                try {
+                    assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("两步调拨单据授权");
+                } finally {
+                    raw.execute("REVOKE "+permission+" ON "+table+" FROM PUBLIC");
+                }
+            }
+        }
         verify.run();
     }
 
@@ -188,6 +199,22 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
+            if (baseline==29) {
+                raw.update("INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES('ZT-29',gen_random_uuid())");
+                assertThat(raw.update("""
+                    INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty,unit_cost,received,state)
+                    SELECT d.id,p.id,s.id,t.id,10,c.price,r.received,
+                        CASE WHEN r.received=0 THEN 'DISPATCHED_IN_TRANSIT' ELSE 'RECEIVED_WITH_VARIANCE' END
+                    FROM inv_transfer_dispatch d,md_product p,md_warehouse s,md_warehouse t,
+                        (VALUES(1.23456789),(NULL)) c(price),(VALUES(0),(6)) r(received)
+                    WHERE d.bill_no='ZT-29' AND p.code='CP-001' AND s.code='CK-001' AND t.code='CK-002'
+                    """)).isEqualTo(4);
+                assertThat(raw.update("""
+                    INSERT INTO inv_transfer_variance_case(line_id,shortage,variance_pending,lost)
+                    SELECT l.id,4,3,1 FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch d ON d.id=l.dispatch_id
+                    WHERE d.bill_no='ZT-29' AND l.received=6
+                    """)).isEqualTo(2);
+            }
             if (baseline>=25) {
                 assertThat(raw.update("INSERT INTO sales_order(bill_no,customer_id,bill_date) SELECT 'OLD27',id,current_date FROM md_customer LIMIT 1")).isOne();
                 if (baseline>=27) {
@@ -241,6 +268,27 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                if (baseline==29) {
+                    assertThat(raw.queryForObject("""
+                        SELECT count(*)=4 AND count(dispatch_amount)=2 AND count(remaining_amount)=2 AND
+                           bool_and(NOT short_confirmed AND settled=0 AND in_transit=CASE WHEN received=0 THEN 10 ELSE 0 END
+                           AND CASE WHEN unit_cost IS NULL THEN dispatch_amount IS NULL AND remaining_amount IS NULL
+                              AND dispatch_unknown_qty=10 AND remaining_unknown_qty=CASE WHEN received=0 THEN 10 ELSE 3 END
+                           ELSE dispatch_amount=12.35 AND remaining_amount=CASE WHEN received=0 THEN 12.35 ELSE 3.70 END
+                              AND dispatch_unknown_qty=0 AND remaining_unknown_qty=0 END)
+                        FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch d ON l.dispatch_id=d.id
+                        WHERE d.bill_no='ZT-29'
+                        """,Boolean.class)).isTrue();
+                    assertThat(raw.queryForObject("""
+                        SELECT count(DISTINCT t)=2 AND bool_and(has_table_privilege(?,t,'SELECT')
+                            AND has_table_privilege(?,t,'INSERT') AND NOT has_table_privilege(?,t,'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                            AND NOT has_column_privilege(?,t,attname,'REFERENCES')
+                            AND has_column_privilege(?,t,attname,'UPDATE')=(t='inv_transfer_bill' AND attname IN
+                              ('bill_date','source_id','target_id','remark','status','version','revision','editor','lease','expires_at')))
+                        FROM unnest(array['inv_transfer_bill','inv_transfer_item']) t
+                        JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
+                        """,Boolean.class,runtime,runtime,runtime,runtime,runtime)).isTrue();
+                }
                 assertThat(raw.queryForObject("""
                     SELECT has_column_privilege(?, 'sales_order_attachment_request','status','UPDATE')
                        AND NOT has_column_privilege(?, 'sales_order_attachment_request','payload_sha256','UPDATE')

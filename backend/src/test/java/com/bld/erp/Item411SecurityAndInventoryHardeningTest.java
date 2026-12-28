@@ -23,7 +23,7 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
     private JdbcTemplate db;
     private static final String OPEN = "/api/inventory/opening-stock";
     private static final String IN = "/api/other-stock-ins", OUT = "/api/other-stock-outs";
-    private static final String MOVE = "/api/stock-transfers";
+    private static final String MOVE = "/api/inventory/in-transit/bills/";
     private static final String W = "CK-001";
 
     @BeforeEach void isolated() throws Exception {
@@ -206,25 +206,48 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         reconcile();
     }
 
+    private record Move(String dispatch,String receipt,UUID destination) {}
+
+    private Move moveStock(String from,String to) throws Exception {
+        var source=db.queryForObject("SELECT id FROM md_warehouse WHERE code=?",UUID.class,from);
+        var target=db.queryForObject("SELECT id FROM md_warehouse WHERE code=?",UUID.class,to);
+        var product=db.queryForObject("SELECT id FROM md_product WHERE code='CP-001'",UUID.class);
+        var body=new HashMap<String,Object>(Map.of("requestId",UUID.randomUUID(),"sourceId",source,"targetId",target,
+            "billDate",LocalDate.now().toString(),"lines",List.of(Map.of("productId",product,"qty",10))));
+        var out=send(post(MOVE+"OUT/SAVE"),body,200).required("id").asText();
+        send(post(MOVE+"OUT/AUDIT"),Map.of("requestId",UUID.randomUUID(),"id",out,"expectedVersion",0),200);
+        var line=db.queryForObject("SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=?::uuid",UUID.class,out);
+        body.put("requestId",UUID.randomUUID());
+        body.put("dispatchId",out);
+        body.put("lines",List.of(Map.of("productId",product,"lineId",line,"qty",10)));
+        var receipt=send(post(MOVE+"IN/SAVE"),body,200).required("id").asText();
+        send(post(MOVE+"IN/AUDIT"),Map.of("requestId",UUID.randomUUID(),"id",receipt,"expectedVersion",0,
+            "dispatchId",out,"targetId",target),200);
+        return new Move(out,receipt,target);
+    }
+
+    private void reverseMove(Move move,int status) throws Exception {
+        send(post(MOVE+"IN/REVERSE_AUDIT"),Map.of("requestId",UUID.randomUUID(),"id",move.receipt(),
+            "expectedVersion",1,"dispatchId",move.dispatch(),"targetId",move.destination()),status);
+        if (status==200) send(post(MOVE+"OUT/REVERSE_AUDIT"),
+            Map.of("requestId",UUID.randomUUID(),"id",move.dispatch(),"expectedVersion",1),200);
+    }
+
     @Test void transfersReverseInPostingOrderAndRejectConsumption() throws Exception {
         saveOpening(200,line(W,"10"));
         for (String end:List.of(W,"W411C")) {
-            var saved=send(post(MOVE+"/draft"),draft(line(W,"10").put("targetWarehouseCode","W411B"),
-                line("W411B","10").put("targetWarehouseCode",end)),201);
-            String path=MOVE+"/"+saved.required("billNo").asText();
-            var detail=call(get(path),200);
-            for (var key:List.of("qty","unitPrice","amount"))
-                assertThat(detail.at("/lines/0/"+key).isTextual()).as(path+" "+key).isTrue();
-            long version=saved.required("version").asLong();
-            send(post(path+"/audit"),Map.of("expectedVersion",version),200);
+            var first=moveStock(W,"W411B");
+            var second=moveStock("W411B",end);
+            reverseMove(first,409);
             if (!end.equals(W)) {
                 var out=postStock(OUT,end,"1");
-                send(post(path+"/reverse"),Map.of("expectedVersion",version+1),409);
+                reverseMove(second,409);
                 reconcile();
                 var document=call(get(OUT+"/"+out),200).required("document");
                 send(post(OUT+"/"+out+"/reverse"),revision(document,0),200);
             }
-            send(post(path+"/reverse"),Map.of("expectedVersion",version+1),200);
+            reverseMove(second,200);
+            reverseMove(first,200);
             assertThat(db.queryForObject("SELECT qty_on_hand FROM inv_stock_balance b JOIN md_warehouse w ON b.warehouse_id=w.id WHERE w.code=?",BigDecimal.class,W)).isEqualByComparingTo("10");
             reconcile();
         }

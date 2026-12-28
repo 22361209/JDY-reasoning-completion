@@ -13,7 +13,7 @@ import { blank, groupSources, saveFields, validate, type Kind, type Source, type
 import { receiptDifference } from "./plantTransferModel";
 
 const props=defineProps<{active:boolean;entryId?:string}>();
-const emit=defineEmits<{dirty:[value:boolean]}>();
+const emit=defineEmits<{dirty:[value:boolean];tabTitle:[value:string]}>();
 const account=useSessionStore().accountSetId.value;
 onBeforeUnmount(()=>{
   if(lease.value && sameSession() && bill.value?.id && !writing.value) {
@@ -35,6 +35,11 @@ const title=computed(()=>incoming.value?"调拨入库单":"调拨出库单");
 const permitted=(action:string)=>can("inventory.stock_transfer."+action);
 const writable=computed(()=>incoming.value?can("inventory.transfer.receive"):permitted("create"));
 const bill=ref<Bill>();
+watch(()=>[props.active,bill.value?.billNo,kind.value,!!bill.value,blocked.value],()=>{
+  if(!props.active || !props.entryId) return;
+  const fallback=(home==="IN"?"调拨入库单":"调拨出库单")+(props.entryId.endsWith("-list")?"列表":"");
+  emit("tabTitle",!bill.value || blocked.value?fallback:title.value+(bill.value.billNo?" · "+bill.value.billNo:""));
+},{immediate:true});
 const list=ref<Bill[]>([]);
 const search=ref("");
 const options=ref<Option[]>([]);
@@ -49,26 +54,28 @@ const groups=ref<Source[][]>([]);
 const filter=ref("");
 const choices=computed(()=>groups.value.filter(rows=>rows.some(r=>
   [r.sourceNo,r.source,r.destination,r.code,r.name].join(" ").toLowerCase().includes(filter.value.trim().toLowerCase()))));
-const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":row.dispatchId?"已审核":row.progress||"已审核";
+const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":"已审核";
+const progress=(row:Bill)=>!row.dispatchId && row.status==="AUDITED"?row.progress:"";
 useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
 const dateFloor=ref("");
 function columns(labels:Record<string,string>,filterable=false):TableCoreColumn[] {
-  const widths:Record<string,number>={index:56,code:editing.value&&!incoming.value?190:125,name:132,spec:128,
-    unit:65,remark:168,tools:79,available:154,due:105,qty:124,difference:127,printCount:100,stage:105,maker:102};
+  const widths:Record<string,number>={index:48,code:editing.value&&!incoming.value?145:96,name:104,spec:108,
+    unit:72,remark:incoming.value?150:128,tools:72,available:128,due:80,qty:incoming.value?105:88,difference:108,printCount:100,stage:105,maker:102};
   return Object.entries(labels).map(([key,title])=>({key,title,width:widths[key]??145,visible:true,
     filterable:filterable && key!=="tools",align:["available","due","qty","difference"].includes(key)?"right":"left"}));
 }
+// TableCore manages live dragging and saves each kind's manual widths in its scoped layout.
 const lineColumns=computed(()=>columns({
   index:"序号",code:"物料编码",name:"物料名称",spec:"规格型号",unit:"单位",
   ...(incoming.value?{due:"应到数量",qty:"本次实收数量",difference:"差异数量",remark:"差异处理说明 / 备注"}:
     {available:"调出仓当前可用量",qty:"调拨数量",remark:"备注",...(editing.value?{tools:"操作"}:{})})
-}));
+}).map(column=>({...column,resizeTestId:"transfer-"+kind.value+"-resize-"+column.key})));
 const listColumns=computed(()=>columns({
   billNo:"单据编号",billDate:"单据日期",...(incoming.value?{sourceNo:"源调拨出库单号"}:{}),
   source:"调出仓库",destination:"调入仓库",maker:"制单人员",printCount:"打印次数",remark:"备注",stage:"状态"
 },true));
-const listRows=computed(()=>list.value.map(row=>({...row,stage:stage(row)})));
+const listRows=computed(()=>list.value.map(row=>({...row,stage:[stage(row),progress(row)].filter(Boolean).join(" · ")})));
 const sourceColumns=columns({sourceNo:"源单号",source:"调出仓库",destination:"调入仓库",name:"未收齐物料",tools:"操作"});
 const sourceRows=computed(()=>choices.value.map(rows=>({...rows[0],rows})));
 const lineKeys=new WeakMap<Line,string>();
@@ -220,7 +227,13 @@ async function choose(rows:Source[],signal:AbortSignal) {
   checkPage(signal);
   picking.value=false;
 }
-const lookup=(word:string,signal:AbortSignal)=>api.options(word,signal).then(data=>data.products);
+async function lookup(word:string,signal:AbortSignal) {
+  try { return (await api.options(word,signal)).products; }
+  catch(e) {
+    if(e instanceof ScopeConflict) { blocked.value=true; error.value=e.message; }
+    throw e;
+  }
+}
 function material(line:Line,item?:Material & {unit?:string}) {
   Object.assign(line,{productId:item?.id??"",code:item?.code??"",name:item?.name??"",spec:item?.spec,unit:item?.unit});
   mark();
@@ -245,7 +258,10 @@ async function availability(signal?:AbortSignal) {
 }
 async function refreshAvailability() {
   try { await availability(); }
-  catch(e) { if(current() && !(e instanceof DOMException && e.name==="AbortError")) error.value="未读取到当前可用量，请刷新"; }
+  catch(e) {
+    if(e instanceof ScopeConflict) { blocked.value=true; error.value=e.message; return; }
+    if(current() && !(e instanceof DOMException && e.name==="AbortError")) error.value="未读取到当前可用量，请刷新";
+  }
 }
 function sourceChanged() {
   const b=bill.value!;
@@ -284,7 +300,10 @@ async function print() {
     <fieldset v-if="!blocked" :disabled="busy">
       <header>
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
-        <b v-if="bill">{{ bill.id ? stage(bill) : "新增" }}</b>
+        <div v-if="bill" class="status-group">
+          <span class="status-stamp" :class="bill.status==='AUDITED'?'audited':'draft'" data-testid="document-status">{{ stage(bill) }}</span>
+          <span v-if="progress(bill)" class="progress">{{ progress(bill) }}</span>
+        </div>
         <template v-if="!bill">
           <button v-if="writable" class="primary" @click="read(signal=>create(home,signal))">新增</button>
           <form @submit.prevent="read(showList)">
@@ -316,7 +335,7 @@ async function print() {
         <div class="fields" @input="mark" @change="mark">
           <label>单据编号<input readonly :value="bill.billNo || '保存后自动生成'"></label>
           <label>单据日期<input v-model="bill.billDate" type="date" :min="dateFloor" :disabled="!editing"></label>
-          <label v-if="incoming">源调拨出库单号<input readonly :value="bill.sourceNo" placeholder="请选源单"></label>
+          <label v-if="incoming" class="source-no">源调拨出库单号<input readonly :value="bill.sourceNo" placeholder="请选源单"></label>
           <label>调出仓库
             <select v-if="editing && !incoming" v-model="bill.sourceId" @change="sourceChanged">
               <option value="">请选择</option><option v-for="w in options" :key="w.id" :value="w.id">{{ w.name }}</option>
@@ -331,7 +350,7 @@ async function print() {
           </label>
           <label>制单人员<input readonly :value="bill.maker"></label>
           <label>打印次数<input readonly :value="bill.printCount"></label>
-          <label>备注<input v-model="bill.remark" maxlength="1000" :readonly="!editing"></label>
+          <label class="remark">备注<textarea v-model="bill.remark" rows="2" maxlength="1000" :readonly="!editing"></textarea></label>
         </div>
         <p v-if="editing && incoming && bill.lines.length">暂未到货填 0，保留在途。确认整行短少时勾选结案，剩余全部转差异处理。</p>
         <div class="grid">
@@ -360,6 +379,7 @@ async function print() {
         <button v-if="editing && !incoming" :disabled="bill.lines.length>=500" @click="bill.lines.push(blank());mark()">添加明细</button>
       </template>
       <div v-else class="grid">
+        <p v-if="list.length===500">当前显示最近 500 张匹配单据，请输入关键词缩小范围。</p>
         <TableCore :test-id="'transfer-bills-'+kind" :columns="listColumns" :rows="listRows" :row-key="row=>row.id" fill-column="remark">
           <template #cell="{row,column}">
             <button v-if="column.key==='billNo'" class="link" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</button>
@@ -410,23 +430,35 @@ dialog::backdrop {background:#15284466}
 header,form {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header {padding-bottom:14px;border-bottom:1px solid #dbe4ee}
 h2 {margin:0 10px 0 0;font-size:19px}
-header b {margin-right:auto;color:#184e8a}
-button:where(:not(.modal-close)),input,select {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
+.status-group {display:flex;align-items:center;gap:8px;margin-right:auto}
+.progress {color:#184e8a;background:#e9f2ff;padding:2px 8px;border-radius:4px;font-size:13px}
+button:where(:not(.modal-close)),input,select,textarea {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
 button {cursor:pointer;white-space:nowrap}
 .primary-action,.primary-action:enabled:hover {background:#0855ae;color:white;border-color:#0855ae}
 button:enabled:hover,.primary {background:#e0efff;color:#114e89;border-color:#51759c}
 .danger,[role=alert] {color:#962a22}
 .link {color:#154e96;border:0;background:transparent;text-decoration:underline}
-input,select {width:100%;min-width:0;box-sizing:border-box}
+input,select,textarea {width:100%;min-width:0;box-sizing:border-box}
 input[type=checkbox] {width:16px;min-height:16px}
-input:read-only,select:disabled,input:disabled {-webkit-text-fill-color:currentColor;background:#f5f8fb;color:#324a64;opacity:1}
+textarea:read-only,input:read-only,select:disabled,input:disabled {-webkit-text-fill-color:currentColor;background:#f5f8fb;color:#324a64;opacity:1}
 input::placeholder {color:#52667e}
 form input,header>input {width:248px}
-.fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 20px;padding-top:16px}
+.fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;padding-top:16px}
+.source-no {grid-column:span 2}
+.remark {grid-column:1 / -1}
+.remark textarea {height:54px;min-height:54px;max-width:100%;resize:both;overflow:auto}
+.transfer-desk {container-type:inline-size}
+@container (max-width:840px) {
+  .fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 label {display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:10px}
 .grid {overflow:auto;margin:16px 0;min-height:270px}
 .transfer-desk :deep(.table-core-frame) {height:clamp(290px,48vh,620px)}
 .grid :deep(td) {padding:4px 6px}
+.grid :deep(:is(th,td)) {box-sizing:border-box}
+.grid :deep(.table-core-column-resizer) {cursor:col-resize;z-index:2;pointer-events:auto}
+.grid :deep(.table-core-column-resizer::after) {width:1px}
+.grid :deep(.single-material input) {border-color:#657f9b}
 .grid :deep(.single-material small) {display:none}
 .numeric {text-align:right;font-variant-numeric:tabular-nums}
 .transfer-print {display:none}

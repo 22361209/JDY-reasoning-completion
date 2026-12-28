@@ -274,6 +274,7 @@
             :active="activeEntryId === entry.id && !accountSetSwitching"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markWeldingWrite" />
           <component v-else-if="entry.id !== 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+            @tab-title="(value:string)=>updateMasterTabTitle(entry.id,value)"
             :is="plantPages.get(entry.id)" v-bind="plantPages.get(entry.id) === TransitDesk && entry.id !== 'in-transit' ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />

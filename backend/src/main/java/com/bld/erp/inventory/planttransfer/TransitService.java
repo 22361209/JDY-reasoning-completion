@@ -681,8 +681,14 @@ public class TransitService {
             ship(b.id(),null);
             return;
         }
-        if(!db.queryForList("SELECT id FROM inv_transfer_bill WHERE dispatch_id=? AND status<>'DELETED' FOR UPDATE",b.id()).isEmpty())
-            throw new ResponseStatusException(CONFLICT,"已有调拨入库单，请先反审并删除关联草稿");
+        // A reversed receipt is retained for history and no longer occupies its dispatch.
+        if(!db.queryForList("""
+            SELECT r.id FROM inv_transfer_bill r WHERE r.dispatch_id=? AND
+              (r.status='AUDITED' OR (r.status='DRAFT' AND NOT EXISTS (
+                SELECT FROM inv_transfer_journal j WHERE j.subject=r.id AND j.action='IN_REVERSE_AUDIT')))
+            ORDER BY r.id FOR UPDATE
+            """,b.id()).isEmpty())
+            throw new ResponseStatusException(CONFLICT,"请先反审已审核的调拨入库单或删除未审核的关联草稿");
         var lines=db.queryForList("""
             SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=? AND state<>'CANCELLED'
               AND received=0 AND settled=0 ORDER BY id FOR UPDATE
@@ -808,7 +814,7 @@ public class TransitService {
                 }
                 case RELEASE -> bills.lease(b,null,null);
                 case SAVE -> b=bills.save(kind,input,b,actor);
-                case DELETE_DRAFT -> bills.status(b,"DELETED");
+                case DELETE_DRAFT -> bills.deleteDraft(b);
                 case AUDIT,REVERSE_AUDIT -> {
                     boolean reverse=action==Action.REVERSE_AUDIT;
                     if(in) arrive(b,reverse,input.requestId());
@@ -852,6 +858,8 @@ public class TransitService {
             FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
             WHERE l.state='DISPATCHED_IN_TRANSIT' AND h.id=coalesce(?::uuid,h.id)
+                AND p.enabled AND p.is_inventory AND p.audit_status='AUDITED'
+                AND s.enabled AND t.enabled AND s.audit_status='AUDITED' AND t.audit_status='AUDITED'
                 AND (?::uuid[] IS NULL OR l.target_id=ANY(?::uuid[]))
             ORDER BY h.created_at DESC,h.id,l.source_id,l.target_id,l.id
             """,dispatch,allowed,allowed);

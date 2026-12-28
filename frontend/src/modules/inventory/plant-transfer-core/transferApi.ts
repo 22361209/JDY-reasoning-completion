@@ -50,8 +50,14 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
         ? body.message : "当前账号无权操作此仓库";
       throw new TransferError(403,message);
     }
-    if(!response.ok) throw new TransferError(response.status,response.status===409?"版本、库存或票据已变化，请刷新重读":
-      response.status===404?"未找到回执":"操作未确认，请核对单据或数量");
+    if(response.status===409) {
+      const body=await response.json().catch(()=>null);
+      active.throwIfAborted();
+      check();
+      throw new TransferError(409,typeof body?.message==="string" && body.message.trim()
+        ? body.message : "版本、库存或票据已变化，请刷新重读");
+    }
+    if(!response.ok) throw new TransferError(response.status,response.status===404?"未找到回执":"操作未确认，请核对单据或数量");
     const text=await response.text();
     active.throwIfAborted();
     check();
@@ -60,7 +66,14 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
   }
   // Ticket verification is a read-only POST. Receipt mutations never inherit this deadline.
   function read<T>(url:string,local?:AbortSignal,body?:object) {
-    return readWithin(active=>request<T>(url,body,active),AbortSignal.any([signal,page(),...(local?[local]:[])]));
+    // Disconnect the completed transport before readWithin disposes its timeout signal.
+    return readWithin(async active=>{
+      const transport=new AbortController();
+      const cancel=()=>transport.abort(active.reason);
+      active.addEventListener("abort",cancel,{once:true});
+      try { return await request<T>(url,body,transport.signal); }
+      finally { active.removeEventListener("abort",cancel); }
+    },AbortSignal.any([signal,page(),...(local?[local]:[])]));
   }
   return {
     request,read,

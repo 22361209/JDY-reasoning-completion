@@ -69,20 +69,8 @@ public final class TransferCosts {
             WHERE l.id=? AND l.dispatch_id=coalesce((SELECT dispatch_id FROM inv_transfer_bill WHERE id=?),?)
               AND l.product_id=?::uuid
             """,line,command.sourceBillId(),command.sourceBillId(),product);
-        var balance=db.queryForMap("""
-            SELECT unit_cost,amount,mixed_known_amount,mixed_unknown_qty,mixed_known_unit FROM inv_stock_balance
-            WHERE product_id=?::uuid AND warehouse_id=?::uuid
-            """,product,warehouse);
         var before=after.subtract(delta);
-        var unit=(BigDecimal)balance.get("unit_cost");
-        var total=(BigDecimal)balance.get("amount");
-        if(unit==null) total=null;
-        else if(total==null) total=before.multiply(unit).setScale(2,HALF_UP);
-        var unknown=(BigDecimal)balance.get("mixed_unknown_qty");
-        if(unknown==null) unknown=unit==null?before:ZERO;
-        var known=(BigDecimal)balance.get("mixed_known_amount");
-        if(known==null) known=unit==null?ZERO:total;
-        var prior=new Value(known,unknown,unit==null?(BigDecimal)balance.get("mixed_known_unit"):unit);
+        var prior=readValue(db,product,warehouse,before);
         Parts parts;
         Original original=null;
         if("TRANSFER_DISPATCH".equals(command.txnType())) {
@@ -117,6 +105,46 @@ public final class TransferCosts {
         if(original!=null && after.compareTo(original.qtyBefore)==0
             && result.known.compareTo(original.prior.known)==0 && result.unknown.compareTo(original.prior.unknown)==0)
             result=original.prior;
+        writeValue(db,product,warehouse,after,result);
+        var carried=(BigDecimal)flight.get("unit_cost");
+        if(carried==null && parts.unknown.signum()==0) carried=parts.known.divide(delta,6,HALF_UP);
+        return new Movement(carried,parts,prior);
+    }
+
+    // The quantity update already holds the balance row lock. Ordinary receipts are unpriced.
+    static void postQuantity(TenantJdbc db,String product,String warehouse,BigDecimal delta,BigDecimal after) {
+        var before=after.subtract(delta);
+        var prior=readValue(db,product,warehouse,before);
+        Value result;
+        if(after.signum()==0) {
+            result=new Value(ZERO,ZERO,null);
+        } else if(delta.signum()<0 && prior.unknown.signum()==0) {
+            // Existing pure-cost issues keep the moving unit price, even across penny rounding.
+            result=new Value(after.multiply(prior.unit).setScale(2,HALF_UP),ZERO,prior.unit);
+        } else {
+            var parts=delta.signum()>0?new Parts(ZERO,delta):prior.issue(before,delta.abs()).reverse();
+            result=prior.apply(after,delta,parts);
+        }
+        writeValue(db,product,warehouse,after,result);
+    }
+
+    private static Value readValue(TenantJdbc db,String product,String warehouse,BigDecimal before) {
+        var balance=db.queryForMap("""
+            SELECT unit_cost,amount,mixed_known_amount,mixed_unknown_qty,mixed_known_unit FROM inv_stock_balance
+            WHERE product_id=?::uuid AND warehouse_id=?::uuid
+            """,product,warehouse);
+        var unit=(BigDecimal)balance.get("unit_cost");
+        var total=(BigDecimal)balance.get("amount");
+        if(unit==null) total=null;
+        else if(total==null) total=before.multiply(unit).setScale(2,HALF_UP);
+        var unknown=(BigDecimal)balance.get("mixed_unknown_qty");
+        if(unknown==null) unknown=unit==null?before:ZERO;
+        var known=(BigDecimal)balance.get("mixed_known_amount");
+        if(known==null) known=unit==null?ZERO:total;
+        return new Value(known,unknown,unit==null?(BigDecimal)balance.get("mixed_known_unit"):unit);
+    }
+
+    private static void writeValue(TenantJdbc db,String product,String warehouse,BigDecimal after,Value result) {
         boolean priced=after.signum()>0 && result.unknown.signum()==0;
         boolean mixed=result.unknown.signum()>0;
         db.update("""
@@ -124,9 +152,6 @@ public final class TransferCosts {
             WHERE product_id=?::uuid AND warehouse_id=?::uuid
             """,priced?result.unit:null,priced?result.known:null,
             mixed?result.known:null,mixed?result.unknown:null,mixed?result.unit:null,product,warehouse);
-        var carried=(BigDecimal)flight.get("unit_cost");
-        if(carried==null && parts.unknown.signum()==0) carried=parts.known.divide(delta,6,HALF_UP);
-        return new Movement(carried,parts,prior);
     }
 
     private static org.springframework.web.server.ResponseStatusException inconsistent() {

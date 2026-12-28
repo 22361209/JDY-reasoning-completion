@@ -201,6 +201,9 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             }
         }
         tenant.update("DELETE FROM doc_edit_lock");
+        // Disabling a pre-V30 account must remain possible before its next migration.
+        if (Boolean.TRUE.equals(tenant.queryForObject("SELECT to_regclass('public.inv_transfer_bill') IS NOT NULL",Boolean.class)))
+            tenant.update("UPDATE inv_transfer_bill SET editor=NULL,lease=NULL,expires_at=NULL WHERE lease IS NOT NULL OR editor IS NOT NULL OR expires_at IS NOT NULL");
     }
 
     private void mirror(Route r) {

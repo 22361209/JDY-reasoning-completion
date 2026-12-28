@@ -66,6 +66,10 @@ public class InventoryMovementReportQuerySpec {
                            WHEN 'OTHER_STOCK_IN' THEN '其他入库单'
                            WHEN 'OTHER_STOCK_OUT' THEN '其他出库单'
                            WHEN 'STOCK_TRANSFER' THEN '调拨单'
+                           WHEN 'IN_TRANSIT_TRANSFER' THEN CASE
+                               WHEN txn.source_bill_no LIKE 'DBCK%' THEN '调拨出库单'
+                               WHEN txn.source_bill_no LIKE 'DBRK%' THEN '调拨入库单'
+                               ELSE '在途调拨' END
                            WHEN 'STOCK_COUNT_GAIN' THEN '盘盈单'
                            WHEN 'STOCK_COUNT_LOSS' THEN '盘亏单'
                            WHEN 'OPENING_STOCK' THEN '库存期初'

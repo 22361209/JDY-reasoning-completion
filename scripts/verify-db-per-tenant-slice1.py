@@ -218,6 +218,7 @@ def verify_catalog_grants(db,role):
 def verify_transfer_grants(db,role):
     assert query(db, """SELECT count(DISTINCT t)=2 AND bool_and(has_table_privilege(t,'SELECT')
         AND has_table_privilege(t,'INSERT') AND NOT has_table_privilege(t,'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+        AND NOT has_column_privilege(t,attname,'REFERENCES')
         AND has_column_privilege(t,attname,'UPDATE')=(t='inv_transfer_bill' AND attname IN
             ('bill_date','source_id','target_id','remark','status','version','revision','editor','lease','expires_at')))
         FROM unnest(array['inv_transfer_bill','inv_transfer_item']) t
@@ -474,15 +475,21 @@ def provision(db, upgrade=False, reset_fixture=False):
                 query(db, f'{command} {table}', role, 'permission denied')
         query(db,'TRUNCATE inv_stock_txn',role,'permission denied')
         query(db, """INSERT INTO inv_transfer_dispatch(actor) VALUES(gen_random_uuid());
+            INSERT INTO inv_transfer_bill(kind,bill_no,bill_date,source_id,target_id,actor,maker)
+            SELECT 'OUT','DBCK-RESET',current_date,s.id,t.id,gen_random_uuid(),'仓管'
+            FROM md_warehouse s,md_warehouse t WHERE s.code='CK-001' AND t.code='CK-002';
+            INSERT INTO inv_transfer_item(bill_id,revision,line_no,product_id,code,name,qty,remark)
+            SELECT b.id,b.revision,1,p.id,p.code,p.name,1,'重置验证' FROM inv_transfer_bill b,md_product p LIMIT 1;
             INSERT INTO inv_transfer_journal(request_id,actor,action,subject,payload,result)
             SELECT gen_random_uuid(),actor,'DRAFT',id,'{}','{}' FROM inv_transfer_dispatch;""",role)
         query(db,'BEGIN; SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state; ROLLBACK;',role)
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='2'
-        counts='SELECT (SELECT count(*) FROM inv_transfer_dispatch),(SELECT count(*) FROM inv_transfer_journal)'
-        assert query(db,counts,role)=='1|1'
+        counts="""SELECT (SELECT count(*) FROM inv_transfer_dispatch),(SELECT count(*) FROM inv_transfer_journal),
+                   (SELECT count(*) FROM inv_transfer_bill),(SELECT count(*) FROM inv_transfer_item)"""
+        assert query(db,counts,role)=='1|1|1|1'
         query(db,'SELECT reset_opening_postings(account_set_id,database_id) FROM tenant_runtime_state',role)
         assert query(db,'SELECT count(*) FROM inv_stock_txn',role)=='0'
-        assert query(db,counts,role)=='0|0'
+        assert query(db,counts,role)=='0|0|0|0'
         check_cost_fixture(db)
         print('Guarded TEST reset, rollback and runtime privileges verified')
     if not platform:

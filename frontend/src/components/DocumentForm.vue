@@ -18,6 +18,10 @@
     :can-red-reverse="canRedReverse"
     :can-void="canVoid"
     :show-red-reverse="showRedReverse"
+    :show-create="showCreate"
+    :show-save="showSave"
+    :show-audit="showAudit"
+    :show-reverse="showReverse"
     :show-void="showVoid"
     :can-close="canClose"
     :can-unclose="canUnclose"
@@ -354,6 +358,10 @@ const props = withDefaults(defineProps<{
   canRedReverse?: boolean;
   canVoid: boolean;
   showRedReverse?: boolean;
+  showCreate?: boolean;
+  showSave?: boolean;
+  showAudit?: boolean;
+  showReverse?: boolean;
   showVoid?: boolean;
   canClose?: boolean;
   canUnclose?: boolean;
@@ -441,6 +449,10 @@ const props = withDefaults(defineProps<{
   canOverrideLock: false,
   canRedReverse: undefined,
   showRedReverse: true,
+  showCreate: true,
+  showSave: true,
+  showAudit: true,
+  showReverse: true,
   showVoid: true,
   canClose: false,
   canUnclose: false,

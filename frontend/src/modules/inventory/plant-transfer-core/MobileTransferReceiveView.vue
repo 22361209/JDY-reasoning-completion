@@ -259,7 +259,7 @@ defineExpose({scanTicket,goBack(){
         :aria-pressed="sameReceiptLine(selected, row)" @click="choose(row)">
         <span>{{ row.source }} <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="至"><path d="M2 8h16m-6-6 6 6-6 6"/></svg> {{ row.destination }} · {{ row.billNo }}</span>
         <b>{{ row.material }}</b>
-        <span>实发 {{ row.dispatchQty }} {{ row.unit }}</span>
+        <span>待签收 {{ row.dispatchQty }} {{ row.unit }}</span>
       </button>
     </template>
   </main>

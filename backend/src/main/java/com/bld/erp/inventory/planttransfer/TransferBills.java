@@ -98,6 +98,19 @@ public class TransferBills {
             """,actor,token,token,b.id);
     }
 
+    void deleteDraft(Bill b) {
+        // A zero receipt leaves no movement. Its audit is still immutable, including mobile receipts.
+        if(Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT FROM inv_stock_txn WHERE source_bill_id=?)
+                OR EXISTS(SELECT FROM inv_transfer_dispatch_line WHERE dispatch_id=?)
+                OR EXISTS(SELECT FROM inv_transfer_journal WHERE
+                    (subject=? AND action IN ('IN_AUDIT','IN_REVERSE_AUDIT','OUT_AUDIT'))
+                    OR (action='RECEIVE' AND result->>'billNo'=?))
+            """,Boolean.class,b.id,b.id,b.id,b.no)))
+            throw new ResponseStatusException(CONFLICT,"单据已有审核记录，不能删除");
+        status(b,"DELETED");
+    }
+
     void status(Bill b,String next) {
         current(db.update("""
             UPDATE inv_transfer_bill SET status=?,version=version+1,editor=NULL,lease=NULL,expires_at=NULL
@@ -187,7 +200,7 @@ public class TransferBills {
             WHERE b.kind=? AND b.status<>'DELETED' AND b.id=coalesce(?::uuid,b.id)
               AND (?::uuid[] IS NULL OR b.target_id=ANY(?::uuid[]))
               AND strpos(lower(concat_ws(' ',b.bill_no,h.bill_no,s.name,t.name,b.maker,b.remark)),lower(?))>0
-            ORDER BY b.created_at DESC,b.id
+            ORDER BY b.created_at DESC,b.id LIMIT 500
             """,kind.name(),id,allowed,allowed,keyword.strip());
     }
 

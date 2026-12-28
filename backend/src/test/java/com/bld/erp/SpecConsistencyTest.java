@@ -11,7 +11,6 @@ import com.bld.erp.reports.api.DocumentOutputController;
 import com.bld.erp.purchase.application.*;
 import com.bld.erp.sales.application.*;
 import com.bld.erp.inventory.application.StockTransferAppService;
-import com.bld.erp.inventory.application.StockTransferAppService.StockTransferDraftRequest;
 import com.bld.erp.shared.application.DocumentFxCalculator.Currency;
 import com.bld.erp.reports.api.DocumentOutputController.DisplayMode;
 import com.bld.erp.masterdata.application.MasterDataPatchService;
@@ -497,23 +496,25 @@ class SpecConsistencyTest {
     @Test
     void salesFxChain() throws Exception {
         salesFxChain(false);
-        var draft=new HashMap<String,Object>();
-        draft.put("billDate","2026-12-22");
-        draft.put("lines",List.of(Map.of("productCode","Q","warehouseCode","CK-001","targetWarehouseCode","CK-002","qty",1,"unitPrice",2)));
-        var no=transfers.saveDraft(json.convertValue(draft,StockTransferDraftRequest.class)).get("billNo").toString();
+        var no="HIST-439";
+        db.update("INSERT INTO stock_transfer(bill_no,bill_date,status,version) VALUES(?,current_date,'AUDITED',1)",no);
+        assertThat(db.update("""
+            INSERT INTO stock_transfer_line(bill_id,line_no,product_id,source_warehouse_id,target_warehouse_id,qty,unit_price,amount,
+                product_code_snapshot,product_name_snapshot,product_unit_snapshot)
+            SELECT h.id,1,p.id,s.id,t.id,1,2,2,p.code,p.name,p.unit
+            FROM stock_transfer h,md_product p,md_warehouse s,md_warehouse t
+            WHERE h.bill_no=? AND p.code='Q' AND s.code='CK-001' AND t.code='CK-002'
+            """,no)).isOne();
         var before=str("select count(*) from inv_stock_txn");
-        rejectStale(draft,no,()->transfers.saveDraft(json.convertValue(draft,StockTransferDraftRequest.class)),
-            v->transfers.audit(no,v));
+        for (Runnable write:List.<Runnable>of(()->transfers.saveDraft(null),()->transfers.audit(no,1L),
+            ()->transfers.reverse(no,1L),()->transfers.deleteDraft(no,1L),()->transfers.voidBill(no,null)))
+            assertThatThrownBy(write::run).isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                e->assertThat(e.getStatusCode().value()).isEqualTo(410));
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(before);
-        transfers.audit(no,0L);
         assertThat(output.printData("stock-transfer",no,DisplayMode.OWN).header())
             .containsEntry("fromWarehouse",str("select name from md_warehouse where code='CK-001'"))
             .containsEntry("toWarehouse",str("select name from md_warehouse where code='CK-002'"));
-        var posted=str("select count(*) from inv_stock_txn");
-        rejectReverse(v->transfers.reverse(no,v));
-        assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(posted);
         listVersion("stock-transfer-list",no,1);
-        transfers.reverse(no,1L);
     }
 
     @Autowired StockTransferAppService transfers;

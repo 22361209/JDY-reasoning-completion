@@ -285,19 +285,7 @@ public class InventoryPostingService {
             prior=movement.prior();
             postedAmount=parts.amount();
         } else if (qtyDelta.signum() != 0) {
-            // Quantity-only receipts have unknown cost. Keep that quantity distinct for later DBRK reversals.
-            jdbcTemplate.update("""
-                UPDATE inv_stock_balance
-                   SET mixed_known_unit=CASE WHEN ? THEN coalesce(mixed_known_unit,unit_cost) END,
-                       mixed_known_amount=CASE WHEN ? THEN coalesce(mixed_known_amount,amount,
-                           round((qty_on_hand-?)*unit_cost,2),0) END,
-                       mixed_unknown_qty=CASE WHEN ? THEN coalesce(mixed_unknown_qty,
-                           CASE WHEN unit_cost IS NULL THEN qty_on_hand-? ELSE 0 END)+? END,
-                       unit_cost=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE unit_cost END,
-                       amount=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE round(qty_on_hand*unit_cost,2) END
-                 WHERE product_id=?::uuid AND warehouse_id=?::uuid
-                """,qtyDelta.signum()>0,qtyDelta.signum()>0,qtyDelta,qtyDelta.signum()>0,qtyDelta,qtyDelta,
-                qtyDelta.signum()>0,qtyDelta.signum()>0,source.productId(),source.warehouseId());
+            TransferCosts.postQuantity(jdbcTemplate,source.productId(),source.warehouseId(),qtyDelta,qtyOnHandAfter);
         }
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (

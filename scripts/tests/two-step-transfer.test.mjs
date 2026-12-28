@@ -86,29 +86,35 @@ test("ticket and defaults reads end on dialog close, page switch or timeout even
 import { createRequire } from "node:module";
 import { ScopeConflict, TransferError, quantity } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
 
-test("closing the source dialog or switching tabs preserves the active receipt draft",async t=>{
+function mountedDesk(t,entryId="transfer-in") {
   const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue");
   const instance=vue.effectScope(), cleanup=[], pending=[];
   const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("1"),permissionCodes:vue.ref(["receive"]),hasPermission:()=>true};
-  const props=vue.reactive({active:true,entryId:"transfer-in"});
+  const props=vue.reactive({active:true,entryId});
   t.after(()=>{cleanup.forEach(fn=>fn());instance.stop();});
   t.mock.method(globalThis,"fetch",(url,{signal})=>{
     const task=Promise.withResolvers();
     pending.push({...task,url,signal});
     return task.promise;
   });
+  const events=[];
   const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
-    useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>()=>{},
-    clientUuid:()=>"id",quantity,groupSources};
+    useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),
+    clientUuid:()=>"id",quantity,groupSources,blank:()=>({})};
   function setup(file,names) {
     const text=source("modules/inventory/plant-transfer-core/"+file).split("</script>")[0]
       .replace(/^<script setup lang="ts">/,"").replace(/^import .*$/gm,"").replace(/^export /gm,"");
     return instance.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(text)+";return {"+names+"}")(...Object.values(env)));
   }
   Object.assign(env,setup("useTransfer.ts","useTransfer,useTransferDirty,useTransferDialog"));
-  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage");
+  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage,refreshAvailability,lookup,blocked,error,lineColumns");
   const turn=()=>new Promise(resolve=>setImmediate(resolve));
   const defaults=()=>Response.json({today:"2026-12-28",maker:"仓管"});
+  return {desk,turn,defaults,pending,props,session,events};
+}
+
+test("closing the source dialog or switching tabs preserves the active receipt draft",async t=>{
+  const {desk,turn,defaults,pending,props,session}=mountedDesk(t);
   pending.shift().resolve(defaults());
   await turn();
   assert.equal(desk.stage({status:"AUDITED",dispatchId:"A",progress:"在途"}),"已审核");
@@ -142,4 +148,66 @@ test("closing the source dialog or switching tabs preserves the active receipt d
   old.resolve(Response.json(rows));
   assert.equal(await denied,false);
   assert.ok(old.signal.aborted && !desk.picking.value);
+});
+
+async function dispatchDesk(t) {
+  const setup=mountedDesk(t,"transfer-out");
+  const {pending,turn,defaults,desk}=setup;
+  pending.shift().resolve(defaults());
+  await turn();
+  pending.shift().resolve(Response.json({warehouses:[]}));
+  await turn();
+  Object.assign(desk.bill.value,{sourceId:"warehouse",lines:[{productId:"p"}]});
+  return setup;
+}
+
+const conflict=()=>new Response("",{status:409,headers:{"X-Account-Conflict":"true"}});
+test("availability fails closed on a cross-account response and retains the actual reason",async t=>{
+  const {desk,pending}=await dispatchDesk(t);
+  const read=desk.refreshAvailability();
+  pending.shift().resolve(conflict());
+  await read;
+  assert.equal(desk.blocked.value,true);
+  assert.match(desk.error.value,/账套已切换/);
+  assert.equal(desk.bill.value.lines[0].available,undefined);
+});
+
+test("material lookup blocks the desk and rethrows scope errors to the picker",async t=>{
+  const {desk,pending}=await dispatchDesk(t);
+  const read=desk.lookup("CP",new AbortController().signal);
+  pending.shift().resolve(conflict());
+  await assert.rejects(read,ScopeConflict);
+  assert.equal(desk.blocked.value,true);
+  assert.match(desk.error.value,/账套已切换/);
+});
+
+test("business conflicts surface their reason without blocking or aborting completed reads",async t=>{
+  const {desk,pending,events,turn}=await dispatchDesk(t);
+  const read=desk.lookup("CP",new AbortController().signal);
+  pending.shift().resolve(Response.json({message:"库存已预留"},{status:409}));
+  await assert.rejects(read,{message:"库存已预留"});
+  assert.equal(desk.blocked.value,false);
+  const next=desk.lookup("CP",new AbortController().signal);
+  const result=pending.shift();
+  result.resolve(Response.json({products:[]}));
+  await next;
+  assert.equal(result.signal.aborted,false);
+  desk.bill.value.billNo="DBCK123";
+  await turn();
+  assert.deepEqual(events.filter(([name])=>name==="tabTitle").at(-1),["tabTitle","调拨出库单 · DBCK123"]);
+  assert.ok(desk.lineColumns.value.some(c=>c.resizeTestId==="transfer-OUT-resize-qty"));
+});
+
+test("legacy transfers hide write actions without changing shared document defaults",()=>{
+  const core=source("components/DocumentForm.vue");
+  const legacy=source("modules/inventory/stock-transfer/StockTransferForm.vue");
+  for(const key of ["Create","Save","Audit","Reverse","Void"]) {
+    const attribute=":show-"+key.toLowerCase();
+    assert.ok(core.includes(attribute+'="show'+key+'"'));
+    assert.ok(core.includes("show"+key+": true"));
+    assert.ok(legacy.includes(attribute+'="false"'));
+  }
+  assert.ok(legacy.includes(':show-delete="false"'));
+  assert.ok(legacy.includes(':show-red-reverse="false"'));
+  assert.ok(legacy.includes(':can-output="document.canOutput.value"'));
 });
