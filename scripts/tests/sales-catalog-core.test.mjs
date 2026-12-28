@@ -35,6 +35,7 @@ const api = compile(read("salesApi.ts"),{
 })
 const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
 const dependencies = {
+  "../../master-data/MasterDialog.vue":{}, "../../master-data/fitment/FitmentEditor.vue":{},
   "../../master-data/useReadChannel":compile(read("../../master-data/useReadChannel.ts")),
   "../../../components/ui/ControlIcon.vue":component("../../../components/ui/ControlIcon.vue"),
   "../../../components/FeedbackToast.vue":{props:["message"],setup:props=>()=>h("div",props.message)},

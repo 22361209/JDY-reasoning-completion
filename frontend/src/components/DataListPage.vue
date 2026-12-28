@@ -170,6 +170,8 @@
         :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
     </div>
 
+    <ProductBatchDialog v-if="batchProducts && isProductMasterList && canMaintainCurrentList && !masterContextSwitching"
+      :rows="batchProducts" @close="batchProducts=undefined" @saved="selectedRows=[];reload()" />
     <MasterDataBatchResult
       v-if="isMasterList && masterMaintenance.receipt.value"
       :receipt="masterMaintenance.receipt.value"
@@ -638,6 +640,7 @@ import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
+import ProductBatchDialog from "../modules/master-data/product/ProductBatchDialog.vue";
 import ProductPresetDialog from "../modules/master-data/product/ProductPresetDialog.vue";
 import ProductPresetSidebar from "./ProductPresetSidebar.vue";
 import { useProductNameFacet } from "./useProductNameFacet";
@@ -853,6 +856,8 @@ function isPageFilterField(field: string) {
   return props.listKey === "material-scrap-form-list" && scrapPageFields.has(field);
 }
 const columns = ref<ListColumn[]>([]);
+const batchProducts=ref<Record<string,unknown>[]>();
+watch(() => [props.listKey,session.accountSetId.value,session.masterDataSessionKey.value,session.hasPermission("master.product.write"),props.masterContextSwitching],()=>{ batchProducts.value=undefined; },{flush:"sync"});
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");
 const isDetailView = ref(false);
@@ -1249,6 +1254,12 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     visible: canReadCurrentList.value && supportsCreateCurrentList.value && (!isMasterList.value || canMaintainCurrentList.value) && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
     enabled: canReadCurrentList.value && canMaintainCurrentList.value,
     testId: "list-create"
+  }),
+  defineAction("batchAttributes", {
+    label: "批量修改属性", order: 16,
+    visible: props.listKey==="product-master-list" && canMaintainCurrentList.value,
+    enabled: props.listKey==="product-master-list" && masterMaintenance.canStart.value && selectedRows.value.length>0,
+    testId: "master-batch-attributes"
   }),
   defineAction("stockAlertSettings", {
     label: "安全库存设置",
@@ -2571,6 +2582,10 @@ function handleListAction(actionKey: string) {
     && !masterMaintenance.canStart.value) return;
   if (actionKey === "create") {
     openCreateDialog();
+    return;
+  }
+  if (actionKey === "batchAttributes") {
+    batchProducts.value=selectedRows.value.map(({id,version})=>({id,version}));
     return;
   }
   if (actionKey === "stockAlertSettings") {

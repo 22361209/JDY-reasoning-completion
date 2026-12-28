@@ -329,6 +329,8 @@
           v-else-if="activeEntryId === 'notification-provider-settings'"
           :can-manage="canManageNotificationProviderSettings"
         />
+        <ExportTemplatePage v-else-if="activeEntryId === 'export-template-settings' && canManagePrintTemplates && !accountSetSwitching"
+          :key="session.accountSetId.value" />
         <PrintSettingsView v-else-if="activeEntryId === 'print-template-settings' && canManagePrintTemplates"
           :templates="printTemplates" :types="printDocumentOptions" :roles="printRoleOptions" :busy="printBusy"
           :message="printTemplateMessage" :designing="printDesigning" :dirty="printTemplateEdited" :title="printDesignTitle"
@@ -1064,6 +1066,7 @@ const VendorPool = asyncPage(() => import("../modules/outsourcing/VendorPool.vue
 const CustomerMaterialPricePage = asyncPage(() => import("../modules/master-data/partner-price/CustomerMaterialPricePage.vue"));
 const SupplierMaterialPricePage = asyncPage(() => import("../modules/master-data/partner-price/SupplierMaterialPricePage.vue"));
 const CatalogWorkspace = asyncPage(() => import("../modules/shell/CatalogWorkspace.vue"));
+const ExportTemplatePage = asyncPage(() => import("../modules/sales/catalog-core/ExportTemplatePage.vue"));
 const InquiryWorkbenchPage = asyncPage(() => import("../modules/sales/catalog-core/InquiryWorkbenchPage.vue"));
 const ProspectPoolDrawer = asyncPage(() => import("../modules/sales/catalog-core/ProspectPoolDrawer.vue"));
 const CostCenter = asyncPage(() => import("../modules/master-data/costing/CostCenter.vue"));
@@ -1712,6 +1715,7 @@ watch(() => [
   printRequest?.abort();
   printLoadEpoch++;
   if (!canManagePrintTemplates.value) tabs.closeNow("print-template-settings");
+  if (!canManagePrintTemplates.value) tabs.closeNow("export-template-settings");
   printSaveRequest++;
   printTemplateSaving.value = false;
   printCapabilities.value = [];

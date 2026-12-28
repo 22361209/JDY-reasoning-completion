@@ -34,6 +34,7 @@
     :show-export="true"
     :show-print="true"
     data-testid="purchase-requisition-form"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -307,7 +308,7 @@ function startNew() {
   status.value="DRAFT";
   legacyUnknown.value=false;
   converting.value=productOpen.value=false;
-  markDirty();
+  emit("clearDirty");
 }
 
 let replacement: (typeof entryLines.value)[number] | undefined;
@@ -599,6 +600,7 @@ async function save() {
   applyDetail(result.data);
   message.value = `采购申请已保存：${form.billNo}`;
   emit("clearDirty");
+    return true;
 }
 
 async function audit() {

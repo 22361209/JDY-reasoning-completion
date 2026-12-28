@@ -72,6 +72,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "export-template-settings": {
+    "featureId": "F022",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "financial-account-master-list": {
     "featureId": "F017",
     "exposure": "published",

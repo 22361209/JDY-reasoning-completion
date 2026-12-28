@@ -22,12 +22,15 @@ import {collaborationKey} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
 import EntryTools from "../entry/EntryTools.vue";
 import { ref, onBeforeUnmount, onMounted, nextTick, provide, watch } from "vue";
-import { tabSessions, type WorkTab } from "../../stores/tabs";
+import { tabSessions, useTabStore, type WorkTab } from "../../stores/tabs";
 const props = defineProps<{tab:WorkTab}>();
 const emit = defineEmits<{dismiss:[];create:[];reload:[]}>();
 const host = ref<HTMLElement>();
 const slot = tabSessions.slot(props.tab.id);
-provide("workspace-new", props.tab.documentType ? () => emit("create") : undefined);
+const tabs = useTabStore();
+provide("workspace-new", props.tab.documentType ? () => {
+  if (tabs.activeTabId.value === props.tab.id) emit("create");
+} : undefined);
 function remember(e:FocusEvent) {
   const target = e.target as HTMLElement;
   if (target.matches("input:not([type=password]),textarea,select,[contenteditable=true]"))

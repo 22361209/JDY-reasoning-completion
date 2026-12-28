@@ -24,7 +24,7 @@ export interface HomeNavigationModule {
 export const implementedShellEntryIds = new Set([
   "bom-query", "steel-costing", "product-fitment", "customer-material-price", "supplier-material-price", "outsourcing-vendor-pool", "outsourcing-material-return-list",
   "master-data-import", "account-set-settings", "opening-stock-settings", "numbering-rule-settings",
-  "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "business-params", "notification-provider-settings",
+  "export-template-settings", "print-template-settings", "role-permission-settings", "user-role-list", "security-settings", "business-params", "notification-provider-settings",
   "quality-drawing", "quality-daily",
   "sales-shipment-photos", "sales-export-docs", "sales-kits", "sales-catalog", "sales-inquiries", "sales-prospects",
   "in-transit-receive", "in-transit", "relay-kanban", "welding-sop"
@@ -62,7 +62,7 @@ export function searchHomeNavigation(modules: readonly HomeNavigationModule[], k
     module: module.name,
     entries: module.groups.flatMap((group) => group.entries).flatMap((entry) => {
       if (entry.id !== "sales-catalog" || !canOpen(entry)) return [entry];
-      const legacy = "车型与 适配 适配总表";
+      const legacy = "车型与 适配 适配总表 适配查缺/撞码";
       return terms.some(term => term === fitmentShortcut.id || term === "oe" || legacy.includes(term)) ? [fitmentShortcut] : [entry];
     }).filter((entry) => {
       if (!isImplementedHomeEntry(entry) || !canOpen(entry)) return false;

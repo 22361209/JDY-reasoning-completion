@@ -3,7 +3,7 @@ import type { Fitment } from "../../services/productFitmentApi"
 import type { MobileRights } from "./mobileModel"
 
 export type Product = {
-  customerHit?:string; productId:string; bld:string; name:string; itemNameZh?:string; spec?:string; unit:string
+  catalogVisible:boolean; customerHit?:string; productId:string; bld:string; name:string; itemNameZh?:string; spec?:string; unit:string
   hasImage:boolean; total:number; oeNo1?:string; oeNo2?:string; modelsZh?:string; modelsEn?:string
   netWeightKg?:string; grossWeightKg?:string; packQty?:number; outerBoxSpec?:string
   innerBagSpec?:string; unitVolumeCbm?:string
@@ -50,8 +50,9 @@ export function catalogRead(account:string, rights:MobileRights, signal:AbortSig
     signal.throwIfAborted()
     return result
   }
-  function products(filter:{q:string}|{number:string}, page:number, count=size) {
-    return json<Product[]>(catalog+"?"+new URLSearchParams({...filter,page:String(page),size:String(count)}))
+  async function products(filter:{q:string}, page:number, count=size) {
+    return (await json<Product[]>(catalog+"?"+new URLSearchParams({...filter,page:String(page),size:String(count)})))
+      .filter(row=>row.catalogVisible===true)
   }
   async function mappings(filter:{q:string}|{productId:string},page:number) {
     if (!rights.customer) return []
@@ -66,11 +67,11 @@ export function catalogRead(account:string, rights:MobileRights, signal:AbortSig
     }
   }
   async function search(q:string,page:number) {
-    const [text,numbers,customers]=await Promise.all([
-      products({q},page), numberKey(q) ? products({number:q},page) : [],
+    const [text,customers]=await Promise.all([
+      products({q},page),
       q ? mappings({q},page) : []
     ])
-    const rows=new Map([...text,...numbers].map(row=>[row.productId,row]))
+    const rows=new Map(text.map(row=>[row.productId,row]))
     // The mappings endpoint also matches partner names. Only a material number
     // is a hit. Resolve against the catalog by both code and stable product ID.
     const matches=new Map<string,string>()
@@ -95,7 +96,7 @@ export function catalogRead(account:string, rights:MobileRights, signal:AbortSig
     }
     await Promise.all(Array.from({length:3},resolve))
     return {rows:[...rows.values()].map(row=>({...row,customerHit:hits.get(row.productId)})), more:customers.length===50 ||
-      [text,numbers].some(list=>list[0]?.total>size*page)}
+      text[0]?.total>size*page}
   }
   return {
     search, customerCodes,

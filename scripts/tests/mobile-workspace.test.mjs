@@ -96,15 +96,15 @@ test("catalog merges OE and text reads with real customer material mappings by p
     if (u.pathname.endsWith("mappings")) return Response.json([
       {product_id:"p",product_code:"BLD",partner_product_code:"KH-123"},
       {product_id:"unrelated",product_code:"XX",partner_product_code:"Z"}])
-    if (u.searchParams.get("q")==="BLD") return Response.json([{bld:"BLD",productId:"p"},{bld:"BLD2",productId:"other"}])
-    return Response.json([{bld:"KH-123",productId:"k"}])
+    if (u.searchParams.get("q")==="BLD") return Response.json([{catalogVisible:true,bld:"BLD",productId:"p"},{catalogVisible:true,bld:"BLD2",productId:"other"}])
+    return Response.json([{catalogVisible:true,bld:"KH-123",productId:"k"},{catalogVisible:false,bld:"KH-123",productId:"hidden"}])
   })
   const data=await catalogRead("A",rights(sales,"master.customerMaterialPrice.manage"),signal).search("KH-123",1)
   assert.deepEqual(data.rows.map(row=>row.productId),["k","p"])
   assert.equal(data.rows[1].customerHit,"KH-123")
   assert.equal(numberKey("ｋＨ / 1-23"),"KH123")
-  assert.equal(calls.length,4)
-  assert.ok(calls.some(u=>u.searchParams.get("number")==="KH-123"))
+  assert.equal(calls.length,3)
+  assert.ok(calls.every(u=>!u.searchParams.has("number")))
   assert.ok(calls.some(u=>u.searchParams.get("q")==="KH-123"))
 })
 

@@ -70,7 +70,8 @@
     @update:batch-warehouse-code="document.batchWarehouseCode.value = $event"
     @update:batch-plan-delivery-date="document.batchPlanDeliveryDate.value = $event"
     @create="document.startNew"
-    @save="saveDispatch"
+    :save-for-new="saveDispatch"
+    @save="saveDispatch()"
     :source-locked-lines="true"
     @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
@@ -430,6 +431,7 @@ watchEffect(() => { if (!document.canOutput.value) previewOpen.value = false; })
 
 const pending = ref<OrderLineForm>();
 let continueSave = false;
+let afterDispatch:(()=>void)|undefined;
 function preview(line: OrderLineForm) {
   return { picking: String(line.pickingQty ?? ""), packed: String(line.packedQty ?? ""),
     actual: String(line.qty).trim(), urgent: line.urgentDirectShip };
@@ -455,16 +457,16 @@ function decide(line: OrderLineForm, save = false) {
   continueSave = save;
   pending.value = line;
 }
-function saveDispatch() {
+function saveDispatch(afterSave?:()=>void) {
   if (props.locked || !document.canSave.value || pending.value) return;
   for (const line of document.form.lines) {
     if (!line.sourceNoticeLineId || !line.sourceNoticeId || line.sourceVersion == null) {
       document.message.value = "请重新选择有效发货通知行。";
       return;
     }
-    if (!shortShipView(preview(line), line.shortResolution).canConfirm) return decide(line, true);
+    if (!shortShipView(preview(line), line.shortResolution).canConfirm) { afterDispatch=afterSave; return decide(line, true); }
   }
-  return document.save();
+  return document.save(false,afterSave);
 }
 function confirmDecision(decision: { noticeLineId: string; urgent: boolean; fork?: ShortShipFork }) {
   const line = pending.value;
@@ -474,6 +476,10 @@ function confirmDecision(decision: { noticeLineId: string; urgent: boolean; fork
   line.shortResolution = decision.fork;
   document.markDirty();
   pending.value = undefined;
-  if (continueSave) void saveDispatch();
+  if (continueSave) {
+    const next=afterDispatch;
+    afterDispatch=undefined;
+    void Promise.resolve(saveDispatch(next)).then(saved=>{ if(saved) next?.(); });
+  }
 }
 </script>

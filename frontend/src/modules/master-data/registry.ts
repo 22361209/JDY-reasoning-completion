@@ -124,6 +124,8 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "unit", title: "库存单位", width: 90, visible: true },
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: true },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: true },
+      { field: "brand", title: "品牌", width: 110, visible: true },
+      { field: "catalogVisible", title: "产品目录显示", width: 124, visible: true },
       { field: "surfaceTreatment", title: "表面处理", width: 130, visible: true },
       { field: "taxRate", title: "进项税率", width: 90, align: "right", visible: false },
       { field: "isPurchase", title: "可采购", width: 86, visible: true },

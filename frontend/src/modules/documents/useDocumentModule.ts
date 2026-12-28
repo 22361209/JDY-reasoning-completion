@@ -8,7 +8,7 @@ import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourc
 import { tradeAmounts, sumMoney, scaled } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { readScope } from "../../services/readScope";
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
+import { computed, provide, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption } from "../../app/entryPaste";
 import {
   documentLifecycleStatusLabel,
@@ -259,6 +259,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   const message = ref("");
   const receipt = useDraftReceipt(message);
+  provide("document-save-for-new", (afterSave:()=>void)=>save(false,afterSave));
   const batchWarehouseCode = ref("CK-001");
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
   const activeSelector = ref("");
@@ -275,7 +276,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const highlightedSourceLineNo = ref<number | null>(null);
   const downstreamTrace = ref<DownstreamTraceState | null>(null);
   const pendingEntryPaste = ref<(PendingEntryPaste & { resolveTargets: EntryPasteTargets }) | null>(null);
-  const pendingZeroEntrySave = ref<PendingZeroEntrySave | null>(null);
+  const pendingZeroEntrySave = ref<(PendingZeroEntrySave & {afterSave?:()=>void}) | null>(null);
   const pendingRiskyDocumentAction = ref<RiskyDocumentAction | null>(null);
   const pendingLifecycleAction = ref<LifecycleDocumentAction | null>(null);
   const pendingLifecycleLineNo = ref<number | null>(null);
@@ -498,7 +499,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     resetToEmptyDocument();
-    markDocumentDirty();
+    clearDocumentDirty();
   }
 
   function resetToEmptyDocument() {
@@ -946,7 +947,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     markDocumentDirty();
   }
 
-  async function save(allowZeroValues = false) {
+  async function save(allowZeroValues = false, afterSave?:()=>void) {
     if (receipt.blocked) return false;
     message.value = "";
     if (!canSave.value) {
@@ -1013,7 +1014,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ? []
       : zeroEntryWarnings(preparedLines.formLines, config.saveType === "productIn" || Boolean(config.allowZeroQty));
     if (!allowZeroValues && zeroWarnings.length > 0) {
-      pendingZeroEntrySave.value = { target: "document", warnings: zeroWarnings };
+      pendingZeroEntrySave.value = { target: "document", warnings: zeroWarnings, afterSave };
       return;
     }
     invalidateLineTargets();
@@ -1973,7 +1974,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
     });
     pendingZeroEntrySave.value = null;
-    await save(true);
+    if (await save(true)) pending.afterSave?.();
   }
 
   function selectEntryPasteCandidate(lineIndex: number, code: string) {

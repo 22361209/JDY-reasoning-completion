@@ -28,6 +28,7 @@
     :show-export="false"
     :show-print="false"
     @create="startNew"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -186,7 +187,7 @@ async function save() {
   if (!canEdit.value) return;
   const error = validation(false);
   if (error) { validationAttempt.value++; message.value = error; return; }
-  await mutate("draft", "单据已保存");
+  return mutate("draft", "单据已保存");
 }
 async function audit() {
   message.value = "";
@@ -213,7 +214,7 @@ async function mutate(action: "draft" | "audit" | "reverse", success: string) {
     form.version = Number(result.data?.version ?? form.version);
     form.status = String(result.data?.status ?? form.status);
     if (!form.billNo) { message.value = "保存回执缺少单号，请先从列表核对。"; return; }
-    await loadByBillNo(form.billNo, success);
+    return loadByBillNo(form.billNo, success);
   } finally {
     if (request === epoch) busy.value = false;
   }

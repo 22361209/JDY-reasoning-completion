@@ -153,6 +153,7 @@ export const moduleCatalog = [
         { id: "user-role-list", label: "用户与权限组", module: "系统设置", mode: "shell", permission: "system.role_permission.manage" },
         { id: "role-permission-settings", label: "权限矩阵", module: "系统设置", mode: "shell", permission: "system.role_permission.manage" },
         { id: "operation-log-list", label: "操作日志", module: "系统设置", mode: "list", queryable: true, permission: "system.audit_log.view" },
+        { id: "export-template-settings", label: "导出模板", module: "系统设置", mode: "shell", permission: "system.print_template.manage" },
         { id: "print-template-settings", label: "打印模板", module: "系统设置", mode: "shell", permission: "system.print_template.manage" },
         { id: "business-params", label: "业务参数", module: "系统设置", mode: "shell", permission: "system.businessParams.read" }
       ] }

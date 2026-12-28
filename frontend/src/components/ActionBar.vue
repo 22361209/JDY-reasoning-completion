@@ -1,16 +1,19 @@
 <template>
   <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null }]">
-    <template v-for="action in mainActions" :key="action.key">
+    <template v-for="action in orderedActions" :key="action.key">
       <AppButton
         :variant="action.variant"
         :size="size"
         :class="buttonClass(action)"
-        :disabled="!action.enabled" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
-        :data-action="action.key" :data-testid="action.testId"
+        :disabled="!action.enabled || overflow.has(action.key)" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
+        :data-measure="action.key"
+        :style="overflow.has(action.key) ? hiddenStyle : undefined"
+        :aria-hidden="overflow.has(action.key) || undefined"
+        :data-action="overflow.has(action.key) ? undefined : action.key" :data-testid="overflow.has(action.key) ? undefined : action.testId"
         @click="emit('action', action.key)"
       >
         <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true"><ControlIcon :name="icons.get(action.key) ?? action.key" /></span>
-        {{ action.key === "create" && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
+        {{ action.key === "create" && !documentMode && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
       </AppButton>
       <slot v-if="action.key === 'audit'" name="joint" />
     </template>
@@ -26,14 +29,14 @@
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
     </div>
-    <div v-if="documentMode && !(menuCollaboration && hasCollaboration())" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+    <div v-if="hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
 import ControlIcon from "./ui/ControlIcon.vue";
-import { inject, Comment, Fragment, Text, isVNode, useSlots, computed, ref, watch, onMounted, onBeforeUnmount } from "vue";
+import { inject, Comment, Fragment, Text, isVNode, useSlots, computed, ref, watch, onMounted, onUpdated, onBeforeUnmount } from "vue";
 import AppButton from "./ui/AppButton.vue";
 import type { ActionBarItem } from "./actions/actionRegistry";
 import { normalizeActions } from "./actions/actionRegistry";
@@ -70,44 +73,95 @@ function visible(node:unknown):boolean {
 }
 function hasCollaboration() { return !!(props.documentMode && !props.audited && co?.doc.value?.draft) || !!slots.collaboration?.().some(visible); }
 const bar = ref<HTMLElement>();
-const compactActions = ref(false);
-const menuCollaboration = computed(() => compactActions.value || props.compactExtras);
+const overflow=ref(new Set<string>());
+const menuCollaboration=ref(false);
+const hiddenStyle={position:"absolute",visibility:"hidden",pointerEvents:"none",width:"max-content",left:"0"} as const;
 let observer: ResizeObserver | undefined;
-onMounted(() => {
-  const host = bar.value?.closest(props.documentMode ? ".document-head" : ".list-toolbar");
-  if (!host || typeof ResizeObserver === "undefined") return;
-  observer = new ResizeObserver(([entry]) => {
-    compactActions.value = entry.contentRect.width < (props.documentMode ? 920 : 1040);
-  });
-  observer.observe(host);
+let frame=0;
+let collaborationWidth=0;
+function schedule() {
+  if (frame) return;
+  frame=requestAnimationFrame(()=>{frame=0; measure();});
+}
+function measure() {
+  const el=bar.value, host=el?.parentElement;
+  if (!el || !host || !host.clientWidth || props.barClass.includes("list-create")) return;
+  const visibleChildren=(node:HTMLElement)=>Array.from(node.children).filter((c):c is HTMLElement=>
+    c instanceof HTMLElement && getComputedStyle(c).display!=="none" && getComputedStyle(c).position!=="absolute"
+    && getComputedStyle(c).position!=="fixed");
+  const width=(node:HTMLElement)=>Math.max(node.getBoundingClientRect().width,node.scrollWidth);
+  const style=getComputedStyle(host), gap=parseFloat(getComputedStyle(el).columnGap)||0;
+  const siblings=visibleChildren(host).filter(c=>c!==el);
+  const parentGap=parseFloat(style.columnGap)||0;
+  const available=host.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+    -siblings.reduce((sum,c)=>{
+      // A flexible identity expands into spare space when actions move to the menu.
+      const children=c.classList.contains("document-identity") ? visibleChildren(c) : [];
+      const content=children.reduce((n,child)=>n+width(child),0)
+        + Math.max(0,children.length-1)*(parseFloat(getComputedStyle(c).columnGap)||0);
+      return sum+(children.length ? Math.min(content,width(c)) : width(c))+parentGap;
+    },0);
+  const widths=new Map(Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-measure]"),
+    button=>[button.dataset.measure!,width(button)]));
+  let fixed=0;
+  for (const child of visibleChildren(el)) {
+    if (child.dataset.measure || child===menu.value) continue;
+    if (child.dataset.slot==="doc-collab-action-slot") collaborationWidth=width(child);
+    else fixed+=width(child)+gap;
+  }
+  if (!el.querySelector(":scope > [data-slot=doc-collab-action-slot]") && (!menuCollaboration.value || !menu.value)) collaborationWidth=0;
+  const result=fitActions(orderedActions.value, widths, available-fixed, gap,
+    trigger.value?.getBoundingClientRect().width||72, collaborationWidth, props);
+  if (result.keys.size!==overflow.value.size || [...result.keys].some(k=>!overflow.value.has(k))) overflow.value=result.keys;
+  menuCollaboration.value=result.collaboration;
+  if (mainActions.value.length===orderedActions.value.length && !result.collaboration) expanded.value=false;
+}
+onMounted(()=>{
+  const host=bar.value?.parentElement;
+  if (!host) return;
+  if (typeof ResizeObserver!=="undefined") {
+    observer=new ResizeObserver(schedule);
+    observer.observe(host);
+    for (const child of host.children) observer.observe(child);
+  }
+  schedule();
 });
-onBeforeUnmount(() => observer?.disconnect());
+onUpdated(schedule);
+onBeforeUnmount(()=>{observer?.disconnect();cancelAnimationFrame(frame);});
 const menu = ref<HTMLElement>();
 const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
-const icons = new Map([["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
+const icons = new Map([["batchAttributes","edit"],["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
 const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit"];
-const overflow = computed(() => {
-  const keys = new Set(props.overflowKeys ?? (props.documentMode
-  ? ["pushDown", "reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
-  : []));
-  for (const { key } of normalizedActions.value) {
-    if (props.compactExtras && key === "extra") keys.add(key);
-    if ((props.documentMode && critical.has(key)) || (compactActions.value && (props.documentMode
-      ? !fixedOrder.includes(key) && !props.keepVisible?.includes(key)
-      : !["create", "save", "refresh", "export", "batchAudit", "audit", "edit"].includes(key)))) keys.add(key);
+function fitActions(actions:ActionBarItem[], widths:Map<string,number>, available:number, gap:number,
+  triggerWidth:number, collaborationWidth:number, options:Pick<typeof props,"overflowKeys"|"keepVisible"|"compactExtras"|"documentMode">) {
+  const keys=new Set<string>();
+  let used=actions.reduce((sum,a)=>sum+(widths.get(a.key)??0)+gap,0)
+    +(collaborationWidth?collaborationWidth+gap:0)-gap;
+  if (used<=available) return {keys,collaboration:false};
+  used+=triggerWidth+gap;
+  const collaboration=collaborationWidth>0;
+  if (collaboration) used-=collaborationWidth+gap;
+  const priority=(key:string)=>options.keepVisible?.includes(key)?0:
+    options.overflowKeys?.includes(key) || options.compactExtras && key==="extra" ? 4:
+    critical.has(key) ? 3:fixedOrder.includes(key)||["batchAudit", "refresh", "export"].includes(key)?1:2;
+  for (const action of [...actions].reverse().sort((a,b)=>priority(b.key)-priority(a.key))) {
+    if (used<=available) break;
+    keys.add(action.key);
+    used-=(widths.get(action.key)??0)+gap;
   }
-  return keys;
-});
+  return {keys,collaboration};
+}
 const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode));
-const mainActions = computed(() => {
-  const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
+const orderedActions = computed(() => {
+  const actions = normalizedActions.value.slice();
   if (!props.documentMode) return actions;
   const rank = (action: ActionBarItem) => action.variant === "primary" ? -1
     : fixedOrder.includes(action.key) ? fixedOrder.indexOf(action.key) : fixedOrder.length;
   return actions.sort((a, b) => rank(a) - rank(b));
 });
+const mainActions = computed(() => orderedActions.value.filter(action => !overflow.value.has(action.key)));
 const moreActions = computed(() => normalizedActions.value.filter(action => overflow.value.has(action.key))
   .sort((a, b) => Number(critical.has(a.key)) - Number(critical.has(b.key))));
 
@@ -138,3 +192,7 @@ function buttonClass(action: ActionBarItem) {
   };
 }
 </script>
+
+<style scoped>
+.action-bar > [data-measure] { flex:none; white-space:nowrap; }
+</style>

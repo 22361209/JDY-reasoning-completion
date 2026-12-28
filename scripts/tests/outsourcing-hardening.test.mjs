@@ -662,7 +662,7 @@ function listActionFixture() {
   const bar = frontendSource("components/ActionBar.vue");
   const disabled = {value:false};
   const state = {
-    compactActions:{value:false}, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
+    available:Infinity, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
     props:{}, session:{}, selectedRows:{value:[]}, query:{}, exporting:{value:false},listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
@@ -688,7 +688,8 @@ function listActionFixture() {
     block("const selectedContainsLockedRow =", "const {\n  categories: productCategories"),
     "Object.defineProperty(props,'overflowKeys',{get:()=>listOverflowKeys.value}); Object.defineProperty(props,'actions',{get:()=>displayedActions.value});",
     section(bar, "const critical =", "function closeMenu("),
-    "globalThis.actions = () => ({create:createAction.value, main:mainActions.value, more:moreActions.value});",
+    "const overflow = computed(() => fitActions(orderedActions.value, new Map(orderedActions.value.map(a=>[a.key,60])), available, 4, 60, 0, props).keys);",
+    "globalThis.listOverflowKeys=()=>listOverflowKeys.value;globalThis.actions = () => ({create:createAction.value, main:mainActions.value, more:moreActions.value});",
     "Object.assign(globalThis,{documentPermissionTypeByListKey,documentActionTypeByListKey,deleteSupportedDocumentTypes});"
   ].join("\n")),state);
   const grants = new Set(["production.document.read"]);
@@ -734,6 +735,9 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.selectedRows.value = [];
   const batch = actions => actions.filter(a => a.key.startsWith("batch"));
   const keys = actions => Array.from(batch(actions), a => a.key).sort();
+  const wide = state.actions();
+  assert.equal(wide.more.length,0);
+  state.available = (wide.main.length - state.listOverflowKeys().filter(k=>wide.main.some(a=>a.key===k)).length + 1)*64;
   const empty = state.actions();
   assert.deepEqual(keys(empty.main),["batchAudit","batchDelete"]);
   assert.deepEqual(keys(empty.more),["batchClose","batchFreeze","batchReverse","batchUnclose","batchUnfreeze","batchVoid"]);
@@ -750,6 +754,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   const deletion = state.actions().main.find(action => action.key === "batchDelete");
   assert.equal(deletion.label,"删除");
   grants.delete("sales.order.delete");
+  state.available -= 64;
   assert.deepEqual(keys(state.actions().main),["batchAudit"]);
   assert.deepEqual(enabled(),["batchAudit"]);
   state.selectedRows.value = [{...draft,status:"AUDITED"}];
@@ -757,6 +762,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   state.selectedRows.value[0].closeStatus = "CLOSED";
   state.selectedRows.value[0].closeMode = "MANUAL";
   assert.deepEqual(enabled(),["batchReverse","batchUnclose"]);
+  state.available = Infinity;
   state.props.listKey = "purchase-summary-report";
   state.selectedRows.value = [];
   assert.deepEqual(keys(state.actions().main),[]);
@@ -769,7 +775,7 @@ test("selected rows use list permissions, document capabilities and the ActionBa
   Object.assign(draft,{id:"row",code:"D",auditStatus:"草稿",version:0});
   assert.deepEqual(keys(state.actions().more),[]);
   state.selectedRows.value = [draft];
-  assert.deepEqual(keys(state.actions().more),["batchDelete"]);
+  assert.deepEqual(keys(state.actions().main),["batchDelete"]);
 });
 
 test("挂起的只读流水可立即关闭，中止旧请求不清除新查询忙态，超时后可重试",async()=>{
@@ -885,7 +891,8 @@ test("367 master audit stays on compact main bar, gated by selection and manage 
   s.canDeleteMaster={value:true};
   s.masterMaintenance.canStart={value:true};
   s.supportsMasterDataImport={value:true};
-  s.compactActions.value=true;
+  s.available=64*4;
+  assert.ok(!s.listOverflowKeys().includes("audit"));
   const audit=()=>s.actions().main.find(a=>a.key==="audit");
   const row={id:"a",code:"A",version:0,auditStatus:"未审核"};
   grants.add("master.data.manage");
@@ -928,12 +935,12 @@ test("367 production audit and reverse are independently permission gated on the
     grants.add("production.task.read");
     assert.equal(audit().enabled,true);
     assert.equal(audit().label,"批量审核");
-    assert.ok(!s.actions().more.some(a=>a.key==="batchReverse"));
+    assert.ok(!s.actions().main.some(a=>a.key==="batchReverse"));
     grants.add("production.task.reverse");
     s.selectedRows.value[0].status="AUDITED";
     assert.equal(audit().enabled,false);
-    assert.equal(s.actions().more.find(a=>a.key==="batchReverse").enabled,true);
-    assert.equal(s.actions().more.find(a=>a.key==="batchReverse").label,"批量反审核");
+    assert.equal(s.actions().main.find(a=>a.key==="batchReverse").enabled,true);
+    assert.equal(s.actions().main.find(a=>a.key==="batchReverse").label,"批量反审核");
   }
 });
 

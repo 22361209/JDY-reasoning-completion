@@ -34,6 +34,7 @@
     :extra-action-label="form.enabled ? '禁用' : '启用'"
     extra-action-test-id="bom-toggle-status"
     @create="startNew"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverseAudit"
@@ -444,7 +445,7 @@ function startNew() {
   form.lines.splice(0, form.lines.length, blankLine());
   message.value = "";
   hasError.value = false;
-  emit("markDirty");
+  emit("clearDirty");
 }
 
 async function loadBom(id: string) {
@@ -546,6 +547,7 @@ function normalizeLookupText(value: string) {
 }
 
 async function save() {
+  let saved=false;
   message.value = "";
   await guardedWrite(async current => {
     const missing = form.lines.findIndex(line => !line.materialCode.trim());
@@ -599,7 +601,9 @@ async function save() {
     });
     if (!current(result)) return;
     handleWriteResult(result, "BOM 已保存。");
+    saved=!!(result.ok && result.data);
   });
+  return saved;
 }
 
 function canAuditSaved() {

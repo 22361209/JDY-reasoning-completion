@@ -49,6 +49,7 @@
     :extra-action-test-id="`${testPrefix}-secondary-push`"
     :data-testid="`${testPrefix}-form`"
     @create="startNew"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -639,7 +640,7 @@ function startNew() {
   rawStatus.value = "DRAFT";
   message.value = "";
   closeSourcePicker();
-  emit("markDirty");
+  emit("clearDirty");
 }
 
 async function loadDocument(billNo: string) {
@@ -754,6 +755,7 @@ async function orderAction(action: string) {
 
 async function save() {
   if((props.kind==="workOrder" || batchEditable.value) && !dateAllowed(form.billDate,form.originalDate,session.minimumDate.value)){message.value=backdateMessage;return;}
+  let saved=false;
   message.value = "";
   await submitOnce(async () => {
     if (!canSave.value) {
@@ -842,7 +844,9 @@ async function save() {
     applyDetail(result.data);
     message.value = result.message || `${props.title}已${generating ? "生成" : "保存"}：${form.billNo}`;
     emit("clearDirty");
+    saved=true;
   });
+  return saved;
 }
 
 const ownerTab=useTabStore().activeTab.value;

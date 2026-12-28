@@ -38,6 +38,7 @@
     push-down-test-id="production-plan-push-down"
     data-testid="production-plan-form"
     @create="startNew"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -484,7 +485,7 @@ function startNew() {
   status.value = "DRAFT";
   message.value = "生产计划将在首次保存时生成编号";
   hasError.value = false;
-  emit("markDirty");
+  emit("clearDirty");
 }
 
 async function loadPlan(billNo: string, internal=false, background=false) {
@@ -847,6 +848,7 @@ async function save() {
     hasError.value = false;
     message.value = `生产计划已保存：${form.billNo}（${entryLines.value.length} 个型号）`;
     emit("clearDirty");
+    return true;
   } finally {
     saving.value = false;
   }

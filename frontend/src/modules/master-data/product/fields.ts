@@ -10,11 +10,13 @@ export const productMasterFields: MasterDataField[] = [
   { name: "systemNo", label: "系统编号", placeholder: "保存后自动生成", section: "基本资料", readonly: true, defaultValue: "保存后生成" },
   { name: "spec", label: "规格型号", placeholder: "规格/位置/颜色/处理方式", section: "基本资料" },
   { name: "unit", label: "计量单位", placeholder: "输入单位名称", section: "基本资料", required: true, defaultValue: productDefaults.unit, suggestions: unitSuggestions, lookup: { listKey: "unit-master-list", valueField: "code", displayFields: ["code", "decimalPlaces"], searchFields: ["name"] } },
+  { name: "brand", label: "品牌", section: "基本资料" },
   { name: "surfaceTreatment", label: "表面处理", placeholder: "输入关键字选择处理方式", section: "基本资料", suggestions: ["本色", "磷化", "达克罗", "本色防锈处理", "磷化防锈处理"], strictSuggestions: true },
   { name: "unitVolumeCbm", label: "单件体积 (m³)", placeholder: "m³", section: "基本资料", type: "number", step: "0.00000001", min: 0 },
   { name: "netWeight", label: "净重", placeholder: "kg", section: "基本资料", type: "number", step: "0.00000001" },
   { name: "grossWeight", label: "毛重", placeholder: "kg", section: "基本资料", type: "number", step: "0.00000001" },
 
+  { name: "catalogVisible", label: "在产品目录中显示", section: "特性与默认项", type: "checkbox", defaultValue: "false" },
   { name: "isPurchase", label: "可采购", section: "特性与默认项", type: "checkbox", defaultValue: productDefaults.isPurchase },
   { name: "isSale", label: "可销售", section: "特性与默认项", type: "checkbox", defaultValue: productDefaults.isSale },
   { name: "isInventory", label: "可库存", section: "特性与默认项", type: "checkbox", defaultValue: productDefaults.isInventory },

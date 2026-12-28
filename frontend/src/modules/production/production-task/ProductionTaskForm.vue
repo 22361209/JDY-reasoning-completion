@@ -42,6 +42,7 @@
     push-down-test-id="production-task-push-material-issue"
     data-testid="production-task-form"
     @create="emit('newTask')"
+    :save-for-new="save"
     @save="save"
     @audit="audit"
     @reverse="reverse"
@@ -649,7 +650,7 @@ async function save() {
   } finally {
     saving.value = false;
   }
-  if (savedOk && accessStillCurrent(requestEpoch)) await loadPreview(form.billNo);
+  if (savedOk && accessStillCurrent(requestEpoch)) return loadPreview(form.billNo);
 }
 
 async function audit() {

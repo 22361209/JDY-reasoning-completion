@@ -1,5 +1,5 @@
 <template>
-  <StandardDocument @printed="form.printCount=Math.max(form.printCount??0,$event)" :trade-form="form.tradeType ? (form as OrderForm) : undefined"
+  <StandardDocument :save-for-new="saveForNew" @printed="form.printCount=Math.max(form.printCount??0,$event)" :trade-form="form.tradeType ? (form as OrderForm) : undefined"
     :print-target="printType ? {type:printType,billNo:form.billNo,version:String(form.version ?? '')+':'+form.status,mode:form.outputMode} : undefined"
     :confirmation-context="() => form.billNo"
     :title="title"
@@ -334,6 +334,7 @@ const props = withDefaults(defineProps<{
   lockMessage?: string;
   canOverrideLock?: boolean;
   dirty: boolean;
+  saveForNew?: (afterSave:()=>void) => Promise<boolean | void> | void;
   message: string;
   form: DocumentFormState;
   printType?:string;

@@ -39,6 +39,7 @@
     :extra-action-label="document.stockActionLabel.value"
     extra-action-test-id="material-scrap-stock-action"
     @create="requestStartNew"
+    :save-for-new="document.save"
     @save="document.save"
     @audit="document.audit"
     @reverse="document.requestAction('reverse')"

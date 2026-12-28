@@ -28,17 +28,6 @@
     <div v-if="$slots.retry" class="doc-retry"><slot name="retry" /></div>
     <slot />
 
-    <div v-if="pendingCreateConfirm" class="modal-mask" data-testid="new-document-unsaved-dialog">
-      <div class="dialog risky-action-dialog">
-        <ModalClose layer @close="pendingCreateConfirm = false" />
-        <h3>未保存提示</h3>
-        <p>当前单据有未保存内容。继续新增会放弃当前未保存内容。</p>
-        <div class="dialog-actions">
-          <button type="button" data-testid="new-document-unsaved-cancel" @click="pendingCreateConfirm = false">取消</button>
-          <button class="danger-action" type="button" data-testid="new-document-unsaved-confirm" @click="confirmCreate">继续新增</button>
-        </div>
-      </div>
-    </div>
   </StandardDocPage>
   <DocumentPrintPreviewDialog v-if="previewOpen && printTarget && canOutput && showPrint"
     :type="printTarget.type" :bill-no="printTarget.billNo" :version="printTarget.version"
@@ -51,7 +40,7 @@ import TradeOutputMenu from "./TradeOutputMenu.vue";
 import type { OrderForm } from "../app/documentModel";
 import DocumentPrintPreviewDialog from "../modules/print/DocumentPrintPreviewDialog.vue";
 import type { DisplayMode } from "../app/displayMode";
-import { inject, provide, computed, onBeforeUnmount, ref, watch } from "vue";
+import { inject, provide, computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions } from "./actions/documentActionRules";
@@ -68,6 +57,7 @@ const props = withDefaults(defineProps<{
   lockMessage?: string;
   canOverrideLock?: boolean;
   dirty: boolean;
+  saveForNew?: (afterSave:()=>void) => Promise<boolean | void> | void;
   message: string;
   canCreate?: boolean;
   confirmationContext?: () => string;
@@ -180,26 +170,18 @@ if (props.printTarget) provide("openTradePrintPreview",openPrint);
 watch(() => props.canOutput && props.showPrint, allowed => {
   if (!allowed) previewOpen.value = false;
 }, {flush:"sync"});
-const pendingCreateConfirm = ref(false);
 let disposed = false;
-function clearCreateConfirmation() { pendingCreateConfirm.value = false; }
-// Observe the source values directly: parent renders may batch a revoke/restore or bill ABA.
-watch(() => JSON.stringify([
-  session.masterDataSessionKey.value,
-  session.accountSetId.value || session.accountSetCode.value,
-  session.permissionCodes.value,
-  props.confirmationContext?.()
-]), clearCreateConfirmation, { flush: "sync" });
-onBeforeUnmount(() => { disposed = true; clearCreateConfirmation(); });
+const creating=ref(false);
+let context=0;
+watch(()=>JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,session.permissionCodes.value]),
+  ()=>{context++;},{flush:"sync"});
+onBeforeUnmount(()=>{disposed=true;});
 const documentActions = computed(() => buildDocumentActions(props).map(action => {
+  if (creating.value && ["save","create"].includes(action.key)) return {...action,enabled:false};
   if (props.settlement && action.key === "close") return { ...action, label: "手动结案" };
   if (props.settlement && action.key === "unclose") return { ...action, label: "反结案" };
   return action;
 }));
-watch(() => [props.locked, props.canCreate, props.showCreate], () => {
-  if (props.locked || !props.canCreate || !props.showCreate) pendingCreateConfirm.value = false;
-}, { flush: "sync" });
-
 const validate = inject<(message:string)=>void>("entry-validation", () => {});
 const persistent = computed(() => /版本|冲突|已被|锁定|刷新后|不可逆|详情(?:加载|刷新|读取)失败|加载完整详情失败/.test(props.message || ""));
 const validationAttempt = inject("document-validation", ref(0));
@@ -234,20 +216,29 @@ function handleAction(key: string) {
 }
 
 const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);
-function requestCreate() {
-  if (disposed || props.locked || !props.canCreate || !props.showCreate) return;
-  if (newTab) return newTab();
-  if (props.dirty) {
-    pendingCreateConfirm.value = true;
+const saveDraft=inject<typeof props.saveForNew>("document-save-for-new",undefined);
+async function requestCreate() {
+  const audited = props.statusLabel === "已审核";
+  if (creating.value || disposed || props.locked || !props.canCreate || !props.showCreate) return;
+  const scope=context;
+  let completed=false;
+  async function openBlank() {
+    await nextTick();
+    if (completed || disposed || scope!==context || props.locked || !props.canCreate || !props.showCreate || (!audited && props.dirty)) return;
+    completed=true;
+    if (newTab) newTab();
+    else emit("create");
+  }
+  if (audited || !props.dirty) return openBlank();
+  const save=props.saveForNew ?? saveDraft;
+  if (!save || !props.canSave) {
+    validate("当前草稿无法保存，请核对单据状态和权限。");
     return;
   }
-  emit("create");
-}
-
-function confirmCreate() {
-  if (!pendingCreateConfirm.value) return;
-  pendingCreateConfirm.value = false;
-  if (disposed || props.locked || !props.canCreate || !props.showCreate) return;
-  emit("create");
+  creating.value=true;
+  try {
+    // Delayed confirmations retain this continuation only on the pending save.
+    if (await save(openBlank)===true) await openBlank();
+  } finally { creating.value=false; }
 }
 </script>

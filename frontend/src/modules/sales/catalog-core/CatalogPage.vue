@@ -6,17 +6,35 @@ import SalesDialog from "./SalesDialog.vue"
 import { checkPrice, col, decimal, useSales } from "./salesApi"
 import { packagingError, packagingLabels, type Packaging } from "./catalogModel"
 
-const emit=defineEmits<{writing:[value:boolean]}>()
-const props=defineProps<{revision?:number}>()
+import MasterDialog from "../../master-data/MasterDialog.vue"
+import FitmentEditor from "../../master-data/fitment/FitmentEditor.vue"
+
+const emit=defineEmits<{writing:[value:boolean],dirty:[value:boolean]}>()
+const props=defineProps<{revision?:number,account?:string,active?:boolean,inCatalog?:boolean,fitmentManage?:boolean}>()
+const fitment=ref<Item>()
+const editor=ref<InstanceType<typeof FitmentEditor>>()
+const dirty=ref(false)
+function change(value:boolean) { dirty.value=value;emit("dirty",value) }
+function closeFitment() {
+  if (editor.value?.busy || (dirty.value && !window.confirm("放弃未保存的适配修改？"))) return
+  fitment.value=undefined
+  change(false)
+}
+watch(()=>props.inCatalog,active=>{
+  if (active===false) {
+    fitment.value=undefined
+    change(false)
+    closeDialog()
+  }
+})
 const { api, picture, run, can, busy, error, notice, requestsFor }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.product.write") && can("sales.catalog.read")
 const path="sales/catalog"
-const search={q:"关键词",number:"物料编码 / OE / 品牌号",brand:"品牌系列",item:"物料名称",model:"适用车型",state:"产品状态"}
-const languages={visibleZh:"中文",visibleEn:"英文"}
+const keyword=ref("")
+const pageSize=ref(50),jump=ref(1)
 const fields={brandSeries:"品牌系列",brandSeriesEn:"品牌系列 · 英文",itemNameZh:"中文品名",itemNameEn:"英文品名",productState:"产品状态",productStateEn:"产品状态 · 英文"}
 const packaging={netKg:"netWeightKg",grossKg:"grossWeightKg",unitsPerBox:"packQty",carton:"outerBoxSpec",bag:"innerBagSpec",volume:"unitVolumeCbm"} as const
-const filters=reactive<Record<string,string>>({})
 const page=ref(1), english=ref(false)
 type Item = Partial<Record<keyof typeof fields | typeof packaging[keyof typeof packaging] |
   "standardCatalogPrice" | "modelsZh" | "modelsEn", string | null>> & {
@@ -26,21 +44,24 @@ type Item = Partial<Record<keyof typeof fields | typeof packaging[keyof typeof p
 const items=ref<Item[]>([])
 const total=computed(()=>items.value[0]?.total || 0)
 const pictures=reactive(new Map<string,string>())
-const columns=computed(()=>{
-  const en=english.value
-  return [col("photo",en?"Photo":"首图",62,"center"),col("bld",en?"BLD NO.":"物料编码",104),
-    col("brand",en?"Brand":"品牌系列",86),col("item",en?"Item":"物料名称",en?125:95),
-    col("oeNo1","OE NO.1",116),col("oeNo2",en?"Brand NO.2":"品牌号 NO.2",103),
-    col("models",en?"Application":"适用车型",140),col("state",en?"Status":"产品状态",80),
-    ...(prices?[col("price",en?"Price (CNY)":"目录价（含税）",110,"right")]:[]),
-    col("netWeightKg",en?"N.W. (kg)":"净重 kg",76,"right"),col("grossWeightKg",en?"G.W. (kg)":"毛重 kg",76,"right"),
-    col("packQty",en?"Qty / box":"装箱数",72,"right"),col("outerBoxSpec",en?"Carton":"外箱 mm",112),
-    col("innerBagSpec",en?"Bag":"内袋 mm",84),col("unitVolumeCbm",en?"Vol. (m³)":"体积 m³",95,"right"),
-    col("visibility",en?"Visible":"可见",76),...(manage||packEdit||priceEdit?[col("actions","维护",120)]:[])]
+const pageCount=computed(()=>Math.max(1,Math.ceil(total.value/pageSize.value)))
+const pages=computed(()=>{
+  const start=Math.max(1,Math.min(page.value-3,pageCount.value-6))
+  return Array.from({length:Math.min(7,pageCount.value)},(_,i)=>i+start)
 })
+const columns=computed(()=>[
+  col("photo","首图",62,"center"),col("bld","物料编码",104),col("brand","品牌系列",108),
+  col("item","物料名称",135),col("spec","规格型号",110),col("oeNo1","OE 号",116),col("oeNo2","品牌号",112),
+  col("models","适用车型",160),col("state","产品状态",88),
+  ...(prices?[col("price","目录价（含税）",110,"right")]:[]),
+  col("netWeightKg","净重 kg",76,"right"),col("grossWeightKg","毛重 kg",76,"right"),
+  col("packQty","装箱数",72,"right"),col("outerBoxSpec","外箱 mm",112),
+  col("innerBagSpec","内袋 mm",84),col("unitVolumeCbm","体积 m³",95,"right"),col("visibility","可见",76),
+  ...(manage||packEdit||priceEdit||props.fitmentManage?[col("actions","维护",props.fitmentManage?208:136)]:[])
+])
 const rows=computed(()=>items.value.map(r=>({
-  ...r,brand:english.value && r.brandSeriesEn || r.brandSeries,item:english.value && r.itemNameEn || r.itemNameZh,
-  models:english.value && r.modelsEn || r.modelsZh,state:r.enabled?(english.value && r.productStateEn || r.productState):"已停用",
+  ...r,brand:english.value?r.brandSeriesEn:r.brandSeries,item:english.value?r.itemNameEn:r.itemNameZh,
+  models:english.value?r.modelsEn:r.modelsZh,state:r.enabled?(english.value?r.productStateEn:r.productState):"已停用",
   price:prices?decimal(r.standardCatalogPrice):"",visibility:[r.catalogVisibleZh?"中":"",r.catalogVisibleEn?"英":""].filter(Boolean).join(" / ")
 })))
 let epoch=0
@@ -64,17 +85,20 @@ async function images(list:Item[], current:number) {
   await Promise.all(Array.from({length:4},next))
 }
 let applied="", seq=0
-async function load(n=page.value, query=applied) {
+async function load(n=page.value, query=applied,size=pageSize.value):Promise<void> {
   const current=++seq
-  const result=await api<Item[]>(path+"?"+query+"&page="+n+"&size=100")
+  const result=await api<Item[]>(path+"?"+query+"&page="+n+"&size="+size)
   if (current!==seq) return
+  if (!result.length && n>1) return load(1,query,size)
   release()
   applied=query
+  pageSize.value=size
+  jump.value=n
   items.value=result
   page.value=n
   void images(result,epoch)
 }
-function query() { void run(()=>load(1,new URLSearchParams(filters).toString())) }
+function query() { void run(()=>load(1,new URLSearchParams({q:keyword.value}).toString())) }
 onMounted(query)
 let refreshPending=false
 watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
@@ -86,9 +110,9 @@ watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
 })
 const edit=ref<"profile"|"packaging"|"price"|"photo"|"export">()
 const current=ref<Item>()
-const titles={profile:"编辑目录信息",packaging:"修改物料包装",price:"编辑标准目录价",photo:"产品首图",export:"分批导出目录"}
+const titles={profile:"编辑目录信息",packaging:"修改物料包装",price:"编辑标准目录价",photo:"产品首图",export:"导出目录"}
 const draft=ref<Record<string,string>>({})
-const zh=ref(false),en=ref(false),amount=ref(""),batch=ref(1),batchSize=ref(100)
+const zh=ref(false),en=ref(false),amount=ref("")
 const pack=ref({} as Packaging)
 function open(kind:Exclude<typeof edit.value,undefined>,row:Item) {
   current.value=row
@@ -135,18 +159,26 @@ function closeDialog() {
   edit.value=undefined
   error.value=""
 }
-async function output(split=false) {
+type Choice={id:string,name:string,language:string,primary:boolean}
+const templates=ref<Choice[]>([]),templateId=ref(""),language=ref("zh")
+const choices=computed(()=>templates.value.filter(t=>t.language===language.value))
+function selectDefault() {
+  templateId.value=(choices.value.find(t=>t.primary)||choices.value[0])?.id||""
+}
+async function chooseTemplate() {
+  templates.value=await api<Choice[]>(path+"/templates")
+  language.value=english.value?"en":"zh"
+  selectDefault()
+  edit.value="export"
+}
+async function output() {
   const params=new URLSearchParams(applied)
-  params.set("english",String(english.value))
-  params.set(english.value?"visibleEn":"visibleZh","true")
-  if (split) {
-    params.set("size",String(batchSize.value))
-    params.set("page",String(batch.value))
-  }
+  params.set("english",String(language.value==="en"))
+  params.set("templateId",templateId.value)
   const request=new AbortController()
   exporting=request
   try {
-    await requestsFor(request.signal).download(path+"/export?"+params,(english.value?"Catalog":"产品目录")+(split?"-"+batch.value:"")+".xlsx")
+    await requestsFor(request.signal).download(path+"/export?"+params,(language.value==="en"?"Catalog":"产品目录")+".xlsx")
     edit.value=undefined
   } catch (cause) {
     if (!request.signal.aborted) throw cause
@@ -155,29 +187,16 @@ async function output(split=false) {
 </script>
 <template>
   <section class="sales-pane" aria-label="产品目录">
-    <header class="uc-bar">
-      <strong>产品目录</strong>
-      <button class="uc-btn" :aria-pressed="!english" @click="english=false">中文版</button>
-      <button class="uc-btn" :aria-pressed="english" @click="english=true">English</button>
-      <small>共 {{ total }} 条 · 仅导出对应语言可见的产品</small>
-      <button class="uc-btn" :disabled="busy || !total" @click="edit='export';batch=1;error=''">分批导出</button>
-      <button class="uc-btn" :disabled="busy || !total" @click="total>500 ? (edit='export',batch=1) : run(()=>output())">导出{{ english?'英文':'中文' }}目录 Excel</button>
-    </header>
-    <form class="uc-bar sales-filters" @submit.prevent="query">
-      <input v-for="(label,key) in search" :key="key" v-model.trim="filters[key]" :placeholder="label" :aria-label="label" type="search">
-      <select v-for="(label,key) in languages" :key="key" :value="filters[key] || ''" :aria-label="label+'可见性'"
-        @change="filters[key]=($event.target as HTMLSelectElement).value">
-        <option value="">{{ label }} · 全部</option><option value="true">{{ label }}可见</option><option value="false">{{ label }}隐藏</option>
-      </select>
+    <form class="uc-bar tools" @submit.prevent="query">
+      <input v-model.trim="keyword" type="search" placeholder="编码、OE、品牌号、品名、规格、品牌系列、车型" aria-label="统一搜索">
       <button class="uc-btn" data-kind="primary" :disabled="busy">查询</button>
-      <button type="button" class="uc-btn" :disabled="busy" @click="Object.keys(filters).forEach(k=>delete filters[k]);query()">重置</button>
-      <span class="uc-pager"><button type="button" :disabled="busy||page<=1" @click="run(()=>load(page-1))">上一页</button>
-        {{ page }} / {{ Math.max(1,Math.ceil(total/100)) }}
-        <button type="button" :disabled="busy||page*100>=total" @click="run(()=>load(page+1))">下一页</button></span>
+      <button type="button" class="uc-btn" :aria-pressed="!english" @click="english=false">中文</button>
+      <button type="button" class="uc-btn" :aria-pressed="english" @click="english=true">English</button>
+      <button type="button" class="uc-btn" :disabled="busy || !total" @click="run(chooseTemplate)">导出目录</button>
     </form>
     <FeedbackToast v-if="!edit" :message="error || notice" />
     <div v-if="!total && (!error || edit)" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>
-    <TableCore :key="String(english)+prices" test-id="sales-catalog" :layout-key="'sales-catalog-'+english+prices+manage+packEdit+priceEdit"
+    <TableCore  test-id="sales-catalog" :layout-key="'sales-catalog-'+prices+manage+packEdit+priceEdit+fitmentManage"
       :columns="columns" :rows="rows" :row-key="r=>r.productId" :cell-title="(r,c)=>r[c.key] || ''">
       <template #cell="{row,column:{key}}">
         <template v-if="key==='photo'">
@@ -185,6 +204,7 @@ async function output(split=false) {
           <span v-else>—</span>
         </template>
         <span v-else-if="key==='actions'">
+          <button v-if="fitmentManage" class="uc-link" @click="fitment=row">适配/OE</button>
           <button v-if="manage" class="uc-link" @click="open('profile',row)">目录</button>
           <button v-if="packEdit" class="uc-link" @click="open('packaging',row)">包装</button>
           <button v-if="priceEdit" class="uc-link" @click="open('price',row)">调价</button>
@@ -193,12 +213,33 @@ async function output(split=false) {
         <span v-else :class="{bad:key==='state' && !row.enabled}">{{ row[key] || '—' }}</span>
       </template>
     </TableCore>
+    <form class="uc-bar pager" @submit.prevent="Number.isInteger(jump)&&jump>=1&&jump<=pageCount&&run(()=>load(jump))">
+      <span>共 {{ total }} 条</span>
+      <select aria-label="每页条数" :disabled="busy" :value="pageSize" @change="run(()=>load(1,applied,Number(($event.target as HTMLSelectElement).value)))">
+        <option v-for="n in [20,50,100]" :key="n" :value="n">每页 {{ n }} 条</option>
+      </select>
+      <button type="button" class="uc-btn" :disabled="busy||page<=1" @click="run(()=>load(page-1))">上一页</button>
+      <template v-if="pages[0]>1"><button class="uc-btn" type="button" :disabled="busy" @click="run(()=>load(1))">1</button><span v-if="pages[0]>2">…</span></template>
+      <button type="button" v-for="n in pages" :key="n" class="uc-btn" :aria-pressed="page===n" :disabled="busy" @click="run(()=>load(n))">{{ n }}</button>
+      <template v-if="pages[pages.length-1]<pageCount"><span v-if="pages[pages.length-1]<pageCount-1">…</span>
+        <button class="uc-btn" type="button" :disabled="busy" @click="run(()=>load(pageCount))">{{pageCount}}</button></template>
+      <button type="button" class="uc-btn" :disabled="busy||page>=pageCount" @click="run(()=>load(page+1))">下一页</button>
+      <label>跳至第 <input type="number" required min="1" :max="pageCount" v-model.number="jump"> 页</label>
+      <button class="uc-btn" :disabled="busy">确定</button>
+    </form>
+    <MasterDialog v-if="fitment && account && fitmentManage" :active="active" :busy="!!editor?.busy"
+      :title="'适配/OE · '+fitment.bld" @close="closeFitment">
+      <FitmentEditor ref="editor" :account="account" :product="fitment.productId" :manage="fitmentManage"
+        @dirty="change" @writing="emit('writing',$event)" @saved="run(()=>load())" />
+    </MasterDialog>
     <SalesDialog v-if="edit" :title="titles[edit]+(edit==='export'?'':' · '+current?.bld)" :busy="writing" :error="error" @close="closeDialog">
       <img v-if="edit==='photo'" :src="pictures.get(current!.productId)" :alt="current?.bld">
       <div v-else-if="edit==='export'" class="sales-form">
-        <span class="span">每批最多 500 条，仅含{{ english?'英文':'中文' }}可见产品。图片较多时请调小每批条数。</span>
-        <label>每批条数<select v-model="batchSize" @change="batch=1"><option v-for="n in [10,50,100,200,500]" :key="n" :value="n">{{ n }}</option></select></label>
-        <label>批次<select v-model="batch"><option v-for="n in Math.ceil(total/batchSize)" :key="n" :value="n">第 {{ n }} 批</option></select></label>
+        <label>目录语言<select v-model="language" :disabled="busy" @change="selectDefault">
+          <option value="zh">中文目录</option><option value="en">英文目录</option>
+        </select></label>
+        <label>导出模板<select v-model="templateId" :disabled="busy"><option v-for="t in choices" :value="t.id" :key="t.id">{{ t.name }}</option></select></label>
+        <small class="span">{{ templateId?'导出全部搜索结果中该语言可见的产品，缺失的译文将留空。':'没有可用模板，请联系管理员。' }}</small>
       </div>
       <div v-else-if="edit==='profile'" class="sales-form">
         <label v-for="(title,k) in fields" :key="k">{{ title }}<input v-model.trim="draft[k]" :maxlength="k.startsWith('product')?80:k.startsWith('brand')?120:200"></label>
@@ -211,9 +252,17 @@ async function output(split=false) {
       <div v-else class="sales-form"><label class="span">标准含税目录价（元）<input v-model.trim="amount" placeholder="最多 6 位小数，留空清除"></label></div>
       <template #actions>
         <button class="uc-btn" :disabled="writing" @click="closeDialog">关闭</button>
-        <button v-if="edit==='export'" class="uc-btn" :disabled="busy" @click="run(()=>output(true))">导出本批</button>
+        <button v-if="edit==='export'" class="uc-btn" :disabled="busy||!templateId" @click="run(output)">确认导出</button>
         <button v-else-if="edit!=='photo'" class="uc-btn" data-kind="primary" :disabled="busy" @click="run(save)">保存</button>
       </template>
     </SalesDialog>
   </section>
 </template>
+
+<style scoped>
+.tools input {flex:1;max-width:540px}
+.tools button:last-child {margin-left:auto}
+.pager {justify-content:flex-end;flex-wrap:wrap}
+.pager input {width:68px}
+.pager .uc-btn {min-width:28px;padding-inline:7px}
+</style>

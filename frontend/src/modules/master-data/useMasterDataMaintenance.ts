@@ -41,6 +41,13 @@ const receipts = reactive(new Map<string, MasterBatchReceipt>());
 const selections = new Map<string, Set<string>>();
 const busy = ref(false);
 export const masterDataBatchBusy = computed(() => busy.value);
+
+export async function withProductBatch<T>(write: () => Promise<T>): Promise<T> {
+  if (busy.value) throw new Error("正在批量维护资料，请稍后再试");
+  busy.value = true;
+  try { return await write(); }
+  finally { busy.value = false; }
+}
 const labels: Record<MasterBatchAction, string> = { audit: "审核", reverse: "反审核", enable: "启用", disable: "禁用", delete: "删除" };
 let receiptSession = "";
 

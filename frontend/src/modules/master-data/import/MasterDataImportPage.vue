@@ -71,6 +71,7 @@
             <span v-else><strong>只新增</strong>，不更新、不覆盖、不跳过错误行</span>
             <span v-if="!special && !partner"><strong>导入后为草稿</strong>，不会自动审核</span>
             <span><strong>整批原子</strong>，任一失败全部回滚</span>
+            <span v-if="importState.selectedType.value==='product'">产品目录显示可填是或否。留空时成品总成及其子类默认显示，其他类别默认隐藏。</span>
             <span v-if="['productName', 'product'].includes(importState.selectedType.value)" data-testid="master-data-import-product-name-hint"><strong>先名称，后物料</strong>：物料名称必填、备注可选；模板支持「是否通用」（默认是）与「适用类别编码」（限定类别时填编码，多个用英文逗号分隔，通用名称不可填适用类别）；名称导入后须显式审核，才能用于物料导入。</span>
           </div>
 

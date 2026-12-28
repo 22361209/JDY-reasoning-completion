@@ -69,6 +69,7 @@
     :highlighted-source-bill-no="document.highlightedSourceBillNo.value"
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
     @create="document.startNew"
+    :save-for-new="saveProduct"
     @save="saveProduct()"
     @audit="document.audit"
     @reverse="document.openRiskyAction('reverse')"
@@ -222,11 +223,13 @@ const document = useProductInDocument({
 
 const lastMold = inject("lastProductMold",ref(""));
 const session=useSessionStore();
-async function saveProduct() {
+async function saveProduct(afterSave?:()=>void) {
   const account=session.accountSetId.value, scope=session.masterDataSessionKey.value;
   const mold=document.form.moldNo?.trim();
-  if (await document.save() && mold && account===session.accountSetId.value && scope===session.masterDataSessionKey.value)
+  const saved=await document.save(false,afterSave);
+  if (saved && mold && account===session.accountSetId.value && scope===session.masterDataSessionKey.value)
     lastMold.value=mold;
+  return saved;
 }
 const replenishing = ref(false);
 const canReplenish = computed(() => !props.locked && !props.dirty && !!document.form.billNo?.trim()

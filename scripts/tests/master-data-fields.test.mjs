@@ -77,6 +77,11 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
       } else if (key === "isUniversal") {
         assert.equal(field.defaultValue,"true");
         assert.deepEqual(field.options.map(x=>x.value),["true","false"]);
+      } else if (key === "catalogVisible") {
+        assert.match(spec,/^requiredBoolean\("catalog_visible"/);
+        assert.match(spec,/bool\(key,spec.label\(\),false,null\)/);
+        assert.equal(field.type,"checkbox");
+        assert.equal(field.defaultValue,"false");
       } else if (spec.includes("flagColumn(")) {
         assert.equal(field.type, "checkbox");
         assert.equal(field.defaultValue, spec.match(/flagColumn\((true|false)\)/)[1]);

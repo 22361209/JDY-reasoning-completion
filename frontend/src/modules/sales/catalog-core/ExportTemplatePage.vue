@@ -1,0 +1,126 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from "vue"
+import TableCore from "../../../components/table/TableCore.vue"
+import { col, useSales } from "./salesApi"
+import FeedbackToast from "../../../components/FeedbackToast.vue"
+import SalesDialog from "./SalesDialog.vue"
+
+const titles={bld:"物料编码",photo:"产品图",brand:"品牌",name:"物料名称",models:"适用车型",oe1:"OE 号",oe2:"品牌号",
+  spec:"规格型号",state:"产品状态",price:"含税目录价",packQty:"装箱数",net:"净重",gross:"毛重",box:"外箱",bag:"内袋",volume:"体积"}
+type Key=keyof typeof titles
+type Template={id?:string,version?:number,name:string,language:"zh"|"en",heading:string,contact:string,logo:string,
+  primary:boolean,enabled:boolean,includePrice:boolean,includePackaging:boolean,columns:Key[]}
+const keys=Object.keys(titles) as Key[]
+const pack=keys.slice(keys.indexOf("packQty"))
+const {api,run,busy,notice,error}=useSales()
+const path="sales/catalog/templates/manage"
+const rows=ref<Template[]>([])
+const columns=[col("name","模板名称",180),col("language","目录语言",90),col("heading","公司抬头",210),
+  col("includePrice","目录价",86),col("includePackaging","装箱包装",92),col("status","状态",106),col("actions","操作",230)]
+const draft=ref<Template>()
+const order=ref<Key[]>([])
+const selected=computed(()=>order.value.filter(key=>draft.value?.columns.includes(key)))
+async function load() { rows.value=await api<Template[]>(path) }
+onMounted(()=>run(load))
+function edit(source?:Template,copy=false) {
+  error.value=notice.value=""
+  const value:Template=source?{...source,columns:[...source.columns]}:{
+    name:"",heading:"BLD   |   产品目录",contact:"",logo:"",language:"zh",primary:false,enabled:true,
+    includePrice:false,includePackaging:false,columns:keys.slice(0,7)
+  }
+  if (copy) Object.assign(value,{id:undefined,version:undefined,name:value.name+" 副本",primary:false,enabled:true})
+  order.value=[...value.columns,...keys.filter(k=>!value.columns.includes(k))]
+  draft.value=value
+}
+function move(i:number,offset:number) {
+  const next=order.value.slice()
+  next.splice(i+offset,0,...next.splice(i,1))
+  order.value=next
+}
+function toggle(key:"includePrice"|"includePackaging") {
+  const value=draft.value!
+  const group=key==="includePrice"?["price" as Key]:pack
+  if (value[key] && !group.some(k=>value.columns.includes(k))) value.columns.push(...group)
+}
+function upload(event:Event) {
+  const file=(event.target as HTMLInputElement).files?.[0]
+  const current=draft.value
+  if (!file || !current) return
+  if (!["image/png","image/jpeg"].includes(file.type)||file.size>250*1024) { error.value="请选用 250 KB 以内的 PNG 或 JPEG"; return }
+  void run(()=>new Promise<void>((resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>{current.logo=String(reader.result);resolve()}
+    reader.onerror=()=>reject(Error("Logo 读取失败"))
+    reader.readAsDataURL(file)
+  }))
+}
+async function persist(value:Template) {
+  await api(path,value)
+  draft.value=undefined
+  notice.value="模板已保存"
+  await load()
+}
+function save() {
+  if (!draft.value) return
+  const value={...draft.value,columns:selected.value}
+  void run(()=>persist(value))
+}
+</script>
+
+<template>
+  <section class="sales-pane templates">
+    <header class="uc-bar"><strong>导出模板</strong><span>产品目录</span>
+      <button class="uc-btn" data-kind="primary" :disabled="busy" @click="edit()">新建模板</button>
+      <button class="uc-btn" :disabled="busy" @click="run(load)">刷新</button>
+    </header>
+    <FeedbackToast v-if="!draft" :message="error||notice" />
+    <TableCore :columns="columns" :rows="rows" :row-key="row=>row.id" test-id="export-templates" layout-key="catalog-templates">
+      <template #cell="{row,column:{key}}">
+        <template v-if="key==='language'">{{ row.language==='zh'?'中文':'英文' }}</template>
+        <template v-else-if="key==='status'">{{ row.primary?'默认模板':row.enabled?'已启用':'已停用' }}</template>
+        <template v-else-if="key==='includePrice'||key==='includePackaging'">{{ row[key]?'包含':'不含' }}</template>
+        <div v-else-if="key==='actions'">
+          <button class="uc-link" :disabled="busy" @click="edit(row)">编辑</button>
+          <button class="uc-link" :disabled="busy" @click="edit(row,true)">复制</button>
+          <button class="uc-link" v-if="!row.primary && row.enabled" :disabled="busy" @click="run(()=>persist({...row,primary:true}))">设为默认</button>
+          <button class="uc-link" v-if="!row.primary" :disabled="busy" @click="run(()=>persist({...row,enabled:!row.enabled}))">{{ row.enabled?'停用':'启用' }}</button>
+        </div>
+        <template v-else>{{ row[key] }}</template>
+      </template>
+    </TableCore>
+    <SalesDialog v-if="draft" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
+      <fieldset class="sales-form editor" :disabled="busy">
+        <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
+        <label>目录语言<select v-model="draft.language" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
+        <label class="span">公司抬头<input v-model.trim="draft.heading" maxlength="160"></label>
+        <label class="span">底部联系方式<input v-model.trim="draft.contact" maxlength="240"></label>
+        <label class="span">Logo<input type="file" accept="image/png,image/jpeg" @change="upload">
+          <img v-if="draft.logo" :src="draft.logo" alt="Logo"><button class="uc-link" v-if="draft.logo" @click.prevent="draft.logo=''">移除</button></label>
+        <div class="span uc-bar">
+          <label><input type="checkbox" v-model="draft.includePrice" @change="toggle('includePrice')">包含目录价</label>
+          <label><input type="checkbox" v-model="draft.includePackaging" @change="toggle('includePackaging')">包含装箱包装</label>
+          <label><input type="checkbox" v-model="draft.primary" :disabled="!draft.enabled||rows.some(r=>r.id===draft?.id&&r.primary)">设为该语言默认</label>
+        </div>
+        <strong class="span">导出列与顺序</strong>
+        <div v-for="(key,index) in order" :key="key" class="column">
+          <label><input type="checkbox" v-model="draft.columns" :value="key"
+            :disabled="(key==='price'&&!draft.includePrice)||(pack.includes(key)&&!draft.includePackaging)">{{ titles[key] }}</label>
+          <button class="uc-link" :disabled="!index" @click="move(index,-1)">上移</button>
+          <button class="uc-link" :disabled="index===order.length-1" @click="move(index,1)">下移</button>
+        </div>
+      </fieldset>
+      <template #actions>
+        <button class="uc-btn" :disabled="busy" @click="draft=undefined;error=''">取消</button>
+        <button class="uc-btn" data-kind="primary" :disabled="busy||!draft.name||!draft.heading||!selected.length" @click="save">保存</button>
+      </template>
+    </SalesDialog>
+  </section>
+</template>
+
+<style scoped>
+.column {display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--uc-border);padding:3px 0}
+.column label {flex:1;overflow-wrap:anywhere}
+.editor {border:0;padding:0}
+.editor img {width:54px;height:36px;object-fit:contain}
+.uc-link:disabled {opacity:.45}
+</style>

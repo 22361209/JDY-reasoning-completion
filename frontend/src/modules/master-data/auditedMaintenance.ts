@@ -8,6 +8,7 @@ export const AUDITED_PRODUCT_MAINTENANCE_FIELDS = [
   "subcontractPrice",
   "wholesalePrice",
   "retailPrice",
+  "brand", "surfaceTreatment", "defaultWorkshop", "catalogVisible",
   "defaultWarehouseCode",
   "defaultSupplierCode",
   "minStockQty",

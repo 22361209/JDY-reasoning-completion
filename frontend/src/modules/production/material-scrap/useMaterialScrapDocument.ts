@@ -201,7 +201,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     replaceState(blankState());
     clearMaterialScrapActionState(shared);
     message.value = "请先选择已审核且仍有可报废数量的生产领料单。";
-    setMaterialScrapDirty(shared, true, true);
+    setMaterialScrapDirty(shared, false, true);
   }
 
   async function retryDetail() {
@@ -316,6 +316,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
         refreshed.data as MaterialScrapDetail,
         "材料报废草稿已保存。草稿数量可为 0，审核前须补齐正数数量和原因。"
       );
+      return true;
     } finally {
       if (shared.epoch.value === requestEpoch) saving.value = false;
     }

@@ -40,7 +40,7 @@ const touched = new WeakMap<object, Set<string>>();
 export function categoryDefaults(row: Record<string, unknown>, manual: ReadonlySet<string>, persisted = false, copy = false) {
   const patch: Record<string,string> = {};
   if (persisted || copy) return patch;
-  for (const key of ["isPurchase","isSale","isInventory","isProduce","isSubcontract","unit","defaultWarehouseCode"]) {
+  for (const key of ["catalogVisible","isPurchase","isSale","isInventory","isProduce","isSubcontract","unit","defaultWarehouseCode"]) {
     const source = key === "unit" ? "defaultUnitCode" : key === "defaultWarehouseCode" ? key
       : "default" + key[0].toUpperCase() + key.slice(1);
     if (!manual.has(key) && row[source] != null && row[source] !== "") patch[key] = String(row[source]);
@@ -528,6 +528,9 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
         return;
       }
       updateField(field.name, result.option.value, result.option.categoryId);
+      if (field.name==="category" && !props.persisted && !props.copiedWithoutAttachments
+          && result.option.template?.defaultCatalogVisible!=null && !touched.get(props.form)?.has("catalogVisible"))
+        updateField("catalogVisible",String(result.option.template.defaultCatalogVisible));
     }
     if (canSave() && validationSeq === saveValidationSeq) {
       activeLookupField.value = "";

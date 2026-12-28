@@ -55,7 +55,7 @@ export const auditLabels = {
     CREATE_MODEL:"新建适配车型", UPDATE_MODEL:"修改适配车型", MERGE_MODEL:"合并适配车型",
     WATCH:"添加关注", UNWATCH:"取消关注", TASK_CREATE:"发起协同任务",
     TASK_READ:"阅读协同任务", TASK_COMPLETE:"完成协同任务", TASK_CANCEL:"取消协同任务",
-    CATALOG_PROFILE:"维护目录档案", CATALOG_PRICE:"维护目录价格", CATALOG_PACKAGING:"维护包装规格",
+    CATALOG_TEMPLATE:"维护导出模板", CATALOG_PROFILE:"维护目录档案", CATALOG_PRICE:"维护目录价格", CATALOG_PACKAGING:"维护包装规格",
     INQUIRY_FEEDBACK:"询价反馈", INQUIRY_EXPORT:"导出询价回执",
     PROSPECT_CREATE:"新建潜客", PROSPECT_EDIT:"编辑潜客", PROSPECT_STATUS:"变更潜客状态",
     PROSPECT_PROMOTE:"潜客转正式客户", CUSTOMER_CREATE:"新建客户",
@@ -82,7 +82,7 @@ export const auditLabels = {
   },
   targetType: {
     DOCUMENT_LOCK:"单据编辑锁", PRINT_TEMPLATE:"打印模板", VEHICLE_MODEL:"车型", http_endpoint:"接口请求",
-    urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录",
+    urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录", export_template:"导出模板",
     sales_prospect:"潜在客户", sales_inquiry_record:"销售询价记录", md_product_partner_code:"往来单位物料对照",
     md_customer:"客户", md_supplier:"供应商", md_product:"物料", md_warehouse:"仓库", md_unit:"计量单位",
     md_product_category:"物料类别", md_product_name:"物料名称", md_production_department:"生产部门",

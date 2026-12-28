@@ -1925,6 +1925,9 @@ test("category defaults respect explicit false, null, manual choices, copies and
     defaultIsSubcontract:true,defaultUnitCode:"件",defaultWarehouseCode:"CK"};
   const touched=new Set(["isSale","defaultWarehouseCode"]);
   assert.deepEqual(categoryDefaults(row,touched),{isPurchase:"false",isInventory:"false",isSubcontract:"true",unit:"件"});
+  assert.equal(categoryDefaults({...row,defaultCatalogVisible:true},touched).catalogVisible,"true");
+  assert.equal(categoryDefaults({...row,defaultCatalogVisible:false},touched).catalogVisible,"false");
+  assert.ok(!("catalogVisible" in categoryDefaults({...row,defaultCatalogVisible:false},new Set(["catalogVisible"]))));
   assert.deepEqual(categoryDefaults(row,touched,true),{});
   assert.deepEqual(categoryDefaults(row,touched,false,true),{});
   assert.deepEqual(categoryDefaults({...row,defaultUnitCode:null},new Set(["isPurchase"])).defaultWarehouseCode,"CK");

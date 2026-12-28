@@ -42,7 +42,7 @@ test("H3 gear stays outside the horizontal scrollport, tool height follows wrapp
 test("H4 action availability does not change color semantics, danger stays last", () => {
   const bar = component("ActionBar");
   const state = {
-    props:{documentMode:true,actions:[]}, compactActions:{value:false},
+    props:{documentMode:true,actions:[]}, overflow:{value:new Set()},
     normalizeActions, computed: fn => ({get value(){return fn();}})
   };
   runInNewContext(stripTypeScriptTypes(bar.slice(bar.indexOf("const critical ="),bar.indexOf("function closeMenu(")) +
@@ -50,7 +50,10 @@ test("H4 action availability does not change color semantics, danger stays last"
   for (const key of ["save","audit","pushDown"]) {
     state.props.actions=["delete","create","pushDown","sourceSelect","audit","save","print"].map(k=>({key:k,enabled:k===key}));
     for (const compact of [false,true]) {
-      state.compactActions.value=compact;
+      const widths=new Map(state.props.actions.map(a=>[a.key,70]));
+      const wide=state.fitActions(state.props.actions,widths,520,5,68,0,state.props);
+      assert.equal(wide.keys.size,0);
+      state.overflow.value=state.fitActions(state.props.actions,widths,compact?370:380,5,68,0,state.props).keys;
       const [main,more]=state.layout();
       assert.deepEqual(main.map(a=>a.key),["save","create","sourceSelect","audit"]);
       assert.deepEqual(main.map(a=>a.variant),["primary","default","source","default"]);
@@ -87,4 +90,30 @@ test("L5 cancel precedes submit and cannot submit either form", () => {
     const form=read("modules/"+file+".vue").split("<form").at(-1).split("</form>")[0];
     assert.match(form,/@submit.prevent[\s\S]*<button type="button"[^>]*>取消<\/button>\s*<button[^>]*>确/);
   }
+});
+
+test("保存并新增只在保存成功且草稿干净时打开同类新单", async () => {
+  const source=component("StandardDocument");
+  const state={creating:{value:false},disposed:false,context:0,props:{locked:false,canCreate:true,showCreate:true,
+    canSave:true,dirty:true},saveDraft:undefined,newTab:()=>state.opened++,opened:0,nextTick:async()=>{},validate:()=>{}};
+  runInNewContext(stripTypeScriptTypes(source.slice(source.indexOf("async function requestCreate"),source.indexOf("</script>"))),state);
+  for(const saved of [false,undefined,true]) {
+    state.props.saveForNew=async()=>saved;
+    await state.requestCreate();
+    assert.equal(state.opened,0);
+  }
+  state.props.saveForNew=async()=>{state.props.dirty=false;return true};
+  await state.requestCreate();
+  assert.equal(state.opened,1);
+  state.props.saveForNew=()=>assert.fail("clean document must not save");
+  await state.requestCreate();
+  assert.equal(state.opened,2);
+  state.props.dirty=true;
+  state.props.statusLabel="已审核";
+  await state.requestCreate();
+  assert.equal(state.opened,3);
+  state.props.statusLabel="草稿";
+  state.props.saveForNew=async()=>{state.context++;state.props.dirty=false;return true};
+  await state.requestCreate();
+  assert.equal(state.opened,3);
 });
