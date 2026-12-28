@@ -4,6 +4,9 @@ import { useSessionStore } from "../../../stores/session";
 import { clientUuid } from "../../../services/clientUuid";
 import type { Material } from "../../../shared/ui-constitution/materialPickerModel";
 import SingleMaterialPicker from "../../../shared/ui-constitution/SingleMaterialPicker.vue";
+import BillDate from "../../../components/BillDate.vue";
+import { normalizeDateInput } from "../../../components/billCalendar";
+import { backdateMessage, dateAllowed } from "../../../app/documentHeader";
 import TableCore, {type TableCoreColumn} from "../../../components/table/TableCore.vue";
 import TransitLedger from "./TransitLedger.vue";
 import TransitTicket from "./TransitTicket.vue";
@@ -58,7 +61,9 @@ const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":"已审核";
 const progress=(row:Bill)=>row.archived?"已反审留痕":!row.dispatchId && row.status==="AUDITED"?row.progress:"";
 useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
-const dateFloor=ref("");
+const accountToday=ref("");
+const originalDate=ref("");
+const dateFloor=computed(()=>can("document.date.backdate")?"":accountToday.value);
 function columns(labels:Record<string,string>,filterable=false):TableCoreColumn[] {
   const widths:Record<string,number>={index:48,code:editing.value&&!incoming.value?145:96,name:104,spec:108,
     unit:72,remark:incoming.value?150:128,tools:72,available:128,due:80,qty:incoming.value?105:88,difference:108,printCount:100,stage:105,maker:102};
@@ -93,6 +98,7 @@ function difference(row:Line) {
 function reset() {
   stockReader?.abort();
   editing.value=changed.value=false;
+  originalDate.value="";
   lease.value=undefined;
   saveId=saveKey="";
   tickets.value=[];
@@ -104,7 +110,7 @@ function checkPage(signal?:AbortSignal) {
 async function defaults(mode:Kind,signal?:AbortSignal) {
   const data=await api.read<{today:string;maker:string}>(base+"defaults/"+mode,signal);
   checkPage(signal);
-  dateFloor.value=can("document.date.backdate")?"":data.today;
+  accountToday.value=data.today;
   return data;
 }
 async function create(mode:Kind,signal:AbortSignal,rows?:Source[]) {
@@ -135,6 +141,7 @@ async function open(id:string,signal?:AbortSignal) {
   checkPage(signal);
   reset();
   data.lines.forEach(row=>row.qty=quantity(row.qty));
+  originalDate.value=data.billDate;
   bill.value=data;
 }
 watch(()=>props.active,on=>{
@@ -188,6 +195,10 @@ async function edit() {
 }
 async function save(addAnother=false) {
   const b=bill.value!;
+  const date=normalizeDateInput(b.billDate);
+  if(!date) { error.value="请输入有效的单据日期，例如 2026-01-01"; return; }
+  if(!dateAllowed(date,originalDate.value,dateFloor.value)) { error.value=backdateMessage; return; }
+  b.billDate=date;
   if(!incoming.value && !await read(availability)) return;
   if(!current() || b!==bill.value) return;
   const invalid=validate(b,kind.value);
@@ -338,7 +349,10 @@ async function print() {
       <template v-if="bill">
         <div class="fields" @input="mark" @change="mark">
           <label>单据编号<input readonly :value="bill.billNo || '保存后自动生成'"></label>
-          <label>单据日期<input v-model="bill.billDate" type="date" :min="dateFloor" :disabled="!editing"></label>
+          <label>单据日期
+            <BillDate v-model="bill.billDate" :readonly="!editing" :disabled="!props.active"
+              :minimum="dateFloor" :original="originalDate" :today="accountToday" />
+          </label>
           <label v-if="incoming" class="source-no">源调拨出库单号<input readonly :value="bill.sourceNo" placeholder="请选源单"></label>
           <label>调出仓库
             <select v-if="editing && !incoming" v-model="bill.sourceId" @change="sourceChanged">
@@ -449,6 +463,10 @@ textarea:read-only,input:read-only,select:disabled,input:disabled {-webkit-text-
 input::placeholder {color:#52667e}
 form input,header>input {width:248px}
 .fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;padding-top:16px}
+.fields .bill-date {width:100%}
+.fields :deep(.bill-date > input) {box-sizing:border-box;min-height:34px;padding:5px 10px;font:inherit;border:1px solid #657f9b;border-radius:4px;background:white;color:#153654}
+.fields :deep(.bill-date > input:read-only) {background:#f5f8fb;color:#324a64}
+.fields :deep(.bill-date-icon:disabled) {color:#51667b}
 .source-no {grid-column:span 2}
 .remark {grid-column:1 / -1}
 .remark textarea {height:54px;min-height:54px;max-width:100%;resize:both;overflow:auto}

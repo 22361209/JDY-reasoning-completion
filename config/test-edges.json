@@ -9587,6 +9587,7 @@
     "frontend/src/components/billCalendar.ts": [
       "frontend/src/components/BillDate.vue",
       "frontend/src/components/EntryTable.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue"
     ],
     "frontend/src/app/documentHeader.ts": [
@@ -9594,6 +9595,7 @@
       "frontend/src/components/DocumentForm.vue",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/finance/CashTransferForm.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/outsourcing/VendorPool.vue",
       "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
@@ -10015,6 +10017,7 @@
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/outsourcing/VendorPool.vue",
@@ -132526,6 +132529,18 @@
         [
           "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
           "ts:../../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../app/documentHeader"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/BillDate.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/billCalendar"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
