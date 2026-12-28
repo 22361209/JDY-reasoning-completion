@@ -190,14 +190,18 @@ class PrivateImages {
                     } finally { process.destroyForcibly().waitFor(); }
                     String[] size=Files.readString(work.resolve("size")).split(" ");
                     count=Integer.parseInt(size[0]);
-                    var page=work.resolve("page");
-                    check(count<=10 && Files.size(page)<=8388608);
+                    check(count>=1 && count<=10);
                     int width=Integer.parseInt(size[1]),height=Integer.parseInt(size[2]);
                     if(photo) {
-                        check(Math.max(width,height)<=1600);
+                        // Inspection and shipment photos publish the decoded original only.
+                        check(count==1 && Math.max(width,height)<=1600);
                         var source=batch.files.getFirst();
                         batch.files.set(0,new Staged(source.path,source.mime,source.bytes,source.sha256,width,height));
-                    } else batch.stage("page-"+i,new Image(Files.readAllBytes(page),"image/png",width,height));
+                    } else {
+                        var page=work.resolve("page");
+                        check(Files.size(page)<=8388608);
+                        batch.stage("page-"+i,new Image(Files.readAllBytes(page),"image/png",width,height));
+                    }
                 }
             } finally { RENDER.unlock(); }
         } catch(IOException e) { throw new UncheckedIOException(e); }
