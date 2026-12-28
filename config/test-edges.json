@@ -2285,6 +2285,26 @@
     "backend/src/main/java/com/bld/erp/sales/catalog/ExportTemplates.java": [
       "com.bld.erp.SalesCatalogAndInquiryTest",
       "com.bld.erp.TradeHttpTest"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java": [
+      "com.bld.erp.ArchitectureTest",
+      "com.bld.erp.TradeHttpTest",
+      "com.bld.erp.WorkbenchHttpTest"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchEntries.java": [
+      "com.bld.erp.workbench.WorkbenchTest"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java": [
+      "com.bld.erp.ArchitectureTest",
+      "com.bld.erp.TradeHttpTest",
+      "com.bld.erp.WorkbenchHttpTest",
+      "com.bld.erp.workbench.WorkbenchTest"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java": [
+      "com.bld.erp.ArchitectureTest",
+      "com.bld.erp.TradeHttpTest",
+      "com.bld.erp.WorkbenchHttpTest",
+      "com.bld.erp.workbench.WorkbenchTest"
     ]
   },
   "coreFlows": {
@@ -3792,9 +3812,19 @@
     "backend/src/main/java/com/bld/erp/sales/catalog/CatalogExportReader.java": "F022",
     "backend/src/main/java/com/bld/erp/sales/catalog/ExportTemplates.java": "F022",
     "backend/src/main/java/com/bld/erp/shared/application/CatalogWriteReceipts.java": "F098",
-    "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql": "infra.dbpt",
     "frontend/src/modules/master-data/product/ProductBatchDialog.vue": "F010",
-    "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue": "F022"
+    "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue": "F022",
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java": "F001",
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchEntries.java": "F001",
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java": "F001",
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java": "F001",
+    "backend/src/main/resources/db/tenant/migration/V30__workbench_user_layout.sql": "infra.dbpt",
+    "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql": "infra.dbpt",
+    "frontend/src/modules/workbench/PinButton.vue": "F001",
+    "frontend/src/modules/workbench/WorkbenchPage.vue": "F001",
+    "frontend/src/modules/workbench/model.ts": "F001",
+    "frontend/src/modules/workbench/useWorkbench.ts": "F001",
+    "frontend/src/modules/workbench/workbench.css": "F001"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -11419,7 +11449,7 @@
       "backend/src/main/resources/db/tenant/migration/V25__product_category_defaults_and_name_scope.sql",
       "backend/src/main/resources/db/tenant/migration/V28__sales_order_line_customer_po_no.sql",
       "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-      "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+      "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
       "backend/src/main/resources/db/tenant/migration/V3__product_vehicle_oe.sql",
       "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql",
       "backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql",
@@ -11840,7 +11870,7 @@
       "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql",
-      "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+      "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
     ],
     "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql": [
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
@@ -12424,7 +12454,35 @@
     "frontend/src/modules/master-data/product/ProductBatchDialog.vue": [
       "frontend/src/components/DataListPage.vue"
     ],
-    "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql": [
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java": [
+      "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java": [
+      "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchEntries.java": [
+      "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java"
+    ],
+    "frontend/src/modules/workbench/WorkbenchPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/workbench/PinButton.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/workbench/WorkbenchPage.vue"
+    ],
+    "frontend/src/modules/workbench/useWorkbench.ts": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/workbench/model.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/workbench/WorkbenchPage.vue",
+      "frontend/src/modules/workbench/useWorkbench.ts"
+    ],
+    "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java": [
+      "frontend/src/modules/shell/useShellSession.ts",
+      "frontend/src/modules/workbench/useWorkbench.ts"
+    ],
+    "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql": [
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/inventory/api/StockAlertSettingController.java",
       "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
@@ -12686,7 +12744,9 @@
     "sys_user_role": "infra.security",
     "tenant_runtime_state": "infra.dbpt",
     "export_template": "F022",
-    "catalog_write_receipt": "F022"
+    "catalog_write_receipt": "F022",
+    "sys_user_workbench_pref": "F001",
+    "sys_user_workbench_pref_request": "F001"
   },
   "routes": {
     "/api": [
@@ -14223,12 +14283,21 @@
     ],
     "/api/sales/catalog/templates/manage/{}": [
       "F022"
+    ],
+    "/api/workbench": [
+      "F001"
+    ],
+    "/api/workbench/preferences": [
+      "F001"
+    ],
+    "/api/workbench/summary": [
+      "F001"
     ]
   },
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "5708d7a8847636ac095b39198828ce9ff75d84c124603c7ede154436ba362e17",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "06946e50a924de799fbb25d981d071033e178519fd1ec7b162da36fafb2bc68f",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "85c9116e10eb9d950ecb53f427de79885998391ad29a0d0314ddeac97427049e",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -14253,13 +14322,13 @@
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
     "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "34dbf7f53a5367b2fd66a23bca8cca15d9660343c2f53841b707701401a6a81b",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
-    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "077c414f483d1517bf64e17672d186787ebae2ce4134f0a144b50c927234ce20",
+    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "97657a626019c244c96304ed51d149bcdea287a3933b350a6400c13769b2c4ff",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "cf9c150141e65b8742b6227d74bea69ca5222115b320a1e191020283224fcee7",
     "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "e1f732ef6ec9fd3e08956f6be05194b9c5eb4794df1ba1cf6d11ca9361e6d521",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "e15add92d06c81585de28fc7f020967e2177d53d93ed0a864549a313e80f3779",
     "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "f1c561cf66c3d25ab447904c39313ac4169d87a45dfb9051956ac948e0f4df14",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "5fbcc8c1acb5286451a6becffb2dbbe0209a43ed92e7c472f0fe228a59779b9b",
-    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "ebe12d83dab043df2a8928f881eae522ab56d18e2cba47716a8c26ba267da450",
+    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "0bbae1b5a4b89550e74ad1f23166cb58569f0b7e2bffbf63efd69c3be766aff0",
     "backend/src/test/java/com/bld/erp/OutsourcingConsumptionTest.java": "7ea402d741aaeec966c8dc82a30cff585d3295ef95b84e81abd3dde852d456e8",
     "backend/src/test/java/com/bld/erp/OutsourcingFixture.java": "a2379498f78ec81183bd6a51f3f7485288555108955765924f00a2a2cf0c6811",
     "backend/src/test/java/com/bld/erp/OutsourcingHardeningTest.java": "f013f5c44917d5b473cf5a0535e27b806e20f38c4c128f99ae237629bd698e33",
@@ -14474,12 +14543,15 @@
         "MultiPlantTransferAndRelayTest.thresholdCompareAndSet",
         "MultiPlantTransferAndRelayTest.varianceConservationAndReplay",
         "SalesCatalogAndInquiryTest.catalogAndFeedbackWithScopedLookups",
+        "SalesCatalogAndInquiryTest.catalogMasterSwitchBatchAndCompleteExport",
+        "SalesCatalogAndInquiryTest.draftsAndDisabledProductsCannotReachCustomers",
         "SalesCatalogAndInquiryTest.existingCustomerBlocksCreateRenameAndPromotion",
         "SalesCatalogAndInquiryTest.largeRawWorkbookBypassesMultipartLimit",
         "SalesCatalogAndInquiryTest.materialReferencesAreSharedSignedAndBounded",
         "SalesCatalogAndInquiryTest.permissionsAndDrawings",
         "SalesCatalogAndInquiryTest.preservedWorkbookAndSnapshot",
         "SalesCatalogAndInquiryTest.promoteAndInherit",
+        "SalesCatalogAndInquiryTest.templateManagementAndPriceBoundary",
         "SalesCatalogAndInquiryTest.tokenExpiryBindingAndConcurrentRetries",
         "SalesCatalogAndInquiryTest.upgradePreservesLegacyWeightButRejectsNewViolations",
         "SalesCatalogAndInquiryTest.workbookSelectionAndPayloadLimits",
@@ -25973,6 +26045,7 @@
         "MasterDataFieldsTest.workbookColumnsAreOrderedCreateFieldsWithCompatiblePatchTypes",
         "ProductFitmentTest.primaryIsStableAndFallsBackAfterRemoval",
         "ProductFitmentTest.rejectForeignRowsRepeatedIdsAndMultiplePrimaries",
+        "ProductPresetGovernanceTest.catalogDefaultsFollowDescendantsAndBatchRollsBackOnlyInvalidPair",
         "ProductPresetGovernanceTest.categoryIdentityAndAmbiguousLegacyText",
         "ProductPresetGovernanceTest.categoryTemplateKeepsFalseNullAndReferences",
         "ProductPresetGovernanceTest.dictionaryDraftDeletionAndNameConflict",
@@ -34644,7 +34717,7 @@
         "backend/src/main/resources/db/tenant/migration/V22__control_arm_kits.sql",
         "backend/src/main/resources/db/tenant/migration/V25__product_category_defaults_and_name_scope.sql",
         "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-        "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+        "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
         "backend/src/main/resources/db/tenant/migration/V3__product_vehicle_oe.sql",
         "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql",
         "backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql",
@@ -34836,11 +34909,11 @@
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
-          "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+          "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
           "sql-write:md_product"
         ],
         [
-          "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+          "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
           "sql:md_product_category"
         ],
         [
@@ -53580,7 +53653,9 @@
         "AllocationStageCalculatorTest.repeatedPackingOnlyMovesPickingAndOptionallyRequestsTransport",
         "AllocationStageCalculatorTest.urgentBypassConsumesPackedFirstAndRecordsOnlyActualDirectQuantity",
         "BomPurchaseFlowTest.exclusiveFlowsAndSalesVersion",
+        "CatalogExcelExporterTest.customOrderAndStreamedImages",
         "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
+        "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
         "CatalogExcelExporterTest.writesEnglishSheetAndHeadersWhenRequested",
         "CatalogMatchEngineTest.blockedBeforeBldBeforeExactAndConflicts",
         "CatalogMatchEngineTest.dottedLiteralAndAllPsaCandidatesAreUnionedOnce",
@@ -53660,12 +53735,15 @@
         "KitEngineTest.splitUsesAllTiedMinimaAndNetGaps",
         "ReportConsistencyTest.signedSalesAndAggregateFilters",
         "SalesCatalogAndInquiryTest.catalogAndFeedbackWithScopedLookups",
+        "SalesCatalogAndInquiryTest.catalogMasterSwitchBatchAndCompleteExport",
+        "SalesCatalogAndInquiryTest.draftsAndDisabledProductsCannotReachCustomers",
         "SalesCatalogAndInquiryTest.existingCustomerBlocksCreateRenameAndPromotion",
         "SalesCatalogAndInquiryTest.largeRawWorkbookBypassesMultipartLimit",
         "SalesCatalogAndInquiryTest.materialReferencesAreSharedSignedAndBounded",
         "SalesCatalogAndInquiryTest.permissionsAndDrawings",
         "SalesCatalogAndInquiryTest.preservedWorkbookAndSnapshot",
         "SalesCatalogAndInquiryTest.promoteAndInherit",
+        "SalesCatalogAndInquiryTest.templateManagementAndPriceBoundary",
         "SalesCatalogAndInquiryTest.tokenExpiryBindingAndConcurrentRetries",
         "SalesCatalogAndInquiryTest.upgradePreservesLegacyWeightButRejectsNewViolations",
         "SalesCatalogAndInquiryTest.workbookSelectionAndPayloadLimits",
@@ -62176,7 +62254,7 @@
         "backend/src/main/resources/db/tenant/migration/V27__sales_order_customer_po_no.sql",
         "backend/src/main/resources/db/tenant/migration/V28__sales_order_line_customer_po_no.sql",
         "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-        "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+        "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
         "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql",
         "backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql",
         "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
@@ -62403,7 +62481,7 @@
           "sql:sales_order"
         ],
         [
-          "backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql",
+          "backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql",
           "sql-write:export_template"
         ],
         [
@@ -139027,7 +139105,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
@@ -139171,7 +139249,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
@@ -139231,7 +139309,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/QualityService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/QualityService.java",
@@ -139738,7 +139816,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -140210,7 +140288,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java",
@@ -140330,7 +140408,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/FitmentImportService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/FitmentImportService.java",
@@ -140422,7 +140500,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataPatchService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataPatchService.java",
@@ -140494,7 +140572,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductAttachmentService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductAttachmentService.java",
@@ -140530,7 +140608,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentQueryService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentQueryService.java",
@@ -140566,7 +140644,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductPresetRules.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/ProductPresetRules.java",
@@ -140638,7 +140716,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
@@ -140888,7 +140966,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomDiffService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomDiffService.java",
@@ -140916,7 +140994,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomImportService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomImportService.java",
@@ -140956,7 +141034,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomIntegrity.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomIntegrity.java",
@@ -140996,7 +141074,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomQueryService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/BomQueryService.java",
@@ -141284,7 +141362,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerAdjustment.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerAdjustment.java",
@@ -141320,7 +141398,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerMappingRepository.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerMappingRepository.java",
@@ -141376,7 +141454,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceResolver.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceResolver.java",
@@ -141584,7 +141662,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/ControlArmKits.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/ControlArmKits.java",
@@ -141692,7 +141770,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java",
@@ -141992,7 +142070,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java",
@@ -142144,7 +142222,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java",
@@ -142240,7 +142318,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesPriceMemoryService.java",
@@ -142284,7 +142362,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java",
@@ -142384,7 +142462,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
@@ -142476,7 +142554,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/CatalogExportReader.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/CatalogExportReader.java",
@@ -142500,7 +142578,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/CatalogService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/CatalogService.java",
@@ -142524,7 +142602,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/ExportTemplates.java",
-          "sql-after-write:export_template:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:export_template:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/InquiryController.java",
@@ -142560,7 +142638,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
@@ -142640,7 +142718,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
@@ -142740,7 +142818,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -142824,7 +142902,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
@@ -143083,7 +143161,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
@@ -143331,7 +143409,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialScrapReportQuerySpec.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialScrapReportQuerySpec.java",
@@ -143463,7 +143541,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
@@ -143970,7 +144048,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchasePlanAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchasePlanAppService.java",
@@ -144042,7 +144120,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseRequisitionAppService.java",
@@ -144483,7 +144561,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
@@ -144619,7 +144697,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderExecutionQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderExecutionQuery.java",
@@ -144759,7 +144837,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/RequisitionOrders.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/RequisitionOrders.java",
@@ -144955,7 +145033,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
@@ -145310,7 +145388,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseInAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseInAppService.java",
@@ -145422,7 +145500,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
@@ -145754,7 +145832,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReturnAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseReturnAppService.java",
@@ -146021,7 +146099,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/api/StockAlertSettingController.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/api/StockAlertSettingController.java",
@@ -146221,7 +146299,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OpeningStockService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OpeningStockService.java",
@@ -146265,7 +146343,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OtherStockInAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OtherStockInAppService.java",
@@ -146313,7 +146391,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OtherStockOutAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/OtherStockOutAppService.java",
@@ -146361,7 +146439,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountAppService.java",
@@ -146429,7 +146507,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountBaselineService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountBaselineService.java",
@@ -146501,7 +146579,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountGainAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountGainAppService.java",
@@ -146553,7 +146631,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountLossAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockCountLossAppService.java",
@@ -146609,7 +146687,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockTransferAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/application/StockTransferAppService.java",
@@ -146685,7 +146763,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/planttransfer/TransitService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/inventory/planttransfer/TransitService.java",
@@ -146936,7 +147014,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
@@ -147084,7 +147162,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
@@ -147212,7 +147290,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java",
@@ -147312,7 +147390,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/PlanLineKitCalculator.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/PlanLineKitCalculator.java",
@@ -147416,7 +147494,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductInAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductInAppService.java",
@@ -147540,7 +147618,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionConfirmationService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionConfirmationService.java",
@@ -147652,7 +147730,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionDemandQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionDemandQuery.java",
@@ -147784,7 +147862,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionGraph.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionGraph.java",
@@ -147956,7 +148034,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionIssuePolicy.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionIssuePolicy.java",
@@ -147996,7 +148074,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionKitQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionKitQuery.java",
@@ -148260,7 +148338,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionMaterialQuantityService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionMaterialQuantityService.java",
@@ -148460,7 +148538,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionPlanSourceQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionPlanSourceQuery.java",
@@ -148616,7 +148694,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionSupplyQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionSupplyQuery.java",
@@ -148828,7 +148906,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java",
@@ -149180,7 +149258,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/WeldingSopService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/WeldingSopService.java",
@@ -149614,7 +149692,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
@@ -149762,7 +149840,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
@@ -151425,7 +151503,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -151601,7 +151679,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
@@ -152290,7 +152368,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/costing/CostCards.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/costing/CostCards.java",
@@ -152334,7 +152412,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/costing/CostService.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/masterdata/costing/CostService.java",
@@ -153569,7 +153647,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialReturnListQueryAdapter.java",
@@ -153653,7 +153731,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/MaterialScrapListQueryAdapter.java",
@@ -153905,7 +153983,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -154445,7 +154523,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V30__catalog_visibility_and_export_templates.sql"
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",

@@ -225,10 +225,14 @@ class ArchitectureTest {
                 }
             }
             if (channel.equals("tenant")) {
-                var v30 = directory.resolve("V30__catalog_visibility_and_export_templates.sql");
+                var v30 = directory.resolve("V30__workbench_user_layout.sql");
                 assertEquals(v30, versions.get(30));
-                assertEquals("0b623c2707fd92aa20695117bb8f24672c415c09e31ff4754080d7505db0270f",
+                assertEquals("12882dadf23ff2fc50a8173eb3b7f8850f595a599699acf6daab21151c839b74",
                     HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v30))));
+                var v31 = directory.resolve("V31__catalog_visibility_and_export_templates.sql");
+                assertEquals(v31, versions.get(31));
+                assertEquals("0b623c2707fd92aa20695117bb8f24672c415c09e31ff4754080d7505db0270f",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v31))));
                 var v28 = directory.resolve("V28__sales_order_line_customer_po_no.sql");
                 assertEquals(v28, versions.get(28));
                 assertEquals("679ed2cc8c7bcfc64c187c87d3311a1024b20c6172c70f2fc386f991a2c07135",

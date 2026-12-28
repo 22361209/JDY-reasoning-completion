@@ -1,6 +1,6 @@
 {
-  "expectedClasses": 69,
-  "expectedTests": 625,
+  "expectedClasses": 71,
+  "expectedTests": 633,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -31649,6 +31649,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -31820,6 +31821,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -31991,6 +31993,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32162,6 +32165,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32333,6 +32337,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32504,6 +32509,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32675,6 +32681,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32828,6 +32835,7 @@
             "tx"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -32988,6 +32996,7 @@
             "tx"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -33149,6 +33158,7 @@
             "precision"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -33321,6 +33331,7 @@
             "tx"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f041",
             "f005-to-reader.f087",
@@ -44365,6 +44376,7 @@
             "f010-to-f008",
             "f010-to-f029",
             "f010-to-f098",
+            "f010-to-reader.f001",
             "f010-to-reader.f005",
             "f010-to-reader.f008",
             "f010-to-reader.f009",
@@ -51638,6 +51650,7 @@
             "migration"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f022",
             "f005-to-reader.infra.dbpt",
@@ -51665,6 +51678,7 @@
             "f020-to-reader.f022",
             "f020-to-reader.f107",
             "f020-to-reader.infra.security",
+            "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -51770,6 +51784,7 @@
             "tx"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f022",
             "f005-to-reader.infra.dbpt",
@@ -51797,6 +51812,7 @@
             "f020-to-reader.f022",
             "f020-to-reader.f107",
             "f020-to-reader.infra.security",
+            "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -51904,6 +51920,7 @@
             "migration"
           ],
           "edges": [
+            "f001-to-reader.infra.security",
             "f005-to-reader.f010",
             "f005-to-reader.f022",
             "f005-to-reader.infra.dbpt",
@@ -51931,6 +51948,7 @@
             "f020-to-reader.f022",
             "f020-to-reader.f107",
             "f020-to-reader.infra.security",
+            "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70622,6 +70640,7 @@
             "precision"
           ],
           "edges": [
+            "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -70659,6 +70678,7 @@
             "precision"
           ],
           "edges": [
+            "f022-to-reader.f001",
             "f022-to-reader.f005",
             "f022-to-reader.f008",
             "f022-to-reader.f009",
@@ -75049,8 +75069,8 @@
       "sha256": "33c547aeb7e3ce63ec590ad3cd3622d9cf2f6188768c0f032ca3af536874dd20"
     },
     "scripts/tests/item269-layout.test.mjs": {
-      "count": 10,
-      "sha256": "db2e5c8dd392fbe1349e074395e8e322c0ae17cf9db78e337865586af2c84394"
+      "count": 11,
+      "sha256": "4db63d246908bc76acc1941789f72683edf3880f6584848100ebc9c0a7048026"
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
@@ -75182,7 +75202,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 21,
-      "sha256": "4dcbb68c81ca16c534ce514599cc2378a764a74e04e06bf5ebf4d0e46859f2b7"
+      "sha256": "20a9f8a2b327c84e27f53de69539b2817aa728ed764a023058ee997e0c748979"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,

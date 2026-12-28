@@ -101,6 +101,8 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
       const text=await receive(response.text())
       let message=""
       try { message=JSON.parse(text)?.message } catch { /* proxy HTML */ }
+      if (response.status===429 && (typeof message!=="string" || !message.trim()))
+        throw new Error("目录导出繁忙，请稍后重试")
       throw new Error(message || (response.status===409 ? "资料已变化，请重新查询确认" : "请求失败（"+response.status+"）"))
     }
     return response

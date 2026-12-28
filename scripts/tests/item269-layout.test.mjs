@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
@@ -157,3 +157,28 @@ test("blank form entry stays clean and a superseded requisition cannot release a
   assert.equal(state.form.remark,"保留");
   assert.match(state.message.value,/权限已变化/);
 })
+
+test("22 张单据均在写入或回执未完成时阻止保存并新增", () => {
+  const exceptional = {
+    CashTransferForm: "!busy && hasPermission('finance.cash_transfer.audit')",
+    OutsourcingDocumentForm: "canCreate && !submitting",
+    PurchaseRequisitionForm: "canCreate && !busy",
+    ProductionTaskForm: "canCreate && !saving && !pushing && !reading",
+    ProductionPlanForm: "canCreate && !saving && !pushing",
+    BomForm: "!writing",
+    MaterialScrapForm: "document.canCreate.value && !document.mutationInFlight.value && !document.retrying.value"
+  };
+  const paths = readdirSync(new URL("../../frontend/src/modules/",import.meta.url),{recursive:true})
+    .filter(file=>file.endsWith("Form.vue") && /<(StandardDocument|DocumentForm)\b/.test(read("modules/"+file)));
+  assert.equal(paths.length,22);
+  for (const file of paths) {
+    const name=file.split("/").at(-1).slice(0,-4);
+    assert.equal(read("modules/"+file).match(/:can-create="([^"]+)"/)?.[1],
+      exceptional[name] ?? "document.canCreate.value && !document.stockCountBusy.value", file);
+  }
+  const guard=read("modules/documents/useDocumentModule.ts").match(/stockCountBusy: computed\(\(\) => ([^)]*)\)/)[1];
+  for (const value of [true,false]) for (const blocked of [true,false]) {
+    assert.equal(runInNewContext(guard,{stockCountBusy:{value},receipt:{blocked}}),value || blocked);
+  }
+  assert.match(read("modules/documents/useDraftReceipt.ts"),/get blocked\(\) \{ return writing.value \|\| needsDetail.value/);
+});

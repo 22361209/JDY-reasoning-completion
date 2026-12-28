@@ -83,7 +83,7 @@ public final class MaintenanceChannel {
                     + "; REVOKE UPDATE, TRUNCATE, REFERENCES, TRIGGER ON md_product_name_category FROM " + role);
             }
         }
-        if (!platform && migration.migrations.stream().anyMatch(step -> "30".equals(step.version))) {
+        if (!platform && migration.migrations.stream().anyMatch(step -> "31".equals(step.version))) {
             var db = tenant(name);
             String role = checked(name)+"_rt";
             if (Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM pg_roles WHERE rolname=?)",Boolean.class,role))) {

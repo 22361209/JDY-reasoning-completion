@@ -281,8 +281,9 @@
         <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
-        <ExportTemplatePage v-if="partnerTab('export-template-settings') && canManagePrintTemplates && !accountSetSwitching"
-          :key="session.accountSetId.value" v-show="activeEntryId === 'export-template-settings'" :active="activeEntryId === 'export-template-settings'"
+        <ExportTemplatePage v-if="partnerTab('export-template-settings') && canManagePrintTemplates"
+          :key="session.accountSetId.value" v-show="activeEntryId === 'export-template-settings' && !accountSetSwitching"
+          :active="activeEntryId === 'export-template-settings' && !accountSetSwitching"
           @dirty="markPartnerDirty('export-template-settings',$event)" @writing="markTemplateWriting" />
         <RulesPage v-if="activeEntryId === 'rules'" />
         <template v-else-if="activeEntryId !== 'business-params' && activeEntryId !== 'export-template-settings' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">

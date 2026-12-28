@@ -77,6 +77,7 @@ final class WorkbenchEntries {
         MENU.put("notification-provider-settings", List.of("system.notification_provider.manage"));
         MENU.put("user-role-list", List.of("system.role_permission.manage"));
         MENU.put("operation-log-list", List.of("system.audit_log.view"));
+        MENU.put("export-template-settings", List.of("system.print_template.manage"));
         MENU.put("print-template-settings", List.of("system.print_template.manage"));
         MENU.put("business-params", List.of("system.businessParams.read"));
         MENU.put("stock-alert-list", List.of("inventory.stock.view"));

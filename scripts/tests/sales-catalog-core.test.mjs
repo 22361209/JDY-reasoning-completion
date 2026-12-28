@@ -207,6 +207,14 @@ test("transport checks account conflict first and rejects stale bodies, proxy HT
   const x=api.transport("T",()=>account,abort.signal,()=>paused)
   const fetch=t.mock.method(globalThis,"fetch",async()=>new Response("conflict",{status:409,headers:{"X-Account-Conflict":"true"}}))
   await assert.rejects(x.api("sales/prospects"),/账套已切换/)
+  fetch.mock.mockImplementation(async()=>Response.json({message:"自定义限流"},{status:429}))
+  await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/自定义限流/)
+  for (const body of ["<html>proxy</html>",""]) {
+    fetch.mock.mockImplementation(async()=>new Response(body,{status:429}))
+    await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/目录导出繁忙，请稍后重试/)
+  }
+  fetch.mock.mockImplementation(async()=>Response.json({message:"限流"},{status:409,headers:{"X-Account-Conflict":"true"}}))
+  await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/账套已切换/)
   for(const [status,pattern] of [[413,/过大/],[403,/权限/]]) {
     fetch.mock.mockImplementation(async()=>new Response("<html/>",{status}))
     await assert.rejects(x.api("sales/prospects"),pattern)
@@ -274,7 +282,11 @@ test("export switches remove hidden columns and restore the group on explicit op
     assert.ok(changes.some(([key,value])=>key==="dirty"&&value))
     s.draft.value=undefined
     assert.deepEqual(changes.at(-1),["dirty",false])
+    s.edit()
+    s.draft.value.primary=true
+    assert.equal(s.savedDefault.value,false)
   } finally {view.dispose()}
+  assert.deepEqual(changes.slice(-2),[["dirty",false],["writing",false]])
 })
 
 test("SalesDialog defers Escape while busy and releases its modal layer after close",async()=>{

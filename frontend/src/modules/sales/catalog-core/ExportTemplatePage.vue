@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { col, useSales, writeRequest, englishText } from "./salesApi"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
@@ -32,6 +32,7 @@ function allowed(value:Template,key:Key) {
 }
 const selected=computed(()=>order.value.filter(key=>draft.value && allowed(draft.value,key) && draft.value.columns.includes(key)))
 const initial=ref("")
+const savedDefault=ref(false)
 const snapshot=()=>JSON.stringify([draft.value,order.value])
 watch(()=>!!draft.value && snapshot()!==initial.value,dirty=>emit("dirty",dirty),{flush:"sync"})
 async function load(n=page.value) {
@@ -55,6 +56,10 @@ function changeLanguage() {
   }
 }
 onMounted(()=>run(load))
+onBeforeUnmount(()=>{
+  emit("dirty",false)
+  emit("writing",false)
+})
 function edit(source?:Template,copy=false) {
   error.value=notice.value=""
   const value:Template=source?{...source,columns:[...source.columns]}:{
@@ -62,6 +67,7 @@ function edit(source?:Template,copy=false) {
     includePrice:false,includePackaging:false,columns:keys.slice(0,7)
   }
   if (copy) Object.assign(value,{id:undefined,version:undefined,name:value.name+" 副本",primary:false,enabled:true})
+  savedDefault.value=!!value.id && value.primary
   logoName.value=value.logo?"当前 Logo":"未上传"
   value.columns=value.columns.filter(key=>allowed(value,key))
   order.value=[...value.columns,...keys.filter(k=>!value.columns.includes(k))]
@@ -139,7 +145,7 @@ function save() {
     <SalesDialog v-if="draft && active" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
       <fieldset class="sales-form editor export-layout" :disabled="busy">
         <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
-        <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
+        <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="savedDefault"><option value="zh">中文</option><option value="en">英文</option></select></label>
         <label class="span">公司抬头<input v-model.trim="draft.heading" maxlength="160"></label>
         <label class="span">底部联系方式<input v-model.trim="draft.contact" maxlength="240"></label>
         <div class="span logo">
@@ -152,7 +158,7 @@ function save() {
         <div class="span uc-bar">
           <label><input type="checkbox" v-model="draft.includePrice" @change="toggle('includePrice')">包含目录价</label>
           <label><input type="checkbox" v-model="draft.includePackaging" @change="toggle('includePackaging')">包含装箱包装</label>
-          <label><input type="checkbox" v-model="draft.primary" :disabled="!draft.enabled||rows.some(r=>r.id===draft?.id&&r.primary)">设为该语言默认</label>
+          <label><input type="checkbox" v-model="draft.primary" :disabled="!draft.enabled||savedDefault">设为该语言默认</label>
         </div>
         <strong class="span">导出列与顺序</strong>
         <div v-for="(key,index) in order" :key="key" class="column">
