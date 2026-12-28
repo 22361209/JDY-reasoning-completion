@@ -81,14 +81,16 @@ public class AccountSetInitializationService {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.CONFLICT,"已有套装发货审核记录，不能重置账套");
         // V21 welding_sop revisions, photos and publication history remain with BOM master data.
-        // V19 clears transfer drafts, tickets and receipts under this same account lock.
+        // V32 clears transfer drafts, tickets and receipts under this same account lock.
         if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
-            SELECT EXISTS(SELECT FROM inv_transfer_dispatch_line WHERE state='DISPATCHED_IN_TRANSIT')
+            SELECT EXISTS(SELECT FROM inv_transfer_bill WHERE status='AUDITED')
+                OR EXISTS(SELECT FROM inv_transfer_dispatch_line WHERE state='DISPATCHED_IN_TRANSIT')
                 OR EXISTS(SELECT FROM inv_transfer_variance_case WHERE closed_at IS NULL)
             """, Boolean.class))) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.CONFLICT, "存在未签收或差异未结的在途调拨，不能重置账套");
         }
+        // The V32 owner function truncates inv_transfer_item and inv_transfer_bill together with dispatch facts.
         jdbcTemplate.queryForList("SELECT public.reset_opening_postings(?::uuid,?::uuid)",
             route.accountSetId(),route.databaseId());
         jdbcTemplate.execute("LOCK TABLE sales_order, sales_order_attachment IN ACCESS EXCLUSIVE MODE");

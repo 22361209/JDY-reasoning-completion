@@ -140,6 +140,9 @@ public final class MaintenanceChannel {
             GRANT SELECT, INSERT, TRUNCATE ON sys_user_workbench_pref_request TO %1$s;
             GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
             REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
+            REVOKE ALL ON inv_transfer_bill, inv_transfer_item FROM %1$s;
+            GRANT SELECT, INSERT ON inv_transfer_bill, inv_transfer_item TO %1$s;
+            GRANT UPDATE(bill_date,source_id,target_id,remark,status,version,revision,editor,lease,expires_at) ON inv_transfer_bill TO %1$s;
             GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO %1$s;
             GRANT SELECT, INSERT, UPDATE ON inv_transfer_dispatch_line, inv_transfer_scan_ticket, inv_transfer_variance_case, production_relay_station TO %1$s;
             GRANT SELECT, INSERT ON inv_transfer_dispatch, inv_transfer_variance_action, inv_transfer_journal, production_relay_alert_edge TO %1$s;
@@ -201,6 +204,16 @@ public final class MaintenanceChannel {
                AND NOT has_table_privilege(?, 'md_product_name_category','UPDATE,TRUNCATE,REFERENCES,TRIGGER')
                AND NOT has_any_column_privilege(?, 'md_product_name_category','UPDATE,REFERENCES')
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("物料名称适用类别授权异常");
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT count(DISTINCT t)=2 AND bool_and(
+                has_table_privilege(?,t,'SELECT') AND has_table_privilege(?,t,'INSERT')
+                AND NOT has_table_privilege(?,t,'UPDATE,DELETE,TRUNCATE,TRIGGER,REFERENCES')
+                AND NOT has_column_privilege(?,t,attname,'REFERENCES')
+                AND has_column_privilege(?,t,attname,'UPDATE')=(t='inv_transfer_bill' AND
+                    attname IN ('bill_date','source_id','target_id','remark','status','version','revision','editor','lease','expires_at')))
+            FROM unnest(array['inv_transfer_bill','inv_transfer_item']) t
+            JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped
+            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("两步调拨单据授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT has_sequence_privilege(?, 'inv_transfer_no','USAGE') AND has_sequence_privilege(?, 'inv_transfer_no','SELECT')
             AND bool_and(has_table_privilege(?, t,'SELECT') AND has_table_privilege(?, t,'INSERT')

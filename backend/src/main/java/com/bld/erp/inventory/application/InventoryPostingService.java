@@ -279,6 +279,10 @@ public class InventoryPostingService {
         BigDecimal carriedCost=null;
         if ("IN_TRANSIT_TRANSFER".equals(command.sourceBillType())) {
             UUID line=switch(command.txnType()) {
+                case "TRANSFER_RECEIVE","TRANSFER_RECEIVE_REVERSE" -> jdbcTemplate.queryForObject("""
+                    SELECT i.dispatch_line_id FROM inv_transfer_item i JOIN inv_transfer_bill b ON b.id=i.bill_id
+                    WHERE i.id=? AND b.id=? AND b.kind='IN'
+                    """,UUID.class,command.sourceBillLineId(),command.sourceBillId());
                 case "TRANSFER_RETURN","TRANSFER_SUPPLEMENT" -> jdbcTemplate.queryForObject("""
                     SELECT v.line_id FROM inv_transfer_variance_action a
                     JOIN inv_transfer_variance_case v ON v.id=a.case_id WHERE a.id=?
@@ -287,9 +291,16 @@ public class InventoryPostingService {
             };
             carriedCost=jdbcTemplate.queryForObject("""
                 SELECT unit_cost FROM inv_transfer_dispatch_line
-                WHERE id=? AND dispatch_id=? AND product_id=?::uuid
-                """,BigDecimal.class,line,command.sourceBillId(),source.productId());
-            if(qtyDelta.signum()>0) {
+                WHERE id=? AND dispatch_id=coalesce((SELECT dispatch_id FROM inv_transfer_bill WHERE id=?),?)
+                  AND product_id=?::uuid
+                """,BigDecimal.class,line,command.sourceBillId(),command.sourceBillId(),source.productId());
+            if("TRANSFER_RECEIVE_REVERSE".equals(command.txnType())) {
+                jdbcTemplate.update("""
+                    UPDATE inv_stock_balance SET unit_cost=CASE WHEN qty_on_hand>0 THEN
+                        (unit_cost*(qty_on_hand-?)+?::numeric*?)/qty_on_hand END
+                    WHERE product_id=?::uuid AND warehouse_id=?::uuid
+                    """,qtyDelta,carriedCost,qtyDelta,source.productId(),source.warehouseId());
+            } else if(qtyDelta.signum()>0) {
                 jdbcTemplate.update("""
                     UPDATE inv_stock_balance SET unit_cost=CASE WHEN qty_on_hand=? THEN ?::numeric
                         ELSE (unit_cost*(qty_on_hand-?)+?::numeric*?)/qty_on_hand END

@@ -16,6 +16,7 @@ import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.*;
+import com.bld.erp.inventory.planttransfer.TransferBills.*;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,6 +36,7 @@ public class TransitService {
     public record Cancel(UUID requestId,Long version,boolean returned) {}
     public enum Kind { RETURN,SUPPLEMENT,LOSS }
     public record Resolution(UUID requestId,Long version,Kind kind,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,String reason) {}
+    private final TransferBills bills;
     private final TenantJdbc db;
     private final TenantCredentialCipher cipher;
     private final PostingPipeline pipeline;
@@ -45,16 +47,17 @@ public class TransitService {
     private final SecureRandom random=new SecureRandom();
 
     public TransitService(TenantJdbc db,PostingPipeline pipeline,ObjectMapper json,TransferEvents events,RelayKanban relay,
-                          OperationLogService audit,TenantCredentialCipher cipher) {
+                          OperationLogService audit,TenantCredentialCipher cipher,TransferBills bills) {
+        this.bills=bills;
         this.cipher=cipher;
         this.audit=audit;
         this.db=db; this.pipeline=pipeline; this.json=json; this.events=events; this.relay=relay;
     }
 
-    private static void valid(boolean ok) {
+    static void valid(boolean ok) {
         if(!ok) throw new ResponseStatusException(BAD_REQUEST,"请核对发运行、仓库、数量与操作依据");
     }
-    private static void current(boolean ok) {
+    static void current(boolean ok) {
         if(!ok) throw new ResponseStatusException(CONFLICT,"请求重复或单据、库存、票据状态已变化，请刷新");
     }
     private static UUID account() { return UUID.fromString(TenantContext.requireTenant().accountSetId()); }
@@ -127,7 +130,7 @@ public class TransitService {
             """,actor,action,subject,payload,request);
         if(!prior.isEmpty()) {
             current(Boolean.TRUE.equals(prior.getFirst().get("matches")));
-            if(permission.equals(RECEIVE)) requireReceiver(load(subject,false).target);
+            if(action.equals("RECEIVE")) requireReceiver(load(subject,false).target);
             if(body instanceof Resolution r && r.kind==Kind.SUPPLEMENT) {
                 transferActor(RECEIVE);
                 requireKeeper(load(db.queryForObject("SELECT line_id FROM inv_transfer_variance_case WHERE id=?",UUID.class,subject),false).target);
@@ -256,7 +259,7 @@ public class TransitService {
 
     private Object ship(UUID header,UUID completion) {
         lockHeader(header);
-        var lines=db.queryForList("SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=? ORDER BY id",UUID.class,header)
+        var lines=db.queryForList("SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=? AND state<>'CANCELLED' ORDER BY id",UUID.class,header)
             .stream().map(id->load(id,true)).toList();
         current(!lines.isEmpty());
         var needed=new LinkedHashMap<Stock,BigDecimal>();
@@ -335,7 +338,8 @@ public class TransitService {
 
     private void post(Flight f,boolean target,BigDecimal qty,String type,UUID fact) {
         pipeline.post(PostingContext.inventory(InventoryPostingCommand.document(f.code,target?f.to:f.from,qty,type,
-            "IN_TRANSIT_TRANSFER",f.header,fact,f.number,java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")),
+            "IN_TRANSIT_TRANSFER",f.header,fact,f.number,db.queryForList("SELECT bill_date FROM inv_transfer_bill WHERE id=?",java.time.LocalDate.class,f.header)
+                .stream().findFirst().orElse(AccountTimeZone.today()),
             type.endsWith("_REVERSE")?PostingAction.REVERSE:PostingAction.AUDIT)));
     }
 
@@ -410,7 +414,7 @@ public class TransitService {
                    k.expires_at AS "expiresAt",k.expires_at<=statement_timestamp() AS expired,
                    CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token_enc END encrypted,
                    CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_hash END ticket_hash,
-                   s.name source,t.name destination,p.code material,p.unit,l.qty::text AS "dispatchQty"
+                   s.name source,t.name destination,p.code material,p.unit,l.in_transit::text AS "dispatchQty"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
             JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.target_id=l.target_id AND k.version=l.version
@@ -449,12 +453,12 @@ public class TransitService {
     public JsonNode receive(UUID id,Receipt input) {
         return execute(input.requestId,RECEIVE,"RECEIVE",id,input,()->{
             var f=load(id,false);
-            var tasks=relay.lockTasks(f.product,f.target);
             lockHeader(f.header);
+            lockSource(f.header);
             var locked=load(id,true);
             current(f.equals(locked));
             requireReceiver(f.target);
-            var result=f.flying(input.version).receive(input.receivedQty);
+            f.flying(input.version);
             var tickets=db.queryForList("""
                 SELECT ticket_hash,ticket_token_enc FROM inv_transfer_scan_ticket
                 WHERE line_id=? AND account_id=? AND target_id=? AND version=?
@@ -469,29 +473,20 @@ public class TransitService {
                 UPDATE inv_transfer_scan_ticket SET consumed_at=clock_timestamp(),ticket_token_enc=NULL WHERE line_id=? AND account_id=?
                 AND target_id=? AND version=? AND ticket_hash=? AND expires_at>clock_timestamp() AND consumed_at IS NULL
                 """,id,account(),f.target,f.version,hash)==1);
-            var before=prepareArrival(f,tasks);
-            post(f,true,input.receivedQty,"TRANSFER_RECEIVE",id);
-            transition(f,result);
+            var data=new Command(input.requestId,null,null,null,f.header,f.source,f.target,AccountTimeZone.today(),
+                "扫码签收",List.of(new Item(f.product,id,input.receivedQty,"")));
+            var bill=bills.save(TransferBills.Kind.IN,data,null,transferActor(RECEIVE));
+            var response=arrive(bill,false,input.requestId);
+            bills.status(bill,"AUDITED");
+            response.put("billNo",bill.no());
+            response.put("lineId",id);
+            response.put("receivedQty",input.receivedQty.toPlainString());
             audit.logCurrent(OperationLogCommand.success("INVENTORY","TRANSFER_RECEIVE",
                 "inv_transfer_dispatch_line",id,f.number,
                 OperationLogCommand.state(OperationLogCommand.StateField.STATUS,f.state.name()),
-                OperationLogCommand.state(OperationLogCommand.StateField.STATUS,result.state().name(),
+                OperationLogCommand.state(OperationLogCommand.StateField.STATUS,response.get("state"),
                     OperationLogCommand.StateField.QUANTITY_DELTA,input.receivedQty,
                     OperationLogCommand.StateField.REQUEST_ID,input.requestId)));
-            var response=new LinkedHashMap<String,Object>();
-            response.put("state",result.state()); response.put("lineId",id);
-            response.put("receivedQty",input.receivedQty.toPlainString());
-            response.put("variancePending",result.shortage().toPlainString());
-            result.shortageEvent().ifPresent(e->{
-                UUID caseId=db.queryForObject("""
-                    INSERT INTO inv_transfer_variance_case(line_id,shortage,variance_pending) VALUES(?,?,?) RETURNING id
-                    """,UUID.class,id,e.shortage(),e.shortage());
-                response.put("caseId",caseId);
-                events.enqueue("TRANSFER_SHORT",id,"short/"+id,Map.of("source",f.source,"lineId",id,"caseId",caseId,
-                    "dispatchQty",f.qty,"receivedQty",e.receivedQty(),"shortage",e.shortage(),"difference",e.difference(),
-                    "message",f.number+" · "+f.code+" 实发 "+f.qty+" 实收 "+e.receivedQty()+" 短少 "+e.shortage()+" 差异 "+e.difference()));
-            });
-            relay.after(before,tasks,f.target,input.requestId);
             return response;
         });
     }
@@ -499,12 +494,16 @@ public class TransitService {
     private List<RelayKanban.Station> prepareArrival(Flight f,List<UUID> tasks) {
         var keys=new ArrayList<Stock>();
         keys.add(new Stock(f.product,f.target));
+        return prepareArrival(f.target,tasks,keys);
+    }
+
+    private List<RelayKanban.Station> prepareArrival(UUID target,List<UUID> tasks,List<Stock> keys) {
         keys.addAll(db.query("""
             SELECT DISTINCT product_id FROM production_task_material_snapshot WHERE task_id=ANY(?::uuid[])
               AND issue_strategy='ISSUE' AND issue_warehouse_id=?
-            """,(r,i)->new Stock(r.getObject(1,UUID.class),f.target),tasks.toArray(UUID[]::new),f.target));
+            """,(r,i)->new Stock(r.getObject(1,UUID.class),target),tasks.toArray(UUID[]::new),target));
         balances(keys);
-        return relay.stations(null,tasks,f.target);
+        return relay.stations(null,tasks,target);
     }
 
     private void transition(Flight f,InTransitTransferPolicy result) {
@@ -539,18 +538,18 @@ public class TransitService {
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id
             JOIN md_warehouse t ON t.id=l.target_id
             LEFT JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.account_id=? AND k.consumed_at IS NULL
-            WHERE ?='' OR h.bill_no=?
+            WHERE (h.bill_no NOT LIKE 'DBCK%' OR l.state<>'CANCELLED') AND (?='' OR h.bill_no=?)
             ORDER BY h.created_at DESC,h.id,l.id LIMIT 500
             """,account(),billNo.strip(),billNo.strip());
     }
 
     @TenantTransactional(readOnly=true)
     public Map<String,Object> options(String keyword) {
-        transferActor(SEND);
+        if(!bills.canCreate()) transferActor(SEND);
         return Map.of("warehouses",db.queryForList("""
             SELECT id,code,name FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code
             """),"products",db.queryForList("""
-            SELECT id,code,name,unit FROM md_product WHERE enabled AND audit_status='AUDITED' AND is_inventory
+            SELECT id,code,name,unit,spec FROM md_product WHERE enabled AND audit_status='AUDITED' AND is_inventory
             AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100
             """,keyword.strip()));
     }
@@ -560,8 +559,8 @@ public class TransitService {
         retireExpired(db);
         var rows = printable(db.queryForList("""
             SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.code material,p.name,p.spec,p.unit,s.name source,
-                (SELECT j.created_at FROM inv_transfer_journal j WHERE j.subject=h.id AND j.action='DISPATCH'
-                 ORDER BY j.created_at LIMIT 1) AS "dispatchedAt",
+                (SELECT j.created_at FROM inv_transfer_journal j WHERE j.subject=h.id AND j.action IN ('DISPATCH','OUT_AUDIT')
+                 ORDER BY j.created_at DESC LIMIT 1) AS "dispatchedAt",
                 t.name destination,l.qty::text AS "dispatchQty",l.received::text AS "receivedQty",
                 v.id AS "caseId",v.variance_pending::text AS "variancePending",k.ticket_token_enc AS encrypted,k.ticket_hash,k.expires_at AS "expiresAt"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
@@ -569,7 +568,7 @@ public class TransitService {
             LEFT JOIN inv_transfer_variance_case v ON v.line_id=l.id
             LEFT JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.account_id=? AND k.consumed_at IS NULL
               AND k.expires_at>clock_timestamp() AND k.version=l.version AND k.target_id=l.target_id
-            WHERE l.dispatch_id=? ORDER BY l.id
+            WHERE l.dispatch_id=? AND l.state<>'CANCELLED' ORDER BY l.id
             """,account(),header));
         for (var row : rows) row.put("dispatchDate",
             com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(row.remove("dispatchedAt")).split(" ")[0]);
@@ -594,6 +593,7 @@ public class TransitService {
             lockHeader(load(id,false).header);
             var f=load(id,true);
             valid(input.returned);
+            current(db.queryForList("SELECT id FROM inv_transfer_bill WHERE (id=? OR dispatch_id=?) AND status<>'DELETED'",f.header,f.header).isEmpty());
             var result=f.flying(input.version).cancel();
             current(db.update("UPDATE inv_transfer_scan_ticket SET consumed_at=now(),ticket_token_enc=NULL WHERE line_id=? AND consumed_at IS NULL",id)==1);
             balances(List.of(new Stock(f.product,f.source)));
@@ -611,9 +611,10 @@ public class TransitService {
             var f=load(ids.getFirst(),false);
             new Line(f.id.toString(),f.code,f.from,f.to,input.qty);
             boolean arrival=input.kind==Kind.SUPPLEMENT;
-            var tasks=arrival?relay.lockTasks(f.product,f.target):List.<UUID>of();
             lockHeader(f.header);
-            current(f.equals(load(f.id,true)) && f.state==State.RECEIVED_WITH_VARIANCE);
+            lockSource(f.header);
+            var tasks=arrival?relay.lockTasks(f.product,f.target):List.<UUID>of();
+            current(f.equals(load(f.id,true)) && (f.state==State.RECEIVED_WITH_VARIANCE || f.state==State.DISPATCHED_IN_TRANSIT));
             if(arrival) { transferActor(RECEIVE); requireKeeper(f.target); }
             var rows=db.queryForList("""
                 UPDATE inv_transfer_variance_case SET variance_pending=variance_pending-?,version=version+1,
@@ -625,6 +626,14 @@ public class TransitService {
             db.update("""
                 INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor) VALUES(?,?,?,?,?,?)
                 """,input.requestId,caseId,input.kind.name(),input.qty,input.reason,transferActor(MANAGE));
+            if(f.state==State.DISPATCHED_IN_TRANSIT) {
+                var next=db.queryForObject("""
+                    UPDATE inv_transfer_dispatch_line SET settled=settled+?,version=version+1,
+                        state=CASE WHEN in_transit=? THEN 'RECEIVED_WITH_VARIANCE' ELSE state END
+                    WHERE id=? AND in_transit>=? RETURNING in_transit
+                    """,BigDecimal.class,input.qty,input.qty,f.id,input.qty);
+                renew(f,next);
+            }
             if(arrival) {
                 var before=prepareArrival(f,tasks);
                 post(f,true,input.qty,"TRANSFER_SUPPLEMENT",input.requestId);
@@ -635,5 +644,221 @@ public class TransitService {
             }
             return rows.getFirst();
         });
+    }
+
+    private void lockSource(UUID dispatch) {
+        // Legacy production dispatches have no DBCK header. All writers share lockHeader.
+        db.lockRows("SELECT id FROM inv_transfer_bill WHERE id=? FOR UPDATE",dispatch);
+        db.lockRows("SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=? ORDER BY id FOR UPDATE",dispatch);
+    }
+
+    private void renew(Flight f,BigDecimal remaining) {
+        if(remaining.signum()==0) {
+            db.update("UPDATE inv_transfer_scan_ticket SET consumed_at=now(),ticket_token_enc=NULL WHERE line_id=?",f.id);
+        } else {
+            var token=newToken();
+            current(db.update("""
+                UPDATE inv_transfer_scan_ticket SET consumed_at=NULL,version=?,ticket_token_enc=?,ticket_hash=?,
+                    expires_at=clock_timestamp()+interval '7 days' WHERE line_id=? AND account_id=?
+                """,f.version+1,cipher.sealTicket(token,f.id,f.version+1),digest(token),f.id,account())==1);
+        }
+    }
+
+    private void outbound(Bill b,boolean reverse) {
+        if(!reverse) {
+            db.update("""
+                INSERT INTO inv_transfer_dispatch(id,bill_no,actor)
+                SELECT id,bill_no,actor FROM inv_transfer_bill WHERE id=? ON CONFLICT(id) DO NOTHING
+                """,b.id());
+            int added=db.update("""
+                INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty)
+                SELECT b.id,i.product_id,b.source_id,b.target_id,i.qty
+                FROM inv_transfer_bill b JOIN inv_transfer_item i ON i.bill_id=b.id AND i.revision=b.revision WHERE b.id=?
+                """,b.id());
+            current(added>0);
+            ship(b.id(),null);
+            return;
+        }
+        if(!db.queryForList("SELECT id FROM inv_transfer_bill WHERE dispatch_id=? AND status<>'DELETED' FOR UPDATE",b.id()).isEmpty())
+            throw new ResponseStatusException(CONFLICT,"已有调拨入库单，请先反审并删除关联草稿");
+        var lines=db.queryForList("""
+            SELECT id FROM inv_transfer_dispatch_line WHERE dispatch_id=? AND state<>'CANCELLED'
+              AND received=0 AND settled=0 ORDER BY id FOR UPDATE
+            """,UUID.class,b.id()).stream().map(id->load(id,true)).toList();
+        current(!lines.isEmpty() && lines.size()==bills.rows(b).size());
+        balances(lines.stream().map(f->new Stock(f.product,f.source)).toList());
+        for(var f:lines) {
+            var cancelled=f.flying(f.version).cancel();
+            renew(f,BigDecimal.ZERO);
+            post(f,false,f.qty,"TRANSFER_DISPATCH_REVERSE",f.id);
+            transition(f,cancelled);
+        }
+    }
+
+    private void reversible(Bill b,Row row) {
+        // A later replenishment cannot hide a consumption of the received lot.
+        if(!db.queryForList("""
+            SELECT 1 FROM inv_stock_txn original JOIN inv_stock_txn later
+              ON later.product_id=original.product_id AND later.warehouse_id=original.warehouse_id
+              AND later.occurred_at>=original.occurred_at AND later.qty_delta<0
+            WHERE original.source_bill_id=? AND original.source_bill_line_id=? AND original.txn_type='TRANSFER_RECEIVE'
+              AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id IN (original.id,later.id))
+              AND later.reversal_of_txn_id IS NULL LIMIT 1
+            """,b.id(),row.id()).isEmpty())
+            throw new ResponseStatusException(CONFLICT,"调入库存已有后续消耗，请先撤销下游单据");
+    }
+
+    private Map<String,Object> arrive(Bill b,boolean reverse,UUID request) {
+        var response=new LinkedHashMap<String,Object>();
+        var items=bills.rows(b);
+        current(!items.isEmpty());
+        var flights=items.stream().map(row->load(row.line(),true)).toList();
+        var tasks=flights.stream().map(Flight::product).distinct().sorted()
+            .flatMap(product->relay.lockTasks(product,b.target()).stream()).distinct().sorted().toList();
+        var keys=new ArrayList<Stock>();
+        for(var f:flights) keys.add(new Stock(f.product,b.target()));
+        var before=prepareArrival(b.target(),tasks,keys);
+        for(int i=0;i<items.size();i++) {
+            var row=items.get(i);
+            var f=flights.get(i);
+            current(f.header.equals(b.dispatch()) && f.product.equals(row.product())
+                && f.source.equals(b.source()) && f.target.equals(b.target()));
+            if(reverse) {
+                reversible(b,row);
+                current(db.queryForList("""
+                    SELECT 1 FROM inv_transfer_variance_case v JOIN inv_transfer_variance_action a ON a.case_id=v.id
+                    WHERE v.line_id=?
+                    """,f.id).isEmpty());
+            } else current(f.state==State.DISPATCHED_IN_TRANSIT);
+            var delta=reverse?row.qty().negate():row.qty();
+            var changed=db.queryForList("""
+                UPDATE inv_transfer_dispatch_line SET received=received+?,version=version+1,
+                    state=CASE WHEN received+?+settled<qty THEN 'DISPATCHED_IN_TRANSIT'
+                               WHEN settled=0 THEN 'RECEIVED' ELSE 'RECEIVED_WITH_VARIANCE' END
+                WHERE id=? AND version=? AND received+? BETWEEN 0 AND qty-settled
+                  AND (? OR in_transit=?)
+                RETURNING in_transit,received,state
+                """,delta,delta,f.id,f.version,delta,reverse,row.due());
+            current(changed.size()==1);
+            var result=changed.getFirst();
+            var remaining=(BigDecimal)result.get("in_transit");
+            var received=(BigDecimal)result.get("received");
+            renew(f,remaining);
+            pipeline.post(PostingContext.inventory(InventoryPostingCommand.document(f.code,f.to,delta,
+                reverse?"TRANSFER_RECEIVE_REVERSE":"TRANSFER_RECEIVE","IN_TRANSIT_TRANSFER",b.id(),row.id(),
+                b.no(),b.date(),reverse?PostingAction.REVERSE:PostingAction.AUDIT)));
+            response.put("state",result.get("state"));
+            response.put("variancePending",remaining.toPlainString());
+            if(remaining.signum()>0 && received.signum()>0) {
+                UUID caseId=db.queryForObject("""
+                    INSERT INTO inv_transfer_variance_case AS v(line_id,shortage,variance_pending) VALUES(?,?,?)
+                    ON CONFLICT(line_id) DO UPDATE SET variance_pending=excluded.variance_pending,
+                      shortage=greatest(v.shortage,excluded.shortage),version=v.version+1,closed_at=NULL
+                    RETURNING id
+                    """,UUID.class,f.id,remaining,remaining);
+                response.put("caseId",caseId);
+                if(!reverse) events.enqueue("TRANSFER_SHORT",f.id,"short/"+f.id+"/"+f.version,
+                    Map.of("source",f.source,"lineId",f.id,"caseId",caseId,"dispatchQty",f.qty,"receivedQty",received,
+                        "shortage",remaining,"difference",remaining.negate(),"message",f.number+" · "+f.code+" 剩余待收 "+remaining));
+            } else db.update("""
+                UPDATE inv_transfer_variance_case SET variance_pending=0,closed_at=now(),version=version+1
+                WHERE line_id=? AND closed_at IS NULL
+                """,f.id);
+        }
+        if(!reverse) relay.after(before,tasks,b.target(),request);
+        return response;
+    }
+
+    public JsonNode command(TransferBills.Kind kind,Action action,Command input) {
+        var permission=TransferBills.permission(kind,action);
+        boolean in=kind==TransferBills.Kind.IN;
+        valid(in==(input.dispatchId()!=null) && (input.id()!=null || action==Action.SAVE));
+        if(!in) transferActor(TransferBills.READ);
+        if(in) {
+            valid(input.targetId()!=null);
+            requireReceiver(input.targetId());
+            if(action==Action.REVERSE_AUDIT) transferActor(TransferBills.REVERSE);
+            if(action==Action.DELETE_DRAFT) transferActor(TransferBills.DELETE);
+        }
+        var subject=input.id()==null?input.requestId():input.id();
+        return execute(input.requestId(),permission,kind+"_"+action,subject,input,()->{
+            var actor=transferActor(permission);
+            UUID source=in?input.dispatchId():input.id();
+            if(source!=null) {
+                lockHeader(source);
+                lockSource(source);
+            }
+            Bill b=input.id()==null?null:bills.lock(kind,input,action,actor);
+            if(in && b!=null) current(b.target().equals(input.targetId()));
+            switch(action) {
+                case LOCK -> {
+                    valid(input.lease()!=null);
+                    bills.lease(b,actor,input.lease());
+                }
+                case RELEASE -> bills.lease(b,null,null);
+                case SAVE -> b=bills.save(kind,input,b,actor);
+                case DELETE_DRAFT -> bills.status(b,"DELETED");
+                case AUDIT,REVERSE_AUDIT -> {
+                    boolean reverse=action==Action.REVERSE_AUDIT;
+                    if(in) arrive(b,reverse,input.requestId());
+                    else outbound(b,reverse);
+                    bills.status(b,reverse?"DRAFT":"AUDITED");
+                }
+                case PRINT -> bills.printed(b,input.requestId(),actor);
+            }
+            if(action!=Action.LOCK && action!=Action.RELEASE)
+                audit.logCurrent(OperationLogCommand.success("INVENTORY",action.name(),
+                    "inv_transfer_bill",b.id(),b.no(),null,
+                    OperationLogCommand.state(OperationLogCommand.StateField.REQUEST_ID,input.requestId())));
+            return Map.of("id",b.id(),"billNo",b.no());
+        });
+    }
+
+    private UUID[] targets() {
+        return transferAdministrator()?null:managedWarehouses().toArray(UUID[]::new);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object documents(TransferBills.Kind kind,UUID id,String keyword) {
+        boolean in=kind==TransferBills.Kind.IN;
+        transferActor(in?RECEIVE:TransferBills.READ);
+        var list=bills.list(kind,id,in?targets():null,keyword);
+        if(id==null) return list;
+        current(list.size()==1);
+        var header=list.getFirst();
+        header.put("lines",bills.detail(id));
+        return header;
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object sources(UUID dispatch) {
+        transferActor(RECEIVE);
+        UUID[] allowed=targets();
+        return db.queryForList("""
+            SELECT h.id AS "dispatchId",h.bill_no AS "sourceNo",s.name source,t.name destination,
+                l.source_id AS "sourceId",l.target_id AS "targetId",l.id AS "lineId",l.product_id AS "productId",
+                p.code,p.name,p.unit,p.spec,l.in_transit::text due
+            FROM inv_transfer_dispatch h JOIN inv_transfer_dispatch_line l ON h.id=l.dispatch_id
+            JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
+            WHERE l.state='DISPATCHED_IN_TRANSIT' AND h.id=coalesce(?::uuid,h.id)
+                AND (?::uuid[] IS NULL OR l.target_id=ANY(?::uuid[]))
+            ORDER BY h.created_at DESC,h.id,l.source_id,l.target_id,l.id
+            """,dispatch,allowed,allowed);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object defaults(TransferBills.Kind kind) {
+        transferActor(kind==TransferBills.Kind.IN?RECEIVE:TransferBills.READ);
+        return Map.of("today",AccountTimeZone.today().toString(),"maker",bills.maker());
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object available(UUID warehouse,UUID[] products) {
+        transferActor(TransferBills.CREATE);
+        valid(products!=null && products.length<=500);
+        return db.queryForList("""
+            SELECT product_id AS id,qty_available::text AS available FROM inv_stock_balance
+            WHERE warehouse_id=? AND product_id=ANY(?::uuid[])
+            """,warehouse,products);
     }
 }

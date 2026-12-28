@@ -48,6 +48,8 @@ public class DocumentPermissionPolicy {
     public void requirePermission(String documentType, DocumentAction action) {
         var readPermission = permissionCode(documentType, DocumentAction.READ);
         requireAction(action);
+        if ("stockTransfer".equals(documentType) && action!=DocumentAction.READ)
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"历史调拨单仅供查询，请使用调拨出库单和调拨入库单");
         if (!permissionService.hasPermission(readPermission)) {
             throw denied(readPermission);
         }
@@ -66,7 +68,7 @@ public class DocumentPermissionPolicy {
     public boolean hasPermission(String documentType, DocumentAction action) {
         var readPermission = permissionCode(documentType, DocumentAction.READ);
         requireAction(action);
-        if (!permissionService.hasPermission(readPermission)) {
+        if (("stockTransfer".equals(documentType) && action!=DocumentAction.READ) || !permissionService.hasPermission(readPermission)) {
             return false;
         }
         return action == DocumentAction.READ || (action == DocumentAction.LOCK

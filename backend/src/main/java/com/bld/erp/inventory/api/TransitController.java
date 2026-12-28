@@ -1,6 +1,7 @@
 package com.bld.erp.inventory.api;
 
 import com.bld.erp.inventory.planttransfer.TransitService;
+import com.bld.erp.inventory.planttransfer.TransferBills;
 import com.bld.erp.inventory.planttransfer.TransitService.*;
 import com.bld.erp.system.security.*;
 import java.util.UUID;
@@ -17,6 +18,43 @@ public class TransitController {
         this.transfers=transfers; this.session=session;
     }
 
+    @GetMapping("/bills/{kind}")
+    @RequirePermission(value={TransferBills.READ,RECEIVE},anyOf=true)
+    public Object bills(@PathVariable TransferBills.Kind kind,@RequestParam(required=false) UUID id,
+                        @RequestParam(defaultValue="") String keyword) {
+        session.prepareTransfer(kind==TransferBills.Kind.IN?RECEIVE:TransferBills.READ);
+        return transfers.documents(kind,id,keyword);
+    }
+
+    @GetMapping("/defaults/{kind}")
+    @RequirePermission(value={TransferBills.READ,RECEIVE},anyOf=true)
+    public Object defaults(@PathVariable TransferBills.Kind kind) {
+        session.prepareTransfer(kind==TransferBills.Kind.IN?RECEIVE:TransferBills.READ);
+        return transfers.defaults(kind);
+    }
+
+    @PostMapping("/bills/{kind}/{action}")
+    @RequirePermission(value={TransferBills.CREATE,TransferBills.READ,TransferBills.DELETE,TransferBills.REVERSE,SEND,RECEIVE},anyOf=true)
+    public Object command(@PathVariable TransferBills.Kind kind,@PathVariable TransferBills.Action action,
+                          @RequestBody TransferBills.Command input) {
+        session.prepareTransfer(TransferBills.permission(kind,action));
+        return transfers.command(kind,action,input);
+    }
+
+    @GetMapping("/sources")
+    @RequirePermission(RECEIVE)
+    public Object sources(@RequestParam(required=false) UUID dispatch) {
+        session.prepareTransfer(RECEIVE);
+        return transfers.sources(dispatch);
+    }
+
+    @PostMapping("/available/{warehouse}")
+    @RequirePermission(TransferBills.CREATE)
+    public Object available(@PathVariable UUID warehouse,@RequestBody UUID[] products) {
+        session.prepareTransfer(TransferBills.CREATE);
+        return transfers.available(warehouse,products);
+    }
+
     @GetMapping("/dispatches")
     @RequirePermission(SEND)
     public Object dispatches(@RequestParam(defaultValue="") String billNo) {
@@ -25,9 +63,9 @@ public class TransitController {
     }
 
     @GetMapping("/options")
-    @RequirePermission(SEND)
+    @RequirePermission(value={TransferBills.CREATE,SEND},anyOf=true)
     public Object options(@RequestParam(defaultValue="") String keyword) {
-        session.prepareTransfer(SEND);
+        session.prepareTransfer();
         return transfers.options(keyword);
     }
 
