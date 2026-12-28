@@ -24,7 +24,8 @@ const request=writeRequest()
 const page=ref(1), size=20, more=ref(false)
 const heading={zh:"BLD   |   产品目录",en:"BLD   |   PRODUCT CATALOG"}
 const columns=[col("name","模板名称",180),col("language","目录语言",90),col("heading","公司抬头",210),
-  col("includePrice","目录价",86),col("includePackaging","装箱包装",92),col("status","状态",106),col("actions","操作",230)]
+  col("includePrice","目录价",86),col("includePackaging","装箱包装",92),
+  {...col("status","状态",104),minWidth:88},col("actions","操作",174,"center")]
 const draft=ref<Template>()
 const order=ref<Key[]>([])
 function allowed(value:Template,key:Key) {
@@ -183,6 +184,7 @@ function save() {
   max-height:94dvh; display:flex; flex-direction:column; overflow:hidden
 }
 :global(dialog.sales-dialog:has(.export-layout) > .sales-body) {overflow:auto; min-height:0}
+.templates :deep(.col--align-center) {text-align:center}
 .logo {display:flex;align-items:center;gap:10px}
 .logo span {overflow-wrap:anywhere}
 .logo .uc-btn {background:white;border:1px solid #79899d;flex:none}
