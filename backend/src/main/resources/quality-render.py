@@ -61,5 +61,38 @@ except OSError as error:
     if error.errno is not None:
         raise
     sys.exit(2)  # Pillow decoder error without an OS errno
-image.convert('RGB').save('page', format='PNG')
+# The original remains untouched. Preserve full resolution for line drawings,
+# but stop a high-entropy PNG before either RLIMIT_FSIZE or the PAGE constraint.
+class PreviewTooLarge(Exception):
+    pass
+
+class PreviewWriter:
+    def __init__(self, output):
+        self.output = output
+
+    def write(self, chunk):
+        if self.output.tell() + len(chunk) > 8 << 20:
+            raise PreviewTooLarge()
+        return self.output.write(chunk)
+
+def save_preview(image):
+    with open('page', 'wb') as output:
+        image.save(PreviewWriter(output), format='PNG', compress_level=1)
+
+if mode != 'photo':
+    if image.mode != 'RGB':
+        image = image.convert('RGB')
+    image.info.clear()
+    try:
+        save_preview(image)
+    except PreviewTooLarge:
+        # 2.6 MP RGB leaves over 500 KiB for scanline, deflate and PNG overhead.
+        scale = math.sqrt(2_600_000 / (image.width * image.height))
+        size = tuple(max(1, int(n * min(1, scale))) for n in image.size)
+        image = image.resize(size, Image.Resampling.LANCZOS, reducing_gap=2)
+        image.info.clear()
+        try:
+            save_preview(image)
+        except PreviewTooLarge:
+            sys.exit(3)
 pathlib.Path('size').write_text(f'{count} {image.width} {image.height}')

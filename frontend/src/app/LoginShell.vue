@@ -68,7 +68,7 @@ function reload() { window.location.reload(); }
 <template>
   <p v-if="shell.endingSession.value" role="status">正在退出登录…</p>
   <LoginPage v-else-if="!shell.isAuthenticated.value" ref="loginPageRef" :account-sets="shell.loginAccountSets.value"
-    :message="shell.loginPageMessage.value" @login-success="shell.handleLoginSuccess" />
+    :message="shell.loginPageMessage.value" :complete-login="shell.handleLoginSuccess" />
   <p v-else-if="failed" role="alert">工作台加载失败，请检查网络后重试。<button @click="reload">刷新</button></p>
   <template v-else>
     <Workspace v-if="desktopVisited" ref="workspace" :shell-session="shell" :active="!mobile"

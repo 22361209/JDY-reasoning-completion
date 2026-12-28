@@ -295,18 +295,21 @@ async function refresh(context: number, createdId?: string) {
   const request = refreshQuery = new AbortController();
   try {
     const [list, status, copies, authorized] = await readWithin(signal => Promise.all([
-      props.isAdmin ? fetchManagedAccountSets(signal) : { accountSets: props.accountSets },
+      props.isAdmin ? fetchManagedAccountSets(signal) : null,
       props.canMaintain ? fetchCurrentInventoryActivation(signal) : { activation: null },
       props.canMaintain ? fetchCurrentAccountSetBackups(signal) : { backups: [] },
       fetchAccountSets(signal)
     ]), request.signal);
     if (context !== version || request !== refreshQuery) return;
-    managed.value = list.accountSets;
+    // A delegated administrator has only the authorized projection. Props still
+    // describe the account before the write until the parent handles the event.
+    managed.value = (list ?? authorized).accountSets;
     activation.value = status.activation;
     backups.value = copies.backups;
     if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
     if (authorized.accountSets.length) emit("accountSetsChanged", authorized.accountSets.filter(row => row.status === "READY"));
-    if (!list.accountSets.length || (props.canMaintain && !confirmed.value)) {
+    if (!managed.value.length || (props.canMaintain && !confirmed.value)) {
+      activation.value = null;
       message.value += " 无法确认当前账套，请刷新。";
     }
     if (createdId && created.value && dialog.value && !editing.value) {

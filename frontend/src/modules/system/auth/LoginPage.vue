@@ -48,7 +48,7 @@
           </label>
           <button class="text-action" type="button" data-testid="forgot-password-open" @click="auth.openPasswordResetRequestDialog">忘记密码</button>
         </div>
-        <button class="linear-button" type="submit" data-testid="login-submit">登录</button>
+        <button class="linear-button" type="submit" :disabled="submitting" data-testid="login-submit">{{ submitting ? "登录中…" : "登录" }}</button>
       </form>
     </section>
     <div v-if="auth.passwordResetRequestDialogOpen.value" class="modal-mask" data-testid="password-reset-request-dialog">
@@ -83,10 +83,7 @@ import { useLoginPage, type LoginPageAccountSet } from "./useAuthForms";
 const props = defineProps<{
   accountSets: LoginPageAccountSet[];
   message: string;
-}>();
-
-const emit = defineEmits<{
-  loginSuccess: [session: AuthenticatedSystemSession];
+  completeLogin: (session: AuthenticatedSystemSession) => Promise<void>;
 }>();
 
 const auth = useLoginPage();
@@ -117,11 +114,16 @@ watch(
   { immediate: true }
 );
 
+const submitting = ref(false);
 async function submitLogin() {
+  if (submitting.value) return;
+  submitting.value = true;
   revealed.value = false;
-  const remoteSession = await auth.loginCurrentUser();
-  if (remoteSession) {
-    emit("loginSuccess", remoteSession);
+  try {
+    const remoteSession = await auth.loginCurrentUser();
+    if (remoteSession) await props.completeLogin(remoteSession);
+  } finally {
+    submitting.value = false;
   }
 }
 

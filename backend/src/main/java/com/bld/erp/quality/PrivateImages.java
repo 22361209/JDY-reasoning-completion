@@ -10,6 +10,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.nio.channels.*;
 import org.springframework.stereotype.Component;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.support.*;
 import static com.bld.erp.quality.QualityService.check;
 
@@ -112,11 +114,16 @@ class PrivateImages {
     }
 
     static Image upload(String name,String mime,String encoded,boolean photo) {
-        check(name.matches("[^/\\\\.\\p{Cntrl}]{1,120}\\.[a-zA-Z]+") && encoded.length()<=13981016);
+        check(name.matches("[^/\\\\.\\p{Cntrl}]{1,120}\\.[a-zA-Z]+"));
+        if(encoded.length()>(photo?533336:13981016)) {
+            if(photo) throw QualityService.bad();
+            throw drawingTooLarge();
+        }
         byte[] data;
         try { data=Base64.getDecoder().decode(encoded); }
         catch(IllegalArgumentException invalid) { throw QualityService.bad(); }
-        check(data.length>=8 && data.length<=(photo?400000:10485760));
+        if(!photo && data.length>10485760) throw drawingTooLarge();
+        check(data.length>=8 && (!photo || data.length<=400000));
         String ext=name.substring(name.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
         String signature=HexFormat.of().formatHex(data,0,8);
         check(switch(mime) {
@@ -126,6 +133,10 @@ class PrivateImages {
             default -> false;
         });
         return new Image(data,mime,0,0);
+    }
+
+    private static ResponseStatusException drawingTooLarge() {
+        return new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"图纸原件不能超过 10 MiB");
     }
 
     private static final ReentrantLock RENDER=new ReentrantLock(true);
@@ -160,7 +171,7 @@ class PrivateImages {
                 String code=new String(script.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
                 long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(90);
                 for(int i=0,count=1;i<count;i++) {
-                    if(System.nanoTime()>=deadline) throw new RenderBusy();
+                    if(System.nanoTime()>=deadline) throw QualityService.RenderFailure.timeout();
                     var builder=new ProcessBuilder(System.getenv().getOrDefault("BLD_QUALITY_PYTHON","python3"),
                         "-I","-B","-c",code,"source",original.mime,Integer.toString(i),photo?"photo":"drawing").directory(work.toFile());
                     builder.environment().clear();
@@ -168,9 +179,14 @@ class PrivateImages {
                         .redirectError(ProcessBuilder.Redirect.DISCARD).start();
                     try {
                         if(!process.waitFor(Math.min(deadline-System.nanoTime(),TimeUnit.SECONDS.toNanos(15)),
-                            TimeUnit.NANOSECONDS)) throw new RenderBusy();
+                            TimeUnit.NANOSECONDS)) throw QualityService.RenderFailure.timeout();
                         if(process.exitValue()==2) throw new InvalidMedia();
-                        if(process.exitValue()!=0) throw new IOException("转图进程异常");
+                        if(process.exitValue()==3) throw new ResponseStatusException(
+                            HttpStatus.PAYLOAD_TOO_LARGE,"预览页超过 8 MiB，请降低图纸分辨率");
+                        if(process.exitValue()!=0) {
+                            org.slf4j.LoggerFactory.getLogger(PrivateImages.class).warn("转图进程退出，状态码 {}",process.exitValue());
+                            throw QualityService.RenderFailure.decoder();
+                        }
                     } finally { process.destroyForcibly().waitFor(); }
                     String[] size=Files.readString(work.resolve("size")).split(" ");
                     count=Integer.parseInt(size[0]);
@@ -185,6 +201,6 @@ class PrivateImages {
                 }
             } finally { RENDER.unlock(); }
         } catch(IOException e) { throw new UncheckedIOException(e); }
-        catch(InterruptedException e) { Thread.currentThread().interrupt(); throw new RenderBusy(); }
+        catch(InterruptedException e) { Thread.currentThread().interrupt(); throw QualityService.RenderFailure.interrupted(); }
     }
 }

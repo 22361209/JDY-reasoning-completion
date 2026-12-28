@@ -322,7 +322,14 @@ class SpecConsistencyTest {
             var hex=HexFormat.of().withUpperCase();
             assertThat(csv).startsWith("\ufeff").contains("汇率","0.051234","含税录入","原始单价","单位","含税单价","税率","税额","本位币含税金额").doesNotContain("P / =CODE");
             boolean compact = Set.of("sales-order","delivery-notice","sales-out","sales-return","purchase-order").contains(type);
+            var warehouse = str("select name from md_warehouse where code='CK-001'");
+            assertThat(data.lines()).allSatisfy(row -> assertThat(row).containsEntry("warehouse",warehouse));
             if (compact) {
+                boolean buying = type.startsWith("purchase-");
+                var party = buying ? "远航供应" : "远航客户";
+                assertThat(data.header()).containsEntry("counterparty",party).containsEntry("warehouse",warehouse);
+                assertThat(html).contains((buying ? "供应商：" : "客户：")+party,"仓库："+warehouse)
+                    .doesNotContain("客户：历史未留存","供应商：历史未留存","仓库：历史未留存");
                 assertThat(data.summary()).containsKeys("totalQty","netTotal","taxTotal","grossTotal");
                 assertThat(data.layout().at("/page/orientation").asText()).isEqualTo("LANDSCAPE");
                 assertThat(html).contains("297mm 210mm","<tfoot>","本位币含税合计","0.051234","已审核")
@@ -383,6 +390,9 @@ class SpecConsistencyTest {
             v->transfers.audit(no,v));
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(before);
         transfers.audit(no,0L);
+        assertThat(output.printData("stock-transfer",no,DisplayMode.OWN).header())
+            .containsEntry("fromWarehouse",str("select name from md_warehouse where code='CK-001'"))
+            .containsEntry("toWarehouse",str("select name from md_warehouse where code='CK-002'"));
         var posted=str("select count(*) from inv_stock_txn");
         rejectReverse(v->transfers.reverse(no,v));
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo(posted);
@@ -430,6 +440,7 @@ class SpecConsistencyTest {
     @Test void redSalesExcludedFromHistory() throws Exception { salesFxChain(true); }
 
     private void salesFxChain(boolean redCase) throws Exception {
+        db.update("update md_customer set name='远航客户' where code='C'");
         var line=tradeLine();
         var request=bill("C",line);
         request.put("validUntil","2099-01-01");
@@ -591,6 +602,7 @@ class SpecConsistencyTest {
 
     @Test
     void purchaseFxChain() {
+        db.update("update md_supplier set name='远航供应' where code='S'");
         db.update("insert into purchase_requisition(source_type,bill_no) values ('MANUAL','REQ')");
         db.update("""
             insert into purchase_requisition_line(requisition_id,line_no,product_id,warehouse_id,qty,product_code_snapshot,product_name_snapshot)
@@ -633,6 +645,7 @@ class SpecConsistencyTest {
         assertThatThrownBy(() -> requisitions.reverse("REQ")).hasMessageContaining("409");
         assertThat(str("select count(*) from purchase_plan")).isEqualTo("0");
         purchases.audit(order);
+        db.update("update md_supplier set name='改名后的供应商' where code='S'");
         modes("purchase-order",order);
         var in=tradeLine();
         in.put("sourceOrderNo",order);

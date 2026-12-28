@@ -94,6 +94,7 @@ public class ResponseStatusExceptionHandler {
             ? exception.getStatusCode().toString()
             : exception.getReason();
         if (exception.getStatusCode().is5xxServerError()
+            && !(exception instanceof com.bld.erp.quality.QualityService.RenderFailure)
             && !(exception instanceof com.bld.erp.quality.PrivatePhotoStore.Unavailable)) reason = "服务暂时不可用";
         if (shouldAudit(exception, request)) {
             operationLogFailureService.logDeclaredWriteFailureOnce(request, reason);

@@ -57,6 +57,7 @@ DIRECTORIES = {
     "frontend/src/features/shipment-photo/": "F022",
     "backend/src/main/java/com/bld/erp/quality/": "F005",
     "frontend/src/modules/quality/": "F005",
+    "backend/src/main/resources/fonts/": "F098",
     "backend/src/main/resources/quality-render.py": "F005",
     "backend/src/main/java/com/bld/erp/collaboration/": "F005",
     "frontend/src/modules/master-data/costing/": "F107",

@@ -30,7 +30,7 @@ export function qualityApi(account:string,signal:AbortSignal) {
     active.throwIfAborted()
     if(response.status===409 && response.headers.get("X-Account-Conflict")==="true")
       throw Error("账套已切换，请刷新后再操作")
-    if(!response.ok) throw Error(response.status===503?"转图繁忙，请稍后重试":response.status===409?
+    if(!response.ok) throw Error(response.status===409?
       "版本或状态已变化，请刷新后核对":response.status===403?"权限不足，请联系管理员":
       (await response.json().catch(()=>null))?.message || "请求未确认，请核对履历后重试")
     return response

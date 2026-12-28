@@ -93,7 +93,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             });
             try {
                 assertThat(admitted.await(10,TimeUnit.SECONDS)).isTrue();
-                send("drawings",upload,503);
+                assertThat(send("drawings",upload,503).path("message").asText()).contains("转图繁忙");
                 assertThat(original.isDone()).isFalse();
                 assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing",Integer.class)).isZero();
                 assertThat(raw.queryForObject("SELECT count(*) FROM quality_receipt WHERE request_id=?::uuid",
@@ -288,6 +288,59 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         return Base64.getEncoder().encodeToString(pdf.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     }
 
+    // Real entropy forces a decoded RGB preview past the 8 MiB PAGE limit.
+    // Fill the remaining file budget with valid JPEG comment segments.
+    private byte[] cameraJpeg() throws Exception {
+        var image=new java.awt.image.BufferedImage(2900,2175,java.awt.image.BufferedImage.TYPE_3BYTE_BGR);
+        new Random(426).nextBytes(((java.awt.image.DataBufferByte)image.getRaster().getDataBuffer()).getData());
+        var writer=javax.imageio.ImageIO.getImageWritersByFormatName("jpeg").next();
+        var bytes=new ByteArrayOutputStream();
+        try(var output=new javax.imageio.stream.MemoryCacheImageOutputStream(bytes)) {
+            writer.setOutput(output);
+            var params=writer.getDefaultWriteParam();
+            params.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+            params.setCompressionQuality(.96f);
+            writer.write(null,new javax.imageio.IIOImage(image,null,null),params);
+        } finally { writer.dispose(); }
+        byte[] encoded=bytes.toByteArray();
+        int size=8_914_390;
+        var result=new ByteArrayOutputStream(size);
+        result.write(encoded,0,2);
+        for(int left=size-encoded.length;left>0;) {
+            int n=left>65536 ? 65000 : left;
+            result.write(0xff);
+            result.write(0xfe);
+            result.write((n-2)>>>8);
+            result.write(n-2);
+            result.write(new byte[n-4]);
+            left-=n;
+        }
+        result.write(encoded,2,encoded.length-2);
+        assertThat(result.size()).isEqualTo(size);
+        return result.toByteArray();
+    }
+
+    private void largeDrawing(String product,int version,String format,byte[] source) throws Exception {
+        var body=cmd(version).put("productId",product).put("mime","image/"+format)
+            .put("name","camera."+format).put("data",Base64.getEncoder().encodeToString(source));
+        var drawing=send("drawings",body,200);
+        var page=drawing.path("pages").get(0);
+        String base=API+"drawings/"+drawing.get("drawingId").asText()+"/files/";
+        var original=mvc.perform(get(base+drawing.get("original").asText()).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(header().string("Content-Disposition","attachment"))
+            .andReturn().getResponse().getContentAsByteArray();
+        assertThat(Arrays.equals(original,source)).isTrue();
+        var png=mvc.perform(get(base+page.get("id").asText()).session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(content().contentType("image/png"))
+            .andReturn().getResponse().getContentAsByteArray();
+        assertThat(png.length).isBetween(1,8<<20);
+        var preview=javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+        assertThat(preview.getWidth()).isEqualTo(page.get("width").asInt());
+        assertThat(preview.getHeight()).isEqualTo(page.get("height").asInt());
+        if(format.equals("jpeg")) assertThat(preview.getWidth()).isBetween(1600,2899);
+        else assertThat(preview.getWidth()).isEqualTo(4000);
+    }
+
     @Test void privateMediaAndAccountBoundary() throws Exception {
         start();
         for(var request:List.of(get(API+"products"),get(API+"products").header(HEADER,UUID.randomUUID())))
@@ -301,7 +354,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         if(Files.exists(lock)) Files.move(lock,saved);
         try {
             Files.createDirectory(lock);
-            send("drawings",upload,503);
+            assertThat(send("drawings",upload,503).path("message").asText()).contains("私图读写失败");
             assertThat(raw.queryForObject("SELECT count(*) FROM quality_drawing",Integer.class)).isZero();
             assertThat(raw.queryForObject("SELECT count(*) FROM quality_receipt",Integer.class)).isZero();
         } finally {
@@ -328,6 +381,11 @@ class QualityPhase7aTest extends HttpSecurityFixture {
                     assertThat(e.getStatusCode().value()).isEqualTo(409);
                     assertThat(e.getReason()).contains("erp-backup.py","SHA-256");
                 });
+        largeDrawing(product,1,"jpeg",cameraJpeg());
+        var png=new ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4000,3000,1),"png",png);
+        largeDrawing(product,2,"png",png.toByteArray());
+        assertThat(staging(root)).isZero();
     }
 
     @Test void workbenchHistory() throws Exception {

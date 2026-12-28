@@ -18,34 +18,33 @@ final class ConfirmationPdf {
     static void write(Approved snapshot, Map<PhotoStoragePort.ObjectKey, byte[]> originals,
                       PhotoExporter.LimitedOutput out) throws IOException {
         var pdf = new ConfirmationPdf(out);
-        pdf.header(snapshot.slots.size());
+        pdf.header(snapshot);
         for (Slot slot : snapshot.slots) {
             pdf.page(snapshot.order, slot, originals.get(slot.current().object()));
         }
         pdf.finish();
     }
 
-    private void header(int pages) {
+    private void header(Approved snapshot) {
+        int pages = snapshot.slots.size();
         ascii("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
         object("<< /Type /Catalog /Pages 2 0 R >>");
         var kids = new StringBuilder();
-        for (int i = 0; i < pages; i++) kids.append(7 + i * 3).append(" 0 R ");
+        for (int i = 0; i < pages; i++) kids.append(9 + i * 3).append(" 0 R ");
         object("<< /Type /Pages /Count " + pages + " /Kids [" + kids + "] >>");
-        object("<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H "
-                + "/DescendantFonts [4 0 R] /ToUnicode 6 0 R >>");
-        object("<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /FontDescriptor 5 0 R "
-                + "/CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> /DW 1000 >>");
-        object("<< /Type /FontDescriptor /FontName /STSong-Light /Flags 6 /FontBBox [-25 -254 1000 880] "
-                + "/ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 880 /StemV 80 >>");
-        stream("", ("""
-                /CIDInit /ProcSet findresource begin
-                12 dict begin begincmap
-                /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
-                /CMapName /ShipmentUnicode def /CMapType 2 def
-                1 begincodespacerange <0000> <FFFF> endcodespacerange
-                1 beginbfrange <0000> <FFFF> <0000> endbfrange
-                endcmap CMapName currentdict /CMap defineresource pop end end
-                """).getBytes(StandardCharsets.US_ASCII));
+        var labels = new ArrayList<String>();
+        labels.add("货照确认书");
+        for (Slot slot : snapshot.slots) labels.addAll(labels(snapshot.order, slot));
+        com.bld.erp.shared.application.PdfFont.objects(labels).forEach(this::object);
+    }
+
+    private static List<String> labels(Order order, Slot slot) {
+        var revision = slot.current();
+        return List.of("订单号：" + order.orderNo(), "客户：" + order.customer(),
+                slot.line() == null ? "整批与装柜" : "客户料号：" + slot.line().partNo() + "　品名：" + slot.line().product(),
+                (slot.line() == null ? "柜号：" : "行批次：") + slot.key().target(),
+                "拍摄阶段：" + slot.label(), "审核通过：" + revision.reviewer(),
+                "审核时间：" + com.bld.erp.shared.application.AccountTimeZone.formatDateTime(revision.reviewedAt()));
     }
 
     private void page(Order order, Slot slot, byte[] original) throws IOException {
@@ -54,11 +53,7 @@ final class ConfirmationPdf {
         object("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> "
                 + "/XObject << /Photo " + (id + 2) + " 0 R >> >> /Contents " + (id + 1) + " 0 R >>");
         var revision = slot.current();
-        var lines = List.of("订单号：" + order.orderNo(), "客户：" + order.customer(),
-                slot.line() == null ? "整批与装柜" : "客户料号：" + slot.line().partNo() + "　品名：" + slot.line().product(),
-                (slot.line() == null ? "柜号：" : "行批次：") + slot.key().target(),
-                "拍摄阶段：" + slot.label(), "审核通过：" + revision.reviewer(),
-                "审核时间：" + com.bld.erp.shared.application.AccountTimeZone.formatDateTime(revision.reviewedAt()));
+        var lines = labels(order,slot);
         var content = new StringBuilder("BT /F1 20 Tf 42 793 Td ").append(hex("货照确认书")).append(" Tj /F1 11 Tf 0 -12 Td\n");
         int y = 781;
         for (String text : lines) {

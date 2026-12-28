@@ -739,6 +739,7 @@
     ],
     "backend/src/main/java/com/bld/erp/quality/PrivatePhotoStore.java": [
       "com.bld.erp.ProductionPreviewTest",
+      "com.bld.erp.QualityPhase7aTest",
       "com.bld.erp.ShipmentPhotoHttpTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.WeldingSopHttpTest"
@@ -3688,7 +3689,11 @@
     "frontend/src/styles/base.css": "F098",
     "frontend/src/styles/shell.css": "F098",
     "frontend/src/styles/tokens.css": "F098",
-    "frontend/src/styles/workspace.css": "F098"
+    "frontend/src/styles/workspace.css": "F098",
+    "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java": "F098",
+    "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf": "F098",
+    "backend/src/main/resources/fonts/OFL.txt": "F098",
+    "backend/src/main/resources/fonts/README.md": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -6251,6 +6256,7 @@
       "backend/src/main/java/com/bld/erp/production/api/WeldingSopController.java",
       "backend/src/main/java/com/bld/erp/production/application/WeldingSopCommands.java",
       "backend/src/main/java/com/bld/erp/production/application/WeldingSopService.java",
+      "backend/src/main/java/com/bld/erp/quality/QualityController.java",
       "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentMedia.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
@@ -6675,7 +6681,8 @@
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
       "backend/src/main/java/com/bld/erp/quality/PrivateImages.java",
-      "backend/src/main/java/com/bld/erp/quality/QualityController.java"
+      "backend/src/main/java/com/bld/erp/quality/QualityController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java"
     ],
     "backend/src/main/java/com/bld/erp/system/tenant/PrivateImageRoot.java": [
       "backend/src/main/java/com/bld/erp/quality/PrivateImages.java",
@@ -11970,6 +11977,10 @@
     "frontend/src/modules/mobile/qrDecoderCore.ts": [
       "frontend/src/modules/mobile/qrScanner.ts",
       "frontend/src/modules/mobile/qrWorker.ts"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java": [
+      "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+      "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java"
     ]
   },
   "tables": {
@@ -16353,6 +16364,10 @@
           "java:com.bld.erp.quality.PrivatePhotoStore.Unavailable"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java",
+          "java:com.bld.erp.quality.QualityService.RenderFailure"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
           "mvc:backend/src/main/java/com/bld/erp/collaboration/EventPump.java"
         ],
@@ -16926,7 +16941,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -16934,7 +16949,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -16950,35 +16965,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -16990,7 +16997,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -16998,11 +17013,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -23227,6 +23242,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogFailureService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationReason.java",
+        "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingHook.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingPipeline.java",
@@ -23240,6 +23256,9 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BillStatus.java",
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+        "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+        "backend/src/main/resources/fonts/OFL.txt",
+        "backend/src/main/resources/fonts/README.md",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
         "frontend/src/app/asyncPage.ts",
@@ -23484,6 +23503,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
           "flow:material-unit-oe-price"
         ],
@@ -23533,6 +23556,18 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/OFL.txt",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/README.md",
           "flow:material-unit-oe-price"
         ],
         [
@@ -25249,7 +25284,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -25257,7 +25292,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -25273,35 +25308,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -25313,7 +25340,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -25321,11 +25356,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -37713,7 +37748,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -37721,7 +37756,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -37737,35 +37772,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -37777,7 +37804,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -37785,11 +37820,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -44283,6 +44318,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogFailureService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationReason.java",
+        "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingHook.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingPipeline.java",
@@ -44296,6 +44332,9 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BillStatus.java",
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+        "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+        "backend/src/main/resources/fonts/OFL.txt",
+        "backend/src/main/resources/fonts/README.md",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
         "frontend/src/app/asyncPage.ts",
@@ -44540,6 +44579,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
           "flow:material-unit-oe-price"
         ],
@@ -44589,6 +44632,18 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/OFL.txt",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/resources/fonts/README.md",
           "flow:material-unit-oe-price"
         ],
         [
@@ -46155,7 +46210,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -46163,7 +46218,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -46179,35 +46234,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -46219,7 +46266,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -46227,11 +46282,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -51759,7 +51814,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -51767,7 +51822,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -51783,35 +51838,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -51823,7 +51870,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -51831,11 +51886,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -63854,7 +63909,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -63862,7 +63917,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -63878,35 +63933,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -63918,7 +63965,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -63926,11 +63981,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -70723,7 +70778,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -70731,7 +70786,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -70747,35 +70802,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -70787,7 +70834,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -70795,11 +70850,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -76519,7 +76574,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -76527,7 +76582,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -76543,35 +76598,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -76583,7 +76630,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -76591,11 +76646,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -80464,7 +80519,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -80472,7 +80527,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -80488,35 +80543,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -80528,7 +80575,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -80536,11 +80591,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -87059,7 +87114,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -87067,7 +87122,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -87083,35 +87138,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -87123,7 +87170,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -87131,11 +87186,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -94589,7 +94644,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -94597,7 +94652,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -94613,35 +94668,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -94653,7 +94700,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -94661,11 +94716,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -102139,7 +102194,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -102147,7 +102202,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -102163,35 +102218,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -102203,7 +102250,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -102211,11 +102266,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -107356,7 +107411,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -107364,7 +107419,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -107380,35 +107435,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -107420,7 +107467,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -107428,11 +107483,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -113116,7 +113171,7 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -113124,7 +113179,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -113140,35 +113195,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -113180,7 +113227,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -113188,11 +113243,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -120355,7 +120410,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -120363,7 +120418,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -120379,35 +120434,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -120419,7 +120466,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -120427,11 +120482,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -120456,6 +120511,10 @@
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "java:com.bld.erp.shared.application.OperationLogService"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "java:com.bld.erp.shared.application.PdfFont.objects"
         ],
         [
           "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
@@ -122042,6 +122101,10 @@
         [
           "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java",
           "java:com.bld.erp.shared.application.AccountTimeZone.formatDateTime"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java",
+          "java:com.bld.erp.shared.application.PdfFont.objects"
         ],
         [
           "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -130166,6 +130229,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogFailureService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationReason.java",
+        "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingHook.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingPipeline.java",
@@ -130179,6 +130243,9 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BillStatus.java",
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+        "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+        "backend/src/main/resources/fonts/OFL.txt",
+        "backend/src/main/resources/fonts/README.md",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
         "frontend/src/app/asyncPage.ts",
@@ -130423,6 +130490,10 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
           "flow:tenant-grants-routing-backup"
         ],
@@ -130472,6 +130543,18 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/resources/fonts/OFL.txt",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/resources/fonts/README.md",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -133271,7 +133354,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -133279,7 +133362,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -133295,35 +133378,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -133335,7 +133410,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -133343,11 +133426,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -149526,6 +149609,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogFailureService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationReason.java",
+        "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingHook.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingPipeline.java",
@@ -149539,6 +149623,9 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BillStatus.java",
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+        "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+        "backend/src/main/resources/fonts/OFL.txt",
+        "backend/src/main/resources/fonts/README.md",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
         "frontend/src/app/asyncPage.ts",
@@ -149783,6 +149870,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java",
+          "flow:session-controller-print-import"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
           "flow:session-controller-print-import"
         ],
@@ -149832,6 +149923,18 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/resources/fonts/NotoSansSC-Regular.ttf",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/resources/fonts/OFL.txt",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/resources/fonts/README.md",
           "flow:session-controller-print-import"
         ],
         [
@@ -151597,7 +151700,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067"
+          "dynamic:06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -151605,7 +151708,7 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb"
+          "dynamic:274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -151621,35 +151724,27 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf"
+          "dynamic:5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db"
+          "dynamic:6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc"
+          "dynamic:84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90"
+          "dynamic:8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
           "dynamic:9b1da642741c56a77014fb8d18a1793b941367be9c3d759d01f577aa347aac29"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -151661,7 +151756,15 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69"
+          "dynamic:d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+          "dynamic:da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -151669,11 +151772,11 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1"
+          "dynamic:eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-          "dynamic:f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590"
+          "dynamic:ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572"
         ],
         [
           "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
@@ -168124,8 +168227,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=? \"\"\".formatted(auditor(table), table, partner, partner), historical, billNo.trim())",
-      "sha256": "f0780bc80956da9a180405d2a62e33aa294ca31ab108cee6cef3b5d27bd4c590",
+      "expression": "FROM %s b LEFT JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=? \"\"\".formatted(auditor(table), table, partner, partner), billNo.trim())",
+      "sha256": "eb177b9bead85cd93d9bf1c2c47f41b99a67ee9467d1364832e04fa051be1615",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168171,8 +168274,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=? \"\"\".formatted(auditor(table), table, partner, partner), historical, billNo.trim())",
-      "sha256": "b60080c0801b901ed617453aebc61a73d2978e2bebc4c3a5f04415b29fc6e569",
+      "expression": "JOIN md_%s c ON c.id=b.%s_id WHERE b.bill_no=? \"\"\".formatted(auditor(table), table, partner, partner), billNo.trim())",
+      "sha256": "5eeab4e5e2f5e2b616917cb59e68e03a365f35f8ab8ae020a4f43e59569b60fc",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168218,8 +168321,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": ".formatted(auditor(table), table, partner, partner), historical, billNo.trim())",
-      "sha256": "e65601cc4129a8c0c167a85e25a03abd8ac527f395cab7dddd00d21f2a972fc1",
+      "expression": ".formatted(auditor(table), table, partner, partner), billNo.trim())",
+      "sha256": "274f90edd7cc4a401653e79e0ce28c5443fced1ca988f0a1c030648b2a4477e4",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168265,8 +168368,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON NOT ? AND w.id=l.warehouse_id LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id WHERE b.bill_no=? ORDER BY l.line_no \"\"\".formatted(price, tax, table, fk, CustomerPo.projection(table)), historical, historical, billNo.trim())",
-      "sha256": "bc333e86e8d06a6d49da0701dd7fb5eee4b90cb904667190874289395031806d",
+      "expression": "FROM %3$s_line l JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id WHERE b.bill_no=? ORDER BY l.line_no \"\"\".formatted(price, tax, table, fk, CustomerPo.projection(table)), printing, billNo.trim())",
+      "sha256": "8f9f82e611cd9be38665556864e7a82ae25f6ecb0c4327613d0ee15d88c81b69",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168312,8 +168415,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON NOT ? AND w.id=l.warehouse_id LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id WHERE b.bill_no=? ORDER BY l.line_no \"\"\".formatted(price, tax, table, fk, CustomerPo.projection(table)), historical, historical, billNo.trim())",
-      "sha256": "8edbd49824ca922e49162aec45922d2575e3f35c30486b23628d100cf4ed1c90",
+      "expression": "JOIN %3$s b ON b.id=l.%4$s LEFT JOIN md_warehouse w ON w.id=l.warehouse_id LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id WHERE b.bill_no=? ORDER BY l.line_no \"\"\".formatted(price, tax, table, fk, CustomerPo.projection(table)), printing, billNo.trim())",
+      "sha256": "84219877b334716ef08fa4c5e0f676853638db08a5773820d6316f1a0045cb09",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168359,8 +168462,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": ".formatted(price, tax, table, fk, CustomerPo.projection(table)), historical, historical, billNo.trim())",
-      "sha256": "7ab67c98719e47bd2fd2f5130139750c118ca5605fe278b881e45dc68443f7dc",
+      "expression": ".formatted(price, tax, table, fk, CustomerPo.projection(table)), printing, billNo.trim())",
+      "sha256": "6257c6575031ef5b4c00d8b36dff844e3190f22bf7b64f079e94a7cf7f9310c0",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168406,8 +168509,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "FROM %s b WHERE b.bill_no = ? \"\"\".formatted(auditor(table), table), historical ? null : documentLabel, billNo)",
-      "sha256": "125d084d4fa411327c0c20c4874cf3d3b7e9cf2a5f40672e5becd3bd219c10cb",
+      "expression": "FROM %s b WHERE b.bill_no = ? \"\"\".formatted(auditor(table), table), printing ? null : documentLabel, billNo)",
+      "sha256": "d9a792f82cc35c4880505913110b70418e6e9f96854b3100908525a997944eb6",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168453,8 +168556,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": ".formatted(auditor(table), table), historical ? null : documentLabel, billNo)",
-      "sha256": "c5f77c78d210f6d329fd8ec5a28acde366b5e078c75a9d7fe84b59d0b0c85a69",
+      "expression": ".formatted(auditor(table), table), printing ? null : documentLabel, billNo)",
+      "sha256": "8df58f6a49f87646150e6a5ccc0bdbb39f1db6354560dc1203dfbcdba1a3ea39",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168500,8 +168603,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "FROM %s l JOIN %s b ON b.id = l.bill_id LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id LEFT JOIN md_warehouse w ON NOT ? AND w.id = l.warehouse_id WHERE b.bill_no = ? ORDER BY l.line_no \"\"\".formatted(lineTable, table), historical, historical, billNo)",
-      "sha256": "b2d2dcd326c2de1e27d9ba638852f78e945d86a4232125515861da4fd7778e16",
+      "expression": "FROM %s l JOIN %s b ON b.id = l.bill_id LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id LEFT JOIN md_warehouse w ON (NOT ? OR b.status='AUDITED') AND w.id = l.warehouse_id WHERE b.bill_no = ? ORDER BY l.line_no \"\"\".formatted(lineTable, table), printing, printing, billNo)",
+      "sha256": "06743eae982cce2f2782fee61f7ee7b3db24c650e64e87918140c4c882d95147",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168547,8 +168650,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": "JOIN %s b ON b.id = l.bill_id LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id LEFT JOIN md_warehouse w ON NOT ? AND w.id = l.warehouse_id WHERE b.bill_no = ? ORDER BY l.line_no \"\"\".formatted(lineTable, table), historical, historical, billNo)",
-      "sha256": "4475e2f30fa4a79ddd19b4c0bddc23038ac4edfc122097150d46b84583828cdf",
+      "expression": "JOIN %s b ON b.id = l.bill_id LEFT JOIN md_product p ON NOT ? AND p.id = l.product_id LEFT JOIN md_warehouse w ON (NOT ? OR b.status='AUDITED') AND w.id = l.warehouse_id WHERE b.bill_no = ? ORDER BY l.line_no \"\"\".formatted(lineTable, table), printing, printing, billNo)",
+      "sha256": "ec45d4ada0193b83dc7e9217ff6261ea7048643041992b02b1b22ed5711e0572",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168594,8 +168697,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": ".formatted(lineTable, table), historical, historical, billNo)",
-      "sha256": "7a1a7631b1b4582f763d14ed5c1575738fe4705e54a0de6c2ac416ba2c73d8db",
+      "expression": ".formatted(lineTable, table), printing, printing, billNo)",
+      "sha256": "d731c226d5ba1f701e037a833024f8348931c1114a4efcb63ed50208731a54b8",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -168641,8 +168744,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "expression": ".formatted(auditor(\"stock_transfer\")), historical ? null : \"仓储部\", billNo)",
-      "sha256": "06489cd2e0c61773ee9df3b8855e160237c4923f93c6724399fbcde23241f067",
+      "expression": ".formatted(auditor(\"stock_transfer\")), printing ? null : \"仓储部\", billNo)",
+      "sha256": "da12f187a6c8a46ee31d15224936e99ce19a47346b999c2bdaaedacd7d053643",
       "occurrence": 1,
       "producers": [
         "F008",

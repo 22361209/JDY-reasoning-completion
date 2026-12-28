@@ -135,3 +135,66 @@ test("repair needs tenant ADMIN and manage permission regardless of platform rol
     }
   }
 });
+
+test("login blocks duplicate form submits until account refresh and releases on failure", async () => {
+  const page = readFileSync("frontend/src/modules/system/auth/LoginPage.vue", "utf8");
+  assert.match(page, /@submit.prevent="submitLogin"/);
+  assert.match(page, /:disabled="submitting" data-testid="login-submit"/);
+  const login = Promise.withResolvers(), refresh = Promise.withResolvers();
+  let calls = 0, completed = 0;
+  const env = { ...vue, revealed: vue.ref(false), auth: { loginCurrentUser() { calls++; return login.promise; } },
+    props: { completeLogin() { completed++; return refresh.promise; } } };
+  runInNewContext(page.slice(page.indexOf("const submitting ="),page.indexOf("defineExpose(")) +
+    "\nglobalThis.lock = submitting;", env);
+  const pending = env.submitLogin();
+  assert.equal(env.lock.value,true);
+  await env.submitLogin();
+  assert.equal(calls,1);
+  login.resolve({authenticated:true});
+  await new Promise(resolve => setImmediate(resolve));
+  await env.submitLogin();
+  assert.equal(calls,1);
+  assert.equal(completed,1);
+  refresh.resolve();
+  await pending;
+  assert.equal(env.lock.value,false);
+  env.auth.loginCurrentUser = async () => { throw Error("network"); };
+  await assert.rejects(env.submitLogin(),/network/);
+  assert.equal(env.lock.value,false);
+});
+
+test("reset refresh unlocks activation for delegated and platform admins with matching account only", async () => {
+  const page = readFileSync("frontend/src/modules/system/account-set/AccountSetSettingsPage.vue", "utf8");
+  const source = page.slice(page.indexOf("const managed ="),page.indexOf("const resetWarning")) +
+    page.slice(page.indexOf("let refreshQuery:"),page.indexOf("function reload()")) +
+    '\nglobalThis.enabled = () => open.value && current.value.initialized && !busy.value;';
+  for (const isAdmin of [false,true]) {
+    const stale = {code:"A",id:"1",openingState:"OPEN",initialized:false,status:"READY"};
+    const fresh = {...stale,initialized:true};
+    let id="1", managedCalls=0;
+    const env = { ...vue, AbortController, props:{isAdmin,canMaintain:true,canManage:true,accountSets:[stale],currentAccountSetCode:"A"},
+      readWithin: (fn,signal) => fn(signal), version:1, busy:vue.ref(false), message:vue.ref(""),
+      backups:vue.ref([]),backupName:vue.ref(""),emit(){},
+      fetchManagedAccountSets(){ managedCalls++; return {accountSets:[fresh]}; },
+      fetchAccountSets:()=>({accountSets:[fresh]}),
+      fetchCurrentInventoryActivation:()=>({activation:{accountSetId:id, accountSetCode:"A", state:"OPEN"}}),
+      fetchCurrentAccountSetBackups:()=>({backups:[]}) };
+    runInNewContext(stripTypeScriptTypes(source),env);
+    assert.equal(env.enabled(),false);
+    await env.run(async()=>({ok:true,message:"初始化成功"}));
+    assert.equal(env.enabled(),true);
+    assert.equal(managedCalls,Number(isAdmin));
+    id="2";
+    await env.run(async()=>({ok:true,message:""}));
+    assert.equal(env.enabled(),false);
+  }
+});
+
+test("drawing UI distinguishes a storage error from lock contention on HTTP 503", async () => {
+  for (const message of ["私图读写失败，请稍后重试","转图繁忙，请稍后重试"]) {
+    const env = { fetch:async()=>Response.json({message},{status:503}) };
+    const source = readFileSync("frontend/src/modules/quality/qualityApi.ts","utf8");
+    runInNewContext(stripTypeScriptTypes(source).replace(/^import .*$/gm,"").replace(/^export /gm,""),env);
+    await assert.rejects(env.qualityApi("A",new AbortController().signal).discard({id:"d",revision:1}),{message});
+  }
+});

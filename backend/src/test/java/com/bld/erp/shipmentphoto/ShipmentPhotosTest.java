@@ -216,6 +216,26 @@ class ShipmentPhotosTest {
         assertArrayEquals(image("png"), entries.get("SO-01/BLD-08/02_产品背面.png"));
         byte[] pdf = export.export(snapshot, PDF);
         parsePdf(pdf);
+        try (var doc = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+            var font = doc.getPage(0).getResources().getFont(org.apache.pdfbox.cos.COSName.getPDFName("F1"));
+            assertTrue(font.isEmbedded());
+            var program = font.getFontDescriptor().getFontFile2();
+            assertNotNull(program);
+            assertTrue(program.getLength() > 0 && program.getLength() < 512 * 1024);
+            var extracted = new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+            for (var term : List.of("货照确认书","客户：远航汽配","产品正面","李梅","控制臂")) {
+                assertTrue(extracted.contains(term),term);
+                for (int code : term.codePoints().toArray())
+                    assertFalse(((org.apache.pdfbox.pdmodel.font.PDType0Font)font).getPath(code).getBounds().isEmpty());
+            }
+            var page = new org.apache.pdfbox.rendering.PDFRenderer(doc).renderImage(0);
+            for (int x=42; x<142; x+=20) {
+                int ink=0;
+                for(int i=x;i<x+20;i++) for(int y=30;y<55;y++)
+                    if ((page.getRGB(i,y)&255)<128) ink++;
+                assertTrue(ink>15,"标题字符未呈现");
+            }
+        }
         if (System.getProperty("photo.pdf") != null)
             Files.write(Path.of(System.getProperty("photo.pdf")), pdf, StandardOpenOption.CREATE_NEW);
         images.clear();

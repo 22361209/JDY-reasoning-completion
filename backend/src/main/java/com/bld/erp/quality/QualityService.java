@@ -116,8 +116,16 @@ public class QualityService {
         }
     }
 
+    // Only fixed public messages may pass the global 5xx redaction boundary.
+    public static final class RenderFailure extends ResponseStatusException {
+        private RenderFailure(HttpStatus status, String message) { super(status, message); }
+        static RenderFailure timeout() { return new RenderFailure(HttpStatus.GATEWAY_TIMEOUT,"转图超时，请稍后重试"); }
+        static RenderFailure decoder() { return new RenderFailure(HttpStatus.INTERNAL_SERVER_ERROR,"转图进程异常，请联系管理员"); }
+        static RenderFailure interrupted() { return new RenderFailure(HttpStatus.SERVICE_UNAVAILABLE,"转图已中断，请重试"); }
+    }
+
     private static ResponseStatusException busy() {
-        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
+        return new RenderFailure(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
     }
 
     // Keep immutable measurements, files and receipts for traceability. A discard

@@ -30,8 +30,7 @@ public class QualityController {
             result=quality.write(action,owner,body,UUID.fromString(session.currentUserId()),
                 owner!=null || action.equals("open") ? draftOwner() : null);
         } catch(UncheckedIOException e) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"私图读写失败，请稍后重试",e);
+            throw PrivatePhotoStore.unavailable();
         } catch(PrivateImages.InvalidMedia invalid) { throw bad(); }
         if("FAILED".equals(result.path("status").asText()) && action.equals("drawing")) throw bad();
         return result;
