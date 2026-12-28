@@ -1,6 +1,6 @@
 export type RouteRow = {
   id:string; code:string; name:string; isTemplate:boolean; status:"ENABLED"|"DISABLED"
-  version:number; remark:string; boundCount:number
+  version:number; remark:string; boundCount:number; stepSummary?:string
 }
 export type Step = {
   seq:number; stepName:string; execMode:"IN_HOUSE"|"OUTSOURCE"; workshop:string

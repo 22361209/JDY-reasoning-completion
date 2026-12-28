@@ -67,6 +67,7 @@ class RoutingHttpTest extends HttpSecurityFixture {
     @Test void templateBindingAndOptimisticWrites() throws Exception {
         initialize();
         String path=create(draft);
+        assertThat(call(get(API),200).at("/0/stepSummary").asText()).isEqualTo("焊接 → 电泳");
         call(post(API).content(draft),409);
         call(put(path).content(draft.replace("\"seq\":20","\"seq\":10")),400);
         assertThat(call(get(path),200).path("steps")).hasSize(2);

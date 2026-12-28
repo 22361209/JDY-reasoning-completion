@@ -25,14 +25,16 @@ MAINT = 'erp_maintenance'
 ADMIN = 'postgres'
 KEYS = {ADMIN: secrets.token_hex(32), MAINT: secrets.token_hex(32)}
 HISTORY = 'flyway_schema_history'
-# PG16 catalog.sql records and normalized seed rows, platform V14 and tenant V32.
+# PG16 catalog.sql records and normalized seed rows, platform V15 and tenant V33.
 EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
-    ('platform', 'seeds'): '0d40d26160283961a789cbb64a013b55c645a64ee8d47968fb76b42d063e774e',
+    ('platform', 'seeds'): '05e35bf4a7444d3243fec1754c77529c612713c95f981679a5c2697ce631197f',
+    ('platform', 'v14_seeds'): '0d40d26160283961a789cbb64a013b55c645a64ee8d47968fb76b42d063e774e',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
     ('tenant', 'v29'): '32e461d83b7afba6261c00da9c1aff241e81057c81ed5b36b86bdd631b7d3d86',
     ('tenant', 'v30'): 'a19299fc22d348ee407888b0a9764fe33198933f80b0f87a543765c05c3d7b7c',
-    ('tenant', 'catalog'): 'dbf6e64f38f9019acef35ea1cf54d4b2efd5b54b2a1c2c5f6f21bc5718d1bbbe',
+    ('tenant', 'catalog'): '38005eb31aaa6a234c36de4b2892bb6f395eb884022f100449cced6f9c00b87b',
+    ('tenant', 'v32'): 'dbf6e64f38f9019acef35ea1cf54d4b2efd5b54b2a1c2c5f6f21bc5718d1bbbe',
     ('tenant', 'v31'): '366d80613cc809969cfa3fbe8b8db17d7dc00b9b3518fb2c20c93b4043f0e289',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
@@ -142,13 +144,12 @@ def check(kind, db):
             delta.extend([['sys_permission_catalog', dict(permission_code=code, module_name='生产管理',
                          permission_name=title, sort_no=order, enabled=True)],
                           ['sys_permission', dict(role_id=['sys_role','ADMIN'], permission_code=code, enabled=True)]])
+        previous = seed_rows.copy()
         for row in delta:
-            seed_rows.remove(json.dumps(row, sort_keys=True, ensure_ascii=False))
+            previous.remove(json.dumps(row, sort_keys=True, ensure_ascii=False))
+        assert hashlib.sha256('\n'.join(sorted(previous)).encode()).hexdigest() == EXPECTED['platform','v14_seeds']
     else:
-        # Compare the full V33 catalog against the separately upgraded V32 installation below.
-        tables33 = {'prod_routing','prod_routing_step','prod_product_routing'}
-        assert tables33 <= names
-        catalog_rows = [line for line in catalog_rows if json.loads(line)[1] not in tables33]
+        assert {'prod_routing','prod_routing_step','prod_product_routing'} <= names
     for label, values in [('catalog', catalog_rows), ('seeds', seed_rows)]:
         digest = hashlib.sha256('\n'.join(sorted(values)).encode()).hexdigest()
         print(kind, label, digest, flush=True)
@@ -423,7 +424,7 @@ def provision(db, upgrade=False, reset_fixture=False):
         run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','31',PGPASSWORD=KEYS[MAINT])
         assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','v31']
         run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','32',PGPASSWORD=KEYS[MAINT])
-        assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','catalog']
+        assert hashlib.sha256('\n'.join(sorted(query(db,catalog).splitlines())).encode()).hexdigest() == EXPECTED['tenant','v32']
     migrate(db, MAINT, ('platform' if platform else 'tenant') + '/migration')
     if upgrade and not platform:
         assert query(db, "SELECT to_jsonb(p)-'default_time_zone' FROM sys_business_params p WHERE id=1 AND default_time_zone='Asia/Shanghai'", MAINT) == params

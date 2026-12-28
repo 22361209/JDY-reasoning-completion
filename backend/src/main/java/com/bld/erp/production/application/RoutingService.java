@@ -55,6 +55,8 @@ public class RoutingService {
 
     private static final String HEADER = """
         SELECT r.id,r.code,r.name,r.is_template AS "isTemplate",r.status,r.version,r.remark,
+            (SELECT string_agg(s.step_name,' → ' ORDER BY s.seq) FROM prod_routing_step s
+                WHERE s.routing_id=r.id) AS "stepSummary",
             (SELECT count(*) FROM prod_product_routing b WHERE b.routing_id=r.id) AS "boundCount"
         FROM prod_routing r
         """;

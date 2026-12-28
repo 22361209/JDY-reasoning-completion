@@ -78596,8 +78596,8 @@
       "sha256": "a0db5b871399cc3946ac1868ad7ff4695436fa9eec66aae687a9484178f103ed"
     },
     "scripts/tests/production-routing.test.mjs": {
-      "count": 12,
-      "sha256": "9bd9f1621f250e63306dc246614f8d951aabd9a66d76ae4d5ff0cd0cba18d280"
+      "count": 13,
+      "sha256": "38d6f5ebe45366d9034a8c07530166b6c2060a99bbb59970f71232b9f2d82398"
     }
   }
 }

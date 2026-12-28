@@ -23,8 +23,10 @@ const blocked=computed(()=>locked.value || revoked.value)
 const busy=computed(()=>reading.value || writing.value || blocked.value)
 const optionNotice=ref("")
 const error=ref(""),changed=ref(false)
-const columns=Object.entries({code:"路线编码",name:"路线名称",kind:"适用范围",state:"状态",boundCount:"绑定物料",remark:"备注",tools:"操作"})
-  .map(([key,title])=>({key,title,width:key==="tools"?300:key==="name"?200:130,visible:true,filterable:false}))
+const columns=Object.entries({
+  code:["路线编码",86],name:["路线名称",116],kind:["适用范围",84],state:["状态",72],
+  stepSummary:["工序流转",176],boundCount:["绑定物料",84],remark:["备注",168],tools:["操作",244]
+} as const).map(([key,[title,width]])=>({key,title,width,visible:key!=="remark",filterable:false}))
 const list=computed(()=>routes.value.slice(0,30).map(row=>({...row,kind:row.isTemplate?"标准模板":"单品专用",state:row.status==="ENABLED"?"启用":"停用"})))
 const step=():Step=>({seq:10,stepName:"",execMode:"IN_HOUSE",workshop:"",vendorId:null,nextDestination:"",workInstruction:"",sopId:null})
 const blank=():Detail=>({id:"",code:"",name:"",isTemplate:true,status:"ENABLED",version:0,boundCount:0,remark:"",steps:[step()]})
@@ -266,9 +268,9 @@ function bind() {
     </form>
     <div v-if="origin" class="bar">当前物料 · {{ origin }}　选择路线后可在绑定物料中查看
       <button class="link" :disabled="busy" @click="origin=''">清除</button></div>
-    <p v-if="error && !dialog?.open" role="alert">{{ error }}</p>
+    <p v-if="error && !opened" role="alert">{{ error }}</p>
     <div class="grid">
-      <TableCore test-id="production-routing" :columns="columns" :rows="list" :row-key="row=>row.id" fill-column="name">
+      <TableCore test-id="production-routing" :columns="columns" :rows="list" :row-key="row=>row.id" fill-column="stepSummary">
         <template #cell="{row,column}">
           <button v-if="column.key==='code'" class="link" :disabled="busy" @click="open('view',row.id)">{{ row.code }}</button>
           <div v-else-if="column.key==='tools'" class="tools">
@@ -281,6 +283,7 @@ function bind() {
               <button class="link danger" :disabled="busy" @click="remove(row)">删除</button>
             </template>
           </div>
+          <span v-else-if="column.key==='name'" :title="row.remark">{{ row.name }}</span>
           <template v-else>{{ row[column.key] }}</template>
         </template>
       </TableCore>
@@ -300,7 +303,7 @@ function bind() {
           </template>
         </div>
         <form v-if="mode!=='view' && write" class="bar" @submit.prevent="lookupCode">
-          <input v-model.trim="optionCode" maxlength="80" placeholder="类别 / 车间 / 外协厂 / SOP 编码" aria-label="按编码查找选项">
+          <input v-model.trim="optionCode" maxlength="80" class="option-code" placeholder="类别 / 车间 / 外协厂 / SOP 编码" aria-label="按编码查找选项">
           <button>按码补充选项</button><span role="status">{{ optionNotice }}</span>
         </form>
         <template v-if="mode==='bind' && write">
@@ -351,8 +354,8 @@ function bind() {
               <button type="button" :disabled="draft.steps.length===1" @click="change(i,0)">删除</button>
             </div>
             <div class="bar">
-              <input v-model="s.nextDestination" required maxlength="200" placeholder="做完送哪里">
-              <input v-model="s.workInstruction" class="wide" maxlength="500" placeholder="工艺要点 / 检验注意">
+              <label>下步去向<input v-model="s.nextDestination" required maxlength="200" placeholder="做完送哪里"></label>
+              <label class="wide">工艺要点<input v-model="s.workInstruction" maxlength="500" placeholder="工艺要点 / 检验注意"></label>
               <select v-model="s.sopId" aria-label="焊接 SOP"><option :value="null">不关联焊接 SOP</option>
                 <option v-for="v in options.sops" :key="v.id" :value="v.id">{{ v.name }}（{{ v.code }}）</option></select>
             </div>
@@ -377,6 +380,10 @@ function bind() {
 .grid { flex:1; min-height:0; overflow:auto }
 .bar,.chain,.tools,.picks label { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
 .bar+.bar { margin-top:8px }
+.option-code { width:250px }
+fieldset > form.bar { margin-bottom:10px }
+.bar label input { margin-left:6px }
+.tools { gap:6px; justify-content:center }
 .right { margin-left:auto }
 button:not(.modal-close),input,select,textarea { font:inherit; color:#213955; background:white; box-sizing:border-box; border:1px solid #65778d; border-radius:4px; min-height:32px; padding:4px 9px; max-width:100% }
 input::placeholder { color:#52657c }
@@ -385,6 +392,8 @@ button:not(.modal-close):disabled { background:#edf1f5; color:#475569; cursor:de
 button:not(.modal-close):enabled:hover { border-color:#1556b3; background:#eff6ff; color:#104796 }
 button.primary-action:enabled { background:#1556b3; color:white; border-color:#1556b3 }
 button.primary-action:enabled:hover { background:#104796; color:white }
+.routing-desk .grid button.link { border:0; background:transparent; padding:1px 2px }
+.routing-desk .grid button.link:hover { text-decoration:underline }
 button.link { min-height:26px; padding:2px; border:0; color:#104796; background:transparent }
 button.danger,[role=alert] { color:#9c1731 }
 dialog { position:fixed; inset:0; margin:auto; width:min(960px,94vw); max-height:90dvh; padding:0; border:1px solid #65778d; border-radius:8px; color:#213955; overflow:auto; overflow-wrap:anywhere }
@@ -396,7 +405,8 @@ dialog [role=alert] { position:sticky; top:44px; background:white; margin:0; pad
 .chain b { background:#eaf3ff; padding:6px 10px; border-radius:4px }
 .step,.picks label { background:#f5f8fc; margin:10px 0; padding:10px; border-radius:5px }
 .step select { max-width:220px }
-.wide { flex:1 }
+.wide { display:flex; align-items:center; flex:1; min-width:min(240px,100%) }
+.wide input { flex:1; min-width:0 }
 .remark { display:block; margin:12px 0 }
 textarea { display:block; width:100%; margin-top:4px; resize:both }
 .picks { max-height:46vh; overflow:auto }

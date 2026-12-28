@@ -89,6 +89,6 @@ export function useGuidance(source:()=>{ids?:string[];code?:string;active?:boole
       if (e instanceof RoutingAccountConflict) api.locked.value=true
       if (!controller.signal.aborted) error.value=api.locked.value?e.message:"工艺指引暂不可用，请刷新核对"
     }).finally(()=>{ if (!controller.signal.aborted) loading.value=false })
-  },{immediate:true,flush:"sync"})
+  },{immediate:true,flush:"pre"})
   return {...api,rows,error,loading}
 }

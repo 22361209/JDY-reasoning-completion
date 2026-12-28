@@ -120,6 +120,23 @@ test("material, single-parent task and mobile lookup mount an active guide and l
     i===1?{...s,nextDestination:"送西厂"}:s),"西厂"),-1)
 })
 
+test("a task snapshot with code and id produces a single guidance request",async t=>{
+  const h=harness(t)
+  const parent=vue.reactive({code:"",ids:[]})
+  h.env.parent=parent
+  const {guide}=h.setup("","guide","const guide=useGuidance(()=>parent)")
+  parent.code="CP-001"
+  parent.ids=["part"]
+  parent.code=""
+  await turn()
+  assert.equal(h.pending.length,1)
+  const request=h.pending.shift()
+  assert.match(request.url,/guidance\?productIds=part$/)
+  request.resolve(Response.json(steps))
+  await turn()
+  assert.equal(guide.rows.value.length,2)
+})
+
 test("mobile scan selects only one exact part code and back retains results",async t=>{
   const h=harness(t,{initialCode:"CP-00"})
   const mobile=h.setup(routeDir+"MobileRouting.vue","find,q,results,selected,goBack")
