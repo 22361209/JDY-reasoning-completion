@@ -165,9 +165,16 @@ def wait_backend(child=None, *, command=None, env=None, timeout=900):
         status = child.wait(timeout=timeout)
         dbpt_runtime.require(status == 0, f"Backend verification failed ({status})")
     finally:
+        primary = sys.exc_info()[1]
         if child is not None:
-            stop_group(child)
-            dbpt_runtime.event("gone", child.pid)
+            try:
+                with dbpt_runtime.deferred_signals():
+                    stop_group(child)
+                    dbpt_runtime.event("gone", child.pid)
+            except BaseException as error:
+                if primary is None:
+                    raise
+                primary.add_note("Backend cleanup: " + type(error).__name__)
 
 
 def execution_options(argv, env):

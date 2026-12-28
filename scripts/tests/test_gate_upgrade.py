@@ -253,6 +253,9 @@ class ShardFailureTests(unittest.TestCase):
 
 
 class PairTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(gates.db, "_owner_fd", getattr(tests, "group_fd", None)))
+
     def test_both_directions_reap_private_process_groups(self):
         for names in (("frontend", "slice1"), ("chrome", "drill")):
             for bad in names:
@@ -274,8 +277,12 @@ class PairTests(unittest.TestCase):
                         self.assertEqual((stage, status), (bad, 7))
                         raise RuntimeError("pair failed")
 
-                    with self.assertRaisesRegex(RuntimeError, "pair failed"):
-                        gates.supervise_pair(commands, work, verify)
+                    reports = {}
+                    with patch.object(gates.db, "event", wraps=gates.db.event) as record, \
+                            self.assertRaisesRegex(RuntimeError, "pair failed"):
+                        gates.supervise_pair(commands, work, verify, reports=reports)
+                    self.assertEqual([call.args for call in record.call_args_list],
+                                     [(action, reports[name]["pid"]) for action in ("group", "gone") for name in names])
                     with self.assertRaises(ProcessLookupError):
                         os.killpg(int(marker.read_text().split("|")[0]), 0)
 
@@ -336,6 +343,34 @@ class LifecycleTests(unittest.TestCase):
     def gone(self, pid):
         with self.assertRaises(ProcessLookupError):
             os.killpg(pid, 0)
+
+    @contextlib.contextmanager
+    def term_during_stop(self, runtime):
+        killpg = os.killpg
+
+        def inject(pid, sig):
+            signal.raise_signal(signal.SIGTERM)
+            return killpg(pid, sig)
+
+        with patch.object(os, "killpg", inject), patch.object(runtime, "event", wraps=runtime.event) as record, \
+                self.assertRaises(SystemExit) as caught:
+            yield
+        self.assertEqual(caught.exception.code, 143)
+        pid = record.call_args_list[0].args[1]
+        self.assertEqual([call.args for call in record.call_args_list], [("group", pid), ("gone", pid)])
+        self.assertEqual(runtime._defer_pending, [])
+        self.gone(pid)
+
+    def test_child_finishes_receipt_before_term(self):
+        receipt = []
+        with self.term_during_stop(gates.db), gates.child([sys.executable, "-B", "-c", "pass"], receipt=receipt) as proc:
+            self.assertEqual(proc.wait(timeout=5), 0)
+        self.assertEqual(receipt, [True])
+
+    def test_backend_finishes_receipt_before_term(self):
+        with patch.object(dbpt_runtime, "_owner_fd", getattr(tests, "group_fd", None)), \
+                self.term_during_stop(dbpt_runtime):
+            runner.wait_backend(command=[sys.executable, "-B", "-c", "pass"], env=os.environ.copy(), timeout=5)
 
     def test_python_failure_and_timeout_stop_stubborn_lanes(self):
         for mode, error in (("fail", RuntimeError), ("timeout", subprocess.TimeoutExpired)):

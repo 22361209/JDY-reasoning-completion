@@ -33,7 +33,6 @@ def deferred_signals():
         return
 
     handlers = {}
-    _defer_pending.clear()
     try:
         for sig in (signal.SIGINT, signal.SIGTERM):
             handlers[sig] = signal.signal(sig, lambda num, _: _defer_pending.append(num))
@@ -43,8 +42,10 @@ def deferred_signals():
         _defer_depth = 0
         for sig, handler in handlers.items():
             signal.signal(sig, handler)
-    if _defer_pending:
-        raise SystemExit(128 + _defer_pending[0])
+        pending = _defer_pending[0] if _defer_pending else None
+        _defer_pending.clear()
+    if pending is not None:
+        raise SystemExit(128 + pending)
 
 
 def stop_group(child, term_timeout=10.0, kill_timeout=5.0):

@@ -73,13 +73,16 @@ def child(cmd, *, receipt=None, **options):
         primary = sys.exc_info()[1]
         if proc is None:
             raise
+        done = False
         try:
-            stop_group(proc)
-            db.event("gone", proc.pid)
-            if receipt is not None:
-                receipt.append(True)
+            with deferred_signals():
+                stop_group(proc)
+                db.event("gone", proc.pid)
+                done = True
+                if receipt is not None:
+                    receipt.append(True)
         except BaseException as error:
-            if receipt is not None:
+            if not done and receipt is not None:
                 receipt.append(False)
             if primary is None:
                 raise
@@ -815,7 +818,7 @@ def peer_commands(ui, database, sha, work):
 STAGE_TIMEOUT = {"frontend": 480, "slice1": 360, "slice3a": 1200, "drill": 360, "chrome": 360}
 
 
-def finish_owners(owners, reports, grace=60):
+def finish_owners(owners, reports, grace=60, *, registered=False):
     # Signal the owners first. Group-wide TERM can interrupt docker create/rm
     # even when the Python service context defers signals.
     deadline = time.monotonic() + grace
@@ -834,6 +837,9 @@ def finish_owners(owners, reports, grace=60):
             reports[stage]["waitFailed"] = True
     try:
         db.stop_groups([proc for proc, _ in owners.values()])
+        if registered:
+            for proc, _ in owners.values():
+                db.event("gone", proc.pid)
     except Exception:
         for stage in owners:
             reports[stage]["groupFailed"] = True
@@ -867,6 +873,7 @@ def supervise_pair(commands, work, verify, *, reports=None, tick=None, grace=60)
                                                            TMPDIR=str(temp), GIT_OPTIONAL_LOCKS="0"))
                     owners[stage] = (proc, journal)
                     reports[stage]["pid"] = proc.pid
+                    db.event("group", proc.pid)
             while running:
                 for stage, start in list(running.items()):
                     proc, _ = owners[stage]
@@ -886,7 +893,7 @@ def supervise_pair(commands, work, verify, *, reports=None, tick=None, grace=60)
             primary = sys.exc_info()[1]
             try:
                 with deferred_signals():
-                    finish_owners(owners, reports, grace)
+                    finish_owners(owners, reports, grace, registered=True)
             except BaseException as error:
                 if primary is None:
                     raise
