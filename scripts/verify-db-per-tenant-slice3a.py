@@ -9,6 +9,7 @@ import importlib.util
 import os
 from pathlib import Path
 import secrets
+import signal
 import subprocess
 import tempfile
 import time
@@ -209,7 +210,7 @@ def prepare_template():
 
 def shard_names(run):
     dbpt_runtime.require(run == uuid.UUID(hex=run).hex, "Invalid run")
-    return [f"bld_platform_{run}_{index}" for index in (1, 2)]
+    return [f"bld_platform_{run}_{index}" for index in (1, 2, 3)]
 
 
 def audit_platforms(run, parallel):
@@ -238,9 +239,10 @@ def prepare_shards(run):
 
 def verify(work, args, template, parallel):
     cp = work / "classpath"
+    target = work / "drill-target" if args == ["--drill"] else backend / "target"
     subprocess.run(["./mvnw", "-o", "-q", "compile", "dependency:build-classpath",
-                    f"-Dmdep.outputFile={cp}"], cwd=backend, check=True)
-    s.classpath = str(backend / "target/classes") + os.pathsep + cp.read_text()
+                    f"-Dbld.build.directory={target}", f"-Dmdep.outputFile={cp}"], cwd=backend, check=True)
+    s.classpath = str(target / "classes") + os.pathsep + cp.read_text()
     java = s.OPS / "DbptFlyway.java"
 
     def migrate(db, user, location):
@@ -388,7 +390,7 @@ def verify(work, args, template, parallel):
         env["DBPT_TENANT_TEMPLATE"] = prepare_template()
     if parallel:
         prepare_shards(env["DBPT_RUN_ID"])
-        env["DBPT_SHARDS"] = "2"
+        env["DBPT_SHARDS"] = str(len(shard_names(env["DBPT_RUN_ID"])) + 1)
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
                DBPT_OUTSOURCING_URL=env["BLD_DB_URL"].replace("/erp_platform", "/outsourcing_baseline"),
@@ -411,6 +413,7 @@ def verify(work, args, template, parallel):
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     import test_filter
     args, template, parallel = execution_options(sys.argv[1:], os.environ)
     selected, _ = test_filter.guard(args, os.environ, drill=True)

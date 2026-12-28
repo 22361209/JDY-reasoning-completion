@@ -182,16 +182,47 @@ def verify_reports(directory, identity, run_id, sha, classes, status):
         print("Verified", name, suite.get("tests"), flush=True)
 
 
-# Class allowlist only. New tests always default to serial, real migrations.
-# Keep fixture families together to amortize Spring context creation.
-BUSINESS = (
-    ("BomConcurrencyTest", "BomHardeningTest", "BomPurchaseFlowTest", "BomUpgradeTest",
-     "ReportConsistencyTest", "SpecConsistencyTest"),
-    ("OutsourcingConsumptionTest", "OutsourcingSettlementTest", "VendorPoolTest",
-     "ErpTestRebuildTest", "ProductionPostingTest", "WeldLossTest"),
-)
-PARALLEL = tuple(frozenset("com.bld.erp." + name for name in group) for group in BUSINESS)
-CLONABLE = PARALLEL[0] | PARALLEL[1] | {"com.bld.erp." + name for name in (
+# Reviewed physical partitions. Never assign an unknown suite by complement.
+# Shard zero alone owns the two fixed isolation databases and outsourcing_baseline.
+PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for names in (
+    """
+    AccountSetModernizationTest ArapCutTest ArchitectureTest BldErpApplicationTests BomQuantityPolicyTest
+    ContextClassOrdererTest ControlArmKitHttpTest DbPerTenantIsolationTest FixturePasswordHashTest
+    ImportDrainRaceTest ImportHttpTest Item401And405BackendUnitTest OutsourcingBaselineIT
+    PrintRoleOptionsTest ProductionHttpTest ProductionPreviewTest
+    inventory.planttransfer.InTransitTransferPolicyTest
+    inventory.planttransfer.PlantRelayKanbanCalculatorTest masterdata.application.MasterDataFieldsTest
+    masterdata.application.PartnerPriceWriterTest masterdata.application.ProductFitmentTest
+    masterdata.costing.CostMathTest production.multiparent.MultiParentTaskEngineTest
+    production.weldingsopcore.WeldingSopPolicyTest sales.catalogcore.CatalogExcelExporterTest
+    sales.catalogcore.CatalogMatchEngineTest sales.catalogcore.InquiryExcelEngineTest
+    sales.exportdoccore.ExportDocCoreTest sales.kitcore.KitEngineTest
+    sales.lean3doc.AllocationStageCalculatorTest sales.lean3doc.ConsolidationPolicyTest
+    sales.lean3doc.ShortShipAndReturnPolicyTest shipmentphoto.ShipmentPhotosTest
+    system.api.SystemHealthControllerTest system.application.AccountTargetTest
+    system.security.RegressionOwnedRuntimeContextTest system.tenant.BackupFileTest
+    """,
+    """
+    BomConcurrencyTest BomHardeningTest BomPurchaseFlowTest BomUpgradeTest ReportConsistencyTest
+    SpecConsistencyTest BomPhase2QueryDiffTest BomWorkbookTest ProductPresetGovernanceTest
+    Item401And405HttpTest TransferLifecycleTest
+    """,
+    """
+    OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest ErpTestRebuildTest
+    ProductionPostingTest WeldLossTest SalesLeanThreeDocTest OutsourcingHardeningTest ExportDocHttpTest
+    """,
+    """
+    SalesCatalogAndInquiryTest QualityPhase7aTest TradeHttpTest PurchaseHttpTest BusinessParamsTest
+    MultiPlantTransferAndRelayTest Item411SecurityAndInventoryHardeningTest DbPerTenantHttpSecurityTest
+    CollaborationTest WeldingSopHttpTest ShipmentPhotoHttpTest CostHttpTest
+    """,
+))
+
+# Independent opt-in: moving suites between JVMs must never enable a clone.
+CLONABLE = {"com.bld.erp." + name for name in (
+    "BomConcurrencyTest", "BomHardeningTest", "BomPurchaseFlowTest", "BomUpgradeTest",
+    "ReportConsistencyTest", "SpecConsistencyTest", "OutsourcingConsumptionTest",
+    "OutsourcingSettlementTest", "VendorPoolTest", "ErpTestRebuildTest", "ProductionPostingTest", "WeldLossTest",
     "BomPhase2QueryDiffTest", "BomWorkbookTest", "ProductPresetGovernanceTest",
     "OutsourcingHardeningTest", "TransferLifecycleTest", "BusinessParamsTest",
     "Item411SecurityAndInventoryHardeningTest", "MultiPlantTransferAndRelayTest",
@@ -207,14 +238,18 @@ def check_partition(classes, groups):
 
 
 def shardable(selected):
-    return selected is None or all(group.intersection(selected) for group in PARALLEL)
+    # Every physical platform must boot FIRST. The base lane also contains
+    # pure unit tests, so a unit-only intersection cannot enable it.
+    return selected is None or (bool(selected & {"com.bld.erp." + n for n in (
+        "BldErpApplicationTests", "AccountSetModernizationTest", "ImportHttpTest", "ProductionPreviewTest",
+        "ImportDrainRaceTest", "DbPerTenantIsolationTest")}) and
+        all(group.intersection(selected) for group in PARALLEL))
 
 
 def partition(classes, parallel):
     if not parallel:
         return [classes]
-    groups = [{n: v for n, v in classes.items() if not any(n in g for g in PARALLEL)}]
-    groups.extend({n: v for n, v in classes.items() if n in names} for names in PARALLEL)
+    groups = [{n: v for n, v in classes.items() if n in names} for names in PARALLEL]
     check_partition(classes, groups)
     require(all(groups), "Empty shard")
     return groups
@@ -239,7 +274,7 @@ def supervise_shards(jobs, timeout=SHARD_TIMEOUT):
         # A signal between Popen and registration must not lose a child.
         for sig in (signal.SIGINT, signal.SIGTERM):
             handlers[sig] = signal.signal(sig, lambda num, _: pending.append(num))
-        with ThreadPoolExecutor(max_workers=2) as pool, ExitStack() as cleanup:
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool, ExitStack() as cleanup:
             futures = []
             for command, env, verify in jobs:
                 interrupted()
@@ -276,17 +311,33 @@ def run_groups(work, target, classes, run_id, sha, parallel):
             for folder in ("classes", "test-classes"):
                 shutil.copytree(target / folder, dest / folder)
             env["DBPT_SHARD_PLATFORM"] = f"bld_platform_{run_id}_{index}"
-            media = work / f"media-{index}"
+            for key in ("DBPT_A", "DBPT_B"):
+                env.pop(key, None)
+        options = []
+        if parallel:
+            private = work / f"shard-{index}"
+            private.mkdir(mode=0o700)
+            media = private / "media"
             media.mkdir(mode=0o700)
-            env["BLD_PRIVATE_ROOT"] = str(media)
+            temp = private / "tmp"
+            temp.mkdir(mode=0o700)
+            env.update(BLD_PRIVATE_ROOT=str(media), DBPT_WORK=str(private), TMPDIR=str(temp),
+                       DBPT_SHARD_INDEX=str(index), MAVEN_OPTS="-Xmx256m")
+            # Surefire forks do not consistently inherit the OS temp path on Linux.
+            require('"' not in str(temp), "Unsafe JVM temporary directory")
+            options.append(f'-DargLine=-Xmx1024m "-Djava.io.tmpdir={temp}"')
+        else:
+            env.pop("DBPT_SHARD_INDEX", None)
         reports = work / ("reports-" + run_id + (f"-{index}" if index else ""))
         identity = create_reports(reports, run_id, sha)
         runtime.verify_environment(env)
+        if index:
+            env.pop("DBPT_OUTSOURCING_URL", None)
         print("DBPT", run_id, sha, reports, flush=True)
         command = [str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={dest}",
                    "-Dtest=" + ",".join(group), "-Dspring.test.context.cache.maxSize=2",
                    f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
-                   f"-Dbld.test.sha={sha}", "surefire:test" if index else "test"]
+                   f"-Dbld.test.sha={sha}", *options, "surefire:test" if index else "test"]
 
         def verify(status):
             verify_reports(reports, identity, run_id, sha, group, status)
@@ -296,10 +347,11 @@ def run_groups(work, target, classes, run_id, sha, parallel):
 
         return command, env, verify
 
-    command, env, verify = prepare(0)
-    directories = [verify(subprocess.run(command, cwd=BACKEND, env=env).returncode)]
     if parallel:
-        directories.extend(supervise_shards([prepare(1), prepare(2)]))
+        directories = supervise_shards([prepare(i) for i in range(len(groups))])
+    else:
+        command, env, verify = prepare(0)
+        directories = [verify(subprocess.run(command, cwd=BACKEND, env=env).returncode)]
     require(Counter(p.name for folder in directories for p in folder.glob("TEST-*.xml"))
             == Counter(f"TEST-{name}.xml" for name in classes), "Shard XML union drift")
     return directories
@@ -320,9 +372,10 @@ def main():
     maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={target}"]
     subprocess.run([*maven, "test-compile"], cwd=BACKEND, check=True)
     discover(work, target, classes)
-    parallel = os.environ.get("DBPT_SHARDS") == "2"
+    parallel = "DBPT_SHARDS" in os.environ
     if parallel:
-        require(all(group <= classes.keys() for group in PARALLEL), "Business shard class drift")
+        require(os.environ["DBPT_SHARDS"] == str(len(PARALLEL)) == "4", "Shard count drift")
+        partition(classes, True)
     if selected is not None:
         classes = {name: methods for name, methods in classes.items() if name in selected}
         require(classes and set(classes) == selected, "Incomplete subset")

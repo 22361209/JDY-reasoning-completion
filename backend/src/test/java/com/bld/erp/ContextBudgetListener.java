@@ -93,7 +93,7 @@ public final class ContextBudgetListener extends AbstractTestExecutionListener
             LOG.info("Spring context {} {} {}", USED.add(context) ? "first" : "reuse",
                 test.getTestClass().getSimpleName(), System.identityHashCode(context));
         }
-        FixtureDriver.begin(test.getTestClass(), context.getBean(PlatformJdbc.class));
+        FixtureDriver.begin(test.getTestClass(), context, context.getBean(PlatformJdbc.class));
         OwnedTenantCleanup.begin(context.getBean(PlatformJdbc.class));
         test.setAttribute(SAMPLER, new Sampler(context.getBean(PlatformJdbc.class)));
     }

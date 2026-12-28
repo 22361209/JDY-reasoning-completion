@@ -94,7 +94,7 @@ class Prefix:
                     payload = record["payload"]
                     if hmac.compare_digest(self.sign(payload), record["signature"]) and payload["identity"] == self.identity:
                         stages = payload["cleanPass"]
-                        if stages == list(STAGES[:len(stages)]):
+                        if len(stages) >= 2 and stages == list(STAGES[:len(stages)]):
                             self.pending = list(stages)
                             self.dist = payload["dist"]
                 except (ValueError, KeyError, TypeError):
@@ -120,16 +120,21 @@ class Prefix:
         summary.setdefault("resumed", []).append(stage)
         return True
 
+    def passed_pair(self, summary):
+        require(not self.done and not self.pending and summary.get("slice1") and summary.get("dist")
+                and "failure" not in summary and summary.get("sha") == self.identity["head"],
+                "Incomplete opening pair")
+        self.dist = summary["dist"]
+        self.done.extend(STAGES[:2])
+
     def passed(self, stage, summary):
-        require("failure" not in summary and stage == STAGES[len(self.done)], "Unverified stage")
-        if stage == "frontend":
-            self.dist = summary["dist"]
-        else:
-            require(summary[stage], "No cleanup receipts")
+        require("failure" not in summary and 2 <= len(self.done) < len(STAGES)
+                and stage == STAGES[len(self.done)], "Unverified stage")
+        require(summary[stage], "No cleanup receipts")
         self.done.append(stage)
 
     def save(self):
-        if not self.done:
+        if len(self.done) < 2:
             return
         payload = dict(identity=self.identity, cleanPass=self.done, dist=self.dist)
         record = dict(payload=payload, signature=self.sign(payload))

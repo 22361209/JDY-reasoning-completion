@@ -84,7 +84,7 @@ class TemplateTests(unittest.TestCase):
         run = "a"*32
         with patch.object(runner.s, "query", return_value="1") as query:
             runner.audit_platforms(run, True)
-            self.assertEqual(query.call_count, 6)
+            self.assertEqual(query.call_count, 8)
             for i, name in enumerate(["erp_platform", *runner.shard_names(run)]):
                 audit, ready = query.call_args_list[i*2:i*2+2]
                 self.assertEqual(audit.args[0], name)
@@ -92,7 +92,7 @@ class TemplateTests(unittest.TestCase):
                 self.assertIn("enabled V20 accounts", audit.args[1])
                 self.assertEqual(ready.args[0], name)
                 self.assertIn("status='READY'", ready.args[1])
-            query.side_effect = ["", "1", "", "1", "", "0"]
+            query.side_effect = ["", "1", "", "1", "", "1", "", "0"]
             with self.assertRaisesRegex(RuntimeError, "FIRST not READY"):
                 runner.audit_platforms(run, True)
 
@@ -101,13 +101,19 @@ class TemplateTests(unittest.TestCase):
         self.assertFalse(test_catalog.shardable({"com.bld.erp.BomConcurrencyTest"}))
         self.assertTrue(test_catalog.shardable(set(classes)))
         groups = test_catalog.partition(classes, True)
-        self.assertEqual(len(groups), 3)
+        self.assertEqual(len(groups), 4)
+        self.assertEqual([(len(g), sum(sum(v.values()) for v in g.values())) for g in groups],
+                         [(37, 230), (11, 169), (9, 126), (12, 94)])
+        with self.assertRaisesRegex(RuntimeError, "shard cases"):
+            test_catalog.partition({**classes, "unreviewed": {"run": 1}}, True)
+        self.assertFalse(test_catalog.shardable(set(classes) - groups[0].keys()))
         self.assertIn("com.bld.erp.BomUpgradeTest", groups[1])
         self.assertIn("com.bld.erp.WeldLossTest", groups[2])
         for suite in ("OutsourcingBaselineIT", "ImportHttpTest", "AccountSetModernizationTest",
                       "SalesCatalogAndInquiryTest", "SalesLeanThreeDocTest", "DbPerTenantIsolationTest"):
             name = "com.bld.erp." + suite
-            self.assertIn(name, groups[0])
+            index = {"SalesLeanThreeDocTest": 2, "SalesCatalogAndInquiryTest": 3}.get(suite, 0)
+            self.assertIn(name, groups[index])
             self.assertNotIn(name, test_catalog.CLONABLE)
         for bad in (groups[:-1], [*groups, groups[-1]], [{**groups[0], next(iter(groups[0])): {}}, *groups[1:]]):
             with self.assertRaisesRegex(RuntimeError, "shard cases"):
@@ -119,19 +125,24 @@ class TemplateTests(unittest.TestCase):
         for subdir in ("classes", "test-classes"):
             (target / subdir).mkdir(parents=True)
         run, sha = "a"*32, "b"*40
-        groups = ({"A"}, {"B"})
-        rendezvous = threading.Barrier(2)
+        groups = ({"Base"}, {"A"}, {"B"}, {"C"})
+        rendezvous = threading.Barrier(4)
         seen = {}
 
         def launch(cmd, cwd, env):
             name = next(arg.split("=")[1] for arg in cmd if arg.startswith("-Dtest="))
             reports = Path(next(arg.split("=")[1] for arg in cmd if arg.startswith("-Dbld.reports.directory=")))
-            if name == "Serial":
-                self.assertNotIn("DBPT_SHARD_PLATFORM", env)
-            else:
-                self.assertIn("Serial", seen)
-                self.assertEqual(cmd[-1], "surefire:test")
-                rendezvous.wait(5)
+            index = ("Base", "A", "B", "C").index(name)
+            self.assertEqual(env["DBPT_SHARD_INDEX"], str(index))
+            for key in ("DBPT_A", "DBPT_B", "DBPT_OUTSOURCING_URL"):
+                self.assertEqual(key in env, index == 0)
+            private = work / f"shard-{index}"
+            self.assertEqual(env["DBPT_WORK"], str(private))
+            self.assertEqual(env["BLD_PRIVATE_ROOT"], str(private / "media"))
+            self.assertEqual(env["TMPDIR"], str(private / "tmp"))
+            self.assertIn(f'-DargLine=-Xmx1024m "-Djava.io.tmpdir={private / "tmp"}"', cmd)
+            self.assertEqual(cmd[-1], "surefire:test" if index else "test")
+            rendezvous.wait(5)
             seen[name] = env.get("DBPT_SHARD_PLATFORM")
             xml = reports / f"TEST-{name}.xml"
             xml.write_text(f'<testsuite name="{name}" tests="1" errors="0" skipped="0" failures="0">'
@@ -146,19 +157,20 @@ class TemplateTests(unittest.TestCase):
             child.wait.side_effect = lambda timeout: launch(cmd, cwd, env).returncode
             return child
 
-        classes = {n: {"check": 1} for n in ("Serial", "A", "B")}
+        classes = {n: {"check": 1} for n in ("Base", "A", "B", "C")}
         with patch.object(test_catalog, "PARALLEL", groups), patch.object(dbpt_runtime, "verify_environment"), \
                 patch.object(test_catalog.subprocess, "Popen", side_effect=spawn), \
                 patch.object(dbpt_runtime, "stop_group"), \
-                patch.object(test_catalog.subprocess, "run", side_effect=launch):
+                patch.dict(os.environ, DBPT_A="a", DBPT_B="b", DBPT_OUTSOURCING_URL="baseline"):
             folders = test_catalog.run_groups(work, target, classes, run, sha, True)
-        self.assertEqual(len(set(folders)), 3)
-        self.assertEqual(seen, {"Serial": None, "A": f"bld_platform_{run}_1", "B": f"bld_platform_{run}_2"})
+        self.assertEqual(len(set(folders)), 4)
+        self.assertEqual(seen, {"Base": None, "A": f"bld_platform_{run}_1",
+                                "B": f"bld_platform_{run}_2", "C": f"bld_platform_{run}_3"})
 
     def test_platform_physical_isolation(self):
         with patch.object(runner.s, "query") as query:
             runner.prepare_shards("a"*32)
-            for i in (1, 2):
+            for i in (1, 2, 3):
                 sql = query.call_args_list[2*i-2].args[1]
                 self.assertIn("bld_platform_"+"a"*32+"_"+str(i)+" TEMPLATE erp_platform", sql)
                 self.assertIn("ALLOW_CONNECTIONS false", sql)
@@ -188,18 +200,18 @@ class ShardFailureTests(unittest.TestCase):
                     proc = real_spawn(*args, **kwargs)
                     children.append(proc)
                     safety.callback(dbpt_runtime.stop_group, proc, .2, 1)
-                    if len(children) == 2 and mode in handlers:
+                    if len(children) == 4 and mode in handlers:
                         signal.raise_signal(mode)
                     return proc
 
                 first = fail if mode == "failed" else sleepy
                 jobs = [([sys.executable, "-B", "-c", code], os.environ.copy(), verify)
-                        for code in (first, stubborn if mode == "failed" else sleepy)]
+                        for code in (first, stubborn if mode == "failed" else sleepy, sleepy, sleepy)]
                 start = time.monotonic()
                 with patch.object(subprocess, "Popen", side_effect=spawn), self.assertRaises(error) as caught:
                     test_catalog.supervise_shards(jobs, timeout=.5 if mode == "timeout" else 10)
                 self.assertLess(time.monotonic() - start, 8)
-                self.assertEqual(len(children), 2)
+                self.assertEqual(len(children), 4)
                 if mode in handlers:
                     self.assertEqual(caught.exception.code, 128 + mode)
                 elif mode == "failed":
@@ -231,6 +243,66 @@ class ShardFailureTests(unittest.TestCase):
         sample.save()
         with self.assertRaisesRegex(RuntimeError, "Wrong case expansion"):
             sample.verify()
+
+
+class PairTests(unittest.TestCase):
+    def test_both_directions_reap_private_process_groups(self):
+        for names in (("frontend", "slice1"), ("chrome", "drill")):
+            for bad in names:
+                with self.subTest(failure=bad), tempfile.TemporaryDirectory() as folder:
+                    work = Path(folder).resolve()
+                    marker = work / "marker"
+                    slow = ("import os,pathlib,time\n"
+                            f"pathlib.Path({str(marker)!r}).write_text(str(os.getpgrp())+'|'+os.environ['TMPDIR'])\n"
+                            "time.sleep(15)")
+                    fail = ("import os,pathlib,time\n"
+                            f"p=pathlib.Path({str(marker)!r})\n"
+                            "while not p.exists() or '|' not in p.read_text(): time.sleep(.01)\n"
+                            "pid,tmp=p.read_text().split('|')\n"
+                            "assert int(pid)!=os.getpgrp() and os.environ['TMPDIR']!=tmp\n"
+                            "raise SystemExit(7)")
+                    commands = {name: [sys.executable, "-B", "-c", fail if name == bad else slow] for name in names}
+
+                    def verify(stage, status, seconds):
+                        self.assertEqual((stage, status), (bad, 7))
+                        raise RuntimeError("pair failed")
+
+                    with self.assertRaisesRegex(RuntimeError, "pair failed"):
+                        gates.supervise_pair(commands, work, verify)
+                    with self.assertRaises(ProcessLookupError):
+                        os.killpg(int(marker.read_text().split("|")[0]), 0)
+
+    def test_pair_rejects_foreign_sha_and_failed_sibling(self):
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        sha = "a"*40
+        for wrong in (True, False):
+            prefix = gates.gate_receipts.Prefix(work, lambda: {"head": sha}, False)
+
+            def finish(commands, path, verify):
+                data = dict(sha="f"*40 if wrong else sha, ok=True, seconds={}, dist="d"*64,
+                            pythonTests=150, node={}, static={})
+                (path / "frontend.log").write_text(json.dumps(data))
+                verify("frontend", 0, .1)
+                (path / "slice1.log").touch()
+                verify("slice1", 7, .2)
+
+            with patch.object(gates, "supervise_pair", side_effect=finish), patch.object(gates, "verify_dist"), \
+                    self.assertRaisesRegex(RuntimeError, "UI SHA drift" if wrong else "Backend command failed"):
+                gates.pair(dict(sha=sha, seconds={}), work, prefix, "frontend", "slice1")
+            self.assertEqual(prefix.done, [])
+            prefix.save()
+            self.assertFalse(prefix.path.exists())
+
+    def test_mutation_partition_and_partial_counts(self):
+        from scripts.tests import test_edge_mutations
+        groups = gates.python_groups()
+        self.assertEqual(set(groups[0]), set(gates.PY_TESTS) - {"scripts/tests/test_edge_mutations.py"})
+        wanted = unittest.defaultTestLoader.loadTestsFromModule(test_edge_mutations)
+        self.assertCountEqual([case.id() for suite in wanted for case in suite],
+                              [name for group in groups[1:] for name in group])
+        with patch.object(gates.sp, "run", return_value=Mock(returncode=0, stderr="Ran 1 tests in 1.0s\n\nOK")), \
+                self.assertRaisesRegex(RuntimeError, "Mutation lane count drift"):
+            gates.python_tests(dict(seconds={}))
 
 
 class TierTests(unittest.TestCase):
@@ -274,8 +346,7 @@ class ResumeTests(unittest.TestCase):
 
     def create(self):
         prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, False)
-        prefix.passed("frontend", {"dist": "f"*64})
-        prefix.passed("slice1", {"slice1": [dict(service="pg")]})
+        prefix.passed_pair(dict(sha=self.identity["head"], dist="f"*64, slice1=[dict(service="pg")]))
         prefix.save()
         return prefix.path
 
@@ -380,14 +451,17 @@ class ResumeTests(unittest.TestCase):
             return git(*args) if tool == "git" else str(self.root)
 
         env = dict(PATH=os.environ["PATH"], BLD_QUALITY_PYTHON=sys.executable, BASE_SHA=head)
-        process = Mock()
-        process.wait.return_value = 0
+
+        def complete_slice(commands, work, verify):
+            (work / "slice1.log").touch()
+            verify("slice1", 0, 1.0)
+
         summary = dict(sha=head, seconds={})
         with patch.dict(os.environ, env, clear=True), patch.object(gates, "ROOT", self.root), \
                 patch.object(gates, "output", side_effect=output), patch.object(gates, "verify_dist"), \
                 patch.object(gates, "preflight", side_effect=lambda s: s.update(versions={})), \
                 patch.object(gates, "frontend", side_effect=lambda s, _: s.update(dist="a"*64)), \
-                patch.object(gates, "child", return_value=contextlib.nullcontext(process)) as child, \
+                patch.object(gates, "supervise_pair", side_effect=complete_slice) as child, \
                 patch.object(gates, "receipts", side_effect=receipts), \
                 patch.object(gates.gate_receipts, "binding", side_effect=sample), \
                 patch.object(gates, "chrome", side_effect=AssertionError), \
@@ -440,31 +514,65 @@ class ResumeTests(unittest.TestCase):
         def frontend(summary, work):
             summary["dist"] = "a"*64
 
-        def backend(summary, work, selection, prefix):
-            if not prefix.skip("slice1", summary):
-                summary["slice1"] = [dict(service="pg")]
-                prefix.passed("slice1", summary)
+        def backend(summary, work, selection, prefix, stages):
+            self.assertEqual(stages, ["slice3a"])
+            self.assertEqual(prefix.done, ["frontend", "slice1"])
+            if not summary.get("resumed"):
                 raise RuntimeError("slice3a failed")
             self.assertFalse(prefix.skip("slice3a", summary))
-            for stage in ("slice3a", "drill"):
-                summary[stage] = [dict(service="pg")]
-                prefix.passed(stage, summary)
+            summary["slice3a"] = [dict(service="pg")]
+            prefix.passed("slice3a", summary)
+
+        def complete(commands, work, verify):
+            ui, database = commands
+            data = dict(ok=True, sha=self.identity["head"], seconds={})
+            if ui == "frontend":
+                data.update(dist="a"*64, node={}, pythonTests=150, static={})
+            else:
+                data.update(chrome={}, chromeResources=[], processesReaped=True, javaPid=1, nodePid=2)
+            (work / (ui + ".log")).write_text(json.dumps(data))
+            (work / (database + ".log")).write_text('{"ok":true,"restoreSeconds":1,"tables":21}\n'*2 +
+                                                   '{"ok":true}\n'*2)
+            verify(database, 0, .5)
+            verify(ui, 0, 1)
 
         with patch.dict(os.environ, {"PATH": ""}, clear=True), patch.object(gates, "ROOT", self.root), \
                 patch.object(gates, "output", return_value=str(self.root)), patch.object(gates, "checkout"), \
                 patch.object(gates, "preflight", side_effect=lambda s: s.update(versions={})), \
                 patch.object(gates.gate_receipts, "binding", return_value=self.identity), \
                 patch.object(gates, "verify_dist"), patch.object(gates, "backend", side_effect=backend), \
-                patch.object(gates, "build", side_effect=frontend), patch.object(gates, "chrome") as chrome, \
-                patch.object(gates, "frontend", side_effect=frontend) as full:
+                patch.object(gates, "build", side_effect=frontend), \
+                patch.object(gates, "receipts", return_value=[dict(service="pg")]), \
+                patch.object(gates, "supervise_pair", side_effect=complete) as pairs:
             with self.assertRaisesRegex(RuntimeError, "slice3a failed"):
                 gates.run(gates.arguments(["all"]), dict(sha="a"*40, seconds={}))
             summary = dict(sha="a"*40, seconds={})
             gates.run(gates.arguments(["all", "--resume"]), summary)
-            full.assert_called_once()
-            chrome.assert_called_once()
+            self.assertEqual([list(call.args[0]) for call in pairs.call_args_list],
+                             [["frontend", "slice1"], ["chrome", "drill"]])
             self.assertEqual(summary["resumed"], ["frontend", "slice1"])
             self.assertFalse((self.root / "bld-gates/prefix.json").exists())
+
+    def test_legacy_half_prefix_is_consumed_without_reuse(self):
+        path = self.create()
+        record = json.loads(path.read_text())
+        record["payload"]["cleanPass"] = ["frontend"]
+        prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, False)
+        record["signature"] = prefix.sign(record["payload"])
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as out:
+            json.dump(record, out)
+        resumed = gates.gate_receipts.Prefix(self.root, lambda: self.identity, True)
+        self.assertFalse(resumed.skip("frontend", {}))
+        self.assertFalse(path.exists())
+
+    def test_partial_pair_never_published(self):
+        prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, False)
+        for summary in ({"dist": "f"*64}, {"slice1": [{}]}, {"dist": "f"*64, "slice1": [{}], "failure": {}}):
+            with self.assertRaisesRegex(RuntimeError, "Incomplete opening"):
+                prefix.passed_pair(dict(sha=self.identity["head"], **summary))
+            prefix.save()
+            self.assertEqual(prefix.done, [])
+            self.assertFalse(prefix.path.exists())
 
     def test_chrome_success_is_verified_and_never_cached(self):
         sha = self.identity["head"]

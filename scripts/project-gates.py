@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Serial project gates. Persist only allowlisted counters and receipts."""
+"""Supervised project gates. Persist only allowlisted counters and receipts."""
 import argparse
 import contextlib
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import base64
 from contextlib import contextmanager
 import hashlib
@@ -102,11 +103,15 @@ def stop_group(proc):
 
 @contextmanager
 def child(cmd, *, receipt=None, **options):
-    proc = sp.Popen(cmd, start_new_session=True, **options)
+    proc = None
     try:
+        with deferred_signals():
+            proc = sp.Popen(cmd, start_new_session=True, **options)
         yield proc
     finally:
         primary = sys.exc_info()[1]
+        if proc is None:
+            raise
         try:
             stop_group(proc)
             if receipt is not None:
@@ -210,12 +215,16 @@ def versions(actual, ci):
         require(actual["runner"] == CFG["runner"], "Runner drift")
 
 
-def resources(host_disk, docker_disk, host_ram, docker_ram):
+def resources(host_disk, docker_disk, host_ram, docker_ram, command="all"):
     limits = CFG["limitsMiB"]
     containers = sum(CFG[n]["memoryMiB"] for n in ("pg", "redis"))
     require(host_disk >= limits["hostDisk"] and docker_disk >= limits["dockerDisk"], "Insufficient disk")
-    require(docker_ram >= containers and host_ram >= max(limits["node"], 2 * limits["jvm"] + containers,
-            limits["jvm"] + limits["chrome"] + containers), "Insufficient memory")
+    # Four Surefire heaps plus Maven launchers. Drill and Chrome may each own a PG.
+    extra_pg = CFG["pg"]["memoryMiB"] if command == "all" else 0
+    shards = 4 * (1024 + 256) if command in ("all", "backend", "module") else 0
+    require(docker_ram >= containers + extra_pg and
+            host_ram >= max(limits["node"], shards + containers, 2 * limits["jvm"] + containers,
+                            limits["jvm"] + limits["chrome"] + containers), "Insufficient memory")
 
 
 def host_memory():
@@ -292,7 +301,7 @@ def preflight(summary):
     require(any(f.is_file() and f.resolve() == f and os.access(f, os.X_OK) for f in shells), "Shell drift")
     docker_ram = int(db.docker("info", "--format", "{{.MemTotal}}")) // MIB
     disk, ram = shutil.disk_usage(ROOT).free // MIB, host_memory()
-    resources(disk, float("inf"), ram, docker_ram)
+    resources(disk, float("inf"), ram, docker_ram, summary["command"])
     require(set(CFG["platforms"]) == {"linux/amd64", "linux/arm64"}, "Platform drift")
     for kind in ("pg", "redis"):
         image = CFG[kind]["image"]
@@ -302,7 +311,7 @@ def preflight(summary):
                 any(ref.endswith("@"+image.split("@")[1]) for ref in info["RepoDigests"]), "Image drift")
     free, available = disk_probe(summary)
     docker_ram = min(docker_ram, available)
-    resources(disk, free, ram, docker_ram)
+    resources(disk, free, ram, docker_ram, summary["command"])
     summary["capacityMiB"] = dict(hostDisk=disk, hostMemory=ram, dockerDisk=free, dockerMemory=docker_ram)
 
 
@@ -550,25 +559,72 @@ def backend_failure(stage, status, log):
     return result
 
 
+def python_groups():
+    # Each mutation copies its own tree and runs a fresh, full scanner. Discover
+    # IDs at runtime so newly added cases cannot silently miss a lane.
+    import unittest
+    edge = "scripts/tests/test_edge_mutations.py"
+    loader = unittest.TestLoader()
+    sys.path.insert(0, str(ROOT))
+    try:
+        suite = loader.loadTestsFromName(edge[:-3].replace("/", "."))
+    finally:
+        sys.path.pop(0)
+
+    def ids(items):
+        for item in items:
+            if isinstance(item, unittest.TestSuite):
+                yield from ids(item)
+            else:
+                yield item.id()
+
+    names = list(ids(suite))
+    require(edge in PY_TESTS and not loader.errors and names and len(set(names)) == len(names),
+            "Mutation discovery failed")
+    lanes = min(3, len(names))
+    return [[name for name in PY_TESTS if name != edge], *(names[i::lanes] for i in range(lanes))]
+
+
+def python_tests(summary):
+    def execute(group):
+        start = time.monotonic()
+        # Let unittest unwind its own temporary directories and private test
+        # sessions on cancellation of the frontend process group.
+        launch = ("import signal,unittest; "
+                  "signal.signal(signal.SIGTERM,signal.default_int_handler); unittest.main(module=None)")
+        result = sp.run([sys.executable, "-B", "-c", launch, *group], capture_output=True, text=True)
+        return result, round(time.monotonic() - start, 3)
+
+    groups = python_groups()
+    counts = {}
+    with ThreadPoolExecutor(max_workers=len(groups)) as pool:
+        workers = {pool.submit(execute, group): i for i, group in enumerate(groups)}
+        for future in as_completed(workers):
+            index = workers[future]
+            result, seconds = future.result()
+            try:
+                count = python_result(result)
+                require(not index or count == len(groups[index]), "Mutation lane count drift")
+            except RuntimeError:
+                detail = failure("python", result.returncode)
+                for name in PY_TESTS:
+                    module = re.escape(name[:-3].replace("/", "."))
+                    if re.search(r"^(?:ERROR|FAIL): .*?\("+module+r"[.)]", result.stderr[-32768:], re.M):
+                        detail["failedFiles"].append(name)
+                summary["failure"] = detail
+                raise
+            counts[index] = count
+            summary["seconds"]["pythonLane" + str(index)] = seconds
+    summary["pythonTests"] = sum(counts.values())
+
+
 def frontend(summary, work):
     def run(key, *cmd, cwd=ROOT):
         return timed(summary, key, lambda: output(*cmd, cwd=cwd))
     run("rootInstall", "npm", "ci", "--ignore-scripts")
     run("frontendInstall", "npm", "ci", "--prefix", "frontend")
-    def python_tests():
-        result = sp.run([sys.executable, "-B", "-m", "unittest", *PY_TESTS], capture_output=True, text=True)
-        try:
-            summary["pythonTests"] = python_result(result)
-        except RuntimeError:
-            detail = failure("python", result.returncode)
-            for name in PY_TESTS:
-                module = re.escape(name[:-3].replace("/", "."))
-                if re.search(r"^(?:ERROR|FAIL): .*?\("+module+r"[.)]", result.stderr[-32768:], re.M):
-                    detail["failedFiles"].append(name)
-            summary["failure"] = detail
-            raise
     if not summary.get("tier"):
-        timed(summary, "python", python_tests)
+        timed(summary, "python", lambda: python_tests(summary))
     summary["static"] = json.loads(run("static", sys.executable, "-B", "scripts/test_filter.py"))
     # Regenerate in isolation so a stale checkout fails without rewriting inputs.
     for name in ("generate-frontend-scope.mjs", "scripts/helpers/effective-feature-scope.mjs",
@@ -609,14 +665,35 @@ def verify_suites(text, suites, tests, sha):
             and re.search(r"^DBPT [0-9a-f]{32} "+sha+" ", text, re.M), "Suite drift")
 
 
-def backend(summary, work, selection, *, migration_only=False, prefix=None):
+def verify_backend(summary, stage, log, samples=None, suites=None, tests=None):
+    text = log.read_text()
+    kinds = {"slice1": ["pg"], "slice3a": ["pg", "redis"], "drill": ["pg", "pg"]}
+    summary[stage] = receipts(text, kinds[stage])
+    if stage == "slice1":
+        summary["migrationChecks"] = [line for line in text.splitlines()
+            if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28", "V28 -> V29"))]
+    if stage == "drill":
+        results = [json.loads(line) for line in text.splitlines() if line.startswith("{")]
+        require(len(results) == 4 and all(item["ok"] is True for item in results), "Drill verification")
+        summary["restoredTables"] = [item["tables"] for item in results if "restoreSeconds" in item]
+        require(len(summary["restoredTables"]) == 2, "Restore count")
+    if stage == "slice3a":
+        verify_suites(text, suites, tests, summary["sha"])
+        summary["backend"] = dict(classes=suites, cases=tests, created=text.count("Spring context create "),
+                                  reused=text.count("Spring context reuse "), a143=text.count("A143 import expiry sweep failed"),
+                                  peak=max(map(int, re.findall(r"^\d+$", samples.read_text(), re.M))))
+        require(not summary["backend"]["a143"], "Sweep warning")
+
+
+def backend(summary, work, selection, *, migration_only=False, prefix=None, stages=None):
     suites, tests = EXPECTED["classes"], EXPECTED["cases"]
     if selection:
         chosen, _ = test_filter.guard(selection, os.environ)
         data = test_filter.read(ROOT, "test-catalog")
         suites = len(chosen)
         tests = sum(n in chosen for n, _ in test_filter.cases(data))
-    stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
+    if stages is None:
+        stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
     for stage in stages:
         stage_boundary(summary["sha"], prefix)
         if prefix and prefix.skip(stage, summary):
@@ -661,27 +738,141 @@ def backend(summary, work, selection, *, migration_only=False, prefix=None):
 
         timed(summary, stage, execute)
         summary["failure"] = dict(failure(stage, 0), category="verification")
-        text = log.read_text()
-        kinds = {"slice1": ["pg"], "slice3a": ["pg", "redis"], "drill": ["pg", "pg"]}
-        summary[stage] = receipts(text, kinds[stage])
-        if stage == "slice1":
-            summary["migrationChecks"] = [line for line in text.splitlines()
-                if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28", "V28 -> V29"))]
-        if stage == "drill":
-            results = [json.loads(line) for line in text.splitlines() if line.startswith("{")]
-            require(len(results) == 4 and all(item["ok"] is True for item in results), "Drill verification")
-            summary["restoredTables"] = [item["tables"] for item in results if "restoreSeconds" in item]
-            require(len(summary["restoredTables"]) == 2, "Restore count")
-        if stage == "slice3a":
-            verify_suites(text, suites, tests, summary["sha"])
-            summary["backend"] = dict(classes=suites, cases=tests, created=text.count("Spring context create "),
-                                      reused=text.count("Spring context reuse "), a143=text.count("A143 import expiry sweep failed"),
-                                      peak=max(map(int, re.findall(r"^\d+$", samples.read_text(), re.M))))
-            require(not summary["backend"]["a143"], "Sweep warning")
+        verify_backend(summary, stage, log, samples, suites, tests)
         stage_boundary(summary["sha"], prefix)
         summary.pop("failure")
         if prefix:
             prefix.passed(stage, summary)
+
+
+def ui_worker(stage, sha, folder):
+    """Internal process entry. No public CLI option and no receipt signing authority."""
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    work = Path(folder)
+    summary = dict(sha=sha, seconds={})
+    try:
+        checkout(sha)
+        if stage == "frontend":
+            frontend(summary, work)
+        elif stage == "chrome":
+            chrome(summary, work, credentials())
+        else:
+            raise RuntimeError("Unknown UI stage")
+        checkout(sha)
+        summary["ok"] = True
+    finally:
+        print(json.dumps(summary), flush=True)
+
+
+def peer_commands(ui, database, sha, work):
+    launch = ("import runpy,sys; sys.path.insert(0,'scripts'); "
+              "runpy.run_path('scripts/project-gates.py')['ui_worker'](*sys.argv[1:])")
+    return {
+        ui: [sys.executable, "-B", "-c", launch, ui, sha, str(work)],
+        database: [sys.executable, "-B", "scripts/verify-db-per-tenant-slice1.py"] if database == "slice1"
+                  else [sys.executable, "-B", "scripts/verify-db-per-tenant-slice3a.py", "--drill"],
+    }
+
+
+def supervise_pair(commands, work, verify):
+    # Signal Docker owners individually first. A group-wide TERM during
+    # docker create/rm could interrupt the CLI while service() defers signals.
+    running = {}
+    with contextlib.ExitStack() as cleanup:
+        try:
+            for stage, command in commands.items():
+                temp = work / (stage + "-tmp")
+                temp.mkdir(mode=0o700)
+                stream = cleanup.enter_context((work / (stage + ".log")).open("x"))
+                with deferred_signals():
+                    proc = sp.Popen(command, cwd=ROOT, start_new_session=True, stdout=stream,
+                                    stderr=sp.DEVNULL if stage in ("frontend", "chrome") else sp.STDOUT,
+                                    env=dict(os.environ, TMPDIR=str(temp), GIT_OPTIONAL_LOCKS="0"))
+                    cleanup.callback(stop_group, proc)
+                    running[stage] = (proc, time.monotonic())
+            while running:
+                for stage, (proc, start) in list(running.items()):
+                    status = proc.poll()
+                    if status is not None:
+                        del running[stage]
+                        verify(stage, status, round(time.monotonic() - start, 3))
+                if running:
+                    time.sleep(.05)
+        finally:
+            with deferred_signals():
+                for stage, (proc, _) in running.items():
+                    if stage != "frontend" and proc.poll() is None:
+                        proc.terminate()
+                for stage, (proc, _) in running.items():
+                    if stage != "frontend":
+                        # Let service() finish exact-ID teardown, including nested
+                        # Chrome subprocess groups, before the group fallback.
+                        proc.wait(timeout=60)
+
+
+def pair(summary, work, prefix, ui, database):
+    sha = summary["sha"]
+    summary["stage"] = ui + "+" + database
+    stage_boundary(sha, prefix)
+
+    def verify(stage, status, seconds):
+        summary["stage"] = stage
+        summary["seconds"][stage] = seconds
+        summary["failure"] = failure(stage, status)
+        log = work / (stage + ".log")
+        if stage == ui:
+            result = json.loads(log.read_text())
+            require(result["sha"] == sha, "UI SHA drift")
+            if "failure" in result:
+                summary["failure"] = result["failure"]
+            require(status == 0 and result.get("ok") is True and "failure" not in result, "UI stage failed")
+            keys = ("static", "dist", "node", "pythonTests") if ui == "frontend" else (
+                "chrome", "chromeResources", "processesReaped", "javaPid", "nodePid")
+            summary.update({key: result[key] for key in keys})
+            summary["seconds"].update(result["seconds"])
+            verify_dist(summary, work)
+        else:
+            if status:
+                summary["failure"] = backend_failure(stage, status, log)
+                raise RuntimeError("Backend command failed")
+            verify_backend(summary, stage, log)
+        stage_boundary(sha, prefix)
+        summary.pop("failure")
+
+    supervise_pair(peer_commands(ui, database, sha, work), work, verify)
+    verify_dist(summary, work)
+    stage_boundary(sha, prefix)
+    if prefix:
+        if ui == "frontend":
+            prefix.passed_pair(summary)
+        else:
+            prefix.passed(database, summary)
+
+
+def all_stages(summary, work, prefix):
+    sha = summary["sha"]
+    stage_boundary(sha, prefix)
+    if prefix and prefix.skip("frontend", summary):
+        require(prefix.skip("slice1", summary), "Incomplete opening pair")
+    else:
+        pair(summary, work, prefix, "frontend", "slice1")
+    backend(summary, work, [], prefix=prefix, stages=["slice3a"])
+    stage_boundary(sha, prefix)
+    if "dist" not in summary:
+        timed(summary, "rootInstall", lambda: output("npm", "ci", "--ignore-scripts"))
+        timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
+        build(summary, work)
+        if summary["dist"] != prefix.dist:
+            prefix.done.clear()
+            raise RuntimeError("Resumed asset drift")
+    verify_dist(summary, work)
+    stage_boundary(sha, prefix)
+    if prefix and prefix.skip("drill", summary):
+        timed(summary, "chrome", lambda: chrome(summary, work, credentials()))
+        verify_dist(summary, work)
+        stage_boundary(sha, prefix)
+    else:
+        pair(summary, work, prefix, "chrome", "drill")
 
 
 def selection_args(command, values, env):
@@ -724,7 +915,7 @@ def run(args, summary):
         scope = dict(command=args.command, filter=selection, python=PY_TESTS)
         return gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope)
 
-    phases = {"all": ["frontend", "backend", "chrome"],
+    phases = {"all": [],
               "module": ["frontend", "backend"]}.get(args.command, [args.command])
     values = credentials() if "chrome" in phases else None
     if "chrome" in phases:
@@ -750,30 +941,29 @@ def run(args, summary):
             if args.command == "all" and not ci:
                 prefix = gate_receipts.Prefix(output("git", "rev-parse", "--absolute-git-dir"), current_binding, args.resume)
             try:
+                if args.command == "all":
+                    try:
+                        all_stages(summary, work, prefix)
+                    finally:
+                        measured = [summary["seconds"][key] for key in ("slice1", "slice3a", "drill")
+                                    if key in summary["seconds"]]
+                        if measured:
+                            summary["seconds"]["backend"] = round(sum(measured), 3)
                 for phase in phases:
                     stage_boundary(sha, prefix)
                     if phase == "frontend":
-                        if prefix and prefix.skip(phase, summary):
-                            continue
                         timed(summary, phase, lambda: frontend(summary, work))
                     elif phase == "backend":
                         timed(summary, phase, lambda: backend(summary, work, selection, prefix=prefix))
                     elif phase == "chrome":
                         if "dist" not in summary:
-                            if prefix:
-                                timed(summary, "rootInstall", lambda: output("npm", "ci", "--ignore-scripts"))
                             timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
                             build(summary, work)
-                            if prefix and summary["dist"] != prefix.dist:
-                                prefix.done.clear()
-                                raise RuntimeError("Resumed asset drift")
                         verify_dist(summary, work)
                         timed(summary, phase, lambda: chrome(summary, work, values))
                     if "dist" in summary:
                         verify_dist(summary, work)
                     stage_boundary(sha, prefix)
-                    if prefix and phase == "frontend":
-                        prefix.passed(phase, summary)
             except Exception as exc:
                 error = exc
         # Publish only after successful temporary workspace cleanup. A completed

@@ -16,6 +16,7 @@ import org.springframework.core.env.MapPropertySource;
  */
 public final class FixtureDriver extends org.postgresql.Driver {
     private static final String PLATFORM = System.getenv("DBPT_SHARD_PLATFORM");
+    private static final String INDEX = System.getenv("DBPT_SHARD_INDEX");
     private static final String TEMPLATE = System.getenv("DBPT_TENANT_TEMPLATE");
     private static final String URL = System.getenv("BLD_DB_URL");
     private static final Pattern CREATE = Pattern.compile(
@@ -28,13 +29,22 @@ public final class FixtureDriver extends org.postgresql.Driver {
     private static boolean installed;
 
     static synchronized void install(ConfigurableApplicationContext context) {
-        if (PLATFORM == null && TEMPLATE == null) return;
+        if (INDEX == null && PLATFORM == null && TEMPLATE == null) return;
         NativeFixture.requirePlatform();
         String run = System.getProperty("dbpt.run");
         if (run == null || !run.matches("[a-f0-9]{32}") || !run.equals(System.getenv("DBPT_RUN_ID"))
-                || (PLATFORM != null && !PLATFORM.matches("bld_platform_" + run + "_[12]"))
+                || (INDEX != null && !INDEX.matches("[0-3]"))
+                || !Objects.equals(PLATFORM, INDEX == null || "0".equals(INDEX) ? null : "bld_platform_" + run + "_" + INDEX)
                 || (TEMPLATE != null && !TEMPLATE.matches("bld_tenant_template_[a-f0-9]{32}")))
             throw new IllegalStateException("Invalid fixture identity");
+        if (INDEX != null) {
+            // The rate limiter speaks RESP directly on DB 0, outside Spring Data.
+            context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
+                "isolatedRedis", Map.of("spring.data.redis.database", redisDatabase(),
+                    "spring.session.redis.namespace", "dbpt:" + run + ":" + INDEX,
+                    "bld.security.password-reset.redis-key-prefix", resetPrefix())));
+        }
+        if (PLATFORM == null && TEMPLATE == null) return;
         if (!installed) {
             try {
                 DriverManager.getDriver(URL);
@@ -51,8 +61,22 @@ public final class FixtureDriver extends org.postgresql.Driver {
         }
     }
 
-    static void begin(Class<?> suite, PlatformJdbc db) {
-        if (PLATFORM != null && !PLATFORM.equals(db.queryForObject("SELECT current_database()", String.class)))
+    private static int redisDatabase() { return 1 + Integer.parseInt(INDEX); }
+
+    private static String resetPrefix() {
+        return "dbpt:{" + System.getProperty("dbpt.run") + ":" + INDEX + "}:password-reset";
+    }
+
+    static void begin(Class<?> suite, org.springframework.context.ApplicationContext context, PlatformJdbc db) {
+        if (INDEX != null) {
+            var redis = context.getBean(org.springframework.data.redis.core.StringRedisTemplate.class);
+            var reset = context.getBean(com.bld.erp.system.security.PasswordResetRequestProperties.class);
+            if (!(redis.getConnectionFactory() instanceof org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory factory)
+                    || factory.getDatabase() != redisDatabase() || !resetPrefix().equals(reset.redisKeyPrefix()))
+                throw new AssertionError("Shared Redis in test shard");
+        }
+        String expected = PLATFORM == null ? "erp_platform" : PLATFORM;
+        if (!expected.equals(db.queryForObject("SELECT current_database()", String.class)))
             throw new AssertionError("Shared platform in business shard");
         eligible = TEMPLATE != null && ELIGIBLE.contains(suite.getName());
     }
@@ -101,7 +125,7 @@ public final class FixtureDriver extends org.postgresql.Driver {
         return intercept(Connection.class, connection);
     }
 
-    // Both JVMs open the maintenance connection on postgres. Hold the lock on
+    // All JVMs open the maintenance connection on postgres. Hold the lock on
     // that same session, outside a transaction, only while copying the template.
     private static boolean cloneDatabase(Statement statement, String sql) throws SQLException {
         try (var guard = statement.getConnection().createStatement()) {

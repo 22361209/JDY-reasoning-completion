@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import subprocess
 
 import dbpt_runtime
@@ -670,6 +671,7 @@ def verify():
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     import shutil
     import tempfile
 
