@@ -110,7 +110,36 @@ class PurchaseHttpTest extends HttpSecurityFixture {
         var f=new Flow();
         var w="CK-001";
         var plain=f.line(po,null,1,10,w);
-        var order=f.audited(po,f.draft(plain,plain));
+        var order=f.save(po,f.draft(plain,plain));
+        String maker=platform.queryForObject("SELECT display_name FROM sys_user WHERE username=?",String.class,owner);
+        String editor="edit_"+UUID.randomUUID(),password=UUID.randomUUID().toString();
+        var actor=platform.queryForObject("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,'采购复核',?) RETURNING id",
+            UUID.class,editor,new com.bld.erp.system.security.PasswordHashService().encode(password));
+        var original=session;
+        try {
+            platform.update("INSERT INTO sys_user_role(user_id,role_id) SELECT ?,id FROM sys_role WHERE code='ADMIN'",actor);
+            platform.update("""
+                INSERT INTO sys_user_account_set(user_id,account_set_id,role_id,role_code)
+                SELECT ?,?::uuid,id,code FROM sys_role WHERE code='ADMIN'
+                """,actor,id);
+            var credentials=json.writeValueAsBytes(Map.of("username",editor,"password",password,"accountSetCode","S3FIX"));
+            session=(MockHttpSession)mvc.perform(post("/api/system/login").contentType("application/json").content(credentials))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+            var edit=f.command(po,order).put("billNo",order).put("remark","其他用户修改");
+            edit.setAll((com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(f.draft(plain,plain)));
+            purchasePost(po+"draft",edit.toString(),200);
+            assertThat(raw.queryForObject("SELECT owner_name FROM purchase_order WHERE bill_no=?",String.class,order)).isEqualTo(maker);
+            mvc.perform(get(po+order).session(session).header(HEADER,id)).andExpect(jsonPath("$.document.createdByName").value(maker));
+            var print="/api/documents/purchase-order/"+order+"/";
+            mvc.perform(get(print+"print-data").session(session).header(HEADER,id)).andExpect(jsonPath("$.header.createdByName").value(maker));
+            var html=mvc.perform(get(print+"print.html").session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(html).contains(maker).doesNotContain("采购复核");
+        } finally {
+            session=original;
+            platform.update("UPDATE sys_user SET enabled=false WHERE id=?",actor);
+        }
+        f.act(po,order,"audit",200);
         var receipt=f.save(in,f.draft(f.line(po,order,1,6,w)));
         for (var url:List.of(po+order,in+receipt,ret+"test",po+"selectable-lines",po+"selectable-requisition-lines",
                 ret+"selectable-lines",ret+"test/replenishment-preview"))

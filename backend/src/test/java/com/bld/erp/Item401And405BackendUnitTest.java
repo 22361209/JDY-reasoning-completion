@@ -172,7 +172,19 @@ class Item401And405BackendUnitTest {
     }
 
     @Test
-    void inquiryDrawingsSafeSegmentNeutralizesTraversalAndPunctuation() {
+    void inquiryDrawingsSafeSegmentNeutralizesTraversalAndPunctuation() throws Exception {
+        var data=new java.io.ByteArrayOutputStream();
+        try (var doc=new org.apache.poi.xwpf.usermodel.XWPFDocument()) {
+            doc.createParagraph().createRun().setText("订单");
+            doc.write(data);
+        }
+        var bytes=data.toByteArray();
+        assertThat(com.bld.erp.shared.application.PrivateAttachmentStore.identify("订单.docx",bytes).type())
+            .endsWith("wordprocessingml.document");
+        for(String name:java.util.List.of("/order.docx","../order.docx","order.xlsx")) {
+            assertThatThrownBy(()->com.bld.erp.shared.application.PrivateAttachmentStore.identify(name,bytes))
+                .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+        }
         assertThat(com.bld.erp.quality.InquiryDrawings.safeSegment("../FG401/a:b*c?", "ITEM", 64))
             .isEqualTo("FG401_a_b_c");
         assertThat(com.bld.erp.quality.InquiryDrawings.safeSegment("...", "ITEM", 64))

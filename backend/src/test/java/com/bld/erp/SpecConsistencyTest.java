@@ -590,6 +590,10 @@ class SpecConsistencyTest {
         var order=draft.get("billNo").toString();
         assertThat(draft).doesNotContainKey("customerPoNo");
         assertThat(str("SELECT customer_po_no FROM sales_order_line")).isNull();
+        for (String op:List.of("不包含","不等于")) {
+            var negative=json.writeValueAsString(Map.of("customerPoNo",Map.of("operator",op,"value","PO-410")));
+            assertThat(page("sales-order-form-list","view","detail","columnFilters",negative).path("rows").size()).isOne();
+        }
         request.put("billNo",order);
         request.put("expectedVersion",draft.get("version"));
         line.put("customerPoNo","  PO-410  ");

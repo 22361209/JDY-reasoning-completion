@@ -22,14 +22,16 @@ public class SalesOrderAttachmentController {
 
     @PostMapping
     @RequireDocumentPermission(type="salesOrder",action=DocumentAction.CREATE)
-    public List<Map<String,Object>> upload(@PathVariable String id,@RequestParam MultipartFile file) throws java.io.IOException {
-        return files.upload(id,file.getOriginalFilename(),file.getBytes());
+    public List<Map<String,Object>> upload(@PathVariable String id,@RequestParam UUID orderId,
+            @RequestParam long expectedVersion,@RequestParam UUID requestId,@RequestParam MultipartFile file) throws java.io.IOException {
+        return files.upload(id,orderId,expectedVersion,requestId,file.getOriginalFilename(),file.getBytes());
     }
 
     @DeleteMapping("/{attId}")
     @RequireDocumentPermission(type="salesOrder",action=DocumentAction.CREATE)
-    public List<Map<String,Object>> delete(@PathVariable String id,@PathVariable UUID attId) {
-        return files.delete(id,attId);
+    public List<Map<String,Object>> delete(@PathVariable String id,@PathVariable UUID attId,
+            @RequestParam UUID orderId,@RequestParam long expectedVersion) {
+        return files.delete(id,orderId,expectedVersion,attId);
     }
 
     @GetMapping("/{attId}")

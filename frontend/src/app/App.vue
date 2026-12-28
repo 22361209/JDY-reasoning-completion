@@ -3304,6 +3304,7 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
   deliveryNoticeFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
+    partyId: result.data.order.partyId,
     partyCode: result.data.order.customerCode || "",
     partyName: result.data.order.customer || "",
     billDate: dateText,
@@ -3381,6 +3382,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
   outboundFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
+    partyId: result.data.document.partyId,
     partyCode: result.data.document.customerCode || "",
     partyName: result.data.document.customer || "",
     billDate: dateText,
@@ -3453,6 +3455,7 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>, not
   purchaseInFormRef.value.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
+    partyId: result.data.document.partyId,
     partyCode: result.data.document.supplierCode || "",
     billDate: dateText,
     ...sourceFx(result.data.document),

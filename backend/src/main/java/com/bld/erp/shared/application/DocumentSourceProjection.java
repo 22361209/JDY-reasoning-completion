@@ -21,7 +21,7 @@ public final class DocumentSourceProjection {
     );
     private static final Map<String, Set<String>> PURPOSES = Map.ofEntries(
         Map.entry("sales-quote-source-selector", lineFields(
-            "customerCode", "customer", "billDate", "validUntil", "department", "sourceQty",
+            "customerId", "customerCode", "customer", "billDate", "validUntil", "department", "sourceQty",
             "customerMaterialCode", "customerOrderNo", "planDeliveryDate")),
         Map.entry("sales-order-source-selector", lineFields(
             "customerPoNo",

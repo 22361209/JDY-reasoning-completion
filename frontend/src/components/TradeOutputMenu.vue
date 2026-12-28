@@ -56,7 +56,7 @@ async function output(path:string) {
   open.value = false;
   const form=props.form;
   const count=await tradeOutput(form,path,props.allowed);
-  if (form===props.form && count!==undefined) emit("printed",count);
+  if (form===props.form && count!==undefined) emit("printed",Math.max(form.printCount??0,count));
 }
 </script>
 <template>

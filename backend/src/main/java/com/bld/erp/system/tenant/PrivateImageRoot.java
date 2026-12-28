@@ -36,11 +36,22 @@ public final class PrivateImageRoot {
         check(Files.isDirectory(directory,LinkOption.NOFOLLOW_LINKS)
             && Files.isReadable(directory) && Files.isWritable(directory) && Files.isExecutable(directory)
             && directory.toRealPath().getParent().equals(base.toRealPath()));
+        protectOrders(directory);
         return directory;
+    }
+
+    private static void protectOrders(Path directory) throws IOException {
+        Path orders=directory.resolve("sales-order-attachments");
+        if(Files.notExists(orders,LinkOption.NOFOLLOW_LINKS)) return;
+        check(Files.isDirectory(orders,LinkOption.NOFOLLOW_LINKS));
+        try(var files=Files.list(orders)) {
+            if(files.findAny().isPresent()) throw new IOException("订单附件尚未迁出，禁止删除账套目录");
+        }
     }
 
     static void removeAccount(Path directory) throws IOException {
         if(directory==null) return;
+        protectOrders(directory);
         // walkFileTree does not follow symlinks. Delete the link itself, never its target.
         Files.walkFileTree(directory,new SimpleFileVisitor<>() {
             @Override public FileVisitResult visitFile(Path file,BasicFileAttributes attrs) throws IOException {

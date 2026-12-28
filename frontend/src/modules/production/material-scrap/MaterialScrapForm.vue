@@ -3,7 +3,7 @@
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
     type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
-  <StandardDocument @printed="document.state.document.printCount=$event"
+  <StandardDocument @printed="document.state.document.printCount=Math.max(document.state.document.printCount??0,$event)"
     :confirmation-context="() => document.state.document.billNo"
     :title="title"
     :subtitle="subtitle"
@@ -51,7 +51,7 @@
     <section :aria-busy="document.retrying.value" class="form-layout material-scrap-form" data-testid="material-scrap-form">
       <div class="material-scrap-head-card">
         <button v-if="document.canRetryDetail.value" type="button" @click="document.retryDetail()">重试加载详情</button>
-        <div class="form-head-fields material-scrap-head-grid">
+        <div class="form-head-fields ordered-doc-head material-scrap-head-grid">
           <label>
             单据编号
             <input

@@ -285,9 +285,9 @@ public class OutsourcingDocumentAppService {
         var issue = jdbcTemplate.queryForMap("""
             INSERT INTO outsourcing_material_issue (
                 bill_no, source_work_order_id, source_work_order_no,
-                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status, client_request_id
+                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status, client_request_id, bill_date
             )
-            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?)
+            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status
             """,
             billNo,
@@ -296,7 +296,7 @@ public class OutsourcingDocumentAppService {
             workOrder.get("supplierId"),
             workOrder.get("supplierCode"),
             workOrder.get("supplierName"),
-            BillStatus.DRAFT.name(),key
+            BillStatus.DRAFT.name(),key,com.bld.erp.shared.application.AccountTimeZone.today()
         );
         int inserted = jdbcTemplate.update("""
             INSERT INTO outsourcing_material_issue_line (
@@ -433,9 +433,9 @@ public class OutsourcingDocumentAppService {
         var receipt = jdbcTemplate.queryForMap("""
             INSERT INTO outsourcing_receipt (
                 bill_no, source_work_order_id, source_work_order_no,
-                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status, client_request_id
+                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status, client_request_id, bill_date
             )
-            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?)
+            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status
             """,
             billNo,
@@ -444,7 +444,7 @@ public class OutsourcingDocumentAppService {
             workOrder.get("supplierId"),
             workOrder.get("supplierCode"),
             workOrder.get("supplierName"),
-            BillStatus.DRAFT.name(),key
+            BillStatus.DRAFT.name(),key,com.bld.erp.shared.application.AccountTimeZone.today()
         );
         var line = workOrderLine(String.valueOf(workOrder.get("id")));
         var remaining = ((BigDecimal) line.get("qty")).subtract((BigDecimal) line.get("receivedQty"));
@@ -710,9 +710,9 @@ public class OutsourcingDocumentAppService {
         var adjustment = jdbcTemplate.queryForMap("""
             INSERT INTO %s (
                 bill_no, source_receipt_id, source_receipt_no,
-                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status
+                supplier_id, supplier_code_snapshot, supplier_name_snapshot, status, bill_date
             )
-            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?)
+            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status
             """.formatted(table),
             billNo,
@@ -721,7 +721,7 @@ public class OutsourcingDocumentAppService {
             receipt.get("supplierId"),
             receipt.get("supplierCode"),
             receipt.get("supplierName"),
-            BillStatus.DRAFT.name()
+            BillStatus.DRAFT.name(),com.bld.erp.shared.application.AccountTimeZone.today()
         );
         var line = receiptLine(String.valueOf(receipt.get("id")));
         var remaining = ((BigDecimal) line.get("qty"))
@@ -1801,18 +1801,24 @@ public class OutsourcingDocumentAppService {
         TenantContext.requireTenant();
         String table = settlementTable(scrap);
         if (request==null || (no!=null && request.expectedVersion()==null)) throw conflict();
-        if (no!=null) checkVersion(single("SELECT version FROM "+table+" WHERE bill_no=?",no,"单据不存在"),request.expectedVersion());
-        dateGuard.check(table,no,request.billDate());
+        // Match settle(): lock both old and new parents first, including when detaching the source.
+        if (!scrap && no!=null) jdbcTemplate.queryForList("""
+            SELECT id FROM outsourcing_work_order
+            WHERE id=? OR id=(SELECT source_work_order_id FROM outsourcing_material_return WHERE bill_no=?)
+            ORDER BY id FOR UPDATE
+            """,UUID.class,request.sourceWorkOrderId(),no);
         var supplier = request.supplierId();
         if (request.sourceWorkOrderId()!=null) {
             if (scrap || !single("SELECT supplier_id FROM outsourcing_work_order WHERE id=? AND status='AUDITED' FOR UPDATE",
                 request.sourceWorkOrderId(),"加工单未审核").get("supplier_id").equals(supplier)) throw bad("外协厂与加工单不一致");
         }
+        if (no!=null) checkVersion(single("SELECT version FROM "+table+" WHERE bill_no=? FOR UPDATE",no,"单据不存在"),request.expectedVersion());
+        dateGuard.check(table,no,request.billDate());
         single("SELECT id FROM md_supplier WHERE id=? AND enabled AND audit_status='AUDITED' FOR SHARE",supplier,"请选择有效外协厂");
         if (no==null) {
             if (request.expectedVersion()!=null) throw conflict();
             no = numberingService.nextBillNo(scrap?"outsourcingPoolScrap":"outsourcingMaterialReturn");
-            jdbcTemplate.update("INSERT INTO "+table+"(bill_no,supplier_id,bill_date,remark,created_by) VALUES (?,?,coalesce(?,current_date),?,?)",
+            jdbcTemplate.update("INSERT INTO "+table+"(bill_no,supplier_id,bill_date,remark,created_by) VALUES (?,?,?,?,?)",
                 no,supplier,request.billDate()==null?com.bld.erp.shared.application.AccountTimeZone.today():request.billDate(),request.remark(),session.currentUsername());
         } else if (jdbcTemplate.update("UPDATE "+table+" SET supplier_id=?,bill_date=coalesce(?,bill_date),remark=?,updated_at=now(),version=version+1 WHERE bill_no=? AND status='DRAFT' AND version=?",
             supplier,request.billDate(),request.remark(),no,request.expectedVersion())!=1) throw conflict();

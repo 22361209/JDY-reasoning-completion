@@ -32,6 +32,12 @@ public class SalesOrderController {
         this.lockService = lockService;
     }
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(SalesOrderAppService.LegacyPoException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String,Object> incompatiblePo(SalesOrderAppService.LegacyPoException error) {
+        return Map.of("status",400,"message",error.getMessage());
+    }
+
     @PostMapping("/draft")
     @RequireDocumentPermission(type = "salesOrder", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)

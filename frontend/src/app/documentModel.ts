@@ -113,6 +113,7 @@ export interface OrderLineForm extends SalesBinding {
   lineCloseStatus?: "OPEN" | "CLOSED" | string;
   lineFrozenStatus?: "NORMAL" | "FROZEN" | string;
   partnerMappingId?: string | null;
+  pendingPartnerCode?: string;
   partnerMaterialCode?: string;
   partnerMaterialName?: string;
   mappingVersion?: number;

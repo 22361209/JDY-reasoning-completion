@@ -30,26 +30,69 @@ public final class PrivateAttachmentStore {
 
     private static boolean office(byte[] data,String prefix) throws IOException {
         boolean types=false,document=false;
+        String main=prefix.equals("xl/")?"xl/workbook.xml":"word/document.xml";
         int total=0,count=0;
+        var names=new HashSet<String>();
         byte[] buffer=new byte[8192];
         try (var zip=new ZipInputStream(new ByteArrayInputStream(data))) {
             for (var entry=zip.getNextEntry();entry!=null;entry=zip.getNextEntry()) {
                 String name=entry.getName();
-                if (++count>4096 || name.contains("..") || name.startsWith("/") || name.contains("\\")
-                        || name.toLowerCase(Locale.ROOT).matches(".*[.](class|exe|js|html?|svg|jar)") || name.equalsIgnoreCase("META-INF/MANIFEST.MF")) return false;
+                String lower=name.toLowerCase(Locale.ROOT);
+                boolean manifest=name.equals("[Content_Types].xml");
+                if (++count>2000 || !names.add(lower) || name.contains("..") || name.startsWith("/")
+                        || name.contains("\\") || name.contains(":") || name.contains("//")
+                        || lower.contains("vbaproject") || lower.contains("macrosheets/")
+                        || !(manifest || name.startsWith(prefix) || name.startsWith("_rels/")
+                            || name.startsWith("docProps/") || name.startsWith("customXml/"))
+                        || !(entry.isDirectory() || lower.matches(".+[.](xml|rels|jpe?g|png|gif|bmp|emf|wmf|tiff?)")))
+                    return false;
+                var xml=manifest || name.equals(main) ? new ByteArrayOutputStream() : null;
                 int length=0;
                 for(int n;(n=zip.read(buffer))!=-1;) {
                     length+=n;
                     total+=n;
-                    if(total>64*1024*1024) return false;
+                    if(total>64*1024*1024 || (manifest && length>1024*1024)) return false;
+                    if(xml!=null) xml.write(buffer,0,n);
                 }
-                if (length>0) {
-                    types |= name.equals("[Content_Types].xml");
-                    document |= name.equals(prefix.equals("xl/") ? "xl/workbook.xml" : "word/document.xml");
+                if(xml!=null) {
+                    if(!validXml(xml.toByteArray(),manifest,main)) return false;
+                    if(manifest) types=true;
+                    else document=true;
                 }
             }
         }
         return types && document;
+    }
+
+    private static boolean validXml(byte[] data,boolean manifest,String main) {
+        var factory=javax.xml.stream.XMLInputFactory.newFactory();
+        factory.setProperty(javax.xml.stream.XMLInputFactory.SUPPORT_DTD,false);
+        factory.setProperty(javax.xml.stream.XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES,false);
+        boolean sheet=main.startsWith("xl/");
+        String root=manifest?"Types":sheet?"workbook":"document";
+        String mime=TYPES.get(sheet?"xlsx":"docx")+".main+xml";
+        boolean first=true,found=false;
+        try {
+            var xml=factory.createXMLStreamReader(new ByteArrayInputStream(data));
+            try {
+                while(xml.hasNext()) {
+                    int event=xml.next();
+                    if(event==javax.xml.stream.XMLStreamConstants.DTD) return false;
+                    if(!xml.isStartElement()) continue;
+                    if(first && !root.equals(xml.getLocalName())) return false;
+                    first=false;
+                    if(manifest) {
+                        String type=Objects.toString(xml.getAttributeValue(null,"ContentType"),"");
+                        if(type.toLowerCase(Locale.ROOT).matches(".*(macro|vba|script|activex).*")) return false;
+                        if("Override".equals(xml.getLocalName()) && ("/"+main).equals(xml.getAttributeValue(null,"PartName"))) {
+                            if(found || !mime.equals(type)) return false;
+                            found=true;
+                        }
+                    }
+                }
+                return !first && (!manifest || found);
+            } finally { xml.close(); }
+        } catch(javax.xml.stream.XMLStreamException e) { return false; }
     }
 
     private static String hash(byte[] bytes) {
@@ -57,7 +100,7 @@ public final class PrivateAttachmentStore {
         catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
-    private static FileInfo identify(String raw,byte[] bytes) {
+    public static FileInfo identify(String raw,byte[] bytes) {
         if (bytes.length>MAX) throw new ResponseStatusException(PAYLOAD_TOO_LARGE,"单文件不能超过 10 MiB");
         String name=Objects.toString(raw,"").strip();
         if(name.codePointCount(0,name.length())>255 || name.matches("(?s).*[\\p{Cntrl}/\\\\\"<>].*") || name.lastIndexOf('.')<=0) throw invalid();
@@ -111,20 +154,52 @@ public final class PrivateAttachmentStore {
         }
     }
 
-    public static FileInfo write(String name,byte[] bytes) {
-        var file=identify(name,bytes);
-        var tenant=account();
-        if (!TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException();
-        try {
-            Path path=location(tenant,file.key,true);
-            Files.createFile(path,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+    public static final class Staged implements AutoCloseable {
+        private final UUID tenant=account();
+        private final FileInfo file;
+        private final Path path;
+        private boolean published;
+
+        private Staged(FileInfo file) throws IOException {
+            this.file=file;
+            path=Files.createTempFile(location(tenant,file.key,true).getParent(),".order-",".part",
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        }
+
+        public void publish() {
+            if(!tenant.equals(account()) || !TransactionSynchronizationManager.isActualTransactionActive())
+                throw new IllegalStateException();
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override public void afterCompletion(int status) {
-                    if (status==STATUS_ROLLED_BACK) discard(tenant,file.key);
+                    if (published && status==STATUS_ROLLED_BACK) discard(tenant,file.key);
                 }
             });
-            Files.write(path,bytes,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
-            return file;
+            try {
+                Files.move(path,location(tenant,file.key,false),StandardCopyOption.ATOMIC_MOVE);
+                published=true;
+            } catch(IOException e) { throw new UncheckedIOException("发布订单附件失败",e); }
+        }
+
+        @Override public void close() {
+            if(published) return;
+            try { Files.deleteIfExists(path); }
+            catch(IOException e) { LoggerFactory.getLogger(PrivateAttachmentStore.class).warn("清理订单临时附件失败 {}",file.id,e); }
+        }
+    }
+
+    public static Staged stage(FileInfo file,byte[] bytes) {
+        if(TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException();
+        try {
+            var staged=new Staged(file);
+            try(var out=java.nio.channels.FileChannel.open(staged.path,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
+                var buffer=java.nio.ByteBuffer.wrap(bytes);
+                while(buffer.hasRemaining()) out.write(buffer);
+                out.force(true);
+                return staged;
+            } catch(IOException | RuntimeException e) {
+                staged.close();
+                throw e;
+            }
         } catch(IOException e) { throw new UncheckedIOException("写入订单附件失败",e); }
     }
 

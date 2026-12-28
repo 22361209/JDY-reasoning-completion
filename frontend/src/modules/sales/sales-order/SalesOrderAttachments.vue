@@ -4,11 +4,11 @@
       <strong>订单附件</strong>
       <span v-if="!billNo">保存草稿后即可上传订单附件（支持 PDF / 图片 / Excel / Word，单文件 ≤ 10MB）</span>
       <template v-else-if="editable">
-        <button type="button" :disabled="busy || files.length>=20" @click="upload?.click()">上传附件</button>
+        <button type="button" :disabled="writing || files.length>=20" @click="upload?.click()">上传附件</button>
         <input ref="upload" type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,.doc,.xls" @change="add" />
         <span>{{ files.length }} / 20　支持 PDF、图片、Excel、Word，单文件 ≤ 10MB</span>
       </template>
-      <span v-else-if="!files.length && !busy">暂无附件</span>
+      <span v-else-if="!files.length && !reading">暂无附件</span>
       <span role="status">{{ message }}</span>
     </div>
     <div v-if="files.length" class="attachment-list">
@@ -20,70 +20,121 @@
         <div>
           <button v-if="previewable(f)" type="button" @click="open(f,true)">预览</button>
           <button type="button" @click="open(f,false)">下载</button>
-          <button v-if="editable" type="button" :disabled="busy" @click="remove(f)">删除</button>
+          <button v-if="editable" type="button" :disabled="writing" @click="remove(f)">删除</button>
         </div>
       </div>
     </div>
   </section>
 </template>
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { clientUuid } from "../../../services/clientUuid";
+import { computed, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
 
 type Attachment={id:string;fileName:string;contentType:string;fileSize:number;uploadedByName:string;createdAt:string};
-const props=defineProps<{billNo:string;editable:boolean}>();
+const props=defineProps<{billNo:string;orderId?:string;expectedVersion?:string;editable:boolean}>();
+const editable=computed(()=>props.editable && !!props.orderId && props.expectedVersion!=null);
 const session=useSessionStore();
-const upload=ref<HTMLInputElement>(), files=ref<Attachment[]>([]), busy=ref(false), message=ref("");
+const upload=ref<HTMLInputElement>(), files=ref<Attachment[]>([]), reading=ref(false), writing=ref(false), message=ref("");
 const previewable=(file:Attachment)=>["application/pdf","image/jpeg","image/png","image/webp"].includes(file.contentType);
 let scope:AbortController;
-watch([()=>props.billNo,session.accountSetId,session.masterDataSessionKey],(_,__,cleanup)=>{
+let listing:AbortController | undefined;
+const retries=new Map<string,string>();
+const urls=new Set<string>();
+const timers=new Set<ReturnType<typeof setTimeout>>();
+function releasePreviews() {
+  timers.forEach(timer=>clearTimeout(timer));
+  timers.clear();
+  urls.forEach(url=>URL.revokeObjectURL(url));
+  urls.clear();
+}
+watch([()=>props.billNo,()=>props.orderId,()=>props.expectedVersion,editable,session.accountSetId,session.masterDataSessionKey],(_,__,cleanup)=>{
   scope=new AbortController();
   const active=scope;
-  cleanup(()=>active.abort());
+  cleanup(()=>{ active.abort(); releasePreviews(); });
+  retries.clear();
   files.value=[];
   message.value="";
-  busy.value=false;
-  if (props.billNo) void update(async ()=>{ await refresh(); });
+  writing.value=false;
+  reading.value=false;
+  if (props.billNo && props.orderId) void list();
 },{immediate:true,flush:"sync"});
 async function request(path="",init:RequestInit={}) {
-  const response=await fetch("/api/sales/orders/"+encodeURIComponent(props.billNo)+"/attachments"+path,{
-    ...init,signal:scope.signal,headers:{"X-Account-Set-Id":session.accountSetId.value}
+  const signal=AbortSignal.any([scope.signal,init.signal ?? AbortSignal.timeout(30000)]);
+  const key=init.method ? props.billNo : props.orderId!;
+  const response=await fetch("/api/sales/orders/"+encodeURIComponent(key)+"/attachments"+path,{
+    ...init,signal,headers:{"X-Account-Set-Id":session.accountSetId.value}
   });
-  if (!response.ok) throw new Error(({400:"请核对附件的格式和内容",403:"无权操作附件",409:"订单状态已变更或附件已达上限，请刷新",413:"单文件不能超过 10MB"} as Record<number,string>)[response.status] || "无法读取或修改附件，请重试");
+  if (response.status===409 && response.headers?.get?.("X-Account-Conflict")==="true")
+    throw new Error("账套已切换，请刷新后重试");
+  if (!response.ok) {
+    const error=await response.json().catch(()=>null);
+    const detail=error?.message;
+    if (typeof detail==="string" && detail.trim() && detail.length<=250 &&
+        !/[<>\r\n]|exception|java\.|org\.springframework|SQLSTATE|stacktrace/i.test(detail))
+      throw new Error(detail);
+    throw new Error(({400:"请核对附件的格式和内容",403:"无权操作附件",409:"订单状态已变更或附件已达上限，请刷新",413:"单文件不能超过 10MB"} as Record<number,string>)[response.status] || "无法读取或修改附件，请重试");
+  }
   return response;
 }
-async function refresh(path="",init?:RequestInit) {
-  const active=scope;
-  const data=await (await request(path,init)).json();
-  if (!active.signal.aborted) files.value=data;
+async function list() {
+  const active=listing=new AbortController();
+  const signal=AbortSignal.any([scope.signal,active.signal]);
+  reading.value=true;
+  try {
+    const response=await request("",{signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
+    const data=await response.json();
+    if (!signal.aborted) files.value=data;
+  } catch (e) {
+    if (!signal.aborted) message.value=e instanceof Error && e.name==="Error" ? e.message : "附件列表读取失败，请刷新重试";
+  } finally {
+    if (!signal.aborted) reading.value=false;
+  }
 }
-async function update(action:(signal:AbortSignal)=>Promise<void>) {
-  if (busy.value) return;
-  busy.value=true;
+async function update(action:(signal:AbortSignal,params:URLSearchParams)=>Promise<void>) {
+  if (writing.value || !editable.value) return;
+  listing?.abort();
+  reading.value=false;
+  writing.value=true;
   message.value="";
   const {signal}=scope;
-  try { await action(signal); }
-  catch (e) { if (!signal.aborted) message.value=(e as Error).message; }
-  finally { if (!signal.aborted) busy.value=false; }
+  const params=new URLSearchParams({orderId:props.orderId!,expectedVersion:props.expectedVersion!});
+  try { await action(signal,params); }
+  catch (e) {
+    if (!signal.aborted) {
+      message.value=(e as Error).name==="TimeoutError"?"附件操作超时，请刷新核对":(e as Error).message;
+      void list();
+    }
+  } finally { if (!signal.aborted) writing.value=false; }
 }
 function add() {
-  if (!props.editable || !upload.value) return;
+  if (!editable.value || !upload.value) return;
   const batch=Array.from(upload.value.files || []);
   upload.value.value="";
   if (batch.length+files.value.length>20) { message.value="每张订单最多 20 个附件"; return; }
   if (batch.some(f=>f.size>10*1024*1024)) { message.value="单文件不能超过 10MB"; return; }
-  void update(async signal=>{
+  void update(async (signal,params)=>{
     for (const file of batch) {
-      if (signal.aborted || !props.editable) return;
+      if (signal.aborted || !editable.value) return;
+      const key=JSON.stringify([file.name,file.size,file.lastModified]);
+      const requestId=retries.get(key) ?? clientUuid();
+      retries.set(key,requestId);
+      params.set("requestId",requestId);
       const body=new FormData();
       body.append("file",file);
-      await refresh("",{method:"POST",body});
+      const data=await (await request("?"+params,{method:"POST",body})).json();
+      if (signal.aborted) return;
+      retries.delete(key);
+      files.value=data;
     }
   });
 }
 function remove(file:Attachment) {
-  if (props.editable && window.confirm("删除附件「"+file.fileName+"」？"))
-    void update(()=>refresh("/"+file.id,{method:"DELETE"}));
+  if (editable.value && window.confirm("删除附件「"+file.fileName+"」？"))
+    void update(async (signal,params)=>{
+      const data=await (await request("/"+file.id+"?"+params,{method:"DELETE"})).json();
+      if (!signal.aborted) files.value=data;
+    });
 }
 async function open(file:Attachment,preview:boolean) {
   const {signal}=scope;
@@ -91,12 +142,20 @@ async function open(file:Attachment,preview:boolean) {
     const data=await (await request("/"+file.id+(preview?"?inline=1":""))).blob();
     if (signal.aborted) return;
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(data);
+    const url=URL.createObjectURL(data);
+    urls.add(url);
+    const timer=setTimeout(()=>{
+      timers.delete(timer);
+      if (urls.delete(url)) URL.revokeObjectURL(url);
+    },60000);
+    timers.add(timer);
+    link.href=url;
     if (preview && previewable(file) && data.type===file.contentType) { link.target="_blank"; link.rel="noopener noreferrer"; }
     else link.download=file.fileName;
     link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-  } catch { if (!signal.aborted) message.value="读取附件失败，请刷新后重试"; }
+  } catch (e) {
+    if (!signal.aborted) message.value=e instanceof Error && e.name==="Error" ? e.message : "读取附件失败，请刷新后重试";
+  }
 }
 </script>
 <style scoped>

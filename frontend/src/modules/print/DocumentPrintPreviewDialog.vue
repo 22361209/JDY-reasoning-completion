@@ -139,7 +139,7 @@ async function load(requested: DisplayMode | null) {
 }
 function print() {
   const r=active.value,d=data.value;
-  if (!validRows.value || !r?.host || !r.model || printing.value || downloading.value || !d) return;
+  if (!validRows.value || !r?.host || !r.model || printing.value || downloading.value || !d?.documentId) return;
   const box=renderer.value?.model?.box;
   const width=layout.value?.page.widthMm??box?.width;
   const height=layout.value?.page.heightMm??box?.height;
@@ -151,11 +151,11 @@ function print() {
   const onPrint=async()=>{
     try {
       const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
-        method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId})
+        method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId,documentId:d.documentId})
       });
       if (!response.ok) throw new Error();
       const result=await response.json();
-      if (session.accountSetId.value===account && bill===props.billNo && type===props.type) emit("printed",result.printCount);
+      if (session.accountSetId.value===account && bill===props.billNo && type===props.type && data.value?.documentId===d.documentId) emit("printed",result.printCount);
     } catch { error.value="打印次数登记失败，请刷新单据核对。"; }
   };
   dispose = printSheets(r.host, (failed,reason) => {
@@ -169,7 +169,7 @@ async function pdf() {
   const signal = AbortSignal.any([owner, AbortSignal.timeout(15000)]);
   downloading.value = true;
   try {
-    const result = await fetch("/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?displayMode="+mode.value,
+    const result = await fetch("/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?requestId="+clientUuid()+"&displayMode="+mode.value,
       {signal,headers:{"X-Account-Set-Id":session.accountSetId.value}});
     if (!result.ok) throw new Error();
     const blob = await result.blob();

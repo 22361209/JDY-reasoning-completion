@@ -95,7 +95,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
             "/api/(?:lists|list-presets|documents|document-lifecycle|document-locks)/(?:bom-list|production|material-issue|material-return|material-scrap|materialIssue|materialReturn|materialScrap|product-in|productIn|task-track|kit-analysis).*");
         boolean print = pattern.startsWith("/api/documents/") && (request.getRequestURI().startsWith("/api/documents/outsourcing-")
             || pattern.contains("/print-template")
-            || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
+            || pattern.endsWith("/print.pdf") || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
         boolean scopedRead = pattern.equals("/api/documents/calendar") || pattern.startsWith("/api/inventory/in-transit") || pattern.equals("/api/production/relay-kanban")
             || pattern.equals("/api/system/business-params") || pattern.startsWith("/api/sales/") || pattern.startsWith("/api/delivery-notices/") || pattern.startsWith("/api/sales-orders/")
             || pattern.startsWith("/api/sales-returns/") || pattern.startsWith("/api/sales-quotes/")
@@ -119,7 +119,8 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         }
         TenantContext.setTenant(account);
         try {
-            currentSessionService.prepareTenantAccess(request, account, pattern.startsWith("/api/documents/"));
+            currentSessionService.prepareTenantAccess(request, account, pattern.startsWith("/api/documents/"),
+                write && pattern.startsWith("/api/sales/orders/") && pattern.contains("/attachments"));
             request.setAttribute("tenant.lease", registry.acquire());
             TenantContext.bindTimeZone(tenantJdbc);
         } catch (RuntimeException e) {

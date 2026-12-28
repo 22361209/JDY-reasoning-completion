@@ -663,7 +663,7 @@ export function downloadDocumentCsv(data: string, filename: string): void {
 }
 
 export async function printDocument(type: OutputDocumentType, billNo: string, displayMode?:import("../app/displayMode").DisplayMode) {
-  return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf${displayMode ? "?displayMode="+displayMode : ""}`);
+  return callBlobDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/print.pdf?requestId=${clientUuid()}${displayMode ? "&displayMode="+displayMode : ""}`);
 }
 
 export interface PrintRoleOption { code: string; name: string }
@@ -698,6 +698,7 @@ export interface PrintCapability {
   canRead: boolean; canManage: boolean;
 }
 export interface PrintData {
+  documentId?: string;
   documentType: string; displayMode: DisplayMode; header: Record<string, string>;
   lines: Partial<Record<string, string>>[]; summary: Record<string, string>; template: PrintTemplateConfig; layout: VersionedLayout;
 }

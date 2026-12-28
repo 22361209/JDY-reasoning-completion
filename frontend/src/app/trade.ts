@@ -31,12 +31,18 @@ export function manual(line: OrderLineForm) {
   line.priceHint = "";
   line.priceSource = line.unitPrice == null || line.unitPrice === "" ? "UNPRICED" : "MANUAL";
 }
+export function clearPartner(line:OrderLineForm) {
+  if (priceLocked(line) && !line.partnerMaterialCode && !line.partnerMappingId &&
+      !line.partnerMaterialName && !line.customerMaterialCode && !line.supplierMaterialCode) return;
+  delete line.pendingPartnerCode;
+  Object.assign(line,{partnerMappingId:null,partnerMaterialCode:"",partnerMaterialName:"",mappingVersion:undefined,
+    customerMaterialCode:"",supplierMaterialCode:""});
+}
 export function clearPrice(line: OrderLineForm, keep = false) {
   if (priceLocked(line)) return;
   if (!keep) Object.assign(line,{mappingRequired:false,unitPrice:null,taxIncluded:false,taxRate:13});
   manual(line);
-  Object.assign(line,{partnerMappingId:null, partnerMaterialCode:"",partnerMaterialName:"",mappingVersion:undefined,
-    customerMaterialCode:"",supplierMaterialCode:""});
+  clearPartner(line);
 }
 export function changeCurrency(form: OrderForm, code: string) {
   const currency = normalizeDocumentCurrency(code);
@@ -51,6 +57,7 @@ export function checkTrade(form: OrderForm) {
   if (!form.currency) return "请选择币种";
   if (!validRate(form.exchangeRate)) return "请输入正汇率，最多六位小数";
   for (const [i,l] of form.lines.entries()) {
+    if (l.pendingPartnerCode!==undefined) return "第"+(i+1)+"行往来料号尚未确认，请等待匹配、选择候选或按 Esc 撤销输入";
     if (!l.productCode) continue;
     if (!validPrice(l.qty)) return "第"+(i+1)+"行数量无效，最多六位小数";
     if (priceLocked(l)) continue;
@@ -157,6 +164,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
 
 export function applyMapping(line: OrderLineForm, c: PriceCandidate, reverse: boolean) {
   invalidate(line);
+  delete line.pendingPartnerCode;
   if (reverse) Object.assign(line,{productId:c.productId,productCode:c.productCode,productName:c.productName,spec:c.spec??"",unit:c.unit,netWeight:"",grossWeight:""});
   Object.assign(line,{mappingRequired:false,partnerMappingId:c.mappingId,mappingVersion:c.mappingVersion,partnerMaterialCode:c.partnerProductCode,
     partnerMaterialName:c.partnerProductName??"",unitPrice:c.unitPrice,priceVersion:c.priceVersion,taxIncluded:c.taxIncluded??false,

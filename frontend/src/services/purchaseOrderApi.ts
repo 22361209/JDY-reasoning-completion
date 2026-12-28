@@ -6,6 +6,7 @@ export interface SelectablePurchaseOrderLine {
   sourceRequisitionLineId?: string;
   version?: number;
   billNo: string;
+  supplierId?: string;
   supplierCode: string;
   supplier?: string;
   billDate: string;

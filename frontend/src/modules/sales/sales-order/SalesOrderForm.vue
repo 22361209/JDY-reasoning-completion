@@ -136,6 +136,7 @@
     </template>
     <template #afterEntries>
       <SalesOrderAttachments v-if="document.canRead.value" :bill-no="document.form.billNo"
+        :order-id="document.form.documentId" :expected-version="document.form.version"
         :editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'" />
     </template>
     <template #collaboration>
@@ -370,6 +371,7 @@ function confirmSourceSelector() {
     return;
   }
   Object.assign(document.form,sourceFx(first));
+  document.form.partyId = first.customerId || (document.form.partyCode===first.customerCode ? document.form.partyId : undefined);
   document.form.partyCode = first.customerCode;
   document.form.partyName = first.customer || document.form.partyName || "";
   document.form.department = first.department || document.form.department || "销售部";

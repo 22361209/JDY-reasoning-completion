@@ -2,6 +2,7 @@ import { exactSourceFilter, fetchSourceSelectorRows, type SourceSelectorColumnFi
 
 export interface SelectableSalesQuoteLine {
   billNo: string;
+  customerId?: string;
   customerCode: string;
   customer?: string;
   billDate: string;

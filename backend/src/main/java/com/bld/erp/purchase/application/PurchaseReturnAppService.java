@@ -253,7 +253,6 @@ public class PurchaseReturnAppService {
                 department = EXCLUDED.department,
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
-                owner_name = EXCLUDED.owner_name,
                 remark = EXCLUDED.remark,
                 close_status = 'OPEN',
                 frozen_status = 'NORMAL',

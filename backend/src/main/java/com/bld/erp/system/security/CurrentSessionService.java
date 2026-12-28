@@ -104,10 +104,7 @@ public class CurrentSessionService {
         String employee=(String)me.get("employee_code");
         boolean unique=employee!=null && !employee.isBlank()
             && directory.stream().filter(r->employee.equals(r.get("employee_code"))).count()==1;
-        var generations=production || List.of(permissions).contains("production.document.audit") ? jdbcTemplate.queryForList("""
-            SELECT DISTINCT u.id::text||'/'||u.session_generation FROM sys_user u
-            JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
-            """,String.class,route.accountSetId()) : List.<String>of();
+        var generations=production || List.of(permissions).contains("production.document.audit") ? activeLockGenerations(route.accountSetId()) : List.<String>of();
         request.setAttribute(TRANSFER,new Prepared(route,session.getAttribute(SESSION_TOKEN),scope,currentUsername(),
             id,me.get("display_name").toString(),unique?employee:null,
             "ADMIN".equals(me.get("role_code")) && "ADMIN".equals(me.get("builtin_kind")),
@@ -167,12 +164,23 @@ public class CurrentSessionService {
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
     private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
                                 String id, String username, String name, String role, String platformRole, java.util.Set<String> permissions,
-                                Map<String,Object> account, java.util.Set<String> printRoles) {
+                                Map<String,Object> account, java.util.Set<String> printRoles, java.util.Set<String> lockGenerations) {
         @Override public String toString() { return "TenantAccess[redacted]"; }
+    }
+
+    private List<String> activeLockGenerations(String accountId) {
+        return jdbcTemplate.queryForList("""
+            SELECT DISTINCT u.id::text||'/'||u.session_generation FROM sys_user u
+            JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
+            """,String.class,accountId);
     }
 
     // One immutable snapshot per MVC invocation. Never share it across requests or sessions.
     public void prepareTenantAccess(HttpServletRequest request, Map<String,Object> account, boolean printing) {
+        prepareTenantAccess(request,account,printing,false);
+    }
+
+    public void prepareTenantAccess(HttpServletRequest request,Map<String,Object> account,boolean printing,boolean checkLocks) {
         request.removeAttribute(TENANT_ACCESS);
         if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
             throw new IllegalStateException("须在租户事务外核对用户");
@@ -213,7 +221,8 @@ public class CurrentSessionService {
         request.setAttribute(TENANT_ACCESS, new TenantAccess(route, token, scope, generation,
             first.get("id").toString(), username, first.get("display_name").toString(),
             first.get("code").toString(), (String)first.get("platform_role"), java.util.Set.copyOf(codes),
-            java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles));
+            java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles,
+            checkLocks ? java.util.Set.copyOf(activeLockGenerations(route.accountSetId())) : null));
         checkedAccess(request);
     }
 
@@ -316,6 +325,8 @@ public class CurrentSessionService {
     }
 
     public boolean validLockGeneration(String userId, int generation) {
+        var access=transactionAccess();
+        if(access!=null && access.lockGenerations!=null) return access.lockGenerations.contains(userId+"/"+generation);
         var p=prepared();
         if (p!=null) return p.generations.contains(userId+"/"+generation);
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""

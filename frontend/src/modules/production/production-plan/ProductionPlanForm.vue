@@ -2,7 +2,7 @@
   <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionPlan" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadPlan(form.billNo)" />
-  <StandardDocument @printed="form.printCount=$event"
+  <StandardDocument @printed="form.printCount=Math.max(form.printCount??0,$event)"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -44,7 +44,7 @@
 
   >
     <div class="form-layout production-plan-form">
-      <section class="form-head-fields production-plan-fields">
+      <section class="form-head-fields ordered-doc-head production-plan-fields">
         <FieldCollapse v-model="collapsed" />
         <label>
           单据编号

@@ -18,6 +18,14 @@ class BackupFileTest {
 
     @Test void exclusiveCreationReadOnlyAndPermissions() throws Exception {
         var dir=Files.createTempDirectory(Path.of(System.getenv("DBPT_WORK")),"secure");
+        var account=Files.createDirectory(dir.resolve(java.util.UUID.randomUUID().toString()));
+        var orders=Files.createDirectory(account.resolve("sales-order-attachments"));
+        var original=Files.writeString(orders.resolve("order.pdf"),"original");
+        assertThatThrownBy(()->PrivateImageRoot.removeAccount(account)).isInstanceOf(java.io.IOException.class);
+        assertThat(original).hasContent("original");
+        Files.delete(original);
+        PrivateImageRoot.removeAccount(account);
+        assertThat(account).doesNotExist();
         var target=dir.resolve("target");
         var file=dir.resolve("new");
         var pinned=new BackupFile(file);

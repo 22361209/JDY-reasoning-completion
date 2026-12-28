@@ -81,7 +81,7 @@ def restore(backups):
                     WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")
                 account, database, file, version, digest, size = row.split('|')
                 key = s.query(name, """SELECT storage_key FROM sales_order_attachment a JOIN sales_order o ON a.order_id=o.id
-                    JOIN document_print_event e ON e.document_id=o.id AND e.document_type='salesOrder'
+                    JOIN document_print_event e ON e.document_id=o.id AND e.document_type='sales-order'
                     WHERE o.bill_no='DRILL27'""")
                 order_file = root / account / 'sales-order-attachments' / key
                 assert order_file.read_bytes() == PNG and stat.S_IMODE(order_file.stat().st_mode) == 0o600
@@ -291,11 +291,11 @@ def verify(work):
         (private / '1').chmod(0o600)
         attachment = uuid.uuid4()
         s.query(tenant, f"""
-            INSERT INTO sales_order_attachment(id,order_id,file_name,content_type,file_size,storage_key,sha256)
-              SELECT '{attachment}',id,'order.png','image/png',{len(PNG)},'{attachment}.png','{hashlib.sha256(PNG).hexdigest()}'
+            INSERT INTO sales_order_attachment(id,order_id,request_id,file_name,content_type,file_size,storage_key,sha256)
+              SELECT '{attachment}',id,gen_random_uuid(),'order.png','image/png',{len(PNG)},'{attachment}.png','{hashlib.sha256(PNG).hexdigest()}'
               FROM sales_order WHERE bill_no='DRILL27';
             INSERT INTO document_print_event(document_type,document_id,request_id)
-              SELECT 'salesOrder',id,gen_random_uuid() FROM sales_order WHERE bill_no='DRILL27'
+              SELECT 'sales-order',id,gen_random_uuid() FROM sales_order WHERE bill_no='DRILL27'
             """,s.MAINT)
         target = private.parent.parent / 'sales-order-attachments' / f'{attachment}.png'
         target.parent.mkdir(mode=0o700)

@@ -407,7 +407,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         var yesterday=com.bld.erp.shared.application.AccountTimeZone.today().minusDays(1);
         var draft=JSON.createObjectNode().put("customerCode","C436").put("billDate",yesterday.toString())
             .put("currency","CNY").put("exchangeRate",1);
-        draft.putArray("lines").addObject().put("productCode","CP-001").put("warehouseCode","CK-001")
+        var line=draft.putArray("lines").addObject().put("customerPoNo","PO-R2").put("productCode","CP-001").put("warehouseCode","CK-001")
             .put("qty",1).put("unitPrice",12).put("taxRate",13);
         String save="/api/sales-orders/draft";
         String toggle="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
@@ -422,22 +422,43 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             assertThat(purchasePost(save,draft.toString(),403).path("message").asText())
                 .contains("无权选择本日之前的单据日期");
             draft.put("billNo",no).put("expectedVersion",0).put("remark","修改备注");
+            line.remove("customerPoNo");
+            purchasePost(save,draft.toString(),400);
+            line.put("customerPoNo","");
+            draft.put("customerPoNo","旧表头");
+            assertThat(purchasePost(save,draft.toString(),400).path("message").asText()).contains("行级客户订单号");
+            draft.remove("customerPoNo");
+            var savedPo="SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order s ON s.id=l.order_id WHERE s.bill_no=?";
+            assertThat(db.queryForObject(savedPo,String.class,no)).isEqualTo("PO-R2");
             purchasePost(save,draft.toString(),201);
+            assertThat(db.queryForObject(savedPo,String.class,no)).isNull();
+            line.putNull("customerPoNo");
             draft.put("expectedVersion",1).put("billDate",yesterday.minusDays(1).toString());
             purchasePost(save,draft.toString(),403);
         } finally { platform.update(toggle,true,date); }
         purchasePost(save,draft.toString(),201);
         String detail="/api/sales-orders/"+no;
         String print="/api/documents/sales-order/"+no+"/";
-        String token=JSON.writeValueAsString(Map.of("requestId",UUID.randomUUID()));
+        var order=db.queryForObject("SELECT id FROM sales_order WHERE bill_no=?",UUID.class,no);
+        String token=JSON.writeValueAsString(Map.of("requestId",UUID.randomUUID(),"documentId",order));
+        purchasePost(print+"print-record",token.replace(order.toString(),UUID.randomUUID().toString()),409);
+        mvc.perform(get(print+"print-data").session(session).header(HEADER,id)).andExpect(jsonPath("$.documentId").value(order.toString()));
         for (var view:List.of("print-data","print.html"))
             mvc.perform(get(print+view).session(session).header(HEADER,id)).andExpect(status().isOk());
         mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.order.id").value(order.toString()))
             .andExpect(jsonPath("$.order.printCount").value(0))
             .andExpect(jsonPath("$.order.createdByName").value(platform.queryForObject(
                 "SELECT display_name FROM sys_user WHERE username=?",String.class,owner)));
         for(int i=0;i<2;i++) assertThat(purchasePost(print+"print-record",token,200).path("printCount").asInt()).isOne();
-        var pdf=mvc.perform(get(print+"print.pdf").session(session).header(HEADER,id)).andExpect(status().isOk())
+        var download=print+"print.pdf?requestId="+UUID.randomUUID();
+        mvc.perform(get(download).session(session)).andExpect(status().isConflict())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("X-Account-Conflict","true"));
+        db.update("UPDATE sales_order SET status='VOID' WHERE bill_no=?",no);
+        purchasePost(print+"print-record",token,409);
+        db.update("UPDATE sales_order SET status='DRAFT' WHERE bill_no=?",no);
+        mvc.perform(get(download).session(session).header(HEADER,id)).andExpect(status().isOk());
+        var pdf=mvc.perform(get(download).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsByteArray();
         mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(jsonPath("$.order.printCount").value(2));
         String files="/api/sales/orders/"+no+"/attachments";
@@ -453,13 +474,47 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             mvc.perform(get(files).session(session).header(HEADER,id)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
         } finally { platform.update(toggle,true,"sales.order.create"); }
+        attachmentOrder=order;
+        var holder=platform.queryForMap("""
+            INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,'附件编辑人','{disabled}') RETURNING id,session_generation
+            ""","holder_"+UUID.randomUUID());
+        var scope=UUID.randomUUID();
+        try {
+            platform.update("INSERT INTO sys_session_account_scope(session_token,user_id,account_set_id,scope_token) VALUES (?,?,?::uuid,?)",
+                scope,holder.get("id"),id,UUID.randomUUID());
+            db.update("""
+                INSERT INTO doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at,holder_generation)
+                VALUES ('salesOrder',?,?,'other','附件编辑人',now()+interval '1 hour',?)
+                """,no,holder.get("id"),holder.get("session_generation"));
+            upload(files,"locked.pdf",pdf,423);
+            platform.update("UPDATE sys_user SET session_generation=session_generation+1 WHERE id=?",holder.get("id"));
+            mvc.perform(delete(files+"/"+UUID.randomUUID()).param("orderId",order.toString()).param("expectedVersion","2")
+                .session(session).header(HEADER,id)).andExpect(status().isNotFound());
+        } finally {
+            db.update("DELETE FROM doc_edit_lock WHERE holder_user_id=?",holder.get("id"));
+            platform.update("DELETE FROM sys_session_account_scope WHERE session_token=?",scope);
+            platform.update("DELETE FROM sys_user WHERE id=?",holder.get("id"));
+        }
+        upload(files,"wrong.pdf",pdf,409,UUID.randomUUID(),2,UUID.randomUUID());
+        upload(files,"wrong.pdf",pdf,409,order,1,UUID.randomUUID());
         upload(files,"fake.pdf","<html>".getBytes(StandardCharsets.UTF_8),400);
         upload(files,"fake.pdf","%PDF-1.7\n<html>".getBytes(StandardCharsets.UTF_8),400);
         upload(files,"fake.xlsx",new byte[]{80,75,3,4,1},400);
         upload(files,"bad.pdf",new byte[10485761],413);
-        var pdfId=JSON.readTree(upload(files,"订单.pdf",pdf,200)).get(0).path("id").asText();
+        var key=UUID.randomUUID();
+        var pdfId=JSON.readTree(upload(files,"订单.pdf",pdf,200,order,2,key)).get(0).path("id").asText();
+        var retry=JSON.readTree(upload(files,"订单.pdf",pdf,200,order,2,key));
+        assertThat(retry.size()).isOne();
+        assertThat(retry.get(0).path("id").asText()).isEqualTo(pdfId);
+        upload(files,"changed.pdf",pdf,409,order,2,key);
         var dir=java.nio.file.Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,"sales-order-attachments");
         assertThat(dir.resolve(pdfId+".pdf")).hasBinaryContent(pdf);
+        try(var disk=java.nio.file.Files.list(dir)) { assertThat(disk.count()).isOne(); }
+        db.execute("ALTER TABLE sales_order_attachment ADD CONSTRAINT fail_upload CHECK(file_name<>'rollback.pdf')");
+        try {
+            upload(files,"rollback.pdf",pdf,500);
+        } finally { db.execute("ALTER TABLE sales_order_attachment DROP CONSTRAINT fail_upload"); }
+        try(var disk=java.nio.file.Files.list(dir)) { assertThat(disk.count()).isOne(); }
         var data=new java.io.ByteArrayOutputStream();
         javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,1),"jpeg",data);
         upload(files,"photo.jpg",data.toByteArray(),200);
@@ -467,6 +522,28 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         try (var sheet=new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
             sheet.createSheet().createRow(0).createCell(0).setCellValue("订单");
             sheet.write(data);
+        }
+        for(String bad:List.of("../a.xml","xl/../a.xml","/xl/a.xml","xl/vbaProject.bin","xl/a.js","missing","overflow","manifest")) {
+            var out=new java.io.ByteArrayOutputStream();
+            try(var zip=new java.util.zip.ZipOutputStream(out);
+                    var input=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data.toByteArray()))) {
+                for(var entry=input.getNextEntry();entry!=null;entry=input.getNextEntry()) {
+                    if(bad.equals("missing") && entry.getName().equals("xl/workbook.xml")) continue;
+                    zip.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
+                    input.transferTo(zip);
+                    if(bad.equals("manifest") && entry.getName().equals("[Content_Types].xml"))
+                        zip.write(" ".repeat(1048576).getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
+                }
+                if(bad.equals("overflow")) {
+                    for(int i=0;i<2000;i++) zip.putNextEntry(new java.util.zip.ZipEntry("xl/"+i+".xml"));
+                } else if(!List.of("missing","manifest").contains(bad)) zip.putNextEntry(new java.util.zip.ZipEntry(bad));
+            }
+            var invalid=out.toByteArray();
+            org.assertj.core.api.Assertions.assertThatThrownBy(()->com.bld.erp.shared.application.PrivateAttachmentStore.identify("bad.xlsx",invalid))
+                .as(bad).isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                    e->assertThat(e.getStatusCode().value()).isEqualTo(400));
+            upload(files,"bad.xlsx",invalid,400);
         }
         var list=JSON.readTree(upload(files,"order.xlsx",data.toByteArray(),200));
         assertThat(list.size()).isEqualTo(3);
@@ -483,9 +560,12 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         assertThat(downloaded.getContentAsByteArray()).isEqualTo(pdf);
         purchasePost(detail+"/audit","{\"expectedVersion\":2}",200);
         upload(files,"locked.pdf",pdf,409);
-        mvc.perform(delete(files+"/"+pdfId).session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(delete(files+"/"+pdfId).param("orderId",order.toString()).param("expectedVersion","3").session(session).header(HEADER,id)).andExpect(status().isConflict());
         purchasePost(detail+"/reverse","{\"expectedVersion\":3}",200);
-        mvc.perform(delete(files+"/"+pdfId).session(session).header(HEADER,id)).andExpect(status().isOk());
+        for(UUID attempt:List.of(order,UUID.randomUUID())) mvc.perform(delete(files+"/"+pdfId).param("orderId",attempt.toString())
+            .param("expectedVersion",attempt.equals(order)?"3":"4").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        mvc.perform(delete(files+"/"+pdfId).param("orderId",order.toString()).param("expectedVersion","4")
+            .session(session).header(HEADER,id)).andExpect(status().isOk());
         assertThat(dir.resolve(pdfId+".pdf")).doesNotExist();
         mvc.perform(delete(detail).param("expectedVersion","4").session(session).header(HEADER,id)).andExpect(status().isOk());
         assertThat(dir).isEmptyDirectory();
@@ -494,9 +574,15 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             """,String.class)).containsExactlyInAnyOrder("UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","DELETE_ATTACHMENT");
     }
 
+    private UUID attachmentOrder=UUID.randomUUID();
     private byte[] upload(String path,String name,byte[] bytes,int expected) throws Exception {
+        return upload(path,name,bytes,expected,attachmentOrder,2,UUID.randomUUID());
+    }
+
+    private byte[] upload(String path,String name,byte[] bytes,int expected,UUID order,long version,UUID key) throws Exception {
         return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(path)
             .file(new org.springframework.mock.web.MockMultipartFile("file",name,"application/octet-stream",bytes))
+            .param("orderId",order.toString()).param("expectedVersion",String.valueOf(version)).param("requestId",key.toString())
             .session(session).header(HEADER,id)).andExpect(status().is(expected)).andReturn().getResponse().getContentAsByteArray();
     }
 

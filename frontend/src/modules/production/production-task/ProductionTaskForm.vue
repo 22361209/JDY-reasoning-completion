@@ -2,7 +2,7 @@
   <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionTask" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadByBillNo(form.billNo)" />
-  <StandardDocument @printed="taskHead.printCount=$event"
+  <StandardDocument @printed="taskHead.printCount=Math.max(taskHead.printCount??0,$event)"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -63,7 +63,7 @@
     </p>
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
-      <section class="form-head-fields production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+      <section class="form-head-fields ordered-doc-head production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
         <FieldCollapse v-model="fieldsCollapsed" />
         <label>
           <span>单据编号</span>

@@ -1,7 +1,7 @@
 package com.bld.erp.purchase.application;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import com.bld.erp.shared.application.AccountTimeZone;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import com.bld.erp.shared.application.*;
@@ -114,7 +114,7 @@ public class RequisitionOrders {
         if (!drafts.isEmpty() && !request.confirmDrafts()) throw conflict("存在在途草稿，请重新预览并确认");
         var ids=new ArrayList<String>();
         for (var g:groups.values()) {
-            var result=orders.saveDraft(new PurchaseOrderDraftRequest(null,g.supplierCode,LocalDate.now().toString(),
+            var result=orders.saveDraft(new PurchaseOrderDraftRequest(null,g.supplierCode,AccountTimeZone.today().toString(),
                 null,null,g.key.currencyCode,null,g.lines,g.key.exchangeRate,"KNOWN"));
             String id=result.get("id").toString();
             ids.add(id);

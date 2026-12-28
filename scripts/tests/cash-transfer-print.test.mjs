@@ -994,3 +994,69 @@ for(const [side,tradeType,label] of [["customer","salesOrder","客户"],["suppli
       ["XYZ","球头","M14","件","12.50",true,13,"MAPPING"]);
   });
 }
+
+test("附件切单与撤权中止旧读取并释放预览，冲突优先提示账套切换",async()=>{
+  const vue=await import("../../frontend/node_modules/vue/index.mjs");
+  const source=read("modules/sales/sales-order/SalesOrderAttachments.vue").split('<script setup lang="ts">')[1]
+    .split("</script>")[0].replace(/^import .*$/gm,"");
+  const session={accountSetId:vue.ref("T"),masterDataSessionKey:vue.ref("s")};
+  const props=vue.reactive({billNo:"SO1",orderId:"one",expectedVersion:"0",editable:true});
+  const calls=[],revoked=[],scope=vue.effectScope();
+  const api=scope.run(()=>execute(source+"\nreturn {open,files,message,editable,reading,writing,request};",{
+    ref:vue.ref,computed:vue.computed,watch:vue.watch,useSessionStore:()=>session,defineProps:()=>props,
+    fetch:(url,options)=>new Promise(resolve=>calls.push({url,options,resolve})),
+    document:{createElement:()=>({click(){}})},URL:{createObjectURL:()=>"blob:file",revokeObjectURL:url=>revoked.push(url)}
+  }));
+  try {
+    assert.equal(api.reading.value,true);
+    assert.equal(api.writing.value,false);
+    assert.match(calls[0].url,/orders\/one\/attachments$/);
+    props.orderId="two";
+    assert.equal(calls[0].options.signal.aborted,true);
+    calls[0].resolve(Response.json([{id:"old"}]));
+    calls[1].resolve(Response.json([{id:"new"}]));
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(api.files.value.map(f=>f.id),["new"]);
+    const file={id:"new",contentType:"application/pdf"};
+    const preview=api.open(file,true);
+    calls.at(-1).resolve(new Response("pdf",{headers:{"Content-Type":"application/pdf"}}));
+    await preview;
+    props.editable=false;
+    assert.equal(api.editable.value,false);
+    assert.deepEqual(revoked,["blob:file"]);
+    const conflict=api.open(file,false);
+    calls.at(-1).resolve(Response.json({message:"状态错误"},{status:409,headers:{"X-Account-Conflict":"true"}}));
+    await conflict;
+    assert.equal(api.message.value,"账套已切换，请刷新后重试");
+    const missing=api.open(file,false);
+    calls.at(-1).resolve(Response.json({message:"附件缺失或损坏，请联系管理员"},{status:409}));
+    await missing;
+    assert.equal(api.message.value,"附件缺失或损坏，请联系管理员");
+  } finally { scope.stop(); }
+  assert.ok(calls.every(call=>call.options.signal.aborted));
+});
+
+test("旧下推按编码补齐往来 ID，切账套后迟到的候选不得覆盖",async()=>{
+  const vue=await import("../../frontend/node_modules/vue/index.mjs");
+  const source=read("modules/documents/useDocumentModule.ts");
+  const watchSource=source.slice(source.indexOf("watch([()=>form.partyCode"),source.indexOf("async function startNew()"));
+  const scope=vue.effectScope(), pending=[];
+  const form=vue.reactive({partyCode:"A",tradeType:"salesOrder",billNo:"",lines:[]});
+  const session={accountSetId:vue.ref("account")};
+  const key=vue.ref("one");
+  scope.run(()=>execute(watchSource,{watch:vue.watch,form,session,stockCountSessionKey:key,documentSessionKey:key,canEdit:vue.ref(true),
+    fetchMasterCandidates:(type,query,signal)=>new Promise(resolve=>pending.push({type,query,signal,resolve}))}));
+  try {
+    assert.equal(pending[0].query.columnFilters.code.value,"A");
+    session.accountSetId.value="next";
+    key.value="two";
+    await vue.nextTick();
+    assert.equal(pending[0].signal.aborted,true);
+    pending[0].resolve({data:{rows:[{id:"old",code:"A"}]}});
+    await Promise.resolve();
+    assert.equal(form.partyId,undefined);
+    pending[1].resolve({data:{rows:[{id:"new",code:"A"}]}});
+    await Promise.resolve();
+    assert.equal(form.partyId,"new");
+  } finally { scope.stop(); }
+});

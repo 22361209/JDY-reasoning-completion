@@ -234,7 +234,6 @@ public class PurchaseInAppService {
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 currency = EXCLUDED.currency,
-                owner_name = EXCLUDED.owner_name,
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = purchase_in.version + 1

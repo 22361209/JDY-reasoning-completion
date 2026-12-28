@@ -392,7 +392,10 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     private void deleteStorage(Route r,UUID job) throws java.io.IOException {
         Path images;
         if(db.queryForObject("SELECT EXISTS(SELECT FROM pg_database WHERE datname=?)",Boolean.class,r.name())) {
-            boolean required=hasImages(identity(r));
+            var tenant=identity(r);
+            if(hasOrderFiles(tenant)) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "账套含订单附件，禁止删除，请先使用 erp-backup.py 完整备份");
+            boolean required=hasImages(tenant);
             images=PrivateImageRoot.account(r.account(),required);
             // Persist the validated scope before DROP. A failed filesystem cleanup must not
             // require reconnecting to a removed database, or trust a different image mount.
@@ -418,7 +421,13 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         PrivateImageRoot.removeAccount(images);
     }
 
+    private boolean hasOrderFiles(TenantJdbc tenant) {
+        return tenant.queryForObject("SELECT to_regclass('sales_order_attachment') IS NOT NULL",Boolean.class)
+            && tenant.queryForObject("SELECT EXISTS(SELECT FROM sales_order_attachment)",Boolean.class);
+    }
+
     private boolean hasImages(TenantJdbc tenant) {
+        if(hasOrderFiles(tenant)) return true;
         if(!tenant.queryForObject("SELECT to_regclass('quality_file') IS NOT NULL",Boolean.class)) return false;
         return tenant.queryForObject("SELECT EXISTS(SELECT FROM quality_file)",Boolean.class)
             || tenant.queryForObject("SELECT to_regclass('welding_sop_file') IS NOT NULL",Boolean.class)
@@ -429,7 +438,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
 
     private void requirePortableBackup(TenantJdbc tenant) {
         if(hasImages(tenant)) throw new ResponseStatusException(HttpStatus.CONFLICT,
-            "账套含质检私图，请先使用 erp-backup.py 完成带私图 SHA-256 清单的外部完整备份，应用内不支持备份、恢复或归档");
+            "账套含质检私图、货照或订单附件，请先使用 erp-backup.py 完成带私有文件 SHA-256 清单的外部完整备份，应用内不支持备份、恢复或归档");
     }
 
     private void guard(TenantJdbc tenant) {

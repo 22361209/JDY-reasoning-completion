@@ -398,7 +398,6 @@ public class PurchaseOrderAppService {
                 frozen_at = NULL,
                 total_amount = EXCLUDED.total_amount,
                 currency = EXCLUDED.currency,
-                owner_name = EXCLUDED.owner_name,
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = purchase_order.version + 1

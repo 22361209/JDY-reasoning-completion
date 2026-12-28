@@ -9,6 +9,7 @@ export interface SalesOutPushDownDraft {
   billNo: string;
   sourceOrderNo: string;
   partyCode: string;
+  partyId?: string;
   partyName?: string;
   billDate: string;
   currency?: import("../../../services/partnerMaterialPriceApi").CurrencyCode;

@@ -137,6 +137,28 @@ class AccountSetModernizationTest {
         UUID id=UUID.fromString(row.get("id").toString());
         String name=row.get("databaseName").toString();
         var db=maintenance(name);
+        db.update("INSERT INTO md_customer(code,name,audit_status) VALUES ('R2','客户','AUDITED')");
+        db.update("INSERT INTO sales_order(bill_no,customer_id,bill_date) SELECT 'R2',id,current_date FROM md_customer WHERE code='R2'");
+        var attachment=UUID.randomUUID();
+        db.update("""
+            INSERT INTO sales_order_attachment(id,order_id,request_id,file_name,content_type,file_size,storage_key,sha256)
+            SELECT ?,id,gen_random_uuid(),'order.pdf','application/pdf',1,?,repeat('a',64) FROM sales_order WHERE bill_no='R2'
+            """,attachment,attachment+".pdf");
+        for(String action:java.util.List.of("BACKUP","RESTORE","ARCHIVE")) {
+            assertThatThrownBy(()->lifecycle.maintain(actor,UUID.randomUUID().toString(),id,action,code))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,e->{
+                    assertThat(e.getStatusCode().value()).isEqualTo(409);
+                    assertThat(e.getReason()).contains("订单附件","erp-backup.py","SHA-256");
+                });
+        }
+        assertThat(lifecycle.backups(id)).isEmpty();
+        assertThat(db.queryForObject("SELECT count(*) FROM sales_order_attachment",Integer.class)).isOne();
+        lifecycle.disableRoute(id);
+        platform.update("UPDATE sys_account_set SET status='ARCHIVED' WHERE id=? AND status='DISABLED'",id);
+        NativeFixture.await(lifecycle,lifecycle.maintain(actor,UUID.randomUUID().toString(),id,"DELETE",code),actor,"FAILED");
+        assertThat(db.queryForObject("SELECT count(*) FROM sales_order_attachment",Integer.class)).isOne();
+        platform.update("UPDATE sys_account_set SET status='READY',enabled=true WHERE id=?",id);
+        db.update("DELETE FROM sales_order WHERE bill_no='R2'");
         var drawing=UUID.randomUUID();
         var file=UUID.randomUUID();
         db.update("INSERT INTO quality_drawing(id,product_id,version) SELECT ?,id,1 FROM md_product LIMIT 1",drawing);

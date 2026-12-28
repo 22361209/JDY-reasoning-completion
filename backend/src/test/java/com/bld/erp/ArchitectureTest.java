@@ -222,7 +222,7 @@ class ArchitectureTest {
             var addition = directory.resolve(platformMigration ? "V14__document_backdate_permission.sql" : "V29__doc_print_count_and_sales_attachments.sql");
             assertEquals(addition, versions.get(platformMigration ? 14 : 29));
             assertEquals(platformMigration ? "f28630e605b4f13ff493c3da5121d51dfd910dacaf8c3f88f42ad3e347245f5b"
-                    : "32d3f4fb806718ce4663063f51f24f2403b8790ef7a135ec488ff917d6436c68",
+                    : "41bce229f43237ad90cb3ddbef403f7e89a5881757f4b33d4a6b81b7d50e9771",
                 HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(addition))));
             for (int i = 1; i <= (channel.equals("platform") ? 13 : 27); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
@@ -425,7 +425,8 @@ class ArchitectureTest {
                 "databaseId", UUID.randomUUID().toString(), "routeVersion", 1));
             RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
             when(db.queryForList("SELECT code FROM sys_role WHERE enabled", String.class)).thenReturn(List.of("USER"));
-            actor.prepareTenantAccess(request, Map.of("id", id, "name", "厂区"), true);
+            when(db.queryForList(contains("s.account_set_id"),eq(String.class),eq(id))).thenReturn(List.of("other/7"));
+            actor.prepareTenantAccess(request, Map.of("id", id, "name", "厂区"), true,true);
             clearInvocations(db);
             assertTrue(permissions.platformAdmin());
             TransactionSynchronizationManager.setActualTransactionActive(true);
@@ -433,6 +434,8 @@ class ArchitectureTest {
             assertEquals("actor", actor.currentUserId());
             assertEquals("操作员", actor.currentDisplayName());
             assertEquals(2, actor.currentSessionGeneration());
+            assertTrue(actor.validLockGeneration("other",7));
+            assertFalse(actor.validLockGeneration("other",6));
             assertEquals("USER", actor.currentRoleCode());
             assertTrue(actor.enabledRole("USER"));
             assertFalse(actor.enabledRole("OFF"));
@@ -462,8 +465,8 @@ class ArchitectureTest {
             "status", "READY", "databaseId", UUID.randomUUID().toString(), "routeVersion", 1);
         when(actor.isAuthenticated()).thenReturn(true);
         when(actor.currentAccountSet()).thenReturn(account);
-        for (String path : List.of("/api/workspace/quick-search", "/api/sales-orders", "/api/documents/print-capabilities")) {
-            var request = new MockHttpServletRequest(path.endsWith("orders") ? "POST" : "GET", path);
+        for (String path : List.of("/api/workspace/quick-search", "/api/sales-orders", "/api/sales/orders/{id}/attachments", "/api/documents/print-capabilities")) {
+            var request = new MockHttpServletRequest(path.endsWith("orders") || path.endsWith("attachments") ? "POST" : "GET", path);
             request.getSession();
             request.addHeader("X-Account-Set-Id", account.get("id"));
             request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, path);
@@ -472,7 +475,7 @@ class ArchitectureTest {
             try {
                 var order = inOrder(actor, registry);
                 assertTrue(interceptor.preHandle(request, response, handler));
-                order.verify(actor).prepareTenantAccess(request, account, path.contains("/documents/"));
+                order.verify(actor).prepareTenantAccess(request, account, path.contains("/documents/"),path.endsWith("attachments"));
                 order.verify(registry).acquire();
             } finally {
                 interceptor.afterCompletion(request, response, handler, null);

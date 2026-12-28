@@ -347,7 +347,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         expressions.put("currency", "so.currency");
         expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_DETAIL));
         expressions.put("partner", "c.name");
-        expressions.put("customerPoNo", "l.customer_po_no");
+        expressions.put("customerPoNo", "COALESCE(l.customer_po_no,'')");
         expressions.put("lineNo", "l.line_no::text");
         expressions.put("productCode", "COALESCE(l.product_code_snapshot, p.code, '')");
         expressions.put("productName", "COALESCE(l.product_name_snapshot, p.name, '')");

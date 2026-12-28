@@ -123,22 +123,27 @@ public class DocumentOutputController {
         return registry.printPdf(documentType, billNo);
     }
 
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode displayMode) {
+        return printPdf(documentType,billNo,displayMode,null);
+    }
+
     @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/{documentType}/{billNo}/print.pdf")
     public ResponseEntity<byte[]> printPdf(@PathVariable String documentType, @PathVariable String billNo,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) DisplayMode displayMode) {
-        if (displayMode == null) return registry.printPdf(documentType,billNo);
-        return registry.printPdf(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
+            @org.springframework.web.bind.annotation.RequestParam(required = false) DisplayMode displayMode,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.UUID requestId) {
+        return registry.printPdf(documentType,billNo,displayMode==null?null:
+            PrintRegistry.DisplayMode.valueOf(displayMode.name()),requestId);
     }
 
     @PostMapping("/{documentType}/{billNo}/print-record")
     @com.bld.erp.system.security.WriteAccess(com.bld.erp.system.security.WriteAccess.Policy.PRINT_RECORD)
     public Map<String,Long> recordPrint(@PathVariable String documentType,@PathVariable String billNo,
             @RequestBody PrintRequest request) {
-        return Map.of("printCount",registry.recordPrint(documentType,billNo,request.requestId()));
+        return Map.of("printCount",registry.recordPrint(documentType,billNo,request.requestId(),request.documentId()));
     }
 
-    public record PrintRequest(java.util.UUID requestId) {}
+    public record PrintRequest(java.util.UUID requestId,java.util.UUID documentId) {}
 
     @PostMapping("/{documentType}/print-templates/clone")
     @RequirePermission("system.print_template.manage")

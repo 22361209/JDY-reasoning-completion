@@ -34,30 +34,41 @@ public final class DocumentHeader {
         };
     }
 
+    // Used by both detail and print queries. The document table must be aliased as b.
+    public static String maker(String table) {
+        return """
+            coalesce(b.document_maker, nullif(to_jsonb(b)->>'created_by_name',''),
+                nullif(to_jsonb(b)->>'operator_name_snapshot',''),
+                (SELECT log.actor_display_name FROM sys_operation_log log
+                 WHERE log.target_type='%s' AND log.target_id=b.id AND log.success AND log.action_code IN ('CREATE','CREATE_DRAFT')
+                 ORDER BY log.operated_at LIMIT 1),'历史未留存') AS "createdByName"
+            """.formatted(checked(table));
+    }
+
     public static Map<String,Object> enrich(TenantJdbc db, String table, Map<String,Object> header) {
         var type = printType(table);
         var row = db.queryForMap("""
-            SELECT (SELECT count(*) FROM document_print_event p WHERE p.document_type=? AND p.document_id=d.id) AS "printCount",
-                   coalesce(d.document_maker, nullif(to_jsonb(d)->>'created_by_name',''),
-                     nullif(to_jsonb(d)->>'operator_name_snapshot',''),
-                     (SELECT log.actor_display_name FROM sys_operation_log log
-                      WHERE log.target_type=? AND log.target_id=d.id AND log.success AND log.action_code IN ('CREATE','CREATE_DRAFT')
-                      ORDER BY log.operated_at LIMIT 1),'历史未留存') AS "createdByName"
-            FROM %s d WHERE d.bill_no=?
-            """.formatted(table),type,table,header.get("billNo"));
+            SELECT (SELECT count(*) FROM document_print_event p WHERE p.document_type=? AND p.document_id=b.id) AS "printCount",
+                   %s FROM %s b WHERE b.bill_no=?
+            """.formatted(maker(table),table),type,header.get("billNo"));
         header.putAll(row);
         return header;
     }
 
-    public static long printed(TenantJdbc db,String type,String no,UUID request) {
+    public static long printed(TenantJdbc db,String type,String no,UUID request,UUID expectedId,java.util.List<String> allowed) {
         String table = checked(switch (type) {
             case "product-in" -> "production_completion";
             case "material-issue","material-return","material-scrap" -> "production_" + type.replace('-','_');
             default -> type.replace('-','_');
         });
-        var ids = db.queryForList("SELECT id FROM "+table+" WHERE bill_no=? FOR UPDATE", UUID.class, no.trim());
+        var ids = db.queryForList("SELECT id,status FROM "+table+" WHERE bill_no=? FOR UPDATE", no.trim());
         if (ids.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据不存在");
-        UUID id=ids.getFirst();
+        var row=ids.getFirst();
+        UUID id=(UUID)row.get("id");
+        if(expectedId!=null && !expectedId.equals(id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"单据已更换，请重新预览");
+        if(!allowed.contains(row.get("status")))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
         db.update("INSERT INTO document_print_event(document_type,document_id,request_id) VALUES (?,?,?) ON CONFLICT DO NOTHING",
             type,id,request);
         return db.queryForObject("SELECT count(*) FROM document_print_event WHERE document_type=? AND document_id=?",Long.class,type,id);

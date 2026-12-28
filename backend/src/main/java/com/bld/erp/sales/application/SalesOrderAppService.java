@@ -79,6 +79,9 @@ public class SalesOrderAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
+        if (validationService.optionalText(request.billNo()) != null
+                && request.lines().stream().anyMatch(line -> line.customerPoNo() == PoField.MISSING))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请刷新页面，使用最新的行级客户订单号格式");
         var previous = snapshots.before(KIND, request);
         dateGuard.check("sales_order",request.billNo(),request.billDate());
         boolean creating = validationService.optionalText(request.billNo()) == null;
@@ -521,10 +524,33 @@ public class SalesOrderAppService {
             this(billNo, customerCode, billDate, department, ownerName, remark, "CNY", lines);
         }
 
+        @com.fasterxml.jackson.annotation.JsonAnySetter
+        public void checkHeader(String key, Object value) {
+            if ("customerPoNo".equals(key))
+                throw new LegacyPoException();
+        }
+
         public SalesOrderDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");
             }
+        }
+    }
+
+    public static final class LegacyPoException extends IllegalArgumentException {
+        public LegacyPoException() { super("请刷新页面，使用最新的行级客户订单号格式"); }
+    }
+
+    // Jackson calls getAbsentValue only for missing creator properties. Explicit JSON null clears the PO.
+    public static final class PoField extends com.fasterxml.jackson.databind.JsonDeserializer<String> {
+        private static final String MISSING = new String();
+        @Override public String getAbsentValue(com.fasterxml.jackson.databind.DeserializationContext context) {
+            return MISSING;
+        }
+        @Override public String deserialize(com.fasterxml.jackson.core.JsonParser parser,
+                com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
+            if(!parser.hasToken(com.fasterxml.jackson.core.JsonToken.VALUE_STRING)) throw new LegacyPoException();
+            return parser.getText();
         }
     }
 
@@ -552,7 +578,7 @@ public class SalesOrderAppService {
         @com.fasterxml.jackson.annotation.JsonAlias("currency") String currencyCode,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
         String fxStatus,
-        String customerPoNo
+        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=PoField.class) String customerPoNo
     ) implements TradeSnapshots.Line {
         public SalesOrderLineRequest(String productId,
                 String productCode,

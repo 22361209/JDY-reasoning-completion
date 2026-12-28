@@ -350,8 +350,8 @@ public class PurchaseRequisitionAppService {
         String billNo=create ? numberingService.nextBillNo("purchaseRequisition")
             : validationService.required(request.billNo(),"请购单号");
         if (create) jdbcTemplate.update("""
-            INSERT INTO purchase_requisition(source_type,bill_no,status,owner_name) VALUES ('MANUAL',?,'DRAFT',?)
-            """,billNo,currentSessionService.currentDisplayName());
+            INSERT INTO purchase_requisition(source_type,bill_no,status,owner_name,bill_date) VALUES ('MANUAL',?,'DRAFT',?,?)
+            """,billNo,currentSessionService.currentDisplayName(),com.bld.erp.shared.application.AccountTimeZone.today());
         var header=lockRequisition(billNo);
         boolean manual="MANUAL".equals(header.get("source_type"));
         requireStatus(header,BillStatus.DRAFT,"只有草稿可保存");

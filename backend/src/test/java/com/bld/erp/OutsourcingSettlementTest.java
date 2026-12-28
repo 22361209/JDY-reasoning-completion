@@ -203,7 +203,33 @@ class OutsourcingSettlementTest extends OutsourcingFixture {
         var linkedId=UUID.fromString(service.workOrderDetail(linked).get("id").toString());
         var ret=no(service.saveSettlement(false,null,new Settlement(null,supplier,linkedId,null,null,List.of(item(1)))));
         fails(409,()->service.reverseWorkOrder(linked,1L));
-        service.settle(false,ret,0L,"void");
+        try (var worker=Executors.newSingleThreadExecutor()) {
+            var update=new TransactionTemplate(transactions).execute(tx->{
+                db.queryForList("SELECT id FROM outsourcing_work_order WHERE id=? FOR UPDATE",linkedId);
+                var edit=worker.submit(()->{
+                    login();
+                    TenantContext.setTenant(firstTenant);
+                    try { return no(service.saveSettlement(false,ret,new Settlement(0L,supplier,linkedId,null,null,List.of(item(2))))); }
+                    finally {
+                        TenantContext.clear();
+                        org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+                    }
+                });
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(!db.queryForObject("""
+                        SELECT EXISTS(SELECT FROM pg_locks l WHERE NOT granted AND pg_backend_pid()=ANY(pg_blocking_pids(l.pid)))
+                        """,Boolean.class)) {
+                    if(edit.isDone() || System.nanoTime()>deadline) throw new AssertionError("parent lock was not requested");
+                    java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
+                }
+                // While the save waits for the parent, the child must still be available to an approval.
+                db.queryForList("SELECT id FROM outsourcing_material_return WHERE bill_no=? FOR UPDATE NOWAIT",ret);
+                return edit;
+            });
+            assertThat(update.get(10,TimeUnit.SECONDS)).isEqualTo(ret);
+        }
+        fails(409,()->service.saveSettlement(false,ret,new Settlement(0L,supplier,null,null,null,List.of(item(1)))));
+        service.settle(false,ret,1L,"void");
         service.reverseWorkOrder(linked,1L);
     }
 

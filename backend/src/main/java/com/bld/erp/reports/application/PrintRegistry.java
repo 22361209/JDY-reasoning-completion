@@ -220,8 +220,14 @@ public class PrintRegistry {
     @TenantTransactional
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo,
             DisplayMode displayMode) {
+        return printPdf(documentType,billNo,displayMode,null);
+    }
+
+    @TenantTransactional
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode displayMode,java.util.UUID requestId) {
+        if (displayMode==null) displayMode=CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN;
         // Lock this document before rendering. A failed render rolls the event back with the transaction.
-        var count = recordPrint(documentType, billNo, java.util.UUID.randomUUID());
+        var count = countPrint(documentType,billNo,requestId==null?java.util.UUID.randomUUID():requestId,null);
         var payload = payload(documentType, billNo, displayMode);
         var template = effectiveTemplate(documentType);
         var fileName = documentType + "-" + billNo + ".pdf";
@@ -233,11 +239,16 @@ public class PrintRegistry {
     }
 
     @TenantTransactional
-    public long recordPrint(String type,String no,java.util.UUID requestId) {
+    public long recordPrint(String type,String no,java.util.UUID requestId,java.util.UUID documentId) {
+        if (documentId==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少单据标识");
+        return countPrint(type,no,requestId,documentId);
+    }
+
+    private long countPrint(String type,String no,java.util.UUID requestId,java.util.UUID documentId) {
         if (requestId==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少打印请求标识");
         entry(type);
         if (!canRead(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"当前角色无权打印此单据");
-        return com.bld.erp.shared.application.DocumentHeader.printed(jdbcTemplate,type,no,requestId);
+        return com.bld.erp.shared.application.DocumentHeader.printed(jdbcTemplate,type,no,requestId,documentId,metadata(type,true,false).allowedStatuses());
     }
 
     public enum DisplayMode { OWN, PARTNER, BOTH }
@@ -250,7 +261,7 @@ public class PrintRegistry {
             boolean supportsCurrency, List<PrintFieldDef> headerFields, List<PrintFieldDef> lineColumns,
             List<PrintFieldDef> summaryFields, boolean canRead, boolean canManage) {}
 
-    public record PrintDocumentPayload(String documentType, DisplayMode displayMode, Map<String,String> header,
+    public record PrintDocumentPayload(String documentId,String documentType, DisplayMode displayMode, Map<String,String> header,
             List<Map<String,String>> lines, Map<String,String> summary, Map<String,Object> template, ObjectNode layout) {}
 
     private boolean canManage() {
@@ -403,7 +414,7 @@ public class PrintRegistry {
         template.put("companyName",name);
         template.put("printedAt",AccountTimeZone.formatDateTime(java.time.Instant.now()));
         ((ObjectNode)layout.get("header")).put("companyName",name);
-        if (sample) return new PrintDocumentPayload(type,display,sample(meta.headerFields(),display),
+        if (sample) return new PrintDocumentPayload(null,type,display,sample(meta.headerFields(),display),
             List.of(sample(meta.lineColumns(),display)),sample(meta.summaryFields(),display),template,layout);
         var data = entry(type).loader().load(billNo,display,true);
         if (!meta.allowedStatuses().contains(data.header().get("status")))
@@ -411,7 +422,7 @@ public class PrintRegistry {
         var fields=CommercialPrint.previewFields(type,data);
         if ("published".equals(stage) && (row==null || row.get("publishedRevisionNo")==null) && CommercialPrint.compact(type))
             PrintLayoutValidator.paperDefaults(layout,type,data);
-        return new PrintDocumentPayload(type,display,values(fields,meta.headerFields(),display),
+        return new PrintDocumentPayload(data.header().get("documentId").toString(),type,display,values(fields,meta.headerFields(),display),
             data.lines().stream().map(line -> values(line,meta.lineColumns(),display)).toList(),
             values(fields,meta.summaryFields(),display),template,layout);
     }
@@ -463,7 +474,7 @@ public class PrintRegistry {
         new Entry("product-in", "产品入库单", "生产", "productIn",
             (billNo, mode, printing) -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo)),
         trace("production-plan", "生产计划单", "productionPlan", """
-            SELECT b.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
                    b.department_name_snapshot AS counterparty, b.plan_reason AS remark,
                    b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
                    coalesce(l.line_no,1) AS "lineNo",
@@ -480,7 +491,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("production-task", "生产任务单", "productionTask", """
-            SELECT doc.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
+            SELECT doc.id AS "documentId", doc.bill_no AS "billNo", b.status, to_char(b.created_at,'YYYY-MM-DD') AS "billDate",
                    b.workshop_name_snapshot AS counterparty, p.bill_no AS "sourceBillNo",
                    b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
                    link.line_no AS "lineNo",
@@ -497,7 +508,7 @@ public class PrintRegistry {
             WHERE doc.bill_no=? ORDER BY "lineNo"
             """),
         trace("material-scrap", "材料报废单", "materialScrap", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.workshop_name_snapshot AS counterparty, i.bill_no AS "sourceBillNo", b.remark,
                    b.operator_name_snapshot AS "createdByName", b.auditor_name_snapshot AS "auditorName",
                    l.line_no AS "lineNo",
@@ -514,7 +525,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("outsourcing-work-order", "委外加工单", "outsourcing", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
                    b.source_bill_no AS "sourceBillNo", b.remark,
                    l.line_no AS "lineNo",
@@ -530,7 +541,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("outsourcing-material-issue", "委外发料单", "outsourcing", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
                    b.source_work_order_no AS "sourceBillNo", b.remark,
                    l.line_no AS "lineNo",
@@ -545,7 +556,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("outsourcing-receipt", "委外入库单", "outsourcing", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
                    b.source_work_order_no AS "sourceBillNo", b.remark,
                    l.line_no AS "lineNo",
@@ -560,7 +571,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("outsourcing-return", "委外退回单", "outsourcing", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
                    b.source_receipt_no AS "sourceBillNo",
                    l.line_no AS "lineNo",
@@ -575,7 +586,7 @@ public class PrintRegistry {
             WHERE b.bill_no=? ORDER BY "lineNo"
             """),
         trace("outsourcing-scrap", "委外报废单", "outsourcing", """
-            SELECT b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", b.status, b.bill_date AS "billDate",
                    b.supplier_name_snapshot AS counterparty, b.supplier_code_snapshot AS "supplierCode",
                    b.source_receipt_no AS "sourceBillNo",
                    l.line_no AS "lineNo",
@@ -624,7 +635,7 @@ public class PrintRegistry {
 
     private DocumentPayload materialReturnPayload(String billNo) {
         var headers = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT r.bill_no AS "billNo", {display:r.auditor_name_snapshot} AS "auditorName", {display:r.operator_name_snapshot} AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
+            SELECT r.id AS "documentId", r.bill_no AS "billNo", {display:r.auditor_name_snapshot} AS "auditorName", {display:r.operator_name_snapshot} AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
                 {display:r.workshop_name_snapshot} || ' / ' || i.bill_no AS counterparty,
                 (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                 COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
@@ -662,7 +673,7 @@ public class PrintRegistry {
                 (SELECT coalesce(log.actor_display_name,log.actor_username) FROM sys_operation_log log
                  WHERE log.target_type='%s' AND log.target_id=b.id AND log.success AND log.action_code='AUDIT'
                  ORDER BY log.operated_at DESC LIMIT 1),'历史未留存') END AS "auditorName",
-            """.formatted(table);
+            """.formatted(table) + com.bld.erp.shared.application.DocumentHeader.maker(table) + ",";
     }
 
     // A missing snapshot name must not become today's master name on a reprint.
@@ -689,7 +700,7 @@ public class PrintRegistry {
             default -> "bill_id";
         };
         var header = jdbcTemplate.queryForList("""
-            SELECT %s b.bill_no AS "billNo", coalesce(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
+            SELECT %s b.id AS "documentId", b.bill_no AS "billNo",
                    coalesce(nullif(trim(to_jsonb(b)->>'supplier_name_snapshot'),''),
                             nullif(trim(to_jsonb(b)->>'customer_name_snapshot'),''),
                             nullif(trim(c.name),''),nullif(trim(to_jsonb(b)->>'supplier_code_snapshot'),''),
@@ -740,7 +751,7 @@ public class PrintRegistry {
 
     private DocumentPayload inventoryBillPayload(String table, String lineTable, String documentLabel, String billNo, boolean printing) {
         var header = jdbcTemplate.queryForList("""
-            SELECT %s b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
+            SELECT %s b.id AS "documentId", b.bill_no AS "billNo",
                    COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -778,7 +789,7 @@ public class PrintRegistry {
 
     private DocumentPayload stockTransferPayload(String billNo, boolean printing) {
         var header = jdbcTemplate.queryForList("""
-            SELECT %s b.bill_no AS "billNo", COALESCE(to_jsonb(b)->>'created_by_name',to_jsonb(b)->>'owner_name','') AS "createdByName",
+            SELECT %s b.id AS "documentId", b.bill_no AS "billNo",
                    COALESCE(b.department, ?) AS counterparty,
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -855,6 +866,7 @@ public class PrintRegistry {
         var rows = jdbcTemplate.queryForList(sql,bill);
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据不存在");
         var header = new LinkedHashMap<String,Object>();
+        header.put("documentId",rows.getFirst().get("documentId"));
         for (var c : traceHeader(type)) header.put(c.key(),rows.get(0).get(c.key()));
         if (!List.of("DRAFT","AUDITED").contains(header.get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
@@ -889,7 +901,7 @@ public class PrintRegistry {
 
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
+            SELECT b.id AS "documentId", b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
                    (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                    {display:b.workshop_name_snapshot} || ' / ' || (%s) AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",

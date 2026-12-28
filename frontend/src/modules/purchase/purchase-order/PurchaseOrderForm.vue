@@ -186,7 +186,7 @@
     @reload="loadByBillNo(document.form.billNo)" />
   <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
     type="purchase-order" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
-    :initial-mode="document.form.outputMode" @printed="document.form.printCount=$event" @close="previewOpen=false" />
+    :initial-mode="document.form.outputMode" @printed="document.form.printCount=Math.max(document.form.printCount??0,$event)" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
@@ -426,6 +426,7 @@ function confirmSourceSelector() {
   }
   Object.assign(document.form,sourceFx(first));
   document.form.sourceOrderNo = "";
+  document.form.partyId = first.supplierId || (document.form.partyCode===first.supplierCode ? document.form.partyId : undefined);
   document.form.partyCode = first.supplierCode;
   document.form.partyName = first.supplier || document.form.partyName || "";
   document.form.department = first.department || document.form.department || "采购部";

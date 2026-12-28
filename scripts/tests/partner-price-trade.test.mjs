@@ -378,16 +378,22 @@ test("output inherits display mode and adjustment preview handles temporary cont
   t.after(()=>{globalThis.fetch=fetch;});
   globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok",{headers:{"X-Print-Count":"3"}})};
   const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{value:"S"}})};
-  const output=load("../services/tradeOutput",{"../stores/session":store});
+  const output=load("../services/tradeOutput",{"../stores/session":store,"./clientUuid":load("../services/clientUuid")});
+  const tokens=new Set();
   const link={click(){}};
   globalThis.document={createElement:()=>link};globalThis.window={alert:assert.fail};
   t.after(()=>{delete globalThis.document;delete globalThis.window;});
   t.mock.timers.enable({apis:["setTimeout"]});
   for(const outputMode of ["OWN","BOTH","PARTNER"]){
     assert.equal(await output.tradeOutput({tradeType:"purchasePlan",billNo:"P",outputMode},"print.pdf",true),3);
-    assert.ok(sent.url.endsWith("?displayMode="+outputMode));
+    const query=new URL(sent.url,"https://localhost").searchParams;
+    assert.equal(query.get("displayMode"),outputMode);
+    assert.match(query.get("requestId"),/^[0-9a-f-]{36}$/);
+    tokens.add(query.get("requestId"));
     assert.equal(sent.options.headers["X-Account-Set-Id"],"A");
   }
+  assert.equal(tokens.size,3);
+  assert.equal(await output.tradeOutput({tradeType:"purchaseOrder",billNo:"P",printCount:5},"print.pdf",true),5);
   t.mock.timers.tick(60000);
   const dialog=read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue");
   const condition=dialog.match(/if \(\(e as .*?\)\.status (=== 409 .*?)\) \{/)[1];
@@ -459,4 +465,49 @@ test("source material blocks reverse partner-code replacement even on an unprice
   const before={...line};
   for (const code of ["new",""]) await trade.lookup({tradeType:"purchaseOrder",lines:[line]},line,code);
   assert.deepEqual(line,before);
+});
+
+test("外部料号输入立即阻断旧值保存，切换往来同步清空并丢弃迟到回写",async()=>{
+  const vue=await import("../../frontend/node_modules/vue/index.mjs");
+  const script=read("components/PartnerMaterialInput.vue").split('<script setup lang="ts">')[1].split("</script>")[0];
+  const trade=load("trade",{"./tradeMath":math});
+  const setup=Function("bindings","const {ref,watch,computed,nextTick,onBeforeUnmount,defineProps,defineEmits,useSessionStore,"+
+    "partnerMaterialPriceApi,applyMapping,canLookup,sourceLocked,invalidate,clearPrice}=bindings;\n"+
+    stripTypeScriptTypes(script.replace(/^import .*$/gm,""))+"\nreturn {type,blur,search,text,rows,keys};");
+  for(const tradeType of ["salesOrder","purchaseOrder","purchaseRequisition"]) {
+    const line=vue.reactive({productId:"p",productCode:"OLD",qty:1,unitPrice:10,partnerMaterialCode:"K-0",supplierId:"A"});
+    const form=vue.reactive({tradeType,partyId:"A",currency:"CNY",exchangeRate:1,lines:[line]});
+    const scope=vue.effectScope();
+    let resolve;
+    const state=scope.run(()=>setup({...vue,...trade,defineProps:()=>({form,line}),defineEmits:()=>()=>{},
+      useSessionStore:()=>({accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("s")}),
+      partnerMaterialPriceApi:()=>()=>new Promise(done=>{resolve=done;}),canLookup:()=>true,onBeforeUnmount(){}}));
+    const type=value=>state.type({target:{value}});
+    const result={partnerId:"A",mappingId:"m",productId:"p",productCode:"NEW",partnerProductCode:"K-1",
+      unitPrice:"15",taxRate:13,exactMatch:true};
+    type("K-1");
+    assert.match(trade.checkTrade(form),/尚未确认/);
+    state.blur();
+    assert.match(trade.checkTrade(form),/尚未确认/);
+    resolve([result]);
+    await Promise.resolve();
+    assert.equal(trade.checkTrade(form),undefined);
+    assert.deepEqual([line.productCode,line.unitPrice,line.partnerMaterialCode],["NEW","15","K-1"]);
+    type("K-2");
+    const request=state.search("K-2",true);
+    const change=id=>{if (tradeType==="purchaseRequisition") line.supplierId=id;else form.partyId=id;};
+    change("B");
+    assert.equal(state.text.value,"");
+    assert.equal(line.partnerMaterialCode,"");
+    assert.equal(line.unitPrice,null);
+    resolve([result]);
+    await request;
+    assert.equal(state.rows.value.length,0);
+    assert.equal(line.partnerMaterialCode,"");
+    line.partnerMaterialCode="B-1";
+    change(undefined);
+    assert.equal(state.text.value,"");
+    assert.equal(line.partnerMaterialCode,"");
+    scope.stop();
+  }
 });

@@ -1,7 +1,7 @@
 <template>
   <span class="uc-lookup partner-lookup" :title="hint">
     <input ref="input" :aria-label="label" :value="text" autocomplete="off" :disabled="!partner"
-      :placeholder="hint" @input="type" @keydown="keys" @blur="blur" @paste="emit('paste',$event)" />
+      :placeholder="hint" @focus="resume" @input="type" @keydown="keys" @blur="blur" @paste="emit('paste',$event)" />
     <button class="selector-trigger" type="button" :aria-label="'选择'+label" :disabled="!partner"
       @mousedown.prevent @click="browse">…</button>
     <div ref="menu" popover="manual" class="partner-results" @mousedown.prevent>
@@ -18,7 +18,7 @@ import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
 import { useSessionStore } from "../stores/session";
 import { partnerMaterialPriceApi, type PriceCandidate } from "../services/partnerMaterialPriceApi";
 import type { OrderForm, OrderLineForm } from "../app/documentModel";
-import { applyMapping, canLookup, sourceLocked } from "../app/trade";
+import { applyMapping, canLookup, sourceLocked, invalidate, clearPrice } from "../app/trade";
 
 type Candidate=PriceCandidate & {exactMatch:boolean};
 const props=defineProps<{form:OrderForm;line:OrderLineForm;fixed?:boolean}>();
@@ -40,9 +40,26 @@ function close() {
   index.value=-1;
   menu.value?.hidePopover();
 }
-function reset() { close(); text.value=props.line.partnerMaterialCode ?? ""; }
+function reset() {
+  close();
+  delete props.line.pendingPartnerCode;
+  text.value=partner.value ? props.line.partnerMaterialCode ?? "" : "";
+}
+function resume() {
+  if (props.line.pendingPartnerCode!==undefined) void search(text.value.trim(),true);
+}
+watch([partner,()=>props.line],([next,line],[previous,prior])=>{
+  if (prior===line && previous && previous!==next) {
+    clearPrice(line,line.priceSource==="MANUAL");
+    reset();
+  }
+},{flush:"sync"});
 watch([partner,()=>props.form.currency,()=>props.line,()=>props.line.productCode,()=>props.line.partnerMaterialCode,
-  ()=>props.line.unitPrice,session.masterDataSessionKey,session.accountSetId],reset,{immediate:true,flush:"sync"});
+  session.masterDataSessionKey,session.accountSetId],()=>{
+  close();
+  message.value="";
+  text.value=partner.value ? props.line.pendingPartnerCode ?? props.line.partnerMaterialCode ?? "" : "";
+},{immediate:true,flush:"sync"});
 onBeforeUnmount(close);
 function show(note="") {
   if (!input.value || !menu.value || document.activeElement!==input.value) return;
@@ -70,7 +87,7 @@ async function search(q:string,exact:boolean) {
   const api=partnerMaterialPriceApi(supplier.value?"supplier":"customer",session.accountSetId.value,signal);
   try {
     const list=await api<Candidate[]>("suggestions?"+new URLSearchParams({partnerId,currencyCode,q}));
-    if (signal.aborted) return;
+    if (signal.aborted || partnerId!==partner.value || currencyCode!==props.form.currency) return;
     rows.value=list.filter(c=>c.partnerId===partnerId);
     const matches=rows.value.filter(c=>c.exactMatch);
     if (q && exact && matches.length===1) { choose(matches[0]); return; }
@@ -79,15 +96,18 @@ async function search(q:string,exact:boolean) {
 }
 function type(event:Event) {
   close();
+  if (!partner.value) return;
+  invalidate(props.line);
   text.value=(event.target as HTMLInputElement).value;
+  props.line.pendingPartnerCode=text.value;
   if (!(event as InputEvent).isComposing) timer=setTimeout(()=>search(text.value.trim(),true),180);
 }
 function browse() { input.value?.focus(); void search("",false); }
 function blur() {
   const q=text.value.trim();
-  if (q && q!==props.line.partnerMaterialCode && !rows.value.length) {
-    void search(q,true).finally(()=>{ if (document.activeElement!==input.value) reset(); });
-  } else reset();
+  menu.value?.hidePopover();
+  if (!q || q===props.line.partnerMaterialCode) reset();
+  else if (props.line.pendingPartnerCode!==undefined) void search(q,true);
 }
 function keys(event:KeyboardEvent) {
   if (event.isComposing) return;

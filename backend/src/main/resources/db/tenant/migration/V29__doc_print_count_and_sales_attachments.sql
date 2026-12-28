@@ -9,6 +9,8 @@ CREATE TABLE document_print_event (
 CREATE TABLE sales_order_attachment (
     id uuid PRIMARY KEY,
     order_id uuid NOT NULL REFERENCES sales_order(id) ON DELETE CASCADE,
+    request_id uuid NOT NULL,
+    UNIQUE (order_id, request_id),
     file_name varchar(255) NOT NULL,
     content_type varchar(120) NOT NULL,
     file_size bigint NOT NULL CHECK (file_size BETWEEN 1 AND 10485760),

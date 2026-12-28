@@ -244,7 +244,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
 
     private SourceQuerySpec salesQuoteSpec() {
         return new SourceQuerySpec("""
-            SELECT sq.bill_no AS "billNo",
+            SELECT sq.bill_no AS "billNo", c.id::text AS "customerId",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(sq.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -293,7 +293,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                     AND so.status <> 'VOID'
               )
             """, List.of(), sourceFields(
-                "billNo", "customerCode", "customer", "billDate", "validUntil", "department", "ownerName",
+                "billNo", "customerId", "customerCode", "customer", "billDate", "validUntil", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
                 "warehouseCode", "sourceQty", "unitPrice", "taxInclusiveUnitPrice", "taxRate", "amount", "taxAmount", "priceTaxTotal",
                 "customerMaterialCode", "customerOrderNo", "lineRemark", "planDeliveryDate"

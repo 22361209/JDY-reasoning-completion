@@ -1,6 +1,6 @@
 <template>
   <ActionConfirm ref="actionConfirm" />
-  <StandardDocument @printed="form.printCount=$event"
+  <StandardDocument @printed="form.printCount=Math.max(form.printCount??0,$event)"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate && !submitting"

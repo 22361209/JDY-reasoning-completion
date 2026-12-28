@@ -478,6 +478,7 @@ function applyPushDownDraft(draft: {
   billNo: string;
   sourceOrderNo: string;
   partyCode: string;
+  partyId?: string;
   billDate: string;
   department: string;
   ownerName: string;

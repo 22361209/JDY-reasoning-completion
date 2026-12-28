@@ -4,7 +4,7 @@ import { tabSessions, useTabStore } from "../../stores/tabs";
 import { resetProductionInteraction } from "../production/productionInteraction";
 import { resetProductionDraft } from "../../services/productionRetry";
 import { normalizeDocumentCurrency } from "../../app/documentModel";
-import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, invalidate, sourceLocked } from "../../app/trade";
+import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, clearPartner, invalidate, sourceLocked } from "../../app/trade";
 import { tradeAmounts, sumMoney, scaled } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
 import { readScope } from "../../services/readScope";
@@ -475,6 +475,23 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     { immediate: true }
   );
 
+  // Old push-down payloads can contain only a code. Never resolve it into a later document or account.
+  watch([()=>form.partyCode,()=>form.partyId,()=>form.billNo,()=>form.documentId,()=>form.lines,
+    documentSessionKey,stockCountSessionKey,canEdit],async (_,__,cleanup)=>{
+    const code=form.partyCode?.trim();
+    if (!form.tradeType || !code || form.partyId || !canEdit.value) return;
+    const request=new AbortController();
+    cleanup(()=>request.abort());
+    const account=session.accountSetId.value, bill=form.billNo;
+    const side=form.tradeType.startsWith("purchase")?"supplier":"customer";
+    const result=await fetchMasterCandidates(side+"-master-selector",
+      {keyword:"",columnFilters:{code:{operator:"等于",value:code}},page:1,pageSize:20},request.signal);
+    if (request.signal.aborted || account!==session.accountSetId.value || bill!==form.billNo ||
+        form.partyId || code!==form.partyCode?.trim() || !canEdit.value) return;
+    const rows=result.data?.rows.filter(row=>row.code===code);
+    if (rows?.length===1 && rows[0].id) form.partyId=String(rows[0].id);
+  },{immediate:true});
+
   async function startNew() {
     if (!canCreate.value) {
       message.value = "当前角色无权录入该单据。";
@@ -494,6 +511,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.billDate = session.accountToday.value;
     form.originalDate = undefined;
     form.printCount = 0;
+    if (config.saveType==="salesOrder") form.documentId=undefined;
     form.createdByName = runtime.userName();
     snapshotInfo.value = "";
     form.billNo = "";
@@ -551,7 +569,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.packedQty = document.packedQty;
     }
     if (purchase && previousBillNo !== form.billNo) purchaseRetry = {};
-    if (versioned || needsIdentity) form.documentId = document.id;
+    if (versioned || needsIdentity || config.saveType==="salesOrder") form.documentId = document.id;
     if (usesStockCountProtocol) {
       stockCountFormSessionKey = stockCountSessionKey.value;
       form.documentId = document.id;
@@ -865,6 +883,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     billNo: string;
     sourceOrderNo: string;
     partyCode: string;
+    partyId?: string;
     partyName?: string;
     billDate: string;
     currency?: import("../../services/partnerMaterialPriceApi").CurrencyCode;
@@ -889,7 +908,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.originalDate = undefined;
     form.createdByName = runtime.userName();
     form.printCount = 0;
-    Object.assign(form,sourceFx(draft),{partyId:undefined});
+    if (config.saveType==="salesOrder") form.documentId=undefined;
+    Object.assign(form,sourceFx(draft),{partyId:draft.partyId});
     form.department = draft.department;
     form.ownerName = draft.ownerName;
     form.remark = "";
@@ -1045,7 +1065,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       if (purchaseRetry) purchaseRetry.pending = undefined;
       form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
       form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
-      if ((versioned || needsIdentity || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
+      if ((versioned || needsIdentity || usesStockCountProtocol || config.saveType==="salesOrder") && saved?.id) form.documentId = String(saved.id);
       hasPersistedDraft.value = true;
       receipt.retry.value = null;
       if (changed) {
@@ -1702,7 +1722,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (!canEdit.value) return;
     if (form.tradeType && (type==="customer" || type==="supplier")) {
       form.partyId=undefined;
-      form.lines.forEach(line=>clearPrice(line,line.priceSource==="MANUAL"));
+      form.lines.forEach(line=>sourceLocked(line) ? clearPartner(line) : clearPrice(line,line.priceSource==="MANUAL"));
     }
 
     if (type === "organization" && config.partyKind === "organization") {
@@ -1860,6 +1880,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
     if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
+    if (form.tradeType && (form.partyId!==selectedOption.id || form.partyCode!==selectedOption.code))
+      form.lines.forEach(line=>sourceLocked(line) ? clearPartner(line) : clearPrice(line,line.priceSource==="MANUAL"));
     form.partyCode = selectedOption.code;
     form.partyName = selectedOption.name;
     activeSelector.value = "";
@@ -2535,7 +2557,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         sourceOrderNo: line.sourceOrderNo,
         customerMaterialCode: String(line.customerMaterialCode ?? "").trim(),
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
-        ...(config.saveType === "salesOrder" ? { customerPoNo: line.customerPoNo?.trim() } : {}),
+        ...(config.saveType === "salesOrder" ? { customerPoNo: line.customerPoNo?.trim() ?? "" } : {}),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
         qty: String(line.qty ?? "").trim(),
         ...(form.tradeType ? pricePayload(line) : {unitPrice:stockDecimalText ? String(line.unitPrice ?? 0) : line.unitPrice ?? 0,taxRate:line.taxRate??13}),

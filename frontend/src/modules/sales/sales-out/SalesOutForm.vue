@@ -204,7 +204,7 @@
   />
   <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
     type="sales-out" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
-    :initial-mode="document.form.outputMode" @printed="document.form.printCount=$event" @close="previewOpen=false" />
+    :initial-mode="document.form.outputMode" @printed="document.form.printCount=Math.max(document.form.printCount??0,$event)" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">

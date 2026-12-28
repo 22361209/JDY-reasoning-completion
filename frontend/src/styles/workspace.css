@@ -955,7 +955,7 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
     position:absolute; inset:0 0 0 auto; transform:none; width:26px; height:26px; padding:0 0 5px; color:#405875;
   }
 }
-.erp-shell .standard-doc .form-head-fields.ordered-doc-head > :is([data-field],.trade-rate,.trade-currency,.source-order-field) { order:0 !important; }
+.erp-shell .standard-doc .form-head-fields.ordered-doc-head > :is([data-field]:not([data-field="remark"]),.trade-rate,.trade-currency,.source-order-field) { order:0 !important; }
 @media (min-width:1050px) {
   .erp-shell .standard-doc .form-head-fields.ordered-doc-head:not(.compact-fields) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }

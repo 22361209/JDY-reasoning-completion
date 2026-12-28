@@ -199,7 +199,7 @@
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
   <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
     type="material-issue" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
-    @printed="document.form.printCount=$event" @close="previewOpen=false" />
+    @printed="document.form.printCount=Math.max(document.form.printCount??0,$event)" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">
