@@ -22,3 +22,7 @@
 ## 二轮复审 · 9cc06207
 
 墙钟不限，Goal 1500 万，仅追加一笔本地提交，并发代理 0，累计不限，full 0。收口请求账本、双授权校验、配置面板、交期与待办查询及相关测试。本人登记并核销 verification/runs/438/r2、双端 node_modules、dist、tsbuildinfo、target、Modulith javadoc。仅离线工程检查，禁止 Docker、历史迁移改动、推送与部署，真库与实拍待排期。
+
+## R3 单槽收口 · 5e23d48a
+
+墙钟不限，Goal 1500 万，变基保留原提交，最多 6 次新增本地提交，并发代理 0，累计不限，full 0。仅槽 2，修正 V30 还原表数、PG16 目录指纹与元数据，定向验收并复拍。不改历史迁移，不操作槽 1、正式实例、main、远端及部署。本人登记并核销 verification/runs/438/r3、门禁自管 verification/runs/dbpt、双端依赖、构建产物、同源服务及浏览器，临时 PG16 与 Redis、匿名卷以每组 run 标签及完整 ID 为准。指定 qa438-visual 仅更新三图和本轮收据。

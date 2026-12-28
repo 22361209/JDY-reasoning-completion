@@ -29,7 +29,7 @@ EXPECTED = {
     ('platform', 'catalog'): 'd5a450de712a3244901e2160f667ac56b57e228e4308f68141b1218b5b783cd7',
     ('platform', 'seeds'): '0d40d26160283961a789cbb64a013b55c645a64ee8d47968fb76b42d063e774e',
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
-    ('tenant', 'catalog'): '17fdaa6c1ab8308e22dcdd432d92d26467f8610d658fac9c54b5486e0ad129e1',
+    ('tenant', 'catalog'): 'a19299fc22d348ee407888b0a9764fe33198933f80b0f87a543765c05c3d7b7c',
     ('tenant', 'v29'): '32e461d83b7afba6261c00da9c1aff241e81057c81ed5b36b86bdd631b7d3d86',
     ('tenant', 'v13'): '920ef7ea3188474b8b4d8d753b9a22e4df22b100c8adf7ee9619b6f103879aff',
     ('tenant', 'v12'): '960554791ad3b8b8585746b323d7209f207c4288317d363a29291db9f289e4ff',
@@ -130,29 +130,6 @@ def check(kind, db):
     assert ('trg_sys_user_secure_password' in actual) == (kind == 'platform')
     assert ('jdy_require_secure_user_password' in actual) == (kind == 'platform')
     for label, values in [('catalog', actual.splitlines()), ('seeds', seeds(db))]:
-        if kind == 'tenant' and label == 'catalog':
-            # Preserve the original measured digest and account for every additional catalog object.
-            ledger = 'sys_user_workbench_pref_request'
-            pk = ledger + '_pkey'
-            extra = [
-                ['column', 'sys_user_workbench_pref', 5, 'version', 'bigint', True, '0', '', '', '-'],
-                ['relation', ledger, 'r', 'p', False, None],
-                ['constraint', ledger, pk, 'PRIMARY KEY (user_id, request_id)', True],
-                ['index', ledger, f'CREATE UNIQUE INDEX {pk} ON public.{ledger} USING btree (user_id, request_id)', True]
-            ]
-            columns = [('user_id','uuid'), ('request_id','uuid'), ('request_digest','bytea'),
-                       ('version','bigint'), ('pinned_entries','jsonb'), ('visible_sections','jsonb')]
-            extra.extend(['column', ledger, i, name, kind_name, True, None, '', '', '-']
-                         for i, (name, kind_name) in enumerate(columns, 1))
-            base = []
-            for line in values:
-                row = json.loads(line)
-                if row in extra:
-                    extra.remove(row)
-                else:
-                    base.append(line)
-            assert not extra, extra
-            values = base
         digest = hashlib.sha256('\n'.join(sorted(values)).encode()).hexdigest()
         assert digest == EXPECTED[kind, label], (kind, label, digest)
     print(kind, 'catalog and seeds OK', len(actual.splitlines()), 'objects')

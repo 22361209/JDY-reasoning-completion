@@ -74238,8 +74238,8 @@
       "sha256": "33c6de8b1b40219a280075957bb9cc5f36d11d64352666b49734e3500cbf1220"
     },
     "scripts/tests/dbpt-session.test.mjs": {
-      "count": 12,
-      "sha256": "16f0539369d72ad15c3111789bd623a15a52ae4bd665fa70600901668c89e975"
+      "count": 14,
+      "sha256": "76ed01b3c7f4f6a8a9f6d3591deab80054b619be0597cd6c5557af5ec1a731ec"
     },
     "scripts/tests/development-container.test.mjs": {
       "count": 6,
@@ -74436,6 +74436,10 @@
     "scripts/tests/welding-sop-core.test.mjs": {
       "count": 19,
       "sha256": "50180bfe9094cc0deb15b1126ed7ef6f3b5b33491835304da5a59e4516d57a68"
+    },
+    "scripts/tests/workbench.test.mjs": {
+      "count": 9,
+      "sha256": "3f7259dc506bfc120c8e7f70d2f91951c3cdc26bb052d5586cb35249d86324ef"
     }
   }
 }
