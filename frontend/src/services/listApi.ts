@@ -110,6 +110,7 @@ export interface ListFilterPreset {
 
 export interface StockAlertSetting {
   id: string;
+  version: number;
   productCode: string;
   productName: string;
   spec: string;
@@ -395,11 +396,17 @@ export async function saveStockAlertSetting(payload: StockAlertSettingPayload): 
   }
 }
 
-export async function deleteStockAlertSetting(id: string): Promise<{ ok: boolean; status: number; message: string }> {
+export async function deleteStockAlertSetting(id: string, expectedVersion?: number): Promise<{ ok: boolean; status: number; message: string }> {
   try {
-    const response = await fetch(`/api/inventory/stock-alert-settings/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const query = expectedVersion == null ? "" : `?expectedVersion=${encodeURIComponent(String(expectedVersion))}`;
+    const response = await fetch(`/api/inventory/stock-alert-settings/${encodeURIComponent(id)}${query}`, { method: "DELETE" });
     if (!response.ok) {
-      return { ok: false, status: response.status, message: "安全库存设置删除失败。" };
+      let msg = "安全库存设置删除失败。";
+      try {
+        const body = await response.json() as { message?: string };
+        if (body?.message) msg = body.message;
+      } catch { /* non-json error */ }
+      return { ok: false, status: response.status, message: msg };
     }
     await response.text();
     return { ok: true, status: response.status, message: "" };

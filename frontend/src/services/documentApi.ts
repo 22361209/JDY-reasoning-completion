@@ -637,7 +637,8 @@ export async function exportDocument(type: OutputDocumentType, billNo: string, d
 }
 
 export function downloadDocumentCsv(data: string, filename: string): void {
-  const url = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
+  const content = data.startsWith("\ufeff") ? data : `\ufeff${data}`;
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
   let link: HTMLAnchorElement | undefined;
   try {
     link = document.createElement("a");

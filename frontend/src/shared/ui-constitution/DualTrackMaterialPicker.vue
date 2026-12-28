@@ -293,7 +293,7 @@ onBeforeUnmount(() => { request++; close() })
 
 <style scoped>
 input[type="search"]::placeholder { color:#465e76; opacity:1 }
-.uc-lookup { display: flex; min-width: 0; }
+.uc-lookup { display: flex; width: 100%; min-width: 0; }
 .uc-lookup input { flex: 1; min-width: 0; }
 .uc-suggest {
   position: fixed; inset: auto; margin: 0; padding: 0; width: min(690px,96vw);

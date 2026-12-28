@@ -2114,9 +2114,9 @@ function editStockAlertSetting(setting: StockAlertSetting) {
 }
 
 async function removeStockAlertSetting(id: string) {
-  if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
-    || !visibleStockAlertSettings.value.some((setting) => setting.id === id)) return;
-  await changeStockAlertSetting(() => deleteStockAlertSetting(id), "安全库存设置已删除");
+  const target = visibleStockAlertSettings.value.find((setting) => setting.id === id);
+  if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value || !target) return;
+  await changeStockAlertSetting(() => deleteStockAlertSetting(target.id, target.version), "安全库存设置已删除");
 }
 
 async function saveCurrentPreset() {

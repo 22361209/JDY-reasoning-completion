@@ -476,7 +476,9 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             meta.put("previewToken",full.required("previewToken").asText());
             var zip=call(post(I+"/export-drawings").contentType("application/json").content(meta.toString()),200);
             try (var in=new ZipInputStream(new ByteArrayInputStream(zip))) {
-                assertThat(in.getNextEntry().getName()).startsWith(product+"/").doesNotContain("..");
+                var entryName = in.getNextEntry().getName();
+                assertThat(entryName).startsWith("CP-001_").endsWith(".png")
+                    .doesNotContain("..", product.toString());
                 assertThat(in.readAllBytes()).isEqualTo(png);
             }
             Files.write(dir.resolve("1"),new byte[png.length]);

@@ -397,6 +397,16 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
   warehouses.value = [];
   if (batch.value && canRead.value) void loadWarehouses();
   closeSourcePicker();
+  if (canRead.value && !canCreate.value && props.dirty && !submitting.value && !ownerTab.pendingWrites && !ownerTab.settling) {
+    emit("clearDirty");
+    if (form.billNo) {
+      void loadDocument(form.billNo);
+    } else {
+      lines.splice(0, lines.length, emptyLine());
+      componentLines.splice(0, componentLines.length);
+      message.value = "录入权限已撤销，已退出编辑状态。";
+    }
+  }
 }, { flush: "sync" });
 onBeforeUnmount(() => { active.value = false; advanceAccessEpoch(); invalidateLineTargets(); closeSourcePicker(); });
 
@@ -1364,10 +1374,10 @@ function backendStatusLabel(status: string) {
 }
 
 
-onMounted(()=>{ if (batch.value) ensureWarehouses(); if (!lines.some(line=>line.sourceBalance)) void refreshSourceBalance(); });
+onMounted(()=>{ if (batch.value) ensureWarehouses(); void refreshSourceBalance(); });
 const restored = rememberForm({form,message,lines,componentLines,version,remainingQty,rawStatus,warehouses,intent},()=>form.billNo, submitting);
 function refreshExecution() {
-  if (props.kind==="workOrder" && form.billNo && !props.dirty && !submitting.value && !intent.value
+  if (form.billNo && !props.dirty && !submitting.value && !intent.value
       && !ownerTab.loadingDetail && !ownerTab.stale && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted)
     return loadDocument(form.billNo);
 }

@@ -25,7 +25,7 @@
         </nav>
       </form>
     </template>
-    <MasterSelectorDialog :open="picker" type="product" :product-selection="reverse ? 'inventory' : 'produce'"
+    <MasterSelectorDialog :open="picker" type="product" :product-selection="reverse ? 'inventory' : 'bomParent'"
       title="选择物料" label="物料" :keyword="code" @close="picker = false" @select="selectMaterial" />
     <FeedbackToast :message="busy ? '查询中…' : message" />
     <TableCore fill-last :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"

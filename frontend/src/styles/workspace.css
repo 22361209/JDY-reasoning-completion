@@ -117,7 +117,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 24;
+  z-index: 140;
   display: grid;
   min-width: 156px;
   padding: 5px;

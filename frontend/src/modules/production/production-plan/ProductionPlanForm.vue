@@ -147,7 +147,9 @@ import {
 } from "../../../services/productionApi";
 
 import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { readScope } from "../../../services/readScope";
 import { useSessionStore } from "../../../stores/session";
+const planDetailRead = readScope();
 const planGrid = ref<InstanceType<typeof ProductionPlanEntryTable>>();
 const versionConflict = ref(false);
 const pushing = ref(false);
@@ -301,7 +303,25 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
-  if (previous && canRead.value && next.slice(0,3).every((value,index) => value === previous[index])) return;
+  if (previous && canRead.value && next.slice(0,3).every((value,index) => value === previous[index])) {
+    if (!canCreate.value && !saving.value && !pushing.value) {
+      closeSources();
+      closeProductLookup();
+      closeProductSelector();
+      if (props.dirty) {
+        emit("clearDirty");
+        if (form.billNo) {
+          void loadPlan(form.billNo);
+        } else {
+          entryLines.value = [blankLine()];
+          form.planReason = "";
+          message.value = "录入权限已撤销，已退出编辑状态。";
+        }
+      }
+    }
+    return;
+  }
+  if (typeof planDetailRead !== "undefined") planDetailRead.cancel();
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   invalidateCommand();
   accessEpoch += 1;
@@ -315,7 +335,7 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
   historyReference.value = "";
   closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
 }, { flush: "sync" });
-onBeforeUnmount(() => { actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
+onBeforeUnmount(() => { planDetailRead.cancel(); actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
 
 
 function closeSources() {
@@ -464,8 +484,10 @@ async function loadPlan(billNo: string, internal=false) {
   closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
-  const result = await fetchProductionPlanDetail(billNo);
-  if (!accessStillCurrent(requestEpoch)) return false;
+  const result = typeof planDetailRead !== "undefined"
+    ? await planDetailRead.run(signal => fetchProductionPlanDetail(billNo, signal))
+    : await fetchProductionPlanDetail(billNo);
+  if (!result || !accessStillCurrent(requestEpoch)) return false;
   if (!result.ok || !result.data || result.data.billNo !== billNo) {
     hasError.value = true;
     message.value = result.message || "生产计划加载失败。";
@@ -973,7 +995,13 @@ function todayText() {
 }
 
 onMounted(() => {
-  if (!restored && !form.billNo && !useTabStore().activeTab.value.billNo) {
+  const ownerTab = useTabStore().activeTab.value;
+  if (restored && form.billNo && !props.dirty && !saving.value && !pushing.value && !versionConflict.value
+      && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted && canRead.value) {
+    void loadPlan(form.billNo);
+    return;
+  }
+  if (!restored && !form.billNo && !ownerTab.billNo) {
     startNew();
   }
 });

@@ -31,7 +31,7 @@ export interface Shipment {
   slots: Slot[]
 }
 export type TaskStatus = 'PENDING' | 'BLOCKED' | 'RELEASED'
-export const statuses = { PENDING:'待拍摄', BLOCKED:'待放行', RELEASED:'已放行' }
+export const statuses = { PENDING:'待拍摄', BLOCKED:'已拦截', RELEASED:'已放行' }
 export type Action =
   | { kind: 'release' }
   | { kind: 'upload'; slotId: string; file: File }

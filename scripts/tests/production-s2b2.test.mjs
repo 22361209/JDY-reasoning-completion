@@ -49,7 +49,8 @@ test("text identifiers and approval limits remain strings through the actual doc
   for (const sample of ["0045A、=1+1", "0045A"]) assert.ok(posting.includes('"'+sample+'"'));
   assert.ok(text(tests+"WeldLossTest.java").includes('"009M"'));
   assert.match(text(tests+"RebuildFixture.java"),/assertThat\(csv\)\.contains\(.*prefix/);
-  assert.match(text(server+"application/list/ListExportColumnProvider.java"),/"heatLotNo","炉批号","moldNo","模具号"/);
+  assert.match(text(server+"application/list/ListExportColumnProvider.java"),/col\("heatLotNo", "炉批号"\)/);
+  assert.match(text(server+"application/list/ListExportColumnProvider.java"),/col\("moldNo", "模具号"\)/);
 });
 
 test("production fields initialize before watchers and expose only manual and controlled issue modes", () => {

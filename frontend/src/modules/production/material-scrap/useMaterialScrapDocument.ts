@@ -122,7 +122,21 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], (next, previous) => {
     // Returning from the print frame refreshes the session even when access is unchanged.
     if (previous && next.every((value,index) => value === previous[index])) return;
-    if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) return;
+    if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) {
+      if (pendingAction.value && !pendingActionAllowed(pendingAction.value)) {
+        cancelAction();
+      }
+      if (!canCreate.value && dirty.value && !mutationInFlight.value) {
+        setMaterialScrapDirty(shared, false);
+        if (state.document.billNo) {
+          void loadByBillNo(state.document.billNo);
+        } else {
+          Object.assign(state, blankState());
+          message.value = "录入权限已撤销，已退出编辑状态。";
+        }
+      }
+      return;
+    }
     retryBillNo.value = "";
     resetProductionInteraction(versionConflict,message,() => setMaterialScrapDirty(shared,false));
     shared.epoch.value += 1;

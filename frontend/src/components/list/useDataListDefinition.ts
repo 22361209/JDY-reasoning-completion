@@ -9,7 +9,7 @@ import { getBillDefinitionByListKey } from "../../modules/metadata/registry";
 import { masterDataDefinitions } from "../../modules/master-data/registry";
 
 export interface ListColumn extends ColumnWidth {
-  display?: (value:unknown) => string;
+  display?: (value:unknown, row?:Record<string,unknown>) => string;
   field: string;
   title: string;
   minWidth?: number;
@@ -840,7 +840,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "id", title: "日志ID", width: 280, visible: false },
       { field: "operatedAt", title: "操作时间", width: 188, visible: true },
       { field: "module", title: "模块", width: 120, visible: true, display: value => auditLabel("module",value) },
-      { field: "action", title: "动作", width: 160, visible: true, display: value => auditLabel("action",value) },
+      { field: "action", title: "动作", width: 160, visible: true, display: (value, row) => auditLabel("action", value, row?.module) },
       { field: "actorType", title: "主体类型", width: 150, visible: true, display: value => auditLabel("actorType",value) },
       { field: "actorUsername", title: "操作人账号", width: 150, visible: false },
       { field: "actorDisplayName", title: "操作时姓名", width: 150, visible: false },

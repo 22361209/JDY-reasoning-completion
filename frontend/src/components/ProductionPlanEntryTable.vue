@@ -90,7 +90,7 @@
             <span :title="option.spec">{{ option.spec || "—" }}</span>
           </button>
           <em v-if="productLookupMessage">{{ productLookupMessage }}</em>
-          <em v-if="productOptions.length === 0">没有匹配的可自制母件</em>
+          <em v-if="productOptions.length === 0">没有匹配的自制或委外母件</em>
         </span>
       </span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>

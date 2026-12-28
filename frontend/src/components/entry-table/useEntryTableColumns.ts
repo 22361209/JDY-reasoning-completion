@@ -40,7 +40,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
   const inventory = /^(other-stock-|stock-count)/.test(options.testPrefix ?? "");
   const columns: EntryColumn[] = [
     { key: "rowNo", title: "序号", width: 48, visible: true, fixed: "left", locked: true, configurable: false, numeric: true },
-    { key: "productCode", title: "物料编码", width: inventory ? 110 : transfer ? 100 : purchase ? 120 : 128, visible: true },
+    { key: "productCode", title: "物料编码", width: inventory ? 110 : transfer ? 100 : purchase ? 120 : 128, headerMinWidth: 108, visible: true },
     { key: "productName", title: "物料名称", width: inventory ? 112 : transfer ? 96 : purchase ? 132 : 150, visible: true },
     { key: "spec", title: "规格型号", width: inventory ? 96 : transfer ? 88 : purchase ? 106 : 128, visible: true },
     { key: "unit", title: "单位", width: purchase ? 64 : 68, visible: true },

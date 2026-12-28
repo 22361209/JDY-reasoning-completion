@@ -197,7 +197,9 @@ function confirm() {
 function closeDialog(){if(!writing.value){dialog.value=undefined;error.value=""}}
 watch(()=>props.active,active=>{
   if(!active) { stopRead(); if(!writing.value) closeDialog() }
+  else if(accountConflict.value || writing.value) return
   else if(!kit.value) list()
+  else if(!dirty.value && (mode.value!=="recipe" || kit.value.version>0)) open(mode.value, kit.value, warehouse.value || undefined)
 },{immediate:true})
 onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty",false)})
 </script>

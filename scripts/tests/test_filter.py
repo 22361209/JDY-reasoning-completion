@@ -74,6 +74,7 @@ class FilterTest(unittest.TestCase):
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest MultiPlantTransferAndRelayTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest BusinessParamsTest
             ControlArmKitHttpTest ExportDocHttpTest ShipmentPhotoHttpTest WeldingSopHttpTest ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
+            Item401And405BackendUnitTest Item401And405HttpTest
         """)
         security = reporting | names("""
             AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
@@ -96,9 +97,9 @@ class FilterTest(unittest.TestCase):
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
             # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
             "collaboration": security | transaction_rules,
-            "costing": reporting - names("ArchitectureTest BusinessParamsTest") | names(
+            "costing": reporting - names("ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
-            "reporting": reporting | names("CollaborationTest"), "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
+            "reporting": reporting | names("CollaborationTest QualityPhase7aTest"), "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
             "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,
             "dbpt": security | transaction_rules, "security": security | transaction_rules, "migration": security | transaction_rules,
         })

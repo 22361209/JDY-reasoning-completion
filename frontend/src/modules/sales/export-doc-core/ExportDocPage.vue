@@ -93,6 +93,7 @@ async function write<T>(path:string, version:string, data:object, apply:(value:T
   try {
     const result = await api.write<T>(path,version,data,scope.signal)
     if (!scope.signal.aborted) {
+      if (!props.active) refreshedWhileAway = true
       apply(result)
       return result
     }
@@ -105,9 +106,15 @@ async function write<T>(path:string, version:string, data:object, apply:(value:T
 function list() {
   return read<Summary[]>("?q="+encodeURIComponent(query.value),data => { rows.value = data })
 }
+let lastSourceQuery = ""
+let refreshedWhileAway = false
 watch(() => props.active, active => {
   if (!active) stopRead()
+  else if (writing.value || conflict.value) return
+  else if (refreshedWhileAway) { refreshedWhileAway = false; return }
   else if (!draft.value && !options.value) void list()
+  else if (options.value) void search(lastSourceQuery)
+  else if (draft.value?.saved && !locked.value && !changed.value) void open(draft.value.saved.id)
 }, {immediate:true,flush:"sync"})
 onBeforeUnmount(() => {
   stopRead()
@@ -116,6 +123,7 @@ onBeforeUnmount(() => {
   emit("writing",false)
 })
 function search(q:string) {
+  lastSourceQuery = q
   return read<Options>("/references?q="+encodeURIComponent(q),data => { options.value = data })
 }
 function saveBranch(form:Consignee) {

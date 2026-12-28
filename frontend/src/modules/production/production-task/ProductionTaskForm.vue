@@ -541,7 +541,19 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value,canCreate.value], (next, previous) => {
   // Returning from the print frame refreshes the session even when access is unchanged.
   if (previous && next.every((value,index) => value === previous[index])) return;
-  if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) return;
+  if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) {
+    if (!canCreate.value && !saving.value && !pushing.value && props.dirty) {
+      emit("clearDirty");
+      if (form.billNo) {
+        void loadByBillNo(form.billNo);
+      } else {
+        Object.assign(form, {parentGrid:createGrid(),billNo:"",planNo:"",planLineNo:undefined,bomCode:"",warehouseCode:"",qty:"1",status:"DRAFT"});
+        clearPreview();
+        message.value = "录入权限已撤销，已退出编辑状态。";
+      }
+    }
+    return;
+  }
   cancelReads();
   resetProductionInteraction(versionConflict,message,() => emit("clearDirty"));
   selectedPlan.value="";

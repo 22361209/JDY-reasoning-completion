@@ -176,17 +176,25 @@ function hasAction(action: DocumentPermissionAction) {
 function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
   return epoch === accessEpoch && hasAction(action);
 }
-watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("purchase.order.")))].sort()]), () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, canRead.value, canCreate.value, [...new Set(session.permissionCodes.value.filter(code=>code.startsWith("purchase.order.")))].sort()]), () => {
   entryLines.value.forEach(invalidate);
   converting.value=productOpen.value=false;
   actionConfirm.value?.cancel();
   detailRead.cancel();
   accessEpoch += 1;
   versionConflict.value=false;
-  busy.value=false;
   generated.value=[];
   requestKey.reset();
   closeSupplierLookup(); closeSupplierSelector();
+  if (canRead.value && !canCreate.value && props.dirty && !busy.value) {
+    emit("clearDirty");
+    if (form.billNo) {
+      void loadDocument(form.billNo);
+    } else {
+      entryLines.value = [];
+      message.value = "录入权限已撤销，已退出编辑状态。";
+    }
+  }
 }, { flush: "sync" });
 const sessionKey=()=>JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value]);
 const mountedKey=sessionKey();

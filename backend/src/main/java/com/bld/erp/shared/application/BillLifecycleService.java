@@ -1323,11 +1323,19 @@ public class BillLifecycleService {
             || count("SELECT COUNT(*) FROM stock_count_loss WHERE source_bill_id = ?::uuid AND status <> 'VOID'", id) > 0) {
             impacts.add("已被引用");
         }
-        if (count("SELECT COUNT(*) FROM %s WHERE %s AND (line_close_status = 'CLOSED' OR line_frozen_status = 'FROZEN')".formatted(target.lineTable(), executionOwners(target)), id) > 0) {
+        if (!LINE_TABLES_WITHOUT_EXECUTION_STATUS.contains(target.lineTable())
+            && count("SELECT COUNT(*) FROM %s WHERE %s AND (line_close_status = 'CLOSED' OR line_frozen_status = 'FROZEN')".formatted(target.lineTable(), executionOwners(target)), id) > 0) {
             impacts.add("已进执行流程");
         }
         return String.join("、", impacts);
     }
+
+    private static final Set<String> LINE_TABLES_WITHOUT_EXECUTION_STATUS = Set.of(
+        "sales_quote_line",
+        "production_material_return_line",
+        "production_material_scrap_line",
+        "purchase_plan_line"
+    );
 
     private boolean hasInventoryTxn(String billNo, String id) {
         return count("SELECT COUNT(*) FROM inv_stock_txn WHERE source_bill_type LIKE ? OR source_bill_id = ?::uuid", "%" + billNo + "%", id) > 0;

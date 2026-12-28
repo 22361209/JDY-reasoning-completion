@@ -67,7 +67,7 @@ export function useDataListSummary(
 }
 
 export function cellValue(row: Record<string, unknown>, column: ListColumn) {
-  if (column.display) return column.display(row[column.field]);
+  if (column.display) return column.display(row[column.field], row);
   if (column.field === "overReceivedQty") return overReceiptLabel(row.overReceivedQty);
   if (column.field === "billNo" && (row.billNo == null || row.billNo === "")) {
     return row.bill_no ?? "";

@@ -100,9 +100,9 @@
                   <strong>{{ option.code }}</strong>
                   <span>{{ option.name }}</span>
                 </button>
-                <span v-if="parentMaterialLookupLoading" class="master-selector__loading">正在查询可自制母件…</span>
+                <span v-if="parentMaterialLookupLoading" class="master-selector__loading">正在查询自制或委外母件…</span>
                 <em v-if="parentMaterialLookupMessage">{{ parentMaterialLookupMessage }}</em>
-                <em v-if="!parentMaterialLookupLoading && filteredParentMaterialOptions.length === 0">没有匹配的可自制母件</em>
+                <em v-if="!parentMaterialLookupLoading && filteredParentMaterialOptions.length === 0">没有匹配的自制或委外母件</em>
               </span>
             </span>
           </label>
@@ -179,7 +179,7 @@
     :open="!writing && parentMaterialSelectorOpen"
     type="product"
     product-selection="bomParent"
-    title="选择可自制母件物料"
+    title="选择自制或委外母件物料"
     label="母件物料"
     :keyword="form.productCode"
     @close="closeParentMaterialSelector"

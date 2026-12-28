@@ -38,7 +38,7 @@ test("task keywords and generic row search include the exported specification", 
     assert.ok(exportsSource.includes('"' + key + '"'), key);
   }
   assert.match(read(backend + "ListSqlQuery.java"), /keywordFields\(\).isEmpty\(\)[^}]+jsonb_each_text/);
-  assert.match(exportsSource, /"spec".equals\(field\) \? "规格型号"/);
+  assert.match(exportsSource, /col\("spec",\s*"规格型号"\)/);
 });
 
 test("outsourcing source dialog reads the parent specification", () => {

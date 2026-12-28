@@ -3,7 +3,7 @@ export const auditLabels = {
   module: {
     SALES:"销售", PURCHASE:"采购", INVENTORY:"库存", PRODUCTION:"生产", FINANCE:"财务",
     MASTER:"基础资料", MASTER_DATA:"基础资料维护", SYSTEM:"系统", OUTSOURCING:"委外",
-    REPORT:"报表", COLLAB:"协同", QUALITY:"质量"
+    REPORT:"报表", COLLAB:"协同", QUALITY:"质量", SECURITY:"安全"
   },
   actorType: { USER:"用户", SYSTEM:"系统任务", ANONYMOUS:"未认证请求", HISTORICAL_UNKNOWN:"历史未知" },
   action: {
@@ -11,16 +11,63 @@ export const auditLabels = {
     RED_REVERSE_ISSUE:"领料红冲", COMPLETE:"完工", REVERSE_COMPLETE:"完工反审核",
     RED_REVERSE_COMPLETE:"完工红冲", CREATE_TASK:"创建任务", SAVE_BOM:"保存物料清单", RECEIVE:"收款", PAY:"付款",
     SAVE:"保存", CREATE:"创建", UPDATE:"修改", DELETE:"删除", CLOSE:"关闭", REOPEN:"重新打开",
+    UNCLOSE:"反关闭", LINE_CLOSE:"行关闭", LINE_UNCLOSE:"行反关闭", LINE_FREEZE:"行冻结", LINE_UNFREEZE:"行解冻",
     VOID:"作废", FREEZE:"冻结", UNFREEZE:"解冻", CREATE_DRAFT:"新建草稿", UPDATE_DRAFT:"修改草稿",
     SAVE_DRAFT:"保存草稿", CREATE_RED_DRAFT:"新建红字草稿", AUDIT_BOM:"审核物料清单", DELETE_BOM:"删除物料清单",
-    REVERSE_BOM:"物料清单反审核", AUDIT_COMPLETE:"完工审核", AUDIT_ISSUE:"领料审核", AUDIT_RED_COMPLETE:"红字完工审核",
-    AUDIT_RED_ISSUE:"红字领料审核", AUDIT_TASK:"任务审核", REVERSE_TASK:"任务反审核", CREATE_PLAN:"创建计划",
+    REVERSE_BOM:"物料清单反审核", ENABLE_BOM:"启用物料清单", DISABLE_BOM:"禁用物料清单",
+    AUDIT_COMPLETE:"完工审核", AUDIT_ISSUE:"领料审核", AUDIT_RED_COMPLETE:"红字完工审核",
+    AUDIT_RED_ISSUE:"红字领料审核", AUDIT_TASK:"任务审核", REVERSE_TASK:"任务反审核",
+    CREATE_PLAN:"创建计划", AUDIT_PLAN:"计划审核", REVERSE_PLAN:"计划反审核",
     SAVE_ISSUE_DRAFT:"保存领料草稿", SAVE_COMPLETE_DRAFT:"保存完工草稿", CREATE_RED_COMPLETE_DRAFT:"新建红字完工草稿",
-    CREATE_RED_ISSUE_DRAFT:"新建红字领料草稿", SAVE_WORK_ORDER_DRAFT:"保存委外加工草稿", PUSH_ISSUE:"下推发料",
-    PUSH_RECEIPT:"下推入库", PUSH_RETURN:"下推退货", PUSH_SCRAP:"下推报废", REVIEW_REPLENISHMENT:"核对补货",
+    CREATE_RED_ISSUE_DRAFT:"新建红字领料草稿",
+    SAVE_MATERIAL_RETURN_DRAFT:"保存退料草稿", AUDIT_MATERIAL_RETURN:"退料审核",
+    REVERSE_MATERIAL_RETURN:"退料反审核", DELETE_MATERIAL_RETURN_DRAFT:"删除退料草稿",
+    SAVE_MATERIAL_SCRAP_DRAFT:"保存报废草稿", DELETE_MATERIAL_SCRAP_DRAFT:"删除报废草稿",
+    AUDIT_MATERIAL_SCRAP:"报废审核", REVERSE_MATERIAL_SCRAP:"报废反审核",
+    MATERIAL_SCRAP_STOCK_IN:"报废入库", REVERSE_MATERIAL_SCRAP_STOCK_IN:"撤销报废入库",
+    CMD_SAVE:"生产保存", CMD_AUDIT:"生产审核", CMD_REVERSE:"生产反审核", CMD_DELETE:"生产删除",
+    CMD_RED_REVERSE:"生产红冲", CMD_ISSUE:"生产发料", CMD_COMPLETE:"生产完工", CMD_TASKS:"生成生产任务",
+    CMD_PUSH_DOWN:"生产下推", CMD_GENERATE_TASKS:"试算生成任务", CMD_GENERATE_REQUISITION:"试算生成请购",
+    CMD_REPLENISH:"终废补产", CMD_PUSH_PRODUCT_IN:"下推产品入库",
+    CMD_PUSH_MATERIAL_SCRAP:"下推材料报废", CMD_STOCK_IN:"执行报废入库", CMD_REVERSE_STOCK_IN:"撤销报废入库",
+    CMD_CLOSE:"生产关闭", CMD_UNCLOSE:"生产反关闭", CMD_FREEZE:"生产冻结", CMD_UNFREEZE:"生产解冻",
+    CMD_VOID:"生产作废", CMD_LINE_CLOSE:"生产行关闭", CMD_LINE_UNCLOSE:"生产行反关闭",
+    CMD_LINE_FREEZE:"生产行冻结", CMD_LINE_UNFREEZE:"生产行解冻",
+    CMD_BATCH_AUDIT:"批量审核", CMD_BATCH_REVERSE:"批量反审核", CMD_BATCH_CLOSE:"批量关闭",
+    CMD_BATCH_UNCLOSE:"批量反关闭", CMD_BATCH_FREEZE:"批量冻结", CMD_BATCH_UNFREEZE:"批量解冻",
+    CMD_BATCH_VOID:"批量作废", CMD_BATCH_DELETE:"批量删除", RECEIPT_PART:"回执分片",
+    SAVE_WORK_ORDER_DRAFT:"保存委外加工草稿", PUSH_ISSUE:"下推发料",
+    PUSH_RECEIPT:"下推入库", PUSH_RETURN:"下推退货", PUSH_SCRAP:"下推报废",
+    AUDIT_WORK_ORDER:"委外加工审核", REVERSE_WORK_ORDER:"委外加工反审核",
+    AUDIT_RECEIPT:"委外入库审核", REVERSE_RECEIPT:"委外入库反审核",
+    AUDIT_RETURN:"委外退货审核", REVERSE_RETURN:"委外退货反审核",
+    AUDIT_SCRAP:"委外报废审核", REVERSE_SCRAP:"委外报废反审核", VOID_DRAFT:"作废草稿",
+    MANUAL:"手工采购申请", ORDERS:"请购转采购订单",
+    REVIEW_REPLENISHMENT:"核对补货",
     UPDATE_RECEIVED:"重算已收数量", RECALCULATE_PLANNED:"重算计划数量", RELEASE_ORDERED:"释放订单占用",
     UPDATE_ORDERED:"更新已订数量", RETIRE_PLAN:"退役计划", VOID_LEGACY_ORDER:"作废历史订单", RECOUNT:"复盘",
     GENERATE:"生成", REPLAY:"重放", RELEASE_RED:"释放红字占用", SOURCE_LIMIT:"来源限额", URGENT_DIRECT_SHIP:"紧急直发",
+    CREATE_MASTER_DATA:"新建基础资料", PATCH_MASTER_DATA:"修改基础资料",
+    ENABLE_MASTER_DATA:"启用基础资料", DISABLE_MASTER_DATA:"禁用基础资料",
+    AUDIT_MASTER_DATA:"审核基础资料", REVERSE_MASTER_DATA:"反审核基础资料",
+    CREATE_MODEL:"新建适配车型", UPDATE_MODEL:"修改适配车型", MERGE_MODEL:"合并适配车型",
+    WATCH:"添加关注", UNWATCH:"取消关注", TASK_CREATE:"发起协同任务",
+    TASK_READ:"阅读协同任务", TASK_COMPLETE:"完成协同任务", TASK_CANCEL:"取消协同任务",
+    CATALOG_PROFILE:"维护目录档案", CATALOG_PRICE:"维护目录价格", CATALOG_PACKAGING:"维护包装规格",
+    INQUIRY_FEEDBACK:"询价反馈", INQUIRY_EXPORT:"导出询价回执",
+    PROSPECT_CREATE:"新建潜客", PROSPECT_EDIT:"编辑潜客", PROSPECT_STATUS:"变更潜客状态",
+    PROSPECT_PROMOTE:"潜客转正式客户", CUSTOMER_CREATE:"新建客户",
+    WRITE_DENIED:"写入被拒", WRITE_FAILED:"写入失败",
+    SWITCH_ACCOUNT_SET:"切换账套", LOGIN:"登录系统", LOGIN_LOCKED:"登录锁定", LOGIN_REPLACED:"异地挤下线",
+    RESEND_NOTIFICATION:"重发通知", SYNC_NOTIFICATION_RECEIPT:"同步通知回执",
+    RENAME_LOGIN:"修改登录账号", DISCONNECT_USER:"强制下线", CREATE_USER:"新建用户", UPDATE_USER:"修改用户",
+    SAVE_USER_ACCOUNT_SETS:"保存用户账套授权", RESET_PASSWORD:"重置密码",
+    HANDLE_PASSWORD_RESET_REQUEST:"处理密码重置申请", UNLOCK_USER:"解锁用户",
+    SEND_PASSWORD_RESET_NOTICE:"发送密码重置通知",
+    CREATE_DEPARTMENT:"新建部门", UPDATE_DEPARTMENT:"修改部门", LINK_EMPLOYEE_ACCOUNT:"关联员工账号",
+    UPDATE_ACCOUNT_SET_NAME:"修改账套名称", ENABLE_ACCOUNT_SET:"启用账套", DISABLE_ACCOUNT_SET:"停用账套",
+    REVIEW_INTERRUPTED_JOB:"复核中断作业", CREATE_ACCOUNT_SET:"新建账套", BACKUP_ACCOUNT_SET:"备份账套",
+    RESTORE_ACCOUNT_SET:"恢复账套", ARCHIVE_ACCOUNT_SET:"归档账套", DELETE_ACCOUNT_SET:"删除账套",
     ACTIVATE_INVENTORY:"正式启用库存", INITIALIZE_ACCOUNT_SET:"初始化账套", REPAIR_LOCKED_INITIALIZATION:"补齐初始化状态",
     UPDATE_BACKUP_LOCATION:"修改备份位置", UPDATE_BUSINESS_PARAMS:"修改业务参数", UPDATE_FITMENT:"修改车型适配",
     UPDATE_NOTIFICATION_PROVIDER_SETTING:"修改通知渠道", UPDATE_NUMBERING_RULE:"修改编号规则", UPDATE_SECURITY_SETTING:"修改安全设置",
@@ -53,6 +100,7 @@ export const auditLabels = {
     stock_count:"盘点单",
     stock_count_gain:"盘盈单",
     stock_count_loss:"盘亏单",
+    inv_safety_stock_setting:"安全库存设置",
     prod_bom:"物料清单（BOM）",
     production_plan:"生产计划",
     production_task:"生产任务单",
@@ -70,6 +118,16 @@ export const auditLabels = {
     sys_department:"部门", sys_print_template:"打印模板"
   }
 };
+export const moduleActionLabels: Record<string, Record<string, string>> = {
+  OUTSOURCING: {
+    AUDIT_ISSUE: "委外发料审核",
+    REVERSE_ISSUE: "委外发料反审核"
+  },
+  PRODUCTION: {
+    AUDIT_ISSUE: "领料审核",
+    REVERSE_ISSUE: "领料反审核"
+  }
+};
 export const planSources = { SALES:"销售需求", SELF:"自建计划" };
 export const stockInStatuses = {
   NOT_REQUIRED:"无需入库", PENDING:"待报废入库", STOCKED_IN:"已报废入库", REVERSED:"已撤销入库"
@@ -81,7 +139,13 @@ export function labelFor(labels:Record<string,string>, value:unknown, fallback="
 export function stockInStatusLabel(value:unknown) {
   return labelFor(stockInStatuses,value);
 }
-export function auditLabel(field:keyof typeof auditLabels, value:unknown) {
+export function auditLabel(field:keyof typeof auditLabels, value:unknown, moduleCode?:unknown) {
+  if (field === "action" && moduleCode != null) {
+    const mod = String(moduleCode);
+    const key = String(value ?? "");
+    const scoped = moduleActionLabels[mod];
+    if (scoped && Object.prototype.hasOwnProperty.call(scoped, key)) return scoped[key];
+  }
   const names = {module:"模块", action:"动作", targetType:"对象", actorType:"主体"};
   return labelFor(auditLabels[field],value,"未知"+names[field]+"待核对");
 }

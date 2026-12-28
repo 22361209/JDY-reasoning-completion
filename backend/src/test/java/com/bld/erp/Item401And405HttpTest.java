@@ -46,8 +46,8 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             SELECT 'DN405', id, current_date, 'DRAFT', 4 FROM md_customer LIMIT 1;
             INSERT INTO sales_out(bill_no, customer_id, bill_date, status, version)
             SELECT 'SD405', id, current_date, 'DRAFT', 5 FROM md_customer LIMIT 1;
-            INSERT INTO sales_return(bill_no, customer_id, bill_date, status, version)
-            SELECT 'SR405', id, current_date, 'DRAFT', 6 FROM md_customer LIMIT 1;
+            INSERT INTO sales_return(bill_no, customer_id, bill_date, status, version, currency, exchange_rate, fx_status)
+            SELECT 'SR405', id, current_date, 'DRAFT', 6, 'CNY', 1, 'KNOWN' FROM md_customer LIMIT 1;
             """);
 
         var docs = List.of(
@@ -187,7 +187,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         // 4. CostController duplicate grade code -> sanitized Chinese 409 (not 400 or 500)
         var grade1 = UUID.randomUUID();
         var grade2 = UUID.randomUUID();
-        var gradePayload = JSON.writeValueAsString(Map.of("code", "G405DUP", "name", "测试材质", "density", "7.85", "basePrice", "5.5", "enabled", true));
+        var gradePayload = JSON.writeValueAsString(Map.of("code", "G405DUP", "name", "测试材质", "density", "7.85", "expectedVersion", -1));
         mvc.perform(put("/api/master-data/tube-sheet-costing/grades/" + grade1)
                 .session(userSession).header(HEADER, accountId)
                 .contentType("application/json").content(gradePayload))
@@ -215,7 +215,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
             assertThat(emptyCsv).startsWith("\ufeff");
             var headerLine = emptyCsv.lines().findFirst().orElse("");
-            assertThat(headerLine).contains("单号").doesNotContain("version", "documentId", "billNo");
+            assertThat(headerLine).contains("单").doesNotContain("version", "documentId", "billNo", "statusCode");
         }
 
         // Insert a sales return with integer qty=2 and tax_rate=13 -> verify no trailing dot in JSON & CSV
@@ -251,7 +251,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         assertThat(csv).doesNotContain(",2.,", ",13.,", "version", "documentId", "statusCode");
 
         // Report export without permission and without params returns 403 (not 400)
-        var grantSql = "UPDATE sys_permission SET enabled = ? WHERE role_id = (SELECT id FROM sys_role WHERE code = 'ADMIN') AND permission_code = 'sales.report.view'";
+        var grantSql = "UPDATE sys_permission SET enabled = ? WHERE role_id = (SELECT id FROM sys_role WHERE code = 'ADMIN') AND permission_code = 'sales.order.read'";
         try {
             platform.update(grantSql, false);
             mvc.perform(get("/api/reports/sales-detail/export.csv")
@@ -276,41 +276,53 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             INSERT INTO md_production_department(code, name, enabled, audit_status)
             VALUES ('HJ', '焊接车间', true, 'AUDITED'), ('CY', '冲压车间', true, 'AUDITED')
             ON CONFLICT (code) DO NOTHING;
-            UPDATE md_product SET is_produce = true, is_purchase = true, is_inventory = true,
+            UPDATE md_product SET is_produce = true, is_purchase = false, is_inventory = true,
                 audit_status = 'AUDITED', enabled = true,
                 default_warehouse_id = (SELECT id FROM md_warehouse WHERE code = 'CK-001'),
                 default_warehouse_code = 'CK-001'
-            WHERE code IN ('CP-001', 'PJ-001');
+            WHERE code = 'CP-001';
+            UPDATE md_product SET is_produce = false, is_purchase = true, is_inventory = true,
+                audit_status = 'AUDITED', enabled = true,
+                default_warehouse_id = (SELECT id FROM md_warehouse WHERE code = 'CK-001'),
+                default_warehouse_code = 'CK-001'
+            WHERE code = 'PJ-014';
+            UPDATE prod_bom SET is_current = false WHERE product_id = (SELECT id FROM md_product WHERE code = 'CP-001');
             INSERT INTO prod_bom(code, product_id, version_no, is_current, enabled, audit_status)
-            SELECT 'BOM405', id, 1, true, true, 'AUDITED' FROM md_product WHERE code = 'CP-001';
+            SELECT 'BOM405', id, 99, true, true, 'AUDITED' FROM md_product WHERE code = 'CP-001';
             INSERT INTO prod_bom_line(bom_id, line_no, material_id, qty, material_qty, product_qty, unit_qty, issue_warehouse_id, issue_strategy)
             SELECT b.id, 1, p.id, 1, 1, 1, 1, w.id, 'ISSUE'
             FROM prod_bom b, md_product p, md_warehouse w
-            WHERE b.code = 'BOM405' AND p.code = 'PJ-001' AND w.code = 'CK-001';
+            WHERE b.code = 'BOM405' AND p.code = 'PJ-014' AND w.code = 'CK-001';
             """);
 
-        // Plan A at CK-001 needs 10 of PJ-001; CK-001 has 0 stock (netGap=10)
+        // Plan A at CK-001 needs 10 of PJ-014; CK-001 has 0 stock (netGap=10)
         var planAId = raw.queryForObject("""
-            INSERT INTO production_plan(bill_no, source_type, status, department_code)
-            VALUES ('PLAN-A405', 'SELF', 'AUDITED', 'HJ') RETURNING id
+            INSERT INTO production_plan(bill_no, bom_id, product_id, warehouse_id, planned_qty, source_type, status, department_code, plan_delivery_date)
+            SELECT 'PLAN-A405', b.id, p.id, w.id, 10, 'SELF', 'AUDITED', 'HJ', current_date + 7
+            FROM prod_bom b, md_product p, md_warehouse w
+            WHERE b.code = 'BOM405' AND p.code = 'CP-001' AND w.code = 'CK-001'
+            RETURNING id
             """, UUID.class);
         raw.update("""
-            INSERT INTO production_plan_line(plan_id, line_no, product_id, bom_id, bom_version_no, bom_revision,
-                warehouse_id, department_code, planned_qty, due_date, product_unit_snapshot)
-            SELECT ?, 1, p.id, b.id, b.version_no, b.revision, w.id, 'HJ', 10, current_date + 7, p.unit
+            INSERT INTO production_plan_line(plan_id, line_no, product_id, product_code_snapshot, product_name_snapshot,
+                bom_id, bom_code_snapshot, bom_version_no, warehouse_id, department_code, planned_qty, plan_delivery_date, product_unit_snapshot)
+            SELECT ?, 1, p.id, p.code, p.name, b.id, b.code, b.version_no, w.id, 'HJ', 10, current_date + 7, p.unit
             FROM md_product p, prod_bom b, md_warehouse w
             WHERE p.code = 'CP-001' AND b.code = 'BOM405' AND w.code = 'CK-001'
             """, planAId);
 
-        // Plan B has missing due_date + broken non-stamping WIP for PJ-001
+        // Plan B has missing plan_delivery_date + broken non-stamping WIP for PJ-014
         var planBId = raw.queryForObject("""
-            INSERT INTO production_plan(bill_no, source_type, status, department_code)
-            VALUES ('PLAN-B405', 'SELF', 'AUDITED', 'HJ') RETURNING id
+            INSERT INTO production_plan(bill_no, bom_id, product_id, warehouse_id, planned_qty, source_type, status, department_code)
+            SELECT 'PLAN-B405', b.id, p.id, w.id, 5, 'SELF', 'AUDITED', 'HJ'
+            FROM prod_bom b, md_product p, md_warehouse w
+            WHERE b.code = 'BOM405' AND p.code = 'CP-001' AND w.code = 'CK-001'
+            RETURNING id
             """, UUID.class);
         raw.update("""
-            INSERT INTO production_plan_line(plan_id, line_no, product_id, bom_id, bom_version_no, bom_revision,
-                warehouse_id, department_code, planned_qty, due_date, product_unit_snapshot)
-            SELECT ?, 1, p.id, b.id, b.version_no, b.revision, w.id, 'HJ', 5, NULL, p.unit
+            INSERT INTO production_plan_line(plan_id, line_no, product_id, product_code_snapshot, product_name_snapshot,
+                bom_id, bom_code_snapshot, bom_version_no, warehouse_id, department_code, planned_qty, plan_delivery_date, product_unit_snapshot)
+            SELECT ?, 1, p.id, p.code, p.name, b.id, b.code, b.version_no, w.id, 'HJ', 5, NULL, p.unit
             FROM md_product p, prod_bom b, md_warehouse w
             WHERE p.code = 'CP-001' AND b.code = 'BOM405' AND w.code = 'CK-001'
             """, planBId);
@@ -318,10 +330,10 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             INSERT INTO production_task(bill_no, plan_id, bom_id, product_id, warehouse_id, qty, status, product_unit_snapshot, due_date, department_code)
             SELECT 'WIP-B405', ?, b.id, p.id, w.id, 10, 'AUDITED', p.unit, current_date + 2, 'HJ'
             FROM prod_bom b, md_product p, md_warehouse w
-            WHERE b.code = 'BOM405' AND p.code = 'PJ-001' AND w.code = 'CK-001'
+            WHERE b.code = 'BOM405' AND p.code = 'PJ-014' AND w.code = 'CK-001'
             """, planBId);
 
-        // Warehouse B (CK-B405) has a PO warning (base_amount = null) for PJ-001
+        // Warehouse B (CK-B405) has a PO warning (base_amount = null) for PJ-014
         raw.execute("""
             INSERT INTO purchase_order(bill_no, supplier_id, bill_date, status, currency, exchange_rate, fx_status)
             SELECT 'PO-B405', id, current_date, 'AUDITED', 'CNY', 1, 'KNOWN' FROM md_supplier LIMIT 1;
@@ -329,7 +341,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
                 price_tax_total, product_unit_snapshot, plan_delivery_date, currency_code, exchange_rate, fx_status, base_amount)
             SELECT po.id, 1, p.id, w.id, 20, 5, 100, 100, p.unit, current_date + 3, 'CNY', 1, 'KNOWN', NULL
             FROM purchase_order po, md_product p, md_warehouse w
-            WHERE po.bill_no = 'PO-B405' AND p.code = 'PJ-001' AND w.code = 'CK-B405';
+            WHERE po.bill_no = 'PO-B405' AND p.code = 'PJ-014' AND w.code = 'CK-B405';
             """);
 
         // Preview Plan A -> blockers MUST be empty (Plan B missing due date, Plan B non-stamping WIP, and Warehouse B PO warning must NOT block Plan A!)
@@ -355,7 +367,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         raw.execute("""
             INSERT INTO inv_stock_balance(product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)
             SELECT p.id, w.id, 100, 100, 0 FROM md_product p, md_warehouse w
-            WHERE p.code = 'PJ-001' AND w.code = 'CK-001'
+            WHERE p.code = 'PJ-014' AND w.code = 'CK-001'
             ON CONFLICT (product_id, warehouse_id) DO UPDATE SET qty_on_hand = 100, qty_available = 100, qty_reserved = 0;
             """);
         var coveredA = JSON.readTree(mvc.perform(post("/api/production/plans/netting-preview")

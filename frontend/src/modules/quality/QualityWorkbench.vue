@@ -205,6 +205,7 @@ function upload(event:Event){
   },writing)
 }
 function edit(){
+  if(!canSpec.value)return
   message.value=""
   const copy=active.value?.drawingId===latest.value?.drawingId?active.value:undefined
   loadSpec(copy??undefined)
@@ -212,6 +213,13 @@ function edit(){
   editing.value=true;emit("dirty",true)
   if(items.value.length)focus(items.value[0])
 }
+watch(canSpec, allowed => {
+  if (!allowed && editing.value && !writing.value) {
+    const published = active.value?.drawingId === latest.value?.drawingId ? active.value ?? undefined : undefined
+    loadSpec(published)
+    message.value = "规程编制权限已撤销，已恢复已发布规程"
+  }
+}, { flush: "sync" })
 const pointList=ref<HTMLElement>()
 function locate(id:string){
   selected.value=id

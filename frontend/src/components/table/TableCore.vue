@@ -376,7 +376,11 @@ const availableWidth = ref(0);
 const fillsViewport = computed(() => props.fillLast || !!props.fillColumn || props.fillWidth);
 watch([viewport, fillsViewport], ([element, enabled], _, cleanup) => {
   if (!element || !enabled || typeof ResizeObserver === "undefined") return;
-  const observer = new ResizeObserver(() => { availableWidth.value = element.clientWidth; });
+  const sync = () => {
+    if (element.clientWidth > 0) availableWidth.value = element.clientWidth;
+  };
+  sync();
+  const observer = new ResizeObserver(sync);
   observer.observe(element);
   cleanup(() => observer.disconnect());
 });
