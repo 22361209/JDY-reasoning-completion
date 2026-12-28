@@ -6,14 +6,17 @@ import java.net.URI;
 import java.nio.file.*;
 import java.security.*;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Component;
 
 @Component
 public final class MaintenanceChannel {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(MaintenanceChannel.class);
     private final String base, user, password;
     public MaintenanceChannel(HikariDataSource platform, org.springframework.core.env.Environment environment,
             @Value("${BLD_MAINTENANCE_DB_USERNAME:${JDY_MAINTENANCE_DB_USERNAME:}}") String user,
@@ -250,34 +253,51 @@ public final class MaintenanceChannel {
 
     // Only called before any grants or restore. Never drop a pre-existing or populated database.
     boolean compensate(String name,long oid) {
-        var admin=new PlatformJdbc(source("postgres"));
-        var probe = tenant(name).queryForObject("""
-            SELECT CASE WHEN NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema') THEN pg_backend_pid() END
-            """,Integer.class);
-        if (probe == null) return false;
-        // JDBC close can return before PostgreSQL retires the empty-database probe.
-        // Only wait for that PID. Any other session requires manual review.
-        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(1);
-        while (true) {
-            var sessions = admin.queryForList("SELECT pid FROM pg_stat_activity WHERE datid=?",Integer.class,oid);
-            if (Thread.currentThread().isInterrupted() || System.nanoTime() - deadline >= 0) return false;
-            if (sessions.isEmpty()) break;
-            if (!sessions.equals(List.of(probe))) return false;
-            try {
+        long started = System.nanoTime();
+        try (var connection = new SingleConnectionDataSource(source("postgres").getConnection(), true)) {
+            var admin = new PlatformJdbc(connection);
+            var probe = tenant(name).queryForObject("""
+                SELECT CASE WHEN NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                    WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema') THEN pg_backend_pid() END
+                """,Integer.class);
+            if (probe == null) return review(started, "non_empty", null, null);
+            // Autocommit gives each poll a fresh snapshot. Only wait for our closing probe.
+            // A restricted maintenance role may see NULL for another client's backend_type.
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            while (true) {
+                var sessions = admin.queryForList("""
+                    SELECT pid FROM pg_stat_activity WHERE datid=?
+                      AND (backend_type = 'client backend' OR backend_type IS NULL)
+                    """,Integer.class,oid);
+                if (Thread.currentThread().isInterrupted()) return review(started, "interrupted", sessions.size(), null);
+                if (sessions.isEmpty()) break;
+                if (!sessions.equals(List.of(probe))) return review(started, "other_client", sessions.size(), null);
+                if (System.nanoTime() - deadline >= 0) return review(started, "probe_timeout", sessions.size(), null);
                 Thread.sleep(20);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                return false;
             }
+            if (!admin.queryForObject("""
+                SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole
+                  AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid
+                      AND (backend_type = 'client backend' OR backend_type IS NULL))
+                  AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=?))
+                """,Boolean.class,name,oid,name+"_rt")) return review(started, "final_guard", null, null);
+            admin.execute("DROP DATABASE "+checked(name));
+            return true;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return review(started, "interrupted", 1, null);
+        } catch (java.sql.SQLException | RuntimeException failure) {
+            var cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(failure);
+            String state = cause instanceof java.sql.SQLException sql ? sql.getSQLState() : null;
+            return review(started, "maintenance_error", null, state);
         }
-        if (!admin.queryForObject("""
-            SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole
-              AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid)
-              AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=?))
-            """,Boolean.class,name,oid,name+"_rt")) return false;
-        admin.execute("DROP DATABASE "+checked(name));
-        return true;
+    }
+
+    private static boolean review(long started, String reason, Integer remaining, String state) {
+        LOG.warn("NEEDS_MANUAL_REVIEW reason={} elapsedMs={} remaining={} sqlState={}", reason,
+            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), remaining,
+            state != null && state.matches("[A-Z0-9]{5}") ? state : null);
+        return false;
     }
 
     String grant(String name) throws IOException {

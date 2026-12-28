@@ -86,7 +86,7 @@ class AccountSetModernizationTest {
         }
     }
 
-    @Test void emptyDatabaseOnlyCompensation() {
+    @Test void emptyDatabaseOnlyCompensation() throws java.sql.SQLException {
         String user="fault_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
         UUID actor=NativeFixture.actor(platform,user);
@@ -102,6 +102,28 @@ class AccountSetModernizationTest {
                   AND NOT EXISTS(SELECT FROM sys_account_set_db_credential WHERE account_set_id=a.id)
                 FROM sys_account_set a WHERE id=?
                 """,Boolean.class,job.get("accountSetId"))).isTrue();
+        }
+        // A real client (even idle) or a partially migrated database must both prevent deletion.
+        for (boolean client : List.of(true,false)) {
+            var held = new java.util.concurrent.atomic.AtomicReference<java.sql.Connection>();
+            org.mockito.Mockito.doAnswer(call -> {
+                var db=maintenance(call.getArgument(0));
+                if (client) held.set(db.getDataSource().getConnection());
+                else db.execute("CREATE TABLE partial_migration(id int)");
+                throw new IllegalStateException();
+            }).when(ops).migrate(org.mockito.ArgumentMatchers.startsWith("erp_t_"));
+            try (var scope = new OwnedTenantCleanup.Scope(platform)) {
+                String code="guard_"+UUID.randomUUID();
+                var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
+                scope.register(job.get("accountSetId"));
+                NativeFixture.await(lifecycle,job,actor,"FAILED");
+                assertThat(lifecycle.job((UUID)job.get("jobId"),actor)).containsEntry("phase","NEEDS_MANUAL_REVIEW");
+                String name=platform.queryForObject("SELECT database_name FROM sys_account_set WHERE id=?",String.class,job.get("accountSetId"));
+                if (client) assertThat(held.get().isValid(2)).isTrue();
+                else assertThat(maintenance(name).queryForObject("SELECT count(*) FROM partial_migration",Integer.class)).isZero();
+            } finally {
+                if (held.get()!=null) held.get().close();
+            }
         }
     }
 
