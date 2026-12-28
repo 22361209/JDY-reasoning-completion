@@ -39,6 +39,75 @@ public class MasterDataPatchService {
 
     @TenantTransactional
     public PatchResult patch(String type,String code,long expectedVersion,Map<String,JsonNode> changes,String confirmation) {
+        return apply(type,code,expectedVersion,changes,confirmation,false,false);
+    }
+
+    public record Target(UUID id, JsonNode version) {}
+    public record Batch(List<Target> rows, Map<String,JsonNode> changes) {}
+    public record Skipped(String code, String reason) {}
+    public record BatchResult(int succeeded, List<Skipped> skipped) {}
+    private static final Set<String> STRUCTURAL = Set.of("category","categoryId","categoryCode","name",
+        "isPurchase","isSale","isInventory","isProduce","isSubcontract");
+    private static final Set<String> COMMON = Set.of("catalogVisible","defaultWarehouseCode","defaultSupplierCode",
+        "brand","surfaceTreatment","defaultWorkshop");
+
+    @TenantTransactional
+    public BatchResult attributes(Batch batch, java.util.function.Consumer<PatchResult> log) {
+        if (batch.rows()==null || batch.rows().isEmpty() || batch.rows().size()>1000
+            || batch.changes()==null || batch.changes().isEmpty()) throw badRequest("请选择 1 至 1000 条物料和要修改的属性");
+        var changes=batch.changes();
+        for (var key:changes.keySet()) {
+            if (OVERRIDES.contains(key)) {
+                CurrentPermissionService.requirePreparedAdmin("master.product.write");
+                var node=changes.get(key);
+                if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("比例请填写普通十进制文本");
+            } else if (!COMMON.contains(key) && !STRUCTURAL.contains(key)) throw badRequest("不允许批量修改此属性");
+        }
+        var targets=new LinkedHashMap<UUID,Long>();
+        var skipped=new ArrayList<Skipped>();
+        for (var row:batch.rows()) {
+            if (row==null || row.id()==null || row.version()==null || !row.version().isIntegralNumber()
+                    || !row.version().canConvertToLong() || row.version().longValue()<0
+                    || targets.put(row.id(),row.version().longValue())!=null) throw badRequest("物料或版本无效，请重新勾选");
+        }
+        FitmentWriteLock.acquire(jdbcTemplate);
+        var locked=jdbcTemplate.queryForList("SELECT id,code FROM md_product WHERE id=ANY(?::uuid[]) ORDER BY id FOR UPDATE",
+            (Object)targets.keySet().toArray(UUID[]::new));
+        var refs=Collections.disjoint(STRUCTURAL,changes.keySet()) ? Set.<UUID>of()
+            : new MasterReferences(jdbcTemplate).referenced("md_product",targets.keySet());
+        var tx=org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus();
+        int succeeded=0;
+        for (var row:locked) {
+            var id=(UUID)row.get("id");
+            String code=row.get("code").toString();
+            // Preset validation runs after UPDATE. Revert that row, including any DB failure, before continuing.
+            var point=tx.createSavepoint();
+            PatchResult result;
+            try {
+                result=apply("product",code,targets.remove(id),changes,null,true,refs.contains(id));
+            } catch (ResponseStatusException e) {
+                if (!Set.of(400,404,409).contains(e.getStatusCode().value())) throw e;
+                tx.rollbackToSavepoint(point);
+                skipped.add(new Skipped(code,e.getReason()));
+                continue;
+            } catch (DataIntegrityViolationException e) {
+                tx.rollbackToSavepoint(point);
+                skipped.add(new Skipped(code,"属性与现有资料或业务约束冲突"));
+                continue;
+            } finally {
+                tx.releaseSavepoint(point);
+            }
+            log.accept(result);
+            succeeded++;
+        }
+        for (int i=0;i<batch.rows().size();i++) {
+            if (targets.containsKey(batch.rows().get(i).id())) skipped.add(new Skipped("第 "+(i+1)+" 条","物料已不存在"));
+        }
+        return new BatchResult(succeeded,skipped);
+    }
+
+    private PatchResult apply(String type,String code,long expectedVersion,Map<String,JsonNode> changes,
+                              String confirmation,boolean batch,boolean referenced) {
         var definition = DEFINITIONS.get(type);
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -66,7 +135,7 @@ public class MasterDataPatchService {
             CurrentPermissionService.requirePreparedAdmin("master.product.write");
         boolean hasOe="product".equals(type) && changes.containsKey("oeNo");
         if (hasOe) fitment.requireManage();
-        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
+        if (!batch && FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";
@@ -74,7 +143,7 @@ public class MasterDataPatchService {
         var attachmentColumns = attachmentChange
             ? ", drawing_file_name, drawing_file_data, image_file_names, image_file_data"
             : "";
-        var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg":
+        var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg, product_category_id, is_purchase, is_sale, is_inventory, is_produce, is_subcontract":
             "productName".equals(type)?", is_universal":"";
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, version, audit_status, enabled%s
@@ -93,12 +162,12 @@ public class MasterDataPatchService {
         }
         if ("product".equals(type) && "AUDITED".equals(auditStatus)) {
             var protectedFields = changes.keySet().stream()
-                .filter(field -> !"oeNo".equals(field) && !AUDITED_PRODUCT_MAINTENANCE_FIELDS.contains(field))
+                .filter(field -> !(batch && STRUCTURAL.contains(field)) && !"oeNo".equals(field) && !AUDITED_PRODUCT_MAINTENANCE_FIELDS.contains(field))
                 .sorted()
                 .toList();
             if (!protectedFields.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "已审核物料只允许维护参考价格、默认仓库/供应商、库存预警和附件；不允许更新字段: "
+                    "已审核物料不允许直接更新字段: "
                         + String.join(",", protectedFields));
             }
         } else if (!"DRAFT".equals(auditStatus)
@@ -158,6 +227,16 @@ public class MasterDataPatchService {
             addAssignment(assignments, definition.fields().get(field), node);
         });
 
+        if (referenced && "AUDITED".equals(auditStatus)) {
+            for (var assignment:assignments) {
+                var column=assignment.expression().split(" ")[0];
+                if ((column.equals("name") || column.equals("product_category_id"))
+                        && !String.valueOf(current.get(column)).equals(String.valueOf(assignment.value())))
+                    throw badRequest("已审核物料已有业务引用，不能变更类别或名称");
+                if (column.startsWith("is_") && Boolean.TRUE.equals(current.get(column)) && Boolean.FALSE.equals(assignment.value()))
+                    throw badRequest("已审核物料已有业务引用，不能取消业务资格");
+            }
+        }
         var clauses = new ArrayList<String>();
         var arguments = new ArrayList<Object>();
         assignments.forEach(assignment -> {
@@ -312,6 +391,7 @@ public class MasterDataPatchService {
                        CASE WHEN is_sale THEN '是' ELSE '否' END AS "isSale",
                        CASE WHEN is_inventory THEN '是' ELSE '否' END AS "isInventory",
                        CASE WHEN is_produce THEN '是' ELSE '否' END AS "isProduce",
+                       CASE WHEN catalog_visible THEN '是' ELSE '否' END AS "catalogVisible",
                        CASE WHEN is_subcontract THEN '是' ELSE '否' END AS "isSubcontract",
                        COALESCE(default_warehouse_code, '') AS "defaultWarehouseCode",
                        COALESCE(default_workshop, '') AS "defaultWorkshop",

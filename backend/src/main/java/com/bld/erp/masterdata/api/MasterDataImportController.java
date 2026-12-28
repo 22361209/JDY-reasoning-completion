@@ -56,7 +56,7 @@ public class MasterDataImportController {
         if (!resource.exists()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "导入模板资源缺失");
         }
-        if (definition.partner() || java.util.Set.of("customer","supplier","productCategory","productName").contains(type)) {
+        if (definition.partner() || java.util.Set.of("customer","supplier","productCategory","productName","product").contains(type)) {
             // Keep the original workbooks readable. Append optional fields only to downloads.
             try (var input = resource.getInputStream();
                  var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(input);

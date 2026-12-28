@@ -173,7 +173,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 id AS id, code, name, "categoryIds", "isUniversal"
                 """);
             case "product-category-selector" -> candidates(realProductCategoryRows(), """
-                id AS id, code, name, "parentCode", "sortNo", "defaultUnitCode", "defaultWarehouseCode", "defaultIsPurchase", "defaultIsSale", "defaultIsInventory", "defaultIsProduce", "defaultIsSubcontract"
+                id AS id, code, name, "parentCode", "sortNo", "defaultCatalogVisible", "defaultUnitCode", "defaultWarehouseCode", "defaultIsPurchase", "defaultIsSale", "defaultIsInventory", "defaultIsProduce", "defaultIsSubcontract"
                 """);
             case "employee-master-list" -> employeeRows(false);
             case "employee-master-selector" -> employeeRows(true);
@@ -947,6 +947,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN is_sale THEN '是' ELSE '否' END AS "isSale",
                    CASE WHEN is_inventory THEN '是' ELSE '否' END AS "isInventory",
                    CASE WHEN is_produce THEN '是' ELSE '否' END AS "isProduce",
+                   CASE WHEN catalog_visible THEN '是' ELSE '否' END AS "catalogVisible",
                    CASE WHEN is_subcontract THEN '是' ELSE '否' END AS "isSubcontract",
                    COALESCE(default_warehouse_code, '') AS "defaultWarehouseCode",
                    COALESCE(default_workshop, '') AS "defaultWorkshop",
@@ -988,6 +989,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     private ListSqlQuery.Source realProductCategoryRows() {
         return source("""
             SELECT id::text AS id,
+                   id IN (SELECT catalog_default_categories()) AS "defaultCatalogVisible",
                    default_is_purchase AS "defaultIsPurchase",
                    default_is_sale AS "defaultIsSale",
                    default_is_inventory AS "defaultIsInventory",

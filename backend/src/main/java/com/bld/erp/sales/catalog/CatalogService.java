@@ -21,7 +21,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 public class CatalogService {
     private final TenantJdbc db;
     private final OperationLogService logs;
-    public CatalogService(TenantJdbc db,OperationLogService logs) { this.db=db; this.logs=logs; }
+    private final ExportTemplates templates;
+    public CatalogService(TenantJdbc db,OperationLogService logs,ExportTemplates templates) { this.templates=templates; this.db=db; this.logs=logs; }
 
     public record Filter(String q,String number,String brand,String item,String model,String state,
                          Boolean visibleZh,Boolean visibleEn,Integer page,Integer size) {}
@@ -52,8 +53,15 @@ public class CatalogService {
     public List<Map<String,Object>> list(Filter f,boolean prices) {
         int page=Objects.requireNonNullElse(f.page,1), size=Objects.requireNonNullElse(f.size,100);
         check(page>=1 && page<=100000 && size>=1 && size<=500,"分页无效");
-        String sql="""
-            SELECT p.id AS "productId", p.code AS bld,p.name,p.unit,p.spec,p.enabled,p.version,
+        var args=parameters(f);
+        args.add(size);
+        args.add((page-1)*size);
+        return db.queryForList(query(prices,true)+" LIMIT ? OFFSET ?",args.toArray());
+    }
+
+    private static String query(boolean prices,boolean paged) {
+        return """
+            SELECT p.catalog_visible AS "catalogVisible", p.id AS "productId", p.code AS bld,p.name,p.unit,p.spec,p.enabled,p.version,
               coalesce(c.version,0) AS "profileVersion",coalesce(c.brand_series,p.brand) AS "brandSeries",
               c.brand_series_en AS "brandSeriesEn",coalesce(c.item_name_zh,p.name) AS "itemNameZh",
               c.item_name_en AS "itemNameEn",c.product_state AS "productState",c.product_state_en AS "productStateEn",
@@ -61,16 +69,19 @@ public class CatalogService {
               o.oe1 AS "oeNo1",o.oe2 AS "oeNo2",v.zh AS "modelsZh",v.en AS "modelsEn",
               p.net_weight_kg::text AS "netWeightKg",p.gross_weight_kg::text AS "grossWeightKg",
               p.pack_qty AS "packQty",p.outer_box_spec AS "outerBoxSpec",p.inner_bag_spec AS "innerBagSpec",
-              p.unit_volume_cbm::text AS "unitVolumeCbm",p.image_file_data IS NOT NULL AS "hasImage",count(*) over() AS total
+              p.unit_volume_cbm::text AS "unitVolumeCbm",p.image_file_data IS NOT NULL AS "hasImage"
             """+(prices?",c.standard_catalog_price AS \"standardCatalogPrice\" ":" ")
-            +BASE+"""
+            +(paged?",count(*) over() AS total ":" ")+BASE+"""
             LEFT JOIN LATERAL (
               SELECT string_agg(name_zh,chr(10) ORDER BY sort_no,id) zh,
                      string_agg(name_en,chr(10) ORDER BY sort_no,id) en
               FROM md_product_vehicle WHERE product_id=p.id
             ) v ON true
-            WHERE strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
+            CROSS JOIN (SELECT oe_key_v1(?) AS key) search
+            WHERE p.catalog_visible AND (strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
                       c.item_name_zh,c.item_name_en,c.product_state,c.product_state_en,v.zh,v.en,o.oe1,o.oe2)),lower(?))>0
+              OR (search.key<>'' AND (strpos(oe_key_v1(p.code),search.key)>0 OR EXISTS (
+                  SELECT 1 FROM md_product_oe n WHERE n.product_id=p.id AND strpos(n.oe_no_norm,search.key)>0))))
               AND strpos(oe_key_v1(concat_ws(' ',p.code,o.oe1,o.oe2)),oe_key_v1(?))>0
               AND strpos(lower(concat_ws(' ',p.brand,c.brand_series,c.brand_series_en)),lower(?))>0
               AND strpos(lower(concat_ws(' ',p.name,c.item_name_zh,c.item_name_en)),lower(?))>0
@@ -78,17 +89,20 @@ public class CatalogService {
               AND strpos(lower(concat_ws(' ',c.product_state,c.product_state_en)),lower(?))>0
               AND coalesce(c.catalog_visible_zh,true)=coalesce(?::boolean,c.catalog_visible_zh,true)
               AND coalesce(c.catalog_visible_en,true)=coalesce(?::boolean,c.catalog_visible_en,true)
-            ORDER BY p.code,p.id LIMIT ? OFFSET ?
+            ORDER BY p.code,p.id
             """;
-        return db.queryForList(sql,clean(f.q),clean(f.number),clean(f.brand),clean(f.item),clean(f.model),clean(f.state),
-                f.visibleZh,f.visibleEn,size,(page-1)*size);
+    }
+
+    private static ArrayList<Object> parameters(Filter f) {
+        return new ArrayList<>(Arrays.asList(clean(f.q),clean(f.q),clean(f.number),clean(f.brand),clean(f.item),
+            clean(f.model),clean(f.state),f.visibleZh,f.visibleEn));
     }
 
     private static boolean cleanLength(String s,int max) { return s==null || s.length()<=max; }
     private static String clean(String s) { return Objects.toString(s,"").strip(); }
 
     public byte[] picture(UUID product) {
-        var rows=db.queryForList("SELECT image_file_names,image_file_data FROM md_product WHERE id=?",product);
+        var rows=db.queryForList("SELECT image_file_names,image_file_data FROM md_product WHERE id=? AND catalog_visible",product);
         byte[] data=rows.isEmpty()?null:picture(rows.getFirst());
         if (data==null) throw new ResponseStatusException(NOT_FOUND,"产品图片不存在");
         return data;
@@ -99,29 +113,40 @@ public class CatalogService {
     }
 
     @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public List<CatalogExcelExporter.Product> export(Filter f,boolean english) {
-        Filter visible=new Filter(f.q,f.number,f.brand,f.item,f.model,f.state,
-            english?f.visibleZh:Boolean.TRUE,english?Boolean.TRUE:f.visibleEn,f.page,Objects.requireNonNullElse(f.size,500));
-        var products=new ArrayList<CatalogExcelExporter.Product>();
-        var rows=list(visible,false);
-        if (rows.isEmpty()) return products;
-        check(f.size!=null || f.page!=null || (long)rows.getFirst().get("total")<=500,"目录过大，请分页导出");
-        UUID[] ids=rows.stream().map(r->(UUID)r.get("productId")).toArray(UUID[]::new);
-        long size=db.queryForObject("SELECT coalesce(sum(octet_length(image_file_data)),0) FROM md_product WHERE id=ANY(?::uuid[])",
-            Long.class,(Object)ids);
-        check(size<=48L*1024*1024,"图片过多，请分页导出");
-        var images=new HashMap<UUID,byte[]>();
-        db.queryForList("SELECT id,image_file_names,image_file_data FROM md_product WHERE id=ANY(?::uuid[]) AND image_file_data IS NOT NULL",
-            (Object)ids).forEach(row->images.put((UUID)row.get("id"),picture(row)));
-        for (var r:rows) {
-            String suffix=english?"En":"Zh";
-            var image=images.get(r.get("productId"));
-            products.add(new CatalogExcelExporter.Product((String)r.get("bld"),
-                Objects.toString(r.get(english?"brandSeriesEn":"brandSeries"),(String)r.get("brandSeries")),
-                Objects.toString(r.get("itemName"+suffix),(String)r.get("name")),
-                (String)r.get("models"+suffix),(String)r.get("oeNo1"),(String)r.get("oeNo2"),image));
-        }
-        return products;
+    public void export(Filter f,boolean english,UUID templateId,boolean prices,OutputStream out) throws IOException {
+        var template=templates.resolve(templateId,english,prices);
+        var keys=CatalogExcelExporter.selected(template.columns(),template.includePrice(),template.includePackaging());
+        var layout=new CatalogExcelExporter.Layout(english,keys,template.heading(),template.logo(),template.contact());
+        var visible=new Filter(f.q,f.number,f.brand,f.item,f.model,f.state,
+            english?f.visibleZh:Boolean.TRUE,english?Boolean.TRUE:f.visibleEn,null,null);
+        var args=parameters(visible).toArray();
+        var mapper=new org.springframework.jdbc.core.ColumnMapRowMapper();
+        new CatalogExcelExporter().write(layout,sink->db.query(query(template.includePrice(),false),ps->{
+            ps.setFetchSize(64);
+            new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(args).setValues(ps);
+        },(org.springframework.jdbc.core.RowCallbackHandler)rs->{
+            var r=mapper.mapRow(rs,0);
+            var values=new HashMap<String,Object>();
+            values.put("bld",r.get("bld"));
+            values.put("brand",r.get(english?"brandSeriesEn":"brandSeries"));
+            values.put("name",r.get(english?"itemNameEn":"itemNameZh"));
+            values.put("models",r.get(english?"modelsEn":"modelsZh"));
+            values.put("state",r.get(english?"productStateEn":"productState"));
+            values.put("spec",r.get("spec"));
+            values.put("oe1",r.get("oeNo1"));
+            values.put("oe2",r.get("oeNo2"));
+            values.put("price",r.get("standardCatalogPrice"));
+            values.put("packQty",r.get("packQty"));
+            values.put("net",r.get("netWeightKg"));
+            values.put("gross",r.get("grossWeightKg"));
+            values.put("box",r.get("outerBoxSpec"));
+            values.put("bag",r.get("innerBagSpec"));
+            values.put("volume",r.get("unitVolumeCbm"));
+            byte[] image=null;
+            if (keys.contains("photo") && Boolean.TRUE.equals(r.get("hasImage")))
+                image=picture(db.queryForMap("SELECT image_file_names,image_file_data FROM md_product WHERE id=? AND catalog_visible",r.get("productId")));
+            sink.accept(new CatalogExcelExporter.Entry(values,image));
+        }),out);
     }
 
     private void lock(UUID id,Long version) {

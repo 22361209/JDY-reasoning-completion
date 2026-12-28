@@ -171,6 +171,18 @@ public class MasterDataController {
         var request = patchRequest(requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes(),
             requestBody.path("fitmentConfirmation").textValue());
+        logPatch(result);
+        return result.body();
+    }
+
+    @PostMapping("/{type:product}/batch-attributes")
+    @RequirePermission("master.product.write")
+    @TenantTransactional
+    public MasterDataPatchService.BatchResult attributes(@RequestBody MasterDataPatchService.Batch request) {
+        return masterDataPatchService.attributes(request, this::logPatch);
+    }
+
+    private void logPatch(MasterDataPatchService.PatchResult result) {
         var state = OperationLogCommand.state(
             OperationLogCommand.StateField.AUDIT_STATUS, result.auditStatus(),
             OperationLogCommand.StateField.ENABLED, result.enabled()
@@ -188,7 +200,6 @@ public class MasterDataController {
             "fields=" + String.join(",", result.changedFields())
                 + "; version=" + result.previousVersion() + "->" + result.version()
         ));
-        return result.body();
     }
 
     @PatchMapping("/{type}/{code}/status")
@@ -496,52 +507,8 @@ public class MasterDataController {
     }
 
     private long referenceCount(String targetTable, String targetId) {
-        var references = referenceColumns(targetTable);
-        long count = 0;
-        for (var reference : references) {
-            var table = safeIdentifier(String.valueOf(reference.get("table_name")));
-            var column = safeIdentifier(String.valueOf(reference.get("column_name")));
-            var value = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE " + column + " = ?::uuid", Long.class, targetId);
-            count += value == null ? 0 : value;
-            if (count > 0) {
-                return count;
-            }
-        }
-        return count;
-    }
-
-    private List<Map<String, Object>> referenceColumns(String targetTable) {
-        var safeTargetTable = safeIdentifier(targetTable);
-        var references = jdbcTemplate.queryForList("""
-            SELECT child.relname AS table_name,
-                   child_attribute.attname AS column_name
-            FROM pg_constraint constraint_row
-            JOIN pg_class child ON child.oid = constraint_row.conrelid
-            JOIN pg_namespace child_namespace ON child_namespace.oid = child.relnamespace
-            JOIN pg_class parent ON parent.oid = constraint_row.confrelid
-            JOIN pg_namespace parent_namespace ON parent_namespace.oid = parent.relnamespace
-            JOIN LATERAL unnest(constraint_row.conkey) WITH ORDINALITY child_key(attnum, position) ON TRUE
-            JOIN LATERAL unnest(constraint_row.confkey) WITH ORDINALITY parent_key(attnum, position)
-              ON parent_key.position = child_key.position
-            JOIN pg_attribute child_attribute
-              ON child_attribute.attrelid = child.oid
-             AND child_attribute.attnum = child_key.attnum
-            JOIN pg_attribute parent_attribute
-              ON parent_attribute.attrelid = parent.oid
-             AND parent_attribute.attnum = parent_key.attnum
-            WHERE constraint_row.contype = 'f'
-              AND (constraint_row.confdeltype <> 'c' OR parent.relname <> 'md_product'
-                   OR child.relname NOT IN ('md_product_vehicle', 'md_product_oe', 'sales_catalog_profile'))
-              AND child_namespace.nspname = current_schema()
-              AND parent_namespace.nspname = current_schema()
-              AND parent.relname = ?
-              AND parent_attribute.attname = 'id'
-            ORDER BY child.relname, child_attribute.attname
-            """, safeTargetTable);
-        if (references.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "无法确认当前账套的主数据引用关系，操作已阻断");
-        }
-        return references;
+        return new com.bld.erp.masterdata.application.MasterReferences(jdbcTemplate)
+            .referenced(targetTable, List.of(UUID.fromString(targetId))).size();
     }
 
     private void assertMasterDataNotReferenced(String type, String id, String action) {
@@ -555,13 +522,6 @@ public class MasterDataController {
                 "该" + label + "已有" + referenceLabel + "引用，不能" + action + "；请改为禁用。"
             );
         }
-    }
-
-    private String safeIdentifier(String value) {
-        if (!value.matches("[A-Za-z_][A-Za-z0-9_]*")) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "invalid database identifier");
-        }
-        return value;
     }
 
     private String returningFor(String type) {

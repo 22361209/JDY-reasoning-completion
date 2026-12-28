@@ -208,6 +208,12 @@ public class MasterDataCreateService {
                 values.put(key, payload.get(key)==null ? null : BusinessParamsService.percent(payload.get(key)));
                 return;
             }
+            if ("catalogVisible".equals(key)) {
+                var explicit = ProductPresetRules.flag(payload.get(key));
+                values.put(key, explicit != null ? explicit : jdbcTemplate.queryForObject(
+                    "SELECT ?::uuid IN (SELECT catalog_default_categories())", Boolean.class, category.id()));
+                return;
+            }
             switch (spec.type()) {
                 case BOOLEAN -> values.put(key, checked(payload, key));
                 case DECIMAL -> values.put(key, spec.nullable()
@@ -325,10 +331,11 @@ public class MasterDataCreateService {
                 default_warehouse_code, default_warehouse_id, default_workshop, default_workshop_id, sale_unit, purchase_unit, bom_unit,
                 default_supplier_code, default_supplier_id, issue_warehouse_code, issue_method,
                 tax_rate, default_sale_price, cost_price, min_sale_price, purchase_price, max_purchase_price, subcontract_price, wholesale_price, retail_price,
-                min_stock_qty, safety_stock_qty, max_stock_qty, remark, drawing_file_name, drawing_file_data, image_file_names, image_file_data, enabled
+                min_stock_qty, safety_stock_qty, max_stock_qty, remark, drawing_file_name, drawing_file_data, image_file_names, image_file_data, catalog_visible, enabled
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, system_no::text AS "systemNo", code, name,
+                      CASE WHEN catalog_visible THEN '是' ELSE '否' END AS "catalogVisible",
                       product_category_id::text AS "categoryId", category,
                       purchase_price::text AS "purchasePrice", cost_price::text AS "costPrice",
                       trim_scale(purchase_over_receipt_pct_override)::text AS "purchaseOverReceiptPctOverride",
@@ -387,6 +394,7 @@ public class MasterDataCreateService {
             optional(payload, "drawingFileData"),
             optional(payload, "imageFileNames"),
             optional(payload, "imageFileData"),
+            values.get("catalogVisible"),
             validated.enabled()
         );
         if (payload.containsKey("oeNo")) fitment.legacy(java.util.UUID.fromString(created.get("id").toString()),

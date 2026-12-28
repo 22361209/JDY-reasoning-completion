@@ -41,6 +41,7 @@ public final class MasterDataFields {
         "purchaseOverReceiptPctOverride", "productionOverCompletionPctOverride",
         "defaultSalePrice", "costPrice", "minSalePrice", "purchasePrice", "maxPurchasePrice",
         "subcontractPrice", "wholesalePrice", "retailPrice",
+        "catalogVisible", "brand", "surfaceTreatment", "defaultWorkshop",
         "defaultWarehouseCode", "defaultSupplierCode",
         "minStockQty", "safetyStockQty", "maxStockQty",
         "drawingFileName", "drawingFileData", "imageFileNames", "imageFileData"
@@ -72,6 +73,7 @@ public final class MasterDataFields {
             field("defaultWorkshop", optionalReference("default_workshop", "default_workshop_id", "md_production_department", "默认生产车间", ReferenceDisplay.NAME), textColumn("默认生产车间编码", true)),
             field("defaultWarehouseCode", optionalReference("default_warehouse_code", "default_warehouse_id", "md_warehouse", "默认仓库", ReferenceDisplay.CODE), textColumn("默认仓库编码", true)),
             field("defaultSupplierCode", optionalReference("default_supplier_code", "default_supplier_id", "md_supplier", "默认供应商", ReferenceDisplay.CODE), textColumn("默认供应商编码", true)),
+            field("catalogVisible", requiredBoolean("catalog_visible", "产品目录显示"), (key,spec) -> bool(key,spec.label(),false,null)),
             field("purchaseOverReceiptPctOverride", optionalDecimal("purchase_over_receipt_pct_override","采购超收比例")),
             field("productionOverCompletionPctOverride", optionalDecimal("production_over_completion_pct_override","生产超产比例")),
             field("shortName", optionalText("short_name", "物料简称", 120)),

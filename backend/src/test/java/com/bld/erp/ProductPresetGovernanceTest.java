@@ -101,6 +101,36 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         return id(created);
     }
 
+    @Test void catalogDefaultsFollowDescendantsAndBatchRollsBackOnlyInvalidPair() throws Exception {
+        category("C437","CPZC");
+        var branch=category("G437","C437");
+        var other=category("O437","");
+        master.create("productName",Map.of("code","ALL437","name","通用测试件"));
+        master.create("productName",Map.of("code","ONE437","name","专用测试件","isUniversal","false","categoryIds",branch));
+        for (String key:List.of("ALL437","ONE437")) master.audit("productName",key,0L);
+        var common=Map.of("unit","PCS","name","通用测试件");
+        var values=new HashMap<>(common);
+        values.put("categoryId",branch);
+        values.put("code","A437");
+        var first=master.create("product",values);
+        assertThat(first).containsEntry("catalogVisible","是");
+        values.put("code","B437");
+        values.put("catalogVisible","false");
+        assertThat(master.create("product",values)).containsEntry("catalogVisible","否");
+        values.remove("catalogVisible");
+        values.put("categoryId",other);
+        values.put("code","D437");
+        var second=master.create("product",values);
+        assertThat(second).containsEntry("catalogVisible","否");
+        var result=master.attributes(mapper.convertValue(Map.of("rows",List.of(
+            Map.of("id",id(first),"version",0),Map.of("id",id(second),"version",0)),
+            "changes",Map.of("name","专用测试件","brand","BLD")),com.bld.erp.masterdata.application.MasterDataPatchService.Batch.class));
+        assertThat(result.succeeded()).isOne();
+        assertThat(result.skipped()).singleElement().satisfies(row->assertThat(row.code()).isEqualTo("D437"));
+        assertThat(str("SELECT name||version FROM md_product WHERE code='D437'")).isEqualTo("通用测试件0");
+        assertThat(str("SELECT name||version FROM md_product WHERE code='A437'")).isEqualTo("专用测试件1");
+    }
+
     @Test void categoryTemplateKeepsFalseNullAndReferences() throws Exception {
         var data=Map.of("code","T25","name","专用模板","defaultIsSale","false","defaultIsPurchase","true",
             "defaultUnitCode","PCS","defaultWarehouseCode","CK-001");

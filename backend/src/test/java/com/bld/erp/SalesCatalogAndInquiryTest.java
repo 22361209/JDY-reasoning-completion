@@ -274,6 +274,63 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         assertThat(send(post(I+"/preview"),req,400).path("message").asText()).contains("10000");
     }
 
+    @Test void catalogMasterSwitchBatchAndCompleteExport() throws Exception {
+        assertThat(db.queryForObject("SELECT catalog_visible FROM md_product WHERE id=?",Boolean.class,product)).isTrue();
+        assertThat(db.queryForObject("SELECT catalog_visible FROM md_product WHERE code='PJ-014'",Boolean.class)).isFalse();
+        String batch="/api/master-data/product/batch-attributes";
+        var target=Map.of("id",product,"version",0);
+        var payload=Map.of("rows",List.of(target,Map.of("id",UUID.randomUUID(),"version",0)),
+            "changes",Map.of("catalogVisible",false,"brand","437"));
+        permission("master.product.write",false);
+        try { send(post(batch),payload,403); }
+        finally { permission("master.product.write",true); }
+        send(post(batch),Map.of("rows",List.of(Map.of("id",product,"version",0.5)),
+            "changes",Map.of("catalogVisible",false)),400);
+        var result=send(post(batch),payload,200);
+        assertThat(result.path("succeeded").asInt()).isOne();
+        assertThat(result.path("skipped").size()).isOne();
+        assertThat(send(post(batch),payload,200).path("succeeded").asInt()).isZero();
+        assertThat(db.queryForObject("SELECT audit_status='AUDITED' AND version=1 AND brand='437' FROM md_product WHERE id=?",
+            Boolean.class,product)).isTrue();
+        assertThat(json.readTree(call(get(C).param("q","CP001"),200)).size()).isZero();
+        assertThat(json.readTree(call(get(I+"/products").param("q","CP-001"),200)).size()).isOne();
+        call(get(C+"/"+product+"/image"),404);
+        send(patch("/api/master-data/product/CP-001"),Map.of("version",1,"changes",Map.of("catalogVisible",true)),200);
+        db.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) VALUES(?,'ABC-987 654','BRAND')",product);
+        assertThat(json.readTree(call(get(C).param("q","abc98-76 54"),200)).size()).isOne();
+        db.update("""
+            INSERT INTO md_product(code,name,unit,unit_id,product_category_id,catalog_visible)
+            SELECT 'XL437-'||i,name,unit,unit_id,product_category_id,true FROM md_product,generate_series(1,1001) i WHERE id=?
+            """,product);
+        try (var wb=new XSSFWorkbook(new ByteArrayInputStream(call(get(C+"/export").param("q","XL437")
+                .param("english","true").param("size","20").param("page","2"),200)))) {
+            var sheet=wb.getSheetAt(0);
+            assertThat(sheet.getSheetName()).isEqualTo("Product Catalog");
+            assertThat(sheet.getRow(1).getCell(0).getStringCellValue()).isEqualTo("Item Code");
+            assertThat(sheet.getPhysicalNumberOfRows()).isEqualTo(1004);
+        }
+    }
+
+    @Test void templateManagementAndPriceBoundary() throws Exception {
+        String manage=C+"/templates/manage";
+        var draft=json.createObjectNode().put("name","437 Test").put("language","en").put("heading","BLD")
+            .put("logo","").put("contact","").put("enabled",true).put("includePrice",true);
+        draft.putArray("columns").add("price").add("bld");
+        var id=send(post(manage),draft,200).required("id").asText();
+        draft.put("id",id).put("version",0).put("primary",true);
+        send(post(manage),draft,200);
+        send(post(manage),draft,409);
+        permission("sales.catalogPrice.read",false);
+        try {
+            call(get(C+"/export").param("english","true").param("templateId",id),403);
+            assertThat(json.readTree(call(get(C+"/templates"),200)).toString()).doesNotContain(id);
+        } finally { permission("sales.catalogPrice.read",true); }
+        call(get(C+"/export").param("templateId",id),400);
+        permission("system.print_template.manage",false);
+        try { call(get(manage),403); }
+        finally { permission("system.print_template.manage",true); }
+    }
+
     @Test void catalogAndFeedbackWithScopedLookups() throws Exception {
         for (String path:List.of(C,C+"/export",C+"/"+product+"/image",P,I,I+"/customers",I+"/products"))
             mvc.perform(get(path).session(session)).andExpect(status().isConflict())

@@ -88,6 +88,8 @@ GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quali
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM :"runtime";
 GRANT UPDATE(status) ON quality_drawing TO :"runtime";
 GRANT UPDATE(status,revision) ON quality_inspection TO :"runtime";
+GRANT SELECT, INSERT, UPDATE ON export_template TO :"runtime";
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON export_template FROM :"runtime";
 GRANT SELECT, INSERT, UPDATE ON sales_catalog_profile, sales_prospect TO :"runtime";
 REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_catalog_profile, sales_prospect FROM :"runtime";
 GRANT SELECT, INSERT ON sales_inquiry_record TO :"runtime";

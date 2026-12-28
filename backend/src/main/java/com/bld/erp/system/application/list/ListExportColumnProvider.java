@@ -211,7 +211,7 @@ public class ListExportColumnProvider {
                 col("barcode", "条码"), col("brand", "品牌"), col("spec", "规格型号"), col("category", "物料类别"),
                 col("productType", "物料类型"), col("unit", "计量单位"), col("netWeight", "净重"), col("grossWeight", "毛重"),
                 col("surfaceTreatment", "表面处理"), col("isPurchase", "可采购"), col("isSale", "可销售"),
-                col("isInventory", "可库存"), col("isProduce", "可自制"), col("isSubcontract", "可委外"),
+                col("catalogVisible", "产品目录显示"), col("isInventory", "可库存"), col("isProduce", "可自制"), col("isSubcontract", "可委外"),
                 col("purchasePrice", "采购价"), col("costPrice", "参考成本"), col("minSalePrice", "最低销售价"),
                 col("taxRate", "进项/销项税率(%)"), col("defaultWarehouseCode", "默认仓库编码"),
                 col("defaultSupplierCode", "默认供应商编码"), col("defaultWorkshop", "默认生产车间"),

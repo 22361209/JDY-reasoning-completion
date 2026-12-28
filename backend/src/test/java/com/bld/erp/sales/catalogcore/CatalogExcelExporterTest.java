@@ -40,6 +40,27 @@ class CatalogExcelExporterTest {
         }
     }
 
+    @Test void customOrderAndStreamedImages() throws Exception {
+        var keys=List.of("photo","name","packQty","price");
+        assertTrue(CatalogExcelExporter.valid(keys,true,true));
+        assertFalse(CatalogExcelExporter.valid(List.of("name","name"),false,false));
+        assertFalse(CatalogExcelExporter.valid(List.of("costPrice"),false,false));
+        var visible=CatalogExcelExporter.selected(keys,false,false);
+        assertEquals(List.of("photo","name"),visible);
+        var logo=photo();
+        var bytes=new ByteArrayOutputStream();
+        new CatalogExcelExporter().write(new CatalogExcelExporter.Layout(true,visible,"BLD","","Orders"),sink->{
+            for (int i=0;i<1001;i++) sink.accept(new CatalogExcelExporter.Entry(java.util.Map.of("name","Arm "+i),logo));
+        },bytes);
+        try (var wb=new XSSFWorkbook(new ByteArrayInputStream(bytes.toByteArray()))) {
+            var sheet=wb.getSheetAt(0);
+            assertEquals("Photo",sheet.getRow(1).getCell(0).getStringCellValue());
+            assertEquals("Arm 1000",sheet.getRow(1002).getCell(1).getStringCellValue());
+            assertEquals("Orders",sheet.getRow(1003).getCell(0).getStringCellValue());
+            assertEquals(1001,wb.getAllPictures().size());
+        }
+    }
+
     @Test void writesEnglishSheetAndHeadersWhenRequested() throws Exception {
         var data = new ByteArrayOutputStream();
         new CatalogExcelExporter().write(List.of(

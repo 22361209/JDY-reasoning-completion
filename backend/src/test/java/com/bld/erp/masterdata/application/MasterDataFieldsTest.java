@@ -67,7 +67,7 @@ class MasterDataFieldsTest {
             "supplier", "code name contact phone address status remark defaultCurrencyCode",
             "product", "code name category spec unit netWeight grossWeight surfaceTreatment isSale isPurchase "
                 + "isInventory isProduce isSubcontract purchasePrice costPrice minSalePrice taxRate minStockQty "
-                + "safetyStockQty maxStockQty defaultWorkshop defaultWarehouseCode defaultSupplierCode"
+                + "safetyStockQty maxStockQty defaultWorkshop defaultWarehouseCode defaultSupplierCode catalogVisible"
         );
         keys.forEach((type, order) -> {
             var contract = MasterDataFields.DEFINITIONS.get(type);
@@ -84,7 +84,7 @@ class MasterDataFieldsTest {
                     case REFERENCE, TEXT -> column.allowedValues().isEmpty() ? "TEXT" : "ENUM";
                     default -> throw new AssertionError(key);
                 });
-                assertThat(column.required()).isEqualTo(!spec.nullable() && column.defaultValue() == null);
+                assertThat(column.required()).isEqualTo(!spec.nullable() && column.defaultValue() == null && !"catalogVisible".equals(key));
             }
             assertThat(contract.patchable("code")).isFalse();
             assertThat(contract.patchable("systemNo")).isFalse();

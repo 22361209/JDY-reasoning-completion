@@ -19,7 +19,9 @@ import java.io.*;
 public class CatalogController {
     private final CatalogService service;
     private final CatalogAccess access;
-    CatalogController(CatalogService service,CatalogAccess access) {
+    private final ExportTemplates templates;
+    CatalogController(CatalogService service,CatalogAccess access,ExportTemplates templates) {
+        this.templates=templates;
         this.service=service;
         this.access=access;
     }
@@ -55,14 +57,32 @@ public class CatalogController {
         response.getOutputStream().write(bytes);
     }
 
+    @GetMapping("/templates") @RequirePermission(READ)
+    public Object choices() { return templates.choices(access.permissions().hasPermission(PRICE)); }
+
+    @GetMapping("/templates/manage") @RequirePermission(ExportTemplates.MANAGE_TEMPLATE)
+    public Object templates() { return templates.list(); }
+
+    @PostMapping("/templates/manage") @RequirePermission(ExportTemplates.MANAGE_TEMPLATE)
+    public Object save(@RequestBody ExportTemplates.Layout layout) {
+        access.actor();
+        return Map.of("id",templates.save(layout));
+    }
+
     @GetMapping("/export") @RequirePermission(READ)
     public void export(@ModelAttribute CatalogService.Filter filter,@RequestParam(defaultValue="false") boolean english,
-                       HttpServletResponse response) throws IOException {
-        var products=service.export(filter,english);
-        var buffer=new java.io.ByteArrayOutputStream();
-        new CatalogExcelExporter().write(products,buffer,english);
-        download(response,"catalog.xlsx");
-        buffer.writeTo(response.getOutputStream());
+                       @RequestParam(required=false) UUID templateId,HttpServletResponse response) throws IOException {
+        boolean prices=access.permissions().hasPermission(PRICE);
+        var file=java.nio.file.Files.createTempFile("bld-catalog-", ".xlsx",
+            java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+        try {
+            try (var out=java.nio.file.Files.newOutputStream(file)) {
+                service.export(filter,english,templateId,prices,out);
+            }
+            download(response,"catalog.xlsx");
+            response.setContentLengthLong(java.nio.file.Files.size(file));
+            java.nio.file.Files.copy(file,response.getOutputStream());
+        } finally { java.nio.file.Files.deleteIfExists(file); }
     }
 
     static void download(HttpServletResponse response,String file) {
