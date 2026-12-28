@@ -107,7 +107,7 @@ function mountedDesk(t,entryId="transfer-in") {
     return instance.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(text)+";return {"+names+"}")(...Object.values(env)));
   }
   Object.assign(env,setup("useTransfer.ts","useTransfer,useTransferDirty,useTransferDialog"));
-  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage,refreshAvailability,lookup,blocked,error,lineColumns");
+  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage,progress,refreshAvailability,lookup,blocked,error,lineColumns");
   const turn=()=>new Promise(resolve=>setImmediate(resolve));
   const defaults=()=>Response.json({today:"2026-12-28",maker:"仓管"});
   return {desk,turn,defaults,pending,props,session,events};
@@ -118,6 +118,7 @@ test("closing the source dialog or switching tabs preserves the active receipt d
   pending.shift().resolve(defaults());
   await turn();
   assert.equal(desk.stage({status:"AUDITED",dispatchId:"A",progress:"在途"}),"已审核");
+  assert.equal(desk.progress({status:"DRAFT",dispatchId:"A",archived:true}),"已反审留痕");
   const draft=desk.bill.value;
   const rows=[{...line,...header,lineId:"1",dispatchId:"D",due:"2"}];
   const open=desk.read(desk.selectSource);

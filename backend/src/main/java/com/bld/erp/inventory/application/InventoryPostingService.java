@@ -285,7 +285,10 @@ public class InventoryPostingService {
             prior=movement.prior();
             postedAmount=parts.amount();
         } else if (qtyDelta.signum() != 0) {
-            TransferCosts.postQuantity(jdbcTemplate,source.productId(),source.warehouseId(),qtyDelta,qtyOnHandAfter);
+            var movement=TransferCosts.postQuantity(jdbcTemplate,source.productId(),source.warehouseId(),
+                qtyDelta,qtyOnHandAfter,reversalOf);
+            parts=movement.parts();
+            prior=movement.prior();
         }
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (

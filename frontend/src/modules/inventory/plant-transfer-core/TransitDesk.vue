@@ -55,7 +55,7 @@ const filter=ref("");
 const choices=computed(()=>groups.value.filter(rows=>rows.some(r=>
   [r.sourceNo,r.source,r.destination,r.code,r.name].join(" ").toLowerCase().includes(filter.value.trim().toLowerCase()))));
 const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":"已审核";
-const progress=(row:Bill)=>!row.dispatchId && row.status==="AUDITED"?row.progress:"";
+const progress=(row:Bill)=>row.archived?"已反审留痕":!row.dispatchId && row.status==="AUDITED"?row.progress:"";
 useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
 const dateFloor=ref("");
@@ -314,6 +314,7 @@ async function print() {
         <template v-else>
           <button v-if="incoming && !bill.id" class="primary" @click="read(selectSource)">选源单</button>
           <button v-if="editing" class="primary-action" @click="save">保存</button>
+          <span v-else-if="bill.archived">如需再次收货，请另建调拨入库单</span>
           <template v-else-if="bill.status==='DRAFT'">
             <button v-if="writable" @click="edit">编辑</button>
             <button v-if="incoming || permitted('audit')" class="primary" @click="mutate('AUDIT')">审核</button>

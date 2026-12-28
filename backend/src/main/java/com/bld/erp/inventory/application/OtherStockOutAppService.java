@@ -182,7 +182,8 @@ public class OtherStockOutAppService {
         checkRevision(billNo, revision);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status, version::text AS version", "INVENTORY", "REVERSE", "other_stock_out", "其他出库单不存在或不能反审核");
-        for (var line : postingLines(billNo)) {
+        // Undo repeated material/warehouse lines in the inverse order of their cost snapshots.
+        for (var line : postingLines(billNo).reversed()) {
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
                 String.valueOf(line.get("warehouseCode")),

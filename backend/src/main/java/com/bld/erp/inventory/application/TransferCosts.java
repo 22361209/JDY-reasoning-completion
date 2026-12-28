@@ -82,11 +82,7 @@ public final class TransferCosts {
                 """,subtotal,subtotal,sent.unknown,sent.unknown,line);
             parts=sent.reverse();
         } else if(reversal!=null) {
-            original=db.queryForObject("""
-                SELECT transfer_known_amount,transfer_unknown_qty,transfer_prior_amount,transfer_prior_unknown_qty,
-                    transfer_prior_unit,qty_on_hand_after-qty_delta FROM inv_stock_txn WHERE id=?
-                """,(r,n)->new Original(new Parts(r.getBigDecimal(1),r.getBigDecimal(2)),
-                    new Value(r.getBigDecimal(3),r.getBigDecimal(4),r.getBigDecimal(5)),r.getBigDecimal(6)),reversal);
+            original=original(db,reversal);
             if(original.parts.unknown==null) {
                 // Only a legacy ZT dispatch can predate component tracking.
                 if(!"TRANSFER_DISPATCH_REVERSE".equals(command.txnType())) throw inconsistent();
@@ -100,32 +96,55 @@ public final class TransferCosts {
             parts=consume(db,line,delta,Boolean.TRUE.equals(flight.get(last)));
         }
 
-        var result=prior.apply(after,delta,parts);
-        // Preserve sub-cent unit precision only if the original balance is again intact.
-        if(original!=null && after.compareTo(original.qtyBefore)==0
-            && result.known.compareTo(original.prior.known)==0 && result.unknown.compareTo(original.prior.unknown)==0)
-            result=original.prior;
+        var result=apply(prior,after,delta,parts,original);
         writeValue(db,product,warehouse,after,result);
         var carried=(BigDecimal)flight.get("unit_cost");
         if(carried==null && parts.unknown.signum()==0) carried=parts.known.divide(delta,6,HALF_UP);
         return new Movement(carried,parts,prior);
     }
 
-    // The quantity update already holds the balance row lock. Ordinary receipts are unpriced.
-    static void postQuantity(TenantJdbc db,String product,String warehouse,BigDecimal delta,BigDecimal after) {
+    private static Original original(TenantJdbc db,UUID reversal) {
+        return db.queryForObject("""
+                SELECT transfer_known_amount,transfer_unknown_qty,transfer_prior_amount,transfer_prior_unknown_qty,
+                    transfer_prior_unit,qty_on_hand_after-qty_delta FROM inv_stock_txn WHERE id=?
+                """,(r,n)->new Original(new Parts(r.getBigDecimal(1),r.getBigDecimal(2)),
+                    new Value(r.getBigDecimal(3),r.getBigDecimal(4),r.getBigDecimal(5)),r.getBigDecimal(6)),reversal);
+    }
+
+    private static Value apply(Value prior,BigDecimal after,BigDecimal delta,Parts parts,Original original) {
+        var result=prior.apply(after,delta,parts);
+        // Preserve sub-cent unit precision only if the original balance is again intact.
+        if(original!=null && after.compareTo(original.qtyBefore)==0
+            && result.known.compareTo(original.prior.known)==0 && result.unknown.compareTo(original.prior.unknown)==0)
+            result=original.prior;
+        return result;
+    }
+
+    // The quantity update already holds the balance row lock. Reversing an issue restores
+    // its signed components, even when the issue exhausted the entire mixed balance.
+    static Movement postQuantity(TenantJdbc db,String product,String warehouse,BigDecimal delta,
+                                 BigDecimal after,UUID reversal) {
         var before=after.subtract(delta);
         var prior=readValue(db,product,warehouse,before);
+        var original=delta.signum()>0 && reversal!=null?original(db,reversal):null;
+        Parts parts;
         Value result;
-        if(after.signum()==0) {
-            result=new Value(ZERO,ZERO,null);
-        } else if(delta.signum()<0 && prior.unknown.signum()==0) {
-            // Existing pure-cost issues keep the moving unit price, even across penny rounding.
+        if(delta.signum()<0 && after.signum()>0 && prior.unknown.signum()==0) {
+            // Preserve the moving unit price and journal the actual cent difference.
             result=new Value(after.multiply(prior.unit).setScale(2,HALF_UP),ZERO,prior.unit);
+            parts=new Parts(result.known.subtract(prior.known),ZERO);
         } else {
-            var parts=delta.signum()>0?new Parts(ZERO,delta):prior.issue(before,delta.abs()).reverse();
-            result=prior.apply(after,delta,parts);
+            if(delta.signum()<0) parts=prior.issue(before,delta.abs()).reverse();
+            else if(original!=null && original.parts.unknown!=null) parts=original.parts.reverse();
+            else {
+                // Ordinary receipts and pre-V31 issues carry no historical cost breakdown.
+                original=null;
+                parts=new Parts(ZERO,delta);
+            }
+            result=apply(prior,after,delta,parts,original);
         }
         writeValue(db,product,warehouse,after,result);
+        return new Movement(null,parts,prior);
     }
 
     private static Value readValue(TenantJdbc db,String product,String warehouse,BigDecimal before) {

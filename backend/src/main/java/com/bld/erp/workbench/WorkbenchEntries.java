@@ -28,6 +28,10 @@ final class WorkbenchEntries {
         MENU.put("purchase-summary-report", List.of("purchase.order.read"));
         MENU.put("inventory-query-list", List.of("inventory.stock.view"));
         MENU.put("opening-stock-settings", List.of("inventory.opening_stock.manage"));
+        MENU.put("transfer-out", List.of("inventory.stock_transfer.read"));
+        MENU.put("transfer-out-list", List.of("inventory.stock_transfer.read"));
+        MENU.put("transfer-in", List.of("inventory.transfer.receive"));
+        MENU.put("transfer-in-list", List.of("inventory.transfer.receive"));
         MENU.put("stock-transfer-form", List.of("inventory.stock_transfer.read"));
         MENU.put("stock-count-form", List.of("inventory.stock_count.read"));
         MENU.put("stock-count-gain-form", List.of("inventory.stock_count_gain.read"));

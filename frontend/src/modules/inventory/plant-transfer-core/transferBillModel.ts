@@ -30,6 +30,7 @@ export interface Bill extends Header {
   remark:string;
   status:"DRAFT"|"AUDITED";
   progress?:string;
+  archived?:boolean;
   lines:Line[];
 }
 export type Source = Header & Pick<Line,"lineId"|"productId"|"code"|"name"|"spec"|"unit"> & {due:string};

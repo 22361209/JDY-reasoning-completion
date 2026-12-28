@@ -853,12 +853,68 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
     }
 
     @Test void ordinaryIssuePreservesMixedSubtotal() throws Exception {
-        pricedReceipt();
-        ordinaryStock("/api/other-stock-ins",4);
-        ordinaryStock("/api/other-stock-outs",2);
+        var out=pricedReceipt();
+        var receipt=ordinaryStock("/api/other-stock-ins",4);
+        var first=ordinaryStock("/api/other-stock-outs",2);
         assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=7 AND mixed_unknown_qty=2 AND mixed_known_amount=15 AND unit_cost IS NULL",target)).isOne();
-        ordinaryStock("/api/other-stock-outs",3);
+        var second=ordinaryStock("/api/other-stock-outs",3);
         assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=4 AND amount=12 AND unit_cost=3 AND mixed_unknown_qty IS NULL",target)).isOne();
+        assertThat(n("""
+            SELECT count(*) FROM inv_stock_txn WHERE source_bill_no=? AND transfer_known_amount=-3
+                AND transfer_unknown_qty=-2 AND transfer_prior_amount=15 AND transfer_prior_unknown_qty=2
+            """,second.required("billNo").asText())).isOne();
+        reverseOrdinaryIssue(second);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=7 AND mixed_unknown_qty=2 AND mixed_known_amount=15",target)).isOne();
+        reverseOrdinaryIssue(first);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=9 AND mixed_unknown_qty=4 AND mixed_known_amount=15 AND mixed_known_unit=3",target)).isOne();
+        call("/api/other-stock-ins/"+receipt.required("billNo").asText()+"/reverse",revision(receipt),200);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=5 AND amount=15 AND unit_cost=3 AND mixed_unknown_qty IS NULL",target)).isOne();
+        reverseReceiptAndDispatch(out);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=3 AND amount=1 AND unit_cost=0.333333",target)).isOne();
+    }
+
+    private void reverseOrdinaryIssue(JsonNode issue) throws Exception {
+        call("/api/other-stock-outs/"+issue.required("billNo").asText()+"/reverse",revision(issue),200);
+    }
+
+    @Test void emptyMixedWarehouseAndRestoreItsComponents() throws Exception {
+        raw.update("INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,unit_cost,amount) VALUES(?,?,2,2,3,6)",product,target);
+        ordinaryStock("/api/other-stock-ins",2);
+        var issue=ordinaryStock("/api/other-stock-outs",4);
+        assertThat(n("""
+            SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=0 AND qty_available=0
+            AND amount IS NULL AND unit_cost IS NULL AND mixed_known_amount IS NULL
+            AND mixed_known_unit IS NULL AND mixed_unknown_qty IS NULL
+            """,target)).isOne();
+        reverseOrdinaryIssue(issue);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=4 AND mixed_unknown_qty=2 AND mixed_known_amount=6 AND mixed_known_unit=3",target)).isOne();
+    }
+
+    @Test void reversedReceiptIsReadOnlyAndReleasesDispatch() throws Exception {
+        var out=call(API+"bills/OUT/SAVE",outbound(2),200).required("id").asText();
+        call(API+"bills/OUT/AUDIT",command(out,0),200);
+        var line=uuid("SELECT id FROM inv_transfer_dispatch_line");
+        var body=new HashMap<>(outbound(2));
+        body.put("dispatchId",out);
+        body.put("lines",List.of(Map.of("lineId",line,"productId",product,"qty",2)));
+        var in=call(API+"bills/IN/SAVE",body,200).required("id").asText();
+        for(int version=0;version<2;version++) {
+            var request=command(in,version);
+            request.put("dispatchId",out);
+            call(API+"bills/IN/"+(version==0?"AUDIT":"REVERSE_AUDIT"),request,200);
+        }
+        for(var action:List.of("LOCK","SAVE","AUDIT","DELETE_DRAFT")) {
+            body.putAll(command(in,2));
+            body.put("lease",UUID.randomUUID());
+            var denied=call(API+"bills/IN/"+action,body,409);
+            if(!action.equals("DELETE_DRAFT"))
+                assertThat(denied.path("message").asText()).isEqualTo("该调拨入库单已反审留痕，请另建新调拨入库单");
+        }
+        assertThat(n("SELECT count(*) FROM inv_transfer_bill WHERE kind='IN' AND version=2 AND status='DRAFT' AND lease IS NULL AND revision=0")).isOne();
+        call(API+"bills/OUT/REVERSE_AUDIT",command(out,1),200);
+        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line WHERE state='CANCELLED'")).isOne();
+        assertThat(stock(source)).isEqualTo(600);
+        assertThat(stock(target)).isZero();
     }
 
     private void reverseReceiptAndDispatch(String out) throws Exception {

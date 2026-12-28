@@ -71,9 +71,14 @@ public class TransferBills {
 
     Bill lock(Kind kind,Command c,Action action,UUID actor) {
         var list=db.query("""
-            SELECT *,coalesce(expires_at>clock_timestamp(),false) held FROM inv_transfer_bill
+            SELECT b.*,coalesce(expires_at>clock_timestamp(),false) held,
+                EXISTS(SELECT FROM inv_transfer_journal j WHERE j.subject=b.id AND j.action='IN_REVERSE_AUDIT') archived
+            FROM inv_transfer_bill b
             WHERE id=? AND kind=? AND status<>'DELETED' AND dispatch_id IS NOT DISTINCT FROM ?::uuid FOR UPDATE
             """,(r,n)->{
+                if(kind==Kind.IN && r.getBoolean("archived")
+                    && (action==Action.LOCK || action==Action.SAVE || action==Action.AUDIT))
+                    throw new ResponseStatusException(CONFLICT,"该调拨入库单已反审留痕，请另建新调拨入库单");
                 boolean owner=actor.equals(r.getObject("editor")) && Objects.equals(c.lease,r.getObject("lease"));
                 boolean held=r.getBoolean("held");
                 if(action!=Action.PRINT && held && !owner)
@@ -185,6 +190,8 @@ public class TransferBills {
         return db.queryForList("""
             SELECT b.id,b.bill_no AS "billNo",b.bill_date::text AS "billDate",b.status,b.version,
                 b.source_id AS "sourceId",b.target_id AS "targetId",b.maker,b.remark,s.name source,t.name destination,
+                b.kind='IN' AND b.status='DRAFT' AND EXISTS(
+                    SELECT FROM inv_transfer_journal j WHERE j.subject=b.id AND j.action='IN_REVERSE_AUDIT') AS archived,
                 b.dispatch_id AS "dispatchId",h.bill_no AS "sourceNo",
                 (SELECT count(*) FROM document_print_event WHERE document_id=b.id AND document_type=
                     CASE b.kind WHEN 'IN' THEN 'transfer-in' ELSE 'transfer-out' END) AS "printCount",
@@ -208,7 +215,9 @@ public class TransferBills {
         return db.queryForList("""
             SELECT i.product_id AS "productId",i.dispatch_line_id AS "lineId",i.code,i.name,i.spec,i.unit,
                 i.qty::text qty,i.remark,i.confirm_shortage AS "confirmShortage",CASE WHEN b.kind='OUT' THEN coalesce(a.qty_available,0)::text END available,
-                (CASE WHEN b.status='DRAFT' THEN l.in_transit ELSE i.due END)::text due
+                (CASE WHEN b.status='DRAFT' AND NOT EXISTS(
+                    SELECT FROM inv_transfer_journal j WHERE j.subject=b.id AND j.action='IN_REVERSE_AUDIT')
+                    THEN l.in_transit ELSE i.due END)::text due
             FROM inv_transfer_bill b JOIN inv_transfer_item i ON i.bill_id=b.id AND i.revision=b.revision
             LEFT JOIN inv_stock_balance a ON a.product_id=i.product_id AND a.warehouse_id=b.source_id
             LEFT JOIN inv_transfer_dispatch_line l ON l.id=i.dispatch_line_id
