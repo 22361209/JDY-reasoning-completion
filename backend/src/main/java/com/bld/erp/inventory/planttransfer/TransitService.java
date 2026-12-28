@@ -632,8 +632,10 @@ public class TransitService {
                 com.bld.erp.inventory.application.TransferCosts.consume(db,f.id,input.qty,
                     Boolean.TRUE.equals(rows.getFirst().get("closed"))) : null;
             db.update("""
-                INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor,loss_amount) VALUES(?,?,?,?,?,?,?)
-                """,input.requestId,caseId,input.kind.name(),input.qty,input.reason,transferActor(MANAGE),loss);
+                INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor,loss_amount,loss_known_amount,loss_unknown_qty)
+                VALUES(?,?,?,?,?,?,?,?,?)
+                """,input.requestId,caseId,input.kind.name(),input.qty,input.reason,transferActor(MANAGE),
+                loss==null?null:loss.amount(),loss==null?null:loss.known(),loss==null?null:loss.unknown());
             if(arrival) {
                 var before=prepareArrival(f,tasks);
                 post(f,true,input.qty,"TRANSFER_SUPPLEMENT",input.requestId);

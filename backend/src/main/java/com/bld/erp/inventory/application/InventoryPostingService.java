@@ -275,11 +275,15 @@ public class InventoryPostingService {
     ) {
         var reversalOf = resolveReversal(command, source, qtyDelta);
         BigDecimal carriedCost=null,postedAmount=BigDecimal.ZERO;
+        TransferCosts.Parts parts=null;
+        TransferCosts.Value prior=null;
         if ("IN_TRANSIT_TRANSFER".equals(command.sourceBillType())) {
             var movement=TransferCosts.post(jdbcTemplate,command,source.productId(),source.warehouseId(),
                 qtyDelta,qtyOnHandAfter,reversalOf);
             carriedCost=movement.unit();
-            postedAmount=movement.amount();
+            parts=movement.parts();
+            prior=movement.prior();
+            postedAmount=parts.amount();
         } else if (qtyDelta.signum() != 0) {
             // Quantity-only receipts have unknown cost. Keep that quantity distinct for later DBRK reversals.
             jdbcTemplate.update("""
@@ -310,12 +314,13 @@ public class InventoryPostingService {
                     qty_on_hand_after,
                     trace_quality,
                     reversal_of_txn_id,
-                    unit_cost,amount,transfer_reserved_at_receipt,
+                    unit_cost,amount,transfer_known_amount,transfer_unknown_qty,
+                    transfer_prior_amount,transfer_prior_unknown_qty,transfer_prior_unit,transfer_reserved_at_receipt,
                     occurred_at
                 )
                 VALUES (
                     ?, ?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid,
-                    ?, ?, ?, ?, ?, ?::uuid, ?, ?,
+                    ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?,
                     CASE WHEN ? THEN (SELECT qty_reserved FROM inv_stock_balance
                         WHERE product_id=?::uuid AND warehouse_id=?::uuid) END, clock_timestamp()
                 )
@@ -334,7 +339,9 @@ public class InventoryPostingService {
                 command.postingAction().name(),
                 qtyOnHandAfter,
                 command.traceQuality().name(),
-                reversalOf,carriedCost,postedAmount,"TRANSFER_RECEIVE".equals(command.txnType()),
+                reversalOf,carriedCost,postedAmount,parts==null?null:parts.known(),parts==null?null:parts.unknown(),
+                prior==null?null:prior.known(),prior==null?null:prior.unknown(),prior==null?null:prior.unit(),
+                "TRANSFER_RECEIVE".equals(command.txnType()),
                 source.productId(),source.warehouseId()
             );
     }

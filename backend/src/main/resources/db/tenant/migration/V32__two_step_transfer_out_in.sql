@@ -46,6 +46,10 @@ ALTER TABLE inv_transfer_dispatch_line
     DROP COLUMN in_transit,
     ADD COLUMN dispatch_amount numeric(18,2),
     ADD COLUMN remaining_amount numeric(18,2),
+    ADD COLUMN dispatch_unknown_qty numeric(18,4) NOT NULL DEFAULT 0,
+    ADD COLUMN remaining_unknown_qty numeric(18,4) NOT NULL DEFAULT 0,
+    ADD CONSTRAINT transfer_unknown CHECK (dispatch_unknown_qty BETWEEN 0 AND qty
+        AND remaining_unknown_qty BETWEEN 0 AND dispatch_unknown_qty),
     ADD COLUMN short_confirmed boolean NOT NULL DEFAULT false,
     ADD CONSTRAINT transfer_amount CHECK (
         (dispatch_amount IS NULL)=(remaining_amount IS NULL)
@@ -67,8 +71,29 @@ UPDATE inv_transfer_dispatch_line l SET dispatch_amount=round(qty*unit_cost,2),
         THEN coalesce((SELECT variance_pending FROM inv_transfer_variance_case WHERE line_id=l.id),0)
         ELSE in_transit END,2)
 WHERE unit_cost IS NOT NULL;
-ALTER TABLE inv_transfer_variance_action ADD COLUMN loss_amount numeric(18,2);
-ALTER TABLE inv_stock_txn ADD COLUMN transfer_reserved_at_receipt numeric(18,4);
+UPDATE inv_transfer_dispatch_line l SET dispatch_unknown_qty=qty,
+    remaining_unknown_qty=CASE WHEN state='RECEIVED_WITH_VARIANCE'
+        THEN coalesce((SELECT variance_pending FROM inv_transfer_variance_case WHERE line_id=l.id),0)
+        ELSE in_transit END
+WHERE unit_cost IS NULL AND state<>'DRAFT';
+ALTER TABLE inv_transfer_variance_action
+    ADD COLUMN loss_amount numeric(18,2),
+    ADD COLUMN loss_known_amount numeric(18,2),
+    ADD COLUMN loss_unknown_qty numeric(18,4);
+
+-- Signed components are independent of the displayed amount, which stays NULL for a mixed movement.
+ALTER TABLE inv_stock_txn
+    ADD COLUMN transfer_reserved_at_receipt numeric(18,4),
+    ADD COLUMN transfer_known_amount numeric(18,2),
+    ADD COLUMN transfer_unknown_qty numeric(18,4),
+    ADD COLUMN transfer_prior_amount numeric(18,2),
+    ADD COLUMN transfer_prior_unknown_qty numeric(18,4),
+    ADD COLUMN transfer_prior_unit numeric(18,6),
+    ADD CONSTRAINT transfer_components CHECK (
+        (transfer_known_amount IS NULL AND transfer_unknown_qty IS NULL)
+        OR (transfer_known_amount IS NOT NULL AND transfer_unknown_qty IS NOT NULL
+            AND transfer_unknown_qty BETWEEN least(qty_delta,0) AND greatest(qty_delta,0))
+    );
 
 -- Keep the known subtotal separate while unpriced stock makes the displayed average unknown.
 ALTER TABLE inv_stock_balance
