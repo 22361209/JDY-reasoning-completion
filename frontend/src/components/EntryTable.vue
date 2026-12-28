@@ -29,11 +29,9 @@
       </span>
             <template v-if="!line.productCode && !(column.key === 'priceSource' && (line.priceHint || line.mappingRequired)) && ['stockAvailable','stockOnHand','stockReserved','stockInTransit','priceSource','partnerMaterialName','taxRate','taxAmount','amount','priceTaxTotal','taxInclusiveUnitPrice','executedQty','remainingQty','pendingReviewQty'].includes(column.key)"></template>
             <template v-else-if="tradeForm && column.key === 'partnerMaterialCode'">
-              <input v-if="isDraft && !sourceLockedLines && !sourceLocked(line) && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''" @paste="handleEntryPaste($event,lineIndex)"
-                @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value); emit('markDirty')" />
+              <PartnerMaterialInput v-if="isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line) && canLookup(tradeForm)"
+                :form="tradeForm" :line="line" @paste="handleEntryPaste($event,lineIndex)" @changed="emit('markDirty')" />
               <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
-              <button v-if="businessMode==='PARTNER' && isDraft && !sourceLockedLines && !sourceFixedQuantities && !sourceLocked(line)" type="button"
-                class="selector-trigger" aria-label="选择物料" title="选择物料" @mousedown.prevent @click="emit('openMasterSelectorDialog','product',selectorIdForLine(lineIndex,'product'),line.productCode)">…</button>
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
@@ -413,6 +411,7 @@ import {onDocumentMutated} from "../modules/workspace/workspaceEvents";
 import { fetchListRows } from "../services/listApi";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { shortage, stockKey, stockWarnings } from "../modules/workspace/lineHints";
+import PartnerMaterialInput from "./PartnerMaterialInput.vue";
 import DualTrackMaterialPicker from "../shared/ui-constitution/DualTrackMaterialPicker.vue";
 import { useMaterialCatalog } from "./useMaterialCatalog";
 import MaterialCreate from "./MaterialCreate.vue";

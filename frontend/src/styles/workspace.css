@@ -329,7 +329,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .table-core-frame .table-core-body-wrapper tr:has(> td:first-child input[type=checkbox]:checked:enabled) > td { background: var(--erp-accent-soft); }
 .table-core-frame td:not(:has(input, select, button, .master-selector)) { overflow: hidden; text-overflow: ellipsis; }
 .entry-table.table-core-frame tbody tr:is([data-testid], [data-entry-kind]) td { height: var(--erp-table-row-entry); }
-.entry-table.table-core-frame tbody tr td:has(input:enabled:focus) { box-shadow: inset 0 0 0 2px var(--erp-color-primary); background: white; }
+.entry-table.table-core-frame tbody tr td:has(input:enabled:focus):not(:has(.uc-lookup,.master-selector,.master-lookup-control)) { box-shadow: inset 0 0 0 2px var(--erp-color-primary); background: white; }
 .content-area .entry-table.table-core-frame td input:not([type=checkbox]):enabled:focus { box-shadow: none; border-color: transparent; }
 .table-core-frame td input:not([type=checkbox]) { min-width: 0; padding-inline: 6px; }
 .table-core-frame .table-core-footer-wrapper td {
@@ -932,4 +932,30 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
   .content-area .handheld > .receive .item :is(span,b) { font-size:14px }
   .content-area .handheld > .receive .item::after { content:"去签收"; color:#0757af }
   .content-area .handheld > .receive .item[aria-pressed=true]::after { content:"核对中" }
+}
+
+.erp-shell .form-head-fields .trade-currency select:disabled {
+  opacity:1; color:#51667b; -webkit-text-fill-color:#51667b;
+}
+
+/* The trigger belongs to the input. Menus stay outside the control's paint bounds. */
+.erp-shell :is(.uc-lookup,.master-selector,.master-lookup-control):has(> :is(.selector-trigger,.master-selector__open)) {
+  position:relative; display:flex; align-items:center; width:100%; min-width:0; box-sizing:border-box;
+  height:28px; border:1px solid #adbed2; border-radius:4px; background:white;
+  &:hover:has(> button:enabled) { background:#f5f9ff; border-color:#7198ca; }
+  &:focus-within { background:white; border-color:#2665ba; box-shadow:0 0 0 1px #2665ba; }
+  &:has(> input:disabled):has(> button:disabled) { background:#f2f5f9; border-color:#d2dbe6; }
+  & > input, & > :is(.selector-trigger,.master-selector__open) {
+    border:0 !important; outline:none !important; box-shadow:none !important; background:transparent !important;
+    height:100%; margin:0; box-sizing:border-box;
+  }
+  & > input { width:100%; min-width:0; padding:0 28px 0 5px !important; }
+  & > input::placeholder { color:#51647a; opacity:1; }
+  & > :is(.selector-trigger,.master-selector__open) {
+    position:absolute; inset:0 0 0 auto; transform:none; width:26px; height:26px; padding:0 0 5px; color:#405875;
+  }
+}
+.erp-shell .standard-doc .form-head-fields.ordered-doc-head > :is([data-field],.trade-rate,.trade-currency,.source-order-field) { order:0 !important; }
+@media (min-width:1050px) {
+  .erp-shell .standard-doc .form-head-fields.ordered-doc-head:not(.compact-fields) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }

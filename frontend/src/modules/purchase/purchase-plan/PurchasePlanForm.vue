@@ -8,7 +8,8 @@
     </header>
     <p v-if="message" role="status">{{ message }}</p>
     <template v-else-if="detail">
-      <p>{{ detail.document.billDate }}　{{ detail.document.supplierName }}</p>
+      <p>单据编号 {{ billNo }}　单据日期 {{ detail.document.billDate }}　供应商编码 {{ detail.document.supplierCode }}
+        供应商名称 {{ detail.document.supplierName }}　制单人员 {{ detail.document.createdByName }}　打印次数 {{ detail.document.printCount ?? 0 }}</p>
       <p>来源请购单 {{ detail.document.sourceRequisitionNo }}</p>
       <table>
         <thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>规格</th><th>数量</th><th>交期</th></tr></thead>

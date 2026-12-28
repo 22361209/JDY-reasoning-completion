@@ -41,6 +41,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalesReturnAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final Set<String> CURRENCIES = java.util.Arrays.stream(DocumentFxCalculator.Currency.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet());
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(
         "sales_return",
@@ -158,6 +161,7 @@ public class SalesReturnAppService {
     public Map<String, Object> saveDraft(SalesReturnDraftRequest request) {
         fulfillment.enter();
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("sales_return",request.billNo(),request.billDate());
         if (request == null) {
             throw badRequest("请求不能为空");
         }

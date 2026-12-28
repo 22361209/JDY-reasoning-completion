@@ -31,6 +31,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OutsourcingDocumentAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
     private final ProductSnapshotService products;
@@ -65,6 +68,7 @@ public class OutsourcingDocumentAppService {
         TenantContext.requireTenant();
         BomIntegrity.beginReference(jdbcTemplate);
         jdbcTemplate.lockInventoryState();
+        dateGuard.check("outsourcing_work_order",request.billNo(),request.billDate());
         var billNo = numberingService.assignBillNo("outsourcingWorkOrder", request.billNo());
         var supplier = supplier(request.supplierCode());
         var mode = mode(request.supplyMode());
@@ -84,9 +88,10 @@ public class OutsourcingDocumentAppService {
                 bill_no, source_completion_id, source_bill_no,
                 supplier_id, supplier_code_snapshot, supplier_name_snapshot, bill_date, status, remark
             )
-            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, CURRENT_DATE, ?, ?)
+            VALUES (?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
-            SET source_completion_id = EXCLUDED.source_completion_id,
+            SET bill_date=coalesce(?,outsourcing_work_order.bill_date),
+                source_completion_id = EXCLUDED.source_completion_id,
                 source_bill_no = EXCLUDED.source_bill_no,
                 supplier_id = EXCLUDED.supplier_id,
                 supplier_code_snapshot = EXCLUDED.supplier_code_snapshot,
@@ -103,8 +108,9 @@ public class OutsourcingDocumentAppService {
             supplier.id(),
             supplier.code(),
             supplier.name(),
+            request.billDate()==null ? com.bld.erp.shared.application.AccountTimeZone.today() : request.billDate(),
             BillStatus.DRAFT.name(),
-            validationService.optionalText(request.remark()), request.expectedVersion()
+            validationService.optionalText(request.remark()), request.billDate(), request.expectedVersion()
         );
         if (headerRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿委外加工单可以覆盖保存");
@@ -1113,6 +1119,7 @@ public class OutsourcingDocumentAppService {
             FROM outsourcing_work_order h
             WHERE h.id = ?::uuid
             """, workOrderId);
+        com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"outsourcing_work_order",row);
         row.put("lines", jdbcTemplate.queryForList("""
             SELECT line_no AS "lineNo",
                    product_code_snapshot AS "productCode",
@@ -1204,6 +1211,7 @@ public class OutsourcingDocumentAppService {
             FROM %s
             WHERE bill_no = ?
             """.formatted(sourceBillColumn, table), billNo, missingMessage);
+        com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,table,row);
         row.put("lines", jdbcTemplate.queryForList("""
             SELECT line_no AS "lineNo",
                    product_code_snapshot AS "productCode",
@@ -1415,8 +1423,12 @@ public class OutsourcingDocumentAppService {
         String remark,
         String sourceBillNo,
         String sourceCompletionId,
-        Long expectedVersion, String supplyMode
+        Long expectedVersion, String supplyMode, LocalDate billDate
     ) {
+        public WorkOrderRequest(String no, String supplier, String product, BigDecimal qty, String date,
+                                String remark, String source, String completion, Long version, String mode) {
+            this(no,supplier,product,qty,date,remark,source,completion,version,mode,null);
+        }
         public WorkOrderRequest(String no, String supplier, String product, BigDecimal qty, String date,
                                 String remark, String source, String completion, Long version) {
             this(no,supplier,product,qty,date,remark,source,completion,version,null);
@@ -1508,6 +1520,7 @@ public class OutsourcingDocumentAppService {
         var order = lockOrder(table,no);
         var h = lockBatch(table,no,b==null?null:b.expectedVersion(),order,true);
         if (!"DRAFT".equals(h.get("status"))) throw conflict();
+        dateGuard.check(table,no,b.billDate());
         jdbcTemplate.update("UPDATE "+table+" SET bill_date=coalesce(?,bill_date), remark=?,version=version+1,updated_at=now() WHERE bill_no=?",
             b.billDate(),b.remark(),no);
         var id = h.get("id");
@@ -1789,6 +1802,7 @@ public class OutsourcingDocumentAppService {
         String table = settlementTable(scrap);
         if (request==null || (no!=null && request.expectedVersion()==null)) throw conflict();
         if (no!=null) checkVersion(single("SELECT version FROM "+table+" WHERE bill_no=?",no,"单据不存在"),request.expectedVersion());
+        dateGuard.check(table,no,request.billDate());
         var supplier = request.supplierId();
         if (request.sourceWorkOrderId()!=null) {
             if (scrap || !single("SELECT supplier_id FROM outsourcing_work_order WHERE id=? AND status='AUDITED' FOR UPDATE",
@@ -1799,7 +1813,7 @@ public class OutsourcingDocumentAppService {
             if (request.expectedVersion()!=null) throw conflict();
             no = numberingService.nextBillNo(scrap?"outsourcingPoolScrap":"outsourcingMaterialReturn");
             jdbcTemplate.update("INSERT INTO "+table+"(bill_no,supplier_id,bill_date,remark,created_by) VALUES (?,?,coalesce(?,current_date),?,?)",
-                no,supplier,request.billDate(),request.remark(),session.currentUsername());
+                no,supplier,request.billDate()==null?com.bld.erp.shared.application.AccountTimeZone.today():request.billDate(),request.remark(),session.currentUsername());
         } else if (jdbcTemplate.update("UPDATE "+table+" SET supplier_id=?,bill_date=coalesce(?,bill_date),remark=?,updated_at=now(),version=version+1 WHERE bill_no=? AND status='DRAFT' AND version=?",
             supplier,request.billDate(),request.remark(),no,request.expectedVersion())!=1) throw conflict();
         if (!scrap) jdbcTemplate.update("UPDATE outsourcing_material_return SET source_work_order_id=? WHERE bill_no=?",request.sourceWorkOrderId(),no);
@@ -1839,9 +1853,10 @@ public class OutsourcingDocumentAppService {
     public Map<String,Object> settlementDetail(boolean scrap,String no) {
         TenantContext.requireTenant();
         var h = single("""
-            SELECT h.id,h.status,h.version,h.remark,h.bill_no AS "billNo",h.supplier_id AS "supplierId",s.name AS "supplierName",h.bill_date AS "billDate",%s
+            SELECT h.id,h.status,h.version,h.remark,h.bill_no AS "billNo",h.supplier_id AS "supplierId",s.code AS "supplierCode",s.name AS "supplierName",h.bill_date AS "billDate",%s
             FROM %s h JOIN md_supplier s ON s.id=h.supplier_id WHERE h.bill_no=?
             """.formatted(scrap?"NULL AS \"sourceWorkOrderId\"":"source_work_order_id AS \"sourceWorkOrderId\"",settlementTable(scrap)),no,"单据不存在");
+        com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,settlementTable(scrap),h);
         var lines=settlementLines(scrap,h.get("id"));
         lines.forEach(l->l.put("qty",((BigDecimal)l.get("qty")).toPlainString()));
         h.put("lines",lines);

@@ -771,7 +771,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
     @Test void catalogAndLifecycleLogs() throws Exception {
         var catalog=mvc.perform(get("/api/system/role-permissions").session(session)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(catalog).contains("finance.cash_transfer.audit").doesNotContain("应收应付");
+        assertThat(catalog).contains("finance.cash_transfer.audit","document.date.backdate","允许选择本日之前单据日期").doesNotContain("应收应付");
         var logs=mvc.perform(get("/api/system/operation-logs?scope=platform").session(session)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(logs).contains("CREATE_ACCOUNT_SET","FIRST",owner);

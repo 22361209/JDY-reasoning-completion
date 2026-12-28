@@ -34,6 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalesOrderAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "sales_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_order_line", "order_id", "SALES", "sales_order");
 
@@ -77,6 +80,7 @@ public class SalesOrderAppService {
     public Map<String, Object> saveDraft(SalesOrderDraftRequest request) {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("sales_order",request.billNo(),request.billDate());
         boolean creating = validationService.optionalText(request.billNo()) == null;
         var billNo = numberingService.assignBillNo("salesOrder", request.billNo());
         long expected = creating ? 0 : requireVersion(request.expectedVersion());
@@ -249,7 +253,13 @@ public class SalesOrderAppService {
     public Map<String, Object> delete(String billNo, Long expectedVersion) {
         snapshots.lock();
         fulfillment.protectOrder(billNo);
-        return lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, expectedVersion, "只有草稿销售订单可以删除");
+        jdbcTemplate.lockRows("SELECT id FROM sales_order WHERE bill_no=? FOR UPDATE",billNo.trim());
+        var keys=jdbcTemplate.queryForList("""
+            SELECT a.storage_key FROM sales_order_attachment a JOIN sales_order s ON s.id=a.order_id WHERE s.bill_no=?
+            """,String.class,billNo.trim());
+        var result=lifecycleService.deleteDraft(LIFECYCLE_TARGET, billNo, expectedVersion, "只有草稿销售订单可以删除");
+        com.bld.erp.shared.application.PrivateAttachmentStore.removeAfterCommit(keys);
+        return result;
     }
 
     public Map<String, Object> detail(String billNo) {

@@ -3,7 +3,7 @@ const titles=new Map<HTMLElement,string>();
 let baseline="";
 const active = new WeakSet<HTMLElement>();
 
-export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string}) {
+export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string;onPrint?:()=>void}) {
   if (active.has(host)) return () => {};
   active.add(host);
   const frame = document.createElement("iframe");
@@ -62,7 +62,7 @@ export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:str
         document.title=paper.title;
       }
       target.focus();
-      if (!signal.aborted) target.print();
+      if (!signal.aborted) { target.print(); paper?.onPrint?.(); }
     } catch(e) { dispose(true,e instanceof Error && e.message==="打印版面溢出"?e.message:undefined); }
   }
   void run();

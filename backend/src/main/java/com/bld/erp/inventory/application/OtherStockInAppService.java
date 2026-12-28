@@ -29,6 +29,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OtherStockInAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "other_stock_in";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "other_stock_in_line", "bill_id", "INVENTORY", "other_stock_in");
 
@@ -99,11 +102,12 @@ public class OtherStockInAppService {
             WHERE b.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return Map.of("action", "DETAIL", "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"other_stock_in",billRows.get(0)), "lines", lines);
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(OtherStockInDraftRequest request) {
+        dateGuard.check("other_stock_in",request.billNo(),request.billDate());
         var supplierCode = validationService.optionalText(request.supplierCode());
         if (supplierCode != null) {
             lookupService.lookupEnabledId("md_supplier", supplierCode, "供应商");

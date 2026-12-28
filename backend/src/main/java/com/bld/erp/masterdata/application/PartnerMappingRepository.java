@@ -72,6 +72,13 @@ public abstract class PartnerMappingRepository {
     }
 
     @com.bld.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<Map<String,Object>> suggestions(UUID partnerId,String q,Currency currencyCode) {
+        read();
+        if (q.length()>255) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"料号过长");
+        return new PartnerPriceResolver(db,table,side).suggestions(partnerId,q.strip(),currencyCode.name());
+    }
+
+    @com.bld.erp.system.tenant.TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Object reverse(UUID partnerId,String partnerCode,Currency currencyCode) {
         read();
         var resolver=new PartnerPriceResolver(db,table,side);

@@ -28,6 +28,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalesQuoteAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "sales_quote";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_quote_line", "quote_id", "SALES", "sales_quote");
 
@@ -66,6 +69,7 @@ public class SalesQuoteAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(SalesQuoteDraftRequest request) {
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("sales_quote",request.billNo(),request.billDate());
         request.lines().forEach(line -> validationService.positive(line.qty(), "报价数量"));
         lifecycleService.requireDraftVersion("sales_quote", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("salesQuote", request.billNo());

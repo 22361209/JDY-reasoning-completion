@@ -701,7 +701,9 @@ public class TradeSnapshots {
         String key=payload.containsKey("order")?"order":"document";
         var result=new LinkedHashMap<>(payload);
         var head = header(kind,no,(Map<String,Object>)payload.get(key));
-        result.put(key, head);
+        if (kind != Kind.PURCHASE_REQUISITION)
+            head.put("partyId",db.queryForObject("SELECT "+kind.owner()+"::text FROM "+kind.table+" WHERE bill_no=?",String.class,no));
+        result.put(key, DocumentHeader.enrich(db,kind.table,head));
         var lines=(List<Map<String,Object>>)payload.get("lines");
         var data=db.queryForList("""
             SELECT %s l.id::text AS "lineId",l.line_no AS "lineNo",l.currency_code AS currency,l.currency_code AS "currencyCode",

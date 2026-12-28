@@ -52,6 +52,13 @@ public class CustomerMaterialPriceController {
         return service.resolve(partnerId,productId,currencyCode);
     }
 
+    @GetMapping("/suggestions")
+    @RequirePermission(value={READ,MANAGE},anyOf=true)
+    public List<Map<String,Object>> suggestions(@RequestParam UUID partnerId, @RequestParam(defaultValue="") String q,
+            @RequestParam Currency currencyCode) {
+        return service.suggestions(partnerId,q,currencyCode);
+    }
+
     @GetMapping("/reverse")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public Object reverse(@RequestParam UUID partnerId,

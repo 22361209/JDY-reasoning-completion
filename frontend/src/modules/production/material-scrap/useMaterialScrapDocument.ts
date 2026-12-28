@@ -1,3 +1,4 @@
+import { backdateMessage, dateAllowed } from "../../../app/documentHeader";
 import { rememberForm } from "../../workspace/tabState";
 import { useTabStore } from "../../../stores/tabs";
 import { resetProductionInteraction } from "../productionInteraction";
@@ -423,6 +424,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
 
   function validateDraft() {
     if (!state.document.sourceIssueNo.trim()) return "请选择来源生产领料单。";
+    if (!dateAllowed(state.document.billDate,state.document.originalDate,session.minimumDate.value)) return backdateMessage;
     if (!state.document.billDate) return "单据日期不能为空。";
     if (!state.lines.length) return "材料报废单至少需要一条分录。";
     for (const [index, line] of state.lines.entries()) {
@@ -570,6 +572,9 @@ function normalizeDocument(document: Partial<MaterialScrapDocument>): MaterialSc
   return {
     id: stringValue(document.id),
     billNo: stringValue(document.billNo),
+    originalDate:document.billNo ? document.originalDate || document.billDate : undefined,
+    createdByName:document.createdByName,
+    printCount:Number(document.printCount ?? 0),
     billDate: stringValue(document.billDate) || todayText(),
     businessType: stringValue(document.businessType) || "PRODUCTION_SCRAP",
     sourceIssueId: stringValue(document.sourceIssueId),
@@ -619,8 +624,7 @@ function normalizeLine(line: Partial<MaterialScrapLine>): MaterialScrapLine {
 }
 
 function todayText() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return useSessionStore().accountToday.value;
 }
 
 function stringValue(value: unknown) {

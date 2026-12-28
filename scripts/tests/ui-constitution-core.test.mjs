@@ -603,7 +603,7 @@ test('unpriced requisition locks material at typing, F7 and late writeback even 
     api.selectLineProduct({code:'foreign'},0,'line-product')
     assert.equal(line.productCode,'original')
   }
-  assert.match(entry,/businessMode==='PARTNER'[^>]+!sourceLocked\(line\)/)
+  assert.match(entry,/<PartnerMaterialInput[^>]+!sourceLocked\(line\)/)
 })
 
 test('inline product attachments carry names and encoded payload, reject invalid type and excess files', async () => {
@@ -695,7 +695,7 @@ test('row copy cannot reappear through labels, events or an action button', () =
 
 test('document remarks span their own row and allow two-axis resizing in every header', () => {
   const common = sourceText('components/DocumentForm.vue')
-  assert.equal([...common.matchAll(/name: "remark",\s+label: "单据备注",\s+type: "textarea",[^}]*\}.*\s+span: 3/g)].length, 2)
+  assert.equal([...common.matchAll(/name:"remark",label:"单据备注",type:"textarea",[^}]*span:3/g)].length, 1)
   for (const file of ['finance/CashTransferForm', 'outsourcing/OutsourcingDocumentForm', 'outsourcing/VendorPool',
     'production/production-plan/ProductionPlanForm', 'production/production-task/ProductionTaskForm',
     'production/bom/BomForm', 'purchase/purchase-requisition/PurchaseRequisitionForm']) {

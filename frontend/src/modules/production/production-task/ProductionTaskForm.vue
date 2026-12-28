@@ -2,7 +2,7 @@
   <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionTask" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadByBillNo(form.billNo)" />
-  <StandardDocument
+  <StandardDocument @printed="taskHead.printCount=$event"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -65,6 +65,12 @@
     <div class="form-layout production-task-form">
       <section class="form-head-fields production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
         <FieldCollapse v-model="fieldsCollapsed" />
+        <label>
+          <span>单据编号</span>
+          <input v-model.trim="form.billNo" data-testid="production-task-bill-no" readonly placeholder="保存后自动生成" />
+          <BillNumberCopy :bill-no="form.billNo" />
+        </label>
+        <DocumentFacts :bill-no="taskHead.billNo" :maker="taskHead.createdByName" :count="taskHead.printCount" :date="taskHead.billDate || ''" />
         <div v-if="form.billNo && !form.parentGrid" class="task-stats">
           <span>良品 {{ taskHead.goodQty }}</span><span>终废 {{ taskHead.scrapQty }}</span>
           <span>已处理 {{ taskHead.processedQty }}</span><span>可报剩余 {{ taskHead.reportableRemaining }}</span>
@@ -75,11 +81,6 @@
           <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
             @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
         </div>
-        <label>
-          <span>任务单号</span>
-          <input v-model.trim="form.billNo" data-testid="production-task-bill-no" readonly placeholder="保存后自动生成" />
-          <BillNumberCopy :bill-no="form.billNo" />
-        </label>
         <template v-if="!form.parentGrid">
         <label>
           <span>来源生产计划</span>
@@ -289,6 +290,7 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
@@ -372,6 +374,7 @@ interface TaskHeadInfo {
   sourceOrderNo?: string;
   planNo?: string;
   planLineNo?: number | string;
+  createdByName?:string; printCount?:number;
   billDate?: string;
   department?: string;
   status?: string;

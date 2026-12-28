@@ -91,8 +91,12 @@ public class AccountSetInitializationService {
         }
         jdbcTemplate.queryForList("SELECT public.reset_opening_postings(?::uuid,?::uuid)",
             route.accountSetId(),route.databaseId());
+        jdbcTemplate.execute("LOCK TABLE sales_order, sales_order_attachment IN ACCESS EXCLUSIVE MODE");
+        com.bld.erp.shared.application.PrivateAttachmentStore.removeAfterCommit(
+            jdbcTemplate.queryForList("SELECT storage_key FROM sales_order_attachment",String.class));
         jdbcTemplate.execute("""
             TRUNCATE TABLE
+                sales_order_attachment, document_print_event,
                 sys_print_template_revision, sys_print_template,
                 doc_edit_lock,
                 sys_list_filter_preset,

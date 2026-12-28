@@ -1,5 +1,5 @@
 <template>
-  <StandardDocument :trade-form="form.tradeType ? (form as OrderForm) : undefined"
+  <StandardDocument @printed="form.printCount=$event" :trade-form="form.tradeType ? (form as OrderForm) : undefined"
     :print-target="printType ? {type:printType,billNo:form.billNo,version:String(form.version ?? '')+':'+form.status,mode:form.outputMode} : undefined"
     :confirmation-context="() => form.billNo"
     :title="title"
@@ -72,20 +72,13 @@
       <slot name="collaboration" />
     </template>
     <div v-if="isDocumentForm" class="form-layout">
-      <section class="form-head-fields" :class="{ 'compact-fields': fieldsCollapsed, 'purchase-fields': ['purchase','purchase-in'].includes(testPrefix) }">
+      <section class="form-head-fields ordered-doc-head" :class="{ 'compact-fields': fieldsCollapsed, 'purchase-fields': ['purchase','purchase-in'].includes(testPrefix) }">
         <FieldCollapse v-model="fieldsCollapsed" />
-        <div
-          v-if="$slots.sourceActions || form.redReverseBillNo || form.redSourceBillNo"
-          class="source-order-field"
-          :class="{ multiple: sourceActionsWide }"
-        >
-          <slot name="sourceActions" />
-          <button v-if="form.redReverseBillNo" class="red-reverse-link" type="button" data-testid="open-red-reverse-bill" @click="emit('openRedReverseBill')">红字单 {{ form.redReverseBillNo }}</button>
-          <button v-if="form.redSourceBillNo" class="red-reverse-link" type="button" data-testid="open-red-source-bill" @click="emit('openRedSourceBill')">来源原单 {{ form.redSourceBillNo }}</button>
-        </div>
-        <FieldRenderer
-          v-for="field in documentHeadFields"
-          :key="field.name"
+        <template v-for="field in documentHeadFields" :key="field.name">
+  <TradeBar v-if="field.name==='currency' && form.tradeType && !fieldsCollapsed" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
+        <FieldRenderer v-else-if="field.name!=='currency'"
+          :minimum-date="field.name==='billDate' ? session.minimumDate.value : undefined"
+          :original-date="form.originalDate" :today="session.accountToday.value"
           :data-field="field.name"
           v-show="!fieldsCollapsed || ['billNo', 'partyName', 'billDate'].includes(field.name)"
           :field="field"
@@ -109,8 +102,17 @@
         >
           <BillNumberCopy v-if="field.name === 'billNo'" :bill-no="form.billNo" />
         </FieldRenderer>
+        </template>
+        <div
+          v-if="$slots.sourceActions || form.redReverseBillNo || form.redSourceBillNo"
+          class="source-order-field"
+          :class="{ multiple: sourceActionsWide }"
+        >
+          <slot name="sourceActions" />
+          <button v-if="form.redReverseBillNo" class="red-reverse-link" type="button" data-testid="open-red-reverse-bill" @click="emit('openRedReverseBill')">红字单 {{ form.redReverseBillNo }}</button>
+          <button v-if="form.redSourceBillNo" class="red-reverse-link" type="button" data-testid="open-red-source-bill" @click="emit('openRedSourceBill')">来源原单 {{ form.redSourceBillNo }}</button>
+        </div>
         <slot v-if="!fieldsCollapsed" name="headFields" />
-        <TradeBar v-if="form.tradeType && !fieldsCollapsed" :form="form as OrderForm" :editable="canEdit && isDraft && !locked && !sourceLockedLines && !form.redSourceBillNo" @dirty="emit('markDirty')" />
       </section>
 
       <slot name="productionFields" />
@@ -137,7 +139,7 @@
         <p v-if="form.productInfo?.currentWarehouseName && form.productInfo.currentWarehouseName !== form.productInfo.warehouseName">
           完工仓现名参考　{{ form.productInfo.currentWarehouseName }}
         </p>
-        <div class="form-head-fields">
+        <div class="form-head-fields ordered-doc-head">
           <label>
             <span>物料编码</span>
             <input :value="form.productInfo?.productCode || ''" disabled />
@@ -252,6 +254,7 @@
       >
         <template #heatLot="scope"><slot name="heatLot" v-bind="scope" /></template>
       </EntryTable>
+      <slot name="afterEntries" />
       <MasterSelectorDialog
         :open="masterSelectorDialogOpen"
         :type="masterSelectorDialogType"
@@ -269,6 +272,8 @@
 </template>
 
 <script setup lang="ts">
+import { headerOrder } from "../app/documentHeader";
+import { useSessionStore } from "../stores/session";
 import FieldCollapse from "./FieldCollapse.vue";
 import type { EntryPasteTargets } from "./entry-table/entryPasteTargets";
 import { computed, inject, ref } from "vue";
@@ -297,6 +302,7 @@ interface DocumentFormState {
   partyCode: string;
   partyName?: string;
   billDate: string;
+  originalDate?:string; createdByName?:string; printCount?:number;
   department: string;
   ownerName: string;
   remark?: string;
@@ -547,113 +553,31 @@ const partyLookupOptions = computed<FieldLookupOption[]>(() => props.selectorOpt
 
 const fieldsCollapsed = ref(false);
 const productExpanded = ref(false);
+const session=useSessionStore();
 const documentHeadFields = computed<FieldDefinition[]>(() => {
-  if (!props.showPartyHeadFields) {
-    const sourceFields: FieldDefinition[] = [
-      {
-        name: "billNo",
-        label: "单据编号", placeholder: "保存后自动生成",
-        testId: `${props.testPrefix}-bill-no`,
-        readonly: true
-      },
-      {
-        name: "billDate", type: "date",
-        label: props.billDateLabel,
-        testId: `${props.testPrefix}-bill-date`
-      }
-    ];
-    if (props.showSourceOrderNoHeadField) {
-      sourceFields.push({
-        name: "sourceOrderNo",
-        label: props.sourceOrderNoLabel,
-        testId: `${props.testPrefix}-source-order-no`,
-        readonly: props.sourceOrderNoHeadReadonly
-      });
-    }
-    sourceFields.push({
-      name: "department",
-      label: props.departmentLabel,
-      testId: `${props.testPrefix}-department`,
-      readonly: props.departmentReadonly
-    });
-    if (props.showOwnerNameHeadField) {
-      sourceFields.push({
-        name: "ownerName",
-        label: "录入人",
-        testId: `${props.testPrefix}-owner-name`,
-        readonly: true
-      });
-    }
-    sourceFields.push({
-      name: "remark",
-      label: "单据备注",
-      type: "textarea",
-      testId: `${props.testPrefix}-remark`,
-      span: 3
-    });
-    return sourceFields;
-  }
-  const fields: FieldDefinition[] = [
-    {
-      name: "partyCode",
-      label: `${props.partyLabel}编码`,
-      testId: `${props.testPrefix}-party-code`,
-      lookup: props.partyReadonly ? undefined : { listKey: props.partyType },
-      readonly: props.partyReadonly
-    },
-    {
-      name: "partyName",
-      label: `${props.partyLabel}名称`,
-      testId: `${props.testPrefix}-party-name`,
-      readonly: true
-    },
-    {
-      name: "billDate", type: "date",
-      label: props.billDateLabel,
-      testId: `${props.testPrefix}-bill-date`
-    }
+  const prefix=props.testPrefix;
+  const fields:FieldDefinition[]=[
+    {name:"billNo",label:"单据编号",placeholder:"保存后自动生成",testId:prefix+"-bill-no",readonly:true},
+    {name:"billDate",label:"单据日期",type:"date",testId:prefix+"-bill-date",readonly:["material-issue","product-in"].includes(prefix)},
+    {name:"createdByName",label:"制单人员",testId:prefix+"-maker",readonly:true},
+    {name:"printCount",label:"打印次数",testId:prefix+"-print-count",readonly:true}
   ];
-  if (props.showValidUntil) {
-    fields.push({
-      name: "validUntil", type: "date",
-      label: "报价有效期",
-      testId: `${props.testPrefix}-valid-until`
-    });
-  }
-  fields.push(
-    {
-      name: "billNo",
-      label: "单据编号", placeholder: "保存后自动生成",
-      testId: `${props.testPrefix}-bill-no`,
-      readonly: true
-    },
-    {
-      name: "department",
-      label: props.departmentLabel,
-      testId: `${props.testPrefix}-department`,
-      readonly: props.departmentReadonly
-    }
+  if(props.showPartyHeadFields) fields.push(
+    {name:"partyCode",label:props.partyLabel+"编码",testId:prefix+"-party-code",lookup:props.partyReadonly ? undefined : {listKey:props.partyType},readonly:props.partyReadonly},
+    {name:"partyName",label:props.partyLabel+"名称",testId:prefix+"-party-name",readonly:true}
   );
-  if (props.showOwnerNameHeadField) {
-    fields.push({
-      name: "ownerName",
-      label: "录入人",
-      testId: `${props.testPrefix}-owner-name`,
-      readonly: true
-    });
-  }
-  fields.push({
-    name: "remark",
-    label: "单据备注",
-    type: "textarea",
-    testId: `${props.testPrefix}-remark`,
-    span: 3
+  if(props.form.tradeType) fields.push({name:"currency",label:"币种"});
+  const order:readonly string[]=props.partyType==="organization" || props.partyType==="warehouse"
+    ? ["billNo","billDate","createdByName","currency","exchangeRate","printCount","partyCode","partyName"]
+    : headerOrder;
+  fields.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name));
+  if (!props.showPartyHeadFields && props.showSourceOrderNoHeadField) fields.push({
+    name:"sourceOrderNo",label:props.sourceOrderNoLabel,testId:prefix+"-source-order-no",readonly:props.sourceOrderNoHeadReadonly
   });
-  if (["purchase", "purchase-in"].includes(props.testPrefix)) {
-    const order = ["billNo","billDate","department","partyCode","partyName"];
-    const rank = (name:string) => order.includes(name) ? order.indexOf(name) : order.length;
-    fields.sort((a,b) => rank(a.name) - rank(b.name));
-  }
+  if(props.showValidUntil) fields.push({name:"validUntil",type:"date",label:"报价有效期",testId:prefix+"-valid-until"});
+  fields.push({name:"department",label:props.departmentLabel,testId:prefix+"-department",readonly:props.departmentReadonly});
+  if(props.showOwnerNameHeadField) fields.push({name:"ownerName",label:"经办人",testId:prefix+"-owner-name",readonly:true});
+  fields.push({name:"remark",label:"单据备注",type:"textarea",testId:prefix+"-remark",span:3});
   return fields;
 });
 
@@ -666,6 +590,8 @@ function documentHeadFieldValue(name: string) {
     validUntil: props.form.validUntil ?? "",
     billNo: props.form.billNo ?? "",
     department: props.form.department ?? "",
+    createdByName: props.form.billNo ? props.form.createdByName || "历史未留存" : session.userName.value,
+    printCount: String(props.form.printCount ?? 0),
     ownerName: props.form.ownerName ?? "",
     remark: props.form.remark ?? ""
   };
@@ -711,6 +637,7 @@ function inputDocumentHeadLookup(field: FieldDefinition, value: string) {
     return;
   }
   props.form.partyCode = value;
+  props.form.partyName = "";
   emit("handleMasterInput", props.partyType, value, partySelectorId.value);
 }
 

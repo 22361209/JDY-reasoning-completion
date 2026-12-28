@@ -86,9 +86,11 @@ import { pendingIssue } from "../../frontend/src/modules/workspace/lineHints.ts"
 import { pushAvailability, quantityTotal } from "../../frontend/src/modules/outsourcing/outsourcingQuantities.ts";
 
 // Execute the form handlers against the actual API, with only the Vue context stubbed.
+import { dateAllowed } from "../../frontend/src/app/documentHeader.ts";
 function workOrderWindow() {
   const warehouseLoading = { value: false };
   const state = {
+    dateAllowed, session:{minimumDate:{},accountToday:{value:"2026-12-28"}},
     warehouseLoading, warehouseRead: createCandidateRead(warehouseLoading), warehouseMessage: {value:""},
     warehouses: {value:[]}, lookup: {value:undefined},
     ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
@@ -341,7 +343,7 @@ function poolWindow(returns=false) {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),useSessionStore:()=>({hasPermission:()=>true}),
+    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:(url,{signal}={})=>{

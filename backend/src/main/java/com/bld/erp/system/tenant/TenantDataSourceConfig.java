@@ -47,7 +47,17 @@ public class TenantDataSourceConfig {
 
     @Bean
     public PlatformTransactionManager tenantTransactionManager(@Qualifier("dataSource") DataSource dataSource) {
-        return new DataSourceTransactionManager(dataSource);
+        var manager = new DataSourceTransactionManager(dataSource);
+        var jdbc = new TenantJdbc(dataSource);
+        manager.addListener(new org.springframework.transaction.TransactionExecutionListener() {
+            @Override public void afterBegin(org.springframework.transaction.TransactionExecution tx, Throwable failure) {
+                if (failure != null || tx.isReadOnly()) return;
+                var actor = com.bld.erp.system.security.CurrentSessionService.tenantActorName();
+                if (actor != null)
+                    jdbc.queryForObject("SELECT set_config('erp.document_maker', ?, true)", String.class, actor);
+            }
+        });
+        return manager;
     }
 
     @Bean(name = "platformTransactionManager")

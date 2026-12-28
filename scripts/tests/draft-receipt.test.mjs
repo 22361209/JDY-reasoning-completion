@@ -1,3 +1,4 @@
+import { dateAllowed } from "../../frontend/src/app/documentHeader.ts";
 import { overReceiptLabel } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
@@ -17,6 +18,8 @@ function section(src, from, to) {
   return src.slice(start,end);
 }
 function run(src, state) {
+  state.dateAllowed=dateAllowed;
+  state.session ??= {minimumDate:ref(),accountToday:ref("2026-12-28")};
   return runInNewContext(stripTypeScriptTypes(src.replace(/^export /gm,"")),state);
 }
 const tradeDependencies = [
@@ -33,7 +36,7 @@ const api = read("services/documentApi.ts");
 
 test("编号占位覆盖两种共享头和独立表单，复制支持拒绝授权后降级", async () => {
   const head = read("components/DocumentForm.vue");
-  assert.equal(head.match(/label: "单据编号", placeholder: "保存后自动生成"/g).length,2);
+  assert.equal(head.match(/label:"单据编号",placeholder:"保存后自动生成"/g).length,1);
   assert.match(head, /BillNumberCopy v-if="field.name === 'billNo'"/);
   for (const file of ["finance/CashTransfer","outsourcing/OutsourcingDocument",
     "purchase/purchase-requisition/PurchaseRequisition","production/material-scrap/MaterialScrap",
@@ -227,7 +230,7 @@ test("材料报废重试期间冻结输入，已排队的编辑使慢详情失�
   assert.match(view, /:editable="document.editable.value"/);
   const s = {
     readScope, ref, computed, reactive: value => value, watch:noop, onBeforeUnmount:noop,
-    hasDocumentPermission:()=>true, useSessionStore:()=>({}),
+    hasDocumentPermission:()=>true, useSessionStore:()=>({minimumDate:ref(),accountToday:ref("2026-12-28")}),
     rememberForm:noop,useTabStore:()=>({activeTab:ref({})}),crypto,resetProductionDraft:noop,saveMaterialScrapDraft:async()=>({ok:true,data:{billNo:"BF1",version:3}}),
     fetchMaterialScrapDetail:async()=>({ok:false,message:"断网"})
   };
@@ -453,7 +456,7 @@ function mountSalesWindows() {
     "globalThis.records=salesRecoveries;"
   ].join("\n"),vm);
   function mount(account="A",runtime={}) {
-    session={accountSetId:ref(account),masterDataSessionKey,permissionCodes:ref([])};
+    session={minimumDate:ref(),accountToday:ref("2026-12-28"),accountSetId:ref(account),masterDataSessionKey,permissionCodes:ref([])};
     const doc=vm.useDocumentModule({
       documentType:"salesOrder",saveType:"salesOrder",partyKind:"customer",reversible:true,
       initialForm:{billNo:"",status:"DRAFT",lines:[]}

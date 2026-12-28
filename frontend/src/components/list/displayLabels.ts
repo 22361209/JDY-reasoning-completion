@@ -7,6 +7,7 @@ export const auditLabels = {
   },
   actorType: { USER:"用户", SYSTEM:"系统任务", ANONYMOUS:"未认证请求", HISTORICAL_UNKNOWN:"历史未知" },
   action: {
+    UPLOAD_ATTACHMENT:"上传订单附件", DELETE_ATTACHMENT:"删除订单附件",
     OVERRIDE_DOCUMENT_LOCK:"强制解锁单据",
     AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
     RED_REVERSE_ISSUE:"领料红冲", COMPLETE:"完工", REVERSE_COMPLETE:"完工反审核",
@@ -86,7 +87,7 @@ export const auditLabels = {
     md_customer:"客户", md_supplier:"供应商", md_product:"物料", md_warehouse:"仓库", md_unit:"计量单位",
     md_product_category:"物料类别", md_product_name:"物料名称", md_production_department:"生产部门",
     md_employee:"职员", md_financial_account:"资金账户",
-    sales_order:"销售订单",
+    sales_order:"销售订单", sales_order_attachment:"销售订单附件",
     sales_quote:"销售报价单",
     delivery_notice:"发货通知单",
     sales_out:"销售出库单",

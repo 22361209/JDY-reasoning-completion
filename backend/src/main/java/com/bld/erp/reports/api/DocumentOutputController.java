@@ -27,6 +27,13 @@ public class DocumentOutputController {
 
     public enum DisplayMode { OWN, PARTNER, BOTH }
 
+    @GetMapping("/calendar")
+    @RequirePermission(read = RequirePermission.Read.SESSION)
+    public Map<String,String> calendar() {
+        return Map.of("timeZone",com.bld.erp.shared.application.AccountTimeZone.currentZone().getId(),
+            "today",com.bld.erp.shared.application.AccountTimeZone.today().toString());
+    }
+
     @RequirePermission(read = RequirePermission.Read.PRINT_DOCUMENT)
     @GetMapping("/print-capabilities")
     public List<PrintRegistry.PrintDocumentMeta> capabilities() {
@@ -123,6 +130,15 @@ public class DocumentOutputController {
         if (displayMode == null) return registry.printPdf(documentType,billNo);
         return registry.printPdf(documentType, billNo, PrintRegistry.DisplayMode.valueOf(displayMode.name()));
     }
+
+    @PostMapping("/{documentType}/{billNo}/print-record")
+    @com.bld.erp.system.security.WriteAccess(com.bld.erp.system.security.WriteAccess.Policy.PRINT_RECORD)
+    public Map<String,Long> recordPrint(@PathVariable String documentType,@PathVariable String billNo,
+            @RequestBody PrintRequest request) {
+        return Map.of("printCount",registry.recordPrint(documentType,billNo,request.requestId()));
+    }
+
+    public record PrintRequest(java.util.UUID requestId) {}
 
     @PostMapping("/{documentType}/print-templates/clone")
     @RequirePermission("system.print_template.manage")

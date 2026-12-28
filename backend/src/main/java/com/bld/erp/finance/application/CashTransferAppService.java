@@ -22,6 +22,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CashTransferAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String TABLE = "cash_transfer";
 
     private final TenantJdbc jdbcTemplate;
@@ -66,11 +69,12 @@ public class CashTransferAppService {
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "资金转账单不存在");
         }
-        return Map.of("action", "DETAIL", "document", rows.getFirst());
+        return Map.of("action", "DETAIL", "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"cash_transfer",rows.getFirst()));
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(CashTransferDraftRequest request) {
+        dateGuard.check("cash_transfer",request.billNo(),request.billDate());
         var billNo = numberingService.assignBillNo("cashTransfer", request.billNo());
         var billDate = LocalDate.parse(validationService.required(request.billDate(), "业务日期"));
         Long expected = null;

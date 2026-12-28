@@ -96,6 +96,10 @@ public final class MaintenanceChannel {
         db.execute("REVOKE DELETE ON sys_print_template_revision FROM "+role);
         db.execute("GRANT TRUNCATE ON sys_print_template TO "+role);
         db.execute("""
+            GRANT SELECT, INSERT, TRUNCATE ON document_print_event TO %1$s;
+            REVOKE UPDATE, DELETE, REFERENCES, TRIGGER ON document_print_event FROM %1$s;
+            GRANT SELECT, INSERT, DELETE, TRUNCATE ON sales_order_attachment TO %1$s;
+            REVOKE UPDATE, REFERENCES, TRIGGER ON sales_order_attachment FROM %1$s;
             GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM %1$s;
             GRANT UPDATE(version,status) ON shipment_photo_task TO %1$s;
@@ -139,6 +143,13 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE ON md_cost_audit FROM %1$s;
             REVOKE TRUNCATE, REFERENCES, TRIGGER ON md_cost_grade, md_cost_rule, md_cost_card, md_cost_operation, md_cost_revision, md_cost_audit FROM %1$s;
             """.formatted(role));
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT bool_and(has_table_privilege(?,t,'SELECT') AND has_table_privilege(?,t,'INSERT')
+              AND has_table_privilege(?,t,'DELETE')=(t='sales_order_attachment')
+              AND NOT has_table_privilege(?,t,'UPDATE,REFERENCES,TRIGGER')
+              AND NOT has_any_column_privilege(?,t,'UPDATE,REFERENCES'))
+            FROM unnest(array['sales_order_attachment','document_print_event']) t
+            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("单据打印或附件授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT has_table_privilege(?, 'md_product_name_category','SELECT')
                AND has_table_privilege(?, 'md_product_name_category','INSERT')

@@ -34,6 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialReturnAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     public static final String TABLE = "production_material_return";
     private static final String SOURCE_TYPE = "PRODUCTION_MATERIAL_RETURN";
     private static final SourceLineIdQuantityGuard QUANTITY_GUARD = new SourceLineIdQuantityGuard(
@@ -138,7 +141,7 @@ public class MaterialReturnAppService {
         for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
         return Map.of("action","PREVIEW","parentLineId",source.get("parentLineId"),
             "document",DocumentSourceProjection.projectRow("material-return-preview-document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
-                "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
+                "taskNo",source.get("taskNo"),"billDate",com.bld.erp.shared.application.AccountTimeZone.today().toString(),
                 "status","DRAFT","department",source.get("department"))),
             "productInfo",parentProduct(source.get("parentLineId")),
             "lines",DocumentSourceProjection.projectRows("material-return-source-selector",rows));
@@ -147,7 +150,7 @@ public class MaterialReturnAppService {
     public Map<String,Object> detail(String billNo) {
         TenantContext.requireTenant();
         var header=header(billNo,false);
-        return Map.of("action","DETAIL","document",header,"productInfo",parentProduct(header.get("parentLineId")),"lines",lines(header.get("id")));
+        return Map.of("action","DETAIL","document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbc,"production_material_return",header),"productInfo",parentProduct(header.get("parentLineId")),"lines",lines(header.get("id")));
     }
 
     private Map<String,Object> parentProduct(Object parentLineId) {
@@ -176,6 +179,7 @@ public class MaterialReturnAppService {
         var requested=validatedLines(request.lines());
         var currentId=existing.isEmpty()?null:String.valueOf(existing.getFirst().get("id"));
         lockSource(source,requested.stream().map(line->new SourceLineIdQuantityDemand(line.sourceIssueLineId(),line.qty())).toList(),currentId);
+        dateGuard.check("production_material_return",request.billNo(),request.billDate());
         var sourceRows=jdbc.queryForList(sourceLinesSql(false)+" WHERE i.id=?::uuid ORDER BY l.line_no",source.get("id"));
         var validated=new ArrayList<Map<String,Object>>();
         for(var line:requested) {
@@ -196,15 +200,15 @@ public class MaterialReturnAppService {
         if(currentId==null) {
             billNo=numbering.assignBillNo("materialReturn",requestedBillNo);
             id=jdbc.queryForObject("INSERT INTO production_material_return(bill_no,bill_date,source_issue_id,remark) VALUES (?,?,?::uuid,?) RETURNING id::text",
-                String.class,billNo,request.billDate()==null?LocalDate.now(ZoneId.of("Asia/Shanghai")):request.billDate(),source.get("id"),validation.optionalText(request.remark()));
+                String.class,billNo,request.billDate()==null?com.bld.erp.shared.application.AccountTimeZone.today():request.billDate(),source.get("id"),validation.optionalText(request.remark()));
         } else {
             var locked=header(requestedBillNo,true);
             if(!"DRAFT".equals(locked.get("status"))) throw conflict("退料单已被其他操作审核，请刷新");
             billNo=requestedBillNo; id=currentId;
             trace.assertNoPostingHistory(id);
             jdbc.update("DELETE FROM production_material_return_line WHERE return_id=?::uuid",id);
-            jdbc.update("UPDATE production_material_return SET bill_date=?,remark=?,updated_at=now(),version=version+1 WHERE id=?::uuid",
-                request.billDate()==null?LocalDate.now(ZoneId.of("Asia/Shanghai")):request.billDate(),validation.optionalText(request.remark()),id);
+            jdbc.update("UPDATE production_material_return SET bill_date=coalesce(?,bill_date),remark=?,updated_at=now(),version=version+1 WHERE id=?::uuid",
+                request.billDate(),validation.optionalText(request.remark()),id);
         }
         int lineNo=0;
         for(var row:validated) {

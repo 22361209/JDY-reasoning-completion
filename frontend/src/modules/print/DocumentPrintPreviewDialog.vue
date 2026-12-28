@@ -52,11 +52,12 @@ import { buildPrintExportFilename } from "./printLayout";
 import {modeColumns,widths} from "./printMillimeters";
 import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
 import PrintRenderer from "./PrintRenderer.vue";
+import { clientUuid } from "../../services/clientUuid";
 import { printSheets } from "./printBridge";
 import "./printControls.css";
 
 const props = defineProps<{type:string;billNo:string;version?:string;initialMode?:DisplayMode;initialCode?:string}>();
-const emit = defineEmits<{close:[]}>();
+const emit = defineEmits<{close:[];printed:[count:number]}>();
 const session = useSessionStore();
 const templates = ref<PrintTemplateConfig[]>([]);
 const code = ref(props.initialCode||"");
@@ -146,10 +147,21 @@ function print() {
   const title=buildPrintExportFilename(d.header.counterparty,d.template.documentTitle,props.billNo);
   error.value = "";
   printing.value = true;
+  const account=session.accountSetId.value, bill=props.billNo, type=props.type, requestId=clientUuid();
+  const onPrint=async()=>{
+    try {
+      const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
+        method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId})
+      });
+      if (!response.ok) throw new Error();
+      const result=await response.json();
+      if (session.accountSetId.value===account && bill===props.billNo && type===props.type) emit("printed",result.printCount);
+    } catch { error.value="打印次数登记失败，请刷新单据核对。"; }
+  };
   dispose = printSheets(r.host, (failed,reason) => {
     printing.value = false;
     if (failed) error.value = reason || "打印准备失败，请重试。";
-  },{width,height,title});
+  },{width,height,title,onPrint});
 }
 async function pdf() {
   if (printing.value || downloading.value) return;
@@ -162,6 +174,7 @@ async function pdf() {
     if (!result.ok) throw new Error();
     const blob = await result.blob();
     if (signal.aborted) return;
+    if (result.headers.has("X-Print-Count")) emit("printed",Number(result.headers.get("X-Print-Count")));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = props.billNo+".pdf";

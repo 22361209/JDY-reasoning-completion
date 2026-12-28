@@ -40,6 +40,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SalesOutAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "sales_out";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "sales_out_line", "bill_id", "SALES", "sales_out");
     static final SourceExecutionSpec SALES_ORDER_OUT_SPEC = new SourceExecutionSpec(
@@ -190,6 +193,7 @@ public class SalesOutAppService {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         fulfillment.enter();
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("sales_out",request.billNo(),request.billDate());
         if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "销售出库数量必须大于 0"));
         if (request.billNo() != null && !request.billNo().isBlank() && request.expectedVersion() == null) {
@@ -384,6 +388,7 @@ public class SalesOutAppService {
 
     @TenantTransactional
     public Map<String, Object> redReverse(String rawBillNo, RedReverseRequest request) {
+        if (request!=null) dateGuard.check("sales_out",null,request.billDate());
         var billNo = rawBillNo.trim();
         fulfillment.enter();
         snapshots.known(KIND, billNo);

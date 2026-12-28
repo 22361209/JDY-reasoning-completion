@@ -392,4 +392,139 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             .andReturn().getResponse().getContentAsByteArray());
         assertThat(coveredA.path("blockers").size()).as("Covered Plan A blockers: %s", coveredA.path("blockers")).isZero();
     }
+
+    @Test
+    void documentDatePrintAndOrderFiles() throws Exception {
+        var account = NativeFixture.create(lifecycle,platform,owner,"ORDER436");
+        id=account.get("id").toString();
+        session=loginAccount("ORDER436");
+        var db=tenantDb(account);
+        db.execute("""
+            INSERT INTO md_customer(code,name,audit_status) VALUES('C436','客户甲','AUDITED');
+            UPDATE md_product SET enabled=true,is_sale=true,audit_status='AUDITED' WHERE code='CP-001';
+            UPDATE md_warehouse SET enabled=true,audit_status='AUDITED';
+            """);
+        var yesterday=com.bld.erp.shared.application.AccountTimeZone.today().minusDays(1);
+        var draft=JSON.createObjectNode().put("customerCode","C436").put("billDate",yesterday.toString())
+            .put("currency","CNY").put("exchangeRate",1);
+        draft.putArray("lines").addObject().put("productCode","CP-001").put("warehouseCode","CK-001")
+            .put("qty",1).put("unitPrice",12).put("taxRate",13);
+        String save="/api/sales-orders/draft";
+        String toggle="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
+        String date="document.date.backdate";
+        assertThat(platform.queryForList("""
+            SELECT r.code FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
+            WHERE p.permission_code=? AND p.enabled
+            """,String.class,date)).containsExactly("ADMIN");
+        var no=purchasePost(save,draft.toString(),201).path("billNo").asText();
+        try {
+            platform.update(toggle,false,date);
+            assertThat(purchasePost(save,draft.toString(),403).path("message").asText())
+                .contains("无权选择本日之前的单据日期");
+            draft.put("billNo",no).put("expectedVersion",0).put("remark","修改备注");
+            purchasePost(save,draft.toString(),201);
+            draft.put("expectedVersion",1).put("billDate",yesterday.minusDays(1).toString());
+            purchasePost(save,draft.toString(),403);
+        } finally { platform.update(toggle,true,date); }
+        purchasePost(save,draft.toString(),201);
+        String detail="/api/sales-orders/"+no;
+        String print="/api/documents/sales-order/"+no+"/";
+        String token=JSON.writeValueAsString(Map.of("requestId",UUID.randomUUID()));
+        for (var view:List.of("print-data","print.html"))
+            mvc.perform(get(print+view).session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.order.printCount").value(0))
+            .andExpect(jsonPath("$.order.createdByName").value(platform.queryForObject(
+                "SELECT display_name FROM sys_user WHERE username=?",String.class,owner)));
+        for(int i=0;i<2;i++) assertThat(purchasePost(print+"print-record",token,200).path("printCount").asInt()).isOne();
+        var pdf=mvc.perform(get(print+"print.pdf").session(session).header(HEADER,id)).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray();
+        mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(jsonPath("$.order.printCount").value(2));
+        String files="/api/sales/orders/"+no+"/attachments";
+        try {
+            platform.update(toggle,false,"sales.order.read");
+            mvc.perform(get(files).session(session).header(HEADER,id)).andExpect(status().isForbidden());
+            mvc.perform(post(print+"print-record").session(session).header(HEADER,id)
+                .contentType("application/json").content(token)).andExpect(status().isForbidden());
+        } finally { platform.update(toggle,true,"sales.order.read"); }
+        try {
+            platform.update(toggle,false,"sales.order.create");
+            upload(files,"forbidden.pdf",pdf,403);
+            mvc.perform(get(files).session(session).header(HEADER,id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        } finally { platform.update(toggle,true,"sales.order.create"); }
+        upload(files,"fake.pdf","<html>".getBytes(StandardCharsets.UTF_8),400);
+        upload(files,"fake.pdf","%PDF-1.7\n<html>".getBytes(StandardCharsets.UTF_8),400);
+        upload(files,"fake.xlsx",new byte[]{80,75,3,4,1},400);
+        upload(files,"bad.pdf",new byte[10485761],413);
+        var pdfId=JSON.readTree(upload(files,"订单.pdf",pdf,200)).get(0).path("id").asText();
+        var dir=java.nio.file.Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,"sales-order-attachments");
+        assertThat(dir.resolve(pdfId+".pdf")).hasBinaryContent(pdf);
+        var data=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,1),"jpeg",data);
+        upload(files,"photo.jpg",data.toByteArray(),200);
+        data.reset();
+        try (var sheet=new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
+            sheet.createSheet().createRow(0).createCell(0).setCellValue("订单");
+            sheet.write(data);
+        }
+        var list=JSON.readTree(upload(files,"order.xlsx",data.toByteArray(),200));
+        assertThat(list.size()).isEqualTo(3);
+        for (var file:list) {
+            var response=mvc.perform(get(files+"/"+file.path("id").asText()).param("inline","1")
+                .session(session).header(HEADER,id)).andExpect(status().isOk()).andReturn().getResponse();
+            assertThat(response.getHeader("Content-Disposition")).startsWith(
+                file.path("fileName").asText().endsWith(".xlsx")?"attachment;":"inline;");
+            assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+            assertThat(response.getHeader("Cache-Control")).isEqualTo("private, no-store");
+        }
+        var downloaded=mvc.perform(get(files+"/"+pdfId).session(session).header(HEADER,id)).andReturn().getResponse();
+        assertThat(downloaded.getHeader("Content-Disposition")).startsWith("attachment; filename*=UTF-8''");
+        assertThat(downloaded.getContentAsByteArray()).isEqualTo(pdf);
+        purchasePost(detail+"/audit","{\"expectedVersion\":2}",200);
+        upload(files,"locked.pdf",pdf,409);
+        mvc.perform(delete(files+"/"+pdfId).session(session).header(HEADER,id)).andExpect(status().isConflict());
+        purchasePost(detail+"/reverse","{\"expectedVersion\":3}",200);
+        mvc.perform(delete(files+"/"+pdfId).session(session).header(HEADER,id)).andExpect(status().isOk());
+        assertThat(dir.resolve(pdfId+".pdf")).doesNotExist();
+        mvc.perform(delete(detail).param("expectedVersion","4").session(session).header(HEADER,id)).andExpect(status().isOk());
+        assertThat(dir).isEmptyDirectory();
+        assertThat(db.queryForList("""
+            SELECT action_code FROM sys_operation_log WHERE target_type='sales_order_attachment' AND success
+            """,String.class)).containsExactlyInAnyOrder("UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","UPLOAD_ATTACHMENT","DELETE_ATTACHMENT");
+    }
+
+    private byte[] upload(String path,String name,byte[] bytes,int expected) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(path)
+            .file(new org.springframework.mock.web.MockMultipartFile("file",name,"application/octet-stream",bytes))
+            .session(session).header(HEADER,id)).andExpect(status().is(expected)).andReturn().getResponse().getContentAsByteArray();
+    }
+
+    @Test
+    void partnerSuggestionsAreScopedAndPricedOnBothSides() throws Exception {
+        var account=NativeFixture.create(lifecycle,platform,owner,"PART436");
+        id=account.get("id").toString();
+        session=loginAccount("PART436");
+        var db=tenantDb(account);
+        db.execute("UPDATE md_product SET enabled=true,is_sale=true,is_purchase=true,audit_status='AUDITED' WHERE code='CP-001'");
+        for (String side:List.of("customer","supplier")) {
+            db.execute("""
+                INSERT INTO md_%1$s(code,name,audit_status) VALUES('A436','甲','AUDITED'),('B436','乙','AUDITED');
+                WITH m AS (
+                  INSERT INTO md_product_partner_code(partner_type,%1$s_id,product_id,partner_product_code)
+                  SELECT upper('%1$s'),b.id,p.id,'EXT-'||b.code FROM md_%1$s b CROSS JOIN md_product p
+                  WHERE b.code IN ('A436','B436') AND p.code='CP-001' RETURNING id)
+                INSERT INTO md_product_partner_price(mapping_id,currency_code,unit_price,tax_rate,tax_included,created_by,updated_by)
+                SELECT id,'CNY',45.67,13,true,gen_random_uuid(),gen_random_uuid() FROM m
+                """.formatted(side));
+            var partner=db.queryForObject("SELECT id FROM md_"+side+" WHERE code='A436'",String.class);
+            var path="/api/master-data/"+side+"-material-prices/suggestions?partnerId="+partner+"&currencyCode=CNY";
+            mvc.perform(get(path).param("q","ext-a436").session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].productCode").value("CP-001")).andExpect(jsonPath("$[0].exactMatch").value(true))
+                .andExpect(jsonPath("$[0].unitPrice").value("45.670000")).andExpect(jsonPath("$[0].taxIncluded").value(true));
+            mvc.perform(get(path).param("q","EXT-B436").session(session).header(HEADER,id))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        }
+    }
 }

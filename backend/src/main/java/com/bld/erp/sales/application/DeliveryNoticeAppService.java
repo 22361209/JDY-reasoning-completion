@@ -36,6 +36,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DeliveryNoticeAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "delivery_notice";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "delivery_notice_line", "bill_id", "SALES", "delivery_notice");
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.DELIVERY_NOTICE;
@@ -108,6 +111,7 @@ public class DeliveryNoticeAppService {
         request.lines().forEach(line -> SalesFulfillment.exactQuantity(line.qty()));
         fulfillment.enter();
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("delivery_notice",request.billNo(),request.billDate());
         if (request.lines().size()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"单次最多选择100行");
         request.lines().forEach(line -> validationService.positive(line.qty(), "发货通知数量"));
         lifecycleService.requireDraftVersion("delivery_notice", request.billNo(), request.expectedVersion());

@@ -641,7 +641,7 @@ def backend(summary, work, selection, *, migration_only=False):
         summary[stage] = receipts(text, kinds[stage])
         if stage == "slice1":
             summary["migrationChecks"] = [line for line in text.splitlines()
-                if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28"))]
+                if "catalog and seeds OK" in line or line.startswith(("V25 -> V26", "V26 -> V27", "V27 -> V28", "V28 -> V29"))]
         if stage == "drill":
             results = [json.loads(line) for line in text.splitlines() if line.startswith("{")]
             require(len(results) == 4 and all(item["ok"] is True for item in results), "Drill verification")

@@ -111,7 +111,7 @@
       />
     </span>
 
-    <BillDate v-else-if="field.type === 'date'" :model-value="value" :placeholder="controlDisabled ? undefined : field.placeholder"
+    <BillDate :minimum="minimumDate" :original="originalDate" :today="today" v-else-if="field.type === 'date'" :model-value="value" :placeholder="controlDisabled ? undefined : field.placeholder"
       :readonly="field.readonly" :disabled="disabled" :data-testid="field.testId" @update:model-value="emitValue" />
 
     <input
@@ -137,6 +137,7 @@ import { fieldOptionLabel, fieldOptionValue } from "./fieldOptions";
 import type { FieldDefinition, FieldLookupOption } from "./types";
 
 const props = withDefaults(defineProps<{
+  minimumDate?: string; originalDate?: string; today?: string;
   field: FieldDefinition;
   value: string;
   disabled?: boolean;

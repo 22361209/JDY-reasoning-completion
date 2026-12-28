@@ -9,6 +9,7 @@ export interface OutsourcingWriteResult {
 }
 
 export interface OutsourcingWorkOrderPayload {
+  billDate?: string;
   billNo?: string;
   expectedVersion?: number;
   sourceBillNo?: string;

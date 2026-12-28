@@ -14,9 +14,17 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
     }
 
     List<Map<String,Object>> lookup(UUID partner,UUID product,String code,String currency,String basis,String order,int page,int size) {
+        return lookup(partner, product, code, currency, basis, order, page, size, false);
+    }
+
+    List<Map<String,Object>> suggestions(UUID partner,String code,String currency) {
+        return lookup(partner,null,code,currency,"EXCLUDED","ASC",1,20,true);
+    }
+
+    private List<Map<String,Object>> lookup(UUID partner,UUID product,String code,String currency,String basis,String order,int page,int size,boolean suggest) {
         if(partner!=null) active(table,partner);
         if(product!=null) active("md_product",product);
-        if(code!=null && MasterCodePolicy.externalKey(db, code).isEmpty())
+        if(!suggest && code!=null && MasterCodePolicy.externalKey(db, code).isEmpty())
             throw new ResponseStatusException(BAD_REQUEST,side.equals("CUSTOMER")?"客户料号不能为空":"供应商料号不能为空");
         if(!Set.of("EXCLUDED","INCLUDED").contains(basis)||!Set.of("ASC","DESC").contains(order)||page<1||size<1||size>500)
             throw new ResponseStatusException(BAD_REQUEST,"比价参数错误");
@@ -25,14 +33,18 @@ record PartnerPriceResolver(TenantJdbc db,String table,String side) {
             SELECT m.id "mappingId",m.version "mappingVersion",m.partner_product_code "partnerProductCode",
               m.partner_product_name "partnerProductName",m.is_default "isDefault",b.name "partnerName",b.id "partnerId",
               p.id "productId",p.code "productCode",p.name "productName",p.unit,p.spec,
+              m.partner_code_norm=partner_code_norm(?) AS "exactMatch",
               r.version "priceVersion",r.unit_price "unitPrice",r.tax_rate "taxRate",r.tax_included "taxIncluded"
             FROM md_product_partner_code m JOIN %s b ON b.id=m.partner_id JOIN md_product p ON p.id=m.product_id
             LEFT JOIN md_product_partner_price r ON r.mapping_id=m.id AND r.currency_code=?
             WHERE m.partner_type=? AND m.enabled AND b.enabled AND b.audit_status='AUDITED' AND p.enabled AND p.audit_status='AUDITED'
               AND (?::uuid IS NULL OR m.partner_id=?) AND (?::uuid IS NULL OR m.product_id=?)
-              AND (?::text IS NULL OR m.partner_code_norm=partner_code_norm(?))
-            ORDER BY m.is_default DESC,m.partner_code_norm,m.id
-            """.formatted(table),currency,side,partner,partner,product,product,code,code);
+              AND (?::text IS NULL OR m.partner_code_norm=partner_code_norm(?)
+                   OR (? AND strpos(m.partner_code_norm,partner_code_norm(?))>0))
+              AND (NOT ? OR CASE WHEN m.partner_type='CUSTOMER' THEN p.is_sale ELSE p.is_purchase END)
+            ORDER BY "exactMatch" DESC,m.is_default DESC,m.partner_code_norm,m.id LIMIT ?
+            """.formatted(table),code,currency,side,partner,partner,product,product,code,code,suggest,code,suggest,suggest?20:null);
+        if(!suggest) rows.forEach(row->row.remove("exactMatch"));
         for(var row:rows) {
             var price=(BigDecimal)row.get("unitPrice");
             row.put("currencyCode",currency);

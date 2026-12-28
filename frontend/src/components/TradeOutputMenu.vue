@@ -6,6 +6,7 @@ import { printModes, preferenceKey, readMode, type DisplayMode } from "../app/di
 import type { OrderForm } from "../app/documentModel";
 import { tradeOutput } from "../services/tradeOutput";
 const props=defineProps<{form:OrderForm; allowed:boolean}>();
+const emit=defineEmits<{preview:[]; printed:[count:number]}>();
 const session=useSessionStore();
 const key=computed(()=>preferenceKey(session.authenticatedUsername.value,session.accountSetId.value,props.form.tradeType!)+":output");
 watch([key,()=>props.form.billNo,()=>props.form],()=> {
@@ -51,9 +52,11 @@ watch(panel, (node, _, cleanup) => {
     restoreFocus(prior);
   });
 }, {flush:"post"});
-function output(path:string) {
+async function output(path:string) {
   open.value = false;
-  void tradeOutput(props.form,path,props.allowed);
+  const form=props.form;
+  const count=await tradeOutput(form,path,props.allowed);
+  if (form===props.form && count!==undefined) emit("printed",count);
 }
 </script>
 <template>
@@ -61,6 +64,7 @@ function output(path:string) {
     <button type="button" :aria-expanded="open" @click="open = !open">打印导出</button>
     <div ref="panel" v-if="open" class="command-panel">
       <label>输出口径 <select :value="form.outputMode" @change="select"><option v-for="(title,k) in printModes(form.tradeType ?? '')" :key="k" :value="k">{{ title }}</option></select></label>
+      <button type="button" @click="open=false; emit('preview')">打印预览</button>
       <button type="button" v-for="path in ['print.html','print.pdf','export.csv']" :key="path" @click="output(path)">{{ path.split('.')[1].toUpperCase() }}</button>
     </div>
   </div>

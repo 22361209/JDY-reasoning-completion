@@ -24,5 +24,6 @@ export async function tradeOutput(form:OrderForm, path:string, allowed:boolean) 
     if (path==="export.csv") link.download=type+"-"+bill+".csv";
     else {link.target="_blank"; link.rel="noopener";}
     try { link.click(); } finally { setTimeout(()=>URL.revokeObjectURL(link.href),60000); }
+    if (path==="print.pdf" && response.headers.has("X-Print-Count")) return Number(response.headers.get("X-Print-Count"));
   } catch { window.alert("单据打印或引出失败，请重试"); }
 }

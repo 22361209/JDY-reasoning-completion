@@ -45,6 +45,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchaseInAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     public boolean directPurchaseAllowed() {
         TenantContext.requireTenant();
         return jdbcTemplate.queryForObject("SELECT allow_direct_purchase_in FROM sys_business_params WHERE id=1",Boolean.class);
@@ -196,6 +199,7 @@ public class PurchaseInAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("purchase_in",request.billNo(),request.billDate());
         TenantContext.requireTenant();
         request.lines().forEach(line -> {
             StockDecimal.quantity(line.qty(), "数量");
@@ -366,6 +370,7 @@ public class PurchaseInAppService {
 
     @TenantTransactional
     public Map<String, Object> redReverse(String rawBillNo, RedReverseRequest request) {
+        if (request!=null) dateGuard.check("purchase_in",null,request.billDate());
         var billNo = rawBillNo.trim();
         snapshots.known(KIND, billNo);
         TenantContext.requireTenant();

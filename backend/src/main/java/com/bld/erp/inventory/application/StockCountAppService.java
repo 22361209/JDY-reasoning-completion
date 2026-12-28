@@ -33,6 +33,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class StockCountAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "stock_count";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_count_line", "bill_id", "INVENTORY", "stock_count");
 
@@ -149,12 +152,13 @@ public class StockCountAppService {
         }
         billRows.getFirst().put("expectedAccountSetId", baselines.accountId());
         billRows.getFirst().put("hasDownstream", baselines.hasDownstream(header.get("id")));
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return Map.of("action", "DETAIL", "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"stock_count",billRows.get(0)), "lines", lines);
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(StockCountDraftRequest request) {
         jdbcTemplate.lockInventoryState();
+        dateGuard.check("stock_count",request.billNo(),request.billDate());
         baselines.expectedAccount(request.expectedAccountSetId());
         var billNo = numberingService.assignBillNo("stockCount", request.billNo());
         var creating = request.documentId() == null && request.version() == null;

@@ -813,7 +813,7 @@ public class ProductionTaskAppService {
             for (var row:lines) for (String field:List.of("sourceSalesOrderId","sourceSalesOrderLineId","sourceSalesOrderNo","sourceLine","allocatableQty"))
                 row.remove(field);
         }
-        var result = new LinkedHashMap<String, Object>(headers.get(0));
+        var result = new LinkedHashMap<String, Object>(com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"production_plan",headers.get(0)));
         result.put("lines", lines);
         if (!lines.isEmpty()) {
             var first = lines.get(0);
@@ -971,7 +971,7 @@ public class ProductionTaskAppService {
         ProductionParents.verifyDraftMaterials(jdbcTemplate,document,lines);
         var original=document;
         var header=document==null?null:jdbcTemplate.queryForMap(
-            "SELECT version,operator_name_snapshot,operator_snapshot_origin,created_at FROM production_task WHERE id=?",document);
+            "SELECT version,operator_name_snapshot,operator_snapshot_origin,created_at,document_maker FROM production_task WHERE id=?",document);
         if (!number.isEmpty()) {
             if (old.isEmpty()) throw ProductionParents.conflict();
             if (jdbcTemplate.queryForObject("""
@@ -1057,10 +1057,10 @@ public class ProductionTaskAppService {
                 document=id;
                 if (header!=null && !id.equals(original))
                     jdbcTemplate.update("""
-                        UPDATE production_task SET version=?,operator_name_snapshot=?,operator_snapshot_origin=?,created_at=?
+                        UPDATE production_task SET version=?,operator_name_snapshot=?,operator_snapshot_origin=?,created_at=?,document_maker=?
                         WHERE id=?
                         """,header.get("version"),header.get("operator_name_snapshot"),header.get("operator_snapshot_origin"),
-                        header.get("created_at"),id);
+                        header.get("created_at"),header.get("document_maker"),id);
             }
             jdbcTemplate.update("""
                 UPDATE production_task_parent_line SET task_id=?,line_no=?,planned_start=?,managed=true WHERE id=?
@@ -1220,7 +1220,7 @@ public class ProductionTaskAppService {
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产任务单不存在");
         }
-        var task = taskRows.get(0);
+        var task = com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"production_task",taskRows.get(0));
         var quantityChangeBlockers = taskQuantityBlockers(task);
         task.put("quantityChangeBlocked", !quantityChangeBlockers.isEmpty());
         task.put("quantityChangeBlockers", quantityChangeBlockers);

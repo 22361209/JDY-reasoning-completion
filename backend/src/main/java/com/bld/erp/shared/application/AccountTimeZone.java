@@ -17,6 +17,10 @@ public final class AccountTimeZone {
 
     private AccountTimeZone() {}
 
+    public static java.time.LocalDate today() {
+        return java.time.LocalDate.now(currentZone());
+    }
+
     public static ZoneId currentZone() {
         return com.bld.erp.system.tenant.TenantContext.timeZone().orElse(DEFAULT_ZONE);
     }

@@ -64,6 +64,7 @@ export function batchModes(rows: readonly { cells: readonly { permissionCode: st
 }
 
 const permissionObjects = new Map([
+  ["document.date", "单据日期"],
   ["master.product", "物料资料"],
   ["inventory.transfer", "跨厂扫码签收"], ["inventory.transfer.variance", "在途差异处理"],
   ["sales.shipment_photo", "出货货照"],

@@ -218,6 +218,12 @@ class ArchitectureTest {
                 assertEquals("679ed2cc8c7bcfc64c187c87d3311a1024b20c6172c70f2fc386f991a2c07135",
                     HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v28))));
             }
+            boolean platformMigration = channel.equals("platform");
+            var addition = directory.resolve(platformMigration ? "V14__document_backdate_permission.sql" : "V29__doc_print_count_and_sales_attachments.sql");
+            assertEquals(addition, versions.get(platformMigration ? 14 : 29));
+            assertEquals(platformMigration ? "f28630e605b4f13ff493c3da5121d51dfd910dacaf8c3f88f42ad3e347245f5b"
+                    : "32d3f4fb806718ce4663063f51f24f2403b8790ef7a135ec488ff917d6436c68",
+                HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(addition))));
             for (int i = 1; i <= (channel.equals("platform") ? 13 : 27); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
         }

@@ -112,7 +112,7 @@ test("clipboard keeps null and explicit zero distinct and rejects malformed amou
   assert(!paste.pasteRowsVisible([{style:{display:""}},{style:{display:"none"}}]));
   const host=read("modules/entry/EntryTools.vue");
   const keyboard=read("components/EntryTable.vue");
-  assert.match(keyboard,/partnerMaterialCode.*@paste="handleEntryPaste/);
+  assert.match(keyboard,/<PartnerMaterialInput[^>]*@paste="handleEntryPaste/);
   assert.match(keyboard,/props.tradeForm \? businessMode.value : "BOTH"/);
   assert.match(host,/!config.partnerId && config.partyCode/);
   assert.match(host,/match\?\.code===code/);
@@ -376,7 +376,7 @@ test("output inherits display mode and adjustment preview handles temporary cont
   let sent;
   const fetch=globalThis.fetch;
   t.after(()=>{globalThis.fetch=fetch;});
-  globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok")};
+  globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok",{headers:{"X-Print-Count":"3"}})};
   const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{value:"S"}})};
   const output=load("../services/tradeOutput",{"../stores/session":store});
   const link={click(){}};
@@ -384,7 +384,7 @@ test("output inherits display mode and adjustment preview handles temporary cont
   t.after(()=>{delete globalThis.document;delete globalThis.window;});
   t.mock.timers.enable({apis:["setTimeout"]});
   for(const outputMode of ["OWN","BOTH","PARTNER"]){
-    await output.tradeOutput({tradeType:"purchasePlan",billNo:"P",outputMode},"print.pdf",true);
+    assert.equal(await output.tradeOutput({tradeType:"purchasePlan",billNo:"P",outputMode},"print.pdf",true),3);
     assert.ok(sent.url.endsWith("?displayMode="+outputMode));
     assert.equal(sent.options.headers["X-Account-Set-Id"],"A");
   }

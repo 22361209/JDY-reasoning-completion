@@ -1,5 +1,8 @@
 import { computed, ref } from "vue";
 
+import { todayIn } from "../app/documentHeader";
+const accountTimeZone = ref("Asia/Shanghai");
+const calendarClock = ref(Date.now());
 const tenantName = ref("");
 const accountSetCode = ref("");
 const accountSetId = ref("");
@@ -20,8 +23,10 @@ export function useSessionStore() {
   const permissionSet = computed(() => new Set(permissionCodes.value));
   const hasPermission = (permissionCode?: string) => !permissionCode || permissionSet.value.has(permissionCode);
 
+  const accountToday = computed(() => todayIn(accountTimeZone.value, new Date(calendarClock.value)));
+  const minimumDate = computed(() => hasPermission("document.date.backdate") ? undefined : accountToday.value);
   return {
-    tenantName,
+    tenantName, accountTimeZone, calendarClock, accountToday, minimumDate,
     accountSetCode,
     accountSetId,
     accountSetEnvironment,

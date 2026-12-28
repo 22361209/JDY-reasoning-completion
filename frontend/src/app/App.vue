@@ -1123,6 +1123,30 @@ const PrintSettingsView = asyncPage(() => import("../modules/print/PrintSettings
 const PrintTemplateDesigner = asyncPage(() => import("../modules/print/PrintTemplateDesigner.vue"));
 
 const session = useSessionStore();
+watch([session.accountSetId,session.masterDataSessionKey], ([account],_,cleanup) => {
+  session.accountTimeZone.value="Asia/Shanghai";
+  if (!account) return;
+  const controller=new AbortController();
+  let offset=0;
+  async function syncDate() {
+    session.calendarClock.value=Date.now()+offset;
+    try {
+      const response=await fetch("/api/documents/calendar",{signal:controller.signal,headers:{"X-Account-Set-Id":account}});
+      if (!response.ok) return;
+      const calendar=await response.json();
+      if (!controller.signal.aborted && calendar.timeZone) {
+        session.accountTimeZone.value=calendar.timeZone;
+        const server=Date.parse(response.headers.get("Date") ?? "");
+        if (Number.isFinite(server)) offset=server-Date.now();
+        session.calendarClock.value=Date.now()+offset;
+      }
+    } catch { /* Saving always checks the account date on the server. */ }
+  }
+  void syncDate();
+  const timer=window.setInterval(()=>{session.calendarClock.value=Date.now()+offset;},30000);
+  window.addEventListener("focus",syncDate);
+  cleanup(()=>{controller.abort();window.clearInterval(timer);window.removeEventListener("focus",syncDate);});
+},{immediate:true});
 watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
   session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
 import {modalLayer} from "../modules/workspace/overlayStack";

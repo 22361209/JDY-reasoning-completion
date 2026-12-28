@@ -346,6 +346,10 @@ def private_refs(query, catalog):
           SELECT id,version,mime,bytes,sha256 FROM public.quality_file
           UNION ALL SELECT id,1,mime,bytes,sha256 FROM public.welding_sop_file{shipment}
         ) files;"""))
+    if any(t['table'] == 'sales_order_attachment' for t in catalog['tables']):
+        rows.extend(json.loads(query("""SELECT coalesce(jsonb_agg(jsonb_build_object(
+            'fileUuid',id,'version',1,'mime',content_type,'size',file_size,'sha256',sha256,'orderKey',storage_key)
+            ORDER BY id),'[]') FROM public.sales_order_attachment;""")))
     for row in rows:
         row.update(accountSetId=account['id'], databaseId=account['database_id'])
     return rows
@@ -355,7 +359,14 @@ def private_path(root, item):
     parts = [item[key] for key in ('accountSetId', 'databaseId', 'fileUuid')]
     require(all(str(uuid.UUID(key)) == key for key in parts) and type(item['version']) is int
             and item['version'] > 0, 'Invalid private image identity')
-    path = root.joinpath(*parts, str(item['version']))
+    if 'orderKey' in item:
+        key = item['orderKey']
+        require(isinstance(key, str) and key in {parts[2] + '.' + ext for ext in
+                ('pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx', 'doc', 'xls')},
+                'Invalid order attachment key')
+        path = root.joinpath(parts[0], 'sales-order-attachments', key)
+    else:
+        path = root.joinpath(*parts, str(item['version']))
     for parent in (path, *path.parents):
         require(not parent.is_symlink(), 'Private image symlink')
     return path
@@ -544,25 +555,27 @@ def publish_images(directory, root, uid, images, parents, published):
     identity = scratch.lstat()
     try:
         copy_images(directory / 'images', scratch, images)
-        source = scratch / account / database
-        for path in source.rglob('*'):
-            set_owner(path, uid)
-        set_owner(source, uid)
+        sources = list((scratch / account).iterdir())
+        for source in sources:
+            for path in source.rglob('*'):
+                set_owner(path, uid)
+            set_owner(source, uid)
         for parent in (root, root / account):
             if not os.path.lexists(parent):
                 parent.mkdir(mode=0o700)
                 parents.append((parent, parent.lstat()))
                 set_owner(parent, uid)
             private_directory(parent, uid)
-        dest = root / account / database
-        # Serialize competing restores into this account, including an empty target.
-        fd = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        # Serialize restores of both the versioned quality files and the order directory.
+        fd = os.open(root / account, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX)
-            require(not os.path.lexists(dest), 'Private database directory already exists')
-            metadata = source.lstat()
-            os.rename(source, dest)
-            published.append((dest, metadata))
+            targets = [(src, root / account / src.name) for src in sources]
+            require(all(not os.path.lexists(dest) for _, dest in targets), 'Private database directory already exists')
+            for source, dest in targets:
+                metadata = source.lstat()
+                os.rename(source, dest)
+                published.append((dest, metadata))
         finally:
             os.close(fd)
     finally:

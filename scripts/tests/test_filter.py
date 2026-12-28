@@ -188,7 +188,8 @@ class FilterTest(unittest.TestCase):
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
         self.assertIn("production_task_parent_line", names)
-        self.assertEqual(len(names), 72)
+        self.assertLessEqual({"document_print_event", "sales_order_attachment"}, names)
+        self.assertEqual(len(names), 74)
         self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
 
     def test_lexical_extensions(self):

@@ -54,6 +54,7 @@ public @interface RequirePermission {
         PERSONAL_PRESET(
             "/api/list-presets/{listKey}"),
         SESSION(
+            "/api/documents/calendar",
             "/api/system/account-sets/current",
             "/api/system/period",
             "/api/system/navigation");

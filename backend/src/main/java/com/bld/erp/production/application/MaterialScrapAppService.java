@@ -39,6 +39,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialScrapAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "production_material_scrap";
     private static final String SOURCE_BILL_TYPE = "PRODUCTION_MATERIAL_SCRAP";
     private static final String BUSINESS_TYPE = "PRODUCTION_SCRAP";
@@ -92,7 +95,7 @@ public class MaterialScrapAppService {
         var header = requireScrapHeader(validationService.required(billNo, "材料报废单号"), false);
         return Map.of(
             "action", "DETAIL",
-            "document", header,
+            "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"production_material_scrap",header),
             "lines", scrapLines(String.valueOf(header.get("id")), false)
         );
     }
@@ -131,7 +134,7 @@ public class MaterialScrapAppService {
         document.put("sourceIssueNo", source.get("billNo"));
         document.put("parentLineId",source.get("parentLineId"));
         document.put("parentLineNo",source.get("parentLineNo"));
-        document.put("billDate", LocalDate.now(BUSINESS_ZONE).toString());
+        document.put("billDate", com.bld.erp.shared.application.AccountTimeZone.today().toString());
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
         document.put("currentWorkshopName",workshop.get("workshopName"));
@@ -192,6 +195,7 @@ public class MaterialScrapAppService {
             throw conflict("来源生产领料单已无可报废数量");
         }
         var lockedSource = requireEligibleSource(sourceHeaderById(String.valueOf(sourcePreview.get("id")), false));
+        dateGuard.check("production_material_scrap",request.billNo(),request.billDate());
 
         final String scrapId;
         final String scrapBillNo;
@@ -209,7 +213,7 @@ public class MaterialScrapAppService {
                 RETURNING id::text AS id
                 """,
                 scrapBillNo,
-                request.billDate() == null ? LocalDate.now(BUSINESS_ZONE) : request.billDate(),
+                request.billDate() == null ? com.bld.erp.shared.application.AccountTimeZone.today() : request.billDate(),
                 businessType,
                 lockedSource.get("id"),
                 workshop.get("workshopId"),

@@ -31,6 +31,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class StockTransferAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "stock_transfer";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_transfer_line", "bill_id", "INVENTORY", "stock_transfer");
 
@@ -105,11 +108,12 @@ public class StockTransferAppService {
             WHERE b.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return Map.of("action", "DETAIL", "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"stock_transfer",billRows.get(0)), "lines", lines);
     }
 
     @TenantTransactional
     public Map<String, Object> saveDraft(StockTransferDraftRequest request) {
+        dateGuard.check("stock_transfer",request.billNo(),request.billDate());
         lifecycleService.requireDraftVersion("stock_transfer", request.billNo(), request.expectedVersion());
         var billNo = numberingService.assignBillNo("stockTransfer", request.billNo());
         var bills = jdbcTemplate.queryForList("""

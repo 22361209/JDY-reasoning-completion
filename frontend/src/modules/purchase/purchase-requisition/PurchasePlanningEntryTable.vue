@@ -36,8 +36,8 @@
       </span>
       <template v-else-if="!line.productCode && !(column.key==='priceSource' && (line.priceHint || line.mappingRequired)) && (['priceSource','partnerMaterialName','taxRate','taxIncluded'].includes(column.key) || column.key in amounts(line))"></template>
             <template v-else-if="column.key==='partnerMaterialCode'">
-        <input v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :value="line.partnerMaterialCode" :placeholder="line.productCode ? '未维护' : ''"
-          @change="lookup(tradeForm,line,($event.target as HTMLInputElement).value);emit('markDirty')" />
+        <PartnerMaterialInput v-if="mode==='requisition' && isDraft && canLookup(tradeForm)" :form="tradeForm"
+          :line="line" :fixed="!manualEntry" @changed="emit('markDirty')" />
         <span v-else>{{ line.partnerMaterialCode || (line.productCode ? '未维护' : '') }}</span>
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
@@ -145,6 +145,7 @@ import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { validQuantity } from "../../../app/requisition";
 import { validPrice, sumMoney, tradeAmounts } from "../../../app/tradeMath";
+import PartnerMaterialInput from "../../../components/PartnerMaterialInput.vue";
 import { computed, watch } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import { useEntryGrid } from "../../../components/entry-table/useEntryTableColumns";
@@ -269,7 +270,7 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
   ];
   const index=common.findIndex(c=>c.key==="productCode");
   common.splice(index+2,0,
-    {key:"partnerMaterialCode",title:"供应商料号",width:170,visible:false},
+    {key:"partnerMaterialCode",title:"供应商料号",width:170,visible:props.mode==="requisition"},
     {key:"partnerMaterialName",title:"供应商品名",width:170,visible:false});
   common.push({key:"unitPrice",title:"单价",width:190,visible:true},
     {key:"taxIncluded",title:"税口径",width:114,headerMinWidth:108,visible:true,cellClass:"entry-number-cell"},

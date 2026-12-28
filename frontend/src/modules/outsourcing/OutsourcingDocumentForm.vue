@@ -1,6 +1,6 @@
 <template>
   <ActionConfirm ref="actionConfirm" />
-  <StandardDocument
+  <StandardDocument @printed="form.printCount=$event"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate && !submitting"
@@ -72,21 +72,23 @@
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
-          {{ sourceLabel }}
-          <input :disabled="!canEdit || kind !== 'workOrder'" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
+          单据日期
+          <BillDate :minimum="session.minimumDate.value" :original="form.originalDate" :today="session.accountToday.value" v-model="form.billDate"  :disabled="kind==='workOrder' ? !canEdit : !batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
         </label>
         <label>
-          供应商编码
+          委外商编码
           <span class="master-selector">
             <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`"
-              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="markDirty" @keydown.f7.prevent="openLookup('supplier')" />
+              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="form.supplierName='';markDirty()" @keydown.f7.prevent="openLookup('supplier')" />
             <button v-if="canSourceSelect || (kind === 'workOrder' && canEdit)" type="button" class="master-selector__open"
               :aria-label="canSourceSelect ? '从源单选择供应商' : '选择供应商'" @click="openLookup('supplier')">…</button>
           </span>
         </label>
+        <label>委外商名称<input readonly :value="form.supplierName" /></label>
+        <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount" />
         <label>
-          业务日期
-          <BillDate v-model="form.billDate" :disabled="!batchEditable" @input="markDirty" :data-testid="`${testPrefix}-bill-date`" />
+          {{ sourceLabel }}
+          <input :disabled="!canEdit || kind !== 'workOrder'" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
         </label>
         <label v-if="kind === 'workOrder' || (kind === 'receipt' && form.billNo)" class="supply-method">供料方式
           <select v-model="form.mode" :disabled="!canEdit" @change="recalculate">
@@ -235,6 +237,8 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../components/DocumentFacts.vue";
+import { backdateMessage, dateAllowed } from "../../app/documentHeader";
 import FieldCollapse from "../../components/FieldCollapse.vue";
 import ActionConfirm from "../../components/ActionConfirm.vue";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
@@ -430,8 +434,9 @@ const form = reactive({
   mode: "VENDOR_POOL", closed: false, received: 0, over: false, recalc: false, consumptions: [] as Consumption[],
   billNo: "",
   sourceBillNo: "",
+  createdByName:"",printCount:0,originalDate:"",supplierName:"",
   supplierCode: "",
-  billDate: todayText(),
+  billDate: session.accountToday.value,
   remark: ""
 });
 const lines = reactive<(EntryLine & {warehouseId?: string})[]>([emptyLine()]);
@@ -506,6 +511,7 @@ function applyLookup(option: MasterOption) {
     if (props.kind !== "workOrder" || !option.code) return;
     if (target.type === "product") return selectLineProduct(option);
     form.supplierCode = option.code;
+    form.supplierName=option.name;
   }
   markDirty();
 }
@@ -611,7 +617,8 @@ function startNew() {
   form.billNo = "";
   form.sourceBillNo = "";
   form.supplierCode = "";
-  form.billDate = todayText();
+  form.billDate = session.accountToday.value;
+  form.originalDate=""; form.supplierName="";
   form.remark = "";
   lines.splice(0, lines.length, emptyLine());
   componentLines.splice(0, componentLines.length);
@@ -647,7 +654,10 @@ function applyDetail(data: Record<string, unknown>) {
   form.billNo = textValue(data.billNo);
   form.sourceBillNo = textValue(data.sourceBillNo);
   form.supplierCode = textValue(data.supplierCode);
-  form.billDate = textValue(data.billDate) || todayText();
+  form.originalDate=form.billDate=textValue(data.billDate) || session.accountToday.value;
+  form.printCount=Number(data.printCount ?? 0);
+  form.createdByName=textValue(data.createdByName);
+  form.supplierName=textValue(data.supplierName);
   form.remark = textValue(data.remark);
   rawStatus.value = textValue(data.status) || "DRAFT";
   const detailLines = Array.isArray(data.lines) ? data.lines : [];
@@ -729,6 +739,7 @@ async function orderAction(action: string) {
 }
 
 async function save() {
+  if((props.kind==="workOrder" || batchEditable.value) && !dateAllowed(form.billDate,form.originalDate,session.minimumDate.value)){message.value=backdateMessage;return;}
   message.value = "";
   await submitOnce(async () => {
     if (!canSave.value) {
@@ -767,6 +778,7 @@ async function save() {
     const generating = !form.billNo && props.kind !== "workOrder";
     const result = props.kind === "workOrder"
       ? await saveOutsourcingWorkOrder({
+        billDate: form.billDate,
         supplyMode: form.mode,
         billNo: form.billNo.trim(),
         expectedVersion: version.value,
@@ -956,6 +968,7 @@ async function selectSource(source: SourceOption) {
   invalidateLineTargets();
   form.sourceBillNo = source.billNo;
   form.supplierCode = source.supplierCode;
+  form.supplierName=source.supplierName;
   if (componentSourceLines.length) {
     lines.splice(0, lines.length, ...componentSourceLines);
     sourceSelector.commitLocalAllocation();

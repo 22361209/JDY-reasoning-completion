@@ -1,3 +1,4 @@
+import { dateAllowed, headerOrder, todayIn } from "../../frontend/src/app/documentHeader.ts";
 import { printColumnLabel } from "../../frontend/src/app/displayMode.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +19,7 @@ function transfer(reply) {
   const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message, validationAttempt };", {
     defineProps: () => ({ hasPermission: () => true }), defineEmits: () => event => events.push(event),
     ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }),
-    provide:noop, rememberForm:noop, useSessionStore: noop, watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
+    provide:noop, rememberForm:noop, dateAllowed, useSessionStore: ()=>({minimumDate:{},accountToday:{value:"2026-12-28"}}), watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
     fetch: async (url, init) => {
       if (init.body) calls.push(JSON.parse(init.body));
       return reply(url, init);
@@ -927,3 +928,69 @@ test("销售订单按分录录入和粘贴客户订单号，填满仅补已选�
   assert.doesNotMatch(read("components/DocumentForm.vue"), /customerPoNo/);
   assert.match(read("components/EntryTable.vue"), /testPrefix === 'sales' && isDraft/);
 });
+
+test("统一表头与反日期授权按账套日历区分原草稿日期", async () => {
+  assert.deepEqual(headerOrder,["billNo","billDate","partyCode","partyName","createdByName","currency","exchangeRate","printCount"]);
+  const source=read("components/DocumentForm.vue");
+  const fields=execute(source.slice(source.indexOf("const documentHeadFields ="),source.indexOf("return fields;")+14)
+    + "\n});return documentHeadFields;",{headerOrder,computed:fn=>fn(),props:{testPrefix:"purchase",form:{tradeType:"purchaseOrder"},showPartyHeadFields:true,partyLabel:"供应商"}});
+  assert.deepEqual(fields.slice(0,7).map(x=>x.label),["单据编号","单据日期","供应商编码","供应商名称","制单人员","币种","打印次数"]);
+  const instant=new Date("2026-12-28T01:00:00Z");
+  assert.equal(todayIn("America/New_York",instant),"2026-12-27");
+  const today=todayIn("Asia/Shanghai",instant);
+  assert.equal(today,"2026-12-28");
+  assert.equal(dateAllowed("2026-12-27",undefined,today),false);
+  assert.equal(dateAllowed("2026-12-27","2026-12-27",today),true);
+  assert.equal(dateAllowed("2026-12-26","2026-12-27",today),false);
+  assert.equal(dateAllowed("2026-12-26",undefined,undefined),true);
+  const {matrix,selectPermissions}=await import("../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts");
+  const code="document.date.backdate",catalog=[{permissionCode:code,moduleName:"单据权限",permissionName:"允许选择本日之前单据日期"}];
+  assert.equal(matrix(catalog,[code])[0].rows[0].cells.length,1);
+  assert.deepEqual(selectPermissions(catalog,[code],[],"toggle",{code}),[code]);
+  assert.deepEqual(selectPermissions(catalog,[],[],"toggle",{code}),[]);
+});
+
+test("销售订单附件只在可编辑草稿提供增删，复合输入框外圈独占焦点",()=>{
+  assert.match(read("modules/sales/sales-order/SalesOrderForm.vue"),/:editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'"/);
+  const files=read("modules/sales/sales-order/SalesOrderAttachments.vue");
+  assert.match(files,/v-if="!billNo">保存草稿后即可上传订单附件/);
+  assert.match(files,/v-else-if="editable"[^]*上传附件/);
+  assert.match(files,/v-if="editable"[^>]*>删除/);
+  assert.match(files,/v-if="previewable\(f\)"/);
+  const css=read("styles/workspace.css");
+  assert.match(css,/td:has\(input:enabled:focus\):not\(:has\(\.uc-lookup,\.master-selector,\.master-lookup-control\)\)/);
+  assert.match(css,/:focus-within[^}]*box-shadow:0 0 0 1px/);
+  assert.match(css,/input \{[^}]*padding:0 28px/);
+});
+
+for(const [side,tradeType,label] of [["customer","salesOrder","客户"],["supplier","purchaseOrder","供应商"]]) {
+  test(label+"料号无往来禁用，只接受当前往来唯一命中并回填物料与含税价",async()=>{
+    const input=read("components/PartnerMaterialInput.vue");
+    assert.equal((input.match(/:disabled="!partner"/g)||[]).length,2);
+    const script=input.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"");
+    const trade=read("app/trade.ts");
+    const applyMapping=execute(trade.slice(trade.indexOf("function applyMapping"),trade.indexOf("export function sourceFx"))+"return applyMapping;",{invalidate(){}});
+    const form={tradeType,currency:"CNY"},line={productCode:"OLD"};
+    const item={partnerId:"A",mappingId:"m",productCode:"XYZ",productId:"p",productName:"球头",spec:"M14",unit:"件",
+      partnerProductCode:"K-1",unitPrice:"12.50",taxIncluded:true,taxRate:13,exactMatch:true};
+    let candidates=[],calls=0;
+    const state=execute(script+"return {search,hint,rows,choose};",{
+      ref:value=>({value}),computed:fn=>({get value(){return fn();}}),defineProps:()=>({form,line}),defineEmits:()=>()=>{},
+      useSessionStore:()=>({accountSetId:{value:"tenant"}}),onBeforeUnmount(){},watch(){},clearTimeout,AbortController,URLSearchParams,
+      sourceLocked:()=>false,canLookup:()=>true,applyMapping,
+      partnerMaterialPriceApi:(selected,tenant)=>async path=>{
+        calls++;assert.equal(selected,side);assert.equal(tenant,"tenant");assert.match(path,/partnerId=A/);return candidates;
+      }
+    });
+    assert.equal(state.hint.value,"请先选择"+label);
+    await state.search("K-1",true);assert.equal(calls,0);
+    form.partyId="A";
+    candidates=[{...item,partnerId:"B"}];
+    await state.search("K-1",true);assert.equal(line.productCode,"OLD");
+    candidates=[item,{...item,mappingId:"m2",productCode:"XYZ2"}];
+    await state.search("K-1",true);assert.equal(line.productCode,"OLD");assert.equal(state.rows.value.length,2);
+    candidates=[item];await state.search("K-1",true);
+    assert.deepEqual([line.productCode,line.productName,line.spec,line.unit,line.unitPrice,line.taxIncluded,line.taxRate,line.priceSource],
+      ["XYZ","球头","M14","件","12.50",true,13,"MAPPING"]);
+  });
+}

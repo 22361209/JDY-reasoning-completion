@@ -299,6 +299,8 @@ export interface DocumentDetail {
     department?: string;
     ownerName?: string;
     createdByName?: string;
+    partyId?: string;
+    printCount?: number;
     remark?: string;
     status: string;
     closeStatus?: string;

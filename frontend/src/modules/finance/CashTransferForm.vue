@@ -51,10 +51,12 @@
           <input :value="form.billNo" disabled data-testid="cash-transfer-bill-no" placeholder="保存后自动生成" />
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
-        <label><span>业务日期</span><BillDate v-model="form.billDate" :disabled="!canEdit" data-testid="cash-transfer-bill-date" @input="markDirty" /></label>
+        <label><span>单据日期</span><BillDate :minimum="session.minimumDate.value" :today="session.accountToday.value" :original="form.originalDate" v-model="form.billDate" :disabled="!canEdit" data-testid="cash-transfer-bill-date" @input="markDirty" /></label>
+        <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount">
+          <label><span>币种</span><input :value="form.currency || '随账户确定'" disabled data-testid="cash-transfer-currency" /></label>
+        </DocumentFacts>
         <label><span>转出账户</span><select v-model="form.sourceAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-source-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in accounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
         <label><span>转入账户</span><select v-model="form.targetAccountId" :disabled="!canEdit || accountsLoading" data-testid="cash-transfer-target-account" @change="accountChanged"><option value="">请选择</option><option v-for="account in targetAccounts" :key="account.id" :value="account.id">{{ account.code }} · {{ account.name }} · {{ account.currency }}</option></select></label>
-        <label><span>币种</span><input :value="form.currency || '随账户确定'" disabled data-testid="cash-transfer-currency" /></label>
         <label><span>转账金额</span><input v-model="form.amount" type="text" inputmode="decimal" :disabled="!canEdit" data-testid="cash-transfer-amount" @input="markDirty" /></label>
         <label data-field="remark"><span>单据备注</span><textarea rows="1" v-model="form.remark" :disabled="!canEdit" data-testid="cash-transfer-remark" @input="markDirty" /></label>
         <details v-if="form.billNo"><summary>单据详情</summary><span data-testid="cash-transfer-status-version">{{ statusLabel }} / v{{ form.version }}</span></details>
@@ -64,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../components/DocumentFacts.vue";
+import { backdateMessage, dateAllowed } from "../../app/documentHeader";
 import BillDate from "../../components/BillDate.vue";
 import { rememberForm } from "../workspace/tabState";
 
@@ -82,8 +86,8 @@ const accountsLoadError = ref("");
 const message = ref("");
 const validationAttempt = ref(0);
 provide("document-validation", validationAttempt);
-const form = reactive({ billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
 const session = useSessionStore();
+const form = reactive({ createdByName:"", printCount:0, originalDate:"",billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
 const busy = ref(false);
 const retryMessage = ref("");
 let epoch = 0;
@@ -162,7 +166,7 @@ function accountChanged() {
 function markDirty() { retryMessage.value = ""; emit("markDirty"); }
 function startNew() {
   invalidate();
-  Object.assign(form, { billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
+  Object.assign(form, { originalDate:"", billNo: "", billDate: today(), sourceAccountId: "", targetAccountId: "", currency: "", amount: "0", remark: "", status: "DRAFT", version: 0 });
   message.value = "";
   emit("clearDirty");
   void loadAccounts();
@@ -196,6 +200,7 @@ async function reverse() {
 }
 async function mutate(action: "draft" | "audit" | "reverse", success: string) {
   if (busy.value) return;
+  if(action==="draft" && !dateAllowed(form.billDate,form.originalDate,session.minimumDate.value)){message.value=backdateMessage;return;}
   const request = ++epoch;
   busy.value = true;
   try {
@@ -229,7 +234,7 @@ async function loadByBillNo(billNo: string, success = "") {
     }
     message.value = success;
     const document = result.data.document;
-    Object.assign(form, { billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
+    Object.assign(form, {createdByName:String(document.createdByName ?? ""),printCount:Number(document.printCount ?? 0),originalDate:String(document.billDate), billNo: String(document.billNo), billDate: String(document.billDate), sourceAccountId: String(document.sourceAccountId), targetAccountId: String(document.targetAccountId), currency: String(document.currency), amount: String(document.amount), remark: String(document.remark ?? ""), status: String(document.status), version: Number(document.version ?? 0) });
     emit("clearDirty");
     return true;
   } finally {
@@ -258,7 +263,7 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
     return { ok: false, message: "网络异常，请稍后重试。" };
   }
 }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() { return session.accountToday.value; }
 const restored = rememberForm({form,message,retryMessage},()=>form.billNo, busy);
 defineExpose({ startNew, loadByBillNo });
 </script>

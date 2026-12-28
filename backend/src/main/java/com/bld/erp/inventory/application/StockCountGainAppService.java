@@ -32,6 +32,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class StockCountGainAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "stock_count_gain";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "stock_count_gain_line", "bill_id", "INVENTORY", "stock_count_gain");
 
@@ -100,7 +103,7 @@ public class StockCountGainAppService {
             ORDER BY l.line_no
             """, billNo);
         billRows.getFirst().put("expectedAccountSetId", baselines.accountId());
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return Map.of("action", "DETAIL", "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"stock_count_gain",billRows.get(0)), "lines", lines);
     }
 
     @TenantTransactional
@@ -108,6 +111,7 @@ public class StockCountGainAppService {
         var billNo = numberingService.assignBillNo("stockCountGain", request.billNo());
         var mutation = new MutationRequest(request.documentId(), request.version(), request.expectedAccountSetId());
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
+        dateGuard.check("stock_count_gain",request.billNo(),request.billDate());
         var creating = locked == null;
         Map<String, Object> header;
         if (creating) {

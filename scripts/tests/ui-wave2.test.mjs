@@ -81,10 +81,10 @@ test("secondary actions cannot compete with save, confirm or preview", () => {
 test("entry forms share the date binding and quantity footer", () => {
   const outsourcing = read("modules/outsourcing/OutsourcingDocumentForm.vue");
   for (const form of [outsourcing, read("modules/finance/CashTransferForm.vue"), read("modules/production/material-scrap/MaterialScrapForm.vue")])
-    assert.match(form, /<BillDate\s+v-model="[^"]+\.billDate"/);
+    assert.match(form, /<BillDate\s+[^>]*v-model="[^"]+\.billDate"/);
   for (const table of [outsourcing, read("components/MaterialScrapEntryTable.vue")])
     assert.match(table, /#footer[^]*<EntryQuantityTotals/);
-  assert.match(read("components/BillDate.vue"), /type="text" v-model="value"[^>]*v-bind="\$attrs"/);
+  assert.match(read("components/BillDate.vue"), /type="text" :min="minimum" v-model="value"[^>]*v-bind="\$attrs"/);
 });
 
 test("mobile balloon hits stay larger than the artwork and qualitative measurements are hidden", () => {
@@ -131,7 +131,7 @@ test("settings share the compact header and lookup buttons have the same borderl
   assert.match(css, /button:is\(\.master-selector__open, \.selector-trigger\) \{[^}]*min-width:26px;[^}]*min-height:26px;[^}]*border:0;[^}]*background:transparent;/);
   assert.doesNotMatch(read("styles/base.css"), /\.master-selector__open::before/);
   assert.match(read("components/fields/FieldRenderer.vue"), /lookupButtonLabel: "…"/);
-  for (const file of ["components/EntryTable.vue", "shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
+  for (const file of ["components/PartnerMaterialInput.vue", "shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
     assert.match(read(file), /class="selector-trigger"[^>]+>…<\/button>/);
   }
 });

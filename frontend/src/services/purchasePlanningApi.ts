@@ -8,6 +8,8 @@ export interface PurchasePlanningResult<T> {
 }
 
 export interface PurchaseRequisitionDocument {
+  printCount?: number;
+  createdByName?: string;
   remark?:string;
   sourceType?: "PRODUCTION_PLAN" | "MANUAL" | "LEGACY_UNKNOWN";
   id?: string;
@@ -74,6 +76,8 @@ export interface PurchaseRequisitionDraftPayload {
 }
 
 export interface PurchasePlanDocument {
+  printCount?: number;
+  createdByName?: string;
   id?: string;
   billNo: string;
   sourceRequisitionId?: string;

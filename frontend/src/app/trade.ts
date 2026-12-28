@@ -83,7 +83,7 @@ export function canLookup(form:OrderForm) {
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
   if (!form.tradeType || priceLocked(line) || (reverse !== undefined && sourceLocked(line))) return;
   if (reverse?.trim()==="") { clearPrice(line); return; }
-  if (!history) clearPrice(line, form.tradeType==="purchaseRequisition" && !canLookup(form) && line.priceSource==="MANUAL");
+  if (!history && reverse===undefined) clearPrice(line, form.tradeType==="purchaseRequisition" && !canLookup(form) && line.priceSource==="MANUAL");
   if (history && line.mappingRequired) return;
   if (!history && reverse===undefined && !line.productCode) return;
   invalidate(line);
@@ -151,11 +151,16 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
       line.priceHint=partnerLabels(form.tradeType).code+"与申请物料不符";
       return;
     }
-    if (reverse!==undefined) Object.assign(line,{productId:c.productId,productCode:c.productCode,productName:c.productName,spec:c.spec??"",unit:c.unit,netWeight:"",grossWeight:""});
-    Object.assign(line,{mappingRequired:false,partnerMappingId:c.mappingId,mappingVersion:c.mappingVersion,partnerMaterialCode:c.partnerProductCode,
-      partnerMaterialName:c.partnerProductName??"",unitPrice:c.unitPrice,priceVersion:c.priceVersion,taxIncluded:c.taxIncluded??false,
-      taxRate:c.taxRate??13, priceSource:c.unitPrice==null?"UNPRICED":"MAPPING",priceHint:""});
+    applyMapping(line,c,reverse!==undefined);
   } catch { if (current()) line.priceHint="查价失败，请重试"; }
+}
+
+export function applyMapping(line: OrderLineForm, c: PriceCandidate, reverse: boolean) {
+  invalidate(line);
+  if (reverse) Object.assign(line,{productId:c.productId,productCode:c.productCode,productName:c.productName,spec:c.spec??"",unit:c.unit,netWeight:"",grossWeight:""});
+  Object.assign(line,{mappingRequired:false,partnerMappingId:c.mappingId,mappingVersion:c.mappingVersion,partnerMaterialCode:c.partnerProductCode,
+    partnerMaterialName:c.partnerProductName??"",unitPrice:c.unitPrice,priceVersion:c.priceVersion,taxIncluded:c.taxIncluded??false,
+    taxRate:c.taxRate??13, priceSource:c.unitPrice==null?"UNPRICED":"MAPPING",priceHint:""});
 }
 
 export function sourceFx(input: object) {

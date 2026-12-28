@@ -181,7 +181,7 @@ public class MaterialIssueAppService {
             """), billNo);
         return Map.of(
             "action", "DETAIL",
-            "document", billRows.get(0),
+            "document", com.bld.erp.shared.application.DocumentHeader.enrich(jdbcTemplate,"production_material_issue",billRows.get(0)),
             "productInfo", productRows.isEmpty() ? Map.of() : productRows.get(0),
             "lines", lines
         );

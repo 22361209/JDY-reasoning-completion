@@ -174,7 +174,7 @@ public class PurchaseRequisitionAppService {
                 supplier_code_snapshot, supplier_name_snapshot, bill_date,
                 department, status, total_amount, owner_name
             )
-            VALUES ('PRODUCTION_PLAN', ?, ?::uuid, ?, ?::uuid, ?, ?, CURRENT_DATE, ?, ?, 0, ?)
+            VALUES ('PRODUCTION_PLAN', ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, 0, ?)
             RETURNING id::text AS id, bill_no AS "billNo", status
             """,
             billNo,
@@ -183,6 +183,7 @@ public class PurchaseRequisitionAppService {
             commonSupplier.id(),
             commonSupplier.code(),
             commonSupplier.name(),
+            com.bld.erp.shared.application.AccountTimeZone.today(),
             department,
             BillStatus.DRAFT.name(),
             "系统生成"

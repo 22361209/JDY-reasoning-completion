@@ -39,6 +39,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchaseOrderAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "purchase_order";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_order_line", "order_id", "PURCHASE", "purchase_order");
 
@@ -336,6 +339,7 @@ public class PurchaseOrderAppService {
             validationService.positive(line.qty(), "采购订单数量");
         }
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("purchase_order",request.billNo(),request.billDate());
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");
         var totalAmount = request.lines().stream()
             .map(line -> taxAmountCalculator.calculate(line.qty(), line.enteredPrice(), line.taxRate(), Boolean.TRUE.equals(line.taxIncluded())).priceTaxTotal())

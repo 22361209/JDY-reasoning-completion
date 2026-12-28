@@ -134,6 +134,10 @@
         </template>
       </FulfillmentRows>
     </template>
+    <template #afterEntries>
+      <SalesOrderAttachments v-if="document.canRead.value" :bill-no="document.form.billNo"
+        :editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'" />
+    </template>
     <template #collaboration>
       <button v-if="document.isDraft.value && document.canEdit.value && !locked" type="button"
         class="po-fill" :disabled="!fillPo" data-testid="sales-fill-line-po"
@@ -169,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import SalesOrderAttachments from "./SalesOrderAttachments.vue";
 import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
 import { watch } from "vue";
 import { useSessionStore } from "../../../stores/session";

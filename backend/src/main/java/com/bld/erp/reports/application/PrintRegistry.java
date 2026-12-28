@@ -212,21 +212,32 @@ public class PrintRegistry {
         return describe(documentType,find(documentType,templateCode,true),true,isDefault);
     }
 
-    @TenantTransactional(readOnly = true)
+    @TenantTransactional
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo) {
         return printPdf(documentType, billNo, CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN);
     }
 
-    @TenantTransactional(readOnly = true)
+    @TenantTransactional
     public ResponseEntity<byte[]> printPdf(String documentType, String billNo,
             DisplayMode displayMode) {
+        // Lock this document before rendering. A failed render rolls the event back with the transaction.
+        var count = recordPrint(documentType, billNo, java.util.UUID.randomUUID());
         var payload = payload(documentType, billNo, displayMode);
         var template = effectiveTemplate(documentType);
         var fileName = documentType + "-" + billNo + ".pdf";
-        return ResponseEntity.ok()
+        var pdf = renderPdf(documentType, payload, template);
+        return ResponseEntity.ok().header("X-Print-Count",Long.toString(count)).header("Cache-Control","private, no-store")
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fileName, StandardCharsets.UTF_8).build().toString())
             .contentType(MediaType.APPLICATION_PDF)
-            .body(renderPdf(documentType, payload, template));
+            .body(pdf);
+    }
+
+    @TenantTransactional
+    public long recordPrint(String type,String no,java.util.UUID requestId) {
+        if (requestId==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少打印请求标识");
+        entry(type);
+        if (!canRead(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"当前角色无权打印此单据");
+        return com.bld.erp.shared.application.DocumentHeader.printed(jdbcTemplate,type,no,requestId);
     }
 
     public enum DisplayMode { OWN, PARTNER, BOTH }

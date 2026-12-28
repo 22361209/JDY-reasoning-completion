@@ -82,7 +82,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions, display?: 
     const labels = partnerLabels(options.tradeForm?.tradeType ?? options.testPrefix);
     columns[1].visible=columns[2].visible=display!=="PARTNER";
     columns.splice(3,0,
-      {key:"partnerMaterialCode",title:labels.code,width:176,visible:display!=="OWN"},
+      {key:"partnerMaterialCode",title:labels.code,width:176,visible:display!=="OWN" || ["sales","sales-quote","purchase","purchase-in"].includes(options.testPrefix ?? "")},
       {key:"partnerMaterialName",title:labels.name,width:174,visible:display!=="OWN"});
   }
   if (["sales", "sales-out", "delivery-notice", "sales-return"].includes(options.testPrefix ?? "")) {

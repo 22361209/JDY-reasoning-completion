@@ -235,6 +235,13 @@ public class CurrentSessionService {
         return checkedAccess(attrs.getRequest());
     }
 
+    /** Only the request-bound actor. Never borrow a platform connection from a business transaction. */
+    public static String tenantActorName() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
+        var access = checkedAccess(attrs.getRequest());
+        return access == null ? null : access.name;
+    }
+
     static Boolean transactionPermission(String code) {
         var access = transactionAccess();
         return access == null ? null : code != null && access.permissions.contains(code);

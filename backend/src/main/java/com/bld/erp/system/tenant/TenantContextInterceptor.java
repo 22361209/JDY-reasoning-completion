@@ -96,7 +96,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         boolean print = pattern.startsWith("/api/documents/") && (request.getRequestURI().startsWith("/api/documents/outsourcing-")
             || pattern.contains("/print-template")
             || pattern.endsWith("/print-data") || pattern.endsWith("/print-sample-data"));
-        boolean scopedRead = pattern.startsWith("/api/inventory/in-transit") || pattern.equals("/api/production/relay-kanban")
+        boolean scopedRead = pattern.equals("/api/documents/calendar") || pattern.startsWith("/api/inventory/in-transit") || pattern.equals("/api/production/relay-kanban")
             || pattern.equals("/api/system/business-params") || pattern.startsWith("/api/sales/") || pattern.startsWith("/api/delivery-notices/") || pattern.startsWith("/api/sales-orders/")
             || pattern.startsWith("/api/sales-returns/") || pattern.startsWith("/api/sales-quotes/")
             || (pattern.startsWith("/api/reports/") && request.getAttribute(org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)

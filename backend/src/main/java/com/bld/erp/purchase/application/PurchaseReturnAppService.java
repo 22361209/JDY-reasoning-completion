@@ -40,6 +40,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchaseReturnAppService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
     private static final String BILL_TABLE = "purchase_return";
     private static final BillLifecycleTarget LIFECYCLE_TARGET = new BillLifecycleTarget(BILL_TABLE, "purchase_return_line", "bill_id", "PURCHASE", "purchase_return");
     private static final SourceExecutionSpec PURCHASE_IN_RETURN_SPEC = new SourceExecutionSpec(
@@ -222,6 +225,7 @@ public class PurchaseReturnAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
         var previous = snapshots.before(KIND, request);
+        dateGuard.check("purchase_return",request.billNo(),request.billDate());
         TenantContext.requireTenant();
         request.lines().forEach(line -> {
             StockDecimal.quantity(line.qty(), "数量");

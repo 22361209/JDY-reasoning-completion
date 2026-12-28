@@ -26,6 +26,7 @@ public @interface WriteAccess {
         CHANGE_OWN_PASSWORD(Mode.AUTHENTICATED, RequestMethod.PUT, "/api/system/password"),
         SWITCH_AUTHORIZED_ACCOUNT_SET(Mode.AUTHENTICATED, RequestMethod.POST, "/api/system/account-sets/current"),
         RELEASE_OWN_DOCUMENT_LOCK(Mode.AUTHENTICATED, RequestMethod.DELETE, "/api/document-locks/{type}/{billNo}"),
+        PRINT_RECORD(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/documents/{documentType}/{billNo}/print-record"),
         CREATE_TASK(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/collaboration/tasks"),
         READ_TASK(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/collaboration/tasks/{id}/read"),
         COMPLETE_TASK(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/collaboration/tasks/{id}/complete"),

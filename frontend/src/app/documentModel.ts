@@ -193,6 +193,9 @@ export interface OrderForm {
   partyCode: string;
   partyName?: string;
   billDate: string;
+  originalDate?: string;
+  createdByName?: string;
+  printCount?: number;
   currency?: DocumentCurrency;
   exchangeRate?: string;
   fxStatus?: string;

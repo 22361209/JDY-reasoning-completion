@@ -32,6 +32,7 @@ import {
 import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, productSelectionForDocument } from "../../services/masterCandidateApi";
 import type { EntryPasteTargets } from "../../components/entry-table/entryPasteTargets";
 import { focusAfterEntrySelector } from "../../components/entry-table/entryFocus";
+import { backdateMessage, dateAllowed } from "../../app/documentHeader";
 import { useSessionStore } from "../../stores/session";
 import {
   auditDocument,
@@ -490,7 +491,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateLineTargets();
     clearPendingDocumentActions();
     documentSessionKey.value = stockCountSessionKey.value;
-    form.billDate = todayText();
+    form.billDate = session.accountToday.value;
+    form.originalDate = undefined;
+    form.printCount = 0;
+    form.createdByName = runtime.userName();
     snapshotInfo.value = "";
     form.billNo = "";
     form.version = undefined;
@@ -567,14 +571,16 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
           : document.customerCode || config.defaultPartyCode;
       form.partyName = config.partyKind === "supplier" ? document.supplier || "" : document.customer || "";
     }
-    form.billDate = document.billDate;
-    form.partyId = undefined;
+    form.originalDate = form.billDate = document.billDate;
+    form.printCount = Number(document.printCount ?? 0);
+    form.createdByName = document.createdByName || "历史未留存";
+    form.partyId = document.partyId || undefined;
     if (form.tradeType) {
       Object.assign(form,sourceFx(document));
     }
     if (manufacturing && document.billNo !== previousBillNo) resetProductionDraft(config.saveType!);
     form.department = document.department || (manufacturing ? "历史未留存" : config.defaultDepartment);
-    form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.createdByName || document.ownerName || "本地管理员";
+    form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.ownerName || document.createdByName || "历史未留存";
     if (manufacturing) {
       const auditor = (document as { auditorName?: string }).auditorName;
       const names = detail.lines.map(row => {
@@ -879,7 +885,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.redSourceBillNo = undefined;
     form.partyCode = draft.partyCode;
     form.partyName = draft.partyName || "";
-    form.billDate = draft.billDate;
+    form.billDate = session.accountToday.value;
+    form.originalDate = undefined;
+    form.createdByName = runtime.userName();
+    form.printCount = 0;
     Object.assign(form,sourceFx(draft),{partyId:undefined});
     form.department = draft.department;
     form.ownerName = draft.ownerName;
@@ -942,6 +951,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     if (config.documentType === "salesQuote" && !String(form.validUntil ?? "").trim()) {
       receipt.fail("报价有效期不能为空。");
+      return;
+    }
+    if (!dateAllowed(form.billDate,form.originalDate,session.minimumDate.value)) {
+      message.value=backdateMessage;
       return;
     }
     const invalid = checkTrade(form);
@@ -1389,7 +1402,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const saveType = config.saveType;
     return receipt.runLifecycle(async () => {
       const result = await redReverseDocument(saveType, form.billNo, {
-        billDate: form.billDate,
+        billDate: session.accountToday.value,
         ownerName: form.ownerName
       }, lifecycleMutation(undefined, versioned ? cleanReason() : undefined));
       if (!isCurrent()) return;

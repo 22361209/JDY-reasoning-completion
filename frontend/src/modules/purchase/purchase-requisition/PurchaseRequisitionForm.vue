@@ -1,6 +1,6 @@
 <template>
   <ActionConfirm ref="actionConfirm" />
-  <StandardDocument :trade-form="tradeForm"
+  <StandardDocument @printed="form.printCount=$event" :trade-form="tradeForm"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -39,7 +39,7 @@
     @reverse="reverse"
   >
     <div class="form-layout purchase-requisition-form">
-      <section class="form-head-fields purchase-requisition-fields purchase-fields" :class="{ 'compact-fields': fieldsCollapsed }">
+      <section class="form-head-fields ordered-doc-head purchase-requisition-fields purchase-fields" :class="{ 'compact-fields': fieldsCollapsed }">
         <FieldCollapse v-model="fieldsCollapsed" />
         <label>
           单据编号
@@ -47,9 +47,12 @@
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
         <label>
-          业务日期
+          单据日期
           <input v-model="form.billDate" data-testid="purchase-requisition-bill-date" readonly />
         </label>
+        <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount">
+          <TradeBar v-if="!fieldsCollapsed" :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
+        </DocumentFacts>
         <label>
           部门
           <input v-model="form.department" data-testid="purchase-requisition-department" readonly />
@@ -58,7 +61,6 @@
           来源生产计划
           <input v-model="form.sourcePlanNo" data-testid="purchase-requisition-source-plan-no" readonly />
         </label>
-        <TradeBar v-if="!fieldsCollapsed" :form="tradeForm" :editable="canEdit" @dirty="markDirty" />
         <label v-show="!fieldsCollapsed" data-field="remark">单据备注 <textarea rows="1" v-model="form.remark" :disabled="!canEdit" @input="markDirty" /></label>
       </section>
 
@@ -112,6 +114,7 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
@@ -254,7 +257,8 @@ const fieldsCollapsed = ref(false);
 const form = reactive({
   billNo: "",
   sourcePlanNo: "",
-  billDate: "",
+  createdByName:"",printCount:0,
+  billDate: session.accountToday.value,
   department: "",
   documentId: "", version: "", remark:""
 });
@@ -296,7 +300,7 @@ function startNew() {
   generated.value=[];
   entryLines.value.forEach(invalidate);
   entryLines.value=[];
-  Object.assign(form,{billNo:"",documentId:"",version:"",sourcePlanNo:"",department:"",billDate:"",remark:""});
+  Object.assign(form,{billNo:"",documentId:"",version:"",sourcePlanNo:"",department:"",billDate:session.accountToday.value,remark:""});
   Object.assign(tradeForm,{billNo:"",currency:"CNY",exchangeRate:"1",fxStatus:"KNOWN"});
   manual.value=true;
   status.value="DRAFT";
@@ -648,6 +652,8 @@ function applyDetail(detail: PurchaseRequisitionDetail) {
   form.billNo = text(document.billNo);
   Object.assign(tradeForm,sourceFx(document),{billNo:form.billNo});
   form.sourcePlanNo = text(document.sourcePlanNo);
+  form.printCount=Number(document.printCount ?? 0);
+  form.createdByName=text(document.createdByName);
   form.billDate = text(document.billDate);
   form.department = text(document.department);
   form.documentId = text(document.id);

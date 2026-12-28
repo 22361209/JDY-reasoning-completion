@@ -235,6 +235,7 @@ export interface MaterialScrapLine {
 }
 
 export interface MaterialScrapDocument {
+  originalDate?:string; printCount?:number; createdByName?:string;
   parentLineId?: string;
   parentLineNo?: number;
   ownerName?: string; auditorName?: string;

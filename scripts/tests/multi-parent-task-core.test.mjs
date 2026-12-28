@@ -486,7 +486,7 @@ test("new scrap clears a pending preview and stale finally cannot release its su
   const source=production("material-scrap/useMaterialScrapDocument.ts");
   const doc=execute(source.slice(source.indexOf("type PendingAction")).replaceAll("export ",""),{
     readScope,ref:box,computed:get=>({get value(){return get();}}),reactive:x=>x,watch:noop,onMounted:noop,onBeforeUnmount:noop,
-    hasDocumentPermission:()=>true,useSessionStore:()=>({}),rememberForm:noop,useTabStore:()=>({activeTab:box({})}),
+    hasDocumentPermission:()=>true,useSessionStore:()=>({accountToday:box("2026-12-28")}),rememberForm:noop,useTabStore:()=>({activeTab:box({})}),
     resetProductionDraft:noop
   },'useMaterialScrapDocument({accountSetKey:()=>"A",isLocked:()=>false})');
   const epoch=doc.operationEpoch.value,old=doc.beginPreviewOperation();

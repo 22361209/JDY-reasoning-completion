@@ -75,7 +75,14 @@
           <header id="vendor-title">{{ kind==='scraps'?'对账报废核销':'委外毛坯退料单' }} {{ doc.billNo }}</header>
           <p>{{ doc.supplierName }} <b v-if="doc.qtyBalance!=null">当前结余 {{ formatNumber(doc.qtyBalance) }}</b></p>
           <fieldset :disabled="!editable || busy">
-            <label>日期 <BillDate required v-model="doc.billDate" /></label>
+            <div class="vendor-head">
+              <label>单据编号<input readonly :value="doc.billNo" placeholder="保存后自动生成" /></label>
+              <label>单据日期<BillDate required v-model="doc.billDate" :minimum="session.minimumDate.value"
+                :original="doc.originalDate" :today="session.accountToday.value" /></label>
+              <label>委外商编码<input readonly :value="doc.supplierCode" /></label>
+              <label>委外商名称<input readonly :value="doc.supplierName" /></label>
+              <DocumentFacts :bill-no="doc.billNo" :maker="doc.createdByName" :count="doc.printCount" />
+            </div>
             <div v-for="(line,i) in doc.lines" :key="i" class="vendor-line">
               <strong>{{ line.productCode }}　{{ line.productName }}</strong>
               <label>数量 <input required type="text" inputmode="decimal" v-model="line.qty" /></label>
@@ -109,6 +116,8 @@ import { modalLayer } from "../workspace/overlayStack";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import BillDate from "../../components/BillDate.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { dateAllowed, backdateMessage } from "../../app/documentHeader";
+import DocumentFacts from "../../components/DocumentFacts.vue";
 import { useSessionStore } from "../../stores/session";
 import { flowLabel, postJson, validQuantity } from "../../services/outsourcingApi";
 
@@ -320,7 +329,7 @@ function start(row:Row,target:"returns"|"scraps") {
   closeDetail();
   if(target==="returns") ensureWarehouses();
   error.value=""; kind.value=target;
-  doc.value={...row,status:"DRAFT",billDate:new Date().toLocaleDateString("sv-SE"),lines:[{
+  doc.value={...row,status:"DRAFT",billDate:session.accountToday.value,lines:[{
     productCode:row.materialCode,productName:row.materialName,materialId:row.materialId,warehouseId:warehouses.value[0]?.id
   }]};
 }
@@ -330,12 +339,13 @@ async function detail(row:Row) {
   const seq=++documentSeq;
   if(kind.value==="returns") ensureWarehouses();
   const data=await read(paths[view.value]+"/"+encodeURIComponent(row.billNo),()=>seq===documentSeq);
-  if(seq===documentSeq && data) doc.value=data;
+  if(seq===documentSeq && data) doc.value={...data,originalDate:data.billDate};
 }
 async function save() {
   if(!editable.value || busy.value || !doc.value) return;
   attempt.value++;
   const x=doc.value,token=epoch;
+  if(!dateAllowed(x.billDate,x.originalDate,session.minimumDate.value)) { error.value=backdateMessage; return; }
   if (x.lines.some((line:Row)=>typeof line.qty!=="string" || !validQuantity(line.qty))) {
     error.value="数量必须大于零，整数最多十四位、小数最多四位";
     return;
@@ -367,6 +377,8 @@ defineExpose({async openReturn(billNo:string, scrap=false) {
 </script>
 
 <style scoped>
+.vendor-head { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.vendor-head :deep(input) { width:100%; min-width:0; }
 .vendor-page { min-width:0; font-size:var(--uc-font); }
 .vendor-page .vendor-tools { flex-wrap:nowrap; }
 .vendor-tools input:not([type=checkbox]) { flex:0 1 168px; width:0; }

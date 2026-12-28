@@ -186,7 +186,7 @@
     @reload="loadByBillNo(document.form.billNo)" />
   <DocumentPrintPreviewDialog v-if="previewOpen && document.canOutput.value"
     type="purchase-order" :bill-no="document.form.billNo" :version="`${document.form.version ?? ''}:${document.form.status}`"
-    :initial-mode="document.form.outputMode" @close="previewOpen=false" />
+    :initial-mode="document.form.outputMode" @printed="document.form.printCount=$event" @close="previewOpen=false" />
 </template>
 
 <script setup lang="ts">

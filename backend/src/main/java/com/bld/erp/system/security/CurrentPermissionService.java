@@ -20,6 +20,8 @@ public class CurrentPermissionService {
         this.currentSessionService = currentSessionService;
     }
 
+    public static final String BACKDATE = "document.date.backdate";
+
     public String currentRoleCode() {
         return currentSessionService.currentRoleCode();
     }

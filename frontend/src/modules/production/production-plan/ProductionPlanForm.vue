@@ -2,7 +2,7 @@
   <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionPlan" :bill-no="form.billNo"
     :version="expectedVersion" @reload="loadPlan(form.billNo)" />
-  <StandardDocument
+  <StandardDocument @printed="form.printCount=$event"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
     :can-create="canCreate"
@@ -47,10 +47,11 @@
       <section class="form-head-fields production-plan-fields">
         <FieldCollapse v-model="collapsed" />
         <label>
-          计划单号
+          单据编号
           <input v-model.trim="form.billNo" data-testid="production-plan-bill-no" readonly placeholder="保存后自动生成" />
           <BillNumberCopy :bill-no="form.billNo" />
         </label>
+        <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount" :date="form.billDate || ''" />
         <label>
           来源类型
           <select :value="form.sourceType" data-testid="production-plan-source-type" :disabled="!canEdit" @change="changeSource">
@@ -115,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
@@ -202,6 +204,7 @@ const collapsed = ref(false);
 const signers = ref("");
 const historyReference = ref("");
 const form = reactive({
+  createdByName:"", printCount:0, billDate:"",
   billNo: "",
   warehouseCode: "",
   sourceType: "SELF",
@@ -935,6 +938,9 @@ function applyPlanData(data: Record<string, unknown>) {
   productApplyRequestSeq.clear();
   expectedVersion.value = String(data.version ?? "");
   planId.value=text(data.id); legacySales.value=Boolean(data.legacySales); form.planReason=text(data.planReason);
+  form.printCount=Number(data.printCount ?? 0);
+  form.createdByName=text(data.createdByName);
+  form.billDate=text(data.createdDate);
   form.billNo = text(data.billNo);
   signers.value = `经办 ${data.ownerName || "历史未留存"}　审核 ${data.auditorName ?? "历史未留存"}`;
   form.sourceType = text(data.sourceType) || "SELF";

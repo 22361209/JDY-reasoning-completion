@@ -3,7 +3,7 @@
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
     type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
-  <StandardDocument
+  <StandardDocument @printed="document.state.document.printCount=$event"
     :confirmation-context="() => document.state.document.billNo"
     :title="title"
     :subtitle="subtitle"
@@ -53,7 +53,7 @@
         <button v-if="document.canRetryDetail.value" type="button" @click="document.retryDetail()">重试加载详情</button>
         <div class="form-head-fields material-scrap-head-grid">
           <label>
-            报废单号
+            单据编号
             <input
               :value="document.state.document.billNo"
               readonly
@@ -65,12 +65,14 @@
           <label>
             单据日期
             <BillDate
+              :minimum="session.minimumDate.value" :today="session.accountToday.value" :original="document.state.document.originalDate"
               v-model="document.state.document.billDate"
               :disabled="!document.editable.value"
               data-testid="material-scrap-bill-date"
               @input="document.markDirty"
             />
           </label>
+          <DocumentFacts :bill-no="document.state.document.billNo" :maker="document.state.document.createdByName" :count="document.state.document.printCount" />
           <label>
             业务类型
             <select
@@ -171,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import DocumentFacts from "../../../components/DocumentFacts.vue";
 import { modalLayer } from "../../workspace/overlayStack";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { stockInStatusLabel } from "../../../components/list/displayLabels";

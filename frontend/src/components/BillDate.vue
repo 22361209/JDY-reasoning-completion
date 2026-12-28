@@ -3,8 +3,9 @@ import { computed, onDeactivated, ref, watch } from "vue";
 import { pushOverlay } from "../modules/workspace/overlayStack";
 import { calendarPosition, formatDateValue, monthDays, normalizeDateInput, parseDateInput } from "./billCalendar";
 
+import { backdateMessage, dateAllowed } from "../app/documentHeader";
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ disabled?: boolean; readonly?: boolean; placeholder?: string }>();
+const props = defineProps<{ disabled?: boolean; readonly?: boolean; placeholder?: string; minimum?: string; original?: string; today?: string }>();
 const value = defineModel<string>({ default: "" });
 const input = ref<HTMLInputElement>();
 const panel = ref<HTMLElement>();
@@ -12,10 +13,14 @@ const month = ref(new Date());
 const open = ref(false);
 const days = computed(() => monthDays(month.value));
 const selected = computed(() => normalizeDateInput(value.value));
-const invalid = computed(() => !!value.value && !selected.value);
+const backdated = computed(() => !!selected.value && !dateAllowed(selected.value, props.original, props.minimum));
+const invalid = computed(() => !!value.value && (!selected.value || backdated.value));
 const message = "请输入有效日期，例如 2026-01-01";
 
-watch([input, invalid], ([element, bad]) => element?.setCustomValidity(bad ? message : ""));
+watch([input, invalid, backdated], ([element, bad, past]) => {
+  element?.setCustomValidity(past ? backdateMessage : bad ? message : "");
+  if (past && element === document.activeElement) element?.reportValidity();
+});
 watch(() => [props.disabled, props.readonly], close);
 onDeactivated(close);
 
@@ -96,9 +101,9 @@ watch(panel, (popup, _, cleanup) => {
 
 <template>
   <span class="bill-date">
-    <input ref="input" type="text" v-model="value" :disabled="disabled" :readonly="readonly"
+    <input ref="input" type="text" :min="minimum" v-model="value" :disabled="disabled" :readonly="readonly"
       autocomplete="off" :placeholder="placeholder || '请选择日期'" :aria-invalid="invalid"
-      :title="invalid ? message : undefined" aria-haspopup="dialog" :aria-expanded="open"
+      :title="backdated ? backdateMessage : invalid ? message : undefined" aria-haspopup="dialog" :aria-expanded="open"
       @click="show" @keydown.alt.down.stop.prevent="show" @keydown.enter="enter" @blur="commit" v-bind="$attrs" />
     <button type="button" tabindex="-1" aria-label="选择日期" class="bill-date-icon" :disabled="disabled || readonly"
       :data-testid="$attrs['data-testid'] ? $attrs['data-testid'] + '-calendar' : undefined"
@@ -116,12 +121,12 @@ watch(panel, (popup, _, cleanup) => {
       </span>
       <span class="entry-date-popover__week"><span v-for="day in '一二三四五六日'" :key="day">{{ day }}</span></span>
       <span class="entry-date-popover__grid">
-        <button v-for="day in days" :key="day.value" type="button" :disabled="day.disabled" :aria-label="day.value"
+        <button v-for="day in days" :key="day.value" type="button" :disabled="day.disabled || !dateAllowed(day.value,original,minimum)" :aria-label="day.value"
           :class="{ muted:!day.inMonth, selected:day.value===selected }" @click="pick(day.value)">{{ day.label }}</button>
       </span>
       <span class="bill-date-actions">
         <button type="button" @click="pick('')">清空</button>
-        <button type="button" @click="pick(formatDateValue(new Date()))">今天</button>
+        <button type="button" @click="pick(today || formatDateValue(new Date()))">今天</button>
       </span>
     </span>
   </span>
