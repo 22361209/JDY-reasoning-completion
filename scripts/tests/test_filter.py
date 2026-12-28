@@ -67,6 +67,7 @@ class FilterTest(unittest.TestCase):
             return {"com.bld.erp." + short for short in text.split()}
 
         reporting = names("""
+            WorkbenchHttpTest workbench.WorkbenchTest
             ArapCutTest ArchitectureTest BomConcurrencyTest BomHardeningTest BomPhase2QueryDiffTest
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
             DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT
@@ -94,10 +95,11 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
+            "workbench": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names("shipmentphoto.ShipmentPhotosTest"),
             "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names("shipmentphoto.ShipmentPhotosTest"),
             # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
             "collaboration": security | transaction_rules,
-            "costing": reporting - names("ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
+            "costing": reporting - names("workbench.WorkbenchTest ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest CostHttpTest masterdata.costing.CostMathTest"),
             "reporting": reporting | names("CollaborationTest QualityPhase7aTest"), "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
             "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,
@@ -189,7 +191,8 @@ class FilterTest(unittest.TestCase):
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))
         self.assertIn("production_task_parent_line", names)
         self.assertLessEqual({"document_print_event", "sales_order_attachment", "sales_order_attachment_request"}, names)
-        self.assertEqual(len(names), 75)
+        self.assertIn("sys_user_workbench_pref", names)
+        self.assertEqual(len(names), 76)
         self.assertLessEqual({"sql-write:" + name for name in names}, {c for p, c in fields if p == path})
 
     def test_lexical_extensions(self):
