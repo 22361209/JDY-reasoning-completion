@@ -12,7 +12,8 @@
     :message="document.message.value"
     :form="document.form"
     test-prefix="stock-transfer"
-    party-label="调拨组织"
+    :show-party-head-fields="false"
+    party-label=""
     party-type="organization"
     :is-document-form="true"
     :is-stock-document-form="false"
@@ -198,7 +199,7 @@ async function loadByBillNo(billNo: string) {
 }
 
 function startNew() {
-  document.startNew();
+  emit("showExisting");
 }
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {

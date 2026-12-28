@@ -37,10 +37,10 @@ function fail(e:unknown):never {
   }
   throw e;
 }
-function confirmed(qty:string) {
+function confirmed(qty:string,billNo?:string) {
   const line=recovery.value?.row.lineId;
   pending.value=pending.value.filter(row=>row.lineId!==line);
-  notice.value="回执确认已签收 "+qty;
+  notice.value="回执确认已签收 "+qty+(billNo?" · 调拨入库单 "+billNo:"");
   recovery.value=undefined;
   uncertain.value=forbidden.value=false;
 }
@@ -52,7 +52,7 @@ async function loadPending(signal:AbortSignal) {
         const receipt=await api.receipt(recovery.value.id,signal);
         signal.throwIfAborted();
         if(!current()) return;
-        confirmed(receipt.receivedQty);
+        confirmed(receipt.receivedQty,receipt.billNo);
       } catch(e) {
         signal.throwIfAborted();
         if(!(e instanceof TransferError && e.status===404)) throw e;
@@ -84,7 +84,7 @@ async function receive(row:Receipt) {
   recovery.value=request;
   try {
     const result=await api.receive(request.row,request.id);
-    if(current()) confirmed(result.receivedQty);
+    if(current()) confirmed(result.receivedQty,result.billNo);
   } catch(e) {
     if(current()) {
       if(e instanceof TransferError && [400,409].includes(e.status)) {

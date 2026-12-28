@@ -274,7 +274,7 @@
             :active="activeEntryId === entry.id && !accountSetSwitching"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markWeldingWrite" />
           <component v-else-if="entry.id !== 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
-            :is="plantPages.get(entry.id)" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
+            :is="plantPages.get(entry.id)" v-bind="entry.id.startsWith('transfer-') ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />
         </template>
@@ -1419,6 +1419,8 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const plantPages = new Map<string, import("vue").Component>([
+  ["transfer-out",TransitDesk], ["transfer-out-list",TransitDesk],
+  ["transfer-in",TransitDesk], ["transfer-in-list",TransitDesk],
   ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk], ["welding-sop",WeldingDesk]
 ]);
 const plantEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => plantPages.has(e.id));

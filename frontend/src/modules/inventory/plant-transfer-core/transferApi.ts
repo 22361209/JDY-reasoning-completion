@@ -2,7 +2,7 @@ import { readWithin } from "../../../services/readWithin.ts";
 import { clientUuid } from "../../../services/clientUuid.ts";
 import type { PendingTransfer, Receipt, Light } from "./plantTransferModel";
 
-export interface Option { id:string; code:string; name:string; unit?:string }
+export interface Option { id:string; code:string; name:string; unit?:string; spec?:string }
 export interface Options { warehouses:Option[]; products:Option[] }
 export interface Leg { productId:string; sourceId:string; targetId:string; qty:string; completionLineId?:string }
 export interface Shipment extends PendingTransfer { spec?:string; dispatchDate?:string; dispatchId:string; state:string; name:string; expired:boolean; receivedQty:string }
@@ -62,11 +62,12 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
     return readWithin(active=>request<T>(url,body,active),local?AbortSignal.any([signal,local]):signal);
   }
   return {
+    request,
     pending:(local?:AbortSignal)=>read<Shipment[]>("/api/inventory/in-transit/pending",local),
     verify:(ticket:string,local?:AbortSignal)=>read<Shipment>("/api/inventory/in-transit/tickets/verify",local,{ticket}),
-    receive:(row:Receipt,requestId:string)=>request<{receivedQty:string}>(`/api/inventory/in-transit/${row.lineId}/receive`,
+    receive:(row:Receipt,requestId:string)=>request<{receivedQty:string;billNo?:string}>(`/api/inventory/in-transit/${row.lineId}/receive`,
       {requestId,version:row.version,ticket:"BLD-PT:1:"+row.ticket,receivedQty:row.receivedQty}),
-    receipt:(id:string,local?:AbortSignal)=>read<{receivedQty:string}>(`/api/inventory/in-transit/receipts/${id}`,local),
+    receipt:(id:string,local?:AbortSignal)=>read<{receivedQty:string;billNo?:string}>(`/api/inventory/in-transit/receipts/${id}`,local),
     cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,{requestId:clientUuid(),version:row.version,returned:true}),
     reissue:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/reissue-ticket`,{requestId:clientUuid(),expectedVersion:row.version}),
     dispatches:(no="")=>request<Shipment[]>(`/api/inventory/in-transit/dispatches?billNo=${encodeURIComponent(no)}`),

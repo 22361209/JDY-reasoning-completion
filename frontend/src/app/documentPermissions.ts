@@ -42,6 +42,7 @@ export function hasDocumentPermission(
   if (!group || !["read", ...writeActions, "lock"].includes(action)) return false;
   if (!hasPermission(`${group}.read`)) return false;
   if (action === "read") return true;
+  if (type === "stockTransfer") return false;
   if (action === "lock") return writeActions.some(write => hasPermission(`${group}.${write}`));
   return hasPermission(`${group}.${action}`);
 }

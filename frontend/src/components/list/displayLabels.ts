@@ -9,7 +9,7 @@ export const auditLabels = {
   action: {
     UPLOAD_ATTACHMENT:"上传订单附件", DELETE_ATTACHMENT:"删除订单附件",
     OVERRIDE_DOCUMENT_LOCK:"强制解锁单据",
-    AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
+    PRINT:"打印", DELETE_DRAFT:"删除草稿", REVERSE_AUDIT:"反审核", AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
     RED_REVERSE_ISSUE:"领料红冲", COMPLETE:"完工", REVERSE_COMPLETE:"完工反审核",
     RED_REVERSE_COMPLETE:"完工红冲", CREATE_TASK:"创建任务", SAVE_BOM:"保存物料清单", RECEIVE:"收款", PAY:"付款",
     SAVE:"保存", CREATE:"创建", UPDATE:"修改", DELETE:"删除", CLOSE:"关闭", REOPEN:"重新打开",
@@ -120,7 +120,7 @@ export const auditLabels = {
     outsourcing_return:"委外产品退货单",
     outsourcing_scrap:"委外产品报废单",
     MASTER_DATA_IMPORT:"基础资料导入", MD_PRODUCT:"物料", NUMBERING_RULE:"编号规则", REPORT_QUERY:"报表查询",
-    collab_event:"协同事件", inv_transfer_dispatch_line:"调拨发运行", purchase_requisition_line:"采购申请明细",
+    collab_event:"协同事件", inv_transfer_bill:"两步调拨单据", inv_transfer_dispatch_line:"调拨发运行", purchase_requisition_line:"采购申请明细",
     sys_account_set:"账套", sys_business_params:"业务参数", sys_notification_outbox:"通知发件箱",
     sys_role:"权限用户组", sys_setting:"系统设置", sys_user:"用户账户", sys_user_account_set:"账户账套授权",
     sys_department:"部门", sys_print_template:"打印模板"

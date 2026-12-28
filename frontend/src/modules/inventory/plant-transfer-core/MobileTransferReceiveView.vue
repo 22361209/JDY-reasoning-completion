@@ -222,7 +222,7 @@ defineExpose({scanTicket,goBack(){
       <div class="route">{{ selected.source }} <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="至"><path d="M2 8h16m-6-6 6 6-6 6"/></svg> {{ selected.destination }}</div>
       <h2>{{ selected.material }}</h2>
       <small>{{ selected.billNo }}</small>
-      <p>实发 <strong>{{ selected.dispatchQty }}</strong> {{ selected.unit }}</p>
+      <p>应到 <strong>{{ selected.dispatchQty }}</strong> {{ selected.unit }}</p>
       <label>实收数量
         <input v-model="actual" :disabled="busy || uncertain" inputmode="decimal"
           autocomplete="off" @focus="($event.target as HTMLInputElement).select()" />
@@ -236,7 +236,7 @@ defineExpose({scanTicket,goBack(){
       <button type="button" class="confirm primary-action" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
       </button>
-      <button v-if="cancel" type="button" class="return" :disabled="busy || uncertain" @click="returning=true">撤销发运</button>
+      <button v-if="cancel && !selected.billNo.startsWith('DBCK')" type="button" class="return" :disabled="busy || uncertain" @click="returning=true">撤销发运</button>
       <dialog ref="returnDialog" @cancel.prevent aria-label="核实实物归还">
         <ModalClose :disabled="busy" @close="closeReturn" />
         <h2>撤销发运前请核实</h2>
