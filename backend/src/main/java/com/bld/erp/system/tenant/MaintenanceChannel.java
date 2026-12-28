@@ -100,6 +100,8 @@ public final class MaintenanceChannel {
             REVOKE UPDATE, DELETE, REFERENCES, TRIGGER ON document_print_event FROM %1$s;
             GRANT SELECT, INSERT, DELETE, TRUNCATE ON sales_order_attachment TO %1$s;
             REVOKE UPDATE, REFERENCES, TRIGGER ON sales_order_attachment FROM %1$s;
+            REVOKE ALL ON sales_order_attachment_request FROM %1$s;
+            GRANT SELECT, INSERT, TRUNCATE, UPDATE(status) ON sales_order_attachment_request TO %1$s;
             GRANT SELECT, INSERT ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON shipment_photo_task, shipment_photo_slot, shipment_photo_file, shipment_photo_receipt FROM %1$s;
             GRANT UPDATE(version,status) ON shipment_photo_task TO %1$s;
@@ -150,6 +152,16 @@ public final class MaintenanceChannel {
               AND NOT has_any_column_privilege(?,t,'UPDATE,REFERENCES'))
             FROM unnest(array['sales_order_attachment','document_print_event']) t
             """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("单据打印或附件授权异常");
+        if (!Boolean.TRUE.equals(db.queryForObject("""
+            SELECT has_table_privilege(?, 'sales_order_attachment_request','SELECT')
+               AND has_table_privilege(?, 'sales_order_attachment_request','INSERT')
+               AND has_table_privilege(?, 'sales_order_attachment_request','TRUNCATE')
+               AND NOT has_table_privilege(?, 'sales_order_attachment_request','UPDATE,DELETE,REFERENCES,TRIGGER')
+               AND bool_or(attname='status')
+               AND bool_and(has_column_privilege(?,attrelid,attname,'UPDATE')=(attname='status')
+                   AND NOT has_column_privilege(?,attrelid,attname,'REFERENCES'))
+            FROM pg_attribute WHERE attrelid='sales_order_attachment_request'::regclass AND attnum>0 AND NOT attisdropped
+            """,Boolean.class,role,role,role,role,role,role))) throw new IllegalStateException("销售订单附件请求授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT has_table_privilege(?, 'md_product_name_category','SELECT')
                AND has_table_privilege(?, 'md_product_name_category','INSERT')

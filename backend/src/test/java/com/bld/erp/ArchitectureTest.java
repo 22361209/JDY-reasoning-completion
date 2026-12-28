@@ -222,7 +222,7 @@ class ArchitectureTest {
             var addition = directory.resolve(platformMigration ? "V14__document_backdate_permission.sql" : "V29__doc_print_count_and_sales_attachments.sql");
             assertEquals(addition, versions.get(platformMigration ? 14 : 29));
             assertEquals(platformMigration ? "f28630e605b4f13ff493c3da5121d51dfd910dacaf8c3f88f42ad3e347245f5b"
-                    : "c53daa5d3736e20fc21cde6d0115c6065d0427e2b9e28de300141bfed259e0ce",
+                    : "676b4dfede23a16cae84eeaa708f41a01b0501e0b2d641c7af0578047db6f390",
                 HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(addition))));
             for (int i = 1; i <= (channel.equals("platform") ? 13 : 27); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));

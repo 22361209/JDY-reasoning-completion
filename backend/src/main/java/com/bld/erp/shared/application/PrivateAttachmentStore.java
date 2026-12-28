@@ -40,7 +40,7 @@ public final class PrivateAttachmentStore {
                 String name=entry.getName();
                 String lower=name.toLowerCase(Locale.ROOT);
                 boolean manifest=name.equals("[Content_Types].xml");
-                boolean excelPart=prefix.equals("xl/") && (lower.matches("xl/printersettings/[^/]+[.]bin")
+                boolean excelPart=prefix.equals("xl/") && (lower.matches("xl/printersettings/printersettings[0-9]+[.]bin")
                     || lower.matches("xl/drawings/vmldrawing[0-9]+[.]vml"));
                 if (++count>2000 || !names.add(lower) || name.contains("..") || name.startsWith("/")
                         || name.contains("\\") || name.contains(":") || name.contains("//")

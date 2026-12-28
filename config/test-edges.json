@@ -13915,7 +13915,7 @@
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "de363448bc84abb7461ac62132d13920523fa64765ae7def53a1ab2a9f4c2d59",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "0b16b126033cdaf9d92af4c93e0fecaa59b0cd6517294a4e344a3b8920f61ee8",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "7f56cbcec875d431b55e492c6aafb4dfc47ddda5c5fb035d85bb551625debde5",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -13940,9 +13940,9 @@
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
     "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "34dbf7f53a5367b2fd66a23bca8cca15d9660343c2f53841b707701401a6a81b",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
-    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "8409258f880732c230f2be128297299ab1f0856962f52fae49782d8a7149a80a",
+    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "079db25680afcd05d05e01c0ccbf4fdb1e7349fac4a766732cc60874d0ce1052",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "cf9c150141e65b8742b6227d74bea69ca5222115b320a1e191020283224fcee7",
-    "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "418bf37f05fad7755fe746d7d988ea64d2aa4424e47ae710104476c418fe75b0",
+    "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "e1f732ef6ec9fd3e08956f6be05194b9c5eb4794df1ba1cf6d11ca9361e6d521",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "0c7a5888c348b6da5880fa842022624d069d8f40004dcd2c973f4dfeba69917a",
     "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "f1c561cf66c3d25ab447904c39313ac4169d87a45dfb9051956ac948e0f4df14",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "a5dfa2c0f72c18b887353acff82a994661556e07e78e8e788cec114738bbd36e",
@@ -21165,10 +21165,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -33841,10 +33837,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -43169,10 +43161,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -51183,10 +51171,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -60539,10 +60523,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -69247,10 +69227,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -76598,10 +76574,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -80747,10 +80719,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -84477,10 +84445,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -94143,10 +94107,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -101537,10 +101497,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -107744,10 +107700,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -111071,10 +111023,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -118064,10 +118012,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -129041,10 +128985,6 @@
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:00088ede8d3dbd041f4db3490ce3cfcc5a9e1419f316ebe5213a16af704d99be"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
@@ -163896,10 +163836,6 @@
         ],
         [
           "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-          "dynamic:8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4"
-        ],
-        [
-          "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
           "dynamic:d28201a18a45d69abfcc5ceb09901c9ea5852d749ae276880c40e03154566164"
         ],
         [
@@ -183797,51 +183733,6 @@
         "reader.infra.dbpt"
       ],
       "edges": [
-        "infra.security-to-reader.infra.dbpt"
-      ]
-    },
-    {
-      "path": "backend/src/main/resources/db/tenant/migration/V29__doc_print_count_and_sales_attachments.sql",
-      "expression": "format('GRANT SELECT, INSERT, TRUNCATE, UPDATE(status) ON sales_order_attachment_request TO %I',runtime)",
-      "sha256": "8682f4d957f93f34862d24daa4d1a93651c652e9f0f24d05c50dcfc6b109fdd4",
-      "occurrence": 1,
-      "producers": [
-        "F008",
-        "F010",
-        "F011",
-        "F020",
-        "F022",
-        "F031",
-        "F033",
-        "F034",
-        "F035",
-        "F041",
-        "F056",
-        "F071",
-        "F087",
-        "F093",
-        "F098",
-        "infra.security"
-      ],
-      "consumers": [
-        "reader.infra.dbpt"
-      ],
-      "edges": [
-        "f008-to-reader.infra.dbpt",
-        "f010-to-reader.infra.dbpt",
-        "f011-to-reader.infra.dbpt",
-        "f020-to-reader.infra.dbpt",
-        "f022-to-reader.infra.dbpt",
-        "f031-to-reader.infra.dbpt",
-        "f033-to-reader.infra.dbpt",
-        "f034-to-reader.infra.dbpt",
-        "f035-to-reader.infra.dbpt",
-        "f041-to-reader.infra.dbpt",
-        "f056-to-reader.infra.dbpt",
-        "f071-to-reader.infra.dbpt",
-        "f087-to-reader.infra.dbpt",
-        "f093-to-reader.infra.dbpt",
-        "f098-to-reader.infra.dbpt",
         "infra.security-to-reader.infra.dbpt"
       ]
     },

@@ -451,6 +451,18 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.order.createdByName").value(platform.queryForObject(
                 "SELECT display_name FROM sys_user WHERE username=?",String.class,owner)));
         for(int i=0;i<2;i++) assertThat(purchasePost(print+"print-record",token,200).path("printCount").asInt()).isOne();
+        // Hold the digest fixed and vary just the document UUID, then just the type.
+        var other=db.queryForObject("""
+            INSERT INTO sales_order(bill_no,customer_id,bill_date)
+            SELECT 'SO-R4',customer_id,bill_date FROM sales_order WHERE id=? RETURNING id
+            """,UUID.class,order);
+        purchasePost("/api/documents/sales-order/SO-R4/print-record",token.replace(order.toString(),other.toString()),409);
+        assertThat(db.update("""
+            INSERT INTO purchase_order(id,bill_no,supplier_id,bill_date)
+            SELECT ?,'PO-R4',id,current_date FROM md_supplier LIMIT 1
+            """,order)).isOne();
+        purchasePost("/api/documents/purchase-order/PO-R4/print-record",token,409);
+        assertThat(db.queryForObject("SELECT count(*) FROM document_print_event",Integer.class)).isOne();
         var pdfRequest=UUID.randomUUID();
         var download=print+"print.pdf?requestId="+pdfRequest;
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head(print+"print.pdf")
@@ -540,7 +552,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         }
         byte[] workbook=null;
         for(String bad:List.of("excel","ratio","largeMain","xl/activeX/a.xml","xl/unknown.bin","xl/macrosheets/a.xml",
-                "xl/printerSettings/sub/file.bin","xl/drawings/other.vml","../a.xml","xl/../a.xml","/xl/a.xml","xl/vbaProject.bin","xl/a.js","missing","overflow","manifest")) {
+                "xl/printerSettings/other.bin","xl/printerSettings/sub/file.bin","xl/drawings/other.vml","../a.xml","xl/../a.xml","/xl/a.xml","xl/vbaProject.bin","xl/a.js","missing","overflow","manifest")) {
             var out=new java.io.ByteArrayOutputStream();
             try(var zip=new java.util.zip.ZipOutputStream(out);
                     var input=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data.toByteArray()))) {

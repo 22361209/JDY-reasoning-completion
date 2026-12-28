@@ -81,6 +81,12 @@ class ImportHttpTest extends HttpSecurityFixture {
             try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
             finally { raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt"); }
         }
+        // Effective privileges inherited from PUBLIC survive repair of the runtime role itself.
+        for (String permission:List.of("UPDATE","DELETE","REFERENCES","TRIGGER","UPDATE(payload_sha256)","REFERENCES(status)")) {
+            raw.execute("GRANT "+permission+" ON sales_order_attachment_request TO PUBLIC");
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("附件请求授权"); }
+            finally { raw.execute("REVOKE "+permission+" ON sales_order_attachment_request FROM PUBLIC"); }
+        }
         verify.run();
     }
 

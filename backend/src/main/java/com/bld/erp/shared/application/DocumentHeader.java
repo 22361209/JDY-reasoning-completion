@@ -71,12 +71,13 @@ public final class DocumentHeader {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
         int added=db.update("""
             INSERT INTO document_print_event(document_type,document_id,request_id,request_digest)
-            VALUES (?,?,?,?) ON CONFLICT DO NOTHING
+            VALUES (?,?,?,?) ON CONFLICT (request_id) DO NOTHING
             """,type,id,request,digest);
-        if(added==0 && !digest.equals(db.queryForObject("""
-                SELECT request_digest FROM document_print_event WHERE document_type=? AND document_id=? AND request_id=?
-                """,String.class,type,id,request)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"同一打印请求不能更换操作或打印参数");
+        if(added==0 && !Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS(SELECT FROM document_print_event WHERE request_id=?
+                    AND document_type=? AND document_id=? AND request_digest=?)
+                """,Boolean.class,request,type,id,digest)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"同一打印请求不能更换单据、操作或打印参数");
         return db.queryForObject("SELECT count(*) FROM document_print_event WHERE document_type=? AND document_id=?",Long.class,type,id);
     }
 }

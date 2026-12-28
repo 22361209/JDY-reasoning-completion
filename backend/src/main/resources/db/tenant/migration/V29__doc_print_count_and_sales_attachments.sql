@@ -4,8 +4,9 @@ CREATE TABLE document_print_event (
     request_id uuid NOT NULL,
     request_digest varchar(128) NOT NULL,
     printed_at timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (document_type, document_id, request_id)
+    PRIMARY KEY (request_id)
 );
+CREATE INDEX idx_document_print_event_doc ON document_print_event(document_type, document_id);
 
 CREATE TABLE sales_order_attachment (
     id uuid PRIMARY KEY,
@@ -35,16 +36,6 @@ CREATE TABLE sales_order_attachment_request (
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (order_id,request_id)
 );
-
--- Existing accounts already have a runtime role. A fresh tenant receives grants during provisioning.
-DO $$
-DECLARE runtime text := current_database() || '_rt';
-BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname=runtime) THEN
-        EXECUTE format('REVOKE ALL ON sales_order_attachment_request FROM %I',runtime);
-        EXECUTE format('GRANT SELECT, INSERT, TRUNCATE, UPDATE(status) ON sales_order_attachment_request TO %I',runtime);
-    END IF;
-END $$;
 
 -- Preserve the original maker separately from the editable salesperson / handler.
 -- Install the default after adding the column, leaving historical rows untouched.
