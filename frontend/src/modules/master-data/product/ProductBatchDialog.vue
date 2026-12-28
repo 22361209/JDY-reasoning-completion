@@ -68,7 +68,7 @@ async function apply() {
             <template v-else><option value="true">是</option><option value="false">否</option></template>
           </select>
           <input v-else v-model="values[field.name]" :disabled="!picked.includes(field.name)" :aria-label="field.label"
-            :placeholder="field.name==='category'?'类别编码或名称':field.name==='name'?'已审核名称':field.placeholder||'留空清除'">
+            :placeholder="field.name==='category'?'类别编码或名称':field.name==='name'?'输入新物料名称':field.placeholder||'留空清除'">
         </div>
       </fieldset>
       <p v-if="error" role="alert">{{ error }}</p>
@@ -80,12 +80,10 @@ async function apply() {
 </template>
 
 <style scoped>
-/* Keep the selected rows and column headings in view when vertical space permits. */
-:global(.master-mask:has(.attributes)) {align-items:end;padding-bottom:2vh;box-sizing:border-box}
-.master-panel fieldset.attributes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:8px 24px}
+.master-panel fieldset.attributes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px 24px}
 .batch-notes {padding:8px 12px;background:#f1f6fe;color:#234269;line-height:1.65}
 .attributes legend {font-weight:600;margin-bottom:6px;padding:0}
-.attributes>div {display:grid;grid-template-columns:minmax(155px,1fr) 1fr;align-items:center;gap:8px}
+.attributes>div {display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1fr);align-items:center;gap:8px}
 .attributes label {display:flex;gap:6px;align-items:center}
 .attributes :disabled {opacity:1;color:#475569;-webkit-text-fill-color:#475569}
 .attributes input::placeholder {opacity:1;color:#53657a}

@@ -171,7 +171,7 @@
     </div>
 
     <ProductBatchDialog v-if="batchProducts && isProductMasterList && canMaintainCurrentList && !masterContextSwitching"
-      :rows="batchProducts" @close="batchProducts=undefined" @saved="selectedRows=[];reload()" />
+      :rows="batchProducts" @close="batchProducts=undefined" @saved="afterProductBatch" />
     <MasterDataBatchResult
       v-if="isMasterList && masterMaintenance.receipt.value"
       :receipt="masterMaintenance.receipt.value"
@@ -857,6 +857,10 @@ function isPageFilterField(field: string) {
 }
 const columns = ref<ListColumn[]>([]);
 const batchProducts=ref<Record<string,unknown>[]>();
+function afterProductBatch() {
+  masterMaintenance.clearSelection();
+  void reload();
+}
 watch(() => [props.listKey,session.accountSetId.value,session.masterDataSessionKey.value,session.hasPermission("master.product.write"),props.masterContextSwitching],()=>{ batchProducts.value=undefined; },{flush:"sync"});
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");

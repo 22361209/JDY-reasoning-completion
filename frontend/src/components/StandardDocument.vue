@@ -43,7 +43,7 @@ import type { DisplayMode } from "../app/displayMode";
 import { inject, provide, computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
-import { buildDocumentActions } from "./actions/documentActionRules";
+import { buildDocumentActions, isReadOnlyDocument } from "./actions/documentActionRules";
 import StandardDocPage from "./StandardDocPage.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -219,7 +219,7 @@ const newTab=inject<(()=>void)|undefined>("workspace-new",undefined);
 const validateDate=inject<()=>boolean>("entry-date-validation",()=>true);
 const saveDraft=inject<typeof props.saveForNew>("document-save-for-new",undefined);
 async function requestCreate() {
-  const audited = props.statusLabel === "已审核";
+  const audited = isReadOnlyDocument(props.statusLabel);
   if (creating.value || disposed || props.locked || !props.canCreate || !props.showCreate) return;
   const scope=context;
   let completed=false;

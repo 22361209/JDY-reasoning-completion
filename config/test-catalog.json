@@ -1,6 +1,6 @@
 {
   "expectedClasses": 69,
-  "expectedTests": 623,
+  "expectedTests": 625,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -50278,7 +50278,7 @@
     },
     {
       "fqcn": "com.bld.erp.SalesCatalogAndInquiryTest",
-      "expectedTests": 12,
+      "expectedTests": 13,
       "cases": [
         {
           "caseId": "SalesCatalogAndInquiryTest.catalogAndFeedbackWithScopedLookups",
@@ -51768,6 +51768,140 @@
           "risk": [
             "acl",
             "tx"
+          ],
+          "edges": [
+            "f005-to-reader.f010",
+            "f005-to-reader.f022",
+            "f005-to-reader.infra.dbpt",
+            "f005-to-reader.infra.security",
+            "f008-to-reader.f009",
+            "f008-to-reader.f010",
+            "f008-to-reader.f022",
+            "f008-to-reader.infra.security",
+            "f009-to-reader.f022",
+            "f009-to-reader.infra.security",
+            "f010-to-f098",
+            "f010-to-reader.f005",
+            "f010-to-reader.f009",
+            "f010-to-reader.f022",
+            "f010-to-reader.f107",
+            "f010-to-reader.infra.dbpt",
+            "f010-to-reader.infra.security",
+            "f011-to-reader.f009",
+            "f011-to-reader.f010",
+            "f011-to-reader.f022",
+            "f011-to-reader.infra.security",
+            "f020-to-f098",
+            "f020-to-reader.f009",
+            "f020-to-reader.f010",
+            "f020-to-reader.f022",
+            "f020-to-reader.f107",
+            "f020-to-reader.infra.security",
+            "f022-to-reader.f005",
+            "f022-to-reader.f008",
+            "f022-to-reader.f009",
+            "f022-to-reader.f010",
+            "f022-to-reader.f011",
+            "f022-to-reader.f020",
+            "f022-to-reader.f029",
+            "f022-to-reader.f031",
+            "f022-to-reader.f033",
+            "f022-to-reader.f034",
+            "f022-to-reader.f035",
+            "f022-to-reader.f041",
+            "f022-to-reader.f056",
+            "f022-to-reader.f071",
+            "f022-to-reader.f087",
+            "f022-to-reader.f093",
+            "f022-to-reader.f098",
+            "f022-to-reader.f101",
+            "f022-to-reader.f107",
+            "f022-to-reader.infra.dbpt",
+            "f022-to-reader.infra.security",
+            "f031-to-f009",
+            "f031-to-reader.f009",
+            "f031-to-reader.f010",
+            "f031-to-reader.f022",
+            "f031-to-reader.infra.security",
+            "f033-to-f009",
+            "f033-to-reader.f009",
+            "f033-to-reader.f010",
+            "f033-to-reader.f022",
+            "f033-to-reader.f098",
+            "f033-to-reader.infra.security",
+            "f034-to-reader.f009",
+            "f034-to-reader.f010",
+            "f034-to-reader.f022",
+            "f034-to-reader.infra.security",
+            "f035-to-reader.f009",
+            "f035-to-reader.f010",
+            "f035-to-reader.f022",
+            "f035-to-reader.infra.security",
+            "f041-to-f022",
+            "f041-to-reader.f009",
+            "f041-to-reader.f010",
+            "f041-to-reader.f022",
+            "f041-to-reader.infra.dbpt",
+            "f041-to-reader.infra.security",
+            "f056-to-reader.f009",
+            "f056-to-reader.f010",
+            "f056-to-reader.f022",
+            "f056-to-reader.infra.dbpt",
+            "f056-to-reader.infra.security",
+            "f071-to-reader.f009",
+            "f071-to-reader.f010",
+            "f071-to-reader.f022",
+            "f071-to-reader.infra.security",
+            "f087-to-reader.f009",
+            "f087-to-reader.f010",
+            "f087-to-reader.f022",
+            "f087-to-reader.infra.security",
+            "f093-to-f022",
+            "f093-to-reader.f009",
+            "f093-to-reader.f010",
+            "f093-to-reader.f022",
+            "f093-to-reader.infra.security",
+            "f098-to-f022",
+            "f098-to-reader.f009",
+            "f098-to-reader.f010",
+            "f098-to-reader.f022",
+            "f098-to-reader.f107",
+            "f098-to-reader.infra.security",
+            "f101-to-reader.f010",
+            "f101-to-reader.infra.dbpt",
+            "f107-to-reader.f022",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-infra.security",
+            "infra.dbpt-to-reader.f005",
+            "infra.dbpt-to-reader.f009",
+            "infra.dbpt-to-reader.f010",
+            "infra.dbpt-to-reader.f022",
+            "infra.dbpt-to-reader.f098",
+            "infra.dbpt-to-reader.f107",
+            "infra.dbpt-to-reader.infra.security",
+            "infra.security-to-f009",
+            "infra.security-to-f098",
+            "infra.security-to-reader.f005",
+            "infra.security-to-reader.f009",
+            "infra.security-to-reader.f010",
+            "infra.security-to-reader.f022",
+            "infra.security-to-reader.f098",
+            "infra.security-to-reader.f107",
+            "infra.security-to-reader.infra.dbpt",
+            "infra.security-to-reader.infra.security"
+          ]
+        },
+        {
+          "caseId": "SalesCatalogAndInquiryTest.draftsAndDisabledProductsCannotReachCustomers",
+          "method": "draftsAndDisabledProductsCannotReachCustomers",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pg",
+          "risk": [
+            "acl",
+            "tx",
+            "lock",
+            "migration"
           ],
           "edges": [
             "f005-to-reader.f010",
@@ -70400,7 +70534,7 @@
     },
     {
       "fqcn": "com.bld.erp.sales.catalogcore.CatalogExcelExporterTest",
-      "expectedTests": 3,
+      "expectedTests": 4,
       "cases": [
         {
           "caseId": "CatalogExcelExporterTest.embedsRealImageAndLiteralCells",
@@ -70436,7 +70570,8 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.security-to-reader.f022"
           ]
         },
         {
@@ -70473,7 +70608,8 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.security-to-reader.f022"
           ]
         },
         {
@@ -70509,7 +70645,45 @@
             "f022-to-reader.infra.security",
             "f041-to-f022",
             "f093-to-f022",
-            "f098-to-f022"
+            "f098-to-f022",
+            "infra.security-to-reader.f022"
+          ]
+        },
+        {
+          "caseId": "CatalogExcelExporterTest.neutralizesTextAndWritesPlainPrices",
+          "method": "neutralizesTextAndWritesPlainPrices",
+          "invocation": 1,
+          "capability": "F022",
+          "layer": "pure",
+          "risk": [
+            "precision"
+          ],
+          "edges": [
+            "f022-to-reader.f005",
+            "f022-to-reader.f008",
+            "f022-to-reader.f009",
+            "f022-to-reader.f010",
+            "f022-to-reader.f011",
+            "f022-to-reader.f020",
+            "f022-to-reader.f029",
+            "f022-to-reader.f031",
+            "f022-to-reader.f033",
+            "f022-to-reader.f034",
+            "f022-to-reader.f035",
+            "f022-to-reader.f041",
+            "f022-to-reader.f056",
+            "f022-to-reader.f071",
+            "f022-to-reader.f087",
+            "f022-to-reader.f093",
+            "f022-to-reader.f098",
+            "f022-to-reader.f101",
+            "f022-to-reader.f107",
+            "f022-to-reader.infra.dbpt",
+            "f022-to-reader.infra.security",
+            "f041-to-f022",
+            "f093-to-f022",
+            "f098-to-f022",
+            "infra.security-to-reader.f022"
           ]
         }
       ]
@@ -74820,7 +74994,7 @@
     },
     "scripts/tests/async-pages.test.mjs": {
       "count": 4,
-      "sha256": "78839da2d8165494a4ed7eaf776b68f4e8f357673cfecc10c43716f5fcfeef27"
+      "sha256": "35803d491e6729f46e83b3ef09620d5e46ebeb0b1e70ce41d1ecb403685ae112"
     },
     "scripts/tests/audit-quick-filter.test.mjs": {
       "count": 4,
@@ -74875,8 +75049,8 @@
       "sha256": "33c547aeb7e3ce63ec590ad3cd3622d9cf2f6188768c0f032ca3af536874dd20"
     },
     "scripts/tests/item269-layout.test.mjs": {
-      "count": 8,
-      "sha256": "2598403639242fd544678842fda19cd030be3cd44d7ee66fe393bd76dc32decd"
+      "count": 10,
+      "sha256": "db2e5c8dd392fbe1349e074395e8e322c0ae17cf9db78e337865586af2c84394"
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
@@ -74900,7 +75074,7 @@
     },
     "scripts/tests/master-data-fields.test.mjs": {
       "count": 8,
-      "sha256": "62ff6995a3346f44e0fde9138a2b060d5e9116d87a27521d0b6728b2f6316684"
+      "sha256": "b818a9fc584919374331b7a5d770dd095b07a4d59ea760a54189b3017c06fb84"
     },
     "scripts/tests/master-data-partner-contract.test.mjs": {
       "count": 5,
@@ -74908,7 +75082,7 @@
     },
     "scripts/tests/material-navigation.test.mjs": {
       "count": 75,
-      "sha256": "d2c6ed70418bdeddc3ee72af0eb4a1109bf559f75fe128b52dc9bb4894e87c71"
+      "sha256": "bfc98565c02ce394e51675bc8a5a60fe1e034c4fd0db649c7c5ece09b59c3b50"
     },
     "scripts/tests/mobile-scan.test.mjs": {
       "count": 20,
@@ -74916,7 +75090,7 @@
     },
     "scripts/tests/mobile-workspace.test.mjs": {
       "count": 27,
-      "sha256": "de44efd2c097cdf6dd206e3015f6a63e0d0cade81dd9196491721838ab0e796c"
+      "sha256": "38eb09177e754a1ac14edd5f4af489388be414227ae0fb57ccffaf9fd3616b28"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
@@ -74928,11 +75102,11 @@
     },
     "scripts/tests/outsourcing-hardening.test.mjs": {
       "count": 39,
-      "sha256": "d60bc7f4ab233f0d6007fbf3f7a8d57f2aac1d992ed451d4de666f1717f84077"
+      "sha256": "e38f2020408a9046f1f0dd145db8658500e693f9a4122ac223c1b051f83a0acf"
     },
     "scripts/tests/partner-price-trade.test.mjs": {
       "count": 17,
-      "sha256": "5c3005eef7c25809265b20c127ff14e0759c781157caa3d3d664e1bcb5987ce6"
+      "sha256": "90d6e4c3f36bb326c7b10118ee58a3c26d49a1edef6e0f63f5647129ad955b6e"
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 16,
@@ -75007,8 +75181,8 @@
       "sha256": "6fa0e92308121784fd8142bf57c6aa9792d232d1b1caf96425f02d1f7a6c7854"
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
-      "count": 17,
-      "sha256": "3254b746335b26b9bbff03fdcd12bd9dcd3cb7d7d46136517c321670dc4b0546"
+      "count": 21,
+      "sha256": "4dcbb68c81ca16c534ce514599cc2378a764a74e04e06bf5ebf4d0e46859f2b7"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -75028,7 +75202,7 @@
     },
     "scripts/tests/ui-baseline.test.mjs": {
       "count": 11,
-      "sha256": "319a389238a893a2c83636c6e8260504425263118476fc7c1d3174e4571c7ca7"
+      "sha256": "42035f10570f104d234375775c5e6ed2eef03154f3ce760a20a3d5db6870af48"
     },
     "scripts/tests/ui-constitution-core.test.mjs": {
       "count": 47,
@@ -75044,11 +75218,11 @@
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 72,
-      "sha256": "b8b9ded259f3f54eea6ea6fd0a1e5b549187302e5271828854922fbb054d45fc"
+      "sha256": "55d4cd79d2ea4dedd60832c6244bdb1f2ce4a7f10c30c84a3b53d9323e5e5e00"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
-      "sha256": "f1916b2b6dc58a0160a85cf671f9c890ae620237458fec44e00ad69e72a79542"
+      "sha256": "1797c8bbc3ad2a14ca7c97330ade19bad3faec9613641e438adf2aee50b3ec0b"
     },
     "scripts/tests/welding-sop-core.test.mjs": {
       "count": 19,

@@ -1,4 +1,4 @@
-import { computed, inject, onBeforeUnmount, ref } from "vue"
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { useSessionStore } from "../../../stores/session"
 import type { TableCoreColumn } from "../../../components/table/TableCore.vue"
@@ -52,7 +52,24 @@ export function requestBody(data:object, file?:File):RequestInit {
   return {headers:{"Content-Type":"application/octet-stream","X-Inquiry-Request":header},body:file}
 }
 
-export function transport(account:string, current:()=>string, signal:AbortSignal, paused:()=>boolean) {
+export function downloadUrls() {
+  const timers=new Map<string,ReturnType<typeof setTimeout>>()
+  function release(url:string) {
+    clearTimeout(timers.get(url))
+    timers.delete(url)
+    URL.revokeObjectURL(url)
+  }
+  return {
+    create(blob:Blob) {
+      const url=URL.createObjectURL(blob)
+      timers.set(url,setTimeout(()=>release(url),30000))
+      return url
+    },
+    clear() { for (const url of timers.keys()) release(url) }
+  }
+}
+
+export function transport(account:string, current:()=>string, signal:AbortSignal, paused:()=>boolean, urls=downloadUrls()) {
   function guard() {
     if (signal.aborted) throw new Error("页面已关闭")
     if (!account || account!==current()) throw new Error("账套已切换，请重新打开")
@@ -99,12 +116,11 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
     const res=await send(path,data,undefined,file)
     const blob=await receive(res.blob())
     guard()
-    const url=URL.createObjectURL(blob)
+    const url=urls.create(blob)
     const link=document.createElement("a")
     link.download=name
     link.href=url
     link.click()
-    setTimeout(()=>URL.revokeObjectURL(url),30000)
     return res.headers.get("X-Inquiry-Id")
   }
   return {api,picture,download}
@@ -134,9 +150,11 @@ export function useSales() {
   const pending=ref(false), error=ref(""), notice=ref("")
   const busy=computed(()=>pending.value || switching.value)
   const account=session.accountSetId.value
-  const requestsFor=(signal:AbortSignal)=>transport(account,()=>session.accountSetId.value,signal,()=>switching.value)
+  const urls=downloadUrls()
+  const requestsFor=(signal:AbortSignal)=>transport(account,()=>session.accountSetId.value,signal,()=>switching.value,urls)
   const requests=requestsFor(controller.signal)
-  onBeforeUnmount(()=>controller.abort())
+  watch(session.accountSetId,urls.clear,{flush:"sync"})
+  onBeforeUnmount(()=>{controller.abort(); urls.clear()})
   async function run(action:()=>Promise<void>) {
     if (busy.value) return
     pending.value=true

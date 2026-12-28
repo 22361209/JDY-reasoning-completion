@@ -96,6 +96,10 @@ export function useMasterDataMaintenance(
     if (id) selected ? ids.add(id) : ids.delete(id);
     selections.set(contextKey.value, ids);
   }
+  function clearSelection() {
+    selections.delete(contextKey.value);
+    selectedRows.value = [];
+  }
   function restoreSelection(freshRows: Record<string, unknown>[]) {
     const ids = selections.get(contextKey.value);
     selectedRows.value = ids ? freshRows.filter((row) => ids.has(String(row.id ?? ""))) : [];
@@ -260,7 +264,7 @@ export function useMasterDataMaintenance(
   }
   return {
     isMasterList, usesSparsePatch, canDelete, canEditSelected, editLabel, canToggleSelectedStatus,
-    receipt, busy, canStart, rememberSelection, restoreSelection, verifyUnknown, dismiss,
+    receipt, busy, canStart, rememberSelection, clearSelection, restoreSelection, verifyUnknown, dismiss,
     submitAudit: (audit: boolean) => start(audit ? "audit" : "reverse"),
     submitStatus: (enabled: boolean) => start(enabled ? "enable" : "disable"),
     submitDelete: () => start("delete"),

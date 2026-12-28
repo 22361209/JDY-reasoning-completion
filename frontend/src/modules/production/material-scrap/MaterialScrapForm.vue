@@ -14,7 +14,7 @@
     :can-override-lock="canOverrideLock"
     :dirty="dirty"
     :message="document.message.value"
-    :can-create="document.canCreate.value"
+    :can-create="document.canCreate.value && !document.mutationInFlight.value && !document.retrying.value"
     :can-save="document.canSave.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"

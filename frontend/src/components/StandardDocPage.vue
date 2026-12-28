@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isReadOnlyDocument } from "./actions/documentActionRules";
 import ControlIcon from "./ui/ControlIcon.vue";
 import { computed, inject, nextTick, onDeactivated, ref, watch, type ComputedRef } from "vue";
 import { pushOverlay } from "../modules/workspace/overlayStack";
@@ -46,7 +47,7 @@ onDeactivated(() => { full.value = false; });
           <DocStamp v-if="!full && statusLabel" :label="statusLabel === '未审核' ? '草稿' : statusLabel" :tone="tone" :class="statusClass" data-testid="document-status" />
           <span v-if="dirty" class="dirty-tip">未保存</span>
         </div>
-        <slot name="actions" :audited="tone === 'success' || /已关闭|已冻结|已结案|红冲|作废|已反审核/.test(statusLabel)" />
+        <slot name="actions" :audited="isReadOnlyDocument(statusLabel)" />
         <button ref="toggle" type="button" class="uc-link detail-toggle" :aria-pressed="full"
           data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" /> {{ full ? "退出全屏" : "明细全屏" }}</button>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"

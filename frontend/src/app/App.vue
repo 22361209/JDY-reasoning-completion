@@ -281,8 +281,11 @@
         <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
+        <ExportTemplatePage v-if="partnerTab('export-template-settings') && canManagePrintTemplates && !accountSetSwitching"
+          :key="session.accountSetId.value" v-show="activeEntryId === 'export-template-settings'" :active="activeEntryId === 'export-template-settings'"
+          @dirty="markPartnerDirty('export-template-settings',$event)" @writing="markTemplateWriting" />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="activeEntryId !== 'business-params' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="activeEntryId !== 'business-params' && activeEntryId !== 'export-template-settings' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -329,8 +332,6 @@
           v-else-if="activeEntryId === 'notification-provider-settings'"
           :can-manage="canManageNotificationProviderSettings"
         />
-        <ExportTemplatePage v-else-if="activeEntryId === 'export-template-settings' && canManagePrintTemplates && !accountSetSwitching"
-          :key="session.accountSetId.value" />
         <PrintSettingsView v-else-if="activeEntryId === 'print-template-settings' && canManagePrintTemplates"
           :templates="printTemplates" :types="printDocumentOptions" :roles="printRoleOptions" :busy="printBusy"
           :message="printTemplateMessage" :designing="printDesigning" :dirty="printTemplateEdited" :title="printDesignTitle"
@@ -1341,6 +1342,7 @@ const accountSetSwitchMessage = ref("");
 const activeModuleName = ref("销售管理");
 const modulePanelOpen = ref(false);
 const railWidth = ref(0);
+provide("workspace-rail-width", railWidth);
 const navCollapsed = ref(window.matchMedia("(max-width: 1060px)").matches);
 const modulePanel = ref<HTMLElement | null>(null);
 const userMenu = ref<HTMLDetailsElement | null>(null);
@@ -1537,6 +1539,10 @@ const catalogScope = computed(() => {
   return JSON.stringify([session.accountSetId.value, session.authenticatedUsername.value, permissions]);
 });
 const fitmentRequest = ref(0);
+function markTemplateWriting(value: boolean) {
+  const tab = partnerTab("export-template-settings");
+  if (tab) tab.pendingWrites = Number(value);
+}
 function markCatalogWriting(value: boolean) {
   const tab = partnerTab("sales-catalog");
   if (tab) tab.pendingWrites = Number(value);

@@ -171,7 +171,7 @@ test('single material picker guards IME Escape, resets on disable/unmount and ke
 
 test('terminal documents hide collaboration action, danger confirm keeps white text, and P2 details hold', () => {
   const page = source('components/StandardDocPage.vue')
-  assert.match(page, /:audited="tone === 'success' \|\| \/已关闭\|已冻结\|已结案\|红冲\|作废\|已反审核\/\.test\(statusLabel\)"/)
+  assert.match(page, /:audited="isReadOnlyDocument\(statusLabel\)"/)
   const bar = source('components/ActionBar.vue')
   assert.equal(bar.match(/co\?\.doc\.value\?\.draft && !audited/g)?.length, 2)
   assert.match(bar, /!props\.audited && co\?\.doc\.value\?\.draft/)

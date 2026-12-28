@@ -5,7 +5,7 @@
   <StandardDocument @printed="taskHead.printCount=Math.max(taskHead.printCount??0,$event)"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
-    :can-create="canCreate"
+    :can-create="canCreate && !saving && !pushing && !reading"
     :title="title"
     subtitle=""
     :show-subtitle="false"

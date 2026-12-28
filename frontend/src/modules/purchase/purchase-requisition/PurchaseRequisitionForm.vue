@@ -3,7 +3,7 @@
   <StandardDocument @printed="form.printCount=Math.max(form.printCount??0,$event)" :trade-form="tradeForm"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
-    :can-create="canCreate"
+    :can-create="canCreate && !busy"
     :title="title"
     subtitle=""
     :show-subtitle="false"

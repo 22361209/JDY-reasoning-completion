@@ -313,7 +313,11 @@ test("fitment uses the shared grid and a viewport-limited drawer", async () => {
   const page = await read(base + "ProductFitmentPage.vue");
   assert.match(page, /min-width:136px; max-width:340px/);
   assert.match(page, /<MasterDialog[^>]+:busy="!!editor\?\.busy"/);
-  assert.match(await read("frontend/src/modules/master-data/MasterDialog.vue"), /min\(960px,96vw\); max-height:94vh/);
+  const dialog = await read("frontend/src/modules/master-data/MasterDialog.vue");
+  assert.match(dialog, /min\(960px,96vw\); max-width:calc\(100vw - 2 \* var\(--rail-gap,0px\) - 24px\); max-height:94dvh; overflow:auto/);
+  assert.match(dialog, /place-items:center/);
+  assert.match(dialog, /@pointerdown\.capture="start" @pointerup\.capture="finish" @pointercancel\.capture=/);
+  assert.doesNotMatch(await read("frontend/src/modules/master-data/product/ProductBatchDialog.vue"), /align-items:end/);
 });
 
 test("物料字段只允许在旧版模板输入匹配中使用旧称，批填和筛选共用线性图标", async () => {

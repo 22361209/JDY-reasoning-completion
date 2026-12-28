@@ -304,8 +304,8 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         db.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) VALUES(?,'ABC-987 654','BRAND')",product);
         assertThat(json.readTree(call(get(C).param("q","abc98-76 54"),200)).size()).isOne();
         db.update("""
-            INSERT INTO md_product(code,name,unit,unit_id,product_category_id,catalog_visible)
-            SELECT 'XL437-'||i,name,unit,unit_id,product_category_id,true FROM md_product,generate_series(1,1001) i WHERE id=?
+            INSERT INTO md_product(code,name,unit,unit_id,product_category_id,catalog_visible,audit_status)
+            SELECT 'XL437-'||i,name,unit,unit_id,product_category_id,true,'AUDITED' FROM md_product,generate_series(1,1001) i WHERE id=?
             """,product);
         var last=json.readTree(call(get(C).param("q","XL437").param("size","20").param("page","51"),200));
         assertThat(last.size()).isOne();
@@ -319,12 +319,36 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         }
     }
 
+    @Test void draftsAndDisabledProductsCannotReachCustomers() throws Exception {
+        var file=Map.of("name","a.png","type","image/png","size",png.length,
+            "data","data:image/png;base64,"+Base64.getEncoder().encodeToString(png));
+        for (boolean enabled:List.of(true,false)) {
+            var code=enabled?"HIDDEN-DRAFT":"HIDDEN-DISABLED";
+            var hidden=db.queryForObject("""
+                INSERT INTO md_product(code,name,unit,unit_id,product_category_id,catalog_visible,audit_status,enabled,image_file_names,image_file_data)
+                SELECT ?,name,unit,unit_id,product_category_id,true,?,?,'a.png',? FROM md_product WHERE id=? RETURNING id
+                """,UUID.class,code,enabled?"DRAFT":"AUDITED",enabled,json.writeValueAsString(List.of(file)),product);
+            assertThat(json.readTree(call(get(C).param("q",code),200)).size()).isZero();
+            call(get(C+"/"+hidden+"/image"),404);
+        }
+        for (String english:List.of("true","false")) {
+            var res=mvc.perform(get(C+"/export").header(HEADER,id).session(session).param("q","HIDDEN").param("english",english))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control","private, no-store")).andReturn().getResponse();
+            assertThat(res.getHeader("Content-Disposition")).contains("filename*=UTF-8''catalog.xlsx");
+            try (var wb=new XSSFWorkbook(new ByteArrayInputStream(res.getContentAsByteArray()))) {
+                assertThat(wb.getSheetAt(0).getPhysicalNumberOfRows()).isEqualTo(3);
+                assertThat(wb.getAllPictures()).isEmpty();
+            }
+        }
+    }
+
     @Test void templateManagementAndPriceBoundary() throws Exception {
         String manage=C+"/templates/manage";
-        var draft=json.createObjectNode().put("name","437 Test").put("language","en").put("heading","BLD")
+        var draft=json.createObjectNode().put("name","437 Test").put("language"," en ").put("heading","BLD")
             .put("logo","").put("contact","").put("enabled",true).put("includePrice",true);
         draft.putArray("columns").add("price").add("bld");
         draft.put("requestId",UUID.randomUUID().toString());
+        send(post(manage),draft.deepCopy().put("heading","中文抬头"),400);
         var id=send(post(manage),draft,200).required("id").asText();
         assertThat(send(post(manage),draft,200).required("id").asText()).isEqualTo(id);
         assertThat(json.readTree(call(get(manage).param("size","1"),200)).required(0).has("logo")).isFalse();
@@ -346,6 +370,14 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
             assertThat(json.readTree(call(get(C+"/templates"),200)).toString()).doesNotContain(id);
         } finally { permission("sales.catalogPrice.read",true); }
         call(get(C+"/export").param("templateId",id),400);
+        db.update("""
+            INSERT INTO export_template(name,language,heading,columns_json)
+            SELECT 'CAP-'||i,'zh','BLD','["bld"]' FROM generate_series(1,47) i
+            """);
+        var extra=draft.deepCopy().put("requestId",UUID.randomUUID().toString()).put("name","Too many").put("primary",false);
+        extra.remove(List.of("id","version"));
+        send(post(manage),extra,400);
+        assertThat(json.readTree(call(get(C+"/templates"),200)).size()).isEqualTo(50);
         permission("system.print_template.manage",false);
         try { call(get(manage),403); }
         finally { permission("system.print_template.manage",true); }

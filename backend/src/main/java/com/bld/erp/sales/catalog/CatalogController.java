@@ -51,7 +51,7 @@ public class CatalogController {
     @GetMapping("/{id}/image") @RequirePermission(READ)
     public void image(@PathVariable UUID id,HttpServletResponse response) throws IOException {
         byte[] bytes=service.picture(id);
-        response.setHeader("Cache-Control","no-store");
+        response.setHeader("Cache-Control","private, no-store");
         response.setHeader("X-Content-Type-Options","nosniff");
         response.setContentType(bytes[0]==(byte)0x89?"image/png":"image/jpeg");
         response.getOutputStream().write(bytes);
@@ -91,9 +91,11 @@ public class CatalogController {
     }
 
     static void download(HttpServletResponse response,String file) {
-        response.setHeader("Cache-Control","no-store");
+        response.setHeader("Cache-Control","private, no-store");
         response.setHeader("X-Content-Type-Options","nosniff");
-        response.setHeader("Content-Disposition","attachment; filename="+file);
+        String clean=file.replaceAll("[^\\p{L}\\p{N}._ -]","_");
+        response.setHeader("Content-Disposition",org.springframework.http.ContentDisposition.attachment()
+            .filename(clean,java.nio.charset.StandardCharsets.UTF_8).build().toString());
         response.setContentType(file.endsWith(".zip")?"application/zip":
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }

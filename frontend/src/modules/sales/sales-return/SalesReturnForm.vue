@@ -22,7 +22,7 @@
     :is-document-form="true"
     :is-stock-document-form="true"
     :is-draft="document.isDraft.value"
-    :can-create="document.canCreate.value"
+    :can-create="document.canCreate.value && !document.stockCountBusy.value"
     :can-edit="document.canEdit.value"
     :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value && Boolean(document.form.billNo)"

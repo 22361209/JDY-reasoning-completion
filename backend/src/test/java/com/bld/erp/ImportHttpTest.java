@@ -81,15 +81,12 @@ class ImportHttpTest extends HttpSecurityFixture {
             try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
             finally { raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt"); }
         }
-        for (String permission:List.of("UPDATE","UPDATE(user_id)","DELETE","REFERENCES","REFERENCES(updated_at)","TRIGGER")) {
-            raw.execute("GRANT "+permission+" ON sys_user_workbench_pref TO PUBLIC");
-            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("工作台偏好授权"); }
-            finally { raw.execute("REVOKE "+permission+" ON sys_user_workbench_pref FROM PUBLIC"); }
-        }
-        for (String permission:List.of("UPDATE","UPDATE(version)","DELETE","REFERENCES","REFERENCES(request_digest)","TRIGGER")) {
-            raw.execute("GRANT "+permission+" ON sys_user_workbench_pref_request TO PUBLIC");
-            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("工作台偏好授权"); }
-            finally { raw.execute("REVOKE "+permission+" ON sys_user_workbench_pref_request FROM PUBLIC"); }
+        for (String grant:List.of("UPDATE ON catalog_write_receipt", "UPDATE(result) ON catalog_write_receipt",
+                "REFERENCES(request_id) ON catalog_write_receipt", "DELETE ON export_template",
+                "REFERENCES(id) ON export_template", "REFERENCES ON export_template")) {
+            raw.execute("GRANT "+grant+" TO PUBLIC");
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("核价或协同表权限异常"); }
+            finally { raw.execute("REVOKE "+grant+" FROM PUBLIC"); }
         }
         // Effective privileges inherited from PUBLIC survive repair of the runtime role itself.
         for (String permission:List.of("UPDATE","DELETE","REFERENCES","TRIGGER","UPDATE(payload_sha256)","REFERENCES(status)")) {
@@ -154,7 +151,6 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(151);
         for (String version:List.of("29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();

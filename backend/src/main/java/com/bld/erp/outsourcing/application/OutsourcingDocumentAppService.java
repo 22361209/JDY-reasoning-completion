@@ -1827,10 +1827,15 @@ public class OutsourcingDocumentAppService {
         if (!scrap) preservePostedLines(false,id);
         jdbcTemplate.update("DELETE FROM "+table+"_line WHERE document_id=?",id);
         if (request.lines()==null || request.lines().isEmpty()) throw bad("请填写毛坯明细");
+        if (request.lines().stream().anyMatch(l -> l==null || l.materialId()==null)) throw bad("请填写毛坯明细");
+        var materials=request.lines().stream().map(Item::materialId).distinct().toArray(UUID[]::new);
+        var locked=jdbcTemplate.queryForList("""
+            SELECT id FROM md_product WHERE id=ANY(?::uuid[]) AND enabled AND audit_status='AUDITED'
+            ORDER BY id ASC FOR SHARE
+            """,UUID.class,(Object)materials);
+        if (locked.size()!=materials.length) throw bad("请选择有效毛坯");
         int n=0;
         for (var l:request.lines()) {
-            if (l==null) throw bad("请填写毛坯明细");
-            single("SELECT id FROM md_product WHERE id=? AND enabled AND audit_status='AUDITED' FOR SHARE",l.materialId(),"请选择有效毛坯");
             positive(l.qty(),"数量");
             if (scrap) jdbcTemplate.update("""
                 INSERT INTO outsourcing_pool_scrap_line(document_id,line_no,material_id,qty,reason) VALUES (?,?,?,?,?)

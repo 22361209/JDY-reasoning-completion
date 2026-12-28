@@ -22,7 +22,13 @@ public class CatalogService {
     private final TenantJdbc db;
     private final OperationLogService logs;
     private final ExportTemplates templates;
-    public CatalogService(TenantJdbc db,OperationLogService logs,ExportTemplates templates) { this.templates=templates; this.db=db; this.logs=logs; }
+    private final CatalogExportReader reader;
+    public CatalogService(TenantJdbc db,OperationLogService logs,ExportTemplates templates,CatalogExportReader reader) {
+        this.templates=templates;
+        this.db=db;
+        this.logs=logs;
+        this.reader=reader;
+    }
 
     public record Filter(String q,String number,String brand,String item,String model,String state,
                          Boolean visibleZh,Boolean visibleEn,Integer page,Integer size) {}
@@ -56,10 +62,10 @@ public class CatalogService {
         var args=parameters(f);
         args.add(size);
         args.add((page-1)*size);
-        return db.queryForList(query(prices,true)+" LIMIT ? OFFSET ?",args.toArray());
+        return db.queryForList(query(prices,true,false)+" LIMIT ? OFFSET ?",args.toArray());
     }
 
-    private static String query(boolean prices,boolean paged) {
+    static String query(boolean prices,boolean paged,boolean after) {
         return """
             SELECT p.catalog_visible AS "catalogVisible", p.id AS "productId", p.code AS bld,p.name,p.unit,p.spec,p.enabled,p.version,
               coalesce(c.version,0) AS "profileVersion",coalesce(c.brand_series,p.brand) AS "brandSeries",
@@ -78,7 +84,7 @@ public class CatalogService {
               FROM md_product_vehicle WHERE product_id=p.id
             ) v ON true
             CROSS JOIN (SELECT oe_key_v1(?) AS key) search
-            WHERE p.catalog_visible AND (strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
+            WHERE p.catalog_visible AND p.audit_status='AUDITED' AND p.enabled AND (strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
                       c.item_name_zh,c.item_name_en,c.product_state,c.product_state_en,v.zh,v.en,o.oe1,o.oe2)),lower(?))>0
               OR (search.key<>'' AND (strpos(oe_key_v1(p.code),search.key)>0 OR EXISTS (
                   SELECT 1 FROM md_product_oe n WHERE n.product_id=p.id AND strpos(n.oe_no_norm,search.key)>0))))
@@ -89,11 +95,10 @@ public class CatalogService {
               AND strpos(lower(concat_ws(' ',c.product_state,c.product_state_en)),lower(?))>0
               AND coalesce(c.catalog_visible_zh,true)=coalesce(?::boolean,c.catalog_visible_zh,true)
               AND coalesce(c.catalog_visible_en,true)=coalesce(?::boolean,c.catalog_visible_en,true)
-            ORDER BY p.code,p.id
-            """;
+            """+(after?" AND (p.code,p.id) > (?,?)":"")+" ORDER BY p.code,p.id";
     }
 
-    private static ArrayList<Object> parameters(Filter f) {
+    static ArrayList<Object> parameters(Filter f) {
         return new ArrayList<>(Arrays.asList(clean(f.q),clean(f.q),clean(f.number),clean(f.brand),clean(f.item),
             clean(f.model),clean(f.state),f.visibleZh,f.visibleEn));
     }
@@ -102,7 +107,7 @@ public class CatalogService {
     private static String clean(String s) { return Objects.toString(s,"").strip(); }
 
     public byte[] picture(UUID product) {
-        var rows=db.queryForList("SELECT image_file_names,image_file_data FROM md_product WHERE id=? AND catalog_visible",product);
+        var rows=db.queryForList("SELECT image_file_names,image_file_data FROM md_product p WHERE p.id=? AND p.catalog_visible AND p.audit_status='AUDITED' AND p.enabled",product);
         byte[] data=rows.isEmpty()?null:picture(rows.getFirst());
         if (data==null) throw new ResponseStatusException(NOT_FOUND,"产品图片不存在");
         return data;
@@ -115,9 +120,8 @@ public class CatalogService {
     // SXSSF spills rows, but picture parts and drawing anchors remain in memory.
     private static final java.util.concurrent.Semaphore EXPORTS = new java.util.concurrent.Semaphore(2);
 
-    @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public void export(Filter f,boolean english,UUID templateId,boolean prices,OutputStream out) throws IOException {
-        if (!EXPORTS.tryAcquire()) throw new ResponseStatusException(SERVICE_UNAVAILABLE,"目录导出繁忙，请稍后重试");
+        if (!EXPORTS.tryAcquire()) throw new ResponseStatusException(TOO_MANY_REQUESTS,"目录导出繁忙，请稍后重试");
         try {
             streamCatalog(f,english,templateId,prices,out);
         } catch (CatalogExcelExporter.LimitExceeded limit) {
@@ -133,36 +137,38 @@ public class CatalogService {
         var layout=new CatalogExcelExporter.Layout(english,keys,template.heading(),template.logo(),template.contact());
         var visible=new Filter(f.q,f.number,f.brand,f.item,f.model,f.state,
             english?f.visibleZh:Boolean.TRUE,english?Boolean.TRUE:f.visibleEn,null,null);
-        var args=parameters(visible).toArray();
-        var mapper=new org.springframework.jdbc.core.ColumnMapRowMapper();
-        new CatalogExcelExporter().write(layout,sink->db.query(query(template.includePrice(),false),ps->{
-            ps.setFetchSize(64);
-            ps.setMaxRows(CatalogExcelExporter.MAX_ROWS+1);
-            new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(args).setValues(ps);
-        },(org.springframework.jdbc.core.RowCallbackHandler)rs->{
-            var r=mapper.mapRow(rs,0);
-            var values=new HashMap<String,Object>();
-            values.put("bld",r.get("bld"));
-            values.put("brand",r.get(english?"brandSeriesEn":"brandSeries"));
-            values.put("name",r.get(english?"itemNameEn":"itemNameZh"));
-            values.put("models",r.get(english?"modelsEn":"modelsZh"));
-            values.put("state",Boolean.TRUE.equals(r.get("enabled")) ? r.get(english?"productStateEn":"productState")
-                : english ? "Discontinued" : "已停用");
-            values.put("spec",r.get("spec"));
-            values.put("oe1",r.get("oeNo1"));
-            values.put("oe2",r.get("oeNo2"));
-            values.put("price",r.get("standardCatalogPrice"));
-            values.put("packQty",r.get("packQty"));
-            values.put("net",r.get("netWeightKg"));
-            values.put("gross",r.get("grossWeightKg"));
-            values.put("box",r.get("outerBoxSpec"));
-            values.put("bag",r.get("innerBagSpec"));
-            values.put("volume",r.get("unitVolumeCbm"));
-            byte[] image=null;
-            if (keys.contains("photo") && Boolean.TRUE.equals(r.get("hasImage")))
-                image=picture(db.queryForMap("SELECT image_file_names,image_file_data FROM md_product WHERE id=? AND catalog_visible",r.get("productId")));
-            sink.accept(new CatalogExcelExporter.Entry(values,image));
-        }),out);
+        boolean photos=keys.contains("photo");
+        new CatalogExcelExporter().write(layout,sink->{
+            CatalogExportReader.Cursor cursor=null;
+            while (true) {
+                var rows=reader.batch(visible,template.includePrice(),photos,cursor);
+                if (rows.isEmpty()) break;
+                for (var row:rows) sink.accept(entry(row,english));
+                var last=rows.getLast();
+                cursor=new CatalogExportReader.Cursor((String)last.get("bld"),(UUID)last.get("productId"));
+            }
+        },out);
+    }
+
+    private CatalogExcelExporter.Entry entry(Map<String,Object> r,boolean english) {
+        var values=new HashMap<String,Object>();
+        values.put("bld",r.get("bld"));
+        values.put("brand",r.get(english?"brandSeriesEn":"brandSeries"));
+        values.put("name",r.get(english?"itemNameEn":"itemNameZh"));
+        values.put("models",r.get(english?"modelsEn":"modelsZh"));
+        values.put("state",Boolean.TRUE.equals(r.get("enabled")) ? r.get(english?"productStateEn":"productState")
+            : english ? "Discontinued" : "已停用");
+        values.put("spec",r.get("spec"));
+        values.put("oe1",r.get("oeNo1"));
+        values.put("oe2",r.get("oeNo2"));
+        values.put("price",r.get("standardCatalogPrice"));
+        values.put("packQty",r.get("packQty"));
+        values.put("net",r.get("netWeightKg"));
+        values.put("gross",r.get("grossWeightKg"));
+        values.put("box",r.get("outerBoxSpec"));
+        values.put("bag",r.get("innerBagSpec"));
+        values.put("volume",r.get("unitVolumeCbm"));
+        return new CatalogExcelExporter.Entry(values,r.containsKey("image_file_data")?picture(r):null);
     }
 
     private void lock(UUID id,Long version) {

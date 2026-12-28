@@ -94,7 +94,9 @@ test("L5 cancel precedes submit and cannot submit either form", () => {
 
 test("保存并新增只在保存成功且草稿干净时打开同类新单", async () => {
   const source=component("StandardDocument");
-  const state={validateDate:()=>true,creating:{value:false},disposed:false,context:0,props:{locked:false,canCreate:true,showCreate:true,
+  const rules=read("components/actions/documentActionRules.ts");
+  const {isReadOnlyDocument}=runInNewContext(stripTypeScriptTypes(rules.slice(rules.indexOf("function isReadOnlyDocument"),rules.indexOf("export interface")))+";({isReadOnlyDocument})");
+  const state={isReadOnlyDocument,validateDate:()=>true,creating:{value:false},disposed:false,context:0,props:{locked:false,canCreate:true,showCreate:true,
     canSave:true,dirty:true},saveDraft:undefined,newTab:()=>state.opened++,opened:0,nextTick:async()=>{},validate:()=>{}};
   runInNewContext(stripTypeScriptTypes(source.slice(source.indexOf("async function requestCreate"),source.indexOf("</script>"))),state);
   for(const saved of [false,undefined,true]) {
@@ -109,13 +111,20 @@ test("保存并新增只在保存成功且草稿干净时打开同类新单", as
   await state.requestCreate();
   assert.equal(state.opened,2);
   state.props.dirty=true;
-  state.props.statusLabel="已审核";
-  await state.requestCreate();
-  assert.equal(state.opened,3);
+  for(const statusLabel of ["已审核","已关闭","已冻结","已作废","已红冲"]) {
+    state.props.statusLabel=statusLabel;
+    state.props.canCreate=false;
+    const before=state.opened;
+    await state.requestCreate();
+    assert.equal(state.opened,before);
+    state.props.canCreate=true;
+    await state.requestCreate();
+    assert.equal(state.opened,before+1);
+  }
   state.props.statusLabel="草稿";
   state.props.saveForNew=async()=>{state.context++;state.props.dirty=false;return true};
   await state.requestCreate();
-  assert.equal(state.opened,3);
+  assert.equal(state.opened,7);
 });
 
 test("blank form entry stays clean and a superseded requisition cannot release a newer request",async()=>{

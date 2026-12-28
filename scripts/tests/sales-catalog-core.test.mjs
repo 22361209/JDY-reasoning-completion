@@ -27,7 +27,7 @@ function component(file, deps = {}) {
   return compile(script.content, { "./catalogModel":model,...deps }).default
 }
 const { h } = frontend("vue")
-const session = {accountSetId:{value:"tenant"},hasPermission:k=>rights.includes(k)}
+const session = {accountSetId:frontend("vue").ref("tenant"),hasPermission:k=>rights.includes(k)}
 let rights = []
 const api = compile(read("salesApi.ts"),{
   "../../../services/clientUuid":compile(read("../../../services/clientUuid.ts")),
@@ -221,6 +221,60 @@ test("transport checks account conflict first and rejects stale bodies, proxy HT
   account="T"
   fetch.mock.mockImplementation(async()=>({ok:true,blob:async()=>{abort.abort();return new Blob()}}))
   await assert.rejects(x.download("path","file"),/已关闭/)
+})
+
+test("downloads release every object URL synchronously on tenant switch or unmount",async t=>{
+  const revoked=[]
+  t.mock.method(URL,"revokeObjectURL",url=>revoked.push(url))
+  t.mock.method(globalThis,"fetch",async()=>new Response("file"))
+  const links=[]
+  const renderer=createRenderer({createElement:()=>({}),insert(){},remove(){},parentNode(){},nextSibling(){}})
+  let sales
+  const app=renderer.createApp({setup(){sales=api.useSales(); return ()=>h("div")}})
+  const original=globalThis.document
+  globalThis.document={createElement:()=>({click(){links.push(this.href)}})}
+  const tenant=session.accountSetId.value
+  try {
+    app.mount({})
+    await sales.download("path","test.xlsx")
+    await sales.requestsFor(new AbortController().signal).download("path","test2.xlsx")
+    session.accountSetId.value="other"
+    assert.equal(links.length,2)
+    assert.deepEqual(revoked,links)
+    session.accountSetId.value=tenant
+    await sales.download("path","test3.xlsx")
+  } finally {
+    app.unmount()
+    session.accountSetId.value=tenant
+    if (original===undefined) delete globalThis.document
+    else globalThis.document=original
+  }
+  assert.equal(links.length,3)
+  assert.deepEqual(revoked,links)
+})
+
+test("export switches remove hidden columns and restore the group on explicit opt-in",async t=>{
+  t.mock.method(globalThis,"fetch",async()=>Response.json([]))
+  const changes=[]
+  const view=mountSetup("ExportTemplatePage.vue",dependencies,{active:true},(...event)=>changes.push(event))
+  try {
+    const s=view.state
+    s.edit({columns:["price","name","box","packQty"],name:"Test",language:"zh",heading:"BLD",logo:"",
+      enabled:true,includePrice:false,includePackaging:false})
+    assert.deepEqual([...s.draft.value.columns],["name"])
+    for (const group of ["includePrice","includePackaging"]) {
+      s.draft.value[group]=true
+      s.toggle(group)
+      assert.ok(s.selected.value.length>1)
+      s.draft.value[group]=false
+      assert.deepEqual(s.selected.value,["name"])
+      s.toggle(group)
+      assert.deepEqual([...s.draft.value.columns],["name"])
+    }
+    assert.ok(changes.some(([key,value])=>key==="dirty"&&value))
+    s.draft.value=undefined
+    assert.deepEqual(changes.at(-1),["dirty",false])
+  } finally {view.dispose()}
 })
 
 test("SalesDialog defers Escape while busy and releases its modal layer after close",async()=>{

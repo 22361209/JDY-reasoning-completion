@@ -755,13 +755,21 @@
     padding-inline: 5px;
     font-size: 12px;
   }
+  .erp-shell .workbench .standard-doc .document-command-actions [data-slot="doc-collab-action-slot"] > button { padding-inline:3px; }
   .workbench .standard-doc .uc-pager button { min-width: 21px; padding-inline: 3px; }
   .workbench .standard-doc .document-command-actions .uc-stamp { font-size: 14px; padding-inline: 4px; margin-inline: 2px; }
 }
 
-@container workbench (min-width: 900px) and (max-width: 1080px) {
+@container workbench (max-width: 1080px) {
   .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap: 2px; }
   .erp-shell .workbench .standard-doc .document-command-actions .action-bar > button { padding-inline:4px; }
+}
+
+/* A draft sales order also carries stock, PO and collaboration commands. */
+@container workbench (min-width: 900px) and (max-width: 1080px) {
+  .erp-shell .workbench .standard-doc .document-command-actions { gap:2px; }
+  .erp-shell .workbench .standard-doc .document-command-actions :is(.action-bar > button, .detail-toggle) { padding-inline:2px; }
+  .workbench .standard-doc .uc-pager button { min-width:20px; padding-inline:2px; }
 }
 
 /* Keep the phone bell reachable even after resizing with navigation expanded. */

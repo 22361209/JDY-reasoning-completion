@@ -8,6 +8,7 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
+    :can-create="!busy && hasPermission('finance.cash_transfer.audit')"
     :can-save="canEdit"
     :can-audit="canAudit"
     :can-reverse="canReverse"

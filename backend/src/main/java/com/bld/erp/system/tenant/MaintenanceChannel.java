@@ -218,8 +218,10 @@ public final class MaintenanceChannel {
                 has_table_privilege(?, t, 'UPDATE') = (t NOT IN ('md_cost_audit','catalog_write_receipt')) AND
                 has_table_privilege(?, t, 'DELETE') = (t = 'md_cost_operation') AND
                 NOT has_table_privilege(?, t, 'TRUNCATE,REFERENCES,TRIGGER'))
+                AND NOT has_any_column_privilege(?, 'catalog_write_receipt', 'UPDATE,REFERENCES')
+                AND NOT has_any_column_privilege(?, 'export_template', 'REFERENCES')
             FROM unnest(array['sys_business_params','sales_catalog_profile','sales_prospect','export_template','catalog_write_receipt','collab_task','urgent_watch','collab_event','md_cost_grade','md_cost_rule','md_cost_card','md_cost_operation','md_cost_revision','md_cost_audit']) t
-            """, Boolean.class,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
+            """, Boolean.class,role,role,role,role,role,role,role))) throw new IllegalStateException("核价或协同表权限异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT count(DISTINCT t)=29 AND bool_and(
               has_table_privilege(?, t, 'SELECT') AND has_table_privilege(?, t, 'INSERT')

@@ -98,17 +98,21 @@ function measure() {
   const visibleChildren=(node:HTMLElement)=>Array.from(node.children).filter((c):c is HTMLElement=>
     c instanceof HTMLElement && getComputedStyle(c).display!=="none" && getComputedStyle(c).position!=="absolute"
     && getComputedStyle(c).position!=="fixed");
-  const width=(node:HTMLElement)=>Math.max(node.getBoundingClientRect().width,node.scrollWidth);
+  const width=(node:HTMLElement)=>{
+    const css=getComputedStyle(node);
+    const margins=(parseFloat(css.marginLeft)||0)+(parseFloat(css.marginRight)||0);
+    return Math.max(node.getBoundingClientRect().width,node.scrollWidth)+margins;
+  };
   const style=getComputedStyle(host), gap=parseFloat(getComputedStyle(el).columnGap)||0;
   const siblings=visibleChildren(host).filter(c=>c!==el);
   const parentGap=parseFloat(style.columnGap)||0;
-  const available=host.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+  const available=host.clientWidth-1-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
     -siblings.reduce((sum,c)=>{
       // A flexible identity expands into spare space when actions move to the menu.
       const children=c.classList.contains("document-identity") ? visibleChildren(c) : [];
       const content=children.reduce((n,child)=>n+width(child),0)
         + Math.max(0,children.length-1)*(parseFloat(getComputedStyle(c).columnGap)||0);
-      return sum+(children.length ? Math.min(content,width(c)) : width(c))+parentGap;
+      return sum+(children.length ? content : width(c))+parentGap;
     },0);
   const widths=new Map(Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-measure]"),
     button=>[button.dataset.measure!,width(button)]));

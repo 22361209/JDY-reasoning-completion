@@ -60,6 +60,6 @@ watch(() => props.revision, () => revision.value++);
 
 <style scoped>
 .catalog-workspace > .master-tabs { flex: none; flex-wrap: wrap; gap: 0 12px }
-.catalog-workspace > .master-tabs .dictionary { margin-left: auto }
+.catalog-workspace > .master-tabs .dictionary { margin-left:auto; color:var(--uc-primary) }
 .catalog-workspace > :is(.sales-pane, .fitment-page) { flex: 1; height: auto }
 </style>

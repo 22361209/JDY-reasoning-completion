@@ -549,8 +549,16 @@ test("batch callers carry the selected version and reject a newer preflight row"
       "./registry": { masterDataDefinitions: { "product-name-list": { type: "productName", sparsePatch: true } } },
       "./auditedMaintenance": compile(read("modules/master-data/auditedMaintenance.ts"))
     });
-    const maintenance = useMasterDataMaintenance(vue.ref("product-name-list"), vue.ref([row]), vue.ref([row]),
+    const selected = vue.ref([row]);
+    const maintenance = useMasterDataMaintenance(vue.ref("product-name-list"), vue.ref([row]), selected,
       async () => {}, vue.ref(true), vue.ref("session"), vue.ref("tenant"), vue.ref(false));
+    maintenance.rememberSelection(row,true);
+    maintenance.clearSelection();
+    maintenance.restoreSelection([row]);
+    assert.equal(selected.value.length,0);
+    maintenance.rememberSelection(row,true);
+    maintenance.restoreSelection([row]);
+    assert.equal(selected.value.length,1);
     const result = await maintenance[action](arg);
     assert.equal(result.ok, version !== 11, JSON.stringify(maintenance.receipt.value));
     assert.deepEqual(writes.map(w => w.url), version === 11 ? [] : [`/api/master-data/productName/A${suffix}?expectedVersion=${version}`]);

@@ -60,10 +60,13 @@ def restore(backups):
                     WHERE permission_code='document.date.backdate' AND p.enabled""") == "ADMIN"
                 print("Platform V13 material grants and V14 backdate restored")
             else:
-                assert s.query(name, """SELECT p.pinned_entries->>0,p.visible_sections->>'stock',p.version,
-                        r.request_id,encode(r.request_digest,'hex') FROM sys_user_workbench_pref p
-                    JOIN sys_user_workbench_pref_request r USING(user_id,version,pinned_entries,visible_sections)
-                    WHERE p.user_id='00000000-0000-0000-0000-000000000438'""") == 'sales-order-form|false|2|00000000-0000-4000-8000-000000000438|' + 'ab'*32
+                assert s.query(name, "SELECT catalog_visible FROM md_product WHERE code='CP-001'")=="f"
+                assert s.query(name, """SELECT count(*) FROM export_template WHERE name='DRILL30' AND language='en'
+                    AND heading='BLD 30' AND contact='Contact 30' AND columns_json='["name","price","bld"]'::jsonb
+                    AND include_price AND version=3 AND enabled AND NOT is_default AND NOT include_packaging""")=="1"
+                assert s.query(name, """SELECT count(*) FROM catalog_write_receipt WHERE operation='DRILL30'
+                    AND actor_id='00000000-0000-0000-0000-000000000030' AND request_id='00000000-0000-0000-0000-000000000031'
+                    AND payload_hash=decode(repeat('ab',32),'hex') AND result='{"saved":3}'::jsonb""")=="1"
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
@@ -282,6 +285,12 @@ def verify(work, args, template, parallel):
                       "VALUES(gen_random_uuid(),gen_random_uuid(),'A') RETURNING database_id,account_set_id",s.MAINT).split('|')
         s.query("erp_platform",f"INSERT INTO sys_account_set(id,code,name,database_name,database_id,attachment_prefix,"
                                f"redis_key_prefix) VALUES ('{ids[1]}','A','A','{tenant}','{ids[0]}','A','A')",s.MAINT)
+        assert s.query(tenant,"UPDATE md_product SET catalog_visible=NOT catalog_visible WHERE code='CP-001' RETURNING catalog_visible",s.MAINT)=="f"
+        s.query(tenant,"""INSERT INTO export_template(name,language,heading,contact,columns_json,include_price,version)
+            VALUES ('DRILL30','en','BLD 30','Contact 30','["name","price","bld"]',true,3);
+            INSERT INTO catalog_write_receipt(actor_id,request_id,operation,payload_hash,result)
+            VALUES ('00000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000031',
+                'DRILL30',decode(repeat('ab',32),'hex'),'{"saved":3}')""",s.MAINT)
         s.query(tenant,"""UPDATE md_product SET drawing_file_name='check.txt',
             drawing_file_data='[{"name":"check.txt","type":"text/plain","size":3,"data":"data:text/plain;base64,YWJj"}]'
             WHERE code='CP-001'""",s.MAINT)

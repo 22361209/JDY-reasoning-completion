@@ -28,7 +28,7 @@ class CatalogExcelExporterTest {
             assertEquals("物料名称",sheet.getRow(0).getCell(2).getStringCellValue());
             assertEquals(32766,sheet.getRow(1).getCell(3).getStringCellValue().length());
             assertEquals(CellType.STRING,sheet.getRow(2).getCell(0).getCellType());
-            assertEquals("=CMD()",sheet.getRow(2).getCell(2).getStringCellValue());
+            assertEquals("'=CMD()",sheet.getRow(2).getCell(2).getStringCellValue());
             var pic = wb.getAllPictures().getFirst();
             var image = ImageIO.read(new ByteArrayInputStream(pic.getData()));
             assertEquals(240,image.getWidth());
@@ -87,9 +87,30 @@ class CatalogExcelExporterTest {
         } finally { java.nio.file.Files.deleteIfExists(file); }
         assertEquals(1001,photos);
         assertEquals(1001,java.util.regex.Pattern.compile("<(?:\\w+:)?twoCellAnchor\\b").matcher(drawing).results().count());
-        assertTrue(sheet.contains("r=\"A2\"") && sheet.contains(">Photo</t>"));
-        assertTrue(sheet.contains("r=\"B1003\"") && sheet.contains(">Arm 1000</t>"));
-        assertTrue(sheet.contains("r=\"A1004\"") && sheet.contains(">Orders</t>"));
+        var cells=javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(new org.xml.sax.InputSource(new java.io.StringReader(sheet))).getElementsByTagName("c");
+        var contents=new java.util.HashMap<String,String>();
+        for (int i=0;i<cells.getLength();i++) {
+            var cell=(org.w3c.dom.Element)cells.item(i);
+            contents.put(cell.getAttribute("r"),cell.getTextContent());
+        }
+        assertEquals("Photo",contents.get("A2"));
+        assertEquals("Arm 1000",contents.get("B1003"));
+        assertEquals("Orders",contents.get("A1004"));
+    }
+
+    @Test void neutralizesTextAndWritesPlainPrices() throws Exception {
+        var data=new ByteArrayOutputStream();
+        var layout=new CatalogExcelExporter.Layout(true,List.of("name","price"),"@BLD",""," +orders");
+        new CatalogExcelExporter().write(layout,sink->sink.accept(new CatalogExcelExporter.Entry(
+            java.util.Map.of("name"," -cmd","price",new java.math.BigDecimal("1E+10")),null)),data);
+        try (var wb=new XSSFWorkbook(new ByteArrayInputStream(data.toByteArray()))) {
+            var sheet=wb.getSheetAt(0);
+            assertEquals("'@BLD",sheet.getRow(0).getCell(0).getStringCellValue());
+            assertEquals("' -cmd",sheet.getRow(2).getCell(0).getStringCellValue());
+            assertEquals("10000000000",sheet.getRow(2).getCell(1).getStringCellValue());
+            assertEquals("' +orders",sheet.getRow(3).getCell(0).getStringCellValue());
+        }
     }
 
     @Test void writesEnglishSheetAndHeadersWhenRequested() throws Exception {

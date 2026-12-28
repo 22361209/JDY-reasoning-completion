@@ -1,6 +1,11 @@
 import { defineAction, type ActionBarItem } from "./actionRegistry";
 
+export function isReadOnlyDocument(statusLabel="") {
+  return /已审核|已完成|已下达|已关闭|已冻结|已结案|红冲|作废|已反审核/.test(statusLabel);
+}
+
 export interface DocumentActionRuleState {
+  statusLabel?: string;
   locked: boolean;
   canCreate?: boolean;
   canSave: boolean;
@@ -64,7 +69,7 @@ export type DocumentLifecycleActionKey = typeof documentLifecycleActionKeys[numb
 
 export function buildDocumentActions(state: DocumentActionRuleState): ActionBarItem[] {
   return [
-    defineAction("create", { label: "保存并新增", visible: state.showCreate !== false, enabled: !state.locked && state.canCreate !== false, testId: "new-document" }),
+    defineAction("create", { label: isReadOnlyDocument(state.statusLabel) ? "新增" : "保存并新增", visible: state.showCreate !== false, enabled: !state.locked && state.canCreate !== false, testId: "new-document" }),
     defineAction("save", { visible: state.showSave !== false, enabled: !state.locked && state.canSave, testId: "save-sales-order" }),
     defineAction("audit", { visible: state.showAudit !== false, enabled: !state.locked && state.canAudit, testId: "audit-sales-order" }),
     defineAction("reverse", { visible: state.showReverse !== false, enabled: !state.locked && state.canReverse }),

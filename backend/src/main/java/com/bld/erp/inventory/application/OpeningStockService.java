@@ -89,6 +89,7 @@ public class OpeningStockService {
                 validationService.required(line.warehouseCode(), "仓库编码"));
             if (!keys.add(key)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "同一物料和仓库只能录入一行");
         }
+        productSnapshotService.lockReferences(lines, line -> null, OpeningStockLineRequest::productCode);
         for (var line : lines) {
             saveLine(userId, line);
         }

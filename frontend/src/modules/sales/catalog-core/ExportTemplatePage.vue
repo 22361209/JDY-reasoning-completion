@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { col, useSales, writeRequest, englishText } from "./salesApi"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import SalesDialog from "./SalesDialog.vue"
 
+defineProps<{active:boolean}>()
+const emit=defineEmits<{dirty:[value:boolean],writing:[value:boolean]}>()
+const logoInput=ref<HTMLInputElement>()
+const logoName=ref("")
 const titles={bld:"物料编码",photo:"产品图",brand:"品牌",name:"物料名称",models:"适用车型",oe1:"OE 号",oe2:"品牌号",
   spec:"规格型号",state:"产品状态",price:"含税目录价",packQty:"装箱数",net:"净重",gross:"毛重",box:"外箱",bag:"内袋",volume:"体积"}
 type Key=keyof typeof titles
@@ -23,7 +27,13 @@ const columns=[col("name","模板名称",180),col("language","目录语言",90),
   col("includePrice","目录价",86),col("includePackaging","装箱包装",92),col("status","状态",106),col("actions","操作",230)]
 const draft=ref<Template>()
 const order=ref<Key[]>([])
-const selected=computed(()=>order.value.filter(key=>draft.value?.columns.includes(key)))
+function allowed(value:Template,key:Key) {
+  return key==="price"?value.includePrice:!pack.includes(key)||value.includePackaging
+}
+const selected=computed(()=>order.value.filter(key=>draft.value && allowed(draft.value,key) && draft.value.columns.includes(key)))
+const initial=ref("")
+const snapshot=()=>JSON.stringify([draft.value,order.value])
+watch(()=>!!draft.value && snapshot()!==initial.value,dirty=>emit("dirty",dirty),{flush:"sync"})
 async function load(n=page.value) {
   const items=await api<Summary[]>(path+"?size="+size+"&page="+n)
   if (!items.length && n>1) { more.value=false; return }
@@ -52,7 +62,10 @@ function edit(source?:Template,copy=false) {
     includePrice:false,includePackaging:false,columns:keys.slice(0,7)
   }
   if (copy) Object.assign(value,{id:undefined,version:undefined,name:value.name+" 副本",primary:false,enabled:true})
+  logoName.value=value.logo?"当前 Logo":"未上传"
+  value.columns=value.columns.filter(key=>allowed(value,key))
   order.value=[...value.columns,...keys.filter(k=>!value.columns.includes(k))]
+  initial.value=JSON.stringify([value,order.value])
   draft.value=value
 }
 function move(i:number,offset:number) {
@@ -63,16 +76,18 @@ function move(i:number,offset:number) {
 function toggle(key:"includePrice"|"includePackaging") {
   const value=draft.value!
   const group=key==="includePrice"?["price" as Key]:pack
-  if (value[key] && !group.some(k=>value.columns.includes(k))) value.columns.push(...group)
+  if (!value[key]) value.columns=value.columns.filter(k=>!group.includes(k))
+  else if (!group.some(k=>value.columns.includes(k))) value.columns.push(...group)
 }
 function upload(event:Event) {
   const file=(event.target as HTMLInputElement).files?.[0]
   const current=draft.value
   if (!file || !current) return
+  if (logoInput.value) logoInput.value.value=""
   if (!["image/png","image/jpeg"].includes(file.type)||file.size>250*1024) { error.value="请选用 250 KB 以内的 PNG 或 JPEG"; return }
   void run(()=>new Promise<void>((resolve,reject)=>{
     const reader=new FileReader()
-    reader.onload=()=>{current.logo=String(reader.result);resolve()}
+    reader.onload=()=>{current.logo=String(reader.result);logoName.value=file.name;resolve()}
     reader.onerror=()=>reject(Error("Logo 读取失败"))
     reader.readAsDataURL(file)
   }))
@@ -80,7 +95,9 @@ function upload(event:Event) {
 async function persist(value:Template) {
   if (value.language==="en" && (!englishText(value.heading) || value.contact!==englishText(value.contact)))
     throw Error("英文模板的抬头和联系方式请使用英文")
-  await api(path,request.body(value))
+  emit("writing",true)
+  try { await api(path,request.body(value)) }
+  finally { emit("writing",false) }
   request.done()
   draft.value=undefined
   notice.value="模板已保存"
@@ -96,8 +113,8 @@ function save() {
 <template>
   <section class="sales-pane templates">
     <header class="uc-bar"><strong>导出模板管理</strong><span>产品目录</span>
-      <button class="uc-btn" data-kind="primary" :disabled="busy" @click="edit()">新建模板</button>
-      <button class="uc-btn" :disabled="busy" @click="run(load)">刷新</button>
+      <button class="uc-btn push" :disabled="busy" @click="run(load)">刷新</button>
+      <button class="uc-btn" data-kind="primary" :disabled="busy" @click="edit()">+ 新建模板</button>
     </header>
     <FeedbackToast v-if="!draft" :message="error||notice" />
     <TableCore :columns="columns" :rows="rows" :row-key="row=>row.id" test-id="export-templates" layout-key="catalog-templates">
@@ -119,14 +136,19 @@ function save() {
       <span>第 {{page}} 页</span>
       <button class="uc-btn" :disabled="busy || !more" @click="run(()=>load(page+1))">下一页</button>
     </footer>
-    <SalesDialog v-if="draft" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
+    <SalesDialog v-if="draft && active" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
       <fieldset class="sales-form editor export-layout" :disabled="busy">
         <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
         <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="!!draft.id&&draft.primary"><option value="zh">中文</option><option value="en">英文</option></select></label>
         <label class="span">公司抬头<input v-model.trim="draft.heading" maxlength="160"></label>
         <label class="span">底部联系方式<input v-model.trim="draft.contact" maxlength="240"></label>
-        <label class="span">Logo<input type="file" accept="image/png,image/jpeg" @change="upload">
-          <img v-if="draft.logo" :src="draft.logo" alt="Logo"><button class="uc-link" v-if="draft.logo" @click.prevent="draft.logo=''">移除</button></label>
+        <div class="span logo">
+          <input ref="logoInput" hidden type="file" accept="image/png,image/jpeg" @change="upload">
+          <button type="button" class="uc-btn" @click="logoInput?.click()">上传 Logo</button>
+          <span>{{ logoName }}</span>
+          <img v-if="draft.logo" :src="draft.logo" alt="Logo">
+          <button type="button" class="uc-link" v-if="draft.logo" @click="draft.logo='';logoName='未上传'">移除</button>
+        </div>
         <div class="span uc-bar">
           <label><input type="checkbox" v-model="draft.includePrice" @change="toggle('includePrice')">包含目录价</label>
           <label><input type="checkbox" v-model="draft.includePackaging" @change="toggle('includePackaging')">包含装箱包装</label>
@@ -136,7 +158,7 @@ function save() {
         <div v-for="(key,index) in order" :key="key" class="column">
           <span class="sequence">{{ index+1 }}</span>
           <label><input type="checkbox" v-model="draft.columns" :value="key"
-            :disabled="(key==='price'&&!draft.includePrice)||(pack.includes(key)&&!draft.includePackaging)">{{ titles[key] }}</label>
+            :disabled="!allowed(draft,key)">{{ titles[key] }}</label>
           <button class="uc-link" :disabled="!index" @click="move(index,-1)">上移</button>
           <button class="uc-link" :disabled="index===order.length-1" @click="move(index,1)">下移</button>
         </div>
@@ -150,14 +172,20 @@ function save() {
 </template>
 
 <style scoped>
-@media (min-width: 1100px) {
-  :global(dialog.sales-dialog.wide:has(.export-layout)) {width: min(830px,72vw);margin-right:2vw}
+:global(dialog.sales-dialog.wide[open]:has(.export-layout)) {
+  box-sizing:border-box; inset:0; margin:auto; width:min(830px,94vw,calc(100vw - 2 * var(--collab-width,0px) - 24px));
+  max-height:94dvh; display:flex; flex-direction:column; overflow:hidden
 }
+:global(dialog.sales-dialog:has(.export-layout) > .sales-body) {overflow:auto; min-height:0}
+.logo {display:flex;align-items:center;gap:10px}
+.logo span {overflow-wrap:anywhere}
+.logo .uc-btn {background:white;border:1px solid #79899d;flex:none}
+.sales-dialog .editor :is(input:not([type=checkbox]),select) {border-color:#79899d}
 .column {display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--uc-border);padding:3px 0}
 .column label {flex:1;overflow-wrap:anywhere}
 .sales-dialog .editor {border:0;padding:0;margin:0;min-width:0;gap:6px 28px}
 .sequence {min-width:20px;color:#425a77;font-variant-numeric:tabular-nums;text-align:right}
 .editor :disabled {color:#495e74;opacity:1;-webkit-text-fill-color:#495e74}
 .editor img {width:54px;height:36px;object-fit:contain}
-.editor .uc-link:disabled {color:#53657a;cursor:default;opacity:1}
+.editor .column .uc-link:disabled {background:transparent;color:#687585;-webkit-text-fill-color:#687585;cursor:default;opacity:1}
 </style>

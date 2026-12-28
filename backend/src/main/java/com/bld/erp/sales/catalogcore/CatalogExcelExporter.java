@@ -1,5 +1,6 @@
 package com.bld.erp.sales.catalogcore;
 
+import com.bld.erp.shared.application.CsvSafety;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -138,8 +139,10 @@ public final class CatalogExcelExporter {
             var row=sheet.createRow(++index[0]);
             row.setHeightInPoints(photo>=0?118:48);
             for (int i=0;i<keys.size();i++) {
-                String text=Objects.toString(entry.values.get(keys.get(i)),"");
-                cell(row,i,layout.english ? englishText(text) : text,index[0]%2==0?odd:even);
+                Object raw=entry.values.get(keys.get(i));
+                String text=raw instanceof java.math.BigDecimal amount ? amount.stripTrailingZeros().toPlainString()
+                    : Objects.toString(raw,"");
+                cell(row,i,layout.english ? englishText(text) : text,index[0]%2==0?odd:even,raw instanceof Number);
             }
             if (photo>=0 && entry.image!=null) {
                 try { addPicture(book,drawing,photo,index[0],budget.picture(thumbnail(entry.image))); }
@@ -174,6 +177,10 @@ public final class CatalogExcelExporter {
         cell(row,0,text,style);
     }
     private static void cell(Row row,int i,String text,CellStyle style) {
+        cell(row,i,text,style,false);
+    }
+    private static void cell(Row row,int i,String text,CellStyle style,boolean numeric) {
+        if (!numeric && CsvSafety.startsFormula(text)) text="'"+text;
         if (text.length()>32767) text=text.substring(0,Character.isHighSurrogate(text.charAt(32766))?32766:32767);
         var cell=row.createCell(i,CellType.STRING);
         cell.setCellStyle(style);
