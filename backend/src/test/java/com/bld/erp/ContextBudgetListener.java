@@ -32,6 +32,7 @@ public final class ContextBudgetListener extends AbstractTestExecutionListener
 
     @Override public void initialize(ConfigurableApplicationContext context) {
         validate(context);
+        FixtureDriver.install(context);
         context.addBeanFactoryPostProcessor(factory -> validate(context));
         ((BeanDefinitionRegistry)context.getBeanFactory()).registerBeanDefinition("taskScheduler",
             new RootBeanDefinition(SweepBarrier.class));
@@ -92,6 +93,7 @@ public final class ContextBudgetListener extends AbstractTestExecutionListener
             LOG.info("Spring context {} {} {}", USED.add(context) ? "first" : "reuse",
                 test.getTestClass().getSimpleName(), System.identityHashCode(context));
         }
+        FixtureDriver.begin(test.getTestClass(), context.getBean(PlatformJdbc.class));
         OwnedTenantCleanup.begin(context.getBean(PlatformJdbc.class));
         test.setAttribute(SAMPLER, new Sampler(context.getBean(PlatformJdbc.class)));
     }
@@ -99,6 +101,7 @@ public final class ContextBudgetListener extends AbstractTestExecutionListener
     @Override public void afterTestClass(TestContext test) { ACTIVE.remove(test.getTestClass()); }
 
     @Override public void afterTestMethod(TestContext test) throws Exception {
+        FixtureDriver.end();
         try (var sampler = (Sampler)test.removeAttribute(SAMPLER)) {
             var context = test.getApplicationContext();
             var db = context.getBean(PlatformJdbc.class);

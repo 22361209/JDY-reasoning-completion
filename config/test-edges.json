@@ -13946,7 +13946,7 @@
     "backend/src/test/java/com/bld/erp/BomWorkbookTest.java": "9760da5aab9371958f01454284fdd80bc7d3690765da6119478587251519f671",
     "backend/src/test/java/com/bld/erp/BusinessParamsTest.java": "bfbc7b189c19ae54ae4467f1e6e10ead2994366225fc46e48e84be439a7d7198",
     "backend/src/test/java/com/bld/erp/CollaborationTest.java": "f61c1786c4021051c9af19c7788afe58861affe59b274d6597ff20bedea1934a",
-    "backend/src/test/java/com/bld/erp/ContextBudgetListener.java": "8c2a47cb746f934202dbef2f484b5c90bdd26ce682d2aa8f87ae93972e234c7d",
+    "backend/src/test/java/com/bld/erp/ContextBudgetListener.java": "1859af9ba1948cc4f26082b993e789552fefea0ad0895b0dc8bad46e7b0cd089",
     "backend/src/test/java/com/bld/erp/ContextClassOrderer.java": "5bebb20af10ea57f694c8f20f3668bd70954e338d8bbf58ab2c5c38a78f05de6",
     "backend/src/test/java/com/bld/erp/ContextClassOrdererTest.java": "7ec7996e0fb6ae5f11898b093fdab1c6bcea13ac847f70b7743347126ca750a2",
     "backend/src/test/java/com/bld/erp/ControlArmKitHttpTest.java": "d98052e195e3733b6b9b2226423cd622cd860c89b79c0510d31b9bf04ae4b149",
@@ -13964,7 +13964,7 @@
     "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "e1f732ef6ec9fd3e08956f6be05194b9c5eb4794df1ba1cf6d11ca9361e6d521",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "0c7a5888c348b6da5880fa842022624d069d8f40004dcd2c973f4dfeba69917a",
     "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "f1c561cf66c3d25ab447904c39313ac4169d87a45dfb9051956ac948e0f4df14",
-    "backend/src/test/java/com/bld/erp/NativeFixture.java": "a5dfa2c0f72c18b887353acff82a994661556e07e78e8e788cec114738bbd36e",
+    "backend/src/test/java/com/bld/erp/NativeFixture.java": "5fbcc8c1acb5286451a6becffb2dbbe0209a43ed92e7c472f0fe228a59779b9b",
     "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "66e661e816e817d77b95cb1c1f3d9a88b73245ee07d216dd76a758d724de1799",
     "backend/src/test/java/com/bld/erp/OutsourcingConsumptionTest.java": "7ea402d741aaeec966c8dc82a30cff585d3295ef95b84e81abd3dde852d456e8",
     "backend/src/test/java/com/bld/erp/OutsourcingFixture.java": "a2379498f78ec81183bd6a51f3f7485288555108955765924f00a2a2cf0c6811",
@@ -14014,7 +14014,8 @@
     "backend/src/test/java/com/bld/erp/system/application/AccountTargetTest.java": "7ca57ab04de1811590dc3978a225996233f416cd37a35b4ea82239dc3ac3e4b2",
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",
     "backend/src/test/java/com/bld/erp/system/tenant/BackupFileTest.java": "bdce78ed67142acee47c0b21e501048da9c36895303db5eb6f1e68f72f7aede5",
-    "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6"
+    "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6",
+    "backend/src/test/java/com/bld/erp/FixtureDriver.java": "01eb9005f11f70918539f9c99b6cdd5448ea22333f039d8e6798730ba503fbb6"
   },
   "edges": [
     {

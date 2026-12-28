@@ -211,7 +211,59 @@ def wait_backend(child):
         stop_group(child)
 
 
-def verify(work):
+def execution_options(argv, env):
+    # The slow paths are only for local A/B comparisons. Never accept an
+    # arbitrary class list, shard index or template name from the caller.
+    args = list(argv)
+    template = "--no-template" not in args
+    parallel = "--serial" not in args
+    if not template or not parallel:
+        import test_filter
+        dbpt_runtime.require(not any(k in env for k in test_filter.CI) and "--drill" not in args,
+                             "Local suite comparison only")
+        for flag in ("--no-template", "--serial"):
+            if flag in args:
+                args.remove(flag)
+    return args, template and args != ["--drill"], parallel and args != ["--drill"]
+
+
+def prepare_template():
+    digest = hashlib.sha256()
+    for path in sorted((s.DB / "tenant/migration").glob("*.sql")):
+        digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    name = "bld_tenant_template_" + digest.hexdigest()[:32]
+    s.query("postgres", f"CREATE DATABASE {name} TEMPLATE template0 ALLOW_CONNECTIONS false", s.MAINT)
+    s.query("postgres", f"REVOKE ALL ON DATABASE {name} FROM PUBLIC; ALTER DATABASE {name} ALLOW_CONNECTIONS true", s.MAINT)
+    s.migrate(name, s.MAINT, "tenant/migration")
+    s.check("tenant", name)
+    dbpt_runtime.require(s.query(name, """SELECT NOT EXISTS (SELECT FROM tenant_runtime_state)
+        AND NOT EXISTS (SELECT FROM pg_shdepend d JOIN pg_roles r ON d.refobjid=r.oid
+          WHERE d.dbid=(SELECT oid FROM pg_database WHERE datname=current_database())
+          AND d.refclassid='pg_authid'::regclass AND r.rolname LIKE 'erp_t_%_rt')""") == "t",
+        "Dirty tenant template")
+    # Only its owner can copy it. IS_TEMPLATE would permit unrelated CREATEDB users.
+    s.query("postgres", f"ALTER DATABASE {name} ALLOW_CONNECTIONS false", s.MAINT)
+    dbpt_runtime.require(s.query("postgres", f"""SELECT NOT datallowconn AND NOT datistemplate
+        AND datdba='erp_maintenance'::regrole AND NOT EXISTS
+        (SELECT FROM pg_stat_activity WHERE datname='{name}') FROM pg_database WHERE datname='{name}'""") == "t",
+        "Template still active")
+    print("Sealed tenant template", name, flush=True)
+    return name
+
+
+def prepare_shards(run):
+    # Clone before any Spring startup. Each platform independently migrates,
+    # bootstraps FIRST and recovers jobs. Database-level ACLs are not cloned.
+    dbpt_runtime.require(run == uuid.UUID(hex=run).hex, "Invalid run")
+    for index in (1, 2):
+        name = f"bld_platform_{run}_{index}"
+        s.query("postgres", f"CREATE DATABASE {name} TEMPLATE erp_platform ALLOW_CONNECTIONS false", s.MAINT)
+        s.query("postgres", f"REVOKE ALL ON DATABASE {name} FROM PUBLIC; "
+                f"GRANT CONNECT ON DATABASE {name} TO erp_platform_runtime; "
+                f"ALTER DATABASE {name} ALLOW_CONNECTIONS true", s.MAINT)
+
+
+def verify(work, args, template, parallel):
     cp = work / "classpath"
     subprocess.run(["./mvnw", "-o", "-q", "compile", "dependency:build-classpath",
                     f"-Dmdep.outputFile={cp}"], cwd=backend, check=True)
@@ -232,7 +284,7 @@ def verify(work):
     env["BLD_DB_PASSWORD"] = s.KEYS["erp_platform_runtime"]
     for letter in "ab":
         env["DBPT_" + letter.upper()] = s.KEYS[s.provision("erp_t_" + letter * 32)]
-    if sys.argv[1:] == ["--drill"]:
+    if args == ["--drill"]:
         s.run("java","-cp",s.classpath,java,"erp_platform",s.MAINT,"platform/migration",
               PGPASSWORD=s.KEYS[s.MAINT])
         assert s.query("erp_platform", "SELECT count(*) FROM sys_permission_catalog WHERE permission_code LIKE 'master.product.%' AND enabled",s.MAINT)=="4"
@@ -352,6 +404,13 @@ def verify(work):
         (directory / '1').write_bytes(PNG)
         (directory / '1').chmod(0o600)
         return drill(work)
+    for key in ("DBPT_TENANT_TEMPLATE", "DBPT_SHARD_PLATFORM", "DBPT_CLONE_SUITES", "DBPT_SHARDS"):
+        env.pop(key, None)
+    if template:
+        env["DBPT_TENANT_TEMPLATE"] = prepare_template()
+    if parallel:
+        prepare_shards(env["DBPT_RUN_ID"])
+        env["DBPT_SHARDS"] = "2"
     s.query("postgres","CREATE DATABASE outsourcing_baseline OWNER erp_maintenance")
     env.update(BLD_MAINTENANCE_DB_USERNAME=s.MAINT, BLD_MAINTENANCE_DB_PASSWORD=s.KEYS[s.MAINT],
                DBPT_OUTSOURCING_URL=env["BLD_DB_URL"].replace("/erp_platform", "/outsourcing_baseline"),
@@ -367,7 +426,7 @@ def verify(work):
                    DBPT_REDIS_ID=redis, DBPT_REDIS_PORT=port, DBPT_REDIS_VOLUME=volume)
         # Stop the whole private Maven process group before dropping its databases.
         # Popen.__exit__ would wait without a bound after a cleanup timeout.
-        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh", *sys.argv[1:]], env=env,
+        child = subprocess.Popen([s.ROOT / "scripts/backend-test.sh", *args], env=env,
                                  cwd=s.ROOT, start_new_session=True)
         wait_backend(child)
         s.query("erp_platform",(s.ROOT/"scripts/check-default-accounts.sql").read_text(),"erp_platform_runtime")
@@ -377,7 +436,11 @@ def verify(work):
 
 if __name__ == "__main__":
     import test_filter
-    test_filter.guard(sys.argv[1:], os.environ, drill=True)
+    args, template, parallel = execution_options(sys.argv[1:], os.environ)
+    selected, _ = test_filter.guard(args, os.environ, drill=True)
+    import test_catalog
+    parallel = parallel and test_catalog.shardable(selected)
+    template = template and (selected is None or bool(test_catalog.CLONABLE.intersection(selected)))
     if not __debug__:
         raise RuntimeError("Assertions required")
     parent.mkdir(parents=True, exist_ok=True)
@@ -386,6 +449,6 @@ if __name__ == "__main__":
         bootstrap = {"BLD_DB_PASSWORD": s.KEYS["erp_platform_runtime"],
                      "BLD_MAINTENANCE_DB_PASSWORD": s.KEYS[s.MAINT]}
         with dbpt_runtime.postgres(s.KEYS[s.ADMIN], bootstrap) as s.cid:
-            backups = verify(Path(path))
-        if sys.argv[1:] == ["--drill"]:
+            backups = verify(Path(path), args, template, parallel)
+        if args == ["--drill"]:
             restore(backups)

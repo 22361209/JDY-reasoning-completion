@@ -20,6 +20,7 @@ import tempfile
 import time
 
 import dbpt_runtime as db
+import gate_receipts
 import test_filter
 from dbpt_runtime import require
 
@@ -213,8 +214,8 @@ def resources(host_disk, docker_disk, host_ram, docker_ram):
     limits = CFG["limitsMiB"]
     containers = sum(CFG[n]["memoryMiB"] for n in ("pg", "redis"))
     require(host_disk >= limits["hostDisk"] and docker_disk >= limits["dockerDisk"], "Insufficient disk")
-    require(docker_ram >= containers and host_ram >= max(limits["node"], limits["jvm"] +
-            limits["chrome"] + containers), "Insufficient memory")
+    require(docker_ram >= containers and host_ram >= max(limits["node"], 2 * limits["jvm"] + containers,
+            limits["jvm"] + limits["chrome"] + containers), "Insufficient memory")
 
 
 def host_memory():
@@ -319,10 +320,10 @@ def digest(work):
 
 def checkout(sha):
     require(re.fullmatch("[0-9a-f]{40}", sha) and head() == sha and
-            not output("git", "status", "--porcelain"), "Checkout drift")
+            not output("git", "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"), "Checkout drift")
 
 
-def base_sha():
+def base_ref():
     base = os.getenv("BASE_SHA")
     if base and base.strip("0"):
         require(re.fullmatch("[a-f0-9]{40}", base), "Invalid base SHA")
@@ -330,7 +331,11 @@ def base_sha():
         base = "refs/remotes/origin/" + os.environ["DEFAULT_BRANCH"]
     else:
         base = "main"
-    output("git", "rev-parse", "--verify", base+"^{commit}")
+    return output("git", "rev-parse", "--verify", base+"^{commit}")
+
+
+def base_sha():
+    base = base_ref()
     fork = sp.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True)
     if fork.returncode == 1 and output("git", "rev-parse", "--is-shallow-repository") == "false":
         return output("git", "hash-object", "-t", "tree", "/dev/null")
@@ -426,7 +431,7 @@ def python_result(result):
 
 
 PY_TESTS = tuple("scripts/tests/test_" + n + ".py" for n in
-                 ("catalog", "erp_backup", "dbpt_runtime", "filter", "edge_mutations", "project_gates"))
+                 ("catalog", "erp_backup", "dbpt_runtime", "filter", "edge_mutations", "project_gates", "gate_upgrade"))
 CHROME_STEPS = ("setup", "launch", "login", "draft", "reload", "lock", "audit", "stale",
                 "reverse", "permission", "browser-errors")
 
@@ -493,15 +498,20 @@ def node_failure(work, files, status):
     return result
 
 
-def node_tests(summary, work, files):
+def run_node(work, files):
     tap, events, reporter = (work/name for name in ("node.tap", "node.jsonl", "reporter.mjs"))
     reporter.write_text(REPORTER)
+    return sp.run(["node", "--experimental-vm-modules", "--test", "--test-reporter=tap",
+                   "--test-reporter-destination="+str(tap), "--test-reporter="+str(reporter),
+                   "--test-reporter-destination="+str(events), *files],
+                  cwd=ROOT, check=False, stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode
+
+
+def node_tests(summary, work, files):
+    tap, events = work/"node.tap", work/"node.jsonl"
     status = None
     try:
-        status = sp.run(["node", "--experimental-vm-modules", "--test", "--test-reporter=tap",
-                         "--test-reporter-destination="+str(tap), "--test-reporter="+str(reporter),
-                         "--test-reporter-destination="+str(events), *files],
-                        cwd=ROOT, check=False, stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode
+        status = run_node(work, files)
         if status:
             raise sp.CalledProcessError(status, "node")
         summary["node"] = node_result(tap.read_text(), events.read_text(), files)
@@ -546,7 +556,8 @@ def frontend(summary, work):
                     detail["failedFiles"].append(name)
             summary["failure"] = detail
             raise
-    timed(summary, "python", python_tests)
+    if not summary.get("tier"):
+        timed(summary, "python", python_tests)
     summary["static"] = json.loads(run("static", sys.executable, "-B", "scripts/test_filter.py"))
     # Regenerate in isolation so a stale checkout fails without rewriting inputs.
     for name in ("generate-frontend-scope.mjs", "scripts/helpers/effective-feature-scope.mjs",
@@ -587,7 +598,7 @@ def verify_suites(text, suites, tests, sha):
             and re.search(r"^DBPT [0-9a-f]{32} "+sha+" ", text, re.M), "Suite drift")
 
 
-def backend(summary, work, selection, *, migration_only=False):
+def backend(summary, work, selection, *, migration_only=False, prefix=None):
     suites, tests = EXPECTED["classes"], EXPECTED["cases"]
     if selection:
         chosen, _ = test_filter.guard(selection, os.environ)
@@ -596,6 +607,9 @@ def backend(summary, work, selection, *, migration_only=False):
         tests = sum(n in chosen for n, _ in test_filter.cases(data))
     stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
     for stage in stages:
+        checkout(summary["sha"])
+        if prefix and prefix.skip(stage, summary):
+            continue
         command = [sys.executable, "-B", "scripts/verify-db-per-tenant-" +
                    ("slice1" if stage == "slice1" else "slice3a") + ".py"]
         log = work / stage
@@ -655,6 +669,8 @@ def backend(summary, work, selection, *, migration_only=False):
             require(not summary["backend"]["a143"], "Sweep warning")
         checkout(summary["sha"])
         summary.pop("failure")
+        if prefix:
+            prefix.passed(stage, summary)
 
 
 def selection_args(command, values, env):
@@ -666,7 +682,11 @@ def selection_args(command, values, env):
 
 def run(args, summary):
     import fcntl
-    selection = selection_args(args.command, args.test_filter, os.environ)
+    if args.tier:
+        summary["tier"] = args.tier
+    ci = any(key in os.environ for key in test_filter.CI)
+    require(not ci or (not args.resume and not args.tier), "CI forbids local tiers or resume")
+    selection = selection_args("backend" if args.command == "module" else args.command, args.test_filter, os.environ)
     if selection:
         test_filter.guard(selection, os.environ)
     sha = summary["sha"]
@@ -680,41 +700,77 @@ def run(args, summary):
                 "PYTHONSTARTUP", "PYTHONNOUSERSITE", "PLAYWRIGHT_BROWSERS_PATH",
                 "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):
             del os.environ[key]
-    if quality_python and args.command in ("backend", "all"):
+    if quality_python and args.command in ("backend", "module", "all"):
         require(Path(quality_python).is_absolute() and os.access(quality_python, os.X_OK), "Invalid renderer")
         os.environ["BLD_QUALITY_PYTHON"] = quality_python
-    java = output("bash", "-ec", 'source scripts/java-env.sh; ensure_project_java; echo "$JAVA_HOME"')
-    os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"], PYTHONDONTWRITEBYTECODE="1",
+    if args.command != "frontend":
+        java = output("bash", "-ec", 'source scripts/java-env.sh; ensure_project_java; echo "$JAVA_HOME"')
+        os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"])
+    os.environ.update(PYTHONDONTWRITEBYTECODE="1",
                       NODE_OPTIONS="--max-old-space-size="+str(CFG["limitsMiB"]["node"]))
-    phases = ["frontend", "backend", "chrome"] if args.command == "all" else [args.command]
+    phases = {"all": ["frontend", "backend", "chrome"],
+              "module": ["frontend", "backend"]}.get(args.command, [args.command])
     values = credentials() if "chrome" in phases else None
     if "chrome" in phases:
         check_credentials(values)
     parent = ROOT/"verification/runs"
     parent.mkdir(parents=True, exist_ok=True)
-    with Path(__file__).open() as lock, tempfile.TemporaryDirectory(dir=parent) as folder:
+    with Path(__file__).open() as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        work = Path(folder)
-        if args.command == "slice1":
-            backend(summary, work, [], migration_only=True)
-            return
-        timed(summary, "preflight", lambda: preflight(summary))
-        summary["postgres"] = CFG["postgres"]
-        for phase in phases:
+        prefix = error = None
+        with tempfile.TemporaryDirectory(dir=parent) as folder:
+            work = Path(folder)
+            if args.command == "slice1":
+                backend(summary, work, [], migration_only=True)
+                return
+            if args.command == "frontend":
+                actual = dict(node=output("node", "-v").removeprefix("v"), npm=output("npm", "-v"))
+                require(all(v == CFG[k] for k, v in actual.items()) and list(sys.version_info[:2]) >= CFG["python"],
+                        "Frontend tool drift")
+                summary["versions"] = actual
+            else:
+                timed(summary, "preflight", lambda: preflight(summary))
+                summary["postgres"] = CFG["postgres"]
+            if args.command == "all" and not ci:
+                checkout(sha)
+                identity = gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"])
+                prefix = gate_receipts.Prefix(output("git", "rev-parse", "--absolute-git-dir"), identity, args.resume)
+            try:
+                for phase in phases:
+                    checkout(sha)
+                    if phase == "frontend":
+                        if prefix and prefix.skip(phase, summary):
+                            continue
+                        timed(summary, phase, lambda: frontend(summary, work))
+                    elif phase == "backend":
+                        timed(summary, phase, lambda: backend(summary, work, selection, prefix=prefix))
+                    elif phase == "chrome":
+                        if "dist" not in summary:
+                            if prefix:
+                                timed(summary, "rootInstall", lambda: output("npm", "ci", "--ignore-scripts"))
+                            timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
+                            build(summary, work)
+                            if prefix:
+                                require(summary["dist"] == prefix.dist, "Resumed asset drift")
+                        verify_dist(summary, work)
+                        timed(summary, phase, lambda: chrome(summary, work, values))
+                    checkout(sha)
+                    if "dist" in summary:
+                        verify_dist(summary, work)
+                    if prefix and phase == "frontend":
+                        prefix.passed(phase, summary)
+            except Exception as exc:
+                error = exc
+        # Publish only after successful temporary workspace cleanup. A completed
+        # all run consumes its prefix and is never reusable as a new gate.
+        if prefix:
             checkout(sha)
-            if phase == "frontend":
-                timed(summary, phase, lambda: frontend(summary, work))
-            elif phase == "backend":
-                timed(summary, phase, lambda: backend(summary, work, selection))
-            elif phase == "chrome":
-                if "dist" not in summary:
-                    timed(summary, "frontendInstall", lambda: output("npm", "ci", "--prefix", "frontend"))
-                    build(summary, work)
-                verify_dist(summary, work)
-                timed(summary, phase, lambda: chrome(summary, work, values))
-            checkout(sha)
-            if "dist" in summary:
-                verify_dist(summary, work)
+            require(identity == gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"]),
+                    "Gate inputs changed")
+        if error:
+            if prefix:
+                prefix.save()
+            raise error
 
 
 def verify_dist(summary, work):
@@ -731,10 +787,22 @@ def summary_path(path):
 
 def arguments(argv):
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("command", choices=["preflight", "frontend", "backend", "chrome", "slice1", "all"])
+    parser.add_argument("--tier", choices=["frontend", "module"])
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("command", nargs="?", choices=["preflight", "frontend", "backend", "chrome", "slice1", "all"])
     parser.add_argument("--summary-out", type=Path)
     parser.add_argument("--test-filter", action="append")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if bool(args.command) == bool(args.tier):
+        parser.error("choose one gate command or --tier")
+    args.command = args.command or args.tier
+    if args.command == "module" and len(args.test_filter or []) != 1:
+        parser.error("--tier module requires one --test-filter")
+    if args.test_filter and args.command not in ("module", "backend"):
+        parser.error("filter requires --tier module or backend")
+    if args.resume and args.command != "all":
+        parser.error("--resume requires all")
+    return args
 
 
 def main(argv=None):

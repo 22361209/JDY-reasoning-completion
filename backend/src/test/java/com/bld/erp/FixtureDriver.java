@@ -1,0 +1,116 @@
+package com.bld.erp;
+
+import com.bld.erp.system.tenant.PlatformJdbc;
+import java.lang.reflect.*;
+import java.sql.*;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.MapPropertySource;
+
+/**
+ * Only installed inside a disposable DBPT test JVM. Keep the logical platform
+ * URL expected by production and route both Hikari and DriverManager to the
+ * same private physical platform. Never fall through to the shared platform.
+ */
+public final class FixtureDriver extends org.postgresql.Driver {
+    private static final String PLATFORM = System.getenv("DBPT_SHARD_PLATFORM");
+    private static final String TEMPLATE = System.getenv("DBPT_TENANT_TEMPLATE");
+    private static final String URL = System.getenv("BLD_DB_URL");
+    private static final Pattern CREATE = Pattern.compile(
+        "CREATE DATABASE (erp_t_[a-f0-9]{32}) TEMPLATE template0 ALLOW_CONNECTIONS false");
+    private static final Set<String> ELIGIBLE = Set.of(
+        System.getenv().getOrDefault("DBPT_CLONE_SUITES", "").split(","));
+    private static final Map<String,PlatformJdbc> REQUESTS = new ConcurrentHashMap<>();
+    private static final Map<String,String> CLONES = new ConcurrentHashMap<>();
+    private static volatile boolean eligible;
+    private static boolean installed;
+
+    static synchronized void install(ConfigurableApplicationContext context) {
+        if (PLATFORM == null && TEMPLATE == null) return;
+        NativeFixture.requirePlatform();
+        String run = System.getProperty("dbpt.run");
+        if (run == null || !run.matches("[a-f0-9]{32}") || !run.equals(System.getenv("DBPT_RUN_ID"))
+                || (PLATFORM != null && !PLATFORM.matches("bld_platform_" + run + "_[12]"))
+                || (TEMPLATE != null && !TEMPLATE.matches("bld_tenant_template_[a-f0-9]{32}")))
+            throw new IllegalStateException("Invalid fixture identity");
+        if (!installed) {
+            try {
+                DriverManager.getDriver(URL);
+                org.postgresql.Driver.deregister();
+                DriverManager.registerDriver(new FixtureDriver());
+                if (!(DriverManager.getDriver(URL) instanceof FixtureDriver))
+                    throw new SQLException("Unexpected platform driver");
+                installed = true;
+            } catch (SQLException e) { throw new IllegalStateException(e); }
+        }
+        if (PLATFORM != null) {
+            context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
+                "isolatedPlatform", Map.of("spring.datasource.driver-class-name", FixtureDriver.class.getName())));
+        }
+    }
+
+    static void begin(Class<?> suite, PlatformJdbc db) {
+        if (PLATFORM != null && !PLATFORM.equals(db.queryForObject("SELECT current_database()", String.class)))
+            throw new AssertionError("Shared platform in business shard");
+        eligible = TEMPLATE != null && ELIGIBLE.contains(suite.getName());
+    }
+
+    static void end() { eligible = false; }
+
+    static boolean register(String request, PlatformJdbc db) {
+        if (!eligible) return false;
+        if (REQUESTS.putIfAbsent(request, db) != null) throw new AssertionError("Duplicate fixture request");
+        return true;
+    }
+
+    static void finish(String request, String database) {
+        REQUESTS.remove(request);
+        String cloned = CLONES.remove(request);
+        if (database != null && !database.equals(cloned)) throw new AssertionError("Missing physical clone");
+    }
+
+    // Only a running CREATE with this exact fixture request may opt in.
+    // Bootstrap, restores, migrations and lifecycle tests keep template0.
+    private static String creation(String sql) {
+        var match = CREATE.matcher(sql);
+        if (!match.matches()) return sql;
+        String name = match.group(1);
+        for (var entry : REQUESTS.entrySet()) {
+            if (entry.getValue().queryForObject("""
+                SELECT EXISTS(SELECT FROM sys_account_set_job j JOIN sys_account_set a ON a.id=j.account_set_id
+                  WHERE j.request_id=? AND j.job_type='CREATE' AND j.status='RUNNING'
+                    AND a.database_name=? AND a.status='PROVISIONING' AND a.code<>'FIRST')
+                """, Boolean.class, entry.getKey(), name)) {
+                if (CLONES.putIfAbsent(entry.getKey(), name) != null)
+                    throw new IllegalStateException("Duplicate database creation");
+                return sql.replace("template0", TEMPLATE);
+            }
+        }
+        return sql;
+    }
+
+    @Override public Connection connect(String url, Properties info) throws SQLException {
+        if (PLATFORM != null && URL.equals(url))
+            return super.connect(URL.replace("/erp_platform", "/" + PLATFORM), info);
+        var connection = super.connect(url, info);
+        if (connection == null || REQUESTS.isEmpty() || !url.equals(URL.replace("/erp_platform", "/postgres"))
+                || !"erp_maintenance".equals(info.getProperty("user"))) return connection;
+        return intercept(Connection.class, connection);
+    }
+
+    private static <T> T intercept(Class<T> type, T delegate) {
+        return type.cast(Proxy.newProxyInstance(FixtureDriver.class.getClassLoader(), new Class<?>[]{type},
+            (proxy, method, args) -> {
+                if (type == Statement.class && method.getName().equals("execute") && args[0] instanceof String sql)
+                    args[0] = creation(sql);
+                try {
+                    Object result = method.invoke(delegate, args);
+                    if (type == Connection.class && method.getName().equals("createStatement"))
+                        return intercept(Statement.class, (Statement)result);
+                    return result;
+                } catch (InvocationTargetException e) { throw e.getCause(); }
+            }));
+    }
+}

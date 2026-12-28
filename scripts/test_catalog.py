@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import shutil
+import time
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import xml.etree.ElementTree as ET
 
@@ -39,6 +42,10 @@ def load_catalog(path=None, root=None):
         data = json.loads(path.read_text())
     except json.JSONDecodeError as error:
         raise RuntimeError("Invalid catalog JSON") from error
+    return validate_catalog(data, test_filter.read(root, "test-edges"), runtime.runtime()["expected"], root)
+
+
+def validate_catalog(data, graph, expected, root):
     require(isinstance(data, dict) and isinstance(data.get("classes"), list), "Invalid catalog structure")
     require(type(data.get("expectedClasses")) is int and type(data.get("expectedTests")) is int,
             "Invalid catalog counts")
@@ -66,10 +73,10 @@ def load_catalog(path=None, root=None):
             suffix = f"[{case['invocation']}]" if cases[method] > 1 else ""
             require(case["caseId"] == f"{origin}.{method}{suffix}", "Inconsistent caseId")
         classes[name] = cases
-    require(len(classes) == data["expectedClasses"] == 69 and
-            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == 619,
-            "Expected the complete 69-class / 619-case catalog")
-    test_filter.tags(data, test_filter.read(root, "test-edges"), root)
+    require(len(classes) == data["expectedClasses"] == expected["classes"] and
+            sum(sum(c.values()) for c in classes.values()) == data["expectedTests"] == expected["cases"],
+            f"Expected the complete {expected['classes']}-class / {expected['cases']}-case catalog")
+    test_filter.tags(data, graph, root)
     return classes
 
 
@@ -173,6 +180,87 @@ def verify_reports(directory, identity, run_id, sha, classes, status):
         print("Verified", name, suite.get("tests"), flush=True)
 
 
+# Class allowlist only. New tests always default to serial, real migrations.
+# Keep fixture families together to amortize Spring context creation.
+BUSINESS = (
+    ("BomConcurrencyTest", "BomHardeningTest", "BomPurchaseFlowTest", "BomUpgradeTest",
+     "ReportConsistencyTest", "SpecConsistencyTest"),
+    ("OutsourcingConsumptionTest", "OutsourcingSettlementTest", "VendorPoolTest",
+     "ErpTestRebuildTest", "ProductionPostingTest", "WeldLossTest"),
+)
+PARALLEL = tuple(frozenset("com.bld.erp." + name for name in group) for group in BUSINESS)
+CLONABLE = PARALLEL[0] | PARALLEL[1] | {"com.bld.erp." + name for name in (
+    "BomPhase2QueryDiffTest", "BomWorkbookTest", "ProductPresetGovernanceTest",
+    "OutsourcingHardeningTest", "TransferLifecycleTest", "BusinessParamsTest",
+    "Item411SecurityAndInventoryHardeningTest", "MultiPlantTransferAndRelayTest",
+    "CollaborationTest", "QualityPhase7aTest", "ProductionPreviewTest", "ControlArmKitHttpTest",
+    "WeldingSopHttpTest", "ShipmentPhotoHttpTest", "ExportDocHttpTest", "CostHttpTest",
+    "Item401And405HttpTest", "ProductionHttpTest", "PurchaseHttpTest", "TradeHttpTest", "ArapCutTest")}
+
+
+def check_partition(classes, groups):
+    require(Counter(name for group in groups for name in group) == Counter(classes.keys())
+            and all(classes[name] == cases for group in groups for name, cases in group.items()),
+            "Missing, duplicate or altered shard cases")
+
+
+def shardable(selected):
+    return selected is None or all(group.intersection(selected) for group in PARALLEL)
+
+
+def partition(classes, parallel):
+    if not parallel:
+        return [classes]
+    groups = [{n: v for n, v in classes.items() if not any(n in g for g in PARALLEL)}]
+    groups.extend({n: v for n, v in classes.items() if n in names} for names in PARALLEL)
+    check_partition(classes, groups)
+    require(all(groups), "Empty shard")
+    return groups
+
+
+def run_groups(work, target, classes, run_id, sha, parallel):
+    groups = partition(classes, parallel)
+
+    def launch(index):
+        started = time.monotonic()
+        group = groups[index]
+        dest = target
+        env = os.environ.copy()
+        env.pop("DBPT_SHARD_PLATFORM", None)
+        env["DBPT_CLONE_SUITES"] = ",".join(sorted(CLONABLE.intersection(group)))
+        if index:
+            dest = work / f"target-{index}"
+            # Never concurrently compile or share Surefire temp files.
+            for folder in ("classes", "test-classes"):
+                shutil.copytree(target / folder, dest / folder)
+            env["DBPT_SHARD_PLATFORM"] = f"bld_platform_{run_id}_{index}"
+            media = work / f"media-{index}"
+            media.mkdir(mode=0o700)
+            env["BLD_PRIVATE_ROOT"] = str(media)
+        reports = work / ("reports-" + run_id + (f"-{index}" if index else ""))
+        identity = create_reports(reports, run_id, sha)
+        runtime.verify_environment(env)
+        print("DBPT", run_id, sha, reports, flush=True)
+        result = subprocess.run([str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={dest}",
+                                 "-Dtest=" + ",".join(group), "-Dspring.test.context.cache.maxSize=2",
+                                 f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
+                                 f"-Dbld.test.sha={sha}", "surefire:test" if index else "test"],
+                                cwd=BACKEND, env=env)
+        verify_reports(reports, identity, run_id, sha, group, result.returncode)
+        print(f"Shard {index}: {len(group)} suites, {sum(sum(m.values()) for m in group.values())} "
+              f"cases, {time.monotonic()-started:.3f}s", flush=True)
+        return reports
+
+    directories = [launch(0)]
+    if parallel:
+        # Same supervised OS process group, independent Maven and test JVMs.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            directories.extend(pool.map(launch, (1, 2)))
+    require(Counter(p.name for folder in directories for p in folder.glob("TEST-*.xml"))
+            == Counter(f"TEST-{name}.xml" for name in classes), "Shard XML union drift")
+    return directories
+
+
 def main():
     selected, _ = test_filter.guard(sys.argv[1:], os.environ)
     runtime.clean_options()
@@ -183,23 +271,18 @@ def main():
     work = Path(os.environ["DBPT_WORK"])
     require(work.resolve() == work and work.parent == ROOT / "verification/runs/dbpt/s3a",
             "Unexpected DBPT workspace")
-    reports = work / ("reports-" + run_id)
     target = work / "target"
     target.mkdir(mode=0o700)
     maven = [str(BACKEND / "mvnw"), "-o", "-q", f"-Dbld.build.directory={target}"]
     subprocess.run([*maven, "test-compile"], cwd=BACKEND, check=True)
     discover(work, target, classes)
+    parallel = os.environ.get("DBPT_SHARDS") == "2"
+    if parallel:
+        require(all(group <= classes.keys() for group in PARALLEL), "Business shard class drift")
     if selected is not None:
         classes = {name: methods for name, methods in classes.items() if name in selected}
         require(classes and set(classes) == selected, "Incomplete subset")
-    identity = create_reports(reports, run_id, sha)
-    runtime.verify_environment(os.environ)
-    print("DBPT", run_id, sha, reports, flush=True)
-    result = subprocess.run([*maven, "-Dtest=" + ",".join(classes),
-                             "-Dspring.test.context.cache.maxSize=2",
-                             f"-Dbld.reports.directory={reports}", f"-Dbld.test.run={run_id}",
-                             f"-Dbld.test.sha={sha}", "test"], cwd=BACKEND)
-    verify_reports(reports, identity, run_id, sha, classes, result.returncode)
+    directories = run_groups(work, target, classes, run_id, sha, parallel)
     count = sum(sum(methods.values()) for methods in classes.values())
     print(f"Verified {len(classes)} suites, {count} cases, zero failures/errors/skips/reruns", flush=True)
     # Legacy project-gates.yml reads counters here after --drill. Never use
@@ -210,7 +293,7 @@ def main():
         summary.mkdir(parents=True, exist_ok=True)
         for old in summary.glob("TEST-*.xml"):
             old.unlink()
-        for path in reports.glob("TEST-*.xml"):
+        for path in (file for folder in directories for file in folder.glob("TEST-*.xml")):
             suite = ET.parse(path).getroot()
             fields = {key: suite.attrib[key] for key in ("name", "tests", "errors", "failures", "skipped")}
             with (summary / path.name).open("xb") as output:

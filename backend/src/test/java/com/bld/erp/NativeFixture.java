@@ -43,12 +43,20 @@ final class NativeFixture {
     static Map<String,Object> create(AccountLifecycle lifecycle, PlatformJdbc db,String user,String code) {
         var actor=actor(db,user);
         var scope = OwnedTenantCleanup.current();
-        var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
-        scope.register(job.get("accountSetId"));
-        await(lifecycle,job,actor,"SUCCEEDED");
-        var created = db.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",job.get("accountSetId"));
-        scope.remember(created);
-        return created;
+        var request=UUID.randomUUID().toString();
+        boolean clone=FixtureDriver.register(request, db);
+        String database=null;
+        try {
+            var job=lifecycle.create(actor,request,code,code,"TEST","2026-06","2026-06");
+            scope.register(job.get("accountSetId"));
+            await(lifecycle,job,actor,"SUCCEEDED");
+            var created = db.queryForMap(AccountSetView.SELECT+" FROM sys_account_set a WHERE id=?",job.get("accountSetId"));
+            scope.remember(created);
+            database=created.get("databaseName").toString();
+            return created;
+        } finally {
+            if (clone) FixtureDriver.finish(request, database);
+        }
     }
 
     static void await(AccountLifecycle lifecycle,Map<String,Object> job,UUID actor,String status) {

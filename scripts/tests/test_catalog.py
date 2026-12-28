@@ -56,7 +56,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(checked, set(catalog.CASE_ORIGIN))
 
     def test_catalog(self):
-        self.assertEqual(len(catalog.load_catalog()), 69)
+        expected = catalog.runtime.runtime()["expected"]
+        self.assertEqual(len(catalog.load_catalog()), expected["classes"])
         path = self.root / "catalog"
         for mutation in ("empty", "duplicate class", "duplicate ID", "wrong count"):
             data = json.loads(catalog.CATALOG.read_text())
@@ -70,7 +71,7 @@ class CatalogTest(unittest.TestCase):
             else:
                 classes[0]["expectedTests"] += 1
             path.write_text(json.dumps(data))
-            message = {"empty": "Expected the complete 69-class / 619-case catalog",
+            message = {"empty": "Expected the complete",
                        "duplicate class": "Invalid or duplicate FQCN",
                        "duplicate ID": "Invalid or duplicate caseId", "wrong count": "Wrong class count"}
             with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, message[mutation]):

@@ -22,7 +22,7 @@ class Mutations(unittest.TestCase):
         for script in ("test_filter", "test_catalog", "dbpt_runtime", "verify-db-per-tenant-slice1",
                        "verify-db-per-tenant-slice3a"):
             shutil.copy(filters.ROOT / "scripts" / (script + ".py"), self.root / "scripts")
-        for name in ("test-catalog", "test-edges", "effective-feature-scope", "feature-delivery-status"):
+        for name in ("test-runtime", "test-catalog", "test-edges", "effective-feature-scope", "feature-delivery-status"):
             shutil.copy(filters.ROOT / "config" / (name + ".json"), self.root / "config")
         self.graph = self.root / "config/test-edges.json"
 
