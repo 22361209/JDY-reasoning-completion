@@ -1,5 +1,6 @@
 """Offline-only tests. Uses temporary Git repos and local process groups. Docker is mocked."""
 import contextlib
+import fcntl
 import importlib.util
 import io
 import json
@@ -28,6 +29,19 @@ def load(name):
 
 runner = load("verify-db-per-tenant-slice3a")
 sync = load("sync-test-metadata")
+GATE_SCRIPT = Path(gates.__file__)
+
+
+def setUpModule():
+    # The real gate holds this lock while running the entire unittest child.
+    # Reproduce that constraint during standalone discovery as well.
+    outer = unittest.enterModuleContext(GATE_SCRIPT.open())
+    try:
+        fcntl.flock(outer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        pass  # Already held by the parent. Never release another process's lock.
+    nested = unittest.enterModuleContext(tempfile.NamedTemporaryFile())
+    unittest.enterModuleContext(patch.object(gates, "__file__", nested.name))
 
 
 class TemplateTests(unittest.TestCase):
@@ -220,6 +234,12 @@ class ShardFailureTests(unittest.TestCase):
 
 
 class TierTests(unittest.TestCase):
+    def test_nested_lock_is_independent_of_locked_gate_script(self):
+        with GATE_SCRIPT.open() as real, Path(gates.__file__).open() as nested:
+            with self.assertRaises(BlockingIOError):
+                fcntl.flock(real, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(nested, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
     def test_local_only(self):
         args = gates.arguments(["--tier", "module", "--test-filter", "bom"])
         self.assertEqual((args.command, args.test_filter), ("module", ["bom"]))
