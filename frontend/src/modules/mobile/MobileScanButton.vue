@@ -9,10 +9,11 @@ import { canStream, createScanner } from "./qrScanner";
 
 const props = defineProps({
   compact: Boolean,
+  products: Boolean,
   disabled: Boolean,
   active: { type: Boolean, default: true }
 });
-const emit = defineEmits<{ receive: [ticket:string]; notice: [message:string] }>();
+const emit = defineEmits<{ routing:[code:string]; receive: [ticket:string]; notice: [message:string] }>();
 const session = useSessionStore();
 const rights = computed(() => mobileRights(session.hasPermission, isDeliveryEntryAccessible));
 const scope = computed(() => mobileScope(session.masterDataSessionKey.value, session.accountSetId.value, rights.value));
@@ -94,6 +95,7 @@ function start([user, account] = identity()) {
       return emit("notice", "登录或账套已切换，请重新扫码");
     }
     const message = routeMobileQr(text, rights.value, {
+      routing:props.products && !props.disabled ? code=>emit("routing",code) : undefined,
       receive(ticket) {
         if (props.disabled) return emit("notice", "当前无法签收，请稍后重新扫码");
         emit("notice", "");

@@ -19,6 +19,8 @@
         <ActionBar document-mode :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
+    <RoutingGuide v-if="masterType==='product' && persisted && productId && readOnly" compact
+      :ids="[productId]" @open="emit('openRouting',$event)" />
 
     <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
@@ -131,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import RoutingGuide from "../production/routing/RoutingGuide.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
@@ -215,6 +218,7 @@ watch(() => [props.recordId, props.account, identity.value] as const, (_, [oldId
   dirtyHint.value = false;
 });
 const emit = defineEmits<{
+  openRouting: [id?:string];
   costDirty: [recordId: string, value: boolean];
   cancel: [];
   newRecord: [];

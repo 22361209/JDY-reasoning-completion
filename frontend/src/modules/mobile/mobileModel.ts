@@ -1,4 +1,4 @@
-export type MobilePage = "home" | "catalog" | "quality" | "welding" | "receive" | "photos" | "changelog"
+export type MobilePage = "home" | "routing" | "catalog" | "quality" | "welding" | "receive" | "photos" | "changelog"
 const preferenceKey = (user:string) => "erp.workspace." + encodeURIComponent(user)
 
 export function fitmentBookmark(url: URL) {
@@ -33,6 +33,7 @@ export function mobileRights(can:(right:string)=>boolean, accessible:(id:string)
     quality:accessible("quality-daily") && (record || view), record, view,
     fitment:can("master.fitment.read") || can("master.fitment.manage"),
     customer:accessible("customer-material-price") && (can("master.customerMaterialPrice.read") || can("master.customerMaterialPrice.manage")),
+    routing:accessible("production-routing") && can("production.routing.read"),
     welding:accessible("welding-sop") && can("production.welding_sop.view"),
     receive:accessible("in-transit-receive") && can("inventory.transfer.receive"),
     audit:can("inventory.stock_transfer.audit")

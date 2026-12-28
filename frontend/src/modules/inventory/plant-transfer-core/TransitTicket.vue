@@ -2,7 +2,7 @@
 import {computed} from "vue"
 import {ticketQr} from "../../print/printQr"
 import {quantity,type Shipment} from "./transferApi"
-const props=defineProps<{line:Shipment; status:string}>()
+const props=defineProps<{line:Shipment; status:string; guidance?:string}>()
 const qr=computed(()=>ticketQr(props.line.ticket))
 </script>
 <template>
@@ -22,6 +22,7 @@ const qr=computed(()=>ticketQr(props.line.ticket))
         <figcaption>手机扫码签收</figcaption>
       </figure>
     </div>
+    <p v-if="guidance">收货后去向　{{ guidance }}</p>
     <small>备用码　{{ line.ticket }}</small>
     <div class="handover">发货：________　司机：________　收货：________</div>
   </section>

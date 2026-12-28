@@ -1714,6 +1714,21 @@
       "originalApproval": null,
       "originalDecision": null,
       "originalTargetVersion": null
+    },
+    {
+      "id": "F108",
+      "module": "生产管理",
+      "feature": "工艺路线",
+      "description": "工序指引、模板批量绑定和跨厂收货去向速查",
+      "approval": "要",
+      "approvedOn": "2026-12-29",
+      "decision": "build",
+      "priority": "P1",
+      "targetVersion": "第一版",
+      "note": "事项440 轻量指引，不含报工",
+      "originalApproval": null,
+      "originalDecision": null,
+      "originalTargetVersion": null
     }
   ]
 }

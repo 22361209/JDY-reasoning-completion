@@ -214,7 +214,7 @@ PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for 
     """
     SalesCatalogAndInquiryTest QualityPhase7aTest TradeHttpTest PurchaseHttpTest BusinessParamsTest
     MultiPlantTransferAndRelayTest Item411SecurityAndInventoryHardeningTest DbPerTenantHttpSecurityTest
-    CollaborationTest WeldingSopHttpTest ShipmentPhotoHttpTest CostHttpTest WorkbenchHttpTest
+    CollaborationTest RoutingHttpTest WeldingSopHttpTest ShipmentPhotoHttpTest CostHttpTest WorkbenchHttpTest
     """,
 ))
 

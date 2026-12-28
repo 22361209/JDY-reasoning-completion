@@ -89,10 +89,12 @@ def transfer_sample(tenant):
 def transfer_snapshot(name):
     # Exact row JSON checks every column (including NULLs, generated values, IDs and timestamps).
     result = {}
-    for table, count in (("inv_transfer_dispatch", 1), ("inv_transfer_bill", 2), ("inv_transfer_item", 4),
+    for table, count in (("prod_routing", 1), ("prod_routing_step", 2), ("prod_product_routing", 2),
+                         ("inv_transfer_dispatch", 1), ("inv_transfer_bill", 2), ("inv_transfer_item", 4),
                          ("inv_transfer_dispatch_line", 2), ("inv_transfer_variance_case", 2),
                          ("inv_transfer_variance_action", 1), ("inv_stock_balance", 1), ("inv_stock_txn", 5)):
-        rows = s.query(name, f"SELECT jsonb_agg(to_jsonb(t) ORDER BY id)::text FROM {table} t")
+        key = "product_id" if table == "prod_product_routing" else "id"
+        rows = s.query(name, f"SELECT jsonb_agg(to_jsonb(t) ORDER BY {key})::text FROM {table} t")
         assert len(json.loads(rows)) == count, table
         result[table] = rows
     return result
@@ -121,9 +123,9 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 154)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 157)
             if name != "erp_platform":
-                assert s.query(name, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "155"
+                assert s.query(name, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "158"
             if name == "erp_platform":
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code)
@@ -131,7 +133,10 @@ def restore(backups):
                       AND p.permission_code LIKE 'master.product.%'""") == "4"
                 assert s.query(name, """SELECT r.builtin_kind FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     WHERE permission_code='document.date.backdate' AND p.enabled""") == "ADMIN"
-                print("Platform V13 material grants and V14 backdate restored")
+                assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
+                    JOIN sys_permission_catalog c USING(permission_code) WHERE r.builtin_kind='ADMIN'
+                    AND p.enabled AND c.enabled AND p.permission_code LIKE 'production.routing.%'""") == "2"
+                print("Platform V13 material grants, V14 backdate and V15 routing restored")
             else:
                 assert s.query(name, """SELECT p.pinned_entries->>0,p.visible_sections->>'stock',p.version,
                         r.request_id,encode(r.request_digest,'hex') FROM sys_user_workbench_pref p
@@ -146,8 +151,16 @@ def restore(backups):
                     AND payload_hash=decode(repeat('ab',32),'hex') AND result='{"saved":3}'::jsonb""")=="1"
                 restored = transfer_snapshot(name)
                 for table, rows in expected.items():
-                    assert restored[table] == rows, f"V32 transfer restore mismatch in {table}"
-                print("V32 transfer bills, shortages, cost components and postings restored")
+                    assert restored[table] == rows, f"V32 transfer or V33 routing restore mismatch in {table}"
+                assert s.query(name, """SELECT p.code,string_agg(concat_ws('/',seq,step_name,exec_mode,
+                    coalesce(v.code,nullif(workshop,'')),next_destination,work_instruction),',' ORDER BY seq)
+                    FROM prod_product_routing b JOIN prod_routing r ON b.routing_id=r.id JOIN md_product p ON p.id=b.product_id
+                    JOIN prod_routing_step s ON s.routing_id=r.id LEFT JOIN md_supplier v ON v.id=s.vendor_id
+                    WHERE r.code='GY-033' AND r.name='焊接路线' AND r.is_template AND r.status='ENABLED' AND r.version=0
+                      AND b.updated_by=r.updated_by GROUP BY p.code ORDER BY p.code""") == "\n".join(
+                    code+"|10/焊接/IN_HOUSE/西厂/送电泳厂/检焊点,20/电泳/OUTSOURCE/"+supplier+"/入库/"
+                    for code in ("CP-001","PJ-014") for supplier in [s.query(name,"SELECT code FROM md_supplier ORDER BY code LIMIT 1")])
+                print("V32 transfer bills, shortages, cost components, postings and V33 routing bindings restored")
                 assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
                 assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name, """SELECT l.customer_po_no FROM sales_order_line l JOIN sales_order o ON o.id=l.order_id
@@ -367,6 +380,14 @@ def verify(work, args, template, parallel):
         s.query("erp_platform",f"INSERT INTO sys_account_set(id,code,name,database_name,database_id,attachment_prefix,"
                                f"redis_key_prefix) VALUES ('{ids[1]}','A','A','{tenant}','{ids[0]}','A','A')",s.MAINT)
         assert s.query(tenant,"UPDATE md_product SET catalog_visible=NOT catalog_visible WHERE code='CP-001' RETURNING catalog_visible",s.MAINT)=="f"
+        s.query(tenant,"""INSERT INTO prod_routing(code,name,is_template,status,created_by,updated_by)
+            VALUES ('GY-033','焊接路线',true,'ENABLED',gen_random_uuid(),gen_random_uuid());
+            INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,next_destination,work_instruction)
+            SELECT id,10,'焊接','IN_HOUSE','西厂','送电泳厂','检焊点' FROM prod_routing WHERE code='GY-033';
+            INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,vendor_id,next_destination)
+            SELECT id,20,'电泳','OUTSOURCE',(SELECT id FROM md_supplier ORDER BY code LIMIT 1),'入库' FROM prod_routing WHERE code='GY-033';
+            INSERT INTO prod_product_routing(product_id,routing_id,updated_by)
+            SELECT p.id,r.id,r.updated_by FROM md_product p,prod_routing r WHERE p.code IN ('CP-001','PJ-014') AND r.code='GY-033';""",s.MAINT)
         s.query(tenant,"""INSERT INTO export_template(name,language,heading,contact,columns_json,include_price,version)
             VALUES ('DRILL31','en','BLD 30','Contact 30','["name","price","bld"]',true,3);
             INSERT INTO catalog_write_receipt(actor_id,request_id,operation,payload_hash,result)

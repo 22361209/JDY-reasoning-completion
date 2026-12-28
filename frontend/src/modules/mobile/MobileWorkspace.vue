@@ -13,6 +13,8 @@ import { ReleaseNotesEntry, ReleaseNotesPage } from "../changelog"
 import "./mobile.css"
 
 const QualityWorkbench = asyncPage(() => import("../quality/QualityWorkbench.vue"))
+const MobileRouting = asyncPage(() => import("../production/routing/MobileRouting.vue"))
+const routingCode=ref("")
 const WeldingDesk = asyncPage(() => import("../production/welding-sop-core/WeldingDesk.vue"))
 const ReceiveDesk = asyncPage(() => import("../inventory/plant-transfer-core/ReceiveDesk.vue"))
 const ShipmentPhotoPage = asyncPage(() => import("../../features/shipment-photo/ShipmentPhotoPage.vue"))
@@ -63,6 +65,7 @@ const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
   {id:"catalog", label:"产品目录", title:"产品目录", hint:"查号码、车型与包装规格"},
   {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验履历"},
+  {id:"routing", label:"工艺指引", title:"工艺指引", hint:"查配件工序、责任车间和下一步去向"},
   {id:"welding", label:"焊接作业指导书", title:"焊接作业指导书", hint:"按物料查看现行作业指导书"},
   {id:"photos", label:"出货货照", title:"出货货照", hint:rights.value.capture ? "按环节拍照、查驳回原因并重拍" : "查看拍照进度与审核结果"},
   {id:"receive", label:"跨厂扫码签收", title:"跨厂扫码签收", hint:"扫跟车码、核对实收数量"}
@@ -141,6 +144,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
     else emit("logout")
     return
   }
+  routingCode.value=target==="routing"?ticket:""
   weldingCode.value=""
   if (props.initial!=="home") history.replaceState(history.state,"","/")
   page.value=safePage(target,rights.value)
@@ -155,7 +159,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
     <template v-else>
       <MobileShell ref="shell" :back-disabled="backDisabled" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
         :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : page==='changelog' ? '更新日志' : allowed.find(item=>item.id===page)?.title || ''">
-        <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="showScanNotice" />
+        <MobileScanButton v-if="page==='home'" products @routing="navigate('routing',false,$event)" @receive="receiveScan" @notice="showScanNotice" />
       </MobileShell>
       <div v-if="scanNotice" class="mw-scan-notice">
         <span role="status">{{ scanNotice }}</span>
@@ -167,6 +171,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
             <path v-else-if="item.id==='photos'" d="M3 6h5l2-3h4l2 3h5v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/>
             <path v-else-if="item.id==='quality'" d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6"/>
+            <path v-else-if="item.id==='routing'" d="M3 4h5v5H3zM16 15h5v5h-5zM8 6h10v6m-3-3 3 3 3-3M3 14h8m-8 5h8"/>
             <path v-else-if="item.id==='welding'" d="M3 18l7-7 3 3-7 7zM11.5 12.5l4-4M15 3v2M19 9h2M18 6l2-2M11 20h10"/>
             <path v-else d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5M3 12h18M8 8v8M12 8v8M16 8v8"/>
           </svg>
@@ -175,6 +180,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         </button>
         <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
       </div>
+      <MobileRouting v-if="page==='routing' && rights.routing" :key="scope" :initial-code="routingCode" />
       <ReleaseNotesPage v-if="page==='changelog'" />
       <ShipmentPhotoPage ref="photos" v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
         :capture="rights.capture" @writing="photoWriting=$event" @conflict="locked=true" />

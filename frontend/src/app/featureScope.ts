@@ -925,5 +925,16 @@ export const featureScope: FeatureScopeItem[] = [
     "priority": "P1",
     "targetVersion": "第一版",
     "note": "打印模板 V2 后、检验前，不写历史交易或财务成本"
+  },
+  {
+    "id": "F108",
+    "module": "生产管理",
+    "feature": "工艺路线",
+    "description": "工序指引、模板批量绑定和跨厂收货去向速查",
+    "approval": "要",
+    "decision": "build",
+    "priority": "P1",
+    "targetVersion": "第一版",
+    "note": "事项440 轻量指引，不含报工"
   }
 ] as FeatureScopeItem[];

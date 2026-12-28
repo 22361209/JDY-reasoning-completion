@@ -90,6 +90,7 @@ export const moduleCatalog = [
       ] },
       { title: "BOM 与报表", entries: [
         { id: "bom-query", label: "BOM 正向/反查", module: "生产管理", mode: "shell", queryable: false, permissions: ["master.data.manage", "production.task.read", "production.task.create", "inventory.stock.view"] },
+        { id: "production-routing", label: "工艺路线", module: "生产管理", mode: "shell", permission: "production.routing.read" },
         { id: "bom-list", label: "BOM维护", module: "生产管理", mode: "list", queryable: true, permission: "master.data.manage" },
         { id: "kit-analysis-list", label: "齐套分析", module: "生产管理", mode: "list", queryable: true, permission: "production.task.read" },
         { id: "task-track-report", label: "生产任务跟踪表", module: "生产管理", mode: "report", queryable: true, permission: "production.task.read" },

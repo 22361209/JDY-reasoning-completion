@@ -62,6 +62,8 @@
     <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
+    <RoutingGuide :code="form.parentGrid ? selected?.code : productInfo.productCode"
+      :place="form.parentGrid ? selected?.departmentName || selected?.departmentCode : taskHead.department" />
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
       <section class="form-head-fields ordered-doc-head production-task-head-fields" :class="{ 'compact-fields': fieldsCollapsed }">
@@ -294,6 +296,7 @@
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
+import RoutingGuide from "../routing/RoutingGuide.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import {useEntryGrid} from "../../entry/useEntryPaste";
 import MultiParentTaskGrid from "../multiparent/MultiParentTaskGrid.vue";

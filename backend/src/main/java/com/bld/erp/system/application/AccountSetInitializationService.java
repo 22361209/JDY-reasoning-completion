@@ -90,6 +90,7 @@ public class AccountSetInitializationService {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.CONFLICT, "存在未签收或差异未结的在途调拨，不能重置账套");
         }
+        // Keep prod_routing, prod_routing_step and prod_product_routing like prod_bom (engineering master data).
         // The V32 owner function truncates inv_transfer_item and inv_transfer_bill together with dispatch facts.
         jdbcTemplate.queryForList("SELECT public.reset_opening_postings(?::uuid,?::uuid)",
             route.accountSetId(),route.databaseId());

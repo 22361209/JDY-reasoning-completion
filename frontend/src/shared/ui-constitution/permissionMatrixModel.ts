@@ -70,6 +70,7 @@ const permissionObjects = new Map([
   ["sales.shipment_photo", "出货货照"],
   ["sales.export_doc", "外贸单证"],
   ["sales.kit", "控制臂套装"],
+  ["production.routing", "工艺路线"],
   ["production.welding_sop", "焊接图解 SOP"],
   ["production.relayKanban", "齐套接力看板"],
   ["system.businessParams", "账套业务参数"],

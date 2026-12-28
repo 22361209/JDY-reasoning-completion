@@ -1,6 +1,6 @@
 import type { MobileRights } from "./mobileModel";
 
-type Routes = { receive: (ticket: string) => void };
+type Routes = { routing?:(code:string)=>void; receive: (ticket: string) => void };
 type Route = {
   matches: (text: string) => boolean;
   allowed: (rights: MobileRights) => boolean;
@@ -18,6 +18,11 @@ const routes: Route[] = [{
 
 export function routeMobileQr(text: string, rights: MobileRights, actions: Routes) {
   const route = routes.find(entry => entry.matches(text));
+  if (!route && actions.routing && /^(?:BLD-RP:1:)?[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(text)) {
+    if (!rights.routing) return "您没有查看工艺路线权限"
+    actions.routing(text.replace(/^BLD-RP:1:/,""))
+    return ""
+  }
   if (!route) return "未识别的业务二维码，请对准 ERP 单据或跟车码";
   if (!route.allowed(rights)) return route.denial;
   route.handle(text, actions);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-29",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -2054,6 +2054,33 @@
         "auditLog": "verified",
         "automation": "verified",
         "browser": "verified"
+      }
+    },
+    {
+      "id": "F108",
+      "state": "unverified",
+      "level": null,
+      "capabilityChecks": {
+        "entry": "unverified",
+        "backend": "unverified",
+        "permission": "unverified",
+        "auditLog": "unverified",
+        "automation": "unverified",
+        "browser": "unverified"
+      },
+      "exposure": "hold",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "production-routing"
+      ],
+      "evidence": [],
+      "knownGaps": [
+        "待隔离库与多视口复核"
+      ],
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "仅展示当前工艺指引，不记录实际报工进度。"
       }
     }
   ]

@@ -320,6 +320,14 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "production-routing": {
+    "featureId": "F108",
+    "exposure": "hold",
+    "decision": "build",
+    "accessible": true,
+    "label": "有限试用",
+    "notice": "仅展示当前工艺指引，不记录实际报工进度。"
+  },
   "production-task-form": {
     "featureId": "F056",
     "exposure": "published",

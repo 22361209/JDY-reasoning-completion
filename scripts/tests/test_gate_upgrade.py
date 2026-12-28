@@ -112,7 +112,7 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(merged, classes)
         self.assertEqual(total, sum(sum(methods.values()) for methods in classes.values()))
         self.assertEqual(set().union(*test_catalog.PARALLEL), set(classes))
-        for index, name in ((0, "com.bld.erp.workbench.WorkbenchTest"), (3, "com.bld.erp.WorkbenchHttpTest")):
+        for index, name in ((0, "com.bld.erp.workbench.WorkbenchTest"), (3, "com.bld.erp.WorkbenchHttpTest"), (3, "com.bld.erp.RoutingHttpTest")):
             self.assertIn(name, groups[index])
             self.assertNotIn(name, test_catalog.CLONABLE)
         with self.assertRaisesRegex(RuntimeError, "shard cases"):

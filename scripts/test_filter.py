@@ -62,6 +62,9 @@ DIRECTORIES = {
     "backend/src/main/resources/fonts/": "F098",
     "backend/src/main/resources/quality-render.py": "F005",
     "backend/src/main/java/com/bld/erp/collaboration/": "F005",
+    "frontend/src/modules/production/routing/": "F108",
+    "backend/src/main/java/com/bld/erp/production/api/RoutingController.java": "F108",
+    "backend/src/main/java/com/bld/erp/production/application/RoutingService.java": "F108",
     "frontend/src/modules/master-data/costing/": "F107",
     "backend/src/main/java/com/bld/erp/masterdata/costing/": "F107",
     "frontend/src/modules/print/": "F009",
@@ -315,6 +318,9 @@ TABLE_OWNER = {
     "outsourcing_work_order": "F071",
     "outsourcing_work_order_component": "F071",
     "outsourcing_work_order_line": "F071",
+    "prod_routing": "F108",
+    "prod_routing_step": "F108",
+    "prod_product_routing": "F108",
     "prod_bom": "F011",
     "prod_bom_line": "F011",
     "production_completion": "F056",
@@ -550,6 +556,8 @@ def controller_routes(src):
 
 def route_owner(route, path):
     # ProductionController also hosts BOM operations alongside task writes.
+    if route == "/api/production/routings" or route.startswith("/api/production/routings/"):
+        return "F108"
     if route == "/api/production/boms" or route.startswith("/api/production/boms/"):
         return "F011"
     return owner(path)

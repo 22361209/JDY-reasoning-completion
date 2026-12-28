@@ -224,7 +224,19 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            assertEquals(channel.equals("platform") ? 14 : 32, versions.size());
+            assertEquals(channel.equals("platform") ? 15 : 33, versions.size());
+            if (channel.equals("tenant")) {
+                var v33 = directory.resolve("V33__production_routing_guidance.sql");
+                assertEquals(v33, versions.get(33));
+                assertEquals("92b45f8fcb92e0bb71215a50f95c4e6c361fa36c786a868864ab58246e745e56",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v33))));
+            }
+            if (channel.equals("platform")) {
+                var v15 = directory.resolve("V15__production_routing_permissions.sql");
+                assertEquals(v15, versions.get(15));
+                assertEquals("b178b3e67054f4f378982be4f90ac27e02d91ec2003dd2422c8bb9860d361ea9",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v15))));
+            }
             if (channel.equals("tenant")) {
                 var v32 = directory.resolve("V32__two_step_transfer_out_in.sql");
                 assertEquals(v32, versions.get(32));

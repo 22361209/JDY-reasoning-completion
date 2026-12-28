@@ -1,0 +1,67 @@
+package com.bld.erp.production.api;
+
+import com.bld.erp.production.application.RoutingService;
+import com.bld.erp.production.application.RoutingService.*;
+import com.bld.erp.system.security.*;
+import java.util.*;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/production/routings")
+public class RoutingController {
+    private final RoutingService routes;
+    private final CurrentSessionService session;
+
+    public RoutingController(RoutingService routes, CurrentSessionService session) {
+        this.routes = routes;
+        this.session = session;
+    }
+
+    private UUID actor() { return UUID.fromString(session.currentUserId()); }
+
+    @GetMapping
+    @RequirePermission("production.routing.read")
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam(defaultValue="") String status,
+                       @RequestParam(defaultValue="1") int page) {
+        return routes.list(q, status, page);
+    }
+
+    @GetMapping("/{id}")
+    @RequirePermission("production.routing.read")
+    public Object detail(@PathVariable UUID id) { return routes.detail(id); }
+
+    @GetMapping("/products")
+    @RequirePermission("production.routing.read")
+    public Object products(@RequestParam(defaultValue="") String q, @RequestParam(required=false) UUID category,
+                           @RequestParam(required=false) UUID bound, @RequestParam(defaultValue="1") int page) {
+        return routes.products(q, category, bound, page);
+    }
+
+    @GetMapping("/options")
+    @RequirePermission("production.routing.write")
+    public Object options() { return routes.options(); }
+
+    @GetMapping("/guidance")
+    @RequirePermission("production.routing.read")
+    public Object guidance(@RequestParam(required=false) List<UUID> productIds,
+                           @RequestParam(required=false) String productCode) {
+        return routes.guidance(productIds,productCode);
+    }
+
+    // Copy submits a new code and the editable step snapshot through the same creation contract.
+    @PostMapping
+    @RequirePermission("production.routing.write")
+    public Object create(@RequestBody Draft draft) { return routes.save(null, draft, actor()); }
+
+    @PutMapping("/{id}")
+    @RequirePermission("production.routing.write")
+    public Object update(@PathVariable UUID id, @RequestBody Draft draft) { return routes.save(id, draft, actor()); }
+
+    @DeleteMapping("/{id}")
+    @RequirePermission("production.routing.write")
+    public void delete(@PathVariable UUID id, @RequestParam long version) { routes.delete(id, version); }
+
+    @PutMapping("/{id}/bindings")
+    @RequirePermission("production.routing.write")
+    public void bind(@PathVariable UUID id, @RequestBody Bindings body) { routes.bind(id, body, actor()); }
+}

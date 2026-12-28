@@ -275,7 +275,8 @@
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markWeldingWrite" />
           <component v-else-if="entry.id !== 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
             @tab-title="(value:string)=>updateMasterTabTitle(entry.id,value)"
-            :is="plantPages.get(entry.id)" v-bind="plantPages.get(entry.id) === TransitDesk && entry.id !== 'in-transit' ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
+            @consumed="routingTarget=undefined"
+            :is="plantPages.get(entry.id)" v-bind="entry.id==='production-routing' ? {target:routingTarget} : plantPages.get(entry.id) === TransitDesk && entry.id !== 'in-transit' ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />
         </template>
@@ -420,6 +421,7 @@
           @attachment-blocked="setMasterAttachmentBlocked"
           :product-id="activeMasterRecord.productId"
           :account="session.accountSetId.value"
+          @open-routing="openRouting"
           @cost-dirty="markRecordCostDirty"
           :original-code="activeMasterRecord.originalCode"
           :version="activeMasterRecord.version"
@@ -1083,6 +1085,14 @@ const ReceiveDesk = asyncPage(() => import("../modules/inventory/plant-transfer-
 const ShipmentPhotoPage = asyncPage(() => import("../features/shipment-photo/ShipmentPhotoPage.vue"));
 const ExportDocPage = asyncPage(() => import("../modules/sales/export-doc-core/ExportDocPage.vue"));
 const KitDesk = asyncPage(() => import("../modules/sales/kit-core/KitDesk.vue"));
+const RoutingDesk = asyncPage(() => import("../modules/production/routing/RoutingDesk.vue"));
+const routingTarget = ref<{id?:string;code:string}>();
+function openRouting(id?:string) {
+  const entry=plantEntries.find(e=>e.id==="production-routing");
+  if(!entry || !canOpenEntry(entry)) return;
+  routingTarget.value={id,code:activeMasterRecord.value?.originalCode || ""};
+  void openEntry(entry);
+}
 const WeldingDesk = asyncPage(() => import("../modules/production/welding-sop-core/WeldingDesk.vue"));
 const RelayDesk = asyncPage(() => import("../modules/inventory/plant-transfer-core/RelayDesk.vue"));
 const BusinessParamsPage = asyncPage(() => import("../modules/system/business-params/BusinessParamsPage.vue"));
@@ -1420,7 +1430,7 @@ watch(()=>tabs.tabs.value.some(tab=>tab.id==="print-template-settings"),open=>{
 const typedModuleCatalog = moduleCatalog as unknown as ShellModule[];
 const typedExcludedModules = excludedModules as unknown as ShellModule[];
 const plantPages = new Map<string, import("vue").Component>([
-  ["transfer-out",TransitDesk], ["transfer-out-list",TransitDesk],
+  ["production-routing",RoutingDesk], ["transfer-out",TransitDesk], ["transfer-out-list",TransitDesk],
   ["transfer-in",TransitDesk], ["transfer-in-list",TransitDesk],
   ["in-transit-receive",ReceiveDesk], ["in-transit",TransitDesk], ["relay-kanban",RelayDesk], ["welding-sop",WeldingDesk]
 ]);
@@ -2796,7 +2806,7 @@ function openBomQuery(row: Record<string, unknown>) {
   bomSeed.value = { productCode: String(row.productCode ?? ""), bomId: String(row.id ?? "") };
   void openEntry(entry);
 }
-watch(session.masterDataSessionKey, () => { bomSeed.value = { productCode: "", bomId: "" }; });
+watch(session.masterDataSessionKey, () => { routingTarget.value=undefined; bomSeed.value = { productCode: "", bomId: "" }; });
 function openMaterialDictionary(id: MaterialDictionary) {
   if (!isMaterialDictionary(id) || accountSetSwitching.value || !canMaintainMasterList(id)) return;
   const entry = typedModuleCatalog.flatMap(module => module.groups.flatMap(group => group.entries))

@@ -411,7 +411,7 @@ public class TransitService {
                    k.expires_at AS "expiresAt",k.expires_at<=statement_timestamp() AS expired,
                    CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_token_enc END encrypted,
                    CASE WHEN k.expires_at>statement_timestamp() THEN k.ticket_hash END ticket_hash,
-                   s.name source,t.name destination,p.code material,p.unit,l.in_transit::text AS "dispatchQty"
+                   s.name source,t.name destination,p.id AS "productId",p.code material,p.unit,l.in_transit::text AS "dispatchQty"
             FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch h ON h.id=l.dispatch_id
             JOIN md_product p ON p.id=l.product_id JOIN md_warehouse s ON s.id=l.source_id JOIN md_warehouse t ON t.id=l.target_id
             JOIN inv_transfer_scan_ticket k ON k.line_id=l.id AND k.target_id=l.target_id AND k.version=l.version
@@ -555,7 +555,7 @@ public class TransitService {
         transferActor(SEND);
         retireExpired(db);
         var rows = printable(db.queryForList("""
-            SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.code material,p.name,p.spec,p.unit,s.name source,
+            SELECT h.bill_no AS "billNo",l.id AS "lineId",l.state,l.version,p.id AS "productId",p.code material,p.name,p.spec,p.unit,s.name source,
                 (SELECT j.created_at FROM inv_transfer_journal j WHERE j.subject=h.id AND j.action IN ('DISPATCH','OUT_AUDIT')
                  ORDER BY j.created_at DESC LIMIT 1) AS "dispatchedAt",
                 t.name destination,l.qty::text AS "dispatchQty",l.received::text AS "receivedQty",

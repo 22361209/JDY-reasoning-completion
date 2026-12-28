@@ -1,6 +1,7 @@
 import { scaled, sumExact } from "../../../app/tradeMath";
 
 export interface PendingTransfer {
+  productId?: string;
   lineId: string;
   version: string;
   ticket: string;

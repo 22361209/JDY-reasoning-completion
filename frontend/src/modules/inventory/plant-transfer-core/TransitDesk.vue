@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { routingAccess } from "../../production/routing/routingApi";
+import { printChain,groupGuidance,type Guidance } from "../../production/routing/routingModel";
+import RoutingGuide from "../../production/routing/RoutingGuide.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { clientUuid } from "../../../services/clientUuid";
@@ -279,9 +282,17 @@ function sourceChanged() {
   if(b.targetId===b.sourceId) b.targetId="";
   void refreshAvailability();
 }
+const routing=routingAccess();
+const printedSteps=ref<Guidance[][]>([]);
 async function print() {
   const b=bill.value!;
   let printable:Shipment[]=[];
+  printedSteps.value=[];
+  if(routing.read.value && !await read(async signal=>{
+    const steps=await routing.guidance(b.lines.map(l=>l.productId),"",signal);
+    checkPage(signal);
+    printedSteps.value=groupGuidance(steps);
+  })) return;
   if(!incoming.value && permitted("audit") && !await read(async signal=>{
     const manifest=await api.manifest(b.id!,signal);
     checkPage(signal);
@@ -370,6 +381,8 @@ async function print() {
           <label>打印次数<input readonly :value="bill.printCount"></label>
           <label class="remark">备注<textarea v-model="bill.remark" rows="2" maxlength="1000" :readonly="!editing"></textarea></label>
         </div>
+        <RoutingGuide :active="active" :ids="bill.lines.map(l=>l.productId).filter(Boolean)"
+          :place="options.find(w=>w.id===bill?.targetId)?.name || bill.destination" />
         <p v-if="editing && incoming && bill.lines.length">暂未到货填 0，保留在途。确认整行短少时勾选结案，剩余全部转差异处理。</p>
         <div class="grid">
           <TableCore kind="entry" :key="kind+String(editing)" :test-id="'transfer-lines-'+kind" :columns="lineColumns"
@@ -433,8 +446,12 @@ async function print() {
           <span>{{index+1}}</span><span>{{l.code}}</span><span>{{l.name}}</span><span>{{l.spec}}</span><span>{{l.unit}}</span>
           <span v-if="incoming">{{quantity(l.due!)}}</span><span>{{l.qty}}</span><span v-if="incoming">{{difference(l)}}</span><span>{{l.confirmShortage?"确认短少结案 ":""}}{{l.remark}}</span>
         </div>
+        <p v-for="steps in routing.read.value ? printedSteps : []" :key="steps[0].productId">
+          {{ steps[0].productCode }} · 收货后去向　{{ printChain(steps,bill.destination) }}
+        </p>
         <p>发货人　____________　　收货人　____________　　日期　____________</p>
-        <TransitTicket v-for="ticket in tickets" :key="ticket.lineId" :line="ticket" status="在途" />
+        <TransitTicket v-for="ticket in tickets" :key="ticket.lineId" :line="ticket" status="在途"
+          :guidance="routing.read.value ? printChain(printedSteps.find(g=>g[0].productId===ticket.productId) || [],ticket.destination) : ''" />
       </article>
     </Teleport>
   </section>

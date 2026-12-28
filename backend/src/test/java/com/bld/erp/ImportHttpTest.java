@@ -93,9 +93,14 @@ class ImportHttpTest extends HttpSecurityFixture {
         }
         for (String grant:List.of("UPDATE ON catalog_write_receipt", "UPDATE(result) ON catalog_write_receipt",
                 "REFERENCES(request_id) ON catalog_write_receipt", "DELETE ON export_template",
+                "UPDATE(id) ON prod_routing", "UPDATE(created_by) ON prod_routing", "UPDATE ON prod_routing_step",
+                "UPDATE(routing_id) ON prod_product_routing", "REFERENCES ON prod_routing", "REFERENCES(id) ON prod_routing",
+                "REFERENCES ON prod_routing_step", "REFERENCES(seq) ON prod_routing_step",
+                "REFERENCES ON prod_product_routing", "REFERENCES(product_id) ON prod_product_routing",
                 "REFERENCES(id) ON export_template", "REFERENCES ON export_template")) {
             raw.execute("GRANT "+grant+" TO PUBLIC");
-            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("核价或协同表权限异常"); }
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining(
+                grant.contains(" ON prod_") ? "工艺路线表授权异常" : "核价或协同表权限异常"); }
             finally { raw.execute("REVOKE "+grant+" FROM PUBLIC"); }
         }
         // Effective privileges inherited from PUBLIC survive repair of the runtime role itself.
@@ -172,8 +177,8 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(155);
-        for (String version:List.of("31","30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(158);
+        for (String version:List.of("32","31","30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -214,6 +219,15 @@ class ImportHttpTest extends HttpSecurityFixture {
                     SELECT l.id,4,3,1 FROM inv_transfer_dispatch_line l JOIN inv_transfer_dispatch d ON d.id=l.dispatch_id
                     WHERE d.bill_no='ZT-29' AND l.received=6
                     """)).isEqualTo(2);
+                // V32 has already backfilled legacy amounts. Insert equivalent current values on this starting schema.
+                if (baseline==32) assertThat(raw.update("""
+                    UPDATE inv_transfer_dispatch_line SET
+                        dispatch_amount=round(qty*unit_cost,2),
+                        remaining_amount=round((CASE WHEN received=0 THEN qty ELSE 3 END)*unit_cost,2),
+                        dispatch_unknown_qty=CASE WHEN unit_cost IS NULL THEN qty ELSE 0 END,
+                        remaining_unknown_qty=CASE WHEN unit_cost IS NOT NULL THEN 0 WHEN received=0 THEN qty ELSE 3 END
+                    WHERE dispatch_id=(SELECT id FROM inv_transfer_dispatch WHERE bill_no='ZT-29')
+                    """)).isEqualTo(4);
             }
             if (baseline>=25) {
                 assertThat(raw.update("INSERT INTO sales_order(bill_no,customer_id,bill_date) SELECT 'OLD27',id,current_date FROM md_customer LIMIT 1")).isOne();
@@ -244,6 +258,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             raw.execute(grants.lines()
                 .filter(line -> baseline>=30 || !line.contains("sys_user_workbench_pref"))
                 .filter(line -> baseline>=31 || !line.contains("export_template") && !line.contains("catalog_write_receipt"))
+                .filter(line -> baseline>=33 || !line.contains("prod_routing"))
                 .filter(line -> baseline>=32 || !line.contains("inv_transfer_bill") && !line.contains("inv_transfer_item"))
                 .filter(line -> baseline>=29 || !line.contains("sales_order_attachment") && !line.contains("document_print_event"))
                 .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
@@ -342,7 +357,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("32");
+                    String.class)).isEqualTo("33");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -396,7 +411,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("32");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("33");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {
@@ -436,6 +451,16 @@ class ImportHttpTest extends HttpSecurityFixture {
         raw.update("""
             INSERT INTO md_cost_grade(code,name,density,updated_by) VALUES ('X','钢',7.85,gen_random_uuid())
             """);
+        raw.execute("""
+            INSERT INTO prod_routing(code,name,is_template,status,created_by,updated_by)
+            VALUES ('GY-033','焊接路线',true,'ENABLED',gen_random_uuid(),gen_random_uuid());
+            INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,next_destination,work_instruction)
+            SELECT id,10,'焊接','IN_HOUSE','西厂','送电泳厂','检焊点' FROM prod_routing WHERE code='GY-033';
+            INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,vendor_id,next_destination)
+            SELECT id,20,'电泳','OUTSOURCE',(SELECT id FROM md_supplier ORDER BY code LIMIT 1),'入库' FROM prod_routing WHERE code='GY-033';
+            INSERT INTO prod_product_routing(product_id,routing_id,updated_by)
+            SELECT p.id,r.id,r.updated_by FROM md_product p,prod_routing r WHERE p.code IN ('CP-001','PJ-014') AND r.code='GY-033';
+            """);
         var templates = raw.queryForList("SELECT * FROM export_template ORDER BY language");
         assertThat(templates).hasSize(2);
         mvc.perform(post("/api/system/account-sets/current/initialize").session(other).header(HEADER,targetId)
@@ -444,6 +469,10 @@ class ImportHttpTest extends HttpSecurityFixture {
         mvc.perform(get("/api/master-data/tube-sheet-costing/grades/basic").session(other).header(HEADER,targetId))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("X"));
         assertThat(raw.queryForObject("select count(*) from inv_stock_txn",Integer.class)).isZero();
+        assertThat(raw.queryForObject("""
+            SELECT count(*) FROM prod_product_routing b JOIN prod_routing r ON b.routing_id=r.id
+            JOIN prod_routing_step s ON s.routing_id=r.id WHERE r.code='GY-033'
+            """,Integer.class)).isEqualTo(4);
         assertThat(raw.queryForList("SELECT * FROM export_template ORDER BY language")).isEqualTo(templates);
         assertThat(raw.queryForObject("select count(*) from sys_print_template_revision",Integer.class)).isZero();
         assertThat(raw.queryForObject("select count(*) from sys_print_template",Integer.class)).isZero();

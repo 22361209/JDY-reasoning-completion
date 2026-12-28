@@ -49,6 +49,7 @@ final class WorkbenchEntries {
         MENU.put("material-scrap-form", List.of("production.document.read"));
         MENU.put("product-in-form", List.of("production.document.read"));
         MENU.put("bom-query", List.of("master.data.manage", "production.task.read", "production.task.create", "inventory.stock.view"));
+        MENU.put("production-routing", List.of("production.routing.read"));
         MENU.put("bom-list", List.of("master.data.manage"));
         MENU.put("kit-analysis-list", List.of("production.task.read"));
         MENU.put("task-track-report", List.of("production.task.read"));

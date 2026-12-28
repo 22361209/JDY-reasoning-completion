@@ -1,0 +1,213 @@
+package com.bld.erp.production.application;
+
+import com.bld.erp.system.tenant.*;
+import java.util.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class RoutingService {
+    private final TenantJdbc db;
+    public RoutingService(TenantJdbc db) { this.db = db; }
+
+    public record Step(Integer seq, String stepName, String execMode, String workshop, UUID vendorId,
+                       String nextDestination, String workInstruction, UUID sopId) {}
+    public record Draft(String code, String name, boolean isTemplate, String status, Long version,
+                        String remark, List<Step> steps) {}
+    public record Selection(UUID productId, UUID routingId, Long routingVersion) {}
+    public record Bindings(Long version, boolean unbind, List<Selection> products) {}
+
+    private static void require(boolean ok) {
+        if (!ok) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请核对工艺路线、工序内容、责任车间及所选物料");
+    }
+
+    private static ResponseStatusException stale() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "路线或物料绑定已变化，请刷新重试");
+    }
+
+    private static String field(String s, int limit, boolean required) {
+        String value = s == null ? "" : s.strip();
+        require(value.length() <= limit && (!required || !value.isBlank()));
+        return value;
+    }
+
+    private static String ids(Collection<UUID> values) {
+        require(!values.isEmpty() && values.size() <= 501 && values.stream().allMatch(Objects::nonNull));
+        return "{" + String.join(",", values.stream().map(UUID::toString).toList()) + "}";
+    }
+
+    private static final String HEADER = """
+        SELECT r.id,r.code,r.name,r.is_template AS "isTemplate",r.status,r.version,r.remark,
+            (SELECT count(*) FROM prod_product_routing b WHERE b.routing_id=r.id) AS "boundCount"
+        FROM prod_routing r
+        """;
+    private static final String STEPS = """
+        s.seq,s.step_name AS "stepName",s.exec_mode AS "execMode",s.workshop,
+        s.vendor_id AS "vendorId",v.name AS "vendorName",s.next_destination AS "nextDestination",
+        s.work_instruction AS "workInstruction",s.sop_id AS "sopId"
+        FROM prod_routing_step s LEFT JOIN md_supplier v ON v.id=s.vendor_id
+        """;
+
+    @TenantTransactional(readOnly=true)
+    public Object list(String q, String status, int page) {
+        require(page > 0 && page <= 100000 && q.length() <= 200);
+        return db.queryForList(HEADER + """
+            WHERE strpos(lower(r.code||' '||r.name),lower(?))>0 AND (?='' OR r.status=?)
+            ORDER BY r.code LIMIT 31 OFFSET ?
+            """, q.strip(), status, status, (page-1)*30);
+    }
+
+    @TenantTransactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
+    public Object detail(UUID id) {
+        var rows = db.queryForList(HEADER+" WHERE r.id=?", id);
+        if (rows.isEmpty()) throw stale();
+        var result = rows.getFirst();
+        result.put("steps", db.queryForList("SELECT "+STEPS+" WHERE s.routing_id=? ORDER BY s.seq", id));
+        return result;
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object products(String q, UUID category, UUID bound, int page) {
+        require(page > 0 && page <= 100000 && q.length() <= 200);
+        return db.queryForList("""
+            SELECT p.id AS "productId",p.name,p.code,p.spec,c.name AS category,
+                r.id AS "routingId",r.name AS "routingName",r.version AS "routingVersion",r.status
+            FROM md_product p JOIN md_product_category c ON c.id=p.product_category_id
+            LEFT JOIN prod_product_routing b ON b.product_id=p.id LEFT JOIN prod_routing r ON r.id=b.routing_id
+            WHERE ((?::uuid IS NULL AND p.enabled AND p.audit_status='AUDITED') OR b.routing_id=?)
+              AND (?::uuid IS NULL OR c.id=?)
+              AND (strpos(lower(p.code||' '||p.name),lower(?))>0 OR p.barcode=?)
+            ORDER BY (p.code=? OR coalesce(p.barcode,'')=?) DESC,p.code,p.id LIMIT 31 OFFSET ?
+            """, bound, bound, category, category, q.strip(), q.strip(), q.strip(), q.strip(), (page-1)*30);
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object options() {
+        return Map.of("categories",db.queryForList("SELECT id,name FROM md_product_category ORDER BY name"),
+            "vendors",db.queryForList("SELECT id,name FROM md_supplier WHERE enabled AND audit_status='AUDITED' ORDER BY name"),
+            "sops",db.queryForList("""
+                SELECT p.id,p.code||' '||p.name AS name FROM welding_sop s JOIN md_product p ON p.id=s.product_id
+                WHERE s.revision>0 ORDER BY p.code
+                """));
+    }
+
+    @TenantTransactional(readOnly=true)
+    public Object guidance(List<UUID> products, String code) {
+        require((products==null)!=(code==null));
+        return db.queryForList("""
+            SELECT b.product_id AS "productId",p.code AS "productCode",r.id AS "routingId",r.name AS "routingName",
+            """ + STEPS + """
+            JOIN prod_routing r ON r.id=s.routing_id JOIN prod_product_routing b ON b.routing_id=r.id
+            JOIN md_product p ON p.id=b.product_id
+            WHERE (b.product_id=ANY(?::uuid[]) OR p.code=?) AND r.status='ENABLED'
+            ORDER BY b.product_id,s.seq
+            """, products==null ? "{}" : ids(products), code);
+    }
+
+    private Map<String,Object> lock(UUID id, Long version) {
+        var rows = db.queryForList("SELECT * FROM prod_routing WHERE id=? FOR UPDATE",id);
+        if (rows.isEmpty() || !Objects.equals(rows.getFirst().get("version"),version)) throw stale();
+        return rows.getFirst();
+    }
+
+    private int count(UUID id) {
+        return db.queryForObject("SELECT count(*) FROM prod_product_routing WHERE routing_id=?",Integer.class,id);
+    }
+
+    @TenantTransactional
+    public UUID save(UUID id, Draft draft, UUID actor) {
+        require(draft.steps!=null && !draft.steps.isEmpty() && draft.steps.size()<=100
+            && ("ENABLED".equals(draft.status) || "DISABLED".equals(draft.status)));
+        String code = field(draft.code,80,true), name = field(draft.name,160,true), remark = field(draft.remark,1000,false);
+        try {
+            if (id == null) {
+                id = db.queryForObject("""
+                    INSERT INTO prod_routing(code,name,is_template,status,remark,created_by,updated_by)
+                    VALUES (?,?,?,?,?,?,?) RETURNING id
+                    """,UUID.class,code,name,draft.isTemplate,draft.status,remark,actor,actor);
+            } else {
+                lock(id,draft.version);
+                if (!draft.isTemplate && count(id)>1)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"单品路线只能绑定一个物料，请先解绑其他物料");
+                if (db.update("""
+                    UPDATE prod_routing SET code=?,name=?,is_template=?,status=?,remark=?,updated_by=?,
+                        updated_at=now(),version=version+1 WHERE id=? AND version=?
+                    """,code,name,draft.isTemplate,draft.status,remark,actor,id,draft.version)!=1) throw stale();
+                db.update("DELETE FROM prod_routing_step WHERE routing_id=?",id);
+            }
+            int last=0;
+            for (var s : draft.steps) {
+                require(s!=null && s.seq!=null && s.seq>last);
+                last=s.seq;
+                boolean local="IN_HOUSE".equals(s.execMode);
+                require(local ? s.vendorId==null : "OUTSOURCE".equals(s.execMode) && field(s.workshop,120,false).isEmpty());
+                if (db.update("""
+                    INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,vendor_id,next_destination,work_instruction,sop_id)
+                    SELECT ?,?,?,?,?,?,?,?,? WHERE ?::uuid IS NULL OR EXISTS
+                        (SELECT FROM md_supplier WHERE id=? AND enabled AND audit_status='AUDITED')
+                    """,id,last,field(s.stepName,120,true),s.execMode,field(s.workshop,120,local),s.vendorId,
+                    field(s.nextDestination,200,true),field(s.workInstruction,500,false),s.sopId,s.vendorId,s.vendorId)!=1)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"外协厂不可用，请重新选择");
+            }
+            return id;
+        } catch (DuplicateKeyException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"工艺路线编码已存在");
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"工序关联的资料已变化，请重新选择");
+        }
+    }
+
+    @TenantTransactional
+    public void delete(UUID id, long version) {
+        lock(id,version);
+        if (count(id)>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"已有绑定物料，请先解绑再删除");
+        db.update("DELETE FROM prod_routing_step WHERE routing_id=?",id);
+        if (db.update("DELETE FROM prod_routing WHERE id=? AND version=?",id,version)!=1) throw stale();
+    }
+
+    @TenantTransactional
+    public void bind(UUID id, Bindings command, UUID actor) {
+        require(command.version!=null && command.products!=null && command.products.size()<=500 && command.products.stream().allMatch(Objects::nonNull));
+        String products=ids(command.products.stream().map(Selection::productId).toList());
+        // Lock even unbound products first. All old and new route headers follow in database UUID order.
+        var locked=db.queryForList("""
+            SELECT id AS product_id FROM md_product WHERE id=ANY(?::uuid[])
+              AND (? OR (enabled AND audit_status='AUDITED')) ORDER BY product_id ASC FOR UPDATE
+            """,UUID.class,products,command.unbind);
+        if (locked.size()!=command.products.size()) throw stale();
+        // Binding rows are delete/insert only. The parent locks serialize even absent bindings.
+        var old=new HashMap<UUID,UUID>();
+        db.queryForList("SELECT * FROM prod_product_routing WHERE product_id=ANY(?::uuid[]) ORDER BY product_id ASC",products)
+            .forEach(row -> old.put((UUID)row.get("product_id"),(UUID)row.get("routing_id")));
+        var affected=new HashSet<>(old.values());
+        affected.add(id);
+        String routes=ids(affected);
+        db.lockRows("SELECT id FROM prod_routing WHERE id=ANY(?::uuid[]) ORDER BY id ASC FOR UPDATE",routes);
+        var route=lock(id,command.version);
+        var versions=new HashMap<UUID,Long>();
+        db.queryForList("SELECT id,version FROM prod_routing WHERE id=ANY(?::uuid[])",routes)
+            .forEach(row -> versions.put((UUID)row.get("id"),(Long)row.get("version")));
+        for (var item : command.products) {
+            if (!Objects.equals(old.get(item.productId),item.routingId)
+                || !Objects.equals(versions.get(item.routingId),item.routingVersion)
+                || command.unbind!=id.equals(item.routingId)) throw stale();
+        }
+        if (!command.unbind) {
+            if (!"ENABLED".equals(route.get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT,"停用路线不能绑定");
+            if (Boolean.FALSE.equals(route.get("is_template")) && count(id)+locked.size()>1)
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"单品路线只能绑定一个物料");
+        }
+        if (db.update("DELETE FROM prod_product_routing WHERE product_id=ANY(?::uuid[])",products)!=old.size()) throw stale();
+        if (!command.unbind && db.update("""
+            INSERT INTO prod_product_routing(product_id,routing_id,updated_by)
+            SELECT unnest(?::uuid[]),?,?
+            """,products,id,actor)!=locked.size()) throw stale();
+        if (db.update("""
+            UPDATE prod_routing SET version=version+1,updated_at=now(),updated_by=? WHERE id=ANY(?::uuid[])
+            """,actor,routes)!=affected.size()) throw stale();
+    }
+}

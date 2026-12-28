@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RoutingGuide from "../../production/routing/RoutingGuide.vue";
 import { nextTick, ref, watch } from "vue";
 import { clientUuid } from "../../../services/clientUuid";
 import { useTransfer, useTransferDirty } from "./useTransfer";
@@ -37,9 +38,11 @@ function fail(e:unknown):never {
   }
   throw e;
 }
+const lastReceived=ref<Shipment>();
 function confirmed(qty:string,billNo?:string) {
   const line=recovery.value?.row.lineId;
   const shipment=pending.value.find(row=>row.lineId===line);
+  lastReceived.value=recovery.value?.row.confirmShortage?undefined:shipment;
   pending.value=pending.value.filter(row=>row.lineId!==line);
   const result=recovery.value?.row.confirmShortage?"已确认短少，转差异处理":"已签收 "+qty+(shipment?" "+shipment.unit:"");
   const source=shipment?shipment.billNo+" · "+shipment.material+" · ":"";
@@ -152,6 +155,8 @@ watch(()=>props.active,on=>{
         <p v-if="notice || message || error" class="receive-notice" role="status">{{
           (recovery && uncertain && notice) || error || message || notice
         }}</p>
+        <RoutingGuide v-if="notice && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
+          :active="active" receipt :ids="[lastReceived.productId]" :place="lastReceived.destination" />
       </template>
       <button v-if="recovery && uncertain && forbidden" :disabled="writing" @click="exitRecovery">退出待核并返回工作台</button>
       <button v-else-if="recovery && uncertain" :disabled="busy" @click="retry">按原请求重试签收 {{recovery.row.receivedQty}}</button>

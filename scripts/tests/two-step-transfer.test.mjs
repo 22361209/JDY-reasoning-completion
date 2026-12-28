@@ -99,7 +99,7 @@ function mountedDesk(t,entryId="transfer-in") {
   });
   const events=[];
   const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
-    useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),
+    routingAccess:()=>({read:vue.ref(false)}),useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),
     clientUuid:()=>"id",quantity,groupSources,blank:()=>({})};
   function setup(file,names) {
     const text=source("modules/inventory/plant-transfer-core/"+file).split("</script>")[0]
