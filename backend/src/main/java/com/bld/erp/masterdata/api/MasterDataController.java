@@ -196,11 +196,10 @@ public class MasterDataController {
     @TenantTransactional
     public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload,
         @RequestParam(required = false) Long expectedVersion) {
-        checkNameVersion(type, code, expectedVersion);
         var enabled = A140_MASTER_TYPES.contains(type)
             ? enabledStatus(payload)
             : !"禁用".equals(payload.getOrDefault("status", "启用"));
-        return setEnabled(type, code, enabled);
+        return setEnabled(type, code, enabled, expectedVersion);
     }
 
     @RequirePermission(value = "master.data.manage", product = "master.product.audit")
@@ -248,7 +247,7 @@ public class MasterDataController {
             var current = lockMasterData(type, code);
             if (((Number) current.get("version")).longValue() != expectedVersion)
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
-            return setEnabled(type, code, false);
+            return setEnabled(type, code, false, expectedVersion);
         }
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var row = lockMasterData(type, code);
@@ -411,9 +410,13 @@ public class MasterDataController {
         );
     }
 
-    private Map<String, Object> setEnabled(String type, String code, boolean enabled) {
+    private Map<String, Object> setEnabled(String type, String code, boolean enabled, Long expectedVersion) {
+        if (expectedVersion == null || expectedVersion < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供资料版本 expectedVersion");
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
+        if (((Number) current.get("version")).longValue() != expectedVersion)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
         var beforeEnabled = Boolean.TRUE.equals(current.get("enabled"));
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
         if (!enabled && !"supplier".equals(type)) {

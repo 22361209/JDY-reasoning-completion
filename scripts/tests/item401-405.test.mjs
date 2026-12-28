@@ -105,7 +105,7 @@ test("clean tab return auto-refresh covers all source forms without overwriting 
   const plan = read("frontend/src/modules/production/production-plan/ProductionPlanForm.vue");
   assert.match(plan, /const planDetailRead = readScope\(\)/);
   assert.match(plan, /planDetailRead\.run\(signal => fetchProductionPlanDetail\(billNo, signal\)\)/);
-  assert.match(plan, /if \(restored && form\.billNo && !props\.dirty[\s\S]*?void loadPlan\(form\.billNo\)/);
+  assert.match(plan, /if \(restored && form\.billNo && !props\.dirty[\s\S]*?void loadPlan\(form\.billNo, false, true\)/);
 
   const kit = read("frontend/src/modules/sales/kit-core/KitDesk.vue");
   assert.match(kit, /else if\(!dirty\.value && \(mode\.value!=="recipe" \|\| kit\.value\.version>0\)\) open\(mode\.value, kit\.value, warehouse\.value \|\| undefined\)/);
@@ -168,4 +168,28 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
   const importPage = read("frontend/src/modules/master-data/import/MasterDataImportPage.vue");
   assert.match(importPage, /是否通用/);
   assert.match(importPage, /适用类别编码/);
+});
+
+test("operation log targets from Java commands, master tables, lifecycle and catalog have Chinese labels", () => {
+  const { auditLabels } = loadDisplayLabels();
+  const dir = path.join(ROOT, "backend/src/main/java");
+  const targets = new Set();
+  for (const name of fs.readdirSync(dir, {recursive:true}).filter(n => n.endsWith(".java"))) {
+    const source = fs.readFileSync(path.join(dir,name), "utf8");
+    for (const pattern of [
+      /OperationLogCommand\.(?:success|failure)\(\s*[^,]+,\s*[^,]+,\s*"(\w+)"/g,
+      /audit\(logs,\s*"\w+",\s*"(\w+)"/g,
+      /new BillLifecycleTarget\(\s*[^,]+,[^,]+,[^,]+,[^,]+,\s*"(\w+)"/g,
+      /log\([^,]+,\s*"(sys_\w+)"/g
+    ]) for (const match of source.matchAll(pattern)) targets.add(match[1]);
+    if (name.endsWith("MasterDataController.java")) {
+      for (const match of source.matchAll(/case "\w+" -> "(md_\w+)"/g)) targets.add(match[1]);
+    }
+    if (source.includes("OperationLogCommand.") || source.includes("BillLifecycleTarget"))
+      for (const match of source.matchAll(/(?:BILL_TABLE|HEADER_TABLE|TABLE)\s*=\s*"(\w+)"/g)) targets.add(match[1]);
+  }
+  for (const key of ["md_unit","PRINT_TEMPLATE","http_endpoint","sales_catalog_profile","DOCUMENT_LOCK"]) assert.ok(targets.has(key),key);
+  for (const key of targets) assert.match(auditLabels.targetType[key] ?? "", /\p{Script=Han}/u, key);
+  assert.equal(auditLabels.action.OVERRIDE_DOCUMENT_LOCK,"强制解锁单据");
+  assert.match(read("frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue"), /auditLabel\("action",detail\?\.action,detail\?\.module\)/);
 });

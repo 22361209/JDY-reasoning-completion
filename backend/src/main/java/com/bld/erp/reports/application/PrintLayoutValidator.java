@@ -120,7 +120,7 @@ final class PrintLayoutValidator {
         return v;
     }
 
-    private static void fields(JsonNode list, List<PrintFieldDef> defs, boolean columns) {
+    private static void fields(JsonNode list, List<PrintFieldDef> defs, boolean columns, String mode) {
         require(list.isArray());
         var remaining = new HashSet<String>();
         if (defs == null) remaining.addAll(List.of("maker","auditor","finance","warehouse","receiver"));
@@ -129,7 +129,12 @@ final class PrintLayoutValidator {
         for (var item : list) {
             if (columns) keys(item,"key","label","visible","align","widthPct");
             else keys(item,"key","label","visible");
-            require(remaining.remove(text(item,"key",80)));
+            String key = text(item,"key",80);
+            require(remaining.remove(key));
+            if (columns && item.path("visible").asBoolean()) {
+                if (mode.equals("OWN")) require(!Set.of("partnerCode","partnerName").contains(key));
+                if (mode.equals("PARTNER")) require(!Set.of("ownCode","ownName").contains(key));
+            }
             text(item,"label",defs == null ? 24 : 40);
             flag(item,"visible");
             if (columns) {
@@ -171,21 +176,21 @@ final class PrintLayoutValidator {
         text(header,"titleOverride",120);
         text(header,"headerNote",240);
         flag(header,"showPrintTime");
-        fields(header.path("fields"),meta.headerFields(),false);
+        fields(header.path("fields"),meta.headerFields(),false,mode);
         var table = root.path("table");
         keys(table,"repeatHead","columns");
         flag(table,"repeatHead");
-        fields(table.path("columns"),meta.lineColumns(),true);
+        fields(table.path("columns"),meta.lineColumns(),true,mode);
         var summary = root.path("summary");
         keys(summary,"visible","showInWords","fields");
         flag(summary,"visible");
         flag(summary,"showInWords");
-        fields(summary.path("fields"),meta.summaryFields(),false);
+        fields(summary.path("fields"),meta.summaryFields(),false,mode);
         var signatures = root.path("signatures");
         keys(signatures,"visible","showSeal","slots");
         flag(signatures,"visible");
         flag(signatures,"showSeal");
-        fields(signatures.path("slots"),null,false);
+        fields(signatures.path("slots"),null,false,mode);
         var footer = root.path("footer");
         keys(footer,"footerNote","showPageNumber");
         text(footer,"footerNote",240);
@@ -382,7 +387,8 @@ final class PrintLayoutValidator {
         boolean local="CNY".equals(data.header().get("currency"));
         boolean same=CommercialPrint.sameWarehouse(data);
         if (!CommercialPrint.landscape(type)) ((ObjectNode)layout.get("signatures")).put("showSeal",false);
-        commercialColumns(layout,CommercialPrint.columns(type,PrintRegistry.DisplayMode.BOTH,priced,same));
+        if (data.mode()!=null) layout.put("codeMode",data.mode().name());
+        commercialColumns(layout,CommercialPrint.columns(type,data.mode(),priced,same));
         for (var item:layout.at("/header/fields")) {
             String key=item.path("key").asText();
             if (Set.of("createdByName","auditorName").contains(key)

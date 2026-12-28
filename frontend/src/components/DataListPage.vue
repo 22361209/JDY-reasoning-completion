@@ -486,11 +486,11 @@
           </label>
           <label>
             最低安全量
-            <input v-model="stockAlertSettingForm.safetyQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-safety-qty" />
+            <input v-model="stockAlertSettingForm.safetyQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-safety-qty" />
           </label>
           <label>
             库存上限
-            <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-max-qty" />
+            <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-max-qty" />
           </label>
           <div class="dialog-actions">
             <button type="button" :disabled="stockAlertSettingsBusy" @click="closeStockAlertSettings">关闭</button>
@@ -685,6 +685,15 @@ let listUnmounted = false;
 let pendingDocumentContext = "";
 let reloadSerial = 0;
 let exportSerial = 0;
+const exporting = ref(false);
+let exportController: AbortController | undefined;
+function cancelExport() {
+  exportSerial++;
+  exportController?.abort();
+  exportController = undefined;
+  exporting.value = false;
+}
+onBeforeUnmount(cancelExport);
 let operationLogDetailSerial = 0;
 let rowsQuery:AbortController | undefined;
 let logDetailQuery:AbortController | undefined;
@@ -743,6 +752,7 @@ const visibleStockAlertSettings = computed(() => activeStockAlertProduct.value
   : stockAlertSettings.value);
 const stockAlertSettingsOpen = ref(false);
 const stockAlertSettingsMessage = ref("");
+const editingAlert = ref<StockAlertSetting>();
 const stockAlertSettingForm = reactive({
   productCode: "",
   warehouseCode: "",
@@ -1361,7 +1371,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     testId: "list-import"
   }),
   defineAction("export", {
-    enabled: canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict && (!isStockReport.value || Boolean(appliedReport.value)),
+    enabled: !exporting.value && canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict && (!isStockReport.value || Boolean(appliedReport.value)),
     testId: "list-export"
   }),
   defineAction("delete", {
@@ -1541,7 +1551,7 @@ function invalidateListState() {
   reportTotals.value = [];
   documentContextRevision += 1;
   reloadSerial += 1;
-  exportSerial += 1;
+  cancelExport();
   closeColumnControls();
   closePendingAction();
   closeKitDemandSources();
@@ -1765,7 +1775,7 @@ watch(() => query.scope, (scope, previousScope) => {
     return;
   }
   reloadSerial += 1;
-  exportSerial += 1;
+  cancelExport();
   query.page = 1;
   loading.value = true;
   exportMessage.value = "";
@@ -1796,7 +1806,7 @@ onUnmounted(() => {
   listUnmounted = true;
   documentContextRevision += 1;
   reloadSerial += 1;
-  exportSerial += 1;
+  cancelExport();
   operationLogPresetLoadSerial += 1;
 });
 
@@ -1851,7 +1861,7 @@ async function reload() {
   if (!silent) reviewNo.value = "";
   if (!silent) reportTotals.value = [];
   if (listUnmounted) return;
-  exportSerial += 1;
+  cancelExport();
   if (!canReadCurrentList.value) {
     rows.value = [];
     selectedRows.value = [];
@@ -1996,7 +2006,11 @@ function toggleAllDisplayedRows(checked: boolean) {
   if (isMasterList.value) for (const row of displayedRows.value) masterMaintenance.rememberSelection(row, checked);
 }
 
+watch(() => [props.listKey, query.page, query.scope, canReadCurrentList.value, props.masterContextSwitching,
+  isDetailView.value, kitAnalysisMode.value], cancelExport, { flush: "sync" });
+
 async function exportCurrentList() {
+  if (exporting.value) return;
   if (isStockReport.value && !appliedReport.value) return;
   if (listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || listFilters.value.conflict) return;
   const localFilters = pageFilterLabels.value;
@@ -2008,7 +2022,15 @@ async function exportCurrentList() {
   const scope = isOperationLogList.value ? query.scope : null;
   const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...listFilters.value.request, ...productionFilters() } });
+  const controller = exportController = new AbortController();
+  exporting.value = true;
+  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...listFilters.value.request, ...productionFilters() } }, controller.signal)
+    .finally(() => {
+      if (exportController === controller) {
+        exporting.value = false;
+        exportController = undefined;
+      }
+    });
   if (
     listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || context !== masterListContext()
     || serial !== exportSerial
@@ -2048,6 +2070,7 @@ async function openStockAlertSettings() {
   stockAlertSettingsMessage.value = "";
   stockAlertSettingForm.productCode = activeStockAlertProduct.value?.productCode ?? "";
   stockAlertSettingForm.warehouseCode = "";
+  editingAlert.value = undefined;
   stockAlertSettingForm.safetyQty = "";
   stockAlertSettingForm.maxQty = "";
   await loadStockAlertSettings();
@@ -2071,17 +2094,27 @@ async function submitStockAlertSetting() {
   if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value) return;
   const productCode = activeStockAlertProduct.value?.productCode ?? stockAlertSettingForm.productCode.trim();
   const warehouseCode = stockAlertSettingForm.warehouseCode.trim();
-  const safetyQty = Number(stockAlertSettingForm.safetyQty);
-  const maxQty = stockAlertSettingForm.maxQty === "" ? null : Number(stockAlertSettingForm.maxQty);
-  if (!productCode || !warehouseCode || !String(stockAlertSettingForm.safetyQty ?? "").trim() || !Number.isFinite(safetyQty) || safetyQty < 0) {
-    stockAlertSettingsMessage.value = "请明确填写物料编码、仓库编码和非负的最低安全量。";
+  const safetyQty = String(stockAlertSettingForm.safetyQty).trim();
+  const maxQty = String(stockAlertSettingForm.maxQty).trim() || null;
+  const valid = /^\d{1,14}(?:\.\d{1,4})?$/;
+  if (!productCode || !warehouseCode || !valid.test(safetyQty) || (maxQty !== null && !valid.test(maxQty))) {
+    stockAlertSettingsMessage.value = "请填写物料和仓库，库存数量须为非负数，整数最多14位，小数最多4位。";
     return;
   }
-  if (maxQty !== null && (!Number.isFinite(maxQty) || maxQty < safetyQty)) {
+  const scaled = (value: string) => {
+    const [whole, fraction = ""] = value.split(".");
+    return BigInt(whole + fraction.padEnd(4, "0"));
+  };
+  if (maxQty !== null && scaled(maxQty) < scaled(safetyQty)) {
     stockAlertSettingsMessage.value = "库存上限不能低于最低安全量。";
     return;
   }
-  await changeStockAlertSetting(() => saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty }), "安全库存设置已保存");
+  const before = editingAlert.value;
+  if (before && (before.productCode !== productCode || before.warehouseCode !== warehouseCode)) {
+    stockAlertSettingsMessage.value = "编辑时不能切换物料或仓库，请重新打开设置。";
+    return;
+  }
+  await changeStockAlertSetting(() => saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty, expectedVersion: before?.version }), "安全库存设置已保存");
 }
 
 async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; message: string }>, successMessage: string) {
@@ -2096,6 +2129,7 @@ async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; mess
       stockAlertSettingsMessage.value = result.message;
       return;
     }
+    editingAlert.value = undefined;
     stockAlertSettingsMessage.value = successMessage;
     void loadStockAlertSettings();
     if (current()) void reload();
@@ -2107,6 +2141,7 @@ async function changeStockAlertSetting(change: () => Promise<{ ok: boolean; mess
 function editStockAlertSetting(setting: StockAlertSetting) {
   if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
     || !visibleStockAlertSettings.value.includes(setting)) return;
+  editingAlert.value = setting;
   stockAlertSettingForm.productCode = setting.productCode;
   stockAlertSettingForm.warehouseCode = setting.warehouseCode;
   stockAlertSettingForm.safetyQty = setting.safetyQty;
@@ -2202,7 +2237,7 @@ function snapshotOperationLogQuery(): Record<string, string> {
 }
 
 function applyProductionFilter(mode: keyof typeof trackingModes) {
-  exportSerial++;
+  cancelExport();
   closeKitDemandSources();
   trackingMode.value=mode;
   kitTask.value=kitInput.value.trim();
@@ -2215,7 +2250,7 @@ function switchKitAnalysisMode(mode: KitAnalysisMode) {
   persistCurrentColumnFilters();
   saveColumnPreferences();
   closeKitDemandSources();
-  exportSerial += 1;
+  cancelExport();
   closeColumnControls();
   reportSort.value = {};
   kitTask.value=kitInput.value="";
@@ -3160,7 +3195,7 @@ function afterColumnFilterChange(fields: string[] = [activeFilterColumn.value?.f
     return;
   }
   // Page-only filters must stay on the page where they were applied.
-  exportSerial += 1;
+  cancelExport();
   exportMessage.value = "";
   selectedRows.value = [];
 }

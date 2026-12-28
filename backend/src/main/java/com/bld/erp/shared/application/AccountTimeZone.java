@@ -49,13 +49,6 @@ public final class AccountTimeZone {
         if (value instanceof OffsetDateTime offset) return formatDateTime(offset);
         if (value instanceof ZonedDateTime zoned) return formatDateTime(zoned);
         if (value instanceof Timestamp ts) return formatDateTime(ts);
-        if (value instanceof String text && text.length() >= 20 && text.charAt(10) == 'T') {
-            try {
-                return formatDateTime(OffsetDateTime.parse(text));
-            } catch (java.time.format.DateTimeParseException ignored) {
-                // Free text is not a timestamp.
-            }
-        }
         return Objects.toString(value, "");
     }
 }

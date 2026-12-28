@@ -225,10 +225,10 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   };
 }
 
-export function addAllocation(total:string,value:unknown) {
+export function addAllocation(total:string | number,value:unknown) {
   const qty=String(value ?? "").trim() || "0";
-  if (!total || !/^\+?\d+(?:\.\d*)?$/.test(qty)) return "";
-  return sumDecimals([total,qty]);
+  if (total === "" || !/^\+?\d+(?:\.\d*)?$/.test(qty)) return "";
+  return sumDecimals([String(total),qty]);
 }
 
 export function numberValue(value: unknown) {

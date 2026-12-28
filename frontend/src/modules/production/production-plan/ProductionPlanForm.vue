@@ -150,6 +150,11 @@ import { hasDocumentPermission, type DocumentPermissionAction } from "../../../a
 import { readScope } from "../../../services/readScope";
 import { useSessionStore } from "../../../stores/session";
 const planDetailRead = readScope();
+let editRevision = 0;
+function invalidateDetail() {
+  ++editRevision;
+  planDetailRead.cancel();
+}
 const planGrid = ref<InstanceType<typeof ProductionPlanEntryTable>>();
 const versionConflict = ref(false);
 const pushing = ref(false);
@@ -262,6 +267,7 @@ async function deleteDraft() {
   const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
   const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true);
   if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
+  invalidateDetail();
   saving.value=true;
   try {
     const result=await deleteProductionDraft("plans",no,version,reason);
@@ -309,10 +315,10 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
       closeProductLookup();
       closeProductSelector();
       if (props.dirty) {
-        emit("clearDirty");
         if (form.billNo) {
           void loadPlan(form.billNo);
         } else {
+          emit("clearDirty");
           entryLines.value = [blankLine()];
           form.planReason = "";
           message.value = "录入权限已撤销，已退出编辑状态。";
@@ -448,6 +454,7 @@ function blankLine(): ProductionPlanEntryLine {
 
 function markDirty() {
   if (!canEdit.value) return;
+  invalidateDetail();
   emit("markDirty");
   message.value = "";
   hasError.value = false;
@@ -455,6 +462,7 @@ function markDirty() {
 
 function startNew() {
   if (!canCreate.value || pushing.value || saving.value) return;
+  invalidateDetail();
   versionConflict.value = false;
   invalidateCommand();
   accessEpoch += 1;
@@ -476,7 +484,9 @@ function startNew() {
   emit("markDirty");
 }
 
-async function loadPlan(billNo: string, internal=false) {
+async function loadPlan(billNo: string, internal=false, background=false) {
+  const revision = editRevision;
+  const ownerTab = background ? useTabStore().activeTab.value : undefined;
   if (!internal) invalidateCommand();
   if (!canRead.value) return false;
   closeSources();
@@ -488,6 +498,9 @@ async function loadPlan(billNo: string, internal=false) {
     ? await planDetailRead.run(signal => fetchProductionPlanDetail(billNo, signal))
     : await fetchProductionPlanDetail(billNo);
   if (!result || !accessStillCurrent(requestEpoch)) return false;
+  if (ownerTab && !(revision === editRevision && !props.dirty && !saving.value && !pushing.value
+      && !versionConflict.value && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.stale
+      && !ownerTab.loadingDetail && !ownerTab.externallyDeleted && form.billNo === billNo)) return false;
   if (!result.ok || !result.data || result.data.billNo !== billNo) {
     hasError.value = true;
     message.value = result.message || "生产计划加载失败。";
@@ -807,6 +820,7 @@ async function save() {
       generatePurchaseRequisition: line.generatePurchaseRequisition,
       lineRemark: line.lineRemark.trim()
     }));
+  invalidateDetail();
   saving.value = true;
   try {
     const payload = {
@@ -842,6 +856,7 @@ async function audit() {
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
+  invalidateDetail();
   saving.value = true;
   try {
     const result = await auditProductionPlan(form.billNo, expectedVersion.value);
@@ -862,6 +877,7 @@ async function reverse() {
   const reason = await actionConfirm.value?.ask("反审核将退回草稿，已有下游引用时请先处理关联单据。", true);
   if (!reason || reason.length > 1000 || !accessStillCurrent(requestEpoch,"reverse") || !canReverse.value
       || no!==form.billNo || version!==expectedVersion.value) return;
+  invalidateDetail();
   saving.value = true;
   try {
     const result = await reverseProductionPlan(form.billNo, expectedVersion.value, reason);
@@ -878,6 +894,7 @@ async function generate(kind:"tasks"|"requisition",payload:Record<string,unknown
   const epoch=accessEpoch;
   const no=form.billNo;
   const generation=++pushToken;
+  invalidateDetail();
   pushing.value=true;
   try {
     const result=await confirmProductionPlan(no,kind,{...payload,expectedVersion:expectedVersion.value});
@@ -998,7 +1015,7 @@ onMounted(() => {
   const ownerTab = useTabStore().activeTab.value;
   if (restored && form.billNo && !props.dirty && !saving.value && !pushing.value && !versionConflict.value
       && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted && canRead.value) {
-    void loadPlan(form.billNo);
+    void loadPlan(form.billNo, false, true);
     return;
   }
   if (!restored && !form.billNo && !ownerTab.billNo) {

@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
 import { useSessionStore } from "../../stores/session"
 import { mobileRights, mobileScope, safePage, type MobilePage } from "./mobileModel"
-import { pushOverlay, restoreFocus } from "../workspace/overlayStack"
+import ModalClose from "../../components/ui/ModalClose.vue"
+import { modalLayer } from "../workspace/overlayStack"
 import QualityWorkbench from "../quality/QualityWorkbench.vue"
 import WeldingDesk from "../production/welding-sop-core/WeldingDesk.vue"
 import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
@@ -50,11 +51,19 @@ function back(){
 }
 const expanded = ref(false)
 function reload() { window.location.reload() }
-function closeMenu() { expanded.value=false }
+let pressedOutside = false
+function shadeDown(event: PointerEvent) {
+  pressedOutside=event.button===0 && event.target===event.currentTarget
+}
+function closeMenu() { pressedOutside=false; expanded.value=false }
+function shadeClick(event: MouseEvent) {
+  if (pressedOutside && event.target===event.currentTarget && event.button===0) closeMenu()
+  pressedOutside=false
+}
 watch(menu,(el,_,cleanup)=>{
   if (!el) return
-  const release=pushOverlay(closeMenu)
-  cleanup(()=>{release();restoreFocus(toggle.value ?? null)})
+  toggle.value?.focus()
+  cleanup(modalLayer(el, closeMenu))
   el.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
 },{flush:"post"})
 function cycle(event:KeyboardEvent) {
@@ -135,11 +144,10 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
           active embedded @leave="navigate('home',true)" />
       </div>
-      <div v-if="expanded" class="mw-shade" @click.self="closeMenu">
-        <nav ref="menu" aria-label="手机导航" @keydown.tab="cycle">
-          <header>页面导航<button aria-label="关闭页面导航" @click="closeMenu">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
-          </button></header>
+      <div v-if="expanded" class="mw-shade" @pointerdown.capture="shadeDown"
+        @pointercancel="pressedOutside=false" @click="shadeClick">
+        <nav ref="menu" class="mw-drawer" role="dialog" aria-modal="true" aria-label="手机导航" @keydown.tab="cycle">
+          <header>页面导航<ModalClose @close="closeMenu" /></header>
           <button v-for="entry in allowed" :key="entry.id" :aria-current="entry.id===page?'page':undefined"
             @click="navigate(entry.id)">{{ entry.label }}</button>
           <button @click="navigate('desktop')">切回电脑版</button>

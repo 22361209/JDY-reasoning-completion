@@ -60,9 +60,7 @@
             v-else-if="column.key === 'qty'"
             :value="row.qty"
             :disabled="!canEdit"
-            type="number"
-            min="0"
-            step="0.0001"
+            type="text" inputmode="decimal"
             :data-testid="`opening-qty-${rowIndex + 1}`"
             @input="updateAmount(row, 'qty', ($event.target as HTMLInputElement).value)"
           />
@@ -70,9 +68,7 @@
             v-else-if="column.key === 'unitCost'"
             :value="row.unitCost"
             :disabled="!canEdit"
-            type="number"
-            min="0"
-            step="0.000001"
+            type="text" inputmode="decimal"
             :data-testid="`opening-unit-cost-${rowIndex + 1}`"
             @input="updateAmount(row, 'unitCost', ($event.target as HTMLInputElement).value)"
           />
@@ -156,7 +152,7 @@ const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
 const openingStockColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 62, fixed: "left", auxiliary: true, align: "center" },
   { key: "productCode", title: "物料编码", width: 115, minWidth: 96 },
-  { key: "productName", title: "物料名称", width: 116, minWidth: 96 },
+  { key: "productName", title: "物料名称", width: 152, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 96, minWidth: 96 },
   { key: "unit", title: "单位", width: 66, minWidth: 64 },
   { key: "warehouseCode", title: "仓库编码", width: 102, minWidth: 96 },
@@ -240,7 +236,7 @@ async function loadRows() {
   loading.value = true;
   activation.value = null;
   try {
-    const result = await fetchOpeningStockRows();
+    const result = await fetchOpeningStockRows(session.accountSetId.value);
     if (version !== requestVersion) return;
     const accountSetId = result.activation?.accountSetId?.trim();
     if (accountSetId && rowsAccountSetId.value && accountSetId !== rowsAccountSetId.value) {
@@ -319,8 +315,14 @@ function removeRow(row: OpeningStockRow) {
 }
 
 function updateAmount(row: OpeningStockRow, field: "qty" | "unitCost", value: string) {
-  row[field] = openingDecimal(value);
-  row.amount = multiplyMoney(row.qty || 0, row.unitCost);
+  row[field] = value;
+  if (field === "qty" && /^0+(?:[.]0*)?$/.test(String(row.qty))) {
+    row.unitCost = "";
+    row.amount = "";
+    return;
+  }
+  row.amount = /^0+(?:[.]0*)?$/.test(String(row.qty)) ? ""
+    : multiplyMoney(openingDecimal(row.qty || 0), openingDecimal(row.unitCost));
 }
 
 async function saveRows() {
@@ -342,7 +344,7 @@ async function saveRows() {
   try {
     const result = await saveOpeningStockRows(rows.value, expectedAccountSetId);
     if (version !== requestVersion) return;
-    if (result.activation && result.activation.accountSetId !== expectedAccountSetId) {
+    if (result.accountConflict || (result.activation && result.activation.accountSetId !== expectedAccountSetId)) {
       activation.value = null;
       message.value = "当前账套已切换，请刷新整个页面后重新打开库存期初。";
       return;
@@ -351,9 +353,9 @@ async function saveRows() {
     activation.value = result.activation;
     message.value = result.message;
     if (!result.activation) {
-      const current = await fetchOpeningStockRows();
+      const current = await fetchOpeningStockRows(session.accountSetId.value);
       if (version !== requestVersion) return;
-      if (current.activation && current.activation.accountSetId !== expectedAccountSetId) {
+      if (current.accountConflict || (current.activation && current.activation.accountSetId !== expectedAccountSetId)) {
         activation.value = null;
         message.value = "当前账套已切换，已停用当前页保存。请刷新整个页面后重新打开库存期初。";
         return;
@@ -389,8 +391,8 @@ async function saveRows() {
   border: 0; border-radius: 0; box-shadow: none; background: transparent; color: inherit; font: inherit;
 }
 .opening-stock-table input:focus { background: var(--uc-source); outline: none; }
-.opening-stock-table input[type="number"] { text-align:right; padding-inline:6px; appearance:textfield; }
-.opening-stock-table input[type="number"]::-webkit-inner-spin-button { appearance:none; }
+.opening-stock-table input[inputmode="decimal"] { text-align:right; padding-inline:6px; appearance:textfield; }
+.opening-stock-table input[inputmode="decimal"]::-webkit-inner-spin-button { appearance:none; }
 </style>
 
 <style scoped>
@@ -400,6 +402,12 @@ async function saveRows() {
 .opening-stock-table :deep(.table-viewport.with-settings) { grid-template-columns:minmax(0,1fr); }
 .opening-stock-table :deep(.table-core-inner),.opening-stock-table :deep(.gear-anchor) { grid-area:1/1; }
 .opening-stock-table :deep(.gear-anchor) { justify-self:end; align-self:start; z-index:4; height:var(--erp-table-row-header); }
+.opening-stock-table :deep(.gear-anchor > button[aria-haspopup="dialog"]) {
+  box-sizing:border-box; flex:0 0 100%; height:100%; display:flex; align-items:center; justify-content:center;
+  background:#f4f7fa; border-bottom:1px solid #d2dee6; padding:0;
+}
+.opening-stock-table :deep(.gear-footer) { display:none; }
+.opening-stock-table .entry-cell-value { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .opening-stock-table :deep(th:last-child) { padding-right:34px; }
 .opening-stock-table :deep(td:has(.stock-key:disabled)) { background:#edf2f6; }
 .saved-index { display:grid; place-items:center; }

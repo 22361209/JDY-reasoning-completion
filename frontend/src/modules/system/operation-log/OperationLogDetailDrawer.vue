@@ -4,7 +4,7 @@
       <header>
         <div>
           <span class="eyebrow">操作日志详情</span>
-          <h3 v-if="detail">{{ auditLabel("module",detail?.module) }} / {{ auditLabel("action",detail?.action) }}</h3>
+          <h3 v-if="detail">{{ auditLabel("module",detail?.module) }} / {{ auditLabel("action",detail?.action,detail?.module) }}</h3>
         </div>
       </header>
 

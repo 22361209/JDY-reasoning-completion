@@ -224,7 +224,7 @@ final class CommercialPrint {
                 meta(out,"承运车辆",Objects.toString(h.get("vehicle"),"____________"));
             } else meta(out,trade?(type.startsWith("purchase-")?"供应商":"客户"):task?"生产车间":"往来单位",counterparty(data));
             for (var c:data.extras()) meta(out,c.title(),c.value(h));
-            meta(out,"来源原单",text(h,"redSourceBillNo"));
+            if (data.mode()!=DisplayMode.PARTNER) meta(out,"来源原单",text(h,"redSourceBillNo"));
             if (trade && (priced || !landscape(type))) {
                 meta(out,"币种",text(h,"currency"));
                 meta(out,"含税录入",distinct(data,"taxIncluded"));

@@ -138,7 +138,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             ORDER BY 1
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
-        for (String version:List.of("24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -164,6 +164,10 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
+            if (baseline>=25) {
+                assertThat(raw.update("INSERT INTO sales_order(bill_no,customer_id,bill_date) SELECT 'OLD27',id,current_date FROM md_customer LIMIT 1")).isOne();
+                if (baseline==26) assertThat(raw.update("UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1")).isOne();
+            }
             if (baseline==19) {
                 raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'OLD296',id FROM md_product LIMIT 1");
                 raw.update("""
@@ -199,6 +203,12 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                if (baseline>=25) {
+                    assertThat(raw.queryForObject("SELECT default_time_zone FROM sys_business_params WHERE id=1",String.class))
+                        .isEqualTo(baseline==26 ? "America/New_York" : "Asia/Shanghai");
+                    assertThat(raw.update("UPDATE sales_order SET customer_po_no='PO-27' WHERE bill_no='OLD27' AND customer_po_no IS NULL")).isOne();
+                    assertThat(raw.queryForObject("SELECT customer_po_no FROM sales_order WHERE bill_no='OLD27'",String.class)).isEqualTo("PO-27");
+                }
                 if (baseline==24) {
                     assertThat(raw.queryForObject("SELECT bool_and(is_universal) FROM md_product_name",Boolean.class)).isTrue();
                     assertThat(raw.queryForObject("SELECT count(*) FROM md_product_name_category",Integer.class)).isZero();
@@ -235,7 +245,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("25");
+                    String.class)).isEqualTo("27");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -289,7 +299,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("25");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("27");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

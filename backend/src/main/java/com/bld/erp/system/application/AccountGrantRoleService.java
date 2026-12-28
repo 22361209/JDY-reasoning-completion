@@ -43,6 +43,10 @@ public final class AccountGrantRoleService {
         """;
 
     public void checkTarget(String userId) {
+        checkTarget(userId, false);
+    }
+
+    private void checkTarget(String userId, boolean creating) {
         if(jdbcTemplate.queryForList("SELECT id FROM sys_user WHERE id=?::uuid FOR UPDATE",userId).isEmpty())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户不存在");
         if ("ADMIN".equals(sessions.platformRoleCode())) return;
@@ -50,16 +54,19 @@ public final class AccountGrantRoleService {
         for (String code : jdbcTemplate.queryForList("""
             SELECT r.code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id WHERE ur.user_id=?::uuid
             """, String.class,userId)) checkRole(code,sessions.permissionCodes(code));
-        for (var grant : jdbcTemplate.queryForList("""
+        var grants = jdbcTemplate.queryForList("""
             SELECT account_set_id::text AS id,r.code FROM sys_user_account_set g JOIN sys_role r ON r.id=g.role_id
             WHERE g.user_id=?::uuid AND g.enabled
-            """,userId)) checkAccount(grant.get("id").toString(),grant.get("code").toString());
+            """,userId);
+        require(creating || !grants.isEmpty());
+        for (var grant : grants) checkAccount(grant.get("id").toString(),grant.get("code").toString());
     }
 
     private void checkAccount(String id, String role) {
         if ("ADMIN".equals(sessions.platformRoleCode())) return;
         var actorRoles = jdbcTemplate.queryForList("""
             SELECT r.code FROM sys_user_account_set g JOIN sys_role r ON r.id=g.role_id AND r.enabled
+            JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
             WHERE g.user_id=?::uuid AND g.account_set_id=?::uuid AND g.enabled FOR SHARE
             """,String.class,sessions.currentUserId(),id);
         require(actorRoles.size()==1);
@@ -94,9 +101,9 @@ public final class AccountGrantRoleService {
     }
 
     public boolean replace(String userId, List<String> accountSetCodes, Map<String, String> knownAccountSets,
-                        String defaultAccountSetCode, String defaultRole, Map<String, String> requestedRoles) {
+                        String defaultAccountSetCode, String defaultRole, Map<String, String> requestedRoles, boolean creating) {
         if (accountSetCodes == null || accountSetCodes.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请至少授权一个账套");
-        checkTarget(userId);
+        checkTarget(userId, creating);
         var ready = jdbcTemplate.queryForList("SELECT id::text FROM sys_account_set WHERE enabled AND status='READY' ORDER BY id FOR SHARE",String.class);
         if (!ready.containsAll(knownAccountSets.values())) throw new ResponseStatusException(HttpStatus.CONFLICT);
         var roles = requestedRoles == null ? Map.<String, String>of() : requestedRoles;

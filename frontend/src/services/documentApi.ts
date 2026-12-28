@@ -809,7 +809,7 @@ async function callDocument(url: string, method: string, body?: unknown, signal?
       if (response.status < 500) attempt?.settle();
       return { ok: false, status: response.status, accountConflict: response.headers?.get?.("X-Account-Conflict") === "true", ...await documentError(response,url) };
     }
-    const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices)/.test(url) ? parseTradeJson(await response.text()) : await response.json();
+    const data = method==="GET" && /^\/api\/(?:sales-|purchase-|delivery-notices|other-stock-(?:ins|outs)|stock-transfers|stock-count-(?:gains|losses))/.test(url) ? parseTradeJson(await response.text()) : await response.json();
     return { ok:true,status:response.status,versionConflict:false,accountConflict:false,message:"",data };
   } catch {
     return { ok: false, status: 0, versionConflict: false, accountConflict:false, message: "网络异常，单据操作失败。" };

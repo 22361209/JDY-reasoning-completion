@@ -63,8 +63,9 @@ public class SalesOrderController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "销售订单版本参数无效，请重新打开核对。");
         }
         if (queryVersion != null) return TextNode.valueOf(queryVersion);
-        // A missing member is the legacy list contract. Explicit JSON null is invalid.
-        return body == null ? null : body.get("expectedVersion");
+        if (body == null || !body.hasNonNull("expectedVersion"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供销售订单版本 expectedVersion");
+        return body.get("expectedVersion");
     }
 
     @DeleteMapping("/{billNo}")

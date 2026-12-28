@@ -4,6 +4,9 @@ function escape(event:KeyboardEvent) {
   const top=stack.at(-1);
   if (!top || event.key!=="Escape" || event.defaultPrevented || event.isComposing || event.keyCode===229) return;
   if (top.modal?.classList?.contains("sales-dialog") && event.target instanceof HTMLInputElement && event.target.type==="search" && event.target.value) return;
+  if (top.modal?.classList?.contains("mw-drawer") &&
+      [...document.querySelectorAll("dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]")]
+        .some(el => el!==top.modal && !el.contains(top.modal!) && el.getClientRects().length)) return;
   const other=document.querySelector("dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]");
   if (other && other!==top.modal && (!top.modal || top.modal.contains(other))) return;
   if (top.modal?.querySelector(":popover-open")) return;

@@ -10,7 +10,7 @@
           <input v-model.trim="keyword" aria-label="物料" placeholder="物料编码、名称或规格" />
           <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" />仅看有余额</label>
           <AppButton type="submit" size="compact" :variant="creatingReturn ? 'default' : 'primary'" :disabled="busy">查询</AppButton>
-          <AppButton v-if="view !== 'scraps'" size="compact" :disabled="!appliedFilters || busy" @click="download">导出 CSV</AppButton>
+          <AppButton v-if="view !== 'scraps'" size="compact" :disabled="!appliedFilters || busy || downloading" @click="download">导出 CSV</AppButton>
           <span class="vendor-views">
             <AppButton v-if="view !== 'summary'" size="compact" :disabled="busy" @click="open('summary')">在制台账</AppButton>
             <AppButton v-if="view !== 'returns'" size="compact" :disabled="busy" @click="open('returns')">毛坯退料记录</AppButton>
@@ -139,26 +139,39 @@ watch(panel,(element,_,cleanup)=>{
 
 const pages=(count:number)=>Math.max(1,Math.ceil(count/50));
 const pagination=(total:number,key:string)=>({total,size:50,sizes:[50],prefix:"vendor-"+key});
+const downloading = ref(false);
+let downloadRequest: AbortController | undefined;
+function cancelDownload() {
+  downloadRequest?.abort();
+  downloadRequest = undefined;
+  downloading.value = false;
+}
+onBeforeUnmount(cancelDownload);
 async function download() {
-  if(!appliedFilters.value || view.value==="scraps") return;
+  if(downloading.value || busy.value || !appliedFilters.value || view.value==="scraps") return;
+  const current = downloadRequest = new AbortController();
+  downloading.value = true;
   error.value = "";
   const exportName = view.value === "summary" ? "委外商在制物料台账.csv" : "委外毛坯退料单.csv";
   try {
     const response = await fetch(base+paths[view.value]+"/export.csv?"+appliedFilters.value, {
       credentials: "same-origin",
-      signal: AbortSignal.timeout(15000)
+      signal: AbortSignal.any([current.signal, AbortSignal.timeout(15000)])
     });
+    if (current.signal.aborted) return;
     if (!response.ok) {
       let msg = response.status === 403 ? "当前账号无权导出该委外台账。" : "导出失败，请稍后重试。";
       try {
         const body = await response.json() as { message?: string };
         if (body?.message) msg = body.message;
       } catch { /* non-json error */ }
+      if (current.signal.aborted) return;
       error.value = msg;
       attempt.value++;
       return;
     }
     const blob = await response.blob();
+    if (current.signal.aborted) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     try {
@@ -171,8 +184,14 @@ async function download() {
       URL.revokeObjectURL(url);
     }
   } catch {
+    if (current.signal.aborted) return;
     error.value = "网络异常或导出超时，请稍后重试。";
     attempt.value++;
+  } finally {
+    if (current === downloadRequest) {
+      downloading.value = false;
+      downloadRequest = undefined;
+    }
   }
 }
 const col=(key:string,title:string,width:number,align:TableCoreColumn["align"]="left"):TableCoreColumn=>
@@ -207,6 +226,7 @@ const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
 let epoch=0, query=0, documentSeq=0, accountEpoch=0;
 let flowRequest:AbortController | undefined;
 const appliedFilters=ref("");
+watch([page, appliedFilters], cancelDownload, {flush:"sync"});
 // Retain the last successful query for page retries even when export is disabled.
 let lastSuccessful="";
 const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
@@ -259,6 +279,7 @@ function ensureWarehouses() {
 }
 
 function open(next:View) {
+  cancelDownload();
   epoch++; query++; closeFlow(); closeDetail();
   lastSuccessful=""; appliedFilters.value=""; rows.value=[]; total.value=0; page.value=1;
   view.value=next; busy.value=false;

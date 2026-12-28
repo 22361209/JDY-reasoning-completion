@@ -93,9 +93,9 @@ public class StockTransferAppService {
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
                    sw.code AS "warehouseCode",
                    tw.code AS "targetWarehouseCode",
-                   l.qty,
-                   l.unit_price AS "unitPrice",
-                   l.amount,
+                   l.qty::text,
+                   l.unit_price::text AS "unitPrice",
+                   l.amount::text,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM stock_transfer_line l
             JOIN md_product p ON p.id = l.product_id

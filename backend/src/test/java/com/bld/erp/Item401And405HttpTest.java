@@ -50,6 +50,13 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             SELECT 'SR405', id, current_date, 'DRAFT', 6, 'CNY', 1, 'KNOWN' FROM md_customer LIMIT 1;
             """);
 
+        for (var action : List.of("audit","reverse")) {
+            var path = "/api/sales-orders/SO405/" + action;
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
+                .session(userSession).header(HEADER, accountId)).andExpect(status().isBadRequest());
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
+                .param("expectedVersion","2").session(userSession).header(HEADER, accountId)).andExpect(status().isConflict());
+        }
         var docs = List.of(
             Map.entry("/api/sales-quotes/", Map.entry("SQ405", 2)),
             Map.entry("/api/sales-orders/", Map.entry("SO405", 3)),
@@ -129,6 +136,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         // 1. StockAlertSetting list returns version; delete checks 400/409/404/200 and logs DELETE
         var productCode = raw.queryForObject("SELECT code FROM md_product WHERE enabled AND audit_status='AUDITED' ORDER BY code LIMIT 1", String.class);
         var warehouseCode = raw.queryForObject("SELECT code FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code LIMIT 1", String.class);
+        raw.update("DELETE FROM inv_safety_stock_setting");
         var created = JSON.readTree(mvc.perform(put("/api/inventory/stock-alert-settings")
                 .session(userSession).header(HEADER, accountId)
                 .contentType("application/json")
@@ -167,6 +175,12 @@ class Item401And405HttpTest extends HttpSecurityFixture {
 
         // 2. Unit DELETE enforces expectedVersion (400/409/200)
         raw.update("INSERT INTO md_unit(code, name, decimal_places, enabled, audit_status, version) VALUES ('U405', 'U405', 0, true, 'DRAFT', 2)");
+        for (var suppliedVersion:List.of("", "1")) {
+            var req=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/unit/U405/status")
+                .session(userSession).header(HEADER, accountId).contentType("application/json").content("{\"status\":\"禁用\"}");
+            if (!suppliedVersion.isEmpty()) req.param("expectedVersion",suppliedVersion);
+            mvc.perform(req).andExpect(status().is(suppliedVersion.isEmpty() ? 400 : 409));
+        }
         mvc.perform(delete("/api/master-data/unit/U405").session(userSession).header(HEADER, accountId))
             .andExpect(status().isBadRequest());
         mvc.perform(delete("/api/master-data/unit/U405").param("expectedVersion", "1")
@@ -247,7 +261,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
                 .session(userSession).header(HEADER, accountId))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("\ufeff单据编号,币种,客户编码,客户名称");
+        assertThat(csv).startsWith("\ufeff单据编号,客户订单号,币种,客户编码,客户名称");
         assertThat(csv).doesNotContain(",2.,", ",13.,", "version", "documentId", "statusCode");
 
         // Report export without permission and without params returns 403 (not 400)

@@ -3,6 +3,8 @@ package com.bld.erp.inventory.application;
 import com.bld.erp.shared.application.StockDecimal;
 
 import java.math.BigDecimal;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +99,7 @@ public class OpeningStockService {
         var productCode = validationService.required(line.productCode(), "物料编码");
         var warehouseCode = validationService.required(line.warehouseCode(), "仓库编码");
         var qty = StockDecimal.quantity(line.qty(), "期初数量");
-        var unitCost = line.unitCost() == null ? null : StockDecimal.price(line.unitCost());
+        var unitCost = qty.signum() == 0 || line.unitCost() == null ? null : StockDecimal.price(line.unitCost());
         var amount = unitCost == null ? null : StockDecimal.amount(qty, unitCost);
         var productId = productSnapshotService.resolveForReference(null, productCode, "物料", Capability.INVENTORY).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", warehouseCode, "仓库");
@@ -176,7 +178,7 @@ public class OpeningStockService {
             SELECT
                 'OPENING_STOCK', ?::uuid, ?::uuid, ?,
                 'OPENING_STOCK', ?::uuid, ?::uuid,
-                ?, (fact_clock.occurred_at AT TIME ZONE 'Asia/Shanghai')::date,
+                ?, (fact_clock.occurred_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1))::date,
                 'AUDIT', ?, 'CONTROLLED', ?, ?, fact_clock.occurred_at
             FROM (SELECT clock_timestamp() AS occurred_at) fact_clock
             """,
@@ -190,7 +192,8 @@ public class OpeningStockService {
         return new ResponseStatusException(HttpStatus.CONFLICT, "期初行已变化或物料仓库不匹配，请刷新后重新录入");
     }
 
-    public record OpeningStockLineRequest(String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitCost,
+    public record OpeningStockLineRequest(String productCode, String warehouseCode, @JsonDeserialize(using = DecimalLiteral.Measurement.class) BigDecimal qty,
+        @JsonDeserialize(using = DecimalLiteral.Measurement.class) BigDecimal unitCost,
         String remark, String id, String originalProductCode, String originalWarehouseCode, String expectedVersion) {
         public OpeningStockLineRequest(String productCode, String warehouseCode, BigDecimal qty, BigDecimal cost, String remark) {
             this(productCode, warehouseCode, qty, cost, remark, null, null, null, null);

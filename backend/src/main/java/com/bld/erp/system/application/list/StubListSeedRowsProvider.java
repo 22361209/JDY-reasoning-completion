@@ -34,8 +34,19 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         this.platform = platform;
     }
 
+    public boolean platformList(String key) {
+        return "role-list".equals(key) || "user-role-list".equals(key);
+    }
+
+    @com.bld.erp.system.tenant.PlatformTransactional(readOnly = true,
+        isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public void exportPlatform(ListQueryService queries, ListQueryRequest request, ListQueryService.BatchWriter writer)
+            throws java.io.IOException {
+        queries.writePages(request, this, writer);
+    }
+
     private org.springframework.jdbc.core.JdbcOperations channel(String key) {
-        return "role-list".equals(key) || "user-role-list".equals(key) ? platform : jdbcTemplate;
+        return platformList(key) ? platform : jdbcTemplate;
     }
 
     @Override

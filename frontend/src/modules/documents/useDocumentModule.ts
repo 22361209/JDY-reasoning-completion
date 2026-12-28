@@ -223,6 +223,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const manufacturing = ["materialIssue","materialReturn","productIn"].includes(config.saveType ?? "");
   const tracksFulfillment = ["salesOrder", "salesOut", "deliveryNotice"].includes(config.saveType ?? "");
   const needsIdentity = ["salesReturn", "otherStockIn", "otherStockOut"].includes(config.saveType ?? "");
+  const stockDecimalText = ["otherStockIn", "otherStockOut", "stockTransfer", "stockCountGain", "stockCountLoss"].includes(config.saveType ?? "");
   const usesSalesVersion = ["otherStockIn", "otherStockOut", "salesOrder", "salesOut", "salesQuote", "deliveryNotice", "salesReturn", "stockTransfer"].includes(config.saveType ?? "");
   const versioned = purchase || manufacturing;
   const snapshotInfo = ref("");
@@ -378,6 +379,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     restoreSnapshot(snapshot);
     applyConfiguredParty();
+    if (snapshot.dirty && !canCreate.value) refreshReadOnlyDraft();
     if (["purchaseOrder", "salesOrder", "deliveryNotice", "salesOut", "purchaseIn", "productIn", "materialIssue"].includes(config.documentType)
         && config.saveType && config.saveType !== "productionTask" && form.billNo && !hasUnsavedChanges.value && !receipt.blocked && !versionConflict.value
         && !ownerTab.stale && !ownerTab.loadingDetail && !ownerTab.pendingWrites && !ownerTab.settling && !ownerTab.externallyDeleted) {
@@ -446,22 +448,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     invalidateStockCountContext();
     invalidateLineTargets();
     clearPendingDocumentActions();
+    refreshReadOnlyDraft();
+  }, { flush: "sync" });
+
+  function refreshReadOnlyDraft() {
     const tabBusy = typeof ownerTab !== "undefined" && (ownerTab.pendingWrites || ownerTab.settling);
     if (canRead.value && !canCreate.value && hasUnsavedChanges.value && !receipt.writing.value && !tabBusy) {
-      clearDocumentDirty();
       if (form.billNo && config.saveType && config.saveType !== "productionTask") {
-        const no = form.billNo, current = captureStockCountRequest();
+        const no = form.billNo, saved = JSON.stringify(form), current = captureStockCountRequest();
         const refreshType = config.saveType;
         void activationRead.run(signal => fetchDocumentDetail(refreshType, no, signal)).then(result => {
-          if (!current() || (typeof ownerTab !== "undefined" && (ownerTab.pendingWrites || ownerTab.settling)) || form.billNo !== no) return;
+          if (!current() || !canRead.value || canCreate.value || receipt.writing.value || (typeof ownerTab !== "undefined" && (ownerTab.pendingWrites || ownerTab.settling)) || form.billNo !== no || JSON.stringify(form) !== saved) return;
           if (result?.ok && result.data?.document.billNo === no) applyDetail(result.data, "录入权限已撤销，已恢复已保存内容。");
+          else if (result) message.value = "录入权限已撤销，重新获取单据失败，未保存内容仍保留。";
         });
       } else if (!form.billNo) {
-        resetToEmptyDocument();
-        message.value = "录入权限已撤销，已退出编辑状态。";
+        message.value = "录入权限已撤销，未保存的内容仍保留。";
       }
     }
-  }, { flush: "sync" });
+  }
 
   watch(
     () => config.partyOptions?.().map((option) => `${option.code}:${option.name}`).join("|") ?? "",
@@ -668,7 +673,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",
         ...snapshot(line),
         openSourcePrice: form.tradeType==="purchaseOrder" && Boolean(line.sourceOrderNo || line.sourcePurchasePlanId || line.sourceRequisitionLineId) && snapshot(line).priceSource!=="SOURCE",
-        amount: line.amount,
+        amount: stockDecimalText && line.amount != null ? String(line.amount) : line.amount,
         taxInclusiveUnitPrice: line.taxInclusiveUnitPrice,
         taxRate: line.taxRate ?? 13,
         taxAmount: line.taxAmount,
@@ -2429,7 +2434,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       purchaseRetry = canCreate.value && pending ? { pending: { ...pending } } : {};
     }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
-    if (snapshot.dirty && (canCreate.value || ownerTab.pendingWrites || ownerTab.settling)) markDocumentDirty(); else clearDocumentDirty();
+    if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = snapshot.message;
     snapshotInfo.value = snapshot.snapshotInfo;
     versionConflict.value = snapshot.conflict;
@@ -2521,7 +2526,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         supplierMaterialCode: String(line.supplierMaterialCode ?? "").trim(),
         customerOrderNo: String(line.customerOrderNo ?? "").trim(),
         qty: String(line.qty ?? "").trim(),
-        ...(form.tradeType ? pricePayload(line) : {unitPrice:line.unitPrice??0,taxRate:line.taxRate??13}),
+        ...(form.tradeType ? pricePayload(line) : {unitPrice:stockDecimalText ? String(line.unitPrice ?? 0) : line.unitPrice ?? 0,taxRate:line.taxRate??13}),
         lineRemark: String(line.lineRemark ?? "").trim(),
         planDeliveryDate: supportsPlanDeliveryDate(config.documentType) ? String(line.planDeliveryDate ?? "").trim() || undefined : undefined
       })),

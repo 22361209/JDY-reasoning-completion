@@ -54,7 +54,7 @@ class ErpTestRebuildTest extends RebuildFixture {
         assertThat(receipt.get("version")).isInstanceOf(Number.class);
         var detail = (java.util.Map<?, ?>) orders.detail(order).get("order");
         assertThat(detail.get("version")).isEqualTo(receipt.get("version"));
-        var audited = orders.audit(order);
+        var audited = orders.audit(order, LongNode.valueOf(0));
         assertThat(((Number) audited.get("version")).longValue())
             .isEqualTo(((Number) receipt.get("version")).longValue() + 1);
         var source = new DeliveryNoticeAppService.DeliveryNoticeLineRequest(null, "P", W, order, 1, TEN, ONE, ZERO, null, null, null, null);
@@ -182,13 +182,13 @@ class ErpTestRebuildTest extends RebuildFixture {
         var bill = no(saveOrder(null, null, 1));
         assertThat(saveOrder(bill, LongNode.valueOf(0), 2)).containsEntry("version", 1L);
         var original = db.queryForMap("select * from sales_order_line");
-        assertThat(orders.audit(bill)).containsEntry("version", 2L);
+        assertThat(orders.audit(bill, LongNode.valueOf(1))).containsEntry("version", 2L);
         for (var version : Arrays.asList(null, LongNode.valueOf(1), LongNode.valueOf(2), LongNode.valueOf(99))) {
             conflict(() -> saveOrder(bill, version, 3));
         }
         assertThat(str("select status || version || remark from sales_order")).isEqualTo("AUDITED2qty2");
         assertThat(db.queryForMap("select * from sales_order_line")).isEqualTo(original);
-        assertThat(orders.reverse(bill)).containsEntry("version", 3L);
+        assertThat(orders.reverse(bill, LongNode.valueOf(2))).containsEntry("version", 3L);
         for (JsonNode version : Arrays.<JsonNode>asList(null, NullNode.instance, LongNode.valueOf(1), LongNode.valueOf(2),
                 LongNode.valueOf(-1), DoubleNode.valueOf(3.0), BooleanNode.TRUE, TextNode.valueOf("03"),
                 TextNode.valueOf("9223372036854775808"), JsonNodeFactory.instance.arrayNode())) {
@@ -215,8 +215,8 @@ class ErpTestRebuildTest extends RebuildFixture {
         conflict(() -> orders.reverse(bill, TextNode.valueOf("02")));
         assertThat(str("select status || version from sales_order")).isEqualTo("AUDITED2");
         assertThat(orders.reverse(bill, LongNode.valueOf(2))).containsEntry("status", "DRAFT").containsEntry("version", 3L);
-        assertThat(orders.audit(bill)).containsEntry("version", 4L);
-        assertThat(orders.reverse(bill)).containsEntry("version", 5L);
+        assertThat(orders.audit(bill, LongNode.valueOf(3))).containsEntry("version", 4L);
+        assertThat(orders.reverse(bill, LongNode.valueOf(4))).containsEntry("version", 5L);
         assertThat(db.queryForMap("select * from sales_order_line")).isEqualTo(saved);
     }
 
@@ -234,11 +234,11 @@ class ErpTestRebuildTest extends RebuildFixture {
     @Test
     void salesOrderSaveAndAuditSerializeHeaderAndLines() throws Exception {
         var bill = no(saveOrder(null, null, 1));
-        var results = race(() -> saveOrder(bill, LongNode.valueOf(0), 2), () -> orders.audit(bill));
-        assertThat(results.getLast()).isEqualTo(200);
-        assertThat(results.getFirst()).isIn(200, 409);
+        var results = race(() -> saveOrder(bill, LongNode.valueOf(0), 2), () -> orders.audit(bill, LongNode.valueOf(0)));
+        assertThat(results).containsExactlyInAnyOrder(200, 409);
         int finalQty = results.getFirst() == 200 ? 2 : 1;
-        assertThat(str("select status || version || remark from sales_order")).isEqualTo("AUDITED" + finalQty + "qty" + finalQty);
+        assertThat(str("select status || version || remark from sales_order"))
+            .isEqualTo((finalQty == 2 ? "DRAFT" : "AUDITED") + "1qty" + finalQty);
         assertThat(num("select qty from sales_order_line")).isEqualTo(finalQty);
     }
 

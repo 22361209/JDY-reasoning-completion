@@ -633,7 +633,7 @@ function listActionFixture() {
   const state = {
     compactActions:{value:false}, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
-    props:{}, session:{}, selectedRows:{value:[]}, query:{}, listFilters:{value:{}},
+    props:{}, session:{}, selectedRows:{value:[]}, query:{}, exporting:{value:false},listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
     canReadCurrentList:{value:true}, currentLifecyclePolicy:{value:null},
     isMasterList:disabled, isBomList:disabled, isStockAlertList:disabled, isStockReport:disabled,

@@ -453,7 +453,7 @@ public class UserManagementController {
                 VALUES (?::uuid, ?::uuid)
                 """, user.get("id"), roleId);
             userId = String.valueOf(user.get("id"));
-            saveUserAccountSetGrants(userId, username, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
+            saveUserAccountSetGrants(userId, username, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds(), true);
         } catch (DuplicateKeyException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "用户名已存在");
         }
@@ -497,7 +497,7 @@ public class UserManagementController {
             VALUES (?::uuid, ?::uuid)
             """, userId, roleId);
         if (request.accountSetCodes() != null || request.defaultAccountSetCode() != null || request.accountSetRoleIds() != null) {
-            saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
+            saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds(), false);
         }
         accountRoles.requireAdministrator();
         logUserChange("UPDATE_USER", userId, normalizedUsername, beforeState, userAuditState(userId));
@@ -515,7 +515,7 @@ public class UserManagementController {
         var userId = userId(normalizedUsername);
         accountRoles.checkTarget(userId);
         var beforeState = userAuditState(userId);
-        var changed = saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds());
+        var changed = saveUserAccountSetGrants(userId, normalizedUsername, request.accountSetCodes(), request.defaultAccountSetCode(), request.accountSetRoleIds(), false);
         logSuccess(
             "SYSTEM", "SAVE_USER_ACCOUNT_SETS", "sys_user", userId, normalizedUsername,
             beforeState, userAuditState(userId), null
@@ -867,7 +867,7 @@ public class UserManagementController {
         String userId,
         String username,
         List<String> requestedAccountSetCodes,
-        String requestedDefaultAccountSetCode, Map<String, String> requestedRoles
+        String requestedDefaultAccountSetCode, Map<String, String> requestedRoles, boolean creating
     ) {
         var accountSetCodes = normalizeCodes(requestedAccountSetCodes);
         var defaultAccountSetCode = requestedDefaultAccountSetCode == null ? "" : requestedDefaultAccountSetCode.trim();
@@ -886,7 +886,7 @@ public class UserManagementController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "默认账套必须在授权账套范围内");
         }
         boolean changed = accountRoles.replace(userId, accountSetCodes, knownAccountSets, defaultAccountSetCode,
-            roleCodeOfUser(userId), requestedRoles);
+            roleCodeOfUser(userId), requestedRoles, creating);
         unlinkEmployeesFromRevokedGrants(userId, username);
         jdbcTemplate.update("""
             UPDATE sys_user

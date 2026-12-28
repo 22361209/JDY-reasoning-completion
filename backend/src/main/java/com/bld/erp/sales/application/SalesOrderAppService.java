@@ -190,15 +190,10 @@ public class SalesOrderAppService {
         }
     }
 
-    @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
-        return audit(billNo, null);
-    }
-
     private void lockLifecycleVersion(String billNo, JsonNode expectedVersion) {
         var versions = jdbcTemplate.queryForList(
             "SELECT version FROM sales_order WHERE bill_no = ? FOR UPDATE", Long.class, billNo);
-        if (versions.isEmpty() || (expectedVersion != null && requireVersion(expectedVersion) != versions.getFirst())) {
+        if (versions.isEmpty() || requireVersion(expectedVersion) != versions.getFirst()) {
             throw staleDraft();
         }
     }
@@ -222,12 +217,6 @@ public class SalesOrderAppService {
             "sales_order",
             "销售订单不存在或状态不允许操作"
         );
-    }
-
-    @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
-        snapshots.lock();
-        return reverse(billNo, null);
     }
 
     @TenantTransactional

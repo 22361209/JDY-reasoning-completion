@@ -69,7 +69,7 @@ public class OtherStockOutAppService {
                    b.department,
                    b.business_type AS "businessType",
                    b.status,
-                   b.total_amount AS "totalAmount",
+                   b.total_amount::text AS "totalAmount",
                    b.owner_name AS "ownerName",
                    COALESCE(b.remark, '') AS remark
             FROM other_stock_out b
@@ -88,9 +88,9 @@ public class OtherStockOutAppService {
                    trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
                    w.code AS "warehouseCode",
-                   l.qty,
-                   l.unit_price AS "unitPrice",
-                   l.amount,
+                   l.qty::text,
+                   l.unit_price::text AS "unitPrice",
+                   l.amount::text,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM other_stock_out_line l
             JOIN md_product p ON p.id = l.product_id

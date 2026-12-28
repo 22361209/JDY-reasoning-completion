@@ -84,6 +84,25 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             """,Integer.class)).isZero();
     }
 
+    @Test void stockThresholdVersionAndLockAudit() throws Exception {
+        String path="/api/inventory/stock-alert-settings";
+        var row=json.createObjectNode().put("productCode","CP-001").put("warehouseCode","W411B");
+        for (var invalid:List.of("0.00005","1e1","100000000000000")) send(put(path),row.put("safetyQty",invalid),400);
+        var saved=send(put(path),row.put("safetyQty","0.0001"),200);
+        send(put(path),row,409);
+        row.set("expectedVersion",saved.required("version"));
+        send(put(path),row.put("safetyQty","1"),200);
+        send(put(path),row,409);
+        String lock="/api/document-locks/salesOrder/R2LOCK/";
+        send(post(lock+"acquire"),Map.of(),200);
+        send(post(lock+"override"),Map.of(),200);
+        assertThat(db.queryForObject("""
+            SELECT count(*) FROM sys_operation_log WHERE action_code='OVERRIDE_DOCUMENT_LOCK' AND success
+            AND before_state->>'username'=? AND after_state->>'username'=?
+            """,Integer.class,owner,owner)).isOne();
+        assertThat(AccountTimeZone.formatIfInstant("2026-12-01T00:00:00Z")).isEqualTo("2026-12-01T00:00:00Z");
+    }
+
     @Test void openingIdentityPrecisionAndRollback() throws Exception {
         var initial=line(W,"10").put("unitCost","5");
         saveOpening(400,initial,initial);
@@ -107,6 +126,8 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         var fresh=(ObjectNode)call(get(OPEN),200).path("rows").get(0);
         fresh.set("expectedVersion",fresh.get("version"));
         saveOpening(200,fresh.put("qty","0"));
+        for (var table:List.of("inv_stock_opening","inv_stock_balance"))
+            assertThat(db.queryForObject("SELECT count(*) FROM "+table+" WHERE unit_cost IS NOT NULL OR amount IS NOT NULL",Integer.class)).isZero();
         assertThat(db.queryForObject("SELECT sum(qty_delta) FROM inv_stock_txn",BigDecimal.class)).isZero();
         reconcile();
     }
@@ -133,6 +154,10 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             var saved=send(post(path+"/draft"),body,201);
             var no=saved.required("billNo").asText();
             var base=path+"/"+no;
+            var detail=call(get(base),200);
+            assertThat(detail.at("/document/totalAmount").isTextual()).isTrue();
+            for (var key:List.of("qty","unitPrice","amount"))
+                assertThat(detail.at("/lines/0/"+key).isTextual()).as(path+" "+key).isTrue();
             var old=revision(saved,0);
             body.put("billNo",no).setAll(old);
             var edited=send(post(path+"/draft"),body,201);
@@ -176,6 +201,9 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             var saved=send(post(MOVE+"/draft"),draft(line(W,"10").put("targetWarehouseCode","W411B"),
                 line("W411B","10").put("targetWarehouseCode",end)),201);
             String path=MOVE+"/"+saved.required("billNo").asText();
+            var detail=call(get(path),200);
+            for (var key:List.of("qty","unitPrice","amount"))
+                assertThat(detail.at("/lines/0/"+key).isTextual()).as(path+" "+key).isTrue();
             long version=saved.required("version").asLong();
             send(post(path+"/audit"),Map.of("expectedVersion",version),200);
             if (!end.equals(W)) {
@@ -229,6 +257,8 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         var form=json.createObjectNode().put("sourceAccountId",accounts.getFirst()).put("targetAccountId",accounts.getLast())
             .put("billDate",LocalDate.now().toString()).put("amount","9007199254740993.01");
         String path="/api/cash-transfers/";
+        for (var invalid:List.of("1e2","0.001","10000000000000000"))
+            send(post(path+"draft"),form.deepCopy().put("amount",invalid),400);
         var saved=send(post(path+"draft"),form,201);
         var doc=call(get(path+saved.required("billNo").asText()),200).required("document");
         assertThat(doc.required("amount").textValue()).isEqualTo("9007199254740993.01");
@@ -248,6 +278,12 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             call(get(path+"/export.csv"),403);
         }
         call(get("/api/lists/not-registered"),403);
+        for (var list:List.of("role-list/export.csv","operation-log-list/export.csv?scope=platform",
+                "operation-log-list/export.csv?scope=historical","operation-log-list/export.csv?scope=current")) {
+            var csv=mvc.perform(get("/api/lists/"+list).session(session).header(HEADER,id)).andReturn().getResponse();
+            assertThat(csv.getStatus()).as(list).isEqualTo(200);
+            assertThat(csv.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).startsWith("\ufeff");
+        }
         call(get("/api/list-presets/not-registered"),403);
         send(post("/api/list-presets/not-registered"),Map.of("name","测试"),403);
         db.update("INSERT INTO md_unit(code,name,audit_status) SELECT 'U411'||n, '件'||n,'AUDITED' FROM generate_series(1,20001)n");
@@ -295,6 +331,19 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
                 call(get("/api/list-presets/"+key),403);
             }
             send(post("/api/document-locks/cashTransfer/T411/override"),Map.of(),403);
+            platform.update("UPDATE sys_user_account_set SET enabled=false WHERE user_id=?",target);
+            send(put("/api/system/managed-users/"+name+"/account-sets"),Map.of("accountSetCodes",List.of("FIRST")),403);
+            platform.update("UPDATE sys_user_account_set SET enabled=true WHERE user_id=?",target);
+            for (var permission:List.of("master.product.write","production.document.create",
+                    "master.supplierMaterialPrice.read","master.supplierMaterialPrice.manage")) {
+                var extra=platform.queryForList("INSERT INTO sys_permission(id,role_id,permission_code,enabled) VALUES(gen_random_uuid(),?,?,true) ON CONFLICT DO NOTHING RETURNING id",UUID.class,member,permission);
+                try {
+                    call(get("/api/lists/supplier-master-selector"),200);
+                    call(get("/api/lists/supplier-master-selector/export.csv"),403);
+                } finally {
+                    for (var key:extra) platform.update("DELETE FROM sys_permission WHERE id=?",key);
+                }
+            }
             for (var endpoint:List.of("users","notification-outbox","managed-users")) {
                 var response=call(get("/api/system/"+endpoint),200);
                 assertThat(response.toString()).contains(name);
@@ -333,7 +382,8 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
         send(put(path),params.put("defaultTimeZone","America/New_York"),200);
         assertThat(call(get(path),200).required("defaultTimeZone").asText()).isEqualTo("America/New_York");
         var formatted=call(get("/api/test-time-zone"),200);
-        for (String key:List.of("instant","print","iso"))
+        assertThat(formatted.required("iso").asText()).isEqualTo("2026-07-01T03:04:05Z");
+        for (String key:List.of("instant","print"))
             assertThat(formatted.required(key).asText()).isEqualTo("2026-06-30 23:04:05");
         db.update("UPDATE md_unit SET updated_at=TIMESTAMPTZ '2026-07-01 03:04:05+00'");
         var csv=mvc.perform(get("/api/lists/unit-master-list/export.csv").session(session).header(HEADER,id))

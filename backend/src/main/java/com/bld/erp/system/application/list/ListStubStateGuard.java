@@ -149,6 +149,8 @@ public class ListStubStateGuard {
         }
         if ("supplier-master-selector".equals(listKey)
             && !currentPermissionService.hasPermission("master.data.manage")
+            && List.of("master.product.write", "production.document.create", "master.supplierMaterialPrice.read",
+                "master.supplierMaterialPrice.manage").stream().noneMatch(currentPermissionService::hasPermission)
             && List.of("purchaseOrder", "purchaseIn", "purchaseReturn", "otherStockIn").stream()
                 .noneMatch(type -> documentPermissions.hasPermission(type, DocumentAction.CREATE))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "供应商候选需要基础资料维护或相应单据录单权限");

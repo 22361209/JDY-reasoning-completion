@@ -144,7 +144,7 @@ test("plan saves exact quantity and keeps dirty draft on conflict",async()=>{
   let sent;
   const line={productId:"p",productCode:"P",bomCode:"B",warehouseCode:"W",departmentCode:"D",qty:"99999999999999.1234",
     planDeliveryDate:"2026-12-01",lineRemark:"note"};
-  const s={canSave:ref(true),accessEpoch:1,requestedLines:ref([line]),saving:ref(false),form:{billNo:"p",warehouseCode:"",departmentCode:""},
+  const s={canSave:ref(true),invalidateDetail(){},accessEpoch:1,requestedLines:ref([line]),saving:ref(false),form:{billNo:"p",warehouseCode:"",departmentCode:""},
     expectedVersion:ref("2"),accessStillCurrent:()=>true,versionConflict:ref(false),hasError:ref(false),message:ref(""),
     createProductionPlan:async body=>{sent=body;return {ok:false,status:409,versionConflict:true,message:"冲突"};},
     emit:()=>assert.fail("draft cleared")};
@@ -207,7 +207,7 @@ test("confirmation separates request keys and reuses an unacknowledged command o
 test("confirmation retains input on conflicts and refreshes only on success",async()=>{
   const calls=[];
   const s={pushToken:0,canTasks:ref(true),props:{dirty:false},form:{billNo:"p"},canCreate:ref(true),canRead:ref(true),canBuy:ref(true),
-    accessEpoch:1,accessStillCurrent:()=>true,pushing:ref(false),saving:ref(false),status:ref("AUDITED"),
+    invalidateDetail(){},accessEpoch:1,accessStillCurrent:()=>true,pushing:ref(false),saving:ref(false),status:ref("AUDITED"),
     expectedVersion:ref(2),message:ref(""),hasError:ref(false),versionConflict:ref(false),
     panel:ref({clear:()=>calls.push("clear"),run:()=>calls.push("run")}),
     loadPlan:async()=>calls.push("reload"),nextTick:async()=>{},confirmProductionPlan:async()=>({status:409,versionConflict:true})};
@@ -236,7 +236,7 @@ test("command buttons bind their own token and cannot bypass busy or permission 
 });
 test("old completion cannot clear a newer generation's busy flag",async()=>{
   const pending=Promise.withResolvers();
-  const s={pushToken:0,accessEpoch:1,form:{billNo:"A"},props:{dirty:false},canRead:ref(true),canTasks:ref(true),
+  const s={pushToken:0,invalidateDetail(){},accessEpoch:1,form:{billNo:"A"},props:{dirty:false},canRead:ref(true),canTasks:ref(true),
     pushing:ref(false),saving:ref(false),status:ref("AUDITED"),expectedVersion:ref(0),
     accessStillCurrent:e=>e===s.accessEpoch,confirmProductionPlan:()=>pending.promise};
   load(form,["generate"],s);

@@ -125,8 +125,9 @@ export interface StockAlertSetting {
 export interface StockAlertSettingPayload {
   productCode: string;
   warehouseCode: string;
-  safetyQty: number;
-  maxQty: number | null;
+  safetyQty: string;
+  maxQty: string | null;
+  expectedVersion?: number;
 }
 
 export interface ListPresetResult {
@@ -266,15 +267,19 @@ function snapshotListFailure(): ListFetchResult {
   };
 }
 
-export async function exportListRows(listKey: string, query: ListQuery): Promise<ListExportResult> {
+export async function exportListRows(listKey: string, query: ListQuery, signal?: AbortSignal): Promise<ListExportResult> {
   const search = buildListSearch({ ...query, page: 1, pageSize: Math.max(query.pageSize, 1000) });
   try {
-    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}/export.csv?${search.toString()}`, {signal:AbortSignal.timeout(15000)});
+    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}/export.csv?${search.toString()}`, {
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
+    });
     if (!response.ok) {
+      const error = [400, 413].includes(response.status) ? await response.json().catch(() => null) : null;
       return {
         ok: false,
         status: response.status,
-        message: response.status === 413 ? "报表引出最多允许 20000 行，请缩小筛选范围。"
+        message: typeof error?.message === "string" && error.message.trim() ? error.message
+          : response.status === 413 ? "报表引出最多允许 20000 行，请缩小筛选范围。"
           : response.status === 403
           ? "当前账号无权引出该列表。"
           : response.status === 404
@@ -507,7 +512,9 @@ function nameVersion(type: string, version?: number | null) {
 }
 
 export async function setMasterDataStatus(type: string, code: string, enabled: boolean, version?: number | null): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/status${nameVersion(type, version)}`, "PATCH", {
+  if (version == null || !Number.isSafeInteger(version) || version < 0)
+    return {ok:false,status:400,forbidden:false,writeOutcome:"rejected",message:"缺少资料版本，请刷新后重试",data:null};
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/status?expectedVersion=${version}`, "PATCH", {
     status: enabled ? "启用" : "禁用"
   });
 }

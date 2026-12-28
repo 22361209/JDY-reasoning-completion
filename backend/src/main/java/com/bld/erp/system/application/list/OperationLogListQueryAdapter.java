@@ -326,6 +326,8 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         };
     }
 
+    public boolean platformScope(String scope) { return !"current".equals(normalizedScope(scope)); }
+
     private String normalizedScope(String requested) {
         var scope = hasText(requested) ? requested.trim().toLowerCase(Locale.ROOT) : "current";
         if (!SCOPES.contains(scope)) {

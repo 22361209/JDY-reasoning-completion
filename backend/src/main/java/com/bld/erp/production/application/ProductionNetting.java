@@ -339,17 +339,10 @@ final class ProductionNetting {
                         anomalies.add(si.message);
                     }
                 }
-                case "WIP_NON_STAMPING", "WIP_INVALID" -> {
+                case "SUPPLY_UNUSABLE", "WIP_NON_STAMPING", "WIP_INVALID" -> {
                     if (si.plan!=null && si.batch!=null
                             && si.plan.equals(targetPlan) && si.batch.equals(targetBatch)
                             && Objects.equals(si.warehouse,key.warehouse) && Objects.equals(si.unit,key.unit)) {
-                        blockers.add(si.message);
-                        anomalies.add(si.message);
-                    }
-                }
-                case "SUPPLY_UNUSABLE" -> {
-                    if (si.plan!=null && si.batch!=null
-                            && si.plan.equals(targetPlan) && si.batch.equals(targetBatch)) {
                         blockers.add(si.message);
                         anomalies.add(si.message);
                     }

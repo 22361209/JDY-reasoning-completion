@@ -90,6 +90,15 @@ test("CSV download keeps leading zeros and server formula escapes byte for byte"
     assert.equal(JSON.parse(url.searchParams.get("columnFilters"))[field].value,value);
     assert.deepEqual(new Uint8Array(await result.blob.arrayBuffer()),bytes);
   }
+  const controller = new AbortController();
+  for (const status of [400,413]) {
+    fetch.mock.mockImplementation(async () => Response.json({message:"请缩小筛选范围"}, {status}));
+    const result = await exportListRows("unit-master-list",{keyword:"",page:1,pageSize:10},controller.signal);
+    assert.equal(result.message,"请缩小筛选范围");
+  }
+  const signal=fetch.mock.calls.at(-1).arguments[1].signal;
+  controller.abort();
+  assert.equal(signal.aborted,true);
 });
 
 import {productionResponse} from "../../frontend/src/services/productionResponse.ts";
@@ -464,7 +473,7 @@ test("pure scrap editor restores decimal detail, then prepares a zero-good draft
   const start=src.indexOf("function prepareEntryLinesForSave("),stop=src.indexOf("\n  }\n}",start);
   assert.ok(start>=0 && stop>start);
   const entryLineProductCode=extract(documents,"entryLineProductCode");
-  const deps={config,form:{},usesStockCountProtocol:false,manufacturing:true,entryLineProductCode,
+  const deps={config,stockDecimalText:false,form:{},usesStockCountProtocol:false,manufacturing:true,entryLineProductCode,
     isBlankEntryLine:extract(documents,"isBlankEntryLine",{entryLineProductCode,normalizedQty:Number}),
     validWeldOutput:extract(documents,"validWeldOutput"),supportsPlanDeliveryDate:()=>false};
   const prepare=Function(...Object.keys(deps),stripTypeScriptTypes(src.slice(start,stop+4))+
@@ -501,7 +510,7 @@ test("kit drilldown retains exact task, rejects stale pages and uses opaque key"
 test("tracking changes reset page and close old sources",()=>{
   let calls=0,closed=0;
   const trackingMode={},kitTask={},query={page:4},page="components/DataListPage.vue";
-  const apply=extract(page,"applyProductionFilter",{trackingMode,kitInput:{value:" T "},kitTask,query,exportSerial:0,
+  const apply=extract(page,"applyProductionFilter",{trackingMode,kitInput:{value:" T "},kitTask,query,cancelExport(){},
     closeKitDemandSources:()=>closed++,reload:()=>calls++});
   for (const mode of ["awaitingIssue","lossMissing","awaitingReplenish","sourceKind","all"]) {
     query.page=4;

@@ -967,6 +967,15 @@ class ProductionPreviewTest {
         // Another plan must still ignore this overdue supply.
         assertThat(call(PREVIEW,request,200).path("blockers").toString()).doesNotContain(parentNo+" 第2行");
         assertThat(call(PREVIEW,releaseInput,200).path("blockers").toString()).contains(parentNo+" 第2行","MR-B","已逾期").doesNotContain(parentNo+"~2");
+        // Same root and material, but invalid supply in a different unit or warehouse cannot block this need.
+        var oldSupply=raw.queryForMap("SELECT warehouse_id,product_unit_snapshot FROM production_task WHERE bill_no=?",parentNo+"~2");
+        raw.update("UPDATE production_task SET product_unit_snapshot='异单位' WHERE bill_no=?",parentNo+"~2");
+        assertThat(call(PREVIEW,releaseInput,200).path("blockers").toString()).doesNotContain("物料、单位或仓库用途无效");
+        var otherWarehouse=raw.queryForObject("INSERT INTO md_warehouse(code,name,enabled) VALUES ('R2-B','异仓',false) RETURNING id",UUID.class);
+        raw.update("UPDATE production_task SET product_unit_snapshot=?,warehouse_id=? WHERE bill_no=?",
+            oldSupply.get("product_unit_snapshot"),otherWarehouse,parentNo+"~2");
+        assertThat(call(PREVIEW,releaseInput,200).path("blockers").toString()).doesNotContain("物料、单位或仓库用途无效");
+        raw.update("UPDATE production_task SET warehouse_id=? WHERE bill_no=?",oldSupply.get("warehouse_id"),parentNo+"~2");
         raw.update("update production_task set status='VOID' where plan_id=?::uuid",batchId);
         raw.update("update purchase_requisition set status='VOID' where source_plan_id=?::uuid",batchId);
         raw.update("update production_plan set status='VOID' where id=?::uuid",batchId);
@@ -1629,7 +1638,7 @@ class ProductionPreviewTest {
         raw.update("INSERT INTO md_production_department(code,name,audit_status) VALUES('R2D','测试部门','AUDITED')");
         raw.update("UPDATE production_plan_line SET department_code='R2D' WHERE line_no=2");
         call("/api/master-data/productionDepartment/R2D/reverse",json.createObjectNode(),409);
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/productionDepartment/R2D/status")
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/productionDepartment/R2D/status").param("expectedVersion", raw.queryForObject("SELECT version FROM md_production_department WHERE code='R2D'",String.class))
             .session(session).header(HEADER,id).contentType("application/json").content(json.createObjectNode().put("status","禁用").toString()))
             .andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT enabled FROM md_production_department WHERE code='R2D'",Boolean.class)).isFalse();

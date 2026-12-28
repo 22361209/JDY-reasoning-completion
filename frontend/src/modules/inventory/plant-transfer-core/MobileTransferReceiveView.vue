@@ -184,7 +184,7 @@ defineExpose({goBack(){
 
 <template>
   <main ref="container" class="receive">
-    <Teleport v-if="embedded" to="#mw-actions"><button type="button" :disabled="busy || blocked" @click="reload">刷新</button></Teleport>
+    <Teleport v-if="embedded" defer to="#mw-actions"><button class="receive-refresh" type="button" :disabled="busy || blocked" @click="reload">刷新</button></Teleport>
     <header v-else>
       <button v-if="!embedded" type="button" :disabled="writing || uncertain" @click="leave">返回</button>
       <h1>{{ auditLabels.action.TRANSFER_RECEIVE }}</h1>
@@ -252,6 +252,7 @@ defineExpose({goBack(){
   width: 100%; max-width: 30rem; margin: auto; padding: 8px 12px; color: #142d3b;
   background: #f2f6f7; font: 16px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
+#mw-actions .receive-refresh { border:0; background:transparent; color:var(--accent); padding:0; min-width:44px; min-height:44px; box-shadow:none; }
 header, form { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 form, .card, h2 { margin: 6px 0 8px; }
 h1 { font-size: 21px; margin: 0; }

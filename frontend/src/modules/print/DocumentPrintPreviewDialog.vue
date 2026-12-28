@@ -1,5 +1,5 @@
 <template>
-  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing || downloading" @close="close">
+  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing" @close="close">
       <button class="erp-settings-button pt-exit" v-if="clean" @click="clean=false">退出全屏</button>
       <div v-show="!clean" class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ billNo }}</strong>
@@ -29,7 +29,7 @@
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
         <div class="pt-preview-actions">
-          <button class="erp-settings-button" :disabled="printing || downloading" @click="close">关闭</button>
+          <button class="erp-settings-button" :disabled="printing" @click="close">关闭</button>
           <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="printing || downloading" @click="pdf">下载传统 PDF</button>
           <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing || downloading" data-kind="confirm" @click="print">确定并打印</button>
         </div>
@@ -153,7 +153,8 @@ function print() {
 }
 async function pdf() {
   if (printing.value || downloading.value) return;
-  const signal = request!.signal;
+  const owner = request!.signal;
+  const signal = AbortSignal.any([owner, AbortSignal.timeout(15000)]);
   downloading.value = true;
   try {
     const result = await fetch("/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?displayMode="+mode.value,
@@ -167,9 +168,9 @@ async function pdf() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),1000);
   } catch {
-    if (!signal.aborted) error.value = "传统 PDF 下载失败，请核对单据及权限。";
+    if (!owner.aborted) error.value = "传统 PDF 下载失败，请核对单据及权限。";
   } finally {
-    if (!signal.aborted) downloading.value = false;
+    if (!owner.aborted) downloading.value = false;
   }
 }
 void load(props.initialMode ?? null);

@@ -67,7 +67,7 @@ public class StockCountLossAppService {
                    b.department,
                    b.business_type AS "businessType",
                    b.status,
-                   b.total_amount AS "totalAmount",
+                   b.total_amount::text AS "totalAmount",
                    b.owner_name AS "ownerName",
                    COALESCE(b.remark, '') AS remark
             FROM stock_count_loss b
@@ -88,9 +88,9 @@ public class StockCountLossAppService {
                    trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
                    w.code AS "warehouseCode",
-                   l.qty,
-                   l.unit_price AS "unitPrice",
-                   l.amount,
+                   l.qty::text,
+                   l.unit_price::text AS "unitPrice",
+                   l.amount::text,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM stock_count_loss_line l
             JOIN md_product p ON p.id = l.product_id

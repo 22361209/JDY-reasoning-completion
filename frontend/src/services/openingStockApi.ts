@@ -37,6 +37,7 @@ export function openingDecimal(value: OpeningStockRow["qty"]) {
 }
 
 export interface OpeningStockResult {
+  accountConflict?: boolean;
   ok: boolean;
   status: number;
   message: string;
@@ -44,9 +45,11 @@ export interface OpeningStockResult {
   activation: SystemInventoryActivation | null;
 }
 
-export async function fetchOpeningStockRows(): Promise<OpeningStockResult> {
+export async function fetchOpeningStockRows(expectedAccountSetId: string): Promise<OpeningStockResult> {
   try {
-    const response = await fetch("/api/inventory/opening-stock");
+    const response = await fetch("/api/inventory/opening-stock", {headers: {"X-Account-Set-Id": expectedAccountSetId}});
+    if (response.status === 409 && response.headers.get("X-Account-Conflict") === "true")
+      return { ok:false, status:409, accountConflict:true, message:"账套已切换，请刷新整个页面后重试。", rows:[], activation:null };
     if (!response.ok) {
       const text = await response.text();
       return { ok: false, status: response.status, message: parseApiError(text, "库存期初数加载失败。"), rows: [], activation: null };
@@ -65,7 +68,7 @@ export async function saveOpeningStockRows(rows: OpeningStockRow[], expectedAcco
   try {
     const response = await fetch("/api/inventory/opening-stock", {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Account-Set-Id": expectedAccountSetId },
       body: JSON.stringify({
         expectedAccountSetId,
         lines: rows
@@ -82,6 +85,8 @@ export async function saveOpeningStockRows(rows: OpeningStockRow[], expectedAcco
           }))
       })
     });
+    if (response.status === 409 && response.headers.get("X-Account-Conflict") === "true")
+      return { ok:false, status:409, accountConflict:true, message:"账套已切换，请刷新整个页面后重试。", rows:[], activation:null };
     if (!response.ok) {
       const text = await response.text();
       return { ok: false, status: response.status, message: parseApiError(text, "库存期初数保存失败。"), rows, activation: null };

@@ -1,6 +1,8 @@
 package com.bld.erp.finance.application;
 
 import java.math.BigDecimal;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.util.List;
@@ -84,6 +86,8 @@ public class CashTransferAppService {
         var target = accounts.target();
         var currency = requireSameCurrency(source, target);
         var amount = nonNegative(request.amount());
+        if (amount.scale() > 2 || amount.precision() - amount.scale() > 16)
+            throw badRequest("转账金额整数最多16位，小数最多2位");
         var rows = jdbcTemplate.queryForList("""
             INSERT INTO cash_transfer (
                 bill_no, bill_date, source_account_id, target_account_id, currency, amount, remark, status
@@ -281,7 +285,7 @@ public class CashTransferAppService {
         String billDate,
         String sourceAccountId,
         String targetAccountId,
-        BigDecimal amount,
+        @JsonDeserialize(using = DecimalLiteral.Measurement.class) BigDecimal amount,
         String remark,
         JsonNode expectedVersion
     ) { }

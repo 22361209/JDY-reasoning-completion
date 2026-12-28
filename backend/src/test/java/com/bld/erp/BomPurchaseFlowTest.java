@@ -720,7 +720,7 @@ class BomPurchaseFlowTest extends BomTestFixture {
         rejects(409, () -> sales.saveDraft(change));
         rejects(409, () -> sales.audit(bill,version));
         sales.audit(bill,LongNode.valueOf(version.longValue()+1));
-        sales.reverse(bill);
+        sales.reverse(bill,LongNode.valueOf(version.longValue()+2));
         assertThat(((Map<?,?>)sales.detail(bill).get("order")).get("status")).isEqualTo("DRAFT");
     }
 

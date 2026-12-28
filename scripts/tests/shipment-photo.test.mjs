@@ -118,7 +118,7 @@ test('移动首页和右上角抽屉导航共用授权，现场上传须有拍�
   assert.match(mobile,/id:"photos", label:"出货货照"/)
   assert.match(mobile,/v-for="item in allowed.slice\(1\)"/)
   assert.match(mobile,/v-for="entry in allowed"/)
-  assert.match(mobile.split('<nav ref="menu"')[1].split('</nav>')[0],/关闭页面导航[\s\S]*<svg/)
+  assert.match(mobile.split('<nav ref="menu"')[1].split('</nav>')[0],/role="dialog" aria-modal="true"[\s\S]*<ModalClose @close="closeMenu"/)
   assert.match(feature('ShipmentPhotoMobileCapture.vue'),/props.capture && canUpload/)
   assert.match(feature('photos.css'),/\.mw \.sp-hand \{ height:100%/)
 })

@@ -7,6 +7,7 @@ export const auditLabels = {
   },
   actorType: { USER:"用户", SYSTEM:"系统任务", ANONYMOUS:"未认证请求", HISTORICAL_UNKNOWN:"历史未知" },
   action: {
+    OVERRIDE_DOCUMENT_LOCK:"强制解锁单据",
     AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
     RED_REVERSE_ISSUE:"领料红冲", COMPLETE:"完工", REVERSE_COMPLETE:"完工反审核",
     RED_REVERSE_COMPLETE:"完工红冲", CREATE_TASK:"创建任务", SAVE_BOM:"保存物料清单", RECEIVE:"收款", PAY:"付款",
@@ -79,6 +80,12 @@ export const auditLabels = {
     PRINT_DEFAULT:"设置默认模板", PRINT_RENAME:"重命名模板", PRINT_ARCHIVE:"归档模板"
   },
   targetType: {
+    DOCUMENT_LOCK:"单据编辑锁", PRINT_TEMPLATE:"打印模板", VEHICLE_MODEL:"车型", http_endpoint:"接口请求",
+    urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录",
+    sales_prospect:"潜在客户", sales_inquiry_record:"销售询价记录", md_product_partner_code:"往来单位物料对照",
+    md_customer:"客户", md_supplier:"供应商", md_product:"物料", md_warehouse:"仓库", md_unit:"计量单位",
+    md_product_category:"物料类别", md_product_name:"物料名称", md_production_department:"生产部门",
+    md_employee:"职员", md_financial_account:"资金账户",
     sales_order:"销售订单",
     sales_quote:"销售报价单",
     delivery_notice:"发货通知单",

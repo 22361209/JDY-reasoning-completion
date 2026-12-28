@@ -302,6 +302,10 @@ class SpecConsistencyTest {
     private void modes(String type, String no) {
         for (var mode:DisplayMode.values()) {
             var data=output.printData(type,no,mode);
+            if (mode==DisplayMode.PARTNER) {
+                assertThat(data.header()).doesNotContainKeys("redSourceBillNo","sourceBillNo");
+                assertThat(data.lines()).allSatisfy(line->assertThat(line).doesNotContainKey("sourceOrderNo"));
+            }
             assertThat(data.summary()).containsEntry("exchangeRate","0.051234");
             assertThat(data.lines()).isNotEmpty();
             for (var row:data.lines()) {
@@ -468,7 +472,7 @@ class SpecConsistencyTest {
         request.remove("billNo");
         request.remove("expectedVersion");
         request.remove("customerPoNo");
-        orders.audit(order);
+        orders.audit(order,com.fasterxml.jackson.databind.node.LongNode.valueOf(1));
         modes("sales-order",order);
         for (var view:List.of("header","detail")) {
             assertThat(page("sales-order-form-list","view",view,"keyword","PO-410","columnFilters",filter("customerPoNo","PO-410"))
@@ -775,7 +779,7 @@ class SpecConsistencyTest {
         assertThat(output.exportCsv("purchase-in",red).getBody()).contains(",-3,","-3.70").doesNotContain("'-3");
         db.update("update md_supplier set name='-12.34' where code='S'");
         assertThat(csvExport("purchase-in-list", red))
-            .contains("'-12.34",",-3.70,").doesNotContain("'-3.70");
+            .contains("'-12.34",",-3.7,").doesNotContain("'-3.70");
         db.update("update purchase_in set base_amount=1 where red_source_bill_id is not null");
         assertThatThrownBy(() -> receipts.audit(red)).hasMessageContaining("409");
         db.update("update purchase_in set base_amount=-(select base_amount from purchase_in where red_source_bill_id is null) where red_source_bill_id is not null");

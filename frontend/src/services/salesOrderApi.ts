@@ -138,8 +138,8 @@ export async function saveSalesOrderDraft(payload: SalesOrderDraftPayload): Prom
   }
 }
 
-export async function auditSalesOrder(billNo: string) {
-  return callSalesOrder(`/api/sales-orders/${encodeURIComponent(billNo)}/audit`, "POST");
+export async function auditSalesOrder(billNo: string, expectedVersion: string | number) {
+  return callSalesOrder(`/api/sales-orders/${encodeURIComponent(billNo)}/audit?expectedVersion=${encodeURIComponent(String(expectedVersion))}`, "POST");
 }
 
 export async function fetchSalesOrderDetail(billNo: string): Promise<{ ok: boolean; message: string; data?: SalesOrderDetail }> {

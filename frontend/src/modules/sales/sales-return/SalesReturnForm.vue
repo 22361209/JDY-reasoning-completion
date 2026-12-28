@@ -320,7 +320,7 @@ function mergeSourceLines(lines: OrderLineForm[]) {
     }
     const current = merged[index];
     if (current) {
-      current.qty = normalizedQty(current.qty) + normalizedQty(line.qty);
+      current.qty = addAllocation(current.qty, line.qty);
     }
   });
   document.form.lines = merged;

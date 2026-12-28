@@ -57,6 +57,8 @@ def restore(backups):
                       AND p.permission_code LIKE 'master.product.%'""") == "4"
                 print("Platform V13 material grants restored")
             else:
+                assert s.query(name, "SELECT default_time_zone FROM sys_business_params WHERE id=1") == "America/New_York"
+                assert s.query(name, "SELECT customer_po_no FROM sales_order WHERE bill_no='DRILL27'") == "PO-27-001"
                 assert s.query(name,"""SELECT count(*) FROM md_product_name_category x
                     JOIN md_product_name n ON n.id=x.name_id JOIN md_product_category c ON c.id=x.category_id
                     WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='YCL'
@@ -232,6 +234,9 @@ def verify(work):
         s.query(tenant,"""INSERT INTO sys_print_template_revision(template_id,revision_no,schema_version,status,published_by,published_at,layout_json)
             SELECT id,1,1,'PUBLISHED','fixture',now(),'{"schemaVersion":1}' FROM sys_print_template LIMIT 1""",s.MAINT)
         s.query(tenant,"""
+            UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1;
+            INSERT INTO sales_order(bill_no,customer_id,bill_date,customer_po_no)
+                SELECT 'DRILL27',id,current_date,'PO-27-001' FROM md_customer LIMIT 1;
             UPDATE md_product_category SET default_is_inventory=false,default_unit_code='PCS',
                 default_warehouse_code='CK-001' WHERE code='YCL';
             INSERT INTO md_product_name(code,name,is_universal) VALUES ('V25-ROUNDTRIP','还原演练专用',false);

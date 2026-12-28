@@ -52,9 +52,12 @@ test("H4 action availability does not change color semantics, danger stays last"
     for (const compact of [false,true]) {
       state.compactActions.value=compact;
       const [main,more]=state.layout();
-      assert.deepEqual(main.map(a=>a.key),["save","create","audit"]);
-      assert.deepEqual(main.map(a=>a.variant),["primary","default","default"]);
-      for (const key of ["sourceSelect","pushDown"]) assert.ok(more.some(a=>a.key===key));
+      assert.deepEqual(main.map(a=>a.key),["save","create","sourceSelect","audit"]);
+      assert.deepEqual(main.map(a=>a.variant),["primary","default","source","default"]);
+      assert.ok(more.some(a=>a.key==="pushDown"));
+      state.props.audited=true;
+      assert.ok(!state.layout().flat().some(a=>a.key==="sourceSelect"));
+      state.props.audited=false;
       assert.equal(more.at(-1).key,"delete");
     }
   }

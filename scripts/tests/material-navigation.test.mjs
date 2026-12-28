@@ -813,7 +813,7 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
       "pendingCopiedAuditConfirm={},pendingAuditPreviewMessage={},pendingAuditLatestBomCode={},pendingAuditLatestVersionNo={},pendingAuditBlocked={},pendingAuditBlockMessage={},"+
       "closeMaterialSelector=noop,closeParentMaterialSelector=noop,resetParentMaterialLookup=noop,hasError={},message={},versionConflict={},"+
       "fetchBomDetail=async()=>({ok:true,data:{id:'wrong'}}),fetchProductionPlanDetail=async()=>({ok:true,data:{billNo:'wrong'}}),applyPlanData=emit,applyBomData=emit;"+
-      "let formGeneration=0,editSeq=0,accessEpoch=0;"+src.slice(i,src.indexOf("\n}",i)+2)+"return "+name+"}");
+      "let formGeneration=0,editSeq=0,accessEpoch=0,editRevision=0;"+src.slice(i,src.indexOf("\n}",i)+2)+"return "+name+"}");
     const form={baseBomId:"original",billNo:"A"};
     assert.equal(await testLoader.load(form,()=>assert.fail("错单不得写入或清脏"))("A"),false);
     assert.equal(form.baseBomId,"original");

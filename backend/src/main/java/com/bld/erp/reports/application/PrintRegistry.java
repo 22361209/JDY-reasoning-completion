@@ -338,7 +338,7 @@ public class PrintRegistry {
         var result = new LinkedHashMap<String,String>();
         for (var field : fields) {
             String key = field.key();
-            if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && key.startsWith("own")) continue;
+            if (mode == DisplayMode.OWN && key.startsWith("partner") || mode == DisplayMode.PARTNER && (key.startsWith("own") || internalNumber(key))) continue;
             if (unpriced(row,key)) {
                 result.put(key, "");
                 continue;
@@ -1711,7 +1711,24 @@ public class PrintRegistry {
         }
     }
 
+    private static boolean internalNumber(String key) {
+        return java.util.Set.of("sourceOrderNo","redSourceBillNo","sourceBillNo").contains(key);
+    }
+
     record DocumentPayload(Map<String,Object> header, List<Map<String,Object>> lines, DisplayMode mode, List<Column> custom) {
+        DocumentPayload {
+            if (mode == DisplayMode.PARTNER) {
+                header = externalFields(header);
+                lines = lines.stream().map(DocumentPayload::externalFields).toList();
+            }
+        }
+
+        private static Map<String,Object> externalFields(Map<String,Object> row) {
+            var copy = new LinkedHashMap<>(row);
+            copy.keySet().removeIf(PrintRegistry::internalNumber);
+            return copy;
+        }
+
         DocumentPayload(Map<String,Object> header,List<Map<String,Object>> lines,DisplayMode mode) { this(header,lines,mode,null); }
 
         List<Column> extras() {
@@ -1733,7 +1750,8 @@ public class PrintRegistry {
     }
 
     private static List<Column> columns(boolean production, DisplayMode mode, String category) {
-        var result = new ArrayList<>(List.of(new Column("lineNo","行号",true),new Column("sourceOrderNo","源单号")));
+        var result = new ArrayList<>(List.of(new Column("lineNo","行号",true)));
+        if (mode != DisplayMode.PARTNER) result.add(new Column("sourceOrderNo","源单号"));
         if (mode == null) result.addAll(List.of(new Column("productCode","物料编码"),new Column("productName","物料名称")));
         else {
             if (mode != DisplayMode.PARTNER)

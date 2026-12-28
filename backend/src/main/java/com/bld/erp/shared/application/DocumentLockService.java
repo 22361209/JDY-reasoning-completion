@@ -24,17 +24,19 @@ public class DocumentLockService {
         "productionPlan", "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
         "cashTransfer", "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
     );
+    private final OperationLogService logs;
     private final TenantJdbc jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final CurrentPermissionService permissionService;
     private final DocumentPermissionPolicy documentPermissionPolicy;
 
     public DocumentLockService(
-        TenantJdbc jdbcTemplate,
+        OperationLogService logs, TenantJdbc jdbcTemplate,
         CurrentSessionService currentSessionService,
         CurrentPermissionService permissionService,
         DocumentPermissionPolicy documentPermissionPolicy
     ) {
+        this.logs = logs;
         this.jdbcTemplate = jdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.permissionService = permissionService;
@@ -83,6 +85,7 @@ public class DocumentLockService {
         }
         guardPurchaseOrderSources(documentType, billNo);
         cleanupExpired();
+        jdbcTemplate.queryForList("SELECT bill_no FROM doc_edit_lock WHERE document_type=? AND bill_no=? FOR UPDATE",documentType,billNo);
         var previous = current(documentType, billNo);
         jdbcTemplate.update("""
             INSERT INTO doc_edit_lock (
@@ -110,6 +113,9 @@ public class DocumentLockService {
             currentSessionService.currentSessionGeneration(),
             LOCK_TIMEOUT_MINUTES
         );
+        logs.logCurrent(OperationLogCommand.success("SECURITY", "OVERRIDE_DOCUMENT_LOCK", "DOCUMENT_LOCK", null, billNo,
+            previous.isEmpty() ? Map.of() : OperationLogCommand.state(OperationLogCommand.StateField.USERNAME, previous.get("holderUsername")),
+            OperationLogCommand.state(OperationLogCommand.StateField.USERNAME, currentSessionService.currentUsername())));
         return status(documentType, billNo, previous.isEmpty() ? "editable" : "overridden", !previous.isEmpty());
     }
 

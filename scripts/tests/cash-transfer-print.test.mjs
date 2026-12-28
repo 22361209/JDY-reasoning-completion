@@ -865,7 +865,7 @@ test("设置弹窗在原生打开前入栈，忙时阻止关闭，卸载先关�
   const history=read("modules/print/PrintTemplateDesigner.vue");
   assert.doesNotMatch(history, /:(?:busy|disabled)="historyLoading"/);
   assert.match(history, /revisionRequest\?\.abort\(\)/);
-  for(const [file,busy] of [["DocumentPrintPreviewDialog","printing || downloading"]]){
+  for(const [file,busy] of [["DocumentPrintPreviewDialog","printing"]]){
     const source=read("modules/print/"+file+".vue");
     assert(source.match(/<SettingsDialog[^>]+>/)[0].includes(':busy="'+busy+'"'));
     assert(source.match(/<button[^>]+>关闭<\/button>/)[0].includes(':disabled="'+busy+'"'));

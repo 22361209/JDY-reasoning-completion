@@ -302,6 +302,7 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
         company.put("color","red");
         saveV2(target,l,1,400);
         company.put("color","#ffffff");
+        l.put("codeMode","OWN");
         column.put("key","partnerCode");
         saveV2(target,l,1,400);
         column.put("key","qty");

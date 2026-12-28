@@ -7,7 +7,7 @@ import java.util.Set;
 
 import com.bld.erp.system.application.list.ListQueryRequest;
 import com.bld.erp.system.application.list.ListQueryService;
-import com.bld.erp.system.application.list.ListSeedRowsProvider;
+import com.bld.erp.system.application.list.StubListSeedRowsProvider;
 import com.bld.erp.system.application.list.ListExportColumnProvider;
 import com.bld.erp.system.application.list.ListStubStateGuard;
 import com.bld.erp.system.application.list.OperationLogListQueryAdapter;
@@ -31,18 +31,22 @@ public class ListStubController {
         "netWeight", "grossWeight", "purchasePrice", "costPrice", "minSalePrice", "taxRate"
     );
     private final ListQueryService listQueryService;
-    private final ListSeedRowsProvider seedRowsProvider;
+    private final StubListSeedRowsProvider seedRowsProvider;
     private final ListExportColumnProvider exportColumnProvider;
     private final ListStubStateGuard stateGuard;
     private final OperationLogListQueryAdapter operationLogListQueryAdapter;
 
+    private final com.bld.erp.reports.application.ReportExportCleanupManager cleanup;
+
     public ListStubController(
+        com.bld.erp.reports.application.ReportExportCleanupManager cleanup,
         ListQueryService listQueryService,
-        ListSeedRowsProvider seedRowsProvider,
+        StubListSeedRowsProvider seedRowsProvider,
         ListExportColumnProvider exportColumnProvider,
         ListStubStateGuard stateGuard,
         OperationLogListQueryAdapter operationLogListQueryAdapter
     ) {
+        this.cleanup = cleanup;
         this.listQueryService = listQueryService;
         this.seedRowsProvider = seedRowsProvider;
         this.exportColumnProvider = exportColumnProvider;
@@ -232,30 +236,39 @@ public class ListStubController {
         validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
-        listQueryService.export(request, seedRowsProvider, batch -> {
-            var columns = exportColumnProvider.columnsFor(listKey, batch.rows(), request);
-            if (batch.page() == 1) {
-                response.setContentType("text/csv;charset=UTF-8");
-                response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + listKey + "-export.csv\"");
+        var path = cleanup.createOwnedFile(listKey);
+        try {
+            try (var writer = java.nio.file.Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8)) {
+                ListQueryService.BatchWriter writeBatch = batch -> {
+                    var columns = exportColumnProvider.columnsFor(listKey, batch.rows(), request);
+                    if (batch.page() == 1) {
+                        writer.write('\ufeff');
+                        writer.write(columns.stream().map(column -> escapeCsv(column.title()))
+                            .collect(java.util.stream.Collectors.joining(",")));
+                        writer.write('\n');
+                    }
+                    for (var row : batch.rows()) {
+                        writer.write(columns.stream()
+                            .map(column -> "product-master-list".equals(listKey) || forceTextIdentifier(column.field())
+                                ? escapeProductCsv(column.field(), row.get(column.field()))
+                                : escapeCell(column.field(), row.get(column.field())))
+                            .collect(java.util.stream.Collectors.joining(",")));
+                        writer.write('\n');
+                    }
+                };
+                if (seedRowsProvider.platformList(listKey)
+                        || ("operation-log-list".equals(listKey) && operationLogListQueryAdapter.platformScope(scope))) {
+                    seedRowsProvider.exportPlatform(listQueryService, request, writeBatch);
+                } else {
+                    listQueryService.export(request, seedRowsProvider, writeBatch);
+                }
             }
-            var writer = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
-                response.getOutputStream(), java.nio.charset.StandardCharsets.UTF_8));
-            if (batch.page() == 1) {
-                writer.write('\ufeff');
-                writer.write(columns.stream().map(column -> escapeCsv(column.title()))
-                    .collect(java.util.stream.Collectors.joining(",")));
-                writer.write('\n');
-            }
-            for (var row : batch.rows()) {
-                writer.write(columns.stream()
-                    .map(column -> "product-master-list".equals(listKey) || forceTextIdentifier(column.field())
-                        ? escapeProductCsv(column.field(), row.get(column.field()))
-                        : escapeCell(column.field(), row.get(column.field())))
-                    .collect(java.util.stream.Collectors.joining(",")));
-                writer.write('\n');
-            }
-            writer.flush();
-        });
+            response.setContentType("text/csv;charset=UTF-8");
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + listKey + "-export.csv\"");
+            java.nio.file.Files.copy(path, response.getOutputStream());
+        } finally {
+            cleanup.abandonGeneration(path, listKey);
+        }
     }
 
     @RequirePermission(read = RequirePermission.Read.LIST)
@@ -319,7 +332,8 @@ public class ListStubController {
     }
 
     private String escapeCell(String field, Object raw) {
-        var value = raw == null ? "" : com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(raw);
+        var value = raw instanceof java.math.BigDecimal d ? d.stripTrailingZeros().toPlainString()
+            : com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(raw);
         boolean numeric = raw instanceof Number;
         if (!numeric && com.bld.erp.shared.application.CsvSafety.startsFormula(value)) value = "'" + value;
         return escapeCsv(value);

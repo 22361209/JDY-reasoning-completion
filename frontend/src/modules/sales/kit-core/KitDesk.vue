@@ -44,7 +44,7 @@ const dirty=computed(()=>!!kit.value && (
   (mode.value==="recipe" && JSON.stringify(kit.value)!==saved.value)
   || incomplete.value || checked.value.length>0 || !!choices.value.size
 ))
-watch(dirty,value=>emit("dirty",value),{flush:"sync"})
+watch(dirty,value=>{if(value) stopRead();emit("dirty",value)},{flush:"sync"})
 watch(writing,value=>emit("writing",value),{flush:"sync"})
 const columns=[
   {key:"actions",title:"操作",width:200,filterable:false},{key:"code",title:"物料编码",width:142},
@@ -103,12 +103,12 @@ function back(force=false) {
 function open(target:typeof mode.value,row?:{id:string},wh?:string) {
   void read(async signal=>{
     const options=await api.read<References>("/references",signal)
-    if(!active() || signal.aborted) return
+    if(!active() || signal.aborted || dirty.value || writing.value) return
     const selected=wh || options.warehouses[0]?.id
     if(!selected) throw new Error("请先启用并审核仓库")
     const detail=row?await api.read<Detail>("/"+row.id+"?warehouse="+selected,signal):
       {id:clientUuid(),code:"",name:"",customerCode:"",published:false,parts:[],stock:{},version:0}
-    if(!active() || signal.aborted) return
+    if(!active() || signal.aborted || dirty.value || writing.value) return
     if(target!=="recipe" && (!detail.published || detail.parts.some(p=>!p.enabled || p.audited!==true))) throw new Error("套装未发布或物料不可用")
     refs.value=options
     warehouse.value=selected

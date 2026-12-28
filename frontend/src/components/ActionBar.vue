@@ -87,10 +87,10 @@ const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
 const icons = new Map([["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
-const fixedOrder = ["save", "edit", "create", "audit"];
+const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit"];
 const overflow = computed(() => {
   const keys = new Set(props.overflowKeys ?? (props.documentMode
-  ? ["sourceSelect", "pushDown", "reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
+  ? ["pushDown", "reverse", "close", "unclose", "freeze", "unfreeze", "redReverse", "void", "delete", "export", "print", "disable", "enable"]
   : []));
   for (const { key } of normalizedActions.value) {
     if (props.compactExtras && key === "extra") keys.add(key);
@@ -100,7 +100,7 @@ const overflow = computed(() => {
   }
   return keys;
 });
-const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || action.key !== "cancel"), props.documentMode));
+const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode));
 const mainActions = computed(() => {
   const actions = normalizedActions.value.filter(action => !overflow.value.has(action.key));
   if (!props.documentMode) return actions;

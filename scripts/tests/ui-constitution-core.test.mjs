@@ -369,6 +369,9 @@ test('opening amounts round the exact product HALF_UP and preserve missing costs
   updateAmount(row, 'unitCost', '2.01')
   updateAmount(row, 'qty', '0.5')
   assert.equal(row.amount, '1.01')
+  updateAmount(row, 'qty', '0')
+  assert.equal(row.amount, '')
+  assert.equal(row.unitCost, '')
   assert.doesNotMatch(stock, /v-model="row\.(qty|unitCost)"|\.toFixed\(/)
 })
 
@@ -393,6 +396,11 @@ test('opening totals group confirmed units and the API never silently discards i
     ['', 'W', '1', '1.005'], ['A', ' ', '1', '1.005'], ['A', '', '1', '1.005']
   ])
   assert.equal(payload.expectedAccountSetId, 'book')
+  t.mock.method(globalThis, 'fetch', async (_url,init) => {
+    assert.equal(init.headers['X-Account-Set-Id'], 'book')
+    return new Response('无效响应', {status:409, headers:{'X-Account-Conflict':'true'}})
+  })
+  assert.equal((await saveOpeningStockRows(input, 'book')).accountConflict,true)
 })
 
 test('changing opening product clears stale metadata immediately and rejects late or cross-account units', async () => {

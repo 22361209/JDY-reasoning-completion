@@ -38,7 +38,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var line=new SalesOrderLineRequest(null,"P",W,null,null,valueOf(qty),valueOf(price),ZERO,null,"PO",null,null);
         var bill=no(orders.saveDraft(new SalesOrderDraftRequest(null,customer,DATE,null,null,null,currency,
             List.of(line),null,valueOf(fx),null,"  PO-"+price+"  ")));
-        orders.audit(bill);
+        orders.audit(bill,com.fasterxml.jackson.databind.node.LongNode.valueOf(0));
         return bill;
     }
 
@@ -143,7 +143,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         db.update("UPDATE inv_stock_balance SET qty_available=100,qty_on_hand=100");
         var o=order(100);
         var n=draft(source(o,100,1));
-        conflict(()->orders.reverse(o));
+        conflict(()->orders.reverse(o,com.fasterxml.jackson.databind.node.LongNode.valueOf(1)));
         notices.audit(n,0L);
         stock(100,100,0);
         conflict(()->lifecycle.setLineClosed(ORDER,o,1,true,"test"));
@@ -430,7 +430,7 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         var first=new SalesOrderLineRequest(null,"P",W,null,null,ONE,ONE,ZERO,null,"PO",null,null);
         var mixed=no(orders.saveDraft(new SalesOrderDraftRequest(null,"C",DATE,null,null,null,"CNY",
             List.of(first,first),null,ONE,null)));
-        orders.audit(mixed);
+        orders.audit(mixed,com.fasterxml.jackson.databind.node.LongNode.valueOf(0));
         lifecycle.closeBill(NOTICE,n,"释放");
         var next=notice(source(mixed,1,1));
         outs.audit(out(line(mixed,next,1,1,1,true,null)),0L);
