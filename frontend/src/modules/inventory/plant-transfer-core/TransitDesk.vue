@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { printGuidance } from "./printGuidance";
 import { routingAccess } from "../../production/routing/routingApi";
 import { printChain,groupGuidance,type Guidance } from "../../production/routing/routingModel";
 import RoutingGuide from "../../production/routing/RoutingGuide.vue";
@@ -289,7 +290,7 @@ async function print() {
   let printable:Shipment[]=[];
   printedSteps.value=[];
   if(routing.read.value && !await read(async signal=>{
-    const steps=await routing.guidance(b.lines.map(l=>l.productId),"",signal);
+    const steps=await printGuidance(routing,b.lines.map(l=>l.productId),signal);
     checkPage(signal);
     printedSteps.value=groupGuidance(steps);
   })) return;
@@ -381,7 +382,7 @@ async function print() {
           <label>打印次数<input readonly :value="bill.printCount"></label>
           <label class="remark">备注<textarea v-model="bill.remark" rows="2" maxlength="1000" :readonly="!editing"></textarea></label>
         </div>
-        <RoutingGuide :active="active" :ids="bill.lines.map(l=>l.productId).filter(Boolean)"
+        <RoutingGuide @conflict="blocked=true;error='账套已切换，请刷新后再操作'" :active="active" :ids="bill.lines.map(l=>l.productId).filter(Boolean)"
           :place="options.find(w=>w.id===bill?.targetId)?.name || bill.destination" />
         <p v-if="editing && incoming && bill.lines.length">暂未到货填 0，保留在途。确认整行短少时勾选结案，剩余全部转差异处理。</p>
         <div class="grid">

@@ -28,7 +28,7 @@ const qr=computed(()=>ticketQr(props.line.ticket))
   </section>
 </template>
 <style scoped>
-.ticket { width:158mm; max-width:100%; box-sizing:border-box; padding:4mm; background:white; color:#111827; font:10pt/1.45 sans-serif; break-inside:avoid; border:1px dashed #334155; }
+.ticket { overflow-wrap:anywhere; width:158mm; max-width:100%; box-sizing:border-box; padding:4mm; background:white; color:#111827; font:10pt/1.45 sans-serif; break-inside:avoid; border:1px dashed #334155; }
 .ticket header,.ticket-content { display:flex; justify-content:space-between; align-items:center; gap:3mm; }
 .ticket header { font-size:14pt; border-bottom:1px solid #334155; padding-bottom:2mm; margin-bottom:2mm; }
 .number,.handover { white-space:nowrap; }

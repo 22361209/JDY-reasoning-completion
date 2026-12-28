@@ -19,7 +19,7 @@
         <ActionBar document-mode :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
-    <RoutingGuide v-if="masterType==='product' && persisted && productId && readOnly" compact
+    <RoutingGuide v-if="masterType==='product' && persisted && productId && readOnly" active compact
       :ids="[productId]" @open="emit('openRouting',$event)" />
 
     <p v-if="canCost && dirtyHint && dirty" class="form-message">请先保存或放弃主档修改。</p>

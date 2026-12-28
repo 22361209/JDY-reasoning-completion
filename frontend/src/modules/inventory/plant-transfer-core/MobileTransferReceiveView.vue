@@ -21,7 +21,7 @@ const props = defineProps<{
   refresh: () => Promise<boolean>;
 }>();
 
-const emit=defineEmits<{leave:[];dirty:[value:boolean];scanNotice:[text:string]}>();
+const emit=defineEmits<{conflict:[];leave:[];dirty:[value:boolean];scanNotice:[text:string]}>();
 const code = ref("");
 const container = ref<HTMLElement>();
 const chosen = ref<PendingTransfer>();
@@ -225,7 +225,7 @@ defineExpose({scanTicket,goBack(){
       <div class="route">{{ selected.source }} <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="至"><path d="M2 8h16m-6-6 6 6-6 6"/></svg> {{ selected.destination }}</div>
       <h2>{{ selected.material }}</h2>
       <small>{{ selected.billNo }}</small>
-      <RoutingGuide v-if="selected.productId" :active="active" receipt :ids="[selected.productId]" :place="selected.destination" />
+      <RoutingGuide @conflict="emit('conflict')" v-if="selected.productId" :active="active" receipt :ids="[selected.productId]" :place="selected.destination" />
       <p>应到 <strong>{{ selected.dispatchQty }}</strong> {{ selected.unit }}</p>
       <label>实收数量
         <input v-model="actual" :disabled="busy || uncertain" inputmode="decimal"

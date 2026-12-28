@@ -7,9 +7,9 @@ import { routingAccess } from "./routingApi"
 import { resequence, responsible, type Product, type RouteRow, type Step } from "./routingModel"
 
 const props=defineProps<{active:boolean;target?:{id?:string;code:string}}>()
-const emit=defineEmits<{dirty:[value:boolean];consumed:[]}>()
-const {write,scope,request}=routingAccess()
-type Choice={id:string;name:string}
+const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];consumed:[]}>()
+const {write,locked,revoked,request}=routingAccess()
+type Choice={id:string;code:string;name:string}
 type Detail=RouteRow & {steps:Step[]}
 const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[];workshops:{code:string;name:string}[]}>({categories:[],vendors:[],sops:[],workshops:[]})
 const keyword=ref(""),status=ref(""),page=ref(1),routes=ref<RouteRow[]>([])
@@ -17,53 +17,101 @@ const productQuery=ref(""),category=ref(""),productPage=ref(1),products=ref<Prod
 const origin=ref("")
 const selected=ref<Product[]>([]),unbinding=ref(false)
 const dialog=ref<HTMLDialogElement>(),mode=ref<"view"|"edit"|"bind">("view")
-const busy=ref(false),error=ref(""),changed=ref(false)
+const optionCode=ref("")
+const writing=ref(false),reading=ref(false),opened=ref(false)
+const blocked=computed(()=>locked.value || revoked.value)
+const busy=computed(()=>reading.value || writing.value || blocked.value)
+const optionNotice=ref("")
+const error=ref(""),changed=ref(false)
 const columns=Object.entries({code:"路线编码",name:"路线名称",kind:"适用范围",state:"状态",boundCount:"绑定物料",remark:"备注",tools:"操作"})
   .map(([key,title])=>({key,title,width:key==="tools"?300:key==="name"?200:130,visible:true,filterable:false}))
 const list=computed(()=>routes.value.slice(0,30).map(row=>({...row,kind:row.isTemplate?"标准模板":"单品专用",state:row.status==="ENABLED"?"启用":"停用"})))
 const step=():Step=>({seq:10,stepName:"",execMode:"IN_HOUSE",workshop:"",vendorId:null,nextDestination:"",workInstruction:"",sopId:null})
 const blank=():Detail=>({id:"",code:"",name:"",isTemplate:true,status:"ENABLED",version:0,boundCount:0,remark:"",steps:[step()]})
 const draft=ref(blank())
-let controller=new AbortController()
+let readController:AbortController|undefined
+let readSeq=0
+const writeController=new AbortController()
 let release:(()=>void)|undefined
 function dirty(value=true) { changed.value=value; emit("dirty",value) }
-function reset() {
-  if (release && props.target) emit("consumed")
+function setWriting(value:boolean) { writing.value=value; emit("writing",value) }
+function cancelRead() {
+  readSeq++
+  readController?.abort()
+  readController=undefined
+  reading.value=false
+}
+function hide() {
   release?.()
   release=undefined
+}
+function reset() {
+  cancelRead()
+  hide()
+  opened.value=false
   draft.value=blank()
+  optionCode.value=""
+  optionNotice.value=""
   selected.value=[]
   products.value=[]
   dirty(false)
   error.value=""
 }
 function close() {
-  if (!busy.value && (!changed.value || window.confirm("放弃本次修改？"))) reset()
+  if (!writing.value && (!changed.value || window.confirm("放弃本次修改？"))) reset()
 }
-const dismiss=dialogDismiss(close,()=>busy.value)
-function dispose() {
-  controller.abort()
-  busy.value=false
+const dismiss=dialogDismiss(close,()=>writing.value)
+onBeforeUnmount(()=>{
+  writeController.abort()
   reset()
+  setWriting(false)
+})
+watch(blocked,on=>{
+  if (!on) return
+  reset()
+  routes.value=[]
+  origin.value=""
+  options.value={categories:[],vendors:[],sops:[],workshops:[]}
+  error.value=locked.value?"账套已切换，请刷新后再操作":"工艺路线权限已变更，请刷新后重新进入"
+},{flush:"sync"})
+
+type Action=(signal:AbortSignal)=>Promise<void>
+function failure(e:unknown) {
+  if (!blocked.value) error.value=e instanceof Error?e.message:"操作失败，请刷新核对"
 }
-onBeforeUnmount(dispose)
-async function run(action:(signal:AbortSignal)=>Promise<void>) {
-  if (busy.value) return
-  const signal=controller.signal
-  busy.value=true
+async function read(action:Action) {
+  if (!props.active || busy.value) return
+  const seq=++readSeq
+  readController=new AbortController()
+  const signal=readController.signal
+  reading.value=true
   error.value=""
   try { await action(signal) }
-  catch(e) { if(!signal.aborted) error.value=e instanceof Error?e.message:"操作失败，请刷新核对" }
-  finally { if(!signal.aborted) busy.value=false }
+  catch(e) { if(seq===readSeq) failure(e) }
+  finally { if(seq===readSeq) reading.value=false }
+}
+async function mutate(action:Action,n=page.value) {
+  if (!props.active || busy.value || !write.value) return
+  setWriting(true)
+  error.value=""
+  const signal=writeController.signal
+  try {
+    await action(signal)
+    signal.throwIfAborted()
+    reset()
+    page.value=n
+    refresh.value=true
+  } catch(e) { if(!signal.aborted) failure(e) }
+  finally { if(!signal.aborted) setWriting(false) }
 }
 async function load(signal:AbortSignal,n=page.value) {
   const params=new URLSearchParams({q:keyword.value,status:status.value,page:String(n)})
   routes.value=await request<RouteRow[]>("?"+params,signal)
   page.value=n
 }
-function search(n=1) { void run(signal=>load(signal,n)) }
+function search(n=1) { void read(signal=>load(signal,n)) }
 async function open(action:typeof mode.value|"copy",id?:string,code="") {
-  await run(async signal=>{
+  await read(async signal=>{
     if (!props.active || (action!=="view" && !write.value)) return
     const data=id?await request<Detail>("/"+id,signal):blank()
     if (action!=="view") options.value=await request<typeof options.value>("/options",signal)
@@ -76,25 +124,70 @@ async function open(action:typeof mode.value|"copy",id?:string,code="") {
       unbinding.value=data.status==="DISABLED"
       await lookup(signal,1)
     }
-    await nextTick()
     signal.throwIfAborted()
-    if (props.active) release=showLayer(dialog.value!,close)
+    opened.value=true
   })
 }
-watch([()=>props.active,scope,()=>props.target],async ([active],prior)=>{
-  if (prior && prior[1]!==scope.value) {
-    dispose()
-    controller=new AbortController()
-    routes.value=[]
-    origin.value=""
+
+const refresh=ref(true),activation=ref(0)
+watch(()=>props.active,active=>{
+  if (active) activation.value++
+  else {
+    cancelRead()
+    hide()
+    refresh.value=true
   }
-  if(!active || release || busy.value) return
+},{flush:"sync"})
+watch([()=>props.active,opened,activation],async ()=>{
+  if (!props.active || !opened.value) return
+  await nextTick()
+  if (props.active && opened.value && !release) release=showLayer(dialog.value!,close)
+},{flush:"post"})
+watch([()=>props.active,()=>props.target,busy,opened,refresh,activation],()=>{
+  if (!props.active || busy.value) return
   const target=props.target
-  if (target) origin.value=target.code
-  await run(signal=>load(signal))
-  if (target?.id && props.active && target===props.target && !error.value) await open("view",target.id)
-  if (target===props.target && target && !release) emit("consumed")
+  if (opened.value) {
+    if (target && mode.value!=="view") {
+      error.value="已保留当前修改，请保存或关闭后查看新物料"
+      return
+    }
+    if (!target) return
+    reset()
+  }
+  if (refresh.value) {
+    refresh.value=false
+    search(page.value)
+    return
+  }
+  if (!target) return
+  origin.value=target.code
+  emit("consumed")
+  if (target.id) void open("view",target.id)
 },{immediate:true})
+
+function lookupCode() {
+  const code=optionCode.value.trim()
+  if (!code) return
+  void read(async signal=>{
+    const result=await request<typeof options.value>("/options?code="+encodeURIComponent(code),signal)
+    function promote<T extends {code:string}>(key:string,choices:T[],rows:T[]) {
+      const item=rows.find(v=>v.code===code)
+      if (!item) return ""
+      const current=choices.findIndex(v=>v.code===code)
+      if (current>=0) choices.splice(current,1)
+      choices.unshift(item)
+      return key
+    }
+    const choices=options.value
+    const found=[
+      promote("物料类别",choices.categories,result.categories),
+      promote("外协厂",choices.vendors,result.vendors),
+      promote("焊接 SOP",choices.sops,result.sops),
+      promote("车间",choices.workshops,result.workshops)
+    ].filter(Boolean)
+    optionNotice.value=found.length?"已置顶："+found.join("、"):"未找到该编码对应的可用选项"
+  })
+}
 
 const workshopName=(value:string)=>options.value.workshops.find(w=>w.code===value)?.name || value
 function change(index:number,move:number) {
@@ -110,33 +203,31 @@ function add() {
   dirty()
 }
 function save() {
-  if (!write.value) return
-  void run(async signal=>{
+  if (busy.value || !write.value) return
+  void mutate(async signal=>{
     const d=draft.value
     const steps=d.steps.map(({seq,stepName,execMode,workshop,vendorId,nextDestination,workInstruction,sopId})=>
       ({seq,stepName,execMode,workshop:workshopName(workshop),vendorId,nextDestination,workInstruction,sopId}))
     await request(d.id?"/"+d.id:"",signal,d.id?"PUT":"POST",{
       code:d.code,name:d.name,isTemplate:d.isTemplate,status:d.status,version:d.version,remark:d.remark,steps
     })
-    reset()
-    await load(signal,d.id?page.value:1)
-  })
+  },draft.value.id?page.value:1)
 }
 function toggleStatus(row:RouteRow) {
+  if (busy.value || !write.value) return
   const status=row.status==="ENABLED"?"DISABLED":"ENABLED"
-  if(!write.value || !window.confirm((status==="ENABLED"?"启用":"停用")+"「"+row.name+"」？关联物料 "+row.boundCount+" 个。")) return
-  void run(async signal=>{
+  if(!window.confirm((status==="ENABLED"?"启用":"停用")+"「"+row.name+"」？关联物料 "+row.boundCount+" 个。")) return
+  void mutate(async signal=>{
     await request("/"+row.id+"/status",signal,"PUT",{status,version:row.version})
-    await load(signal)
   })
 }
 function remove(row:RouteRow) {
+  if (busy.value) return
   if (row.boundCount) {error.value="已有绑定物料，请先解绑再删除";return}
   if (!write.value || !window.confirm("确定删除工艺路线「"+row.name+"」？")) return
-  void run(async signal=>{
+  void mutate(async signal=>{
     await request("/"+row.id+"?version="+row.version,signal,"DELETE")
-    await load(signal,1)
-  })
+  },1)
 }
 async function lookup(signal:AbortSignal,n:number) {
   const p=new URLSearchParams({q:productQuery.value,page:String(n)})
@@ -145,7 +236,7 @@ async function lookup(signal:AbortSignal,n:number) {
   products.value=await request<Product[]>("/products?"+p,signal)
   productPage.value=n
 }
-function filter(n=1) { void run(signal=>lookup(signal,n)) }
+function filter(n=1) { void read(signal=>lookup(signal,n)) }
 function toggle(p:Product) {
   const i=selected.value.findIndex(s=>s.productId===p.productId)
   if (i>=0) selected.value.splice(i,1)
@@ -154,13 +245,11 @@ function toggle(p:Product) {
 }
 function bind() {
   const d=draft.value
-  if (!write.value || !selected.value.length || selected.value.length>500) return
+  if (busy.value || !write.value || !selected.value.length || selected.value.length>500) return
   if (!unbinding.value && selected.value.some(p=>p.routingId) && !window.confirm("选中物料已有其他路线，确认改绑到「"+d.name+"」？")) return
-  void run(async signal=>{
+  void mutate(async signal=>{
     const items=selected.value.map(({productId,routingId,routingVersion})=>({productId,routingId,routingVersion}))
     await request("/"+d.id+"/bindings",signal,"PUT",{version:d.version,unbind:unbinding.value,products:items})
-    reset()
-    await load(signal)
   })
 }
 </script>
@@ -168,28 +257,28 @@ function bind() {
 <template>
   <section class="routing-desk">
     <form class="bar" @submit.prevent="search()">
-      <input v-model="keyword" maxlength="200" placeholder="路线编码 / 名称" aria-label="搜索路线">
-      <select v-model="status" aria-label="路线状态" @change="search()">
+      <input :disabled="busy" v-model="keyword" maxlength="200" placeholder="路线编码 / 名称" aria-label="搜索路线">
+      <select :disabled="busy" v-model="status" aria-label="路线状态" @change="search()">
         <option value="">全部状态</option><option value="ENABLED">启用</option><option value="DISABLED">停用</option>
       </select>
       <button :disabled="busy">查询</button>
       <button v-if="write" type="button" class="primary-action right" :disabled="busy" @click="open('edit')">+ 新建工艺路线</button>
     </form>
     <div v-if="origin" class="bar">当前物料 · {{ origin }}　选择路线后可在绑定物料中查看
-      <button class="link" @click="origin=''">清除</button></div>
+      <button class="link" :disabled="busy" @click="origin=''">清除</button></div>
     <p v-if="error && !dialog?.open" role="alert">{{ error }}</p>
     <div class="grid">
       <TableCore test-id="production-routing" :columns="columns" :rows="list" :row-key="row=>row.id" fill-column="name">
         <template #cell="{row,column}">
-          <button v-if="column.key==='code'" class="link" @click="open('view',row.id)">{{ row.code }}</button>
+          <button v-if="column.key==='code'" class="link" :disabled="busy" @click="open('view',row.id)">{{ row.code }}</button>
           <div v-else-if="column.key==='tools'" class="tools">
-            <button class="link" @click="open('view',row.id)">查看</button>
+            <button class="link" :disabled="busy" @click="open('view',row.id)">查看</button>
             <template v-if="write">
-              <button class="link" @click="open('edit',row.id)">编辑</button>
-              <button class="link" @click="open('copy',row.id)">复制</button>
-              <button class="link" @click="open('bind',row.id)">绑定物料</button>
-              <button class="link" @click="toggleStatus(row)">{{ row.status==='ENABLED'?'停用':'启用' }}</button>
-              <button class="link danger" @click="remove(row)">删除</button>
+              <button class="link" :disabled="busy" @click="open('edit',row.id)">编辑</button>
+              <button class="link" :disabled="busy" @click="open('copy',row.id)">复制</button>
+              <button class="link" :disabled="busy" @click="open('bind',row.id)">绑定物料</button>
+              <button class="link" :disabled="busy" @click="toggleStatus(row)">{{ row.status==='ENABLED'?'停用':'启用' }}</button>
+              <button class="link danger" :disabled="busy" @click="remove(row)">删除</button>
             </template>
           </div>
           <template v-else>{{ row[column.key] }}</template>
@@ -201,7 +290,7 @@ function bind() {
     <dialog ref="dialog" aria-labelledby="routing-heading" @cancel.prevent @pointerdown.capture="dismiss.pointerdown"
       @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <header><b id="routing-heading">{{ mode==='bind'?'绑定物料 · '+draft.name:mode==='view'?'工艺路线详情':draft.id?'编辑工艺路线':'新建工艺路线' }}</b>
-        <ModalClose :disabled="busy" @close="close" /></header>
+        <ModalClose :disabled="writing" @close="close" /></header>
       <p v-if="error" role="alert">{{ error }}</p>
       <fieldset :disabled="busy">
         <div class="chain">
@@ -210,13 +299,17 @@ function bind() {
             <b>{{ i<20?String.fromCharCode(9312+i):i+1 }} {{ s.stepName || '工序' }}（{{ s.execMode==='IN_HOUSE'?s.workshop || '待选车间':options.vendors.find(v=>v.id===s.vendorId)?.name || responsible(s) }}）</b>
           </template>
         </div>
+        <form v-if="mode!=='view' && write" class="bar" @submit.prevent="lookupCode">
+          <input v-model.trim="optionCode" maxlength="80" placeholder="类别 / 车间 / 外协厂 / SOP 编码" aria-label="按编码查找选项">
+          <button>按码补充选项</button><span role="status">{{ optionNotice }}</span>
+        </form>
         <template v-if="mode==='bind' && write">
           <form class="bar" @submit.prevent="filter()">
             <select v-model="unbinding" aria-label="绑定操作" @change="selected=[];dirty(false);products=[];filter()">
               <option :value="false" :disabled="draft.status==='DISABLED'">绑定 / 改绑</option><option :value="true">解绑</option>
             </select>
             <select v-model="category" aria-label="物料类别" @change="filter()"><option value="">全部类别</option>
-              <option v-for="c in options.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select>
+              <option v-for="c in options.categories" :key="c.id" :value="c.id">{{ c.name }}（{{ c.code }}）</option></select>
             <input v-model="productQuery" placeholder="物料编码 / 名称" maxlength="200"><button>查询</button>
           </form>
           <div class="picks">
@@ -252,7 +345,7 @@ function bind() {
               </select>
               <input v-if="s.execMode==='IN_HOUSE'" v-model="s.workshop" list="routing-workshops" required maxlength="120" placeholder="责任车间">
               <select v-else v-model="s.vendorId" aria-label="默认外协厂" @change="s.vendorName=''"><option :value="null">外协厂待定</option>
-                <option v-for="v in options.vendors" :key="v.id" :value="v.id">{{ v.name }}</option></select>
+                <option v-for="v in options.vendors" :key="v.id" :value="v.id">{{ v.name }}（{{ v.code }}）</option></select>
               <button type="button" class="right" :disabled="!i" @click="change(i,-1)">上移</button>
               <button type="button" :disabled="i===draft.steps.length-1" @click="change(i,1)">下移</button>
               <button type="button" :disabled="draft.steps.length===1" @click="change(i,0)">删除</button>
@@ -261,7 +354,7 @@ function bind() {
               <input v-model="s.nextDestination" required maxlength="200" placeholder="做完送哪里">
               <input v-model="s.workInstruction" class="wide" maxlength="500" placeholder="工艺要点 / 检验注意">
               <select v-model="s.sopId" aria-label="焊接 SOP"><option :value="null">不关联焊接 SOP</option>
-                <option v-for="v in options.sops" :key="v.id" :value="v.id">{{ v.name }}</option></select>
+                <option v-for="v in options.sops" :key="v.id" :value="v.id">{{ v.name }}（{{ v.code }}）</option></select>
             </div>
           </section>
           <button type="button" :disabled="draft.steps.length>=100" @click="add">+ 新增工序</button>

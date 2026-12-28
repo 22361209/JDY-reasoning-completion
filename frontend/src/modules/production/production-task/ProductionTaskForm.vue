@@ -62,7 +62,7 @@
     <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
-    <RoutingGuide :ids="routingProductId ? [routingProductId] : []"
+    <RoutingGuide active :ids="routingProductId ? [routingProductId] : []"
       :code="routingProductId ? undefined : form.parentGrid ? selected?.code : productInfo.productCode"
       :place="form.parentGrid ? selected?.departmentName || selected?.departmentCode : taskHead.department" />
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
@@ -741,6 +741,7 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
   form.warehouseCode = String(productInfo.warehouseCode ?? form.warehouseCode);
   form.qty = String(productInfo.taskQty ?? form.qty);
   const parents = preview?.parentLines;
+  if (parents?.length===1 && typeof parents[0].productId==="string") productInfo.productId=parents[0].productId;
   const index = previous?.rows.findIndex(row => row.id === previous.selectedId) ?? -1;
   form.parentGrid = parents?.length && (parents.length > 1 || parents[0].managed && taskHead.sourceKind === "MANUAL")
     ? frozenGrid(parents,previous?.rows[index]?.parentLineId) : null;

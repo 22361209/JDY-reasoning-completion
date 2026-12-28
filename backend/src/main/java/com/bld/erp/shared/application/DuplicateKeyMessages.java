@@ -13,6 +13,11 @@ public final class DuplicateKeyMessages {
     private static final String DEFAULT_MESSAGE = "编码或唯一记录已存在，请勿重复提交";
     private static final Pattern CONSTRAINT_PATTERN = Pattern.compile("constraint \"([A-Za-z0-9_]+)\"");
     private static final Map<String, String> BY_CONSTRAINT = Map.ofEntries(
+        Map.entry("prod_routing_code_key", "工艺路线编码已存在，请更换编码"),
+        Map.entry("prod_routing_pkey", "工艺路线已存在，请刷新核对"),
+        Map.entry("prod_routing_step_pkey", "工艺步骤已存在，请刷新核对"),
+        Map.entry("prod_routing_step_routing_id_seq_key", "工序步序重复，请核对后重试"),
+        Map.entry("prod_product_routing_pkey", "物料已绑定工艺路线，请刷新核对"),
         Map.entry("md_cost_grade_code_key", "材质牌号编码已存在，请更换编码"),
         Map.entry("cost_active_state", "该材质有效状态规则已存在，请勿重复维护"),
         Map.entry("md_cost_card_product_id_key", "该物料已存在核价卡，请刷新后编辑"),

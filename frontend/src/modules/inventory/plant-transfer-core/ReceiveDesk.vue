@@ -8,7 +8,12 @@ import { encodeTransferQr, sameReceiptLine, type Receipt, type PendingTransfer }
 import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
 const props=defineProps<{active:boolean;embedded?:boolean;initialTicket?:string}>();
-const emit=defineEmits<{leave:[];consumed:[];dirty:[value:boolean];scanNotice:[text:string]}>();
+const emit=defineEmits<{conflict:[];leave:[];consumed:[];dirty:[value:boolean];scanNotice:[text:string]}>();
+function routingConflict() {
+  blocked.value=true;
+  error.value="账套已切换，请刷新后再操作";
+  emit("conflict");
+}
 const {api,can,scope,current,error,blocked,run,busy,writing,read,readDenied,cancelRead}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
@@ -148,14 +153,14 @@ watch(()=>props.active,on=>{
 </script>
 <template>
   <section class="handheld">
-    <MobileTransferReceiveView ref="view" @scan-notice="emit('scanNotice', $event)" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
+    <MobileTransferReceiveView @conflict="routingConflict" ref="view" @scan-notice="emit('scanNotice', $event)" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message,selected}">
         <p v-if="notice || message || error" class="receive-notice" role="status">{{
           (recovery && uncertain && notice) || error || message || notice
         }}</p>
-        <RoutingGuide v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
+        <RoutingGuide @conflict="routingConflict" v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
           :active="active" receipt :ids="[lastReceived.productId]" :place="lastReceived.destination" />
       </template>
       <button v-if="recovery && uncertain && forbidden" :disabled="writing" @click="exitRecovery">退出待核并返回工作台</button>

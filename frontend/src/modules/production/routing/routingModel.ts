@@ -19,9 +19,9 @@ export function responsible(s:Step) {
 export function currentStep(steps:Step[],place:string) {
   if (!place.trim()) return -1
   const found=steps.flatMap((s,i)=>[s.workshop,s.vendorName,s.execMode==="OUTSOURCE"?"委外加工":""].includes(place.trim()) ? [i] : [])
-  if (found.length) return found.length===1 ? found[0] : -1
   const arrivals=steps.flatMap((s,i)=>[place.trim(),"送"+place.trim(),"入"+place.trim()].includes(s.nextDestination) ? [i+1] : [])
-  return arrivals.length===1 && arrivals[0]<steps.length ? arrivals[0] : -1
+  const candidates=[...new Set([...found,...arrivals])]
+  return candidates.length===1 && candidates[0]<steps.length ? candidates[0] : -1
 }
 
 export function groupGuidance(rows:Guidance[]) {

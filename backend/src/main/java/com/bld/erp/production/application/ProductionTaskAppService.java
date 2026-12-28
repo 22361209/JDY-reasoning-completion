@@ -1229,7 +1229,7 @@ public class ProductionTaskAppService {
         task.put("quantityChangeBlocked", !quantityChangeBlockers.isEmpty());
         task.put("quantityChangeBlockers", quantityChangeBlockers);
         var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
-            SELECT {display:t.product_code_snapshot} AS "productCode",
+            SELECT t.product_id::text AS "productId", {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,

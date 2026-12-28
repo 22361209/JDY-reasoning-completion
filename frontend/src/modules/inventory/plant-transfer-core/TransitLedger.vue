@@ -2,6 +2,7 @@
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
+import { printGuidance } from "./printGuidance";
 import { routingAccess } from "../../production/routing/routingApi";
 import { groupGuidance,printChain,type Guidance } from "../../production/routing/routingModel";
 import TransitTicket from "./TransitTicket.vue";
@@ -48,7 +49,7 @@ function open(title:string,row:Shipment) {
       const lines=await api.manifest(row.dispatchId,signal);
       if(signal.aborted || !current() || !visible.value) return;
       if (title==="跟车小票" && routing.read.value) {
-        const steps=await routing.guidance(lines.flatMap(line=>line.productId?[line.productId]:[]),"",signal);
+        const steps=await printGuidance(routing,lines.flatMap(line=>line.productId?[line.productId]:[]),signal);
         if(signal.aborted || !current() || !visible.value) return;
         instructions.value=groupGuidance(steps);
       }

@@ -3,9 +3,9 @@ import { computed } from "vue"
 import WeldingLink from "../welding-sop-core/WeldingLink.vue"
 import { useGuidance } from "./routingApi"
 import { groupGuidance, currentStep, responsible } from "./routingModel"
-const props=defineProps<{ids?:string[];code?:string;place?:string;compact?:boolean;active?:boolean;lookup?:boolean;receipt?:boolean}>()
-const emit=defineEmits<{open:[id?:string]}>()
-const {read,write,rows,error,loading}=useGuidance(()=>({ids:props.ids,code:props.code,active:props.active,compact:props.compact}))
+const props=withDefaults(defineProps<{ids?:string[];code?:string;place?:string;compact?:boolean;active?:boolean;lookup?:boolean;receipt?:boolean}>(),{active:true})
+const emit=defineEmits<{open:[id?:string];conflict:[]}>()
+const {read,write,rows,error,loading,locked,revoked}=useGuidance(()=>({ids:props.ids,code:props.code,active:props.active,compact:props.compact}),()=>emit("conflict"))
 const groups=computed(()=>groupGuidance(rows.value).map(steps=>({steps,current:currentStep(steps,props.place||"")})))
 </script>
 <template>
@@ -29,7 +29,7 @@ const groups=computed(()=>groupGuidance(rows.value).map(steps=>({steps,current:c
         </ol>
       </template>
     </div>
-    <button v-if="compact" type="button" @click="emit('open',rows[0]?.routingId)">{{ write?'查看/配置工艺路线':'查看工艺路线' }}</button>
+    <button v-if="compact" :disabled="locked || revoked" type="button" @click="emit('open',rows[0]?.routingId)">{{ write?'查看/配置工艺路线':'查看工艺路线' }}</button>
   </aside>
 </template>
 <style scoped>

@@ -74,6 +74,7 @@ const allowed = computed(()=>entries.value.filter(item=>rights.value[item.id]))
 const menu = ref<HTMLElement>()
 const shell = ref<InstanceType<typeof MobileShell>>()
 const toggle = computed(()=>shell.value?.toggle)
+const routing = ref<InstanceType<typeof MobileRouting>>()
 const welding = ref<InstanceType<typeof WeldingDesk>>()
 const photos = ref<InstanceType<typeof ShipmentPhotoPage>>()
 const backDisabled = computed(() => locked.value || photoWriting.value || weldingWriting.value ||
@@ -81,6 +82,7 @@ const backDisabled = computed(() => locked.value || photoWriting.value || weldin
   (page.value === "receive" && !!(receive.value?.busy || receive.value?.writing || receive.value?.uncertain)))
 function back(){
   if (backDisabled.value) return
+  if (page.value==="routing" && routing.value?.goBack()) return
   if (page.value==="welding" && welding.value?.goBack()) return
   if (page.value==="photos" && photos.value?.goBack()) return
   if (page.value==="quality" && quality.value?.goBack()) return
@@ -181,7 +183,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         </button>
         <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
       </div>
-      <MobileRouting v-if="page==='routing' && rights.routing" :key="scope" :initial-code="routingCode" />
+      <MobileRouting ref="routing" @conflict="locked=true" v-if="page==='routing' && rights.routing" :key="scope" :initial-code="routingCode" />
       <ReleaseNotesPage v-if="page==='changelog'" />
       <ShipmentPhotoPage ref="photos" v-if="page==='photos' && rights.photos" mobile active :account="session.accountSetId.value"
         :capture="rights.capture" @writing="photoWriting=$event" @conflict="locked=true" />
@@ -193,7 +195,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @writing="weldingWriting=$event" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
-          active embedded :initial-ticket="initialTicket" @scan-notice="showScanNotice" @consumed="initialTicket=''" @leave="navigate('home',true)" />
+          active embedded @conflict="locked=true" :initial-ticket="initialTicket" @scan-notice="showScanNotice" @consumed="initialTicket=''" @leave="navigate('home',true)" />
       </div>
       <div v-if="expanded" class="mw-shade" @pointerdown.capture="shadeDown"
         @pointercancel="pressedOutside=false" @click="shadeClick">

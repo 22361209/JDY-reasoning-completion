@@ -33,13 +33,14 @@ public class RoutingController {
     @GetMapping("/products")
     @RequirePermission("production.routing.read")
     public Object products(@RequestParam(defaultValue="") String q, @RequestParam(required=false) UUID category,
-                           @RequestParam(required=false) UUID bound, @RequestParam(defaultValue="1") int page) {
-        return routes.products(q, category, bound, page);
+                           @RequestParam(required=false) UUID bound, @RequestParam(defaultValue="1") int page,
+                           @RequestParam(defaultValue="false") boolean exact) {
+        return routes.products(q, category, bound, page, exact);
     }
 
     @GetMapping("/options")
     @RequirePermission("production.routing.write")
-    public Object options() { return routes.options(); }
+    public Object options(@RequestParam(defaultValue="") String code) { return routes.options(code); }
 
     @GetMapping("/guidance")
     @RequirePermission("production.routing.read")
@@ -52,11 +53,11 @@ public class RoutingController {
     // Copy submits a new code and the editable step snapshot through the same creation contract.
     @PostMapping
     @RequirePermission("production.routing.write")
-    public Object create(@RequestBody Draft draft) { return routes.save(null, draft, actor()); }
+    public Receipt create(@RequestBody Draft draft) { return routes.save(null, draft, actor()); }
 
     @PutMapping("/{id}")
     @RequirePermission("production.routing.write")
-    public Object update(@PathVariable UUID id, @RequestBody Draft draft) { return routes.save(id, draft, actor()); }
+    public Receipt update(@PathVariable UUID id, @RequestBody Draft draft) { return routes.save(id, draft, actor()); }
 
     @PutMapping("/{id}/status")
     @RequirePermission("production.routing.write")

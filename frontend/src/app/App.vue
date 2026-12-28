@@ -273,10 +273,14 @@
             :key="weldingKey" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :active="activeEntryId === entry.id && !accountSetSwitching"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markWeldingWrite" />
-          <component v-else-if="entry.id !== 'welding-sop' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
+          <RoutingDesk v-else-if="entry.id === 'production-routing' && partnerTab(entry.id) && canOpenEntry(entry)"
+            :key="routingKey" v-show="activeEntryId === entry.id && !accountSetSwitching"
+            :active="activeEntryId === entry.id && !accountSetSwitching"
+            :target="routingTarget" @consumed="routingTarget=undefined"
+            @dirty="markPartnerDirty(entry.id,$event)" @writing="markRoutingWrite" />
+          <component v-else-if="entry.id !== 'welding-sop' && entry.id !== 'production-routing' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
             @tab-title="(value:string)=>updateMasterTabTitle(entry.id,value)"
-            @consumed="routingTarget=undefined"
-            :is="plantPages.get(entry.id)" v-bind="entry.id==='production-routing' ? {target:routingTarget} : plantPages.get(entry.id) === TransitDesk && entry.id !== 'in-transit' ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
+            :is="plantPages.get(entry.id)" v-bind="plantPages.get(entry.id) === TransitDesk && entry.id !== 'in-transit' ? {entryId:entry.id} : {}" :key="steelCostingKey + entry.id" v-show="activeEntryId === entry.id"
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />
         </template>
@@ -1089,7 +1093,7 @@ const RoutingDesk = asyncPage(() => import("../modules/production/routing/Routin
 const routingTarget = ref<{id?:string;code:string}>();
 function openRouting(id?:string) {
   const entry=plantEntries.find(e=>e.id==="production-routing");
-  if(!entry || !canOpenEntry(entry)) return;
+  if(accountSetSwitching.value || !entry || !canOpenEntry(entry)) return;
   routingTarget.value={id,code:activeMasterRecord.value?.originalCode || ""};
   void openEntry(entry);
 }
@@ -1471,7 +1475,14 @@ watch(() => qualitySignal, () => {
   for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
 },{flush:"sync"});
 watch(session.permissionCodes,()=>{
-  for (const e of plantEntries) if (partnerTab(e.id) && !canOpenEntry(e)) tabs.closeNow(e.id);
+  for (const e of plantEntries) {
+    const tab=partnerTab(e.id);
+    if (!tab || canOpenEntry(e)) continue;
+    tab.dirty=false;
+    tab.pendingWrites=0;
+    if (e.id==="production-routing") routingTarget.value=undefined;
+    tabs.closeNow(e.id);
+  }
   if (!session.hasPermission("system.businessParams.read") && partnerTab("business-params")) tabs.closeNow("business-params");
   for(const e of [...qualityEntries,...salesEntries]){
     const tab=partnerTab(e.id);
@@ -1521,6 +1532,12 @@ const kitScope = computed(() => JSON.stringify([session.accountSetId.value, sess
 function markKitWriting(busy: boolean) {
   const tab = partnerTab("sales-kits");
   if (tab) tab.pendingWrites = busy ? 1 : 0;
+}
+const routingKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
+  session.hasPermission("production.routing.read"),session.hasPermission("production.routing.write")]));
+function markRoutingWrite(busy: boolean) {
+  const tab = partnerTab("production-routing");
+  if (tab) tab.pendingWrites = Number(busy);
 }
 const weldingKey = computed(() => weldingIdentity(session));
 function markWeldingWrite(busy: boolean) {

@@ -55,3 +55,268 @@ test("home scan routes parts only with permission and leaves tickets and URLs se
   for(const page of ["ReceiveDesk","MobileTransferReceiveView","TransitDesk"])
     assert.match(read("modules/inventory/plant-transfer-core/"+page+".vue"),/<RoutingGuide/)
 })
+
+import {createRequire,stripTypeScriptTypes} from "node:module"
+import {readWithin} from "../../frontend/src/services/readWithin.ts"
+import {ScopeConflict,TransferError} from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts"
+
+const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue")
+const routeDir="modules/production/routing/"
+const transitDir="modules/inventory/plant-transfer-core/"
+const turn=()=>new Promise(resolve=>setImmediate(resolve))
+const accountConflict=()=>({status:409,headers:new Headers({"X-Account-Conflict":"true"}),
+  text(){assert.fail("conflict body must never be read")}})
+
+function harness(t,initial={active:true}) {
+  const scope=vue.effectScope(),pending=[],events=[],cleanups=[],mounted=[]
+  const props=vue.reactive(initial)
+  const session={accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("abc"),permissionCodes:vue.ref([]),hasPermission:()=>true}
+  const window={dispatchEvent:e=>events.push([e.type]),confirm:()=>true,print:()=>events.push(["print"])}
+  t.after(()=>{cleanups.forEach(fn=>fn());scope.stop()})
+  t.mock.method(globalThis,"fetch",(url,options)=>{
+    const request=Promise.withResolvers()
+    pending.push({...request,...options,url})
+    return request.promise
+  })
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,window,readWithin,
+    useSessionStore:()=>session,isDeliveryEntryAccessible:()=>true,groupGuidance,currentStep,resequence,
+    defineProps:()=>props,defineEmits:()=>(...args)=>{events.push(args);if(args[0]==="consumed")props.target=undefined},
+    withDefaults:(values,defaults)=>Object.assign({},defaults,values),defineExpose:()=>{},
+    onBeforeUnmount:fn=>cleanups.push(fn),onMounted:fn=>mounted.push(fn),
+    showLayer:()=>{events.push(["opened"]);return ()=>events.push(["closed"])},dialogDismiss:()=>({}),
+    ScopeConflict,TransferError}
+  function setup(path,names,source=read(path).split("</script>")[0]) {
+    const script=source.replace(/^<script setup lang="ts">/,"").replace(/^import .*$/gm,"").replace(/^export /gm,"")
+    return scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+";return {"+names+"}")(...Object.values(env)))
+  }
+  Object.assign(env,setup(routeDir+"routingApi.ts","routingAccess,useGuidance,RoutingAccountConflict"))
+  const desk=()=>setup(routeDir+"RoutingDesk.vue","routes,products,selected,options,open,opened,close,busy,reading,writing,locked,revoked,error,dirty,draft,save,remove,toggleStatus,filter,search")
+  return {env,props,pending,events,mounted,setup,desk,transfer:()=>scope.run(()=>env.useTransfer()),unmount:()=>{cleanups.splice(0).forEach(fn=>fn());scope.stop()}}
+}
+
+test("material, single-parent task and mobile lookup mount an active guide and load by id",async t=>{
+  const h=harness(t,{})
+  const task=read("modules/production/production-task/ProductionTaskForm.vue")
+  const noop=()=>{}
+  Object.assign(h.env,{taskHead:{},productInfo:{},draftId:vue.ref(""),form:{},materialLines:vue.ref([]),
+    resetProductionDraft:noop,clearPreview:noop,normalizedOptionalInt:noop,applyLifecycleResult:noop})
+  const {applyPreview}=h.setup("","applyPreview",task.slice(task.indexOf("function applyPreview("),task.indexOf("async function loadByBillNo")))
+  applyPreview({parentLines:[{productId:"task"}]})
+  assert.equal(h.env.form.parentGrid,null)
+  assert.equal(h.env.productInfo.productId,"task")
+  for(const [source,id] of [[read("modules/master-data/MasterDataRecordPage.vue"),"part"],[task,h.env.productInfo.productId],
+    [read(routeDir+"MobileRouting.vue"),"mobile"]]) {
+    assert.match(source,/<RoutingGuide[^>]*\bactive\b/)
+    h.props.ids=[id]
+    const guide=h.setup(routeDir+"RoutingGuide.vue","rows,loading")
+    const request=h.pending.shift()
+    assert.ok(request.url.endsWith("/guidance?productIds="+id))
+    assert.equal(request.headers["X-Account-Set-Id"],"tenant")
+    request.resolve(Response.json(steps))
+    await turn()
+    assert.equal(guide.rows.value.length,2)
+  }
+  assert.equal(currentStep([...steps,{...steps[0],workshop:"冲压",nextDestination:"仓库"}].map((s,i)=>
+    i===1?{...s,nextDestination:"送西厂"}:s),"西厂"),-1)
+})
+
+test("mobile scan selects only one exact part code and back retains results",async t=>{
+  const h=harness(t,{initialCode:"CP-00"})
+  const mobile=h.setup(routeDir+"MobileRouting.vue","find,q,results,selected,goBack")
+  h.mounted[0]()
+  const request=h.pending.shift()
+  assert.match(request.url,/q=CP-00&exact=true/)
+  const part={code:"CP-001",productId:"a"}
+  request.resolve(Response.json([part]))
+  await turn()
+  assert.equal(mobile.selected.value,undefined)
+  assert.deepEqual(mobile.results.value,[])
+  mobile.q.value=part.code
+  for(const list of [[part,part],[part]]) {
+    const done=mobile.find(true)
+    h.pending.shift().resolve(Response.json(list))
+    await done
+    assert.equal(mobile.selected.value?.code,list.length===1?part.code:undefined)
+  }
+  assert.equal(mobile.goBack(),true)
+  assert.equal(mobile.results.value.length,1)
+  assert.equal(mobile.goBack(),false)
+  const done=mobile.find()
+  h.pending.shift().resolve(accountConflict())
+  await done
+  assert.deepEqual(h.events,[["conflict"]])
+  assert.match(read("modules/mobile/MobileWorkspace.vue"),/<MobileRouting[^>]*@conflict="locked=true"/)
+})
+
+test("typed account conflict precedes body parsing, stays locked and reaches embedded guides",async t=>{
+  const h=harness(t,{active:true,ids:["a"]})
+  h.setup(routeDir+"RoutingGuide.vue","rows")
+  h.pending.shift().resolve(accountConflict())
+  await turn()
+  assert.deepEqual(h.events,[["conflict"]])
+  const desk=h.desk()
+  h.pending.shift().resolve(accountConflict())
+  await turn()
+  assert.ok(desk.locked.value && desk.busy.value)
+  desk.search()
+  assert.equal(h.pending.length,0)
+})
+
+test("malformed success and error payloads get Chinese fallbacks without locking version conflicts",async t=>{
+  const h=harness(t)
+  const api=h.env.routingAccess()
+  for(const [response,reason] of [[new Response("<html>"),/响应格式/],[Response.json({message:12},{status:429}),/频繁/],
+    [Response.json({message:"  "},{status:409}),/请求失败/],[Response.json({message:"路线已变更"},{status:409}),/路线已变更/]]) {
+    const done=api.request("",new AbortController().signal)
+    h.pending.shift().resolve(response)
+    await assert.rejects(done,reason)
+    assert.equal(api.locked.value,false)
+  }
+})
+
+test("revoked access clears list and binding candidates and requests permission refresh",async t=>{
+  const h=harness(t)
+  const desk=h.desk()
+  h.pending.shift().resolve(Response.json([{id:"route"}]))
+  await turn()
+  assert.equal(desk.routes.value.length,1)
+  desk.products.value=[{productId:"part"}]
+  desk.selected.value=[{productId:"part"}]
+  desk.options.value.vendors.push({id:"vendor"})
+  desk.filter()
+  h.pending.shift().resolve(new Response(null,{status:403}))
+  await turn()
+  assert.ok(desk.revoked.value && desk.busy.value)
+  assert.ok([desk.routes,desk.products,desk.selected].every(list=>!list.value.length))
+  assert.deepEqual(desk.options.value.vendors,[])
+  assert.ok(h.events.some(([event])=>event==="partner-permission-refresh"))
+  await desk.open("edit","route")
+  assert.equal(h.pending.length,0)
+})
+
+test("read cancellation preserves edits across tab switches, closes during lookup and defers navigation",async t=>{
+  const h=harness(t)
+  const desk=h.desk()
+  const first=h.pending.shift()
+  h.props.active=false
+  assert.equal(first.signal.aborted,true)
+  h.props.active=true
+  await turn()
+  h.pending.shift().resolve(Response.json([]))
+  await turn()
+  const open=desk.open("edit")
+  h.pending.shift().resolve(Response.json({}))
+  await open
+  desk.draft.value.name="待保存"
+  desk.dirty()
+  h.props.active=false
+  await turn()
+  h.props.active=true
+  h.props.target={id:"second",code:"CP-001"}
+  await turn()
+  assert.equal(desk.draft.value.name,"待保存")
+  assert.match(desk.error.value,/保留/)
+  desk.close()
+  await turn()
+  h.pending.shift().resolve(Response.json([]))
+  await turn()
+  const target=h.pending.shift()
+  assert.match(target.url,/\/second$/)
+  target.resolve(Response.json({name:"新路线"}))
+  await turn()
+  assert.equal(desk.draft.value.name,"新路线")
+  h.props.active=false
+  h.props.active=true
+  await turn()
+  assert.deepEqual(h.events.at(-1),["opened"])
+  desk.filter()
+  const lookup=h.pending.shift()
+  assert.ok(desk.reading.value && !desk.writing.value)
+  desk.close()
+  assert.ok(lookup.signal.aborted && !desk.opened.value)
+})
+
+test("navigation requested during a write is consumed after the post-save refresh",async t=>{
+  const h=harness(t)
+  const desk=h.desk()
+  h.pending.shift().resolve(Response.json([]))
+  await turn()
+  desk.save()
+  const saving=h.pending.shift()
+  h.props.target={id:"target",code:"Z"}
+  await turn()
+  assert.equal(h.pending.length,0)
+  assert.ok(desk.writing.value)
+  saving.resolve(Response.json({id:"saved",code:"S",version:0}))
+  await turn()
+  h.pending.shift().resolve(Response.json([]))
+  await turn()
+  const target=h.pending.shift()
+  assert.match(target.url,/\/target$/)
+  target.resolve(Response.json({name:"目标"}))
+  await turn()
+  assert.equal(desk.draft.value.name,"目标")
+  assert.equal(h.props.target,undefined)
+  assert.equal(h.events.filter(([name])=>name==="consumed").length,1)
+})
+
+test("writing blocks duplicate actions and emits clean tab flags on unmount",async t=>{
+  const h=harness(t)
+  const desk=h.desk()
+  h.pending.shift().resolve(Response.json([]))
+  await turn()
+  desk.dirty()
+  desk.save()
+  desk.remove({})
+  desk.toggleStatus({})
+  desk.save()
+  desk.search()
+  assert.ok(desk.busy.value && desk.writing.value)
+  assert.equal(h.pending.length,1)
+  for(const tag of read(routeDir+"RoutingDesk.vue").split("<dialog")[0].matchAll(/<(?:input|select|button)\b[^>]*>/g))
+    assert.match(tag[0],/:disabled="[^"]*busy/)
+  h.unmount()
+  assert.ok(h.pending[0].signal.aborted)
+  assert.deepEqual(h.events.slice(-2),[["dirty",false],["writing",false]])
+  h.pending.shift().resolve(Response.json({id:"late"}))
+  await turn()
+  assert.equal(h.pending.length,0)
+})
+
+test("optional guidance failures allow transfer and ticket printing, account conflicts block both",async t=>{
+  const h=harness(t)
+  const lines=[{productId:"part",ticket:"ticket"}]
+  const bill=vue.ref({lines,id:"bill",version:2})
+  Object.assign(h.env,{transferApi:()=>({read:async()=>bill.value,manifest:async()=>lines}),
+    bill,incoming:vue.ref(true),command:async()=>true,kind:vue.ref("IN"),base:"",tickets:vue.ref([]),
+    printing:vue.ref(false),checkPage:signal=>signal.throwIfAborted()})
+  Object.assign(h.env,h.setup(transitDir+"printGuidance.ts","printGuidance"))
+  Object.assign(h.env,h.setup(transitDir+"useTransfer.ts","useTransfer"))
+  const transfer=h.transfer()
+  Object.assign(h.env,transfer)
+  const source=read(transitDir+"TransitDesk.vue")
+  const desk=h.setup("","print,printedSteps",source.slice(source.indexOf("const routing=routingAccess()"),source.indexOf("</script>")))
+  const ledger=read(transitDir+"TransitLedger.vue")
+  const manifest=vue.ref([])
+  Object.assign(h.env,{manifest,routing:h.env.routingAccess(),instructions:vue.ref([]),visible:vue.ref(false),
+    selected:vue.ref(),action:vue.ref(),returned:vue.ref(),message:vue.ref("")})
+  for(const conflict of [false,true]) {
+    const print=desk.print()
+    h.pending.shift().resolve(conflict?accountConflict():new Response("",{status:503}))
+    await print
+    assert.equal(transfer.blocked.value,conflict)
+    assert.deepEqual(desk.printedSteps.value,[])
+    assert.deepEqual(h.events,[["print"]])
+  }
+  const second=h.transfer()
+  Object.assign(h.env,second)
+  const fresh=h.setup("","open",ledger.slice(ledger.indexOf("function open("),ledger.indexOf("function close()")))
+  for(const conflict of [false,true]) {
+    fresh.open("跟车小票",{dispatchId:"one"})
+    await turn()
+    h.pending.shift().resolve(conflict?accountConflict():new Response("<html>"))
+    await turn()
+    assert.equal(second.blocked.value,conflict)
+    assert.deepEqual(manifest.value,conflict?[]:lines)
+  }
+})

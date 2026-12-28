@@ -7,6 +7,9 @@ export const auditLabels = {
   },
   actorType: { USER:"用户", SYSTEM:"系统任务", ANONYMOUS:"未认证请求", HISTORICAL_UNKNOWN:"历史未知" },
   action: {
+    CREATE_ROUTING:"新建工艺路线", UPDATE_ROUTING:"修改工艺路线", DELETE_ROUTING:"删除工艺路线",
+    ENABLE_ROUTING:"启用工艺路线", DISABLE_ROUTING:"停用工艺路线",
+    BIND_ROUTING:"绑定工艺路线", UNBIND_ROUTING:"解绑工艺路线",
     UPLOAD_ATTACHMENT:"上传订单附件", DELETE_ATTACHMENT:"删除订单附件",
     OVERRIDE_DOCUMENT_LOCK:"强制解锁单据",
     PRINT:"打印", DELETE_DRAFT:"删除草稿", REVERSE_AUDIT:"反审核", AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
@@ -81,6 +84,7 @@ export const auditLabels = {
     PRINT_DEFAULT:"设置默认模板", PRINT_RENAME:"重命名模板", PRINT_ARCHIVE:"归档模板"
   },
   targetType: {
+    prod_routing:"工艺路线",
     DOCUMENT_LOCK:"单据编辑锁", PRINT_TEMPLATE:"打印模板", VEHICLE_MODEL:"车型", http_endpoint:"接口请求",
     urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录", export_template:"导出模板",
     sales_prospect:"潜在客户", sales_inquiry_record:"销售询价记录", md_product_partner_code:"往来单位物料对照",
