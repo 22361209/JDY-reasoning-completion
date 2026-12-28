@@ -251,6 +251,8 @@ public final class MaintenanceChannel {
         return admin.queryForObject("SELECT oid::bigint FROM pg_database WHERE datname=? AND datdba=current_user::regrole",Long.class,name);
     }
 
+    private static final String COMPENSATION_BLOCKER = "backend_type IS DISTINCT FROM 'autovacuum worker'";
+
     // Only called before any grants or restore. Never drop a pre-existing or populated database.
     boolean compensate(String name,long oid) {
         long started = System.nanoTime();
@@ -265,22 +267,19 @@ public final class MaintenanceChannel {
             // A restricted maintenance role may see NULL for another client's backend_type.
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
             while (true) {
-                var sessions = admin.queryForList("""
-                    SELECT pid FROM pg_stat_activity WHERE datid=?
-                      AND (backend_type = 'client backend' OR backend_type IS NULL)
-                    """,Integer.class,oid);
+                var sessions = admin.queryForList("SELECT pid FROM pg_stat_activity WHERE datid=? AND "
+                    + COMPENSATION_BLOCKER, Integer.class, oid);
                 if (Thread.currentThread().isInterrupted()) return review(started, "interrupted", sessions.size(), null);
                 if (sessions.isEmpty()) break;
                 if (!sessions.equals(List.of(probe))) return review(started, "other_client", sessions.size(), null);
                 if (System.nanoTime() - deadline >= 0) return review(started, "probe_timeout", sessions.size(), null);
                 Thread.sleep(20);
             }
-            if (!admin.queryForObject("""
-                SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole
-                  AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid
-                      AND (backend_type = 'client backend' OR backend_type IS NULL))
-                  AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=?))
-                """,Boolean.class,name,oid,name+"_rt")) return review(started, "final_guard", null, null);
+            if (!admin.queryForObject(
+                "SELECT EXISTS (SELECT FROM pg_database d WHERE d.datname=? AND d.oid=? AND d.datdba=current_user::regrole"
+                + " AND NOT EXISTS(SELECT FROM pg_stat_activity WHERE datid=d.oid AND " + COMPENSATION_BLOCKER + ")"
+                + " AND NOT EXISTS(SELECT FROM pg_roles WHERE rolname=?))",
+                Boolean.class,name,oid,name+"_rt")) return review(started, "final_guard", null, null);
             admin.execute("DROP DATABASE "+checked(name));
             return true;
         } catch (InterruptedException interrupted) {

@@ -87,6 +87,14 @@ class AccountSetModernizationTest {
     }
 
     @Test void emptyDatabaseOnlyCompensation() throws java.sql.SQLException {
+        String blocker = (String) org.springframework.test.util.ReflectionTestUtils.getField(
+            MaintenanceChannel.class, "COMPENSATION_BLOCKER");
+        assertThat(platform.queryForList("""
+            SELECT backend_type FROM (VALUES (NULL), (''), ('client backend'), ('parallel worker'),
+                ('walsender'), ('unknown backend'), ('autovacuum worker')) AS activity(backend_type)
+            WHERE %s
+            """.formatted(blocker),String.class))
+            .containsExactlyInAnyOrder(null, "", "client backend", "parallel worker", "walsender", "unknown backend");
         String user="fault_"+UUID.randomUUID();
         platform.update("INSERT INTO sys_user(username,display_name,password_hash) VALUES (?,?,'{disabled}')",user,user);
         UUID actor=NativeFixture.actor(platform,user);
@@ -113,16 +121,18 @@ class AccountSetModernizationTest {
                 throw new IllegalStateException();
             }).when(ops).migrate(org.mockito.ArgumentMatchers.startsWith("erp_t_"));
             try (var scope = new OwnedTenantCleanup.Scope(platform)) {
-                String code="guard_"+UUID.randomUUID();
-                var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
-                scope.register(job.get("accountSetId"));
-                NativeFixture.await(lifecycle,job,actor,"FAILED");
-                assertThat(lifecycle.job((UUID)job.get("jobId"),actor)).containsEntry("phase","NEEDS_MANUAL_REVIEW");
-                String name=platform.queryForObject("SELECT database_name FROM sys_account_set WHERE id=?",String.class,job.get("accountSetId"));
-                if (client) assertThat(held.get().isValid(2)).isTrue();
-                else assertThat(maintenance(name).queryForObject("SELECT count(*) FROM partial_migration",Integer.class)).isZero();
-            } finally {
-                if (held.get()!=null) held.get().close();
+                try {
+                    String code="guard_"+UUID.randomUUID();
+                    var job=lifecycle.create(actor,UUID.randomUUID().toString(),code,code,"TEST","2026-06","2026-06");
+                    scope.register(job.get("accountSetId"));
+                    NativeFixture.await(lifecycle,job,actor,"FAILED");
+                    assertThat(lifecycle.job((UUID)job.get("jobId"),actor)).containsEntry("phase","NEEDS_MANUAL_REVIEW");
+                    String name=platform.queryForObject("SELECT database_name FROM sys_account_set WHERE id=?",String.class,job.get("accountSetId"));
+                    if (client) assertThat(held.get().isValid(2)).isTrue();
+                    else assertThat(maintenance(name).queryForObject("SELECT count(*) FROM partial_migration",Integer.class)).isZero();
+                } finally {
+                    if (held.get()!=null) held.get().close();
+                }
             }
         }
     }
