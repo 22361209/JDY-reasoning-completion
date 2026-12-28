@@ -2769,7 +2769,7 @@ function selectorIdForParty(testPrefix = "") {
 
 function masterSelectorListKey(type: string) {
   const listKeyByType: Record<string, string> = {
-    customer: "customer-master-list",
+    customer: "customer-master-selector",
     supplier: "supplier-master-selector",
     product: "product-master-selector",
     warehouse: "warehouse-master-selector"

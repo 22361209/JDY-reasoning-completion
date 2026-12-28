@@ -189,13 +189,11 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
                 .append("desc".equalsIgnoreCase(request.sortOrder()) ? "DESC" : "ASC")
                 .append(", ").append(spec.stableSort());
         }
-        if (!request.exportMode()) {
-            var page = Math.max(1, request.page());
-            var pageSize = Math.max(1, request.pageSize());
-            sql.append(" LIMIT ? OFFSET ?");
-            args.add(pageSize);
-            args.add((page - 1) * pageSize);
-        }
+        var page = Math.max(1, request.page());
+        var pageSize = Math.max(1, request.pageSize());
+        sql.append(" LIMIT ? OFFSET ?");
+        args.add(pageSize);
+        args.add((page - 1) * pageSize);
     }
 
     private QuerySpec documentHeaderSpec() {

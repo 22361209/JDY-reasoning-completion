@@ -169,7 +169,7 @@ async function preview(text:string,config:PasteOptions){
       const mode=grid.grid?.mode?.() ?? "BOTH";
       if(mode!=="OWN" && !config.partnerId && config.partyCode?.trim()){
         const code=config.partyCode.trim();
-        const source=config.documentType.startsWith("purchase")?"supplier-master-selector":"customer-master-list";
+        const source=config.documentType.startsWith("purchase")?"supplier-master-selector":"customer-master-selector";
         const result=await fetchMasterCandidates(source,{keyword:"",columnFilters:{code:{operator:"等于",value:code}},page:1,pageSize:2},signal);
         if(signal.aborted) return;
         if(!result.ok){notice.value=result.message || "往来方查询失败，请稍后重试";return;}

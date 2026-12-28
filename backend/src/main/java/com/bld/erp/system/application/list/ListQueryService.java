@@ -27,6 +27,31 @@ public class ListQueryService {
         return ((PurchaseOrderTrackingQuery) adapters.get(PurchaseOrderTrackingQuery.KEY)).prepareExport(request, mode);
     }
 
+    @com.bld.erp.system.tenant.TenantTransactional(readOnly = true,
+        isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public void export(ListQueryRequest request, ListSeedRowsProvider provider, BatchWriter writer)
+            throws java.io.IOException {
+        long written = 0;
+        long total = -1;
+        for (int page = 1; ; page++) {
+            var batch = query(request.exportPage(page), provider);
+            if (batch.total() > com.bld.erp.reports.application.SqlReportQueryExecutor.EXPORT_ROW_LIMIT)
+                throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "列表引出最多允许 20000 行，请缩小筛选范围");
+            if (page == 1) total = batch.total();
+            if (total != batch.total() || batch.rows().size() != Math.min(500L, total - written))
+                throw new IllegalStateException("列表引出期间数据已变化，请重新引出");
+            writer.write(batch);
+            written += batch.rows().size();
+            if (written == total) return;
+        }
+    }
+
+    @FunctionalInterface
+    public interface BatchWriter {
+        void write(ListQueryResult batch) throws java.io.IOException;
+    }
+
     public ListQueryResult query(ListQueryRequest request, ListSeedRowsProvider seedRowsProvider) {
         var contract = contractRegistry.contractFor(request.listKey(), request.normalizedView());
         var adapter = adapters.get(contract.adapterKey());

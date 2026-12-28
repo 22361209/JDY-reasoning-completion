@@ -11,10 +11,29 @@ public final class TenantContext {
     }
     public record Ready(String tenant) {}
 
+    // Bound to this request only. Resolve lazily so normal requests need no parameter read.
+    private static final ThreadLocal<java.util.function.Supplier<java.time.ZoneId>> ZONE = new ThreadLocal<>();
+
+    static void bindTimeZone(TenantJdbc db) {
+        var tenant = requireTenant();
+        ZONE.set(() -> {
+            if (CURRENT.get() != tenant) return null;
+            var zone = java.time.ZoneId.of(db.queryForObject(
+                "SELECT default_time_zone FROM sys_business_params WHERE id=1", String.class));
+            ZONE.set(() -> zone);
+            return zone;
+        });
+    }
+
+    public static Optional<java.time.ZoneId> timeZone() {
+        return current().filter(Snapshot::isTenant).map(t -> ZONE.get()).map(java.util.function.Supplier::get);
+    }
+
     private TenantContext() {
     }
 
     public static void setPlatform() {
+        clear();
         CURRENT.set(Snapshot.platform());
     }
 
@@ -46,6 +65,7 @@ public final class TenantContext {
     }
 
     public static void clear() {
+        ZONE.remove();
         CURRENT.remove();
     }
 

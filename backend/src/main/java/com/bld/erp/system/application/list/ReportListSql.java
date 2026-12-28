@@ -78,18 +78,15 @@ final class ReportListSql {
         String filtered = "WITH filtered AS (SELECT * FROM (" + source.sql() + ") report_row"
             + (clauses.isEmpty() ? "" : " WHERE " + String.join(" AND ", clauses)) + ") ";
         String rowsSql = "SELECT * FROM filtered ORDER BY " + order + " LIMIT ? OFFSET ?";
-        int max = SqlReportQueryExecutor.EXPORT_ROW_LIMIT;
-        args.add(request.exportMode() ? max + 1 : request.pageSize());
-        args.add(request.exportMode() ? 0L : (long) (request.page() - 1) * request.pageSize());
+        args.add(request.pageSize());
+        args.add((long) (request.page() - 1) * request.pageSize());
         var rows = new ArrayList<Map<String, ?>>();
         var totals = new ArrayList<Map<String, ?>>();
         long total;
         if (request.exportMode()) {
-            var result = jdbc.queryForList(filtered + rowsSql, args.toArray());
-            if (result.size() > max) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
-                "报表引出最多允许 20000 行，请缩小筛选范围");
-            rows.addAll(result);
-            total = rows.size();
+            total = jdbc.queryForObject(filtered + "SELECT count(*) FROM (SELECT 1 FROM filtered LIMIT 20001) probe",
+                Long.class, args.subList(0, args.size() - 2).toArray());
+            rows.addAll(jdbc.queryForList(filtered + rowsSql, args.toArray()));
         } else {
             // Zip independent row sets by ordinal, avoiding a page × totals cross product.
             var statement = filtered + ", page_rows AS (" + rowsSql + "), "

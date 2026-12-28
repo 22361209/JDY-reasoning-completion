@@ -74,6 +74,7 @@ public record OperationLogCommand(
         PURCHASE_FIXED("purchaseOverReceiptFixed"), PRODUCTION_ENABLED("productionOverCompletionEnabled"),
         PRODUCTION_PERCENT("productionOverCompletionPct"), PRODUCTION_FIXED("productionOverCompletionFixed"),
         DIRECT_PURCHASE("allowDirectPurchaseIn"),
+        DEFAULT_TIME_ZONE("defaultTimeZone"),
         CHANGE_REASON("changeReason"), LINE_IDS("lineIds"), CORRELATION_ID("correlationId"),
         RECEIPT("receipt"), REQUEST_ID("requestId"), PAYLOAD_HASH("payloadHash"), RESULT_IDS("resultIds"),
         CONFIRM_DRAFTS("confirmDrafts"), DRAFT_NOS("draftNos"),

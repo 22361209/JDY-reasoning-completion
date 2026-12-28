@@ -134,8 +134,25 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "customer-master-list" -> realCustomerRows();
             case "supplier-master-list" -> realSupplierRows(false);
             case "supplier-master-selector" -> realSupplierRows(true);
-            case "warehouse-master-list" -> realWarehouseRows(false);
-            case "warehouse-master-selector" -> realWarehouseRows(true);
+            case "warehouse-master-list" -> realWarehouseRows();
+            case "customer-master-selector" -> candidates(realCustomerRows(), """
+                id AS id, code, name, "defaultCurrencyCode"
+                """);
+            case "warehouse-master-selector" -> candidates(realWarehouseRows(), """
+                id AS id, code, name, "warehouseType"
+                """);
+            case "unit-master-selector" -> candidates(realUnitRows(), """
+                id AS id, code, name, "decimalPlaces"
+                """);
+            case "production-department-selector" -> candidates(realProductionDepartmentRows(), """
+                id AS id, code, name
+                """);
+            case "product-name-selector" -> candidates(realProductNameRows(), """
+                id AS id, code, name, "categoryIds", "isUniversal"
+                """);
+            case "product-category-selector" -> candidates(realProductCategoryRows(), """
+                id AS id, code, name, "parentCode", "sortNo", "defaultUnitCode", "defaultWarehouseCode", "defaultIsPurchase", "defaultIsSale", "defaultIsInventory", "defaultIsProduce", "defaultIsSubcontract"
+                """);
             case "employee-master-list" -> employeeRows(false);
             case "employee-master-selector" -> employeeRows(true);
             case "financial-account-master-list" -> financialAccountRows(false);
@@ -173,7 +190,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "role-list", "user-role-list" -> roleRows();
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown list key: " + listKey);
         };
-        return rows.withLifecycle(!isStockCountHeader(listKey) && !"product-master-selector".equals(listKey) && !"supplier-master-selector".equals(listKey));
+        return rows.withLifecycle(!isStockCountHeader(listKey) && !listKey.endsWith("-selector"));
     }
 
     private boolean isStockCountHeader(String listKey) {
@@ -1011,6 +1028,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
+    private ListSqlQuery.Source candidates(ListSqlQuery.Source rows, String projection) {
+        // Only server-defined columns reach the filtering, sorting and export pipeline.
+        return source("""
+            SELECT %s, status, "auditStatus" FROM (%s) eligible
+            WHERE status='启用' AND "auditStatus"='已审核' ORDER BY code
+            """.formatted(projection, rows.sql()));
+    }
+
     private ListSqlQuery.Source realCustomerRows() {
         return source("""
             SELECT id::text AS id,
@@ -1076,10 +1101,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """);
     }
 
-    private ListSqlQuery.Source realWarehouseRows(boolean selectorOnly) {
-        var selectorFilter = selectorOnly
-            ? "WHERE enabled = TRUE AND audit_status = 'AUDITED'"
-            : "";
+    private ListSqlQuery.Source realWarehouseRows() {
         return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
@@ -1094,9 +1116,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
             FROM md_warehouse
-            %s
             ORDER BY code
-            """.formatted(selectorFilter));
+            """);
     }
 
     private ListSqlQuery.Source employeeRows(boolean selectorOnly) {

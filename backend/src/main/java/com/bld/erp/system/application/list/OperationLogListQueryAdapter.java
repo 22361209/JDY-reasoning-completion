@@ -108,11 +108,9 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         var queryParameters = new ArrayList<>(where.parameters());
         var sql = SELECT_SQL.replace("sys_operation_log", table) + " WHERE " + where.sql() + " ORDER BY " + orderBy;
         var pageSize = Math.max(1, Math.min(request.pageSize(), 1000));
-        if (!request.exportMode()) {
-            sql += " LIMIT ? OFFSET ?";
-            queryParameters.add(pageSize);
-            queryParameters.add((long) (request.page() - 1) * pageSize);
-        }
+        sql += " LIMIT ? OFFSET ?";
+        queryParameters.add(pageSize);
+        queryParameters.add((long) (request.page() - 1) * pageSize);
         var rows = jdbcTemplate.query(sql, this::mapRow, queryParameters.toArray()).stream()
             .map(OperationLogRow::toMap)
             .toList();

@@ -10,8 +10,6 @@ import java.util.Objects;
 
 /**
  * Single account-set timezone formatting entry point for all PDF, Excel, CSV and print outputs.
- * Currently resolves to Asia/Shanghai by default; once Tenant V26 adds sys_business_params.default_timezone,
- * currentZone() will read the active account set's configured IANA timezone here.
  */
 public final class AccountTimeZone {
     public static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Shanghai");
@@ -20,7 +18,7 @@ public final class AccountTimeZone {
     private AccountTimeZone() {}
 
     public static ZoneId currentZone() {
-        return DEFAULT_ZONE;
+        return com.bld.erp.system.tenant.TenantContext.timeZone().orElse(DEFAULT_ZONE);
     }
 
     public static String formatDateTime(Instant instant) {
@@ -51,6 +49,13 @@ public final class AccountTimeZone {
         if (value instanceof OffsetDateTime offset) return formatDateTime(offset);
         if (value instanceof ZonedDateTime zoned) return formatDateTime(zoned);
         if (value instanceof Timestamp ts) return formatDateTime(ts);
+        if (value instanceof String text && text.length() >= 20 && text.charAt(10) == 'T') {
+            try {
+                return formatDateTime(OffsetDateTime.parse(text));
+            } catch (java.time.format.DateTimeParseException ignored) {
+                // Free text is not a timestamp.
+            }
+        }
         return Objects.toString(value, "");
     }
 }

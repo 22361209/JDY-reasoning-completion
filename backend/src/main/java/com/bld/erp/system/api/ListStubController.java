@@ -208,7 +208,7 @@ public class ListStubController {
 
     @RequirePermission(read = RequirePermission.Read.LIST)
     @GetMapping("/lists/{listKey}/export.csv")
-    public ResponseEntity<String> exportCsv(
+    public void exportCsv(
         @PathVariable String listKey,
         @RequestParam(defaultValue = "") String keyword,
         @RequestParam(defaultValue = "") String status,
@@ -225,73 +225,37 @@ public class ListStubController {
         @RequestParam(defaultValue = "current") String scope,
         @RequestParam(defaultValue = "") String dateFrom,
         @RequestParam(defaultValue = "") String dateTo,
-        @RequestParam(defaultValue = "PLAN") String analysisMode
-    ) {
+        @RequestParam(defaultValue = "PLAN") String analysisMode,
+        jakarta.servlet.http.HttpServletResponse response
+    ) throws java.io.IOException {
         stateGuard.assertExportable(listKey, scope);
         validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
-        var rows = listQueryService.query(request, seedRowsProvider).rows();
-        var columns = exportColumnProvider.columnsFor(listKey, rows, request);
-        var csv = new StringBuilder();
-        csv.append('\ufeff');
-        csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
-        for (var row : rows) {
-            csv.append(columns.stream()
-                .map(column -> "product-master-list".equals(listKey) || forceTextIdentifier(column.field())
-                    ? escapeProductCsv(column.field(), row.get(column.field()))
-                    : escapeCell(column.field(), row.get(column.field())))
-                .collect(java.util.stream.Collectors.joining(",")))
-                .append('\n');
-        }
-        var fileName = listKey + "-export.csv";
-        return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
-            .contentType(new MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
-            .body(csv.toString());
-    }
-
-    public ResponseEntity<String> exportCsv(
-        String listKey,
-        String keyword,
-        String status,
-        int pageSize,
-        String view,
-        String sortField,
-        String sortOrder,
-        String columnFilters,
-        String module,
-        String action,
-        String operator,
-        String targetType,
-        String actorType,
-        String scope,
-        String dateFrom,
-        String dateTo
-    ) {
-        return exportCsv(listKey, keyword, status, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "PLAN");
-    }
-
-    public ResponseEntity<String> exportCsv(
-        String listKey,
-        String keyword,
-        String status,
-        int pageSize,
-        String view,
-        String sortField,
-        String sortOrder,
-        String columnFilters,
-        String module,
-        String action,
-        String operator,
-        String targetType,
-        String dateFrom,
-        String dateTo
-    ) {
-        return exportCsv(
-            listKey, keyword, status, pageSize, view, sortField, sortOrder, columnFilters,
-            module, action, operator, targetType, "", "current", dateFrom, dateTo
-        );
+        listQueryService.export(request, seedRowsProvider, batch -> {
+            var columns = exportColumnProvider.columnsFor(listKey, batch.rows(), request);
+            if (batch.page() == 1) {
+                response.setContentType("text/csv;charset=UTF-8");
+                response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + listKey + "-export.csv\"");
+            }
+            var writer = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
+                response.getOutputStream(), java.nio.charset.StandardCharsets.UTF_8));
+            if (batch.page() == 1) {
+                writer.write('\ufeff');
+                writer.write(columns.stream().map(column -> escapeCsv(column.title()))
+                    .collect(java.util.stream.Collectors.joining(",")));
+                writer.write('\n');
+            }
+            for (var row : batch.rows()) {
+                writer.write(columns.stream()
+                    .map(column -> "product-master-list".equals(listKey) || forceTextIdentifier(column.field())
+                        ? escapeProductCsv(column.field(), row.get(column.field()))
+                        : escapeCell(column.field(), row.get(column.field())))
+                    .collect(java.util.stream.Collectors.joining(",")));
+                writer.write('\n');
+            }
+            writer.flush();
+        });
     }
 
     @RequirePermission(read = RequirePermission.Read.LIST)

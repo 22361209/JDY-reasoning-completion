@@ -11,6 +11,14 @@ public final class TenantJdbc extends JdbcTemplate {
         super(source);
     }
 
+    /** Consume every row in SQL lock order without retaining a mapped result. */
+    public void lockRows(String sql, Object... parameters) {
+        query(sql, statement -> {
+            statement.setFetchSize(500);
+            new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(parameters).setValues(statement);
+        }, (org.springframework.jdbc.core.RowCallbackHandler) row -> {});
+    }
+
     /** Take after the fitment mutex (when used), before document and stock rows.
      * Posting still performs the activation checks in the same transaction. */
     public void lockInventoryState() {

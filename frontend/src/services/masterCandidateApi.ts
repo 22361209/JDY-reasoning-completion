@@ -62,7 +62,15 @@ function isProductLookup(key: string) {
 
 export async function fetchMasterCandidates(listKey: string, query: ListQuery, signal?:AbortSignal): Promise<ListFetchResult> {
   if (isProductLookup(listKey)) return fetchProductCandidates(query,"all",signal);
-  const result = await fetchListRows(listKey, { ...query, status: "启用", columnFilters: buildApprovedEnabledFilters(query.columnFilters) },{signal});
+  const selectors: Record<string, string> = {
+    "customer-master-list": "customer-master-selector",
+    "warehouse-master-list": "warehouse-master-selector",
+    "unit-master-list": "unit-master-selector",
+    "production-department-list": "production-department-selector",
+    "product-name-list": "product-name-selector",
+    "product-category-list": "product-category-selector",
+  };
+  const result = await fetchListRows(selectors[listKey] ?? listKey, { ...query, status: "启用", columnFilters: buildApprovedEnabledFilters(query.columnFilters) },{signal});
   if (result.ok && result.data && result.data.rows.some(row => row.status !== "启用" || row.auditStatus !== "已审核")) {
     return candidateFailure("可选资料状态已变化，请重新查询。");
   }

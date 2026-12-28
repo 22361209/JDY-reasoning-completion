@@ -99,6 +99,17 @@ class SpecConsistencyTest {
 
 
     @Autowired ListStubController lists;
+
+    private String csvExport(String key, String keyword) {
+        var response = new org.springframework.mock.web.MockHttpServletResponse();
+        try {
+            lists.exportCsv(key, keyword, "", 100, "header", "", "asc", "", "", "", "", "",
+                "", "current", "", "", "PLAN", response);
+            return response.getContentAsString();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
     @Autowired PurchaseOrderAppService purchases;
     @Autowired PurchaseInAppService receipts;
     @Autowired MasterDataPatchService masters;
@@ -395,7 +406,7 @@ class SpecConsistencyTest {
             select h.id,1,p.id,w.id,8,5.5,-2.5 from stock_count h,md_product p,md_warehouse w
             where h.bill_no='SC-N' and p.code='P' and w.code='CK-001'
             """);
-        assertThat(lists.exportCsv("stock-count-list","SC-N","",100,"header","","asc","","","","","","","").getBody())
+        assertThat(csvExport("stock-count-list", "SC-N"))
             .contains("'-12.34",",-2.5").doesNotContain("'-2.5");
     }
 
@@ -482,7 +493,7 @@ class SpecConsistencyTest {
             var red=str("select bill_no from sales_out where red_source_bill_id is not null");
             var signed=str("select total_amount from sales_out where red_source_bill_id is not null");
             assertThat(signed).startsWith("-");
-            assertThat(lists.exportCsv("sales-out-list",red,"",100,"header","","asc","","","","","","","").getBody())
+            assertThat(csvExport("sales-out-list", red))
                 .contains(","+signed).doesNotContain("'"+signed);
             assertThat(str("select owner_name from sales_out where red_source_bill_id is not null")).isEqualTo("测试");
             db.update("update sales_out_line set base_tax_amount=1 where bill_id=(select id from sales_out where red_source_bill_id is not null)");
@@ -725,7 +736,7 @@ class SpecConsistencyTest {
         assertThat(str("select owner_name from purchase_in where red_source_bill_id is not null")).isEqualTo("测试");
         assertThat(output.exportCsv("purchase-in",red).getBody()).contains(",-3,","-3.70").doesNotContain("'-3");
         db.update("update md_supplier set name='-12.34' where code='S'");
-        assertThat(lists.exportCsv("purchase-in-list",red,"",100,"header","","asc","","","","","","","").getBody())
+        assertThat(csvExport("purchase-in-list", red))
             .contains("'-12.34",",-3.70,").doesNotContain("'-3.70");
         db.update("update purchase_in set base_amount=1 where red_source_bill_id is not null");
         assertThatThrownBy(() -> receipts.audit(red)).hasMessageContaining("409");

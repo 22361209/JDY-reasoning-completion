@@ -18,6 +18,13 @@ const emit = defineEmits<{
   dirtyChange: [dirty: boolean];
 }>();
 
+const zones = [
+  ["Asia/Shanghai", "中国标准时间 · Asia/Shanghai (UTC+8)"], ["Asia/Tokyo", "东京"],
+  ["Asia/Bangkok", "曼谷"], ["Asia/Kolkata", "印度"], ["Asia/Dubai", "迪拜"],
+  ["Europe/Berlin", "柏林"], ["Europe/London", "伦敦"], ["America/New_York", "纽约"],
+  ["America/Los_Angeles", "洛杉矶"], ["America/Mexico_City", "墨西哥城"],
+  ["America/Sao_Paulo", "圣保罗"], ["UTC", "协调世界时 · UTC"]
+];
 const cards = [
   { key: "purchase", title: "采购参数", toggle: "允许采购超收", source: "订单行数量", result: "最多可收" },
   { key: "production", title: "生产参数", toggle: "允许完工超产", source: "任务数量", result: "完工上限" }
@@ -86,6 +93,13 @@ defineExpose({ beforeLeave });
     <FeedbackToast :persistent="stale" :message="stale ? '参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。' : error" />
 
     <div class="settings-scroll erp-settings-fields">
+    <section class="zone">
+      <label for="business-zone">账套默认时区</label>
+      <select id="business-zone" v-model="draft.defaultTimeZone" :disabled="!editable">
+        <option v-if="!zones.some(([id]) => id === draft.defaultTimeZone)" :value="draft.defaultTimeZone">{{ draft.defaultTimeZone }}</option>
+        <option v-for="[id, name] in zones" :key="id" :value="id">{{ name }}</option>
+      </select>
+    </section>
     <div class="domains">
       <section v-for="card in cards" :key="card.key">
         <h3>{{ card.title }}</h3>
@@ -130,6 +144,8 @@ defineExpose({ beforeLeave });
 
 <style scoped>
 .business-params { display:flex; flex-direction:column; min-height:0; }
+.zone { flex-flow:row wrap; align-items:center; gap:16px; color:#253950; font-weight:600; }
+.zone select { max-width:100%; height:32px; padding:0 10px; border:1px solid #899bae; border-radius:4px; color:#20374d; background:white; }
 .domains { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr)); }
 section { display:flex; flex-direction:column; gap:8px; padding:12px 16px; border-bottom:1px solid #dfe6ed; }
 .domains section + section { border-left:1px solid #dfe6ed; }

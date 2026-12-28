@@ -386,8 +386,8 @@ public class PurchaseWriteCoordinator {
     public static void lockProductionSupply(TenantJdbc db) {
         for (var kind:Doc.values()) {
             String order=kind==Doc.purchaseIn?"(red_source_bill_id IS NOT NULL),id":"id";
-            db.queryForList("SELECT id FROM "+kind.table+" ORDER BY "+order+" FOR UPDATE");
-            db.queryForList("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
+            db.lockRows("SELECT id FROM "+kind.table+" ORDER BY "+order+" FOR UPDATE");
+            db.lockRows("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
                 " ORDER BY "+(kind==Doc.purchaseIn?"(b.red_source_bill_id IS NOT NULL),":"")+"l."+kind.fk+",l.id FOR UPDATE OF l");
         }
     }
@@ -416,12 +416,12 @@ public class PurchaseWriteCoordinator {
         var numbers=first.stream().map(row->row.get("n").toString()).distinct().toArray(String[]::new);
         lockMasters(body,numbers);
         if (numbers.length==0) return;
-        db.queryForList("""
+        db.lockRows("""
             SELECT id FROM production_plan WHERE id IN (
                 SELECT source_plan_id FROM purchase_requisition WHERE bill_no=ANY(?))
             ORDER BY id FOR UPDATE
             """,(Object)numbers);
-        db.queryForList("""
+        db.lockRows("""
             SELECT id FROM production_task WHERE id IN (
                 SELECT l.source_task_id FROM purchase_requisition_line l JOIN purchase_requisition r
                 ON r.id=l.requisition_id WHERE r.bill_no=ANY(?))
@@ -429,8 +429,8 @@ public class PurchaseWriteCoordinator {
             """,(Object)numbers);
         for (var kind:Doc.values()) {
             var order=kind==Doc.purchaseIn?"(red_source_bill_id IS NOT NULL),id":"id";
-            db.queryForList("SELECT id FROM "+kind.table+" WHERE bill_no=ANY(?) ORDER BY "+order+" FOR UPDATE",(Object)numbers);
-            db.queryForList("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
+            db.lockRows("SELECT id FROM "+kind.table+" WHERE bill_no=ANY(?) ORDER BY "+order+" FOR UPDATE",(Object)numbers);
+            db.lockRows("SELECT l.id FROM "+kind.table+"_line l JOIN "+kind.table+" b ON b.id=l."+kind.fk+
                 " WHERE b.bill_no=ANY(?) ORDER BY "+(kind==Doc.purchaseIn?"(b.red_source_bill_id IS NOT NULL),":"")+"l."+kind.fk+",l.id FOR UPDATE OF l",(Object)numbers);
         }
         if (!first.equals(graph(seed))) throw conflict("来源关系已变化，请重新选择");
@@ -462,12 +462,12 @@ public class PurchaseWriteCoordinator {
             var union=new StringJoiner(" UNION ALL ");
             for (var kind:Doc.values()) union.add("SELECT "+(field.equals("supplier_id") && kind!=Doc.purchaseRequisition?"b.":"l.")+field+
                 " FROM "+kind.table+" b JOIN "+kind.table+"_line l ON l."+kind.fk+"=b.id WHERE b.bill_no=ANY(?)");
-            db.queryForList("SELECT id FROM "+entry.getKey()+" WHERE code=ANY(?) OR id IN ("+union+") ORDER BY id FOR SHARE",
+            db.lockRows("SELECT id FROM "+entry.getKey()+" WHERE code=ANY(?) OR id IN ("+union+") ORDER BY id FOR SHARE",
                 entry.getValue().toArray(String[]::new),numbers,numbers,numbers,numbers,numbers);
         }
-        db.queryForList("SELECT id FROM md_product_partner_code WHERE id::text=ANY(?) ORDER BY id FOR UPDATE",
+        db.lockRows("SELECT id FROM md_product_partner_code WHERE id::text=ANY(?) ORDER BY id FOR UPDATE",
             (Object)mappings.toArray(String[]::new));
-        db.queryForList("SELECT id FROM md_product_partner_price WHERE mapping_id::text=ANY(?) ORDER BY mapping_id,currency_code FOR UPDATE",
+        db.lockRows("SELECT id FROM md_product_partner_price WHERE mapping_id::text=ANY(?) ORDER BY mapping_id,currency_code FOR UPDATE",
             (Object)mappings.toArray(String[]::new));
     }
 }

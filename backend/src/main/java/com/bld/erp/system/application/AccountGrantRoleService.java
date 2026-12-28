@@ -26,6 +26,22 @@ public final class AccountGrantRoleService {
         require(!"ADMIN".equals(role) && sessions.permissionCodes(actor).containsAll(permissions));
     }
 
+    /** Global user data is visible only when every active membership is manageable. Alias u is sys_user. */
+    public static final String VISIBLE_USER = """
+        (? OR (EXISTS (SELECT FROM sys_user_account_set member WHERE member.enabled AND member.user_id=u.id)
+              AND NOT EXISTS (SELECT FROM sys_user_role ur JOIN sys_role role ON role.id=ur.role_id
+                              WHERE ur.user_id=u.id AND role.code='ADMIN')
+              AND NOT EXISTS (
+                  SELECT FROM sys_user_account_set member WHERE member.enabled AND member.user_id=u.id
+                  AND NOT EXISTS (
+                      SELECT FROM sys_user_account_set actor
+                      JOIN sys_account_set a ON a.id=actor.account_set_id AND a.enabled AND a.status='READY'
+                      JOIN sys_role role ON role.id=actor.role_id AND role.enabled
+                      JOIN sys_permission p ON p.role_id=role.id AND p.enabled
+                      WHERE actor.enabled AND actor.user_id=?::uuid AND actor.account_set_id=member.account_set_id
+                        AND p.permission_code='system.account_set.manage'))))
+        """;
+
     public void checkTarget(String userId) {
         if(jdbcTemplate.queryForList("SELECT id FROM sys_user WHERE id=?::uuid FOR UPDATE",userId).isEmpty())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户不存在");

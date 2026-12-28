@@ -55,7 +55,9 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                 GROUP BY order_id
             ) extra ON extra.order_id = so.id
             """;
-        var total = jdbcTemplate.queryForObject("SELECT count(*) " + from + where, Long.class, args.toArray());
+        var total = jdbcTemplate.queryForObject(request.exportMode()
+            ? "SELECT count(*) FROM (SELECT 1 " + from + where + " LIMIT 20001) probe"
+            : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",
@@ -120,7 +122,9 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             """;
-        var total = jdbcTemplate.queryForObject("SELECT count(*) " + from + where, Long.class, args.toArray());
+        var total = jdbcTemplate.queryForObject(request.exportMode()
+            ? "SELECT count(*) FROM (SELECT 1 " + from + where + " LIMIT 20001) probe"
+            : "SELECT count(*) " + from + where, Long.class, args.toArray());
         var sql = new StringBuilder("""
             SELECT concat(so.id::text, '-', l.line_no) AS id,
                    so.bill_no AS "billNo",
@@ -180,7 +184,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                 DETAIL_PRICE_TAX_TOTAL_TEXT
             ));
         sql.append(from).append(where);
-        appendOrderAndPage(sql, args, request, detailSortExpressions(), "so.updated_at DESC, l.line_no");
+        appendOrderAndPage(sql, args, request, detailSortExpressions(), "so.updated_at DESC, so.id, l.line_no");
         return new ListQueryResult(request.page(), request.pageSize(), request.normalizedView(), request.sortField(), request.sortOrder(), total == null ? 0 : total, new ArrayList<Map<String, ?>>(jdbcTemplate.queryForList(sql.toString(), args.toArray())));
     }
 
@@ -287,13 +291,11 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         if (sortExpression == null || sortExpression.isBlank()) {
             sql.append(" ORDER BY ").append(defaultSort);
         } else {
-            sql.append(" ORDER BY ").append(sortExpression).append(" ").append("desc".equalsIgnoreCase(request.sortOrder()) ? "DESC" : "ASC");
+            sql.append(" ORDER BY ").append(sortExpression).append(" ").append("desc".equalsIgnoreCase(request.sortOrder()) ? "DESC" : "ASC").append(", ").append(defaultSort);
         }
-        if (!request.exportMode()) {
-            sql.append(" LIMIT ? OFFSET ?");
-            args.add(request.pageSize());
-            args.add((Math.max(1, request.page()) - 1) * request.pageSize());
-        }
+        sql.append(" LIMIT ? OFFSET ?");
+        args.add(request.pageSize());
+        args.add((long) (Math.max(1, request.page()) - 1) * request.pageSize());
     }
 
     private void appendRepeatedLike(List<Object> args, String token, int count) {

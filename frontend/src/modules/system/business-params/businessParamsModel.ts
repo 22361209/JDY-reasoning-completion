@@ -10,6 +10,7 @@ export interface BusinessParams {
   version: number;
   purchase: Tolerance;
   production: Tolerance;
+  defaultTimeZone: string;
   directPurchaseIn: boolean;
 }
 
@@ -29,6 +30,7 @@ export function copyParams(value: BusinessParams): BusinessParams {
     version: value.version,
     purchase: copyTolerance(value.purchase),
     production: copyTolerance(value.production),
+    defaultTimeZone: value.defaultTimeZone,
     directPurchaseIn: value.directPurchaseIn
   };
 }
@@ -113,7 +115,7 @@ function sameNumber(left: string, right: string, parse: typeof percentValue) {
 }
 
 export function isDirty(draft: BusinessParams, saved: BusinessParams): boolean {
-  return draft.directPurchaseIn !== saved.directPurchaseIn ||
+  return draft.defaultTimeZone !== saved.defaultTimeZone || draft.directPurchaseIn !== saved.directPurchaseIn ||
     (["purchase", "production"] as const).some(domain => {
       const a = draft[domain], b = saved[domain];
       return a.enabled !== b.enabled || !sameNumber(a.percent, b.percent, percentValue) || !sameNumber(a.pieces, b.pieces, pieceValue);

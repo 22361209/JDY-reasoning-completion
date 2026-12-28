@@ -52,10 +52,12 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         "/api/production/boms/where-used", "/api/production/boms/where-used/export.csv"
     );
 
+    private final TenantJdbc tenantJdbc;
     private final TenantDataSourceRegistry registry;
     private final CurrentSessionService currentSessionService;
 
-    public TenantContextInterceptor(CurrentSessionService currentSessionService, TenantDataSourceRegistry registry) {
+    public TenantContextInterceptor(CurrentSessionService currentSessionService, TenantDataSourceRegistry registry, TenantJdbc tenantJdbc) {
+        this.tenantJdbc = tenantJdbc;
         this.registry = registry;
         this.currentSessionService = currentSessionService;
     }
@@ -119,6 +121,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         try {
             currentSessionService.prepareTenantAccess(request, account, pattern.startsWith("/api/documents/"));
             request.setAttribute("tenant.lease", registry.acquire());
+            TenantContext.bindTimeZone(tenantJdbc);
         } catch (RuntimeException e) {
             TenantContext.clear();
             CurrentSessionService.finishTransfer(request);

@@ -212,12 +212,12 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            for (int i = 1; i <= (channel.equals("platform") ? 12 : 25); i++)
+            for (int i = 1; i <= (channel.equals("platform") ? 13 : 26); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
         }
         for (String name : List.of("approved-feature-scope.json", "layered-closed-history.json"))
             freeze(digest, Path.of("../config", name));
-        assertEquals("4a9a1cd093f8089a01add27e24d4ecd6c52d205709a8840ac8037aa33a2e993f", HexFormat.of().formatHex(digest.digest()));
+        assertEquals("1b565efcfc3a78dbd9c3c32630c36f05bb7f3ebb2b088001b4fe7f11de3ceba1", HexFormat.of().formatHex(digest.digest()));
     }
 
     private static void freeze(java.security.MessageDigest digest, Path path) throws Exception {
@@ -442,7 +442,7 @@ class ArchitectureTest {
     void everyAuthenticatedTenantRoutePreparesAccess() {
         var actor = mock(CurrentSessionService.class);
         var registry = mock(TenantDataSourceRegistry.class);
-        var interceptor = new TenantContextInterceptor(actor, registry);
+        var interceptor = new TenantContextInterceptor(actor, registry, mock(com.bld.erp.system.tenant.TenantJdbc.class));
         var account = Map.<String,Object>of("id", UUID.randomUUID().toString(), "enabled", true,
             "status", "READY", "databaseId", UUID.randomUUID().toString(), "routeVersion", 1);
         when(actor.isAuthenticated()).thenReturn(true);

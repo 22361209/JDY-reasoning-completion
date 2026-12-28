@@ -76,7 +76,7 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
       items.value=build(enabled);
       message.value="";
       const [groups,disabled,stock]=await Promise.all([
-        collect(page=>fetchListRows("product-category-list",{...query,page},{signal}),signal),
+        collect(page=>fetchListRows("product-category-selector",{...query,page},{signal}),signal),
         session.hasPermission("master.product.read") ? collect(page=>fetchListRows("product-master-list",{...query,page,status:"禁用",columnFilters:filters},{signal}),signal) : [],
         canStock.value ? collect(page=>fetchListRows("inventory-query-list",{keyword:"",page,pageSize:200},{signal}),signal) : []
       ]);

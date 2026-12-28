@@ -29,6 +29,9 @@ server:
   port: ${BLD_SERVER_PORT:${JDY_SERVER_PORT:8080}}
   servlet:
     session:
+      cookie:
+        http-only: true
+        same-site: lax
       timeout: ${BLD_SESSION_TIMEOUT:${JDY_SESSION_TIMEOUT:30m}}
   error:
     include-message: never

@@ -113,7 +113,7 @@ public class ProductionWriteCoordinator {
             catch (IllegalArgumentException ex) { throw invalid(); }
             BomIntegrity.beginReference(db);
             db.lockInventoryState();
-            db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+key);
+            db.lockRows("SELECT pg_advisory_xact_lock(hashtextextended(?,0))","production-request:"+key);
             batchCommand=audit.command(TABLES.get(type),"BATCH_"+action,key,sorted.firstKey(),body,reason(body));
             var replay=audit.replay(batchCommand);
             if (replay!=null) return replay;
@@ -420,7 +420,7 @@ public class ProductionWriteCoordinator {
             """,Boolean.class,number,body.path("expectedBomId").asText(""),body.path("expectedBomVersion").asText(""),
                 body.path("expectedBomRevision").asText(null)))) throw new VersionConflict();
         if (table.equals("production_material_issue") || table.equals("production_completion")) {
-            db.queryForList("SELECT h.id FROM "+table+" h JOIN "+table+" r ON r.red_source_bill_id=h.id WHERE r.bill_no=? FOR UPDATE OF h",number);
+            db.lockRows("SELECT h.id FROM "+table+" h JOIN "+table+" r ON r.red_source_bill_id=h.id WHERE r.bill_no=? FOR UPDATE OF h",number);
         }
         var rows=db.queryForList("SELECT id,version::bigint AS version,status,close_status,frozen_status FROM "
             +table+" WHERE bill_no=? FOR UPDATE",number);

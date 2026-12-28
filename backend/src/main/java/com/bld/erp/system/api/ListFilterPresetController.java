@@ -24,17 +24,20 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/list-presets")
 public class ListFilterPresetController {
+    private final com.bld.erp.system.application.list.ListStubStateGuard stateGuard;
     private final TenantJdbc jdbcTemplate;
     private final ObjectMapper objectMapper;
     private final ListFilterPresetAccessPolicy accessPolicy;
     private final CurrentSessionService currentSessionService;
 
     public ListFilterPresetController(
+        com.bld.erp.system.application.list.ListStubStateGuard stateGuard,
         TenantJdbc jdbcTemplate,
         ObjectMapper objectMapper,
         ListFilterPresetAccessPolicy accessPolicy,
         CurrentSessionService currentSessionService
     ) {
+        this.stateGuard = stateGuard;
         this.jdbcTemplate = jdbcTemplate;
         this.objectMapper = objectMapper;
         this.accessPolicy = accessPolicy;
@@ -44,6 +47,7 @@ public class ListFilterPresetController {
     @RequirePermission(read = RequirePermission.Read.PERSONAL_PRESET)
     @GetMapping("/{listKey}")
     public List<Map<String, Object>> presets(@PathVariable String listKey) {
+        stateGuard.assertReadable(listKey);
         var currentScope = accessPolicy.currentPersonalScope();
         return jdbcTemplate.query("""
             SELECT id::text AS id,
@@ -97,6 +101,7 @@ public class ListFilterPresetController {
     @PostMapping("/{listKey}")
     @WriteAccess(Policy.SAVE_LIST_PRESET)
     public Map<String, Object> save(@PathVariable String listKey, @RequestBody PresetRequest request) {
+        stateGuard.assertReadable(listKey);
         var name = request.name == null || request.name.isBlank() ? "未命名预设" : request.name.trim();
         var scope = accessPolicy.resolveWriteScope(request.scope, request.roleCode);
         var readOnlyRows = jdbcTemplate.queryForList("""
@@ -184,6 +189,7 @@ public class ListFilterPresetController {
     @DeleteMapping("/{listKey}/{id}")
     @WriteAccess(Policy.DELETE_LIST_PRESET)
     public Map<String, Object> delete(@PathVariable String listKey, @PathVariable String id) {
+        stateGuard.assertReadable(listKey);
         var targetRows = jdbcTemplate.queryForList("""
             SELECT role_code AS "roleCode",
                    CASE WHEN user_name IS NOT NULL THEN coalesce(owner_user_id::text,'unknown') END AS "userName",

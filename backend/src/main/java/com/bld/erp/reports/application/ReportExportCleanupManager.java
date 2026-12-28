@@ -3,6 +3,9 @@ package com.bld.erp.reports.application;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.LinkOption;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -92,7 +95,9 @@ public final class ReportExportCleanupManager implements InitializingBean, Dispo
                 FILE_PREFIX + UUID.randomUUID().toString().replace("-", "") + FILE_SUFFIX
             );
             try {
-                var created = Files.createFile(candidate);
+                var created = posix() ? Files.createFile(candidate, PosixFilePermissions.asFileAttribute(
+                    PosixFilePermissions.fromString("rw-------"))) : Files.createFile(candidate);
+                verifyPrivate(created, false);
                 activePaths.add(created);
                 contexts.put(created, operationalContext(reportKey, "generation"));
                 return created;
@@ -180,12 +185,34 @@ public final class ReportExportCleanupManager implements InitializingBean, Dispo
         return pendingPaths.size();
     }
 
-    private void ensureInitialized() {
-        if (!initialized.compareAndSet(false, true)) {
-            return;
-        }
+    private boolean posix() {
+        return directory.getFileSystem().supportedFileAttributeViews().contains("posix");
+    }
+
+    private void verifyPrivate(Path path, boolean folder) throws IOException {
+        var noFollow = LinkOption.NOFOLLOW_LINKS;
+        if (Files.isSymbolicLink(path) || !(folder ? Files.isDirectory(path, noFollow) : Files.isRegularFile(path, noFollow)))
+            throw new IOException("Unsafe report export path");
+        if (!posix()) return;
+        var view = Files.getFileAttributeView(path, PosixFileAttributeView.class, noFollow);
+        var expected = path.getFileSystem().getUserPrincipalLookupService()
+            .lookupPrincipalByName(System.getProperty("user.name"));
+        var attrs = view.readAttributes();
+        if (!expected.equals(attrs.owner())) throw new IOException("Unexpected report export owner");
+        var permissions = PosixFilePermissions.fromString(folder ? "rwx------" : "rw-------");
+        if (!attrs.permissions().equals(permissions)) view.setPermissions(permissions);
+        if (!permissions.equals(view.readAttributes().permissions())) throw new IOException("Unsafe report export mode");
+    }
+
+    private synchronized void ensureInitialized() {
         try {
-            Files.createDirectories(directory);
+            if (!initialized.get()) {
+                if (posix()) Files.createDirectories(directory, PosixFilePermissions.asFileAttribute(
+                    PosixFilePermissions.fromString("rwx------")));
+                else Files.createDirectories(directory);
+            }
+            verifyPrivate(directory, true);
+            if (initialized.getAndSet(true)) return;
         } catch (IOException directoryFailure) {
             initialized.set(false);
             throw new IllegalStateException("report export temp directory unavailable");
@@ -209,7 +236,7 @@ public final class ReportExportCleanupManager implements InitializingBean, Dispo
 
     private void adoptAndSweepStale(String lifecycle) {
         final Set<Path> candidates = new HashSet<>();
-        try (var paths = Files.list(directory)) {
+        try (var paths = verifiedFiles()) {
             paths.map(Path::toAbsolutePath).map(Path::normalize).forEach(candidates::add);
         } catch (IOException scanFailure) {
             logFailure("ARTIFACT_DIRECTORY_SCAN_IO_FAILURE", null, lifecycle, 0);
@@ -227,9 +254,15 @@ public final class ReportExportCleanupManager implements InitializingBean, Dispo
         }
     }
 
+    private java.util.stream.Stream<Path> verifiedFiles() throws IOException {
+        verifyPrivate(directory, true);
+        return Files.list(directory);
+    }
+
     private boolean isStale(Path path, String lifecycle) {
         try {
-            var modifiedAt = Files.getLastModifiedTime(path).toInstant();
+            verifyPrivate(path, false);
+            var modifiedAt = Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).toInstant();
             return !modifiedAt.isAfter(Instant.now(clock).minus(staleGrace));
         } catch (IOException metadataFailure) {
             logFailure("ARTIFACT_METADATA_IO_FAILURE", path, lifecycle, 0);
@@ -240,6 +273,8 @@ public final class ReportExportCleanupManager implements InitializingBean, Dispo
     private boolean tryDelete(Path path, String lifecycle) {
         var attempt = attempts.merge(path, 1, Integer::sum);
         try {
+            verifyPrivate(directory, true);
+            if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) verifyPrivate(path, false);
             fileDeleter.deleteIfExists(path);
             var context = contexts.getOrDefault(path, CleanupContext.unavailable());
             if (attempt > 1) {

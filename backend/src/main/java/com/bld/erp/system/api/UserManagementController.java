@@ -1,5 +1,6 @@
 package com.bld.erp.system.api;
 
+import static com.bld.erp.system.application.AccountGrantRoleService.VISIBLE_USER;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -246,6 +247,8 @@ public class UserManagementController {
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> resendNotification(@PathVariable String notificationId) {
+        if (!"ADMIN".equals(currentSessionService.platformRoleCode()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "仅平台管理员可操作通知");
         var normalizedNotificationId = required(notificationId, "通知ID");
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
@@ -299,6 +302,8 @@ public class UserManagementController {
     @RequirePermission("system.role_permission.manage")
     @PlatformTransactional
     public Map<String, Object> syncNotificationReceipt(@PathVariable String notificationId, @RequestBody NotificationReceiptRequest request) {
+        if (!"ADMIN".equals(currentSessionService.platformRoleCode()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "仅平台管理员可操作通知");
         var normalizedNotificationId = required(notificationId, "通知ID");
         var receiptStatus = required(request.providerReceiptStatus(), "回执状态").toUpperCase();
         if (!List.of("DELIVERED", "FAILED", "BOUNCED").contains(receiptStatus)) {
@@ -789,9 +794,10 @@ public class UserManagementController {
             FROM sys_password_reset_request pr
             LEFT JOIN sys_user u ON u.id = pr.requested_user_id
             LEFT JOIN sys_user handler ON handler.id = pr.handled_by
+            WHERE %s
             ORDER BY CASE pr.status WHEN 'PENDING' THEN 0 ELSE 1 END, pr.requested_at DESC
             LIMIT 50
-            """);
+            """.formatted(VISIBLE_USER), "ADMIN".equals(currentSessionService.platformRoleCode()), currentSessionService.currentUserId());
     }
 
     private List<Map<String, Object>> notificationRows(String status) {
@@ -819,12 +825,14 @@ public class UserManagementController {
                    COALESCE(to_char(created_at, 'YYYY-MM-DD HH24:MI:SS'), '') AS "createdAt",
                    COALESCE(to_char(sent_at, 'YYYY-MM-DD HH24:MI:SS'), '') AS "sentAt"
             FROM sys_notification_outbox
-            WHERE template_code LIKE 'PASSWORD_RESET_%'
+            WHERE template_code LIKE 'PASSWORD_RESET_%%'
               AND (? = '' OR status = ?)
+              AND (? OR EXISTS (SELECT FROM sys_user u WHERE u.username=recipient_username AND %s))
             ORDER BY created_at DESC
             LIMIT 50
             """;
-        return jdbcTemplate.queryForList(sql, normalizedStatus, normalizedStatus);
+        return jdbcTemplate.queryForList(sql.formatted(VISIBLE_USER), normalizedStatus, normalizedStatus,
+            "ADMIN".equals(currentSessionService.platformRoleCode()), false, currentSessionService.currentUserId());
     }
 
     private List<Map<String, Object>> roleRows() {

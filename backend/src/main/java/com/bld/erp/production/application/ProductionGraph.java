@@ -16,7 +16,7 @@ final class ProductionGraph {
         }
         if (codes.isEmpty()) return;
         String params=String.join(",",java.util.Collections.nCopies(codes.size(),"?"));
-        db.queryForList("SELECT id FROM "+table+" WHERE code IN ("+params+") ORDER BY id FOR SHARE",codes.toArray());
+        db.lockRows("SELECT id FROM "+table+" WHERE code IN ("+params+") ORDER BY id FOR SHARE",codes.toArray());
     }
 
     // The signed queue is tenant-wide. Obtain all its reference locks before the
@@ -24,25 +24,25 @@ final class ProductionGraph {
     static void lockQueue(TenantJdbc db, JsonNode body) {
         try {
             for (String master:java.util.List.of("md_supplier","md_product","md_warehouse","md_production_department"))
-                db.queryForList("SELECT id FROM "+master+" ORDER BY id FOR SHARE");
+                db.lockRows("SELECT id FROM "+master+" ORDER BY id FOR SHARE");
             var incoming=body.findValues("sourceSalesOrderLineId").stream().map(n->n.asText(""))
                 .collect(java.util.stream.Collectors.joining(","));
-            db.queryForList("""
+            db.lockRows("""
                 SELECT s.id FROM sales_order_line s JOIN sales_order o ON o.id=s.order_id
                 WHERE s.id::text=ANY(string_to_array(lower(?),','))
                    OR EXISTS (SELECT FROM production_plan_line l WHERE l.source_sales_order_line_id=s.id)
                 ORDER BY o.id,s.id FOR SHARE OF o FOR UPDATE OF s
                 """,incoming);
-            db.queryForList("SELECT id FROM production_plan ORDER BY id FOR UPDATE");
-            db.queryForList("SELECT id FROM production_plan_line ORDER BY plan_id,id FOR UPDATE");
-            db.queryForList("SELECT id FROM production_task ORDER BY id FOR UPDATE");
-            db.queryForList("SELECT id FROM production_task_parent_line ORDER BY id FOR UPDATE");
-            db.queryForList("""
+            db.lockRows("SELECT id FROM production_plan ORDER BY id FOR UPDATE");
+            db.lockRows("SELECT id FROM production_plan_line ORDER BY plan_id,id FOR UPDATE");
+            db.lockRows("SELECT id FROM production_task ORDER BY id FOR UPDATE");
+            db.lockRows("SELECT id FROM production_task_parent_line ORDER BY id FOR UPDATE");
+            db.lockRows("""
                 SELECT m.id FROM production_task_material_snapshot m JOIN production_task t ON t.id=m.task_id
                 ORDER BY t.id,m.id FOR UPDATE OF m
                 """);
             com.bld.erp.shared.application.PurchaseWriteCoordinator.lockProductionSupply(db);
-            db.queryForList("SELECT product_id FROM inv_stock_balance ORDER BY product_id,warehouse_id FOR SHARE");
+            db.lockRows("SELECT product_id FROM inv_stock_balance ORDER BY product_id,warehouse_id FOR SHARE");
             db.execute("""
                 LOCK TABLE inv_stock_balance, md_production_department, md_warehouse,
                   outsourcing_material_issue, outsourcing_material_issue_line, outsourcing_receipt, outsourcing_receipt_consumption IN SHARE MODE NOWAIT
@@ -59,13 +59,13 @@ final class ProductionGraph {
     // Replenishment has no client-supplied master codes. Lock the original task's actual candidates.
     static void lockReplenishmentMasters(TenantJdbc db,String number) {
         String task=" FROM production_task t JOIN production_completion c ON t.id=c.task_id WHERE c.bill_no=?";
-        db.queryForList("SELECT id FROM md_product WHERE id IN (SELECT t.product_id"+task+
+        db.lockRows("SELECT id FROM md_product WHERE id IN (SELECT t.product_id"+task+
             " UNION SELECT material_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")) ORDER BY id FOR SHARE",number,number);
-        db.queryForList("SELECT id FROM md_warehouse WHERE id IN (SELECT t.warehouse_id"+task+
+        db.lockRows("SELECT id FROM md_warehouse WHERE id IN (SELECT t.warehouse_id"+task+
             " UNION SELECT issue_warehouse_id FROM prod_bom_line WHERE bom_id IN (SELECT t.bom_id"+task+")"+
             " UNION SELECT default_warehouse_id FROM md_product WHERE id IN (SELECT material_id FROM prod_bom_line"+
             " WHERE bom_id IN (SELECT t.bom_id"+task+"))) ORDER BY id FOR SHARE",number,number,number);
-        db.queryForList("SELECT id FROM md_production_department WHERE code IN (SELECT t.department_code"+task+") ORDER BY id FOR SHARE",number);
+        db.lockRows("SELECT id FROM md_production_department WHERE code IN (SELECT t.department_code"+task+") ORDER BY id FOR SHARE",number);
     }
 
     static void lockParents(TenantJdbc db,String table,String number,JsonNode body) {
@@ -114,7 +114,7 @@ final class ProductionGraph {
         var incoming = body.findValues("sourceSalesOrderLineId").stream()
             .filter(JsonNode::isTextual).map(JsonNode::asText).filter(id->id.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"))
             .collect(java.util.stream.Collectors.joining(","));
-        db.queryForList("""
+        db.lockRows("""
             SELECT s.id FROM sales_order_line s JOIN sales_order o ON o.id=s.order_id
             WHERE s.id=ANY(string_to_array(?,',')::uuid[])
                OR EXISTS (SELECT FROM production_plan_line l JOIN production_plan p ON p.id=l.plan_id
@@ -122,8 +122,8 @@ final class ProductionGraph {
             ORDER BY o.id,s.id FOR SHARE OF o FOR UPDATE OF s
             """,incoming,plan,planNo);
         for (UUID id:plans) {
-            db.queryForList("SELECT id FROM production_plan WHERE id=? FOR UPDATE",id);
-            db.queryForList("SELECT id FROM production_plan_line WHERE plan_id=? ORDER BY id FOR UPDATE",id);
+            db.lockRows("SELECT id FROM production_plan WHERE id=? FOR UPDATE",id);
+            db.lockRows("SELECT id FROM production_plan_line WHERE plan_id=? ORDER BY id FOR UPDATE",id);
         }
         // Lock each class once for the complete batch. PostgreSQL uuid ordering is
         // unsigned and matches the queue and relay paths even for reversed inputs.
@@ -139,8 +139,8 @@ final class ProductionGraph {
                    OR id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE
                 """,ids(tasks,"id"),ids(tasks,"id"));
             String executions=ids(locked,"id");
-            db.queryForList("SELECT id FROM production_task_parent_line WHERE id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE",executions);
-            db.queryForList("SELECT id FROM production_task_material_snapshot WHERE task_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY task_id,id FOR UPDATE",executions);
+            db.lockRows("SELECT id FROM production_task_parent_line WHERE id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE",executions);
+            db.lockRows("SELECT id FROM production_task_material_snapshot WHERE task_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY task_id,id FOR UPDATE",executions);
         }
         if (!table.equals("production_task") && !tasks.isEmpty() && (task!=null || !body.hasNonNull("parentLineId")) && db.queryForObject("""
             SELECT EXISTS(SELECT FROM production_task_parent_line
@@ -151,7 +151,7 @@ final class ProductionGraph {
                 SELECT id FROM production_material_issue WHERE id=ANY(string_to_array(?,',')::uuid[])
                     OR id=ANY(string_to_array(?,',')::uuid[]) ORDER BY id FOR UPDATE
                 """,ids(issues,"id"),ids(issues,"red_source_bill_id"));
-            db.queryForList("""
+            db.lockRows("""
                 SELECT id FROM production_material_issue_line WHERE issue_id=ANY(string_to_array(?,',')::uuid[])
                 ORDER BY issue_id,id FOR UPDATE
                 """,ids(locked,"id"));

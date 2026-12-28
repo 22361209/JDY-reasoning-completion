@@ -64,6 +64,12 @@ public class ListStubStateGuard {
         Map.entry("task-track-report", "production.task.read"),
         Map.entry("kit-analysis-list", "production.task.read"),
         Map.entry("bom-list", "master.data.manage"),
+        Map.entry("customer-master-list", "master.data.manage"),
+        Map.entry("warehouse-master-list", "master.data.manage"),
+        Map.entry("unit-master-list", "master.data.manage"),
+        Map.entry("production-department-list", "master.data.manage"),
+        Map.entry("product-name-list", "master.data.manage"),
+        Map.entry("product-category-list", "master.data.manage"),
         Map.entry("supplier-master-list", "master.data.manage")
     );
     private static final Map<String, List<String>> READ_PERMISSION_ALTERNATIVES = Map.of(
@@ -100,7 +106,22 @@ public class ListStubStateGuard {
 
     public void assertReadable(String listKey, String scope) {
         if ("outsourcing-surface-list".equals(listKey)) throw new ResponseStatusException(HttpStatus.GONE, "旧委外表面处理列表已退役");
+        boolean dictionary = java.util.Set.of("warehouse-master-selector", "unit-master-selector",
+            "production-department-selector", "product-name-selector", "product-category-selector").contains(listKey);
+        boolean customer = "customer-master-selector".equals(listKey);
+        if (!dictionary && !customer && !DOCUMENT_LISTS.containsKey(listKey) && !SOURCE_TARGETS.containsKey(listKey)
+            && !OUTSOURCING_LISTS.contains(listKey) && !OUTSOURCING_SOURCES.contains(listKey)
+            && !READ_PERMISSIONS.containsKey(listKey) && !READ_PERMISSION_ALTERNATIVES.containsKey(listKey)
+            && !List.of("role-list", "user-role-list", "product-master-selector", "supplier-master-selector",
+                        "operation-log-list").contains(listKey))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "未授权的列表");
         contractRegistry.contractFor(listKey, "header");
+        if (customer && List.of("master.data.manage", "master.customerMaterialPrice.read",
+                "master.customerMaterialPrice.manage").stream().noneMatch(currentPermissionService::hasPermission)
+            && List.of("salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn", "otherStockOut")
+                .stream().noneMatch(type -> documentPermissions.hasPermission(type, DocumentAction.READ)
+                    || documentPermissions.hasPermission(type, DocumentAction.CREATE)))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无客户选择权限");
 
         if ("role-list".equals(listKey) || "user-role-list".equals(listKey)) {
             currentPermissionService.requirePlatformPermission("system.role_permission.manage");
@@ -119,7 +140,7 @@ public class ListStubStateGuard {
                 currentPermissionService.requirePermission("production.document.create");
             }
         }
-        if ("product-master-selector".equals(listKey)
+        if ((dictionary || "product-master-selector".equals(listKey))
             && PRODUCT_SELECT.stream().noneMatch(currentPermissionService::hasPermission)
             && DOCUMENT_LISTS.values().stream().distinct()
                 .noneMatch(type -> documentPermissions.hasPermission(type, DocumentAction.READ)
@@ -162,7 +183,7 @@ public class ListStubStateGuard {
 
     public void assertExportable(String listKey, String scope) {
         assertReadable(listKey, scope);
-        if ("product-master-selector".equals(listKey) || SOURCE_TARGETS.containsKey(listKey) || OUTSOURCING_SOURCES.contains(listKey)) {
+        if (listKey.endsWith("-selector")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "录单来源候选不支持整表导出，请从有读取权限的源单列表导出");
         }
     }

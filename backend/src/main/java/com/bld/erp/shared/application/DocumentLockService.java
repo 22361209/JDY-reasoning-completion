@@ -77,6 +77,7 @@ public class DocumentLockService {
     @TenantTransactional
     public Map<String, Object> override(String documentType, String billNo) {
         guardDocumentKey(documentType, billNo);
+        documentPermissionPolicy.requirePermission(documentType, DocumentAction.LOCK);
         if (!permissionService.hasPermission(OVERRIDE_PERMISSION)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权强制解锁单据");
         }

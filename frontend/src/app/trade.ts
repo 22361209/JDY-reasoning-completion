@@ -116,7 +116,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
     }
     let partnerId=line.supplierId || form.partyId;
     if (!partnerId && form.partyCode) {
-      const candidates=await fetchMasterCandidates(side==="customer"?"customer-master-list":"supplier-master-selector",
+      const candidates=await fetchMasterCandidates(side==="customer"?"customer-master-selector":"supplier-master-selector",
         {keyword:"",columnFilters:{code:{operator:"等于",value:form.partyCode}},page:1,pageSize:20});
       if (!current()) return;
       const matches=candidates.data?.rows.filter(r=>r.code===form.partyCode);

@@ -1,5 +1,6 @@
 package com.bld.erp.system.api;
 
+import static com.bld.erp.system.application.AccountGrantRoleService.VISIBLE_USER;
 import java.util.List;
 import java.util.Map;
 import com.bld.erp.system.tenant.AccountSetView;
@@ -86,9 +87,9 @@ public class SystemShellController {
             JOIN sys_user_role ur ON ur.user_id = u.id
             JOIN sys_role r ON r.id = ur.role_id
             WHERE u.enabled = TRUE
-              AND r.enabled = TRUE
+              AND r.enabled = TRUE AND %s
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username
-            """);
+            """.formatted(VISIBLE_USER), "ADMIN".equals(currentSessionService.platformRoleCode()), currentSessionService.currentUserId());
         return Map.of("users", users);
     }
 

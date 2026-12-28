@@ -73,7 +73,7 @@ public final class ListSqlQuery {
                 clauses.add("(source.\"isProduce\"='是' OR source.\"isSubcontract\"='是')");
                 continue;
             }
-            boolean names = "product-name-list".equals(request.listKey());
+            boolean names = List.of("product-name-list", "product-name-selector").contains(request.listKey());
             boolean tree = "categoryTreeId".equals(entry.getKey());
             if ((tree && (names || "product-master-list".equals(request.listKey()) || "product-master-selector".equals(request.listKey())))
                 || (names && "categoryId".equals(entry.getKey()))) {
@@ -128,11 +128,10 @@ public final class ListSqlQuery {
         }
         var page = Math.max(1, request.page());
         var pageSize = Math.max(1, request.pageSize());
-        var pagination = "";
-        if (!request.exportMode()) {
-            pagination = " LIMIT ? OFFSET ?";
-            args.add(pageSize); args.add((long) (page - 1) * pageSize);
-        }
+        var pagination = " LIMIT ? OFFSET ?";
+        args.add(pageSize);
+        args.add((long) (page - 1) * pageSize);
+        var countSource = request.exportMode() ? "(SELECT 1 FROM filtered LIMIT 20001) probe" : "filtered";
         var sql = """
             WITH source AS MATERIALIZED (
                 SELECT original.*, to_jsonb(original) AS "__bld_base", row_number() OVER () AS "__bld_order"
@@ -142,7 +141,7 @@ public final class ListSqlQuery {
                 FROM source
                 CROSS JOIN LATERAL (SELECT %s AS row) normalized
                 %s
-            ), totals AS (SELECT count(*) AS "__bld_total" FROM filtered)
+            ), totals AS (SELECT count(*) AS "__bld_total" FROM %s)
             SELECT totals."__bld_total", page.* FROM totals
             LEFT JOIN LATERAL (
                 SELECT filtered.*, TRUE AS "__bld_present", row_number() OVER (ORDER BY %s) AS "__bld_page_order"
@@ -150,7 +149,7 @@ public final class ListSqlQuery {
             ) page ON TRUE
             ORDER BY page."__bld_page_order"
             """.formatted(source.stableSql(), normalizedRow(source.lifecycle()),
-                clauses.isEmpty() ? "" : "WHERE " + String.join(" AND ", clauses), order, pagination);
+                clauses.isEmpty() ? "" : "WHERE " + String.join(" AND ", clauses), countSource, order, pagination);
         var raw = jdbc.queryForList(sql, args.toArray());
         long total = ((Number) raw.getFirst().get("__bld_total")).longValue();
         var rows = new ArrayList<Map<String, ?>>();
