@@ -241,6 +241,7 @@ TABLE_OWNER = {
     "quality_receipt": "F005",
     "sales_packing_report": "F022",
     "sales_catalog_profile": "F022",
+    "export_template": "F022",
     "sales_prospect": "F022",
     "sales_inquiry_record": "F022",
     "collab_task": "F005",
