@@ -755,13 +755,14 @@ public class UserManagementController {
               AND (?::uuid IS NULL OR EXISTS(SELECT FROM sys_user_account_set membership
                   WHERE membership.user_id=u.id AND membership.enabled AND membership.account_set_id=?::uuid
                     AND membership.role_id=?))
-              AND (? OR EXISTS(SELECT FROM sys_user_account_set ga JOIN sys_account_set ac ON ac.id=ga.account_set_id
-                WHERE ga.user_id=u.id AND ga.enabled AND ac.code=ANY(?::text[])))
+              AND %s
             GROUP BY u.id, u.username, u.display_name, r.code, r.name, u.enabled, u.failed_login_count,
                      u.locked_until, u.last_login_at, u.active_session_token, u.active_session_started_at,
                      u.last_session_replaced_at, default_account_set.code
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username LIMIT 100 OFFSET ?
-            """,q,q,departmentId,departmentId,unassigned,enabled,enabled,roleId,currentSessionService.currentAccountSetId(),roleId,"ADMIN".equals(currentSessionService.platformRoleCode()),visible.toArray(String[]::new),(page-1)*100);
+            """.formatted(VISIBLE_USER),q,q,departmentId,departmentId,unassigned,enabled,enabled,roleId,
+            currentSessionService.currentAccountSetId(),roleId,"ADMIN".equals(currentSessionService.platformRoleCode()),
+            currentSessionService.currentUserId(),(page-1)*100);
         var grants = jdbcTemplate.queryForList("""
             SELECT g.user_id::text AS "userId", a.code AS "accountSetCode",
                    r.id::text AS "roleId", r.code AS "roleCode", r.name AS "roleName"
@@ -827,7 +828,7 @@ public class UserManagementController {
             FROM sys_notification_outbox
             WHERE template_code LIKE 'PASSWORD_RESET_%%'
               AND (? = '' OR status = ?)
-              AND (? OR EXISTS (SELECT FROM sys_user u WHERE u.username=recipient_username AND %s))
+              AND (? OR EXISTS (SELECT FROM sys_user u WHERE u.id=recipient_user_id AND u.username=recipient_username AND %s))
             ORDER BY created_at DESC
             LIMIT 50
             """;

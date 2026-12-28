@@ -372,7 +372,7 @@ test('opening amounts round the exact product HALF_UP and preserve missing costs
   assert.doesNotMatch(stock, /v-model="row\.(qty|unitCost)"|\.toFixed\(/)
 })
 
-test('opening totals group rounded lines by confirmed unit and use the same complete rows as save', async t => {
+test('opening totals group confirmed units and the API never silently discards incomplete lines', async t => {
   const row = { productCode: 'A', warehouseCode: 'W', qty: '1', unit: '件' }
   const input = [{ ...row }, { ...row, warehouseCode: 'W2' }, { ...row, productCode: 'B', unit: 'kg', qty: '2.5' },
     { ...row, productCode: '' }, { ...row, warehouseCode: ' ' }, { ...row, warehouseCode: '' }]
@@ -389,7 +389,8 @@ test('opening totals group rounded lines by confirmed unit and use the same comp
   })
   assert.equal((await saveOpeningStockRows(input, 'book')).ok, true)
   assert.deepEqual(payload.lines.map(line => [line.productCode, line.warehouseCode, line.qty, line.unitCost]), [
-    ['A', 'W', '1', '1.005'], ['A', 'W2', '1', '1.005'], ['B', 'W', '2.5', '1.005']
+    ['A', 'W', '1', '1.005'], ['A', 'W2', '1', '1.005'], ['B', 'W', '2.5', '1.005'],
+    ['', 'W', '1', '1.005'], ['A', ' ', '1', '1.005'], ['A', '', '1', '1.005']
   ])
   assert.equal(payload.expectedAccountSetId, 'book')
 })

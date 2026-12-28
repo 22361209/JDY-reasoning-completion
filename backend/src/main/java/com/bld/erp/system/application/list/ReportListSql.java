@@ -36,6 +36,12 @@ final class ReportListSql {
 
     static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, ListSqlQuery.Source source, ListQueryRequest request,
                                  ListQueryContract contract, ListQuerySupport support, List<ListExportColumn> columns) {
+        return query(jdbc, source, request, contract, support, columns, null);
+    }
+
+    static ListQueryResult query(org.springframework.jdbc.core.JdbcOperations jdbc, ListSqlQuery.Source source,
+                                 ListQueryRequest request, ListQueryContract contract, ListQuerySupport support,
+                                 List<ListExportColumn> columns, ListQueryService.BatchWriter writer) {
         var fields = new ArrayList<>(columns.stream().map(ListExportColumn::field).toList());
         // Retain the legacy filter alias without exporting the same value twice.
         if (PURCHASE.equals(request.listKey())) fields.add("knownBaseAmount");
@@ -86,7 +92,35 @@ final class ReportListSql {
         if (request.exportMode()) {
             total = jdbc.queryForObject(filtered + "SELECT count(*) FROM (SELECT 1 FROM filtered LIMIT 20001) probe",
                 Long.class, args.subList(0, args.size() - 2).toArray());
-            rows.addAll(jdbc.queryForList(filtered + rowsSql, args.toArray()));
+            if (total > SqlReportQueryExecutor.EXPORT_ROW_LIMIT)
+                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "报表引出最多允许 20000 行，请缩小筛选范围");
+            if (writer == null) {
+                rows.addAll(jdbc.queryForList(filtered + rowsSql, args.toArray()));
+            } else {
+                // Run costly aggregate projections only once after the bounded probe.
+                args.set(args.size() - 2, SqlReportQueryExecutor.EXPORT_ROW_LIMIT);
+                var mapper = new org.springframework.jdbc.core.ColumnMapRowMapper();
+                jdbc.query(filtered + rowsSql, statement -> {
+                    statement.setFetchSize(request.pageSize());
+                    new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(args.toArray()).setValues(statement);
+                }, (org.springframework.jdbc.core.ResultSetExtractor<Void>) result -> {
+                    int seen = 0, page = 1;
+                    do {
+                        var batch = new ArrayList<Map<String, ?>>(request.pageSize());
+                        while (batch.size() < request.pageSize() && result.next())
+                            batch.add(mapper.mapRow(result, seen++));
+                        if (seen > total || (batch.size() < request.pageSize() && seen != total))
+                            throw new IllegalStateException("报表引出期间数据已变化，请重新引出");
+                        try {
+                            writer.write(new ListQueryResult(page++, request.pageSize(), request.normalizedView(),
+                                sort, request.sortOrder(), total, batch));
+                        } catch (java.io.IOException failure) {
+                            throw new java.io.UncheckedIOException(failure);
+                        }
+                    } while (seen < total);
+                    return null;
+                });
+            }
         } else {
             // Zip independent row sets by ordinal, avoiding a page × totals cross product.
             var statement = filtered + ", page_rows AS (" + rowsSql + "), "

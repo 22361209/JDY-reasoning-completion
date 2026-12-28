@@ -1,6 +1,7 @@
 package com.bld.erp;
 
 import com.bld.erp.system.tenant.*;
+import com.bld.erp.reports.application.PrintRegistry;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,19 @@ abstract class HttpSecurityFixture {
                 "UPDATE sales_return SET status='AUDITED' WHERE bill_no='FX'",
                 "UPDATE purchase_return SET status='AUDITED' WHERE bill_no='FX'"
             ).get(operation));
+        }
+
+        @GetMapping("/api/test-time-zone")
+        @com.bld.erp.system.security.RequirePermission("master.data.manage")
+        public Map<String,String> clock() {
+            var instant=java.time.Instant.parse("2026-07-01T03:04:05Z");
+            var field=new PrintRegistry.PrintFieldDef("updatedAt","更新时间","header","text",null,"",true,"");
+            Map<String,String> printed=org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                PrintRegistry.class,"values",Map.of("updatedAt",java.sql.Timestamp.from(instant)),
+                List.of(field),PrintRegistry.DisplayMode.OWN);
+            return Map.of("instant",com.bld.erp.shared.application.AccountTimeZone.formatDateTime(instant),
+                "print",printed.get("updatedAt"),
+                "iso",com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(instant.toString()));
         }
 
         @GetMapping("/api/test-failure")

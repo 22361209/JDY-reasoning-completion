@@ -563,11 +563,18 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         try {
             TenantContext.clear();
             registry.update("insert into sys_permission(role_id,permission_code) values (?,'inventory.stock.view')", id);
-            for (var key : List.of("product-category-list", "product-name-list")) {
-                var response = http.perform(get("/api/lists/" + key).header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user))
-                    .andReturn().getResponse();
-                assertThat(response.getStatus()).isEqualTo(200);
-                assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("球销");
+            for (var prefix : List.of("product-category", "product-name")) {
+                for (var suffix : List.of("-selector", "-selector/export.csv", "-list", "-list/export.csv")) {
+                    var key = prefix + suffix;
+                    var response = http.perform(get("/api/lists/" + key)
+                        .header("X-Account-Set-Id", session.currentAccountSet().get("id"))
+                        .sessionAttr(CurrentSessionService.SESSION_USERNAME, user)).andReturn().getResponse();
+                    boolean selector = suffix.equals("-selector");
+                    assertThat(response.getStatus()).as(key).isEqualTo(selector ? 200 : 403);
+                    if (selector) {
+                        assertThat(mapper.readTree(response.getContentAsByteArray()).path("rows").toString()).contains("球销");
+                    }
+                }
             }
             var path = "/api/master-data/productName/NAME";
             for (var request : List.of(post("/api/master-data/productCategory"), post("/api/master-data/productName"),

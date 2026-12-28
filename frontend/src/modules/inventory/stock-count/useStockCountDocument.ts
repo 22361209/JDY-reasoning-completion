@@ -218,6 +218,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
       activeRequestByLine.set(line, (activeRequestByLine.get(line) ?? 0) + 1);
       line.stockCountBookQuantityPending = false;
       clearBookQuantityError(line);
+      line.stockCountCandidate = undefined;
       line.executedQty = 0;
       updateDifference(line);
       return;
@@ -253,6 +254,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     line.stockCountBookQuantityPending = false;
     clearBookQuantityError(line);
     line.executedQty = numericQty(result.data.bookQuantity);
+    line.stockCountCandidate = result.data.candidate;
     line.lineId = result.data.lineId;
     line.baselineStatus = result.data.baselineStatus;
     line.baselineCapturedAt = result.data.capturedAt;
@@ -272,6 +274,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     clearBookQuantityError(line);
     if (!line.productCode.trim() || !line.warehouseCode.trim()) {
       line.stockCountBookQuantityPending = false;
+      line.stockCountCandidate = undefined;
       line.executedQty = 0;
       updateDifference(line);
       return;

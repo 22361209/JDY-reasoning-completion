@@ -280,10 +280,10 @@ class ErpTestRebuildTest extends RebuildFixture {
         int initial = facts();
         var ret = salesReturn(bill);
         assertThat(facts()).isEqualTo(initial);
-        returns.audit(ret);
+        postReturn(ret, false);
         balance(10, 9);
         unchanged(() -> salesReturn(bill));
-        returns.reverse(ret);
+        postReturn(ret, true);
         balance(9, 9);
         noFinance();
     }
@@ -308,5 +308,13 @@ class ErpTestRebuildTest extends RebuildFixture {
         balance(9, 9);
         outs.reverse(clean, v+1);
         balance(10, 10);
+    }
+
+    private void postReturn(String bill, boolean reverse) {
+        var header = (java.util.Map<?, ?>) returns.detail(bill).get("document");
+        var revision = new com.bld.erp.shared.application.DocumentRevision(
+            java.util.UUID.fromString(header.get("id").toString()), header.get("version").toString());
+        if (reverse) returns.reverse(bill, revision);
+        else returns.audit(bill, revision);
     }
 }

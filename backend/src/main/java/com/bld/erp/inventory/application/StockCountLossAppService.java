@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -121,7 +123,7 @@ public class StockCountLossAppService {
             header = baselines.requireHeader(BILL_TABLE, billNo, true);
         } else {
             header = locked.header();
-            baselines.checkMutation(header, mutation, locked.sourced());
+            baselines.checkMutation(header, mutation, true);
             baselines.requireStatus(header, "DRAFT");
         }
         var billId = header.get("id");
@@ -170,7 +172,7 @@ public class StockCountLossAppService {
         var lineNo = 0;
         for (var line : requested) {
             var price = nonNegativePrice(line.unitPrice());
-            jdbcTemplate.update("UPDATE stock_count_loss_line SET line_no=?,unit_price=?,amount=qty*?,line_remark=? WHERE id=?::uuid AND bill_id=?::uuid",
+            jdbcTemplate.update("UPDATE stock_count_loss_line SET line_no=?,unit_price=?,amount=round(qty*?,2),line_remark=? WHERE id=?::uuid AND bill_id=?::uuid",
                 ++lineNo, price, price, validationService.optionalText(line.lineRemark()), uuid(line.lineId(), "来源盈亏行身份"), billId);
         }
     }
@@ -183,7 +185,7 @@ public class StockCountLossAppService {
         jdbcTemplate.lockInventoryState();
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
-        baselines.checkMutation(locked.header(), request, locked.sourced());
+        baselines.checkMutation(locked.header(), request, true);
         baselines.requireStatus(locked.header(), "DRAFT");
         baselines.lockAccount(request == null || request.expectedAccountSetId() == null ? baselines.accountId() : request.expectedAccountSetId());
         baselines.validateAdjustmentAudit(BILL_TABLE, locked);
@@ -210,7 +212,7 @@ public class StockCountLossAppService {
         jdbcTemplate.lockInventoryState();
         var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
         if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
-        baselines.checkMutation(locked.header(), request, locked.sourced());
+        baselines.checkMutation(locked.header(), request, true);
         baselines.requireStatus(locked.header(), "AUDITED");
         baselines.lockAccount(request == null || request.expectedAccountSetId() == null ? baselines.accountId() : request.expectedAccountSetId());
 
@@ -241,7 +243,7 @@ public class StockCountLossAppService {
             jdbcTemplate.update("""
                 INSERT INTO stock_count_loss_line (bill_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, source_line_no, qty, unit_price, amount, line_remark)
                 VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?)
-                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, line.sourceLineNo(), qty, unitPrice, qty.multiply(unitPrice), validationService.optionalText(line.lineRemark()));
+                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, line.sourceLineNo(), qty, unitPrice, StockDecimal.amount(qty, unitPrice), validationService.optionalText(line.lineRemark()));
             lineNo += 1;
         }
     }
@@ -264,7 +266,7 @@ public class StockCountLossAppService {
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0");
         }
-        return value;
+        return StockDecimal.quantity(value, label);
     }
 
     private BigDecimal nonNegativePrice(BigDecimal value) {
@@ -272,11 +274,11 @@ public class StockCountLossAppService {
         if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "单位成本不能小于 0");
         }
-        return price;
+        return StockDecimal.price(price);
     }
 
     public record StockCountLossDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName,
-                                            String remark, List<StockCountLossLineRequest> lines, String documentId, String version, String expectedAccountSetId) {
+                                            String remark, List<StockCountLossLineRequest> lines, String documentId, @com.fasterxml.jackson.annotation.JsonAlias("expectedVersion") String version, String expectedAccountSetId) {
         public StockCountLossDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockCountLossLineRequest> lines) {
             this(billNo, supplierCode, billDate, department, ownerName, remark, lines, null, null, null);
         }

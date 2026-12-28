@@ -31,6 +31,12 @@ public class ListQueryService {
         isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public void export(ListQueryRequest request, ListSeedRowsProvider provider, BatchWriter writer)
             throws java.io.IOException {
+        var contract = contractRegistry.contractFor(request.listKey(), request.normalizedView());
+        try {
+            if (provider.streamReport(request.exportPage(1), contract, support, writer)) return;
+        } catch (java.io.UncheckedIOException failure) {
+            throw failure.getCause();
+        }
         long written = 0;
         long total = -1;
         for (int page = 1; ; page++) {

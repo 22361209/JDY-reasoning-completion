@@ -45,6 +45,16 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     @Override
+    public boolean streamReport(ListQueryRequest request, ListQueryContract contract,
+                                ListQuerySupport support, ListQueryService.BatchWriter writer) {
+        if (!List.of("purchase-summary-report", "inventory-query-list", "stock-alert-list").contains(request.listKey()))
+            return false;
+        ReportListSql.query(channel(request.listKey()), sourceFor(request.listKey(), request.normalizedView()),
+            request, contract, support, ListExportColumnProvider.reportColumns(request.listKey()), writer);
+        return true;
+    }
+
+    @Override
     public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
         if ("task-track-report".equals(request.listKey())) {
             ListQueryContractRegistry.validateTracking(request, permissions.hasPermission("production.document.read"));
@@ -894,7 +904,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    coalesce(p.sale_unit,p.unit) AS "saleUnit", coalesce(p.purchase_unit,p.unit) AS "purchaseUnit",
                    coalesce(p.bom_unit,p.unit) AS "bomUnit", coalesce(p.issue_warehouse_code,'') AS "issueWarehouseCode",
                    p.issue_method AS "issueMethod", trim_scale(p.tax_rate)::text AS "taxRate",
-                   '启用' AS status, '已审核' AS "auditStatus", to_char(p.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   '启用' AS status, '已审核' AS "auditStatus", to_char(p.updated_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_product p LEFT JOIN md_production_department d ON d.id=p.default_workshop_id
             WHERE p.enabled AND p.audit_status='AUDITED' ORDER BY p.code
             """);
@@ -957,7 +967,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_product
             ORDER BY code
             """);
@@ -983,7 +993,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    COALESCE(remark, '') AS remark,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_product_category
             ORDER BY sort_no, code
             """);
@@ -1005,7 +1015,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_product_name
             ORDER BY name
             """);
@@ -1022,7 +1032,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_unit
             ORDER BY sort_no, code
             """);
@@ -1137,7 +1147,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_employee
             %s
             ORDER BY code
@@ -1162,7 +1172,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_financial_account
             %s
             ORDER BY code
@@ -1197,7 +1207,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
-                   to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_production_department
             ORDER BY code
             """);
@@ -2206,7 +2216,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN b.enabled THEN '启用' ELSE '禁用' END AS status,
                    COALESCE(b.remark, '') AS remark,
                    COALESCE(b.updated_by_name, '-') AS "updatedBy",
-                   to_char(b.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(b.updated_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM prod_bom b
             JOIN md_product p ON p.id = b.product_id
             ORDER BY b.updated_at DESC, b.code

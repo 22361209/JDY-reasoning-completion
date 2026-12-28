@@ -29,19 +29,21 @@
           <span>保存时包含筛选隐藏的行</span>
         </template>
         <template #cell="{ row, column, rowIndex }">
-          <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
+          <button v-if="column.key === 'rowNo' && row.id && canEdit" type="button" class="reset-stock"
+            :aria-label="'归零 ' + row.productCode + ' ' + row.warehouseCode" @click="updateAmount(row, 'qty', '0')">归零</button>
+          <EntryRowActions v-else-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
             @add="addRow(row)" @remove="removeRow(row)" />
           <input
             v-else-if="column.key === 'productCode'"
             v-model.trim="row.productCode"
             @input="resolveProduct(row)"
-            :disabled="!canEdit"
+            :disabled="!canEdit || !!row.id" class="stock-key"
             :data-testid="`opening-product-code-${rowIndex + 1}`"
           />
           <input
             v-else-if="column.key === 'warehouseCode'"
             v-model.trim="row.warehouseCode"
-            :disabled="!canEdit"
+            :disabled="!canEdit || !!row.id" class="stock-key"
             :data-testid="`opening-warehouse-code-${rowIndex + 1}`"
           />
           <input
@@ -92,7 +94,6 @@
         <template #overlay>
           <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">
             {{ loading ? "正在加载期初库存…" : "暂无期初库存。" }}
-            <button v-if="canEdit" type="button" data-testid="opening-stock-add-row" @click="addRow()">新增一行</button>
           </div>
         </template>
       </TableCore>
@@ -158,9 +159,10 @@ const openingStockColumns: TableCoreColumn[] = [
   { key: "qty", title: "期初数量", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "unitCost", title: "单位成本", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "amount", title: "期初金额", width: 112, minWidth: 90, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "remark", title: "备注", width: 180, minWidth: 120 },
+  { key: "remark", title: "备注", width: 145, minWidth: 120 },
 ];
 const openingStockActions = computed<ActionBarItem[]>(() => [
+  defineAction("create", { label: "新增一行", enabled: canEdit.value, testId: "opening-stock-add-row" }),
   defineAction("refresh", { enabled: !loading.value && !saving.value, testId: "opening-stock-refresh" }),
   defineAction("save", { label: saving.value ? "保存中…" : "保存", enabled: canEdit.value, testId: "opening-stock-save" })
 ]);
@@ -232,6 +234,10 @@ async function loadRows() {
 }
 
 function handleAction(actionKey: string) {
+  if (actionKey === "create") {
+    addRow();
+    return;
+  }
   if (actionKey === "refresh") {
     void loadRows();
     return;
@@ -282,6 +288,7 @@ function addRow(after?: OpeningStockRow) {
 
 function removeRow(row: OpeningStockRow) {
   if (!canEdit.value) return;
+  if (row.id) return;
   const index = rows.value.indexOf(row);
   if (index >= 0) rows.value.splice(index, 1);
 }
@@ -293,6 +300,16 @@ function updateAmount(row: OpeningStockRow, field: "qty" | "unitCost", value: st
 
 async function saveRows() {
   if (!canEdit.value) return;
+  for (const [index, row] of rows.value.entries()) {
+    const error = !isOpeningStockLine(row) ? "请选择物料和仓库"
+      : !/^\d{1,14}(?:\.\d{1,4})?$/.test(String(row.qty)) ? "数量限 14 位整数、4 位小数"
+      : row.unitCost != null && row.unitCost !== "" && !/^\d{1,12}(?:\.\d{1,6})?$/.test(String(row.unitCost))
+        ? "单位成本限 12 位整数、6 位小数" : "";
+    if (error) {
+      message.value = `第 ${index + 1} 行（${row.productCode || "未选物料"}）${error}。`;
+      return;
+    }
+  }
   const expectedAccountSetId = rowsAccountSetId.value;
   const version = ++requestVersion;
   saving.value = true;
@@ -349,4 +366,9 @@ async function saveRows() {
 .opening-stock-table input:focus { background: var(--uc-source); outline: none; }
 .opening-stock-table input[type="number"] { text-align:right; padding-inline:6px; appearance:textfield; }
 .opening-stock-table input[type="number"]::-webkit-inner-spin-button { appearance:none; }
+</style>
+
+<style scoped>
+.reset-stock { color:#923420; background:#fff; border:1px solid #c3998b; border-radius:4px; padding:2px 6px; cursor:pointer; }
+.stock-key:disabled { color:#334b62; -webkit-text-fill-color:#334b62; background:#edf2f6; opacity:1; }
 </style>

@@ -1,5 +1,7 @@
 package com.bld.erp.purchase.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import com.bld.erp.shared.application.TradeSnapshots;
 import com.bld.erp.shared.application.DocumentFxCalculator;
@@ -221,6 +223,10 @@ public class PurchaseReturnAppService {
     public Map<String, Object> saveDraft(PurchaseReturnDraftRequest request) {
         var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
+        request.lines().forEach(line -> {
+            StockDecimal.quantity(line.qty(), "数量");
+            if (line.enteredPrice() != null) StockDecimal.price(line.enteredPrice());
+        });
         request.lines().forEach(line -> validationService.positive(line.qty(), "采购退货数量"));
         var existingNo = validationService.optionalText(request.billNo());
         var supplierId = lookupService.lookupEnabledIdForReference("md_supplier", request.supplierCode(), "供应商");

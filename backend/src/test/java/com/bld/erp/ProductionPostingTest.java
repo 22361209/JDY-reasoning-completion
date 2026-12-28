@@ -367,7 +367,11 @@ class ProductionPostingTest extends RebuildFixture {
         db.update("update production_task_material_snapshot set unit_qty=1,required_qty=1");
         String issue=issueDraft();
         issues.audit(issue);
+        assertThatThrownBy(()->com.bld.erp.shared.application.StockDecimal.price(new BigDecimal("1.0049999")))
+            .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(400));
         String bill=no(productIns.completeFromIssue(issue,null));
+        // A historical rounded unit price may no longer reproduce its stored line amount.
+        db.update("UPDATE production_completion_line SET unit_price=1.005, amount=round(qty*1.005,2)-0.01");
         productIns.audit(bill);
         productIns.reverse(bill);
         var request=json.createObjectNode().put("sourceOrderNo","TASK");
@@ -379,6 +383,7 @@ class ProductionPostingTest extends RebuildFixture {
             ()->productIns.redReverse(bill,new MaterialIssueAppService.RedReverseRequest(null))));
         productionWrites.execute("productIn",red,"AUDIT",json.createObjectNode().put("expectedVersion",0),()->productIns.audit(red));
         assertThat(num("select count(*) from production_completion_line where qty<0")).isOne();
+        assertThat(num("select count(*) from (select sum(amount) total from production_completion_line) t where total<>0")).isZero();
         assertThat(num("select sum(qty_delta) from inv_stock_txn where source_bill_type='PRODUCTION_COMPLETION'")).isZero();
     }
 

@@ -74,7 +74,7 @@ class FilterTest(unittest.TestCase):
             OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest MultiPlantTransferAndRelayTest
             ProductionHttpTest PurchaseHttpTest TradeHttpTest ImportHttpTest BusinessParamsTest
             ControlArmKitHttpTest ExportDocHttpTest ShipmentPhotoHttpTest WeldingSopHttpTest ReportConsistencyTest SpecConsistencyTest TransferLifecycleTest WeldLossTest SalesLeanThreeDocTest SalesCatalogAndInquiryTest
-            Item401And405BackendUnitTest Item401And405HttpTest
+            Item401And405BackendUnitTest Item401And405HttpTest Item411SecurityAndInventoryHardeningTest
         """)
         security = reporting | names("""
             AccountSetModernizationTest QualityPhase7aTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
@@ -94,7 +94,7 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(suites, {
             "testbase": names("ContextClassOrdererTest BldErpApplicationTests system.api.SystemHealthControllerTest"),
             "architecture": names("ArchitectureTest BldErpApplicationTests"),
-            "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest"),
+            "F009": security - names("FixturePasswordHashTest system.security.RegressionOwnedRuntimeContextTest") | names("shipmentphoto.ShipmentPhotosTest"),
             # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
             "collaboration": security | transaction_rules,
             "costing": reporting - names("ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
@@ -172,6 +172,11 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(filters.SQL_READ.findall(sql), ["md_product"])
         self.assertEqual(list(filters.sql_writes("please update your profile")), [])
         self.assertEqual(list(filters.sql_writes("UPDATE md_product AS p SET quantity = 1")), ["md_product"])
+
+    def test_item411_inventory_selection(self):
+        graph = filters.read(filters.ROOT, "test-edges")
+        data = filters.read(filters.ROOT, "test-catalog")
+        self.assertIn("com.bld.erp.Item411SecurityAndInventoryHardeningTest", filters.select(data, graph, "posting"))
 
     def test_repository_evidence(self):
         graph = filters.read(filters.ROOT, "test-edges")

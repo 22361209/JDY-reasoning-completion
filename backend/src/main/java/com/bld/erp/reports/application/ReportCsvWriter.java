@@ -116,7 +116,7 @@ public final class ReportCsvWriter {
             if (value instanceof BigDecimal decimal) {
                 return decimal.toPlainString();
             }
-            if (value instanceof java.time.Instant || value instanceof java.time.OffsetDateTime
+            if (value instanceof String || value instanceof java.time.Instant || value instanceof java.time.OffsetDateTime
                     || value instanceof java.time.ZonedDateTime || value instanceof java.sql.Timestamp) {
                 return com.bld.erp.shared.application.AccountTimeZone.formatIfInstant(value);
             }

@@ -21,6 +21,9 @@ with patch.object(sys, "path", [str(scripts), *sys.path]), patch.dict(sys.module
 
 
 class ProjectGates(unittest.TestCase):
+    def test_independent_migration_gate(self):
+        self.assertEqual(gates.arguments(["slice1"]).command,"slice1")
+
     def setUp(self):
         self.launch = self.enterContext(patch.object(gates.sp, "Popen"))
         self.addCleanup(self.launch.assert_not_called)
@@ -150,9 +153,9 @@ class ProjectGates(unittest.TestCase):
         with patch.object(gates, "checkout"), patch.dict(os.environ, {"GITHUB_SHA":"b"*40}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "CI SHA drift"):
                 gates.run(gates.arguments(["preflight"]), {"sha":sha})
-        log = "Verified 68 suites, 605 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
+        log = "Verified 69 suites, 615 cases, zero failures/errors/skips/reruns\nDBPT "+"0"*32+" "+"b"*40+" "
         with self.assertRaisesRegex(RuntimeError, "Suite drift"):
-            gates.verify_suites(log, 68, 605, sha)
+            gates.verify_suites(log, 69, 615, sha)
         child = Mock(returncode=0)
         child.communicate.return_value = (json.dumps({"sha":"b"*40}), None)
         with self.assertRaisesRegex(RuntimeError, "Chrome SHA drift"):

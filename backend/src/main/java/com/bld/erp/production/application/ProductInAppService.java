@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+
+import com.bld.erp.shared.application.StockDecimal;
 import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
@@ -183,7 +185,7 @@ public class ProductInAppService {
         }
         assertExistingCompletionLineContract(existingDraft, request.lines());
         var defaultQty = request.lines()!=null && !request.lines().isEmpty() ? BigDecimal.ZERO :
-            request.qty() == null ? defaultCompletionQty(task) : positive(request.qty(), "完工数量");
+            request.qty() == null ? defaultCompletionQty(task) : positive(StockDecimal.quantity(request.qty(), "完工数量"), "完工数量");
         var completionRows = jdbcTemplate.queryForList("""
             INSERT INTO production_completion (bill_no, task_id, source_issue_id, qty, status, remark)
             VALUES (?, ?::uuid, NULL, ?, ?, ?)
@@ -474,14 +476,14 @@ public class ProductInAppService {
         Object warehouseId,
         BigDecimal qty,
         BigDecimal unitPrice,
-        String lineRemark, BigDecimal scrap, String reason
+        String lineRemark, BigDecimal scrap, String reason, BigDecimal originalAmount
     ) {
         jdbcTemplate.update("""
             INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark,
                 warehouse_code_snapshot,warehouse_name_snapshot,warehouse_snapshot_origin,scrap_qty,scrap_reason,is_final_scrap_output)
             SELECT ?::uuid, ?, ?::uuid, ?, ?, ?, w.id, ?, ?, ?, ?, w.code, w.name, 'CAPTURED', ?, ?, ?
             FROM md_warehouse w WHERE w.id=?::uuid
-            """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, qty.multiply(unitPrice), lineRemark, scrap, reason, scrap.signum()>0, warehouseId);
+            """, completionId, lineNo, productId, productCode, productName, spec, qty, unitPrice, originalAmount == null ? StockDecimal.amount(StockDecimal.quantity(qty, "完工数量"), StockDecimal.price(unitPrice)) : originalAmount, lineRemark, scrap, reason, scrap.signum()>0, warehouseId);
     }
 
     private void guardDirect(Object id) {
@@ -529,7 +531,7 @@ public class ProductInAppService {
                    l.product_spec_snapshot AS spec,
                    l.warehouse_id::text AS "warehouseId",
                    l.qty,
-                   l.unit_price AS "unitPrice"
+                   l.unit_price AS "unitPrice", l.amount
             FROM production_completion_line l
             JOIN production_completion c ON c.id = l.completion_id
             WHERE c.bill_no = ?
@@ -537,7 +539,8 @@ public class ProductInAppService {
             """, sourceBillNo);
         for (var line : lines) {
             var qty = (BigDecimal) line.get("qty");
-            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null, BigDecimal.ZERO, null);
+            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null, BigDecimal.ZERO, null,
+                negate ? ((BigDecimal) line.get("amount")).negate() : (BigDecimal) line.get("amount"));
         }
     }
 
@@ -686,7 +689,7 @@ public class ProductInAppService {
                         line.warehouseId(),
                         line.qty(),
                         line.unitPrice(),
-                        line.lineRemark(), line.scrap(), line.reason()
+                        line.lineRemark(), line.scrap(), line.reason(), null
                     );
                 }
                 return existingTotalQty;
@@ -702,7 +705,7 @@ public class ProductInAppService {
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 defaultQty,
                 BigDecimal.ONE,
-                resolvedCompletionLineRemark(null, null, task), BigDecimal.ZERO, null
+                resolvedCompletionLineRemark(null, null, task), BigDecimal.ZERO, null, null
             );
             return defaultQty;
         }
@@ -758,7 +761,7 @@ public class ProductInAppService {
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 lineQty,
                 unitPrice,
-                resolvedCompletionLineRemark(line, existingLine, task), scrap, scrap.signum()>0 ? reason : null
+                resolvedCompletionLineRemark(line, existingLine, task), scrap, scrap.signum()>0 ? reason : null, null
             );
             totalQty = totalQty.add(lineQty);
             output(totalQty);

@@ -221,17 +221,22 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   let purchaseRetry: PurchaseDraftRetry | undefined = purchase ? {} : undefined;
   const manufacturing = ["materialIssue","materialReturn","productIn"].includes(config.saveType ?? "");
   const tracksFulfillment = ["salesOrder", "salesOut", "deliveryNotice"].includes(config.saveType ?? "");
-  const usesSalesVersion = ["salesOrder", "salesOut", "salesQuote", "deliveryNotice", "salesReturn", "stockTransfer"].includes(config.saveType ?? "");
+  const needsIdentity = ["salesReturn", "otherStockIn", "otherStockOut"].includes(config.saveType ?? "");
+  const usesSalesVersion = ["otherStockIn", "otherStockOut", "salesOrder", "salesOut", "salesQuote", "deliveryNotice", "salesReturn", "stockTransfer"].includes(config.saveType ?? "");
   const versioned = purchase || manufacturing;
   const snapshotInfo = ref("");
   function syncPurchaseReceipt(data: unknown) {
-    const saved = data as {version?: unknown; id?: string} | undefined;
+    const receipt = data as { version?: unknown; id?: string; document?: { version?: unknown; id?: string } } | undefined;
+    const saved = receipt?.document ?? receipt;
     form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
     if (saved?.id) form.documentId = saved.id;
   }
   function lifecycleMutation(lineNo?: number, reason?: string): LifecycleMutation | undefined {
     if (versioned) return { ...(reason ? { reason } : {}), documentId: form.documentId, expectedVersion: form.version ?? "",
       lineId: lineNo == null ? undefined : form.lines.find(line => line.lineNo === lineNo)?.lineId };
+    if (needsIdentity) return { documentId: form.documentId, expectedVersion: form.version ?? "" };
+    if (usesStockCountProtocol && config.documentType !== "stockCount")
+      return { documentId: form.documentId, expectedVersion: form.version ?? "", expectedAccountSetId: form.expectedAccountSetId };
     if (usesSalesVersion) return { expectedVersion: form.version ?? "" };
     if (!usesStockCountProtocol) return undefined;
     return {
@@ -483,7 +488,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     snapshotInfo.value = "";
     form.billNo = "";
     form.version = undefined;
-    if (versioned) form.documentId = undefined;
+    if (versioned || needsIdentity) form.documentId = undefined;
     receipt.needsDetail.value = false;
     if (usesStockCountProtocol) {
       stockCountFormSessionKey = stockCountSessionKey.value;
@@ -536,7 +541,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.packedQty = document.packedQty;
     }
     if (purchase && previousBillNo !== form.billNo) purchaseRetry = {};
-    if (versioned) form.documentId = document.id;
+    if (versioned || needsIdentity) form.documentId = document.id;
     if (usesStockCountProtocol) {
       stockCountFormSessionKey = stockCountSessionKey.value;
       form.documentId = document.id;
@@ -980,7 +985,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         ? await config.saveDraft(form, preparedLines.formLines)
         : await saveDocumentDraft(config.saveType, {
             billNo: form.billNo,
-            ...(versioned && form.billNo ? { documentId: form.documentId, version: form.version } : {}),
+            ...((versioned || needsIdentity) && form.billNo ? { documentId: form.documentId, version: form.version } : {}),
             ...(usesSalesVersion && form.billNo ? { version: form.version } : {}),
             ...(usesStockCountProtocol ? {
               documentId: form.documentId,
@@ -1019,7 +1024,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       if (purchaseRetry) purchaseRetry.pending = undefined;
       form.version = normalizeDocumentVersion(saved?.version) ?? form.version;
       form.status = formStatusByBackendStatus[String(saved?.status)] ?? "DRAFT";
-      if ((versioned || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
+      if ((versioned || needsIdentity || usesStockCountProtocol) && saved?.id) form.documentId = String(saved.id);
       hasPersistedDraft.value = true;
       receipt.retry.value = null;
       if (changed) {
@@ -2486,7 +2491,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       documentLines: formLines.map((line) => ({
         ...(config.saveType === "productIn" ? { scrapQty: line.scrapQty || "0", scrapReason: line.scrapReason?.trim() } : {}),
         ...(config.saveType === "materialIssue" ? { heatLotNo: line.heatLotNo } : {}),
-        ...(usesStockCountProtocol ? { lineId: line.lineId } : {}),
+        ...(usesStockCountProtocol ? { lineId: line.lineId, candidate: line.stockCountCandidate } : {}),
         lineNo: line.lineNo,
         productCode: line.productCode,
         productId: line.productId,

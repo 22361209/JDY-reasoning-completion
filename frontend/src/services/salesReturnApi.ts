@@ -62,7 +62,7 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
     if (!sourceOutNo || !Number.isInteger(sourceLineNo) || sourceLineNo <= 0) {
       return { ok: false, message: `第 ${index + 1} 行缺少销售出库来源。` };
     }
-    if (!/^\d{1,12}(?:\.\d{1,6})?$/.test(qty) || !/[1-9]/.test(qty)) {
+    if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(qty) || !/[1-9]/.test(qty)) {
       return { ok: false, message: `第 ${index + 1} 行退货数量必须大于 0。` };
     }
     requestLines.push({
@@ -74,7 +74,7 @@ export async function saveSalesReturnDraft(form: OrderForm, lines: OrderLineForm
     });
   }
   const body = {
-    ...(billNo ? { billNo, version } : {}),
+    ...(billNo ? { billNo, documentId: form.documentId, expectedVersion: version } : {}),
     billDate: form.billDate,
     remark: String(form.remark ?? "").trim(),
     lines: requestLines

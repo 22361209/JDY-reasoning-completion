@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -45,7 +47,7 @@ public class StockCountBaselineService {
         this.activation = activation;
     }
 
-    public record MutationRequest(String documentId, String version, String expectedAccountSetId) {}
+    public record MutationRequest(String documentId, @com.fasterxml.jackson.annotation.JsonAlias("expectedVersion") String version, String expectedAccountSetId) {}
     public record Candidate(String inventoryScopeId, String balanceId, String balanceVersion, String systemQty, String state) {}
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record Baseline(String lineId, String productId, String warehouseId, String systemQty,
@@ -73,14 +75,7 @@ public class StockCountBaselineService {
         }
     }
     public static BigDecimal quantity(BigDecimal value, String label) {
-        if (value == null || value.signum() < 0) throw badRequest(label + "不能为空或小于 0");
-        try {
-            var scaled = value.setScale(4, RoundingMode.UNNECESSARY);
-            if (scaled.precision() > 18) throw new ArithmeticException();
-            return scaled;
-        } catch (ArithmeticException error) {
-            throw badRequest(label + "最多支持 4 位小数及 14 位整数");
-        }
+        return StockDecimal.quantity(value, label);
     }
     public String accountId() {
         var context = TenantContext.current().filter(TenantContext.Snapshot::isTenant)

@@ -2,6 +2,9 @@ import type { SystemInventoryActivation } from "./systemApi";
 
 export interface OpeningStockRow {
   id?: string;
+  version?: string;
+  originalProductCode?: string;
+  originalWarehouseCode?: string;
   productCode: string;
   productName?: string;
   spec?: string;
@@ -66,11 +69,14 @@ export async function saveOpeningStockRows(rows: OpeningStockRow[], expectedAcco
       body: JSON.stringify({
         expectedAccountSetId,
         lines: rows
-          .filter(isOpeningStockLine)
           .map((row) => ({
+            id: row.id,
+            originalProductCode: row.originalProductCode,
+            originalWarehouseCode: row.originalWarehouseCode,
+            expectedVersion: row.version,
             productCode: row.productCode,
             warehouseCode: row.warehouseCode,
-            qty: openingDecimal(row.qty || 0),
+            qty: openingDecimal(row.qty),
             unitCost: row.unitCost === "" || row.unitCost == null ? null : openingDecimal(row.unitCost),
             remark: row.remark || ""
           }))

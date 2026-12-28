@@ -75,7 +75,14 @@ class ShipmentPhotoHttpTest extends HttpSecurityFixture {
                 assertThat(zip.readAllBytes()).startsWith((byte)137,(byte)80,(byte)78,(byte)71);
             }
         } else {
+            String reviewed = raw.queryForObject("""
+                SELECT to_char(r.created_at AT TIME ZONE 'America/New_York','YYYY-MM-DD HH24:MI:SS')
+                  FROM shipment_photo_receipt r JOIN shipment_photo_slot s USING(task_id,ordinal,revision)
+                 WHERE r.action='APPROVE' AND s.ordinal=1
+                """,String.class);
+            String expectedHex = HexFormat.of().formatHex(("审核时间："+reviewed).getBytes(java.nio.charset.StandardCharsets.UTF_16BE));
             assertThat(new String(bytes,java.nio.charset.StandardCharsets.ISO_8859_1))
+                .contains("<"+expectedHex+">")
                 .startsWith("%PDF-1.4").contains("/Subtype /Image","/Count 12","xref").endsWith("%%EOF\n");
         }
     }
@@ -112,6 +119,7 @@ class ShipmentPhotoHttpTest extends HttpSecurityFixture {
             """)).hasMessageContaining("released shipment is immutable");
         mvc.perform(get(task+"/gate").session(session).header(HEADER,id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.released").value(true));
+        raw.update("UPDATE sys_business_params SET default_time_zone='America/New_York' WHERE id=1");
         download("PDF",200);
         download("ZIP",200);
         var image=task+"/photos/1/2";

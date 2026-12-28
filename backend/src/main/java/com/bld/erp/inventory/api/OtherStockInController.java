@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.api;
 
+import com.bld.erp.shared.application.DocumentRevision;
+
 import java.util.Map;
 
 import com.bld.erp.shared.application.BillLifecycleService.VoidRequest;
@@ -46,14 +48,14 @@ public class OtherStockInController {
 
     @PostMapping("/{billNo}/audit")
     @RequireDocumentPermission(type = "otherStockIn", action = DocumentAction.AUDIT)
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody DocumentRevision revision) {
+        return appService.audit(billNo, revision);
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequireDocumentPermission(type = "otherStockIn", action = DocumentAction.REVERSE)
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody DocumentRevision revision) {
+        return appService.reverse(billNo, revision);
     }
 
     @PostMapping("/{billNo}/void")

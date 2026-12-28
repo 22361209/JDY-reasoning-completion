@@ -297,6 +297,17 @@ public class InventoryPostingService {
                     """,qtyDelta,carriedCost,qtyDelta,carriedCost,qtyDelta,source.productId(),source.warehouseId());
             }
         }
+        // A quantity-only receipt cannot value a new or mixed lot. Preserve known cost
+        // on partial withdrawals, and invalidate the last cycle at zero.
+        if (qtyDelta.signum() != 0) {
+            jdbcTemplate.update("""
+                UPDATE inv_stock_balance
+                   SET unit_cost=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE unit_cost END,
+                       amount=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE round(qty_on_hand*unit_cost,2) END
+                 WHERE product_id=?::uuid AND warehouse_id=?::uuid
+                """, qtyDelta.signum() > 0 && carriedCost == null, qtyDelta.signum() > 0 && carriedCost == null,
+                source.productId(), source.warehouseId());
+        }
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (
                     txn_type,
@@ -367,7 +378,7 @@ public class InventoryPostingService {
         var historicalReverseTxnSourceType = command.txnType() + historicalBillSuffix;
         var historicalReverseDocumentSourceType = historicalReverseDocumentPrefix + historicalBillSuffix;
         var exactRows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id
+            SELECT id::text AS id, qty_delta
             FROM inv_stock_txn
             WHERE source_bill_type = ?
               AND source_bill_id = ?::uuid
@@ -383,13 +394,16 @@ public class InventoryPostingService {
                   WHERE reversal.reversal_of_txn_id = inv_stock_txn.id
               )
             ORDER BY occurred_at DESC, id DESC
-            LIMIT 1
+            LIMIT 2
             FOR UPDATE
             """,
             command.sourceBillType(), command.sourceBillId(), command.sourceBillLineId(),
             source.productId(), source.warehouseId(), originalAction.name(), originalTxnType
         );
         if (!exactRows.isEmpty()) {
+            if (exactRows.size() != 1 || reverseQtyDelta.negate().compareTo(
+                    (BigDecimal) exactRows.getFirst().get("qty_delta")) != 0)
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "原库存流水不唯一或冲回数量不符");
             return UUID.fromString(String.valueOf(exactRows.getFirst().get("id")));
         }
 

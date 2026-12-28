@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -166,7 +168,7 @@ public class StockTransferAppService {
         jdbcTemplate.lockInventoryState();
         var row = lifecycleService.transitionVersioned(expectedVersion, BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "stock_transfer", "调拨单不存在或不能反审核");
-        for (var line : postingLines(billNo)) {
+        for (var line : postingLines(billNo).reversed()) {
             var qty = (BigDecimal) line.get("qty");
             postLeg(line, String.valueOf(line.get("targetWarehouseCode")), qty.negate(), "STOCK_TRANSFER_IN_REVERSE", PostingAction.REVERSE);
             postLeg(line, String.valueOf(line.get("sourceWarehouseCode")), qty, "STOCK_TRANSFER_OUT_REVERSE", PostingAction.REVERSE);
@@ -231,7 +233,7 @@ public class StockTransferAppService {
             jdbcTemplate.update("""
                 INSERT INTO stock_transfer_line (bill_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, source_warehouse_id, target_warehouse_id, qty, unit_price, amount, line_remark)
                 VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?::uuid, ?, ?, ?, ?)
-                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), sourceWarehouseId, targetWarehouseId, qty, unitPrice, qty.multiply(unitPrice), validationService.optionalText(line.lineRemark()));
+                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), sourceWarehouseId, targetWarehouseId, qty, unitPrice, StockDecimal.amount(qty, unitPrice), validationService.optionalText(line.lineRemark()));
             lineNo += 1;
         }
     }
@@ -258,7 +260,7 @@ public class StockTransferAppService {
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0");
         }
-        return value;
+        return StockDecimal.quantity(value, label);
     }
 
     private BigDecimal nonNegativePrice(BigDecimal value) {
@@ -266,7 +268,7 @@ public class StockTransferAppService {
         if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "单位成本不能小于 0");
         }
-        return price;
+        return StockDecimal.price(price);
     }
 
     public record StockTransferDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockTransferLineRequest> lines, Long expectedVersion) {

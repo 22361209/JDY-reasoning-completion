@@ -442,6 +442,7 @@ export interface StockCountBookQuantity {
   productId: string;
   productCode: string;
   warehouseCode: string;
+  candidate?: StockCountRecountCandidate;
   bookQuantity: number | string;
   lineId?: string;
   baselineStatus?: StockCountBaselineStatus;
@@ -566,7 +567,7 @@ export async function fetchStockCountBookQuantity(
   return { ok: true, message: "", data: result.data as StockCountBookQuantity };
 }
 
-export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; lineId?: string; reason?: string };
+export type LifecycleMutation = StockCountMutationRequest | { expectedVersion: string; documentId?: string; expectedAccountSetId?: string; lineId?: string; reason?: string };
 
 export async function auditDocument(type: DocumentType, billNo: string, mutation?: LifecycleMutation, account?:string) {
   return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation, undefined, account);
@@ -750,11 +751,11 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     } : {}),
     ...(type === "productIn" ? { moldNo: payload.moldNo } : {}),
     ...(production ? { expectedVersion: payload.version, parentLineId: payload.parentLineId } : {}),
-    ...(type.startsWith("purchase") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
+    ...((type.startsWith("purchase") || type === "otherStockIn" || type === "otherStockOut") && payload.billNo ? { documentId: payload.documentId, expectedVersion: payload.version } : {}),
     ...(type === "salesOut" || (["salesOrder", "salesQuote", "deliveryNotice", "stockTransfer"].includes(type) && payload.billNo) ? { expectedVersion: payload.version } : {}),
     ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {
       documentId: payload.documentId,
-      version: payload.version,
+      ...(type === "stockCount" ? { version: payload.version } : { expectedVersion: payload.version }),
       expectedAccountSetId: payload.expectedAccountSetId
     } : {}),
     sourceOrderNo: payload.sourceOrderNo,

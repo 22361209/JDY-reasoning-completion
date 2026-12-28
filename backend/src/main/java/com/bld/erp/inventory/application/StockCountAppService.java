@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -89,7 +91,9 @@ public class StockCountAppService {
                 return response;
             }
         }
-        response.put("bookQuantity", new BigDecimal(baselines.current(product.id(), String.valueOf(warehouseId)).systemQty()));
+        var candidate = baselines.current(product.id(), String.valueOf(warehouseId));
+        response.put("candidate", candidate);
+        response.put("bookQuantity", new BigDecimal(candidate.systemQty()));
         response.put("lineId", null); response.put("baselineStatus", "CURRENT"); response.put("capturedAt", null);
         return response;
     }
@@ -185,7 +189,11 @@ public class StockCountAppService {
                 throw conflict("行身份与商品仓库不匹配，请重新加载或清除换商品后的旧行身份");
             }
             if (baseline == null) {
-                baseline = baselines.capture(UUID.randomUUID().toString(), product.id(), warehouse, baselines.current(product.id(), warehouse));
+                baselines.validateCandidate(line.candidate());
+                var current = baselines.current(product.id(), warehouse);
+                if (!baselines.equalCandidate(current, line.candidate()))
+                    throw conflict("首次盘点后库存已变化，请重新盘点");
+                baseline = baselines.capture(UUID.randomUUID().toString(), product.id(), warehouse, current);
                 registry.put(key, baseline);
             }
             planned.add(new PlannedLine(baseline, product.code(), product.name(), product.spec(),
@@ -329,7 +337,7 @@ public class StockCountAppService {
     private BigDecimal nonNegativePrice(BigDecimal value) {
         var price = value == null ? BigDecimal.ZERO : value;
         if (price.signum() < 0) throw badRequest("单位成本不能小于 0");
-        return price;
+        return StockDecimal.price(price);
     }
     private record PlannedLine(Baseline baseline, String code, String name, String spec, BigDecimal countedQty, BigDecimal unitPrice, String remark) {}
     public record RecountLine(String lineId, Candidate candidate, BigDecimal countedQty) {}
@@ -347,9 +355,9 @@ public class StockCountAppService {
         }
     }
     public record StockCountLineRequest(String productId, String productCode, String warehouseCode, Integer sourceLineNo, BigDecimal qty,
-                                       BigDecimal unitPrice, String lineRemark, String lineId) {
+                                       BigDecimal unitPrice, String lineRemark, String lineId, Candidate candidate) {
         public StockCountLineRequest(String productId, String productCode, String warehouseCode, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, String lineRemark) {
-            this(productId, productCode, warehouseCode, sourceLineNo, qty, unitPrice, lineRemark, null);
+            this(productId, productCode, warehouseCode, sourceLineNo, qty, unitPrice, lineRemark, null, null);
         }
     }
 }

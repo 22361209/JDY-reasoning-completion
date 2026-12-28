@@ -587,14 +587,14 @@ def verify_suites(text, suites, tests, sha):
             and re.search(r"^DBPT [0-9a-f]{32} "+sha+" ", text, re.M), "Suite drift")
 
 
-def backend(summary, work, selection):
+def backend(summary, work, selection, *, migration_only=False):
     suites, tests = EXPECTED["classes"], EXPECTED["cases"]
     if selection:
         chosen, _ = test_filter.guard(selection, os.environ)
         data = test_filter.read(ROOT, "test-catalog")
         suites = len(chosen)
         tests = sum(n in chosen for n, _ in test_filter.cases(data))
-    stages = ["slice3a"] if selection else ["slice1", "slice3a", "drill"]
+    stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
     for stage in stages:
         command = [sys.executable, "-B", "scripts/verify-db-per-tenant-" +
                    ("slice1" if stage == "slice1" else "slice3a") + ".py"]
@@ -639,6 +639,9 @@ def backend(summary, work, selection):
         text = log.read_text()
         kinds = {"slice1": ["pg"], "slice3a": ["pg", "redis"], "drill": ["pg", "pg"]}
         summary[stage] = receipts(text, kinds[stage])
+        if stage == "slice1":
+            summary["migrationChecks"] = [line for line in text.splitlines()
+                if "catalog and seeds OK" in line or line.startswith("V25 -> V26")]
         if stage == "drill":
             results = [json.loads(line) for line in text.splitlines() if line.startswith("{")]
             require(len(results) == 4 and all(item["ok"] is True for item in results), "Drill verification")
@@ -692,6 +695,9 @@ def run(args, summary):
     with Path(__file__).open() as lock, tempfile.TemporaryDirectory(dir=parent) as folder:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         work = Path(folder)
+        if args.command == "slice1":
+            backend(summary, work, [], migration_only=True)
+            return
         timed(summary, "preflight", lambda: preflight(summary))
         summary["postgres"] = CFG["postgres"]
         for phase in phases:
@@ -725,7 +731,7 @@ def summary_path(path):
 
 def arguments(argv):
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("command", choices=["preflight", "frontend", "backend", "chrome", "all"])
+    parser.add_argument("command", choices=["preflight", "frontend", "backend", "chrome", "slice1", "all"])
     parser.add_argument("--summary-out", type=Path)
     parser.add_argument("--test-filter", action="append")
     return parser.parse_args(argv)

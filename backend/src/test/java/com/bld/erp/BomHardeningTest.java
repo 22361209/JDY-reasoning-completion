@@ -37,7 +37,8 @@ class BomHardeningTest extends BomTestFixture {
         var out=other.saveDraft(new com.bld.erp.inventory.application.OtherStockOutAppService.OtherStockOutDraftRequest(
             null,null,java.time.LocalDate.now().toString(),"焊接",null,"班组领用",List.of(
             new com.bld.erp.inventory.application.OtherStockOutAppService.OtherStockOutLineRequest(null,"R","CK-001",null,ONE,ZERO,null))));
-        other.audit(out.get("billNo").toString());
+        other.audit(out.get("billNo").toString(), new com.bld.erp.shared.application.DocumentRevision(
+            java.util.UUID.fromString(out.get("id").toString()), out.get("version").toString()));
         assertThat(str("select remark from other_stock_out")).isEqualTo("班组领用");
         assertThat(str("select count(*) from inv_stock_txn")).isEqualTo("1");
         assertThat(str("select qty_on_hand=9 from inv_stock_balance where product_id=(select id from md_product where code='R')")).isIn("true","t");

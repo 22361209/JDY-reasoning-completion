@@ -513,7 +513,7 @@ class SpecConsistencyTest {
                 List.of(new SalesReturnAppService.SalesReturnLineRequest(out,1,ONE,null))));
             var no=json.valueToTree(result).at("/document/billNo").asText();
             assertThat(json.valueToTree(salesReturns.detail(" "+no+" ")).at("/document/billNo").asText()).isEqualTo(no);
-            salesReturns.audit(no);
+            postReturn(no, false);
             modes("sales-return",no);
         }
         assertThat(str("select sum(base_amount)=(select base_amount from sales_out) from sales_return")).isEqualTo("t");
@@ -844,5 +844,13 @@ class SpecConsistencyTest {
         var pdf=new String(output.printPdf("sales-quote",no,DisplayMode.BOTH).getBody(),StandardCharsets.ISO_8859_1);
         assertThat(pdf).contains(HexFormat.of().withUpperCase().formatHex("行号：15".getBytes(StandardCharsets.UTF_16BE)));
         assertThat(pdf.split("/Type /Page ").length).isGreaterThan(2);
+    }
+
+    private void postReturn(String bill, boolean reverse) {
+        var header = (java.util.Map<?, ?>) salesReturns.detail(bill).get("document");
+        var revision = new com.bld.erp.shared.application.DocumentRevision(
+            java.util.UUID.fromString(header.get("id").toString()), header.get("version").toString());
+        if (reverse) salesReturns.reverse(bill, revision);
+        else salesReturns.audit(bill, revision);
     }
 }

@@ -26,7 +26,7 @@ public class InventoryMovementReportQuerySpec {
                 SELECT txn.id AS "id",
                        CASE
                            WHEN txn.trace_quality = 'LEGACY' AND txn.source_bill_date IS NULL
-                               THEN (txn.occurred_at AT TIME ZONE 'Asia/Shanghai')::date
+                               THEN (txn.occurred_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1))::date
                            ELSE txn.source_bill_date
                        END AS "businessDate",
                        CASE
@@ -39,7 +39,7 @@ public class InventoryMovementReportQuerySpec {
                                THEN '历史记账日期（业务日期缺失）'
                            ELSE '源单业务日期'
                        END AS "dateBasisLabel",
-                       to_char(txn.occurred_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS') AS "occurredAt",
+                       to_char(txn.occurred_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "occurredAt",
                        product.id AS "productId",
                        product.code AS "productCode",
                        product.name AS "productName",

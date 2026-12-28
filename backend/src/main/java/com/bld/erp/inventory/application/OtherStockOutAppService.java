@@ -1,5 +1,9 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.DocumentRevision;
+
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -59,7 +63,7 @@ public class OtherStockOutAppService {
 
     public Map<String, Object> detail(String billNo) {
         var billRows = jdbcTemplate.queryForList("""
-            SELECT b.id::text AS id,
+            SELECT b.id::text AS id, b.version::text AS version,
                    b.bill_no AS "billNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.department,
@@ -101,8 +105,14 @@ public class OtherStockOutAppService {
     @TenantTransactional
     public Map<String, Object> saveDraft(OtherStockOutDraftRequest request) {
         var billNo = numberingService.assignBillNo("otherStockOut", request.billNo());
+        boolean updating = request.documentId() != null || request.expectedVersion() != null;
+        if (updating) {
+            if (request.billNo() == null || request.billNo().isBlank())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供单据编号");
+            checkRevision(billNo, new DocumentRevision(request.documentId(), request.expectedVersion()));
+        }
         var totalAmount = request.lines().stream()
-            .map(line -> positive(line.qty(), "数量").multiply(nonNegativePrice(line.unitPrice())))
+            .map(line -> StockDecimal.amount(positive(line.qty(), "数量"), nonNegativePrice(line.unitPrice())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var bills = jdbcTemplate.queryForList("""
             INSERT INTO other_stock_out (bill_no, bill_date, department, business_type, status, total_amount, owner_name, remark)
@@ -117,8 +127,8 @@ public class OtherStockOutAppService {
                 remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = other_stock_out.version + 1
-            WHERE other_stock_out.status = ?
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount"
+            WHERE other_stock_out.status = ? AND other_stock_out.id = ?::uuid AND other_stock_out.version = ?::bigint
+            RETURNING id::text AS id, version::text AS version, bill_no AS "billNo", total_amount AS "totalAmount"
             """,
             billNo,
             LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
@@ -128,7 +138,7 @@ public class OtherStockOutAppService {
             totalAmount,
             request.ownerName(),
             validationService.optionalText(request.remark()),
-            BillStatus.DRAFT.name()
+            BillStatus.DRAFT.name(), request.documentId(), request.expectedVersion()
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿其他出库单可以覆盖保存");
@@ -142,11 +152,12 @@ public class OtherStockOutAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String billNo, DocumentRevision revision) {
         jdbcTemplate.lockInventoryState();
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
+        checkRevision(billNo, revision);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
-            "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "other_stock_out", "其他出库单不存在或已审核");
+            "id::text AS id, bill_no AS \"billNo\", status, version::text AS version", "INVENTORY", "AUDIT", "other_stock_out", "其他出库单不存在或已审核");
         for (var line : postingLines(billNo)) {
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
@@ -162,10 +173,11 @@ public class OtherStockOutAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, DocumentRevision revision) {
         jdbcTemplate.lockInventoryState();
+        checkRevision(billNo, revision);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
-            "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "other_stock_out", "其他出库单不存在或不能反审核");
+            "id::text AS id, bill_no AS \"billNo\", status, version::text AS version", "INVENTORY", "REVERSE", "other_stock_out", "其他出库单不存在或不能反审核");
         for (var line : postingLines(billNo)) {
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")),
@@ -194,7 +206,7 @@ public class OtherStockOutAppService {
             jdbcTemplate.update("""
                 INSERT INTO other_stock_out_line (bill_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark)
                 VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?)
-                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, qty, unitPrice, qty.multiply(unitPrice), validationService.optionalText(line.lineRemark()));
+                """, billId, lineNo, product.id(), product.code(), product.name(), product.spec(), warehouseId, qty, unitPrice, StockDecimal.amount(qty, unitPrice), validationService.optionalText(line.lineRemark()));
             lineNo += 1;
         }
     }
@@ -213,11 +225,18 @@ public class OtherStockOutAppService {
             """, billNo);
     }
 
+    private void checkRevision(String billNo, DocumentRevision revision) {
+        revision.version();
+        var rows = jdbcTemplate.queryForList("SELECT id, version FROM other_stock_out WHERE bill_no=? FOR UPDATE", billNo);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "单据已不存在");
+        revision.check(rows.getFirst());
+    }
+
     private BigDecimal positive(BigDecimal value, String label) {
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "必须大于 0");
         }
-        return value;
+        return StockDecimal.quantity(value, label);
     }
 
     private BigDecimal nonNegativePrice(BigDecimal value) {
@@ -225,10 +244,13 @@ public class OtherStockOutAppService {
         if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "单位成本不能小于 0");
         }
-        return price;
+        return StockDecimal.price(price);
     }
 
-    public record OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, String remark, List<OtherStockOutLineRequest> lines) {
+    public record OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, String remark, List<OtherStockOutLineRequest> lines, java.util.UUID documentId, String expectedVersion) {
+        public OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, String remark, List<OtherStockOutLineRequest> lines) {
+            this(billNo, customerCode, billDate, department, ownerName, remark, lines, null, null);
+        }
         public OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, List<OtherStockOutLineRequest> lines) {
             this(billNo, customerCode, billDate, department, ownerName, null, lines);
         }

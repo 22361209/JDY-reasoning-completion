@@ -1,5 +1,7 @@
 package com.bld.erp.sales.application;
 
+import com.bld.erp.shared.application.DocumentRevision;
+
 import java.math.BigDecimal;
 import com.bld.erp.shared.application.TradeSnapshots;
 import com.bld.erp.shared.application.DocumentFxCalculator;
@@ -163,19 +165,20 @@ public class SalesReturnAppService {
         if (hasText(request.billNo())) {
             return updateDraft(requiredText(request.billNo(), "单据编号", 80), request.version(), normalized, request, previous);
         }
-        if (request.version() != null && !request.version().isNull()) {
+        if (request.documentId() != null || request.version() != null && !request.version().isNull()) {
             throw badRequest("新建销售退货单不能提交 version");
         }
         return createDraft(normalized, request, previous);
     }
 
     @TenantTransactional
-    public Map<String, Object> audit(String rawBillNo) {
+    public Map<String, Object> audit(String rawBillNo, DocumentRevision revision) {
         var billNo = rawBillNo.trim();
         fulfillment.enter();
         snapshots.known(KIND, billNo);
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
+        revision.check(header);
         if ("AUDITED".equals(header.get("status"))) {
             return detail(normalizedBillNo);
         }
@@ -226,11 +229,12 @@ public class SalesReturnAppService {
     }
 
     @TenantTransactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo, DocumentRevision revision) {
         fulfillment.enter();
         snapshots.lock();
         var normalizedBillNo = requiredText(billNo, "单据编号", 80);
         var header = lockHeader(normalizedBillNo);
+        revision.check(header);
         if (!"AUDITED".equals(header.get("status"))) {
             throw conflict("只有已审核销售退货单可以反审核");
         }
@@ -370,9 +374,7 @@ public class SalesReturnAppService {
         if (!"DRAFT".equals(header.get("status"))) {
             throw conflict("只有草稿销售退货单可以修改");
         }
-        if (number(header.get("version")).longValue() != expectedVersion) {
-            throw conflict("销售退货单版本已变化，请刷新后重试");
-        }
+        new DocumentRevision(request.documentId(), Long.toString(expectedVersion)).check(header);
         var beforeSummary = lineSummary(header.get("id"));
         var before = documentState(
             header,
@@ -943,20 +945,20 @@ public class SalesReturnAppService {
 
     public record SalesReturnDraftRequest(
         String billNo,
-        JsonNode version,
+        @com.fasterxml.jackson.annotation.JsonAlias("expectedVersion") JsonNode version,
         String billDate,
         String remark,
         List<SalesReturnLineRequest> lines,
         @com.fasterxml.jackson.annotation.JsonAlias("currencyCode") String currency,
         @JsonDeserialize(using=DecimalLiteral.class) BigDecimal exchangeRate,
-        String fxStatus
+        String fxStatus, java.util.UUID documentId
     ) implements TradeSnapshots.Draft {
         public SalesReturnDraftRequest(String billNo,
                 JsonNode version,
                 String billDate,
                 String remark,
                 List<SalesReturnLineRequest> lines) {
-            this(billNo, version, billDate, remark, lines, null, null, null);
+            this(billNo, version, billDate, remark, lines, null, null, null, null);
         }
 
     }

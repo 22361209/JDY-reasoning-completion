@@ -104,6 +104,7 @@ export interface OrderLineForm extends SalesBinding {
   returnedQty?: number | string | null;
   issueQty?: number | string | null;
   /** Frontend-only stock-count lookup state; excluded from document save payloads. */
+  stockCountCandidate?: import("../services/documentApi").StockCountRecountCandidate;
   stockCountBookQuantityPending?: boolean;
   stockCountBookQuantityError?: string;
   baselineStatus?: "CURRENT" | "CHANGED" | "UNKNOWN";

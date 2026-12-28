@@ -174,17 +174,23 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         lifecycle.setLineClosed(ORDER,o,1,true,"不要尾数");
         assertThat(num("SELECT closed_short_qty FROM sales_order_line")).isEqualTo(20);
         assertThat(str("SELECT out_status FROM sales_order")).isEqualTo("ALL_OUT");
-        returns.audit(refund(bill,false));
+        var returnNo=refund(bill,false);
+        var returned=(Map<?,?>)returns.detail(returnNo).get("document");
+        var stale=new com.bld.erp.shared.application.DocumentRevision(
+            UUID.fromString(returned.get("id").toString()), "9999");
+        conflict(()->returns.audit(returnNo,stale));
+        postReturn(returnNo, false);
+        conflict(()->returns.reverse(returnNo,stale));
         stock(21,0,0);
         assertThatThrownBy(()->db.update("DELETE FROM inv_stock_txn WHERE source_bill_type='SALES_RETURN'"))
             .isInstanceOf(DataAccessException.class);
         var reship=refund(bill,true);
-        conflict(()->returns.audit(reship));
+        conflict(()->postReturn(reship, false));
         assertThat(num("SELECT reship_qty FROM sales_order_line")).isZero();
         lifecycle.setLineClosed(ORDER,o,1,false,"确认重开");
         assertThat(str("SELECT out_status FROM sales_order")).isEqualTo("PART_OUT");
         db.update("UPDATE sales_order SET close_status='CLOSED',close_mode=NULL");
-        conflict(()->returns.audit(reship));
+        conflict(()->postReturn(reship, false));
         stock(21,0,0);
     }
 
@@ -203,15 +209,15 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         stock(0,0,0);
         assertThat(json.valueToTree(notices.detail(n)).at("/document/packingStatus").asText()).isEqualTo("已完结");
         var ret=refund(second,true);
-        returns.audit(ret);
+        postReturn(ret, false);
         stock(1,0,0);
-        returns.reverse(ret);
+        postReturn(ret, true);
         stock(0,0,0);
         assertThat(str("SELECT close_mode FROM sales_order")).isEqualTo("AUTO");
-        returns.audit(ret);
+        postReturn(ret, false);
         notice(source(o,1,1));
         stock(1,1,0);
-        conflict(()->returns.reverse(ret));
+        conflict(()->postReturn(ret, true));
         stock(1,1,0);
     }
 
@@ -669,10 +675,10 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         assertThat(((Number)row.get("directOutQty")).intValue()).isEqualTo(4);
         assertThat(((Number)row.get("shippedQty")).intValue()).isEqualTo(4);
         stock(6,2,0);
-        returns.audit(refund(shipped.getFirst(),false));
+        postReturn(refund(shipped.getFirst(),false), false);
         stock(7,2,0);
         assertThat(num("SELECT reship_qty FROM sales_order_line")).isZero();
-        returns.audit(refund(shipped.getFirst(),true));
+        postReturn(refund(shipped.getFirst(),true), false);
         assertThat(num("SELECT reship_qty FROM sales_order_line")).isOne();
         stock(8,2,0);
         outs.reverse(shipped.get(1),1L);
@@ -690,5 +696,13 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         assertThat(num("SELECT shipped_qty FROM sales_order_line")).isEqualTo(3);
         assertThatThrownBy(()->out(line(order,null,1,1,1,true,null))).isInstanceOf(ResponseStatusException.class);
         assertThat(num("SELECT count(*) FROM sales_out")).isEqualTo(4);
+    }
+
+    private void postReturn(String bill, boolean reverse) {
+        var header = (java.util.Map<?, ?>) returns.detail(bill).get("document");
+        var revision = new com.bld.erp.shared.application.DocumentRevision(
+            java.util.UUID.fromString(header.get("id").toString()), header.get("version").toString());
+        if (reverse) returns.reverse(bill, revision);
+        else returns.audit(bill, revision);
     }
 }

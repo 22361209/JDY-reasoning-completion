@@ -67,7 +67,8 @@ function draft(type) {
     documentSessionKey:ref("one"),stockCountSessionKey:ref("one"),salesRecoveries:new Map(),
     config:{saveType:type,documentType:type},form:{billNo:"",lines:[{sourceDeliveryNoticeNo:"N"}]},
     tracksFulfillment:["salesOrder","salesOut","deliveryNotice"].includes(type),
-    usesSalesVersion:["salesOrder","salesOut","salesQuote","deliveryNotice","stockTransfer"].includes(type),
+    needsIdentity:type==="salesReturn",
+    usesSalesVersion:["salesReturn","salesOrder","salesOut","salesQuote","deliveryNotice","stockTransfer"].includes(type),
     clientUuid, snapshotInfo:ref(""), manufacturing:false, versioned:type.startsWith("purchase"), purchaseRetry:{}, crypto, mutationError:r=>r.message, versionConflict:ref(false),
     pendingZeroEntrySave:ref(null),hasPersistedDraft:ref(false), purchase:type.startsWith("purchase"), usesStockCountProtocol:false,
     accessEpoch:1,accessStillCurrent:n=>n===state.accessEpoch,
@@ -174,12 +175,13 @@ test("销售退货保留嵌套回执中的零版本，更新携带原单号和�
   s.form.lines = [{sourceOrderNo:"CK1",sourceLineNo:1,qty:2}];
   s.fetch = async (_,options) => {
     s.posts.push(JSON.parse(options.body));
-    return { ok:true, text:async()=>JSON.stringify({document:{billNo:"TH1",version:"0",status:"DRAFT"}}) };
+    return { ok:true, text:async()=>JSON.stringify({document:{id:"return-id",billNo:"TH1",version:"0",status:"DRAFT"}}) };
   };
   await s.save();
   await s.save();
   assert.equal(s.posts.length,2);
-  assert.equal(s.posts[1].version,"0");
+  assert.equal(s.posts[1].expectedVersion,"0");
+  assert.equal(s.posts[1].documentId,"return-id");
   assert.equal(s.posts[1].billNo,"TH1");
 });
 
@@ -965,7 +967,7 @@ test("采购行关冻分别展示，整单操作重读详情并保留行决定",
   assert.equal(rows()[0].freezeAction,"");
   const calls=[];
   const state={
-    tracksFulfillment:false,versioned:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
+    needsIdentity:false,usesStockCountProtocol:false,tracksFulfillment:false,versioned:true, form:{billNo:"PO",version:3,lines:[line],status:"AUDITED",frozenStatus:"FROZEN"}, config:{saveType:"purchaseOrder",documentType:"purchaseOrder"},
     receipt:{blocked:false,runLifecycle:fn=>fn()}, canUnfreeze:ref(true),canClose:ref(false),canUnclose:ref(false),canFreeze:ref(false),canVoid:ref(false), lifecyclePolicy:ref({lineCloseFreezeAllowed:true}),hasAction:verb=>verb==="audit",
     pendingLifecycleAction:ref("unfreeze"),pendingLifecycleLineNo:ref(null),lifecycleReason:ref("核对"),
     captureStockCountRequest:()=>()=>true,

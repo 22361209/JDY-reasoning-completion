@@ -3,7 +3,7 @@ package com.bld.erp.system.application.list;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.ZoneId;
+import com.bld.erp.shared.application.AccountTimeZone;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -27,7 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class OperationLogListQueryAdapter implements ListQueryAdapter {
-    private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
     private static final Set<String> SCOPES = Set.of("current", "platform", "historical");
     private static final Set<String> ACTOR_TYPES = Set.of("USER", "SYSTEM", "ANONYMOUS", "HISTORICAL_UNKNOWN");
     private static final Set<String> FILTER_OPERATORS = Set.of("包含", "不包含", "等于", "不等于", "以……开始", "以……结束", "为空", "不为空");
@@ -45,7 +44,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         """;
     private static final String SELECT_SQL = """
         SELECT l.id::text AS id,
-               to_char(l.operated_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS') AS operated_at,
+               l.operated_at,
                l.module_code,
                l.action_code,
                l.actor_type,
@@ -101,7 +100,9 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
         var orderBy = orderBy(sortField, sortOrder);
         var table = "current".equals(scope) ? "sys_operation_log" : "sys_platform_operation_log";
         var total = jdbcTemplate.queryForObject(
-            "SELECT count(*) FROM " + table + " l WHERE " + where.sql(),
+            request.exportMode()
+                ? "SELECT count(*) FROM (SELECT 1 FROM " + table + " l WHERE " + where.sql() + " LIMIT 20001) probe"
+                : "SELECT count(*) FROM " + table + " l WHERE " + where.sql(),
             Long.class,
             where.parameters().toArray()
         );
@@ -209,6 +210,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
             if (!FILTER_OPERATORS.contains(operator)) {
                 throw badRequest("Unsupported operation-log filter operator: " + operator);
             }
+            if ("operatedAt".equals(entry.getKey())) where.parameters().add(AccountTimeZone.currentZone().getId());
             switch (operator) {
                 case "包含" -> where.add("lower(" + expression + ") LIKE ?", likeValue(value, "contains"));
                 case "不包含" -> where.add("lower(" + expression + ") NOT LIKE ?", likeValue(value, "contains"));
@@ -237,7 +239,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
     private Map<String, String> filterExpressions() {
         return Map.ofEntries(
             Map.entry("id", "l.id::text"),
-            Map.entry("operatedAt", "to_char(l.operated_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS')"),
+            Map.entry("operatedAt", "to_char(l.operated_at AT TIME ZONE ?, 'YYYY-MM-DD HH24:MI:SS')"),
             Map.entry("module", "l.module_code"),
             Map.entry("action", "l.action_code"),
             Map.entry("actorType", "l.actor_type"),
@@ -296,10 +298,10 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
     private void appendDateRange(WhereClause where, String dateFrom, String dateTo) {
         try {
             if (hasText(dateFrom)) {
-                where.add("l.operated_at >= ?", LocalDate.parse(dateFrom).atStartOfDay(BUSINESS_ZONE).toOffsetDateTime());
+                where.add("l.operated_at >= ?", LocalDate.parse(dateFrom).atStartOfDay(AccountTimeZone.currentZone()).toOffsetDateTime());
             }
             if (hasText(dateTo)) {
-                where.add("l.operated_at < ?", LocalDate.parse(dateTo).plusDays(1).atStartOfDay(BUSINESS_ZONE).toOffsetDateTime());
+                where.add("l.operated_at < ?", LocalDate.parse(dateTo).plusDays(1).atStartOfDay(AccountTimeZone.currentZone()).toOffsetDateTime());
             }
         } catch (DateTimeParseException exception) {
             throw badRequest("Invalid operation-log date range");
@@ -339,7 +341,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
     private OperationLogRow mapRow(ResultSet resultSet, int rowNumber) throws SQLException {
         return new OperationLogRow(
             resultSet.getString("id"),
-            resultSet.getString("operated_at"),
+            AccountTimeZone.formatDateTime(resultSet.getTimestamp("operated_at")),
             resultSet.getString("module_code"),
             resultSet.getString("action_code"),
             resultSet.getString("actor_type"),

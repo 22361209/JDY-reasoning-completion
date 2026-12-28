@@ -52,7 +52,7 @@ public class CashTransferAppService {
                    target.code AS "targetAccountCode",
                    target.name AS "targetAccountName",
                    t.currency,
-                   t.amount,
+                   t.amount::text AS amount,
                    COALESCE(t.remark, '') AS remark,
                    t.status,
                    t.version

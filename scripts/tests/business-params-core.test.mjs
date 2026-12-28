@@ -6,7 +6,7 @@ import {
 } from "../../frontend/src/modules/system/business-params/businessParamsModel.ts";
 
 const rule = { enabled: true, ...DEFAULT_TOLERANCE };
-const saved = { version: 7, purchase: rule, production: { ...rule }, directPurchaseIn: true };
+const saved = { version: 7, defaultTimeZone: "Asia/Shanghai", purchase: rule, production: { ...rule }, directPurchaseIn: true };
 
 test("fixed allowance, crossover, percentage and disabled switch", () => {
   for (const [original, extra, maximum] of [
@@ -73,6 +73,7 @@ test("read-only, in-flight and stale snapshots cannot be edited or submitted", (
 });
 
 test("permanent rules are immutable and excluded from changes", () => {
+  assert.ok(isDirty({...saved,defaultTimeZone:"Europe/Berlin"},saved));
   assert.deepEqual(PERMANENT_RULES, [
     "全链永久禁止负库存", "委外入库不超在制毛坯池", "各类退货/退料永久严格 ≤ 100%"
   ]);

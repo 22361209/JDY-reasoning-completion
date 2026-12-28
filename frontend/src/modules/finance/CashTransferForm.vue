@@ -173,9 +173,8 @@ function validation(auditing: boolean) {
   const source = accounts.value.find((account) => account.id === form.sourceAccountId);
   const target = accounts.value.find((account) => account.id === form.targetAccountId);
   if (!source || !target || source.currency !== target.currency) return "转账双方必须为同币种的有效账户。";
-  const amount = Number(form.amount);
-  if (!Number.isFinite(amount) || amount < 0) return "转账金额不能小于 0。";
-  if (auditing && amount <= 0) return "审核时转账金额必须大于 0。";
+  if (!/^\d{1,16}(?:\.\d{1,2})?$/.test(form.amount)) return "转账金额不能小于 0，最多 16 位整数和 2 位小数。";
+  if (auditing && !/[1-9]/.test(form.amount)) return "审核时转账金额必须大于 0。";
   return "";
 }
 async function save() {

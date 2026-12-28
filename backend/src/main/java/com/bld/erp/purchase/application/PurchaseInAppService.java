@@ -1,5 +1,7 @@
 package com.bld.erp.purchase.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
 import com.bld.erp.shared.application.TradeSnapshots;
 import com.bld.erp.shared.application.DocumentFxCalculator;
@@ -195,6 +197,10 @@ public class PurchaseInAppService {
     public Map<String, Object> saveDraft(PurchaseInDraftRequest request) {
         var previous = snapshots.before(KIND, request);
         TenantContext.requireTenant();
+        request.lines().forEach(line -> {
+            StockDecimal.quantity(line.qty(), "数量");
+            if (line.enteredPrice() != null) StockDecimal.price(line.enteredPrice());
+        });
         request.lines().forEach(line -> requirePositiveQty(line.qty(), "采购入库数量必须大于 0"));
         var existingNo = validationService.optionalText(request.billNo());
         if (existingNo != null) {

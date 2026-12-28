@@ -272,8 +272,9 @@ class WeldLossTest extends RebuildFixture {
         productionScraps.audit(loss);
         assertThat(facts()).isEqualTo(before);
         conflict(()->productIns.complete("TASK",null));
-        conflict(()->productionWrites.replenish(loss,UUID.fromString(str("select id::text from production_material_scrap_line limit 1")),
-            json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0).put("reason","补产").put("qty","1")));
+        assertThatThrownBy(()->productionWrites.replenish(loss,UUID.fromString(str("select id::text from production_material_scrap_line limit 1")),
+            json.createObjectNode().put("requestId",UUID.randomUUID().toString()).put("expectedVersion",0).put("reason","补产").put("qty","1")))
+            .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(404));
         closeTask("TASK");
         assertThat(str("select close_status from production_task where bill_no='TASK'")).isEqualTo("CLOSED");
         conflict(()->productionScraps.reverse(loss));

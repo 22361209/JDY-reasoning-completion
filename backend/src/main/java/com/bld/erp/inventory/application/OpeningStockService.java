@@ -1,7 +1,9 @@
 package com.bld.erp.inventory.application;
 
+import com.bld.erp.shared.application.StockDecimal;
+
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -44,22 +46,24 @@ public class OpeningStockService {
 
     public List<Map<String, Object>> rows() {
         return jdbcTemplate.queryForList("""
-            SELECT o.id::text AS id,
+            SELECT o.id::text AS id, b.version::text AS version,
+                   p.code AS "originalProductCode", w.code AS "originalWarehouseCode",
                    p.code AS "productCode",
                    p.name AS "productName",
                    COALESCE(p.spec, '') AS spec,
                    COALESCE(p.unit, '') AS unit,
                    w.code AS "warehouseCode",
                    w.name AS "warehouseName",
-                   trim(to_char(o.qty, 'FM9999999990.####')) AS qty,
-                   trim(to_char(o.unit_cost, 'FM9999999990.######')) AS "unitCost",
-                   trim(to_char(o.amount, 'FM9999999990.00')) AS amount,
+                   o.qty::text AS qty,
+                   o.unit_cost::text AS "unitCost",
+                   o.amount::text AS amount,
                    COALESCE(o.remark, '') AS remark,
                    COALESCE(o.updated_by_name, '') AS "updatedByName",
-                   to_char(o.updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                   to_char(o.updated_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM inv_stock_opening o
             JOIN md_product p ON p.id = o.product_id
             JOIN md_warehouse w ON w.id = o.warehouse_id
+            JOIN inv_stock_balance b ON b.product_id=o.product_id AND b.warehouse_id=o.warehouse_id
             ORDER BY p.code, w.code
             """);
     }
@@ -76,6 +80,13 @@ public class OpeningStockService {
         }
         activationService.assertOpeningEditable(expectedAccountSetId);
         var userId = currentSessionService.currentUserId();
+        var keys = new HashSet<List<String>>();
+        for (var line : lines) {
+            if (line == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "期初行不能为空");
+            var key = List.of(validationService.required(line.productCode(), "物料编码"),
+                validationService.required(line.warehouseCode(), "仓库编码"));
+            if (!keys.add(key)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "同一物料和仓库只能录入一行");
+        }
         for (var line : lines) {
             saveLine(userId, line);
         }
@@ -85,9 +96,9 @@ public class OpeningStockService {
     private void saveLine(String userId, OpeningStockLineRequest line) {
         var productCode = validationService.required(line.productCode(), "物料编码");
         var warehouseCode = validationService.required(line.warehouseCode(), "仓库编码");
-        var qty = nonNegative(line.qty(), "期初数量");
-        var unitCost = optionalNonNegative(line.unitCost(), "单位成本");
-        var amount = unitCost == null ? null : qty.multiply(unitCost).setScale(2, RoundingMode.HALF_UP);
+        var qty = StockDecimal.quantity(line.qty(), "期初数量");
+        var unitCost = line.unitCost() == null ? null : StockDecimal.price(line.unitCost());
+        var amount = unitCost == null ? null : StockDecimal.amount(qty, unitCost);
         var productId = productSnapshotService.resolveForReference(null, productCode, "物料", Capability.INVENTORY).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", warehouseCode, "仓库");
         jdbcTemplate.update("""
@@ -99,7 +110,7 @@ public class OpeningStockService {
             ON CONFLICT (product_id, warehouse_id) DO NOTHING
             """, productId, warehouseId);
         var oldRows = jdbcTemplate.queryForList("""
-            SELECT qty_on_hand,
+            SELECT version, qty_on_hand,
                    qty_reserved,
                    amount
             FROM inv_stock_balance
@@ -115,18 +126,32 @@ public class OpeningStockService {
         if (qty.compareTo(oldReserved) < 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "期初数量不能小于已预留数量");
         }
-        var opening = jdbcTemplate.queryForMap("""
-            INSERT INTO inv_stock_opening (product_id, warehouse_id, qty, unit_cost, amount, remark, updated_by, updated_by_name)
-            VALUES (?::uuid, ?::uuid, ?, ?, ?, ?, ?::uuid, ?)
-            ON CONFLICT (product_id, warehouse_id) DO UPDATE
-            SET qty = EXCLUDED.qty,
-                unit_cost = EXCLUDED.unit_cost,
-                amount = EXCLUDED.amount,
-                remark = EXCLUDED.remark,
-                updated_by = EXCLUDED.updated_by, updated_by_name = EXCLUDED.updated_by_name,
-                updated_at = now()
-            RETURNING id::text AS id
-            """, productId, warehouseId, qty, unitCost, amount, line.remark(), userId, currentSessionService.currentDisplayName());
+        // The balance version changes in this transaction even for a remark-only save.
+        String openingId;
+        if (line.id() == null) {
+            if (line.expectedVersion() != null || line.originalProductCode() != null || line.originalWarehouseCode() != null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供完整的期初行身份");
+            var inserted = jdbcTemplate.queryForList("""
+                INSERT INTO inv_stock_opening (product_id, warehouse_id, qty, unit_cost, amount, remark, updated_by, updated_by_name)
+                VALUES (?::uuid, ?::uuid, ?, ?, ?, ?, ?::uuid, ?)
+                ON CONFLICT (product_id, warehouse_id) DO NOTHING RETURNING id::text
+                """, String.class, productId, warehouseId, qty, unitCost, amount, line.remark(), userId, currentSessionService.currentDisplayName());
+            if (inserted.isEmpty()) throw stale();
+            openingId = inserted.getFirst();
+        } else {
+            openingId = StockCountBaselineService.uuid(line.id(), "期初行");
+            if (line.originalProductCode() == null || line.originalWarehouseCode() == null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供原物料和仓库");
+            var expected = StockCountBaselineService.version(line.expectedVersion());
+            if (!productCode.equals(line.originalProductCode()) || !warehouseCode.equals(line.originalWarehouseCode())
+                || expected != ((Number) oldRows.getFirst().get("version")).longValue()) throw stale();
+            if (jdbcTemplate.update("""
+                UPDATE inv_stock_opening SET qty=?, unit_cost=?, amount=?, remark=?, updated_by=?::uuid,
+                    updated_by_name=?, updated_at=now()
+                WHERE id=?::uuid AND product_id=?::uuid AND warehouse_id=?::uuid
+                """, qty, unitCost, amount, line.remark(), userId, currentSessionService.currentDisplayName(),
+                openingId, productId, warehouseId) != 1) throw stale();
+        }
         jdbcTemplate.update("""
             UPDATE inv_stock_balance
             SET qty_on_hand = ?,
@@ -137,9 +162,10 @@ public class OpeningStockService {
                 version = version + 1
             WHERE product_id = ?::uuid
               AND warehouse_id = ?::uuid
-            """, qty, qty.subtract(oldReserved), unitCost, amount, productId, warehouseId);
+            """, qty, qty.subtract(oldReserved), qty.signum() == 0 ? null : unitCost, amount, productId, warehouseId);
         var qtyDelta = qty.subtract(oldQty);
-        var amountDelta = amount == null ? null : amount.subtract(oldAmount);
+        var amountDelta = amount == null && oldRows.getFirst().get("amount") == null
+            ? null : (amount == null ? BigDecimal.ZERO : amount).subtract(oldAmount);
         jdbcTemplate.update("""
             INSERT INTO inv_stock_txn (
                 txn_type, product_id, warehouse_id, qty_delta,
@@ -155,29 +181,19 @@ public class OpeningStockService {
             FROM (SELECT clock_timestamp() AS occurred_at) fact_clock
             """,
             productId, warehouseId, qtyDelta,
-            opening.get("id"), opening.get("id"), "OPENING-" + opening.get("id"),
+            openingId, openingId, "OPENING-" + openingId,
             qty, unitCost, amountDelta
         );
     }
 
-    private BigDecimal nonNegative(BigDecimal value, String label) {
-        if (value == null || value.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能小于 0");
-        }
-        return value;
+    private ResponseStatusException stale() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "期初行已变化或物料仓库不匹配，请刷新后重新录入");
     }
 
-    private BigDecimal optionalNonNegative(BigDecimal value, String label) {
-        if (value == null) {
-            return null;
+    public record OpeningStockLineRequest(String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitCost,
+        String remark, String id, String originalProductCode, String originalWarehouseCode, String expectedVersion) {
+        public OpeningStockLineRequest(String productCode, String warehouseCode, BigDecimal qty, BigDecimal cost, String remark) {
+            this(productCode, warehouseCode, qty, cost, remark, null, null, null, null);
         }
-        if (value.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "不能小于 0");
-        }
-        return value;
     }
-
-    public record OpeningStockLineRequest(String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitCost, String remark) {
-    }
-
 }

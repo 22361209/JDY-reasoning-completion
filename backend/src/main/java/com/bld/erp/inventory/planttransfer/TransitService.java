@@ -288,7 +288,7 @@ public class TransitService {
             } else f.policy().dispatch(qty);
             current(db.update("""
                 UPDATE inv_transfer_dispatch_line SET state='DISPATCHED_IN_TRANSIT',version=version+1,
-                  unit_cost=(SELECT unit_cost FROM inv_stock_balance WHERE product_id=? AND warehouse_id=?)
+                  unit_cost=(SELECT unit_cost FROM inv_stock_balance WHERE product_id=? AND warehouse_id=? AND qty_on_hand>0)
                 WHERE id=? AND version=0 AND state='DRAFT'
                 """,f.product,f.source,f.id)==1);
             post(f,false,f.qty.negate(),"TRANSFER_DISPATCH",f.id);

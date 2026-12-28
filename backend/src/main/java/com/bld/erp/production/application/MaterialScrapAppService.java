@@ -1,4 +1,6 @@
 package com.bld.erp.production.application;
+
+import com.bld.erp.shared.application.StockDecimal;
 import com.bld.erp.masterdata.application.PartnerPriceWriter.DecimalLiteral;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
@@ -545,9 +547,9 @@ public class MaterialScrapAppService {
             if (source == null) {
                 throw conflict("来源生产领料行不存在或不属于当前来源单");
             }
-            var scrapQty = validationService.nonNegative(request.scrapQty(), "报废数量");
+            var scrapQty = StockDecimal.quantity(request.scrapQty(), "报废数量");
             var reissueQty = request.reissueQty() == null ? BigDecimal.ZERO
-                : validationService.nonNegative(request.reissueQty(), "报废重发数量");
+                : StockDecimal.quantity(request.reissueQty(), "报废重发数量");
             if (reissueQty.compareTo(scrapQty) > 0) {
                 throw badRequest("报废重发数量不能超过报废数量");
             }

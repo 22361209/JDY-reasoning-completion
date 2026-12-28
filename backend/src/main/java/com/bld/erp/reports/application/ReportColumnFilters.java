@@ -46,7 +46,7 @@ public final class ReportColumnFilters {
         var parsed = DateTimeFormatter.ISO_DATE_TIME.parseBest(value.replace(' ', 'T'),
             ZonedDateTime::from, LocalDateTime::from);
         var local = parsed instanceof ZonedDateTime zoned
-            ? zoned.withZoneSameInstant(ZoneId.of("Asia/Shanghai")).toLocalDateTime()
+            ? zoned.withZoneSameInstant(com.bld.erp.shared.application.AccountTimeZone.currentZone()).toLocalDateTime()
             : LocalDateTime.from(parsed);
         if (local.getYear() < 1 || local.getYear() > 9999) throw invalid();
         return local.withNano(0);
