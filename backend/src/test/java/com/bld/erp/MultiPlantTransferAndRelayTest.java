@@ -456,7 +456,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         call(path(one)+"/receive",receipt(one,4),200);
         assertThat(board().path("readySets").asInt()).isEqualTo(4);
         assertThat(board().path("rows").size()).isOne();
-        call(path(two)+"/receive",receipt(two,7),400);
+        call(path(two)+"/receive",receipt(two,7),409);
         assertThat(n("SELECT count(*) FROM production_relay_alert_edge")).isZero();
         call(path(two)+"/receive",receipt(two,6),200);
         assertThat(board().at("/rows/0/light").asText()).isEqualTo("READY");
@@ -725,10 +725,21 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             do {
                 pids.clear();
                 try(var rows=sql.executeQuery("""
-                    SELECT DISTINCT pid FROM pg_locks l WHERE relation='tenant_runtime_state'::regclass
-                      AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
-                      AND mode='RowShareLock' AND pid<>pg_backend_pid() AND cardinality(pg_blocking_pids(pid))>0
-                      AND NOT EXISTS (SELECT 1 FROM pg_locks held WHERE held.pid=l.pid AND held.granted
+                    WITH fitment AS (
+                      SELECT pid,granted FROM pg_locks
+                      WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                        AND locktype='advisory' AND mode='ExclusiveLock' AND classid=71010 AND objid=1 AND objsubid=2
+                    ), leader AS (
+                      SELECT f.pid FROM fitment f WHERE f.granted AND pg_backend_pid()=ANY(pg_blocking_pids(f.pid))
+                        AND EXISTS (SELECT FROM pg_locks l WHERE l.pid=f.pid AND l.granted
+                          AND l.relation='tenant_runtime_state'::regclass AND l.mode='RowShareLock')
+                    ), writers AS (
+                      SELECT pid FROM leader
+                      UNION ALL
+                      SELECT f.pid FROM fitment f JOIN leader a ON a.pid=ANY(pg_blocking_pids(f.pid)) WHERE NOT f.granted
+                    )
+                    SELECT l.pid FROM writers l
+                    WHERE NOT EXISTS (SELECT 1 FROM pg_locks held WHERE held.pid=l.pid AND held.granted
                         AND held.relation IN ('inv_stock_balance'::regclass,'purchase_in'::regclass,'inv_transfer_bill'::regclass)
                         AND held.mode IN ('RowShareLock','RowExclusiveLock'))
                     """)) {
@@ -808,5 +819,51 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         call(base+"REVERSE_AUDIT",command(audited,1),200);
         call(base+"DELETE_DRAFT",command(audited,1),409);
         assertThat(n("SELECT count(*) FROM inv_transfer_bill WHERE status='DRAFT'")).isOne();
+    }
+
+    @Test void mixedCostDispatchRoundTripAndLegacyReadOnly() throws Exception {
+        raw.update("INSERT INTO stock_transfer(bill_no,bill_date) VALUES('HISTORY439',current_date)");
+        mvc.perform(get("/api/stock-transfers/HISTORY439").session(session).header(HEADER,id)).andExpect(status().isOk());
+        for(String url:List.of("/api/stock-transfers/draft","/api/stock-transfers/HISTORY439/audit","/api/stock-transfers/HISTORY439/reverse"))
+            mvc.perform(post(url).session(session).header(HEADER,id).contentType("application/json").content("{}"))
+                .andExpect(status().is4xxClientError());
+        assertThat(n("SELECT count(*) FROM stock_transfer WHERE status='DRAFT' AND version=0")).isOne();
+        raw.update("UPDATE inv_stock_balance SET unit_cost=NULL,amount=NULL WHERE warehouse_id=?",source);
+        raw.update("INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available,unit_cost,amount) VALUES(?,?,1,1,1,1)",product,target);
+        var first=call(API+"bills/OUT/SAVE",outbound(1),200).path("id").asText();
+        call(API+"bills/OUT/AUDIT",command(first,0),200);
+        var ticket=pending(200).get(0);
+        var received=call(path(ticket)+"/receive",receipt(ticket,1),200);
+        assertThat(received.path("billNo").asText()).startsWith("DBRK");
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND mixed_unknown_qty=1 AND mixed_known_amount=1",target)).isOne();
+        var second=new HashMap<>(outbound(1));
+        second.put("sourceId",target);
+        second.put("targetId",secondTarget());
+        var next=call(API+"bills/OUT/SAVE",second,200).path("id").asText();
+        call(API+"bills/OUT/AUDIT",command(next,0),200);
+        var undo=command(uuid("SELECT id FROM inv_transfer_bill WHERE kind='IN'").toString(),1);
+        undo.put("dispatchId",first);
+        call(API+"bills/IN/REVERSE_AUDIT",undo,409);
+        call(API+"bills/OUT/REVERSE_AUDIT",command(next,1),200);
+        call(API+"bills/IN/REVERSE_AUDIT",undo,200);
+        assertThat(n("SELECT count(*) FROM inv_stock_balance WHERE warehouse_id=? AND qty_on_hand=1 AND amount=1.00 AND unit_cost=1 AND coalesce(mixed_unknown_qty,0)=0",target)).isOne();
+    }
+
+    @Test void concurrentReceiptsAndReversalCannotOverpost() throws Exception {
+        var out=call(API+"bills/OUT/SAVE",outbound(5),200).path("id").asText();
+        call(API+"bills/OUT/AUDIT",command(out,0),200);
+        var ticket=pending(200).get(0);
+        var url=path(ticket)+"/receive";
+        assertThat(race(url,receipt(ticket,5),url,receipt(ticket,5))).containsExactlyInAnyOrder(200,409);
+        var receiptId=uuid("SELECT id FROM inv_transfer_bill WHERE kind='IN'").toString();
+        var a=command(receiptId,1);
+        var b=command(receiptId,1);
+        a.put("dispatchId",out);
+        b.put("dispatchId",out);
+        var reverse=API+"bills/IN/REVERSE_AUDIT";
+        assertThat(race(reverse,a,reverse,b)).containsExactlyInAnyOrder(200,409);
+        assertThat(stock(target)).isZero();
+        assertThat(n("SELECT sum(in_transit) FROM inv_transfer_dispatch_line")).isEqualTo(5);
+        assertThat(n("SELECT count(*) FROM inv_stock_txn WHERE txn_type='TRANSFER_RECEIVE_REVERSE' AND reversal_of_txn_id IS NOT NULL")).isOne();
     }
 }

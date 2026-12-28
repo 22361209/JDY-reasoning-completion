@@ -156,8 +156,9 @@ header,form,.leg,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .leg { padding:10px 0; border-bottom:1px solid #dce4ee }
 h1,h2{margin:0 auto 0 0;font-size:22px}
 h2{font-size:18px;padding:14px 0}
+dialog h2{padding-top:0}
 small{margin-left:14px;font-weight:400;color:#435b77;font-size:14px}
-button,input,select{font:inherit;background:white;color:#144b86;border:1px solid #9eb7d5;border-radius:5px;padding:6px 12px;max-width:100%}
+button,input,select{font:inherit;background:white;color:#144b86;border:1px solid #657f9b;border-radius:5px;padding:6px 12px;max-width:100%}
 button{cursor:pointer;font-weight:600}
 button:hover{background:#e7f2ff}
 button.blue,button.blue:enabled:hover{background:#0855ae;color:white;border-color:#0855ae}

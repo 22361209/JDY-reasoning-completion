@@ -272,6 +272,7 @@ defineExpose({scanTicket,goBack(){
   width: 100%; max-width: 30rem; margin: auto; padding: 8px 12px; color: #142d3b;
   background: #f2f6f7; font: 16px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
+.receive :deep(button.qr-scan.compact:enabled) { border-color:#597380; }
 #mw-actions .receive-refresh { border:0; box-shadow:none; }
 header, form { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 form, .card, h2 { margin: 6px 0 8px; }
@@ -279,7 +280,7 @@ h1 { font-size: 21px; margin: 0; }
 h2 { font-size: 19px; }
 button, input {
   font: inherit; min-height: 48px; color: inherit; background: white;
-  padding: 9px 10px; border: 1px solid #80959f; border-radius: 10px;
+  padding: 9px 10px; border: 1px solid #597380; border-radius: 10px;
 }
 button { flex: none; font-weight: 650; cursor: pointer; white-space: normal; }
 input { width: 100%; }
@@ -294,14 +295,14 @@ label input { margin-top: 4px; }
 .warn { color: #a22419; font-weight: 650; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }
-dialog button { width: 100%; margin-top: 8px; }
+dialog button:not(.modal-close) { width: 100%; margin-top: 8px; }
 .return, .return:enabled:hover { width: 100%; margin-top: 18px; color: #a22419; border-color: #a22419; }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
 .confirm, form button.primary-action, button.primary-action:enabled:hover { background: #0757af; color: white; border-color: #0757af; }
-.item { margin-top: 10px; width: 100%; text-align: left; border-color: #bacbd0; }
+.item { margin-top: 10px; width: 100%; text-align: left; border-color: #597380; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }
-.receive :disabled { background: #dfe7eb; color: #334956; border-color: #83959e; cursor: default; }
+.receive :disabled { background: #dfe7eb; color: #334956; border-color: #597380; cursor: default; }
 input::placeholder { color:#35465a; }
 svg { vertical-align:middle; }
 </style>

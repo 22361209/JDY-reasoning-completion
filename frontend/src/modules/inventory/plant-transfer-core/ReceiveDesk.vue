@@ -39,8 +39,11 @@ function fail(e:unknown):never {
 }
 function confirmed(qty:string,billNo?:string) {
   const line=recovery.value?.row.lineId;
+  const shipment=pending.value.find(row=>row.lineId===line);
   pending.value=pending.value.filter(row=>row.lineId!==line);
-  notice.value=(recovery.value?.row.confirmShortage?"已确认短少，转差异处理":"回执确认已签收 "+qty)+(billNo?" · 调拨入库单 "+billNo:"");
+  const result=recovery.value?.row.confirmShortage?"已确认短少，转差异处理":"已签收 "+qty+(shipment?" "+shipment.unit:"");
+  const source=shipment?shipment.billNo+" · "+shipment.material+" · ":"";
+  notice.value=(billNo?"调拨入库单 "+billNo+" 已审核\n":"")+source+result;
   recovery.value=undefined;
   uncertain.value=forbidden.value=false;
 }
@@ -163,7 +166,8 @@ watch(()=>props.active,on=>{
   </section>
 </template>
 <style scoped>
-.receive-notice {margin:14px 0;padding:14px 16px;background:white;border:1px solid #bacbd0;border-radius:12px;color:#214875;line-height:1.65;overflow-wrap:anywhere}
+.receive-notice {white-space:pre-line;margin:10px 0 16px;padding:14px 16px;background:white;border:1px solid #597380;border-radius:12px;color:#214875;line-height:1.65;overflow-wrap:anywhere}
+.receive-notice::first-line {font-weight:700;font-size:18px}
 .handheld {height:100%;overflow:auto;background:#f2f6f7;color:#15304a}
 @media(max-width:600px){.handheld {position:fixed;inset:0;z-index:1000;height:100dvh}}
 </style>

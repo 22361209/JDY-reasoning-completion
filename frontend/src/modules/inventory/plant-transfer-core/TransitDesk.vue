@@ -54,7 +54,8 @@ useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
 const dateFloor=ref("");
 function columns(labels:Record<string,string>,filterable=false):TableCoreColumn[] {
-  const widths:Record<string,number>={index:66,code:235,name:144,unit:84,remark:190,tools:91,available:170};
+  const widths:Record<string,number>={index:56,code:editing.value&&!incoming.value?190:125,name:132,spec:128,
+    unit:65,remark:168,tools:79,available:154,due:105,qty:124,difference:127,printCount:100,stage:105,maker:102};
   return Object.entries(labels).map(([key,title])=>({key,title,width:widths[key]??145,visible:true,
     filterable:filterable && key!=="tools",align:["available","due","qty","difference"].includes(key)?"right":"left"}));
 }
@@ -410,15 +411,15 @@ header,form {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header {padding-bottom:14px;border-bottom:1px solid #dbe4ee}
 h2 {margin:0 10px 0 0;font-size:19px}
 header b {margin-right:auto;color:#184e8a}
-button:not(.modal-close),input,select {font:inherit;border:1px solid #aabdd0;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
+button:where(:not(.modal-close)),input,select {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
 button {cursor:pointer;white-space:nowrap}
 .primary-action,.primary-action:enabled:hover {background:#0855ae;color:white;border-color:#0855ae}
-button:hover,.primary {background:#e0efff;color:#114e89;border-color:#86b9ee}
+button:enabled:hover,.primary {background:#e0efff;color:#114e89;border-color:#51759c}
 .danger,[role=alert] {color:#962a22}
 .link {color:#154e96;border:0;background:transparent;text-decoration:underline}
 input,select {width:100%;min-width:0;box-sizing:border-box}
 input[type=checkbox] {width:16px;min-height:16px}
-input:read-only,select:disabled,input:disabled {background:#f5f8fb;color:#324a64;opacity:1}
+input:read-only,select:disabled,input:disabled {-webkit-text-fill-color:currentColor;background:#f5f8fb;color:#324a64;opacity:1}
 input::placeholder {color:#52667e}
 form input,header>input {width:248px}
 .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 20px;padding-top:16px}

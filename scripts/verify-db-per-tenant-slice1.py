@@ -216,6 +216,12 @@ def verify_catalog_grants(db,role):
 
 
 def verify_transfer_grants(db,role):
+    assert query(db, """SELECT count(DISTINCT t)=2 AND bool_and(has_table_privilege(t,'SELECT')
+        AND has_table_privilege(t,'INSERT') AND NOT has_table_privilege(t,'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+        AND has_column_privilege(t,attname,'UPDATE')=(t='inv_transfer_bill' AND attname IN
+            ('bill_date','source_id','target_id','remark','status','version','revision','editor','lease','expires_at')))
+        FROM unnest(array['inv_transfer_bill','inv_transfer_item']) t
+        JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped""",role)=='t'
     assert query(db, """SELECT has_table_privilege('sales_order_attachment_request','SELECT')
         AND has_table_privilege('sales_order_attachment_request','INSERT')
         AND has_table_privilege('sales_order_attachment_request','TRUNCATE')
@@ -315,9 +321,11 @@ def provision(db, upgrade=False, reset_fixture=False):
         snapshot = "SELECT to_jsonb(t) FROM inv_stock_txn t WHERE txn_type='S1' ORDER BY id"
         original = query(db, snapshot)
         assert len(original.splitlines()) == 9
-        # V16 adds a nullable delta for sales-only reservation adjustments.
-        snapshot = snapshot.replace("to_jsonb(t)", "(to_jsonb(t) - 'reservation_delta')").replace(
-            "WHERE txn_type", "WHERE reservation_delta IS NULL AND txn_type")
+        # V16 and V30 extend the ledger. Old rows must have no new values.
+        additions = ['reservation_delta', 'transfer_reserved_at_receipt', 'transfer_known_amount',
+                     'transfer_unknown_qty', 'transfer_prior_amount', 'transfer_prior_unknown_qty', 'transfer_prior_unit']
+        snapshot = snapshot.replace("to_jsonb(t)", f"(to_jsonb(t) - ARRAY{additions})").replace(
+            "WHERE txn_type", "WHERE " + " AND ".join(field + " IS NULL" for field in additions) + " AND txn_type")
         run('java','-cp',classpath,OPS/'DbptFlyway.java',db,MAINT,'tenant/migration','8',PGPASSWORD=KEYS[MAINT])
         v8 = sorted(query(db,catalog).splitlines())
         assert hashlib.sha256('\n'.join(v8).encode()).hexdigest() == '386914c28f51e734410f729ba5dbd072bdabe40c24ccaee4b16774bf76845686'

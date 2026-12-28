@@ -217,6 +217,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             raw.execute(grants.lines()
                 .filter(line -> baseline>=30 || !line.contains("sys_user_workbench_pref"))
                 .filter(line -> baseline>=31 || !line.contains("export_template") && !line.contains("catalog_write_receipt"))
+                .filter(line -> baseline>=30 || !line.contains("inv_transfer_bill") && !line.contains("inv_transfer_item"))
                 .filter(line -> baseline>=29 || !line.contains("sales_order_attachment") && !line.contains("document_print_event"))
                 .filter(line -> baseline>=25 || !line.contains("md_product_name_category"))
                 .filter(line -> baseline>=24 || !line.contains("shipment_photo_"))

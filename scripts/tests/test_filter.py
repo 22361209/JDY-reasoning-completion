@@ -82,7 +82,7 @@ class FilterTest(unittest.TestCase):
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
-            system.tenant.BackupFileTest PrintRoleOptionsTest
+            system.tenant.BackupFileTest PrintRoleOptionsTest inventory.planttransfer.TransferBillsTest
         """)
         transaction_rules = names("""
             production.multiparent.MultiParentTaskEngineTest production.weldingsopcore.WeldingSopPolicyTest
