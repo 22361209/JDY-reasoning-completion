@@ -48,9 +48,14 @@ def binding(root, head, base, versions, selection=()):
     # Two virtualenvs can share a symlink target but have different packages.
     with renderer.open("rb") as stream:
         binary = hashlib.file_digest(stream, "sha256").hexdigest()
+    # Use the same interpreter path, isolated flags and empty environment as PrivateImages.
+    version = subprocess.check_output(
+        [executable, "-I", "-B", "-c", "import sys; print(sys.version)"],
+        env={}, text=True, timeout=10).strip()
+    require(version, "Missing quality interpreter version")
     selected = hashlib.sha256(json.dumps(selection, sort_keys=True).encode()).hexdigest()
     return dict(head=head, base=base, lock=lock.hexdigest(), inputs=input_manifest(root),
-                renderer=[str(executable), str(renderer), binary], selection=selected)
+                renderer=[str(executable), str(renderer), binary, version], selection=selected)
 
 
 def private_file(path):
@@ -62,7 +67,9 @@ def private_file(path):
 
 class Prefix:
     """Authenticate only completed stages. Never deserialize runner arguments or commands."""
-    def __init__(self, git_dir, identity, resume):
+    def __init__(self, git_dir, current_binding, resume):
+        self.current_binding = current_binding
+        self.identity = current_binding()
         root = Path(git_dir) / "bld-gates"
         root.mkdir(mode=0o700, exist_ok=True)
         require(root.resolve() == root and root.stat().st_uid == os.getuid()
@@ -74,7 +81,6 @@ class Prefix:
         self.key = private_file(key)
         require(len(self.key) == 32, "Invalid local key")
         self.path = root / "prefix.json"
-        self.identity = identity
         self.done = []
         self.pending = []
         self.dist = None
@@ -86,13 +92,22 @@ class Prefix:
                 try:
                     record = json.loads(raw)
                     payload = record["payload"]
-                    if hmac.compare_digest(self.sign(payload), record["signature"]) and payload["identity"] == identity:
+                    if hmac.compare_digest(self.sign(payload), record["signature"]) and payload["identity"] == self.identity:
                         stages = payload["cleanPass"]
                         if stages == list(STAGES[:len(stages)]):
                             self.pending = list(stages)
                             self.dist = payload["dist"]
                 except (ValueError, KeyError, TypeError):
                     pass
+
+    def verify_inputs(self):
+        try:
+            require(self.current_binding() == self.identity, "Gate inputs changed")
+        except Exception:
+            # A later restoration must never revalidate a rejected prefix.
+            self.pending.clear()
+            self.done.clear()
+            raise
 
     def sign(self, payload):
         return hmac.digest(self.key, json.dumps(payload, sort_keys=True).encode(), "sha256").hex()

@@ -323,6 +323,13 @@ def checkout(sha):
             not output("git", "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"), "Checkout drift")
 
 
+def stage_boundary(sha, prefix):
+    if prefix:
+        prefix.verify_inputs()  # Includes checkout, actual working bytes, modes and selection.
+    else:
+        checkout(sha)
+
+
 def base_ref():
     base = os.getenv("BASE_SHA")
     if base and base.strip("0"):
@@ -611,7 +618,7 @@ def backend(summary, work, selection, *, migration_only=False, prefix=None):
         tests = sum(n in chosen for n, _ in test_filter.cases(data))
     stages = ["slice1"] if migration_only else (["slice3a"] if selection else ["slice1", "slice3a", "drill"])
     for stage in stages:
-        checkout(summary["sha"])
+        stage_boundary(summary["sha"], prefix)
         if prefix and prefix.skip(stage, summary):
             continue
         command = [sys.executable, "-B", "scripts/verify-db-per-tenant-" +
@@ -671,7 +678,7 @@ def backend(summary, work, selection, *, migration_only=False, prefix=None):
                                       reused=text.count("Spring context reuse "), a143=text.count("A143 import expiry sweep failed"),
                                       peak=max(map(int, re.findall(r"^\d+$", samples.read_text(), re.M))))
             require(not summary["backend"]["a143"], "Sweep warning")
-        checkout(summary["sha"])
+        stage_boundary(summary["sha"], prefix)
         summary.pop("failure")
         if prefix:
             prefix.passed(stage, summary)
@@ -712,7 +719,11 @@ def run(args, summary):
         os.environ.update(JAVA_HOME=java, PATH=java+"/bin:"+os.environ["PATH"])
     os.environ.update(PYTHONDONTWRITEBYTECODE="1",
                       NODE_OPTIONS="--max-old-space-size="+str(CFG["limitsMiB"]["node"]))
-    scope = dict(command=args.command, filter=selection, python=PY_TESTS)
+    def current_binding():
+        checkout(sha)
+        scope = dict(command=args.command, filter=selection, python=PY_TESTS)
+        return gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope)
+
     phases = {"all": ["frontend", "backend", "chrome"],
               "module": ["frontend", "backend"]}.get(args.command, [args.command])
     values = credentials() if "chrome" in phases else None
@@ -737,12 +748,10 @@ def run(args, summary):
                 timed(summary, "preflight", lambda: preflight(summary))
                 summary["postgres"] = CFG["postgres"]
             if args.command == "all" and not ci:
-                checkout(sha)
-                identity = gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope)
-                prefix = gate_receipts.Prefix(output("git", "rev-parse", "--absolute-git-dir"), identity, args.resume)
+                prefix = gate_receipts.Prefix(output("git", "rev-parse", "--absolute-git-dir"), current_binding, args.resume)
             try:
                 for phase in phases:
-                    checkout(sha)
+                    stage_boundary(sha, prefix)
                     if phase == "frontend":
                         if prefix and prefix.skip(phase, summary):
                             continue
@@ -760,9 +769,9 @@ def run(args, summary):
                                 raise RuntimeError("Resumed asset drift")
                         verify_dist(summary, work)
                         timed(summary, phase, lambda: chrome(summary, work, values))
-                    checkout(sha)
                     if "dist" in summary:
                         verify_dist(summary, work)
+                    stage_boundary(sha, prefix)
                     if prefix and phase == "frontend":
                         prefix.passed(phase, summary)
             except Exception as exc:
@@ -770,9 +779,7 @@ def run(args, summary):
         # Publish only after successful temporary workspace cleanup. A completed
         # all run consumes its prefix and is never reusable as a new gate.
         if prefix:
-            checkout(sha)
-            require(identity == gate_receipts.binding(ROOT, sha, base_ref(), summary["versions"], scope),
-                    "Gate inputs changed")
+            prefix.verify_inputs()
         if error:
             if prefix:
                 prefix.save()

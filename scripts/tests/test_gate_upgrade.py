@@ -253,7 +253,7 @@ class ResumeTests(unittest.TestCase):
         self.identity = {"head": "a"*40, "base": "b"*40, "lock": "c"*64}
 
     def create(self):
-        prefix = gates.gate_receipts.Prefix(self.root, self.identity, False)
+        prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, False)
         prefix.passed("frontend", {"dist": "f"*64})
         prefix.passed("slice1", {"slice1": [dict(service="pg")]})
         prefix.save()
@@ -313,21 +313,84 @@ class ResumeTests(unittest.TestCase):
             for key, identity in (("inputs", bind()), ("renderer", switched), ("selection", changed)):
                 self.assertNotEqual(identity[key], self.identity[key])
                 self.create()
-                self.assertFalse(gates.gate_receipts.Prefix(self.root, identity, True).skip("frontend", {}))
+                self.assertFalse(gates.gate_receipts.Prefix(self.root, lambda: identity, True).skip("frontend", {}))
+
+    def test_renderer_reported_version_alone_invalidates_receipt(self):
+        git = self.repository()
+        head = git("rev-parse", "HEAD")
+        launcher = self.root / ".git/renderer"
+        launcher.write_bytes(b'#!/bin/sh\n/bin/cat "$0.version"\n')
+        launcher.chmod(0o700)
+        version = launcher.with_suffix(".version")
+
+        def bind():
+            return gates.gate_receipts.binding(self.root, head, head, {})
+
+        with patch.dict(os.environ, {"BLD_QUALITY_PYTHON": str(launcher)}):
+            version.write_bytes(b"3.12.1\n")
+            self.identity = bind()
+            self.create()
+            version.write_bytes(b"3.12.2\n")
+            current = bind()
+            self.assertEqual(current, {**self.identity, "renderer": [*self.identity["renderer"][:-1], "3.12.2"]})
+            self.assertFalse(gates.gate_receipts.Prefix(self.root, bind, True).skip("frontend", {}))
+
+    def test_normalized_byte_drift_at_slice_boundary_invalidates_entire_prefix(self):
+        git = self.repository()
+        head = git("rev-parse", "HEAD")
+        source = self.root / "source.txt"
+        real_binding = gates.gate_receipts.binding
+
+        def change(raw):
+            source.write_bytes(raw)
+            git("-c", "core.safecrlf=false", "add", "source.txt")
+            self.assertEqual(git("status", "--porcelain"), "")
+
+        def receipts(*args):
+            change(b"test\r\n")
+            return [dict(service="pg")]
+
+        def sample(*args):
+            snapshot = real_binding(*args)
+            if source.read_bytes() == b"test\r\n":
+                change(b"test\n")  # Already restored by the time final cleanup checks the tree.
+            return snapshot
+
+        def output(tool, *args):
+            return git(*args) if tool == "git" else str(self.root)
+
+        env = dict(PATH=os.environ["PATH"], BLD_QUALITY_PYTHON=sys.executable, BASE_SHA=head)
+        process = Mock()
+        process.wait.return_value = 0
+        summary = dict(sha=head, seconds={})
+        with patch.dict(os.environ, env, clear=True), patch.object(gates, "ROOT", self.root), \
+                patch.object(gates, "output", side_effect=output), patch.object(gates, "verify_dist"), \
+                patch.object(gates, "preflight", side_effect=lambda s: s.update(versions={})), \
+                patch.object(gates, "frontend", side_effect=lambda s, _: s.update(dist="a"*64)), \
+                patch.object(gates, "child", return_value=contextlib.nullcontext(process)) as child, \
+                patch.object(gates, "receipts", side_effect=receipts), \
+                patch.object(gates.gate_receipts, "binding", side_effect=sample), \
+                patch.object(gates, "chrome", side_effect=AssertionError), \
+                self.assertRaisesRegex(RuntimeError, "Gate inputs changed"):
+            gates.run(gates.arguments(["all", "--resume"]), summary)
+        child.assert_called_once()
+        self.assertEqual(summary["failure"]["stage"], "slice1")
+        self.assertEqual(source.read_bytes(), b"test\n")
+        self.assertFalse((self.root / ".git/bld-gates/prefix.json").exists())
 
     def test_malformed_symlink_and_open_permissions_rejected(self):
         path = self.create()
         path.write_bytes(b'{"payload":')
-        self.assertFalse(gates.gate_receipts.Prefix(self.root, self.identity, True).skip("frontend", {}))
+        self.assertFalse(gates.gate_receipts.Prefix(self.root, lambda: self.identity, True).skip("frontend", {}))
         self.create()
         path.chmod(0o644)
         with self.assertRaisesRegex(RuntimeError, "Unsafe local receipt"):
-            gates.gate_receipts.Prefix(self.root, self.identity, True)
+            gates.gate_receipts.Prefix(self.root, lambda: self.identity, True)
         path.chmod(0o600)
         original = path.rename(path.with_suffix(".old"))
         path.symlink_to(original)
         with self.assertRaisesRegex(RuntimeError, "Unsafe local receipt"):
-            gates.gate_receipts.Prefix(self.root, self.identity, True)
+            gates.gate_receipts.Prefix(self.root, lambda: self.identity, True)
 
     def test_resumed_asset_drift_consumes_prefix_permanently(self):
         path = self.create()
@@ -346,12 +409,12 @@ class ResumeTests(unittest.TestCase):
         for field in self.identity:
             self.create()
             changed = {**self.identity, field: "0"+self.identity[field][1:]}
-            self.assertFalse(gates.gate_receipts.Prefix(self.root, changed, True).skip("frontend", {}))
+            self.assertFalse(gates.gate_receipts.Prefix(self.root, lambda: changed, True).skip("frontend", {}))
         path = self.create()
         record = json.loads(path.read_text())
         record["payload"]["cleanPass"].append("slice3a")
         path.write_text(json.dumps(record))
-        self.assertFalse(gates.gate_receipts.Prefix(self.root, self.identity, True).skip("frontend", {}))
+        self.assertFalse(gates.gate_receipts.Prefix(self.root, lambda: self.identity, True).skip("frontend", {}))
 
     def test_failed_backend_resumes_without_replaying_verified_prefix(self):
         def frontend(summary, work):
@@ -399,7 +462,7 @@ class ResumeTests(unittest.TestCase):
 
     def test_only_contiguous_clean_successes(self):
         self.create()
-        prefix = gates.gate_receipts.Prefix(self.root, self.identity, True)
+        prefix = gates.gate_receipts.Prefix(self.root, lambda: self.identity, True)
         summary = {}
         self.assertTrue(prefix.skip("frontend", summary))
         self.assertTrue(prefix.skip("slice1", summary))

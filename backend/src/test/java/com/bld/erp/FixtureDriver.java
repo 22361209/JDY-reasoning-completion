@@ -106,6 +106,7 @@ public final class FixtureDriver extends org.postgresql.Driver {
     private static boolean cloneDatabase(Statement statement, String sql) throws SQLException {
         try (var guard = statement.getConnection().createStatement()) {
             guard.execute("SELECT pg_advisory_lock(447, 1)");
+            Throwable primary = null;
             try {
                 for (int retry = 0; ; retry++) {
                     try {
@@ -121,10 +122,16 @@ public final class FixtureDriver extends org.postgresql.Driver {
                         }
                     }
                 }
+            } catch (SQLException | RuntimeException | Error failure) {
+                primary = failure;
+                throw failure;
             } finally {
                 try (var release = guard.executeQuery("SELECT pg_advisory_unlock(447, 1)")) {
                     if (!release.next() || !release.getBoolean(1))
                         throw new SQLException("Template lock lost");
+                } catch (SQLException unlock) {
+                    if (primary == null) throw unlock;
+                    primary.addSuppressed(unlock);
                 }
             }
         }
