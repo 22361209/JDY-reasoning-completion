@@ -151,7 +151,7 @@ function print() {
   const onPrint=async()=>{
     try {
       const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
-        method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId,documentId:d.documentId})
+        method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId,documentId:d.documentId,displayMode:d.displayMode,templateCode:d.template.templateCode})
       });
       if (!response.ok) throw new Error();
       const result=await response.json();

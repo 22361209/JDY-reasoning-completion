@@ -55,7 +55,7 @@ public final class DocumentHeader {
         return header;
     }
 
-    public static long printed(TenantJdbc db,String type,String no,UUID request,UUID expectedId,java.util.List<String> allowed) {
+    public static long printed(TenantJdbc db,String type,String no,UUID request,UUID expectedId,String digest,java.util.List<String> allowed) {
         String table = checked(switch (type) {
             case "product-in" -> "production_completion";
             case "material-issue","material-return","material-scrap" -> "production_" + type.replace('-','_');
@@ -65,12 +65,18 @@ public final class DocumentHeader {
         if (ids.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"单据不存在");
         var row=ids.getFirst();
         UUID id=(UUID)row.get("id");
-        if(expectedId!=null && !expectedId.equals(id))
+        if(!id.equals(expectedId))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"单据已更换，请重新预览");
         if(!allowed.contains(row.get("status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
-        db.update("INSERT INTO document_print_event(document_type,document_id,request_id) VALUES (?,?,?) ON CONFLICT DO NOTHING",
-            type,id,request);
+        int added=db.update("""
+            INSERT INTO document_print_event(document_type,document_id,request_id,request_digest)
+            VALUES (?,?,?,?) ON CONFLICT DO NOTHING
+            """,type,id,request,digest);
+        if(added==0 && !digest.equals(db.queryForObject("""
+                SELECT request_digest FROM document_print_event WHERE document_type=? AND document_id=? AND request_id=?
+                """,String.class,type,id,request)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"同一打印请求不能更换操作或打印参数");
         return db.queryForObject("SELECT count(*) FROM document_print_event WHERE document_type=? AND document_id=?",Long.class,type,id);
     }
 }

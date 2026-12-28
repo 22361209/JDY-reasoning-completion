@@ -31,6 +31,7 @@ public final class PrivateAttachmentStore {
     private static boolean office(byte[] data,String prefix) throws IOException {
         boolean types=false,document=false;
         String main=prefix.equals("xl/")?"xl/workbook.xml":"word/document.xml";
+        long limit=Math.min(64L*1024*1024,Math.max(1024L*1024,data.length*100L));
         int total=0,count=0;
         var names=new HashSet<String>();
         byte[] buffer=new byte[8192];
@@ -39,19 +40,22 @@ public final class PrivateAttachmentStore {
                 String name=entry.getName();
                 String lower=name.toLowerCase(Locale.ROOT);
                 boolean manifest=name.equals("[Content_Types].xml");
+                boolean excelPart=prefix.equals("xl/") && (lower.matches("xl/printersettings/[^/]+[.]bin")
+                    || lower.matches("xl/drawings/vmldrawing[0-9]+[.]vml"));
                 if (++count>2000 || !names.add(lower) || name.contains("..") || name.startsWith("/")
                         || name.contains("\\") || name.contains(":") || name.contains("//")
-                        || lower.contains("vbaproject") || lower.contains("macrosheets/")
+                        || lower.contains("vbaproject") || lower.contains("activex") || lower.contains("macrosheets/")
                         || !(manifest || name.startsWith(prefix) || name.startsWith("_rels/")
                             || name.startsWith("docProps/") || name.startsWith("customXml/"))
-                        || !(entry.isDirectory() || lower.matches(".+[.](xml|rels|jpe?g|png|gif|bmp|emf|wmf|tiff?)")))
+                        || !(entry.isDirectory() || excelPart || lower.matches(".+[.](xml|rels|jpe?g|png|gif|bmp|emf|wmf|tiff?)")))
                     return false;
                 var xml=manifest || name.equals(main) ? new ByteArrayOutputStream() : null;
                 int length=0;
                 for(int n;(n=zip.read(buffer))!=-1;) {
                     length+=n;
                     total+=n;
-                    if(total>64*1024*1024 || (manifest && length>1024*1024)) return false;
+                    if(total>limit || (manifest && length>1024*1024)
+                            || (name.equals(main) && length>4*1024*1024)) return false;
                     if(xml!=null) xml.write(buffer,0,n);
                 }
                 if(xml!=null) {

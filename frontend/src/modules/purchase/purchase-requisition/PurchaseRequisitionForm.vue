@@ -19,7 +19,7 @@
     :can-delete="canRetire && manual"
     :can-output="canOutput"
     :print-target="{type:'purchase-requisition',billNo:form.billNo,version:form.version+':'+status,mode:tradeForm.outputMode}"
-    @export-document="tradeOutput(tradeForm,'export.csv',canOutput)"
+    @export-document="runOutput('export.csv')"
     :show-create="canCreate" @create="startNew"
     :show-audit="true"
     :show-reverse="true"
@@ -262,12 +262,13 @@ const form = reactive({
   department: "",
   documentId: "", version: "", remark:""
 });
-import { tradeOutput } from "../../../services/tradeOutput";
+import { useTradeOutput } from "../../../services/tradeOutput";
 import { invalidate, sourceFx, snapshot, pricePayload, lookup, canLookup, clearPrice, checkTrade } from "../../../app/trade";
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
 const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty && ["DRAFT","AUDITED"].includes(status.value));
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
+const runOutput=useTradeOutput(()=>tradeForm,()=>canOutput.value);
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => !legacyUnknown.value && status.value === "DRAFT");

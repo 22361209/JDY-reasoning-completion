@@ -102,7 +102,8 @@ async function update(action:(signal:AbortSignal,params:URLSearchParams)=>Promis
   try { await action(signal,params); }
   catch (e) {
     if (!signal.aborted) {
-      message.value=(e as Error).name==="TimeoutError"?"附件操作超时，请刷新核对":(e as Error).message;
+      message.value=e instanceof Error && e.name==="TimeoutError" ? "附件操作超时，请刷新核对"
+        : e instanceof Error && e.name==="Error" ? e.message : "附件操作失败，请检查网络后重试";
       void list();
     }
   } finally { if (!signal.aborted) writing.value=false; }

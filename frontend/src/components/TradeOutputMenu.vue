@@ -4,7 +4,7 @@ import { computed, ref, watch } from "vue";
 import { useSessionStore } from "../stores/session";
 import { printModes, preferenceKey, readMode, type DisplayMode } from "../app/displayMode";
 import type { OrderForm } from "../app/documentModel";
-import { tradeOutput } from "../services/tradeOutput";
+import { useTradeOutput } from "../services/tradeOutput";
 const props=defineProps<{form:OrderForm; allowed:boolean}>();
 const emit=defineEmits<{preview:[]; printed:[count:number]}>();
 const session=useSessionStore();
@@ -52,11 +52,12 @@ watch(panel, (node, _, cleanup) => {
     restoreFocus(prior);
   });
 }, {flush:"post"});
+const runOutput=useTradeOutput(()=>props.form,()=>props.allowed);
 async function output(path:string) {
   open.value = false;
   const form=props.form;
-  const count=await tradeOutput(form,path,props.allowed);
-  if (form===props.form && count!==undefined) emit("printed",Math.max(form.printCount??0,count));
+  const count=await runOutput(path);
+  if (props.allowed && form===props.form && count!==undefined) emit("printed",Math.max(form.printCount??0,count));
 }
 </script>
 <template>

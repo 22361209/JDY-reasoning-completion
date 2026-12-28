@@ -472,7 +472,7 @@ test("外部料号输入立即阻断旧值保存，切换往来同步清空并�
   const script=read("components/PartnerMaterialInput.vue").split('<script setup lang="ts">')[1].split("</script>")[0];
   const trade=load("trade",{"./tradeMath":math});
   const setup=Function("bindings","const {ref,watch,computed,nextTick,onBeforeUnmount,defineProps,defineEmits,useSessionStore,"+
-    "partnerMaterialPriceApi,applyMapping,canLookup,sourceLocked,invalidate,clearPrice}=bindings;\n"+
+    "partnerMaterialPriceApi,applyMapping,canLookup,sourceLocked,invalidate,clearPrice,lineEditVersion}=bindings;\n"+
     stripTypeScriptTypes(script.replace(/^import .*$/gm,""))+"\nreturn {type,blur,search,text,rows,keys};");
   for(const tradeType of ["salesOrder","purchaseOrder","purchaseRequisition"]) {
     const line=vue.reactive({productId:"p",productCode:"OLD",qty:1,unitPrice:10,partnerMaterialCode:"K-0",supplierId:"A"});
@@ -485,6 +485,32 @@ test("外部料号输入立即阻断旧值保存，切换往来同步清空并�
     const type=value=>state.type({target:{value}});
     const result={partnerId:"A",mappingId:"m",productId:"p",productCode:"NEW",partnerProductCode:"K-1",
       unitPrice:"15",taxRate:13,exactMatch:true};
+    for(const [key,value] of [["unitPrice","42.15"],["taxRate",6],["taxIncluded",true]]) {
+      type("K-1");
+      state.blur();
+      line[key]=value;
+      trade.manual(line);
+      resolve([result]);
+      await Promise.resolve();
+      assert.equal(line[key],value);
+      assert.equal(line.productCode,"OLD");
+      assert.equal(line.pendingPartnerCode,undefined);
+    }
+    type("K-1");
+    state.blur();
+    trade.manual(line); // Even a same-value edit invalidates an outstanding mapping.
+    resolve([result]);
+    await Promise.resolve();
+    assert.equal(line.productCode,"OLD");
+    type("K-1");
+    state.blur();
+    form.currency="USD";
+    assert.equal(state.text.value,"");
+    assert.equal(line.pendingPartnerCode,undefined);
+    resolve([result]);
+    await Promise.resolve();
+    assert.equal(line.productCode,"OLD");
+    form.currency="CNY";
     type("K-1");
     assert.match(trade.checkTrade(form),/尚未确认/);
     state.blur();
@@ -509,5 +535,36 @@ test("外部料号输入立即阻断旧值保存，切换往来同步清空并�
     assert.equal(state.text.value,"");
     assert.equal(line.partnerMaterialCode,"");
     scope.stop();
+  }
+});
+
+test("导出在切页、撤权和卸载时中止，迟到的 PDF 或 CSV 不触发下载",async t=>{
+  const vue=await import("../../frontend/node_modules/vue/index.mjs");
+  const activeTabId=vue.ref("one"), allowed=vue.ref(true);
+  const session={accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("session")};
+  const form=vue.reactive({tradeType:"salesOrder",billNo:"SO1",documentId:"id"});
+  let unload,signal,finish;
+  const output=load("../services/tradeOutput",{vue:{...vue,onDeactivated(){},onBeforeUnmount(fn){unload=fn;}},
+    "../stores/tabs":{useTabStore:()=>({activeTabId})},"../stores/session":{useSessionStore:()=>session},
+    "./clientUuid":{clientUuid:()=>"key"}});
+  const scope=vue.effectScope(), run=scope.run(()=>output.useTradeOutput(()=>form,()=>allowed.value));
+  const fetch=globalThis.fetch;
+  t.after(()=>{scope.stop();globalThis.fetch=fetch;delete globalThis.window;delete globalThis.document;});
+  globalThis.window={alert:assert.fail};
+  globalThis.document={createElement:assert.fail};
+  globalThis.fetch=async (_,opts)=>{
+    signal=opts.signal;
+    const data=new Promise(resolve=>{finish=resolve;});
+    return {ok:true,blob:()=>data};
+  };
+  for(const cancel of [()=>activeTabId.value="two",()=>allowed.value=false,unload]){
+    allowed.value=true;
+    const result=run(cancel===unload?"export.csv":"print.pdf");
+    assert.equal(signal.aborted,false);
+    await Promise.resolve();
+    cancel();
+    assert.equal(signal.aborted,true);
+    finish(new Blob(["content"]));
+    assert.equal(await result,undefined);
   }
 });

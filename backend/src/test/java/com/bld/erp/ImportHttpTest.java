@@ -214,6 +214,11 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                assertThat(raw.queryForObject("""
+                    SELECT has_column_privilege(?, 'sales_order_attachment_request','status','UPDATE')
+                       AND NOT has_column_privilege(?, 'sales_order_attachment_request','payload_sha256','UPDATE')
+                       AND NOT has_table_privilege(?, 'sales_order_attachment_request','DELETE')
+                    """,Boolean.class,runtime,runtime,runtime)).isTrue();
                 if (baseline>=25) {
                     assertThat(raw.queryForObject("SELECT default_time_zone FROM sys_business_params WHERE id=1",String.class))
                         .isEqualTo(baseline==26 ? "America/New_York" : "Asia/Shanghai");

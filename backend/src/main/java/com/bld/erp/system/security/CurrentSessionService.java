@@ -76,7 +76,7 @@ public class CurrentSessionService {
     private static final String TRANSFER = CurrentSessionService.class.getName()+".transfer";
     private record Prepared(TenantContext.Snapshot tenant, Object token, Object scope, String username,
                             String id, String name, String employee, boolean builtinAdmin, java.util.Set<String> rights,
-                            java.util.Set<String> generations) {}
+                            LockSnapshot locks) {}
 
     public void prepareProduction() {
         prepare(true);
@@ -104,11 +104,12 @@ public class CurrentSessionService {
         String employee=(String)me.get("employee_code");
         boolean unique=employee!=null && !employee.isBlank()
             && directory.stream().filter(r->employee.equals(r.get("employee_code"))).count()==1;
-        var generations=production || List.of(permissions).contains("production.document.audit") ? activeLockGenerations(route.accountSetId()) : List.<String>of();
+        var locks=production || List.of(permissions).contains("production.document.audit")
+            ? lockSnapshot(route.accountSetId()) : null;
         request.setAttribute(TRANSFER,new Prepared(route,session.getAttribute(SESSION_TOKEN),scope,currentUsername(),
             id,me.get("display_name").toString(),unique?employee:null,
             "ADMIN".equals(me.get("role_code")) && "ADMIN".equals(me.get("builtin_kind")),
-            rights,java.util.Set.copyOf(generations)));
+            rights,locks));
         prepared();
     }
 
@@ -164,15 +165,34 @@ public class CurrentSessionService {
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
     private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
                                 String id, String username, String name, String role, String platformRole, java.util.Set<String> permissions,
-                                Map<String,Object> account, java.util.Set<String> printRoles, java.util.Set<String> lockGenerations) {
+                                Map<String,Object> account, java.util.Set<String> printRoles, LockSnapshot locks) {
         @Override public String toString() { return "TenantAccess[redacted]"; }
     }
 
-    private List<String> activeLockGenerations(String accountId) {
-        return jdbcTemplate.queryForList("""
-            SELECT DISTINCT u.id::text||'/'||u.session_generation FROM sys_user u
-            JOIN sys_session_account_scope s ON s.user_id=u.id WHERE u.enabled AND s.account_set_id=?::uuid
-            """,String.class,accountId);
+    // A missing generation proves expiry only for a lock acquired before this platform snapshot.
+    private record LockSnapshot(java.time.Instant lockSnapshotAt, java.util.Set<String> generations) {
+        boolean valid(String userId,int generation,java.time.Instant acquiredAt) {
+            return generations.contains(userId+"/"+generation) || acquiredAt==null || !acquiredAt.isBefore(lockSnapshotAt);
+        }
+    }
+
+    private LockSnapshot lockSnapshot(String accountId) {
+        var row=jdbcTemplate.queryForMap("""
+            SELECT now() AS captured, string_agg(DISTINCT u.id::text||'/'||u.session_generation, ',') AS holders
+            FROM sys_user u JOIN sys_session_account_scope s ON s.user_id=u.id
+            WHERE u.enabled AND s.account_set_id=?::uuid
+            """,accountId);
+        return new LockSnapshot(((java.sql.Timestamp)row.get("captured")).toInstant(),
+            row.get("holders") instanceof String holders ? java.util.Set.of(holders.split(",")) : java.util.Set.of());
+    }
+
+    public void refreshAttachmentLocks() {
+        var request=currentRequest();
+        var access=checkedAccess(request);
+        if(access==null || access.locks==null) throw changedScope();
+        prepareTenantAccess(request,access.account,false,true);
+        var refreshed=checkedAccess(request);
+        if(!access.id.equals(refreshed.id) || !access.permissions.equals(refreshed.permissions)) throw changedScope();
     }
 
     // One immutable snapshot per MVC invocation. Never share it across requests or sessions.
@@ -222,7 +242,7 @@ public class CurrentSessionService {
             first.get("id").toString(), username, first.get("display_name").toString(),
             first.get("code").toString(), (String)first.get("platform_role"), java.util.Set.copyOf(codes),
             java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles,
-            checkLocks ? java.util.Set.copyOf(activeLockGenerations(route.accountSetId())) : null));
+            checkLocks ? lockSnapshot(route.accountSetId()) : null));
         checkedAccess(request);
     }
 
@@ -324,11 +344,11 @@ public class CurrentSessionService {
         return optionalCurrentUsername() != null;
     }
 
-    public boolean validLockGeneration(String userId, int generation) {
+    public boolean validLockGeneration(String userId, int generation, java.time.Instant acquiredAt) {
         var access=transactionAccess();
-        if(access!=null && access.lockGenerations!=null) return access.lockGenerations.contains(userId+"/"+generation);
+        if(access!=null && access.locks!=null) return access.locks.valid(userId,generation,acquiredAt);
         var p=prepared();
-        if (p!=null) return p.generations.contains(userId+"/"+generation);
+        if (p!=null) return p.locks==null || p.locks.valid(userId,generation,acquiredAt);
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM sys_user u JOIN sys_session_account_scope s ON s.user_id=u.id
                 WHERE u.id=?::uuid AND u.enabled AND u.session_generation=? AND s.account_set_id=?::uuid)

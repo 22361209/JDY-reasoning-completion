@@ -977,7 +977,7 @@ for(const [side,tradeType,label] of [["customer","salesOrder","客户"],["suppli
     const state=execute(script+"return {search,hint,rows,choose};",{
       ref:value=>({value}),computed:fn=>({get value(){return fn();}}),defineProps:()=>({form,line}),defineEmits:()=>()=>{},
       useSessionStore:()=>({accountSetId:{value:"tenant"}}),onBeforeUnmount(){},watch(){},clearTimeout,AbortController,URLSearchParams,
-      sourceLocked:()=>false,canLookup:()=>true,applyMapping,
+      sourceLocked:()=>false,canLookup:()=>true,applyMapping,lineEditVersion:()=>0,
       partnerMaterialPriceApi:(selected,tenant)=>async path=>{
         calls++;assert.equal(selected,side);assert.equal(tenant,"tenant");assert.match(path,/partnerId=A/);return candidates;
       }
@@ -1002,7 +1002,7 @@ test("附件切单与撤权中止旧读取并释放预览，冲突优先提示�
   const session={accountSetId:vue.ref("T"),masterDataSessionKey:vue.ref("s")};
   const props=vue.reactive({billNo:"SO1",orderId:"one",expectedVersion:"0",editable:true});
   const calls=[],revoked=[],scope=vue.effectScope();
-  const api=scope.run(()=>execute(source+"\nreturn {open,files,message,editable,reading,writing,request};",{
+  const api=scope.run(()=>execute(source+"\nreturn {open,files,message,editable,reading,writing,request,update};",{
     ref:vue.ref,computed:vue.computed,watch:vue.watch,useSessionStore:()=>session,defineProps:()=>props,
     fetch:(url,options)=>new Promise(resolve=>calls.push({url,options,resolve})),
     document:{createElement:()=>({click(){}})},URL:{createObjectURL:()=>"blob:file",revokeObjectURL:url=>revoked.push(url)}
@@ -1021,6 +1021,8 @@ test("附件切单与撤权中止旧读取并释放预览，冲突优先提示�
     const preview=api.open(file,true);
     calls.at(-1).resolve(new Response("pdf",{headers:{"Content-Type":"application/pdf"}}));
     await preview;
+    await api.update(async()=>{throw new TypeError("Failed to fetch");});
+    assert.equal(api.message.value,"附件操作失败，请检查网络后重试");
     props.editable=false;
     assert.equal(api.editable.value,false);
     assert.deepEqual(revoked,["blob:file"]);

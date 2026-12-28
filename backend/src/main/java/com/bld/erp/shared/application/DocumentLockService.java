@@ -63,12 +63,12 @@ public class DocumentLockService {
                     acquired_at,
                     expires_at
                 )
-                VALUES (?, ?, ?::uuid, ?, ?, ?, now(), now() + (? || ' minutes')::interval)
+                VALUES (?, ?, ?::uuid, ?, ?, ?, clock_timestamp(), now() + (? || ' minutes')::interval)
                 ON CONFLICT (document_type, bill_no) DO UPDATE
                 SET holder_user_id = EXCLUDED.holder_user_id,
                     holder_username = EXCLUDED.holder_username,
                     holder_display_name = EXCLUDED.holder_display_name, holder_generation = EXCLUDED.holder_generation,
-                    acquired_at = now(),
+                    acquired_at = clock_timestamp(),
                     expires_at = EXCLUDED.expires_at
                 """, documentType, billNo, currentUserId, currentUsername, currentDisplayName, currentSessionService.currentSessionGeneration(), LOCK_TIMEOUT_MINUTES);
             return status(documentType, billNo, "editable", false);
@@ -97,12 +97,12 @@ public class DocumentLockService {
                 acquired_at,
                 expires_at
             )
-            VALUES (?, ?, ?::uuid, ?, ?, ?, now(), now() + (? || ' minutes')::interval)
+            VALUES (?, ?, ?::uuid, ?, ?, ?, clock_timestamp(), now() + (? || ' minutes')::interval)
             ON CONFLICT (document_type, bill_no) DO UPDATE
             SET holder_user_id = EXCLUDED.holder_user_id,
                 holder_username = EXCLUDED.holder_username,
                 holder_display_name = EXCLUDED.holder_display_name, holder_generation = EXCLUDED.holder_generation,
-                acquired_at = now(),
+                acquired_at = clock_timestamp(),
                 expires_at = EXCLUDED.expires_at
             """,
             documentType,
@@ -226,7 +226,8 @@ public class DocumentLockService {
         if (rows.isEmpty()) return Map.of();
         var row = rows.getFirst();
         return currentSessionService.validLockGeneration(row.get("holderUserId").toString(),
-            (Integer)row.get("holder_generation")) ? row : Map.of();
+            (Integer)row.get("holder_generation"),
+            row.get("acquiredAt") instanceof java.sql.Timestamp acquired ? acquired.toInstant() : null) ? row : Map.of();
     }
 
     private void cleanupExpired() {

@@ -59,6 +59,8 @@ GRANT SELECT, INSERT ON sales_packing_report TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sales_packing_report FROM :"runtime";
 GRANT SELECT, INSERT, TRUNCATE ON document_print_event TO :"runtime";
 REVOKE UPDATE, DELETE, REFERENCES, TRIGGER ON document_print_event FROM :"runtime";
+REVOKE ALL ON sales_order_attachment_request FROM :"runtime";
+GRANT SELECT, INSERT, TRUNCATE, UPDATE(status) ON sales_order_attachment_request TO :"runtime";
 GRANT SELECT, INSERT, DELETE, TRUNCATE ON sales_order_attachment TO :"runtime";
 REVOKE UPDATE, REFERENCES, TRIGGER ON sales_order_attachment FROM :"runtime";
 GRANT SELECT, INSERT, DELETE ON md_product_name_category TO :"runtime";

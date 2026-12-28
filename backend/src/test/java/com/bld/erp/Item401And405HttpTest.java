@@ -451,7 +451,11 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.order.createdByName").value(platform.queryForObject(
                 "SELECT display_name FROM sys_user WHERE username=?",String.class,owner)));
         for(int i=0;i<2;i++) assertThat(purchasePost(print+"print-record",token,200).path("printCount").asInt()).isOne();
-        var download=print+"print.pdf?requestId="+UUID.randomUUID();
+        var pdfRequest=UUID.randomUUID();
+        var download=print+"print.pdf?requestId="+pdfRequest;
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head(print+"print.pdf")
+            .session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(jsonPath("$.order.printCount").value(1));
         mvc.perform(get(download).session(session)).andExpect(status().isConflict())
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("X-Account-Conflict","true"));
         db.update("UPDATE sales_order SET status='VOID' WHERE bill_no=?",no);
@@ -460,6 +464,11 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         mvc.perform(get(download).session(session).header(HEADER,id)).andExpect(status().isOk());
         var pdf=mvc.perform(get(download).session(session).header(HEADER,id)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsByteArray();
+        mvc.perform(get(download+"&displayMode=BOTH").session(session).header(HEADER,id)).andExpect(status().isOk());
+        mvc.perform(get(download+"&displayMode=OWN").session(session).header(HEADER,id)).andExpect(status().isConflict());
+        purchasePost(print+"print-record",JSON.writeValueAsString(Map.of("requestId",pdfRequest,"documentId",order,
+            "displayMode","BOTH","templateCode","STANDARD")),409);
+        purchasePost(print+"print-record",token.replace("}",",\"templateCode\":\"OTHER\"}"),409);
         mvc.perform(get(detail).session(session).header(HEADER,id)).andExpect(jsonPath("$.order.printCount").value(2));
         String files="/api/sales/orders/"+no+"/attachments";
         try {
@@ -490,6 +499,9 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             platform.update("UPDATE sys_user SET session_generation=session_generation+1 WHERE id=?",holder.get("id"));
             mvc.perform(delete(files+"/"+UUID.randomUUID()).param("orderId",order.toString()).param("expectedVersion","2")
                 .session(session).header(HEADER,id)).andExpect(status().isNotFound());
+            // Model an acquisition newer than the generation snapshot without a timing-dependent sleep.
+            db.update("UPDATE doc_edit_lock SET acquired_at=clock_timestamp()+interval '1 minute' WHERE holder_user_id=?",holder.get("id"));
+            upload(files,"new-lock.pdf",pdf,423);
         } finally {
             db.update("DELETE FROM doc_edit_lock WHERE holder_user_id=?",holder.get("id"));
             platform.update("DELETE FROM sys_session_account_scope WHERE session_token=?",scope);
@@ -507,6 +519,9 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         assertThat(retry.size()).isOne();
         assertThat(retry.get(0).path("id").asText()).isEqualTo(pdfId);
         upload(files,"changed.pdf",pdf,409,order,2,key);
+        byte[] changed=java.util.Arrays.copyOf(pdf,pdf.length+1);
+        changed[pdf.length]='\n';
+        upload(files,"订单.pdf",changed,409,order,2,key);
         var dir=java.nio.file.Path.of(System.getenv("BLD_PRIVATE_ROOT"),id,"sales-order-attachments");
         assertThat(dir.resolve(pdfId+".pdf")).hasBinaryContent(pdf);
         try(var disk=java.nio.file.Files.list(dir)) { assertThat(disk.count()).isOne(); }
@@ -523,7 +538,9 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             sheet.createSheet().createRow(0).createCell(0).setCellValue("订单");
             sheet.write(data);
         }
-        for(String bad:List.of("../a.xml","xl/../a.xml","/xl/a.xml","xl/vbaProject.bin","xl/a.js","missing","overflow","manifest")) {
+        byte[] workbook=null;
+        for(String bad:List.of("excel","ratio","largeMain","xl/activeX/a.xml","xl/unknown.bin","xl/macrosheets/a.xml",
+                "xl/printerSettings/sub/file.bin","xl/drawings/other.vml","../a.xml","xl/../a.xml","/xl/a.xml","xl/vbaProject.bin","xl/a.js","missing","overflow","manifest")) {
             var out=new java.io.ByteArrayOutputStream();
             try(var zip=new java.util.zip.ZipOutputStream(out);
                     var input=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data.toByteArray()))) {
@@ -531,21 +548,37 @@ class Item401And405HttpTest extends HttpSecurityFixture {
                     if(bad.equals("missing") && entry.getName().equals("xl/workbook.xml")) continue;
                     zip.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
                     input.transferTo(zip);
+                    if(bad.equals("largeMain") && entry.getName().equals("xl/workbook.xml"))
+                        zip.write(" ".repeat(4*1024*1024).getBytes(StandardCharsets.UTF_8));
                     if(bad.equals("manifest") && entry.getName().equals("[Content_Types].xml"))
                         zip.write(" ".repeat(1048576).getBytes(StandardCharsets.UTF_8));
                     zip.closeEntry();
                 }
-                if(bad.equals("overflow")) {
+                if(bad.equals("excel")) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry("xl/printerSettings/printerSettings1.bin"));
+                    zip.write(new byte[200]);
+                    zip.putNextEntry(new java.util.zip.ZipEntry("xl/drawings/vmlDrawing1.vml"));
+                    zip.write("<xml/>".getBytes(StandardCharsets.UTF_8));
+                } else if(bad.equals("ratio")) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry("xl/worksheets/sheet2.xml"));
+                    zip.write(new byte[2*1024*1024]);
+                } else if(bad.equals("largeMain")) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry("xl/media/image1.png"));
+                    byte[] padding=new byte[65536];
+                    new java.util.Random(436).nextBytes(padding);
+                    zip.write(padding);
+                } else if(bad.equals("overflow")) {
                     for(int i=0;i<2000;i++) zip.putNextEntry(new java.util.zip.ZipEntry("xl/"+i+".xml"));
                 } else if(!List.of("missing","manifest").contains(bad)) zip.putNextEntry(new java.util.zip.ZipEntry(bad));
             }
+            if(bad.equals("excel")) { workbook=out.toByteArray(); continue; }
             var invalid=out.toByteArray();
             org.assertj.core.api.Assertions.assertThatThrownBy(()->com.bld.erp.shared.application.PrivateAttachmentStore.identify("bad.xlsx",invalid))
                 .as(bad).isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
                     e->assertThat(e.getStatusCode().value()).isEqualTo(400));
             upload(files,"bad.xlsx",invalid,400);
         }
-        var list=JSON.readTree(upload(files,"order.xlsx",data.toByteArray(),200));
+        var list=JSON.readTree(upload(files,"order.xlsx",workbook,200));
         assertThat(list.size()).isEqualTo(3);
         for (var file:list) {
             var response=mvc.perform(get(files+"/"+file.path("id").asText()).param("inline","1")
@@ -566,8 +599,12 @@ class Item401And405HttpTest extends HttpSecurityFixture {
             .param("expectedVersion",attempt.equals(order)?"3":"4").session(session).header(HEADER,id)).andExpect(status().isConflict());
         mvc.perform(delete(files+"/"+pdfId).param("orderId",order.toString()).param("expectedVersion","4")
             .session(session).header(HEADER,id)).andExpect(status().isOk());
+        upload(files,"订单.pdf",pdf,409,order,4,key);
+        assertThat(db.queryForObject("SELECT status FROM sales_order_attachment_request WHERE order_id=? AND request_id=?",
+            String.class,order,key)).isEqualTo("DELETED");
         assertThat(dir.resolve(pdfId+".pdf")).doesNotExist();
         mvc.perform(delete(detail).param("expectedVersion","4").session(session).header(HEADER,id)).andExpect(status().isOk());
+        assertThat(db.queryForList("SELECT request_id FROM sales_order_attachment_request WHERE order_id=?",order)).isEmpty();
         assertThat(dir).isEmptyDirectory();
         assertThat(db.queryForList("""
             SELECT action_code FROM sys_operation_log WHERE target_type='sales_order_attachment' AND success

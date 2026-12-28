@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.bld.erp.shared.application.DocumentPermissionPolicy;
 import com.bld.erp.shared.application.DocumentAction;
@@ -40,12 +43,20 @@ public class PrintRegistry {
     private final TenantJdbc jdbcTemplate;
     private final DocumentPermissionPolicy documentPermissionPolicy;
 
+    private final TransactionTemplate readOnly;
+    private final TransactionTemplate write;
+
     public PrintRegistry(
         TenantJdbc jdbcTemplate,
         DocumentPermissionPolicy documentPermissionPolicy,
         CurrentSessionService session,
-        CurrentPermissionService permissionService, OperationLogService logs
+        CurrentPermissionService permissionService, OperationLogService logs,
+        @org.springframework.beans.factory.annotation.Qualifier("tenantTransactionManager")
+        org.springframework.transaction.PlatformTransactionManager manager
     ) {
+        readOnly=new TransactionTemplate(manager);
+        readOnly.setReadOnly(true);
+        write=new TransactionTemplate(manager);
         this.logs = logs;
         this.permissionService = permissionService;
         this.session = session;
@@ -212,43 +223,71 @@ public class PrintRegistry {
         return describe(documentType,find(documentType,templateCode,true),true,isDefault);
     }
 
-    @TenantTransactional
-    public ResponseEntity<byte[]> printPdf(String documentType, String billNo) {
-        return printPdf(documentType, billNo, CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN);
+    private record PdfSource(DocumentPayload data, PrintTemplate template, UUID documentId) {}
+
+    private static DisplayMode resolvedMode(String type,DisplayMode requested) {
+        if(requested!=null) return requested;
+        return CommercialPrint.landscape(type) ? DisplayMode.BOTH : DisplayMode.OWN;
+    }
+
+    private static String digest(String operation,DisplayMode mode,String template) {
+        String params=operation+"\n"+mode.name()+"\n"+java.util.Objects.toString(template,"").strip();
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(params.getBytes(StandardCharsets.UTF_8)));
+        } catch(java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+
+    @TenantTransactional(propagation=Propagation.NEVER)
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo) {
+        return printPdf(documentType,billNo,null,null,true);
+    }
+
+    @TenantTransactional(propagation=Propagation.NEVER)
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode mode) {
+        return printPdf(documentType,billNo,mode,null,true);
+    }
+
+    @TenantTransactional(propagation=Propagation.NEVER)
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode mode,UUID requestId) {
+        return printPdf(documentType,billNo,mode,requestId,true);
+    }
+
+    @TenantTransactional(propagation=Propagation.NEVER)
+    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode displayMode,UUID requestId,boolean countEvent) {
+        var mode=resolvedMode(documentType,displayMode);
+        var source=readOnly.execute(tx->{
+            var data=payload(documentType,billNo,mode);
+            if(!metadata(documentType,true,false).allowedStatuses().contains(data.header().get("status")))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"当前单据状态不允许打印");
+            return new PdfSource(data,effectiveTemplate(documentType),(UUID)data.header().get("documentId"));
+        });
+        var fileName=documentType+"-"+billNo+".pdf";
+        var response=ResponseEntity.ok().header("Cache-Control","private, no-store")
+            .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.inline().filename(fileName,StandardCharsets.UTF_8).build().toString())
+            .contentType(MediaType.APPLICATION_PDF);
+        if(!countEvent) return response.build();
+
+        // No tenant connection or row lock is held while embedding fonts and compressing the PDF.
+        var pdf=renderPdf(documentType,source.data(),source.template());
+        var key=requestId==null ? UUID.randomUUID() : requestId;
+        var hash=digest("PDF",mode,source.template().templateCode());
+        long count=write.execute(tx->countPrint(documentType,billNo,key,source.documentId(),hash));
+        return response.header("X-Print-Count",Long.toString(count)).body(pdf);
     }
 
     @TenantTransactional
-    public ResponseEntity<byte[]> printPdf(String documentType, String billNo,
-            DisplayMode displayMode) {
-        return printPdf(documentType,billNo,displayMode,null);
-    }
-
-    @TenantTransactional
-    public ResponseEntity<byte[]> printPdf(String documentType,String billNo,DisplayMode displayMode,java.util.UUID requestId) {
-        if (displayMode==null) displayMode=CommercialPrint.landscape(documentType) ? DisplayMode.BOTH : DisplayMode.OWN;
-        // Lock this document before rendering. A failed render rolls the event back with the transaction.
-        var count = countPrint(documentType,billNo,requestId==null?java.util.UUID.randomUUID():requestId,null);
-        var payload = payload(documentType, billNo, displayMode);
-        var template = effectiveTemplate(documentType);
-        var fileName = documentType + "-" + billNo + ".pdf";
-        var pdf = renderPdf(documentType, payload, template);
-        return ResponseEntity.ok().header("X-Print-Count",Long.toString(count)).header("Cache-Control","private, no-store")
-            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fileName, StandardCharsets.UTF_8).build().toString())
-            .contentType(MediaType.APPLICATION_PDF)
-            .body(pdf);
-    }
-
-    @TenantTransactional
-    public long recordPrint(String type,String no,java.util.UUID requestId,java.util.UUID documentId) {
+    public long recordPrint(String type,String no,UUID requestId,UUID documentId,DisplayMode mode,String templateCode) {
         if (documentId==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少单据标识");
-        return countPrint(type,no,requestId,documentId);
+        return countPrint(type,no,requestId,documentId,digest("PRINT",resolvedMode(type,mode),templateCode));
     }
 
-    private long countPrint(String type,String no,java.util.UUID requestId,java.util.UUID documentId) {
+    private long countPrint(String type,String no,UUID requestId,UUID documentId,String requestDigest) {
         if (requestId==null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"缺少打印请求标识");
         entry(type);
         if (!canRead(type)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"当前角色无权打印此单据");
-        return com.bld.erp.shared.application.DocumentHeader.printed(jdbcTemplate,type,no,requestId,documentId,metadata(type,true,false).allowedStatuses());
+        return com.bld.erp.shared.application.DocumentHeader.printed(jdbcTemplate,type,no,requestId,documentId,
+            requestDigest,metadata(type,true,false).allowedStatuses());
     }
 
     public enum DisplayMode { OWN, PARTNER, BOTH }

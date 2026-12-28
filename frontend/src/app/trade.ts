@@ -19,10 +19,13 @@ export const priceLocked=(line:OrderLineForm)=>sourceLocked(line) && !line.openS
 export const bulkEligible=(line:OrderLineForm)=>!sourceLocked(line) && !line.mappingRequired && !["MAPPING","MANUAL"].includes(line.priceSource??"");
 const controllers=new WeakMap<object,AbortController>();
 const serials = new WeakMap<object,number>();
+export function lineEditVersion(line: object) {
+  return serials.get(toRaw(line)) ?? 0;
+}
 export function invalidate(line: object) {
   controllers.get(toRaw(line))?.abort();
   controllers.delete(toRaw(line));
-  serials.set(toRaw(line),(serials.get(toRaw(line)) ?? 0)+1);
+  serials.set(toRaw(line),lineEditVersion(line)+1);
 }
 export function manual(line: OrderLineForm) {
   invalidate(line);
@@ -80,7 +83,7 @@ export function pricePayload(l: OrderLineForm) {
 function identity(form: OrderForm, line: OrderLineForm) {
   const s = useSessionStore();
   return JSON.stringify([line.lineId,s.accountSetId.value,s.masterDataSessionKey.value,form.partyId,line.supplierId,form.partyCode,
-    line.productId,line.productCode,form.currency,serials.get(toRaw(line)),s.permissionCodes.value]);
+    line.productId,line.productCode,form.currency,lineEditVersion(line),s.permissionCodes.value]);
 }
 export function canLookup(form:OrderForm) {
   const session=useSessionStore();

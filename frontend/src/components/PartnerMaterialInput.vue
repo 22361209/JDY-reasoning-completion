@@ -18,7 +18,7 @@ import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
 import { useSessionStore } from "../stores/session";
 import { partnerMaterialPriceApi, type PriceCandidate } from "../services/partnerMaterialPriceApi";
 import type { OrderForm, OrderLineForm } from "../app/documentModel";
-import { applyMapping, canLookup, sourceLocked, invalidate, clearPrice } from "../app/trade";
+import { applyMapping, canLookup, sourceLocked, invalidate, clearPrice, lineEditVersion } from "../app/trade";
 
 type Candidate=PriceCandidate & {exactMatch:boolean};
 const props=defineProps<{form:OrderForm;line:OrderLineForm;fixed?:boolean}>();
@@ -31,6 +31,7 @@ const label=computed(()=>name.value+"料号");
 const hint=computed(()=>!partner.value?"请先选择"+name.value:props.line.productCode && !props.line.partnerMaterialCode?"未维护":"");
 const input=ref<HTMLInputElement>(), menu=ref<HTMLElement>();
 const text=ref(""), rows=ref<Candidate[]>([]), index=ref(-1), message=ref("");
+let candidateVersion=0;
 let request:AbortController|undefined, timer:ReturnType<typeof setTimeout>|undefined;
 function close() {
   clearTimeout(timer);
@@ -54,7 +55,16 @@ watch([partner,()=>props.line],([next,line],[previous,prior])=>{
     reset();
   }
 },{flush:"sync"});
-watch([partner,()=>props.form.currency,()=>props.line,()=>props.line.productCode,()=>props.line.partnerMaterialCode,
+// Editing a price, tax basis or product supersedes an unfinished reverse lookup, including its debounce.
+watch([()=>props.line.unitPrice,()=>props.line.taxRate,()=>props.line.taxIncluded,()=>props.line.productId],()=>{
+  if (request || props.line.pendingPartnerCode!==undefined) reset();
+},{flush:"sync"});
+watch(()=>props.form.currency,()=>{
+  reset();
+  text.value="";
+  message.value="";
+},{flush:"sync"});
+watch([partner,()=>props.line,()=>props.line.productCode,()=>props.line.partnerMaterialCode,
   session.masterDataSessionKey,session.accountSetId],()=>{
   close();
   message.value="";
@@ -73,6 +83,7 @@ function show(note="") {
 function choose(row:Candidate) {
   if (!partner.value || partner.value!==row.partnerId || !canLookup(props.form) ||
       sourceLocked(props.line) || !rows.value.includes(row)) return;
+  if (candidateVersion!==lineEditVersion(props.line)) { reset(); return; }
   if (props.fixed && row.productId!==props.line.productId) { show(label.value+"与申请物料不符"); return; }
   applyMapping(props.line,row,!props.fixed);
   reset();
@@ -83,11 +94,14 @@ async function search(q:string,exact:boolean) {
   const partnerId=partner.value, currencyCode=props.form.currency;
   if (!partnerId || !canLookup(props.form)) return;
   if (!currencyCode) { show("请先选择币种"); return; }
+  const version=lineEditVersion(props.line);
   const {signal}=request=new AbortController();
   const api=partnerMaterialPriceApi(supplier.value?"supplier":"customer",session.accountSetId.value,signal);
   try {
     const list=await api<Candidate[]>("suggestions?"+new URLSearchParams({partnerId,currencyCode,q}));
     if (signal.aborted || partnerId!==partner.value || currencyCode!==props.form.currency) return;
+    if (version!==lineEditVersion(props.line)) { reset(); return; }
+    candidateVersion=version;
     rows.value=list.filter(c=>c.partnerId===partnerId);
     const matches=rows.value.filter(c=>c.exactMatch);
     if (q && exact && matches.length===1) { choose(matches[0]); return; }

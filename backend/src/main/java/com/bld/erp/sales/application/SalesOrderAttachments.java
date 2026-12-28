@@ -69,6 +69,7 @@ public class SalesOrderAttachments {
         var prior=transaction.execute(tx->replay(require(key,orderId,expectedVersion),requestId,file));
         if(prior!=null) return prior;
         try(var staged=PrivateAttachmentStore.stage(file,bytes)) {
+            session.refreshAttachmentLocks();
             return transaction.execute(tx->{
                 var order=require(key,orderId,expectedVersion);
                 var retry=replay(order,requestId,file);
@@ -79,6 +80,10 @@ public class SalesOrderAttachments {
                     VALUES (?,?,?,?,?,?,?,?,?::uuid,left(?,100))
                     """,file.id(),order.id,requestId,file.name(),file.type(),file.size(),file.key(),file.hash(),
                     session.currentUserId(),session.currentDisplayName());
+                db.update("""
+                    INSERT INTO sales_order_attachment_request(order_id,request_id,payload_sha256,file_name,attachment_id,status)
+                    VALUES (?,?,?,?,?,'ACTIVE')
+                    """,order.id,requestId,file.hash(),file.name(),file.id());
                 audit(order,"UPLOAD_ATTACHMENT",file.id());
                 return files(order);
             });
@@ -86,12 +91,13 @@ public class SalesOrderAttachments {
     }
 
     private List<Map<String,Object>> replay(Order order,UUID requestId,PrivateAttachmentStore.FileInfo file) {
-        var previous=db.queryForList("SELECT file_name,sha256 FROM sales_order_attachment WHERE order_id=? AND request_id=?",
+        var previous=db.queryForList("SELECT file_name,payload_sha256,status FROM sales_order_attachment_request WHERE order_id=? AND request_id=?",
             order.id,requestId);
         if(!previous.isEmpty()) {
             var row=previous.getFirst();
+            if(!"ACTIVE".equals(row.get("status"))) throw new ResponseStatusException(CONFLICT,"该附件已删除，请重新选择文件");
             if(!row.get("file_name").equals(file.name())
-                    || !row.get("sha256").equals(file.hash()))
+                    || !row.get("payload_sha256").equals(file.hash()))
                 throw new ResponseStatusException(CONFLICT,"同一上传请求不能更换附件");
             return files(order);
         }
@@ -104,6 +110,10 @@ public class SalesOrderAttachments {
         var order=require(key,Objects.requireNonNull(orderId),expectedVersion);
         var keys=db.queryForList("DELETE FROM sales_order_attachment WHERE order_id=? AND id=? RETURNING storage_key",String.class,order.id,id);
         if(keys.isEmpty()) throw new ResponseStatusException(NOT_FOUND,"订单附件不存在");
+        if(db.update("""
+                UPDATE sales_order_attachment_request SET status='DELETED'
+                WHERE order_id=? AND attachment_id=? AND status='ACTIVE'
+                """,order.id,id)!=1) throw new ResponseStatusException(CONFLICT,"附件状态异常，请刷新后重试");
         PrivateAttachmentStore.removeAfterCommit(keys);
         audit(order,"DELETE_ATTACHMENT",id);
         return files(order);

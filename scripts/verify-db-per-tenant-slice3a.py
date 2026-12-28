@@ -23,6 +23,7 @@ backend = s.ROOT / "backend"
 parent = s.ROOT / "verification/runs/dbpt/s3a"
 
 
+PRINT_DIGEST = hashlib.sha256(b"PRINT\nBOTH\nSTANDARD").hexdigest()
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 
 
@@ -49,7 +50,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 147)
+            assert len(s.tables(name)) == (20 if name == "erp_platform" else 148)
             if name == "erp_platform":
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code)
@@ -80,9 +81,11 @@ def restore(backups):
                     FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id
                     WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")
                 account, database, file, version, digest, size = row.split('|')
-                key = s.query(name, """SELECT storage_key FROM sales_order_attachment a JOIN sales_order o ON a.order_id=o.id
+                key = s.query(name, f"""SELECT storage_key FROM sales_order_attachment a JOIN sales_order o ON a.order_id=o.id
+                    JOIN sales_order_attachment_request r ON r.order_id=o.id AND r.request_id=a.request_id
+                      AND r.attachment_id=a.id AND r.payload_sha256=a.sha256 AND r.status='ACTIVE'
                     JOIN document_print_event e ON e.document_id=o.id AND e.document_type='sales-order'
-                    WHERE o.bill_no='DRILL27'""")
+                    WHERE o.bill_no='DRILL27' AND e.request_digest='{PRINT_DIGEST}'""")
                 order_file = root / account / 'sales-order-attachments' / key
                 assert order_file.read_bytes() == PNG and stat.S_IMODE(order_file.stat().st_mode) == 0o600
                 print("V29 print event and private sales attachment restored")
@@ -294,8 +297,10 @@ def verify(work):
             INSERT INTO sales_order_attachment(id,order_id,request_id,file_name,content_type,file_size,storage_key,sha256)
               SELECT '{attachment}',id,gen_random_uuid(),'order.png','image/png',{len(PNG)},'{attachment}.png','{hashlib.sha256(PNG).hexdigest()}'
               FROM sales_order WHERE bill_no='DRILL27';
-            INSERT INTO document_print_event(document_type,document_id,request_id)
-              SELECT 'sales-order',id,gen_random_uuid() FROM sales_order WHERE bill_no='DRILL27'
+            INSERT INTO sales_order_attachment_request(order_id,request_id,payload_sha256,file_name,attachment_id,status)
+              SELECT order_id,request_id,sha256,file_name,id,'ACTIVE' FROM sales_order_attachment WHERE id='{attachment}';
+            INSERT INTO document_print_event(document_type,document_id,request_id,request_digest)
+              SELECT 'sales-order',id,gen_random_uuid(),'{PRINT_DIGEST}' FROM sales_order WHERE bill_no='DRILL27'
             """,s.MAINT)
         target = private.parent.parent / 'sales-order-attachments' / f'{attachment}.png'
         target.parent.mkdir(mode=0o700)

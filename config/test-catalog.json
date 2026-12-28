@@ -2404,7 +2404,8 @@
           "layer": "pure",
           "risk": [
             "tx",
-            "acl"
+            "acl",
+            "lock"
           ],
           "edges": [
             "f005-to-reader.f009",
@@ -30780,7 +30781,8 @@
           "layer": "pg",
           "risk": [
             "acl",
-            "tx"
+            "tx",
+            "lock"
           ],
           "edges": [
             "f005-to-reader.f009",

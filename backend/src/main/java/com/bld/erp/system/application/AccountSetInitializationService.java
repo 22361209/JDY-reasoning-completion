@@ -96,7 +96,7 @@ public class AccountSetInitializationService {
             jdbcTemplate.queryForList("SELECT storage_key FROM sales_order_attachment",String.class));
         jdbcTemplate.execute("""
             TRUNCATE TABLE
-                sales_order_attachment, document_print_event,
+                sales_order_attachment_request, sales_order_attachment, document_print_event,
                 sys_print_template_revision, sys_print_template,
                 doc_edit_lock,
                 sys_list_filter_preset,

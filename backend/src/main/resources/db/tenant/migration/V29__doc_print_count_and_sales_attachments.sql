@@ -2,6 +2,7 @@ CREATE TABLE document_print_event (
     document_type varchar(64) NOT NULL,
     document_id uuid NOT NULL,
     request_id uuid NOT NULL,
+    request_digest varchar(128) NOT NULL,
     printed_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (document_type, document_id, request_id)
 );
@@ -22,6 +23,28 @@ CREATE TABLE sales_order_attachment (
     CHECK (storage_key ~ ('^' || id::text || '[.](pdf|jpg|jpeg|png|webp|xls|xlsx|doc|docx)$'))
 );
 CREATE INDEX idx_sales_order_attachment_order ON sales_order_attachment(order_id,created_at);
+
+-- Keep deleted request keys until the order itself is deleted.
+CREATE TABLE sales_order_attachment_request (
+    order_id uuid NOT NULL REFERENCES sales_order(id) ON DELETE CASCADE,
+    request_id uuid NOT NULL,
+    payload_sha256 char(64) NOT NULL CHECK (payload_sha256 ~ '^[a-f0-9]{64}$'),
+    file_name varchar(255) NOT NULL,
+    attachment_id uuid NOT NULL UNIQUE,
+    status varchar(8) NOT NULL CHECK (status IN ('ACTIVE','DELETED')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (order_id,request_id)
+);
+
+-- Existing accounts already have a runtime role. A fresh tenant receives grants during provisioning.
+DO $$
+DECLARE runtime text := current_database() || '_rt';
+BEGIN
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname=runtime) THEN
+        EXECUTE format('REVOKE ALL ON sales_order_attachment_request FROM %I',runtime);
+        EXECUTE format('GRANT SELECT, INSERT, TRUNCATE, UPDATE(status) ON sales_order_attachment_request TO %I',runtime);
+    END IF;
+END $$;
 
 -- Preserve the original maker separately from the editable salesperson / handler.
 -- Install the default after adding the column, leaving historical rows untouched.

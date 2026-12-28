@@ -222,7 +222,7 @@ class ArchitectureTest {
             var addition = directory.resolve(platformMigration ? "V14__document_backdate_permission.sql" : "V29__doc_print_count_and_sales_attachments.sql");
             assertEquals(addition, versions.get(platformMigration ? 14 : 29));
             assertEquals(platformMigration ? "f28630e605b4f13ff493c3da5121d51dfd910dacaf8c3f88f42ad3e347245f5b"
-                    : "41bce229f43237ad90cb3ddbef403f7e89a5881757f4b33d4a6b81b7d50e9771",
+                    : "c53daa5d3736e20fc21cde6d0115c6065d0427e2b9e28de300141bfed259e0ce",
                 HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(addition))));
             for (int i = 1; i <= (channel.equals("platform") ? 13 : 27); i++)
                 freeze(digest, Objects.requireNonNull(versions.get(i), channel + i));
@@ -425,7 +425,10 @@ class ArchitectureTest {
                 "databaseId", UUID.randomUUID().toString(), "routeVersion", 1));
             RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
             when(db.queryForList("SELECT code FROM sys_role WHERE enabled", String.class)).thenReturn(List.of("USER"));
-            when(db.queryForList(contains("s.account_set_id"),eq(String.class),eq(id))).thenReturn(List.of("other/7"));
+            var at=java.time.Instant.parse("2026-12-28T12:00:00Z");
+            when(db.queryForMap(contains("s.account_set_id"),eq(id)))
+                .thenReturn(Map.of("captured",java.sql.Timestamp.from(at),"holders","other/7"))
+                .thenReturn(Map.of("captured",java.sql.Timestamp.from(at.plusSeconds(10)),"holders","new/8"));
             actor.prepareTenantAccess(request, Map.of("id", id, "name", "厂区"), true,true);
             clearInvocations(db);
             assertTrue(permissions.platformAdmin());
@@ -434,8 +437,11 @@ class ArchitectureTest {
             assertEquals("actor", actor.currentUserId());
             assertEquals("操作员", actor.currentDisplayName());
             assertEquals(2, actor.currentSessionGeneration());
-            assertTrue(actor.validLockGeneration("other",7));
-            assertFalse(actor.validLockGeneration("other",6));
+            assertTrue(actor.validLockGeneration("other",7,at.minusSeconds(1)));
+            assertFalse(actor.validLockGeneration("other",6,at.minusNanos(1)));
+            assertTrue(actor.validLockGeneration("new",8,at));
+            assertTrue(actor.validLockGeneration("new",8,at.plusSeconds(1)));
+            assertTrue(actor.validLockGeneration("new",8,null));
             assertEquals("USER", actor.currentRoleCode());
             assertTrue(actor.enabledRole("USER"));
             assertFalse(actor.enabledRole("OFF"));
@@ -444,6 +450,13 @@ class ArchitectureTest {
             assertEquals("厂区", actor.currentAccountSet().get("name"));
             assertTrue(permissions.hasPermission("read"));
             assertFalse(permissions.hasPermission("manage"));
+            verifyNoInteractions(db);
+            TransactionSynchronizationManager.setActualTransactionActive(false);
+            actor.refreshAttachmentLocks();
+            clearInvocations(db);
+            TransactionSynchronizationManager.setActualTransactionActive(true);
+            assertTrue(actor.validLockGeneration("new",8,at.plusSeconds(1)));
+            assertFalse(actor.validLockGeneration("other",7,at.plusSeconds(1)));
             session.setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN, "other");
             assertThrows(ResponseStatusException.class, () -> permissions.hasPermission("read"));
             assertThrows(ResponseStatusException.class, actor::platformRoleCode);

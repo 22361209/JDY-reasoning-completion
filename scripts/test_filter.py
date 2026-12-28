@@ -387,6 +387,7 @@ TABLE_OWNER = {
     "sys_platform_operation_log": "infra.security",
     "document_print_event": "F009",
     "sales_order_attachment": "F022",
+    "sales_order_attachment_request": "F022",
     "sys_print_template": "F009",
     "sys_print_template_revision": "F009",
     "sys_role": "infra.security",
