@@ -27,7 +27,7 @@ export function createScanner(signal: AbortSignal) {
     let cancel: () => void = () => {};
     try {
       const limit = new Promise<never>((_, reject) => {
-        cancel = () => reject(signal.reason);
+        cancel = () => reject(signal.reason ?? new DOMException("已取消扫码", "AbortError"));
         if (signal.aborted) return cancel();
         signal.addEventListener("abort", cancel, {once:true});
         timeout = window.setTimeout(() => reject(new Error("识别超时")), ms);

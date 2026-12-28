@@ -7,7 +7,11 @@ import { mobileRights, mobileScope } from "./mobileModel";
 import { routeMobileQr } from "./mobileQrRouter";
 import { canStream, createScanner } from "./qrScanner";
 
-const props = defineProps<{ compact?: boolean; disabled?: boolean }>();
+const props = defineProps({
+  compact: Boolean,
+  disabled: Boolean,
+  active: { type: Boolean, default: true }
+});
 const emit = defineEmits<{ receive: [ticket:string]; notice: [message:string] }>();
 const session = useSessionStore();
 const rights = computed(() => mobileRights(session.hasPermission, isDeliveryEntryAccessible));
@@ -33,6 +37,7 @@ function markPicker(open:boolean) {
   } catch { /* Storage is optional in private browsing. */ }
 }
 onMounted(() => {
+  if (props.active === false) return;
   let started: number;
   try { started = Number(sessionStorage.getItem(pendingKey)); }
   catch { return; }
@@ -54,11 +59,19 @@ function stop() {
   processing.value = fallback.value = false;
 }
 function cancel() {
+  if (!owner.value && !waitingForFile) return;
   stop();
   emit("notice", "已取消扫码");
 }
 const dismiss = dialogDismiss(cancel);
-watch([scope, () => props.disabled], stopLive, {flush:"sync"});
+// A retained business tab can outlive its scan. A system camera handoff cannot invalidate it.
+watch(() => props.active, active => {
+  if (active === false) stop();
+}, {flush:"sync"});
+watch([scope, () => props.disabled], () => {
+  if (props.disabled && fallback.value) stop();
+  else stopLive();
+}, {flush:"sync"});
 watch(dialog, (panel, _, cleanup) => {
   if (!panel) return;
   try { cleanup(showLayer(panel, cancel)); }
@@ -92,6 +105,7 @@ function start([user, account] = identity()) {
   return { current, found };
 }
 function photograph() {
+  if (props.active === false || props.disabled) return;
   stop();
   emit("notice", "");
   waitingForFile = identity();
@@ -105,9 +119,9 @@ function photograph() {
     emit("notice", "无法打开系统相机，请检查浏览器拍照权限");
   }
 }
-async function selected() {
+async function selected(event?: Event) {
   const input = camera.value;
-  if (!input) return;
+  if (!input || (event && event.currentTarget !== input)) return;
   const file = input.files?.[0];
   input.value = "";
   if (!waitingForFile) return;
@@ -126,6 +140,7 @@ async function selected() {
   }
 }
 function open() {
+  if (props.active === false || props.disabled) return;
   if (!canStream()) return photograph();
   const {current, found} = start();
   function unavailable() {
@@ -153,13 +168,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <button type="button" class="qr-scan" :class="{compact}" :disabled="disabled" @click="open">
+  <button type="button" class="qr-scan" :class="{compact}" :disabled="!active || disabled" @click="open">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 7v1m4-1v1m4-1v1M8 16v1m4-1v1m4-1v1"/>
     </svg>扫一扫
   </button>
-  <input ref="camera" class="qr-file" tabindex="-1" aria-hidden="true" type="file" accept="image/*" capture="environment" @change="selected" @cancel="cancel">
+  <input v-if="active" ref="camera" class="qr-file" tabindex="-1" aria-hidden="true" type="file" accept="image/*" capture="environment"
+    @change="selected" @cancel="waitingForFile && $event.currentTarget === camera && cancel()">
   <Teleport to="body">
     <dialog v-if="owner" ref="dialog" role="dialog" aria-modal="true" aria-label="扫一扫"
       class="qr-panel" @cancel.prevent @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
@@ -172,7 +188,7 @@ onBeforeUnmount(() => {
           <video ref="preview" playsinline muted autoplay></video>
           <p>将完整二维码放入取景框内</p>
         </template>
-        <button type="button" class="qr-scan" @click="photograph">拍照识码</button>
+        <button type="button" class="qr-scan" :disabled="props.disabled" @click="photograph">拍照识码</button>
       </template>
     </dialog>
   </Teleport>

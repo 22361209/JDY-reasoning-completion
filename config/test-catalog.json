@@ -71642,7 +71642,7 @@
       ]
     },
     "scripts/tests/mobile-scan.test.mjs": {
-      "expectedTests": 16,
+      "expectedTests": 20,
       "subjects": [
         "frontend/src/modules/mobile/mobile.css",
         "frontend/src/modules/mobile/MobileWorkspace.vue",

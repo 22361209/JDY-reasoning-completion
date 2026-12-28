@@ -405,3 +405,85 @@ test("iOS accepts camera images and falls back on bitmap throw or rejection with
   assert.deepEqual(drawn,["blob:sync","blob:async"]);
   assert.deepEqual(revoked,[...drawn,"blob:bad"]);
 });
+
+test("receive notice clears the scan form and reserves the safe-area return bar", () => {
+  const css = read("frontend/src/modules/mobile/mobile.css");
+  assert.match(css, /\.mw-scan-notice\s*\{[^}]*top:\s*calc\(var\(--mw-bar-height\) \+ 10px\)/);
+  assert.match(css, /\.mw\[data-page="receive"\] \.mw-scan-notice\s*\{\s*top:\s*auto;\s*bottom:\s*calc\(57px \+ var\(--mw-bottom\) \+ 10px\)/);
+});
+
+test("deactivating a retained receive tab invalidates the picker and pending decode across reactivation", async t => {
+  const storage = new Map(), pending = Promise.withResolvers();
+  let decodes = 0;
+  const {d,props,events,source} = scanButton(t, {
+    canStream:()=>false, showLayer:()=>()=>{},
+    sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},
+    createScanner:()=>({photo(){ decodes++; return pending.promise; }})
+  });
+  assert.match(source,/active:\s*\{\s*type:\s*Boolean,\s*default:\s*true/);
+  assert.match(read("frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue"),
+    /<MobileScanButton\b[^>]*:active="props.active"/);
+  props.active=true;
+  d.camera.value={click(){},files:[{}]};
+  d.open();
+  const messages=events.length;
+  assert.equal(storage.size,1);
+  props.active=false;
+  assert.equal(storage.size,0);
+  d.open();
+  d.cancel();
+  props.active=true;
+  await d.selected();
+  assert.equal(decodes,0);
+  assert.equal(events.length,messages);
+
+  const oldInput=d.camera.value;
+  d.camera.value={click(){},files:[{}]};
+  d.open();
+  await d.selected({currentTarget:oldInput});
+  assert.equal(decodes,0);
+  const decoding=d.selected();
+  const signal=d.owner.value.signal, count=events.length;
+  await vue.nextTick();
+  props.active=false;
+  assert.ok(signal.aborted && !d.owner.value && !d.processing.value);
+  props.active=true;
+  pending.resolve(ticket);
+  await decoding;
+  assert.equal(events.length,count);
+  assert.equal(decodes,1);
+});
+
+test("disabling or leaving the receive view closes the fallback and blocks taking a photo", async t => {
+  let clicks=0;
+  const {d,props,source} = scanButton(t,{
+    showLayer:()=>()=>{}, createScanner:()=>({live:async(_target,_found,fail)=>fail()})
+  });
+  assert.match(source,/<button\b[^>]*:disabled="props.disabled"[^>]*>拍照识码<\/button>/);
+  d.camera.value={click(){clicks++;}};
+  for (const state of [{disabled:true},{active:false}]) {
+    props.active=true;
+    props.disabled=false;
+    d.open();
+    await vue.nextTick();
+    assert.ok(d.owner.value?.signal.aborted);
+    Object.assign(props,state);
+    assert.equal(d.owner.value,undefined);
+    d.photograph();
+    assert.equal(clicks,0);
+  }
+});
+
+test("WebView without AbortSignal.reason rejects a pending play deadline with AbortError", async t => {
+  const override=globals(t), signal=new EventTarget(), playing=Promise.withResolvers();
+  override("window",{setTimeout});
+  override("document",{createElement:()=>({getContext:()=>({})})});
+  override("navigator",{mediaDevices:{getUserMedia:async()=>({getVideoTracks:()=>[],getTracks:()=>[]})}});
+  const target={play(){playing.resolve();return new Promise(()=>{});}};
+  const job=createScanner(signal).live(target,assert.fail,assert.fail);
+  await playing.promise;
+  signal.aborted=true;
+  signal.dispatchEvent(new Event("abort"));
+  await assert.rejects(job,{name:"AbortError",message:"已取消扫码"});
+  assert.equal(target.srcObject,null);
+});

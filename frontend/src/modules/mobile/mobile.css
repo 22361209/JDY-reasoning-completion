@@ -21,10 +21,13 @@
 .mw-home,.mw-list,.mw-shop,.mw .qw.hand { width:min(100%,680px); height:100%; margin:auto; overflow:auto; }
 .mw-home { padding:18px 16px calc(var(--nav-space) + var(--mw-bottom)); }
 .mw-scan-notice {
-  position:fixed; top:calc(58px + env(safe-area-inset-top) + 10px); left:12px; right:12px; z-index:950;
+  position:fixed; top:calc(var(--mw-bar-height) + 10px); left:12px; right:12px; z-index:950;
   display:flex; align-items:center; gap:6px; padding:10px 4px 10px 16px;
   background:#132642; color:#fff; font-size:16px; font-weight:600;
   border-radius:12px; box-shadow:0 5px 16px #0e23394d;
+}
+.mw[data-page="receive"] .mw-scan-notice {
+  top:auto; bottom:calc(57px + var(--mw-bottom) + 10px);
 }
 .mw .mw-scan-notice button.modal-close.modal-close-inline {
   width:48px; height:48px; color:#fff; outline-color:#fff;
