@@ -18,6 +18,7 @@ public class RoutingService {
                        String nextDestination, String workInstruction, UUID sopId) {}
     public record Draft(String code, String name, boolean isTemplate, String status, Long version,
                         String remark, List<Step> steps) {}
+    public record State(Long version, String status) {}
     public record Selection(UUID productId, UUID routingId, Long routingVersion) {}
     public record Bindings(Long version, boolean unbind, List<Selection> products) {}
 
@@ -48,8 +49,9 @@ public class RoutingService {
     private static final String STEPS = """
         s.seq,s.step_name AS "stepName",s.exec_mode AS "execMode",s.workshop,
         s.vendor_id AS "vendorId",v.name AS "vendorName",s.next_destination AS "nextDestination",
-        s.work_instruction AS "workInstruction",s.sop_id AS "sopId"
+        s.work_instruction AS "workInstruction",s.sop_id AS "sopId",sop.code AS "sopCode"
         FROM prod_routing_step s LEFT JOIN md_supplier v ON v.id=s.vendor_id
+        LEFT JOIN md_product sop ON sop.id=s.sop_id
         """;
 
     @TenantTransactional(readOnly=true)
@@ -88,24 +90,25 @@ public class RoutingService {
     @TenantTransactional(readOnly=true)
     public Object options() {
         return Map.of("categories",db.queryForList("SELECT id,name FROM md_product_category ORDER BY name"),
+            "workshops",db.queryForList("SELECT code,name FROM md_production_department WHERE enabled AND audit_status='AUDITED' ORDER BY code"),
             "vendors",db.queryForList("SELECT id,name FROM md_supplier WHERE enabled AND audit_status='AUDITED' ORDER BY name"),
             "sops",db.queryForList("""
-                SELECT p.id,p.code||' '||p.name AS name FROM welding_sop s JOIN md_product p ON p.id=s.product_id
-                WHERE s.revision>0 ORDER BY p.code
+                SELECT p.id,p.code||' '||p.name AS name FROM welding_sop_version s JOIN md_product p ON p.id=s.product_id
+                WHERE s.status='PUBLISHED' ORDER BY p.code
                 """));
     }
 
     @TenantTransactional(readOnly=true)
-    public Object guidance(List<UUID> products, String code) {
+    public Object guidance(List<UUID> products, String code, boolean includeDisabled) {
         require((products==null)!=(code==null));
         return db.queryForList("""
-            SELECT b.product_id AS "productId",p.code AS "productCode",r.id AS "routingId",r.name AS "routingName",
+            SELECT b.product_id AS "productId",p.code AS "productCode",r.id AS "routingId",r.name AS "routingName",r.status,
             """ + STEPS + """
             JOIN prod_routing r ON r.id=s.routing_id JOIN prod_product_routing b ON b.routing_id=r.id
             JOIN md_product p ON p.id=b.product_id
-            WHERE (b.product_id=ANY(?::uuid[]) OR p.code=?) AND r.status='ENABLED'
+            WHERE (b.product_id=ANY(?::uuid[]) OR p.code=?) AND (? OR r.status='ENABLED')
             ORDER BY b.product_id,s.seq
-            """, products==null ? "{}" : ids(products), code);
+            """, products==null ? "{}" : ids(products), code, includeDisabled);
     }
 
     private Map<String,Object> lock(UUID id, Long version) {
@@ -147,11 +150,12 @@ public class RoutingService {
                 require(local ? s.vendorId==null : "OUTSOURCE".equals(s.execMode) && field(s.workshop,120,false).isEmpty());
                 if (db.update("""
                     INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,vendor_id,next_destination,work_instruction,sop_id)
-                    SELECT ?,?,?,?,?,?,?,?,? WHERE ?::uuid IS NULL OR EXISTS
-                        (SELECT FROM md_supplier WHERE id=? AND enabled AND audit_status='AUDITED')
+                    SELECT ?,?,?,?,?,?,?,?,?
+                    WHERE (?::uuid IS NULL OR EXISTS (SELECT FROM md_supplier WHERE id=? AND enabled AND audit_status='AUDITED'))
+                      AND (?::uuid IS NULL OR EXISTS (SELECT FROM welding_sop_version WHERE product_id=? AND status='PUBLISHED'))
                     """,id,last,field(s.stepName,120,true),s.execMode,field(s.workshop,120,local),s.vendorId,
-                    field(s.nextDestination,200,true),field(s.workInstruction,500,false),s.sopId,s.vendorId,s.vendorId)!=1)
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,"外协厂不可用，请重新选择");
+                    field(s.nextDestination,200,true),field(s.workInstruction,500,false),s.sopId,s.vendorId,s.vendorId,s.sopId,s.sopId)!=1)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,"外协厂或焊接 SOP 不可用，请重新选择");
             }
             return id;
         } catch (DuplicateKeyException e) {
@@ -159,6 +163,15 @@ public class RoutingService {
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"工序关联的资料已变化，请重新选择");
         }
+    }
+
+    @TenantTransactional
+    public void status(UUID id, State state, UUID actor) {
+        require("ENABLED".equals(state.status) || "DISABLED".equals(state.status));
+        if (db.update("""
+            UPDATE prod_routing SET status=?,version=version+1,updated_by=?,updated_at=now()
+            WHERE id=? AND version=?
+            """,state.status,actor,id,state.version)!=1) throw stale();
     }
 
     @TenantTransactional

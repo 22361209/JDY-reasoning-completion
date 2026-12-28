@@ -2,6 +2,8 @@
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
+import { routingAccess } from "../../production/routing/routingApi";
+import { groupGuidance,printChain,type Guidance } from "../../production/routing/routingModel";
 import TransitTicket from "./TransitTicket.vue";
 import { receiptDifference } from "./plantTransferModel";
 import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer";
@@ -11,6 +13,8 @@ const props=defineProps<{active:boolean}>();
 const {attempt,api,run,current,can,error,blocked,busy,writing,read,cancelRead}=useTransfer(false,()=>props.active);
 const send=can("inventory.stock_transfer.audit"), manage=can("inventory.transfer.variance.manage");
 const records=ref<Shipment[]>([]), cases=ref<Variance[]>([]), manifest=ref<Shipment[]>([]);
+const routing=routingAccess();
+const instructions=ref<Guidance[][]>([]);
 const bill=ref(""),message=ref(""),dialog=ref<HTMLDialogElement>();
 const action=ref(""), selected=ref<Shipment>(), resolution=ref<Variance>();
 const kind=ref("RETURN"),amount=ref(""),reason=ref(""),returned=ref(false);
@@ -39,9 +43,15 @@ function open(title:string,row:Shipment) {
     selected.value=row; action.value=title; returned.value=false;
     if(row && (title==="跟车小票" || row.state==="DRAFT")) {
       manifest.value=[];
+      instructions.value=[];
       visible.value=true;
       const lines=await api.manifest(row.dispatchId,signal);
       if(signal.aborted || !current() || !visible.value) return;
+      if (title==="跟车小票" && routing.read.value) {
+        const steps=await routing.guidance(lines.flatMap(line=>line.productId?[line.productId]:[]),"",signal);
+        if(signal.aborted || !current() || !visible.value) return;
+        instructions.value=groupGuidance(steps);
+      }
       manifest.value=lines;
     }
     if(title==="差异核销" && row) {
@@ -135,7 +145,8 @@ function display(row:Record<string,string>,key:string) {
         <template v-else>
           <p v-if="selected.state==='DRAFT'">操作适用于整张调拨单，共 {{manifest.length}} 行。</p>
           <article v-for="line in manifest" :key="line.lineId">
-            <TransitTicket v-if="line.ticket" :line="line" :status="labels[line.state]" />
+            <TransitTicket v-if="line.ticket" :line="line" :status="labels[line.state]"
+              :guidance="routing.read.value ? printChain(instructions.find(g=>g[0].productId===line.productId) || [],line.destination) : ''" />
             <b v-else>{{line.billNo}} · {{line.material}} · {{line.source}} → {{line.destination}} · {{quantity(line.dispatchQty)}} · {{labels[line.state]}}</b>
             <span v-if="!line.ticket && line.state===inFlight">票据已过期，请换票</span>
           </article>

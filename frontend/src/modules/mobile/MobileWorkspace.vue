@@ -115,6 +115,7 @@ function cycle(event:KeyboardEvent) {
   }
 }
 watch(scope,()=>{
+  routingCode.value=""
   closeMenu()
   if (!rights.value.photos) photoWriting.value=false
   if (!rights.value.catalog) keyword.value=""

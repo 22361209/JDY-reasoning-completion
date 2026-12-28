@@ -54,6 +54,7 @@ export interface Fields {
 }
 
 export interface Parent extends Fields {
+  productId?: string;
   departmentName?: string;
   warehouseName?: string;
   parentLineId?: string;
@@ -171,6 +172,7 @@ export function edit(grid: Grid, id: number, patch: Partial<Fields>, catalog: re
   row.bom = matches.length === 1 ? matches[0] : undefined;
   if (changed) {
     row.warehouse = row.bom?.warehouse ?? "";
+    row.productId = undefined;
     row.departmentCode = "";
     row.sourceLineId = "";
   }

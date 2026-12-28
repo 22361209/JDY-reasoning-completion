@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import WeldingLink from "../welding-sop-core/WeldingLink.vue"
 import { useGuidance } from "./routingApi"
 import { groupGuidance, currentStep, responsible } from "./routingModel"
 const props=defineProps<{ids?:string[];code?:string;place?:string;compact?:boolean;active?:boolean;lookup?:boolean;receipt?:boolean}>()
 const emit=defineEmits<{open:[id?:string]}>()
-const {read,write,rows,error,loading}=useGuidance(()=>({ids:props.ids,code:props.code,active:props.active}))
+const {read,write,rows,error,loading}=useGuidance(()=>({ids:props.ids,code:props.code,active:props.active,compact:props.compact}))
 const groups=computed(()=>groupGuidance(rows.value).map(steps=>({steps,current:currentStep(steps,props.place||"")})))
 </script>
 <template>
@@ -13,7 +14,7 @@ const groups=computed(()=>groupGuidance(rows.value).map(steps=>({steps,current:c
     <span v-else-if="error" role="alert">{{ error }}</span>
     <span v-else-if="!groups.length">暂无启用的工艺路线</span>
     <div v-for="{steps,current} in groups" :key="steps[0].productId">
-      <b>{{ receipt?'收货后下一步去向':'工艺路线' }} · {{ steps[0].productCode }}　{{ steps[0].routingName }}</b>
+      <b>{{ receipt?'收货后下一步去向':'工艺路线' }} · {{ steps[0].productCode }}　{{ steps[0].routingName }}{{ steps[0].status==='DISABLED'?'（已停用）':'' }}</b>
       <span v-if="compact">　{{ steps.map(s=>s.stepName).join(' → ') }}</span>
       <template v-else>
         <strong v-if="current>=0">本步 · {{ steps[current].stepName }}（{{ responsible(steps[current]) }}）　做完 → {{ steps[current].nextDestination }}</strong>
@@ -23,6 +24,7 @@ const groups=computed(()=>groupGuidance(rows.value).map(steps=>({steps,current:c
             <b>{{ i+1 }}. {{ step.stepName }}（{{ responsible(step) }}）</b>
             <span>做完 → {{ step.nextDestination }}</span>
             <small v-if="step.workInstruction">{{ step.workInstruction }}</small>
+            <WeldingLink v-if="step.sopCode" :code="step.sopCode" />
           </li>
         </ol>
       </template>
@@ -38,6 +40,7 @@ strong,small,li span { display:block; font-size:inherit }
 strong { color:#104796 }
 ol { display:flex; gap:6px; margin:5px 0; padding:0; list-style:none; flex-wrap:wrap }
 li { max-width:100%; background:white; padding:5px 10px; border:1px solid #637791; border-radius:4px }
+li.current :deep(a) { color:white; text-decoration:underline }
 li.current { color:white; background:#124790 }
 @media(max-width:768px) {
   .routing-guide { max-height:none; width:100%; font-size:16px }

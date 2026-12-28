@@ -32,7 +32,9 @@ test("routing read and write remain distinct in navigation, controls and matrix"
   assert.equal(safePage("routing",mobileRights(()=>true,()=>false)),"home")
   const codes=["production.routing.read","production.routing.write"]
   const result=matrix(codes.map(permissionCode=>({permissionCode,moduleName:"生产管理",permissionName:"工艺路线"})),codes)
-  assert.match(JSON.stringify(result),/工艺路线/)
+  const row=result[0].rows[0]
+  assert.equal(row.label,"工艺路线")
+  assert.deepEqual(row.cells.map(c=>[c.permissionCode,c.column,c.editable]),[[codes[0],"读取",true],[codes[1],"录单",true]])
   const desk=read("modules/production/routing/RoutingDesk.vue")
   assert.match(desk,/v-if="write"[^>]*>\+ 新建工艺路线/)
   assert.match(desk,/<TableCore test-id="production-routing"/)

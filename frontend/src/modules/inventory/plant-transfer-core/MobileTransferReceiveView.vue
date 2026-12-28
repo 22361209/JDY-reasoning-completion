@@ -206,7 +206,7 @@ defineExpose({scanTicket,goBack(){
       <h1>{{ auditLabels.action.TRANSFER_RECEIVE }}</h1>
       <button type="button" :disabled="busy || blocked" @click="reload">刷新清单</button>
     </header>
-    <slot name="feedback" :message="message" />
+    <slot name="feedback" :message="message" :selected="!!selected" />
     <form v-if="!unavailable" @submit.prevent="scan()">
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />

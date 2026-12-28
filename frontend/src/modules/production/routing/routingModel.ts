@@ -10,7 +10,7 @@ export type Product = {
   productId:string; name:string; code:string; spec:string; category:string
   routingId:string|null; routingVersion:number|null; routingName:string|null; status:string|null
 }
-export type Guidance = Step & {productId:string; productCode:string; routingName:string; routingId:string}
+export type Guidance = Step & {productId:string; productCode:string; status:string; sopCode?:string; routingName:string; routingId:string}
 
 export function responsible(s:Step) {
   return s.execMode==="OUTSOURCE" ? s.vendorName || "外协厂待定" : s.workshop

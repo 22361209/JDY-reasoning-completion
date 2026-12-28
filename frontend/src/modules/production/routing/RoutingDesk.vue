@@ -11,7 +11,7 @@ const emit=defineEmits<{dirty:[value:boolean];consumed:[]}>()
 const {write,scope,request}=routingAccess()
 type Choice={id:string;name:string}
 type Detail=RouteRow & {steps:Step[]}
-const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[]}>({categories:[],vendors:[],sops:[]})
+const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[];workshops:{code:string;name:string}[]}>({categories:[],vendors:[],sops:[],workshops:[]})
 const keyword=ref(""),status=ref(""),page=ref(1),routes=ref<RouteRow[]>([])
 const productQuery=ref(""),category=ref(""),productPage=ref(1),products=ref<Product[]>([])
 const origin=ref("")
@@ -19,7 +19,7 @@ const selected=ref<Product[]>([]),unbinding=ref(false)
 const dialog=ref<HTMLDialogElement>(),mode=ref<"view"|"edit"|"bind">("view")
 const busy=ref(false),error=ref(""),changed=ref(false)
 const columns=Object.entries({code:"路线编码",name:"路线名称",kind:"适用范围",state:"状态",boundCount:"绑定物料",remark:"备注",tools:"操作"})
-  .map(([key,title])=>({key,title,width:key==="tools"?260:key==="name"?200:130,visible:true,filterable:false}))
+  .map(([key,title])=>({key,title,width:key==="tools"?300:key==="name"?200:130,visible:true,filterable:false}))
 const list=computed(()=>routes.value.slice(0,30).map(row=>({...row,kind:row.isTemplate?"标准模板":"单品专用",state:row.status==="ENABLED"?"启用":"停用"})))
 const step=():Step=>({seq:10,stepName:"",execMode:"IN_HOUSE",workshop:"",vendorId:null,nextDestination:"",workInstruction:"",sopId:null})
 const blank=():Detail=>({id:"",code:"",name:"",isTemplate:true,status:"ENABLED",version:0,boundCount:0,remark:"",steps:[step()]})
@@ -64,7 +64,7 @@ async function load(signal:AbortSignal,n=page.value) {
 function search(n=1) { void run(signal=>load(signal,n)) }
 async function open(action:typeof mode.value|"copy",id?:string,code="") {
   await run(async signal=>{
-    if (action!=="view" && !write.value) return
+    if (!props.active || (action!=="view" && !write.value)) return
     const data=id?await request<Detail>("/"+id,signal):blank()
     if (action!=="view") options.value=await request<typeof options.value>("/options",signal)
     draft.value=action==="copy"?{...data,id:"",code:"",version:0,boundCount:0}:data
@@ -78,7 +78,7 @@ async function open(action:typeof mode.value|"copy",id?:string,code="") {
     }
     await nextTick()
     signal.throwIfAborted()
-    release=showLayer(dialog.value!,close)
+    if (props.active) release=showLayer(dialog.value!,close)
   })
 }
 watch([()=>props.active,scope,()=>props.target],async ([active],prior)=>{
@@ -92,10 +92,11 @@ watch([()=>props.active,scope,()=>props.target],async ([active],prior)=>{
   const target=props.target
   if (target) origin.value=target.code
   await run(signal=>load(signal))
-  if (target?.id && props.active && target===props.target) await open("view",target.id)
+  if (target?.id && props.active && target===props.target && !error.value) await open("view",target.id)
   if (target===props.target && target && !release) emit("consumed")
 },{immediate:true})
 
+const workshopName=(value:string)=>options.value.workshops.find(w=>w.code===value)?.name || value
 function change(index:number,move:number) {
   const steps=draft.value.steps
   const removed=steps.splice(index,1)
@@ -113,12 +114,20 @@ function save() {
   void run(async signal=>{
     const d=draft.value
     const steps=d.steps.map(({seq,stepName,execMode,workshop,vendorId,nextDestination,workInstruction,sopId})=>
-      ({seq,stepName,execMode,workshop,vendorId,nextDestination,workInstruction,sopId}))
+      ({seq,stepName,execMode,workshop:workshopName(workshop),vendorId,nextDestination,workInstruction,sopId}))
     await request(d.id?"/"+d.id:"",signal,d.id?"PUT":"POST",{
       code:d.code,name:d.name,isTemplate:d.isTemplate,status:d.status,version:d.version,remark:d.remark,steps
     })
     reset()
     await load(signal,d.id?page.value:1)
+  })
+}
+function toggleStatus(row:RouteRow) {
+  const status=row.status==="ENABLED"?"DISABLED":"ENABLED"
+  if(!write.value || !window.confirm((status==="ENABLED"?"启用":"停用")+"「"+row.name+"」？关联物料 "+row.boundCount+" 个。")) return
+  void run(async signal=>{
+    await request("/"+row.id+"/status",signal,"PUT",{status,version:row.version})
+    await load(signal)
   })
 }
 function remove(row:RouteRow) {
@@ -145,7 +154,7 @@ function toggle(p:Product) {
 }
 function bind() {
   const d=draft.value
-  if (!write.value || !selected.value.length) return
+  if (!write.value || !selected.value.length || selected.value.length>500) return
   if (!unbinding.value && selected.value.some(p=>p.routingId) && !window.confirm("选中物料已有其他路线，确认改绑到「"+d.name+"」？")) return
   void run(async signal=>{
     const items=selected.value.map(({productId,routingId,routingVersion})=>({productId,routingId,routingVersion}))
@@ -179,6 +188,7 @@ function bind() {
               <button class="link" @click="open('edit',row.id)">编辑</button>
               <button class="link" @click="open('copy',row.id)">复制</button>
               <button class="link" @click="open('bind',row.id)">绑定物料</button>
+              <button class="link" @click="toggleStatus(row)">{{ row.status==='ENABLED'?'停用':'启用' }}</button>
               <button class="link danger" @click="remove(row)">删除</button>
             </template>
           </div>
@@ -217,26 +227,30 @@ function bind() {
             </label>
             <p v-if="!products.length">未找到符合条件的物料</p>
           </div>
+          <p v-if="selected.length>500" role="alert">一次最多选择 500 个物料，请减少选择后再提交。</p>
           <footer class="bar">
             <button :disabled="productPage===1" @click="filter(productPage-1)">上一页</button>第 {{ productPage }} 页
             <button :disabled="products.length<=30" @click="filter(productPage+1)">下一页</button>
             <button class="primary-action right" :disabled="!selected.length || selected.length>500" @click="bind">{{ unbinding?'解绑':'绑定' }}已选 {{ selected.length }} 项</button>
           </footer>
         </template>
-        <form v-else-if="mode==='edit' && write" @submit.prevent="save" @input="dirty()">
+        <form v-else-if="mode==='edit' && write" @submit.prevent="save" @input="dirty()" @change="dirty()">
           <div class="bar">
             <label>编码<input v-model.trim="draft.code" required maxlength="80" placeholder="GY-001"></label>
             <label>名称<input v-model.trim="draft.name" required maxlength="160"></label>
             <select v-model="draft.isTemplate" aria-label="适用范围"><option :value="true">标准模板</option><option :value="false">单品专用</option></select>
             <select v-model="draft.status" aria-label="路线状态"><option value="ENABLED">启用</option><option value="DISABLED">停用</option></select>
           </div>
+          <datalist id="routing-workshops">
+            <option v-for="w in options.workshops" :key="w.code" :value="w.name">{{ w.name }}（{{ w.code }}）</option>
+          </datalist>
           <section v-for="(s,i) in draft.steps" :key="i" class="step">
             <div class="bar">
               <b>{{ s.seq }}</b><input v-model="s.stepName" required maxlength="120" placeholder="工序名称">
               <select v-model="s.execMode" aria-label="执行方式" @change="s.workshop='';s.vendorId=null;s.vendorName=''">
                 <option value="IN_HOUSE">本厂自制</option><option value="OUTSOURCE">委外加工</option>
               </select>
-              <input v-if="s.execMode==='IN_HOUSE'" v-model="s.workshop" required maxlength="120" placeholder="责任车间">
+              <input v-if="s.execMode==='IN_HOUSE'" v-model="s.workshop" list="routing-workshops" required maxlength="120" placeholder="责任车间">
               <select v-else v-model="s.vendorId" aria-label="默认外协厂" @change="s.vendorName=''"><option :value="null">外协厂待定</option>
                 <option v-for="v in options.vendors" :key="v.id" :value="v.id">{{ v.name }}</option></select>
               <button type="button" class="right" :disabled="!i" @click="change(i,-1)">上移</button>
@@ -277,7 +291,7 @@ button { cursor:pointer }
 button:not(.modal-close):disabled { background:#edf1f5; color:#475569; cursor:default }
 button:not(.modal-close):enabled:hover { border-color:#1556b3; background:#eff6ff; color:#104796 }
 button.primary-action:enabled { background:#1556b3; color:white; border-color:#1556b3 }
-button.primary-action:enabled:hover { background:#104796 }
+button.primary-action:enabled:hover { background:#104796; color:white }
 button.link { min-height:26px; padding:2px; border:0; color:#104796; background:transparent }
 button.danger,[role=alert] { color:#9c1731 }
 dialog { position:fixed; inset:0; margin:auto; width:min(960px,94vw); max-height:90dvh; padding:0; border:1px solid #65778d; border-radius:8px; color:#213955; overflow:auto; overflow-wrap:anywhere }

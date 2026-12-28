@@ -62,7 +62,8 @@
     <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
       完工仓现名参考　{{ productInfo.currentWarehouseName }}
     </p>
-    <RoutingGuide :code="form.parentGrid ? selected?.code : productInfo.productCode"
+    <RoutingGuide :ids="routingProductId ? [routingProductId] : []"
+      :code="routingProductId ? undefined : form.parentGrid ? selected?.code : productInfo.productCode"
       :place="form.parentGrid ? selected?.departmentName || selected?.departmentCode : taskHead.department" />
     <WeldingLink v-if="form.billNo && !dirty" :code="form.parentGrid ? selected?.code : productInfo.productCode" />
     <div class="form-layout production-task-form">
@@ -352,6 +353,7 @@ const emit = defineEmits<{
 }>();
 
 interface TaskProductInfo {
+  productId?: string;
   bomId?: string;
   bomRevision?: string;
   currentProductName?: string;
@@ -448,6 +450,7 @@ const form = reactive({
   frozenStatus: "NORMAL"
 });
 const selected = computed(() => form.parentGrid?.rows.find(r => r.id === form.parentGrid?.selectedId));
+const routingProductId=computed(()=>form.parentGrid ? selected.value?.productId : productInfo.productId);
 function selectParent(lineNo:number) {
   const grid = form.parentGrid;
   if (grid?.rows[lineNo-1]) grid.selectedId = grid.rows[lineNo-1].id;
@@ -591,7 +594,7 @@ async function selectPlan() {
   selectedPlan.value=planNo;
   expectedVersion.value=String(result.data.version);
   form.bomCode=String(line.bomCode ?? "");
-  Object.assign(productInfo,{bomCode:form.bomCode,bomId:line.bomId,bomVersionNo:line.bomVersionNo,bomRevision:line.bomRevision});
+  Object.assign(productInfo,{productCode:line.productCode,productId:line.productId,bomCode:form.bomCode,bomId:line.bomId,bomVersionNo:line.bomVersionNo,bomRevision:line.bomRevision});
 }
 
 function startNew() {
@@ -728,7 +731,7 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
     goodQty: "", scrapQty: "", processedQty: "", reportableRemaining: "",
     pendingReplenishQty: "", sourceScrapCompletionBillNo: undefined,
   }, preview?.document ?? {});
-  Object.assign(productInfo, preview?.productInfo ?? {});
+  Object.assign(productInfo, {productId:""}, preview?.productInfo ?? {});
   draftId.value = String(taskHead.id || draftId.value);
   form.billNo = String(taskHead.billNo || taskHead.sourceOrderNo || form.billNo);
   form.planNo = String(taskHead.planNo ?? form.planNo);
@@ -857,7 +860,7 @@ function applyActionResult(result: { ok: boolean; versionConflict?: boolean; mes
 function clearPreview() {
   Object.assign(productInfo, {
     bomId: "", bomRevision: "", currentProductName: "", currentWarehouseName: "", warehouseName: "",
-    productCode: "",
+    productCode: "", productId: "",
     productName: "",
     spec: "",
     unit: "",

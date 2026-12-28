@@ -57,8 +57,11 @@ class RoutingHttpTest extends HttpSecurityFixture {
         assertThat(rows).hasSize(4);
         assertThat(rows.get(1).path("nextDestination").asText()).isEqualTo("入成品仓");
         assertThat(rows.get(3).path("nextDestination").asText()).isEqualTo("入成品仓");
-        call(put(path).content(changed.replace("ENABLED","DISABLED").replace("\"version\":1","\"version\":2")),200);
+        var disable=json.createObjectNode().put("status","DISABLED").put("version",2);
+        call(put(path+"/status").content(disable.toString()),200);
+        call(put(path+"/status").content(disable.toString()),409);
         assertThat(call(get(query),200)).isEmpty();
+        assertThat(call(get(query+"&includeDisabled=true"),200)).hasSize(4);
         binding.put("version",3).put("unbind",true);
         items.removeAll();
         products.forEach(p->items.addObject().put("productId",p).put("routingId",path.substring(API.length()+1)).put("routingVersion",3));

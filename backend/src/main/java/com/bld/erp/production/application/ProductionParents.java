@@ -127,7 +127,7 @@ public final class ProductionParents {
             SELECT l.task_id::text AS document,l.id::text AS "parentLineId",l.line_no AS "lineNo",l.managed,e.product_unit_snapshot AS unit,l.planned_start AS "plannedStart",
                 l.due_date AS "dueDate",l.remark,l.status,l.planned_qty::text AS "plannedQty",
                 l.completed_qty::text AS "completedQty",l.scrap_qty::text AS "finalScrapQty",
-                l.net_issued_qty::text AS "netIssuedQty",e.product_code_snapshot AS "productCode",
+                l.net_issued_qty::text AS "netIssuedQty",e.product_id::text AS "productId",e.product_code_snapshot AS "productCode",
                 e.product_name_snapshot AS "productName",e.bom_code_snapshot AS "bomCode",
                 e.bom_revision AS "expectedBomRevision",e.bom_id::text AS "expectedBomId",
                 e.bom_version_no AS "expectedBomVersion",e.warehouse_code_snapshot AS "warehouseCode",

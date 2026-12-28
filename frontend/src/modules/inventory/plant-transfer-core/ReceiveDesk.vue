@@ -151,11 +151,11 @@ watch(()=>props.active,on=>{
     <MobileTransferReceiveView ref="view" @scan-notice="emit('scanNotice', $event)" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
-      <template #feedback="{message}">
+      <template #feedback="{message,selected}">
         <p v-if="notice || message || error" class="receive-notice" role="status">{{
           (recovery && uncertain && notice) || error || message || notice
         }}</p>
-        <RoutingGuide v-if="notice && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
+        <RoutingGuide v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
           :active="active" receipt :ids="[lastReceived.productId]" :place="lastReceived.destination" />
       </template>
       <button v-if="recovery && uncertain && forbidden" :disabled="writing" @click="exitRecovery">退出待核并返回工作台</button>

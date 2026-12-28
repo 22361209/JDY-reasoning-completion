@@ -44,8 +44,9 @@ public class RoutingController {
     @GetMapping("/guidance")
     @RequirePermission("production.routing.read")
     public Object guidance(@RequestParam(required=false) List<UUID> productIds,
-                           @RequestParam(required=false) String productCode) {
-        return routes.guidance(productIds,productCode);
+                           @RequestParam(required=false) String productCode,
+                           @RequestParam(defaultValue="false") boolean includeDisabled) {
+        return routes.guidance(productIds,productCode,includeDisabled);
     }
 
     // Copy submits a new code and the editable step snapshot through the same creation contract.
@@ -56,6 +57,10 @@ public class RoutingController {
     @PutMapping("/{id}")
     @RequirePermission("production.routing.write")
     public Object update(@PathVariable UUID id, @RequestBody Draft draft) { return routes.save(id, draft, actor()); }
+
+    @PutMapping("/{id}/status")
+    @RequirePermission("production.routing.write")
+    public void status(@PathVariable UUID id, @RequestBody State state) { routes.status(id, state, actor()); }
 
     @DeleteMapping("/{id}")
     @RequirePermission("production.routing.write")

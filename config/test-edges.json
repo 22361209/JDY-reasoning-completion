@@ -5710,6 +5710,7 @@
       "backend/src/main/java/com/bld/erp/production/application/ProductionSnapshots.java",
       "backend/src/main/java/com/bld/erp/production/application/ProductionSupplyQuery.java",
       "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java",
+      "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
       "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
       "backend/src/main/java/com/bld/erp/sales/application/ControlArmKits.java",
       "backend/src/main/java/com/bld/erp/system/application/list/ListSqlQuery.java",
@@ -9904,6 +9905,7 @@
       "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
       "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
       "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/production/routing/routingApi.ts",
       "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
       "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue",
       "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue",
@@ -10796,7 +10798,8 @@
     ],
     "frontend/src/modules/production/welding-sop-core/WeldingLink.vue": [
       "frontend/src/modules/production/bom/BomForm.vue",
-      "frontend/src/modules/production/production-task/ProductionTaskForm.vue"
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/production/routing/RoutingGuide.vue"
     ],
     "frontend/src/modules/production/bom/BomWeightReference.vue": [
       "frontend/src/modules/production/bom/BomForm.vue"
@@ -12838,12 +12841,14 @@
     ],
     "frontend/src/modules/production/routing/routingApi.ts": [
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
       "frontend/src/modules/production/routing/MobileRouting.vue",
       "frontend/src/modules/production/routing/RoutingDesk.vue",
       "frontend/src/modules/production/routing/RoutingGuide.vue"
     ],
     "frontend/src/modules/production/routing/routingModel.ts": [
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
       "frontend/src/modules/production/routing/MobileRouting.vue",
       "frontend/src/modules/production/routing/RoutingDesk.vue",
       "frontend/src/modules/production/routing/RoutingGuide.vue",
@@ -14619,6 +14624,9 @@
     ],
     "/api/production/routings/{}/bindings": [
       "F108"
+    ],
+    "/api/production/routings/{}/status": [
+      "F108"
     ]
   },
   "testSources": {
@@ -14709,7 +14717,7 @@
     "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "23eb7afb49da79223636fe369de35465fd3986bc4128133d9eeb10bfd82f319c",
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "2921db7a4dcedebe38f2756a8d5e1ecd8543d51e0af76bfaf143814b253a6d01",
     "backend/src/test/java/com/bld/erp/inventory/planttransfer/TransferBillsTest.java": "c392ff04f9034de9b0538e0f33a51c009f73ad75c48760cda9642e8496126a9d",
-    "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "cde664ab1a233e4333bb58f7004c423b75280c1124e42b7df0d2b0c5712a1379"
+    "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "62e97ab2222b7650a02e94350ae7d46971fa7f58b9980cce17e07a158a1010c8"
   },
   "edges": [
     {
@@ -35423,6 +35431,14 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+          "sql-after-write:md_production_department:backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+          "sql-after-write:md_production_department:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataCreateService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
           "sql-after-write:md_supplier:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataCreateService.java"
         ],
         [
@@ -35432,6 +35448,10 @@
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
           "sql:md_product_category"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+          "sql:md_production_department"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
@@ -106797,16 +106817,21 @@
       "producer": "F056",
       "consumer": "reader.F108",
       "sourcePaths": [
-        "backend/src/main/java/com/bld/erp/production/application/RoutingService.java"
+        "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+        "frontend/src/modules/production/routing/RoutingGuide.vue"
       ],
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
-          "sql-after-write:welding_sop:backend/src/main/java/com/bld/erp/production/application/WeldingSopService.java"
+          "sql-after-write:welding_sop_version:backend/src/main/java/com/bld/erp/production/application/WeldingSopService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
-          "sql:welding_sop"
+          "sql:welding_sop_version"
+        ],
+        [
+          "frontend/src/modules/production/routing/RoutingGuide.vue",
+          "ts:../welding-sop-core/WeldingLink.vue"
         ]
       ],
       "upstreamTestIds": [
@@ -135655,6 +135680,10 @@
         [
           "frontend/src/modules/production/routing/routingApi.ts",
           "ts:../../../app/deliveryEntryPolicy"
+        ],
+        [
+          "frontend/src/modules/production/routing/routingApi.ts",
+          "ts:../../../services/readWithin"
         ]
       ],
       "upstreamTestIds": [
@@ -139095,7 +139124,8 @@
       "sourcePaths": [
         "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
         "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
-        "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue"
+        "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue"
       ],
       "contractFields": [
         [
@@ -139116,6 +139146,14 @@
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../production/routing/routingModel"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+          "ts:../../production/routing/routingApi"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
           "ts:../../production/routing/routingModel"
         ]
       ],
@@ -156072,6 +156110,10 @@
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
           "sql-after-write:md_product_category:backend/src/main/resources/db/tenant/migration/V25__product_category_defaults_and_name_scope.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+          "sql-after-write:md_production_department:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
