@@ -307,6 +307,8 @@ class SpecConsistencyTest {
             assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(doc)).contains("采购入库单","蓝色-65");
         }
         var pdf = new String(bytes,StandardCharsets.ISO_8859_1);
+        assertThat(pdf).contains(" Tm <" + HexFormat.of().withUpperCase()
+            .formatHex("价税合计（人民币大写）：".getBytes(StandardCharsets.UTF_16BE)));
         assertThat(pdf).startsWith("%PDF").contains(HexFormat.of().withUpperCase().formatHex("蓝色-65".getBytes(StandardCharsets.UTF_16BE)));
         var warehouse = str("select name from md_warehouse where code='CK-001'");
         db.update("update md_supplier set name='供应商现名',enabled=false where code='S'");
@@ -316,18 +318,20 @@ class SpecConsistencyTest {
                 .containsEntry("counterparty","S").containsEntry("warehouse",warehouse);
             assertThat(output.printData("purchase-in",bill,mode).lines().getFirst()).containsEntry("warehouse",warehouse);
         }
-        db.update("update purchase_order set supplier_snapshot_origin='LEGACY_UNKNOWN', supplier_name_snapshot=null, supplier_code_snapshot=null");
-        db.update("update purchase_order_line set warehouse_snapshot_origin='LEGACY_UNKNOWN', warehouse_name_snapshot=' ', warehouse_code_snapshot=null");
-        for (var mode : DisplayMode.values()) {
-            assertThat(output.printData("purchase-order",order,mode).header())
-                .containsEntry("counterparty","历史未留存").containsEntry("warehouse","历史未留存");
-            assertThat(output.printHtml("purchase-order",order,mode).getBody())
-                .contains("供应商：历史未留存","仓库：历史未留存").doesNotContain("供应商现名","仓库现名");
+        for (String origin : List.of("LEGACY_UNKNOWN","CAPTURED","INHERITED")) {
+            db.update("update purchase_order set supplier_snapshot_origin=?, supplier_name_snapshot=null, supplier_code_snapshot=null",origin);
+            db.update("update purchase_order_line set warehouse_snapshot_origin=?, warehouse_name_snapshot=' ', warehouse_code_snapshot=null",origin);
+            for (var mode : DisplayMode.values()) {
+                assertThat(output.printData("purchase-order",order,mode).header())
+                    .containsEntry("counterparty","历史未留存").containsEntry("warehouse","历史未留存");
+                assertThat(output.printHtml("purchase-order",order,mode).getBody())
+                    .contains("供应商：历史未留存","仓库：历史未留存").doesNotContain("供应商现名","仓库现名");
+            }
+            db.update("update purchase_order set supplier_code_snapshot='OLD-S'");
+            db.update("update purchase_order_line set warehouse_code_snapshot='OLD-W'");
+            assertThat(output.printData("purchase-order",order,DisplayMode.BOTH).header())
+                .containsEntry("counterparty","OLD-S").containsEntry("warehouse","OLD-W");
         }
-        db.update("update purchase_order set supplier_code_snapshot='OLD-S'");
-        db.update("update purchase_order_line set warehouse_code_snapshot='OLD-W'");
-        assertThat(output.printData("purchase-order",order,DisplayMode.BOTH).header())
-            .containsEntry("counterparty","OLD-S").containsEntry("warehouse","OLD-W");
         db.update("update purchase_in_line set product_spec_snapshot=null,product_name_snapshot=null,product_code_snapshot=null,product_unit_snapshot=null");
         assertThat(json.valueToTree(receipts.detail(bill)).at("/lines/0/productCode").asText()).isEqualTo("P");
         assertThat(output.exportCsv("purchase-in",bill).getBody()).contains("蓝色-65").doesNotContain("未维护");

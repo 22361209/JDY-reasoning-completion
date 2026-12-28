@@ -6728,6 +6728,10 @@
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java"
     ],
+    "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java": [
+      "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
+      "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java"
+    ],
     "backend/src/main/java/com/bld/erp/reports/application/ReportExportCleanupManager.java": [
       "backend/src/main/java/com/bld/erp/reports/application/ReportExportArtifact.java",
       "backend/src/main/java/com/bld/erp/reports/application/SqlReportQueryExecutor.java",
@@ -8213,11 +8217,12 @@
       "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
       "frontend/src/modules/sales/sales-return/SalesReturnForm.vue"
     ],
+    "frontend/src/app/asyncPage.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
     "frontend/src/styles/shell.css": [
       "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/mobile/MobileWorkspace.vue": [
-      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/modules/mobile/mobileModel.ts": [
       "frontend/src/app/App.vue",
@@ -8298,14 +8303,6 @@
       "frontend/src/modules/mobile/MobileScanButton.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/shell/HomeFeatureSearch.vue"
-    ],
-    "frontend/src/modules/quality/QualityWorkbench.vue": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
-    "frontend/src/modules/quality/mobileDraftStore.ts": [
-      "frontend/src/app/LoginShell.vue",
-      "frontend/src/modules/quality/MobileInspectionSheet.vue"
     ],
     "frontend/src/modules/collaboration/collaboration.ts": [
       "frontend/src/app/App.vue",
@@ -8408,9 +8405,6 @@
       "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
       "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue"
     ],
-    "frontend/src/components/report/ReportQueryPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
     "frontend/src/components/fields/fieldOptions.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/components/fields/FieldRenderer.vue"
@@ -8436,9 +8430,6 @@
     "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/modules/production/bom/BomQueryPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
     "frontend/src/modules/production/bom/BomForm.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -8449,9 +8440,6 @@
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/production/product-in/ProductInForm.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/outsourcing/VendorPool.vue": [
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue": [
@@ -8530,26 +8518,7 @@
       "frontend/src/components/DataListPage.vue",
       "frontend/src/modules/catalog.ts"
     ],
-    "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/shell/CatalogWorkspace.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue"
-    ],
     "frontend/src/modules/sales/catalog-core/sales.css": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/master-data/costing/CostCenter.vue": [
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/master-data/registry.ts": [
@@ -8612,9 +8581,6 @@
       "frontend/src/modules/master-data/unit/fields.ts",
       "frontend/src/modules/master-data/useMasterLookups.ts",
       "frontend/src/modules/master-data/warehouse/fields.ts"
-    ],
-    "frontend/src/modules/system/auth/LoginPage.vue": [
-      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/modules/system/auth/PasswordChangeDialog.vue": [
       "frontend/src/app/App.vue"
@@ -8690,9 +8656,6 @@
     "frontend/src/modules/shell/QuickHelp.vue": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/modules/shell/RulesPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
     "frontend/src/modules/shell/HomeFeatureSearch.vue": [
       "frontend/src/app/App.vue"
     ],
@@ -8708,56 +8671,11 @@
     "frontend/src/modules/shell/useHomePendingTodos.ts": [
       "frontend/src/app/App.vue"
     ],
-    "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
     "frontend/src/modules/production/welding-sop-core/weldingApi.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
       "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue"
-    ],
-    "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
-    "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/sales/kit-core/KitDesk.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
-    "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/system/business-params/BusinessParamsPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/system/security/SecuritySettingsPage.vue": [
-      "frontend/src/app/App.vue"
-    ],
-    "frontend/src/modules/system/user/UserManagementPage.vue": [
-      "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/documents/useDocumentModule.ts": [
       "frontend/src/app/App.vue",
@@ -8778,9 +8696,6 @@
       "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
       "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
       "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts"
-    ],
-    "frontend/src/modules/print/PrintSettingsView.vue": [
-      "frontend/src/app/App.vue"
     ],
     "frontend/src/shared/ui-constitution/ActionBar.vue": [
       "frontend/src/app/App.vue"
@@ -8806,9 +8721,6 @@
       "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
       "frontend/src/modules/print/PrintLayoutEditor.vue",
       "frontend/src/modules/print/PrintMillimeterRenderer.vue"
-    ],
-    "frontend/src/modules/print/PrintTemplateDesigner.vue": [
-      "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/print/printPagination.ts": [
       "frontend/src/app/App.vue",
@@ -8977,6 +8889,92 @@
       "frontend/src/services/documentApi.ts",
       "frontend/src/services/productionApi.ts"
     ],
+    "frontend/src/modules/quality/QualityWorkbench.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/components/report/ReportQueryPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/production/bom/BomQueryPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/outsourcing/VendorPool.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/shell/CatalogWorkspace.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue"
+    ],
+    "frontend/src/modules/master-data/costing/CostCenter.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/shell/RulesPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/sales/kit-core/KitDesk.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/business-params/BusinessParamsPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/security/SecuritySettingsPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/user/UserManagementPage.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/print/PrintSettingsView.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/print/PrintTemplateDesigner.vue": [
+      "frontend/src/app/App.vue"
+    ],
     "frontend/src/modules/workspace/overlayStack.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/components/ActionConfirm.vue",
@@ -9031,6 +9029,19 @@
     ],
     "frontend/src/modules/collaboration/Bell.vue": [
       "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/system/auth/LoginPage.vue": [
+      "frontend/src/app/LoginShell.vue"
+    ],
+    "frontend/src/modules/quality/mobileDraftStore.ts": [
+      "frontend/src/app/LoginShell.vue",
+      "frontend/src/modules/quality/MobileInspectionSheet.vue"
+    ],
+    "frontend/src/modules/mobile/MobileWorkspace.vue": [
+      "frontend/src/app/LoginShell.vue"
+    ],
+    "frontend/src/app/App.vue": [
+      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/app/deliveryEntryPolicy.generated.ts": [
       "frontend/src/app/deliveryEntryPolicy.ts"
@@ -9843,8 +9854,8 @@
     "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java": [
       "frontend/src/features/shipment-photo/shipmentPhotoApi.ts"
     ],
-    "frontend/src/app/App.vue": [
-      "frontend/src/app/LoginShell.vue"
+    "frontend/src/app/LoginShell.vue": [
+      "frontend/src/main.ts"
     ],
     "frontend/src/styles/tokens.css": [
       "frontend/src/main.ts"
@@ -9972,6 +9983,10 @@
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitTicket.vue",
       "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts"
+    ],
+    "frontend/src/modules/mobile/MobileScanButton.vue": [
+      "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
     ],
     "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue": [
       "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue"
@@ -10216,13 +10231,19 @@
     "frontend/src/modules/mobile/ProductDetail.vue": [
       "frontend/src/modules/mobile/MobileCatalogView.vue"
     ],
-    "frontend/src/modules/mobile/MobileCatalogView.vue": [
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    "frontend/src/modules/mobile/mobileQrRouter.ts": [
+      "frontend/src/modules/mobile/MobileScanButton.vue"
+    ],
+    "frontend/src/modules/mobile/qrScanner.ts": [
+      "frontend/src/modules/mobile/MobileScanButton.vue"
     ],
     "frontend/src/modules/mobile/MobileShell.vue": [
       "frontend/src/modules/mobile/MobileWorkspace.vue"
     ],
     "frontend/src/modules/mobile/mobile.css": [
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/modules/mobile/MobileCatalogView.vue": [
       "frontend/src/modules/mobile/MobileWorkspace.vue"
     ],
     "frontend/src/modules/mobile/useProduct.ts": [
@@ -10235,6 +10256,10 @@
     "backend/src/main/java/com/bld/erp/masterdata/api/CustomerMaterialPriceController.java": [
       "frontend/src/modules/mobile/catalogRead.ts",
       "frontend/src/services/listApi.ts"
+    ],
+    "frontend/src/modules/mobile/qrDecoderCore.ts": [
+      "frontend/src/modules/mobile/qrScanner.ts",
+      "frontend/src/modules/mobile/qrWorker.ts"
     ],
     "frontend/src/components/ActionConfirm.vue": [
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
@@ -11066,44 +11091,6 @@
       "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql",
       "backend/src/main/resources/db/tenant/migration/V9__print_template_governance.sql"
     ],
-    "backend/src/main/resources/db/tenant/migration/V16__sales_lean_three_doc_and_hardening.sql": [
-      "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
-      "backend/src/main/java/com/bld/erp/inventory/application/InventoryPostingService.java",
-      "backend/src/main/java/com/bld/erp/inventory/application/InventoryTraceLifecycleService.java",
-      "backend/src/main/java/com/bld/erp/inventory/application/NoticeReservation.java",
-      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
-      "backend/src/main/java/com/bld/erp/production/application/ProductionConfirmationService.java",
-      "backend/src/main/java/com/bld/erp/production/application/ProductionGraph.java",
-      "backend/src/main/java/com/bld/erp/production/application/ProductionPlanSourceQuery.java",
-      "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java",
-      "backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java",
-      "backend/src/main/java/com/bld/erp/purchase/application/LegacyPurchaseCleanupService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/PackingService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
-      "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
-      "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
-      "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
-      "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
-      "backend/src/main/java/com/bld/erp/shared/application/ConversionService.java",
-      "backend/src/main/java/com/bld/erp/shared/application/CustomerPo.java",
-      "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/tenant/migration/V13__collaboration_tasks_and_urgent_watch.sql",
-      "backend/src/main/resources/db/tenant/migration/V19__multi_plant_in_transit_transfer_and_relay.sql",
-      "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql",
-      "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql",
-      "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
-    ],
     "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql": [
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
@@ -11153,6 +11140,44 @@
       "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql",
       "backend/src/main/resources/db/tenant/migration/V20__production_task_multi_parent_lines.sql",
       "backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql"
+    ],
+    "backend/src/main/resources/db/tenant/migration/V16__sales_lean_three_doc_and_hardening.sql": [
+      "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
+      "backend/src/main/java/com/bld/erp/inventory/application/InventoryPostingService.java",
+      "backend/src/main/java/com/bld/erp/inventory/application/InventoryTraceLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/inventory/application/NoticeReservation.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+      "backend/src/main/java/com/bld/erp/production/application/ProductionConfirmationService.java",
+      "backend/src/main/java/com/bld/erp/production/application/ProductionGraph.java",
+      "backend/src/main/java/com/bld/erp/production/application/ProductionPlanSourceQuery.java",
+      "backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java",
+      "backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/purchase/application/LegacyPurchaseCleanupService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/DeliveryNoticeAppService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/PackingService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesFulfillment.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesQuoteAppService.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
+      "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
+      "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
+      "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
+      "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/ConversionService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/CustomerPo.java",
+      "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/PendingTodoQuery.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/tenant/migration/V13__collaboration_tasks_and_urgent_watch.sql",
+      "backend/src/main/resources/db/tenant/migration/V19__multi_plant_in_transit_transfer_and_relay.sql",
+      "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql",
+      "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql",
+      "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
     ],
     "backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql": [
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
@@ -11538,13 +11563,13 @@
       "backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql",
       "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
     ],
+    "backend/src/main/resources/db/tenant/migration/V4__product_fitment_import.sql": [
+      "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java"
+    ],
     "backend/src/main/resources/db/tenant/migration/V6__partner_material_import.sql": [
       "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java"
     ],
     "backend/src/main/resources/db/tenant/migration/V2__bom_import.sql": [
-      "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java"
-    ],
-    "backend/src/main/resources/db/tenant/migration/V4__product_fitment_import.sql": [
       "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java"
     ],
     "backend/src/main/resources/db/tenant/migration/V12__tube_sheet_costing.sql": [
@@ -11710,146 +11735,6 @@
       "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
     ],
-    "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
-    "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql": [
-      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
-      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
-      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
-      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
-      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
-      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
-      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
-      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
-      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
-    ],
     "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql": [
       "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
       "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
@@ -11890,6 +11775,66 @@
       "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
     ],
+    "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
     "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql": [
       "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
       "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
@@ -11910,7 +11855,7 @@
       "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
     ],
-    "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql": [
+    "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql": [
       "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
       "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
@@ -11922,6 +11867,86 @@
       "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
+      "backend/src/main/resources/db/platform/migration/V6__sales_catalog_and_inquiry_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V7__system_business_params_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V8__multi_plant_transfer_and_relay_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V9__welding_sop_permissions.sql"
+    ],
+    "backend/src/main/resources/db/platform/migration/V11__export_doc_permissions.sql": [
+      "backend/src/main/java/com/bld/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/bld/erp/system/api/UserManagementController.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountGrantRoleService.java",
+      "backend/src/main/java/com/bld/erp/system/application/AccountSetManagementService.java",
+      "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentPermissionService.java",
+      "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/platform/migration/V10__control_arm_kit_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V12__shipment_photo_permissions.sql",
+      "backend/src/main/resources/db/platform/migration/V13__material_granular_permissions.sql",
       "backend/src/main/resources/db/platform/migration/V2__fitment_permission.sql",
       "backend/src/main/resources/db/platform/migration/V3__partner_material_permission.sql",
       "backend/src/main/resources/db/platform/migration/V5__quality_permissions.sql",
@@ -11960,31 +11985,6 @@
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/system/tenant/TenantContext.java"
-    ],
-    "frontend/src/app/asyncPage.ts": [
-      "frontend/src/app/App.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
-    "frontend/src/app/LoginShell.vue": [
-      "frontend/src/main.ts"
-    ],
-    "frontend/src/modules/mobile/MobileScanButton.vue": [
-      "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
-      "frontend/src/modules/mobile/MobileWorkspace.vue"
-    ],
-    "frontend/src/modules/mobile/mobileQrRouter.ts": [
-      "frontend/src/modules/mobile/MobileScanButton.vue"
-    ],
-    "frontend/src/modules/mobile/qrScanner.ts": [
-      "frontend/src/modules/mobile/MobileScanButton.vue"
-    ],
-    "frontend/src/modules/mobile/qrDecoderCore.ts": [
-      "frontend/src/modules/mobile/qrScanner.ts",
-      "frontend/src/modules/mobile/qrWorker.ts"
-    ],
-    "backend/src/main/java/com/bld/erp/shared/application/PdfFont.java": [
-      "backend/src/main/java/com/bld/erp/reports/application/PrintRegistry.java",
-      "backend/src/main/java/com/bld/erp/shipmentphoto/ConfirmationPdf.java"
     ]
   },
   "tables": {
@@ -13662,7 +13662,7 @@
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "c2a82af98db42bd4cb727e6ed16ffb45f4c74d666992300f7f96318bbf1be52b",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "ad67786355cb3e5900f8b0335750e07b8d2912b8cb421901c85a74731b28d63d",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "f76fc84bcfc7be1a9894785cb8a46452bfe447c7ef91af667e4cdccc9f0e0bb2",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -13714,7 +13714,7 @@
     "backend/src/test/java/com/bld/erp/SalesCatalogAndInquiryTest.java": "2fc8358115a7a076ac7a85eca08df28d041d525eebe165bf9c3359cfde893bd1",
     "backend/src/test/java/com/bld/erp/SalesLeanThreeDocTest.java": "2ccc87c01d3e8e6b99a2bc1abb0890a35cfae2513be9d1f7b11898b0c20bf7bb",
     "backend/src/test/java/com/bld/erp/ShipmentPhotoHttpTest.java": "38fb4fa888c979d09b6d4e06d6f51bead5b4403e24e959f4ab3eacca936e1c27",
-    "backend/src/test/java/com/bld/erp/SpecConsistencyTest.java": "489fae8f62a5c6c8ab03162ff370b22849d9366b566cf1260b2578a09879c60b",
+    "backend/src/test/java/com/bld/erp/SpecConsistencyTest.java": "b5e95c9c032509a0ad2bdb1c4c9cdf151e475d99b93ce0e36b7da6899a393e3c",
     "backend/src/test/java/com/bld/erp/SweepBarrier.java": "c1bc53c7cb5b586183a84b558b8f9cc691534e87f927228b45b8c00df147064b",
     "backend/src/test/java/com/bld/erp/TradeHttpTest.java": "e8652417402e87017205c759ecb092e9e0452f234e9c29adf7dc9a1023b1ee66",
     "backend/src/test/java/com/bld/erp/TransferLifecycleTest.java": "b1f941633bcc63faefa197b8711bd9dfd9f7d880c40879f02b9f6b61bfc00299",
@@ -13737,7 +13737,7 @@
     "backend/src/test/java/com/bld/erp/sales/lean3doc/AllocationStageCalculatorTest.java": "288f5c68f45a5c6f92ece9ff4751bce66fb542a7fc1dc98bbd592763c2f9657c",
     "backend/src/test/java/com/bld/erp/sales/lean3doc/ConsolidationPolicyTest.java": "72c5c47b2e972b219f5d2be76539f470df4edca952a11885c9e580b2bafc646b",
     "backend/src/test/java/com/bld/erp/sales/lean3doc/ShortShipAndReturnPolicyTest.java": "a20dd83e4f2ed3217fcadc1b9a4048ad521162a36b28b6da8b994feb6287b6f4",
-    "backend/src/test/java/com/bld/erp/shipmentphoto/ShipmentPhotosTest.java": "770b861c1fc7d833d71bbdac6afb6274ab9d8ca82ccf49b1cbec30147a453867",
+    "backend/src/test/java/com/bld/erp/shipmentphoto/ShipmentPhotosTest.java": "41620c420131adc3bf31ed78e201a078acdbb97c4541963e583b1e22629e55df",
     "backend/src/test/java/com/bld/erp/system/api/SystemHealthControllerTest.java": "1ab1ca61c45aea9fc76797ade658f1a3ece10568ef01fdcf2a230cea6dcce236",
     "backend/src/test/java/com/bld/erp/system/application/AccountTargetTest.java": "7ca57ab04de1811590dc3978a225996233f416cd37a35b4ea82239dc3ac3e4b2",
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",

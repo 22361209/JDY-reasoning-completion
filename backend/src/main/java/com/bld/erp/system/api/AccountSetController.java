@@ -92,6 +92,7 @@ public class AccountSetController {
     @PostMapping("/current/initialize")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> initializeCurrent(@RequestBody(required = false) InitializeAccountSetRequest request) {
+        activationService.requirePlatformAdmin();
         return initializationService.initializeCurrentAccountSet(request != null && Boolean.TRUE.equals(request.clearBusinessData()),
             request == null ? null : request.expectedAccountSetId());
     }
@@ -105,6 +106,7 @@ public class AccountSetController {
     @PostMapping("/current/inventory-activation")
     @RequirePermission("system.account_set.manage")
     public AccountSetInventoryActivationService.Activation activateInventory(@RequestBody(required = false) AccountTarget request) {
+        activationService.requirePlatformAdmin();
         return activationService.activateCurrent(request == null ? null : request.expectedAccountSetId());
     }
 

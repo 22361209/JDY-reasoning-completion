@@ -407,7 +407,7 @@ class ArchitectureTest {
         session.setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN, "scope");
         doReturn("worker").when(actor).currentUsername();
         when(db.queryForList(anyString(), eq("worker"), eq(id), eq(1L), eq(2), eq("session"), eq("scope")))
-            .thenReturn(List.of(Map.of("id", "actor", "display_name", "操作员", "code", "USER", "permission_code", "read")));
+            .thenReturn(List.of(Map.of("id", "actor", "display_name", "操作员", "code", "USER", "platform_role", "ADMIN", "permission_code", "read")));
         try {
             TenantContext.setTenant(Map.of("enabled", true, "status", "READY", "id", id,
                 "databaseId", UUID.randomUUID().toString(), "routeVersion", 1));
@@ -415,7 +415,9 @@ class ArchitectureTest {
             when(db.queryForList("SELECT code FROM sys_role WHERE enabled", String.class)).thenReturn(List.of("USER"));
             actor.prepareTenantAccess(request, Map.of("id", id, "name", "厂区"), true);
             clearInvocations(db);
+            assertTrue(permissions.platformAdmin());
             TransactionSynchronizationManager.setActualTransactionActive(true);
+            assertEquals("ADMIN", actor.platformRoleCode());
             assertEquals("actor", actor.currentUserId());
             assertEquals("操作员", actor.currentDisplayName());
             assertEquals(2, actor.currentSessionGeneration());
@@ -429,6 +431,7 @@ class ArchitectureTest {
             assertFalse(permissions.hasPermission("manage"));
             session.setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN, "other");
             assertThrows(ResponseStatusException.class, () -> permissions.hasPermission("read"));
+            assertThrows(ResponseStatusException.class, actor::platformRoleCode);
             verifyNoInteractions(db);
         } finally {
             TransactionSynchronizationManager.setActualTransactionActive(false);

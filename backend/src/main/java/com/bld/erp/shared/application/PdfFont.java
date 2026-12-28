@@ -51,7 +51,7 @@ public final class PdfFont {
 
     public static List<String> objects(Collection<String> lines) {
         var codes = new TreeSet<Integer>();
-        for (String line : lines) {
+        if (lines != null) for (String line : lines) {
             if (line != null) clean(line).codePoints().forEach(codes::add);
         }
         if (codes.isEmpty()) codes.add(0x0020);

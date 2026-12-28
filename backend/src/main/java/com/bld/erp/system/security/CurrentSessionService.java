@@ -166,7 +166,7 @@ public class CurrentSessionService {
 
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
     private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
-                                String id, String username, String name, String role, java.util.Set<String> permissions,
+                                String id, String username, String name, String role, String platformRole, java.util.Set<String> permissions,
                                 Map<String,Object> account, java.util.Set<String> printRoles) {
         @Override public String toString() { return "TenantAccess[redacted]"; }
     }
@@ -186,8 +186,12 @@ public class CurrentSessionService {
         if (!route.accountSetId().equals(String.valueOf(account.get("id")))) throw changedScope();
         var username = currentUsername();
         var rows = jdbcTemplate.queryForList("""
-            SELECT u.id::text id,u.display_name,r.code,p.permission_code
+            SELECT u.id::text id,u.display_name,r.code,p.permission_code,pr.code AS platform_role
             FROM sys_user u
+            LEFT JOIN LATERAL (
+                SELECT role.code FROM sys_user_role ur JOIN sys_role role ON role.id=ur.role_id AND role.enabled
+                WHERE ur.user_id=u.id ORDER BY CASE role.code WHEN 'ADMIN' THEN 0 ELSE 1 END LIMIT 1
+            ) pr ON true
             JOIN sys_user_account_set g ON g.user_id=u.id AND g.enabled
             JOIN sys_account_set a ON a.id=g.account_set_id AND a.enabled AND a.status='READY'
             JOIN sys_role r ON r.id=g.role_id AND r.enabled
@@ -208,7 +212,7 @@ public class CurrentSessionService {
             "SELECT code FROM sys_role WHERE enabled", String.class)) : null;
         request.setAttribute(TENANT_ACCESS, new TenantAccess(route, token, scope, generation,
             first.get("id").toString(), username, first.get("display_name").toString(),
-            first.get("code").toString(), java.util.Set.copyOf(codes),
+            first.get("code").toString(), (String)first.get("platform_role"), java.util.Set.copyOf(codes),
             java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles));
         checkedAccess(request);
     }
@@ -338,7 +342,11 @@ public class CurrentSessionService {
     }
 
     public String platformRoleCode() {
-        return userFor(null).get("roleCode").toString();
+        var access = transactionAccess();
+        // The controller checks the same request snapshot before opening the tenant transaction.
+        if (access == null && RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)
+            access = checkedAccess(attrs.getRequest());
+        return access == null ? userFor(null).get("roleCode").toString() : access.platformRole;
     }
 
     private Map<String,Object> userFor(String accountId) {

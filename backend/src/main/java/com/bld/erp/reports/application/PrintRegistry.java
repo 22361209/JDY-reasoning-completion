@@ -655,12 +655,12 @@ public class PrintRegistry {
             """.formatted(table);
     }
 
-    // A missing migrated name must not become today's master name on a reprint.
+    // A missing snapshot name must not become today's master name on a reprint.
     // Tables without a snapshot column (sales) retain their original FK lookup.
     private static String allowMasterLookup(String row, String field) {
         return """
-            coalesce(to_jsonb(%1$s)->>'%2$s_snapshot_origin' IN ('CAPTURED','INHERITED'),
-                     NOT jsonb_exists(to_jsonb(%1$s),'%2$s_name_snapshot'))
+            NOT jsonb_exists(to_jsonb(%1$s),'%2$s_name_snapshot')
+            AND NOT jsonb_exists(to_jsonb(%1$s),'%2$s_snapshot_origin')
             """.formatted(row, field);
     }
 
@@ -1544,14 +1544,16 @@ public class PrintRegistry {
         var objects = new ArrayList<String>();
         objects.add("<< /Type /Catalog /Pages 2 0 R >>");
         objects.add("PAGES_PLACEHOLDER");
-        baseLines.replaceAll(PdfFont::clean);
-        var labels = new ArrayList<>(baseLines);
+        var printable = baseLines.stream()
+            .flatMap(line -> java.util.Arrays.stream(java.util.Objects.toString(line, "").split("\\r?\\n", -1)))
+            .map(PdfFont::clean).toList();
+        var labels = new ArrayList<>(printable);
         labels.add("第0123456789联 / 共");
         objects.addAll(PdfFont.objects(labels));
 
         var wrapped = new ArrayList<String>();
         int width = Math.max(1, (page.widthPt()-page.marginLeftPt()-page.marginRightPt())/12);
-        for (var text : baseLines) {
+        for (var text : printable) {
             int offset = 0;
             while (text.length() - offset > width) {
                 wrapped.add(text.substring(offset, offset + width));

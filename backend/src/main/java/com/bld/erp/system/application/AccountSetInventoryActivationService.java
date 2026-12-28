@@ -73,7 +73,7 @@ public class AccountSetInventoryActivationService {
         return Map.of("ok", true, "message", "初始化状态已补齐，业务数据、编号规则与期初锁均已保留。");
     }
 
-    private void requirePlatformAdmin() {
+    public void requirePlatformAdmin() {
         if (!"ADMIN".equals(currentSessionService.platformRoleCode())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "仅平台超级管理员可操作");
         }

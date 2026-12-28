@@ -218,7 +218,10 @@ class ShipmentPhotosTest {
     private static void verifyUnicodeSubset() throws IOException {
         assertEquals("中????      文", PdfFont.clean("中😀𠀀\ud800\ud800\r\n\t\0\u001f\u007f文"));
         assertEquals("?", PdfFont.clean("\udfff"));
-        assertTrue(toUnicode(Arrays.asList(null, "")).contains("1 beginbfchar\n<0020> <0020>\nendbfchar"));
+        var blank = toUnicode(Arrays.asList(null, ""));
+        assertEquals(blank, toUnicode(null));
+        assertEquals(blank, toUnicode(List.of()));
+        assertTrue(blank.contains("1 beginbfchar\n<0020> <0020>\nendbfchar"));
         var text = new StringBuilder();
         for (int i=0; i<201; i++) text.appendCodePoint(0x4ff0+i);
         var cmap = toUnicode(Arrays.asList(text.toString(),null,"😀\t"));
