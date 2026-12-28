@@ -389,7 +389,7 @@
               </AppButton>
           </template>
           <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
-            :key="JSON.stringify([printTemplateForm.documentType,printTemplateForm.templateCode,printTemplateForm.version,printTemplateForm.hasDraft])"
+            :key="printDesignerKey"
             :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
             :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
             :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
@@ -957,7 +957,8 @@
 <script setup lang="ts">
 import { clientUuid } from "../services/clientUuid.ts";
 import { snapshot as tradeSnapshot, sourceFx } from "./trade";
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
+import { asyncPage } from "./asyncPage";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
 import "../styles/shell.css";
 import { fitmentBookmark, type MobilePage } from "../modules/mobile/mobileModel";
 import ShellBrand from "../modules/shell/ShellBrand.vue";
@@ -1093,33 +1094,33 @@ interface MasterRecordState {
   error: string;
 }
 import { bindProductionOwner, resetProductionAttempts } from "../services/productionRetry";
-const QualityWorkbench = defineAsyncComponent(() => import("../modules/quality/QualityWorkbench.vue"));
-const ReportQueryPage = defineAsyncComponent(() => import("../components/report/ReportQueryPage.vue"));
-const BomQueryPage = defineAsyncComponent(() => import("../modules/production/bom/BomQueryPage.vue"));
-const VendorPool = defineAsyncComponent(() => import("../modules/outsourcing/VendorPool.vue"));
-const CustomerMaterialPricePage = defineAsyncComponent(() => import("../modules/master-data/partner-price/CustomerMaterialPricePage.vue"));
-const SupplierMaterialPricePage = defineAsyncComponent(() => import("../modules/master-data/partner-price/SupplierMaterialPricePage.vue"));
-const CatalogWorkspace = defineAsyncComponent(() => import("../modules/shell/CatalogWorkspace.vue"));
-const InquiryWorkbenchPage = defineAsyncComponent(() => import("../modules/sales/catalog-core/InquiryWorkbenchPage.vue"));
-const ProspectPoolDrawer = defineAsyncComponent(() => import("../modules/sales/catalog-core/ProspectPoolDrawer.vue"));
-const CostCenter = defineAsyncComponent(() => import("../modules/master-data/costing/CostCenter.vue"));
-const RulesPage = defineAsyncComponent(() => import("../modules/shell/RulesPage.vue"));
-const NotificationProviderSettingsPage = defineAsyncComponent(() => import("../modules/system/notification/NotificationProviderSettingsPage.vue"));
-const AccountSetSettingsPage = defineAsyncComponent(() => import("../modules/system/account-set/AccountSetSettingsPage.vue"));
-const NumberingRuleSettingsPage = defineAsyncComponent(() => import("../modules/system/numbering/NumberingRuleSettingsPage.vue"));
-const OpeningStockPage = defineAsyncComponent(() => import("../modules/inventory/opening-stock/OpeningStockPage.vue"));
-const TransitDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/TransitDesk.vue"));
-const ReceiveDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/ReceiveDesk.vue"));
-const ShipmentPhotoPage = defineAsyncComponent(() => import("../features/shipment-photo/ShipmentPhotoPage.vue"));
-const ExportDocPage = defineAsyncComponent(() => import("../modules/sales/export-doc-core/ExportDocPage.vue"));
-const KitDesk = defineAsyncComponent(() => import("../modules/sales/kit-core/KitDesk.vue"));
-const WeldingDesk = defineAsyncComponent(() => import("../modules/production/welding-sop-core/WeldingDesk.vue"));
-const RelayDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/RelayDesk.vue"));
-const BusinessParamsPage = defineAsyncComponent(() => import("../modules/system/business-params/BusinessParamsPage.vue"));
-const SecuritySettingsPage = defineAsyncComponent(() => import("../modules/system/security/SecuritySettingsPage.vue"));
-const UserManagementPage = defineAsyncComponent(() => import("../modules/system/user/UserManagementPage.vue"));
-const PrintSettingsView = defineAsyncComponent(() => import("../modules/print/PrintSettingsView.vue"));
-const PrintTemplateDesigner = defineAsyncComponent(() => import("../modules/print/PrintTemplateDesigner.vue"));
+const QualityWorkbench = asyncPage(() => import("../modules/quality/QualityWorkbench.vue"));
+const ReportQueryPage = asyncPage(() => import("../components/report/ReportQueryPage.vue"));
+const BomQueryPage = asyncPage(() => import("../modules/production/bom/BomQueryPage.vue"));
+const VendorPool = asyncPage(() => import("../modules/outsourcing/VendorPool.vue"));
+const CustomerMaterialPricePage = asyncPage(() => import("../modules/master-data/partner-price/CustomerMaterialPricePage.vue"));
+const SupplierMaterialPricePage = asyncPage(() => import("../modules/master-data/partner-price/SupplierMaterialPricePage.vue"));
+const CatalogWorkspace = asyncPage(() => import("../modules/shell/CatalogWorkspace.vue"));
+const InquiryWorkbenchPage = asyncPage(() => import("../modules/sales/catalog-core/InquiryWorkbenchPage.vue"));
+const ProspectPoolDrawer = asyncPage(() => import("../modules/sales/catalog-core/ProspectPoolDrawer.vue"));
+const CostCenter = asyncPage(() => import("../modules/master-data/costing/CostCenter.vue"));
+const RulesPage = asyncPage(() => import("../modules/shell/RulesPage.vue"));
+const NotificationProviderSettingsPage = asyncPage(() => import("../modules/system/notification/NotificationProviderSettingsPage.vue"));
+const AccountSetSettingsPage = asyncPage(() => import("../modules/system/account-set/AccountSetSettingsPage.vue"));
+const NumberingRuleSettingsPage = asyncPage(() => import("../modules/system/numbering/NumberingRuleSettingsPage.vue"));
+const OpeningStockPage = asyncPage(() => import("../modules/inventory/opening-stock/OpeningStockPage.vue"));
+const TransitDesk = asyncPage(() => import("../modules/inventory/plant-transfer-core/TransitDesk.vue"));
+const ReceiveDesk = asyncPage(() => import("../modules/inventory/plant-transfer-core/ReceiveDesk.vue"));
+const ShipmentPhotoPage = asyncPage(() => import("../features/shipment-photo/ShipmentPhotoPage.vue"));
+const ExportDocPage = asyncPage(() => import("../modules/sales/export-doc-core/ExportDocPage.vue"));
+const KitDesk = asyncPage(() => import("../modules/sales/kit-core/KitDesk.vue"));
+const WeldingDesk = asyncPage(() => import("../modules/production/welding-sop-core/WeldingDesk.vue"));
+const RelayDesk = asyncPage(() => import("../modules/inventory/plant-transfer-core/RelayDesk.vue"));
+const BusinessParamsPage = asyncPage(() => import("../modules/system/business-params/BusinessParamsPage.vue"));
+const SecuritySettingsPage = asyncPage(() => import("../modules/system/security/SecuritySettingsPage.vue"));
+const UserManagementPage = asyncPage(() => import("../modules/system/user/UserManagementPage.vue"));
+const PrintSettingsView = asyncPage(() => import("../modules/print/PrintSettingsView.vue"));
+const PrintTemplateDesigner = asyncPage(() => import("../modules/print/PrintTemplateDesigner.vue"));
 
 const session = useSessionStore();
 watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
@@ -1993,11 +1994,11 @@ async function openDirect(hit: SearchHit) {
     if (opened && (opened.created || opened.tab.loadFailed)) await refreshTab(opened.tab);
     return;
   }
+  if (hit.kind === "document") return openVendorReturn(entry, billNo, type === "outsourcingPoolScrap");
   await openEntry(entry);
   await nextTick();
   if (scope !== session.masterDataSessionKey.value || account !== session.accountSetId.value || tabs.activeTabId.value !== id) return;
-  if (hit.kind !== "document") directList.value?.locateProduct(hit.code);
-  else await poolRef.value?.openReturn(billNo,type==="outsourcingPoolScrap");
+  directList.value?.locateProduct(hit.code);
 }
 
 function openHomeSearchEntry(entry: ShellEntry) {
@@ -2114,7 +2115,47 @@ function openQueryEntry(entry: ShellEntry) {
   openEntry(entry.mode === "report" ? entry : { ...entry, mode: "list" });
 }
 
-const poolRef=ref<InstanceType<typeof VendorPool>|null>(null);
+const poolRef = ref<InstanceType<typeof VendorPool> | null>(null);
+const pendingVendorReturn = ref<{ entry: ShellEntry; billNo: string; scrap: boolean }>();
+const pendingPrintHistory = ref(false);
+const printDesignerKey = computed(() => JSON.stringify([
+  printTemplateForm.documentType, printTemplateForm.templateCode, printTemplateForm.version, printTemplateForm.hasDraft
+]));
+
+// Cancel synchronously, including a switch away and back within one render.
+watch([() => active, isAuthenticated, shellSession.endingSession, session.loginEpoch, session.masterDataSessionKey,
+  session.accountSetId, session.accountSetCode, accountSetSwitching, tabs.activeTabId], () => {
+  pendingVendorReturn.value = undefined;
+  pendingPrintHistory.value = false;
+}, { flush: "sync" });
+watch([printDesigning, printDesignerKey, printTemplatesReady, canManagePrintTemplates], () => {
+  pendingPrintHistory.value = false;
+}, { flush: "sync" });
+
+function workspaceReady() {
+  return active && isAuthenticated.value && !shellSession.endingSession.value &&
+    !!session.masterDataSessionKey.value && !accountSetSwitching.value;
+}
+function openVendorReturn(entry: ShellEntry, billNo: string, scrap = false) {
+  // Pool tabs are selected synchronously. Register before yielding to the first render.
+  const opening = openEntry(entry);
+  if (workspaceReady() && tabs.activeTabId.value === entry.id)
+    pendingVendorReturn.value = { entry, billNo, scrap };
+  return opening;
+}
+watch([poolRef, pendingVendorReturn], async ([instance, pending]) => {
+  if (!instance || !pending) return;
+  pendingVendorReturn.value = undefined;
+  if (workspaceReady() && tabs.activeTabId.value === pending.entry.id && canOpenEntry(pending.entry))
+    await instance.openReturn(pending.billNo, pending.scrap);
+}, { flush: "post" });
+watch([designer, pendingPrintHistory], ([instance, pending]) => {
+  if (!instance || !pending) return;
+  pendingPrintHistory.value = false;
+  if (workspaceReady() && activeEntryId.value === "print-template-settings" && printDesigning.value &&
+      printTemplatesReady.value && canManagePrintTemplates.value) instance.openHistory();
+}, { flush: "post" });
+
 async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
   if (!payload.type || !payload.billNo) {
     return;
@@ -2127,12 +2168,7 @@ async function openReportSourceDocument(payload: ReportSourceOpenRequest) {
   if (payload.type==="outsourcingMaterialReturn") {
     const entry=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id==="outsourcing-material-return-list");
     if (!entry || !canOpenEntry(entry) || accountSetSwitching.value) return;
-    const account=session.masterDataSessionKey.value;
-    await openEntry(entry);
-    await nextTick();
-    if (account===session.masterDataSessionKey.value && tabs.activeTabId.value===entry.id)
-      await poolRef.value?.openReturn(payload.billNo);
-    return;
+    return openVendorReturn(entry, payload.billNo);
   }
   void openDocumentFromModule({
     type: payload.type,
@@ -2767,8 +2803,7 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
   selectPrintTemplate(row.documentType,row.templateCode);
   if(action==="design" || action==="history") {
     printDesigning.value=true;
-    await nextTick();
-    if(action==="history") designer.value?.openHistory();
+    pendingPrintHistory.value = action === "history";
     return;
   }
   if(action==="default" || action==="restore") return persistPrintTemplate(action);
@@ -2929,14 +2964,14 @@ async function persistPrintTemplate(action: "clone" | "draft" | "publish" | "def
     printTemplateMessage.value = "请先保存当前草稿，再基于该版本新建副本。";
     return;
   }
+  if (action === "history") {
+    pendingPrintHistory.value = true;
+    return;
+  }
   const pending = beginTemplateSave();
   try {
     const form = { ...printTemplateForm };
     const { documentType: type, templateCode: code, roleCode } = form;
-    if (action === "history") {
-      designer.value?.openHistory();
-      return;
-    }
     const expectedVersion = form.version!;
     const restore = action === "restore";
     const current = printTemplates.value.find(row => !row.isBuiltin && row.enabled && row.isDefault

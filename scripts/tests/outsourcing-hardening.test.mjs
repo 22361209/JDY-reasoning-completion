@@ -503,8 +503,10 @@ test("movement links dispatch to receipt form and material return detail",async(
   const calls=[];
   const state={confirmDirtyTabReplacement:()=>true,outsourcingReceiptTabId:"R",openCreateListRecord:p=>calls.push(p.row.billNo),
     typedModuleCatalog:[{groups:[{entries:[{id:"outsourcing-material-return-list"}]}]}],canOpenEntry:()=>true,
-    accountSetSwitching:{value:false},session:{masterDataSessionKey:{value:"A"}},openEntry(){},nextTick(){},
-    tabs:{activeTabId:{value:"outsourcing-material-return-list"}},poolRef:{value:{openReturn:no=>calls.push(no)}}};
+    accountSetSwitching:{value:false},openVendorReturn(entry,no){
+      assert.equal(entry.id,"outsourcing-material-return-list");
+      calls.push(no);
+    }};
   runInNewContext(stripTypeScriptTypes(src.slice(start,src.indexOf("\n}",start)+2)),state);
   await state.openReportSourceDocument({type:"outsourcingReceipt",billNo:"R"});
   await state.openReportSourceDocument({type:"outsourcingMaterialReturn",billNo:"T"});

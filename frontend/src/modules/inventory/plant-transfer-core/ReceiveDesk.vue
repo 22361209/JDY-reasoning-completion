@@ -14,7 +14,7 @@ const recovery=ref<{id:string; row:Receipt}>();
 const uncertain=ref(false),forbidden=ref(false),edited=ref(false);
 const flow={busy,writing,uncertain};
 const view=ref<InstanceType<typeof MobileTransferReceiveView>>();
-defineExpose({writing,uncertain,edited,goBack:()=>view.value?.goBack()});
+defineExpose({busy,writing,uncertain,edited,goBack:()=>view.value?.goBack()});
 const notice=ref("");
 useTransferDirty(()=>!blocked.value && (edited.value || uncertain.value || !!recovery.value),emit);
 function fail(e:unknown):never {

@@ -30,6 +30,7 @@ const shell = useShellSession({
 });
 watch([shell.isAuthenticated, session.authenticatedUsername], ([authenticated, user]) => {
   if (!authenticated) {
+    failed.value = false;
     desktopVisited.value = mobile.value = false;
     return;
   }

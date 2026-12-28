@@ -34,7 +34,7 @@ const props = defineProps<{
   samples: number; page: Page; src: string; repository: InspectionRepository
   pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
 }>()
-const emit = defineEmits<{ discarded: []; submitted: []; dirty: [value:boolean]; page: [index:number] }>()
+const emit = defineEmits<{ discarded: []; submitted: []; dirty: [value:boolean]; busy: [value:boolean]; page: [index:number] }>()
 const { accountSetId, inspectionKey } = props
 const warning = ref("")
 const message = ref("")
@@ -42,6 +42,7 @@ const blocked = ref(false)
 const conflict = ref(false)
 const corrupt = ref(false)
 const busy = ref(false)
+watch(busy, value => emit("busy", value), { flush: "sync" })
 const done = ref(false)
 const expanded = ref(true)
 const visible = computed(() => props.items.filter(i => i.page === props.pageNumber))
@@ -110,6 +111,7 @@ onMounted(() => {
   document.addEventListener("visibilitychange",onVisibility)
 })
 onBeforeUnmount(() => {
+  emit("busy", false)
   cancelDiscard()
   props.signal.removeEventListener("abort",cancelDiscard)
   window.removeEventListener("pagehide",store.flush)
@@ -195,9 +197,16 @@ function removePhoto(index: number) {
   files.splice(index,1)
   draft.value.photos.splice(index,1)
 }
+async function saveDraft() {
+  if (busy.value || conflict.value || blocked.value || corrupt.value) return
+  busy.value = true
+  try {
+    if (await store.flush() !== undefined) message.value = "草稿已保存至本机"
+  } finally { busy.value = false }
+}
 async function discard() {
   if (busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
-      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || blocked.value || props.signal.aborted) return
+      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || busy.value || blocked.value || props.signal.aborted) return
   busy.value=true
   try {
     const saved=await store.flush()
@@ -314,7 +323,7 @@ watch(()=>props.paused,()=>{more.value=false})
       <component :is="embedded ? 'div' : 'footer'" class="q-tools">
         <div class="q-hint"><strong :class="result.status">{{ statuses[result.status] }}</strong><span v-if="openInputs"> · 有未确认输入</span></div>
         <div :class="embedded ? 'q-actions' : 'q-line'">
-        <button type="button" :disabled="busy || conflict" @click="store.flush().then(v => { if(v!==undefined) message='草稿已保存至本机' })">保存草稿</button>
+        <button type="button" :disabled="busy || conflict || blocked || corrupt" @click="saveDraft">保存草稿</button>
         <button v-if="!embedded && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
         <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
         </div>

@@ -47,13 +47,18 @@ const checked=ref<string[]>([]),items=ref<PointItem[]>([]),selected=ref("")
 const selectedItem=computed(()=>items.value.find(i=>i.id===selected.value))
 const pageNumber=ref(1),message=ref(""),failure=ref("")
 const reading=ref(false),writing=ref(false)
-const busy=computed(()=>reading.value || writing.value)
+const sheetBusy=ref(false)
+// The initiating sheet already holds its lock when calling submit/discard.
+const requestBusy=computed(()=>reading.value || writing.value)
+const busy=computed(()=>requestBusy.value || sheetBusy.value)
+const writeBusy=computed(()=>writing.value || sheetBusy.value)
 function goBack(){
+  if(busy.value) return true
   if(mode.value!=="sheet" && mode.value!=="detail") return false
-  if(!busy.value) void run(()=>list())
+  void run(()=>list())
   return true
 }
-defineExpose({busy,writing,leave,goBack})
+defineExpose({busy,writing:writeBusy,leave,goBack})
 const status={DRAFT:"录入中",PASSED:"合格",FAILED:"不合格"}
 const emptyFields=():Fields=>({purpose:"首件",mold:"",heat:"",location:"",task:""})
 const fields=ref(emptyFields())
@@ -297,7 +302,7 @@ function openSheet(){
 const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.snapshot.specId,doc.value?.revision]))
 const repository:InspectionRepository={
   async discard(tenant,key) {
-    if (props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value || !canRecord.value || doc.value.status!=="DRAFT")
+    if (props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value || !canRecord.value || doc.value.status!=="DRAFT")
       throw Error("请重新打开本人未提交的检验单")
     const owner=scope
     writing.value=true
@@ -308,7 +313,7 @@ const repository:InspectionRepository={
     } finally { if(owner===scope)writing.value=false }
   },
   async submit(tenant,key,data,files){
-    if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || busy.value)throw Error("请重新打开检验单")
+    if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value)throw Error("请重新打开检验单")
     const owner=scope
     writing.value=true
     try{
@@ -481,7 +486,7 @@ if(!props.target && !props.engineering)void run(()=>mode.value==="list"?list():f
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
     </div>
     <template v-else>
-      <MobileInspectionSheet :embedded="embedded" :paused="paused" @discarded="resetView();mode='start';message='检验草稿已删除'" v-if="mode==='sheet' && doc" :key="draftKey"
+      <MobileInspectionSheet @busy="sheetBusy=$event" :embedded="embedded" :paused="paused" @discarded="resetView();mode='start';message='检验草稿已删除'" v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
         :page="page" :page-number="pageNumber" :page-count="shown.pages.length" :src="src"
         @dirty="dirty" :repository="repository" :signal="signal" :initial="doc.readings" :photo-count="doc.photos.length" @page="pageNumber=$event" />

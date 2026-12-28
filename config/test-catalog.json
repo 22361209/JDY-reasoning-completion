@@ -71631,9 +71631,20 @@
     }
   ],
   "nodeSuites": {
-    "scripts/tests/mobile-scan.test.mjs": {
-      "expectedTests": 6,
+    "scripts/tests/async-pages.test.mjs": {
+      "expectedTests": 4,
       "subjects": [
+        "frontend/src/app/asyncPage.ts",
+        "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
+        "frontend/src/modules/mobile/MobileWorkspace.vue",
+        "frontend/vite.config.ts"
+      ]
+    },
+    "scripts/tests/mobile-scan.test.mjs": {
+      "expectedTests": 7,
+      "subjects": [
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/print/printQr.ts",
         "frontend/src/modules/mobile/qrDecoderCore.ts",
         "frontend/src/modules/mobile/mobileQrRouter.ts",

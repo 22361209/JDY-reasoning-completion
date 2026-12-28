@@ -207,6 +207,9 @@ test("mobile palette has AA contrast, no solid green control, pictographs, nativ
     assert.ok(css.includes("#"+fg)||fg==="ffffff")
     assert.ok((Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05)>=4.5)
   }
+  assert.ok((lum("e2e8f0")+.05)/(lum("334155")+.05)>=8)
+  assert.match(css,/#mw-bottom \.mw-back:disabled [^}]*color:#334155; background:#e2e8f0; opacity:1/)
+  assert.match(css,/#mw-bottom button\[data-kind=primary\]:focus-visible [^}]*outline-color: white/)
   assert.match(css,/min-height:44px/)
 })
 
@@ -236,7 +239,7 @@ function mountDesk(t,kind,record=false) {
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
-    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
+    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
   return {...desk,props,requests,unmount,session}
 }
 
@@ -259,7 +262,7 @@ test("pending receipt GET leaves immediately and ignores a late response after r
   assert.equal(await reload,false)
   assert.match(read(transferRoot+"MobileTransferReceiveView.vue"),/:disabled="writing \|\| uncertain" @click="leave"/)
   assert.match(workspace,/receive.value.writing \|\| receive.value.uncertain/)
-  assert.doesNotMatch(workspace,/receive.value\.busy/)
+  assert.doesNotMatch(workspace.slice(workspace.indexOf("function navigate(")),/receive.value\??\.busy/)
 })
 
 test("pending body parsing stops at 15 seconds while an actual receipt POST remains locked",async t=>{
@@ -418,7 +421,7 @@ test("inspection history and detail are cancelled on hide and stale results neve
   await retry
   assert.match(workspace,/:paused="page!=='quality'"/)
   assert.match(workspace,/quality.value\?\.writing/)
-  assert.doesNotMatch(workspace,/quality.value\??\.busy/)
+  assert.doesNotMatch(workspace.slice(workspace.indexOf("function navigate(")),/quality.value\??\.busy/)
 })
 
 test("a cancelled inspection read preserves the live sheet and the submit write has no read deadline",async t=>{
@@ -435,6 +438,9 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   d.props.paused=false
   assert.ok(d.sheetDirty.value && !d.props.signal.aborted && d.requests[1].signal.aborted)
   assert.equal(d.doc.value,draft)
+  d.sheetBusy.value=true
+  assert.ok(d.busy.value && d.writeBusy.value && d.goBack())
+  assert.equal(d.requests.length,2)
   const submission=d.repository.submit("A",d.draftKey.value,{requestId:"key",readings:[]},[])
   await turn()
   const post=d.requests[2]
@@ -444,6 +450,8 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   post.resolve(Response.json({...draft,status:"PASSED"}))
   await submission
   assert.ok(!d.writing.value && !d.sheetDirty.value)
+  d.sheetBusy.value=false
+  assert.ok(!d.busy.value && !d.writeBusy.value)
 })
 
 test("mobile shell reserves a separate safe-area return row shared with inspection actions",()=>{
@@ -465,11 +473,65 @@ test("mobile shell reserves a separate safe-area return row shared with inspecti
   assert.match(shell,/<header class="mw-bar">\s*<button ref="toggle" aria-label="页面导航"[^]*?<h1 [^]*?<div id="mw-actions">[^]*?<\/div>\s*<\/header>/)
   assert.match(workspace,/window.confirm\("确认退出登录/)
   assert.doesNotMatch(shell.match(/<header[^]*?<\/header>/)[0],/返回|emit\('back'/)
-  assert.match(shell,/<footer v-if="!home" id="mw-bottom">[^]*?class="mw-back" @click="\$emit\('back'\)"[^]*?返回/)
+  assert.match(shell,/<footer v-if="!home" id="mw-bottom">[^]*?class="mw-back" :disabled="backDisabled" @click="\$emit\('back'\)"[^]*?返回/)
   assert.match(sheet,/Teleport v-if="!embedded \|\| !paused" to="#mw-bottom" :disabled="!embedded"[^]*?保存草稿[^]*?提交检验/)
   assert.doesNotMatch(sheet,/paddingBottom: reserved/)
   assert.match(css,/#mw-bottom \{[^}]*grid-row:3;[^}]*grid-template-rows:auto 57px;[^}]*var\(--mw-bottom\)[^}]*border-top:1px solid/)
   assert.match(css,/#mw-bottom \.q-hint[^}]*line-height:26px/)
   assert.match(sheet,/Teleport[^>]*repository.discard[^>]*#mw-actions/)
   assert.match(css,/--mw-bottom:env\(safe-area-inset-bottom, 0px\)/)
+})
+
+test("bottom back blocks dispatch during child operations and pending recovery",()=>{
+  const source=workspace.slice(workspace.indexOf("const backDisabled"),workspace.indexOf("const expanded"))
+  const page=vue.ref("quality"), quality=vue.ref({}), receive=vue.ref({})
+  const photoWriting=vue.ref(false), weldingWriting=vue.ref(false), locked=vue.ref(false)
+  const calls=[]
+  const env={page,quality,receive,photoWriting,weldingWriting,locked,computed:vue.computed,
+    welding:vue.ref(),photos:vue.ref(),navigate:target=>calls.push(target)}
+  const {back,backDisabled}=Function(...Object.keys(env),source+";return {back,backDisabled}")(...Object.values(env))
+  for(const [name,target,key] of [["quality",quality.value,"busy"],["receive",receive.value,"uncertain"],
+    ["receive",receive.value,"writing"],["receive",receive.value,"busy"],["photos",photoWriting,"value"],
+    ["welding",weldingWriting,"value"],["catalog",locked,"value"]]) {
+    page.value=name
+    target[key]=true
+    assert.equal(backDisabled.value,true)
+    back()
+    target[key]=false
+    assert.equal(backDisabled.value,false)
+  }
+  assert.deepEqual(calls,[])
+  back()
+  assert.deepEqual(calls,["home"])
+  assert.match(workspace,/:back-disabled="backDisabled"/)
+})
+
+test("inspection draft flush locks synchronously, rejects corrupt or blocked saves and unlocks on disposal",async t=>{
+  const sheet=read("../quality/MobileInspectionSheet.vue")
+  const script=sheet.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"")
+  const scope=vue.effectScope(), events=[], pending=Promise.withResolvers()
+  let dispose, saves=0
+  const props={signal:new AbortController().signal,items:[],initial:[]}
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount:fn=>dispose=fn,
+    document:new EventTarget(),window:new EventTarget(),defineProps:()=>props,clientUuid:()=>"id",
+    draftStore:()=>({flush(){saves++;return pending.promise},dispose(){}}),defineEmits:()=> (...event)=>events.push(event)}
+  t.after(()=>scope.stop())
+  const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+";return {saveDraft,blocked,corrupt}")(...Object.values(env)))
+  for(const flag of [d.blocked,d.corrupt]){
+    flag.value=true
+    await d.saveDraft()
+    flag.value=false
+  }
+  assert.equal(saves,0)
+  const save=d.saveDraft()
+  assert.deepEqual(events,[["busy",true]])
+  await d.saveDraft()
+  assert.equal(saves,1)
+  dispose()
+  scope.stop()
+  pending.resolve(1)
+  await save
+  assert.deepEqual(events,[["busy",true],["busy",false]])
+  assert.match(sheet,/:disabled="busy \|\| conflict \|\| blocked \|\| corrupt" @click="saveDraft"/)
+  assert.match(read("../quality/QualityWorkbench.vue"),/@busy="sheetBusy=\$event"/)
 })

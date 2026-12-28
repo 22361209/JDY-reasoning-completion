@@ -1,3 +1,4 @@
+import { createRequire, stripTypeScriptTypes } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -123,4 +124,47 @@ test("the login shell loads only the selected workspace after authentication", (
   assert.match(shell,/import\("\.\.\/modules\/mobile\/MobileWorkspace.vue"\)/);
   assert.match(shell,/!shell\.isAuthenticated\.value[\s\S]*<Workspace v-if="desktopVisited"/);
   assert.match(shell,/desktopVisited\.value = !mobile\.value/);
+});
+
+test("scan dialog failure aborts before live capture and same-name photographs can be reselected", async t => {
+  const vue = createRequire(new URL("../../frontend/package.json", import.meta.url))("vue");
+  const scope = vue.effectScope(), events = [], signals = [], photos = [];
+  const source = read("frontend/src/modules/mobile/MobileScanButton.vue");
+  const script = source.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"");
+  const props = vue.reactive({disabled:false});
+  let live = 0, clicks = 0;
+  const env = {
+    ref:vue.ref, shallowRef:vue.shallowRef, computed:vue.computed, watch:vue.watch, nextTick:vue.nextTick,
+    defineProps:()=>props, defineEmits:()=> (...event)=>events.push(event), onBeforeUnmount(){},
+    document:new EventTarget(), window:new EventTarget(), isDeliveryEntryAccessible:()=>true,
+    useSessionStore:()=>({masterDataSessionKey:vue.ref("S"),accountSetId:vue.ref("A"),hasPermission:()=>true}),
+    mobileRights, mobileScope:()=>"scope", dialogDismiss:()=>({}), canStream:()=>true,
+    showLayer(){throw Error("showModal failed")},
+    createScanner(signal){
+      signals.push(signal);
+      return {live:async()=>live++,photo:async file=>{ photos.push(file.name); return null; }};
+    }
+  };
+  t.after(()=>scope.stop());
+  const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+
+    ";return {open,dialog,preview,camera,owner,photograph,selected}")(...Object.values(env)));
+  d.preview.value={};
+  scope.run(()=>vue.watch(d.owner, owner=>{ d.dialog.value=owner ? {} : undefined; }));
+  d.open();
+  await vue.nextTick();
+  assert.ok(signals[0].aborted && !d.owner.value);
+  assert.equal(live,0);
+  assert.deepEqual(events.at(-1),["notice","无法打开扫码窗口，请重试"]);
+  assert.match(source,/@pointerdown\.capture="dismiss.pointerdown"/);
+  const input = d.camera.value = {value:"image.jpg",files:[{name:"image.jpg"}],click(){ assert.equal(this.value,""); clicks++; }};
+  for (const disabled of [false,true,false]) {
+    props.disabled=false;
+    d.photograph();
+    input.value="image.jpg";
+    props.disabled=disabled;
+    await d.selected();
+    assert.equal(input.value,"");
+  }
+  assert.equal(clicks,3);
+  assert.deepEqual(photos,["image.jpg","image.jpg"]);
 });

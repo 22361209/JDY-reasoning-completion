@@ -33,7 +33,12 @@ function cancel() {
 const dismiss = dialogDismiss(cancel);
 watch([scope, () => props.disabled], stop, {flush:"sync"});
 watch(dialog, (panel, _, cleanup) => {
-  if (panel) cleanup(showLayer(panel, cancel));
+  if (!panel) return;
+  try { cleanup(showLayer(panel, cancel)); }
+  catch {
+    stop();
+    emit("notice", "无法打开扫码窗口，请重试");
+  }
 }, {flush:"post"});
 
 function start() {
@@ -53,13 +58,15 @@ function photograph() {
   stop();
   emit("notice", "");
   waitingForFile = true;
+  if (camera.value) camera.value.value = "";
   camera.value?.click();
 }
 async function selected() {
   const input = camera.value;
-  if (!input || !waitingForFile || props.disabled) return;
+  if (!input) return;
   const file = input.files?.[0];
   input.value = "";
+  if (!waitingForFile || props.disabled) return;
   if (!file) return cancel();
   const {current, scanner, found} = start();
   processing.value = true;
@@ -109,7 +116,7 @@ onBeforeUnmount(() => {
   <input ref="camera" hidden type="file" accept="image/*" capture="environment" @change="selected" @cancel="cancel">
   <Teleport to="body">
     <dialog v-if="owner" ref="dialog" role="dialog" aria-modal="true" aria-label="扫一扫"
-      class="qr-panel" @cancel.prevent @pointerdown="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
+      class="qr-panel" @cancel.prevent @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <ModalClose @close="cancel" />
       <h2>扫一扫</h2>
       <p v-if="processing" role="status">正在识别照片…</p>

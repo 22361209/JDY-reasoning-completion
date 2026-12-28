@@ -54,6 +54,7 @@ export default defineConfig(({ mode }) => {
         output: {
           onlyExplicitManualChunks: true,
           manualChunks(id) {
+            id = id.replace(/\\/g, "/");
             if (/\/node_modules\/(vue|@vue)\//.test(id)) return "vue-runtime";
             if (id.includes("/node_modules/pdfjs-dist/")) return "pdf-preview";
           }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue"
+import { asyncPage } from "../../app/asyncPage"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
 import { useSessionStore } from "../../stores/session"
 import { mobileRights, mobileScope, safePage, type MobilePage } from "./mobileModel"
@@ -10,11 +11,11 @@ import MobileScanButton from "./MobileScanButton.vue"
 import MobileShell from "./MobileShell.vue"
 import "./mobile.css"
 
-const QualityWorkbench = defineAsyncComponent(() => import("../quality/QualityWorkbench.vue"))
-const WeldingDesk = defineAsyncComponent(() => import("../production/welding-sop-core/WeldingDesk.vue"))
-const ReceiveDesk = defineAsyncComponent(() => import("../inventory/plant-transfer-core/ReceiveDesk.vue"))
-const ShipmentPhotoPage = defineAsyncComponent(() => import("../../features/shipment-photo/ShipmentPhotoPage.vue"))
-const MobileCatalogView = defineAsyncComponent(() => import("./MobileCatalogView.vue"))
+const QualityWorkbench = asyncPage(() => import("../quality/QualityWorkbench.vue"))
+const WeldingDesk = asyncPage(() => import("../production/welding-sop-core/WeldingDesk.vue"))
+const ReceiveDesk = asyncPage(() => import("../inventory/plant-transfer-core/ReceiveDesk.vue"))
+const ShipmentPhotoPage = asyncPage(() => import("../../features/shipment-photo/ShipmentPhotoPage.vue"))
+const MobileCatalogView = asyncPage(() => import("./MobileCatalogView.vue"))
 
 const props = defineProps<{signal:AbortSignal; initial:MobilePage}>()
 const emit = defineEmits<{desktop:[]; logout:[]}>()
@@ -24,6 +25,7 @@ const scope = computed(()=>mobileScope(session.masterDataSessionKey.value, sessi
 const page = ref(safePage(props.initial,rights.value))
 const visited = ref(page.value === "quality")
 const photoWriting = ref(false)
+const weldingWriting = ref(false)
 const dirty = ref(false)
 const locked = ref(false)
 const quality = ref<InstanceType<typeof QualityWorkbench>>()
@@ -53,7 +55,11 @@ const shell = ref<InstanceType<typeof MobileShell>>()
 const toggle = computed(()=>shell.value?.toggle)
 const welding = ref<InstanceType<typeof WeldingDesk>>()
 const photos = ref<InstanceType<typeof ShipmentPhotoPage>>()
+const backDisabled = computed(() => locked.value || photoWriting.value || weldingWriting.value ||
+  (page.value === "quality" && !!quality.value?.busy) ||
+  (page.value === "receive" && !!(receive.value?.busy || receive.value?.writing || receive.value?.uncertain)))
 function back(){
+  if (backDisabled.value) return
   if (page.value==="welding" && welding.value?.goBack()) return
   if (page.value==="photos" && photos.value?.goBack()) return
   if (page.value==="quality" && quality.value?.goBack()) return
@@ -96,13 +102,14 @@ watch(scope,()=>{
   page.value=safePage(page.value,rights.value)
 },{flush:"sync"})
 function protect(event:BeforeUnloadEvent) {
-  if (photoWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
+  if (photoWriting.value || weldingWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
 function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
   closeMenu()
   if (locked.value || page.value===target) return
+  if (weldingWriting.value) return window.alert("请等待焊接操作完成。")
   if (photoWriting.value) return window.alert("请等待货照上传完成。")
   if (!confirmed && receive.value) {
     if (receive.value.writing || receive.value.uncertain) return window.alert("请先完成签收核对。")
@@ -128,7 +135,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
   <main class="mw" :data-page="page">
     <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
     <template v-else>
-      <MobileShell ref="shell" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
+      <MobileShell ref="shell" :back-disabled="backDisabled" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
         :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''">
         <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="scanNotice=$event" />
       </MobileShell>
@@ -155,7 +162,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         :key="String(rights.record)" :signal="signal" :paused="page!=='quality'" mobile embedded @dirty="dirty=$event" />
       <div v-if="page==='welding' || page==='receive'" class="mw-shop">
         <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
-          :initial-code="weldingCode" @leave="navigate('home')" />
+          :initial-code="weldingCode" @writing="weldingWriting=$event" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
           active embedded :initial-ticket="initialTicket" @consumed="initialTicket=''" @leave="navigate('home',true)" />
       </div>

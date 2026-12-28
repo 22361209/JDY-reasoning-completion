@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from "vue"
-defineProps<{ home:boolean; title:string; expanded:boolean }>()
+defineProps<{ home:boolean; title:string; expanded:boolean; backDisabled:boolean }>()
 defineEmits<{ back:[]; menu:[] }>()
 const toggle=ref<HTMLButtonElement>()
 defineExpose({toggle})
@@ -14,7 +14,7 @@ defineExpose({toggle})
     <div id="mw-actions"><slot /></div>
   </header>
   <footer v-if="!home" id="mw-bottom">
-    <button type="button" class="mw-back" @click="$emit('back')">
+    <button type="button" class="mw-back" :disabled="backDisabled" @click="$emit('back')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回
     </button>
   </footer>

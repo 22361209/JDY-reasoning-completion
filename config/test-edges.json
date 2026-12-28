@@ -3255,6 +3255,7 @@
     "backend/src/main/resources/quality-render.py": "F005",
     "frontend/src/app/App.vue": "F098",
     "frontend/src/app/LoginShell.vue": "F098",
+    "frontend/src/app/asyncPage.ts": "F098",
     "frontend/src/app/deliveryEntryPolicy.generated.ts": "F098",
     "frontend/src/app/deliveryEntryPolicy.ts": "F098",
     "frontend/src/app/displayMode.ts": "F098",
@@ -11948,6 +11949,10 @@
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/system/tenant/TenantContext.java"
+    ],
+    "frontend/src/app/asyncPage.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
     ],
     "frontend/src/app/LoginShell.vue": [
       "frontend/src/main.ts"
@@ -23236,6 +23241,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
+        "frontend/src/app/asyncPage.ts",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -23534,6 +23540,10 @@
         ],
         [
           "frontend/src/app/LoginShell.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/app/asyncPage.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -44287,6 +44297,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
+        "frontend/src/app/asyncPage.ts",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -44585,6 +44596,10 @@
         ],
         [
           "frontend/src/app/LoginShell.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/app/asyncPage.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -130165,6 +130180,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
+        "frontend/src/app/asyncPage.ts",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -130463,6 +130479,10 @@
         ],
         [
           "frontend/src/app/LoginShell.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/app/asyncPage.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -149520,6 +149540,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
+        "frontend/src/app/asyncPage.ts",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -149818,6 +149839,10 @@
         ],
         [
           "frontend/src/app/LoginShell.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/app/asyncPage.ts",
           "flow:session-controller-print-import"
         ],
         [
