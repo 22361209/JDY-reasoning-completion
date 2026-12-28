@@ -12,7 +12,7 @@ export interface PendingTransfer {
   dispatchQty: string;
 }
 
-export type Receipt = Pick<PendingTransfer, "lineId" | "version" | "ticket"> & { receivedQty: string };
+export type Receipt = Pick<PendingTransfer, "lineId" | "version" | "ticket"> & { receivedQty: string; confirmShortage?:boolean };
 
 export function sameReceiptLine(current: PendingTransfer | undefined, next: PendingTransfer) {
   return current?.ticket === next.ticket && current.lineId === next.lineId &&
@@ -61,11 +61,12 @@ function stock(value: string) {
   return scaled(value, 4);
 }
 
-export function receiptDifference(dispatched: string, received: string) {
+export function receiptDifference(dispatched: string, received: string, confirmShortage=false) {
   const total = stock(dispatched);
   const actual = stock(received);
   if (total === null || total <= 0n) return { error: "实发数量异常，请刷新清单" } as const;
-  if (actual === null || actual <= 0n) return { error: "实收须大于零，最多四位小数" } as const;
+  if (confirmShortage && actual!==0n) return { error: "仅可确认整行未到的短少" } as const;
+  if (actual === null || (actual <= 0n && !confirmShortage)) return { error: "实收须大于零，最多四位小数" } as const;
   if (actual > total) return { error: "实收不能超过实发" } as const;
   const difference = sumExact([received, "-" + dispatched], 4);
   return {

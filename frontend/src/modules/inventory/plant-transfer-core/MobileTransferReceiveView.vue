@@ -28,6 +28,8 @@ const returnDialog = ref<HTMLDialogElement>();
 const switchDialog = ref<HTMLDialogElement>();
 const switchTarget = ref<PendingTransfer>();
 const actual = ref("");
+const confirmShortage=ref(false);
+watch([chosen,actual],()=>{confirmShortage.value=false;},{flush:"sync"});
 const message = ref("");
 const {busy,writing,uncertain}=props.flow;
 function closeReturn(){ if(!busy.value) returning.value=false; }
@@ -55,7 +57,7 @@ onBeforeUnmount(()=>{ generation++; });
 
 const rows = computed(() => props.pending.filter(row => !completed.value.has(row.ticket)));
 const selected = computed(() => rows.value.find(row => sameReceiptLine(chosen.value, row)));
-const result = computed(() => receiptDifference(selected.value?.dispatchQty ?? "", actual.value));
+const result = computed(() => receiptDifference(selected.value?.dispatchQty ?? "", actual.value, confirmShortage.value));
 
 watch(() => props.scopeKey, () => {
   generation++;
@@ -147,7 +149,7 @@ async function confirmReceipt() {
   const current = generation;
   writing.value = true;
   try {
-    await props.receive({ lineId: row.lineId, ticket: row.ticket, version: row.version, receivedQty: qty.receivedQty });
+    await props.receive({ lineId: row.lineId, ticket: row.ticket, version: row.version, receivedQty: qty.receivedQty, ...(confirmShortage.value?{confirmShortage:true}:{}) });
     if (current !== generation) return;
     completed.value.add(row.ticket);
     chosen.value = undefined;
@@ -227,8 +229,12 @@ defineExpose({scanTicket,goBack(){
         <input v-model="actual" :disabled="busy || uncertain" inputmode="decimal"
           autocomplete="off" @focus="($event.target as HTMLInputElement).select()" />
       </label>
+      <label v-if="/^0+(\.0{1,4})?$/.test(actual)">
+        <input type="checkbox" v-model="confirmShortage" :disabled="busy || uncertain">确认短少结案，剩余全部转差异处理
+      </label>
       <p aria-live="polite" class="difference warn">
-        <template v-if="'error' in result">{{ result.error }}</template>
+        <template v-if="/^0+(\.0{1,4})?$/.test(actual) && !confirmShortage">暂未到货请保留在途，确认短少才可零收。</template>
+        <template v-else-if="'error' in result">{{ result.error }}</template>
         <template v-else-if="result.shortage !== '0'">
           差异 <strong>{{ result.difference }}</strong> {{ selected.unit }}，签收后自动通知发出方核对
         </template>
@@ -282,6 +288,7 @@ input { width: 100%; }
 .route { color: #174f87; font-weight: 700; }
 small, .item span { font-size: 15px; color: #374f5c; }
 strong, label input { font-size: 26px; font-weight: 700; }
+label input[type=checkbox] { width:22px; height:22px; vertical-align:middle; }
 label input { margin-top: 4px; }
 .difference { min-height: 42px; margin-block: 8px; }
 .warn { color: #a22419; font-weight: 650; }

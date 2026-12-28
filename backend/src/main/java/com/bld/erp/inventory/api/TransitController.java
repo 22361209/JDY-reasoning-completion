@@ -69,13 +69,6 @@ public class TransitController {
         return transfers.options(keyword);
     }
 
-    @PostMapping("/draft")
-    @RequirePermission(SEND)
-    public Object draft(@RequestBody Draft input) {
-        session.prepareTransfer(SEND);
-        return transfers.draft(input);
-    }
-
     @PostMapping("/{id}/dispatch")
     @RequirePermission(SEND)
     public Object dispatch(@PathVariable UUID id,@RequestBody Send input) {

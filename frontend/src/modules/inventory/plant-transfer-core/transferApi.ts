@@ -23,13 +23,14 @@ export function normalizeTicket(row:Shipment) {
   return {...row,dispatchQty:quantity(row.dispatchQty),ticket:row.expired?"":row.ticket.replace(/^BLD-PT:1:/,"")};
 }
 
-export function transferApi(account:string,signal:AbortSignal,current:()=>string) {
+export function transferApi(account:string,signal:AbortSignal,current:()=>string,page=()=>signal) {
   let blocked=false;
   function check() {
     if(signal.aborted || !account || current()!==account) throw new DOMException("账套请求已失效","AbortError");
     if(blocked) throw new ScopeConflict(409,"账套已切换，请重新进入工作台");
   }
-  async function request<T>(url:string,body?:object,active=signal):Promise<T> {
+  async function request<T>(url:string,body?:object,active=page()):Promise<T> {
+    active=AbortSignal.any([signal,active]);
     active.throwIfAborted();
     check();
     const response=await fetch(url,{method:body?"POST":"GET",signal:active,cache:"no-store",
@@ -59,24 +60,23 @@ export function transferApi(account:string,signal:AbortSignal,current:()=>string
   }
   // Ticket verification is a read-only POST. Receipt mutations never inherit this deadline.
   function read<T>(url:string,local?:AbortSignal,body?:object) {
-    return readWithin(active=>request<T>(url,body,active),local?AbortSignal.any([signal,local]):signal);
+    return readWithin(active=>request<T>(url,body,active),AbortSignal.any([signal,page(),...(local?[local]:[])]));
   }
   return {
-    request,
+    request,read,
     pending:(local?:AbortSignal)=>read<Shipment[]>("/api/inventory/in-transit/pending",local),
     verify:(ticket:string,local?:AbortSignal)=>read<Shipment>("/api/inventory/in-transit/tickets/verify",local,{ticket}),
     receive:(row:Receipt,requestId:string)=>request<{receivedQty:string;billNo?:string}>(`/api/inventory/in-transit/${row.lineId}/receive`,
-      {requestId,version:row.version,ticket:"BLD-PT:1:"+row.ticket,receivedQty:row.receivedQty}),
+      {requestId,version:row.version,ticket:"BLD-PT:1:"+row.ticket,receivedQty:row.receivedQty,...(row.confirmShortage?{confirmShortage:true}:{})}),
     receipt:(id:string,local?:AbortSignal)=>read<{receivedQty:string;billNo?:string}>(`/api/inventory/in-transit/receipts/${id}`,local),
     cancel:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/cancel`,{requestId:clientUuid(),version:row.version,returned:true}),
     reissue:(row:Shipment)=>request(`/api/inventory/in-transit/${row.lineId}/reissue-ticket`,{requestId:clientUuid(),expectedVersion:row.version}),
-    dispatches:(no="")=>request<Shipment[]>(`/api/inventory/in-transit/dispatches?billNo=${encodeURIComponent(no)}`),
+    dispatches:(no="",local?:AbortSignal)=>read<Shipment[]>(`/api/inventory/in-transit/dispatches?billNo=${encodeURIComponent(no)}`,local),
     options:(word="",local?:AbortSignal)=>read<Options>(`/api/inventory/in-transit/options?keyword=${encodeURIComponent(word)}`,local),
-    draft:(lines:Leg[],requestId:string)=>request<{dispatchId:string;billNo:string}>("/api/inventory/in-transit/draft",{requestId,lines}),
     dispatch:(id:string)=>request(`/api/inventory/in-transit/${id}/dispatch`,{requestId:clientUuid(),expectedVersion:0}),
     voidDraft:(id:string)=>request(`/api/inventory/in-transit/${id}/void`,{requestId:clientUuid(),expectedVersion:0}),
-    manifest:(id:string)=>request<Shipment[]>(`/api/inventory/in-transit/${id}/manifest`),
-    variances:()=>request<Variance[]>("/api/inventory/in-transit/variances"),
+    manifest:(id:string,local?:AbortSignal)=>read<Shipment[]>(`/api/inventory/in-transit/${id}/manifest`,local),
+    variances:(local?:AbortSignal)=>read<Variance[]>("/api/inventory/in-transit/variances",local),
     resolve:(row:Variance,kind:string,qty:string,reason:string)=>request<{closed:boolean}>(`/api/inventory/in-transit/variances/${row.id}/resolve`,
       {requestId:clientUuid(),version:row.version,kind,qty,reason}),
     stations:()=>request<Station[]>("/api/production/relay-kanban"),

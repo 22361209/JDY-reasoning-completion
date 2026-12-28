@@ -966,6 +966,10 @@
       "exposure": "published",
       "surface": "catalog",
       "catalogEntryIds": [
+        "transfer-out",
+        "transfer-out-list",
+        "transfer-in",
+        "transfer-in-list",
         "stock-transfer-form",
         "in-transit-receive",
         "in-transit"
@@ -974,7 +978,7 @@
         "docs/验收报告/验收报告-A87-其他出库与调拨-20260625.md"
       ],
       "knownGaps": [
-        "调拨闭环已有证据；当前全量基线恢复后再复核 A4。"
+        "既有证据覆盖历史调拨。两步调拨已登记桌面出入库及列表，V32 真库和浏览器验收待补。"
       ],
       "capabilityChecks": {
         "entry": "verified",

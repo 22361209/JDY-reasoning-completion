@@ -273,6 +273,8 @@ TABLE_OWNER = {
     "inv_transfer_scan_ticket": "F041",
     "inv_transfer_dispatch_line": "F041",
     "inv_transfer_dispatch": "F041",
+    "inv_transfer_bill": "F041",
+    "inv_transfer_item": "F041",
     "md_customer": "F010",
     "md_employee": "F010",
     "md_financial_account": "F010",

@@ -243,3 +243,19 @@ test("a lost receive response can be checked and retried with the same request",
   assert.match(desk,/api.receive\(request.row,request.id\)/);
   assert.match(desk,/退出待核并返回工作台/);
 });
+
+test("mobile can confirm a full shortage but never silently posts an empty receipt",async t=>{
+  assert.ok(receiptDifference("8","0").error);
+  assert.ok(receiptDifference("8","1",true).error);
+  const result=receiptDifference("8","0",true);
+  assert.equal(result.shortage,"8");
+  t.mock.method(globalThis,"fetch",async (_url,init)=>{
+    const body=JSON.parse(init.body);
+    assert.equal(body.confirmShortage,true);
+    assert.equal(body.receivedQty,"0");
+    return Response.json({billNo:"DBRK1",receivedQty:"0"});
+  });
+  const api=transferApi("a",new AbortController().signal,()=>"a");
+  const receipt=await api.receive({lineId:"1",ticket:"t",version:1,receivedQty:"0",confirmShortage:true},"r");
+  assert.equal(receipt.billNo,"DBRK1");
+});

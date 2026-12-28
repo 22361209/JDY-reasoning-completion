@@ -30,9 +30,8 @@ public class TransitService {
     public static final String SEND="inventory.stock_transfer.audit", RECEIVE="inventory.transfer.receive",
         MANAGE="inventory.transfer.variance.manage", COMPLETE="production.document.audit";
     public record Leg(UUID productId,UUID sourceId,UUID targetId,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,UUID completionLineId) {}
-    public record Draft(UUID requestId,List<Leg> lines) {}
     public record Send(UUID requestId,Long expectedVersion) {}
-    public record Receipt(UUID requestId,Long version,String ticket,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal receivedQty) {}
+    public record Receipt(UUID requestId,Long version,String ticket,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal receivedQty,boolean confirmShortage) {}
     public record Cancel(UUID requestId,Long version,boolean returned) {}
     public enum Kind { RETURN,SUPPLEMENT,LOSS }
     public record Resolution(UUID requestId,Long version,Kind kind,@JsonDeserialize(using=DecimalLiteral.Measurement.class) BigDecimal qty,String reason) {}
@@ -148,10 +147,6 @@ public class TransitService {
         return result;
     }
 
-    public JsonNode draft(Draft input) {
-        return execute(input.requestId,SEND,"DRAFT",input.requestId,input,()->create(input.lines,null));
-    }
-
     public UUID prepareDirect(List<Leg> lines,UUID completion) {
         FitmentWriteLock.acquire(db);
         db.lockInventoryState();
@@ -171,14 +166,14 @@ public class TransitService {
     }
 
     private Map<String,Object> create(List<Leg> lines,UUID completion) {
-        valid(lines!=null && !lines.isEmpty() && lines.size()<=500);
+        valid(completion!=null && lines!=null && !lines.isEmpty() && lines.size()<=500);
         var header=db.queryForMap("""
             INSERT INTO inv_transfer_dispatch(actor,completion_id) VALUES(?,?) RETURNING id AS "dispatchId",bill_no AS "billNo"
             """,transferActor(SEND),completion);
         var ids=new ArrayList<UUID>();
         for(var leg:lines) {
             valid(leg!=null && leg.productId!=null && leg.sourceId!=null && leg.targetId!=null
-                && (completion==null)==(leg.completionLineId==null));
+                && leg.completionLineId!=null);
             var id=UUID.randomUUID();
             new Line(id.toString(),leg.productId.toString(),leg.sourceId.toString(),leg.targetId.toString(),leg.qty);
             current(db.update("""
@@ -313,7 +308,9 @@ public class TransitService {
 
     public JsonNode reissue(UUID id,Send input) {
         return execute(input.requestId,SEND,"REISSUE",id,input,()->{
-            lockHeader(load(id,false).header);
+            var source=load(id,false).header;
+            lockHeader(source);
+            lockSource(source);
             var f=load(id,true);
             f.flying(input.expectedVersion);
             var token=newToken();
@@ -474,7 +471,7 @@ public class TransitService {
                 AND target_id=? AND version=? AND ticket_hash=? AND expires_at>clock_timestamp() AND consumed_at IS NULL
                 """,id,account(),f.target,f.version,hash)==1);
             var data=new Command(input.requestId,null,null,null,f.header,f.source,f.target,AccountTimeZone.today(),
-                "扫码签收",List.of(new Item(f.product,id,input.receivedQty,"")));
+                "扫码签收",List.of(new Item(f.product,id,input.receivedQty,"",input.confirmShortage)));
             var bill=bills.save(TransferBills.Kind.IN,data,null,transferActor(RECEIVE));
             var response=arrive(bill,false,input.requestId);
             bills.status(bill,"AUDITED");
@@ -623,9 +620,6 @@ public class TransitService {
                 RETURNING variance_pending::text AS "variancePending",version,closed_at IS NOT NULL AS closed
                 """,input.qty,input.kind==Kind.LOSS?input.qty:BigDecimal.ZERO,input.qty,caseId,input.version,input.qty);
             current(rows.size()==1);
-            db.update("""
-                INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor) VALUES(?,?,?,?,?,?)
-                """,input.requestId,caseId,input.kind.name(),input.qty,input.reason,transferActor(MANAGE));
             if(f.state==State.DISPATCHED_IN_TRANSIT) {
                 var next=db.queryForObject("""
                     UPDATE inv_transfer_dispatch_line SET settled=settled+?,version=version+1,
@@ -634,6 +628,12 @@ public class TransitService {
                     """,BigDecimal.class,input.qty,input.qty,f.id,input.qty);
                 renew(f,next);
             }
+            var loss=input.kind==Kind.LOSS ?
+                com.bld.erp.inventory.application.TransferCosts.consume(db,f.id,input.qty,
+                    Boolean.TRUE.equals(rows.getFirst().get("closed"))) : null;
+            db.update("""
+                INSERT INTO inv_transfer_variance_action(id,case_id,kind,qty,reason,actor,loss_amount) VALUES(?,?,?,?,?,?,?)
+                """,input.requestId,caseId,input.kind.name(),input.qty,input.reason,transferActor(MANAGE),loss);
             if(arrival) {
                 var before=prepareArrival(f,tasks);
                 post(f,true,input.qty,"TRANSFER_SUPPLEMENT",input.requestId);
@@ -698,14 +698,18 @@ public class TransitService {
     private void reversible(Bill b,Row row) {
         // A later replenishment cannot hide a consumption of the received lot.
         if(!db.queryForList("""
-            SELECT 1 FROM inv_stock_txn original JOIN inv_stock_txn later
-              ON later.product_id=original.product_id AND later.warehouse_id=original.warehouse_id
-              AND later.occurred_at>=original.occurred_at AND later.qty_delta<0
+            SELECT 1 FROM inv_stock_txn original JOIN inv_stock_balance b USING(product_id,warehouse_id)
             WHERE original.source_bill_id=? AND original.source_bill_line_id=? AND original.txn_type='TRANSFER_RECEIVE'
-              AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id IN (original.id,later.id))
-              AND later.reversal_of_txn_id IS NULL LIMIT 1
+              AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id=original.id)
+              AND (b.qty_reserved>original.transfer_reserved_at_receipt OR EXISTS(
+                SELECT FROM inv_stock_txn later
+                WHERE later.product_id=original.product_id AND later.warehouse_id=original.warehouse_id
+                  AND later.occurred_at>=original.occurred_at AND later.reversal_of_txn_id IS NULL
+                  AND (later.qty_delta<0 OR later.posting_action='RESERVE' AND b.qty_reserved>0)
+                  AND NOT EXISTS(SELECT FROM inv_stock_txn r WHERE r.reversal_of_txn_id=later.id)
+              )) LIMIT 1
             """,b.id(),row.id()).isEmpty())
-            throw new ResponseStatusException(CONFLICT,"调入库存已有后续消耗，请先撤销下游单据");
+            throw new ResponseStatusException(CONFLICT,"调入库存已有后续消耗或预留，请先撤销下游单据");
     }
 
     private Map<String,Object> arrive(Bill b,boolean reverse,UUID request) {
@@ -724,7 +728,9 @@ public class TransitService {
             current(f.header.equals(b.dispatch()) && f.product.equals(row.product())
                 && f.source.equals(b.source()) && f.target.equals(b.target()));
             if(reverse) {
-                reversible(b,row);
+                current(row.confirmShortage()==Boolean.TRUE.equals(db.queryForObject(
+                    "SELECT short_confirmed FROM inv_transfer_dispatch_line WHERE id=?",Boolean.class,f.id)));
+                if(!row.confirmShortage()) reversible(b,row);
                 current(db.queryForList("""
                     SELECT 1 FROM inv_transfer_variance_case v JOIN inv_transfer_variance_action a ON a.case_id=v.id
                     WHERE v.line_id=?
@@ -733,23 +739,26 @@ public class TransitService {
             var delta=reverse?row.qty().negate():row.qty();
             var changed=db.queryForList("""
                 UPDATE inv_transfer_dispatch_line SET received=received+?,version=version+1,
-                    state=CASE WHEN received+?+settled<qty THEN 'DISPATCHED_IN_TRANSIT'
+                    short_confirmed=?,state=CASE WHEN ? THEN 'RECEIVED_WITH_VARIANCE'
+                               WHEN received+?+settled<qty THEN 'DISPATCHED_IN_TRANSIT'
                                WHEN settled=0 THEN 'RECEIVED' ELSE 'RECEIVED_WITH_VARIANCE' END
                 WHERE id=? AND version=? AND received+? BETWEEN 0 AND qty-settled
                   AND (? OR in_transit=?)
                 RETURNING in_transit,received,state
-                """,delta,delta,f.id,f.version,delta,reverse,row.due());
+                """,delta,!reverse && row.confirmShortage(),!reverse && row.confirmShortage(),delta,f.id,f.version,delta,reverse,row.due());
             current(changed.size()==1);
             var result=changed.getFirst();
             var remaining=(BigDecimal)result.get("in_transit");
             var received=(BigDecimal)result.get("received");
             renew(f,remaining);
-            pipeline.post(PostingContext.inventory(InventoryPostingCommand.document(f.code,f.to,delta,
+            if(!row.confirmShortage()) pipeline.post(PostingContext.inventory(InventoryPostingCommand.document(f.code,f.to,delta,
                 reverse?"TRANSFER_RECEIVE_REVERSE":"TRANSFER_RECEIVE","IN_TRANSIT_TRANSFER",b.id(),row.id(),
                 b.no(),b.date(),reverse?PostingAction.REVERSE:PostingAction.AUDIT)));
+            // A confirmed zero closes the ticket, while the entire shortage goes to variance handling.
+            if(row.confirmShortage() && !reverse) remaining=row.due();
             response.put("state",result.get("state"));
             response.put("variancePending",remaining.toPlainString());
-            if(remaining.signum()>0 && received.signum()>0) {
+            if(remaining.signum()>0 && (received.signum()>0 || row.confirmShortage() && !reverse)) {
                 UUID caseId=db.queryForObject("""
                     INSERT INTO inv_transfer_variance_case AS v(line_id,shortage,variance_pending) VALUES(?,?,?)
                     ON CONFLICT(line_id) DO UPDATE SET variance_pending=excluded.variance_pending,

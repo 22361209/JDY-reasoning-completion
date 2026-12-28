@@ -274,50 +274,26 @@ public class InventoryPostingService {
         BigDecimal qtyOnHandAfter
     ) {
         var reversalOf = resolveReversal(command, source, qtyDelta);
-        // Carry the dispatch cost through receipts, returns and supplemental documents.
-        // Unknown costs remain unknown. There is no financial gain or independent price input.
-        BigDecimal carriedCost=null;
+        BigDecimal carriedCost=null,postedAmount=BigDecimal.ZERO;
         if ("IN_TRANSIT_TRANSFER".equals(command.sourceBillType())) {
-            UUID line=switch(command.txnType()) {
-                case "TRANSFER_RECEIVE","TRANSFER_RECEIVE_REVERSE" -> jdbcTemplate.queryForObject("""
-                    SELECT i.dispatch_line_id FROM inv_transfer_item i JOIN inv_transfer_bill b ON b.id=i.bill_id
-                    WHERE i.id=? AND b.id=? AND b.kind='IN'
-                    """,UUID.class,command.sourceBillLineId(),command.sourceBillId());
-                case "TRANSFER_RETURN","TRANSFER_SUPPLEMENT" -> jdbcTemplate.queryForObject("""
-                    SELECT v.line_id FROM inv_transfer_variance_action a
-                    JOIN inv_transfer_variance_case v ON v.id=a.case_id WHERE a.id=?
-                    """,UUID.class,command.sourceBillLineId());
-                default -> command.sourceBillLineId();
-            };
-            carriedCost=jdbcTemplate.queryForObject("""
-                SELECT unit_cost FROM inv_transfer_dispatch_line
-                WHERE id=? AND dispatch_id=coalesce((SELECT dispatch_id FROM inv_transfer_bill WHERE id=?),?)
-                  AND product_id=?::uuid
-                """,BigDecimal.class,line,command.sourceBillId(),command.sourceBillId(),source.productId());
-            if("TRANSFER_RECEIVE_REVERSE".equals(command.txnType())) {
-                jdbcTemplate.update("""
-                    UPDATE inv_stock_balance SET unit_cost=CASE WHEN qty_on_hand>0 THEN
-                        (unit_cost*(qty_on_hand-?)+?::numeric*?)/qty_on_hand END
-                    WHERE product_id=?::uuid AND warehouse_id=?::uuid
-                    """,qtyDelta,carriedCost,qtyDelta,source.productId(),source.warehouseId());
-            } else if(qtyDelta.signum()>0) {
-                jdbcTemplate.update("""
-                    UPDATE inv_stock_balance SET unit_cost=CASE WHEN qty_on_hand=? THEN ?::numeric
-                        ELSE (unit_cost*(qty_on_hand-?)+?::numeric*?)/qty_on_hand END
-                    WHERE product_id=?::uuid AND warehouse_id=?::uuid
-                    """,qtyDelta,carriedCost,qtyDelta,carriedCost,qtyDelta,source.productId(),source.warehouseId());
-            }
-        }
-        // A quantity-only receipt cannot value a new or mixed lot. Preserve known cost
-        // on partial withdrawals, and invalidate the last cycle at zero.
-        if (qtyDelta.signum() != 0) {
+            var movement=TransferCosts.post(jdbcTemplate,command,source.productId(),source.warehouseId(),
+                qtyDelta,qtyOnHandAfter,reversalOf);
+            carriedCost=movement.unit();
+            postedAmount=movement.amount();
+        } else if (qtyDelta.signum() != 0) {
+            // Quantity-only receipts have unknown cost. Keep that quantity distinct for later DBRK reversals.
             jdbcTemplate.update("""
                 UPDATE inv_stock_balance
-                   SET unit_cost=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE unit_cost END,
+                   SET mixed_known_unit=CASE WHEN ? THEN coalesce(mixed_known_unit,unit_cost) END,
+                       mixed_known_amount=CASE WHEN ? THEN coalesce(mixed_known_amount,amount,
+                           round((qty_on_hand-?)*unit_cost,2),0) END,
+                       mixed_unknown_qty=CASE WHEN ? THEN coalesce(mixed_unknown_qty,
+                           CASE WHEN unit_cost IS NULL THEN qty_on_hand-? ELSE 0 END)+? END,
+                       unit_cost=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE unit_cost END,
                        amount=CASE WHEN qty_on_hand=0 OR ? THEN NULL ELSE round(qty_on_hand*unit_cost,2) END
                  WHERE product_id=?::uuid AND warehouse_id=?::uuid
-                """, qtyDelta.signum() > 0 && carriedCost == null, qtyDelta.signum() > 0 && carriedCost == null,
-                source.productId(), source.warehouseId());
+                """,qtyDelta.signum()>0,qtyDelta.signum()>0,qtyDelta,qtyDelta.signum()>0,qtyDelta,qtyDelta,
+                qtyDelta.signum()>0,qtyDelta.signum()>0,source.productId(),source.warehouseId());
         }
         jdbcTemplate.queryForObject("""
                 INSERT INTO inv_stock_txn (
@@ -334,12 +310,14 @@ public class InventoryPostingService {
                     qty_on_hand_after,
                     trace_quality,
                     reversal_of_txn_id,
-                    unit_cost,amount,
+                    unit_cost,amount,transfer_reserved_at_receipt,
                     occurred_at
                 )
                 VALUES (
                     ?, ?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid,
-                    ?, ?, ?, ?, ?, ?::uuid, ?, 0, clock_timestamp()
+                    ?, ?, ?, ?, ?, ?::uuid, ?, ?,
+                    CASE WHEN ? THEN (SELECT qty_reserved FROM inv_stock_balance
+                        WHERE product_id=?::uuid AND warehouse_id=?::uuid) END, clock_timestamp()
                 )
                 RETURNING id::text
                 """,
@@ -356,7 +334,8 @@ public class InventoryPostingService {
                 command.postingAction().name(),
                 qtyOnHandAfter,
                 command.traceQuality().name(),
-                reversalOf,carriedCost
+                reversalOf,carriedCost,postedAmount,"TRANSFER_RECEIVE".equals(command.txnType()),
+                source.productId(),source.warehouseId()
             );
     }
 

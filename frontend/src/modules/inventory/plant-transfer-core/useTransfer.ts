@@ -3,7 +3,7 @@ import { modalLayer } from "../../workspace/overlayStack";
 import { useSessionStore } from "../../../stores/session";
 import { transferApi, ScopeConflict, TransferError } from "./transferApi";
 
-export function useTransfer(receiving=false) {
+export function useTransfer(receiving=false,active=()=>true) {
   const session=useSessionStore();
   const key=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,receiving
     ? [session.hasPermission("inventory.transfer.receive"),session.hasPermission("inventory.stock_transfer.audit")]
@@ -12,8 +12,10 @@ export function useTransfer(receiving=false) {
   const controller=new AbortController();
   watch(key,()=>controller.abort(),{flush:"sync"});
   onBeforeUnmount(()=>controller.abort());
-  const current=()=>!controller.signal.aborted && key()===scope;
-  const api=transferApi(account,controller.signal,()=>current()?session.accountSetId.value:"");
+  let page=new AbortController();
+  const sameSession=()=>!controller.signal.aborted && key()===scope;
+  const current=()=>active() && sameSession();
+  const api=transferApi(account,controller.signal,()=>current()?session.accountSetId.value:"",()=>page.signal);
   const attempt=ref(0),error=ref(""),writing=ref(false),blocked=ref(false);
   const readDenied=ref(false), reading=ref(false), busy=computed(()=>reading.value || writing.value);
   let reader:AbortController|undefined;
@@ -23,10 +25,17 @@ export function useTransfer(receiving=false) {
     reading.value=false;
     previous?.abort();
   }
-  controller.signal.addEventListener("abort",cancelRead,{once:true});
+  function leave() {
+    cancelRead();
+    page.abort();
+    writing.value=false;
+  }
+  controller.signal.addEventListener("abort",leave,{once:true});
+  watch(active,on=>{ if(on) page=new AbortController(); else leave(); },{flush:"sync"});
   async function read(action:(signal:AbortSignal)=>Promise<void>) {
     if(!current() || busy.value || blocked.value) return false;
     const owner=reader=new AbortController();
+    attempt.value++;
     reading.value=true;
     error.value="";
     try {
@@ -35,28 +44,30 @@ export function useTransfer(receiving=false) {
       return reader===owner && current();
     } catch(e) {
       if(reader===owner && current()) {
+        blocked.value=e instanceof ScopeConflict;
         readDenied.value=e instanceof TransferError && e.status===403;
         error.value=e instanceof Error && !(e instanceof TypeError)?e.message:"网络异常，请刷新清单";
       }
       return false;
     } finally {
-      if(reader===owner) { reader=undefined; reading.value=false; }
+      if(reader===owner) cancelRead();
     }
   }
-  async function run(action:()=>Promise<unknown>) {
+  async function run(action:(signal:AbortSignal)=>Promise<unknown>) {
     if(!current() || busy.value || blocked.value) return;
     attempt.value++;
+    const owner=page;
     writing.value=true;
     error.value="";
-    try { await action(); return current(); }
+    try { await action(owner.signal); return owner===page && current(); }
     catch(e) {
-      if(current()) {
+      if(owner===page && current()) {
         blocked.value=e instanceof ScopeConflict;
         error.value=e instanceof Error && !(e instanceof TypeError)?e.message:"网络异常，请刷新核对后再操作";
       }
-    } finally { if(current()) writing.value=false; }
+    } finally { if(owner===page) writing.value=false; }
   }
-  return {scope,api,current,run,busy,writing,read,readDenied,cancelRead,attempt,error,blocked,can:session.hasPermission};
+  return {scope,api,current,sameSession,run,busy,writing,read,readDenied,cancelRead,attempt,error,blocked,can:session.hasPermission};
 }
 
 // Native dialog and the workspace Escape stack must have identical lifetimes.

@@ -592,6 +592,38 @@ export const deliveryEntryPolicies = {
     "label": "",
     "notice": ""
   },
+  "transfer-in": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "transfer-in-list": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "transfer-out": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
+  "transfer-out-list": {
+    "featureId": "F045",
+    "exposure": "published",
+    "decision": "build",
+    "accessible": true,
+    "label": "",
+    "notice": ""
+  },
   "unit-master-list": {
     "featureId": "F018",
     "exposure": "published",

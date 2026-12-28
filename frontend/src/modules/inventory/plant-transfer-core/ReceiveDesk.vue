@@ -40,7 +40,7 @@ function fail(e:unknown):never {
 function confirmed(qty:string,billNo?:string) {
   const line=recovery.value?.row.lineId;
   pending.value=pending.value.filter(row=>row.lineId!==line);
-  notice.value="回执确认已签收 "+qty+(billNo?" · 调拨入库单 "+billNo:"");
+  notice.value=(recovery.value?.row.confirmShortage?"已确认短少，转差异处理":"回执确认已签收 "+qty)+(billNo?" · 调拨入库单 "+billNo:"");
   recovery.value=undefined;
   uncertain.value=forbidden.value=false;
 }

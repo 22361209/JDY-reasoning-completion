@@ -7,7 +7,7 @@ import SingleMaterialPicker from "../../../shared/ui-constitution/SingleMaterial
 import TableCore, {type TableCoreColumn} from "../../../components/table/TableCore.vue";
 import TransitLedger from "./TransitLedger.vue";
 import TransitTicket from "./TransitTicket.vue";
-import { quantity, type Option, type Shipment } from "./transferApi";
+import { ScopeConflict, TransferError, quantity, type Option, type Shipment } from "./transferApi";
 import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer";
 import { blank, groupSources, saveFields, validate, type Kind, type Source, type Bill, type Line } from "./transferBillModel";
 import { receiptDifference } from "./plantTransferModel";
@@ -16,7 +16,7 @@ const props=defineProps<{active:boolean;entryId?:string}>();
 const emit=defineEmits<{dirty:[value:boolean]}>();
 const account=useSessionStore().accountSetId.value;
 onBeforeUnmount(()=>{
-  if(lease.value && current() && bill.value?.id && !busy.value) {
+  if(lease.value && sameSession() && bill.value?.id && !writing.value) {
     // The normal request signal is aborted at unmount. Release on a separate account-bound request.
     const b=bill.value;
     void fetch(base+"bills/"+kind.value+"/RELEASE",{
@@ -26,7 +26,7 @@ onBeforeUnmount(()=>{
     }).catch(()=>{ /* The server expires a disconnected lease. */ });
   }
 });
-const {api,can,current,busy,error,blocked,run}=useTransfer();
+const {api,can,current,sameSession,busy,error,blocked,run,read,writing,cancelRead}=useTransfer(false,()=>props.active);
 const base="/api/inventory/in-transit/";
 const home:Kind=props.entryId?.startsWith("transfer-in")?"IN":"OUT";
 const kind=ref<Kind>(home);
@@ -43,13 +43,14 @@ const editing=ref(false),changed=ref(false);
 const tickets=ref<Shipment[]>([]);
 const printing=ref(false);
 const sourceDialog=ref<HTMLDialogElement>();
-const picking=useTransferDialog(sourceDialog,()=>{ picking.value=false; });
+const picking=useTransferDialog(sourceDialog,closeSource);
+function closeSource() { cancelRead(); picking.value=false; }
 const groups=ref<Source[][]>([]);
 const filter=ref("");
 const choices=computed(()=>groups.value.filter(rows=>rows.some(r=>
   [r.sourceNo,r.source,r.destination,r.code,r.name].join(" ").toLowerCase().includes(filter.value.trim().toLowerCase()))));
-const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":row.progress||"已审核";
-useTransferDirty(()=>!blocked.value && (busy.value || changed.value),emit);
+const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":row.dispatchId?"已审核":row.progress||"已审核";
+useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
 const dateFloor=ref("");
 function columns(labels:Record<string,string>,filterable=false):TableCoreColumn[] {
@@ -75,25 +76,34 @@ function rowKey(row:Line) {
   return lineKeys.get(row)!;
 }
 let initialized=false;
+let stockReader:AbortController|undefined;
 let saveKey="",saveId="";
 function difference(row:Line) {
   if(/^0+(\.0+)?$/.test(row.qty)) return "-"+quantity(row.due??"0");
   return receiptDifference(row.due??"",row.qty).difference??"—";
 }
 function reset() {
+  stockReader?.abort();
   editing.value=changed.value=false;
   lease.value=undefined;
   saveId=saveKey="";
   tickets.value=[];
 }
-async function defaults(mode:Kind) {
-  const data=await api.request<{today:string;maker:string}>(base+"defaults/"+mode);
+function checkPage(signal?:AbortSignal) {
+  signal?.throwIfAborted();
+  if(!current()) throw new DOMException("已离开调拨页面","AbortError");
+}
+async function defaults(mode:Kind,signal?:AbortSignal) {
+  const data=await api.read<{today:string;maker:string}>(base+"defaults/"+mode,signal);
+  checkPage(signal);
   dateFloor.value=can("document.date.backdate")?"":data.today;
   return data;
 }
-async function create(mode:Kind,rows?:Source[]) {
-  const {today,maker}=await defaults(mode);
-  if(mode==="OUT") options.value=(await api.options()).warehouses;
+async function create(mode:Kind,signal:AbortSignal,rows?:Source[]) {
+  const {today,maker}=await defaults(mode,signal);
+  const warehouses=mode==="OUT"?(await api.options("",signal)).warehouses:[];
+  checkPage(signal);
+  options.value=warehouses;
   const first=rows?.[0];
   reset();
   kind.value=mode;
@@ -104,30 +114,33 @@ async function create(mode:Kind,rows?:Source[]) {
     lines:rows?.map(r=>({...r,qty:quantity(r.due),remark:""}))??(mode==="IN"?[]:[blank()])};
   changed.value=!!rows;
 }
-async function showList() {
-  const rows=await api.request<Bill[]>(base+"bills/"+home+"?keyword="+encodeURIComponent(search.value));
+async function showList(signal?:AbortSignal) {
+  const rows=await api.read<Bill[]>(base+"bills/"+home+"?keyword="+encodeURIComponent(search.value),signal);
+  checkPage(signal);
   reset();
   kind.value=home;
   bill.value=undefined;
   list.value=rows;
 }
-async function open(id:string) {
-  const data=await api.request<Bill>(base+"bills/"+kind.value+"?id="+id);
+async function open(id:string,signal?:AbortSignal) {
+  const data=await api.read<Bill>(base+"bills/"+kind.value+"?id="+id,signal);
+  checkPage(signal);
   reset();
   data.lines.forEach(row=>row.qty=quantity(row.qty));
   bill.value=data;
 }
 watch(()=>props.active,on=>{
   if(!props.entryId) return;
-  if(!on) { picking.value=false; return; }
-  if(editing.value || busy.value) return;
-  void run(async()=>{
-    if(!initialized && !props.entryId?.endsWith("-list") && writable.value) await create(home);
-    else if(bill.value?.id) await open(bill.value.id);
-    else await showList();
+  if(!on) { closeSource(); stockReader?.abort(); printing.value=false; tickets.value=[]; return; }
+  if(editing.value) { if(!incoming.value) void refreshAvailability(); return; }
+  void read(async signal=>{
+    if(!initialized && !props.entryId?.endsWith("-list") && writable.value) await create(home,signal);
+    else if(bill.value?.id) await open(bill.value.id,signal);
+    else await showList(signal);
+    checkPage(signal);
     initialized=true;
   });
-},{immediate:true});
+},{immediate:true,flush:"sync"});
 
 function command(action:string,extra:object={},requestId=clientUuid()) {
   const b=bill.value!;
@@ -137,54 +150,73 @@ function command(action:string,extra:object={},requestId=clientUuid()) {
 }
 function mark() { if(editing.value) changed.value=true; }
 function abandon() { return !changed.value || window.confirm("放弃尚未保存的调拨明细？"); }
-function exit() {
+async function exit() {
   if(!abandon()) return;
-  void run(async()=>{
-    if(lease.value) await command("RELEASE");
-    reset();
-    bill.value=undefined;
-    await showList();
-  });
+  if(lease.value && !await run(async()=>{
+    try { await command("RELEASE"); }
+    catch(e) {
+      if(!(e instanceof TransferError) || e instanceof ScopeConflict || e.status!==409) throw e;
+    }
+  })) return;
+  if(!current()) return;
+  reset();
+  bill.value=undefined;
+  await read(showList);
 }
 async function edit() {
-  await defaults(kind.value);
-  if(!incoming.value) options.value=(await api.options()).warehouses;
+  if(!await read(async signal=>{
+    await defaults(kind.value,signal);
+    if(!incoming.value) {
+      const data=await api.options("",signal);
+      checkPage(signal);
+      options.value=data.warehouses;
+    }
+  })) return;
   const key=clientUuid();
-  await command("LOCK",{lease:key});
+  if(!await run(()=>command("LOCK",{lease:key})) || !current()) return;
   lease.value=key;
   editing.value=true;
-  await availability();
+  await read(availability);
 }
 async function save() {
   const b=bill.value!;
-  if(!incoming.value) await availability();
+  if(!incoming.value && !await read(availability)) return;
+  if(!current() || b!==bill.value) return;
   const invalid=validate(b,kind.value);
-  if(invalid) throw new Error(invalid);
+  if(invalid) { error.value=invalid; return; }
   const fields=saveFields(b);
   const key=JSON.stringify([fields,b.targetId,b.dispatchId]);
   if(key!==saveKey){saveId=clientUuid();saveKey=key;}
-  const result=await command("SAVE",fields,saveId);
-  reset();
-  bill.value=undefined;
-  await open(result.id);
+  let id="";
+  if(!await run(async signal=>{
+    const result=await command("SAVE",fields,saveId);
+    checkPage(signal);
+    id=result.id;
+    reset();
+    bill.value=undefined;
+  })) return;
+  await read(signal=>open(id,signal));
 }
 async function mutate(action:string) {
   const description=action==="DELETE_DRAFT"?"删除草稿":action==="AUDIT"?"审核并记账":"反审核并冲回库存";
-  if(!window.confirm("确认"+description+"（"+bill.value!.billNo+"）？")) return;
-  const result=await command(action);
-  if(action==="DELETE_DRAFT") { bill.value=undefined; await showList(); }
-  else await open(result.id);
+  const b=bill.value!;
+  if(!window.confirm("确认"+description+"（"+b.billNo+"）？")) return;
+  if(!await run(()=>command(action)) || !current() || b!==bill.value) return;
+  if(action==="DELETE_DRAFT") { bill.value=undefined; await read(showList); }
+  else await read(signal=>open(b.id!,signal));
 }
-async function selectSource(push=false) {
+async function selectSource(signal:AbortSignal,push=false) {
   if(!abandon()) return;
-  const rows=await api.request<Source[]>(base+"sources"+(push?"?dispatch="+bill.value!.id:""));
+  const rows=await api.read<Source[]>(base+"sources"+(push?"?dispatch="+bill.value!.id:""),signal);
+  checkPage(signal);
   groups.value=groupSources(rows);
   if(!groups.value.length) throw new Error("当前没有可接收的在途明细");
-  if(push) await create("IN",groups.value[0]);
+  if(push) await create("IN",signal,groups.value[0]);
   else {filter.value="";picking.value=true;}
 }
-async function choose(rows:Source[]) {
-  await create("IN",rows);
+async function choose(rows:Source[],signal:AbortSignal) {
+  await create("IN",signal,rows);
+  checkPage(signal);
   picking.value=false;
 }
 const lookup=(word:string,signal:AbortSignal)=>api.options(word,signal).then(data=>data.products);
@@ -194,21 +226,25 @@ function material(line:Line,item?:Material & {unit?:string}) {
   void refreshAvailability();
 }
 let serial=0;
-async function availability() {
+async function availability(signal?:AbortSignal) {
+  stockReader?.abort();
+  const owner=stockReader=new AbortController();
   const sequence=++serial;
   const b=bill.value;
   if(incoming.value || !b) return;
   b.lines.forEach(l=>l.available=undefined);
   const ids=Array.from(new Set(b.lines.map(l=>l.productId).filter(Boolean)));
   if(!b.sourceId || !ids.length) return;
-  const data=await api.request<{id:string;available:string}[]>(base+"available/"+b.sourceId,ids);
+  const local=signal?AbortSignal.any([signal,owner.signal]):owner.signal;
+  const data=await api.read<{id:string;available:string}[]>(base+"available/"+b.sourceId,local,ids);
+  checkPage(local);
   if(sequence!==serial || b!==bill.value) return;
   const byProduct=new Map(data.map(x=>[x.id,x.available]));
   b.lines.forEach(l=>l.available=l.productId?(byProduct.get(l.productId)??"0"):undefined);
 }
 async function refreshAvailability() {
   try { await availability(); }
-  catch { if(current()) error.value="未读取到当前可用量，请刷新"; }
+  catch(e) { if(current() && !(e instanceof DOMException && e.name==="AbortError")) error.value="未读取到当前可用量，请刷新"; }
 }
 function sourceChanged() {
   const b=bill.value!;
@@ -217,21 +253,26 @@ function sourceChanged() {
 }
 async function print() {
   const b=bill.value!;
-  if(!incoming.value && permitted("audit")) {
-    const manifest=await api.manifest(b.id!);
+  let printable:Shipment[]=[];
+  if(!incoming.value && permitted("audit") && !await read(async signal=>{
+    const manifest=await api.manifest(b.id!,signal);
+    checkPage(signal);
     if(manifest.some(r=>r.state==="DISPATCHED_IN_TRANSIT" && !r.ticket))
       throw new Error("存在已失效跟车码，请在跨厂在途调拨与差异中换票");
-    tickets.value=manifest.filter(r=>r.ticket);
-  }
-  await command("PRINT");
-  if(!current() || !props.active) return;
-  const updated=await api.request<Bill>(base+"bills/"+kind.value+"?id="+b.id);
-  if(updated.version!==b.version) throw new Error("单据状态已变化，请刷新");
-  b.printCount=updated.printCount;
-  printing.value=true;
-  await nextTick();
-  try { if(current() && props.active) window.print(); }
-  finally { printing.value=false; tickets.value=[]; }
+    printable=manifest.filter(r=>r.ticket);
+  })) return;
+  if(!current() || b!==bill.value || !await run(()=>command("PRINT"))) return;
+  await read(async signal=>{
+    const updated=await api.read<Bill>(base+"bills/"+kind.value+"?id="+b.id,signal);
+    checkPage(signal);
+    if(bill.value!==b || updated.version!==b.version) throw new Error("单据状态已变化，请刷新");
+    b.printCount=updated.printCount;
+    tickets.value=printable;
+    printing.value=true;
+    await nextTick();
+    try { if(current() && !signal.aborted && b===bill.value) window.print(); }
+    finally { printing.value=false; tickets.value=[]; }
+  });
 }
 </script>
 
@@ -244,28 +285,29 @@ async function print() {
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
         <b v-if="bill">{{ bill.id ? stage(bill) : "新增" }}</b>
         <template v-if="!bill">
-          <button v-if="writable" class="primary" @click="run(()=>create(home))">新增</button>
-          <form @submit.prevent="run(showList)">
+          <button v-if="writable" class="primary" @click="read(signal=>create(home,signal))">新增</button>
+          <form @submit.prevent="read(showList)">
             <input v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件">
             <button>查询</button>
           </form>
         </template>
         <template v-else>
-          <button v-if="incoming && !bill.id" class="primary" @click="run(()=>selectSource())">选源单</button>
-          <button v-if="editing" class="primary-action" @click="run(save)">保存</button>
+          <button v-if="incoming && !bill.id" class="primary" @click="read(selectSource)">选源单</button>
+          <button v-if="editing" class="primary-action" @click="save">保存</button>
           <template v-else-if="bill.status==='DRAFT'">
-            <button v-if="writable" @click="run(edit)">编辑</button>
-            <button v-if="incoming || permitted('audit')" class="primary" @click="run(()=>mutate('AUDIT'))">审核</button>
-            <button v-if="permitted('delete')" class="danger" @click="run(()=>mutate('DELETE_DRAFT'))">删除</button>
+            <button v-if="writable" @click="edit">编辑</button>
+            <button v-if="incoming || permitted('audit')" class="primary" @click="mutate('AUDIT')">审核</button>
+            <button v-if="permitted('delete')" class="danger" @click="mutate('DELETE_DRAFT')">删除</button>
           </template>
           <template v-else>
-            <button v-if="!incoming && can('inventory.transfer.receive') && bill.progress!=='已收齐 / 已关闭'"
-              class="primary" @click="run(()=>selectSource(true))">下推调拨入库单</button>
-            <button v-if="permitted('reverse')" @click="run(()=>mutate('REVERSE_AUDIT'))">反审核</button>
-            <button @click="run(print)">打印{{ !incoming && permitted("audit") ? " / 跟车联" : "" }}</button>
+            <button v-if="!incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理'"
+              class="primary" @click="read(signal=>selectSource(signal,true))">下推调拨入库单</button>
+            <button v-if="permitted('reverse')" @click="mutate('REVERSE_AUDIT')">反审核</button>
+            <button @click="print">打印{{ !incoming && permitted("audit") ? " / 跟车联" : "" }}</button>
           </template>
-          <button v-if="!editing" @click="run(()=>open(bill!.id!))">刷新</button>
-          <button v-if="editing && !incoming" @click="run(availability)">刷新可用量</button>
+          <button v-if="!editing" @click="read(signal=>open(bill!.id!,signal))">刷新</button>
+          <button v-if="editing && !incoming" @click="read(availability)">刷新可用量</button>
+          <button v-if="editing && lease" @click="run(()=>command('LOCK'))">续租保稿</button>
           <button @click="exit">{{ editing && bill.id ? "取消编辑" : "返回列表" }}</button>
         </template>
       </header>
@@ -290,7 +332,7 @@ async function print() {
           <label>打印次数<input readonly :value="bill.printCount"></label>
           <label>备注<input v-model="bill.remark" maxlength="1000" :readonly="!editing"></label>
         </div>
-        <p v-if="editing && incoming && bill.lines.length">本次未到的行可填 0，剩余数量可分批收货或办理差异核销。</p>
+        <p v-if="editing && incoming && bill.lines.length">暂未到货填 0，保留在途。确认整行短少时勾选结案，剩余全部转差异处理。</p>
         <div class="grid">
           <TableCore kind="entry" :key="kind+String(editing)" :test-id="'transfer-lines-'+kind" :columns="lineColumns"
             :rows="bill.lines" :row-key="rowKey" fill-column="remark" :show-tools="false">
@@ -300,8 +342,13 @@ async function print() {
                 :disabled="busy || blocked || !visible || !props.active"
                 :selected="l.productId?{...l,id:l.productId}:undefined" @select="item=>material(l,item)" @clear="material(l)" />
               <template v-else-if="key==='available' || key==='due'">{{ quantity(l[key]??"—") }}</template>
-              <input v-else-if="key==='qty' && editing" v-model.trim="l.qty" class="numeric" @input="mark" inputmode="decimal" aria-label="数量">
-              <template v-else-if="key==='difference'">{{ difference(l) }}</template>
+              <input v-else-if="key==='qty' && editing" v-model.trim="l.qty" class="numeric" @input="l.confirmShortage=false;mark()" inputmode="decimal" aria-label="数量">
+              <template v-else-if="key==='difference'">
+                <label v-if="editing && /^0+(\.0{1,4})?$/.test(l.qty)">
+                  <input type="checkbox" v-model="l.confirmShortage" @change="mark">确认短少结案
+                </label>
+                <template v-else>{{ difference(l) }}{{l.confirmShortage?"（已转差异）":""}}</template>
+              </template>
               <input v-else-if="key==='remark' && editing" v-model="l.remark" @input="mark" maxlength="1000" aria-label="分录备注">
               <button v-else-if="key==='tools'" class="danger" @click="bill.lines.splice(index,1);mark()">移除</button>
               <template v-else>{{ l[key] }}</template>
@@ -314,20 +361,20 @@ async function print() {
       <div v-else class="grid">
         <TableCore :test-id="'transfer-bills-'+kind" :columns="listColumns" :rows="listRows" :row-key="row=>row.id" fill-column="remark">
           <template #cell="{row,column}">
-            <button v-if="column.key==='billNo'" class="link" @click="run(()=>open(row.id))">{{ row.billNo }}</button>
+            <button v-if="column.key==='billNo'" class="link" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</button>
             <template v-else>{{ row[column.key] }}</template>
           </template>
         </TableCore>
       </div>
     </fieldset>
     <dialog ref="sourceDialog" aria-label="选源单" @cancel.prevent>
-      <ModalClose :disabled="busy" @close="picking=false" />
+      <ModalClose :disabled="writing" @close="closeSource" />
       <header><h2>选择调拨出库单</h2><input v-model="filter" placeholder="单号、仓库、物料"></header>
       <p v-if="error" role="alert">{{error}}</p>
       <TableCore test-id="transfer-source" :columns="sourceColumns" :min-width="690" :show-tools="false"
         :rows="sourceRows" :row-key="row=>row.lineId" fill-column="name">
         <template #cell="{row,column}">
-          <button v-if="column.key==='tools'" class="primary" :disabled="busy" @click="run(()=>choose(row.rows))">选入</button>
+          <button v-if="column.key==='tools'" class="primary" :disabled="busy" @click="read(signal=>choose(row.rows,signal))">选入</button>
           <template v-else-if="column.key==='name'">{{row.name}} 等 {{row.rows.length}} 行</template>
           <template v-else>{{row[column.key]}}</template>
         </template>
@@ -345,7 +392,7 @@ async function print() {
         </div>
         <div v-for="(l,index) in bill.lines" :key="index" class="paper" :class="{receipt:incoming}">
           <span>{{index+1}}</span><span>{{l.code}}</span><span>{{l.name}}</span><span>{{l.spec}}</span><span>{{l.unit}}</span>
-          <span v-if="incoming">{{quantity(l.due!)}}</span><span>{{l.qty}}</span><span v-if="incoming">{{difference(l)}}</span><span>{{l.remark}}</span>
+          <span v-if="incoming">{{quantity(l.due!)}}</span><span>{{l.qty}}</span><span v-if="incoming">{{difference(l)}}</span><span>{{l.confirmShortage?"确认短少结案 ":""}}{{l.remark}}</span>
         </div>
         <p>发货人　____________　　收货人　____________　　日期　____________</p>
         <TransitTicket v-for="ticket in tickets" :key="ticket.lineId" :line="ticket" status="在途" />
@@ -370,6 +417,7 @@ button:hover,.primary {background:#e0efff;color:#114e89;border-color:#86b9ee}
 .danger,[role=alert] {color:#962a22}
 .link {color:#154e96;border:0;background:transparent;text-decoration:underline}
 input,select {width:100%;min-width:0;box-sizing:border-box}
+input[type=checkbox] {width:16px;min-height:16px}
 input:read-only,select:disabled,input:disabled {background:#f5f8fb;color:#324a64;opacity:1}
 input::placeholder {color:#52667e}
 form input,header>input {width:248px}

@@ -8,15 +8,15 @@ import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer"
 import { quantity, type Shipment, type Variance } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
-const {attempt,api,run,current,can,error,blocked,busy}=useTransfer();
+const {attempt,api,run,current,can,error,blocked,busy,writing,read,cancelRead}=useTransfer(false,()=>props.active);
 const send=can("inventory.stock_transfer.audit"), manage=can("inventory.transfer.variance.manage");
 const records=ref<Shipment[]>([]), cases=ref<Variance[]>([]), manifest=ref<Shipment[]>([]);
 const bill=ref(""),message=ref(""),dialog=ref<HTMLDialogElement>();
 const action=ref(""), selected=ref<Shipment>(), resolution=ref<Variance>();
 const kind=ref("RETURN"),amount=ref(""),reason=ref(""),returned=ref(false);
 const emit=defineEmits<{dirty:[value:boolean]}>();
-const visible=useTransferDialog(dialog,()=>{if(!busy.value) close();});
-useTransferDirty(()=>!blocked.value && ((visible.value && action.value==="差异核销" && (kind.value!=="RETURN" || !!reason.value ||
+const visible=useTransferDialog(dialog,()=>{if(!writing.value) close();});
+useTransferDirty(()=>!blocked.value && (writing.value || (visible.value && action.value==="差异核销" && (kind.value!=="RETURN" || !!reason.value ||
     amount.value!==quantity(resolution.value?.variancePending??"")))),emit);
 const labels:Record<string,string>={DRAFT:"草稿",DISPATCHED_IN_TRANSIT:"在途",CANCELLED:"已撤销",RECEIVED:"已签收",RECEIVED_WITH_VARIANCE:"差异签收"};
 // Leave room for the permanent collaboration sidebar. TableCore gives surplus space to the fill column.
@@ -28,30 +28,32 @@ const caseCols=columns({shortage:"短少",variancePending:"待核数量",lost:"�
 const shipments=computed(()=>records.value.map(r=>({...r,stage:r.expired?"票据过期":labels[r.state]})));
 const actions=["审核发运","作废草稿","撤销发运","换发跟车票"];
 const inFlight="DISPATCHED_IN_TRANSIT";
-async function load() {
-  const [a,b]=await Promise.all([send?api.dispatches(bill.value):[],manage?api.variances():[]]);
-  if(current()){ records.value=a; cases.value=b; }
+async function load(signal?:AbortSignal) {
+  const [a,b]=await Promise.all([send?api.dispatches(bill.value,signal):[],manage?api.variances(signal):[]]);
+  if(current() && !signal?.aborted){ records.value=a; cases.value=b; }
 }
-watch(()=>props.active,on=>{ if(on) void run(load); },{immediate:true});
+watch(()=>props.active,on=>{ if(on) void read(load); else close(); },{immediate:true,flush:"sync"});
 function open(title:string,row:Shipment) {
-  void run(async()=>{
+  void read(async signal=>{
     message.value="";
     selected.value=row; action.value=title; returned.value=false;
     if(row && (title==="跟车小票" || row.state==="DRAFT")) {
-      const lines=await api.manifest(row.dispatchId);
-      if(!current()) return;
+      manifest.value=[];
+      visible.value=true;
+      const lines=await api.manifest(row.dispatchId,signal);
+      if(signal.aborted || !current() || !visible.value) return;
       manifest.value=lines;
     }
     if(title==="差异核销" && row) {
       resolution.value=row as Variance; amount.value=quantity(resolution.value.variancePending);
       reason.value=""; kind.value="RETURN";
     }
-    if(current()) visible.value=true;
+    if(current() && !signal.aborted) visible.value=true;
   });
 }
-function close() {visible.value=false;action.value="";manifest.value=[];}
-function submit() {
-  void run(async()=>{
+function close() {cancelRead(); visible.value=false;action.value="";manifest.value=[];}
+async function submit() {
+  if(await run(async signal=>{
     const r=selected.value;
     let result=action.value+"成功";
     if(!r) return;
@@ -65,11 +67,11 @@ function submit() {
     else if(action.value===actions[2] && returned.value) await api.cancel(r);
     else if(action.value===actions[3]) await api.reissue(r);
     else return;
-    if(!current()) return;
-    message.value=result; close(); await load();
-  });
+    if(signal.aborted || !current()) return;
+    message.value=result; close();
+  })) await read(load);
 }
-function printTickets(){window.print();}
+function printTickets(){if(current() && visible.value) window.print();}
 function display(row:Record<string,string>,key:string) {
   const value=row[key];
   return ["dispatchQty","receivedQty","shortage","variancePending","lost"].includes(key)?quantity(value):value;
@@ -79,12 +81,12 @@ function display(row:Record<string,string>,key:string) {
   <section class="transit" aria-label="跨厂在途调拨与差异">
     <header>
       <span>请在调拨出库单中发运和打印跟车联</span>
-      <button class="refresh" @click="run(load)" :disabled="busy||blocked">刷新</button>
+      <button class="refresh" @click="read(load)" :disabled="busy||blocked">刷新</button>
     </header>
     <FeedbackToast v-if="!visible" :message="error || message" :attempt="attempt" :persistent="blocked" />
     <template v-if="!blocked">
       <section v-if="send" class="panel">
-        <form @submit.prevent="run(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
+        <form @submit.prevent="read(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
           <input v-model.trim="bill" placeholder="完整发运单号" aria-label="发运单号" /><button :disabled="busy">查询</button>
         </form>
         <TableCore test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
@@ -112,7 +114,7 @@ function display(row:Record<string,string>,key:string) {
       </section>
     </template>
     <dialog ref="dialog" @cancel.prevent :aria-label="action">
-      <ModalClose :disabled="busy" @close="close" />
+      <ModalClose :disabled="writing" @close="close" />
       <h2>{{action}} {{selected?.billNo}}</h2>
       <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
       <fieldset v-if="!blocked && selected" :disabled="busy">
@@ -139,9 +141,9 @@ function display(row:Record<string,string>,key:string) {
           </article>
         </template>
       </fieldset>
-      <footer><button :disabled="busy" @click="close">关闭</button>
+      <footer><button :disabled="writing" @click="close">关闭</button>
         <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked" @click="printTickets">打印小票</button>
-        <button v-else :class="action===actions[1] || action===actions[2] ? 'danger-action' : 'blue primary-action'" :disabled="busy||blocked||(action===actions[2]&&!returned)" @click="submit">{{"确认"+action}}</button>
+        <button v-else :class="action===actions[1] || action===actions[2] ? 'danger-action' : 'blue primary-action'" :disabled="busy||blocked||(selected?.state==='DRAFT' && !manifest.length)||(action===actions[2]&&!returned)" @click="submit">{{"确认"+action}}</button>
       </footer>
     </dialog>
   </section>

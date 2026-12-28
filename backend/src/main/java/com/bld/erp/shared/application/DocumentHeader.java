@@ -14,7 +14,7 @@ public final class DocumentHeader {
         "sales_quote", "sales_order", "delivery_notice", "sales_out",
         "sales_return", "purchase_order", "purchase_requisition", "purchase_plan",
         "purchase_in", "purchase_return", "other_stock_in", "other_stock_out",
-        "stock_transfer", "stock_count", "stock_count_gain", "stock_count_loss",
+        "stock_transfer", "inv_transfer_bill", "stock_count", "stock_count_gain", "stock_count_loss",
         "production_plan", "production_task", "production_material_issue", "production_material_return",
         "production_completion", "production_material_scrap", "cash_transfer", "outsourcing_work_order",
         "outsourcing_material_issue", "outsourcing_receipt", "outsourcing_return", "outsourcing_scrap",

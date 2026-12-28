@@ -25,7 +25,10 @@ CREATE TABLE inv_transfer_item (
     dispatch_line_id uuid REFERENCES inv_transfer_dispatch_line,
     product_id uuid NOT NULL REFERENCES md_product,
     code text NOT NULL, name text NOT NULL, spec text, unit text,
-    qty numeric(18,4) NOT NULL CHECK (qty>0 AND qty<'NaN'),
+    qty numeric(18,4) NOT NULL CHECK (qty<'NaN'),
+    confirm_shortage boolean NOT NULL DEFAULT false,
+    CHECK ((qty>0 AND NOT confirm_shortage) OR
+           (qty=0 AND confirm_shortage AND dispatch_line_id IS NOT NULL AND due IS NOT NULL AND due>0)),
     due numeric(18,4) CHECK (due>=qty AND due<'NaN'), remark text NOT NULL,
     UNIQUE(bill_id,revision,line_no), UNIQUE(bill_id,revision,dispatch_line_id)
 );
@@ -41,6 +44,12 @@ BEGIN
 END $$;
 ALTER TABLE inv_transfer_dispatch_line
     DROP COLUMN in_transit,
+    ADD COLUMN dispatch_amount numeric(18,2),
+    ADD COLUMN remaining_amount numeric(18,2),
+    ADD COLUMN short_confirmed boolean NOT NULL DEFAULT false,
+    ADD CONSTRAINT transfer_amount CHECK (
+        (dispatch_amount IS NULL)=(remaining_amount IS NULL)
+        AND remaining_amount BETWEEN 0 AND dispatch_amount),
     ADD COLUMN settled numeric(18,4) NOT NULL DEFAULT 0 CHECK (settled>=0 AND settled<'NaN');
 ALTER TABLE inv_transfer_dispatch_line
     ADD COLUMN in_transit numeric(18,4) GENERATED ALWAYS AS
@@ -49,8 +58,23 @@ ALTER TABLE inv_transfer_dispatch_line
         (state IN ('DRAFT','CANCELLED') AND received=0 AND settled=0)
         OR (state='DISPATCHED_IN_TRANSIT' AND received>=0 AND received+settled<qty)
         OR (state='RECEIVED' AND received=qty AND settled=0)
-        OR (state='RECEIVED_WITH_VARIANCE' AND received>0 AND received<qty AND received+settled<=qty)
+        OR (state='RECEIVED_WITH_VARIANCE' AND (received>0 OR short_confirmed) AND received<qty AND received+settled<=qty)
     );
+
+-- Legacy ZT lines only recorded a price. Seed the open exposure once at upgrade.
+UPDATE inv_transfer_dispatch_line l SET dispatch_amount=round(qty*unit_cost,2),
+    remaining_amount=round(unit_cost*CASE WHEN state='RECEIVED_WITH_VARIANCE'
+        THEN coalesce((SELECT variance_pending FROM inv_transfer_variance_case WHERE line_id=l.id),0)
+        ELSE in_transit END,2)
+WHERE unit_cost IS NOT NULL;
+ALTER TABLE inv_transfer_variance_action ADD COLUMN loss_amount numeric(18,2);
+ALTER TABLE inv_stock_txn ADD COLUMN transfer_reserved_at_receipt numeric(18,4);
+
+-- Keep the known subtotal separate while unpriced stock makes the displayed average unknown.
+ALTER TABLE inv_stock_balance
+    ADD COLUMN mixed_known_unit numeric(18,6),
+    ADD COLUMN mixed_known_amount numeric(18,2),
+    ADD COLUMN mixed_unknown_qty numeric(18,4);
 
 CREATE OR REPLACE FUNCTION public.reset_opening_postings(account uuid, dbid uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$

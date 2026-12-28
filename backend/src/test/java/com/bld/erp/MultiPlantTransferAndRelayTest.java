@@ -54,9 +54,22 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
     private Map<String,Object> leg(int qty) {
         return new HashMap<>(Map.of("productId",product,"sourceId",source,"targetId",target,"qty",qty));
     }
-    private String draft(int... amounts) throws Exception {
-        var result=call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",Arrays.stream(amounts).mapToObj(this::leg).toList()),200);
-        return API+result.get("dispatchId").asText()+"/dispatch";
+    // A ZT can only be fulfilled if it predates the two-step workflow.
+    private String draft(int... amounts) {
+        var dispatch=raw.queryForObject("INSERT INTO inv_transfer_dispatch(actor) VALUES(?) RETURNING id",UUID.class,me);
+        for(int amount:amounts) raw.update("""
+            INSERT INTO inv_transfer_dispatch_line(dispatch_id,product_id,source_id,target_id,qty)
+            VALUES(?,?,?,?,?)
+            """,dispatch,product,source,target,amount);
+        return API+dispatch+"/dispatch";
+    }
+    private Map<String,Object> outbound(Object qty) {
+        return Map.of("requestId",UUID.randomUUID(),"sourceId",source,"targetId",target,
+            "billDate",java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString(),
+            "lines",List.of(Map.of("productId",product,"qty",qty)));
+    }
+    private Map<String,Object> command(String bill,int version) {
+        return new HashMap<>(Map.of("requestId",UUID.randomUUID(),"id",bill,"expectedVersion",version,"targetId",target));
     }
     private JsonNode ship(int qty) throws Exception {
         return call(draft(qty),Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),200).path("lines").get(0);
@@ -73,7 +86,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
 
     @Test void nonStockDraftRejectedBeforeDispatch() throws Exception {
         raw.update("UPDATE md_product SET is_inventory=false WHERE id=?",product);
-        call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",List.of(leg(1))),409);
+        call(API+"bills/OUT/SAVE",outbound(1),409);
         assertThat(n("SELECT count(*) FROM inv_transfer_dispatch")).isZero();
         assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
         assertThat(stock(source)).isEqualTo(600);
@@ -136,6 +149,20 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         assertThat(stock(target)).isEqualTo(490);
         assertThat(stock(source)).isEqualTo(105);
         assertThat(n("SELECT count(*) FROM inv_transfer_variance_action")).isEqualTo(3);
+
+        var missing=ship(5);
+        var zero=receipt(missing,0);
+        call(path(missing)+"/receive",zero,400);
+        zero.put("confirmShortage",true);
+        var confirmed=call(path(missing)+"/receive",zero,200);
+        assertThat(confirmed.path("billNo").asText()).startsWith("DBRK");
+        assertThat(n("SELECT sum(in_transit) FROM inv_transfer_dispatch_line")).isZero();
+        assertThat(n("SELECT sum(variance_pending) FROM inv_transfer_variance_case")).isEqualTo(5);
+        call(API+"variances/"+confirmed.path("caseId").asText()+"/resolve",
+            Map.of("requestId",UUID.randomUUID(),"version",0,"kind","LOSS","qty",5,"reason","全损"),200);
+        assertThat(n("SELECT sum(remaining_amount) FROM inv_transfer_dispatch_line")).isZero();
+        assertThat(n("SELECT sum(loss_amount) FROM inv_transfer_variance_action")).isEqualTo(70);
+        assertThat(stock(target)).isEqualTo(490);
     }
 
     private UUID keeperPermission;
@@ -321,7 +348,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             var line=leg(2);
             line.put("qty",bad);
             var body=Map.of("requestId",UUID.randomUUID(),"expectedVersion",0,"directLines",List.of(line));
-            call(API+"draft",Map.of("requestId",UUID.randomUUID(),"lines",List.of(line)),400);
+            call(API+"bills/OUT/SAVE",outbound(bad),400);
             call("/api/production/product-ins/C230/audit",body,400);
             if(bad.contains("e")) purchasePost("/api/production/product-ins/C230/audit",
                 json.writeValueAsString(body).replace("\""+bad+"\"",bad),400);
@@ -330,7 +357,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             call(path(ticket)+"/receive",input,400);
             call(API+"variances/"+UUID.randomUUID()+"/resolve",Map.of("requestId",UUID.randomUUID(),"version",0,"kind","RETURN","qty",bad),400);
         }
-        assertThat(n("SELECT count(*) FROM inv_transfer_journal")).isEqualTo(2);
+        assertThat(n("SELECT count(*) FROM inv_transfer_journal")).isOne();
     }
 
     @Test void fractionalRelayAndInvalidData() throws Exception {
@@ -555,17 +582,17 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
     }
 
     @Test void resetDiscardsDraftAndReceipt() throws Exception {
-        var input=Map.of("requestId",UUID.randomUUID(),"lines",List.of(leg(10)));
-        var old=call(API+"draft",input,200).get("dispatchId").asText();
+        var input=outbound(10);
+        var old=call(API+"bills/OUT/SAVE",input,200).get("id").asText();
         var reset="/api/system/account-sets/current/initialize";
         var clear=Map.of("clearBusinessData",true,"expectedAccountSetId",id);
         call(reset,clear,200);
         assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
         assertThat(n("SELECT count(*) FROM inv_transfer_journal")).isZero();
         raw.update("INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available) VALUES(?,?,20,20)",product,source);
-        call(API+old+"/dispatch",Map.of("requestId",UUID.randomUUID(),"expectedVersion",0),409);
+        call(API+"bills/OUT/AUDIT",command(old,0),409);
         assertThat(stock(source)).isEqualTo(20);
-        assertThat(call(API+"draft",input,200).get("dispatchId").asText()).isNotEqualTo(old);
+        assertThat(call(API+"bills/OUT/SAVE",input,200).get("id").asText()).isNotEqualTo(old);
         var ticket=ship(1);
         call(reset,clear,409);
         assertThat(n("SELECT count(*) FROM inv_transfer_scan_ticket")).isOne();
@@ -684,8 +711,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         var in=call("/api/purchase-ins/draft",Map.of("supplierCode","GYS-001","billDate","2026-12-23",
             "currency","CNY","exchangeRate",1,"lines",List.of(Map.of("productCode","CP-001","warehouseCode","CK-001",
                 "qty",4,"unitPrice",7,"taxRate",13))),201);
-        var move=call("/api/stock-transfers/draft",Map.of("billDate","2026-12-23","lines",List.of(Map.of(
-            "productCode","CP-001","warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7))),201);
+        var move=call(API+"bills/OUT/SAVE",outbound(1),200);
         var gate=new CyclicBarrier(2);
         var command=Map.of("id",uuid("SELECT id FROM purchase_in"),"expectedVersion",0);
         try(var workers=Executors.newFixedThreadPool(2);var blocker=raw.getDataSource().getConnection();
@@ -693,8 +719,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
             blocker.setAutoCommit(false);
             sql.execute("SELECT singleton_key FROM tenant_runtime_state FOR UPDATE");
             var first=workers.submit(()->attempt("/api/purchase-ins/"+in.get("billNo").asText()+"/audit",command,gate));
-            var second=workers.submit(()->attempt("/api/stock-transfers/"+move.get("billNo").asText()+"/audit",
-                Map.of("expectedVersion",0),gate));
+            var second=workers.submit(()->attempt(API+"bills/OUT/AUDIT",command(move.get("id").asText(),0),gate));
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);
             Set<Integer> pids=new HashSet<>();
             do {
@@ -704,7 +729,7 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
                       AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
                       AND mode='RowShareLock' AND pid<>pg_backend_pid() AND cardinality(pg_blocking_pids(pid))>0
                       AND NOT EXISTS (SELECT 1 FROM pg_locks held WHERE held.pid=l.pid AND held.granted
-                        AND held.relation IN ('inv_stock_balance'::regclass,'purchase_in'::regclass,'stock_transfer'::regclass)
+                        AND held.relation IN ('inv_stock_balance'::regclass,'purchase_in'::regclass,'inv_transfer_bill'::regclass)
                         AND held.mode IN ('RowShareLock','RowExclusiveLock'))
                     """)) {
                     while(rows.next()) pids.add(rows.getInt(1));
@@ -717,58 +742,71 @@ class MultiPlantTransferAndRelayTest extends HttpSecurityFixture {
         }
         assertThat(n("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isZero();
         assertThat(stock(source)).isEqualTo(603);
-        assertThat(stock(target)).isOne();
+        assertThat(stock(target)).isZero();
+        assertThat(n("SELECT sum(in_transit) FROM inv_transfer_dispatch_line")).isOne();
     }
 
     @Test void stockTransferStillPostsBothLegs() throws Exception {
-        String api="/api/stock-transfers/";
-        var saved=call(api+"draft",Map.of("billDate","2026-12-27","lines",List.of(Map.of("productCode","CP-001",
-            "warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7))),201);
+        var saved=call(API+"bills/OUT/SAVE",outbound(30),200);
+        var dispatch=saved.path("id").asText();
+        assertThat(saved.path("billNo").asText()).startsWith("DBCK");
+        raw.update("UPDATE inv_stock_balance SET qty_on_hand=30,qty_available=30,qty_reserved=0,unit_cost=0.033333,amount=1 WHERE warehouse_id=?",source);
         var task=task(0);
         var threshold=Map.of("taskId",task,"warehouseId",target,"expectedVersion",0,"threshold","1");
-        assertThat(race(api+saved.get("billNo").asText()+"/audit",Map.of("expectedVersion",0),
-            BOARD+"/threshold",threshold)).containsExactly(200,200);
+        assertThat(race(API+"bills/OUT/AUDIT",command(dispatch,0),BOARD+"/threshold",threshold)).containsExactly(200,200);
         assertThat(n("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()")).isZero();
-        assertThat(stock(source)).isEqualTo(599);
-        assertThat(stock(target)).isOne();
-        assertThat(n("SELECT count(*) FROM inv_transfer_dispatch_line")).isZero();
+        assertThat(stock(source)).isZero();
+        assertThat(stock(target)).isZero();
+        var line=uuid("SELECT id FROM inv_transfer_dispatch_line");
+        var receipts=new ArrayList<String>();
+        for(int batch=0;batch<3;batch++) {
+            var body=new HashMap<>(outbound(10));
+            body.put("dispatchId",dispatch);
+            body.put("lines",List.of(Map.of("lineId",line,"productId",product,"qty",10)));
+            var receipt=call(API+"bills/IN/SAVE",body,200);
+            assertThat(receipt.path("billNo").asText()).startsWith("DBRK");
+            var key=receipt.path("id").asText();
+            receipts.add(key);
+            var audit=command(key,0);
+            audit.put("dispatchId",dispatch);
+            call(API+"bills/IN/AUDIT",audit,200);
+            if(batch==0) raw.update("UPDATE inv_stock_balance SET qty_reserved=8,qty_available=2 WHERE warehouse_id=?",target);
+        }
+        assertThat(stock(target)).isEqualTo(30);
+        assertThat(n("SELECT 100*amount FROM inv_stock_balance WHERE warehouse_id=?",target)).isEqualTo(100);
+        var first=command(receipts.getFirst(),1);
+        first.put("dispatchId",dispatch);
+        call(API+"bills/IN/REVERSE_AUDIT",first,409);
+        var last=command(receipts.getLast(),1);
+        last.put("dispatchId",dispatch);
+        call(API+"bills/IN/REVERSE_AUDIT",last,200);
+        assertThat(n("SELECT 100*amount FROM inv_stock_balance WHERE warehouse_id=?",target)).isEqualTo(66);
+        assertThat(n("SELECT 100*remaining_amount FROM inv_transfer_dispatch_line")).isEqualTo(34);
+        assertThat(n("SELECT count(*) FROM stock_transfer")).isZero();
     }
 
     @Test void stockTransferDeleteRequiresDraftAndAccount() throws Exception {
-        var api="/api/stock-transfers/";
-        var body=Map.of("billDate","2026-12-27","lines",List.of(Map.of("productCode","CP-001",
-            "warehouseCode","CK-001","targetWarehouseCode","DST","qty",1,"unitPrice",7)));
-        var draft=api+call(api+"draft",body,201).path("billNo").asText();
-        var request=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(draft)
-            .session(session).contentType("application/json").content("{\"expectedVersion\":0}");
-        mvc.perform(request).andExpect(status().isConflict());
-        String bill=draft.substring(api.length());
-        var holder=platform.queryForMap("insert into sys_user(username,display_name,password_hash) select ?,'锁测试',password_hash from sys_user where username=? returning id,session_generation","lock_"+UUID.randomUUID(),owner);
-        var scope=UUID.randomUUID();
-        try {
-            platform.update("insert into sys_session_account_scope(session_token,user_id,account_set_id,scope_token) values(?,?,?::uuid,?)",scope,holder.get("id"),id,UUID.randomUUID());
-            raw.update("""
-                INSERT INTO doc_edit_lock(document_type,bill_no,holder_user_id,holder_username,holder_display_name,expires_at,holder_generation)
-                VALUES ('stockTransfer',?,?,'other','其他人',now()+interval '1 minute',?)
-                """,bill,holder.get("id"),holder.get("session_generation"));
-            mvc.perform(request.header(HEADER,id)).andExpect(status().isLocked());
-        } finally {
-            raw.update("DELETE FROM doc_edit_lock WHERE holder_user_id=?",holder.get("id"));
-            platform.update("DELETE FROM sys_session_account_scope WHERE session_token=?",scope);
-            platform.update("DELETE FROM sys_user WHERE id=?",holder.get("id"));
-        }
-        mvc.perform(request).andExpect(status().isOk());
-        mvc.perform(request).andExpect(status().isNotFound());
-        assertThat(n("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE' AND target_type='stock_transfer' AND success")).isOne();
-        var audited=api+call(api+"draft",body,201).path("billNo").asText();
-        call(audited+"/audit",Map.of("expectedVersion",0),200);
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(audited)
-            .session(session).header(HEADER,id).contentType("application/json").content("{\"expectedVersion\":1}"))
-            .andExpect(status().isConflict());
-        call(audited+"/reverse",Map.of("expectedVersion",1),200);
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(audited)
-            .session(session).header(HEADER,id).contentType("application/json").content("{\"expectedVersion\":2}"))
-            .andExpect(status().isConflict());
-        assertThat(n("SELECT count(*) FROM stock_transfer WHERE status='DRAFT'")).isOne();
+        var base=API+"bills/OUT/";
+        var bill=call(base+"SAVE",outbound(1),200).path("id").asText();
+        mvc.perform(post(base+"DELETE_DRAFT").session(session).contentType("application/json")
+            .content(json.writeValueAsBytes(command(bill,0)))).andExpect(status().isConflict());
+        var lock=command(bill,0);
+        lock.put("lease",UUID.randomUUID());
+        call(base+"LOCK",lock,200);
+        call(base+"DELETE_DRAFT",command(bill,0),409);
+        raw.update("UPDATE inv_transfer_bill SET expires_at=now()-interval '1 minute'");
+        lock.put("requestId",UUID.randomUUID());
+        call(base+"LOCK",lock,200);
+        lock.put("requestId",UUID.randomUUID());
+        call(base+"RELEASE",lock,200);
+        call(base+"DELETE_DRAFT",command(bill,0),200);
+        call(base+"DELETE_DRAFT",command(bill,0),409);
+        assertThat(n("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE_DRAFT' AND target_type='inv_transfer_bill' AND success")).isOne();
+        var audited=call(base+"SAVE",outbound(1),200).path("id").asText();
+        call(base+"AUDIT",command(audited,0),200);
+        call(base+"DELETE_DRAFT",command(audited,1),409);
+        call(base+"REVERSE_AUDIT",command(audited,1),200);
+        call(base+"DELETE_DRAFT",command(audited,1),409);
+        assertThat(n("SELECT count(*) FROM inv_transfer_bill WHERE status='DRAFT'")).isOne();
     }
 }

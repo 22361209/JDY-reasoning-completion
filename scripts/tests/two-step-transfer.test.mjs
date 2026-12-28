@@ -22,3 +22,124 @@ test("partial receipts omit zero rows, reject over-receipts and keep source iden
   assert.match(validate({...bill,lines:[{...item,qty:"0.0002"}]},"IN"),/超过/);
   assert.deepEqual(groupSources([bill,{...bill,targetId:"c"},bill,{...bill,dispatchId:"y"}]).map(g=>g.length),[2,1,1]);
 });
+
+import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+import { deliveryEntryPolicies } from "../../frontend/src/app/deliveryEntryPolicy.generated.ts";
+import { stockAlertListEntry } from "../../frontend/src/modules/inventory/stock-alert/definition.ts";
+import { transferApi } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
+
+const source=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8");
+function load(path,names,imports={}) {
+  const js=stripTypeScriptTypes(source(path).replace(/^import .*$/gm,"").replace(/^export /gm,""));
+  return Function(...Object.keys(imports),js+";return {"+names+"}")(...Object.values(imports));
+}
+test("all four DBCK and DBRK entries pass delivery, desktop menu and global search checks",()=>{
+  const {moduleCatalog}=load("modules/catalog.ts","moduleCatalog",{stockAlertListEntry});
+  const {isImplementedHomeEntry,searchHomeNavigation}=load("modules/shell/homeNavigation.ts",
+    "isImplementedHomeEntry,searchHomeNavigation",{hasDataListDefinition:()=>false,isRegisteredReportEntry:()=>false});
+  const {isDeliveryEntryAccessible,deliveryPolicyForEntry}=load("app/deliveryEntryPolicy.ts",
+    "isDeliveryEntryAccessible,deliveryPolicyForEntry",{deliveryEntryPolicies});
+  const entries=searchHomeNavigation(moduleCatalog,"调拨",e=>isDeliveryEntryAccessible(e.id)).flatMap(g=>g.entries);
+  const app=source("app/App.vue");
+  for(const id of ["transfer-out","transfer-out-list","transfer-in","transfer-in-list"]) {
+    const row=entries.find(e=>e.id===id);
+    assert.ok(row && isImplementedHomeEntry(row),id);
+    assert.equal(deliveryPolicyForEntry(id).featureId,"F045");
+    assert.equal(row.permission,id.startsWith("transfer-in")?"inventory.transfer.receive":"inventory.stock_transfer.read");
+    assert.ok(app.includes('["'+id+'",TransitDesk]'));
+  }
+  assert.match(app,/entryId:entry.id/);
+});
+
+test("a zero line is deferred unless its shortage is explicitly confirmed",()=>{
+  const zero={...line,lineId:"1",due:"5",qty:"0.0000",confirmShortage:true};
+  const doc={...header,dispatchId:"x",lines:[zero]};
+  assert.equal(validate(doc,"IN"),"");
+  assert.equal(saveFields(doc).lines[0].confirmShortage,true);
+  assert.ok(validate(doc,"OUT"));
+  assert.ok(validate({...doc,lines:[{...zero,qty:"1"}]},"IN"));
+  assert.ok(validate({...doc,lines:[{...zero,due:"0"}]},"IN"));
+});
+
+test("ticket and defaults reads end on dialog close, page switch or timeout even with a stalled transport",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let page=new AbortController();
+  const api=transferApi("id",new AbortController().signal,()=>"id",()=>page.signal);
+  const signals=[];
+  t.mock.method(globalThis,"fetch",(_url,{signal})=>{signals.push(signal);return new Promise(()=>{});});
+  const dialog=new AbortController();
+  const first=api.manifest("1",dialog.signal);
+  dialog.abort();
+  await assert.rejects(first,{name:"AbortError"});
+  const second=api.read("/defaults/IN");
+  page.abort();
+  page=new AbortController();
+  await assert.rejects(second,{name:"AbortError"});
+  const third=api.manifest("2");
+  t.mock.timers.tick(15_000);
+  await assert.rejects(third,/超时/);
+  assert.equal(signals.length,3);
+  assert.ok(signals.every(s=>s.aborted));
+});
+
+import { createRequire } from "node:module";
+import { ScopeConflict, TransferError, quantity } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
+
+test("closing the source dialog or switching tabs preserves the active receipt draft",async t=>{
+  const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue");
+  const instance=vue.effectScope(), cleanup=[], pending=[];
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("1"),permissionCodes:vue.ref(["receive"]),hasPermission:()=>true};
+  const props=vue.reactive({active:true,entryId:"transfer-in"});
+  t.after(()=>{cleanup.forEach(fn=>fn());instance.stop();});
+  t.mock.method(globalThis,"fetch",(url,{signal})=>{
+    const task=Promise.withResolvers();
+    pending.push({...task,url,signal});
+    return task.promise;
+  });
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
+    useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>()=>{},
+    clientUuid:()=>"id",quantity,groupSources};
+  function setup(file,names) {
+    const text=source("modules/inventory/plant-transfer-core/"+file).split("</script>")[0]
+      .replace(/^<script setup lang="ts">/,"").replace(/^import .*$/gm,"").replace(/^export /gm,"");
+    return instance.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(text)+";return {"+names+"}")(...Object.values(env)));
+  }
+  Object.assign(env,setup("useTransfer.ts","useTransfer,useTransferDirty,useTransferDialog"));
+  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage");
+  const turn=()=>new Promise(resolve=>setImmediate(resolve));
+  const defaults=()=>Response.json({today:"2026-12-28",maker:"仓管"});
+  pending.shift().resolve(defaults());
+  await turn();
+  assert.equal(desk.stage({status:"AUDITED",dispatchId:"A",progress:"在途"}),"已审核");
+  const draft=desk.bill.value;
+  const rows=[{...line,...header,lineId:"1",dispatchId:"D",due:"2"}];
+  const open=desk.read(desk.selectSource);
+  pending.shift().resolve(Response.json(rows));
+  assert.ok(await open);
+  assert.ok(desk.picking.value);
+  const loading=desk.read(s=>desk.choose(rows,s));
+  const stale=pending.shift();
+  assert.ok(desk.busy.value && !desk.writing.value);
+  desk.closeSource();
+  assert.ok(stale.signal.aborted);
+  assert.equal(await loading,false);
+  draft.remark="保留";
+  stale.resolve(defaults());
+  await turn();
+  assert.equal(desk.bill.value,draft);
+  const next=desk.read(desk.selectSource);
+  const late=pending.shift();
+  props.active=false;
+  props.active=true;
+  late.resolve(Response.json(rows));
+  assert.equal(await next,false);
+  assert.ok(!desk.picking.value && !desk.busy.value);
+  assert.equal(desk.bill.value.remark,"保留");
+  const denied=desk.read(desk.selectSource);
+  const old=pending.shift();
+  session.permissionCodes.value=[];
+  old.resolve(Response.json(rows));
+  assert.equal(await denied,false);
+  assert.ok(old.signal.aborted && !desk.picking.value);
+});

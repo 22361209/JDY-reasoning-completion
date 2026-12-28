@@ -35,6 +35,10 @@ export function entryNotice(entryId: string): string {
   const policy = policies[id];
   if (!policy?.accessible) return "";
   switch (id) {
+    case "transfer-in":
+    case "transfer-in-list":
+    case "transfer-out":
+    case "transfer-out-list":
     case "quality-drawing":
     case "quality-daily":
     case "opening-stock-settings":
