@@ -52,22 +52,23 @@ public class WorkbenchService {
             deadlines.put("salesOrder", due(today, """
                 SELECT so.bill_no, l.plan_delivery_date AS due
                 FROM sales_order so JOIN sales_order_line l ON l.order_id=so.id
-                WHERE %s
+                WHERE l.plan_delivery_date <= ? AND %s
                 """.formatted(PendingTodoQuery.SALES_DETAIL)));
         }
         if (user.hasPermission("production.task.read")) {
             deadlines.put("productionTask", due(today, """
-                SELECT doc.bill_no, t.due_date AS due
-                FROM production_task t JOIN production_task_parent_line link ON link.id=t.id
-                JOIN production_task doc ON doc.id=link.task_id
-                WHERE %s AND NOT link.closed AND NOT link.frozen
-                """.formatted(PendingTodoQuery.PRODUCTION_TASK)));
+                SELECT doc.bill_no, b.due_date AS due
+                FROM production_task_parent_balance b JOIN production_task doc ON doc.id=b.task_id
+                JOIN production_task t ON t.id=b.id
+                WHERE b.due_date <= ? AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+                    AND NOT b.closed AND NOT b.frozen AND b.completed_qty + b.scrap_qty < b.planned_qty
+                """));
         }
         if (user.hasPermission("purchase.order.read")) {
             deadlines.put("purchaseOrder", due(today, """
                 SELECT po.bill_no, l.plan_delivery_date AS due
                 FROM purchase_order po JOIN purchase_order_line l ON l.order_id=po.id
-                JOIN (%s) q ON q.order_line_id=l.id WHERE %s
+                JOIN (%s) q ON q.order_line_id=l.id WHERE l.plan_delivery_date <= ? AND %s
                 """.formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)));
         }
         if (user.hasPermission("inventory.stock.view")) {
@@ -100,7 +101,7 @@ public class WorkbenchService {
 
     private List<Deadline> due(LocalDate today, String source) {
         return db.query("""
-            SELECT bill_no,min(due) AS due FROM (%s) lines WHERE due<=?
+            SELECT bill_no,min(due) AS due FROM (%s) lines
             GROUP BY bill_no ORDER BY min(due),bill_no LIMIT 8
             """.formatted(source), (rs,i) -> deadline(rs.getString(1), rs.getObject(2, LocalDate.class), today),
             today.plusDays(3));

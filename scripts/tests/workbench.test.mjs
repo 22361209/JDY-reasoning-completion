@@ -45,9 +45,11 @@ test("recent pages deduplicate reopened bills and keep eight, without rounding m
   assert.deepEqual([-1,0,3].map(model.countdown),["超期 1 天","剩 0 天","剩 3 天"]);
 });
 
+const dependencies = {vue,"./model":model,"../../services/clientUuid":load("../services/clientUuid")};
+
 test("scope change cancels old results, saves only to the current account and refetches on home", async () => {
   const calls = [];
-  const {useWorkbench} = load("workbench/useWorkbench",{vue,"./model":model}, (path,options) =>
+  const {useWorkbench} = load("workbench/useWorkbench",dependencies, (path,options) =>
     new Promise(resolve=>calls.push({path,options,reply:(data,ok=true)=>resolve({ok,json:()=>data})})));
   const context = vue.ref("first"), home = vue.ref(true);
   const scope = vue.effectScope();
@@ -57,7 +59,7 @@ test("scope change cancels old results, saves only to the current account and re
     context.value="next";
     assert.equal(calls.length,4);
     assert.ok(calls.slice(0,2).every(c=>c.options.signal.aborted));
-    calls[2].reply({pinnedEntries:["b"],visibleSections:{pins:false}});
+    calls[2].reply({version:7,pinnedEntries:["b"],visibleSections:{pins:false}});
     calls[3].reply({today:"new"});
     calls[0].reply({pinnedEntries:["a"]});
     calls[1].reply({today:"old"});
@@ -68,7 +70,9 @@ test("scope change cancels old results, saves only to the current account and re
     assert.equal(calls.length,5);
     assert.equal(calls[4].options.method,"PUT");
     assert.equal(calls[4].options.headers["X-Account-Set-Id"],"next");
-    assert.deepEqual(JSON.parse(calls[4].options.body),{pinnedEntries:["b","c"],visibleSections:{pins:true}});
+    const {requestId,...change} = JSON.parse(calls[4].options.body);
+    assert.match(requestId,/^[a-f0-9-]{36}$/);
+    assert.deepEqual(change,{pinnedEntries:["b","c"],visibleSections:{pins:true},expectedVersion:7});
     calls[4].reply(null,false);
     await tick();
     assert.deepEqual(board.preferences.value.pinnedEntries,["b"]);
@@ -99,6 +103,7 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
     saving:false,layoutError:"",summaryError:"",recent:[]
   }));
   const first=await render({});
+  assert.match(first,/wb-config-head.*自定义工作台.*关闭自定义工作台/s);
   for (const text of ["Asia/Shanghai","超期 1 天","剩 0 天","剩 1 天","BILL-0","BILL-1","BILL-2","暂无待审核单据"])
     assert.ok(first.includes(text),text);
   const hidden=await render({productionTask:false});
@@ -106,4 +111,86 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
   assert.match(hidden,/BILL-0.*BILL-2/s);
   const revoked=await render({},entries.slice(1));
   assert.doesNotMatch(revoked,/销售订单|BILL-0/);
+});
+
+const tick = () => new Promise(resolve=>setImmediate(resolve));
+const initial = {version:2,pinnedEntries:[],visibleSections:{}};
+
+test("account fence precedes ordinary preference conflict handling for GET and PUT", async () => {
+  const scope=vue.effectScope();
+  let conflict=false;
+  const {useWorkbench}=load("workbench/useWorkbench",dependencies,async (path,init) =>
+    !conflict && init.method==="GET" ? Response.json(initial)
+      : new Response(null,{status:409,headers:conflict?{"X-Account-Conflict":"true"}:{}}));
+  const board=scope.run(()=>useWorkbench(()=>"A",()=>"A",()=>true));
+  try {
+    await tick();
+    await board.layout({reset:true});
+    assert.match(board.layoutError.value,/其他页面/);
+    conflict=true;
+    await Promise.all([board.layout({reset:true}),board.refresh()]);
+    assert.equal(board.layoutError.value,"账套已切换，请刷新后重试");
+    assert.equal(board.summaryError.value,board.layoutError.value);
+    assert.equal(board.saving.value,false);
+  } finally { scope.stop(); }
+});
+
+test("timeouts cover fetch and response bodies and preserve the command for a safe retry", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const scope=vue.effectScope(), writes=[];
+  const hang=()=>new Promise(()=>{});
+  const {useWorkbench}=load("workbench/useWorkbench",dependencies,async (path,options)=>{
+    if (options.method==="GET") return Response.json(initial);
+    writes.push(options);
+    if (writes.length===1) return hang();
+    if (writes.length===2) return {ok:true,json:hang};
+    return Response.json({...initial,version:3});
+  });
+  const board=scope.run(()=>useWorkbench(()=>"A",()=>"A",()=>false));
+  try {
+    await tick();
+    for (let i=0;i<2;i++) {
+      const pending=board.layout({reset:true});
+      await tick();
+      t.mock.timers.tick(15001);
+      await pending;
+      assert.ok(writes[i].signal.aborted);
+      assert.equal(board.saving.value,false);
+      assert.match(board.layoutError.value,/超时/);
+    }
+    await board.layout({reset:true});
+    assert.equal(new Set(writes.map(w=>w.body)).size,1);
+    assert.equal(board.preferences.value.version,3);
+    assert.equal(board.layoutError.value,"");
+  } finally { scope.stop(); }
+});
+
+test("changing roles with unchanged grants clears recents and rejects late responses", async () => {
+  const source=read("frontend/src/app/App.vue");
+  const session={};
+  for (const key of ["masterDataSessionKey","accountSetId","accountSetCode","userRoleCode","platformRoleCode","permissionCodes","isPlatformAdmin"])
+    session[key]=vue.ref(key);
+  const expr=source.slice(source.indexOf("const homeSessionContext ="),source.indexOf("const recentPages ="));
+  const scope=vue.effectScope(), recentPages=vue.ref(["old"]), replies=[];
+  const {useWorkbench}=load("workbench/useWorkbench", dependencies, (path,init)=>
+    new Promise(resolve=>replies.push({signal:init.signal,reply:data=>resolve(Response.json(data))})));
+  const board=scope.run(()=>{
+    const home=Function("computed","session","isAuthenticated","accountSetSwitching",expr+";return homeSessionContext;")(
+      vue.computed,session,vue.ref(true),vue.ref(false));
+    const watch=source.slice(source.indexOf("watch(homeSessionContext,"),source.indexOf("watch(session.masterDataSessionKey, closeShellMenus)"));
+    Function("watch","homeSessionContext","recentPages","keyword","recentIds","savedProductFilters","pendingTodosByList",watch)(
+      vue.watch,home,recentPages,vue.ref(),vue.ref(),vue.ref(),{});
+    return useWorkbench(()=>home.value,()=>"A",()=>true);
+  });
+  try {
+    session.userRoleCode.value="new";
+    assert.deepEqual(recentPages.value,[]);
+    assert.equal(replies.length,4);
+    assert.ok(replies.slice(0,2).every(r=>r.signal.aborted));
+    replies[2].reply(initial); replies[3].reply({today:"new"});
+    replies[0].reply({...initial,version:7}); replies[1].reply({today:"old"});
+    await tick();
+    assert.equal(board.preferences.value.version,2);
+    assert.equal(board.summary.value.today,"new");
+  } finally { scope.stop(); }
 });

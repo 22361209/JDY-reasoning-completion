@@ -47,8 +47,24 @@
   overflow: auto;
 }
 .wb .wb-switches button { width: 100%; padding: 7px 10px; }
+.wb-config-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 6px 10px;
+  margin-bottom: 4px;
+  border-bottom: var(--line);
+}
+.wb .wb-config-head button {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #465970;
+}
+.wb .wb-switches button.wb-reset { border-top: var(--line); border-radius: 0; margin-top: 4px; padding-top: 11px; }
 .wb .wb-switches .sub { font-size: 13px; padding-left: 24px; color: var(--muted); }
-.wb-switches i { background: #abb5c4; border-radius: 9px; padding: 3px; width: 32px; }
+.wb-switches i { background: #6c7a89; border-radius: 9px; padding: 3px; width: 32px; }
 .wb-switches i::before { display: block; content: ""; width: 12px; height: 12px; border-radius: 50%; background: white; }
 .wb-switches [aria-checked=true] i { background: var(--accent); }
 .wb-switches [aria-checked=true] i::before { margin-left: auto; }
@@ -70,6 +86,7 @@
 .wb-link span, .wb-row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wb-edit { display: flex; align-items: center; justify-content: end; }
 .wb-edit button { display: grid; place-items: center; padding: 0; width: 26px; height: 28px; }
+.wb .wb-edit button:disabled { opacity: .36; cursor: not-allowed; background: transparent; }
 .wb-left { transform: rotate(180deg); }
 @media (hover:hover) {
   .wb-edit { position: absolute; right: 0; top: -15px; background: white; border: var(--line); border-radius: 5px; z-index: 1; }

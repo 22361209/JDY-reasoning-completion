@@ -130,6 +130,22 @@ def check(kind, db):
     assert ('trg_sys_user_secure_password' in actual) == (kind == 'platform')
     assert ('jdy_require_secure_user_password' in actual) == (kind == 'platform')
     for label, values in [('catalog', actual.splitlines()), ('seeds', seeds(db))]:
+        if kind == 'tenant' and label == 'catalog':
+            # Keep the measured baseline intact. Check every appended receipt column separately.
+            appended = []
+            base = []
+            for line in values:
+                row = json.loads(line)
+                if row[:2] == ['column', 'sys_user_workbench_pref'] and row[2] > 4:
+                    appended.append(row[2:])
+                else:
+                    base.append(line)
+            assert sorted(appended) == [
+                [5, 'version', 'bigint', True, '0', '', '', '-'],
+                [6, 'last_request_id', 'uuid', False, None, '', '', '-'],
+                [7, 'last_request_digest', 'bytea', False, None, '', '', '-']
+            ], appended
+            values = base
         digest = hashlib.sha256('\n'.join(sorted(values)).encode()).hexdigest()
         assert digest == EXPECTED[kind, label], (kind, label, digest)
     print(kind, 'catalog and seeds OK', len(actual.splitlines()), 'objects')
@@ -375,8 +391,20 @@ def provision(db, upgrade=False, reset_fixture=False):
             AND has_table_privilege('sys_user_workbench_pref','TRUNCATE')
             AND NOT has_table_privilege('sys_user_workbench_pref','DELETE,UPDATE,REFERENCES,TRIGGER')
             AND NOT has_any_column_privilege('sys_user_workbench_pref','REFERENCES')
-            AND bool_and(has_column_privilege(attrelid,attname,'UPDATE')=(attname<>'user_id'))
+            AND count(*)=7
+            AND bool_and(has_column_privilege(attrelid,attname,'UPDATE')=(attname IN
+                ('pinned_entries','visible_sections','updated_at','version','last_request_id','last_request_digest')))
             FROM pg_attribute WHERE attrelid='sys_user_workbench_pref'::regclass AND attnum>0 AND NOT attisdropped""",role)=='t'
+        assert query(db, """BEGIN;
+            INSERT INTO sys_user_workbench_pref(user_id,pinned_entries,visible_sections)
+                VALUES ('00000000-0000-4000-8000-000000000438','[]','{}') RETURNING version;
+            UPDATE sys_user_workbench_pref SET version=version+1, updated_at=now(),
+                pinned_entries='["sales-order-form"]', visible_sections='{"stock":false}',
+                last_request_id='00000000-0000-4000-8000-000000000001',last_request_digest=decode(repeat('ab',32),'hex')
+                WHERE user_id='00000000-0000-4000-8000-000000000438' AND version=0
+                RETURNING version, pinned_entries->>0, visible_sections->>'stock', octet_length(last_request_digest);
+            ROLLBACK;""",role).splitlines() == ['0','1|sales-order-form|false|32']
+        assert query(db,"SELECT count(*) FROM sys_user_workbench_pref",role) == '0'
         assert query(db, """SELECT has_table_privilege('sys_business_params','SELECT')
             AND has_table_privilege('sys_business_params','UPDATE')
             AND NOT has_table_privilege('sys_business_params','INSERT,DELETE,TRUNCATE,REFERENCES,TRIGGER')""",role)=='t'

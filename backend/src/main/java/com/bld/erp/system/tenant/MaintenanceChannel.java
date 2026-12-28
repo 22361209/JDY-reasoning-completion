@@ -125,7 +125,7 @@ public final class MaintenanceChannel {
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
             GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
             REVOKE ALL ON sys_user_workbench_pref FROM %1$s;
-            GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at) ON sys_user_workbench_pref TO %1$s;
+            GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version,last_request_id,last_request_digest) ON sys_user_workbench_pref TO %1$s;
             GRANT SELECT, UPDATE ON sys_business_params TO %1$s;
             REVOKE INSERT, DELETE, TRUNCATE, REFERENCES, TRIGGER ON sys_business_params FROM %1$s;
             GRANT USAGE, SELECT ON SEQUENCE inv_transfer_no TO %1$s;
@@ -155,8 +155,9 @@ public final class MaintenanceChannel {
                AND has_table_privilege(?, 'sys_user_workbench_pref','INSERT')
                AND has_table_privilege(?, 'sys_user_workbench_pref','TRUNCATE')
                AND NOT has_table_privilege(?, 'sys_user_workbench_pref','UPDATE,DELETE,REFERENCES,TRIGGER')
-               AND count(*)=4
-               AND bool_and(has_column_privilege(?,attrelid,attname,'UPDATE')=(attname IN ('pinned_entries','visible_sections','updated_at'))
+               AND count(*)=7
+               AND bool_and(has_column_privilege(?,attrelid,attname,'UPDATE')=(attname IN
+                   ('pinned_entries','visible_sections','updated_at','version','last_request_id','last_request_digest'))
                    AND NOT has_column_privilege(?,attrelid,attname,'REFERENCES'))
             FROM pg_attribute WHERE attrelid='sys_user_workbench_pref'::regclass AND attnum>0 AND NOT attisdropped
             """,Boolean.class,role,role,role,role,role,role))) throw new IllegalStateException("工作台偏好授权异常");

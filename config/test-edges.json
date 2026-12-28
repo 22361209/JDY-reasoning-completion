@@ -2265,6 +2265,7 @@
       "com.bld.erp.TradeHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java": [
+      "com.bld.erp.ArchitectureTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.WorkbenchHttpTest"
     ],
@@ -2272,11 +2273,13 @@
       "com.bld.erp.workbench.WorkbenchTest"
     ],
     "backend/src/main/java/com/bld/erp/workbench/WorkbenchLayoutService.java": [
+      "com.bld.erp.ArchitectureTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.WorkbenchHttpTest",
       "com.bld.erp.workbench.WorkbenchTest"
     ],
     "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java": [
+      "com.bld.erp.ArchitectureTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.WorkbenchHttpTest",
       "com.bld.erp.workbench.WorkbenchTest"
@@ -2720,7 +2723,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -8432,6 +8438,7 @@
       "frontend/src/modules/sales/kit-core/kitApi.ts",
       "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/workbench/useWorkbench.ts",
       "frontend/src/services/documentApi.ts",
       "frontend/src/services/outsourcingApi.ts",
       "frontend/src/services/productionRetry.ts",
@@ -12348,6 +12355,7 @@
       "frontend/src/modules/changelog/ReleaseNotesPage.vue"
     ],
     "backend/src/main/java/com/bld/erp/workbench/WorkbenchController.java": [
+      "frontend/src/modules/shell/useShellSession.ts",
       "frontend/src/modules/workbench/useWorkbench.ts"
     ],
     "backend/src/main/java/com/bld/erp/workbench/WorkbenchEntries.java": [
@@ -14084,7 +14092,7 @@
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "5708d7a8847636ac095b39198828ce9ff75d84c124603c7ede154436ba362e17",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "a07ae9cd93a67858a811a67db63468bc75f6bbadd9c47979d056ac50931283f2",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "f1ce250677e4d39bddadb17836fc1dfed3589969cb881ea439648910725fb58d",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -14165,8 +14173,8 @@
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",
     "backend/src/test/java/com/bld/erp/system/tenant/BackupFileTest.java": "bdce78ed67142acee47c0b21e501048da9c36895303db5eb6f1e68f72f7aede5",
     "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6",
-    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "c30e7eebec3565c90556e8eeb61f9eb8cd7eecb95823100f9bcef2849e6ef3cf",
-    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "0b71eeff3496e012a92769865463c226448a07fc86550b58c77b48a56d04f878",
+    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "013a783326f80d135fd1218cc19a24cc90380781fcfdd4a0e971efe810226d16",
+    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "0d01ac284adcdca2a13dd3ff989f80e40b12a02cf34e1562687e1ede7c181aa1",
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "747040e336c79e45131829366b652e57617cc4221bedfa6cbdd3dedc395ed09d"
   },
   "edges": [
@@ -14175,7 +14183,8 @@
       "producer": "F001",
       "consumer": "reader.F098",
       "sourcePaths": [
-        "frontend/src/app/App.vue"
+        "frontend/src/app/App.vue",
+        "frontend/src/modules/shell/useShellSession.ts"
       ],
       "contractFields": [
         [
@@ -14193,10 +14202,17 @@
         [
           "frontend/src/app/App.vue",
           "ts:../modules/workbench/useWorkbench"
+        ],
+        [
+          "frontend/src/modules/shell/useShellSession.ts",
+          "api:/api/workbench/"
         ]
       ],
       "upstreamTestIds": [
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -14223,7 +14239,10 @@
         ]
       ],
       "upstreamTestIds": [
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -14354,6 +14373,19 @@
         "QualityPhase7aTest.workbenchHistory"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -14362,7 +14394,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -16990,7 +17025,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -17432,7 +17470,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -17459,35 +17500,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -17519,6 +17556,19 @@
         "ImportDrainRaceTest.reenabledRouteAndOldPool"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -17527,7 +17577,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -17985,7 +18038,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -22518,7 +22574,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -25606,7 +25665,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -25633,35 +25695,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -25696,6 +25754,19 @@
         "ProductPresetGovernanceTest.universalRejectsBindingsUnlessCleared"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -25704,7 +25775,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -26669,7 +26743,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -34989,7 +35066,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -36061,7 +36141,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -38406,35 +38489,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -38511,6 +38590,19 @@
         "ProductionPostingTest.taskBomReferenceKeepsHistoricalCode"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -38519,7 +38611,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -39355,7 +39450,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -44819,7 +44917,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -47195,7 +47296,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -47217,35 +47321,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -47289,6 +47389,19 @@
         "SpecConsistencyTest.rateValidationAndDefaultCurrencies"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -47297,7 +47410,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -48052,7 +48168,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -52899,7 +53018,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -52929,35 +53051,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -53123,6 +53241,19 @@
         "SpecConsistencyTest.salesFxChain"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -53131,7 +53262,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -54095,7 +54229,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -62360,7 +62497,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -63577,7 +63717,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -63611,6 +63754,19 @@
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -63619,7 +63775,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -64426,7 +64585,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -65930,35 +66092,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -65971,6 +66129,19 @@
         "SpecConsistencyTest.requisitionGroupsBySupplierAndFrozenRate"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -65979,7 +66150,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -66368,7 +66542,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -71366,7 +71543,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -71669,7 +71849,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -72946,35 +73129,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -73017,6 +73196,19 @@
         "SpecConsistencyTest.purchaseFxChain"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -73025,7 +73217,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -73446,7 +73641,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -77870,7 +78068,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -78903,7 +79104,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -78928,35 +79132,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -78975,6 +79175,19 @@
         "SpecConsistencyTest.redReceiptCopiesSixDecimals"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -78983,7 +79196,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -79388,7 +79604,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -83026,7 +83245,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -83051,41 +83273,50 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
         "BomPurchaseFlowTest.returnVoidChecksSerializedUtf8BeforeAnyWrite"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -83094,7 +83325,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -83467,7 +83701,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -86793,7 +87030,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -89800,35 +90040,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -89905,6 +90141,19 @@
         "SpecConsistencyTest.negativeCountDifferenceAndText"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -89913,7 +90162,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -90370,7 +90622,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -96325,7 +96580,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -97283,7 +97541,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -97308,35 +97569,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -97377,6 +97634,10 @@
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "sql:production_task"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "sql:production_task_parent_balance"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -97468,6 +97729,19 @@
         "WeldingSopPolicyTest.qualitativeProjectionPreservesOrderAndReferences"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -97476,7 +97750,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -98318,7 +98595,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -104036,7 +104316,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -105290,7 +105573,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -105315,35 +105601,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -105406,6 +105688,19 @@
         "OutsourcingHardeningTest.workOrderDeleteRequiresUnusedVersionedDraft"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -105414,7 +105709,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -105987,7 +106285,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -110772,7 +111073,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -110797,35 +111101,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ]
       ],
       "upstreamTestIds": [
@@ -110843,6 +111143,19 @@
         "TransferLifecycleTest.transferStale"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -110851,7 +111164,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -111246,7 +111562,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -113914,7 +114233,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -116753,35 +117075,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -116802,6 +117120,19 @@
         "BomPurchaseFlowTest.concurrentIssuanceAndPrefixCollision"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -116810,7 +117141,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -117203,7 +117537,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -120984,7 +121321,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -123790,7 +124130,8 @@
       "consumer": "reader.F001",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-        "frontend/src/modules/workbench/WorkbenchPage.vue"
+        "frontend/src/modules/workbench/WorkbenchPage.vue",
+        "frontend/src/modules/workbench/useWorkbench.ts"
       ],
       "contractFields": [
         [
@@ -123803,35 +124144,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -123852,6 +124189,10 @@
         [
           "frontend/src/modules/workbench/WorkbenchPage.vue",
           "ts:../shell/homeNavigation"
+        ],
+        [
+          "frontend/src/modules/workbench/useWorkbench.ts",
+          "ts:../../services/clientUuid"
         ]
       ],
       "upstreamTestIds": [
@@ -123865,6 +124206,19 @@
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -123873,7 +124227,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -124822,7 +125179,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -132475,7 +132835,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -133824,7 +134187,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -136035,7 +136401,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -137008,7 +137377,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -137047,35 +137419,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -137199,6 +137567,19 @@
         "JdyErpApplicationTests.contextLoads"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -137207,7 +137588,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -138463,7 +138847,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -150146,7 +150533,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -153778,7 +154168,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -154456,7 +154849,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -155957,7 +156353,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -156035,35 +156434,31 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:4f615f9f24701e02e23ef5776755cd0944109beb459ad588379eb56bb331fa8d"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676"
+          "dynamic:7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406"
+          "dynamic:846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98"
-        ],
-        [
-          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-          "dynamic:be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34"
+          "dynamic:b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
           "dynamic:f3e6ffac5fdd959a01b719e6d8fb9d88f7eae1f97f804aa2eaee5c94b2a00462"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
+          "dynamic:fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b"
         ],
         [
           "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
@@ -156140,6 +156535,19 @@
         "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
       ],
       "downstreamTestIds": [
+        "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
+        "ArchitectureTest.channels",
+        "ArchitectureTest.everyAuthenticatedTenantRoutePreparesAccess",
+        "ArchitectureTest.everyRouteDeclaresAccess",
+        "ArchitectureTest.frozenHistory",
+        "ArchitectureTest.invalidVoidReasonPrecedesPasswordVerification",
+        "ArchitectureTest.noCredentialResponseFields",
+        "ArchitectureTest.optionsHaveLabels",
+        "ArchitectureTest.sqlBoundaries",
+        "ArchitectureTest.tenantIdentityAndPermissionsStayRequestScoped",
+        "ArchitectureTest.tenantServicesHaveNoPlatformCalls",
+        "ArchitectureTest.verifyVoidBeforeTenantTransaction",
+        "ArchitectureTest.webhookStorageAndRedaction",
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
         "DbPerTenantHttpSecurityTest.missingCredentialsStopStartup",
         "DbPerTenantHttpSecurityTest.partnerPermissionsAndLocking",
@@ -156148,7 +156556,10 @@
         "DbPerTenantHttpSecurityTest.redCreator",
         "DbPerTenantHttpSecurityTest.requisitionConversion",
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -157270,7 +157681,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -165811,7 +166225,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments"
       ]
     },
@@ -167131,7 +167548,10 @@
         "WeldingSopHttpTest.failedReplacementRollsBackFilesAndPreservesPublishedPhoto",
         "WeldingSopHttpTest.privatePhotosAreBoundToAccountProductAndEdition",
         "WeldingSopHttpTest.productAndTenantCannotReuseAnotherPhoto",
+        "WorkbenchHttpTest.preferencesSerializeCompetingTabsAndDeduplicateRetries",
         "WorkbenchHttpTest.preferencesUseSessionAndAccount",
+        "WorkbenchHttpTest.productionDeadlinesExcludeFinalScrapAndInactiveLines",
+        "WorkbenchHttpTest.purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays",
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
@@ -186610,7 +187030,7 @@
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "expression": ".formatted(PendingTodoQuery.SALES_DETAIL)))",
-      "sha256": "971e8a0a2d17d40291ba2ea05c5fa35279003027d745619b4ecaccb145dd4a9b",
+      "sha256": "7fa09b63b8ba84cc72115e7ad1a47589144f6895a7c8ef0259425f11deb8e194",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -186656,55 +187076,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": ".formatted(PendingTodoQuery.PRODUCTION_TASK)))",
-      "sha256": "75b07b7da7d1c77f8d3c56e9c5d2a27c296ef44758c6dc9731443f8b2d4f0406",
-      "occurrence": 1,
-      "producers": [
-        "F008",
-        "F010",
-        "F011",
-        "F020",
-        "F022",
-        "F031",
-        "F033",
-        "F034",
-        "F035",
-        "F041",
-        "F056",
-        "F071",
-        "F087",
-        "F093",
-        "F098",
-        "infra.dbpt",
-        "infra.security"
-      ],
-      "consumers": [
-        "reader.F001"
-      ],
-      "edges": [
-        "f008-to-reader.f001",
-        "f010-to-reader.f001",
-        "f011-to-reader.f001",
-        "f020-to-reader.f001",
-        "f022-to-reader.f001",
-        "f031-to-reader.f001",
-        "f033-to-reader.f001",
-        "f034-to-reader.f001",
-        "f035-to-reader.f001",
-        "f041-to-reader.f001",
-        "f056-to-reader.f001",
-        "f071-to-reader.f001",
-        "f087-to-reader.f001",
-        "f093-to-reader.f001",
-        "f098-to-reader.f001",
-        "infra.dbpt-to-reader.f001",
-        "infra.security-to-reader.f001"
-      ]
-    },
-    {
-      "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": "JOIN (%s) q ON q.order_line_id=l.id WHERE %s \"\"\".formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
-      "sha256": "a5956fcf29d1985c7eb1cc565b80f6c63696b55d3b68b228b3a20cb8fd8cbd98",
+      "expression": "JOIN (%s) q ON q.order_line_id=l.id WHERE l.plan_delivery_date <= ? AND %s \"\"\".formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
+      "sha256": "b26b0daa33b65d2f9ccce88249e6d10c96d312db2c1241087f175d49d93adfbf",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -186751,7 +187124,7 @@
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "expression": ".formatted(PurchaseOrderExecutionQuery.receiptSources(), PendingTodoQuery.PURCHASE_LINE)))",
-      "sha256": "6880f07e7ccca035499c7253104e0a00cdada397d177cde3e7e199c83191f676",
+      "sha256": "32450059f11bb93e40bea04848e7e1e6276e4c0ec05f0a87738b4337b7c80b68",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -186797,8 +187170,8 @@
     },
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
-      "expression": "FROM (%s) lines WHERE due<=? GROUP BY bill_no ORDER BY min(due),bill_no LIMIT 8 \"\"\".formatted(source), (rs,i) -> deadline(rs.getString(1), rs.getObject(2, LocalDate.class), today), today.plusDays(3))",
-      "sha256": "8e506959cd4347173b0f50814d3fb0a53cdc1278c8c7eb6702ba1948a1afa20a",
+      "expression": "FROM (%s) lines GROUP BY bill_no ORDER BY min(due),bill_no LIMIT 8 \"\"\".formatted(source), (rs,i) -> deadline(rs.getString(1), rs.getObject(2, LocalDate.class), today), today.plusDays(3))",
+      "sha256": "fb51781dcfb676aef6091b61306ed7e13d508a4b4dd37ee261c6de5278967b4b",
       "occurrence": 1,
       "producers": [
         "F008",
@@ -186845,7 +187218,7 @@
     {
       "path": "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java",
       "expression": ".formatted(source), (rs,i) -> deadline(rs.getString(1), rs.getObject(2, LocalDate.class), today), today.plusDays(3))",
-      "sha256": "be15347346027ea44bcfe073556bb50995d32a8fb578a8431c2c40a38a288a34",
+      "sha256": "846fd04e05b6b9e22c4ef734f1de89fb90031865b0e207d34e2cc63e2afff7af",
       "occurrence": 1,
       "producers": [
         "F008",

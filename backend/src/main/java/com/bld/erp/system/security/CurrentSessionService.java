@@ -165,7 +165,7 @@ public class CurrentSessionService {
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
     private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
                                 String id, String username, String name, String role, String platformRole, java.util.Set<String> permissions,
-                                Map<String,Object> account, java.util.Set<String> printRoles, LockSnapshot locks) {
+                                Map<String,Object> account, java.util.Set<String> printRoles, LockSnapshot locks, boolean platformParamsRead) {
         @Override public String toString() { return "TenantAccess[redacted]"; }
     }
 
@@ -242,7 +242,9 @@ public class CurrentSessionService {
             first.get("id").toString(), username, first.get("display_name").toString(),
             first.get("code").toString(), (String)first.get("platform_role"), java.util.Set.copyOf(codes),
             java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles,
-            checkLocks ? lockSnapshot(route.accountSetId()) : null));
+            checkLocks ? lockSnapshot(route.accountSetId()) : null,
+            "ADMIN".equals(first.get("platform_role")) && !"ADMIN".equals(first.get("code"))
+                && permissionCodes("ADMIN").contains("system.businessParams.read")));
         checkedAccess(request);
     }
 
@@ -269,6 +271,13 @@ public class CurrentSessionService {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
         var access = checkedAccess(attrs.getRequest());
         return access == null ? null : access.name;
+    }
+
+    // Match the shell menu without extending the account grants used for business writes.
+    static boolean transactionMenuPermission(String code) {
+        var access = transactionAccess();
+        return access != null && (access.permissions.contains(code)
+            || access.platformParamsRead && "system.businessParams.read".equals(code));
     }
 
     static Boolean transactionPermission(String code) {

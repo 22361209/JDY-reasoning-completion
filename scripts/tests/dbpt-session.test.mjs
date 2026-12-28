@@ -43,7 +43,7 @@ test("login purges legacy passwords and persists only account details", async ()
   assert.equal(env.useLoginPage().loginForm.rememberCredentials, false);
 });
 
-for (const event of ["storage", "focus", "conflict", "expired", "restore", "logout", "rename"]) {
+for (const event of ["storage", "focus", "conflict", "expired", "restore", "logout", "rename", "workbench", "role"]) {
   test("tenant header and silent tab reset on " + event, async () => {
     const listeners = {};
     let mount, headers, reloads = 0, closes = 0, removed, broadcast;
@@ -58,7 +58,7 @@ for (const event of ["storage", "focus", "conflict", "expired", "restore", "logo
         return new Response(null, { status: ["expired","restore"].includes(event) ? 401 : 200 });
       }
     };
-    const env = { ...vue, window, Headers, URL, Request, CustomEvent,
+    const env = { ...vue, window, Headers, URL, Request, Response, CustomEvent,
       onMounted: fn => { mount = fn; }, onBeforeUnmount() {},
       localStorage: { setItem: (_, value) => { broadcast = JSON.parse(value).reason; } },
       sessionStorage: { removeItem: key => { removed = key; } },
@@ -84,6 +84,26 @@ for (const event of ["storage", "focus", "conflict", "expired", "restore", "logo
       assert.equal(broadcast, undefined);
       assert.equal(tabs.activeTabId.value, "edit");
       assert.equal(session.loginEpoch.value, epoch);
+      return;
+    }
+    if (event === "workbench") {
+      const owner = tabs.activeTab.value;
+      Object.assign(owner, {documentType:"salesOrder", externalConflict:true, pendingWrites:0});
+      assert.equal((await window.fetch("/api/sales-orders", {method:"PUT"})).status,409);
+      const response = await window.fetch("/api/workbench/preferences",{method:"PUT"});
+      assert.equal(response.status,200);
+      assert.equal(owner.pendingWrites,0);
+      assert.equal(headers.get("X-Account-Set-Id"),"A");
+      return;
+    }
+    if (event === "role") {
+      const context = window.__bldSessionRequestContext;
+      const permissions = session.permissionCodes.value;
+      remote.user.roleCode = "OTHER";
+      await listeners.focus();
+      assert.equal(session.userRoleCode.value,"OTHER");
+      assert.equal(session.permissionCodes.value,permissions);
+      assert.notEqual(window.__bldSessionRequestContext,context);
       return;
     }
     if (event === "rename") {

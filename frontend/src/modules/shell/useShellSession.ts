@@ -317,9 +317,15 @@ export function useShellSession(handles: {
     }
     if (remoteSession.tenant.id !== session.accountSetId.value || remoteSession.user.username !== session.authenticatedUsername.value) return reloadAccount();
     if (epoch !== accountRefreshEpoch) return;
+    // A different role can carry exactly the same permission list.
+    if ((remoteSession.user.roleCode || "") !== session.userRoleCode.value
+        || (remoteSession.platformRoleCode || "") !== session.platformRoleCode.value) {
+      advanceSessionRequestContext();
+    }
+    const verified = sessionRequestContext;
     applySystemSession(remoteSession);
     const result = await fetchAccountSets();
-    if (isCurrentSessionRequest(context) && request === sessionVerificationRequest && epoch === accountRefreshEpoch && result.accountSets.length) {
+    if (isCurrentSessionRequest(verified) && request === sessionVerificationRequest && epoch === accountRefreshEpoch && result.accountSets.length) {
       accountSets.value = result.accountSets.filter(row => row.status === "READY");
       const current = accountSets.value.find(row => row.id === session.accountSetId.value);
       if (current) session.tenantName.value = current.name;
@@ -356,8 +362,9 @@ export function useShellSession(handles: {
         if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
-      // Collaboration and costing requests never mutate the active document.
-      const projection = url.pathname.startsWith("/api/collaboration/") || url.pathname.endsWith("/watch") || method === "POST" && ["/api/master-data/tube-sheet-costing/lookup",
+      // Workbench, collaboration and costing requests never mutate the active document.
+      const projection = url.pathname.startsWith("/api/workbench/") ||
+        url.pathname.startsWith("/api/collaboration/") || url.pathname.endsWith("/watch") || method === "POST" && ["/api/master-data/tube-sheet-costing/lookup",
         "/api/master-data/tube-sheet-costing/benchmarks"].includes(url.pathname);
       const owner = privateApi && !projection && ["POST","PUT","DELETE"].includes(method) ? tabs.activeTab.value : undefined;
       const account=session.accountSetId.value;

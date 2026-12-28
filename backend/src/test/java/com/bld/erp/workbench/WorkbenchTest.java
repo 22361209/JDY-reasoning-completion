@@ -37,10 +37,10 @@ class WorkbenchTest {
         for (var pins : List.of(List.of("purchase-order-form","purchase-order-form"), List.of("sales-order-form"),
                 List.of("unregistered"), Collections.nCopies(81,"purchase-order-form"))) {
             assertThrows(ResponseStatusException.class, () ->
-                layout.save(new WorkbenchLayoutService.Preferences(pins, Map.of(), false)));
+                layout.save(new WorkbenchLayoutService.Change(pins, Map.of(), false, 0L, UUID.randomUUID())));
         }
         assertThrows(ResponseStatusException.class, () ->
-            layout.save(new WorkbenchLayoutService.Preferences(List.of(), Map.of("unknown",true), false)));
+            layout.save(new WorkbenchLayoutService.Change(List.of(), Map.of("unknown",true), false, 0L, UUID.randomUUID())));
         verifyNoInteractions(db);
     }
 

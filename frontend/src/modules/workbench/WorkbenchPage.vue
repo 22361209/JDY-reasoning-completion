@@ -1,14 +1,20 @@
 <template>
-  <div class="home-board wb" @pointerdown.capture="outside">
+  <div class="home-board wb">
     <div class="wb-status">
       <div data-testid="home-account-set-summary">
         <strong>{{ account }}</strong>
         <span v-if="summary">{{ summary.timeZone }} · {{ summary.today }}</span>
       </div>
       <slot name="search" />
-      <details ref="settings" class="wb-settings" @keydown.esc="close" @focusout="leave">
+      <details ref="settings" class="wb-settings" @focusout="leave">
         <summary><ShellIcon name="系统设置" :size="16" />自定义工作台</summary>
         <div class="wb-switches">
+          <div class="wb-config-head">
+            <strong>自定义工作台</strong>
+            <button type="button" aria-label="关闭自定义工作台" @click="close">
+              <ShellIcon name="关闭" :size="16" />
+            </button>
+          </div>
           <button type="button" v-for="option in options" :key="option.key" role="switch"
             :aria-checked="visible(option.key)" :disabled="locked" :class="{ sub: option.sub }"
             @click="change(option.key)">{{ option.label }}<i aria-hidden="true" /></button>
@@ -95,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import ShellIcon from "../shell/ShellIcon.vue";
 import type { HomeNavigationEntry } from "../shell/homeNavigation";
 import PinButton from "./PinButton.vue";
@@ -111,12 +117,27 @@ const emit = defineEmits<{
   refresh: []; reload: [];
 }>();
 const settings = ref<HTMLDetailsElement>();
-function close() { if (settings.value) settings.value.open = false; }
+function close() {
+  if (!settings.value?.open) return;
+  settings.value.open = false;
+  settings.value.querySelector("summary")?.focus();
+}
+function escape(event: KeyboardEvent) {
+  if (event.key === "Escape" && settings.value?.open) close();
+}
+onMounted(() => {
+  document.addEventListener("pointerdown", outside, true);
+  document.addEventListener("keydown", escape, true);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", outside, true);
+  document.removeEventListener("keydown", escape, true);
+});
 function outside(event: PointerEvent) {
-  if (event.target instanceof Node && !settings.value?.contains(event.target)) close();
+  if (settings.value?.open && event.target instanceof Node && !settings.value.contains(event.target)) settings.value.open = false;
 }
 function leave(event: FocusEvent) {
-  if (event.relatedTarget instanceof Node && !settings.value?.contains(event.relatedTarget)) close();
+  if (settings.value && event.relatedTarget instanceof Node && !settings.value.contains(event.relatedTarget)) settings.value.open = false;
 }
 const locked = computed(() => props.saving || !props.preferences);
 const visible = (key: string) => props.preferences?.visibleSections[key] !== false;

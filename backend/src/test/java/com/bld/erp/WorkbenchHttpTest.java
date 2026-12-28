@@ -1,5 +1,7 @@
 package com.bld.erp;
 
+import java.util.UUID;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -23,7 +25,8 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
     @Test void preferencesUseSessionAndAccount() throws Exception {
         var raw = account("WB438P");
         var body = """
-            {"pinnedEntries":["inventory-query-list","sales-order-form"],
+            {"expectedVersion":0,"requestId":"00000000-0000-4000-8000-000000000001",
+             "pinnedEntries":["inventory-query-list","sales-order-form"],
              "visibleSections":{"productionTask":false},"userId":"00000000-0000-0000-0000-000000000438"}
             """;
         mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
@@ -33,7 +36,7 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
         session = loginAccount("WB438P");
         mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries[0]").value("inventory-query-list"))
-            .andExpect(jsonPath("$.visibleSections.productionTask").value(false));
+            .andExpect(jsonPath("$.visibleSections.productionTask").value(false)).andExpect(jsonPath("$.version").value(1));
         var previous = id;
         account("WB438Q");
         mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,previous))
@@ -42,7 +45,7 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             .andExpect(status().isOk()).andExpect(jsonPath("$.visibleSections").isEmpty());
         session = loginAccount("WB438P");
         mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,previous)
-            .contentType("application/json").content("{\"reset\":true}"))
+            .contentType("application/json").content(reset(1)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.visibleSections").isEmpty());
     }
 
@@ -52,13 +55,22 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
         raw.update("""
             INSERT INTO sales_order(bill_no,customer_id,bill_date,status)
             SELECT bill,id,current_date,state FROM (SELECT id FROM md_customer LIMIT 1) c
-            CROSS JOIN (VALUES ('WB1','AUDITED'),('WB2','AUDITED'),('WB3','AUDITED'),('WB4','DRAFT')) t(bill,state)
+            CROSS JOIN (VALUES ('WB1','AUDITED'),('WB2','AUDITED'),('WB3','AUDITED'),('WB4','DRAFT'),
+                ('WB5','AUDITED'),('WB6','AUDITED')) t(bill,state)
             """);
         raw.update("""
             INSERT INTO sales_order_line(order_id,line_no,product_id,qty,unit_price,amount,plan_delivery_date)
             SELECT id,1,(SELECT id FROM md_product LIMIT 1),1,1,1,
-                (now() AT TIME ZONE 'America/New_York')::date + CASE bill_no WHEN 'WB1' THEN -2 WHEN 'WB2' THEN 3 ELSE 4 END
+                (now() AT TIME ZONE 'America/New_York')::date + CASE bill_no WHEN 'WB1' THEN -2 WHEN 'WB2' THEN 3 WHEN 'WB3' THEN 4 ELSE 0 END
             FROM sales_order WHERE bill_no LIKE 'WB%'
+            """);
+        raw.update("""
+            UPDATE sales_order_line l SET
+                shipped_qty=CASE WHEN o.bill_no='WB1' THEN 1 ELSE 0 END,
+                reship_qty=CASE WHEN o.bill_no='WB1' THEN 1 ELSE 0 END,
+                closed_short_qty=CASE WHEN o.bill_no='WB5' THEN 1 ELSE 0 END,
+                line_closed=o.bill_no='WB6'
+            FROM sales_order o WHERE o.id=l.order_id AND o.bill_no LIKE 'WB%'
             """);
         mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andExpect(jsonPath("$.timeZone").value("America/New_York"))
@@ -67,7 +79,7 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.deadlines.salesOrder[0].days").value(-2))
             .andExpect(jsonPath("$.deadlines.salesOrder[1].days").value(3))
             .andExpect(jsonPath("$.approvals[0].bills[0]").value("WB4"));
-        var layout = "{\"pinnedEntries\":[\"sales-order-form\"],\"visibleSections\":{}}";
+        var layout = pin("sales-order-form",0,UUID.randomUUID());
         mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
             .contentType("application/json").content(layout)).andExpect(status().isOk());
         String change = "UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE account_set_id=?::uuid";
@@ -81,9 +93,113 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(layout)).andExpect(status().isBadRequest());
+            mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
+                .contentType("application/json").content(pin("business-params",1,UUID.randomUUID())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries[0]").value("business-params"));
         } finally {
             platform.update(change,"ADMIN",id);
             platform.update("DELETE FROM sys_role WHERE code='WB438'");
         }
+    }
+
+    private String pin(String key, long version, UUID requestId) {
+        return """
+            {"requestId":"%s","expectedVersion":%d,"pinnedEntries":["%s"],"visibleSections":{}}
+            """.formatted(requestId, version, key);
+    }
+
+    private String reset(long version) {
+        return """
+            {"reset":true,"expectedVersion":%d,"requestId":"%s"}
+            """.formatted(version, UUID.randomUUID());
+    }
+
+    private int save(String command) throws Exception {
+        return mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
+            .contentType("application/json").content(command)).andReturn().getResponse().getStatus();
+    }
+
+    private void race(String first, String second, int... expected) throws Exception {
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> { start.await(5,TimeUnit.SECONDS); return save(first); });
+            var b = pool.submit(() -> { start.await(5,TimeUnit.SECONDS); return save(second); });
+            assertThat(new int[]{a.get(20,TimeUnit.SECONDS), b.get(20,TimeUnit.SECONDS)})
+                .containsExactlyInAnyOrder(expected);
+        }
+    }
+
+    @Test void preferencesSerializeCompetingTabsAndDeduplicateRetries() throws Exception {
+        var raw = account("WB438C");
+        assertThat(save("{}")).isEqualTo(400);
+        var request = UUID.randomUUID();
+        var first = pin("inventory-query-list",0,request);
+        race(first,first,200,200);
+        assertThat(save(pin("sales-order-form",0,request))).isEqualTo(409);
+        var pin = pin("sales-order-form",1,UUID.randomUUID());
+        race(pin,reset(1),200,409);
+        assertThat(save(first)).isEqualTo(409);
+        assertThat(raw.queryForObject("SELECT version FROM sys_user_workbench_pref",Long.class)).isEqualTo(2);
+    }
+
+    @Test void productionDeadlinesExcludeFinalScrapAndInactiveLines() throws Exception {
+        var raw = account("WB438T");
+        raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'WB438',id FROM md_product LIMIT 1");
+        raw.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,due_date,status)
+            SELECT bill,b.id,b.product_id,(SELECT id FROM md_warehouse LIMIT 1),10,8,
+                (now() AT TIME ZONE 'Asia/Shanghai')::date-1,state
+            FROM prod_bom b CROSS JOIN (VALUES ('T1','AUDITED'),('T2','AUDITED'),('T3','AUDITED'),
+                ('T4','AUDITED'),('T5','VOID'),('T6','DRAFT')) x(bill,state) WHERE b.code='WB438'
+            """);
+        raw.update("""
+            UPDATE production_task_parent_line l SET closed=t.bill_no='T3',frozen=t.bill_no='T4'
+            FROM production_task t WHERE t.id=l.id AND t.bill_no IN ('T3','T4')
+            """);
+        raw.update("""
+            INSERT INTO production_completion(bill_no,task_id,qty,status)
+            SELECT 'DONE',id,8,'AUDITED' FROM production_task WHERE bill_no='T2'
+            """);
+        raw.update("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output)
+            SELECT c.id,1,t.product_id,t.warehouse_id,8,2,true FROM production_completion c
+            JOIN production_task t ON t.id=c.task_id WHERE c.bill_no='DONE'
+            """);
+        mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.deadlines.productionTask.length()").value(1))
+            .andExpect(jsonPath("$.deadlines.productionTask[0].billNo").value("T1"));
+    }
+
+    @Test void purchaseDeadlinesOnlyIncludeOpenUnreceivedQuantitiesWithinThreeDays() throws Exception {
+        var raw = account("WB438O");
+        raw.update("""
+            INSERT INTO purchase_order(bill_no,supplier_id,bill_date,status,fx_status,currency,exchange_rate)
+            SELECT 'P'||n,(SELECT id FROM md_supplier LIMIT 1),current_date,
+                CASE WHEN n=6 THEN 'VOID' ELSE 'AUDITED' END,'KNOWN','CNY',1 FROM generate_series(1,7) n
+            """);
+        raw.update("""
+            INSERT INTO purchase_order_line(order_id,line_no,product_id,warehouse_id,qty,unit_price,amount,
+                plan_delivery_date,received_qty,line_close_status,line_frozen_status,fx_status,currency_code,exchange_rate,base_amount)
+            SELECT id,1,(SELECT id FROM md_product LIMIT 1),(SELECT id FROM md_warehouse LIMIT 1),10,1,10,
+                (now() AT TIME ZONE 'Asia/Shanghai')::date + CASE bill_no WHEN 'P1' THEN -1 WHEN 'P7' THEN 4 ELSE 3 END,
+                CASE bill_no WHEN 'P2' THEN 5 WHEN 'P3' THEN 10 ELSE 0 END,
+                CASE bill_no WHEN 'P4' THEN 'CLOSED' ELSE 'OPEN' END,
+                CASE bill_no WHEN 'P5' THEN 'FROZEN' ELSE 'NORMAL' END,'KNOWN','CNY',1,10
+            FROM purchase_order WHERE bill_no LIKE 'P%'
+            """);
+        raw.update("""
+            INSERT INTO purchase_in(bill_no,supplier_id,bill_date,status)
+            SELECT 'IN'||bill_no,supplier_id,current_date,'AUDITED' FROM purchase_order WHERE bill_no IN ('P2','P3')
+            """);
+        raw.update("""
+            INSERT INTO purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_order_no,source_line_no)
+            SELECT i.id,1,l.product_id,l.warehouse_id,l.received_qty,1,l.received_qty,o.bill_no,1
+            FROM purchase_order o JOIN purchase_order_line l ON l.order_id=o.id
+            JOIN purchase_in i ON i.bill_no='IN'||o.bill_no
+            """);
+        mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.deadlines.purchaseOrder.length()").value(2))
+            .andExpect(jsonPath("$.deadlines.purchaseOrder[0].billNo").value("P1"))
+            .andExpect(jsonPath("$.deadlines.purchaseOrder[1].billNo").value("P2"));
     }
 }

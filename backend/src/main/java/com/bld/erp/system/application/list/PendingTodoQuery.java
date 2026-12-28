@@ -18,8 +18,8 @@ public final class PendingTodoQuery {
     // and line states, and the established replenishment/historical-review basis.
     public static final String PURCHASE_LINE = "q.source_executable AND q.remaining_qty > 0 AND NOT q.invalid_basis";
     static final String PURCHASE_HEADER = "COALESCE(extra.pending_receipt, FALSE)";
-    static final String SALES_LINE = "l.line_close_status = 'OPEN' AND l.line_frozen_status = 'NORMAL'"
-        + " AND l.qty > COALESCE(l.shipped_qty, 0)";
+    static final String SALES_LINE = "l.line_close_status = 'OPEN' AND NOT l.line_closed AND l.line_frozen_status = 'NORMAL'"
+        + " AND l.qty + COALESCE(l.reship_qty, 0) - COALESCE(l.closed_short_qty, 0) > COALESCE(l.shipped_qty, 0)";
     public static final String SALES_HEADER = executable("so")
         + " AND EXISTS (SELECT 1 FROM sales_order_line l WHERE l.order_id = so.id AND " + SALES_LINE + ")";
     public static final String SALES_DETAIL = executable("so") + " AND " + SALES_LINE;

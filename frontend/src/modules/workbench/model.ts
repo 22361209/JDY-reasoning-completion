@@ -1,4 +1,4 @@
-export type Preferences = { pinnedEntries: string[]; visibleSections: Record<string, boolean> };
+export type Preferences = { version: number; pinnedEntries: string[]; visibleSections: Record<string, boolean> };
 export type Deadline = { billNo: string; date: string; days: number };
 export type Summary = {
   today: string;

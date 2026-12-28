@@ -14,3 +14,7 @@
 ## 阶段 B · 3699d601
 
 前序合入后以 V30 为准。墙钟不限、Goal 1500 万、最多 6 次本地提交（含变基）、并发代理 0、累计不限、full 0。仅本分支与隔离单槽，禁触及原 5 容器、16 卷、历史迁移、推送和部署。本人负责核销 verification/runs/438/b、门禁自管 verification/runs/dbpt、两处 node_modules、dist、tsbuildinfo、target、Modulith javadoc，以及按 ID 登记的 PG16、Redis、匿名卷、Java 与同源前端进程、Chromium。仅在指定外部 qa438-visual 留两图及收据。
+
+## 三审整改 · 6b806a7b
+
+墙钟不限，Goal 1500 万，本次整改限 1 笔本地提交，并发代理 0，累计不限，full 0。保留更新日志，限定工作台、会话、V30、授权与相应测试和图谱。本人登记并核销 verification/runs/438/c、双端 node_modules、dist、tsbuildinfo、target 与 Modulith javadoc。仅离线静态、类型、构建与 test-compile。禁用 Docker、旧迁移变更、远程推送与部署，单槽真库及复拍留待后序。

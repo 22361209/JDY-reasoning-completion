@@ -1602,7 +1602,8 @@ const authorizedHomePendingTodos = computed(() => {
 });
 const homeSessionContext = computed(() => JSON.stringify([
   isAuthenticated.value, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
-  session.permissionCodes.value, session.isPlatformAdmin.value, accountSetSwitching.value
+  session.userRoleCode.value, session.platformRoleCode.value, session.permissionCodes.value,
+  session.isPlatformAdmin.value, accountSetSwitching.value
 ]));
 
 const recentPages = ref<Recent[]>([]);

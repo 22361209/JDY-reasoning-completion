@@ -34,9 +34,9 @@ public class CurrentPermissionService {
         return "ADMIN".equals(currentSessionService.platformRoleCode());
     }
 
-    /** Account menu grants only. Never widen a tenant menu using a platform role. */
+    /** Menu visibility from the prepared shell snapshot, including the platform settings exception. */
     public boolean hasAccountMenuPermission(String code) {
-        return Boolean.TRUE.equals(CurrentSessionService.transactionPermission(code));
+        return CurrentSessionService.transactionMenuPermission(code);
     }
 
     public boolean hasPermission(String permissionCode) {

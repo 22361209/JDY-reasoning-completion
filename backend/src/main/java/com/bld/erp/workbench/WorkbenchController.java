@@ -29,7 +29,7 @@ public class WorkbenchController {
 
     @PutMapping("/preferences")
     @WriteAccess(WriteAccess.Policy.SAVE_WORKBENCH)
-    public WorkbenchLayoutService.Preferences save(@RequestBody WorkbenchLayoutService.Preferences preferences) {
+    public WorkbenchLayoutService.Preferences save(@RequestBody WorkbenchLayoutService.Change preferences) {
         return layout.save(preferences);
     }
 }

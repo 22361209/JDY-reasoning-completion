@@ -154,6 +154,8 @@ class ArchitectureTest {
         var open = new HashSet<>(Set.of("/api/system/health", "/api/system/session", "/api/system/account-sets"));
         var publicWrites = new HashSet<>(Set.of("/api/system/login", "/api/system/logout",
             "/api/system/password-reset-requests", "/api/system/regression-request-fence"));
+        var workbench = new HashSet<>(Set.of("GET /api/workbench/summary",
+            "GET /api/workbench/preferences", "PUT /api/workbench/preferences"));
         var writes = EnumSet.allOf(WriteAccess.Policy.class);
         var reads = new HashSet<String>();
         for (var policy : RequirePermission.Read.values()) reads.addAll(policy.paths);
@@ -162,6 +164,15 @@ class ArchitectureTest {
             var document = route.policy(RequireDocumentPermission.class);
             var write = route.policy(WriteAccess.class);
             boolean permitted = PublicSessionEndpointPolicy.isPublicRead(new MockHttpServletRequest(route.verb.name(), route.path));
+            if (route.path.startsWith("/api/workbench/")) {
+                assertTrue(workbench.remove(route.verb + " " + route.path));
+                assertFalse(permitted);
+                if (route.verb == RequestMethod.GET) assertEquals(RequirePermission.Read.WORKBENCH, required.read());
+                else {
+                    assertEquals(WriteAccess.Policy.SAVE_WORKBENCH, write.value());
+                    assertEquals(WriteAccess.Mode.AUTHENTICATED, write.value().mode());
+                }
+            }
             if (permitted) assertTrue(open.remove(route.path), route.toString());
             assertEquals(1, (required == null ? 0 : 1) + (document == null ? 0 : 1)
                 + (write == null ? 0 : 1) + (permitted ? 1 : 0), route.toString());
@@ -178,6 +189,7 @@ class ArchitectureTest {
                     assertTrue(route.verb == RequestMethod.POST && publicWrites.remove(route.path), route.toString());
             }
         }
+        assertTrue(workbench.isEmpty(), workbench.toString());
         assertEquals(Set.of(), open);
         assertEquals(Set.of(), publicWrites);
         assertEquals(Set.of(), reads);
@@ -215,7 +227,7 @@ class ArchitectureTest {
             if (channel.equals("tenant")) {
                 var v30 = directory.resolve("V30__workbench_user_layout.sql");
                 assertEquals(v30, versions.get(30));
-                assertEquals("1b31f666a45e7c42ef5a6d7b644c2f747819462fb8cb2beba950782789dcd178",
+                assertEquals("86ab6382db4d138bdd74a1a31ac5334666aae7eadcc3ad31edd1fb7a171a70a1",
                     HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v30))));
                 var v28 = directory.resolve("V28__sales_order_line_customer_po_no.sql");
                 assertEquals(v28, versions.get(28));
@@ -422,6 +434,7 @@ class ArchitectureTest {
         session.setAttribute(CurrentSessionService.SESSION_TOKEN, "session");
         session.setAttribute(CurrentSessionService.SESSION_ACCOUNT_SET_SCOPE_TOKEN, "scope");
         doReturn("worker").when(actor).currentUsername();
+        doReturn(List.of("system.businessParams.read")).when(actor).permissionCodes("ADMIN");
         when(db.queryForList(anyString(), eq("worker"), eq(id), eq(1L), eq(2), eq("session"), eq("scope")))
             .thenReturn(List.of(Map.of("id", "actor", "display_name", "操作员", "code", "USER", "platform_role", "ADMIN", "permission_code", "read")));
         try {
@@ -453,6 +466,8 @@ class ArchitectureTest {
             assertFalse(permissions.hasPermission(null));
             assertEquals("厂区", actor.currentAccountSet().get("name"));
             assertTrue(permissions.hasPermission("read"));
+            assertTrue(permissions.hasAccountMenuPermission("system.businessParams.read"));
+            assertFalse(permissions.hasAccountMenuPermission("system.businessParams.manage"));
             assertFalse(permissions.hasPermission("manage"));
             verifyNoInteractions(db);
             TransactionSynchronizationManager.setActualTransactionActive(false);
@@ -482,7 +497,8 @@ class ArchitectureTest {
             "status", "READY", "databaseId", UUID.randomUUID().toString(), "routeVersion", 1);
         when(actor.isAuthenticated()).thenReturn(true);
         when(actor.currentAccountSet()).thenReturn(account);
-        for (String path : List.of("/api/workspace/quick-search", "/api/sales-orders", "/api/sales/orders/{id}/attachments", "/api/documents/print-capabilities")) {
+        for (String path : List.of("/api/workbench/summary", "/api/workbench/preferences",
+                "/api/workspace/quick-search", "/api/sales-orders", "/api/sales/orders/{id}/attachments", "/api/documents/print-capabilities")) {
             var request = new MockHttpServletRequest(path.endsWith("orders") || path.endsWith("attachments") ? "POST" : "GET", path);
             request.getSession();
             request.addHeader("X-Account-Set-Id", account.get("id"));
