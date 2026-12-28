@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { clientUuid } from "../../../services/clientUuid";
 import { useTransfer, useTransferDirty } from "./useTransfer";
 import { normalizeTicket, ScopeConflict, TransferError, type Shipment } from "./transferApi";
 import { encodeTransferQr, sameReceiptLine, type Receipt, type PendingTransfer } from "./plantTransferModel";
 import MobileTransferReceiveView from "./MobileTransferReceiveView.vue";
 
-const props=defineProps<{active:boolean;embedded?:boolean}>();
-const emit=defineEmits<{leave:[];dirty:[value:boolean]}>();
+const props=defineProps<{active:boolean;embedded?:boolean;initialTicket?:string}>();
+const emit=defineEmits<{leave:[];consumed:[];dirty:[value:boolean]}>();
 const {api,can,scope,current,error,blocked,run,busy,writing,read,readDenied,cancelRead}=useTransfer(true);
 const pending=ref<Shipment[]>([]);
 const recovery=ref<{id:string; row:Receipt}>();
@@ -125,14 +125,24 @@ async function reissue(row:Shipment) {
   if(uncertain.value || recovery.value || readDenied.value || blocked.value) return;
   if(await run(()=>api.reissue(row).catch(fail)) && props.active) void refresh();
 }
+// Consume once on entry. Do not replay after a refresh, permission change or tab switch.
+async function enter() {
+  const ticket = props.initialTicket;
+  if (ticket) emit("consumed");
+  const loaded = await refresh();
+  if (!ticket || !loaded) return;
+  await nextTick();
+  if (current() && props.active && can("inventory.transfer.receive") && !blocked.value &&
+      !busy.value && !uncertain.value && !edited.value) view.value?.scanTicket(ticket, true);
+}
 watch(()=>props.active,on=>{
   if(!on) cancelRead();
-  else if(!uncertain.value && !edited.value) void refresh();
+  else if(!uncertain.value && !edited.value) void enter();
 },{immediate:true,flush:"sync"});
 </script>
 <template>
   <section class="handheld">
-    <MobileTransferReceiveView ref="view" :embedded="embedded" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
+    <MobileTransferReceiveView ref="view" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message}">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, nextTick, ref, watch, type Ref } from "vue";
+import MobileScanButton from "../../mobile/MobileScanButton.vue";
 import { auditLabels } from "../../../components/list/displayLabels";
 import { useTransferDialog, useTransferDirty } from "./useTransfer";
 import { createScanGuard, parseTransferQr, receiptDifference, sameReceiptLine, selectReceipt } from "./plantTransferModel";
@@ -7,6 +8,7 @@ import type { PendingTransfer, Receipt } from "./plantTransferModel";
 
 const props = defineProps<{
   scopeKey: string;
+  active: boolean;
   embedded?: boolean;
   blocked?: boolean;
   unavailable?: boolean;
@@ -96,11 +98,17 @@ function confirmSwitch() {
   choose(target);
 }
 
-async function scan() {
+function scanTicket(ticket:string, fresh=false) {
+  if (!props.active || props.unavailable || busy.value || uncertain.value || switchTarget.value) return;
+  code.value = ticket;
+  void scan(fresh);
+}
+
+async function scan(fresh=false) {
   if (busy.value || uncertain.value || switchTarget.value) return;
   const raw=code.value.trim();
   let row = parseTransferQr(raw, rows.value);
-  if(!row && /^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw)) {
+  if(!fresh && !row && /^BLD-PT:1:[A-Za-z0-9_-]{43}$/.test(raw)) {
     const current=generation;
     message.value="";
     if(!await props.refresh()) return;
@@ -173,7 +181,7 @@ function reload() {
   message.value = "";
   void props.refresh();
 }
-defineExpose({goBack(){
+defineExpose({scanTicket,goBack(){
   if(!chosen.value) return false;
   if(!busy.value && !uncertain.value && (!edited.value || window.confirm("实收数量尚未提交，放弃修改并返回？"))) {
     generation++; chosen.value=undefined; actual.value=""; message.value="";
@@ -191,9 +199,10 @@ defineExpose({goBack(){
       <button type="button" :disabled="busy || blocked" @click="reload">刷新清单</button>
     </header>
     <slot name="feedback" :message="message" />
-    <form v-if="!unavailable" @submit.prevent="scan">
+    <form v-if="!unavailable" @submit.prevent="scan()">
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
+      <MobileScanButton compact :disabled="!active || busy || uncertain || !!switchTarget" @receive="scanTicket" @notice="message=$event" />
       <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
     </form>
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent>
@@ -252,7 +261,7 @@ defineExpose({goBack(){
   width: 100%; max-width: 30rem; margin: auto; padding: 8px 12px; color: #142d3b;
   background: #f2f6f7; font: 16px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
-#mw-actions .receive-refresh { border:0; background:transparent; color:var(--accent); padding:0; min-width:44px; min-height:44px; box-shadow:none; }
+#mw-actions .receive-refresh { border:0; box-shadow:none; }
 header, form { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 form, .card, h2 { margin: 6px 0 8px; }
 h1 { font-size: 21px; margin: 0; }
@@ -276,7 +285,7 @@ dialog::backdrop { background: rgb(12 35 53 / 55%); }
 dialog button { width: 100%; margin-top: 8px; }
 .return, .return:enabled:hover { width: 100%; margin-top: 18px; color: #a22419; border-color: #a22419; }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
-.confirm, form button, button.primary-action:enabled:hover { background: #0757af; color: white; border-color: #0757af; }
+.confirm, form button.primary-action, button.primary-action:enabled:hover { background: #0757af; color: white; border-color: #0757af; }
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #bacbd0; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }

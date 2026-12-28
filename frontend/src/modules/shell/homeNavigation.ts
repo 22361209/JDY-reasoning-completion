@@ -55,11 +55,6 @@ export const fitmentShortcut: HomeNavigationEntry = {
   permissions: ["master.fitment.read", "master.fitment.manage"]
 };
 
-export function fitmentBookmark(url: URL) {
-  return /^#\/?(product-fitment|sales-catalog\/fitment)$/.test(url.hash)
-    || url.pathname === "/product-fitment" || url.searchParams.get("entry") === "product-fitment";
-}
-
 export function searchHomeNavigation(modules: readonly HomeNavigationModule[], keyword: string, canOpen: (entry: HomeNavigationEntry) => boolean) {
   const terms = keyword.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];

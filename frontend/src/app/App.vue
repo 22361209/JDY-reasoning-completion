@@ -1,11 +1,6 @@
 <template>
-  <p v-if="shellSession.endingSession.value" role="status">正在退出登录…</p>
-  <LoginPage v-else-if="!isAuthenticated" ref="loginPageRef" :account-sets="loginAccountSets" :message="loginPageMessage" @login-success="handleLoginSuccess" />
-  <MobileWorkspace v-else-if="mobileMode && session.masterDataSessionKey.value && session.accountSetId.value && !accountSetSwitching"
-    :key="session.masterDataSessionKey.value + session.accountSetId.value" :signal="qualitySignal"
-    :initial="mobileStart" @desktop="switchWorkspace(false)" @logout="logoutCurrentUser" />
   <div
-    v-else
+    v-if="active"
     class="erp-shell"
     :style="{ '--collab-width': railWidth + 'px' }"
     :class="{ compact: preferences.compactDensity.value, 'nav-collapsed': navCollapsed }"
@@ -91,7 +86,7 @@
               <small v-if="accountSetSwitchMessage" role="status" data-testid="account-set-switch-message">{{ accountSetSwitchMessage }}</small>
             </div>
             <button type="button" data-testid="session-password-change" @click="closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()"><ShellIcon name="密码" :size="16" />修改密码</button>
-            <button type="button" :disabled="accountSetSwitching" @click="switchWorkspace(true)">手机工作台</button>
+            <button type="button" :disabled="accountSetSwitching" @click="switchWorkspace()">手机工作台</button>
             <button type="button" data-testid="session-logout" @click="logoutCurrentUser"><ShellIcon name="退出" :size="16" />退出登录</button>
           </div>
         </details>
@@ -202,7 +197,7 @@
             v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal" :paused="accountSetSwitching"
             :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
             :published-product="qualityPublication" @published="id=>qualityPublication={id}"
-            @consumed="qualityLink=undefined" @mobile="switchWorkspace(true,'quality')"
+            @consumed="qualityLink=undefined" @mobile="switchWorkspace('quality')"
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">
@@ -962,10 +957,9 @@
 <script setup lang="ts">
 import { clientUuid } from "../services/clientUuid.ts";
 import { snapshot as tradeSnapshot, sourceFx } from "./trade";
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue";
 import "../styles/shell.css";
-import MobileWorkspace from "../modules/mobile/MobileWorkspace.vue";
-import { initialWorkspace, rememberWorkspace, type MobilePage } from "../modules/mobile/mobileModel";
+import { fitmentBookmark, type MobilePage } from "../modules/mobile/mobileModel";
 import ShellBrand from "../modules/shell/ShellBrand.vue";
 import ShellIcon from "../modules/shell/ShellIcon.vue";
 import {
@@ -976,8 +970,6 @@ import {
 } from "./documentModel";
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel, entryNotice } from "./deliveryEntryPolicy";
-import QualityWorkbench from "../modules/quality/QualityWorkbench.vue";
-import { clearOperatorDrafts } from "../modules/quality/mobileDraftStore";
 import { qualityTarget } from "../modules/collaboration/collaboration";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import { hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
@@ -986,7 +978,6 @@ import { isRoutableDocument } from "../services/documentApi";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
 import { useReadChannel } from "../modules/master-data/useReadChannel";
-import ReportQueryPage from "../components/report/ReportQueryPage.vue";
 import { fieldOptionValue } from "../components/fields/fieldOptions";
 import OtherStockInForm from "../modules/inventory/other-stock-in/OtherStockInForm.vue";
 import OtherStockOutForm from "../modules/inventory/other-stock-out/OtherStockOutForm.vue";
@@ -995,12 +986,10 @@ import StockTransferForm from "../modules/inventory/stock-transfer/StockTransfer
 import MaterialIssueForm from "../modules/production/material-issue/MaterialIssueForm.vue";
 import MaterialReturnForm from "../modules/production/material-return/MaterialReturnForm.vue";
 import MaterialScrapForm from "../modules/production/material-scrap/MaterialScrapForm.vue";
-import BomQueryPage from "../modules/production/bom/BomQueryPage.vue";
 import BomForm from "../modules/production/bom/BomForm.vue";
 import ProductionPlanForm from "../modules/production/production-plan/ProductionPlanForm.vue";
 import ProductionTaskForm from "../modules/production/production-task/ProductionTaskForm.vue";
 import ProductInForm from "../modules/production/product-in/ProductInForm.vue";
-import VendorPool from "../modules/outsourcing/VendorPool.vue";
 import OutsourcingDocumentForm from "../modules/outsourcing/OutsourcingDocumentForm.vue";
 import PurchaseInForm from "../modules/purchase/purchase-in/PurchaseInForm.vue";
 import PurchaseOrderForm from "../modules/purchase/purchase-order/PurchaseOrderForm.vue";
@@ -1018,13 +1007,7 @@ import { productAttachmentFields, productAttachmentGroup, type ProductAttachment
 import { overrideFields, overrideAccess, overrideValue, maySetOverrides, serializeCreateOverrides } from "../modules/master-data/product/overrides";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
-import CustomerMaterialPricePage from "../modules/master-data/partner-price/CustomerMaterialPricePage.vue";
-import SupplierMaterialPricePage from "../modules/master-data/partner-price/SupplierMaterialPricePage.vue";
-import CatalogWorkspace from "../modules/shell/CatalogWorkspace.vue";
-import InquiryWorkbenchPage from "../modules/sales/catalog-core/InquiryWorkbenchPage.vue";
-import ProspectPoolDrawer from "../modules/sales/catalog-core/ProspectPoolDrawer.vue";
 import "../modules/sales/catalog-core/sales.css";
-import CostCenter from "../modules/master-data/costing/CostCenter.vue";
 import { fitmentPermissions, masterDataDefinitions } from "../modules/master-data/registry";
 import { canAuditMasterDraft, isMasterDataDraft, masterVersion, type MasterAuditState, canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
@@ -1032,43 +1015,25 @@ import { masterDataImportDefinitionForList } from "../modules/master-data/import
 import { reportDefinitionForEntryId } from "../modules/reports/reportRegistry";
 import type { ReportSourceOpenRequest } from "../modules/reports/reportTypes";
 import type { MasterDataField } from "../modules/master-data/types";
-import LoginPage from "../modules/system/auth/LoginPage.vue";
 import PasswordChangeDialog from "../modules/system/auth/PasswordChangeDialog.vue";
 import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/formatters";
-import { useShellSession } from "../modules/shell/useShellSession";
+import type { useShellSession } from "../modules/shell/useShellSession";
 import DocumentTabHost from "../modules/workspace/DocumentTabHost.vue";
 import { readScope } from "../services/readScope";
-import { observeDocumentWrite, onDocumentMutated } from "../modules/workspace/workspaceEvents";
+import { onDocumentMutated } from "../modules/workspace/workspaceEvents";
 import { tabSessions, type WorkTab, type CollaborationContext } from "../stores/tabs";
 import QuickHelp from "../modules/shell/QuickHelp.vue";
-import RulesPage from "../modules/shell/RulesPage.vue";
 import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
-import { fitmentBookmark, fitmentShortcut, implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
+import { fitmentShortcut, implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
 import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
-import NotificationProviderSettingsPage from "../modules/system/notification/NotificationProviderSettingsPage.vue";
-import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
-import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
-import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPage.vue";
-import TransitDesk from "../modules/inventory/plant-transfer-core/TransitDesk.vue";
-import ReceiveDesk from "../modules/inventory/plant-transfer-core/ReceiveDesk.vue";
 import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
-import ShipmentPhotoPage from "../features/shipment-photo/ShipmentPhotoPage.vue";
-import ExportDocPage from "../modules/sales/export-doc-core/ExportDocPage.vue";
-import KitDesk from "../modules/sales/kit-core/KitDesk.vue";
-import WeldingDesk from "../modules/production/welding-sop-core/WeldingDesk.vue";
-import RelayDesk from "../modules/inventory/plant-transfer-core/RelayDesk.vue";
-import BusinessParamsPage from "../modules/system/business-params/BusinessParamsPage.vue";
-import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
-import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
-import PrintSettingsView from "../modules/print/PrintSettingsView.vue";
 import {renamePrintTemplate,archivePrintTemplate} from "../services/documentApi";
 import ActionBar from "../shared/ui-constitution/ActionBar.vue";
 import { roleChoices, roleLabel } from "../modules/print/printRoles";
 import {isPrintLayoutV2} from "../modules/print/printLayout";
 import {widths} from "../modules/print/printMillimeters";
-import PrintTemplateDesigner from "../modules/print/PrintTemplateDesigner.vue";
 import { validateDraftLayoutLocally } from "../modules/print/printPagination";
 import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplateRoleOptions, type PrintRoleOption, fetchPrintTemplates, getPrintCapabilities, overrideDocumentLock, releaseDocumentLock, clonePrintTemplate, savePrintDraft, publishPrintTemplate, setPrintDefault, type PrintCapability, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
 import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
@@ -1128,6 +1093,34 @@ interface MasterRecordState {
   error: string;
 }
 import { bindProductionOwner, resetProductionAttempts } from "../services/productionRetry";
+const QualityWorkbench = defineAsyncComponent(() => import("../modules/quality/QualityWorkbench.vue"));
+const ReportQueryPage = defineAsyncComponent(() => import("../components/report/ReportQueryPage.vue"));
+const BomQueryPage = defineAsyncComponent(() => import("../modules/production/bom/BomQueryPage.vue"));
+const VendorPool = defineAsyncComponent(() => import("../modules/outsourcing/VendorPool.vue"));
+const CustomerMaterialPricePage = defineAsyncComponent(() => import("../modules/master-data/partner-price/CustomerMaterialPricePage.vue"));
+const SupplierMaterialPricePage = defineAsyncComponent(() => import("../modules/master-data/partner-price/SupplierMaterialPricePage.vue"));
+const CatalogWorkspace = defineAsyncComponent(() => import("../modules/shell/CatalogWorkspace.vue"));
+const InquiryWorkbenchPage = defineAsyncComponent(() => import("../modules/sales/catalog-core/InquiryWorkbenchPage.vue"));
+const ProspectPoolDrawer = defineAsyncComponent(() => import("../modules/sales/catalog-core/ProspectPoolDrawer.vue"));
+const CostCenter = defineAsyncComponent(() => import("../modules/master-data/costing/CostCenter.vue"));
+const RulesPage = defineAsyncComponent(() => import("../modules/shell/RulesPage.vue"));
+const NotificationProviderSettingsPage = defineAsyncComponent(() => import("../modules/system/notification/NotificationProviderSettingsPage.vue"));
+const AccountSetSettingsPage = defineAsyncComponent(() => import("../modules/system/account-set/AccountSetSettingsPage.vue"));
+const NumberingRuleSettingsPage = defineAsyncComponent(() => import("../modules/system/numbering/NumberingRuleSettingsPage.vue"));
+const OpeningStockPage = defineAsyncComponent(() => import("../modules/inventory/opening-stock/OpeningStockPage.vue"));
+const TransitDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/TransitDesk.vue"));
+const ReceiveDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/ReceiveDesk.vue"));
+const ShipmentPhotoPage = defineAsyncComponent(() => import("../features/shipment-photo/ShipmentPhotoPage.vue"));
+const ExportDocPage = defineAsyncComponent(() => import("../modules/sales/export-doc-core/ExportDocPage.vue"));
+const KitDesk = defineAsyncComponent(() => import("../modules/sales/kit-core/KitDesk.vue"));
+const WeldingDesk = defineAsyncComponent(() => import("../modules/production/welding-sop-core/WeldingDesk.vue"));
+const RelayDesk = defineAsyncComponent(() => import("../modules/inventory/plant-transfer-core/RelayDesk.vue"));
+const BusinessParamsPage = defineAsyncComponent(() => import("../modules/system/business-params/BusinessParamsPage.vue"));
+const SecuritySettingsPage = defineAsyncComponent(() => import("../modules/system/security/SecuritySettingsPage.vue"));
+const UserManagementPage = defineAsyncComponent(() => import("../modules/system/user/UserManagementPage.vue"));
+const PrintSettingsView = defineAsyncComponent(() => import("../modules/print/PrintSettingsView.vue"));
+const PrintTemplateDesigner = defineAsyncComponent(() => import("../modules/print/PrintTemplateDesigner.vue"));
+
 const session = useSessionStore();
 watch(() => [session.accountSetId.value, session.masterDataSessionKey.value, session.loginEpoch.value,
   session.permissionCodes.value.join("|")], resetProductionAttempts, {flush:"sync"});
@@ -1313,9 +1306,14 @@ const stockCountGainFormRef = ref<InstanceType<typeof StockCountForm> | null>(nu
 const stockCountLossFormRef = ref<InstanceType<typeof StockCountForm> | null>(null);
 const masterDataImportPageRef = ref<InstanceType<typeof MasterDataImportPage> | null>(null);
 const masterDataImportCommitting = ref(false);
-const loginPageRef = ref<InstanceType<typeof LoginPage> | null>(null);
 const passwordChangeDialogRef = ref<InstanceType<typeof PasswordChangeDialog> | null>(null);
-const shellSession = useShellSession({ loginPageRef, passwordChangeDialogRef, observeDocumentWrite });
+defineExpose({ passwordChangeDialogRef });
+const { shellSession, qualitySignal, active } = defineProps<{
+  shellSession: ReturnType<typeof useShellSession>;
+  qualitySignal: AbortSignal;
+  active: boolean;
+}>();
+const emit = defineEmits<{ mobile: [page: MobilePage] }>();
 function protectDirtyTabsOnRefresh(event: BeforeUnloadEvent) {
   if (!masterDataImportCommitting.value && !tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
     return;
@@ -1326,7 +1324,6 @@ function protectDirtyTabsOnRefresh(event: BeforeUnloadEvent) {
 onMounted(() => window.addEventListener("beforeunload", protectDirtyTabsOnRefresh));
 onBeforeUnmount(() => window.removeEventListener("beforeunload", protectDirtyTabsOnRefresh));
 const activePasswordPolicy = shellSession.activePasswordPolicy;
-const loginAccountSets = shellSession.loginAccountSets;
 const accountSets = shellSession.accountSets;
 const isAuthenticated = shellSession.isAuthenticated;
 const requisitionCache = computed(() => {
@@ -1337,8 +1334,6 @@ const requisitionCache = computed(() => {
     settling:(value:boolean)=>{ tab.settling=value; },
     available:()=>isAuthenticated.value && tabs.tabs.value.includes(tab) };
 });
-const loginPageMessage = shellSession.loginPageMessage;
-const handleLoginSuccess = shellSession.handleLoginSuccess;
 function logoutCurrentUser() {
   if (masterDataImportCommitting.value) return notifyMasterDataImportNavigationBlocked();
   return shellSession.logoutCurrentUser();
@@ -1440,24 +1435,14 @@ const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.ent
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const qualityLink=ref<{id:string;summary:string}>();
 const qualityPublication=ref<{id:string}>();
-const mobileStart=ref<MobilePage>("home");
-const mobileMode=ref(false);
-watch(session.authenticatedUsername,user=>{
-  const mode=initialWorkspace(user,window.innerWidth,location);
-  mobileStart.value=mode.page;
-  mobileMode.value=mode.mobile && !fitmentBookmark(new URL(location.href));
-},{immediate:true});
-function switchWorkspace(mobile:boolean, page:MobilePage="home") {
+function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
-  if (mobile && (masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling))) {
+  if (masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling)) {
     window.alert("请先完成保存或关闭有未保存修改的页签。");
     return;
   }
   closeShellMenus();
-  mobileStart.value=page;
-  mobileMode.value=mobile;
-  rememberWorkspace(session.authenticatedUsername.value,mobile);
-  history.replaceState(history.state,"","/");
+  emit("mobile", page);
 }
 function qualityAllowed(id:string) {
   return isAuthenticated.value && !shellSession.endingSession.value &&
@@ -1465,8 +1450,6 @@ function qualityAllowed(id:string) {
     qualityEntries.some(e=>e.id===id && canOpenEntry(e));
 }
 const qualityScope=ref(0);
-let qualityController=new AbortController();
-const qualitySignal=computed(()=>{ void qualityScope.value; return qualityController.signal });
 let qualityViewGeneration=0;
 watch(()=>session.hasPermission("quality.inspection.view"),allowed=>{
   if(!allowed){
@@ -1474,19 +1457,12 @@ watch(()=>session.hasPermission("quality.inspection.view"),allowed=>{
     qualityLink.value=undefined;
   }
 },{flush:"sync"});
-const qualityRecord=computed(()=>session.hasPermission("quality.inspection.record"));
-watch([session.accountSetId,session.authenticatedUsername,session.loginEpoch,isAuthenticated,qualityRecord],
-  ([account,user,epoch,authenticated,record],[oldAccount,oldUser,oldEpoch,wasAuthenticated,couldRecord])=>{
-    if(!wasAuthenticated || (authenticated && account===oldAccount && user===oldUser &&
-      epoch===oldEpoch && !(couldRecord && !record)))return;
-    qualityController.abort();
-    clearOperatorDrafts(oldAccount,oldUser);
-    qualityLink.value=undefined;
-    qualityPublication.value=undefined;
-    qualityController=new AbortController();
-    qualityScope.value++;
-    for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
-  },{flush:"sync"});
+watch(() => qualitySignal, () => {
+  qualityLink.value=undefined;
+  qualityPublication.value=undefined;
+  qualityScope.value++;
+  for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
+},{flush:"sync"});
 watch(session.permissionCodes,()=>{
   for (const e of plantEntries) if (partnerTab(e.id) && !canOpenEntry(e)) tabs.closeNow(e.id);
   if (!session.hasPermission("system.businessParams.read") && partnerTab("business-params")) tabs.closeNow("business-params");
@@ -1591,7 +1567,7 @@ function openFitmentBookmark() {
   history.replaceState(history.state, "", url);
 }
 watch([isAuthenticated, session.accountSetId, accountSetSwitching], openFitmentBookmark, { flush: "post" });
-onMounted(() => window.addEventListener("hashchange", openFitmentBookmark));
+onMounted(() => { window.addEventListener("hashchange", openFitmentBookmark); openFitmentBookmark(); });
 onBeforeUnmount(() => window.removeEventListener("hashchange", openFitmentBookmark));
 watch(activeEntryId, id => {
   if (id !== "product-fitment") return;
@@ -1642,7 +1618,7 @@ const homeSessionContext = computed(() => JSON.stringify([
 ]));
 
 const { states: homePendingTodoStates } = useHomePendingTodos({
-  isActive: () => isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
+  isActive: () => active && isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
   contextKey: () => homeSessionContext.value,
   definitions: () => authorizedHomePendingTodos.value
 });

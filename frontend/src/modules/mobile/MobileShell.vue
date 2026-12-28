@@ -11,7 +11,7 @@ defineExpose({toggle})
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
     </button>
     <h1 :title="title">{{ title }}</h1>
-    <div id="mw-actions"></div>
+    <div id="mw-actions"><slot /></div>
     <button ref="toggle" aria-label="页面导航" :aria-expanded="expanded" @click="$emit('menu')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
     </button>

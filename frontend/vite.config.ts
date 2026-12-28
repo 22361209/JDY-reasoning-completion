@@ -49,6 +49,17 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     plugins: [vue(), productPdfAssets()],
+    build: {
+      rollupOptions: {
+        output: {
+          onlyExplicitManualChunks: true,
+          manualChunks(id) {
+            if (/\/node_modules\/(vue|@vue)\//.test(id)) return "vue-runtime";
+            if (id.includes("/node_modules/pdfjs-dist/")) return "pdf-preview";
+          }
+        }
+      }
+    },
     server: {
       host: "127.0.0.1",
       port: Number(env.BLD_WEB_PORT ?? env.JDY_WEB_PORT ?? "5173"),

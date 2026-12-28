@@ -1,6 +1,6 @@
 import { createApp } from "vue";
 import ModalClose from "./components/ui/ModalClose.vue";
-import App from "./app/App.vue";
+import App from "./app/LoginShell.vue";
 import AppButton from "./components/ui/AppButton.vue";
 import "./styles/tokens.css";
 import "./styles/base.css";

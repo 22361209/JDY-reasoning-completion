@@ -1,5 +1,4 @@
-.erp-shell,
-.login-page {
+.erp-shell {
   --nav-bg: #f3f5f9;
   --nav-muted: #526075;
   --shell-soft: var(--erp-accent-soft);

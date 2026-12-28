@@ -611,6 +611,7 @@ test("record lookup passes the selected category identity through App create and
 });
 
 const catalogEntry = moduleCatalog.find(m => m.name === "销售管理").groups.flatMap(g => g.entries).find(e => e.id === "sales-catalog");
+const {fitmentBookmark} = compile(read("modules/mobile/mobileModel.ts"));
 const homeNav = compile(read("modules/shell/homeNavigation.ts"), {
   "../../components/list/useDataListDefinition": { hasDataListDefinition: () => false },
   "../reports/reportRegistry": { isRegisteredReportEntry: () => false }
@@ -631,8 +632,8 @@ test("历史收藏、功能搜索和导入回跳均复用产品目录页签并�
   });
   assert.equal(policy.deliveryCatalogEntryId("product-fitment"), "sales-catalog");
   for (const route of ["#product-fitment", "#/product-fitment", "/product-fitment", "?entry=product-fitment", "#sales-catalog/fitment"])
-    assert.equal(homeNav.fitmentBookmark(new URL(route, "http://erp.test")), true);
-  assert.equal(homeNav.fitmentBookmark(new URL("http://erp.test/#quality")), false);
+    assert.equal(fitmentBookmark(new URL(route, "http://erp.test")), true);
+  assert.equal(fitmentBookmark(new URL("http://erp.test/#quality")), false);
   const { setup } = compile(`export function setup(env) {
     const {typedModuleCatalog, salesEntries, session, fitmentAllowed, tabs, fitmentRequest,
       isImplementedHomeEntry, hasEntryPermission, deliveryCatalogEntryId, isDeliveryEntryAccessible, fitmentShortcut} = env;

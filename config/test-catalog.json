@@ -71630,6 +71630,21 @@
       ]
     }
   ],
+  "nodeSuites": {
+    "scripts/tests/mobile-scan.test.mjs": {
+      "expectedTests": 6,
+      "subjects": [
+        "frontend/src/modules/print/printQr.ts",
+        "frontend/src/modules/mobile/qrDecoderCore.ts",
+        "frontend/src/modules/mobile/mobileQrRouter.ts",
+        "frontend/src/modules/mobile/qrScanner.ts",
+        "frontend/src/app/LoginShell.vue",
+        "frontend/public/bld-wordmark.svg",
+        "frontend/public/favicon.svg",
+        "infra/nginx.prod.conf"
+      ]
+    }
+  },
   "infraCapabilities": [
     "infra.architecture",
     "infra.dbpt",

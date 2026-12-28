@@ -98,24 +98,34 @@ class ProjectGates(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Parallel drill"):
             gates.receipts(log, ["pg", "pg"])
 
+    def test_node_suite_subjects(self):
+        root = scripts.parent
+        catalog = json.loads((root/"config/test-catalog.json").read_text())
+        for file, suite in catalog["nodeSuites"].items():
+            source = (root/file).read_text()
+            self.assertEqual(sum(line.startswith("test(") for line in source.splitlines()), suite["expectedTests"])
+            for subject in suite["subjects"]:
+                self.assertTrue((root/subject).is_file(), subject)
+
     def test_node_reports(self):
-        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(64))]
-        tap = ("TAP version 13\nok 1 - example\n1..65\n# tests 1177\n# suites 0\n# pass 1177\n"
+        total = gates.EXPECTED["nodeTests"]
+        files = [Path(gates.HEALTH), *(Path(f"{i}.test.mjs") for i in range(gates.EXPECTED["nodeFiles"] - 1))]
+        tap = (f"TAP version 13\nok 1 - example\n1..{len(files)}\n# tests {total}\n# suites 0\n# pass {total}\n"
                "# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1.2\n")
         rows = [dict(file=gates.HEALTH, success=True, scriptChecks=17)]
         for i, file in enumerate(files[1:]):
-            n = 1177 - (len(files) - 1) if not i else 1
+            n = total - (len(files) - 1) if not i else 1
             rows.append(dict(file=str(file), success=True, counts=dict(
                 tests=n, passed=n, topLevel=1, failed=0, cancelled=0, skipped=0, todo=0)))
 
         def parse(report=tap, entries=rows):
             return gates.node_result(report, "\n".join(map(json.dumps, entries)), files)
 
-        self.assertEqual(parse()["passed"], 1177)
+        self.assertEqual(parse()["passed"], total)
         for field in ("fail", "skipped", "cancelled", "todo"):
             with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(tap.replace(field+" 0", field+" 1"))
-        for forged in ("# tests 1177\n", tap+"# tests 1177\n", tap.replace("ok 1", "# tests 1177\nok 1"),
+        for forged in (f"# tests {total}\n", tap+f"# tests {total}\n", tap.replace("ok 1", f"# tests {total}\nok 1"),
                        tap.replace("ok 1", "not ok 1"), tap.replace("TAP version 13", "stdout")):
             with self.assertRaisesRegex(RuntimeError, "TAP summary"):
                 parse(forged)

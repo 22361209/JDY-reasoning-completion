@@ -1,6 +1,11 @@
 export type MobilePage = "home" | "catalog" | "quality" | "welding" | "receive" | "photos"
 const preferenceKey = (user:string) => "erp.workspace." + encodeURIComponent(user)
 
+export function fitmentBookmark(url: URL) {
+  return /^#\/?(product-fitment|sales-catalog\/fitment)$/.test(url.hash)
+    || url.pathname === "/product-fitment" || url.searchParams.get("entry") === "product-fitment";
+}
+
 export function initialWorkspace(user:string, width:number, url:Pick<Location,"hash"|"pathname">) {
   let page:MobilePage = "home"
   if (url.pathname === "/inventory/in-transit-receive") page = "receive"

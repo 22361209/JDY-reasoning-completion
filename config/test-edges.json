@@ -3254,6 +3254,7 @@
     "backend/src/main/resources/master-data-import/warehouse.xlsx": "F008",
     "backend/src/main/resources/quality-render.py": "F005",
     "frontend/src/app/App.vue": "F098",
+    "frontend/src/app/LoginShell.vue": "F098",
     "frontend/src/app/deliveryEntryPolicy.generated.ts": "F098",
     "frontend/src/app/deliveryEntryPolicy.ts": "F098",
     "frontend/src/app/displayMode.ts": "F098",
@@ -3458,6 +3459,7 @@
     "frontend/src/modules/metadata/registry.ts": "F098",
     "frontend/src/modules/metadata/types.ts": "F098",
     "frontend/src/modules/mobile/MobileCatalogView.vue": "F098",
+    "frontend/src/modules/mobile/MobileScanButton.vue": "F098",
     "frontend/src/modules/mobile/MobileShell.vue": "F098",
     "frontend/src/modules/mobile/MobileWorkspace.vue": "F098",
     "frontend/src/modules/mobile/ProductCard.vue": "F098",
@@ -3466,6 +3468,10 @@
     "frontend/src/modules/mobile/copyNumber.ts": "F098",
     "frontend/src/modules/mobile/mobile.css": "F098",
     "frontend/src/modules/mobile/mobileModel.ts": "F098",
+    "frontend/src/modules/mobile/mobileQrRouter.ts": "F098",
+    "frontend/src/modules/mobile/qrDecoderCore.ts": "F098",
+    "frontend/src/modules/mobile/qrScanner.ts": "F098",
+    "frontend/src/modules/mobile/qrWorker.ts": "F098",
     "frontend/src/modules/mobile/useProduct.ts": "F098",
     "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue": "F071",
     "frontend/src/modules/outsourcing/VendorPool.vue": "F071",
@@ -8200,15 +8206,18 @@
       "frontend/src/app/App.vue"
     ],
     "frontend/src/modules/mobile/MobileWorkspace.vue": [
-      "frontend/src/app/App.vue"
+      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/modules/mobile/mobileModel.ts": [
       "frontend/src/app/App.vue",
+      "frontend/src/app/LoginShell.vue",
       "frontend/src/modules/mobile/MobileCatalogView.vue",
+      "frontend/src/modules/mobile/MobileScanButton.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/mobile/ProductCard.vue",
       "frontend/src/modules/mobile/ProductDetail.vue",
       "frontend/src/modules/mobile/catalogRead.ts",
+      "frontend/src/modules/mobile/mobileQrRouter.ts",
       "frontend/src/modules/mobile/useProduct.ts"
     ],
     "frontend/src/modules/shell/ShellBrand.vue": [
@@ -8275,6 +8284,7 @@
     "frontend/src/app/deliveryEntryPolicy.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/components/CapabilityBoundaryNotice.vue",
+      "frontend/src/modules/mobile/MobileScanButton.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/shell/HomeFeatureSearch.vue"
     ],
@@ -8283,7 +8293,7 @@
       "frontend/src/modules/mobile/MobileWorkspace.vue"
     ],
     "frontend/src/modules/quality/mobileDraftStore.ts": [
-      "frontend/src/app/App.vue",
+      "frontend/src/app/LoginShell.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue"
     ],
     "frontend/src/modules/collaboration/collaboration.ts": [
@@ -8593,7 +8603,7 @@
       "frontend/src/modules/master-data/warehouse/fields.ts"
     ],
     "frontend/src/modules/system/auth/LoginPage.vue": [
-      "frontend/src/app/App.vue"
+      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/modules/system/auth/PasswordChangeDialog.vue": [
       "frontend/src/app/App.vue"
@@ -8613,6 +8623,7 @@
     ],
     "frontend/src/modules/shell/useShellSession.ts": [
       "frontend/src/app/App.vue",
+      "frontend/src/app/LoginShell.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/modules/workspace/ReviewDrawer.vue"
     ],
@@ -8636,6 +8647,7 @@
     ],
     "frontend/src/modules/workspace/workspaceEvents.ts": [
       "frontend/src/app/App.vue",
+      "frontend/src/app/LoginShell.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/EntryTable.vue",
       "frontend/src/modules/collaboration/collaboration.ts",
@@ -8873,6 +8885,7 @@
     ],
     "frontend/src/stores/session.ts": [
       "frontend/src/app/App.vue",
+      "frontend/src/app/LoginShell.vue",
       "frontend/src/app/historyPrice.ts",
       "frontend/src/app/sourceSelectorLifecycle.ts",
       "frontend/src/app/trade.ts",
@@ -8900,6 +8913,7 @@
       "frontend/src/modules/master-data/product/overrides.ts",
       "frontend/src/modules/master-data/useMasterLookups.ts",
       "frontend/src/modules/mobile/MobileCatalogView.vue",
+      "frontend/src/modules/mobile/MobileScanButton.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/mobile/useProduct.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
@@ -8978,6 +8992,7 @@
       "frontend/src/modules/master-data/MasterLookupDialog.vue",
       "frontend/src/modules/master-data/costing/CostDialog.vue",
       "frontend/src/modules/master-data/product/ProductPresetDialog.vue",
+      "frontend/src/modules/mobile/MobileScanButton.vue",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/mobile/ProductDetail.vue",
       "frontend/src/modules/outsourcing/VendorPool.vue",
@@ -9817,7 +9832,7 @@
       "frontend/src/features/shipment-photo/shipmentPhotoApi.ts"
     ],
     "frontend/src/app/App.vue": [
-      "frontend/src/main.ts"
+      "frontend/src/app/LoginShell.vue"
     ],
     "frontend/src/styles/tokens.css": [
       "frontend/src/main.ts"
@@ -11933,6 +11948,22 @@
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/system/tenant/TenantContext.java"
+    ],
+    "frontend/src/app/LoginShell.vue": [
+      "frontend/src/main.ts"
+    ],
+    "frontend/src/modules/mobile/MobileScanButton.vue": [
+      "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/modules/mobile/mobileQrRouter.ts": [
+      "frontend/src/modules/mobile/MobileScanButton.vue"
+    ],
+    "frontend/src/modules/mobile/qrScanner.ts": [
+      "frontend/src/modules/mobile/MobileScanButton.vue"
+    ],
+    "frontend/src/modules/mobile/qrDecoderCore.ts": [
+      "frontend/src/modules/mobile/qrWorker.ts"
     ]
   },
   "tables": {
@@ -15485,6 +15516,7 @@
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/components/ActionBar.vue",
         "frontend/src/components/DataListPage.vue",
         "frontend/src/components/EntryTable.vue",
@@ -15515,7 +15547,7 @@
           "ts:../modules/quality/QualityWorkbench.vue"
         ],
         [
-          "frontend/src/app/App.vue",
+          "frontend/src/app/LoginShell.vue",
           "ts:../modules/quality/mobileDraftStore"
         ],
         [
@@ -23203,6 +23235,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -23298,6 +23331,7 @@
         "frontend/src/modules/metadata/registry.ts",
         "frontend/src/modules/metadata/types.ts",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileShell.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/ProductCard.vue",
@@ -23306,6 +23340,10 @@
         "frontend/src/modules/mobile/copyNumber.ts",
         "frontend/src/modules/mobile/mobile.css",
         "frontend/src/modules/mobile/mobileModel.ts",
+        "frontend/src/modules/mobile/mobileQrRouter.ts",
+        "frontend/src/modules/mobile/qrDecoderCore.ts",
+        "frontend/src/modules/mobile/qrScanner.ts",
+        "frontend/src/modules/mobile/qrWorker.ts",
         "frontend/src/modules/mobile/useProduct.ts",
         "frontend/src/modules/shell/CatalogWorkspace.vue",
         "frontend/src/modules/shell/HomeFeatureSearch.vue",
@@ -23492,6 +23530,10 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -23875,6 +23917,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/modules/mobile/MobileScanButton.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/modules/mobile/MobileShell.vue",
           "flow:material-unit-oe-price"
         ],
@@ -23904,6 +23950,22 @@
         ],
         [
           "frontend/src/modules/mobile/mobileModel.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/mobileQrRouter.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrDecoderCore.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrScanner.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrWorker.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -44224,6 +44286,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -44319,6 +44382,7 @@
         "frontend/src/modules/metadata/registry.ts",
         "frontend/src/modules/metadata/types.ts",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileShell.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/ProductCard.vue",
@@ -44327,6 +44391,10 @@
         "frontend/src/modules/mobile/copyNumber.ts",
         "frontend/src/modules/mobile/mobile.css",
         "frontend/src/modules/mobile/mobileModel.ts",
+        "frontend/src/modules/mobile/mobileQrRouter.ts",
+        "frontend/src/modules/mobile/qrDecoderCore.ts",
+        "frontend/src/modules/mobile/qrScanner.ts",
+        "frontend/src/modules/mobile/qrWorker.ts",
         "frontend/src/modules/mobile/useProduct.ts",
         "frontend/src/modules/shell/CatalogWorkspace.vue",
         "frontend/src/modules/shell/HomeFeatureSearch.vue",
@@ -44513,6 +44581,10 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -44896,6 +44968,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/modules/mobile/MobileScanButton.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/modules/mobile/MobileShell.vue",
           "flow:material-unit-oe-price"
         ],
@@ -44925,6 +45001,22 @@
         ],
         [
           "frontend/src/modules/mobile/mobileModel.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/mobileQrRouter.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrDecoderCore.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrScanner.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/mobile/qrWorker.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -124621,6 +124713,10 @@
           "ts:../../../components/list/displayLabels"
         ],
         [
+          "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
+          "ts:../../mobile/MobileScanButton.vue"
+        ],
+        [
           "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
           "ts:../../../services/clientUuid"
         ],
@@ -130068,6 +130164,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -130163,6 +130260,7 @@
         "frontend/src/modules/metadata/registry.ts",
         "frontend/src/modules/metadata/types.ts",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileShell.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/ProductCard.vue",
@@ -130171,6 +130269,10 @@
         "frontend/src/modules/mobile/copyNumber.ts",
         "frontend/src/modules/mobile/mobile.css",
         "frontend/src/modules/mobile/mobileModel.ts",
+        "frontend/src/modules/mobile/mobileQrRouter.ts",
+        "frontend/src/modules/mobile/qrDecoderCore.ts",
+        "frontend/src/modules/mobile/qrScanner.ts",
+        "frontend/src/modules/mobile/qrWorker.ts",
         "frontend/src/modules/mobile/useProduct.ts",
         "frontend/src/modules/shell/CatalogWorkspace.vue",
         "frontend/src/modules/shell/HomeFeatureSearch.vue",
@@ -130357,6 +130459,10 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -130740,6 +130846,10 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/modules/mobile/MobileScanButton.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/modules/mobile/MobileShell.vue",
           "flow:tenant-grants-routing-backup"
         ],
@@ -130769,6 +130879,22 @@
         ],
         [
           "frontend/src/modules/mobile/mobileModel.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/modules/mobile/mobileQrRouter.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/modules/mobile/qrDecoderCore.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/modules/mobile/qrScanner.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/modules/mobile/qrWorker.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -149393,6 +149519,7 @@
         "backend/src/main/java/com/bld/erp/shared/domain/BusinessException.java",
         "backend/src/main/java/com/bld/erp/shared/domain/package-info.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/app/deliveryEntryPolicy.generated.ts",
         "frontend/src/app/deliveryEntryPolicy.ts",
         "frontend/src/app/displayMode.ts",
@@ -149488,6 +149615,7 @@
         "frontend/src/modules/metadata/registry.ts",
         "frontend/src/modules/metadata/types.ts",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileShell.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/ProductCard.vue",
@@ -149496,6 +149624,10 @@
         "frontend/src/modules/mobile/copyNumber.ts",
         "frontend/src/modules/mobile/mobile.css",
         "frontend/src/modules/mobile/mobileModel.ts",
+        "frontend/src/modules/mobile/mobileQrRouter.ts",
+        "frontend/src/modules/mobile/qrDecoderCore.ts",
+        "frontend/src/modules/mobile/qrScanner.ts",
+        "frontend/src/modules/mobile/qrWorker.ts",
         "frontend/src/modules/mobile/useProduct.ts",
         "frontend/src/modules/shell/CatalogWorkspace.vue",
         "frontend/src/modules/shell/HomeFeatureSearch.vue",
@@ -149682,6 +149814,10 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
           "flow:session-controller-print-import"
         ],
         [
@@ -150065,6 +150201,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/modules/mobile/MobileScanButton.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/modules/mobile/MobileShell.vue",
           "flow:session-controller-print-import"
         ],
@@ -150094,6 +150234,22 @@
         ],
         [
           "frontend/src/modules/mobile/mobileModel.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/modules/mobile/mobileQrRouter.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/modules/mobile/qrDecoderCore.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/modules/mobile/qrScanner.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/modules/mobile/qrWorker.ts",
           "flow:session-controller-print-import"
         ],
         [
@@ -158594,6 +158750,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
+        "frontend/src/app/LoginShell.vue",
         "frontend/src/app/historyPrice.ts",
         "frontend/src/app/sourceSelectorLifecycle.ts",
         "frontend/src/app/trade.ts",
@@ -158607,6 +158764,7 @@
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
+        "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/catalogRead.ts",
         "frontend/src/modules/mobile/useProduct.ts",
@@ -159525,10 +159683,6 @@
         ],
         [
           "frontend/src/app/App.vue",
-          "ts:../modules/system/auth/LoginPage.vue"
-        ],
-        [
-          "frontend/src/app/App.vue",
           "ts:../modules/system/auth/PasswordChangeDialog.vue"
         ],
         [
@@ -159549,6 +159703,14 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "ts:../stores/session"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
+          "ts:../modules/system/auth/LoginPage.vue"
+        ],
+        [
+          "frontend/src/app/LoginShell.vue",
           "ts:../stores/session"
         ],
         [
@@ -159605,6 +159767,10 @@
         ],
         [
           "frontend/src/modules/mobile/MobileCatalogView.vue",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/modules/mobile/MobileScanButton.vue",
           "ts:../../stores/session"
         ],
         [

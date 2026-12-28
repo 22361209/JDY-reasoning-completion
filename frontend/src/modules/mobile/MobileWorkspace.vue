@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue"
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
 import { useSessionStore } from "../../stores/session"
 import { mobileRights, mobileScope, safePage, type MobilePage } from "./mobileModel"
 import ModalClose from "../../components/ui/ModalClose.vue"
 import { modalLayer } from "../workspace/overlayStack"
-import QualityWorkbench from "../quality/QualityWorkbench.vue"
-import WeldingDesk from "../production/welding-sop-core/WeldingDesk.vue"
 import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
-import ReceiveDesk from "../inventory/plant-transfer-core/ReceiveDesk.vue"
-import ShipmentPhotoPage from "../../features/shipment-photo/ShipmentPhotoPage.vue"
-import MobileCatalogView from "./MobileCatalogView.vue"
+import MobileScanButton from "./MobileScanButton.vue"
 import MobileShell from "./MobileShell.vue"
 import "./mobile.css"
+
+const QualityWorkbench = defineAsyncComponent(() => import("../quality/QualityWorkbench.vue"))
+const WeldingDesk = defineAsyncComponent(() => import("../production/welding-sop-core/WeldingDesk.vue"))
+const ReceiveDesk = defineAsyncComponent(() => import("../inventory/plant-transfer-core/ReceiveDesk.vue"))
+const ShipmentPhotoPage = defineAsyncComponent(() => import("../../features/shipment-photo/ShipmentPhotoPage.vue"))
+const MobileCatalogView = defineAsyncComponent(() => import("./MobileCatalogView.vue"))
 
 const props = defineProps<{signal:AbortSignal; initial:MobilePage}>()
 const emit = defineEmits<{desktop:[]; logout:[]}>()
@@ -28,6 +30,15 @@ const quality = ref<InstanceType<typeof QualityWorkbench>>()
 const receive = ref<InstanceType<typeof ReceiveDesk>>()
 const weldingCode = ref(props.initial === "welding" ? new URLSearchParams(location.hash.split("?")[1]).get("code") || "" : "")
 const keyword = ref("")
+const scanNotice = ref("")
+const initialTicket = ref("")
+function receiveScan(ticket:string) {
+  if (!rights.value.receive || page.value !== "home" || locked.value) return
+  navigate("receive", false, ticket)
+}
+watch([page,scope,locked],()=>{
+  initialTicket.value = scanNotice.value = ""
+},{flush:"sync"})
 const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
   {id:"catalog", label:"产品目录", title:"产品目录", hint:"查号码、车型与包装规格"},
@@ -89,7 +100,7 @@ function protect(event:BeforeUnloadEvent) {
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
-function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
+function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
   closeMenu()
   if (locked.value || page.value===target) return
   if (photoWriting.value) return window.alert("请等待货照上传完成。")
@@ -108,6 +119,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
   weldingCode.value=""
   if (props.initial!=="home") history.replaceState(history.state,"","/")
   page.value=safePage(target,rights.value)
+  if (page.value==="receive") initialTicket.value=ticket
   if (page.value==="quality") visited.value=true
 }
 </script>
@@ -117,8 +129,11 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
     <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
     <template v-else>
       <MobileShell ref="shell" :home="page==='home'" :expanded="expanded" @menu="expanded=true" @back="back"
-        :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''" />
+        :title="page==='home' ? session.tenantName.value || session.accountSetCode.value : allowed.find(item=>item.id===page)?.title || ''">
+        <MobileScanButton v-if="page==='home'" @receive="receiveScan" @notice="scanNotice=$event" />
+      </MobileShell>
       <div v-if="page==='home'" class="mw-home">
+        <p v-if="scanNotice" role="status" class="mw-scan-notice">{{ scanNotice }}</p>
         <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
@@ -142,7 +157,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false) {
         <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @leave="navigate('home')" />
         <ReceiveDesk v-if="page==='receive' && rights.receive" ref="receive" :key="String(rights.audit)"
-          active embedded @leave="navigate('home',true)" />
+          active embedded :initial-ticket="initialTicket" @consumed="initialTicket=''" @leave="navigate('home',true)" />
       </div>
       <div v-if="expanded" class="mw-shade" @pointerdown.capture="shadeDown"
         @pointercancel="pressedOutside=false" @click="shadeClick">
