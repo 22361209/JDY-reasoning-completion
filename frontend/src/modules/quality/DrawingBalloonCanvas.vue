@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from "vue"
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue"
 import { drawingGesture, matrix, hitTest, normalizedToViewport, viewportToNormalized,
   type Page, type Balloon, type Point, type Rotation, type ViewState } from "./drawingCanvas"
 import "./quality.css"
@@ -9,6 +9,12 @@ const emit = defineEmits<{ select: [id: string]; add: [p: Point]; move: [p: Ball
 const svg = ref<SVGSVGElement>()
 const view = reactive<ViewState>({ ...props.page, scale: 1, offsetX: 0, offsetY: 0 })
 const compact = ref(false)
+// Scale the artwork with the short edge of a phone thumbnail, independently of hitTest.
+// Zooming back in restores the regular mobile size. Keep single digits at least 8px.
+const markerScale = computed(() => {
+  const shortEdge = Math.min(view.naturalWidth, view.naturalHeight) * view.scale
+  return compact.value ? Math.min(1, Math.max(0.68, shortEdge / 260)) : 1
+})
 let fitScale = 1
 const interaction = drawingGesture()
 const { pointers } = interaction
@@ -108,7 +114,7 @@ onMounted(() => {
   window.addEventListener("blur", interaction.cancel)
   observer = new ResizeObserver(() => {
     fit()
-    if (props.selected && svg.value?.clientWidth) center(props.selected)
+    if (props.selected && svg.value?.clientWidth) center(props.selected,true)
   })
   observer.observe(svg.value!)
   fit()
@@ -132,12 +138,12 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
       <g :transform="'matrix(' + matrix(view).join(' ') + ')'">
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"
-          :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
+          :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(markerScale/view.scale)+')'">
           <circle v-if="selected === m.id" :r="compact ? 11 : 12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 2" />
           <circle v-if="selected === m.id" :r="compact ? 11 : 12" fill="none" stroke="#982700" stroke-width="1.5" stroke-dasharray="4 2" />
           <circle :r="compact ? 8 : 9" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" />
           <circle :r="compact ? 8 : 9" fill="none" :stroke="selected === m.id ? '#982700' : '#103d85'" stroke-width="1.5" />
-          <text text-anchor="middle" dy=".35em" :font-size="compact ? 9.5 : 10" font-weight="700" fill="#102950"
+          <text text-anchor="middle" dy=".35em" :font-size="Math.max(8 / markerScale, compact ? 9.5 : 10)" font-weight="700" fill="#102950"
             :textLength="(m.bubble ?? i+1) >= 100 ? 12 : undefined" lengthAdjust="spacingAndGlyphs"
             paint-order="stroke" stroke="#fff" stroke-opacity=".9" stroke-width="1.4" stroke-linejoin="round">{{ m.bubble ?? i+1 }}</text>
         </g>

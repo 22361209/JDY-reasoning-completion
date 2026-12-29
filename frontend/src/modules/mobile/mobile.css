@@ -140,7 +140,7 @@
 .mw .qw.hand .qw-top h2 { font-size:17px; }
 .mw .qw.hand .qw-top .qw-summary { width:100%; flex:none; }
 .mw .qw.hand .qw-tools { flex:none; }
-.mw .qw.hand .quality-sheet { flex:1; min-height:0; height:auto; --drawing-height:clamp(100px,16dvh,180px); }
+.mw .qw.hand .quality-sheet { flex:1; min-height:0; height:auto; --drawing-height:clamp(100px,26dvh,240px); }
 .mw .qw.hand .quality-sheet header { padding:2px 12px; }
 .mw .qw.hand .quality-sheet .quality-canvas svg { max-height:var(--drawing-height); }
 .mw .qw.hand[data-mode=sheet] .qw-top { min-height:0; padding:5px 12px; gap:0; }

@@ -2,12 +2,13 @@ import { interval, judge, signedDeviation, type Reading } from "./tolerance.ts"
 import type { Inspection, PointItem } from "./qualityApi"
 
 export function standard(item:PointItem){
-  if(item.kind==="QUALITATIVE")return "定性 · 合格 / 不合格"
+  if(item.kind==="QUALITATIVE")return ["定性检验","合格 / 不合格"]
   const {minVal,maxVal}=interval(item)
-  if(minVal===null)return "≤ "+maxVal
-  if(maxVal===null)return "≥ "+minVal
-  const base="nominal" in item?item.nominal+" ("+signedDeviation(item.upper)+" / "+signedDeviation(item.lower)+") · ":""
-  return base+minVal+" ～ "+maxVal
+  if(minVal===null)return ["≤ "+maxVal]
+  if(maxVal===null)return ["≥ "+minVal]
+  const range=minVal+" ～ "+maxVal
+  if(!("nominal" in item))return [range]
+  return [item.nominal+" ("+signedDeviation(item.upper)+" / "+signedDeviation(item.lower)+")",range]
 }
 export function stateLabel(status?:Inspection["status"]){
   return !status || status==="DRAFT"?"草稿":status==="VOIDED"?"已作废":status==="SUBMITTED"?"已提交":"已审核"

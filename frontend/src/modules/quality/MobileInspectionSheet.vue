@@ -134,7 +134,7 @@ async function focusMarker(id: string) {
   if (page && page !== props.pageNumber) emit("page",page)
   if (expanded.value) {
     await nextTick()
-    canvas.value?.center(id)
+    canvas.value?.center(id,true)
   }
 }
 function describe(item: Item) {

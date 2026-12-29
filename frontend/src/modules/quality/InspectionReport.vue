@@ -369,7 +369,7 @@ async function act(key:string){
       <div><span>图版 / 规程</span><output><template v-if="spec">图版 V{{ spec.version }} · 规程 V{{ spec.specVersion }}</template></output></div>
       <div><span>检验员</span><output>{{ doc?doc.snapshot.inspector || '未记录':session.userName.value }}</output></div>
       <div><span>检验日期</span><output>{{ doc?.snapshot.openedAt?new Date(doc.snapshot.openedAt).toLocaleDateString("zh-CN",{timeZone:session.accountTimeZone.value}):session.accountToday.value }}</output></div>
-      <label><span>单据备注</span><input v-model="remark" :readonly="!editable" maxlength="500" @input="changed"/></label>
+      <label><span>单据备注</span><textarea rows="1" v-model="remark" :readonly="!editable" maxlength="500" @input="changed"></textarea></label>
     </div>
     <FeedbackToast v-if="!pendingOpen" :message="message" :persistent="stale"/>
     <div v-if="pendingOpen" class="ir-notice" role="alert">
@@ -412,7 +412,7 @@ async function act(key:string){
           <div class="uc-row ir-row" role="row" v-for="row in visible" :key="row.key" :class="{current:focus===row.item.id}" @click="highlight(row)" @focusin="highlight(row)">
                 <div role="cell"><input type="checkbox" :checked="selected.has(row.item.id)" :aria-label="'抽检'+row.item.name" :disabled="!!doc || !editable" @change="toggle(row.item.id,$event)"/></div>
                 <div role="cell">{{ row.item.bubble }}</div>
-                <div role="cell"><strong>{{ row.item.name }}<template v-if="row.item.samples>1"> · 样件 {{ row.sample }}</template></strong><small>{{ standard(row.item) }}</small>
+                <div role="cell"><strong>{{ row.item.name }}<template v-if="row.item.samples>1"> · 样件 {{ row.sample }}</template></strong><small v-for="line in standard(row.item)" :key="line">{{ line }}</small>
                   <small v-for="r in row.rounds.slice(0,-1)" :key="r.round">{{ r.round?'复测 '+r.round:'初测' }} · {{ row.item.kind==='QUALITATIVE'?'不合格':r.value }}</small>
                 </div>
                 <div role="cell" @focusin="editingKey=row.key" @focusout="editingKey=''">
