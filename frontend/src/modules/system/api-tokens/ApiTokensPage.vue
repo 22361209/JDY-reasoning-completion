@@ -235,7 +235,7 @@ onBeforeUnmount(invalidate)
               <option v-for="r in data.roles" :key="r.code" :value="r.code">{{ r.name }}</option></select></label>
             <label>每分钟次数<input v-model.number="form.rateLimitPerMin" required type="number" min="1" max="600"></label>
             <label>有效期至<input v-model="form.expiresAt" type="datetime-local"></label>
-            <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。成交价会同时申请对应价目，草稿会同时申请订单读取。</p>
+            <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。采购成交价会同时申请供应商价格，草稿会同时申请订单读取。</p>
             <label><input v-model="form.allowWriteDraft" type="checkbox">允许建草稿，仍须真人审核</label>
             <div class="scopes">
               <template v-for="(label,code) in data.labels" :key="code">

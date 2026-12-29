@@ -40,7 +40,7 @@
 - 可传 `currency` 筛选 CNY、USD、EUR、HKD、JPY 或 GBP。金额为不含税金额，多币种时原币合计为空，按 `byCurrency` 查看。单币种和多币种对比均有 `byCurrencyComparison`。增长率为增量除以上期绝对值的百分数，保留四位小数。上期为零时增长率为空，趋势为 `NO_BASELINE`。
 - `products` 和 `customers` 分别最多 50 条。金额榜 `topCustomersByAmount` 与数量榜 `topCustomersByQty` 按 `topN` 取前 1 至 50 名，默认 10。单币种按原币金额，多币种按已知本位币净额 `knownBaseNetAmount` 排名。缺少汇率或本位币净额的行数见 `missingFxCount`。多币种且数据不全时，已知金额仅是部分合计，金额榜为空，客户按数量排序。具体依据见 `rankingBasis`、`rankingNote`。
 - 对比时先取两期全部客户，依据见 `changeBasis`、`changeNote`。多币种缺汇率时按数量增减排序，逐客优先用可比较的原币或本位币金额判断增减，仍无法比较才按数量分类。每个客户的 `changeBasis` 和 `changeCurrency` 给出实际依据。上期无正向单、本期有单计入新客和增长，反之计入流失和下滑。`customerChangeSummary` 为全量计数，`growingCustomers` 和 `decliningCustomers` 各取前 `topN`。
-- MCP 在发送前检查有效日历日期、时间顺序和最长五年跨度，对比日期必须成对提供。所有字符串均拒绝控制字符，包括备注中的换行和制表符。
+- MCP 在发送前检查有效日历日期、时间顺序和最长五年跨度，对比日期必须成对提供。所有字符串均拒绝 ASCII 控制字符（包括空字符 NUL 和 DEL），备注中的换行和制表符也不接受。
 
 ## 建草稿
 

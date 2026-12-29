@@ -45,6 +45,8 @@ final class SalesAnalytics {
         )
         SELECT "billDate" AS day,CASE WHEN "documentType"='SALES_OUT' AND qty>0 AND EXISTS (
             SELECT 1 FROM sales_out h WHERE h.bill_no="billNo" AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
+              AND NOT EXISTS (SELECT 1 FROM sales_out r WHERE r.red_source_bill_id=h.id
+                              AND r.status IN ('AUDITED','RED_REVERSED'))
         ) THEN "billNo" END AS positive,
             "customerId" AS cid,"customerCode","customerName","productId" AS pid,"productCode","productName",
             specification AS spec,unit,currency,qty,amount,"knownBaseNetAmount" AS base_net
@@ -53,10 +55,15 @@ final class SalesAnalytics {
 
     // Distinct counts need a cross-currency grouping. Money is only summed within one currency.
     private static final String GROUPS="""
-        WITH src AS (%s), facts AS (
-            SELECT * FROM src WHERE day BETWEEN ? AND ? AND (?='' OR currency=?)
+        WITH src AS (%s), matched AS (
+            SELECT *,count(positive) OVER part AS positive_count,sum(qty) OVER part AS net_qty,
+                   sum(amount) OVER part AS net_amount
+            FROM src WHERE day BETWEEN ? AND ? AND (?='' OR currency=?)
               AND strpos(lower(concat_ws(' ',"productCode","productName",spec)),lower(?))>0
               AND strpos(lower(concat_ws(' ',"customerCode","customerName")),lower(?))>0
+            WINDOW part AS (PARTITION BY cid,pid,currency)
+        ), facts AS (
+            SELECT * FROM matched WHERE positive_count>0 OR net_qty<>0 OR net_amount<>0
         )
         SELECT pid,cid,max("productCode") AS "productCode",max("productName") AS "productName",
                CASE WHEN count(DISTINCT nullif(spec,''))>1 THEN '多规格' ELSE max(spec) END AS spec,

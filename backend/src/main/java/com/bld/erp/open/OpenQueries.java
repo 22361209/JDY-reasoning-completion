@@ -45,13 +45,13 @@ public class OpenQueries {
         AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(?))>0 ORDER BY p.code LIMIT ? OFFSET ?
         """;
     private static final String PRODUCTION="""
-        SELECT h.bill_no AS "billNo",l.line_no AS "lineNo",t.product_code_snapshot AS "productCode",
-            t.product_name_snapshot AS "productName",coalesce(t.product_spec_snapshot,p.spec,'') AS spec,t.qty,t.completed_qty AS "completedQty",
+        SELECT h.bill_no AS "billNo",l.line_no AS "lineNo",coalesce(nullif(t.product_code_snapshot,''),p.code) AS "productCode",
+            coalesce(nullif(t.product_name_snapshot,''),p.name) AS "productName",coalesce(t.product_spec_snapshot,p.spec,'') AS spec,t.qty,t.completed_qty AS "completedQty",
             t.issued_qty AS "issuedQty",w.name AS workshop,t.due_date AS "dueDate",t.status
         FROM production_task_parent_line l JOIN production_task h ON l.task_id=h.id
         JOIN production_task t ON l.id=t.id LEFT JOIN md_production_department w ON w.id=t.workshop_id
         LEFT JOIN md_product p ON p.id=t.product_id
-        WHERE strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,coalesce(t.product_spec_snapshot,p.spec,''),w.name)),lower(?))>0
+        WHERE strpos(lower(concat_ws(' ',h.bill_no,coalesce(nullif(t.product_code_snapshot,''),p.code),coalesce(nullif(t.product_name_snapshot,''),p.name),coalesce(t.product_spec_snapshot,p.spec,''),w.name)),lower(?))>0
         AND (?='' OR t.status=?) ORDER BY h.bill_no DESC,l.line_no LIMIT ? OFFSET ?
         """;
     static final String PRODUCT_FIELDS="""

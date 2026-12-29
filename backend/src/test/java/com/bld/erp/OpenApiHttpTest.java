@@ -313,6 +313,7 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         assertThat(read("shortage","warehouseCode","missing").required("items").size()).isZero();
         for (var path:List.of("stock","production-tasks"))
             assertThat(read(path,"q","zx-527").at("/items/0/spec").asText()).isEqualTo("ZX-527");
+        assertThat(read("production-tasks","q","CP-001").at("/items/0/productCode").asText()).isEqualTo("CP-001");
         for (boolean sales:List.of(true,false)) {
             String path=sales?"sales-orders":"purchase-orders";
             var order=read(path,"product"," zx-527 ","billNo",sales?"S527":"P527",
@@ -578,7 +579,18 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         number(stats(),"/summary/totalAmount","590");
         raw.update("INSERT INTO md_customer(code,name) VALUES ('REV527','全额红冲')");
         raw.update("UPDATE sales_out SET customer_id=(SELECT id FROM md_customer WHERE code='REV527') WHERE bill_no IN ('OUT1','RED')");
+        assertFullyReversed();
+        raw.update("UPDATE sales_out SET status='AUDITED' WHERE bill_no='OUT1'");
+        assertFullyReversed();
+        number(stats("basis","OUTBOUND"),"/summary/distinctCustomerCount","1");
+    }
+
+    private void assertFullyReversed() throws Exception {
         var reversed=stats("basis","OUTBOUND","customer","REV527");
+        number(reversed,"/summary/distinctCustomerCount","0");
+        number(reversed,"/comparison/customerChangeSummary/flatCount","0");
+        for (String list:List.of("customers","topCustomersByAmount","topCustomersByQty"))
+            assertThat(reversed.required(list).size()).isZero();
         number(reversed,"/summary/orderCount","0");
         number(reversed,"/summary/totalQty","0");
         number(reversed,"/summary/totalAmount","0");
