@@ -420,9 +420,11 @@ test("撤销查看保留录入时立即隔离在途记录和详情，即使旧�
     assert.equal(exposed.busy,work.busy)
     assert.equal(exposed.leave(),true)
     record.value=true
+    assert.ok(requests[0].signal.aborted)
+    await tick()
     const other={id:"other",status:"PASSED",snapshot:{items:[],pages:[]},photos:[]}
     if (pending==="detail") {
-      requests[0].resolve([other])
+      requests.at(-1).resolve([other])
       await tick()
       void work.run(()=>work.detail("other","受限摘要"))
     }

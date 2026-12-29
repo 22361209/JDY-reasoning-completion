@@ -79429,8 +79429,8 @@
       "sha256": "514ad0c939fc9c54a0a95183e105879aeed88d2818f3b4e392a0bccef495f18c"
     },
     "scripts/tests/mobile-workspace.test.mjs": {
-      "count": 34,
-      "sha256": "c8b21389db0965879b2a35f41b0cb689507b309e9c5652daf77d83bb03813e0e"
+      "count": 36,
+      "sha256": "0304554a9cc7fe100dfb72bb87df5ce198de7c2d24a8786b1eb1cb003937b5d6"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
@@ -79470,7 +79470,7 @@
     },
     "scripts/tests/quality-phase7a.test.mjs": {
       "count": 26,
-      "sha256": "2d6fb9fdf77f83b3c6afb40eb2555fc86ec068537c287f42beeab3b44a37e4ef"
+      "sha256": "c3dd39778ebea8430d8074dddd307744682932cfe8b2730f19ba486284cc965e"
     },
     "scripts/tests/regression-owned-app-processes.test.mjs": {
       "count": 40,

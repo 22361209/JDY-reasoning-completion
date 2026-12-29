@@ -639,7 +639,7 @@ test("草稿列表删除可取消，冲突保留旧行，成功只清本账套�
   assert.match(read("../quality/MobileInspectionSheet.vue"),/canDelete && repository.discard/)
 })
 
-test("慢删等待回执及断网核对期间持续锁定所属页签，缺少回执不清本机草稿",async t=>{
+test("慢删只在写入期间锁定所属页签，断网核对不清本机草稿",async t=>{
   const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
   const item={id:"d",revision:4,status:"DRAFT",canDelete:true,deleteRequiresReason:false}
   const key="quality:"+JSON.stringify(["A",JSON.stringify(["u","d","s",4])])
@@ -657,10 +657,12 @@ test("慢删等待回执及断网核对期间持续锁定所属页签，缺少�
   d.requests[1].reject(new TypeError("网络断开"))
   await turn()
   assert.match(d.requests[2].url,/inspections\/d$/)
+  assert.deepEqual(locks(),[true,false])
   d.requests[2].resolve(Response.json({},{status:404}))
   await turn()
   assert.match(d.requests[3].url,/inspections\?page=0/)
-  assert.deepEqual(locks(),[true])
+  assert.deepEqual(locks(),[true,false])
+  assert.ok(d.busy.value)
   d.requests[3].resolve(Response.json([]))
   await turn()
   assert.deepEqual(locks(),[true,false])
@@ -706,15 +708,23 @@ test("角色切换只刷新草稿权限，未确认的删除核对后保留当�
   d.requests[0].resolve(Response.json({...item,canDelete:true}))
   await turn()
   assert.ok(d.canRemove(draft))
+  d.sheetBusy.value=true
   const deletion=d.repository.discard("A",d.draftKey.value)
   d.requests[1].resolve(Response.json({},{status:502}))
   await turn()
   assert.match(d.requests[2].url,/inspections\/x$/)
+  assert.ok(d.busy.value && !d.writeBusy.value)
   d.requests[2].resolve(Response.json({...item,canDelete:false}))
   await assert.rejects(deletion,/仍可见/)
   assert.equal(d.doc.value,draft)
   assert.ok(d.sheetDirty.value && !d.canRemove(draft))
   assert.equal(d.mode.value,"sheet")
+  draft.canDelete=true
+  const conflict=d.repository.discard("A",d.draftKey.value)
+  d.requests[3].reject(new TypeError("网络中断"))
+  await turn()
+  d.requests[4].resolve(Response.json({},{status:409,headers:{"X-Account-Conflict":"true"}}))
+  await assert.rejects(conflict,/账套已切换/)
 })
 
 test("角色变化不打断在途删除，拿到回执再用新权限核对列表",async t=>{
@@ -730,11 +740,62 @@ test("角色变化不打断在途删除，拿到回执再用新权限核对列�
   assert.ok(!d.requests[1].signal.aborted && d.writeBusy.value)
   d.requests[1].resolve(Response.json({deleted:true}))
   await turn()
-  assert.ok(d.writeBusy.value)
-  d.requests[2].resolve(Response.json([{...item,id:"y"}]))
-  await turn()
-  assert.equal(d.requests[3].method,"GET")
-  d.requests[3].resolve(Response.json([{...item,id:"y",canDelete:false}]))
+  assert.ok(!d.writeBusy.value && d.busy.value)
+  assert.equal(d.requests[2].method,"GET")
+  d.requests[2].resolve(Response.json([{...item,id:"y",canDelete:false}]))
   await turn()
   assert.ok(!d.canRemove(d.rows.value[0]) && !d.writeBusy.value)
+})
+
+test("删除刷新中撤销查看保留录入，新查询失败后迟到列表不能反显他人记录",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const mine={id:"mine",revision:0,status:"DRAFT",canDelete:true,deleteRequiresReason:false}
+  const other={...mine,id:"other"}
+  d.requests[0].resolve(Response.json([mine,other]))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"确认"}
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  d.requests[1].resolve(Response.json({deleted:true}))
+  await turn()
+  const stale=d.requests[2]
+  assert.match(stale.url,/inspections\?page=0/)
+  d.session.view.value=false
+  assert.ok(stale.signal.aborted)
+  assert.deepEqual(d.rows.value,[])
+  await turn()
+  d.requests[3].resolve(Response.json({message:"本人草稿读取失败"},{status:500}))
+  await turn()
+  stale.resolve(Response.json([other]))
+  await turn()
+  assert.equal(d.failure.value,"本人草稿读取失败")
+  assert.deepEqual(d.rows.value,[])
+  assert.ok(!d.busy.value && !d.writeBusy.value)
+})
+
+test("断网核对中管理员降级，新查询失败后迟到详情不能恢复删除按钮",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false,target:{id:"x",summary:"检验异常"}})
+  d.props.target=undefined
+  const item={id:"x",revision:2,status:"FAILED",snapshot:{pages:[],items:[]},photos:[],canDelete:true,deleteRequiresReason:true}
+  d.requests[0].resolve(Response.json(item))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"重复开单"}
+  d.confirmRemoval(d.doc.value)
+  await turn()
+  d.requests[1].reject(new TypeError("网络中断"))
+  await turn()
+  const stale=d.requests[2]
+  assert.match(stale.url,/inspections\/x$/)
+  d.session.userRoleCode.value="MEMBER"
+  d.session.platformRoleCode.value="MEMBER"
+  d.session.isPlatformAdmin.value=false
+  assert.ok(stale.signal.aborted)
+  await turn()
+  d.requests[3].resolve(Response.json({message:"详情读取失败"},{status:500}))
+  await turn()
+  stale.resolve(Response.json(item))
+  await turn()
+  assert.equal(d.failure.value,"详情读取失败")
+  assert.ok(!d.doc.value.canDelete && !d.canRemove(d.doc.value))
+  assert.ok(!d.busy.value && !d.writeBusy.value)
 })
