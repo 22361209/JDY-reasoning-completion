@@ -2774,19 +2774,35 @@ tr .entry-row-no__quick-actions {
 .column-bulk-popover {
   position: fixed;
   z-index: 65;
-  display: grid;
-  grid-template-columns: auto minmax(150px, 1fr) auto auto auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  min-width: 420px;
-  min-height: 48px;
-  padding: 12px 22px;
+  gap: 8px;
+  width: 400px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
   border: 1px solid var(--erp-color-border-subtle);
   background: #ffffff;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
 }
 
-.column-bulk-popover strong {
+.column-bulk-popover:has(.column-bulk-price-factor) {
+  width: 520px;
+}
+
+.column-bulk-popover > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.column-bulk-popover > :is(label, .bill-date, input:not(.column-bulk-price-factor), select:not(.column-bulk-price-operator)),
+.column-bulk-popover > label input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.column-bulk-popover > :is(strong, label) {
   color: #25364a;
   font-size: 13px;
   white-space: nowrap;
@@ -2804,8 +2820,11 @@ tr .entry-row-no__quick-actions {
 }
 
 .column-bulk-popover .primary-action {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  padding-inline: 14px;
   height: 28px;
-  min-width: 74px;
   border: 1px solid var(--erp-color-primary);
   border-radius: 4px;
   background: var(--erp-color-primary);
@@ -2813,7 +2832,6 @@ tr .entry-row-no__quick-actions {
 }
 
 .column-bulk-number-input {
-  width: 150px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2823,12 +2841,19 @@ tr .entry-row-no__quick-actions {
 }
 
 .column-bulk-price-factor {
-  width: 172px;
+  width: 86px;
   font-variant-numeric: tabular-nums;
 }
 
+.column-bulk-feedback {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  text-align: left;
+}
+
 .column-bulk-message {
-  grid-column: 2 / -1;
   color: var(--erp-color-text-muted);
   font-size: 12px;
 }

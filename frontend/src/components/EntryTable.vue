@@ -325,10 +325,12 @@
 
   <div
     v-if="bulkFillColumnKey"
+    ref="bulkPanel" tabindex="-1"
     class="column-bulk-popover"
     :style="{ left: `${bulkFillLeft}px`, top: `${bulkFillTop}px` }"
     data-testid="entry-column-bulk-dialog" @keydown.esc.stop.prevent="closeFloatingPanels"
     @click.stop
+    @pointerdown.stop
     @mousedown.stop
   >
     <template v-if="bulkFillColumnKey === 'customerPoNo'">
@@ -336,8 +338,6 @@
         placeholder="仅补空白行" @keydown.enter.prevent="!$event.isComposing && applyBulkPo()" /></label>
       <button type="button" class="primary-action" :disabled="!validBulkPo || !bulkTargetIndexes.length"
         data-testid="entry-bulk-po-ok" @click="applyBulkPo">确定</button>
-      <small v-if="bulkPoTooLong" class="column-bulk-message" role="alert">客户订单号不能超过100字</small>
-      <small v-else class="column-bulk-message">保留已有订单号</small>
     </template>
     <template v-else-if="bulkFillColumnKey === 'planDeliveryDate'">
       <strong>批量填充日期</strong>
@@ -400,11 +400,18 @@
         @keydown.enter.prevent="applyBulkPrice"
       />
       <button type="button" class="primary-action" :disabled="!bulkTargetIndexes.length" data-testid="entry-bulk-price-ok" @click="applyBulkPrice">确定</button>
-      <small v-if="bulkPriceMessage" class="column-bulk-message" data-testid="entry-bulk-price-message">{{ bulkPriceMessage }}</small>
     </template>
-    <small class="column-bulk-message" role="status" data-testid="entry-bulk-scope">
-      {{ bulkTargetIndexes.length ? `仅填充 ${bulkTargetIndexes.length} 条符合条件的可见分录` : "没有符合条件的可见分录" }}
-    </small>
+    <ModalClose inline data-testid="entry-bulk-close" @close="closeFloatingPanels" />
+    <div class="column-bulk-feedback">
+      <template v-if="bulkFillColumnKey === 'customerPoNo'">
+        <small v-if="bulkPoTooLong" class="column-bulk-message" role="alert">客户订单号不能超过100字</small>
+        <small v-else class="column-bulk-message">保留已有订单号</small>
+      </template>
+      <small v-if="bulkFillColumnKey === 'unitPrice' && bulkPriceMessage" class="column-bulk-message" data-testid="entry-bulk-price-message">{{ bulkPriceMessage }}</small>
+      <small class="column-bulk-message" role="status" data-testid="entry-bulk-scope">
+        {{ bulkTargetIndexes.length ? `仅填充 ${bulkTargetIndexes.length} 条符合条件的可见分录` : "没有符合条件的可见分录" }}
+      </small>
+    </div>
   </div>
 </template>
 
@@ -664,6 +671,7 @@ onMounted(() => {
   if (viewport) viewport.scrollLeft = 0;
 });
 const bulkFillColumnKey = ref<EntryColumnKey | "">("");
+const bulkPanel = ref<HTMLDivElement>();
 const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);
 const bulkPo = ref("");
@@ -893,6 +901,8 @@ function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
       bulkPoInput.value?.focus();
       bulkPoInput.value?.select();
     });
+  } else {
+    void nextTick(() => bulkPanel.value?.focus({ preventScroll: true }));
   }
   if (column.key === "planDeliveryDate") {
     bulkDateValue.value = normalizeDateInput(props.batchPlanDeliveryDate || bulkDateValue.value) || "";

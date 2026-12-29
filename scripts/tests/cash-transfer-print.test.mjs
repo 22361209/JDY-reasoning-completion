@@ -931,6 +931,12 @@ test("销售订单客户订单号用标准列头批填，只补可见的已选�
   assert.match(source,/@column-bulk-fill="openEntryBulkFill"/);
   assert.match(source,/data-testid="entry-bulk-po-ok" @click="applyBulkPo"/);
   const css=read("styles/base.css");
+  const panel=source.slice(source.indexOf('class="column-bulk-popover"'),source.indexOf('<script setup'));
+  assert.match(panel,/@keydown\.esc\.stop\.prevent="closeFloatingPanels"[\s\S]*@pointerdown\.stop/);
+  assert.match(panel,/<ModalClose inline data-testid="entry-bulk-close" @close="closeFloatingPanels" \/>\s*<div class="column-bulk-feedback">[\s\S]*保留已有订单号[\s\S]*entry-bulk-scope/);
+  assert.match(css,/\.column-bulk-popover \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*align-items: center;/);
+  assert.match(css,/\.column-bulk-popover \.primary-action \{[^}]*flex: none;[^}]*width: auto;/);
+  assert.match(css,/\.column-bulk-feedback \{[^}]*flex: 0 0 100%;[^}]*text-align: left;/);
   assert.match(css,/\.column-bulk-popover select \{[^}]*border-bottom: 1px solid var\(--doc-field-line, #718299\)/);
   assert.match(css,/\.column-bulk-message \{[^}]*color: var\(--erp-color-text-muted\)/);
   assert.match(css,/\.column-bulk-message\[role="alert"\] \{[^}]*color: var\(--erp-color-danger\)/);

@@ -282,6 +282,8 @@ test("a rotated ticket requests guidance without selecting the replacement or po
   const api=transferApi("A",new AbortController().signal,()=>"A");
   const run=(fn,env)=>Function(...Object.keys(env),"return "+stripTypeScriptTypes("("+fn+")"))(...Object.values(env));
   const desk=read("ReceiveDesk.vue");
+  assert.doesNotMatch(desk,/\.receive-notice::?first-line/);
+  assert.match(desk,/\.receive-notice\s*\{[^}]*font-size:16px;[^}]*font-weight:400;/);
   const verify=run("()=>{"+desk.slice(desk.indexOf("async function loadPending("),desk.indexOf("async function receive("))+"return verify}",{
     api,encodeTransferQr,sameReceiptLine,normalizeTicket,current:()=>true,pending:list,TransferError,ScopeConflict,
     notice:{},recovery:{},uncertain:{},forbidden:{},

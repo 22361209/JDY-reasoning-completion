@@ -191,8 +191,11 @@ watch(()=>props.active,on=>{
   </section>
 </template>
 <style scoped>
-.receive-notice {white-space:pre-line;margin:10px 0 16px;padding:14px 16px;background:white;border:1px solid #597380;border-radius:12px;color:#214875;line-height:1.65;overflow-wrap:anywhere}
-.receive-notice::first-line {font-weight:700;font-size:18px}
+.receive-notice {
+  white-space:pre-line; margin:10px 0 16px; padding:14px 16px; overflow-wrap:anywhere;
+  background:white; border:1px solid #597380; border-radius:12px; color:#214875;
+  font-size:16px; font-weight:400; line-height:1.65;
+}
 .handheld {height:100%;overflow:auto;background:#f2f6f7;color:#15304a}
 @media(max-width:600px){.handheld {position:fixed;inset:0;z-index:1000;height:100dvh}}
 </style>
