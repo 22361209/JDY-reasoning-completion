@@ -241,7 +241,7 @@ function mountDesk(t,kind,record=false,options={}) {
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
-    : setup("../quality/QualityWorkbench.vue","rows,historyPage,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
+    : setup("../quality/QualityWorkbench.vue","rows,historyPage,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,message,readGuard,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
   return {...desk,props,requests,unmount,session,events}
 }
 
@@ -808,6 +808,7 @@ test("草稿删除核对时切换角色或暂停页面，提示中文未确认�
   d.show({...draft})
   d.dirty(true)
   for(const pause of [false,true]){
+    d.failure.value="历史告警"
     d.sheetBusy.value=true
     const deletion=d.repository.discard("A",d.draftKey.value)
     d.requests.at(-1).reject(new TypeError("网络中断"))
@@ -820,6 +821,7 @@ test("草稿删除核对时切换角色或暂停页面，提示中文未确认�
     await assert.rejects(deletion,{name:"Error",message:"删除结果未确认，请刷新检验记录核对"})
     if(!pause)d.requests.at(-1).resolve(Response.json(draft))
     await turn()
+    assert.equal(d.failure.value,"")
     assert.ok(!d.busy.value && !d.writeBusy.value && d.sheetDirty.value)
   }
 })
@@ -842,5 +844,66 @@ test("删除在途切换角色后断网，自动重查成功仍保留未确认�
   d.requests[2].resolve(Response.json([]))
   await turn()
   assert.equal(d.failure.value,"删除结果未确认，请刷新检验记录核对")
+  assert.ok(!d.busy.value && !d.writeBusy.value)
+})
+
+test("列表和详情断网核对中切换角色，自动重查保留未确认告警，主动刷新清除告警",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"x",revision:2,status:"FAILED",snapshot:{pages:[],items:[]},photos:[],canDelete:true,deleteRequiresReason:true}
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"重复开单"}
+  for(const step of ["列表","详情","读取序号失效"]){
+    if(step!=="列表")d.show({...item})
+    d.confirmRemoval(d.doc.value ?? d.rows.value[0])
+    await turn()
+    d.requests.at(-1).reject(new TypeError("网络中断"))
+    await turn()
+    const check=d.requests.at(-1)
+    assert.match(check.url,/inspections\/x$/)
+    if(step==="读取序号失效"){
+      d.readGuard()
+      assert.ok(!check.signal.aborted)
+      check.resolve(Response.json(item))
+    }else{
+      d.session.userRoleCode.value=step==="列表"?"MEMBER":"ADMIN"
+      assert.ok(check.signal.aborted)
+      await turn()
+      const fresh=d.requests.at(-1)
+      assert.equal(fresh.method,"GET")
+      fresh.resolve(Response.json(step==="列表"?[]:item))
+    }
+    await turn()
+    assert.equal(d.failure.value,"删除结果未确认，请刷新检验记录核对",step)
+    assert.ok(!d.busy.value && !d.writeBusy.value)
+    const refresh=d.run(()=>d.list())
+    assert.equal(d.failure.value,"")
+    d.requests.at(-1).resolve(Response.json([]))
+    await refresh
+  }
+})
+
+test("草稿删除在途变更角色后断网只由表单提示，后续提交清除旧告警",async t=>{
+  const d=mountDesk(t,"quality",true)
+  const draft={id:"x",status:"DRAFT",revision:2,ownDraft:true,snapshot:{specId:"s",pages:[]},photos:[],readings:[],canDelete:true,deleteRequiresReason:false}
+  d.show({...draft})
+  d.sheetBusy.value=true
+  const deletion=d.repository.discard("A",d.draftKey.value)
+  d.session.userRoleCode.value="MEMBER"
+  d.session.view.value=false
+  d.requests[0].reject(new TypeError("网络中断"))
+  await assert.rejects(deletion,/删除结果未确认，请刷新检验记录核对/)
+  d.sheetBusy.value=false
+  await turn()
+  d.requests[1].resolve(Response.json(draft))
+  await turn()
+  assert.equal(d.failure.value,"")
+  d.failure.value="历史告警"
+  const submit=d.repository.submit("A",d.draftKey.value,{requestId:"key",readings:[]},[])
+  await turn()
+  d.requests[2].resolve(Response.json({status:"PASSED"}))
+  await submit
+  assert.equal(d.failure.value,"")
+  assert.match(d.message.value,/检验单已提交/)
   assert.ok(!d.busy.value && !d.writeBusy.value)
 })

@@ -382,11 +382,17 @@ async function deleteInspection(target:InspectionTarget,reason?:string){
   }
   if(accessPending.value){
     // The queued access refresh can replace the scope before run catches this rejection.
-    failure.value=deletionUnconfirmed
+    if(!fromSheet)failure.value=deletionUnconfirmed
     throw Error(deletionUnconfirmed)
   }
   sheetBusy.value=false
-  await recheckRemoval(target)
+  try {
+    await recheckRemoval(target)
+  } catch(e) {
+    if(props.signal.aborted || !(e instanceof Error) || e.name!=="AbortError")throw e
+    if(!fromSheet)failure.value=deletionUnconfirmed
+    throw new Error(deletionUnconfirmed)
+  }
 }
 async function afterRemoval(id:string){
   clearOperatorDrafts(account,operator,id)
@@ -421,6 +427,7 @@ const repository:InspectionRepository={
   async discard(tenant,key) {
     if (props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value || !canRemove(doc.value) || doc.value.status!=="DRAFT")
       throw Error("请重新打开可删除的检验草稿")
+    failure.value=""
     const owner=scope
     reading.value=true
     try {
@@ -432,6 +439,7 @@ const repository:InspectionRepository={
   },
   async submit(tenant,key,data,files){
     if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value)throw Error("请重新打开检验单")
+    failure.value=""
     const owner=scope
     writing.value=true
     try{
