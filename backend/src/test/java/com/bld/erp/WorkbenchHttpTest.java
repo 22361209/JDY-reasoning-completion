@@ -79,7 +79,10 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.deadlines.salesOrder[0].days").value(-2))
             .andExpect(jsonPath("$.deadlines.salesOrder[1].days").value(3))
             .andExpect(jsonPath("$.approvals[0].bills[0]").value("WB4"));
-        var layout = pin("sales-order-form",0,UUID.randomUUID());
+        var layout = """
+            {"requestId":"%s","expectedVersion":0,"pinnedEntries":["sales-order-form"],
+             "visibleSections":{"productionTask:CY":false}}
+            """.formatted(UUID.randomUUID());
         mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
             .contentType("application/json").content(layout)).andExpect(status().isOk());
         String change = "UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?) WHERE account_set_id=?::uuid";
@@ -91,10 +94,12 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
                 .andExpect(jsonPath("$.deadlines").isEmpty()).andExpect(jsonPath("$.approvals").doesNotExist())
                 .andExpect(jsonPath("$.productionTaskDeadlines").doesNotHaveJsonPath());
             mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty())
+                .andExpect(jsonPath("$.visibleSections").isEmpty());
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(layout))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty())
+                .andExpect(jsonPath("$.visibleSections").isEmpty());
             assertThat(save(pin("sales-order-form",1,UUID.randomUUID()))).isEqualTo(400);
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(pin("business-params",1,UUID.randomUUID())))
@@ -103,6 +108,8 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             platform.update(change,"ADMIN",id);
             platform.update("DELETE FROM sys_role WHERE code='WB438'");
         }
+        mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.visibleSections['productionTask:CY']").value(false));
     }
 
     private String pin(String key, long version, UUID requestId) {

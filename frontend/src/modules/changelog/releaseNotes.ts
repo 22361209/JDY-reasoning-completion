@@ -13,6 +13,14 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-5",
+    date: "2026-12-29",
+    title: "工作台可按车间选择生产任务提醒",
+    items: [
+      { tag: "improve", module: "工作台", text: "打开“自定义工作台”，就能逐个选择要看的车间。比如只留冲压和焊接，其他车间的急单就不再显示。每个人的选择分账套保存，新启用的车间默认显示。" }
+    ]
+  },
+  {
     version: "2026.12.29-4",
     date: "2026-12-29",
     title: "工作台按车间看急单，另有十处操作改进",

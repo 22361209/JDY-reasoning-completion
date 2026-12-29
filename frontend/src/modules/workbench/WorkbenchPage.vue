@@ -16,8 +16,8 @@
             </button>
           </div>
           <button type="button" v-for="option in options" :key="option.key" role="switch"
-            :aria-checked="visible(option.key)" :disabled="locked" :class="{ sub: option.sub }"
-            @click="change(option.key)">{{ option.label }}<i aria-hidden="true" /></button>
+            :aria-checked="checked(option.key)" :disabled="locked" :class="{ sub: option.sub }"
+            @click="change(option.key)"><span>{{ option.label }}</span><i aria-hidden="true" /></button>
           <button type="button" class="wb-reset" :disabled="locked" @click="emit('save',{reset:true})">恢复岗位默认</button>
         </div>
       </details>
@@ -47,7 +47,7 @@
         <strong>{{ displayMetric(summary.metrics[metric.key]) }}</strong>
       </button>
     </section>
-    <div v-if="summary && visible('deadlines') && shownWarnings.length" class="wb-deadlines" aria-label="交期预警">
+    <div v-if="summary && shownWarnings.length" class="wb-deadlines" aria-label="交期预警">
       <section v-for="card in shownWarnings" :key="card.id" class="wb-box">
         <h2>
           <span :title="card.workshop?.workshopCode">{{ card.title }}</span>
@@ -151,40 +151,57 @@ const availableMetrics = computed(() => metrics.filter(item => menu.value.has(it
 const availableWarnings = computed(() => warnings.filter(item => menu.value.has(item.entry) && props.summary?.deadlines[item.key]));
 const shownMetrics = computed(() => availableMetrics.value.filter(item => visible(item.key)));
 type WarningCard = { id:string; key:string; entry:string; title:string; items:Deadline[]; workshop?:Workshop };
-const shownWarnings = computed(() => {
+const warningCards = computed(() => {
   const cards:WarningCard[] = [];
   const summary = props.summary;
   if (!summary) return cards;
   // Both the accessible menu and the authorized summary must include the document.
-  const allowed = availableWarnings.value.filter(item => visible(item.key));
+  const allowed = availableWarnings.value;
   for (const card of allowed.filter(item => item.key !== "productionTask")) {
     cards.push({...card, id:card.key, title:card.label+"临期/超期", items:summary.deadlines[card.key]});
   }
   const task = allowed.find(item => item.key === "productionTask");
   if (!task) return cards;
   const groups = summary.productionTaskDeadlines?.workshops;
-  if (!groups?.length) {
+  if (!groups) {
     cards.push({...task, id:task.key, title:"生产任务临期/超期", items:summary.deadlines[task.key]});
     return cards;
   }
+  const nameOf = (group: Workshop) => group.workshopCode ? group.workshopName : "未分配车间";
   const names = new Map<string,number>();
-  for (const group of groups) names.set(group.workshopName,(names.get(group.workshopName) ?? 0)+1);
+  for (const group of groups) names.set(nameOf(group),(names.get(nameOf(group)) ?? 0)+1);
   for (const workshop of groups) {
-    const {workshopCode,workshopName,items} = workshop;
-    const name = names.get(workshopName)! > 1 ? workshopName+"（"+workshopCode+"）" : workshopName;
+    const {workshopCode,items} = workshop;
+    if (!workshopCode && !workshop.totalCount) continue;
+    const workshopName = nameOf(workshop);
+    const name = workshopCode && names.get(workshopName)! > 1 ? workshopName+"（"+workshopCode+"）" : workshopName;
     cards.push({...task, id:task.key+":"+workshopCode, title:name+" · 生产任务", items, workshop});
   }
   return cards;
 });
+const warningsById = computed(() => new Map(warningCards.value.map(card => [card.id, card])));
+function selected(card: WarningCard) {
+  return visible(card.id) && (!card.workshop || visible("productionTask"));
+}
+const selectedWarnings = computed(() => warningCards.value.filter(selected));
+function checked(key: string) {
+  if (key === "deadlines") return visible(key) && selectedWarnings.value.length > 0;
+  const card = warningsById.value.get(key);
+  return card ? visible("deadlines") && selected(card) : visible(key);
+}
+const shownWarnings = computed(() => props.preferences && visible("deadlines") ? selectedWarnings.value : []);
 const anyVisible = computed(() => visible("pins") || visible("recent") || (visible("reports") && reports.value.length)
   || (visible("approvals") && props.summary?.approvals) || (visible("metrics") && shownMetrics.value.length)
-  || (visible("deadlines") && shownWarnings.value.length));
+  || shownWarnings.value.length);
 const options = computed(() => {
   const items = [{ key: "pins", label: "我的常用入口", sub: false }];
-  for (const [key,label,cards] of [["metrics","今日核心指标",availableMetrics.value],["deadlines","交期预警",availableWarnings.value]] as const) {
-    if (!cards.length) continue;
-    items.push({ key, label, sub: false });
-    items.push(...cards.map(card => ({ key: card.key, label: card.label + (key==="deadlines" ? "临期/超期" : ""), sub: true })));
+  if (availableMetrics.value.length) {
+    items.push({ key: "metrics", label: "今日核心指标", sub: false });
+    items.push(...availableMetrics.value.map(({key,label}) => ({ key, label, sub: true })));
+  }
+  if (warningCards.value.length) {
+    items.push({ key: "deadlines", label: "交期临期 / 超期预警", sub: false });
+    items.push(...warningCards.value.map(card => ({ key: card.id, label: card.title, sub: true })));
   }
   if (props.summary?.approvals) items.push({ key: "approvals", label: "待我审核", sub: false });
   items.push({ key: "recent", label: "最近打开", sub: false });
@@ -193,8 +210,32 @@ const options = computed(() => {
 });
 
 function change(key: string) {
-  if (props.preferences) emit("save", { ...props.preferences,
-    visibleSections: { ...props.preferences.visibleSections, [key]: !visible(key) } });
+  if (!props.preferences || locked.value) return;
+  const flags = { ...props.preferences.visibleSections };
+  const warning = warningsById.value.get(key);
+  if (key === "deadlines" && !selectedWarnings.value.length) {
+    // Switching the whole section back on after the last individual card was hidden.
+    delete flags.deadlines;
+    for (const card of warningCards.value) {
+      delete flags[card.id];
+      if (card.workshop) delete flags.productionTask;
+    }
+  } else if (warning) {
+    // Opening one switch under a disabled section must not turn its siblings back on.
+    if (!visible("deadlines")) {
+      for (const card of warningCards.value) flags[card.id] = false;
+      flags.deadlines = true;
+    }
+    if (warning.workshop && !visible("productionTask")) {
+      for (const card of warningCards.value) if (card.workshop) flags[card.id] = false;
+      delete flags.productionTask;
+    }
+    if (checked(key)) flags[key] = false;
+    else delete flags[key];
+  } else {
+    flags[key] = !visible(key);
+  }
+  emit("save", { ...props.preferences, visibleSections: flags });
 }
 const dragging = ref("");
 function start(event: DragEvent, id: string) {

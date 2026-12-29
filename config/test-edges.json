@@ -14764,8 +14764,8 @@
     "backend/src/test/java/com/bld/erp/system/security/RegressionOwnedRuntimeContextTest.java": "c766674afb5760df81f61654c3047689f1c54f0822b28bf637dbb711e4437ad2",
     "backend/src/test/java/com/bld/erp/system/tenant/BackupFileTest.java": "bdce78ed67142acee47c0b21e501048da9c36895303db5eb6f1e68f72f7aede5",
     "backend/src/test/java/com/bld/erp/system/tenant/LocalPools.java": "57e43a8d67f1232e19fca6b350d5f0e7501d524da203a26202e3d7ccb2677ce6",
-    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "f84316509a81152233fb0842081e2e11341dfbe7316b7bee9d95d06db22ace58",
-    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "23eb7afb49da79223636fe369de35465fd3986bc4128133d9eeb10bfd82f319c",
+    "backend/src/test/java/com/bld/erp/WorkbenchHttpTest.java": "95d0965e6e3c0364fabc3671f9d90fad91a00a1a0df2d3f4aec6d66ef0257227",
+    "backend/src/test/java/com/bld/erp/workbench/WorkbenchTest.java": "bba2ede5b7d93fb540a351dc958026b439aa35c4bcd53566f7fa07e41514d87c",
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "2921db7a4dcedebe38f2756a8d5e1ecd8543d51e0af76bfaf143814b253a6d01",
     "backend/src/test/java/com/bld/erp/inventory/planttransfer/TransferBillsTest.java": "c392ff04f9034de9b0538e0f33a51c009f73ad75c48760cda9642e8496126a9d",
     "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "de60db9071fc3e10fe93143b6206bf0e2c87498e0ad7bb826d1c90451734d3be"
@@ -14809,8 +14809,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ],
       "downstreamTestIds": [
         "BomPurchaseFlowTest.commandReplayAndLogInsertFailureAreAtomic",
@@ -14844,8 +14848,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
@@ -18377,8 +18385,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -23575,8 +23587,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -25220,8 +25236,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -26895,8 +26915,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -37620,8 +37644,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -38149,8 +38177,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -40171,8 +40203,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -46610,8 +46646,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -47479,8 +47519,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -49153,8 +49197,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -54918,8 +54966,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -55176,8 +55228,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -66109,8 +66165,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -66168,8 +66228,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -67465,8 +67529,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -68650,8 +68718,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -74184,8 +74256,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -74976,8 +75052,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -75951,8 +76031,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -81991,8 +82075,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -82092,8 +82180,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -86267,8 +86359,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -86356,8 +86452,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -90187,8 +90287,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -91614,8 +91718,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -93489,8 +93597,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -101371,8 +101483,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -101585,8 +101701,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -109745,8 +109865,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -109890,8 +110014,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -115386,8 +115514,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -115486,8 +115618,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -118667,8 +118803,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -120020,8 +120160,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -121633,8 +121777,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -125930,8 +126078,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -127277,8 +127429,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -128894,8 +129050,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -137765,8 +137925,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -142746,8 +142910,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -142978,8 +143146,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -160653,8 +160825,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -163106,8 +163282,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {
@@ -174441,8 +174621,12 @@
         "WorkbenchHttpTest.scopedSummaryFiltersRevokedMenusAndDocuments",
         "WorkbenchHttpTest.workshopDeadlinesHaveIndependentTopEight",
         "WorkbenchTest.calendarDayDeltasCrossYearBoundary",
+        "WorkbenchTest.malformedOrUnboundedWorkshopChoicesAreRejectedBeforeStorage",
         "WorkbenchTest.pinnedEntriesRespectCurrentRoleAndWhitelist",
-        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables"
+        "WorkbenchTest.revokedRoleCannotReadOrOverwriteWorkshopChoices",
+        "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
+        "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
+        "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
       ]
     },
     {

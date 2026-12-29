@@ -268,7 +268,7 @@ test("customize closes on button, Escape, outside press and workbench context ch
   assert.equal(handlers.size,0);
 });
 
-test("production warnings render separate workshops after trade cards under one permission and preference",async()=>{
+test("production warnings and switches share the authorized groups and hide independently",async()=>{
   const Page=workbenchPage();
   const entries=model.warnings.map(card=>({id:card.entry,label:card.label,module:"工厂",mode:"form"}));
   const item=billNo=>({billNo,date:"2026-12-29",days:0});
@@ -285,9 +285,25 @@ test("production warnings render separate workshops after trade cards under one 
   }));
   const page=await render();
   assert.match(page,/SO-1.*PO-1.*冲压车间 · 生产任务.*CY-1.*焊接车间 · 生产任务.*超期 9.*临期 2.*仅显示最急 8 张.*HJ-8.*装配车间 · 生产任务.*暂无临期\/超期/s);
-  assert.equal(page.match(/生产任务临期\/超期/g)?.length,1);
+  assert.equal(page.match(/ · 生产任务/g)?.length,6);
+  assert.doesNotMatch(page,/未分配车间|生产任务临期\/超期/);
+  const hiddenWelding=await render({"productionTask:HJ":false});
+  assert.match(hiddenWelding,/aria-checked="false"[^>]*><span>焊接车间 · 生产任务/);
+  assert.match(hiddenWelding,/CY-1.*装配车间 · 生产任务/s);
+  assert.doesNotMatch(hiddenWelding,/HJ-8|GLOBAL/);
+  const allOff={salesOrder:false,purchaseOrder:false,...Object.fromEntries(workshops.map(w=>["productionTask:"+w.workshopCode,false]))};
+  assert.doesNotMatch(await render(allOff),/wb-deadlines|GLOBAL/);
+  workshops.push({...workshops[0],workshopCode:"CY2",items:[item("NEW")]});
+  assert.match(await render(allOff),/冲压车间（CY2） · 生产任务.*NEW/s);
+  workshops.push({...workshops[0],workshopName:"其他",workshopCode:"",items:[item("UNASSIGNED")]});
+  assert.match(await render(allOff),/未分配车间 · 生产任务.*UNASSIGNED/s);
+  assert.doesNotMatch(await render({...allOff,"productionTask:":false}),/UNASSIGNED/);
+  workshops.splice(3);
   assert.doesNotMatch(page,/GLOBAL/);
-  for(const hidden of [await render({productionTask:false}),
+  const legacy=await render({productionTask:false});
+  assert.match(legacy,/aria-checked="false"[^>]*><span>冲压车间 · 生产任务/);
+  assert.doesNotMatch(legacy,/HJ-8|CY-1|GLOBAL/);
+  for(const hidden of [
       await render({},entries.filter(e=>e.id!=="production-task-form")),
       await render({},entries,{salesOrder:deadlines.salesOrder,purchaseOrder:deadlines.purchaseOrder})]){
     assert.doesNotMatch(hidden,/冲压车间|焊接车间|装配车间|HJ-8|CY-1|GLOBAL/);
@@ -296,4 +312,47 @@ test("production warnings render separate workshops after trade cards under one 
   assert.doesNotMatch(await render({deadlines:false}),/HJ-8|CY-1|SO-1|PO-1/);
   assert.match(read("frontend/src/modules/workbench/WorkbenchPage.vue"),/@click="emit\('document',card.key,row.billNo\)"/);
   assert.match(read("frontend/src/modules/workbench/workbench.css"),/\.wb-deadlines \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
+
+test("opening a workshop from a disabled legacy layout saves only that choice and keeps the bill route", async()=>{
+  const Page=workbenchPage({addEventListener(){},removeEventListener(){}},Object);
+  const labels=new Map();
+  const renderer=vue.createRenderer({
+    createElement:tag=>({tag}),createText:()=>({}),createComment:()=>({}),
+    patchProp(el,key,old,value){ el[key]=value; },
+    setElementText(el,text){ el.text=text; },setText(){},
+    insert(el,parent){ el.parent=parent; if (parent.tag==="button" && el.text) labels.set(el.text,parent); },
+    remove(){},setScopeId(){},parentNode:el=>el.parent,nextSibling:()=>null
+  });
+  const workshops=["CY","HJ"].map(code=>({workshopCode:code,workshopName:code,totalCount:1,
+    overdueCount:0,dueSoonCount:1,items:[{billNo:code+"1",days:0,date:"2026-12-29"}]}));
+  const prefs=vue.ref({...initial,visibleSections:{productionTask:false,salesOrder:false}});
+  const events=[];
+  const app=renderer.createApp({render:()=>vue.h(Page,{
+    account:"A",entries:[{id:"production-task-form"}],preferences:prefs.value,
+    recent:[],saving:false,layoutError:"",summaryError:"",
+    summary:{metrics:{},deadlines:{productionTask:[]},productionTaskDeadlines:{workshops},approvals:null},
+    onSave:change=>{ prefs.value=change; },onDocument:(...args)=>events.push(args)
+  })});
+  app.mount({});
+  try {
+    for(const [code,flags] of [["CY",{"productionTask:HJ":false}],["HJ",{}],["CY",{"productionTask:CY":false}]]) {
+      labels.get(code+" · 生产任务").onClick();
+      await vue.nextTick();
+      assert.deepEqual(prefs.value,{...initial,visibleSections:{salesOrder:false,...flags}});
+    }
+    labels.get("HJ1").onClick();
+    assert.deepEqual(events,[["productionTask","HJ1"]]);
+    labels.get("交期临期 / 超期预警").onClick();
+    await vue.nextTick();
+    labels.get("CY · 生产任务").onClick();
+    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false,deadlines:true,"productionTask:HJ":false});
+    await vue.nextTick();
+    labels.get("CY · 生产任务").onClick();
+    await vue.nextTick();
+    const parent=labels.get("交期临期 / 超期预警");
+    assert.equal(parent["aria-checked"],false);
+    parent.onClick();
+    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false});
+  } finally { app.unmount(); }
 });

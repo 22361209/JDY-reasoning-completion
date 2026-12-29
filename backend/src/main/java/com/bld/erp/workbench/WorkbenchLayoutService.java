@@ -20,6 +20,35 @@ public class WorkbenchLayoutService {
                          Boolean reset, Long expectedVersion, UUID requestId) {}
     private static final Set<String> SECTIONS = Set.of("pins", "metrics", "deadlines", "salesOrder", "productionTask",
         "purchaseOrder", "approvals", "recent", "reports", "sales", "pending", "stock", "photos", "transit");
+    // Sparse flags in the existing JSON object. Absent workshop keys are visible by default.
+    private static final String WORKSHOP = "productionTask:";
+    private static final int MAX_HIDDEN = 512;
+    private static boolean production(String key) {
+        return key.equals("productionTask") || key.startsWith(WORKSHOP);
+    }
+
+    private static void validateSections(Map<String, Boolean> flags) {
+        if (flags == null || flags.size() > SECTIONS.size() + MAX_HIDDEN) throw invalid();
+        int hidden = 0;
+        for (var entry : flags.entrySet()) {
+            var key = entry.getKey();
+            if (key == null || entry.getValue() == null) throw invalid();
+            if (SECTIONS.contains(key)) continue;
+            if (!key.startsWith(WORKSHOP) || entry.getValue() || ++hidden > MAX_HIDDEN
+                    || key.length() > WORKSHOP.length() + 160) throw invalid();
+            // As in the summary, the empty code denotes the unassigned group only.
+            String code = key.substring(WORKSHOP.length());
+            if (code.codePointCount(0, code.length()) > 80 || !code.equals(code.strip())
+                    || code.codePoints().anyMatch(c -> Character.isISOControl(c)
+                        || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.SURROGATE
+                        || c == '<' || c == '>')) throw invalid();
+        }
+    }
+
+    private static ResponseStatusException invalid() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "工作台入口或显示选项无效，请刷新后重试");
+    }
+
     private final ObjectMapper json = new ObjectMapper();
     private final TenantJdbc db;
     private final CurrentSessionService session;
@@ -35,9 +64,10 @@ public class WorkbenchLayoutService {
         return new Preferences(WorkbenchEntries.defaults(user), Map.of(), 0);
     }
 
-    private Preferences decode(String value) {
+    private Preferences decode(String value, boolean includeProduction) {
         try {
             var saved = json.readValue(value, Preferences.class);
+            if (!includeProduction) saved.visibleSections.keySet().removeIf(WorkbenchLayoutService::production);
             return new Preferences(saved.pinnedEntries.stream().filter(key -> WorkbenchEntries.allowed(key, user)).toList(),
                 saved.visibleSections, saved.version);
         } catch (JsonProcessingException e) {
@@ -47,10 +77,14 @@ public class WorkbenchLayoutService {
 
     @TenantTransactional(readOnly = true)
     public Preferences load() {
+        return current(session.currentUserId(), user.hasPermission("production.task.read"));
+    }
+
+    private Preferences current(String uid, boolean includeProduction) {
         var rows = db.query("""
             SELECT jsonb_build_object('pinnedEntries',pinned_entries,'visibleSections',visible_sections,'version',version)::text
             FROM sys_user_workbench_pref WHERE user_id=?::uuid
-            """, (rs, i) -> decode(rs.getString(1)), session.currentUserId());
+            """, (rs, i) -> decode(rs.getString(1), includeProduction), uid);
         return rows.isEmpty() ? defaults() : rows.getFirst();
     }
 
@@ -74,7 +108,7 @@ public class WorkbenchLayoutService {
             """, (rs, i) -> {
                 if (!MessageDigest.isEqual(hash, rs.getBytes(1))) throw conflict();
                 // Never disclose pins that are no longer visible to the caller.
-                return decode(rs.getString(2));
+                return decode(rs.getString(2), user.hasPermission("production.task.read"));
             }, uid, requestId);
         return rows.stream().findFirst();
     }
@@ -86,6 +120,8 @@ public class WorkbenchLayoutService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少有效的请求标识或偏好版本");
         }
         boolean reset = Boolean.TRUE.equals(body.reset);
+        if (reset && (body.pinnedEntries != null || body.visibleSections != null)) throw invalid();
+        if (!reset) validateSections(body.visibleSections);
         var uid = session.currentUserId();
         var hash = digest(new Change(body.pinnedEntries,
             body.visibleSections == null ? null : new TreeMap<>(body.visibleSections), reset, body.expectedVersion, body.requestId));
@@ -95,14 +131,18 @@ public class WorkbenchLayoutService {
         var pins = reset ? WorkbenchEntries.defaults(user) : body.pinnedEntries;
         Map<String, Boolean> flags = reset ? Map.of() : body.visibleSections;
         if (pins == null || pins.size() > 80 || new HashSet<>(pins).size() != pins.size()
-                || pins.stream().anyMatch(key -> !WorkbenchEntries.allowed(key, user))
-                || flags == null || flags.keySet().stream().anyMatch(key -> key == null || !SECTIONS.contains(key))
-                || flags.values().stream().anyMatch(Objects::isNull)
-                || reset && (body.pinnedEntries != null || body.visibleSections != null)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "工作台入口或显示选项无效，请刷新后重试");
+                || pins.stream().anyMatch(key -> !WorkbenchEntries.allowed(key, user))) throw invalid();
+
+        var stored = new HashMap<>(flags);
+        if (!user.hasPermission("production.task.read")) {
+            if (flags.keySet().stream().anyMatch(WorkbenchLayoutService::production)) throw invalid();
+            // A different role may still edit pins. Preserve the concealed settings under the same CAS.
+            if (body.expectedVersion > 0) current(uid, true).visibleSections.forEach((key, value) -> {
+                if (production(key)) stored.put(key, value);
+            });
         }
         var entries = json.valueToTree(pins).toString();
-        var sections = json.valueToTree(flags).toString();
+        var sections = json.valueToTree(stored).toString();
         long version = body.expectedVersion + 1;
         // Reserve the key before changing preferences. A losing CAS rolls back the receipt too.
         if (db.update("""
