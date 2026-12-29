@@ -33,9 +33,9 @@ EXPECTED = {
     ('tenant','v14'): '0bf9a56609c090442d8f5a213ffb29fd22687eef5f448453a4c535e7f6936e49',
     ('tenant', 'v29'): '32e461d83b7afba6261c00da9c1aff241e81057c81ed5b36b86bdd631b7d3d86',
     ('tenant', 'v30'): 'a19299fc22d348ee407888b0a9764fe33198933f80b0f87a543765c05c3d7b7c',
-    # Retain V34 as the upgrade baseline. Phase B must independently freeze both PG16 V35 digests.
-    ('tenant', 'catalog'): None,
-    ('tenant', 'seeds'): None,
+    # Retain V34 as the upgrade baseline. PG16 V35 digests include the report number sequence.
+    ('tenant', 'catalog'): 'a178fa3a98bff4be8e104293bf81b2cd363517a03225064b12f398fb52020721',
+    ('tenant', 'seeds'): '8e9de6c3a0a8ac04a324dbdc5e646182420f1ff0d02a26d5fb5e0215213913b4',
     ('tenant', 'v34'): '952cebc2d0ebc51abd12dc9717ba9015a01c119b1e21f8552c0705afcbd6371b',
     ('tenant', 'v34_seeds'): '1bde6020d2efdcfc187db1341e41871fb73a5d5068279790f16117449e2f3545',
     ('tenant', 'v33'): '38005eb31aaa6a234c36de4b2892bb6f395eb884022f100449cced6f9c00b87b',

@@ -14,7 +14,7 @@
 .ir-bar .uc-stamp { font-size:13px; padding:1px 6px; margin:2px 4px; letter-spacing:1px; align-self:center; }
 .ir-bar .uc-bar { margin-left:auto; flex:none; overflow:visible; }
 .ir-bar .uc-btn,.ir-void .uc-btn { height:32px; padding:0 11px; border-color:var(--ir-input,#74859b); }
-.ir-bar .uc-btn[data-kind=primary]:disabled,
+.ir-bar .uc-bar button.uc-btn[data-kind=primary]:disabled,
 .ir-bar .uc-btn:disabled { color:#526279; border-color:var(--ir-input,#74859b); background:#f1f4f8; opacity:1; }
 .ir-bar .uc-btn[data-kind=primary]:enabled { background:#095dbd; color:white; border-color:#095dbd; }
 .ir-bar .uc-btn[data-action=delete]:enabled { color:#a4212d; }
