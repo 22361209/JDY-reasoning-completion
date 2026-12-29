@@ -746,6 +746,9 @@ body button:is(.primary-action,.danger-action,.app-button,.uc-btn,[data-action="
   background: var(--uc-disabled-bg); color: var(--uc-disabled-text); opacity: 1;
   border: 1px solid var(--uc-disabled-border); cursor: not-allowed;
 }
+.content-area :is(.list-toolbar, .list-toolbar .batch-actions) > .app-button:not(.app-button--primary, .app-button--create):disabled {
+  background: transparent; border-color: transparent; border-width: 0; color: #64748b; cursor: not-allowed;
+}
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled {
   color: white; background: var(--uc-primary); border-color: var(--uc-primary);
 }
