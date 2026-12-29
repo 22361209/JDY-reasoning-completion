@@ -86,11 +86,20 @@ export async function taskStream(signal:AbortSignal,id:string,user:string,refres
   } finally { clearTimeout(broadcastTimer);channel?.close(); }
 }
 
+export function collaborationError(error:unknown) {
+  const {name,message}=error as {name?:string;message?:string} ?? {};
+  if(name==="AbortError")return "";
+  if(name==="TimeoutError" || /timed?\s*out/i.test(message??""))return "请求超时，请核对后重试。";
+  if(name==="TypeError" || name==="NetworkError" || /network|failed to fetch|load failed/i.test(message??""))
+    return "网络连接失败，请检查网络后重试。";
+  return typeof message==="string" && /[\u4e00-\u9fff]/.test(message)?message:"操作失败，请刷新后重试。";
+}
+
 export function createCollaboration(allowed:(type:string)=>boolean,switching:()=>boolean,onConflict?:()=>void) {
   const session=useSessionStore(), tabs=useTabStore(), tab=tabs.activeTab;
   const revision=ref(0), drawer=ref(false), compose=ref(false), link=ref<Link>(), doc=ref<Link>(), urgent=ref<Priority>();
   const lines=ref<Line[]>([]), candidates=ref<Line[]>([]), pending=ref(false), message=ref(""), dismissed=ref("");
-  const available=ref(false), count=ref(0), scope=ref(0), restored=ref(0);
+  const writing=ref(false), available=ref(false), count=ref(0), scope=ref(0), restored=ref(0);
   let controller=new AbortController(), account="", serial=0;
   async function request<T>(path:string,body?:unknown,method=body?"POST":"GET", parent?:AbortSignal):Promise<T>{
     const signal=method==="GET" || path==="collaboration/priority"
@@ -102,6 +111,8 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     signal.throwIfAborted();
     if(!response.ok) {
       const status=response.status;
+      if(status===403 && !signal.aborted && typeof window!=="undefined")
+        window.dispatchEvent(new Event("partner-permission-refresh"));
       const conflict=status===409 && (method==="GET" || response.headers.get("X-Account-Conflict")==="true" || /账套/.test(data?.message??""));
       if(conflict)onConflict?.();
       if(status===401 || (status===403 && (path.startsWith("collaboration/tasks") || path.startsWith("collaboration/recipients"))) || conflict) {
@@ -137,7 +148,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
   function reset() {
     if(account)for(const item of tabs.tabs.value)if(item.collaborationContext?.taskId)item.collaborationContext=undefined;
     controller.abort();account="";serial++;scope.value++;
-    available.value=false;count.value=0;drawer.value=compose.value=pending.value=false;
+    writing.value=false;available.value=false;count.value=0;drawer.value=compose.value=pending.value=false;
     doc.value=link.value=urgent.value=undefined;lines.value=[];candidates.value=[];message.value=dismissed.value="";
   }
   watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,session.userRoleCode,session.platformRoleCode,restored,switching],([id,,name],_,cleanup)=>{
@@ -182,7 +193,10 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
   const banner=computed(()=>!active.value?"":[tab.value.collaborationContext?.summary,
     dismissed.value!==urgent.value?.id && flag(urgent.value) ? flag(urgent.value)+(doc.value?.draft && ["purchaseIn","outsourcingIn"].includes(doc.value.docType)?" · 已到厂待入库":""):""].filter(Boolean).join("　"));
   function begin(target?:Link){link.value=target;compose.value=true;message.value="";}
-  function fail(e:unknown){if(e instanceof Error && e.name!=="AbortError") message.value=e.message;}
+  function fail(e:unknown){
+    const text=collaborationError(e);
+    if(text)message.value=text;
+  }
   async function toggle(line:Line){
     if(pending.value || (!line.eligible&&!line.watching))return;
     const owner=scope.value;
@@ -211,7 +225,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     finally {if(owner===scope.value)pending.value=false;}
   }
   const focused=computed(()=>tab.value.collaborationContext ? tab.value.sourceLineNo : undefined);
-  return {available,focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
+  return {writing,available,focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
     canWatch:computed(()=>session.hasPermission("production.task.create")&&session.hasPermission("production.task.read"))};
 }
 export const collaborationKey:InjectionKey<ReturnType<typeof createCollaboration>>=Symbol("collaboration");

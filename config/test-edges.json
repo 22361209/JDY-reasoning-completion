@@ -5042,6 +5042,7 @@
       "backend/src/main/java/com/bld/erp/system/application/BusinessParamsService.java"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/finance/application/CashTransferAppService.java",
       "backend/src/main/java/com/bld/erp/inventory/api/OtherStockInController.java",
       "backend/src/main/java/com/bld/erp/inventory/api/OtherStockOutController.java",
@@ -5664,6 +5665,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesOutAppService.java"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/ConversionService.java": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/inventory/application/StockCountAppService.java",
       "backend/src/main/java/com/bld/erp/open/BossBrief.java",
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
@@ -6661,6 +6663,7 @@
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/OperationReason.java": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceRules.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/ProductionMaterialQuantityService.java",
@@ -7705,6 +7708,7 @@
       "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java"
     ],
     "backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/open/BossBrief.java",
       "backend/src/main/java/com/bld/erp/open/OpenDrafts.java",
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
@@ -8497,6 +8501,7 @@
       "backend/src/main/java/com/bld/erp/system/tenant/TenantDataSourceRegistry.java"
     ],
     "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/finance/application/CashTransferAppService.java",
       "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
@@ -12119,6 +12124,7 @@
       "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
     ],
     "backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/collaboration/TransferEvents.java",
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/finance/application/CashTransferAppService.java",
@@ -12769,6 +12775,7 @@
       "backend/src/main/resources/db/tenant/migration/V34__product_category_numeric_codes.sql"
     ],
     "backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/inventory/application/InventoryMovementReportQuerySpec.java",
       "backend/src/main/java/com/bld/erp/inventory/application/NoticeReservation.java",
@@ -12975,6 +12982,7 @@
       "backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
     ],
     "backend/src/main/resources/db/tenant/migration/V27__sales_order_customer_po_no.sql": [
+      "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
       "backend/src/main/java/com/bld/erp/open/BossBrief.java",
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
       "backend/src/main/java/com/bld/erp/open/SalesAnalytics.java",
@@ -15883,7 +15891,7 @@
     "backend/src/test/java/com/bld/erp/BomUpgradeTest.java": "a63f2fa9ec730d4fe7a21345a9745055e0569f8bfc696427b9dc627afb59a577",
     "backend/src/test/java/com/bld/erp/BomWorkbookTest.java": "9760da5aab9371958f01454284fdd80bc7d3690765da6119478587251519f671",
     "backend/src/test/java/com/bld/erp/BusinessParamsTest.java": "f2e7faafe4a78c23f85bb285cb2d58a948242ef732ed48e1c6e253087a8be8c5",
-    "backend/src/test/java/com/bld/erp/CollaborationTest.java": "2e435f0e6619ea5c68efea227fbfb688c16c0f87e7305eee256c85ed84bc553e",
+    "backend/src/test/java/com/bld/erp/CollaborationTest.java": "6b7fc60d54243f5ccb17f5158b0148e106e642b21ec4efe3b1f5dbb3f8fae3a9",
     "backend/src/test/java/com/bld/erp/ContextBudgetListener.java": "3660a6ed19114a60abfc5f66d19735df43fe8ec8f4eed8da7c7242f9878d6ef4",
     "backend/src/test/java/com/bld/erp/ContextClassOrderer.java": "5bebb20af10ea57f694c8f20f3668bd70954e338d8bbf58ab2c5c38a78f05de6",
     "backend/src/test/java/com/bld/erp/ContextClassOrdererTest.java": "7ec7996e0fb6ae5f11898b093fdab1c6bcea13ac847f70b7743347126ca750a2",
@@ -59691,6 +59699,14 @@
         [
           "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
           "sql-after-write:collab_event:backend/src/main/java/com/bld/erp/sales/application/PackingService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/java/com/bld/erp/sales/application/SalesOrderAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql:sales_order"
         ],
         [
           "backend/src/main/java/com/bld/erp/collaboration/TransferEvents.java",
@@ -138058,6 +138074,18 @@
           "java:com.bld.erp.shared.application.OperationLogService"
         ],
         [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "java:com.bld.erp.shared.application.OperationReason"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/java/com/bld/erp/shared/application/ConversionService.java"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
           "dynamic:14c16d85c7d2d4834878eebd1e8073504761e57dbfc9b59f35f9930eb641d068"
         ],
@@ -153488,6 +153516,18 @@
         [
           "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
           "sql-after-write:collab_task:backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/resources/db/tenant/migration/V27__sales_order_customer_po_no.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
@@ -175908,6 +175948,10 @@
         [
           "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
           "dynamic:b5a31127370c0b12c39c41d4524a67fe345a25d29d96a7575426d070d46295ed"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/collaboration/TaskService.java",
+          "sql-after-write:sales_order:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/collaboration/TransferEvents.java",

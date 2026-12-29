@@ -1044,11 +1044,16 @@ test("master dialog releases a hung read at 15 seconds and accepts a fresh query
 
 // Mount the real setup and request adapter with a no-DOM renderer. Let cancelled
 // fetches resolve late to exercise both the wire signal and the stale-result guard.
+const errorSource=read("modules/collaboration/collaboration.ts");
+const mapError=runInNewContext(stripTypeScriptTypes(errorSource.slice(errorSource.indexOf("function collaborationError"),
+  errorSource.indexOf("export function createCollaboration"))+";collaborationError"));
+const receiptIds=["00000000-0000-4000-8000-000000000001","00000000-0000-4000-8000-000000000002"];
 function mountBell(t, list = () => [], mobile=false) {
   const { scope, pointer, values } = railFixture(t);
   const vue = require("vue");
   const { ref, createRenderer } = vue;
   const pending = [], jumps = [], failures = [];
+  let requestSeq=0;
   const activeTabId = ref("home");
   const co = read("modules/collaboration/collaboration.ts");
   const transport = co.slice(co.indexOf("  async function request<"), co.indexOf("  function refresh()"));
@@ -1060,8 +1065,8 @@ function mountBell(t, list = () => [], mobile=false) {
     }
   });
   const c = {
-    ...api, drawer: ref(false), compose: ref(false), candidates: ref([]), link: ref(), message: ref(""),
-    revision: ref(0), scope: ref(0), refreshed:ref(0), refresh() {c.refreshed.value++;}, begin(){c.compose.value=true;}, fail(error) { failures.push(error.message); c.message.value=error.message; }
+    ...api, writing: ref(false), drawer: ref(false), compose: ref(false), candidates: ref([]), link: ref(), message: ref(""),
+    revision: ref(0), scope: ref(0), refreshed:ref(0), refresh() {c.refreshed.value++;}, begin(){c.compose.value=true;}, fail(error) { const text=mapError(error); if(text){ failures.push(text); c.message.value=text; } }
   };
   const source = read("modules/collaboration/Bell.vue");
   const setup = source.slice(source.indexOf("const {count,drawer"), source.indexOf("</script>"));
@@ -1073,7 +1078,7 @@ function mountBell(t, list = () => [], mobile=false) {
         "\n;({reply,selected,responding,remark,send,toggleRemark,expanded,jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
         ...vue, c, activeTabId, useCollaborationRail, props: {user:"buyer",account:"parts",mobile},
         ...load("services/readWithin.ts"), sectionPage, taskSections, AbortController, URLSearchParams, setTimeout, clearTimeout,
-        purchaseRequestId: () => "test", qualityTarget: task => task.summaryCode === "QUALITY_FAILED",
+        purchaseRequestId: () => "test"+(++requestSeq), qualityTarget: task => task.summaryCode === "QUALITY_FAILED",
         emit(event, ...args) { if (event === "jump") jumps.push(args); }
       });
       return () => null;
@@ -1463,7 +1468,7 @@ test("mobile handles quality links, desktop-only hints, multi-user tasks and fol
   s.remark.value="X".repeat(1000);
   s.send();
   assert.deepEqual(JSON.parse(s.pending[1].body).recipients,["A","B"]);
-  s.pending[1].finish({ids:["a","b"]});
+  s.pending[1].finish({ids:receiptIds});
   await settleReads();
   assert.equal(s.compose.value,false);
   s.toggleRemark("a");
@@ -1497,7 +1502,7 @@ test("iPad 1024 drawer occupies zero pixels and closes on Escape",t=>{
 
 test("five tabs stop reconnecting after eviction until foreground and keep initial refresh backoff",async()=>{
   const source=read("modules/collaboration/collaboration.ts");
-  const code=source.slice(source.indexOf("async function taskStream"),source.indexOf("export function createCollaboration"));
+  const code=source.slice(source.indexOf("async function taskStream"),source.indexOf("export function collaborationError"));
   const doc=Object.assign(new EventTarget(),{hidden:true});
   const timers=[],streams=[],channels=[];
   const stream=runInNewContext(stripTypeScriptTypes(code+";taskStream"),{
@@ -1588,4 +1593,81 @@ test("mobile task actions use each row version and refresh after conflicts",asyn
   }
   assert.equal(s.refreshed.value,3);
   assert.match(s.message.value,/内容已更新/);
+});
+
+test("only current 403 responses announce permission refresh before resetting collaboration",async()=>{
+  const source=read("modules/collaboration/collaboration.ts");
+  const transport=source.slice(source.indexOf("  async function request<"),source.indexOf("  function refresh()"));
+  for(const stale of [false,true]){
+    const window=new EventTarget(), events=[], controller=new AbortController();
+    window.addEventListener("partner-permission-refresh",()=>events.push("refresh"));
+    const request=runInNewContext(stripTypeScriptTypes(transport+";request"),{
+      window,Event,controller,account:"A",AbortSignal,DOMException,message:{value:""},
+      reset:()=>events.push("reset"),
+      async fetch(){
+        if(stale)controller.abort();
+        return Response.json({},{status:403});
+      }
+    });
+    await assert.rejects(request("collaboration/tasks"),e=>stale?e.name==="AbortError":e.status===403);
+    assert.deepEqual(events,stale?[]:["refresh","reset"]);
+  }
+});
+
+test("damaged create receipts retain the same key, recipients and draft through retry",async t=>{
+  const s=mountBell(t,()=>[],true);
+  s.compose.value=true;
+  s.selected.value=["A","B"];
+  s.remark.value="请核对";
+  for(const invalid of [null,{}, {ids:"bad"},{ids:[]},{ids:["a","b"]},{ids:receiptIds.slice(0,1)},{ids:Array(2).fill(receiptIds[0])}]){
+    s.send();
+    assert.equal(s.writing.value,true);
+    s.close();
+    s.pending.at(-1).finish(invalid);
+    await settleReads();
+    assert.equal(s.writing.value,false);
+    assert.match(s.message.value,/发送结果未确认/);
+    assert.equal(s.compose.value,true);
+    assert.equal(s.remark.value,"请核对");
+    assert.deepEqual([...s.selected.value],["A","B"]);
+    assert.equal(s.refreshed.value,0);
+  }
+  s.send();
+  const keys=s.pending.map(r=>JSON.parse(r.body).requestId);
+  assert.ok(keys[0]);
+  assert.equal(new Set(keys).size,1);
+  s.pending.at(-1).finish({ids:receiptIds});
+  await settleReads();
+  assert.equal(s.compose.value,false);
+  assert.equal(s.refreshed.value,1);
+});
+
+test("mobile reply has a deadline and maps English transport errors to Chinese",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const s=mountBell(t,()=>[],true);
+  s.drawer.value=true;
+  await settleReads();
+  const job=s.reply({id:"t",issuerUserId:"u"});
+  t.mock.timers.tick(15000);
+  await job;
+  assert.ok(s.pending[0].signal.aborted);
+  assert.match(s.message.value,/超时/);
+  assert.equal(s.compose.value,false);
+  assert.match(mapError(new DOMException("The operation timed out","TimeoutError")),/超时/);
+  assert.match(mapError(new TypeError("Failed to fetch")),/网络/);
+  assert.match(mapError(new Error("Load failed")),/网络/);
+  assert.equal(mapError(new DOMException("Cancelled","AbortError")),"");
+});
+
+test("mobile collaboration protects in-flight edits and reserves 44px close targets",()=>{
+  const mobile=read("modules/mobile/MobileWorkspace.vue"), bell=read("modules/collaboration/Bell.vue");
+  assert.match(mobile,/:account="collab.available.value \? session.accountSetId.value : ''"/);
+  assert.match(mobile,/function protect\([^}]+collab\.writing\.value[^}]+preventDefault/);
+  assert.match(mobile,/function navigate\([^}]+collab\.writing\.value[^}]+请等待协同/);
+  for(const field of ["due","selected","dept","role","search"])
+    assert.match(bell,new RegExp('<[^>]+v-model="'+field+'"[^>]+:disabled="busy"'));
+  for(const action of ["read","cancel","complete"])
+    assert.ok(bell.includes(`:disabled="busy" @click="change(t,'${action}')"`));
+  assert.match(bell,/\.doc-toast\.co-toast button\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px/);
+  assert.match(bell,/\.co-panel\.co-form\[data-mobile=true\] button.modal-close.modal-close\s*\{[^}]*min-height:\s*44px;\s*padding:\s*0/);
 });

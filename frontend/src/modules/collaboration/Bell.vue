@@ -27,7 +27,7 @@ const box=ref<TaskSection>("inbox"), status=ref("OPEN");
 const page=computed(()=>panels[box.value].page);
 const selected=ref<string[]>([]),people=ref<Person[]>([]),search=ref(""),dept=ref(""),role=ref(""),p=ref(1);
 const departments=ref(new Map<string,string>()),groups=ref(new Map<string,string>());
-const busy=ref(false),remark=ref(""),due=ref(""),intent=ref("HANDLE");
+const busy=c.writing,remark=ref(""),due=ref(""),intent=ref("HANDLE");
 let key="", alive=true;
 onBeforeUnmount(()=>{
   alive=false;
@@ -60,7 +60,7 @@ async function reply(t:Task) {
   const controller=jumpRequest=new AbortController();
   const unavailable="原发起人已停用或不可接收，无法直接回复";
   try {
-    const original=await c.read<Task>("collaboration/tasks/"+t.id,controller.signal);
+    const original=await readWithin(signal=>c.read<Task>("collaboration/tasks/"+t.id,signal),controller.signal);
     if(controller.signal.aborted || !alive)return;
     if(!original.issuerEnabled || !original.issuerUserId || original.issuerUserId!==t.issuerUserId) {
       message.value=unavailable;
@@ -150,19 +150,26 @@ const stopRecipients=watch([compose,responding,dept,role,search,intent,p,link,c.
 async function runWrite(work:()=>Promise<void>){
   if(busy.value)return;
   cancelJump();
+  const owner=c.scope.value;
   busy.value=true;
   try{await work();}catch(e){
-    if(alive){
+    if(alive && owner===c.scope.value){
       c.fail(e);
       if([404,409].includes((e as {status:number}).status))c.refresh();
     }
-  }finally{busy.value=false;}
+  }finally{if(owner===c.scope.value)busy.value=false;}
 }
 function send(){
   if(!selected.value.length || selected.value.length>50 || (!link.value && !remark.value.trim()))return;
   void runWrite(async()=>{
-    await c.request("collaboration/tasks",{requestId:key,replyToTaskId:responding.value?.id,taskType:intent.value==="ACK"?"NOTICE":"TODO",intent:intent.value,
-      docType:link.value?.docType,docId:link.value?.docId,remark:remark.value,dueDate:due.value||null,recipients:selected.value});
+    const recipients=[...selected.value];
+    const receipt=await c.request<{ids?:unknown}>("collaboration/tasks",{requestId:key,replyToTaskId:responding.value?.id,taskType:intent.value==="ACK"?"NOTICE":"TODO",intent:intent.value,
+      docType:link.value?.docType,docId:link.value?.docId,remark:remark.value,dueDate:due.value||null,recipients});
+    const ids=receipt?.ids;
+    if(!Array.isArray(ids) || ids.length!==recipients.length ||
+       !ids.every(id=>typeof id==="string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) ||
+       new Set(ids.map(id=>id.toLowerCase())).size!==ids.length)
+      throw Error("发送结果未确认，请保留内容并重试。");
     if(!alive)return;
     compose.value=false;message.value="已发送";c.refresh();
   });
@@ -271,11 +278,11 @@ async function jump(t:Task,origin:TaskSection=box.value){
             <small v-if="(t.intent==='AUDIT' || t.summaryCode==='OPEN_SALES_REVIEW') && t.status==='OPEN'">待审核单据后自动办结</small>
             <footer><button v-if="qualityTarget(t)" class="on" @click="jump(t,section)">查看检验单 <ControlIcon name="external" /></button><button v-else-if="t.docNo && t.status!=='CANCELLED'" class="on" @click="jump(t,section)">{{t.docNo}} <ControlIcon name="external" /></button>
               <span v-if="t.status==='OPEN'" class="co-actions">
-                <button v-if="section==='sent'" @click="change(t,'cancel')">撤销</button>
+                <button v-if="section==='sent'" :disabled="busy" @click="change(t,'cancel')">撤销</button>
                 <template v-else>
                   <button v-if="t.issuerUserId" :disabled="busy" title="知会发起人" @click="reply(t)">回复</button>
-                  <button v-if="!t.readAt" @click="change(t,'read')">标已读</button>
-                  <button v-if="t.intent!=='AUDIT' && t.summaryCode!=='OPEN_SALES_REVIEW'" @click="change(t,'complete')">{{t.intent==='ACK'?'确认收到':'完成'}}</button>
+                  <button v-if="!t.readAt" :disabled="busy" @click="change(t,'read')">标已读</button>
+                  <button v-if="t.intent!=='AUDIT' && t.summaryCode!=='OPEN_SALES_REVIEW'" :disabled="busy" @click="change(t,'complete')">{{t.intent==='ACK'?'确认收到':'完成'}}</button>
                 </template>
               </span>
             </footer>
@@ -302,15 +309,15 @@ async function jump(t:Task,origin:TaskSection=box.value){
   <form ref="modal" v-if="compose" class="co-panel co-form" :data-mobile="mobile" role="dialog" aria-modal="true" aria-label="发起任务" @submit.prevent="send">
     <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<ModalClose inline :disabled="busy" @close="close" /></header>
     <nav><select :disabled="!!responding || busy" v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select>
-      <label>到期日 <BillDate v-model="due" placeholder="年-月-日" /></label></nav>
+      <label>到期日 <BillDate v-model="due" :disabled="busy" placeholder="年-月-日" /></label></nav>
     <p v-if="responding">回复给 <strong>{{responding.issuerDisplayName}}</strong></p>
     <template v-else>
-    <nav><input type="search" v-model="search" maxlength="100" placeholder="搜索接收人">
-      <select v-model="dept" aria-label="部门"><option value="">全部部门</option><option v-for="[id,name] in departments" :key="id" :value="id">{{name}}</option></select>
-      <select v-model="role" aria-label="权限用户组"><option value="">全部权限组</option><option v-for="[id,name] in groups" :key="id" :value="id">{{name}}</option></select></nav>
-    <div class="people"><label v-for="u in people" :key="u.userId"><input type="checkbox" v-model="selected" :value="u.userId">{{u.displayName}}<small>{{u.departmentName||'未分配部门'}} · {{u.roleName}}</small></label>
+    <nav><input type="search" v-model="search" :disabled="busy" maxlength="100" placeholder="搜索接收人">
+      <select v-model="dept" :disabled="busy" aria-label="部门"><option value="">全部部门</option><option v-for="[id,name] in departments" :key="id" :value="id">{{name}}</option></select>
+      <select v-model="role" :disabled="busy" aria-label="权限用户组"><option value="">全部权限组</option><option v-for="[id,name] in groups" :key="id" :value="id">{{name}}</option></select></nav>
+    <div class="people"><label v-for="u in people" :key="u.userId"><input type="checkbox" v-model="selected" :disabled="busy" :value="u.userId">{{u.displayName}}<small>{{u.departmentName||'未分配部门'}} · {{u.roleName}}</small></label>
       <p v-if="!people.length" class="quiet">本页暂无符合条件的接收人</p></div>
-    <footer>已选 {{selected.length}} 人<button type="button" :disabled="p===1" @click="p--">上一页</button>{{p}}<button type="button" :disabled="people.length<30 || p>=200" @click="p++">下一页</button></footer>
+    <footer>已选 {{selected.length}} 人<button type="button" :disabled="busy || p===1" @click="p--">上一页</button>{{p}}<button type="button" :disabled="busy || people.length<30 || p>=200" @click="p++">下一页</button></footer>
     </template>
     <textarea :disabled="busy" v-model.trim="remark" maxlength="1000" :placeholder="link?'个人备注（仅自己可见）':'事项内容'"></textarea>
     <footer><button class="blue" :disabled="busy||!selected.length||selected.length>50||(!link&&!remark)">发送</button></footer>
@@ -352,7 +359,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .people small{margin-left:auto}
 .quiet{padding:24px;text-align:center}
 .doc-toast.co-toast{z-index:5200;pointer-events:auto;box-sizing:border-box}
-.doc-toast.co-toast button{min-width:40px;min-height:40px;cursor:pointer}
+.doc-toast.co-toast button{min-width:44px;min-height:44px;cursor:pointer}
 .co-list article .remark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .co-list article .remark.expanded{display:block;max-height:10em;overflow:auto;overscroll-behavior:contain}
 .co-list article button.co-expand{color:#114796;border-color:#536884;padding-inline:7px}
@@ -430,5 +437,9 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
   .co-rail[data-resizing=false]{transition:width .16s ease}
   .co-overlay .co-drawer{animation:co-slide .18s ease-out}
   @keyframes co-slide{from{transform:translateX(100%)}}
+}
+.co-overlay[data-mobile=true] .co-panel.co-drawer button.modal-close.modal-close,
+.co-panel.co-form[data-mobile=true] button.modal-close.modal-close {
+  width:44px;min-width:44px;height:44px;min-height:44px;padding:0;
 }
 </style>

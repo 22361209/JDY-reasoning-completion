@@ -90,7 +90,7 @@ const toggle = computed(()=>shell.value?.toggle)
 const routing = ref<InstanceType<typeof MobileRouting>>()
 const welding = ref<InstanceType<typeof WeldingDesk>>()
 const photos = ref<InstanceType<typeof ShipmentPhotoPage>>()
-const backDisabled = computed(() => locked.value || photoWriting.value || weldingWriting.value ||
+const backDisabled = computed(() => locked.value || collab.writing.value || photoWriting.value || weldingWriting.value ||
   (page.value === "quality" && !!quality.value?.busy) ||
   (page.value === "receive" && !!(receive.value?.busy || receive.value?.writing || receive.value?.uncertain)))
 function back(){
@@ -139,13 +139,14 @@ watch(scope,()=>{
   page.value=safePage(page.value,rights.value)
 },{flush:"sync"})
 function protect(event:BeforeUnloadEvent) {
-  if (photoWriting.value || weldingWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
+  if (collab.writing.value || photoWriting.value || weldingWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
 function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
   closeMenu()
   if (locked.value || page.value===target) return
+  if (collab.writing.value) return window.alert("请等待协同操作完成。")
   if (weldingWriting.value) return window.alert("请等待焊接操作完成。")
   if (photoWriting.value) return window.alert("请等待货照上传完成。")
   if (!confirmed && receive.value) {
@@ -181,7 +182,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         <span role="status">{{ scanNotice }}</span>
         <ModalClose inline @close="showScanNotice('')" />
       </div>
-      <Bell mobile :key="collab.scope.value" :user="session.authenticatedUsername.value" :account="session.accountSetId.value" @jump="jumpTask" />
+      <Bell mobile :key="collab.scope.value" :user="session.authenticatedUsername.value" :account="collab.available.value ? session.accountSetId.value : ''" @jump="jumpTask" />
       <div v-if="page==='home'" class="mw-home" v-show="!collab.drawer.value">
         <button class="mw-card mw-tasks" type="button" :disabled="!collab.available.value" @click="collab.drawer.value=true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">

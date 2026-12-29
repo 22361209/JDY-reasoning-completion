@@ -633,7 +633,7 @@ class CollaborationTest extends HttpSecurityFixture {
     }
     @Test void sectionsAndValidation() throws Exception {
         open();
-        for(String blank:List.of("","   ","\t　")) {
+        for(String blank:List.of("","   ","\t　","\u0000","\u001B","\u00A0","\u200B","\u2007\u202F\u200C\u200D\uFEFF","正文\u001B")) {
             var error=call(post(API+"tasks"),Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),
                 "taskType","TODO","intent","HANDLE","remark",blank),400);
             assertThat(error.path("message").asText()).contains("事项内容");
@@ -662,6 +662,38 @@ class CollaborationTest extends HttpSecurityFixture {
         assertThat(call(get(API+"tasks?box=notices"),null,200).size()).isOne();
         call(get(API+"tasks?section=unknown"),null,400);
         call(post(API+"tasks/"+notices.at("/rows/1/id").asText()+"/read"),Map.of("expectedVersion",0),200);
+        var reply=new HashMap<String,Object>(Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),
+            "taskType","NOTICE","intent","ACK","remark","已收\r\n\t到"));
+        var first=assigned.at("/rows/0/id").asText();
+        var second=assigned.at("/rows/1/id").asText();
+        var plain=call(post(API+"tasks"),reply,200);
+        assertThat(call(post(API+"tasks"),reply,200)).isEqualTo(plain);
+        reply.put("replyToTaskId",first);
+        call(post(API+"tasks"),reply,409);
+        reply.put("requestId",UUID.randomUUID());
+        var created=call(post(API+"tasks"),reply,200);
+        assertThat(call(post(API+"tasks"),reply,200)).isEqualTo(created);
+        reply.put("replyToTaskId",second);
+        call(post(API+"tasks"),reply,409);
+        reply.remove("replyToTaskId");
+        call(post(API+"tasks"),reply,409);
+        assertThat(raw.queryForObject("SELECT summary_params->>'replyToTaskId' FROM collab_task WHERE id=?::uuid",
+            String.class,created.at("/ids/0").asText())).isEqualTo(first);
+    }
+
+    private void legacySalesReview(String no) throws Exception {
+        var key="legacy/"+UUID.randomUUID();
+        var task=raw.queryForObject("""
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,summary_params,dedup_key)
+            VALUES(?,'历史审核员','TODO','HANDLE','OPEN_SALES_REVIEW',
+                jsonb_build_object('source','OPEN_API','billNo',?::text,'digest','original'),?) RETURNING id
+            """,UUID.class,me,no,key);
+        assertThat(call(get(API+"tasks?section=notices&status=OPEN"),null,200).path("total").asInt()).isZero();
+        assertThat(call(get(API+"tasks/summary"),null,200).path("total").asInt()).isZero();
+        call(get(API+"tasks/"+task),null,404);
+        call(post(API+"tasks/"+task+"/read"),Map.of("expectedVersion",0),404);
+        assertThat(raw.queryForObject("SELECT summary_params->>'digest' FROM collab_task WHERE dedup_key=?",String.class,key))
+            .isEqualTo("original");
     }
 
     @Test void salesReviewLifecycle() throws Exception {
@@ -689,6 +721,7 @@ class CollaborationTest extends HttpSecurityFixture {
             var order="/api/sales-orders/"+no;
             call(post(order+"/audit"),Map.of("expectedVersion",0),200);
             assertThat(call(get(path),null,200).path("completionReason").asText()).isEqualTo("AUTO_AUDIT");
+            legacySalesReview(no);
             call(post(order+"/reverse"),Map.of("expectedVersion",1),200);
             assertThat(call(get(path),null,200).path("status").asText()).isEqualTo("OPEN");
             if(remove)call(delete(order),Map.of("expectedVersion",2),200);
@@ -696,11 +729,37 @@ class CollaborationTest extends HttpSecurityFixture {
                 Map.of("reason","协同测试","username",owner,"password",System.getenv("BLD_BOOTSTRAP_PASSWORD")),200);
             var cancelled=call(get(API+"tasks?section=notices&status=CANCELLED"),null,200);
             assertThat(cancelled.path("rows").toString()).contains(taskId.toString(),"INVALIDATED","提醒已失效");
+            legacySalesReview(no);
+            var grant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code=?";
+            try {
+                assertThat(platform.update(grant,false,"sales.order.audit")).isOne();
+                var history=API+"tasks?section=notices&status=CANCELLED";
+                assertThat(call(get(history),null,200).path("rows").toString()).contains(taskId.toString());
+                assertThat(call(get(path),null,200).path("status").asText()).isEqualTo("CANCELLED");
+                assertThat(platform.update(grant,false,"sales.order.read")).isOne();
+                assertThat(call(get(history),null,200).path("total").asInt()).isZero();
+                call(get(path),null,404);
+            } finally {
+                platform.update(grant,true,"sales.order.read");
+                platform.update(grant,true,"sales.order.audit");
+            }
         }
     }
 
     @Test void accountBoundaries() throws Exception {
         open();
+        var self=task("AUDIT");
+        var auditGrant="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='purchase.order.audit'";
+        try {
+            assertThat(platform.update(auditGrant,false)).isOne();
+            var path=API+"tasks/"+self;
+            var version=Map.of("expectedVersion",0);
+            call(get(path),null,404);
+            call(post(path+"/read"),version,404);
+            call(post(path+"/complete"),version,404);
+            assertThat(call(get(API+"tasks?section=sent&status=OPEN"),null,200).path("total").asInt()).isOne();
+            assertThat(call(post(path+"/cancel"),version,200).path("status").asText()).isEqualTo("CANCELLED");
+        } finally { platform.update(auditGrant,true); }
         String task=task("HANDLE");
         var sender=platform.queryForObject("""
             INSERT INTO sys_user(username,display_name,password_hash)
@@ -720,7 +779,10 @@ class CollaborationTest extends HttpSecurityFixture {
         var disabled=call(get(API+"tasks/"+task),null,200);
         assertThat(disabled.path("issuerEnabled").asBoolean()).isFalse();
         assertThat(disabled.path("issuerUserId").asText()).isEqualTo(sender.toString());
-        assertThat(call(get(API+"tasks?section=assigned"),null,200).path("total").asInt()).isOne();
+        var assigned=call(get(API+"tasks?section=assigned&status=OPEN"),null,200);
+        assertThat(assigned.path("total").asInt()).isOne();
+        assertThat(assigned.at("/rows/0/id").asText()).isEqualTo(task);
+        assertThat(call(get(API+"tasks?section=assigned&status=CANCELLED"),null,200).at("/rows/0/id").asText()).isEqualTo(self);
         assertThat(call(get(API+"tasks/summary"),null,200).path("todo").asInt()).isOne();
         var reply=Map.of("requestId",UUID.randomUUID(),"recipients",List.of(sender),"taskType","NOTICE",
             "intent","ACK","remark","收到","replyToTaskId",task);
@@ -1103,6 +1165,12 @@ class CollaborationTest extends HttpSecurityFixture {
         for(int i=0;i<3;i++) last=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
         TenantContext.setTenant(account);
         try {
+            var service=context.getBean("refreshSignals");
+            var pending=(Map<?,?>)org.springframework.test.util.ReflectionTestUtils.getField(service,"checking");
+            Runnable fatal=()->{throw new AssertionError("复核失败");};
+            assertThatThrownBy(()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service,"open",me,"broken",fatal)).isInstanceOf(AssertionError.class);
+            assertThat(pending).isEmpty();
             Runnable reject=()->{throw new IllegalStateException("失效");};
             assertThatThrownBy(()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(
                 context.getBean("refreshSignals"),"open",me,"invalid",reject)).hasMessageContaining("失效");

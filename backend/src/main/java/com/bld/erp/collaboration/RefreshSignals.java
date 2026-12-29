@@ -29,10 +29,12 @@ class RefreshSignals {
         var channel=new SseEmitter(60000L);
         var key=new Key(TenantContext.requireTenant().accountSetId(),person,token);
         synchronized(streams) { checking.put(channel,key); }
-        try { recheck.run(); }
-        catch(RuntimeException ex) {
-            synchronized(streams) { checking.remove(channel); }
-            throw ex;
+        boolean checked=false;
+        try {
+            recheck.run();
+            checked=true;
+        } finally {
+            if(!checked) synchronized(streams) { checking.remove(channel); }
         }
         SseEmitter oldest=null;
         synchronized(streams) {

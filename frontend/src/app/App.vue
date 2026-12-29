@@ -1347,7 +1347,7 @@ const { shellSession, qualitySignal, active } = defineProps<{
 }>();
 const emit = defineEmits<{ mobile: [page: MobilePage] }>();
 function protectDirtyTabsOnRefresh(event: BeforeUnloadEvent) {
-  if (!masterDataImportCommitting.value && !tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
+  if (!collab.writing.value && !masterDataImportCommitting.value && !tabs.tabs.value.some((tab) => Boolean(tab.dirty))) {
     return;
   }
   event.preventDefault();
@@ -1367,6 +1367,7 @@ const requisitionCache = computed(() => {
     available:()=>isAuthenticated.value && tabs.tabs.value.includes(tab) };
 });
 function logoutCurrentUser() {
+  if (collab.writing.value) return window.alert("请等待协同操作完成。");
   if (masterDataImportCommitting.value) return notifyMasterDataImportNavigationBlocked();
   return shellSession.logoutCurrentUser();
 }
@@ -1473,7 +1474,7 @@ const inspections=inspectionTabs(tabs,()=>qualityAllowed(inspectionEntry) && !ac
 const qualityPublication=ref<{id:string}>();
 function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
-  if (masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling)) {
+  if (collab.writing.value || masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling)) {
     window.alert("请先完成保存或关闭有未保存修改的页签。");
     return;
   }
@@ -2447,6 +2448,11 @@ function replaceAccountSets(nextAccountSets: SystemAccountSet[]) {
 
 async function requestAccountSetSwitch(accountSetCode: string) {
   if (!accountSetCode || accountSetCode === session.accountSetCode.value || accountSetSwitching.value) {
+    return;
+  }
+  if (collab.writing.value) {
+    selectedAccountSetCode.value = session.accountSetCode.value;
+    accountSetSwitchMessage.value = "请等待协同操作完成后切换账套。";
     return;
   }
   if (masterDataBatchBusy.value) {

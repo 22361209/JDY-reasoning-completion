@@ -488,12 +488,12 @@ test("bottom back blocks dispatch during child operations and pending recovery",
   const page=vue.ref("quality"), quality=vue.ref({}), receive=vue.ref({})
   const photoWriting=vue.ref(false), weldingWriting=vue.ref(false), locked=vue.ref(false)
   const calls=[]
-  const env={page,quality,receive,photoWriting,weldingWriting,locked,computed:vue.computed,
+  const env={page,quality,receive,photoWriting,weldingWriting,locked,collab:{writing:vue.ref(false)},computed:vue.computed,
     welding:vue.ref(),photos:vue.ref(),navigate:target=>calls.push(target)}
   const {back,backDisabled}=Function(...Object.keys(env),source+";return {back,backDisabled}")(...Object.values(env))
   for(const [name,target,key] of [["quality",quality.value,"busy"],["receive",receive.value,"uncertain"],
     ["receive",receive.value,"writing"],["receive",receive.value,"busy"],["photos",photoWriting,"value"],
-    ["welding",weldingWriting,"value"],["catalog",locked,"value"]]) {
+    ["welding",weldingWriting,"value"],["home",env.collab.writing,"value"],["catalog",locked,"value"]]) {
     page.value=name
     target[key]=true
     assert.equal(backDisabled.value,true)

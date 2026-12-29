@@ -87991,7 +87991,7 @@
     },
     "scripts/tests/mobile-workspace.test.mjs": {
       "count": 41,
-      "sha256": "b54b895d0882d0204457374059fbb4075dc0678f4fed13e78f75e659d06e1d2f"
+      "sha256": "a2c50fb65b837b8412ee1d3fa988b3bc131bfc317168dadd91296ca890bac5cf"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
@@ -88118,8 +88118,8 @@
       "sha256": "4ae6c337ba8b66ddb1b29158b724b772dea8509489b71529055b7e329721d184"
     },
     "scripts/tests/ui-wave2.test.mjs": {
-      "count": 80,
-      "sha256": "5b3b1953587ba521337a8e0da932023756b8e376ae1a370a05b2c9c27d9f0330"
+      "count": 84,
+      "sha256": "b37032c8592b094bf74bd1a03ac8bd1ac0536f65749b8ffdc473ca9ef2dc0c0b"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
