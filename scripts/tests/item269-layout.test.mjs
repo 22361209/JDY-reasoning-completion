@@ -183,32 +183,45 @@ test("22 张单据均在写入或回执未完成时阻止保存并新增", () =>
   assert.match(read("modules/documents/useDraftReceipt.ts"),/get blocked\(\) \{ return writing.value \|\| needsDetail.value/);
 });
 
-test("sales order commands fit before and after saving at 1440 and collapse on smaller workbenches",()=>{
+test("document commands stay compact below 1160 including 856, and fold only when necessary",()=>{
   const bar=component("ActionBar"),state={};
   runInNewContext(stripTypeScriptTypes(bar.slice(bar.indexOf("const critical ="),bar.indexOf("const normalizedActions ="))),state);
-  const css=read("styles/shell.css").split("@container workbench (min-width: 900px)")[1].split("/*")[0];
-  assert.match(css,/gap:2px/);
-  assert.match(css,/--doc-padding:2px/);
+  const shell=read("styles/shell.css");
+  assert.doesNotMatch(shell, /@container workbench \(min-width: 900px\).*1160px/);
+  const css=shell.split("@container workbench (max-width: 1160px)")[1].split("/*")[0];
+  assert.match(css,/gap:2px; --doc-padding:2px/);
   assert.match(css,/doc-wide-label \{ display:none/);
+  assert.match(css,/doc-short-label \{ display:inline/);
   assert.match(component("StandardDocPage"),/class="doc-wide-label"/);
   assert.match(bar,/class="doc-short-label">待办/);
-  // Text widths at 12px, plus borders and padding. Both rails stay open.
-  const keys=["save","create","sourceSelect","audit","reverse","close","unclose","freeze","unfreeze","void","delete","export","print"];
-  for(const viewport of [1440,1200,1024]) for(const saved of [false,true]) {
-    const wide=viewport===1440, gap=2;
-    const widths=new Map(keys.map(key=>[key,(key==="create"?60:key==="sourceSelect"||key==="reverse"||key==="unclose"?36:24)+(wide?6:10)]));
-    const host=viewport-184-240-(wide?44:20);
-    const identity=saved?148:132, pager=wide?84:88, toggle=wide?28:80;
-    const available=host-1-identity-pager-toggle-(saved?(wide?54:60):0)-(saved?4:3)*(wide?2:3);
-    const stock=wide?54:58;
-    const collaboration=stock+(saved?(wide?32:96):0);
+  const keys=["save","create","sourceSelect","audit","reverse","freeze","unfreeze","close","unclose","void","delete","pushDown"];
+  for(const workbench of [1256,1032,856,776,600]) for(const saved of [false,true]) {
+    const compact=workbench<=1160, gap=compact?2:3;
+    const widths=new Map(keys.map(key=>[key,(key==="create"?60:["sourceSelect","reverse","unclose"].includes(key)?36:24)+(compact?6:12)]));
+    const host=workbench-(workbench<=800?20:44);
+    const identity=saved?148:132, pager=compact?83:87, toggle=compact?28:80;
+    const available=host-1-identity-pager-toggle-(saved?(compact?54:60):0)-(saved?4:3)*gap;
+    const collaboration=(compact?54:60)+(saved?(compact?32:96):0);
     const fit=state.fitActions(keys.map(key=>({key})),widths,available,gap,56,collaboration,{documentMode:true});
-    assert.equal(fit.collaboration,!wide,viewport+" saved="+saved);
-    if(wide) assert.equal(fit.keys.size,0);
+    assert.equal(fit.keys.has("save"),false);
+    const all=[...widths.values()].reduce((sum,w)=>sum+w+gap,collaboration);
+    assert.equal(fit.collaboration,all>available);
+    if(workbench>=1032 || all<=available) assert.equal(fit.keys.size,0);
     const visible=[...widths].filter(([key])=>!fit.keys.has(key)).map(([,width])=>width);
     visible.push(fit.collaboration?56:collaboration);
     assert.ok(visible.reduce((total,w)=>total+w+gap,-gap)<=available);
   }
+});
+
+test("master records and lists use regular single-line controls, scrap facts follow the toolbar",()=>{
+  assert.match(component("ActionBar"),/'doc-toolbar': documentMode \}/);
+  const list=component("DataListPage").split('<div class="list-toolbar"')[1].split('<ProductBatchDialog')[0];
+  assert.doesNotMatch(list,/size="compact"/);
+  assert.match(styles,/\.list-toolbar \.list-toolbar-actions,[^{}]*\{ flex-wrap: nowrap/);
+  assert.match(styles,/\.content-area \.list-toolbar > \.app-button \{[^}]*min-height: var\(--erp-control-height-regular\)/);
+  const scrap=read("modules/production/material-scrap/MaterialScrapForm.vue");
+  assert.doesNotMatch(scrap.split("<StandardDocument")[0],/<p\b|ownerName|auditorName/);
+  assert.match(scrap,/<DocumentFacts[^]*?document.canRead.value[^]*?'AUDITED'[^]*?ownerName[^]*?auditorName[^]*?<\/DocumentFacts>/);
 });
 
 test("document slots, ordinary commands and transfer headers share one button box and palette",()=>{
@@ -223,7 +236,7 @@ test("document slots, ordinary commands and transfer headers share one button bo
     "border:1px solid var(--doc-field-line, #718299)","border-radius:var(--erp-radius-sm)","background:var(--uc-default)",
     "&:enabled:hover { color:#084f9e; border-color:#3881ca; background:var(--erp-accent-soft)"]) assert.ok(common.includes(rule),rule);
   assert.match(read("styles/tokens.css"),/--erp-control-height-regular: 32px/);
-  assert.match(component("ActionBar"),/'doc-toolbar': documentMode && !masterRecord/);
+  assert.match(component("ActionBar"),/'doc-toolbar': documentMode/);
   assert.match(component("StandardDocument"),/TradeOutputMenu[^>]*class="doc-output"/);
   assert.match(read("modules/inventory/plant-transfer-core/TransitDesk.vue"),/'doc-toolbar': bill/);
   for (const saved of [false,true]) {

@@ -125,7 +125,7 @@ function leave(event:FocusEvent) {
 .category-reference { position:relative; min-width:0; display:grid; gap:5px; color:var(--uc-ink) }
 .category-reference button, .category-reference .choices input.reference-search { font:inherit; color:inherit; background:white; border:1px solid #738294; border-radius:4px; width:100%; min-width:0; padding:6px 8px; text-align:left }
 button { cursor:pointer }
-.category-reference button:disabled { opacity:1; background:#f4f6f9; color:#475569; cursor:default }
+.category-reference button:disabled { opacity:1; background:#f4f6f9; color:#475569; cursor:not-allowed }
 .selection { display:flex; align-items:center; justify-content:space-between; gap:4px }
 .selection span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .selection svg { flex:none }

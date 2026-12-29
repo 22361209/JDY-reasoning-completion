@@ -113,7 +113,7 @@ test("独立组件采用品牌蓝主钮和红色发布确认，明文 HTTP 不�
     for(const button of buttons) assert.match(button,/\sdata-kind="primary"/)
   }
   const hover=read("welding.css").match(/\.primary:enabled:hover\s*\{([^}]+)\}/)?.[1] ?? ""
-  assert.match(hover,/\bbackground:\s*#1d4ed8\b/i)
+  assert.match(hover,/\bbackground:\s*var\(--erp-color-primary-hover\)/i)
   assert.match(hover,/(?:^|;)\s*color:\s*#fff\b/i)
   assert.match(read("../../../styles/workspace.css"),/\.content-area[^{]*button:not\([^{}]*\[data-kind="primary"\][^{}]*\):hover\s*\{/)
 

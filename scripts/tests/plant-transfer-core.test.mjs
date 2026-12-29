@@ -210,7 +210,9 @@ test("solid controls retain AA text on hover and the screen heading is legible",
   }
   for(const file of ["MobileTransferReceiveView","DirectDispatch","TransitDesk","RelayDesk","PlantRelayKanbanView"]){
     const source=read(file+".vue");
-    const hover=source.match(/:enabled:hover\s*\{\s*background:\s*#([0-9a-f]{6});\s*color:\s*white/);
+    const primary=read("../../../shared/ui-constitution/constitution.css").match(/--uc-primary: (#[a-f0-9]{6})/)[1];
+    if(file!=="PlantRelayKanbanView") assert.match(source,/background:\s*var\(--uc-primary\)/);
+    const hover=source.replaceAll("var(--uc-primary)",primary).match(/:enabled:hover\s*\{\s*background:\s*#([0-9a-f]{6});\s*color:\s*white/);
     assert.ok(hover,file);
     assert.ok(1.05/(luminance(hover[1])+0.05)>=4.5,file);
     if(file!=="PlantRelayKanbanView")assert.match(source,/class="[^"]*primary-action/);

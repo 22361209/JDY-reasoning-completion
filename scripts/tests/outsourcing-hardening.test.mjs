@@ -115,7 +115,7 @@ function workOrderWindow() {
     dateAllowed, session:{minimumDate:{},accountToday:{value:"2026-12-28"}},
     warehouseLoading, warehouseRead: createCandidateRead(warehouseLoading), warehouseMessage: {value:""},
     warehouses: {value:[]}, lookup: {value:undefined},
-    ...api, pendingIssue, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
+    ...api, pendingIssue, canEdit:{value:true}, validationAttempt:{value:0}, batch:{value:false}, canRead:{value:true}, clientUuid, intent:{value:undefined}, props: { kind: "workOrder", title: "加工单" }, form: { billNo: "W", remark: "原表" },
     lines: [{ qty: 1 }], componentLines: [{ qty: "2" }], version: { value: 0 },
     canAudit: { value: true }, canReverse: { value: true }, rawStatus: { value: "DRAFT" },
     AbortController, receiptReads:new AbortController(), actionConfirm:{value:{ask:async()=>"确认",cancel(){}}}, sourceRead: readScope(), detailRead: readScope(), ownerTab:{}, closeSourcePicker(){}, window: {confirm:()=>true}, remainingQty: { value: 1 }, message: { value: "" }, accessEpoch: 1, editRevision: 0, submitting: {value:false},
@@ -230,9 +230,26 @@ test("ledger shows localized movement directions and protects scrap actions",()=
   assert.match(ledger,/supplierId:row.supplierId,materialId:row.materialId/);
 });
 
+test("empty outsourcing drafts report missing sources on every save without a request", async t=>{
+  const state=workOrderWindow();
+  state.batchEditable={value:false};
+  state.form={billNo:"",sourceBillNo:" "};
+  const request=t.mock.method(globalThis,"fetch",()=>{throw Error("unexpected request")});
+  for(const kind of ["issue","receipt","return","scrap"]){
+    state.props.kind=kind;
+    const attempts=state.validationAttempt.value;
+    await state.save();
+    await state.save();
+    assert.equal(state.validationAttempt.value,attempts+2);
+    assert.equal(state.message.value,"请先选择来源单据。");
+    assert.equal(state.submitting.value,false);
+  }
+  assert.equal(request.mock.callCount(),0);
+});
+
 test("draft batch save preserves zero version and sends edited material quantities",async t=>{
   const state=workOrderWindow();
-  Object.assign(state,{canSave:{value:true},batchEditable:{value:true},loadWarehouses(){}});
+  Object.assign(state,{batchEditable:{value:true},loadWarehouses(){}});
   const start=form.indexOf("async function save() {");
   runInNewContext(stripTypeScriptTypes(form.slice(start,form.indexOf("\n}",start)+2)),state);
   const calls=[];
@@ -244,7 +261,7 @@ test("draft batch save preserves zero version and sends edited material quantiti
   for(const kind of ["issue","receipt"]) {
     state.props.kind=kind;
     state.version.value=0;
-    Object.assign(state.form,{mode:"VENDOR_POOL",consumptions:[{lineNo:1,actualQty:1.5}]});
+    Object.assign(state.form,{sourceBillNo:"WO",mode:"VENDOR_POOL",consumptions:[{lineNo:1,actualQty:1.5}]});
     state.lines[0]={lineNo:1,qty:2.5,warehouseId:"H"};
     await state.save();
     const call=calls.at(-1);
@@ -277,7 +294,7 @@ test("late draft acknowledgements preserve queued edits and advance the next sav
       return pending.promise;
     };
     Object.assign(state,{
-      canSave:{value:true},canEdit:{value:true},loadWarehouses(){},
+      canEdit:{value:true},loadWarehouses(){},
       batchEditable:{get value(){return kind==="receipt" && !!state.form.billNo;}},
       saveOutsourcingWorkOrder:save,pushOutsourcingReceipt:()=>save({}),
       postJson:(url,body,method)=>{
@@ -332,7 +349,7 @@ test("double clicks share one submission and later edits survive the source resp
   const pending=Promise.withResolvers();
   let calls=0;
   Object.assign(state,{
-    canEdit:{value:true},canSave:{value:true},batchEditable:{value:false},
+    canEdit:{value:true},batchEditable:{value:false},
     canPrimaryPush:{value:true},canSecondaryPush:{value:true},
     pushOutsourcingIssue:()=>{calls++;return pending.promise;},
     pushOutsourcingReceipt:()=>{calls++;return pending.promise;}
@@ -575,9 +592,9 @@ test("both settlement forms round-trip decimal text and keep inactive warehouse 
 test("receipt reload preserves maximum actual quantity and sends only editable consumption fields",async t=>{
   const state=workOrderWindow(),calls=[];
   state.props.kind="receipt";
-  Object.assign(state,{canSave:{value:true},batchEditable:{value:true},loadWarehouses(){}});
+  Object.assign(state,{batchEditable:{value:true},loadWarehouses(){}});
   const max="99999999999999.9999";
-  const detail={billNo:"R",version:0,supplyMode:"BACKFLUSH_WAREHOUSE",lines:[{qty:"1",warehouseId:"W"}],
+  const detail={billNo:"R",sourceBillNo:"WO",version:0,supplyMode:"BACKFLUSH_WAREHOUSE",lines:[{qty:"1",warehouseId:"W"}],
     consumptions:[{lineNo:1,materialId:"Q",warehouseId:"W",productName:"Q",qty:100000000000000,
       actualQty:max,theoreticalQty:"2.0000",manualActual:true},
       {lineNo:2,materialId:"R",warehouseId:"W",actualQty:max,theoreticalQty:max,manualActual:false}]};

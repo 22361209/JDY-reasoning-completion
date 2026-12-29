@@ -30,7 +30,7 @@
   box-shadow: none; font: inherit; padding: 0 3px; min-height: 24px; cursor: pointer;
 }
 .kit-surface button.kit-link:hover:enabled { color: #003676; background: transparent; box-shadow: none; }
-.kit-surface button.kit-link:disabled { color: var(--uc-muted); cursor: default; }
+.kit-surface button.kit-link:disabled { color: var(--uc-muted); cursor:not-allowed; }
 .kit-surface .kit-total { background: var(--uc-total); font-weight: 600; }
 .kit-surface .kit-badge { background: var(--uc-source); color: var(--uc-primary); padding: 2px 6px; border-radius: 3px; }
 .kit-surface .kit-photo { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }

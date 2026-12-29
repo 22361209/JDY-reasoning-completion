@@ -323,9 +323,9 @@ test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
     return .2126*r+.7152*g+.0722*b
   }
   for (const kind of ["primary","create"]) {
-    const rule=css.split('button.uc-btn[data-kind="'+kind+'"]:is(:enabled,:hover,:focus,:disabled) {')[1].split("}")[0]
-    assert.ok(rule.includes("background:var(--uc-"+kind+")") && rule.includes("opacity:1"))
-    assert.ok(rule.includes(kind==="primary"?"color:white":"color:var(--uc-create-text)"))
+    const rule=vars.split('.uc-btn[data-kind="'+kind+'"]:enabled {')[1].split("}")[0]
+    assert.ok(rule.includes("background: var(--uc-"+kind+")"))
+    assert.ok(rule.includes(kind==="primary"?"color: white":"color: var(--uc-create-text)"))
     if (kind==="create") {
       assert.ok(vars.includes("--uc-create: var(--uc-primary);"))
       assert.ok(vars.includes("--uc-create-text: #fff;"))
@@ -333,6 +333,14 @@ test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
     const [a,b]=[luminance(color("primary")),luminance("#ffffff")].sort((a,b)=>a-b)
     assert.ok((b+.05)/(a+.05)>=4.5)
   }
+  assert.doesNotMatch(css,/border-style:\s*dashed|:is\([^)]*:disabled\)/)
+  const disabled=css.split("button.uc-btn:disabled {")[1].split("}")[0]
+  assert.equal(color("disabled-bg"),"#eff2f6")
+  assert.equal(color("disabled-text"),"#49576a")
+  assert.equal(color("disabled-border"),"#dce4ee")
+  for(const rule of ["background:var(--uc-disabled-bg)","color:var(--uc-disabled-text)","border:1px solid var(--uc-disabled-border)","cursor:not-allowed"])
+    assert.ok(disabled.includes(rule),rule)
+  assert.ok((luminance(color("disabled-bg"))+.05)/(luminance(color("disabled-text"))+.05)>=4.5)
   assert.match(read("../../../styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\], \[data-kind="create"\]\):hover/)
 })
 

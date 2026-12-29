@@ -40,7 +40,11 @@ test("367 master view prioritizes available audit, otherwise edit, with a single
   assert.match(record,/defineAction\("save", \{ visible: props.canMaintain && !props.readOnly/);
   assert.match(record,/class="document-identity"[^]*<DocStamp[^]*<ActionBar document-mode master-record/);
   assert.doesNotMatch(record,/button\[data-action="create"\]\.app-button--default:enabled/);
-  assert.match(workspace,/button\[data-action="create"\]\.app-button--default:enabled \{[^}]*border-color: var\(--uc-primary\)/);
+  assert.doesNotMatch(workspace,/\.master-record-page [^{]*button\[data-action="create"\]/);
+  assert.equal(defineAction("create").label,"新增");
+  assert.doesNotMatch(record,/请先在更多中反审核/);
+  assert.match(record, /<CostCardEditor[^]*?<template #navigation>[^]*?returnToRecord[^]*?<\/CostCardEditor>/);
+  assert.match(read("modules/master-data/costing/CostCardEditor.vue"), /class="cost-bar pinned">\s*<slot name="navigation"/);
   assert.match(record,/canAuditMasterDraft\(props.auditState\)/);
   assert.match(record,/defineAction\("audit",[^]*isMasterDataDraft\(protectedAuditStatus.value\)[^]*enabled: canAudit.value/);
   assert.match(workspace,/\.master-record-page \.document-command-actions > \.action-bar \{[^}]*flex-wrap: nowrap/);
@@ -51,12 +55,13 @@ test("367 master view prioritizes available audit, otherwise edit, with a single
   }
   assert.doesNotMatch(record, /master-record-foot|master-record-bottom-(save|delete)/);
   assert.match(record, /testId: "master-record-delete"/);
-  assert.match(read("components/ActionBar.vue"), /fixedOrder = \[[^\]]*"edit"/);
+  const order = ["save","create","sourceSelect","edit","audit","reverse","freeze","unfreeze","close","unclose","void","redReverse","delete","print","export"];
+  assert.deepEqual(normalizeActions(order.toReversed().map(key=>defineAction(key)),true).map(a=>a.key),order);
   assert.equal(normalizeActions([defineAction("edit")], true, true)[0].variant, "primary");
   assert.equal(actionVariant("edit", false), "default");
   assert.deepEqual(normalizeActions([defineAction("edit"), defineAction("save")], true).map(a => a.variant),
     ["primary", "default"]);
-  assert.match(workspace, /\[data-action="save"\]:disabled \{\s*background: #eff2f6/);
+  assert.match(workspace, /\[data-action="save"\]\):disabled[^{]*\{[^}]*background: var\(--uc-disabled-bg\)/);
   assert.doesNotMatch(workspace, /border: 1px dashed white/);
 });
 

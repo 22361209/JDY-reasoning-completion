@@ -78,6 +78,7 @@ dialog::backdrop{background:#112c4859}
 fieldset{padding:0;border:none}
 fieldset div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 button,select,input{color:#134c89;background:white;border:1px solid #859ebc;border-radius:4px;padding:7px 12px}
-.post,button.post:enabled:hover{background:#0756ad;color:white;margin-left:12px}
+.post{margin-left:12px}
+.post:enabled,button.post:enabled:hover{background:var(--uc-primary);color:white}
 input::placeholder { color:#4b5c70; opacity:1; }
 </style>

@@ -1,21 +1,28 @@
 <template>
-  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null, 'doc-toolbar': documentMode && !masterRecord }]">
-    <template v-for="action in orderedActions" :key="action.key">
-      <AppButton
-        :variant="action.variant"
-        :size="size"
-        :class="buttonClass(action)"
-        :disabled="!action.enabled || overflow.has(action.key)" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
-        :data-measure="action.key"
-        :style="overflow.has(action.key) ? hiddenStyle : undefined"
-        :aria-hidden="overflow.has(action.key) || undefined"
-        :data-action="overflow.has(action.key) ? undefined : action.key" :data-testid="overflow.has(action.key) ? undefined : action.testId"
-        @click="emit('action', action.key)"
-      >
-        <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true"><ControlIcon :name="icons.get(action.key) ?? action.key" /></span>
-        {{ action.key === "create" && !documentMode && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
-      </AppButton>
-      <slot v-if="action.key === 'audit'" name="joint" />
+  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null, 'doc-toolbar': documentMode }]">
+    <template v-for="(group, index) in groups" :key="index">
+      <template v-for="action in group" :key="action.key">
+        <AppButton
+          :variant="action.variant"
+          :size="size"
+          :class="buttonClass(action)"
+          :disabled="!action.enabled || overflow.has(action.key)" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
+          :data-measure="action.key"
+          :style="overflow.has(action.key) ? hiddenStyle : undefined"
+          :aria-hidden="overflow.has(action.key) || undefined"
+          :data-action="overflow.has(action.key) ? undefined : action.key" :data-testid="overflow.has(action.key) ? undefined : action.testId"
+          @click="emit('action', action.key)"
+        >
+          <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true"><ControlIcon :name="icons.get(action.key) ?? action.key" /></span>
+          {{ action.key === "create" && !documentMode && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
+        </AppButton>
+        <slot v-if="action.key === 'audit'" name="joint" />
+      </template>
+      <div v-if="index === 0 && hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot">
+        <slot name="collaboration" />
+        <button v-if="co?.doc.value?.draft && !audited" type="button" title="发待办 / 催审核" aria-label="发待办 / 催审核"
+          @click="co.begin(co.doc.value)"><span class="doc-wide-label">发待办 / 催审核</span><span class="doc-short-label">待办</span></button>
+      </div>
     </template>
     <div v-if="moreActions.length || (menuCollaboration && hasCollaboration())" ref="menu" class="command-menu"
       @keydown.esc.stop="closeMenu" @focusout="closeWhenLeaving">
@@ -28,11 +35,6 @@
           :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
           @click="runMore(action.key)">{{ action.label }}</AppButton>
       </div>
-    </div>
-    <div v-if="hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot">
-      <slot name="collaboration" />
-      <button v-if="co?.doc.value?.draft && !audited" type="button" title="发待办 / 催审核" aria-label="发待办 / 催审核"
-        @click="co.begin(co.doc.value)"><span class="doc-wide-label">发待办 / 催审核</span><span class="doc-short-label">待办</span></button>
     </div>
     <slot />
   </div>
@@ -113,19 +115,24 @@ function measure() {
   const visibleChildren=(node:HTMLElement)=>Array.from(node.children).filter((c):c is HTMLElement=>
     c instanceof HTMLElement && getComputedStyle(c).display!=="none" && getComputedStyle(c).position!=="absolute"
     && getComputedStyle(c).position!=="fixed");
+  // Floating output panels affect scrollWidth but never occupy toolbar space.
   const width=(node:HTMLElement)=>{
+    const rect=node.getBoundingClientRect();
+    if (!node.classList.contains("uc-stamp")) return rect.width;
     const css=getComputedStyle(node);
-    const margins=(parseFloat(css.marginLeft)||0)+(parseFloat(css.marginRight)||0);
-    return Math.max(node.getBoundingClientRect().width,node.scrollWidth)+margins;
+    // Auto margins absorb free space and must not be counted as required width.
+    return rect.width+parseFloat(css.marginLeft)+parseFloat(css.marginRight);
   };
   const style=getComputedStyle(host), gap=parseFloat(getComputedStyle(el).columnGap)||0;
   const siblings=visibleChildren(host).filter(c=>c!==el);
+  const identityReserve=parseFloat(style.getPropertyValue("--doc-identity-reserve")) || 96;
   const parentGap=parseFloat(style.columnGap)||0;
   const available=host.clientWidth-1-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
     -siblings.reduce((sum,c)=>{
       // A flexible identity expands into spare space when actions move to the menu.
       const children=c.classList.contains("document-identity") ? visibleChildren(c) : [];
-      const content=children.reduce((n,child)=>n+width(child),0)
+      // The bill number can ellipsize (full value is in its title). Keep the stamp and dirty hint intact.
+      const content=children.reduce((n,child)=>n+(child.matches("strong:first-child") ? Math.min(child.scrollWidth,identityReserve) : width(child)),0)
         + Math.max(0,children.length-1)*(parseFloat(getComputedStyle(c).columnGap)||0);
       return sum+(children.length ? content : width(c))+parentGap;
     },0);
@@ -161,7 +168,7 @@ const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
 const icons = new Map([["batchAttributes","edit"],["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
-const fixedOrder = ["save", "edit", "create", "sourceSelect", "audit"];
+const frequent = new Set(["save", "create", "sourceSelect", "edit", "audit", "batchAudit", "refresh", "export"]);
 function fitActions(actions:ActionBarItem[], widths:Map<string,number>, available:number, gap:number,
   triggerWidth:number, collaborationWidth:number, options:Pick<typeof props,"overflowKeys"|"keepVisible"|"compactExtras"|"documentMode">) {
   const keys=new Set<string>();
@@ -173,7 +180,7 @@ function fitActions(actions:ActionBarItem[], widths:Map<string,number>, availabl
   if (collaboration) used-=collaborationWidth+gap;
   const priority=(key:string)=>options.keepVisible?.includes(key)?0:
     options.overflowKeys?.includes(key) || options.compactExtras && key==="extra" ? 4:
-    critical.has(key) ? 3:fixedOrder.includes(key)||["batchAudit", "refresh", "export"].includes(key)?1:2;
+    critical.has(key) ? 3:frequent.has(key)?1:2;
   for (const action of [...actions].reverse().sort((a,b)=>priority(b.key)-priority(a.key))) {
     if (used<=available) break;
     keys.add(action.key);
@@ -182,12 +189,11 @@ function fitActions(actions:ActionBarItem[], widths:Map<string,number>, availabl
   return {keys,collaboration};
 }
 const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode, props.masterRecord));
-const orderedActions = computed(() => {
-  const actions = normalizedActions.value.slice();
-  if (!props.documentMode) return actions;
-  const rank = (action: ActionBarItem) => action.variant === "primary" ? -1
-    : fixedOrder.includes(action.key) ? fixedOrder.indexOf(action.key) : fixedOrder.length;
-  return actions.sort((a, b) => rank(a) - rank(b));
+const orderedActions = normalizedActions;
+const groups = computed(() => {
+  const actions = orderedActions.value;
+  const output = props.documentMode ? actions.findIndex(a => a.key === "print" || a.key === "export") : -1;
+  return output < 0 ? [actions] : [actions.slice(0, output), actions.slice(output)];
 });
 const mainActions = computed(() => orderedActions.value.filter(action => !overflow.value.has(action.key)));
 const moreActions = computed(() => normalizedActions.value.filter(action => overflow.value.has(action.key))
@@ -216,7 +222,8 @@ watch(expanded, (open, _, cleanup) => {
 function buttonClass(action: ActionBarItem) {
   return {
     "primary-action": action.variant === "primary",
-    "danger-action": action.variant === "danger"
+    "danger-action": action.variant === "danger",
+    "command-critical": critical.has(action.key)
   };
 }
 </script>

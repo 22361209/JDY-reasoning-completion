@@ -10,8 +10,6 @@
       <template v-if="$slots['parent-lines']" #parent-lines><slot name="parent-lines" /></template>
       <template v-if="$slots['child-lines']" #child-lines><slot name="child-lines" /></template>
       <template #actions="{ audited }">
-        <TradeOutputMenu v-if="tradeForm" class="doc-output" :form="tradeForm" :allowed="canOutput"
-          @preview="openPrint" @printed="emit('printed',$event)" />
         <ActionBar document-mode :compact-extras="compactExtras" :audited="audited" :actions="documentActions" @action="handleAction">
           <template #joint><slot name="joint" /></template>
           <template v-if="stocks || $slots.collaboration" #collaboration>
@@ -21,6 +19,8 @@
             </slot>
           </template>
         </ActionBar>
+        <TradeOutputMenu v-if="tradeForm" class="doc-output" :form="tradeForm" :allowed="canOutput"
+          @preview="openPrint" @printed="emit('printed',$event)" />
       </template>
 
 

@@ -400,20 +400,20 @@ fieldset > form.bar { margin-bottom:10px }
 button:not(.modal-close),input,select,textarea { font:inherit; color:#213955; background:white; box-sizing:border-box; border:1px solid #65778d; border-radius:4px; min-height:32px; padding:4px 9px; max-width:100% }
 input::placeholder { color:#52657c }
 button { cursor:pointer }
-button:not(.modal-close):disabled { background:#edf1f5; color:#475569; cursor:default }
-button:not(.modal-close):enabled:hover { border-color:#1556b3; background:#eff6ff; color:#104796 }
-button.primary-action:enabled { background:#1556b3; color:white; border-color:#1556b3 }
-button.primary-action:enabled:hover { background:#104796; color:white }
+button:not(.modal-close):disabled { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; }
+button:not(.modal-close):enabled:hover { border-color:var(--uc-primary); background:#eff6ff; color:var(--erp-color-primary-hover) }
+button.primary-action:enabled { background:var(--uc-primary); color:white; border-color:var(--uc-primary) }
+button.primary-action:enabled:hover { background:var(--erp-color-primary-hover); color:white }
 .routing-desk .grid button.link { border:0; background:transparent; padding:1px 2px }
 .routing-desk .grid button.link:hover { text-decoration:underline }
-button.link { min-height:26px; padding:2px; border:0; color:#104796; background:transparent }
-button.danger,[role=alert] { color:#9c1731 }
+button.link { min-height:26px; padding:2px; border:0; color:var(--erp-color-primary-hover); background:transparent }
+button.danger,[role=alert] { color:var(--uc-danger) }
 dialog { position:fixed; inset:0; margin:auto; width:min(960px,94vw); max-height:90dvh; padding:0; border:1px solid #65778d; border-radius:8px; color:#213955; overflow:auto; overflow-wrap:anywhere }
 dialog::backdrop { background:rgb(10 25 45 / 40%) }
 header { position:sticky; top:0; z-index:1; background:white; padding:12px 48px 12px 16px; border-bottom:1px solid #bccbde }
 fieldset { min-width:0; border:0; margin:0; padding:14px }
 dialog [role=alert] { position:sticky; top:44px; background:white; margin:0; padding:8px 16px }
-.chain { color:#104796; margin-bottom:12px }
+.chain { color:var(--erp-color-primary-hover); margin-bottom:12px }
 .chain b { background:#eaf3ff; padding:6px 10px; border-radius:4px }
 .step,.picks label { background:#f5f8fc; margin:10px 0; padding:10px; border-radius:5px }
 .step select { max-width:220px }
@@ -424,5 +424,5 @@ textarea { display:block; width:100%; margin-top:4px; resize:both }
 .picks { max-height:46vh; overflow:auto }
 .picks label { justify-content:space-between; cursor:pointer }
 .picks label span:first-of-type { flex:1 }
-.picks input { min-height:0; width:18px; height:18px; accent-color:#1556b3 }
+.picks input { min-height:0; width:18px; height:18px; accent-color:var(--uc-primary) }
 </style>

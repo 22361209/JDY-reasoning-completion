@@ -243,13 +243,15 @@ test("单证按钮与筛选图标满足对比度，工作区悬停排除主按�
   const light=hex=>hex.match(/../g).map(x=>parseInt(x,16)/255)
     .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
     .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0)
-  for(const [ink,paper,min] of [["1556b3","ffffff",5.8],["104796","ffffff",5.8],["475569","edf1f5",4.5],
+  const primary=read("shared/ui-constitution/constitution.css").match(/--uc-primary: #([a-f0-9]{6})/)[1]
+  const hover=read("styles/tokens.css").match(/--erp-color-primary-hover: #([a-f0-9]{6})/)[1]
+  for(const [ink,paper,min] of [[primary,"ffffff",5.8],[hover,"ffffff",5.8],["49576a","eff2f6",4.5],
     ["475569","f1f5fa",5.49],["1d4ed8","f1f5fa",5.49]]) {
     assert.ok((light(paper)+.05)/(light(ink)+.05)>=min)
   }
-  assert.match(css,/data-kind=primary\] \{ background:#1556b3/)
-  assert.match(css,/primary\]:hover:enabled \{ background:#104796/)
-  assert.match(css,/\.uc-btn:disabled[^{]*\{\s*color:#475569; background:#edf1f5/)
+  assert.match(css,/data-kind=primary\]:enabled \{ background:var\(--uc-primary\)/)
+  assert.match(css,/primary\]:hover:enabled \{ background:var\(--erp-color-primary-hover\)/)
+  assert.match(css,/\.uc-btn:disabled[^{]*\{\s*color:var\(--uc-disabled-text\); background:var\(--uc-disabled-bg\)/)
   assert.match(css,/column-filter-button \{[^}]*color:#475569/)
   assert.match(css,/column-filter-button:is\(:hover,:focus-visible,.active\).*#1d4ed8/)
   assert.match(read("styles/workspace.css"),/button:not\([^\n]*column-header-actions[^\n]*\[data-kind="primary"\][^\n]*\):hover/)

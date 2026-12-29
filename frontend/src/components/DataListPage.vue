@@ -142,14 +142,14 @@
     </template>
 
     <div class="list-toolbar" :inert="documentBatchBusy">
-      <ActionBar size="compact" bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
+      <ActionBar bar-class="list-toolbar-actions" :actions="documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions"
         :selected-count="selectedRows.length" :overflow-keys="listOverflowKeys" more-test-id="list-more-actions" @action="handleListAction" />
-      <span v-if="selectedRows.length" class="selected-count" role="status">
-        已选中 {{ selectedRows.length }} 条<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张单据</span>
+      <span v-if="selectedRows.length" class="selected-count" role="status" :aria-label="isDetailView ? `已选中 ${selectedRows.length} 条，共 ${selectedUniqueBillRows.length} 张单据` : `已选中 ${selectedRows.length} 条`">
+        <span class="list-wide-label">已选中 </span>{{ selectedRows.length }} 条<span v-if="isDetailView"> · {{ selectedUniqueBillRows.length }} 张<span class="list-wide-label">单据</span></span>
       </span>
-      <AppButton v-if="canPreview" type="button" data-testid="toggle-review" :disabled="documentBatchBusy || !reviewNumbers.length"
-        @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览 / 连审</AppButton>
-      <AppButton size="compact" title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
+      <AppButton v-if="canPreview" type="button" data-testid="toggle-review" aria-label="速览 / 连审" title="速览 / 连审" :disabled="documentBatchBusy || !reviewNumbers.length"
+        @click="reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])">速览<span class="list-wide-label"> / 连审</span></AppButton>
+      <AppButton title="请选择一条 BOM" v-if="isBomList" type="button" :disabled="selectedBomRows.length !== 1" @click="emit('queryBom', selectedBomRows[0])">BOM 正向/反查</AppButton>
       <label v-if="isKitAnalysisList" class="kit-shortage-filter">
         <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
         {{ kitAnalysisMode === "TASK" ? "只看净未领缺口" : "只看缺料" }}
@@ -163,10 +163,10 @@
       </div>
       <div class="list-toolbar-utilities">
         <span v-if="pageFilterLabels" role="status" data-testid="list-page-filter-note"
-          :title="pageFilterLabels + '仅筛选本页。引出按服务端条件包含所有页。'">本页筛选不影响引出</span>
-        <button v-if="Object.keys(columnFilters).length" type="button" @click="clearListFilters">清除列筛选（{{ Object.keys(columnFilters).length }}）</button>
+          :title="pageFilterLabels + '仅筛选本页。引出按服务端条件包含所有页。'"><span class="list-wide-label">本页筛选不影响引出</span><span class="list-short-label">仅筛本页</span></span>
+        <button v-if="Object.keys(columnFilters).length" type="button" title="清除列筛选" @click="clearListFilters">清除<span class="list-wide-label">列</span>筛选（{{ Object.keys(columnFilters).length }}）</button>
       </div>
-      <ActionBar v-if="createAction?.visible" size="compact" bar-class="list-toolbar-actions list-create"
+      <ActionBar v-if="createAction?.visible" bar-class="list-toolbar-actions list-create"
         :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
     </div>
 

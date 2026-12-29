@@ -434,6 +434,29 @@ test("date popup opens on click, stays in viewport and selection uses the editab
   assert.match(read("modules/entry/EntryTools.vue"), /\.bill-date input:invalid[^]*?event.stopPropagation\(\)/);
 });
 
+test("trade documents keep save first and one output menu before fullscreen, ordinary output is preserved", () => {
+  const { buildDocumentActions } = load("components/actions/documentActionRules.ts");
+  const { normalizeActions } = load("components/actions/actionRegistry.ts");
+  const doc = read("components/StandardDocument.vue");
+  assert.match(doc,/<ActionBar [^]*?<\/ActionBar>\s*<TradeOutputMenu v-if="tradeForm"[^>]*:allowed="canOutput"/);
+  assert.equal(doc.match(/<TradeOutputMenu\b/g).length,1);
+  assert.match(read("components/StandardDocPage.vue"),/<slot name="actions"[^]*?class="uc-link detail-toggle"[^]*?<RecordPager/);
+  assert.match(read("components/DocumentForm.vue"),/<StandardDocument [^>]*:trade-form="form.tradeType \?/);
+  const actions = tradeForm => normalizeActions(buildDocumentActions({
+    tradeForm,canSave:true,canOutput:true,showSourceSelect:true
+  }),true);
+  for (const name of ["SalesQuote","SalesOrder","SalesOut","SalesReturn","PurchaseOrder","PurchaseIn","PurchaseReturn","PurchaseRequisition","DeliveryNotice"]) {
+    const folder = name.replace(/[A-Z]/g,letter=>"-"+letter.toLowerCase()).slice(1);
+    const form = read("modules/"+(name.startsWith("Purchase")?"purchase":"sales")+"/"+folder+"/"+name+"Form.vue");
+    assert.match(form,name==="PurchaseRequisition"?/<StandardDocument [^>]*:trade-form="tradeForm"/ : /<DocumentForm\s[^]*?:form="document.form"/);
+    const visible = actions({tradeType:name[0].toLowerCase()+name.slice(1)});
+    assert.deepEqual(visible.slice(0,3).map(a=>a.label),["保存","保存并新增","选源单"]);
+    assert.ok(visible[0].enabled && visible[0].variant==="primary");
+    assert.ok(!visible.some(a=>["print","export"].includes(a.key)));
+  }
+  assert.deepEqual(actions(undefined).slice(-2).map(a=>a.label),["打印","引出"]);
+});
+
 test("editable blank drafts keep primary save while locks and denied writes block it", () => {
   const { buildDocumentActions } = load("components/actions/documentActionRules.ts");
   const create = state => buildDocumentActions(state).find(a => a.key==="create");
@@ -451,7 +474,7 @@ test("editable blank drafts keep primary save while locks and denied writes bloc
   assert.doesNotMatch(plan.match(/const canSave = computed[^;]+/)[0], /requestedLines|hasValidLine/);
   assert.match(plan, /async function save\(\)[^]*?!requestedLines.value.length[^]*?validationAttempt.value\+\+[^]*?请选择生产计划母件[^]*?await createProductionPlan/);
   assert.match(read("modules/production/material-scrap/useMaterialScrapDocument.ts"), /const canSave = computed\(\(\) => !saving.value && editable.value && canCreate.value\);/);
-  assert.match(read("modules/outsourcing/OutsourcingDocumentForm.vue"), /:can-save="canEdit && !submitting"/);
+  assert.match(read("modules/outsourcing/OutsourcingDocumentForm.vue"), /:can-save="canSave"/);
   assert.match(read("modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"), /const invalid = quantityError.value \|\| \(!entryLines.value.length/);
 });
 
@@ -915,8 +938,9 @@ test("narrow lists expand their business column while unrelated lists preserve e
 
 test("empty draft validation retries use the shared floating message and the canvas never adds data", () => {
   const form = read("modules/outsourcing/OutsourcingDocumentForm.vue");
-  assert.match(form, /:can-save="canEdit && !submitting"/);
-  assert.match(form, /if \(!canSave.value\)[^]*?validationAttempt.value\+\+[^]*?请先选择来源单据[^]*?validationAttempt.value\+\+[^]*?请先填写供应商编码/);
+  assert.match(form, /:can-save="canSave"/);
+  assert.match(form, /const canSave = computed\(\(\) => canEdit.value && !submitting.value\)/);
+  assert.match(form, /if \(!canEdit.value\) return;\s*if \(props.kind !== "workOrder" && !form.sourceBillNo.trim\(\)\)[^]*?validationAttempt.value\+\+[^]*?请先选择来源单据[^]*?validationAttempt.value\+\+[^]*?请先填写供应商编码/);
   assert.match(form, /<BillDate v-else-if="column.key === 'planDeliveryDate' && canEdit"/);
   const table = read("components/table/TableCore.vue");
   assert.match(table, /class="canvas-rows" aria-hidden="true" inert[^]*?<td v-for="column in rendered"[^>]+\/>/);

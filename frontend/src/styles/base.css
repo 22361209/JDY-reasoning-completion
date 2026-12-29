@@ -2703,7 +2703,7 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
 }
 
 .entry-row-no .entry-row-no__quick-actions button[data-action="remove"] {
-  background: #ba202b;
+  background: var(--uc-danger);
 }
 
 .entry-row-no__quick-actions button:disabled {
@@ -3566,16 +3566,16 @@ th {
   opacity: 0.55;
 }
 
-.master-data-import-page button.primary-action {
+.master-data-import-page button.primary-action:enabled {
   border-color: var(--erp-color-primary);
   background: var(--erp-color-primary);
   color: #ffffff;
 }
 
-.master-data-import-page button.danger-action {
-  border-color: #bf6b5a;
+.master-data-import-page button.danger-action:enabled {
+  border-color: var(--uc-danger);
   background: #fff5f2;
-  color: #9e3f31;
+  color: var(--uc-danger);
 }
 
 .master-data-import-layout {

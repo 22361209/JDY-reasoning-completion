@@ -6,7 +6,7 @@
 .cost :is(.cost-bar,.cost-row) > button:not(.app-button,.uc-btn,.modal-close),button.cost-ref {
   font:inherit; border-radius:4px; height:28px; padding:0 9px; border:1px solid var(--uc-border); background:white; color:var(--uc-ink); cursor:pointer
 }
-.cost :is(.cost-bar,.cost-row) > button:not(.modal-close):disabled { opacity:1; color:var(--uc-muted) }
+.cost :is(.cost-bar,.cost-row) > button:not(.modal-close):disabled { opacity:1; color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; }
 .cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not([type=checkbox]),select) {
   font:inherit; height:28px; min-width:0; max-width:100%; background:transparent; border:0; border-bottom:1px solid var(--erp-color-border);
   border-radius:0; padding:0 4px; color:var(--uc-ink); opacity:1; box-sizing:border-box
@@ -57,6 +57,8 @@
 .cost .cost-grid .master-grid { flex:1 1 0; height:0 }
 .cost .market > .cost-box .fields { grid-template-columns:1fr 1fr 2fr }
 .cost .pinned { position:sticky; top:0; z-index:6; background:white; border-bottom:1px solid var(--uc-border) }
+.cost.editor .cost-bar.pinned { flex-wrap: nowrap; white-space: nowrap; }
+.cost.editor .cost-bar.pinned button { height: var(--erp-control-height-regular); }
 .cost-identity { flex:1; min-width:100px; overflow-wrap:anywhere }
 .cost-identity summary { cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .cost.editor [role=alert] { overflow-wrap:anywhere; margin-bottom:8px }

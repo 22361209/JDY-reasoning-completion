@@ -195,5 +195,5 @@ function save() {
 .sequence {min-width:20px;color:#425a77;font-variant-numeric:tabular-nums;text-align:right}
 .editor :disabled {color:#495e74;opacity:1;-webkit-text-fill-color:#495e74}
 .editor img {width:54px;height:36px;object-fit:contain}
-.editor .column .uc-link:disabled {background:transparent;color:#687585;-webkit-text-fill-color:#687585;cursor:default;opacity:1}
+.editor .column .uc-link:disabled {background:transparent;color:#687585;-webkit-text-fill-color:#687585;cursor:not-allowed;opacity:1}
 </style>

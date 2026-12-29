@@ -1,5 +1,4 @@
 <template>
-  <p v-if="document.canRead.value && document.state.document.status === 'AUDITED'">经办 {{ document.state.document.ownerName || "历史未留存" }}　审核 {{ document.state.document.auditorName ?? "历史未留存" }}</p>
   <ProductionConflict v-if="showProductionConflict(document.canRead.value, document.versionConflict.value, document.state.document.billNo)"
     type="materialScrap" :bill-no="document.state.document.billNo" :version="String(document.state.document.version ?? '')"
     @reload="document.loadByBillNo(document.state.document.billNo)" />
@@ -73,7 +72,12 @@
               @input="document.markDirty"
             />
           </label>
-          <DocumentFacts :bill-no="document.state.document.billNo" :maker="document.state.document.createdByName" :count="document.state.document.printCount" />
+          <DocumentFacts :bill-no="document.state.document.billNo" :maker="document.state.document.createdByName" :count="document.state.document.printCount">
+            <template v-if="document.canRead.value && document.state.document.status === 'AUDITED'">
+              <label>经办<input readonly :value="document.state.document.ownerName || '历史未留存'" /></label>
+              <label>审核<input readonly :value="document.state.document.auditorName || '历史未留存'" /></label>
+            </template>
+          </DocumentFacts>
           <label>
             业务类型
             <select

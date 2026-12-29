@@ -87,7 +87,7 @@ select,button,input{padding:8px 12px;border:1px solid #94aaca;border-radius:5px;
 input{width:95px}
 button{cursor:pointer}
 nav{padding:12px 28px 0}
-.blue,button.blue:enabled:hover,button[aria-pressed=true],button[aria-pressed=true]:enabled:hover{background:#0855ae;color:white}
+.blue:enabled,button.blue:enabled:hover,button[aria-pressed=true]:enabled,button[aria-pressed=true]:enabled:hover{background:var(--uc-primary);color:white}
 p{padding:0 28px}
 input::placeholder { color:#4b5c70; opacity:1; }
 </style>

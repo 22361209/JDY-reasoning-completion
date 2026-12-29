@@ -24,8 +24,8 @@
 }
 .welding button { cursor: pointer; white-space: normal; }
 .welding button.primary { background: var(--blue); color: white; border-color: var(--blue); }
-.welding button.primary:enabled:hover { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
-.welding button:disabled { color: #526579; background: #edf1f5; cursor: default; opacity: 1; }
+.welding button.primary:enabled:hover { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); color:#fff; }
+.welding button:disabled { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; opacity: 1; }
 .welding :focus-visible { outline: 3px solid #154fa0; outline-offset: 2px; }
 @media (max-width: 700px) {
   .welding { font-size: 16px; }

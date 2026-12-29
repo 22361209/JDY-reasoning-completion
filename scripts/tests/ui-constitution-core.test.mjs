@@ -730,7 +730,7 @@ test('document save keeps its rank, disabled save is muted and create paint is n
     assert.equal(checkConstitution('buttons.css', '.btn-create { background: '+color+' }')[0]?.rule,'green-button',color)
   assert.deepEqual(checkConstitution('status.css','.ok { color: #16a34a }'),[])
   assert.match(sourceText('styles/workspace.css'), /button\.app-button--source:enabled \{/)
-  assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]:disabled[^{}]*\{[^}]*background: #eff2f6/)
+  assert.match(sourceText('styles/workspace.css'), /\[data-action="save"\]\):disabled[^{}]*\{[^}]*background: var\(--uc-disabled-bg\)/)
 })
 
 test('pinned home precedes a bounded business strip and active tab is revealed after resize', () => {

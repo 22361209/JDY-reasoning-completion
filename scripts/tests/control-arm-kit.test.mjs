@@ -113,7 +113,7 @@ test("所有主操作标记品牌色，通用悬停样式排除主按钮，出�
     for(const button of buttons) assert.match(button,/data-kind="primary"/)
   }
   assert.match(src("styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\][^\n]*\):hover/)
-  assert.match(desk,/\.primary\[data-kind=primary\]:hover:enabled\) \{ background:#084799; color:white/)
+  assert.match(desk,/\.primary\[data-kind=primary\]:hover:enabled\) \{ background:var\(--erp-color-primary-hover\); color:white/)
   assert.match(desk,/checked.length!==boxes" class="uc-btn" disabled>审核出库/)
   assert.match(core("KitPackingCard.vue"),/v-if="!done"[^>]+>确认本箱/)
 })

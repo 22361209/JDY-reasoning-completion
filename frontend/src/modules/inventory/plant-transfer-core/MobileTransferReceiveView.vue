@@ -301,17 +301,17 @@ strong, label input { font-size: 26px; font-weight: 700; }
 label input[type=checkbox] { width:22px; height:22px; vertical-align:middle; }
 label input { margin-top: 4px; }
 .difference { min-height: 42px; margin-block: 8px; }
-.warn { color: #a22419; font-weight: 650; }
+.warn { color: var(--uc-danger); font-weight: 650; }
 dialog { width: min(90vw, 25rem); color: inherit; border: 0; border-radius: 14px; padding: 18px; }
 dialog::backdrop { background: rgb(12 35 53 / 55%); }
 dialog button:not(.modal-close) { width: 100%; margin-top: 8px; }
-.return, .return:enabled:hover { width: 100%; margin-top: 18px; color: #a22419; border-color: #a22419; }
+.return, .return:enabled:hover { width: 100%; margin-top: 18px; color: var(--uc-danger); border-color: var(--uc-danger); }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
-.confirm, form button.primary-action, button.primary-action:enabled:hover { background: #0757af; color: white; border-color: #0757af; }
+.confirm:enabled, form button.primary-action:enabled, button.primary-action:enabled:hover { background: var(--uc-primary); color: white; border-color: var(--uc-primary); }
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #597380; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }
-.receive :disabled { background: #dfe7eb; color: #334956; border-color: #597380; cursor: default; }
+.receive :disabled { background: var(--uc-disabled-bg); color: var(--uc-disabled-text); border-color: var(--uc-disabled-border); cursor: not-allowed; }
 input::placeholder { color:#35465a; }
 svg { vertical-align:middle; }
 </style>

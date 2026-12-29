@@ -139,7 +139,7 @@ withDefaults(defineProps<{
 }
 
 .app-button:disabled {
-  border-color: var(--erp-color-border);
+  border-color: var(--uc-disabled-border);
   background: var(--erp-color-disabled);
   color: var(--erp-color-text-disabled);
   cursor: not-allowed;
@@ -183,5 +183,5 @@ withDefaults(defineProps<{
 }
 .more-panel:popover-open { display: grid; gap: 4px; }
 .more-panel hr { width: 100%; margin: 3px 0; border: none; border-top: 1px solid #d5dfed; }
-.more-panel hr ~ button:enabled { color: #b42318; }
+.more-panel hr ~ button:enabled { color: var(--uc-danger); }
 </style>

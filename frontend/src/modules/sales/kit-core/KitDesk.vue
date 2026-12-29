@@ -311,7 +311,7 @@ fieldset { border:none; padding:0; margin:0; min-width:0; }
 .master footer { padding:10px 18px; }
 .tools input::placeholder,.master input::placeholder { color:var(--erp-color-text-muted); opacity:1; }
 [role=alert] { color:#a12323; padding:0 16px; }
-.desk :deep(.uc-btn:disabled) { background:#edf1f5; color:#475569; border-color:#cbd5e1; }
-.desk :deep(.primary[data-kind=primary]:enabled) { background:#1263c4; color:white; border-color:#1263c4; }
-.desk :deep(.primary[data-kind=primary]:hover:enabled) { background:#084799; color:white; border-color:#084799; }
+.desk :deep(.uc-btn:disabled) { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; }
+.desk :deep(.primary[data-kind=primary]:enabled) { background:var(--uc-primary); color:white; border-color:var(--uc-primary); }
+.desk :deep(.primary[data-kind=primary]:hover:enabled) { background:var(--erp-color-primary-hover); color:white; border-color:var(--erp-color-primary-hover); }
 </style>

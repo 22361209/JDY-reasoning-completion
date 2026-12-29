@@ -68,15 +68,15 @@ test("collaboration rail and drawer share a title, one compose row, then the thr
 
 test("collaboration uses one AA blue for outline, active tab and send, with neutral inactive states", () => {
   const css = parse(read("modules/collaboration/Bell.vue")).descriptor.styles[0].content;
-  const brand = css.match(/--co-blue:#([a-f0-9]{6})/)[1];
-  assert.equal(brand,"2563eb");
+  const brand = read("shared/ui-constitution/constitution.css").match(/--uc-primary: #([a-f0-9]{6})/)[1];
+  assert.match(css,/--co-blue:var\(--uc-primary\)/);
   assert.doesNotMatch(css,/#154fa6|#095dbd/i);
   assert.match(css, /\.co-drawer \.compose-trigger\{width:100%;white-space:nowrap\}/);
   assert.match(css, /\.compose-trigger:enabled\{background:white;color:var\(--co-blue\);border:1px solid currentColor\}/);
   assert.match(css, /\.co-tabs button\[aria-pressed=true\]\{[^}]*background:var\(--co-blue\)[^}]*color:white/);
   assert.match(css, /\.co-tabs button\[aria-pressed=false\]\{[^}]*background:white;border-color:#74859b;color:#334155/);
   assert.match(css, /button.blue:enabled\{background:var\(--co-blue\);color:white/);
-  assert.match(css, /button.blue:disabled\{background:#eff2f6;color:#49576a;border-color:#74859b/);
+  assert.match(css, /button.blue:disabled\{background:var\(--uc-disabled-bg\);color:var\(--uc-disabled-text\);border-color:var\(--uc-disabled-border\)/);
   function luminance(hex) {
     return hex.match(/../g).reduce((total, pair, index) => {
       const c = parseInt(pair, 16) / 255;
@@ -85,7 +85,7 @@ test("collaboration uses one AA blue for outline, active tab and send, with neut
   }
   assert.ok(1.05 / (luminance(brand) + .05) >= 4.5);
   assert.ok((luminance("eff2f6") + .05) / (luminance("49576a") + .05) >= 4.5);
-  assert.ok((luminance("eff2f6") + .05) / (luminance("74859b") + .05) >= 3);
+  assert.match(css,/\.co-panel button:disabled\{[^}]*cursor:not-allowed/);
 });
 
 test("preview and inquiry use cancellable reads without locking close during loading", () => {

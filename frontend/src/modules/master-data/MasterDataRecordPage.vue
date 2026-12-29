@@ -1,11 +1,13 @@
 <template>
   <section class="master-record-page" :class="pageClasses" data-testid="master-record-page">
-    <nav v-if="canCost && showCost" class="record-tabs">
-      <button type="button" :class="{selected: !showCost}" @click="returnToRecord">物料资料</button>
-      <button v-if="canCost" type="button" :class="{selected:showCost}" @click="openCost">{{rights.prices?'算重与核价':'参数算重'}}</button>
-      <span v-if="dirtyHint && dirty">{{showCost ? "请先保存或放弃算重卡修改。" : "请先保存或放弃主档修改。"}}</span>
-    </nav>
-    <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft"/>
+    <CostCardEditor v-if="canCost && showCost" :key="identity+productId" :product="productId" :code="originalCode || form.code" :name="form.name" :spec="form.spec" @dirty="markDraft">
+      <template #navigation>
+        <nav class="record-tabs" aria-label="物料详情">
+          <button type="button" @click="returnToRecord">物料资料</button>
+          <span aria-current="page">{{ rights.prices ? '算重与核价' : '参数算重' }}</span>
+        </nav>
+      </template>
+    </CostCardEditor>
     <template v-else>
     <DocumentCommandHeader
       :title="`${pageModeTitle}${title}`"
@@ -314,7 +316,7 @@ const recordActions = computed<ActionBarItem[]>(() => [
     visible: props.readOnly && props.canMaintain && canEdit.value,
     enabled: canEdit.value,
     title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
-      ? props.masterType === "productCategory" ? "已审核分类可直接改名或修改默认项，调整上级请先反审核" : "已审核资料请先在更多中反审核"
+      ? props.masterType === "productCategory" ? "已审核分类可直接改名或修改默认项，调整上级请先反审核" : "已审核资料请先反审核"
       : undefined,
     testId: "master-record-edit"
   }),
@@ -738,8 +740,7 @@ watch(
 <style scoped>
 .master-record-page:has(> .cost.editor) { display:flex; flex-direction:column; height:100%; min-height:0 }
 .master-record-page > .cost.editor { flex:1 }
-.record-tabs { display: flex; gap: 14px; align-items: center; padding: 0 16px; border-bottom: 1px solid #dae4ef; }
-.record-tabs button { background: transparent; padding: 6px; border: 0; border-bottom: 2px solid transparent; }
-.record-tabs .selected { color: #1762ba; border-color: currentColor; font-weight: 600; }
-.record-tabs span { color: #99510b; }
+.record-tabs { display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.record-tabs button { background: transparent; border: 1px solid var(--uc-border); border-radius: 4px; }
+.record-tabs span { color: var(--uc-primary); font-weight: 600; }
 </style>

@@ -280,13 +280,13 @@ onBeforeUnmount(invalidate)
 .keys{display:flex;flex-direction:column;min-height:0;padding:12px;gap:12px;color:#26364a}
 .actions,footer,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .actions{margin-left:auto}header{justify-content:space-between}footer{justify-content:flex-end;margin-top:14px}
-.keys button{cursor:pointer;min-height:32px}.keys button:disabled{cursor:wait}
+.keys button{cursor:pointer;min-height:32px}.keys button:disabled{cursor:not-allowed}
 .keys input,.keys select{height:32px}.keys input[type=search]{width:min(220px,100%)}
 .keys input::placeholder{color:#526579}
 .keys :is(input,select,.erp-settings-button,dialog,pre){border:1px solid #687b90}
-.keys .erp-settings-button:not(.danger,[data-kind=confirm]):enabled:hover{border-color:#095dbd;color:#095dbd}
-.keys button.danger:enabled:hover{color:#8f191f;border-color:#8f191f;background:#fff3f3}
-.keys button[data-kind=confirm]:enabled{background:#185abc;color:white;border-color:#185abc}
+.keys .erp-settings-button:not(.danger,[data-kind=confirm]):enabled:hover{border-color:var(--uc-primary);color:var(--uc-primary)}
+.keys button.danger:enabled:hover{color:var(--erp-color-danger-hover);border-color:var(--erp-color-danger-hover);background:#fff3f3}
+.keys button[data-kind=confirm]:enabled{background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
 .keys{flex:1;min-width:0}
 .keys :deep(.table-core-body-wrapper td){height:48px;padding:2px 5px}
 .keys .value,.keys small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px}
@@ -294,7 +294,7 @@ onBeforeUnmount(invalidate)
 .keys .live{background:#e9f1ff;color:#164d98}
 .keys small{display:block;color:#46566b;font-size:12px}
 .keys button.danger:not(.erp-settings-button){display:inline-grid;place-items:center;border:1px solid #687b90;background:none;padding:4px}
-.keys .danger,.keys [role=alert]{color:#ac2128}.keys .warning{color:#804300}
+.keys .danger,.keys [role=alert]{color:var(--uc-danger)}.keys .warning{color:#804300}
 .keys dialog{width:min(540px,90vw);max-height:85vh;box-sizing:border-box}
 .keys h3{margin:0}.keys fieldset{min-width:0;border:0;padding:0}
 .keys fieldset>label>:is(select,input:not([type=checkbox])){flex:1;margin-left:auto;max-width:75%}

@@ -42,6 +42,6 @@ const reserved = (line: OrderLineForm) => scaled(line.remainingQty, 4) === scale
 .fact + .fact { border-top: 1px solid #d5e5f5; }
 .fact b, .summary :deep(b) { color: #095eaf; }
 .fulfillment :deep(button) { color: #095eaf; padding: 4px 10px; background: white; border: 1px solid #bbd4f1; border-radius: 4px; cursor: pointer; }
-.fulfillment :deep(button:disabled) { color: #576778; opacity: 1; cursor: default; }
+.fulfillment :deep(button:disabled) { color: #576778; opacity: 1; cursor:not-allowed; }
 .fulfillment :deep(label) { display: flex; align-items: center; gap: 6px; }
 </style>

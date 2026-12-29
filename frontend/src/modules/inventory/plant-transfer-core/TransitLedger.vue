@@ -173,8 +173,8 @@ small{margin-left:14px;font-weight:400;color:#435b77;font-size:14px}
 button,input,select{font:inherit;background:white;color:#144b86;border:1px solid #657f9b;border-radius:5px;padding:6px 12px;max-width:100%}
 button{cursor:pointer;font-weight:600}
 button:hover{background:#e7f2ff}
-button.blue,button.blue:enabled:hover{background:#0855ae;color:white;border-color:#0855ae}
-button:disabled{background:#e7edf4;color:#44546a;cursor:default}
+button.blue:enabled,button.blue:enabled:hover{background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
+button:disabled{background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed;}
 .panel{margin:16px 0;background:white;border:1px solid #d7e2ef;border-radius:8px;padding:0 18px 18px;min-width:0}
 .panel :deep(.table-core-frame){height:clamp(155px,30vh,430px)}
 .panel :deep(td){padding:5px 10px;color:#193452;font-size:14px}

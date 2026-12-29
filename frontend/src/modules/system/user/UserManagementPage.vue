@@ -199,7 +199,7 @@ async function switchTab(next:boolean) {
 .organization :is(input[type=checkbox],input[type=radio]){width:15px;height:15px;margin:0}
 .organization button{cursor:pointer}
 .organization button:not([data-kind]):hover:enabled,.organization button.item.chosen{color:#174dbd;background:#eaf1ff;border-color:#b8d0ff}
-.organization button:disabled,.organization button.erp-settings-button:disabled{background:#f6f8fa;color:#465970;border-color:#dfe6ed;opacity:1;cursor:default}
+.organization button:disabled,.organization button.erp-settings-button:disabled{background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed;}
 .organization button.item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:32px;overflow-wrap:anywhere;gap:8px;white-space:normal}
 .organization .org-tabs{border-bottom:1px solid #dfe6ed;padding-inline:8px}
 .organization .org-tabs button.org-tab{height:36px;border:0;border-radius:0;border-bottom:2px solid transparent;padding:0 12px}

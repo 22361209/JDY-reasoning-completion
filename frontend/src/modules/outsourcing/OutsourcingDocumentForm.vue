@@ -12,7 +12,7 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-save="canEdit && !submitting"
+    :can-save="canSave"
     :can-audit="canAudit && !submitting"
     :can-reverse="canReverse && !submitting"
     :can-void="canVoid && !submitting"
@@ -466,7 +466,7 @@ const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const batch = computed(() => props.kind === "issue" || props.kind === "receipt");
 const batchEditable = computed(() => batch.value && !!form.billNo && canEdit.value);
 const canEdit = computed(() => !intent.value?.billNo && canCreate.value && rawStatus.value === "DRAFT" && (props.kind === "workOrder" || batch.value || !form.billNo));
-const canSave = computed(() => canEdit.value && (props.kind === "workOrder" || Boolean(form.sourceBillNo.trim())));
+const canSave = computed(() => canEdit.value && !submitting.value);
 const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && rawStatus.value === "DRAFT");
 const canReverse = computed(() => !form.closed && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && rawStatus.value === "AUDITED");
 const canSourceSelect = computed(() => !submitting.value && canEdit.value && props.kind !== "workOrder" && !form.billNo);
@@ -778,8 +778,8 @@ async function save() {
   let saved=false;
   message.value = "";
   await submitOnce(async () => {
-    if (!canSave.value) {
-      if (!canEdit.value) return;
+    if (!canEdit.value) return;
+    if (props.kind !== "workOrder" && !form.sourceBillNo.trim()) {
       validationAttempt.value++;
       message.value = "请先选择来源单据。";
       return;
@@ -1094,7 +1094,8 @@ async function secondaryPush() {
 }
 
 async function generateFromSource() {
-  if (!canSave.value) return { ok: false, message: "当前角色无权生成草稿。", data: undefined };
+  if (!canEdit.value) return { ok: false, message: "当前角色无权生成草稿。", data: undefined };
+  if (!form.sourceBillNo.trim()) return { ok: false, message: "请先选择来源单据。", data: undefined };
   if (props.kind === "issue") {
     return pushBatch("issue",form.sourceBillNo.trim());
   }

@@ -503,7 +503,7 @@ function filterSummaryValue(parameter: string, value: ReportScalar) {
 :deep(tr.overdue td:first-child) { box-shadow: inset 3px 0 #cf6013; }
 .tracking-links { display: flex; justify-content: space-evenly; gap: 5px; }
 .tracking-links button { border: none; background: none; color: #095eaf; font-size: 12px; cursor: pointer; padding: 0; }
-.tracking-links button:disabled { color: #576778; opacity: 1; cursor: default; }
+.tracking-links button:disabled { color: #576778; opacity: 1; cursor:not-allowed; }
 .tracking-close { margin: auto; width: 420px; padding: 20px; border: 0; border-radius: 8px; }
 .tracking-close input { width: 100%; margin: 8px 0; }
 </style>

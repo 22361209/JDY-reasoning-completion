@@ -114,6 +114,7 @@ defineExpose({busy})
 <div class="cost editor query-page">
 <FeedbackToast v-if="unchangedAttempt" message="当前没有需要保存的修改" :attempt="unchangedAttempt"/>
 <div class="cost-bar pinned">
+<slot name="navigation" />
 <details class="cost-identity"><summary>{{code}} · {{name}} · {{spec}}</summary><strong>{{name}}</strong> {{spec}}</details>
 <span class="end">{{dirty?"未保存":version<0?"未建卡":"已保存"}}</span>
 <button :disabled="busy" @click="(!dirty || windowConfirm()) && load()">刷新</button>

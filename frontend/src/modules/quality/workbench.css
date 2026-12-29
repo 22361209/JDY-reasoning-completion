@@ -152,9 +152,9 @@
 .hand .quality-sheet .q-camera { padding: 0 10px 4px; }
 
 .qw button:is(.qw-primary,[data-kind=create]):enabled:hover,
-.qw .quality-sheet footer button:last-child:enabled:hover { background: #124fa9; color: #fff; }
+.qw .quality-sheet footer button:last-child:enabled:hover { background: var(--erp-color-primary-hover); color: #fff; }
 .qw :is(button,input,select,.qw-primary):disabled,
-.qw .quality-sheet footer button:disabled, .qw button.qw-primary:disabled,.qw .qw-actions button[data-kind=create]:disabled { opacity: 1; background: #e2e8f0; color: #334155; border-color: #cbd5e1; cursor: default; }
+.qw .quality-sheet footer button:disabled, .qw button.qw-primary:disabled,.qw .qw-actions button[data-kind=create]:disabled { opacity: 1; background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; }
 .qw-preview button { min-height: 44px; background: #fff; color: #334155; }
 
 .qw:not(.hand) .quality-sheet fieldset { max-width:none; margin:0; display:flex; flex-direction:column; min-height:0; overflow:hidden; }

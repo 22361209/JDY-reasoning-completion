@@ -143,8 +143,11 @@ test('表格与按钮在工作区样式叠加下使用可读色',()=>{
   assert.match(css,/column-filter-button:is\(:hover,:focus-visible,.active\)[^}]*#1d4ed8/)
   assert.match(css,/td select \{ border-bottom:0/)
   assert.match(read('styles/workspace.css'),/button:not\([^\n]*column-header-actions[^\n]*\[data-kind="primary"\][^\n]*\):hover/)
-  for(const hex of ['1556b3','104796','475569','1d4ed8']){
-    assert(css.includes('#'+hex))
+  assert.match(css,/data-kind=primary\]:enabled \{ color:white; background:var\(--uc-primary\)/)
+  assert.match(css,/data-kind=primary\]:enabled:is\(:hover,:focus-visible\) \{ color:white; background:var\(--erp-color-primary-hover\)/)
+  const primary=read('shared/ui-constitution/constitution.css').match(/--uc-primary: #([a-f0-9]{6})/)[1]
+  const hover=read('styles/tokens.css').match(/--erp-color-primary-hover: #([a-f0-9]{6})/)[1]
+  for(const hex of [primary,hover,'475569','1d4ed8']){
     const rgb=hex.match(/../g).map(s=>parseInt(s,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
     assert(1.05/(.05+.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>=5.8)
   }

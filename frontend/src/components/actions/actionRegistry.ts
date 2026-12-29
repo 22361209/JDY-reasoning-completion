@@ -22,25 +22,25 @@ export interface ActionBarItem extends RegisteredAction {
 }
 
 const registeredActions: Record<string, RegisteredAction> = {
-  create: { key: "create", label: "+ 新增", order: 10, variant: "create", testId: "new-document" },
-  edit: { key: "edit", label: "编辑", order: 15, testId: "edit-document" },
   save: { key: "save", label: "保存", order: 5, variant: "primary", testId: "save-document" },
+  create: { key: "create", label: "新增", order: 10, variant: "create", testId: "new-document" },
+  sourceSelect: { key: "sourceSelect", label: "选源单", order: 12, variant: "source", testId: "select-source-document" },
+  edit: { key: "edit", label: "编辑", order: 15, testId: "edit-document" },
   refresh: { key: "refresh", label: "刷新", order: 25, testId: "refresh-document" },
   audit: { key: "audit", label: "审核", order: 30, testId: "audit-document" },
   reverse: { key: "reverse", label: "反审核", order: 40, testId: "reverse-document" },
-  redReverse: { key: "redReverse", label: "红冲", order: 50, testId: "red-reverse-document" },
-  close: { key: "close", label: "关闭", order: 60, testId: "close-document" },
-  unclose: { key: "unclose", label: "反关闭", order: 70, testId: "unclose-document" },
-  freeze: { key: "freeze", label: "冻结", order: 80, testId: "freeze-document" },
-  unfreeze: { key: "unfreeze", label: "解冻", order: 90, testId: "unfreeze-document" },
-  void: { key: "void", label: "作废", order: 100, variant: "default", testId: "void-document" },
-  sourceSelect: { key: "sourceSelect", label: "选源单", order: 12, variant: "source", testId: "select-source-document" },
+  freeze: { key: "freeze", label: "冻结", order: 50, testId: "freeze-document" },
+  unfreeze: { key: "unfreeze", label: "解冻", order: 60, testId: "unfreeze-document" },
+  close: { key: "close", label: "关闭", order: 70, testId: "close-document" },
+  unclose: { key: "unclose", label: "反关闭", order: 80, testId: "unclose-document" },
+  void: { key: "void", label: "作废", order: 90, variant: "default", testId: "void-document" },
+  redReverse: { key: "redReverse", label: "红冲", order: 100, testId: "red-reverse-document" },
+  delete: { key: "delete", label: "删除", order: 110, testId: "delete-document" },
   pushDown: { key: "pushDown", label: "下推", order: 120, testId: "push-down-document" },
   extra: { key: "extra", label: "执行", order: 130, testId: "extra-document-action" },
-  delete: { key: "delete", label: "删除", order: 140, testId: "delete-document" },
   importData: { key: "importData", label: "导入", order: 145, testId: "import-document" },
-  export: { key: "export", label: "引出", order: 150, testId: "export-document" },
-  print: { key: "print", label: "打印", order: 160, testId: "print-document" },
+  print: { key: "print", label: "打印", order: 150, testId: "print-document" },
+  export: { key: "export", label: "引出", order: 160, testId: "export-document" },
   complete: { key: "complete", label: "完成", order: 165, testId: "complete-document" },
   showList: { key: "showList", label: "列表", order: 166, testId: "show-list" },
   enable: { key: "enable", label: "启用", order: 170, testId: "enable-record" },
@@ -78,6 +78,10 @@ export function normalizeActions(actions: ActionBarItem[], documentMode = false,
   return visible
     .map((action) => ({
       ...action,
+      // Custom document commands follow the standard save/create/source/edit group.
+      order: documentMode
+        ? registeredActions[action.key]?.order ?? Math.max(registeredActions.edit.order + 1, action.order)
+        : action.order,
       enabled: action.enabled !== false,
       variant: viewMode && action.key === viewPrimary ? "primary" : actionVariant(action.key, documentMode)
     }))

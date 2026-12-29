@@ -163,17 +163,17 @@ test("parameter button hover applies only when enabled and all states meet AA", 
   const view = source("modules/system/business-params/BusinessParamsView.vue");
   assert.match(view,/<button type="submit" class="erp-settings-button" data-kind="confirm" :disabled="!saveable"/);
   const styles=source("components/settings.css");
-  assert.match(styles,/button.erp-settings-button\[data-kind=confirm\]:enabled:hover { background: #1d4ed8; color: #fff/);
+  assert.match(styles,/button.erp-settings-button\[data-kind=confirm\]:enabled:hover { background: var\(--erp-color-primary-hover\); color: #fff/);
   assert.match(styles,/button.erp-settings-button\[data-kind=confirm\]:enabled { background: var\(--uc-primary\); color: #fff/);
-  assert.match(styles,/button.erp-settings-button:disabled,[^{]+{[^}]*background: #f6f8fa;[^}]*color: var\(--erp-color-text-disabled/);
-  assert.match(source("styles/tokens.css"),/--erp-color-text-disabled: #526579/);
+  assert.match(styles,/button.erp-settings-button:disabled,[^{]+{[^}]*background: var\(--uc-disabled-bg\);[^}]*color: var\(--erp-color-text-disabled/);
+  assert.match(source("styles/tokens.css"),/--erp-color-text-disabled: var\(--uc-disabled-text\)/);
   assert.match(source("shared/ui-constitution/constitution.css"),/--uc-primary: #095dbd/);
   assert.doesNotMatch(view,/button(?:\.primary)?:hover/);
   const luminance = hex => hex.match(/../g).reduce((sum, pair, i) => {
     const c = parseInt(pair,16)/255;
     return sum + [0.2126,0.7152,0.0722][i] * (c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
   },0);
-  for (const [fg,bg] of [["ffffff","095dbd"],["ffffff","1d4ed8"],["526579","f6f8fa"]]) {
+  for (const [fg,bg] of [["ffffff","095dbd"],["ffffff","1d4ed8"],["49576a","eff2f6"]]) {
     const [dark,light] = [luminance(fg),luminance(bg)].sort((a,b)=>a-b);
     assert.ok((light+0.05)/(dark+0.05) >= 4.5);
   }

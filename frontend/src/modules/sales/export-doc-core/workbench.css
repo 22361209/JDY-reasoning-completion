@@ -63,13 +63,13 @@ progress { flex: 1; height: 10px; accent-color: var(--uc-primary); }
 .contents span { overflow-wrap:anywhere; }
 .total { background:var(--uc-total); font-weight:600; line-height:31px; padding:0 8px; }
 .doc-list input { width:100%; padding:0; border:0; background:transparent; }
-.doc-list .danger { color:#a61924; }
+.doc-list .danger { color:var(--uc-danger); }
 .paper { padding: 12px; border: 1px solid var(--uc-border); border-top: 3px solid var(--uc-primary); overflow-wrap: anywhere; }
 .paper h2 { margin-bottom: 12px; color: var(--uc-primary); text-align: center; }
 .paper p { margin: 4px 0 10px; }
 .paper p:last-child { margin-bottom: 0; }
 header { white-space: nowrap; }
-input:disabled, select:disabled, button:disabled { opacity: 1; color: #475569; -webkit-text-fill-color: currentColor; cursor: default; }
+input:disabled, select:disabled, button:disabled { opacity: 1; color: #475569; -webkit-text-fill-color: currentColor; cursor: not-allowed; }
 .review { height: auto; min-height: 36px; white-space: normal; flex-wrap: wrap; overflow-wrap: anywhere; }
 td input { border: 0; }
 @container (max-width: 1030px) {

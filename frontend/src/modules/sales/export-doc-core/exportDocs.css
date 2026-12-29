@@ -2,7 +2,7 @@
   display:flex; flex-direction:column; position:relative; container-type:inline-size;
   min-width:0; min-height:0; height:100%; background:white; color:#20334f;
   font:12px/1.45 var(--erp-font-family); font-variant-numeric:tabular-nums;
-  accent-color:#1556b3;
+  accent-color:var(--uc-primary);
 }
 .export-doc-page .doc-strip { display:flex; align-items:center; padding:10px 12px; gap:10px; }
 .export-doc-page footer.doc-strip { justify-content:space-between; padding:12px 20px; border-top:1px solid var(--uc-border); }
@@ -16,16 +16,16 @@
 }
 .export-doc-page .doc-strip input { width:255px; }
 .export-doc-page input::placeholder { color:#52657a; opacity:1; }
-.export-doc-page .uc-btn[data-kind=primary] { background:#1556b3; border-color:#1556b3; color:#fff; }
-.export-doc-page .uc-btn[data-kind=primary]:hover:enabled { background:#104796; border-color:#104796; color:#fff; }
+.export-doc-page .uc-btn[data-kind=primary]:enabled { background:var(--uc-primary); border-color:var(--uc-primary); color:#fff; }
+.export-doc-page .uc-btn[data-kind=primary]:hover:enabled { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); color:#fff; }
 .export-doc-page .uc-btn:disabled, .export-doc-page dialog input:disabled, .export-doc-page dialog select:disabled {
-  color:#475569; background:#edf1f5; border-color:#dce3ec; opacity:1; -webkit-text-fill-color:currentColor;
+  color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; opacity:1; -webkit-text-fill-color:currentColor;
 }
 .export-doc-page button.doc-link, .export-doc-page .doc-list td button.doc-link {
   font:inherit; color:#134da5; cursor:pointer; background:transparent; border:0; box-shadow:none;
   padding:0; min-height:24px; vertical-align:middle;
 }
-.export-doc-page button.doc-link:disabled { color:#475569; opacity:1; cursor:default; }
+.export-doc-page button.doc-link:disabled { color:#475569; opacity:1; cursor:not-allowed; }
 .export-doc-page button.doc-link:hover:enabled { color:#093876; text-decoration:underline; }
 .export-doc-page .stamp { display:inline-block; font-size:12px; padding:2px 9px; border-radius:12px; color:#475569; background:#edf1f5; }
 .export-doc-page .stamp.locked { color:#144996; background:#e3eeff; }

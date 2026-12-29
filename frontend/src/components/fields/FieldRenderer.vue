@@ -263,5 +263,5 @@ function handleLookupKeydown(event: KeyboardEvent) {
 .preset-switch button[aria-pressed=true],
 .preset-switch button[aria-pressed=true]:enabled:hover { background: #174d91; color: #fff; border-color: #174d91; z-index: 1; }
 .preset-switch button:focus-visible { outline: 2px solid #102d50; outline-offset: 2px; z-index: 2; }
-.preset-switch button:disabled { opacity: 1; cursor: default; }
+.preset-switch button:disabled { opacity: 1; cursor:not-allowed; }
 </style>

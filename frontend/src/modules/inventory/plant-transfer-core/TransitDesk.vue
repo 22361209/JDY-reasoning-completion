@@ -471,9 +471,9 @@ h2 {margin:0 10px 0 0;font-size:19px}
 .progress {color:#184e8a;background:#e9f2ff;padding:2px 8px;border-radius:4px;font-size:13px}
 button:where(:not(.modal-close)),input,select,textarea {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
 button {cursor:pointer;white-space:nowrap}
-.primary-action,.primary-action:enabled:hover {background:#0855ae;color:white;border-color:#0855ae}
+.primary-action:enabled,.primary-action:enabled:hover {background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
 button:enabled:hover,.primary {background:#e0efff;color:#114e89;border-color:#51759c}
-.danger,[role=alert] {color:#962a22}
+.danger,[role=alert] {color:var(--uc-danger)}
 .link {color:#154e96;border:0;background:transparent;text-decoration:underline}
 input,select,textarea {width:100%;min-width:0;box-sizing:border-box}
 input[type=checkbox] {width:16px;min-height:16px}

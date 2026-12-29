@@ -350,7 +350,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .collab-bell{position:relative;width:32px;height:32px;border:0;border-radius:7px;display:grid;place-items:center;color:inherit;background:transparent;cursor:pointer}
 .collab-bell b{position:absolute;top:-3px;right:-3px;background:#ba281b;color:white;font-size:11px;border-radius:12px;padding:1px 4px}
 .co-layer{position:fixed;inset:0;z-index:5100;background:#15294840;display:grid;place-items:center}
-.co-panel,.co-rail{--co-blue:#2563eb}
+.co-panel,.co-rail{--co-blue:var(--uc-primary)}
 .co-panel{box-sizing:border-box;background:white;border-radius:14px;padding:22px;color:#162b49;font:14px/1.5 system-ui;box-shadow:0 18px 70px #0e26452b;overflow:auto;overflow-wrap:anywhere}
 .co-panel :is(header,nav,footer),.people label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .co-panel > header strong{font-size:18px;margin-right:auto}
@@ -360,7 +360,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .co-panel :is(input:not([type=checkbox]),button:where(:not(.bill-date *)),select,textarea){box-sizing:border-box;border:1px solid #d4dfea;background:white;color:#203653;border-radius:6px;max-width:100%;font:inherit}
 .co-panel button{cursor:pointer}
 .co-panel .on,.co-panel button:where(:not(.bill-date *,.co-tabs *,.compose-trigger,.co-expand,.blue)):hover:enabled{background:#edf4ff;color:#164abe;border-color:#c3d6ff}
-.co-panel button:disabled{opacity:1;background:#e2e8f0;color:#334155;border-color:#cbd5e1;cursor:default}
+.co-panel button:disabled{opacity:1;background:var(--uc-disabled-bg);color:var(--uc-disabled-text);border-color:var(--uc-disabled-border);cursor:not-allowed}
 .co-panel textarea{height:76px;width:100%;margin-top:14px;padding:8px}
 .co-panel article{background:white;border:1px solid #e0e7f2;border-radius:9px;margin:10px 0;padding:14px}
 .co-panel .hot,.urgent-flag{color:#a12d12;background:#fff1e8;border-radius:4px;padding:2px 5px;font-size:13px}
@@ -415,7 +415,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .co-form[data-mobile=true] .bill-date button.bill-date-icon{width:36px;padding:0}
 .co-form[data-mobile=true] .blue{width:100%}
 .co-panel.co-form button.blue:enabled{background:var(--co-blue);color:white;border-color:var(--co-blue)}
-.co-panel.co-form button.blue:disabled{background:#eff2f6;color:#49576a;border-color:#74859b}
+.co-panel.co-form button.blue:disabled{background:var(--uc-disabled-bg);color:var(--uc-disabled-text);border-color:var(--uc-disabled-border)}
 .co-form[data-mobile=true] .people{border-color:#60748c}
 [data-slot=doc-collab-action-slot] button,[data-slot=collaboration-banner] button,.watch-chip,.co-card button{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:5px;cursor:pointer;padding:3px 7px;font-size:12px}
 .watch-chip[aria-pressed=true],.urgent-flag{color:#9a3412;background:#ffedd5;border-radius:4px;padding:3px 5px;font-size:12px;font-weight:600}

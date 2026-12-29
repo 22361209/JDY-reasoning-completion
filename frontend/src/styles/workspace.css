@@ -78,13 +78,13 @@
 }
 .dialog-actions button.danger-action:enabled {
   color: #fff;
-  background: #ba403c;
-  border-color: #ba403c;
+  background: var(--erp-color-danger);
+  border-color: var(--erp-color-danger);
 }
 .dialog-actions button.danger-action:enabled:hover {
   color: #fff;
-  background: #9f3928;
-  border-color: #9f3928;
+  background: var(--erp-color-danger-hover);
+  border-color: var(--erp-color-danger-hover);
 }
 .action-bar button, .dialog-actions button { padding-inline: 13px; border-radius: var(--erp-radius-sm); font-size: 13px; }
 .dialog .dialog-actions > button { min-height: var(--erp-control-height-regular); padding-inline: 16px; }
@@ -104,12 +104,6 @@ body button:is(.primary-action, .app-button--primary):enabled:hover {
 body button:is(.primary-action, .app-button--primary):enabled:active {
   background: var(--erp-color-primary-active);
   border-color: var(--erp-color-primary-active);
-}
-:is(.dialog-actions, .content-area .action-bar, .list-toolbar, .source-selector-pagination) button:disabled {
-  background: #f5f7f9;
-  border-color: #e2e8ee;
-  color: #576778;
-  opacity: 1;
 }
 .command-menu { position: relative; }
 .command-trigger span { margin-left: 4px; }
@@ -131,13 +125,15 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .list-toolbar .command-panel, .standard-doc .command-panel { left: 0; right: auto; }
 .action-bar .command-panel button.app-button {
   justify-content: flex-start;
+  height: var(--erp-control-height-regular);
+}
+.action-bar .command-panel button.app-button:enabled {
   background: transparent;
   border: none;
   box-shadow: none;
-  height: 32px;
 }
 .action-bar .command-panel button:enabled:hover { background: var(--erp-accent-soft); }
-.action-bar .command-panel button.command-critical:enabled { color: var(--erp-color-danger); }
+.action-bar .command-panel button.command-critical:enabled, .list-toolbar .batch-actions button.command-critical:enabled { color: var(--erp-color-danger); }
 .action-bar .command-panel button.command-critical:enabled:hover { background: #fff0ee; }
 .command-panel :not(.command-critical) + .command-critical { margin-top: 5px; box-shadow: 0 -1px var(--erp-grid-line); }
 
@@ -208,7 +204,10 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .list-filter { padding: 11px 14px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
 .list-filter > label:first-child { flex: 0 1 305px; }
 .list-toolbar { gap: 10px; padding: 9px 12px; border-top: 1px solid var(--erp-color-border-subtle); border-radius: 9px 9px 0 0; }
-.list-toolbar-utilities { flex-wrap: wrap; }
+.erp-shell .list-toolbar:has(.list-toolbar-actions),
+.erp-shell .list-toolbar .list-toolbar-actions,
+.list-toolbar-utilities { flex-wrap: nowrap; white-space: nowrap; flex-shrink: 0; }
+.list-toolbar .list-toolbar-actions:empty { display: none; }
 .selected-count { color: var(--uc-ink); font-size: 12px; white-space: nowrap; }
 .list-pagination { padding: 8px 12px; min-height: 44px; border-radius: 0 0 9px 9px; }
 .list-state-panel {
@@ -475,7 +474,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   grid-template-columns: repeat(auto-fit, minmax(min(216px,100%), 1fr));
 }
 .erp-shell .document-page .form-head-fields > label { min-width: 0; }
-.erp-shell .document-head, .erp-shell .list-toolbar, .erp-shell .action-bar { flex-wrap: wrap; }
 .erp-shell .document-command-actions { max-width: 100%; }
 [data-slot="doc-collab-action-slot"] { display: flex; align-items: center; margin-left: auto; }
 .erp-shell .action-bar .command-panel [data-slot="doc-collab-action-slot"] { margin-left: 0; height: auto; min-height: 0; }
@@ -608,21 +606,32 @@ body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask
 .master-record-page .document-command-actions > .action-bar { flex: none; width: auto; }
 @media (max-width: 1200px) {
   .erp-shell .master-record-page .document-command-actions > .action-bar { gap: 4px; }
-  .erp-shell .master-record-page .action-bar > button { padding-inline: 8px; }
 }
 .document-identity .dirty-tip { flex:none; }
 .document-identity > strong:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--erp-color-text); font-size:13px; }
 .erp-shell .standard-doc .detail-toggle + .uc-pager { margin-left:0; }
 body dialog button.primary-action:enabled { background:var(--uc-primary); color:white; border-color:var(--uc-primary); }
 body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-action,[data-kind="danger"]):enabled {
-  background:#b42323; color:white; border-color:#b42323;
+  background:var(--erp-color-danger); color:white; border-color:var(--erp-color-danger);
 }
 .list-toolbar .audit-switch + .list-toolbar-utilities { margin-left: 0; }
-.list-toolbar-utilities:empty { display: none; }
-@media (max-width: 1150px) {
+.list-toolbar-utilities:empty, .list-toolbar .list-short-label { display: none; }
+@container workbench (max-width: 900px) {
+  .list-toolbar .list-wide-label { display: none; }
+  .list-toolbar .list-short-label { display: inline; }
+  .list-toolbar :is(.audit-switch,.list-toolbar-utilities) button { font-size: var(--uc-font); }
+  .list-toolbar .batch-icon { margin-right: 1px; }
+}
+@container workbench (max-width: 1160px) {
+  /* The icon-only fullscreen control leaves too little space to the right of More. */
+  .standard-doc .command-menu .command-panel { left: auto; right: 0; }
   .erp-shell .list-toolbar:has(.list-toolbar-actions) { gap: 4px; padding-inline: 6px; }
   .list-toolbar .list-toolbar-actions.action-bar { gap: 2px; }
-  .list-toolbar .audit-switch button { padding-inline: 7px; }
+  .list-toolbar .audit-switch button { padding-inline: 5px; }
+  .list-toolbar .list-toolbar-utilities { gap: 3px; }
+  .list-toolbar .list-toolbar-utilities button { padding-inline: 5px; }
+  .list-toolbar .list-toolbar-utilities span { font-size: var(--uc-font); }
+  .list-toolbar .list-create button { padding-inline: 8px; }
 }
 .document-page .detail-retry { align-self:flex-start; width:fit-content; flex:none }
 .source-selector-footer > .dialog-actions { margin:0 0 0 auto; padding:0; flex:none }
@@ -635,9 +644,8 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
 .content-area .list-toolbar .batch-actions :is(.app-button,.command-trigger),
 .content-area .list-toolbar > .app-button {
   border: 0; background: transparent; color: var(--uc-ink); box-shadow: none;
-  min-height: 28px; padding-inline: 6px; font-size: var(--uc-font);
+  min-height: var(--erp-control-height-regular); padding-inline: 6px; font-size: var(--uc-font);
 }
-.content-area .list-toolbar .batch-actions button:disabled { color: var(--uc-muted); }
 .content-area .list-toolbar .batch-actions button:enabled:hover { background: var(--uc-source); color: #084f9e; }
 .batch-icon { font-size: 14px; margin-right: 4px; }
 .table-core-frame td:has(.entry-row-no) { padding-inline: 2px; text-align: center; }
@@ -732,20 +740,17 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
 .standard-doc:has(.cash-transfer-form) .detail-toggle { display:none; }
 .standard-doc.entry-full .master-record-section:has(.bom-fields,.bom-product-fields) { display:none; }
 
-/* A disabled save keeps the same rank without implying that the draft can be submitted. */
-body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]):disabled,
-.erp-shell .action-bar button.app-button--primary[data-action="save"]:disabled,
-.uc-bar button.uc-btn[data-action="save"]:disabled {
-  background: #eff2f6; color: #49576a; opacity: 1; border: 1px solid #dce4ee; cursor: not-allowed;
+body button:is(.primary-action,.danger-action,.app-button,.uc-btn,[data-action="save"]):disabled,
+.erp-shell :is(.dialog-actions,.action-bar,.list-toolbar,.source-selector-pagination) button:disabled,
+.content-area .list-toolbar .batch-actions button:disabled {
+  background: var(--uc-disabled-bg); color: var(--uc-disabled-text); opacity: 1;
+  border: 1px solid var(--uc-disabled-border); cursor: not-allowed;
 }
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled {
   color: white; background: var(--uc-primary); border-color: var(--uc-primary);
 }
 .erp-shell button:is(.app-button--create, .uc-btn[data-kind="create"]):enabled:hover {
   background: var(--erp-color-primary-hover);
-}
-.erp-shell .master-record-page .action-bar button[data-action="create"].app-button--default:enabled {
-  color: var(--uc-primary); border-color: var(--uc-primary); background: white;
 }
 .erp-shell .action-bar button.app-button--source:enabled {
   color: #084f9e; border-color: #3881ca; background: var(--uc-source);
@@ -756,10 +761,6 @@ body button:is(.primary-action,.app-button--primary,.uc-btn,[data-action="save"]
 .standard-list .list-filter .context-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .context-chip span { overflow: hidden; text-overflow: ellipsis; }
 .inline-help[popover] { white-space: normal; max-width: min(90vw, 360px); padding: 12px; border: 1px solid var(--erp-color-border); border-radius: 6px; color: var(--erp-color-text); }
-.erp-shell button:is(.app-button--create,.uc-btn[data-kind="create"]):disabled {
-  background: #eff2f6; color: var(--uc-muted); border-color: #dce4ee; opacity: 1;
-}
-
 .standard-doc :is(.production-info, .bom-form .master-record-section) {
   border: 0; border-radius: 0; box-shadow: none;
 }

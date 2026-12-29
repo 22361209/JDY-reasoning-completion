@@ -48,8 +48,13 @@ button.erp-settings-button:focus-visible { outline: 1px solid var(--uc-primary);
 button.erp-settings-button, .erp-settings-fields button { cursor: pointer; white-space: nowrap; }
 button.erp-settings-button:enabled:hover, .erp-settings-fields button:enabled:hover { border-color: var(--uc-primary); color: var(--uc-primary); }
 button.erp-settings-button[data-kind=confirm]:enabled { background: var(--uc-primary); color: #fff; border-color: var(--uc-primary); }
-button.erp-settings-button[data-kind=confirm]:enabled:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fields) :is(input,textarea,select,button):disabled {
+button.erp-settings-button[data-kind=confirm]:enabled:hover { background: var(--erp-color-primary-hover); color: #fff; border-color: var(--erp-color-primary-hover); }
+button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fields) button:disabled {
+  background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border);
+  color: var(--erp-color-text-disabled); opacity: 1; cursor: not-allowed;
+}
+.erp-settings-toolbar button.erp-settings-button { height: var(--erp-control-height-regular); }
+:is(.erp-settings-toolbar,.erp-settings-fields) :is(input,textarea,select):disabled {
   background: #f6f8fa;
   color: var(--erp-color-text-disabled, #526579);
   cursor: not-allowed;

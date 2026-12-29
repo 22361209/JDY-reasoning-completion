@@ -778,17 +778,18 @@
   transform:none;
   cursor:pointer;
   &:enabled:hover { color:#084f9e; border-color:#3881ca; background:var(--erp-accent-soft); }
-  &[data-action="save"]:enabled { color:white; border-color:var(--uc-primary); background:var(--uc-primary); }
-  &[data-action="save"]:enabled:hover { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); }
+  &:is([data-action="save"],.primary-action):enabled { color:white; border-color:var(--uc-primary); background:var(--uc-primary); }
+  &:is([data-action="save"],.primary-action):enabled:hover { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); }
+  &.command-critical:enabled { color:var(--uc-danger); }
   &[data-action="sourceSelect"]:enabled { color:#084f9e; border-color:#3881ca; background:var(--uc-source); }
-  &:disabled { opacity:1; color:var(--uc-muted); background:#eff2f6; border-color:var(--uc-border); cursor:not-allowed; }
+  &:disabled { opacity:1; color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; }
   &:focus-visible { outline:2px solid var(--uc-primary); outline-offset:1px; }
 }
 .doc-toolbar > [data-slot="doc-collab-action-slot"] { gap:inherit; }
 .standard-doc .document-command-actions > .uc-pager { --doc-padding:4px; --doc-button-min:26px; }
 .doc-short-label { display:none; }
 
-@container workbench (max-width: 1260px) {
+@container workbench (max-width: 1440px) {
   .workbench .standard-doc .document-command-actions, .workbench .doc-toolbar { --doc-padding:5px; }
   .erp-shell .workbench .standard-doc .document-command-actions,
   .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:3px; }
@@ -796,18 +797,20 @@
   .workbench .standard-doc .document-command-actions .uc-stamp { font-size:14px; padding-inline:4px; margin-inline:2px; }
 }
 
-@container workbench (max-width: 1080px) {
-  .workbench .standard-doc .document-command-actions, .workbench .doc-toolbar { --doc-padding:4px; }
-  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:2px; }
-}
-
-/* A saved sales order also carries stock, output and collaboration commands. */
-@container workbench (min-width: 900px) and (max-width: 1160px) {
+/* These widths include workbenches narrowed by the navigation or collaboration rail. */
+@container workbench (max-width: 1160px) {
   .erp-shell .workbench .standard-doc .document-command-actions,
-  .erp-shell .workbench .standard-doc .document-command-actions > .action-bar { gap:2px; --doc-padding:2px; }
+  .erp-shell .workbench :is(.standard-doc,.master-record-page) .document-command-actions > .doc-toolbar { gap:2px; --doc-padding:2px; }
   .workbench .standard-doc .document-command-actions .doc-wide-label { display:none; }
   .workbench .standard-doc .document-command-actions .doc-short-label { display:inline; }
   .workbench .standard-doc .document-command-actions > .uc-pager { --doc-button-min:20px; --doc-padding:1px; }
+}
+
+@container workbench (max-width: 900px) {
+  .erp-shell .workbench .standard-doc .document-command-actions,
+  .erp-shell .workbench .standard-doc .document-command-actions > .doc-toolbar {
+    --doc-padding:1px; --doc-identity-reserve:64px; gap:1px;
+  }
 }
 
 /* Keep the phone bell reachable even after resizing with navigation expanded. */
