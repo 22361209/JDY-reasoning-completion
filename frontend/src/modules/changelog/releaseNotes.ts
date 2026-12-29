@@ -13,6 +13,14 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-14",
+    date: "2026-12-29",
+    title: "生产和采购表格更清爽了",
+    items: [
+      { tag: "improve", module: "生产、采购", text: "生产计划、生产任务和跟踪表、领料、退料、报废、入库、齐套分析及采购报表都去掉了重复的“现名参考”列。单据上的原名称照常保留，查看、打印和导出时表格更紧凑。" }
+    ]
+  },
+  {
     version: "2026.12.29-13",
     date: "2026-12-29",
     title: "可以让 AI 助理查库存、查订单和开草稿了",

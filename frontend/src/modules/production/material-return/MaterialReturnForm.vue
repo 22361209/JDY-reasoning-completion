@@ -208,7 +208,7 @@
 <script setup lang="ts">
 import { modalLayer } from "../../workspace/overlayStack";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
-import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
+import { productionWarehouseColumn, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { computed, nextTick, ref, watch, onBeforeUnmount } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
@@ -270,7 +270,7 @@ const quantityFields = [...productQuantityFields, ...materialQuantityFields];
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
-  ...productionReferenceColumns(),
+  productionWarehouseColumn(),
   ...[
     ["billNo", "领料单号", 170], ["taskNo", "任务单号", 170], ["parentLineNo", "母件行", 80], ["lineNo", "来源行", 80],
     ["productCode", "物料编码", 140], ["productName", "物料名称", 180], ["spec", "规格型号", 130],

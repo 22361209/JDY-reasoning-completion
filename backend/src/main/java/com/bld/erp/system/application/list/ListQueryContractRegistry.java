@@ -13,8 +13,8 @@ public class ListQueryContractRegistry {
         "billNo","planNo","sourceKind","sourceKindLabel","sourceLevel","parentTaskNo","rootTaskNo","bomCode",
         "productCode","productName","spec","unit","warehouse","qty","issuedQty","goodQty","scrapQty","processedQty",
         "reportableRemaining","netUnissued","loss","lossShortage","unreconciled","pendingReplenishQty","status",
-        "currentProductName","currentWarehouseName","ownerName","auditorName","departmentName","currentDepartmentName",
-        "workshopName","currentWorkshopName","awaitingIssue","lossMissing","awaitingReplenish");
+        "ownerName","auditorName","departmentName",
+        "workshopName","awaitingIssue","lossMissing","awaitingReplenish");
     private static final Set<String> DOCUMENT_FIELDS = Set.of(
         "completionBillNo","sourceScrapCompletionBillNo","heatLotNo","moldNo");
     private static final com.fasterxml.jackson.databind.ObjectReader TRACKING_FILTERS =

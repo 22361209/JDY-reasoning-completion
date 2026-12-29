@@ -40,10 +40,8 @@ public class ListExportColumnProvider {
                 col("planDeliveryDate", "预计交期"),
                 col("supplierCode", "供应商编码"),
                 col("supplier", "供应商名称"),
-                col("currentSupplier", "供应商现名"),
                 col("productCode", "物料编码"),
                 col("productName", "物料名称"),
-                col("currentProduct", "物料现名"),
                 col("spec", "规格"),
                 col("partnerMaterialCode", "供应商料号"),
                 col("partnerMaterialName", "供应商品名"),
@@ -58,7 +56,6 @@ public class ListExportColumnProvider {
                 col("differenceQty", "理论差额"),
                 col("warehouseCode", "仓库编码"),
                 col("warehouse", "仓库名称"),
-                col("currentWarehouse", "仓库现名"),
                 col("sourceBillNo", "请购号"),
                 col("sourceLineNo", "请购行号"),
                 col("sourcePlanNo", "历史计划号"),
@@ -84,8 +81,6 @@ public class ListExportColumnProvider {
                 col("missingFxCount", "缺率行数"),
                 col("missingFxOrders", "缺率单数"));
             case "purchase-summary-report" -> List.of(
-                col("currentSupplier", "供应商现名"),
-                col("currentProduct", "物料现名"),
                 col("supplierCode", "供应商编码"),
                 col("supplier", "供应商名称"),
                 col("productCode", "物料编码"),
@@ -477,10 +472,10 @@ public class ListExportColumnProvider {
             // 生产单据（整单与明细）
             case "production-plan-list" -> List.of(
                 col("billNo", "计划单号"), col("lineCount", "型号数"), col("bomCode", "BOM"), col("bomVersionNo", "BOM版本"),
-                col("productCode", "物料编码"), col("productName", "物料名称"), col("currentProductName", "物料现名参考"),
+                col("productCode", "物料编码"), col("productName", "物料名称"),
                 col("unit", "单位"), col("netWeight", "净重"), col("grossWeight", "毛重"),
-                col("warehouse", "完工仓库"), col("currentWarehouseName", "仓库现名参考"),
-                col("departmentCode", "生产部门编码"), col("departmentName", "部门"), col("currentDepartmentName", "部门现名参考"),
+                col("warehouse", "完工仓库"),
+                col("departmentCode", "生产部门编码"), col("departmentName", "部门"),
                 col("qty", "计划总数"), col("planDeliveryDate", "交期"), col("inProgressQty", "在制未完工"),
                 col("assignedQty", "已分解数"), col("remainingQty", "未分解数"), col("sourceType", "计划来源"),
                 col("status", "状态"), col("ownerName", "经办人"), col("auditorName", "审核人")
@@ -488,10 +483,10 @@ public class ListExportColumnProvider {
             case "production-task-list", "production-task-form-list" -> List.of(
                 col("billNo", "任务单号"), col("planNo", "来源计划"), col("sourceKindLabel", "任务来源"),
                 col("sourceLevel", "BOM层级"), col("parentTaskNo", "上级任务"), col("bomCode", "BOM"),
-                col("productCode", "物料编码"), col("productName", "物料名称"), col("currentProductName", "物料现名参考"),
+                col("productCode", "物料编码"), col("productName", "物料名称"),
                 col("spec", "规格型号"), col("unit", "单位"), col("netWeight", "净重"), col("grossWeight", "毛重"),
-                col("warehouse", "完工仓库"), col("currentWarehouseName", "仓库现名参考"),
-                col("departmentName", "部门"), col("currentDepartmentName", "部门现名参考"),
+                col("warehouse", "完工仓库"),
+                col("departmentName", "部门"),
                 col("qty", "计划数"), col("issuedQty", "已领套数"), col("completedQty", "完工数"),
                 col("status", "领料状态"), col("auditStatus", "审核状态"), col("closeStatusLabel", "关闭状态"),
                 col("frozenStatusLabel", "冻结状态"), col("ownerName", "经办人"), col("auditorName", "审核人")
@@ -499,59 +494,59 @@ public class ListExportColumnProvider {
             case "material-issue-list", "material-issue-form-list" -> detail ? List.of(
                 col("billNo", "单据编号"), col("partner", "生产任务单号"), col("billDate", "单据日期"), col("status", "审核状态"),
                 col("lineNo", "行号"), col("productCode", "物料编码"), col("productName", "物料名称"),
-                col("currentProductName", "物料现名参考"), col("spec", "规格型号"), col("unit", "单位"),
+                col("spec", "规格型号"), col("unit", "单位"),
                 col("netWeight", "净重"), col("grossWeight", "毛重"), col("warehouse", "仓库"),
-                col("currentWarehouseName", "仓库现名参考"), col("qty", "数量"), col("unitPrice", "单价"), col("amount", "金额"),
+                col("qty", "数量"), col("unitPrice", "单价"), col("amount", "金额"),
                 col("heatLotNo", "炉批号"), col("ownerName", "经办人"), col("auditorName", "审核人"), col("lineRemark", "行备注")
             ) : List.of(
                 col("billNo", "单据编号"), col("sourceOrderNo", "生产任务单"), col("billDate", "日期"), col("status", "状态"),
-                col("amount", "金额"), col("warehouse", "仓库"), col("currentWarehouseName", "仓库现名参考"),
-                col("workshopName", "车间"), col("currentWorkshopName", "车间现名参考"), col("heatLotNo", "炉批号"),
+                col("amount", "金额"), col("warehouse", "仓库"),
+                col("workshopName", "车间"), col("heatLotNo", "炉批号"),
                 col("ownerName", "经办人"), col("auditorName", "审核人")
             );
             case "material-return-form-list" -> detail ? List.of(
                 col("billNo", "退料单号"), col("billDate", "日期"), col("sourceOrderNo", "来源领料单"), col("taskNo", "生产任务单"),
                 col("lineNo", "行号"), col("productCode", "物料编码"), col("productName", "物料名称"),
-                col("currentProductName", "物料现名参考"), col("spec", "规格型号"), col("unit", "单位"),
-                col("warehouse", "原领料仓库"), col("currentWarehouseName", "仓库现名参考"),
+                col("spec", "规格型号"), col("unit", "单位"),
+                col("warehouse", "原领料仓库"),
                 col("qty", "退料数量"), col("status", "状态"), col("ownerName", "经办人"), col("auditorName", "审核人"),
                 col("lineRemark", "行备注")
             ) : List.of(
                 col("billNo", "退料单号"), col("billDate", "日期"), col("sourceOrderNo", "来源领料单"), col("taskNo", "生产任务单"),
-                col("productCode", "物料编码"), col("productName", "物料名称"), col("currentProductName", "物料现名参考"),
+                col("productCode", "物料编码"), col("productName", "物料名称"),
                 col("spec", "规格型号"), col("warehouse", "原领料仓库"), col("warehouseName", "仓库名称"),
-                col("currentWarehouseName", "仓库现名参考"), col("workshopName", "车间"), col("currentWorkshopName", "车间现名参考"),
+                col("workshopName", "车间"),
                 col("qty", "退料数量"), col("status", "状态"), col("ownerName", "经办人"), col("auditorName", "审核人")
             );
             case "material-scrap-form-list" -> detail ? List.of(
                 col("billNo", "报废单号"), col("billDate", "单据日期"), col("sourceIssueNo", "来源生产领料单"),
-                col("workshopCode", "车间编码"), col("workshopName", "生产车间"), col("currentWorkshopName", "车间现名参考"),
+                col("workshopCode", "车间编码"), col("workshopName", "生产车间"),
                 col("status", "状态"), col("lineNo", "行号"), col("productCode", "物料编码"), col("productName", "物料名称"),
-                col("currentProductName", "物料现名参考"), col("spec", "规格型号"), col("unit", "单位"),
+                col("spec", "规格型号"), col("unit", "单位"),
                 col("sourceWarehouseCode", "来源领料仓"), col("sourceWarehouseName", "来源仓名称"),
-                col("currentWarehouseName", "仓库现名参考"), col("issueQty", "领料数量"), col("availableScrapQty", "可报废数量"),
+                col("issueQty", "领料数量"), col("availableScrapQty", "可报废数量"),
                 col("scrapQty", "报废数量"), col("scrapReason", "报废原因"), col("reissueQty", "报废重发数量"),
                 col("isStockIn", "是否入库"), col("targetWarehouseCode", "目标报废仓"), col("targetWarehouseName", "目标仓名称"),
-                col("currentTargetWarehouseName", "目标仓现名参考"), col("stockInStatus", "报废入库状态"),
+                col("stockInStatus", "报废入库状态"),
                 col("ownerName", "经办人"), col("auditorName", "审核人")
             ) : List.of(
                 col("billNo", "报废单号"), col("billDate", "单据日期"), col("sourceIssueNo", "来源生产领料单"),
-                col("workshopCode", "车间编码"), col("workshopName", "生产车间"), col("currentWorkshopName", "车间现名参考"),
-                col("productCode", "物料编码"), col("productName", "物料名称"), col("currentProductName", "物料现名参考"),
+                col("workshopCode", "车间编码"), col("workshopName", "生产车间"),
+                col("productCode", "物料编码"), col("productName", "物料名称"),
                 col("spec", "规格型号"), col("scrapQty", "报废数量"), col("reissueQty", "报废重发数量"),
                 col("stockInStatus", "报废入库状态"), col("status", "状态"), col("ownerName", "经办人"), col("auditorName", "审核人")
             );
             case "product-in-list", "product-in-form-list" -> detail ? List.of(
                 col("billNo", "单据编号"), col("partner", "生产任务单号"), col("billDate", "单据日期"), col("status", "审核状态"),
                 col("lineNo", "行号"), col("productCode", "物料编码"), col("productName", "物料名称"),
-                col("currentProductName", "物料现名参考"), col("spec", "规格型号"), col("unit", "单位"),
+                col("spec", "规格型号"), col("unit", "单位"),
                 col("netWeight", "净重"), col("grossWeight", "毛重"), col("warehouse", "仓库"),
-                col("currentWarehouseName", "仓库现名参考"), col("qty", "数量"), col("unitPrice", "单价"), col("amount", "金额"),
+                col("qty", "数量"), col("unitPrice", "单价"), col("amount", "金额"),
                 col("moldNo", "模具号"), col("ownerName", "经办人"), col("auditorName", "审核人"), col("lineRemark", "行备注")
             ) : List.of(
                 col("billNo", "单据编号"), col("sourceOrderNo", "生产任务单"), col("billDate", "日期"), col("status", "状态"),
-                col("amount", "金额"), col("warehouse", "仓库"), col("currentWarehouseName", "仓库现名参考"),
-                col("workshopName", "车间"), col("currentWorkshopName", "车间现名参考"), col("moldNo", "模具号"),
+                col("amount", "金额"), col("warehouse", "仓库"),
+                col("workshopName", "车间"), col("moldNo", "模具号"),
                 col("ownerName", "经办人"), col("auditorName", "审核人")
             );
             // 委外 5 单

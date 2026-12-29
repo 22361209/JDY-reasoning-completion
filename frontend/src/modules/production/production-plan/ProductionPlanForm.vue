@@ -71,9 +71,8 @@
         </label>
         <label v-if="!collapsed && form.sourceType==='SELF'" data-field="remark">单据备注<textarea rows="1" v-model="form.planReason" maxlength="1000" :disabled="!canEdit" @input="markDirty"/></label>
         <span v-if="legacySales">历史销售计划未关联订单行</span>
-        <div v-if="!collapsed && (historyReference || (status==='AUDITED' && signers))" class="signers">
-          <p v-if="status === 'AUDITED' && signers">{{ signers }}</p>
-          <p v-if="historyReference">现名参考　{{ historyReference }}</p>
+        <div v-if="!collapsed && status === 'AUDITED' && signers" class="signers">
+          <p>{{ signers }}</p>
         </div>
       </section>
       <ProductionPreviewPanel v-if="planId && status==='AUDITED' && !dirty && canRead" :key="planId" :plan-id="planId"
@@ -206,7 +205,6 @@ let productLookupCloseTimer: number | undefined;
 const expectedVersion = ref<string>();
 const collapsed = ref(false);
 const signers = ref("");
-const historyReference = ref("");
 const form = reactive({
   createdByName:"", printCount:0, billDate:"",
   billNo: "",
@@ -298,7 +296,7 @@ function invalidateCommand() {
   pushing.value=false;
   resetProductionDraft("productionPlan");
 }
-const restored=rememberForm({form,message,entryLines,expectedVersion,status,hasError,planId,legacySales,signers,historyReference,versionConflict},()=>form.billNo, computed(()=>saving.value || pushing.value));
+const restored=rememberForm({form,message,entryLines,expectedVersion,status,hasError,planId,legacySales,signers,versionConflict},()=>form.billNo, computed(()=>saving.value || pushing.value));
 let sourceEpoch=0;
 function redactSources() {
   if (canSales.value) return;
@@ -349,7 +347,6 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
   entryLines.value = [blankLine()];
   status.value = "DRAFT";
   signers.value = "";
-  historyReference.value = "";
   closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
 }, { flush: "sync" });
 onBeforeUnmount(() => { planDetailRead.cancel(); actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
@@ -482,7 +479,6 @@ function startNew() {
   productApplyRequestSeq.clear();
   expectedVersion.value = undefined;
   signers.value = "";
-  historyReference.value = "";
   closeSources(); planId.value=""; legacySales.value=false; form.planReason="";
   form.billNo = "";
   form.warehouseCode = "";
@@ -957,10 +953,6 @@ function applyPlanData(data: Record<string, unknown>) {
   form.departmentCode = text(data.departmentCode);
   status.value = text(data.status) || "DRAFT";
   const rows = Array.isArray(data.lines) ? data.lines as Record<string, unknown>[] : [];
-  historyReference.value = rows.map(r => [
-    r.currentProductName !== r.productName && r.currentProductName,
-    r.currentWarehouseName !== r.warehouseName && r.currentWarehouseName
-  ].filter(Boolean).join(" · ")).filter(Boolean).join("，");
   const lines = rows.map(lineFromData);
   entryLines.value.splice(0, entryLines.value.length, ...(lines.length ? lines : [blankLine()]));
   redactSources();

@@ -265,7 +265,6 @@ class SpecConsistencyTest {
         var row = db.queryForMap("""
             WITH report_fact AS (
                 SELECT 'W' AS "workshopId", 'W' AS "workshopCode", 'W' AS "workshopName",
-                       'W' AS "currentWorkshopName", 'P' AS "currentProductName",
                        'P' AS "productId", 'P' AS "productCode", 'P' AS "productName",
                        'SCRAP' AS "businessType", 'PCS' AS "unit", spec AS "productSpec", qty AS "scrapQty"
                 FROM (VALUES ('A', 2), ('B', 3), ('', 4)) f(spec,qty)

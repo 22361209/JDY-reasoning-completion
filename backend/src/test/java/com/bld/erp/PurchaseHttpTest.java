@@ -590,11 +590,14 @@ class PurchaseHttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.totals[0].baseAmount").doesNotExist());
         mvc.perform(get(tracking).session(session).header(HEADER,id).param("keyword",tracked))
             .andExpect(status().isOk()).andExpect(jsonPath("$.rows[0].supplier").value(historic))
-            .andExpect(jsonPath("$.rows[0].currentSupplier").value("改名后的供应商"));
+            .andExpect(jsonPath("$.rows[0].currentSupplier").doesNotHaveJsonPath())
+            .andExpect(jsonPath("$.rows[0].currentProduct").doesNotHaveJsonPath())
+            .andExpect(jsonPath("$.rows[0].currentWarehouse").doesNotHaveJsonPath());
         var report=mvc.perform(get("/api/lists/purchase-summary-report").session(session).header(HEADER,id))
             .andExpect(status().isOk()).andReturn().getResponse();
         assertThat(json.readTree(report.getContentAsByteArray()).toString())
-            .contains(historic,"改名后的供应商","历史未留存","缺汇率，未折算");
+            .contains(historic,"历史未留存","缺汇率，未折算")
+            .doesNotContain("currentSupplier","currentProduct","改名后的供应商");
 
         class Pages {
             com.fasterxml.jackson.databind.JsonNode read(String keyword,int page) throws Exception {

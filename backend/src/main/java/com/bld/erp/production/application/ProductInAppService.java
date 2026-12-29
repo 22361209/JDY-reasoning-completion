@@ -78,7 +78,6 @@ public class ProductInAppService {
                    {display:c.workshop_name_snapshot} AS customer,
                    to_char(c.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
                    {display:c.workshop_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
 	                   COALESCE(c.remark, '') AS remark,
 	                   c.status,
 	                   COALESCE(SUM(l.amount), 0) AS "totalAmount",
@@ -111,14 +110,12 @@ public class ProductInAppService {
                    l.product_id::text AS "productId",
                    {display:l.product_code_snapshot} AS "productCode",
                    {display:l.product_name_snapshot} AS "productName",
-                   {current:p.name:currentProductName},
                    {display:l.product_spec_snapshot} AS spec,
                    {display:l.product_unit_snapshot} AS unit,
                    trim_scale(l.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(l.gross_weight_snapshot)::text AS "grossWeight",
                    COALESCE(l.warehouse_code_snapshot,'') AS "warehouseCode",
                    {display:l.warehouse_name_snapshot} AS "warehouseName",
-                   {current:w.name:currentWarehouseName},
                    l.qty,l.scrap_qty::text AS "scrapQty",l.scrap_reason AS "scrapReason",
                    l.is_final_scrap_output AS "isFinalScrapOutput",
                    used.qty::text AS "replenishedQty",greatest(l.scrap_qty-used.qty,0)::text AS "remainingReplenishQty",
@@ -128,8 +125,6 @@ public class ProductInAppService {
             FROM production_completion_line l
             CROSS JOIN LATERAL (SELECT coalesce(sum(r.qty),0) AS qty FROM production_task r
                 WHERE r.source_scrap_completion_line_id=l.id AND r.status<>'VOID') used
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN production_completion c ON c.id = l.completion_id
             WHERE c.bill_no = ?
             ORDER BY l.line_no
@@ -137,10 +132,9 @@ public class ProductInAppService {
         var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
-                   {current:p.name:currentProductName},
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
-                   t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   t.warehouse_code_snapshot AS "warehouseCode",
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty - %s, 0) AS "remainingQty",
@@ -154,8 +148,6 @@ public class ProductInAppService {
              AND t.source_kind = 'PLAN_ROOT'
              AND plan_line.product_id = t.product_id
              AND plan_line.bom_id = t.bom_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE c.bill_no = ?
             """.formatted(ProductionMaterialQuantityService.scrapSql("t"))), billNo);
         return Map.of(

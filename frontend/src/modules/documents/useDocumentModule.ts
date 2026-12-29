@@ -612,16 +612,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.ownerName || document.createdByName || "历史未留存";
     if (manufacturing) {
       const auditor = (document as { auditorName?: string }).auditorName;
-      const names = detail.lines.map(row => {
-        const line = row as Record<string, unknown>;
-        const history = [line.productName, line.warehouseName, line.spec, line.unit].filter(Boolean).join(" · ");
-        const current = [
-          line.currentProductName !== line.productName && line.currentProductName,
-          line.currentWarehouseName !== line.warehouseName && line.currentWarehouseName
-        ].filter(Boolean).join(" · ");
-        return current ? history + "　现名参考　" + current : "";
-      }).filter(Boolean);
-      snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor ?? "历史未留存"), ...names].join("　");
+      snapshotInfo.value = ["经办 " + form.ownerName, "审核 " + (auditor ?? "历史未留存")].join("　");
     }
     form.remark = document.remark || "";
     form.enabled = document.enabled ?? true;

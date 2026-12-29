@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.bld.erp.reports.application.PrintRegistry.PrintDocumentMeta;
 import com.bld.erp.reports.application.PrintRegistry.PrintFieldDef;
@@ -153,6 +154,84 @@ final class PrintLayoutValidator {
             for (int i = fields.size() - 1; i >= 0; i--)
                 if ("customerPoNo".equals(fields.get(i).path("key").asText())) fields.remove(i);
         }
+    }
+
+    // Stored production revisions may still bind retired master names. Change only the parsed copy.
+    static void trimProductionBindings(PrintDocumentMeta meta, ObjectNode layout) {
+        if (layout.at("/header/fields") instanceof com.fasterxml.jackson.databind.node.ArrayNode fields)
+            fields.removeIf(item -> retiredName(item, meta.headerFields()));
+        if (!(layout.at("/table/columns") instanceof ArrayNode columns)) return;
+        boolean percentage = layout.path("schemaVersion").asInt() == 1;
+        var visible = new java.util.ArrayList<ObjectNode>();
+        var freed = BigDecimal.ZERO;
+        boolean removed = false;
+        for (int i = columns.size() - 1; i >= 0; i--) {
+            var item = columns.get(i);
+            if (retiredName(item, meta.lineColumns())) {
+                columns.remove(i);
+                if (!item.path("visible").asBoolean()) continue;
+                removed = true;
+                if (percentage) freed = freed.add(item.path("widthPct").decimalValue());
+            } else if (item instanceof ObjectNode column && column.path("visible").asBoolean()) {
+                visible.add(column);
+            }
+        }
+        if (!removed) return;
+        if (!percentage) {
+            if (visible.isEmpty()) {
+                var column = addNonPriceColumn(meta, columns);
+                var width = column.path("widthMm").decimalValue();
+                if (width.compareTo(BigDecimal.ONE) < 0
+                        || width.compareTo(BigDecimal.valueOf(pageV2(layout.path("page")), 2)) > 0)
+                    column.put("widthMm",30);
+            }
+            return;
+        }
+        if (visible.size() < 2) {
+            // Keep the surviving width whenever its complement also fits the 80% cap.
+            var first = visible.isEmpty() ? addNonPriceColumn(meta, columns) : visible.getFirst();
+            var width = visible.isEmpty() ? BigDecimal.valueOf(50)
+                : first.path("widthPct").decimalValue().max(BigDecimal.valueOf(20));
+            first.put("widthPct",width);
+            addNonPriceColumn(meta, columns).put("widthPct",BigDecimal.valueOf(100).subtract(width));
+            return;
+        }
+        // V1 requires exactly 100% with at most 80% per column. Fill widest columns first.
+        visible.sort(java.util.Comparator.comparing((ObjectNode c) -> c.path("widthPct").decimalValue()).reversed());
+        int remaining = visible.size();
+        for (var column : visible) {
+            var width = column.path("widthPct").decimalValue();
+            var share = remaining == 1 ? freed : freed.divide(BigDecimal.valueOf(remaining), 2, RoundingMode.DOWN)
+                .min(BigDecimal.valueOf(80).subtract(width));
+            remaining--;
+            column.put("widthPct",width.add(share));
+            freed = freed.subtract(share);
+        }
+    }
+
+    // Prefer a missing binding. Only reuse a hidden column if all safe choices are already configured.
+    private static ObjectNode addNonPriceColumn(PrintDocumentMeta meta, ArrayNode columns) {
+        var configured = new java.util.HashMap<String,ObjectNode>();
+        for (var item : columns) {
+            if (item instanceof ObjectNode column) configured.put(column.path("key").asText(),column);
+        }
+        ObjectNode hidden = null;
+        for (var key : List.of("productName","productCode","lineNo","qty","warehouse","spec","unit")) {
+            var field = meta.lineColumns().stream().filter(f -> f.key().equals(key)).findFirst();
+            if (field.isEmpty()) continue;
+            var existing = configured.get(key);
+            if (existing == null)
+                return columns.addObject().put("key",key).put("label",field.get().label())
+                    .put("align",field.get().type().equals("decimal") ? "right" : "left").put("visible",true);
+            if (hidden == null && !existing.path("visible").asBoolean()) hidden = existing;
+        }
+        require(hidden != null);
+        return hidden.put("visible",true);
+    }
+
+    private static boolean retiredName(JsonNode item, List<PrintFieldDef> definitions) {
+        String key = item.path("key").asText();
+        return key.startsWith("current") && key.endsWith("Name") && definitions.stream().noneMatch(d -> d.key().equals(key));
     }
 
     static ObjectNode validate(PrintDocumentMeta meta, JsonNode root) {

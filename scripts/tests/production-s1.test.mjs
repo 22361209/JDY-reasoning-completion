@@ -72,7 +72,8 @@ test("six forms use common conflict, request and reason handling",()=>{
     const dir=name.replace(/[a-z][A-Z]/g,x=>x[0]+"-"+x[1]).toLowerCase();
     const form=production(dir+"/"+name+"Form.vue");
     assert.match(form,/ProductionConflict v-if="showProductionConflict\(/);
-    if (form.includes("sourceSelectorColumns")) assert.match(form,/\.\.\.productionReferenceColumns\(/);
+    if (form.includes("sourceSelectorColumns")) assert.match(form,/productionWarehouseColumn\(/);
+    assert.doesNotMatch(form,/现名|current(?:Product|Warehouse|Workshop|Department|TargetWarehouse)Name/);
     assert.match(dialog,new RegExp(name[0].toLowerCase()+name.slice(1)));
     assert.doesNotMatch(form,/crypto\.randomUUID|window\.prompt|\.includes\(["']版本冲突/);
   }

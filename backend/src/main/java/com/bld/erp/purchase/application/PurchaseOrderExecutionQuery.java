@@ -15,7 +15,6 @@ public final class PurchaseOrderExecutionQuery {
             l.plan_delivery_date AS "planDeliveryDate", po.status AS "documentStatus",
             COALESCE(NULLIF(trim(po.supplier_code_snapshot),''),'历史未留存') AS "supplierCode",
             COALESCE(NULLIF(trim(po.supplier_name_snapshot),''),'历史未留存') AS supplier,
-            s.name AS "currentSupplier", p.name AS "currentProduct", w.name AS "currentWarehouse",
             COALESCE(NULLIF(trim(l.warehouse_code_snapshot),''),'历史未留存') AS "warehouseCode",
             COALESCE(NULLIF(trim(l.warehouse_name_snapshot),''),'历史未留存') AS warehouse,
             COALESCE(NULLIF(trim(l.product_code_snapshot),''),'历史未留存') AS "productCode",
@@ -63,8 +62,6 @@ public final class PurchaseOrderExecutionQuery {
                 THEN '来源缺链' END) AS warning
           FROM purchase_order po JOIN purchase_order_line l ON l.order_id=po.id
           JOIN quantities q ON q.order_line_id=l.id
-          LEFT JOIN md_product p ON p.id=l.product_id LEFT JOIN md_supplier s ON s.id=po.supplier_id
-          LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
           LEFT JOIN purchase_requisition r ON r.bill_no=l.source_requisition_no
           LEFT JOIN purchase_plan plan ON plan.bill_no=l.source_purchase_plan_no
           CROSS JOIN LATERAL (SELECT coalesce(po.fx_status='KNOWN' AND l.fx_status='KNOWN'

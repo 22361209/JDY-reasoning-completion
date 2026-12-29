@@ -10,7 +10,7 @@ const pool = read("modules/outsourcing/VendorPool.vue");
 
 test("sortable query columns retain their Chinese labels and applied purchase filters", () => {
   const definitions = read("components/list/useDataListDefinition.ts");
-  for (const [name, count] of [["inventory-query-list", 8], ["stock-alert-list", 11], ["purchase-summary-report", 26]]) {
+  for (const [name, count] of [["inventory-query-list", 8], ["stock-alert-list", 11], ["purchase-summary-report", 24]]) {
     const group = definitions.split('"' + name + '": {')[1].split("columns: [")[1].split("]")[0];
     const columns = group.split("\n").filter(line => line.includes("visible: true"));
     assert.equal(columns.length, count);

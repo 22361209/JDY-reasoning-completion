@@ -126,8 +126,6 @@
         <span>任务数 {{ form.productInfo?.taskQty ?? '—' }}</span>
         <span>剩余数 {{ form.productInfo?.remainingQty ?? '—' }}</span>
         <span>BOM {{ form.productInfo?.bomCode || '—' }} <template v-if="form.productInfo?.bomVersionNo">V{{ form.productInfo.bomVersionNo }}</template></span>
-        <span v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">现名 {{ form.productInfo.currentProductName }}</span>
-        <span v-if="form.productInfo?.currentWarehouseName && form.productInfo.currentWarehouseName !== form.productInfo.warehouseName">现仓 {{ form.productInfo.currentWarehouseName }}</span>
       </section>
       <section v-else-if="showProductInfoSection" class="master-record-section production-info" :class="{ expanded: productExpanded }">
         <h3>产品信息
@@ -137,12 +135,6 @@
             {{ productExpanded ? '收起 ⌃' : '展开 ⌄' }}
           </button>
         </h3>
-        <p v-if="form.productInfo?.currentProductName && form.productInfo.currentProductName !== form.productInfo.productName">
-          产品现名参考　{{ form.productInfo.currentProductName }}
-        </p>
-        <p v-if="form.productInfo?.currentWarehouseName && form.productInfo.currentWarehouseName !== form.productInfo.warehouseName">
-          完工仓现名参考　{{ form.productInfo.currentWarehouseName }}
-        </p>
         <div class="form-head-fields ordered-doc-head">
           <label>
             <span>物料编码</span>
@@ -313,8 +305,6 @@ interface DocumentFormState {
   status: "DRAFT" | "AUDITED" | "REVERSED" | "VOIDED" | "RED_REVERSED";
   validUntil?: string;
   productInfo?: {
-    currentProductName?: string;
-    currentWarehouseName?: string;
     warehouseName?: string;
     productCode?: string;
     productName?: string;

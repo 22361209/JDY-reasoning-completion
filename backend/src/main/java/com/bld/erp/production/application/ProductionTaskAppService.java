@@ -752,7 +752,6 @@ public class ProductionTaskAppService {
                    {display:h.operator_name_snapshot} AS "ownerName",
                    {display:h.auditor_name_snapshot} AS "auditorName",
                    {display:h.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=h.department_code) AS "currentDepartmentName",
                    source_type AS "sourceType", plan_reason AS "planReason",
                    (source_type='SALES' AND NOT EXISTS (SELECT FROM production_plan_line x
                       WHERE x.plan_id=h.id AND x.source_sales_order_line_id IS NOT NULL)) AS "legacySales",
@@ -776,7 +775,6 @@ public class ProductionTaskAppService {
                    line.plan_delivery_date AS "needDate", line.plan_delivery_date AS "dueDate",
                    line.product_id::text AS "productId",
                    {display:line.product_code_snapshot} AS "productCode",
-                   {current:product.name:currentProductName},
                    {display:line.product_name_snapshot} AS "productName",
                    {display:line.product_spec_snapshot} AS spec,
                    {display:line.product_unit_snapshot} AS unit,
@@ -784,7 +782,6 @@ public class ProductionTaskAppService {
                    b.code AS "currentBomCode",
                    {display:line.bom_code_snapshot} AS "bomCode",
                    line.bom_version_no AS "bomVersionNo",
-                   {current:warehouse.name:currentWarehouseName},
                    {display:line.warehouse_name_snapshot} AS "warehouseName",
                    COALESCE(line.warehouse_code_snapshot,'') AS "warehouseCode",
                    COALESCE(line.department_code, '') AS "departmentCode",
@@ -799,9 +796,7 @@ public class ProductionTaskAppService {
             FROM production_plan plan
             JOIN production_plan_line line ON line.plan_id = plan.id
             LEFT JOIN sales_order_line sale ON sale.id=line.source_sales_order_line_id
-            JOIN md_product product ON product.id = line.product_id
             JOIN prod_bom b ON b.id = line.bom_id
-            JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
             LEFT JOIN (
                 SELECT plan_line_id, SUM(qty) AS assigned_qty
                 FROM production_task
@@ -1206,7 +1201,6 @@ public class ProductionTaskAppService {
                    COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    t.status,
                    t.close_status AS "closeStatus",
@@ -1235,11 +1229,10 @@ public class ProductionTaskAppService {
                    {display:t.product_unit_snapshot} AS unit,
                    COALESCE(t.warehouse_code_snapshot,'') AS "warehouseCode",
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
-                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.bom_id::text AS "bomId", t.bom_revision AS "bomRevision",
                    t.qty::text AS "taskQty",
                    ?::text AS "remainingQty",
-                   {display:t.bom_code_snapshot} AS "bomCode", {current:b.code:currentBomCode},
+                   {display:t.bom_code_snapshot} AS "bomCode", b.code AS "currentBomCode",
                    COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
@@ -1249,8 +1242,6 @@ public class ProductionTaskAppService {
              AND t.source_kind = 'PLAN_ROOT'
              AND plan_line.product_id = t.product_id
              AND plan_line.bom_id = t.bom_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE t.id = ?::uuid
             """), task.get("reportableRemaining"),task.get("id"));
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
@@ -1265,7 +1256,6 @@ public class ProductionTaskAppService {
                    trim_scale(s.gross_weight_snapshot)::text AS "grossWeight",
                    s.issue_warehouse_code_snapshot AS "warehouseCode",
                    CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
-                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    s.required_qty AS qty,
                    metrics.unissued AS "remainingQty",
                    CASE WHEN s.issue_strategy='ISSUE' THEN trim_scale(metrics.unissued)::text END AS "netUnissued", trim_scale(losses.loss)::text AS "loss",
@@ -1277,8 +1267,6 @@ public class ProductionTaskAppService {
                    COALESCE(stock.qty_available, 0) AS "stockAvailable",
                    0 AS "stockInTransit"
             FROM production_task_material_snapshot s %s
-            JOIN md_product p ON p.id = s.product_id
-            LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id
             WHERE s.task_id = ?::uuid

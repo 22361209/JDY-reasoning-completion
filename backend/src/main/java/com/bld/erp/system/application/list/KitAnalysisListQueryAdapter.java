@@ -31,7 +31,7 @@ public class KitAnalysisListQueryAdapter implements ListQueryAdapter {
         var mode = request.analysisMode() == null || request.analysisMode().isBlank()
             ? "PLAN" : request.analysisMode().trim().toUpperCase(Locale.ROOT);
         var fields = new java.util.HashSet<>(List.of("planNo","bomCode","productCode","productName",
-            "currentProductName","currentMaterialName","currentWarehouseName","materialCode","materialName",
+            "materialCode","materialName",
             "spec","unit","issueWarehouseCode","issueWarehouse","requiredQty"));
         boolean detail = "detail".equals(contract.view());
         if ("PLAN".equals(mode)) fields.addAll(List.of("lineNo","planLineNo","planProductCode"));

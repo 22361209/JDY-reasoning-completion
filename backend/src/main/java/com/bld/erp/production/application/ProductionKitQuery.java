@@ -27,7 +27,6 @@ public final class ProductionKitQuery {
                        material.name AS material_name, COALESCE(material.spec, '') AS spec,
                        COALESCE(material.unit, '') AS unit,
                        COALESCE(s.issue_warehouse_id, material.default_warehouse_id) AS warehouse_id,
-                       finished.name AS current_product_name,
                        plan_line.line_no AS plan_line_no, s.line_no AS line_no,
                        {display:plan_line.bom_code_snapshot} AS bom_code,
                        {display:plan_line.product_code_snapshot} AS product_code,
@@ -37,14 +36,13 @@ public final class ProductionKitQuery {
                 FROM production_plan pl
                 JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
                 JOIN prod_bom b ON b.id = plan_line.bom_id
-                JOIN md_product finished ON finished.id = plan_line.product_id
                 JOIN prod_bom_line s ON s.bom_id = b.id AND s.issue_strategy='ISSUE'
                 JOIN md_product material ON material.id = s.material_id
                 WHERE (?::text IS NULL OR pl.bill_no = ?) AND (NOT ? OR pl.status = 'AUDITED')
             ), stock AS (%s), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
                        COALESCE(warehouse.code, '') AS warehouse_code,
-                       COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name, warehouse.name AS current_warehouse_name, material_name AS current_material_name
+                       COALESCE(warehouse.name, '未指定发料仓') AS warehouse_name
                 FROM demand
                 LEFT JOIN stock ON stock.product_id = demand.material_id AND stock.warehouse_id = demand.warehouse_id
                 LEFT JOIN md_warehouse warehouse ON warehouse.id = demand.warehouse_id
@@ -53,8 +51,7 @@ public final class ProductionKitQuery {
                    bill_no AS "planNo", plan_line_no AS "planLineNo", line_no AS "lineNo",
                    bom_code AS "bomCode", product_code AS "productCode", product_code AS "planProductCode",
                    product_name AS "productName",
-                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
-                   current_warehouse_name AS "currentWarehouseName", material_code AS "materialCode", material_name AS "materialName",
+                   material_code AS "materialCode", material_name AS "materialName",
                    spec, unit, warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
                    planned_qty, material_qty, product_qty, qty_numerator, qty_denominator,
                    "unitQty", "lossRate", "fixedLossQty", available_qty AS "availableQty"
@@ -100,7 +97,7 @@ public final class ProductionKitQuery {
 
         Group(Map<String,Object> first) {
             result = new LinkedHashMap<>(first);
-            for (String key : List.of("bomCode","productCode","planProductCode","productName","currentProductName"))
+            for (String key : List.of("bomCode","productCode","planProductCode","productName"))
                 names.put(key,new java.util.TreeSet<>());
             for (String key : List.of("planned_qty","material_qty","product_qty","qty_numerator","qty_denominator",
                     "unitQty","lossRate","fixedLossQty")) result.remove(key);
@@ -139,12 +136,11 @@ public final class ProductionKitQuery {
 
     public static final String LIST_SQL = """
         SELECT kit.id AS id, "planNo", "planLineNo", "lineNo", "bomCode", "productCode",
-               "planProductCode", "productName", "currentProductName", "currentMaterialName",
-               "currentWarehouseName", "materialCode", "materialName", spec, unit,
+               "planProductCode", "productName",
+               "materialCode", "materialName", spec, unit,
                "issueWarehouseCode", "issueWarehouse", "requiredQty", "availableQty", "shortageQty", status
         FROM ROWS FROM (jsonb_to_recordset(?::jsonb) AS (id text, "planNo" text, "planLineNo" integer,
             "lineNo" integer, "bomCode" text, "productCode" text, "planProductCode" text, "productName" text,
-            "currentProductName" text, "currentMaterialName" text, "currentWarehouseName" text,
             "materialCode" text, "materialName" text, spec text, unit text, "issueWarehouseCode" text,
             "issueWarehouse" text, "requiredQty" text, "availableQty" text, "shortageQty" text, status text)) WITH ORDINALITY AS kit
         ORDER BY ordinality
@@ -230,7 +226,6 @@ public final class ProductionKitQuery {
                        COALESCE(s.bom_version_no, t.bom_version_no) AS bom_version_no,
                        {display:t.product_code_snapshot} AS product_code,
                        {display:t.product_name_snapshot} AS product_name,
-                       finished.name AS current_product_name, material.name AS current_material_name, warehouse.name AS current_warehouse_name,
                        s.line_no AS source_line_no, s.product_id AS material_id,
                        {display:s.product_code_snapshot} AS material_code,
                        {display:s.product_name_snapshot} AS material_name,
@@ -252,9 +247,7 @@ public final class ProductionKitQuery {
                 LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
                 LEFT JOIN production_task parent ON parent.id = t.parent_task_id
                 LEFT JOIN production_task root ON root.id = t.root_task_id
-                LEFT JOIN md_product finished ON finished.id = t.product_id
                 LEFT JOIN md_product material ON material.id = s.product_id
-                LEFT JOIN md_warehouse warehouse ON warehouse.id = s.issue_warehouse_id
                 WHERE doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND s.line_close_status = 'OPEN' AND s.line_frozen_status = 'NORMAL'
             )
@@ -323,8 +316,6 @@ public final class ProductionKitQuery {
                        source_level AS "sourceLevel", root_task_no AS "rootTaskNo", parent_task_no AS "parentTaskNo",
                        bom_code AS "bomCode", bom_version_no AS "bomVersionNo", source_line_no AS "sourceLineNo",
                        product_code AS "productCode", product_name AS "productName",
-                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
-                   current_warehouse_name AS "currentWarehouseName",
                        material_code AS "materialCode", material_name AS "materialName",
                        spec, unit,
                        warehouse_code AS "issueWarehouseCode", warehouse_name AS "issueWarehouse",
@@ -337,8 +328,6 @@ public final class ProductionKitQuery {
         return taskSourcesSql() + """
             , demand AS (
                 SELECT material_id, warehouse_id, group_id, MAX(updated_at) AS updated_at,
-                       string_agg(DISTINCT current_product_name,'、' ORDER BY current_product_name) AS current_product_name,
-                       MIN(current_material_name) AS current_material_name, MIN(current_warehouse_name) AS current_warehouse_name,
                        MIN(material_code) AS material_code, MIN(material_name) AS material_name,
                        MIN(spec) AS spec, MIN(unit) AS unit,
                        MIN(warehouse_code) AS warehouse_code, MIN(warehouse_name) AS warehouse_name,
@@ -366,8 +355,6 @@ public final class ProductionKitQuery {
                    CASE WHEN sim->group_id=sim->'minimum' THEN '是' ELSE '' END AS "bottleneck",
                    COALESCE(plan_no, '') AS "planNo", bom_code AS "bomCode",
                    product_code AS "productCode", product_name AS "productName",
-                   current_product_name AS "currentProductName", current_material_name AS "currentMaterialName",
-                   current_warehouse_name AS "currentWarehouseName",
                    task_count AS "taskCount", source_count AS "sourceCount",
                    %s AS "requiredQty", %s AS "netIssuedQty", %s AS "unissuedQty",
                    %s AS "availableQty", %s AS "shortageQty",

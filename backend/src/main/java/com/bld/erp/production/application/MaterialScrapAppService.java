@@ -137,7 +137,6 @@ public class MaterialScrapAppService {
         document.put("billDate", com.bld.erp.shared.application.AccountTimeZone.today().toString());
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
-        document.put("currentWorkshopName",workshop.get("workshopName"));
         document.put("workshopName",source.get("sourceWorkshopName"));
         document.put("status", "PREVIEW");
         return Map.of("action", "PREVIEW",
@@ -712,7 +711,6 @@ public class MaterialScrapAppService {
                    {display:l.product_unit_snapshot} AS unit,
                    l.warehouse_id::text AS "sourceWarehouseId",
                    l.warehouse_code_snapshot AS "sourceWarehouseCode",{display:l.warehouse_name_snapshot} AS "sourceWarehouseName",
-                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    l.qty AS "issueQty"
             FROM production_material_issue_line l
             JOIN md_product p ON p.id = l.product_id
@@ -768,7 +766,6 @@ public class MaterialScrapAppService {
                    s.workshop_id::text AS "workshopId",
                    s.workshop_code_snapshot AS "workshopCode",
                    {display:s.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE id=s.workshop_id) AS "currentWorkshopName",
                    {display:s.operator_name_snapshot} AS "ownerName",
                    {display:s.auditor_name_snapshot} AS "auditorName",
                    s.status,
@@ -803,8 +800,6 @@ public class MaterialScrapAppService {
                    line.source_warehouse_id::text AS "sourceWarehouseId",
                    line.source_warehouse_code_snapshot AS "sourceWarehouseCode",
                    {display:line.source_warehouse_name_snapshot} AS "sourceWarehouseName",
-                   (SELECT name FROM md_warehouse WHERE id=line.source_warehouse_id) AS "currentWarehouseName",
-                   (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
                    line.issue_qty_snapshot AS "issueQty",
                    line.available_scrap_qty_snapshot AS "availableScrapQty",
                    line.scrap_qty AS "scrapQty",
@@ -814,7 +809,6 @@ public class MaterialScrapAppService {
                    line.target_warehouse_id::text AS "targetWarehouseId",
                    line.target_warehouse_code_snapshot AS "targetWarehouseCode",
                    CASE WHEN line.target_warehouse_id IS NULL THEN '' ELSE {display:line.target_warehouse_name_snapshot} END AS "targetWarehouseName",
-                   (SELECT name FROM md_warehouse WHERE id=line.target_warehouse_id) AS "currentTargetWarehouseName",
                    line.stock_in_status AS "stockInStatus"
             FROM production_material_scrap_line line
             WHERE line.scrap_id = ?::uuid

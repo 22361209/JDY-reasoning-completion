@@ -56,12 +56,6 @@
     <template #retry>
       <button class="detail-retry" v-if="retryPreview && !saving" type="button" @click="retrySavedPreview">重试加载详情</button>
     </template>
-    <p v-if="!form.parentGrid && form.billNo && productInfo.currentProductName && productInfo.currentProductName !== productInfo.productName">
-      产品现名参考　{{ productInfo.currentProductName }}
-    </p>
-    <p v-if="!form.parentGrid && form.billNo && productInfo.currentWarehouseName && productInfo.currentWarehouseName !== productInfo.warehouseName">
-      完工仓现名参考　{{ productInfo.currentWarehouseName }}
-    </p>
     <RoutingGuide active :ids="routingProductId ? [routingProductId] : []"
       :code="routingProductId ? undefined : form.parentGrid ? selected?.code : productInfo.productCode"
       :place="form.parentGrid ? selected?.departmentName || selected?.departmentCode : taskHead.department" />
@@ -368,8 +362,6 @@ interface TaskProductInfo {
   productId?: string;
   bomId?: string;
   bomRevision?: string;
-  currentProductName?: string;
-  currentWarehouseName?: string;
   warehouseName?: string;
   productCode?: string;
   productName?: string;
@@ -484,9 +476,7 @@ const materialColumns: TableCoreColumn[] = [
   { key: "productCode", title: "物料编码", width: 140, minWidth: 96 },
   { key: "productName", title: "物料名称", width: 180, minWidth: 96 },
   { key: "issueStrategy", title: "领料方式", width: 112, minWidth: 96 },
-  { key: "currentProductName", title: "子件现名参考", width: 150, minWidth: 96 },
   { key: "warehouseName", title: "发料仓名称", width: 150, minWidth: 96 },
-  { key: "currentWarehouseName", title: "发料仓现名参考", width: 150, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 150, minWidth: 96 },
   { key: "unit", title: "单位", width: 80, minWidth: 64 },
   { key: "warehouseCode", title: "发料仓库", width: 110, minWidth: 88 },
@@ -900,7 +890,7 @@ function applyActionResult(result: { ok: boolean; versionConflict?: boolean; mes
 
 function clearPreview() {
   Object.assign(productInfo, {
-    bomId: "", bomRevision: "", currentProductName: "", currentWarehouseName: "", warehouseName: "",
+    bomId: "", bomRevision: "", warehouseName: "",
     productCode: "", productId: "",
     productName: "",
     spec: "",

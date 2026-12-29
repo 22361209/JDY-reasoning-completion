@@ -53,6 +53,10 @@ class ProductionHttpTest extends HttpSecurityFixture {
                 .param("pageSize","1").param("sortField","requiredQty"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(3))
                 .andExpect(jsonPath("$.rows[0].requiredQty").value(expected))
+                .andExpect(jsonPath("$.rows[0].productName").value("P"))
+                .andExpect(jsonPath("$.rows[0].currentMaterialName").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.rows[0].currentProductName").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.rows[0].currentWarehouseName").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.rows[0].ordinality").doesNotExist());
         }
         for (var suffix: List.of("","/export.csv")) {
@@ -70,7 +74,7 @@ class ProductionHttpTest extends HttpSecurityFixture {
             unnest(array['S1-A','S1-B']) n where b.code='S1-B' and w.code='CK-001'
             """);
         raw.update("insert into md_production_department(code,name,audit_status) values ('S1','现车间','AUDITED')");
-        raw.update("update production_task set department_code='S1',warehouse_name_snapshot='原仓',product_snapshot_origin='CAPTURED'");
+        raw.update("update production_task set department_code='S1',department_name_snapshot='原车间',product_name_snapshot='原物料',warehouse_name_snapshot='原仓',product_snapshot_origin='CAPTURED'");
         raw.update("""
             insert into production_task_material_snapshot(task_id,line_no,product_id,unit_qty,required_qty,issued_qty)
             select id,1,product_id,2,2,1 from production_task where bill_no='S1-A'
@@ -79,18 +83,25 @@ class ProductionHttpTest extends HttpSecurityFixture {
             var selected=mvc.perform(get("/api/lists/"+selector).session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andReturn().getResponse();
             var row=json.readTree(selected.getContentAsByteArray()).path("rows").path(0);
-            assertThat(row.path("currentDepartmentName").asText()).isEqualTo("现车间");
+            assertThat(row.path("department").asText()).isEqualTo("原车间");
+            assertThat(row.path("productName").asText()).isEqualTo("原物料");
             assertThat(row.path("warehouseName").asText()).isEqualTo("原仓");
-            assertThat(row.path("currentProductName").asText()).isNotBlank();
-            assertThat(row.path("currentWarehouseName").asText()).isNotBlank();
+            for (var field : List.of("currentDepartmentName", "currentProductName", "currentWarehouseName"))
+                assertThat(row.has(field)).as(field).isFalse();
             assertThat(row.path("spec").asText()).isEmpty();
         }
-        for (var field:List.of("sourceWarehouseName","targetWarehouseName","currentTargetWarehouseName",
-                "ownerName","auditorName","currentProductName","currentWarehouseName","currentWorkshopName")) {
+        for (var field:List.of("sourceWarehouseName","targetWarehouseName",
+                "ownerName","auditorName","productName","workshopName")) {
             mvc.perform(get("/api/lists/material-scrap-form-list").session(session).header(HEADER,id)
                 .param("view","detail").param("sortField",field).param("sortOrder","asc")
                 .param("columnFilters",json.writeValueAsString(Map.of(field,Map.of("operator","包含","value","现")))))
                 .andExpect(status().isOk());
+        }
+        for (var field : List.of("currentProductName","currentWarehouseName","currentWorkshopName","currentTargetWarehouseName")) {
+            mvc.perform(get("/api/lists/material-scrap-form-list").session(session).header(HEADER,id)
+                .param("view","detail")
+                .param("columnFilters",json.writeValueAsString(Map.of(field,Map.of("operator","包含","value","现")))))
+                .andExpect(status().isBadRequest());
         }
         String path="/api/document-lifecycle/productionTask/actions/batch/freeze";
         String detail="/api/production/tasks/S1-A";

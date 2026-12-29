@@ -99,7 +99,7 @@ test("plan source selection preserves entries and drops stale work on permission
     invalidateCommand:noop,accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
     productApplyRequestSeq:new Map(),markDirty:noop,blankLine:()=>({lineRemark:""}),openSources:noop,text:String,
     todayText:()=>"today",emit:noop,resetProductionInteraction:noop,planId:ref("a"),legacySales:ref(false),
-    expectedVersion:ref(),status:ref("AUDITED"),signers:ref(),historyReference:ref(),saving:ref(false),
+    expectedVersion:ref(),status:ref("AUDITED"),signers:ref(),saving:ref(false),
     props:{dirty:false},hasAction:()=>true,computed:fn=>fn,watch(get,fn){s.reset=fn;s.keys=get;},
     session:{masterDataSessionKey:ref("session"),accountSetId:ref("a"),accountSetCode:ref("code"),permissionCodes:ref(["read"])}};
   load(form,["changeSource","pickSource","searchSources","closeSources"],s);

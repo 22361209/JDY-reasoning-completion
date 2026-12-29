@@ -26,11 +26,9 @@ public class MaterialScrapReportQuerySpec {
                        scrap.workshop_id AS "workshopId",
                        scrap.workshop_code_snapshot AS "workshopCode",
                        {display:scrap.workshop_name_snapshot} AS "workshopName",
-                       (SELECT name FROM md_production_department WHERE id=scrap.workshop_id) AS "currentWorkshopName",
                        line.product_id AS "productId",
                        line.product_code_snapshot AS "productCode",
                        {display:line.product_name_snapshot} AS "productName",
-                       (SELECT name FROM md_product WHERE id=line.product_id) AS "currentProductName",
                        {display:line.product_spec_snapshot} AS "productSpec",
                        {display:line.product_unit_snapshot} AS "unit",
                        COALESCE(line.scrap_reason, '') AS "scrapReason",
@@ -49,7 +47,6 @@ public class MaterialScrapReportQuerySpec {
                        "productId",
                        MIN("productCode") AS "productCode",
                        MIN("productName") AS "productName",
-                       MIN("currentWorkshopName") AS "currentWorkshopName", MIN("currentProductName") AS "currentProductName",
                        CASE WHEN COUNT(DISTINCT NULLIF("productSpec", '')) > 1 THEN '多规格'
                             ELSE MIN("productSpec") END AS "productSpec",
                        "unit",
@@ -111,8 +108,6 @@ public class MaterialScrapReportQuerySpec {
             .csvColumn("业务类型", "businessType", true)
             .csvColumn("生产车间编码", "workshopCode", true)
             .csvColumn("车间", "workshopName", false)
-            .csvColumn("车间现名参考","currentWorkshopName",false)
-            .csvColumn("物料现名参考","currentProductName",false)
             .csvColumn("物料编码", "productCode", true)
             .csvColumn("物料名称", "productName", false)
             .csvColumn("规格型号", "productSpec", false)

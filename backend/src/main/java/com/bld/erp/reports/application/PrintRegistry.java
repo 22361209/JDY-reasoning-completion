@@ -351,14 +351,14 @@ public class PrintRegistry {
         boolean production = category.equals("生产");
         var header = new ArrayList<>(List.of(new Column("billNo","单据编号"), new Column("billDate","业务日期"),
             new Column("status","状态"), new Column("counterparty",trade ? (category.equals("采购") ? "供应商" : "客户") : "往来单位"), new Column("createdByName","制单")));
-        if (production) header.addAll(List.of(new Column("auditorName","审核"), new Column("currentWorkshopName","车间现名参考"),
+        if (production) header.addAll(List.of(new Column("auditorName","审核"),
             new Column("redSourceBillNo","红冲原单号")));
         if (type.equals("product-in")) header.add(new Column("moldNo","模具号"));
         if (trade) header.add(new Column("currency","币种"));
         if (!production) header.add(new Column("auditorName","审核"));
         var summary = new ArrayList<>(List.of(new Column("totalAmount","合计金额",true)));
         if (trade) summary.addAll(List.of(new Column("exchangeRate","汇率",true), new Column("baseAmount","本位币含税合计",true)));
-        var columns = new ArrayList<>(columns(production, trade ? DisplayMode.BOTH : null, category));
+        var columns = new ArrayList<>(columns(trade ? DisplayMode.BOTH : null, category));
         if (!trade) columns.add(columns.indexOf(new Column("qty","数量",true)), new Column("unit","单位"));
         if (CommercialPrint.SALES.contains(type)) columns.add(1,new Column("customerPoNo","客户订单号"));
         columns.add(new Column("netWeight","净重",true));
@@ -667,29 +667,24 @@ public class PrintRegistry {
     }
 
     static String counterparty(DocumentPayload payload) {
-        var current=payload.header().get("currentWorkshopName");
-        return java.util.Objects.toString(payload.header().get("counterparty"),"")+
-            (current==null ? "" : "（车间现名参考："+current+"）");
+        return java.util.Objects.toString(payload.header().get("counterparty"), "");
     }
 
     private DocumentPayload materialReturnPayload(String billNo) {
         var headers = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT r.id AS "documentId", r.bill_no AS "billNo", {display:r.auditor_name_snapshot} AS "auditorName", {display:r.operator_name_snapshot} AS "createdByName",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
                 {display:r.workshop_name_snapshot} || ' / ' || i.bill_no AS counterparty,
-                (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                 COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
-            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id JOIN production_task t ON t.id=i.task_id WHERE r.bill_no=?
+            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
             """),billNo);
         if(headers.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
         var lines=jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT l.line_no AS "lineNo",i.bill_no AS "sourceOrderNo",l.product_code_snapshot AS "productCode",
                 {display:l.product_name_snapshot} AS "productName",{display:l.product_spec_snapshot} AS spec,
                 {display:l.product_unit_snapshot} AS unit,{display:l.warehouse_name_snapshot} AS warehouse,
-                   {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                 '' AS "netWeight",'' AS "grossWeight",l.qty::text AS qty,l.unit_price::text AS "unitPrice",
                 l.amount::text AS amount,COALESCE(l.line_remark,'') AS "lineRemark"
             FROM production_material_return_line l JOIN production_material_return r ON r.id=l.return_id
-            JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=? ORDER BY l.line_no
             """),billNo);
         return new DocumentPayload(headers.getFirst(),lines);
@@ -781,7 +776,7 @@ public class PrintRegistry {
             LEFT JOIN md_product p ON NOT ? AND p.id=l.product_id
             WHERE b.bill_no=? ORDER BY l.line_no
             """.formatted(price, tax, table, fk, CustomerPo.projection(table), allowMasterLookup("l","warehouse")), printing, billNo.trim());
-        var fields = new ArrayList<>(columns(false, mode, purchase ? "采购" : "销售"));
+        var fields = new ArrayList<>(columns(mode, purchase ? "采购" : "销售"));
         if (CustomerPo.line(table) != null) {
             fields.add(1,new Column("customerPoNo","客户订单号"));
         }
@@ -941,7 +936,6 @@ public class PrintRegistry {
     private DocumentPayload productionBillPayload(String table, String lineTable, String billColumn, String documentLabel, String billNo) {
         var header = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT b.id AS "documentId", b.bill_no AS "billNo", {display:b.auditor_name_snapshot} AS "auditorName", {display:b.operator_name_snapshot} AS "createdByName",
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                    {display:b.workshop_name_snapshot} || ' / ' || (%s) AS counterparty,
                    to_char(b.created_at, 'YYYY-MM-DD') AS "billDate",
                    b.status,
@@ -967,20 +961,17 @@ public class PrintRegistry {
                    trim_scale(l.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(l.gross_weight_snapshot)::text AS "grossWeight",
                    {display:l.warehouse_name_snapshot} AS warehouse,
-                   {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                    l.qty::text AS qty,
                    l.unit_price::text AS "unitPrice",
                    l.amount::text AS amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM %s l
             JOIN %s b ON b.id = l.%s
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
             WHERE b.bill_no = ?
             ORDER BY l.line_no
             """).formatted(lineTable, table, billColumn), billNo);
         if (table.equals("production_material_issue")) {
-            var fields = new ArrayList<>(columns(true,null,"生产"));
+            var fields = new ArrayList<>(columns(null,"生产"));
             fields.add(new Column("heatLotNo","炉批号"));
             return new DocumentPayload(header.get(0),lines,null,fields);
         }
@@ -1160,6 +1151,7 @@ public class PrintRegistry {
         removeLegacyPo(type, layout);
         var schema = layout.path("schemaVersion");
         conflict(schema.isInt() && version.equals(schema.intValue()));
+        if ("生产".equals(entry(type).category())) trimProductionBindings(metadata(type,true,true), layout);
         // Only rewrite known defaults on a freshly parsed layout, never the stored revision.
         var prefix = partnerPrefix(entry(type).category());
         for (var node : layout.path("table").path("columns")) {
@@ -1824,11 +1816,11 @@ public class PrintRegistry {
 
         List<Column> columns() {
             if (custom != null) return custom;
-            return PrintRegistry.columns(header.containsKey("currentWorkshopName"), mode, "");
+            return PrintRegistry.columns(mode, "");
         }
     }
 
-    private static List<Column> columns(boolean production, DisplayMode mode, String category) {
+    private static List<Column> columns(DisplayMode mode, String category) {
         var result = new ArrayList<>(List.of(new Column("lineNo","行号",true)));
         if (mode != DisplayMode.PARTNER) result.add(new Column("sourceOrderNo","源单号"));
         if (mode == null) result.addAll(List.of(new Column("productCode","物料编码"),new Column("productName","物料名称")));
@@ -1840,8 +1832,6 @@ public class PrintRegistry {
                     new Column("partnerName",partnerPrefix(category)+"品名")));
         }
         result.addAll(List.of(new Column("spec","规格型号"),new Column("warehouse","仓库")));
-        if (production) result.addAll(List.of(
-            new Column("currentProductName","物料现名参考"),new Column("currentWarehouseName","仓库现名参考")));
         if (mode != null) result.addAll(List.of(new Column("unit","单位"),new Column("exchangeRate","汇率",true),
             new Column("taxIncluded","含税录入"),new Column("originalUnitPrice","原始单价",true)));
         result.addAll(List.of(new Column("qty","数量",true),new Column("unitPrice","单价",true),new Column("amount","金额",true)));

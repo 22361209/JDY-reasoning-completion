@@ -707,6 +707,33 @@ test("settings use shared overlays and never classify an unknown environment, po
   assert.match(read("modules/purchase/LegacyPurchaseCleanup.vue"),/:busy="writing" @close="dispose"/);
 });
 
+test("production and purchasing lists keep document names without comparison columns", () => {
+  const {useDataListDefinition}=load("components/list/useDataListDefinition.ts", { ".vue": "text" });
+  for (const [key, ...fields] of [
+    ["production-plan-list", "productName", "warehouse", "departmentName"],
+    ["production-task-form-list", "productName", "warehouse", "departmentName"],
+    ["task-track-report", "productName", "warehouse", "departmentName"],
+    ["material-issue-form-list", "warehouse", "workshopName", "heatLotNo"],
+    ["material-return-form-list", "warehouseName", "productName", "workshopName"],
+    ["material-scrap-form-list", "productName", "workshopName"],
+    ["product-in-form-list", "warehouse", "workshopName", "moldNo"],
+    ["kit-analysis-list", "materialName", "issueWarehouse"],
+    ["purchase-order-tracking", "supplier", "productName", "warehouse"],
+    ["purchase-summary-report", "supplier", "productName"]
+  ]) {
+    for (const mode of key==="kit-analysis-list" ? ["PLAN","TASK"] : ["PLAN"]) {
+      const list=useDataListDefinition(()=>key,()=>mode);
+      const {columns,searchFields}=list.definition.value;
+      const detail=list.detailColumnsForList();
+      for (const field of fields) assert.ok(columns.some(c=>c.field===field && c.visible), key+" "+field);
+      if (key==="material-scrap-form-list") {
+        for (const field of ["sourceWarehouseName","targetWarehouseName"]) assert.ok(detail.some(c=>c.field===field));
+      }
+      assert.doesNotMatch(JSON.stringify([columns,detail,searchFields]), /现名|current(?:Product|Material|Warehouse|TargetWarehouse|Workshop|Department|Customer|Supplier)/, key);
+    }
+  }
+});
+
 test("effective list columns use dedicated stock, source and audit labels and keep timestamps in account time", () => {
   const {useDataListDefinition}=load("components/list/useDataListDefinition.ts", { ".vue": "text" });
   const {displayTime}=load("components/list/displayLabels.ts");

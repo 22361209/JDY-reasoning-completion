@@ -45,5 +45,5 @@ export function readMode(key:string, fallback:DisplayMode="OWN"):DisplayMode {
 
 export function trackingFieldVisible(field:string, mode:DisplayMode) {
   if (mode === "OWN") return !field.startsWith("partnerMaterial");
-  return mode !== "PARTNER" || !["productCode","productName","currentProduct","spec"].includes(field);
+  return mode !== "PARTNER" || !["productCode","productName","spec"].includes(field);
 }

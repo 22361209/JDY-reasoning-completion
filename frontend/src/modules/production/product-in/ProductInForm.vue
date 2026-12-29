@@ -179,7 +179,7 @@ import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { taskRowKey } from "../multiparent/taskBinding";
 import DirectDispatch from "../../inventory/plant-transfer-core/DirectDispatch.vue";
 import { defaultSourceQty } from "../../../shared/ui-constitution/numberFormat";
-import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
+import { productionWarehouseColumn, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import { cleanProductionReason } from "../productionReason";
 import { useSessionStore } from "../../../stores/session";
@@ -326,7 +326,7 @@ async function replenish() {
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
-  ...productionReferenceColumns(),
+  productionWarehouseColumn(),
   { key: "billNo", title: "生产任务单", width: 150, visible: true },
   { key: "parentLineNo", title: "母件行", width: 78, visible: true },
   { key: "planNo", title: "生产计划单", width: 150, visible: true },
@@ -452,8 +452,6 @@ async function confirmSourceSelector() {
     unit: source.unit,
     warehouseCode: source.warehouseCode,
     warehouseName: source.warehouseName,
-    currentProductName: source.currentProductName,
-    currentWarehouseName: source.currentWarehouseName,
     taskQty: source.taskQty,
     remainingQty: source.remainingProductQty,
     bomCode: source.bomCode,

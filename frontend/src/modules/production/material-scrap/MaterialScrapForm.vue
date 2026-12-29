@@ -96,7 +96,6 @@
           <label>
             车间
             <input :value="document.state.document.workshopName" readonly data-testid="material-scrap-workshop-name" />
-            <small v-if="document.state.document.currentWorkshopName">现名参考　{{ document.state.document.currentWorkshopName }}</small>
           </label>
           <label v-if="document.state.document.status === 'AUDITED'">
             报废入库状态
@@ -179,7 +178,7 @@ import { modalLayer } from "../../workspace/overlayStack";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { stockInStatusLabel } from "../../../components/list/displayLabels";
 import BillDate from "../../../components/BillDate.vue";
-import { productionReferenceColumns, showProductionConflict } from "../productionInteraction";
+import { productionWarehouseColumn, showProductionConflict } from "../productionInteraction";
 import ProductionConflict from "../ProductionConflict.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
 import { provide, ref, watch, onBeforeUnmount } from "vue";
@@ -225,7 +224,7 @@ provide("document-validation", document.validationAttempt);
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
-  ...productionReferenceColumns(true),
+  productionWarehouseColumn("sourceWarehouseName"),
   { key: "billNo", title: "生产领料单", width: 168, visible: true },
   { key: "parentLineNo", title: "母件行", width: 82, visible: true },
   { key: "billDate", title: "单据日期", width: 116, visible: true },

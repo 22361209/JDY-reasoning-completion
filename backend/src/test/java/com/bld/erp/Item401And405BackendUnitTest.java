@@ -109,6 +109,12 @@ class Item401And405BackendUnitTest {
                 var req = new ListQueryRequest(key, "", "", 1, 100, view, "", "asc", "", "", "", "", "", "", "current", "", "", "", true, "PLAN");
                 List<ListExportColumn> cols = provider.columnsFor(key, List.of(), req);
                 assertThat(cols).as("%s (%s) empty export must have static headers", key, view).isNotEmpty();
+                assertThat(cols).noneMatch(c -> c.title().contains("现名") || c.field().matches(
+                    "current(Product|Material|Warehouse|TargetWarehouse|Workshop|Department|Customer|Supplier)(Name)?"));
+                if (key.equals("production-plan-list") && view.equals("header"))
+                    assertThat(cols).extracting(ListExportColumn::field).contains("productName","warehouse","departmentName");
+                if (key.equals("purchase-order-tracking") || key.equals("purchase-summary-report"))
+                    assertThat(cols).extracting(ListExportColumn::field).contains("supplier","productName");
                 assertThat(cols.stream().map(ListExportColumn::field).toList())
                     .as("%s (%s) must not expose internal technical fields", key, view)
                     .doesNotContainAnyElementsOf(forbiddenKeys);

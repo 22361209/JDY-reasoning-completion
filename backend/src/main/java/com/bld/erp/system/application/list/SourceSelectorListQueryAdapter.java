@@ -719,13 +719,11 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    COALESCE(pl.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
-                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    {display:t.bom_code_snapshot} AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
@@ -736,20 +734,18 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    SUM({ordinaryRemaining}) AS "remainingQty"
             FROM production_task t JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
             LEFT JOIN production_plan pl ON pl.id = t.plan_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             JOIN production_task_material_snapshot s ON s.task_id = t.id AND s.issue_strategy='ISSUE'
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN' AND NOT link.closed AND NOT link.frozen
               AND t.frozen_status = 'NORMAL'
               AND s.line_close_status = 'OPEN'
               AND s.line_frozen_status = 'NORMAL'
-            GROUP BY doc.id,link.line_no,t.id, pl.bill_no, p.code, p.name, p.spec, p.unit, w.code, w.name
+            GROUP BY doc.id,link.line_no,t.id, pl.bill_no
             HAVING SUM({ordinaryRemaining}) > 0
             """).replace("{ordinaryRemaining}",com.bld.erp.production.application.ProductionMaterialQuantityService.ORDINARY_REMAINING), List.of(), sourceFields(
                 "billNo", "parentLineId", "parentLineNo", "planNo", "billDate", "department", "productCode", "productName", "spec", "unit",
-                "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
-                "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
+                "warehouseCode", "warehouseName",
+                "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty",
                 "requiredQty", "issuedQty", "remainingQty"
             ));
     }
@@ -760,7 +756,6 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    COALESCE(plan.bill_no, '') AS "planNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    t.product_id::text AS "productId",
                    {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
@@ -768,7 +763,6 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    {display:t.product_unit_snapshot} AS unit,
                    COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
-                   {current:warehouse.name:currentWarehouseName},{current:product.name:currentProductName},
                    {display:t.bom_code_snapshot} AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
                    t.qty AS "taskQty",
@@ -782,7 +776,6 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             CROSS JOIN LATERAL (SELECT %s AS qty) discarded
             LEFT JOIN production_plan plan ON plan.id = t.plan_id
             JOIN md_product product ON product.id = t.product_id
-            JOIN md_warehouse warehouse ON warehouse.id = t.warehouse_id
             CROSS JOIN sys_business_params bp CROSS JOIN LATERAL (SELECT %3$s AS maximum) policy
             LEFT JOIN LATERAL (
                 SELECT LEAST(
@@ -806,8 +799,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             """.formatted(com.bld.erp.production.application.ProductionMaterialQuantityService.scrapSql("t"),com.bld.erp.production.application.ProductionMaterialQuantityService.lossSql("snapshot"),
                 com.bld.erp.shared.application.QuantityTolerance.PRODUCTION)), List.of(), sourceFields(
                 "billNo", "parentLineId", "parentLineNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
-                "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName", "currentProductName", "currentWarehouseName",
-                "currentDepartmentName", "bomCode", "bomVersionNo", "taskQty", "completedQty",
+                "spec", "unit", "productLineRemark", "warehouseCode", "warehouseName",
+                "bomCode", "bomVersionNo", "taskQty", "completedQty",
                 "issuedSets", "remainingProductQty", "completableQty", "requiredQty", "issuedQty"
             ));
     }

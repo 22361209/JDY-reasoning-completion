@@ -233,10 +233,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "planDeliveryDate", title: "预计交期", width: 132, visible: true },
       { field: "supplierCode", title: "供应商编码", width: 132, visible: true },
       { field: "supplier", title: "供应商名称", width: 132, visible: true },
-      { field: "currentSupplier", title: "供应商现名", width: 132, visible: true },
       { field: "productCode", title: "物料编码", width: 132, visible: true },
       { field: "productName", title: "物料名称", width: 132, visible: true },
-      { field: "currentProduct", title: "物料现名", width: 132, visible: true },
       { field: "spec", title: "规格", width: 132, visible: true },
       { field: "partnerMaterialCode", title: "供应商料号", width: 132, visible: true },
       { field: "partnerMaterialName", title: "供应商品名", width: 132, visible: true },
@@ -251,7 +249,6 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "differenceQty", title: "理论差额", width: 132, visible: true },
       { field: "warehouseCode", title: "仓库编码", width: 132, visible: true },
       { field: "warehouse", title: "仓库名称", width: 132, visible: true },
-      { field: "currentWarehouse", title: "仓库现名", width: 132, visible: true },
       { field: "sourceBillNo", title: "请购号", width: 132, visible: true },
       { field: "sourceLineNo", title: "请购行号", width: 132, visible: true },
       { field: "sourcePlanNo", title: "历史计划号", width: 132, visible: true },
@@ -284,8 +281,6 @@ const rawDefinitions: Record<string, RawListDefinition> = {
     keywordPlaceholder: "供应商、物料编码、物料名称",
     statuses: ["全部"],
     columns: [
-      { field: "currentSupplier", title: "供应商现名", width: 144, visible: true },
-      { field: "currentProduct", title: "物料现名", width: 152, visible: true },
       { field: "supplierCode", title: "供应商编码", width: 130, fixed: "left", visible: true },
       { field: "supplier", title: "供应商名称", width: 156, visible: true },
       { field: "productCode", title: "物料编码", width: 124, visible: true },
@@ -969,17 +964,15 @@ function withLifecycleDisplayColumns(listKey: string, definition: RawListDefinit
       : { ...column }
   ));
   const hasColumn = (field: string) => columns.some((column) => column.field === field);
-  if (/^(production-(plan|task)|task-track|material-(issue|return|scrap)|product-in|kit-analysis)/.test(listKey)) {
-    const labels: Record<string,string> = {currentProductName:"物料现名参考",currentWarehouseName:"仓库现名参考"};
+  if (/^(production-(plan|task)|task-track|material-(issue|return|scrap)|product-in)/.test(listKey)) {
+    const labels: Record<string, string> = {};
     if (listKey.startsWith("material-issue-")) labels.heatLotNo = "炉批号";
     if (listKey.startsWith("product-in-")) labels.moldNo = "模具号";
     if (listKey === "material-return-form-list") labels.warehouseName = "仓库名称";
-    if (!listKey.startsWith("kit-analysis")) {
-      Object.assign(labels,{ownerName:"经办人",auditorName:"审核人"});
-      Object.assign(labels,listKey.startsWith("production-") || listKey.startsWith("task-track")
-        ? {departmentName:"部门",currentDepartmentName:"部门现名参考"}
-        : {workshopName:"车间",currentWorkshopName:"车间现名参考"});
-    }
+    labels.ownerName = "经办人";
+    labels.auditorName = "审核人";
+    if (listKey.startsWith("production-") || listKey.startsWith("task-track")) labels.departmentName = "部门";
+    else labels.workshopName = "车间";
     for (const [field,title] of Object.entries(labels)) {
       if (!hasColumn(field)) columns.push({field,title,width:140,visible:true});
     }
@@ -1131,9 +1124,6 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "billNo", title: "报废单号", width: 168, fixed: "left", visible: true },
         { field: "billDate", title: "单据日期", width: 116, visible: true },
         { field: "sourceIssueNo", title: "来源生产领料单", width: 176, visible: true },
-        { field: "currentProductName", title: "物料现名参考", width: 150, visible: true },
-        { field: "currentWarehouseName", title: "仓库现名参考", width: 150, visible: true },
-        { field: "currentWorkshopName", title: "车间现名参考", width: 150, visible: true },
         { field: "workshopCode", title: "车间编码", width: 120, visible: true },
         { field: "workshopName", title: "生产车间", width: 150, visible: true },
         { field: "status", title: "状态", width: 100, visible: true },
@@ -1144,7 +1134,6 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "unit", title: "单位", width: 80, visible: true },
         { field: "sourceWarehouseName", title: "来源仓名称", width: 140, visible: true },
         { field: "targetWarehouseName", title: "目标仓名称", width: 140, visible: true },
-        { field: "currentTargetWarehouseName", title: "目标仓现名参考", width: 150, visible: true },
         { field: "sourceWarehouseCode", title: "来源领料仓", width: 140, visible: true },
         { field: "issueQty", title: "领料数量", width: 110, align: "right", visible: true },
         { field: "availableScrapQty", title: "可报废数量", width: 116, align: "right", visible: true },
@@ -1204,8 +1193,6 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
       ...(listKey().startsWith("material-issue-") ? [{ field:"heatLotNo", title:"炉批号", width:140, visible:true }] : []),
       ...(listKey().startsWith("product-in-") ? [{ field:"moldNo", title:"模具号", width:140, visible:true }] : []),
       ...(/^(material-issue|product-in|material-return|material-scrap)/.test(listKey()) ? [
-        { field:"currentProductName", title:"物料现名参考", width:150, visible:true },
-        { field:"currentWarehouseName", title:"仓库现名参考", width:140, visible:true },
         { field:"ownerName", title:"经办人", width:100, visible:true },
         { field:"auditorName", title:"审核人", width:100, visible:true }
       ] : []),

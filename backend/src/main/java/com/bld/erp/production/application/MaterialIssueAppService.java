@@ -90,7 +90,6 @@ public class MaterialIssueAppService {
                    {display:t.product_name_snapshot} AS customer,
                    to_char(i.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS "billDate",
                    {display:i.workshop_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    i.status,
 	                   i.close_status AS "closeStatus",
 	                   i.frozen_status AS "frozenStatus",
@@ -125,14 +124,12 @@ public class MaterialIssueAppService {
                    l.product_id::text AS "productId",
                    {display:l.product_code_snapshot} AS "productCode",
                    {display:l.product_name_snapshot} AS "productName",
-                   {current:p.name:currentProductName},
                    {display:l.product_spec_snapshot} AS spec,
                    {display:l.product_unit_snapshot} AS unit,
                    trim_scale(l.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(l.gross_weight_snapshot)::text AS "grossWeight",
                    COALESCE(l.warehouse_code_snapshot,'') AS "warehouseCode",
                    {display:l.warehouse_name_snapshot} AS "warehouseName",
-                   {current:w.name:currentWarehouseName},
                    l.line_no AS "sourceLineNo",
                    CASE
                        WHEN i.status = 'DRAFT' THEN GREATEST(COALESCE(s.required_qty, l.qty) - COALESCE(s.issued_qty, 0), 0)
@@ -147,8 +144,6 @@ public class MaterialIssueAppService {
                    l.amount,
                    COALESCE(l.line_remark, '') AS "lineRemark"
             FROM production_material_issue_line l
-            JOIN md_product p ON p.id = l.product_id
-            JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN production_material_issue i ON i.id = l.issue_id
             LEFT JOIN production_task_material_snapshot s ON s.task_id = i.task_id AND s.line_no = l.line_no
             LEFT JOIN inv_stock_balance stock ON stock.product_id = l.product_id AND stock.warehouse_id = l.warehouse_id
@@ -158,10 +153,9 @@ public class MaterialIssueAppService {
         var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
-                   {current:p.name:currentProductName},
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
-                   t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   t.warehouse_code_snapshot AS "warehouseCode",
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
@@ -175,8 +169,6 @@ public class MaterialIssueAppService {
              AND t.source_kind = 'PLAN_ROOT'
              AND plan_line.product_id = t.product_id
              AND plan_line.bom_id = t.bom_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE i.bill_no = ?
             """), billNo);
         return Map.of(
@@ -310,7 +302,6 @@ public class MaterialIssueAppService {
                    t.bom_path AS "bomPath",
                    to_char(CURRENT_DATE, 'YYYY-MM-DD') AS "billDate",
                    {display:t.department_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    t.status,
                    t.close_status AS "closeStatus",
                    t.frozen_status AS "frozenStatus"
@@ -329,10 +320,9 @@ public class MaterialIssueAppService {
         var productRows = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
             SELECT {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
-                   {current:p.name:currentProductName},
                    {display:t.product_spec_snapshot} AS spec,
                    {display:t.product_unit_snapshot} AS unit,
-                   t.warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},
+                   t.warehouse_code_snapshot AS "warehouseCode",
                    {display:t.warehouse_name_snapshot} AS "warehouseName",
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
@@ -345,8 +335,6 @@ public class MaterialIssueAppService {
              AND t.source_kind = 'PLAN_ROOT'
              AND plan_line.product_id = t.product_id
              AND plan_line.bom_id = t.bom_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             WHERE t.id = ?::uuid
             """), task.get("id"));
         var lines = jdbcTemplate.queryForList(ProductionSnapshotSql.read("""
@@ -359,7 +347,7 @@ public class MaterialIssueAppService {
                    {display:s.product_unit_snapshot} AS unit,
                    trim_scale(s.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(s.gross_weight_snapshot)::text AS "grossWeight",
-                   w.code AS "activeWarehouseCode", s.issue_warehouse_code_snapshot AS "warehouseCode",{current:w.name:currentWarehouseName},{current:p.name:currentProductName},
+                   w.code AS "activeWarehouseCode", s.issue_warehouse_code_snapshot AS "warehouseCode",
                    CASE WHEN s.issue_warehouse_id IS NULL THEN '未指定发料仓' ELSE {display:s.issue_warehouse_name_snapshot} END AS "warehouseName",
                    {ordinaryRemaining} AS "remainingQty",
                    COALESCE(stock.qty_on_hand, 0) AS "stockOnHand",
@@ -369,7 +357,6 @@ public class MaterialIssueAppService {
                    {ordinaryRemaining} AS qty,
                    COALESCE(s.line_remark_snapshot, '') AS "lineRemark"
             FROM production_task_material_snapshot s
-            JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id AND w.enabled AND w.audit_status='AUDITED'
             LEFT JOIN inv_stock_balance stock ON stock.product_id = s.product_id
                  AND stock.warehouse_id = s.issue_warehouse_id

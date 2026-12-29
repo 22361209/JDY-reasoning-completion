@@ -727,10 +727,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim_scale(l.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(l.gross_weight_snapshot)::text AS "grossWeight",
                        {display:l.warehouse_name_snapshot} AS warehouse,
-                       {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                        {display:i.operator_name_snapshot} AS "ownerName",{display:i.auditor_name_snapshot} AS "auditorName",
                        {display:i.workshop_name_snapshot} AS "workshopName",
-                       (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                        i.version,i.status AS "statusCode",
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
@@ -741,8 +739,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 FROM production_material_issue i
                 JOIN production_task t ON t.id = i.task_id
                 JOIN production_material_issue_line l ON l.issue_id = i.id
-                JOIN md_product p ON p.id = l.product_id
-                JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY i.created_at DESC, l.line_no
                 """).formatted(com.bld.erp.production.application.ProductionParents.PUBLIC_LINE));
             case "product-in-list", "product-in-form-list" -> queryDetailRows(ProductionSnapshotSql.read("""
@@ -760,10 +756,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim_scale(l.net_weight_snapshot)::text AS "netWeight",
                    trim_scale(l.gross_weight_snapshot)::text AS "grossWeight",
                        {display:l.warehouse_name_snapshot} AS warehouse,
-                       {current:p.name:currentProductName},{current:w.name:currentWarehouseName},
                        {display:c.operator_name_snapshot} AS "ownerName",{display:c.auditor_name_snapshot} AS "auditorName",
                        {display:c.workshop_name_snapshot} AS "workshopName",
-                       (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
                        c.version,c.status AS "statusCode",
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
@@ -774,8 +768,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 FROM production_completion c
                 JOIN production_task t ON t.id = c.task_id
                 JOIN production_completion_line l ON l.completion_id = c.id
-                JOIN md_product p ON p.id = l.product_id
-                JOIN md_warehouse w ON w.id = l.warehouse_id
                 ORDER BY c.created_at DESC, l.line_no
                 """).formatted(com.bld.erp.production.application.ProductionParents.PUBLIC_LINE));
             case "other-in-list", "other-in-form-list" -> inventoryDetailRows("other_stock_in", "other_stock_in_line", "warehouse_id", "其他入库");
@@ -1562,7 +1554,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE pr.status = 'AUDITED'
             )
             SELECT jsonb_build_array(s.id, p.id, f.currency, COALESCE(f.source_unit, '未知单位'))::text AS id,
-                   s.name AS "currentSupplier", p.name AS "currentProduct", p.code AS "currentCode",
+                   p.code AS "currentCode",
                    string_agg(DISTINCT coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.supplier_code_snapshot),''),'历史未留存')) AS "supplierCode",
                    string_agg(DISTINCT coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.supplier_name_snapshot),''),'历史未留存')) AS supplier,
                    string_agg(DISTINCT coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存'),'、' ORDER BY coalesce(nullif(trim(f.product_code_snapshot),''),'历史未留存')) AS "productCode",
@@ -1860,7 +1852,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:t.operator_name_snapshot} AS "ownerName",
                    {display:t.auditor_name_snapshot} AS "auditorName",
                    {display:t.department_name_snapshot} AS "departmentName",
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",
                    %s AS "pendingTodo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    t.source_kind AS "sourceKind",
@@ -1871,7 +1862,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:t.bom_code_snapshot} AS "bomCode",
                    {display:t.bom_version_no} AS "bomVersionNo",
                    {display:t.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE id=t.workshop_id OR (t.workshop_id IS NULL AND code=t.department_code)) AS "currentWorkshopName",
                    {display:t.product_code_snapshot} AS "productCode",
                    {display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,
@@ -1881,7 +1871,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    t.status AS "statusCode",
                    CASE WHEN %s AND link.closed THEN 'CLOSED' ELSE t.close_status END AS "closeStatus",
                    CASE WHEN %s AND link.frozen THEN 'FROZEN' ELSE t.frozen_status END AS "frozenStatus",
-                   {display:t.warehouse_name_snapshot} AS warehouse, {current:w.name:currentWarehouseName}, {current:p.name:currentProductName},
+                   {display:t.warehouse_name_snapshot} AS warehouse,
                    trim_scale(totals.planned)::text AS qty,
                    trim_scale(COALESCE(issue_progress.issued_sets, 0))::text AS "issuedQty",
                    trim_scale(totals.completed)::text AS "completedQty",
@@ -1907,8 +1897,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN production_task parent ON parent.id = t.parent_task_id
             LEFT JOIN production_task root ON root.id = t.root_task_id
             JOIN prod_bom b ON b.id = t.bom_id
-            JOIN md_product p ON p.id = t.product_id
-            JOIN md_warehouse w ON w.id = t.warehouse_id
             LEFT JOIN LATERAL (
                 SELECT sum(issued_sets) issued_sets,bool_or(any_issued) any_issued,bool_and(all_issued) all_issued,
                        sum(unissued) unissued,sum(loss) loss,sum(shortage) shortage,sum(surplus) surplus,
@@ -1945,9 +1933,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:pl.operator_name_snapshot} AS "ownerName",
                    {display:pl.auditor_name_snapshot} AS "auditorName",
                    {display:pl.department_name_snapshot} AS "departmentName",
-                   (SELECT name FROM md_production_department WHERE code=pl.department_code) AS "currentDepartmentName",
-                   string_agg(DISTINCT p.name,'、' ORDER BY p.name) AS "currentProductName",
-                   string_agg(DISTINCT w.name,'、' ORDER BY w.name) AS "currentWarehouseName",
                    string_agg(DISTINCT b.code,'、' ORDER BY b.code) AS "currentBomCode",
                    COUNT(plan_line.id) AS "lineCount",
                    string_agg(DISTINCT {display:plan_line.bom_code_snapshot}, '、' ORDER BY {display:plan_line.bom_code_snapshot}) AS "bomCode",
@@ -1975,8 +1960,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM production_plan pl
             JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
             JOIN prod_bom b ON b.id = plan_line.bom_id
-            JOIN md_product p ON p.id = plan_line.product_id
-            JOIN md_warehouse w ON w.id = plan_line.warehouse_id
             LEFT JOIN (
                 SELECT plan_line_id, SUM(qty) AS assigned_qty
                 FROM production_task
@@ -2004,11 +1987,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:i.operator_name_snapshot} AS "ownerName",
                    {display:i.auditor_name_snapshot} AS "auditorName",
                    {display:i.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
-                   (SELECT string_agg(DISTINCT p.name,'、' ORDER BY p.name) FROM production_material_issue_line l
-                       JOIN md_product p ON p.id=l.product_id WHERE l.issue_id=i.id) AS "currentProductName",
-                   (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_material_issue_line l
-                       JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.issue_id=i.id) AS "currentWarehouseName",
 	                   (SELECT h.bill_no FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id WHERE l.id=t.id) AS "sourceOrderNo",t.id::text AS "parentLineId",
 	                   to_char(i.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   i.status AS "statusCode",
@@ -2046,11 +2024,6 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    {display:c.operator_name_snapshot} AS "ownerName",
                    {display:c.auditor_name_snapshot} AS "auditorName",
                    {display:c.workshop_name_snapshot} AS "workshopName",
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentWorkshopName",
-                   (SELECT string_agg(DISTINCT p.name,'、' ORDER BY p.name) FROM production_completion_line l
-                       JOIN md_product p ON p.id=l.product_id WHERE l.completion_id=c.id) AS "currentProductName",
-                   (SELECT string_agg(DISTINCT w.name,'、' ORDER BY w.name) FROM production_completion_line l
-                       JOIN md_warehouse w ON w.id=l.warehouse_id WHERE l.completion_id=c.id) AS "currentWarehouseName",
 	                   (SELECT h.bill_no FROM production_task_parent_line l JOIN production_task h ON h.id=l.task_id WHERE l.id=t.id) AS "sourceOrderNo",t.id::text AS "parentLineId",
 	                   to_char(c.created_at, 'YYYY-MM-DD') AS "billDate",
 	                   c.status AS "statusCode",

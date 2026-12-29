@@ -109,9 +109,9 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
                     args.add(value);
                 } else {
                     String columns=switch(field) {
-                        case "supplier" -> "supplier,\"supplierCode\",\"currentSupplier\"";
-                        case "warehouse" -> "warehouse,\"warehouseCode\",\"currentWarehouse\"";
-                        case "material" -> "\"productCode\",\"productName\",spec,\"currentProduct\",\"partnerMaterialCode\",\"partnerMaterialName\"";
+                        case "supplier" -> "supplier,\"supplierCode\"";
+                        case "warehouse" -> "warehouse,\"warehouseCode\"";
+                        case "material" -> "\"productCode\",\"productName\",spec,\"partnerMaterialCode\",\"partnerMaterialName\"";
                         case "billNo","sourceBillNo" -> "\""+field+"\"";
                         default -> throw invalid();
                     };
@@ -167,7 +167,7 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
         var plan=plan(request);
         var columns=COLUMNS.stream().filter(c->switch(mode) {
             case "OWN" -> !c.field().startsWith("partnerMaterial");
-            case "PARTNER" -> !Set.of("productCode","productName","currentProduct","spec").contains(c.field());
+            case "PARTNER" -> !Set.of("productCode","productName","spec").contains(c.field());
             default -> true;
         }).toList();
         return output -> snapshot.executeWithoutResult(tx -> stream(plan,columns,output));

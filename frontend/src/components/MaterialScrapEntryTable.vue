@@ -18,11 +18,8 @@
     <template #cell="{ row: line, column, rowIndex }">
       <span v-if="column.key === 'rowNo'" class="entry-row-no">{{ rowIndex + 1 }}</span>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
-      <span v-else-if="column.key === 'currentProductName'" class="entry-cell-value">{{ line.currentProductName }}</span>
       <span v-else-if="column.key === 'sourceWarehouseName'" class="entry-cell-value">{{ line.sourceWarehouseName }}</span>
       <span v-else-if="column.key === 'targetWarehouseName'" class="entry-cell-value">{{ line.targetWarehouseName }}</span>
-      <span v-else-if="column.key === 'currentTargetWarehouseName'" class="entry-cell-value">{{ line.currentTargetWarehouseName }}</span>
-      <span v-else-if="column.key === 'currentWarehouseName'" class="entry-cell-value">{{ line.currentWarehouseName }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
@@ -131,9 +128,7 @@ const emit = defineEmits<{
 const defaultColumns: TableCoreColumn[] = [
   { key: "rowNo", title: "序号", width: 48, minWidth: 48, fixed: "left", align: "center", resizable: false, visible: true, configurable: false, headerClass: "entry-row-no-cell entry-frozen-cell", cellClass: "entry-row-no-cell entry-frozen-cell" },
   { key: "productCode", title: "物料编码", width: 140, minWidth: 104, visible: true },
-  { key: "currentProductName", title: "物料现名参考", width: 150, minWidth: 100, visible: true },
   { key: "sourceWarehouseName", title: "来源仓名称", width: 150, minWidth: 100, visible: true },
-  { key: "currentWarehouseName", title: "来源仓现名参考", width: 150, minWidth: 100, visible: true },
   { key: "productName", title: "物料名称", width: 180, minWidth: 120, visible: true },
   { key: "spec", title: "规格型号", width: 150, minWidth: 104, visible: true },
   { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center", visible: true },
@@ -146,7 +141,6 @@ const defaultColumns: TableCoreColumn[] = [
   { key: "isStockIn", title: "是否入库", width: 112, minWidth: 108, headerMinWidth: 108, align: "center", bulkFillable: true, visible: true },
   { key: "targetWarehouseCode", title: "目标报废仓", width: 142, minWidth: 110, bulkFillable: true, visible: true },
   { key: "targetWarehouseName", title: "目标仓名称", width: 150, minWidth: 100, visible: true },
-  { key: "currentTargetWarehouseName", title: "目标仓现名参考", width: 150, minWidth: 100, visible: true },
   { key: "stockInStatus", title: "入库状态", width: 118, minWidth: 96, align: "center", visible: true }
 ];
 
@@ -188,7 +182,6 @@ function markDirty() {
 
 function clearTargetName(line: MaterialScrapLine) {
   line.targetWarehouseName = "";
-  line.currentTargetWarehouseName = "";
 }
 
 function toggleStockIn(line: MaterialScrapLine) {
@@ -284,11 +277,8 @@ function columnValue(line: MaterialScrapLine, { key }: TableCoreColumn, rowIndex
     rowNo: String(rowIndex + 1),
     productCode: line.productCode,
     productName: line.productName,
-    currentProductName: line.currentProductName ?? "",
-    currentWarehouseName: line.currentWarehouseName ?? "",
     sourceWarehouseName: line.sourceWarehouseName ?? "",
     targetWarehouseName: line.targetWarehouseName ?? "",
-    currentTargetWarehouseName: line.currentTargetWarehouseName ?? "",
     spec: line.spec,
     unit: line.unit,
     sourceWarehouseCode: line.sourceWarehouseCode,

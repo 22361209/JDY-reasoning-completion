@@ -86,14 +86,13 @@ public class MaterialReturnAppService {
                 l.warehouse_id::text AS "warehouseId", p.code AS "currentProductCode", w.code AS "currentWarehouseCode",
                 {display:l.product_code_snapshot} AS "productCode", {display:l.product_name_snapshot} AS "productName",
                 {display:l.product_spec_snapshot} AS spec, {display:l.product_unit_snapshot} AS unit,
-                l.warehouse_code_snapshot AS "warehouseCode",{current:p.name:currentProductName},{current:w.name:currentWarehouseName},
+                l.warehouse_code_snapshot AS "warehouseCode",
                 {display:l.warehouse_name_snapshot} AS "warehouseName", l.qty AS "issueQty", l.unit_price AS "unitPrice",
                 t.qty AS "taskQty", t.completed_qty AS "completedQty", s.issued_qty AS "taskNetIssuedQty",
                 retained.consumed_retained AS "minimumRetainedQty", l.qty-COALESCE(returned.qty,0) AS "sourceRemainingQty",
                 CASE WHEN retained.consumed_retained IS NOT NULL THEN GREATEST(s.issued_qty-retained.consumed_retained-retained.task_loss,0) END AS "taskReturnableQty",
                 quota.remaining_qty AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
-                COALESCE(l.line_remark,'') AS "lineRemark", {display:i.workshop_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName"
+                COALESCE(l.line_remark,'') AS "lineRemark", {display:i.workshop_name_snapshot} AS department
             FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.issue_strategy='ISSUE' AND s.line_no=l.line_no AND s.product_id=l.product_id
@@ -158,10 +157,9 @@ public class MaterialReturnAppService {
             SELECT {display:t.product_code_snapshot} AS "productCode",{display:t.product_name_snapshot} AS "productName",
                    {display:t.product_spec_snapshot} AS spec,{display:t.product_unit_snapshot} AS unit,
                    t.warehouse_code_snapshot AS "warehouseCode",{display:t.warehouse_name_snapshot} AS "warehouseName",
-                   {current:w.name:currentWarehouseName},{current:p.name:currentProductName},
                    t.qty AS "taskQty",greatest(0,t.qty-t.completed_qty-%s) AS "remainingQty",
                    {display:t.bom_code_snapshot} AS "bomCode",t.bom_version_no AS "bomVersionNo"
-            FROM production_task t JOIN md_product p ON p.id=t.product_id JOIN md_warehouse w ON w.id=t.warehouse_id
+            FROM production_task t
             WHERE t.id=?::uuid
             """.formatted(ProductionMaterialQuantityService.scrapSql("t"))),parentLineId);
     }
@@ -383,7 +381,7 @@ public class MaterialReturnAppService {
                 i.bill_no AS "sourceOrderNo",(SELECT h.bill_no FROM production_task_parent_line x JOIN production_task h ON h.id=x.task_id WHERE x.id=t.id) AS "taskNo",t.id::text AS "parentLineId",
                 (SELECT x.line_no FROM production_task_parent_line x WHERE x.id=t.id) AS "parentLineNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
                 {display:r.workshop_name_snapshot} AS department,
-                   (SELECT name FROM md_production_department WHERE code=t.department_code) AS "currentDepartmentName",COALESCE(r.remark,'') AS remark,
+                   COALESCE(r.remark,'') AS remark,
                 r.status,r.close_status AS "closeStatus",r.frozen_status AS "frozenStatus",
                 {display:r.workshop_name_snapshot} AS customer,'' AS "customerCode",{display:r.operator_name_snapshot} AS "ownerName",
                 {display:r.auditor_name_snapshot} AS "auditorName"
@@ -404,8 +402,7 @@ public class MaterialReturnAppService {
                 facts."sourceRemainingQty",facts."taskReturnableQty",facts."remainingQty",facts."returnedQty",
                 l.qty,l.unit_price AS "unitPrice",l.amount,
                 COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode",
-                {display:l.warehouse_name_snapshot} AS "warehouseName",
-                {current:p.name:currentProductName},{current:w.name:currentWarehouseName}
+                {display:l.warehouse_name_snapshot} AS "warehouseName"
             FROM production_material_return_line l JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_return h ON h.id=l.return_id JOIN production_material_issue i ON i.id=h.source_issue_id
             LEFT JOIN (%s) facts ON facts."sourceIssueLineId"=l.source_issue_line_id::text

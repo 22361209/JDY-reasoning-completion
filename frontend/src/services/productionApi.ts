@@ -111,8 +111,6 @@ export interface SelectableProductionTaskLine {
   parentLineId?: string;
   parentLineNo?: number;
   warehouseName?: string;
-  currentProductName?: string;
-  currentWarehouseName?: string;
   billNo?: string;
   planNo?: string;
   billDate?: string;
@@ -210,15 +208,12 @@ export interface MaterialIssuePreview {
 export interface MaterialScrapLine {
   sourceWarehouseName?: string;
   targetWarehouseName?: string;
-  currentTargetWarehouseName?: string;
   id?: string;
   lineNo?: number | string;
   sourceIssueLineId: string;
   productId?: string;
   productCode: string;
   productName: string;
-  currentProductName?: string;
-  currentWarehouseName?: string;
   spec: string;
   unit: string;
   sourceWarehouseId?: string;
@@ -248,7 +243,6 @@ export interface MaterialScrapDocument {
   workshopId?: string;
   workshopCode: string;
   workshopName: string;
-  currentWorkshopName?: string;
   status: "PREVIEW" | "DRAFT" | "AUDITED" | "VOID" | string;
   closeStatus?: string;
   frozenStatus?: string;
