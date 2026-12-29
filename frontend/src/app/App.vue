@@ -3553,6 +3553,7 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
     }
     form[field.name] = field.defaultValue ?? fieldOptionValue(field.options?.[0]);
   });
+  if (definition.type === "productCategory") form.expectedParentId = String(row?.parentId ?? "");
   if (definition.type === "product") form.categoryId = String(row?.categoryId ?? "");
   form.status = normalizeMasterStatus(row?.status ?? form.status ?? "启用");
   form.auditStatus = row ? normalizeMasterAuditStatus(row.auditStatus) : "草稿";
@@ -3731,7 +3732,7 @@ function editActiveMasterRecord() {
   record.error = "";
   updateMasterTabTitle(record.id, `编辑${record.title}`);
 }
-function updateActiveMasterField(name: string, value: string, categoryId?: string) {
+function updateActiveMasterField(name: string, value: string, referenceId?: string) {
   const record = activeMasterRecord.value;
   if (!record || record.readOnly || record.statusUpdating || record.saving || !canMaintainMasterRecord(record)) {
     return;
@@ -3742,7 +3743,9 @@ function updateActiveMasterField(name: string, value: string, categoryId?: strin
   }
   if (name === "unit") touchedUnits.add(record);
   record.form[name] = value;
-  if (record.type === "product" && name === "category") record.form.categoryId = categoryId ?? "";
+  if (record.type === "productCategory" && name === "parentCode") record.form.expectedParentId = referenceId ?? "";
+  if (record.type === "product" && name === "category") record.form.categoryId = referenceId ?? "";
+  if (record.fields.some(field => field.name === name && field.reference)) record.form[name + "Code"] = referenceId ?? "";
   if (!record.editing && record.type === "productName" && name === "name") {
     record.form.code = value.trim();
   }
@@ -3947,6 +3950,8 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
       }
       result = await patchMasterData(record.type, record.originalCode, {
         version: record.version,
+        ...(record.type === "productCategory" ? { expectedId: record.productId,
+          ...("parentCode" in patch.changes ? { expectedParentId: record.form.expectedParentId } : {}) } : {}),
         changes: patch.changes
       });
     } else {
@@ -4001,6 +4006,9 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     return;
   }
   mergeMasterDataResponse(record, valid ? savedRow : {});
+  for (const field of record.fields) {
+    if (field.reference) delete record.form[field.name + "Code"];
+  }
   record.attachmentDirtyGroups = [];
   if (typeof savedRow.id === "string") record.productId = savedRow.id;
   record.originalCode = savedCode;
@@ -4032,10 +4040,11 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
 
 function buildMasterDataCreatePayload(record: MasterRecordState) {
   const writableFields = new Set<string>();
+  if (record.type === "productCategory" && record.form.parentCode) writableFields.add("expectedParentId");
   if (record.type === "product" && record.form.categoryId) writableFields.add("categoryId");
   record.fields.forEach((field) => {
     if (!field.readonly) {
-      writableFields.add(field.name);
+      writableFields.add(field.reference && record.form[field.name + "Code"] ? field.name + "Code" : field.name);
     }
     if (field.fileDataName) {
       writableFields.add(field.fileDataName);
@@ -4075,7 +4084,7 @@ async function auditMasterRecord(record: MasterRecordState) {
   record.statusUpdating = true;
   let result;
   try {
-    result = await auditMasterData(target.type, target.code, record.version);
+    result = await auditMasterData(target.type, target.code, record.version, record.productId);
   } finally {
     record.statusUpdating = false;
   }
@@ -4107,7 +4116,7 @@ async function reverseAuditActiveMasterRecord() {
   record.statusUpdating = true;
   let result;
   try {
-    result = await reverseAuditMasterData(target.type, target.code, record.version);
+    result = await reverseAuditMasterData(target.type, target.code, record.version, record.productId);
   } finally {
     record.statusUpdating = false;
   }
@@ -4137,7 +4146,7 @@ async function toggleActiveMasterStatus() {
   const nextEnabled = (record.form.status || "启用") === "禁用";
   record.statusUpdating = true;
   try {
-    const result = await setMasterDataStatus(record.type, record.originalCode, nextEnabled, baselineVersion);
+    const result = await setMasterDataStatus(record.type, record.originalCode, nextEnabled, baselineVersion, record.productId);
     if (!result.ok) {
       record.error = result.message || "状态更新失败。";
       return;
@@ -4177,7 +4186,7 @@ async function deleteActiveMasterRecord() {
   record.statusUpdating = true;
   let result;
   try {
-    result = await deleteMasterData(target.type, target.code, record.version);
+    result = await deleteMasterData(target.type, target.code, record.version, record.productId);
   } finally {
     record.statusUpdating = false;
   }
@@ -4218,9 +4227,14 @@ function buildMasterDataPatch(record: MasterRecordState) {
     }
     const currentValue = String(record.form[field.name] ?? "");
     const originalValue = String(record.originalForm[field.name] ?? "");
-    if (currentValue !== originalValue) {
+    const referenceCode = field.reference && record.form[field.name + "Code"];
+    if (referenceCode || currentValue !== originalValue) {
       if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, field.name)) {
         return { changes: {}, error: `${field.label}在已审核后不能直接修改。` };
+      }
+      if (referenceCode) {
+        changes[field.name + "Code"] = referenceCode;
+        continue;
       }
       const serialized = serializeMasterDataPatchValue(field, currentValue, record.type);
       if (serialized.error) {

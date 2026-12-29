@@ -1,3 +1,4 @@
+import { compareCategoryCode } from "./categoryTree";
 import type { MasterDataField } from "../types";
 import { writeProductPreset } from "../../../services/listApi";
 import { fetchMasterCandidates } from "../../../services/masterCandidateApi";
@@ -38,25 +39,31 @@ export async function findPresets(category: boolean, text: string, signal: Abort
       columnFilters:{name:{operator:"等于",value:keyword}}},signal);
     if (!global.ok || !global.data) throw Error(global.message);
     if (global.data.rows.some(exact)) return {rows,total,canCreate:false,
-      message:"已有该名称，请在物料名称中调整适用类别。"};
+      message:"已有该名称，请在物料名称中调整适用分类。"};
   }
+  if (category) rows.sort((a,b) => compareCategoryCode({code:String(a.code)},{code:String(b.code)}));
   return { rows, total, canCreate: !keyword || !rows.some(exact) };
 }
 
 export async function createPreset(category: boolean, account: string, current: () => boolean,
-  form: { name: string; code: string; remark: string; isUniversal?: boolean; categoryIds?: string; parentCode?: string; defaults?: Record<string,string> }) {
+  form: { name: string; code: string; remark: string; isUniversal?: boolean; categoryIds?: string; parentCode?: string; expectedParentId?: string; defaults?: Record<string,string> }) {
   const type = category ? "productCategory" : "productName";
   const name = form.name.trim();
-  const code = category ? form.code.trim() : name;
-  if (!name || !code) return { error: "请填写必填项。", locked: false };
+  let code = category ? form.code : name;
+  if (category && code && !/^[0-9]{1,80}$/.test(code)) return { error: "分类编码只能填写 1 至 80 位数字。", locked: false };
+  if (!name) return { error: "请填写必填项。", locked: false };
   if (!account || !current()) return { error: "账套或权限已变更，请重新打开。", locked: true };
   const create: Record<string,string> = { code, name, remark: form.remark.trim() };
   if (category && form.defaults) for (const [key,value] of Object.entries(form.defaults)) {
     if (key.startsWith("default") && value) create[key] = value;
   }
-  if (category && form.parentCode) create.parentCode = form.parentCode;
+  if (category && form.parentCode) {
+    if (!form.expectedParentId) return { error:"请重新选择上级分类。",locked:false };
+    create.parentCode = form.parentCode;
+    create.expectedParentId = form.expectedParentId;
+  }
   if (!category && form.isUniversal !== undefined) {
-    if (!form.isUniversal && !form.categoryIds) return {error:"请至少选择一个适用类别。",locked:false};
+    if (!form.isUniversal && !form.categoryIds) return {error:"请至少选择一个适用分类。",locked:false};
     create.isUniversal = String(form.isUniversal);
     if (!form.isUniversal) create.categoryIds = form.categoryIds!;
   }
@@ -64,8 +71,9 @@ export async function createPreset(category: boolean, account: string, current: 
   if (!created.ok) return { error: created.message, locked: !!created.accountConflict || created.writeOutcome !== "rejected" };
 
   const draft = created.data?.rows[0];
+  if (category && !code && typeof draft?.code === "string" && /^[0-9]{1,80}$/.test(draft.code)) code = draft.code;
   const pending = "已创建草稿，审核未完成，请稍后审核。";
-  if (!current() || !draft || draft.code !== code || draft.name !== name || typeof draft.id !== "string" || !draft.id.trim()
+  if (!current() || !draft || !code || draft.code !== code || draft.name !== name || typeof draft.id !== "string" || !draft.id.trim()
     || draft.status !== "启用"
     || draft.auditStatus !== "未审核" || typeof draft.version !== "number"
     || !Number.isSafeInteger(draft.version) || draft.version < 0) return { error: pending, locked: true };
@@ -77,5 +85,5 @@ export async function createPreset(category: boolean, account: string, current: 
     || row.version !== draft.version + 1 || row.auditStatus !== "已审核" || row.status !== "启用") {
     return { error: "审核结果与新建资料不一致，请核实后重新选择。", locked: true };
   }
-  return { row: category && form.defaults ? { ...form.defaults, ...row } : row };
+  return { row: category ? { ...form.defaults, ...draft, ...row } : row };
 }

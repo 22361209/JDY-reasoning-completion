@@ -42,23 +42,23 @@ function pick(key: Facet, value: string) {
     <button v-if="controls.collapsed" type="button" aria-expanded="false" @click="emit('toggle')">展开</button>
     <template v-else>
       <header>
-        <strong>物料类别</strong>
+        <strong>物料分类</strong>
         <template v-if="controls.manage">
-          <button aria-label="新增物料类别" @click="emit('create','category')">＋ 新增</button>
-          <button aria-label="管理类别" @click="emit('manage','product-category-list')">管理</button>
+          <button aria-label="新增物料分类" @click="emit('create','category')">＋ 新增</button>
+          <button aria-label="管理分类" @click="emit('manage','product-category-list')">管理</button>
         </template>
         <button aria-label="收起物料筛选" aria-expanded="true" @click="emit('toggle')">
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 3-5 5 5 5m6-10-5 5 5 5"/></svg>
         </button>
       </header>
-      <input v-model="search" type="search" placeholder="搜索类别名称或编码" aria-label="搜索类别" />
-      <button v-if="category" class="chip" @click="pick('category','')">类别：{{category}} ×</button>
+      <input v-model="search" type="search" placeholder="搜索分类名称或编码" aria-label="搜索分类" />
+      <button v-if="category" class="chip" @click="pick('category','')">分类：{{category}} ×</button>
       <button v-if="name" class="chip" @click="pick('name','')">名称：{{name}} ×</button>
       <small v-if="pinned?.pending">{{ pinned.name }} · 待核验</small>
       <small v-if="message" role="alert">{{message}}</small>
       <small v-else-if="loading">正在加载…</small>
-      <nav aria-label="物料类别树">
-        <button :aria-pressed="!category" @click="pick('category','')">全部类别</button>
+      <nav aria-label="物料分类树">
+        <button :aria-pressed="!category" @click="pick('category','')">全部分类</button>
         <div v-for="{row,depth,branch,expanded} in tree" :key="row.id" class="node"
           :style="{paddingLeft:Math.min(depth,5)*12+'px'}">
           <button v-if="branch" :aria-expanded="expanded" :aria-label="(expanded?'收起':'展开')+row.name"
@@ -71,7 +71,7 @@ function pick(key: Facet, value: string) {
             <span>{{row.name}}</span><small>{{row.code}}</small>
           </button>
         </div>
-        <small v-if="!loading && !tree.length">暂无匹配类别</small>
+        <small v-if="!loading && !tree.length">暂无匹配分类</small>
       </nav>
       <header>
         <strong>物料名称</strong>
@@ -97,7 +97,7 @@ function pick(key: Facet, value: string) {
 .presets strong { margin-right:auto; font-size:14px }
 .presets button { border:0; background:transparent; color:#263c55; font:inherit; border-radius:5px; text-align:left; padding:5px 7px; min-height:28px; overflow-wrap:anywhere }
 .presets header button { padding:3px; font-size:12px; color:#124e9a }
-.presets input { min-width:0; width:100%; padding:6px 8px; border:1px solid #aab9ca; color:#203957; border-radius:5px }
+.presets input { min-width:0; width:100%; padding:6px 8px; border:1px solid #738294; color:#203957; border-radius:5px }
 .presets input::placeholder,.presets small { color:#465e76; opacity:1; font-size:12px }
 .presets small { overflow-wrap:anywhere }
 .presets nav { flex:1 1 0; min-height:96px; overflow:auto; padding-bottom:20px; border-bottom:1px solid #c9d6e4; scroll-padding-bottom:20px }

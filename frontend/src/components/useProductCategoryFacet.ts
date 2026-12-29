@@ -1,3 +1,4 @@
+import { compareCategoryCode } from "../modules/master-data/product/categoryTree";
 import { ref } from "vue";
 import { fetchMasterCandidates } from "../services/masterCandidateApi";
 import { useReadChannel } from "../modules/master-data/useReadChannel";
@@ -11,7 +12,7 @@ export interface ProductCategoryFacet {
 }
 
 export function useProductCategoryFacet() {
-  return useProductDictionaryFacet("product-category-list", "类别");
+  return useProductDictionaryFacet("product-category-list", "分类");
 }
 
 export function useProductDictionaryFacet(listKey: "product-category-list" | "product-name-list", label: string) {
@@ -55,7 +56,7 @@ export function useProductDictionaryFacet(listKey: "product-category-list" | "pr
       }
     }, items => {
       pinnedCategory.value = undefined;
-      categories.value = items;
+      categories.value = listKey === "product-category-list" ? items.sort(compareCategoryCode) : items;
       if (selected && !items.some(row => row.name === selected)) onInvalid?.();
     }, error => { categoryMessage.value = error instanceof Error ? error.message : `${label}加载失败。`; });
   }

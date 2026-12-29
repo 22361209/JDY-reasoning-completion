@@ -587,7 +587,7 @@ public final class MasterDataImportService {
             addFileDuplicateErrors(rows, "code", "DUPLICATE_FILE_CODE", "工作簿内编码重复");
         }
         if ("productCategory".equals(definition.type())) {
-            addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内类别名称重复");
+            addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内分类名称重复");
             validateCategoryParents(rows, confirming);
             validateExistingCategoryNames(rows);
         }
@@ -675,7 +675,7 @@ public final class MasterDataImportService {
             if (name != null && !jdbcTemplate.queryForList(
                 "SELECT 1 FROM md_product_category WHERE name = ? LIMIT 1", name
             ).isEmpty()) {
-                row.addError("name", "DUPLICATE_DATABASE_NAME", "当前账套已存在相同类别名称", name);
+                row.addError("name", "DUPLICATE_DATABASE_NAME", "当前账套已存在相同分类名称", name);
             }
         }
     }
@@ -688,6 +688,37 @@ public final class MasterDataImportService {
                 byCode.putIfAbsent(code, row);
             }
         });
+        // Resolve against the entire file before the graph walk (including forward references).
+        var byName = new LinkedHashMap<String,List<String>>();
+        byCode.forEach((code,row) -> byName.computeIfAbsent(normalized(row.payload.get("name")),
+            ignored -> new ArrayList<>()).add(code));
+        for (var row : rows) {
+            String input = normalized(row.payload.getOrDefault("_parentInput",row.payload.get("parentCode")));
+            if (input.isEmpty()) continue;
+            // Imported rows have no persisted UUID yet. Their unique file code is their preview identity.
+            var candidates = new LinkedHashMap<String,String>();
+            if (byCode.containsKey(input)) candidates.put("file:"+input,input);
+            for (var code : byName.getOrDefault(input,List.of())) candidates.put("file:"+code,code);
+            var existing = jdbcTemplate.queryForList("""
+                SELECT id,code FROM md_product_category WHERE code=? OR name=? ORDER BY id
+                """ + (lockExistingParents ? " FOR SHARE" : ""),input,input);
+            existing.forEach(candidate -> candidates.put(candidate.get("id").toString(),candidate.get("code").toString()));
+            if (candidates.size()!=1) {
+                if (candidates.isEmpty()) row.addError("parentCode","CATEGORY_PARENT_NOT_FOUND","上级分类不存在",input);
+                else row.addError("parentCode","CATEGORY_PARENT_AMBIGUOUS","上级分类编码或名称存在歧义，请明确指定唯一分类",input);
+                continue;
+            }
+            var identity = candidates.keySet().iterator().next();
+            var resolved = candidates.get(identity);
+            if (lockExistingParents && (!resolved.equals(row.payload.get("parentCode"))
+                    || !identity.equals(row.payload.get("_parentIdentity")))) {
+                row.addError("parentCode","CATEGORY_PARENT_CHANGED","上级分类已变化，请重新预检",input);
+                continue;
+            }
+            row.payload.put("_parentInput",input);
+            row.payload.put("_parentIdentity",identity);
+            row.payload.put("parentCode",resolved);
+        }
         var parentByCode = new LinkedHashMap<String, String>();
         byCode.forEach((code, row) -> parentByCode.put(code, normalized(row.payload.get("parentCode"))));
         var existingParentByCode = new LinkedHashMap<String, String>();
@@ -698,7 +729,7 @@ public final class MasterDataImportService {
                 continue;
             }
             if (parent.equals(code)) {
-                row.addError("parentCode", "CATEGORY_PARENT_SELF", "上级类别不能引用自身", parent);
+                row.addError("parentCode", "CATEGORY_PARENT_SELF", "上级分类不能引用自身", parent);
             } else if (!byCode.containsKey(parent)) {
                 if (!collectExistingCategoryAncestors(
                     parent,
@@ -706,7 +737,7 @@ public final class MasterDataImportService {
                     existingParentByCode,
                     lockExistingParents
                 )) {
-                    row.addError("parentCode", "CATEGORY_PARENT_NOT_FOUND", "上级类别编码不存在", parent);
+                    row.addError("parentCode", "CATEGORY_PARENT_NOT_FOUND", "上级分类编码不存在", parent);
                 }
             }
         }
@@ -715,7 +746,7 @@ public final class MasterDataImportService {
         cycleCodes.forEach(code -> {
             var row = byCode.get(code);
             if (row != null) {
-                row.addError("parentCode", "CATEGORY_PARENT_CYCLE", "类别上级关系形成环", row.payload.get("parentCode"));
+                row.addError("parentCode", "CATEGORY_PARENT_CYCLE", "分类上级关系形成环", row.payload.get("parentCode"));
             }
         });
     }
@@ -811,7 +842,7 @@ public final class MasterDataImportService {
             }
         }
         if (ordered.size() != rows.size()) {
-            throw new IllegalStateException("类别拓扑排序失败");
+            throw new IllegalStateException("分类拓扑排序失败");
         }
         return List.copyOf(ordered);
     }
@@ -1057,11 +1088,14 @@ public final class MasterDataImportService {
 
     private String errorField(String type, String reason) {
         var text = reason == null ? "" : reason;
-        if ("productName".equals(type)) return text.contains("类别") ? "categoryIds" : "name";
+        if ("productName".equals(type)) return text.contains("分类") ? "categoryIds" : "name";
+        if ("warehouse".equals(type) && text.contains("员工")) return "manager";
+        if ("employee".equals(type) && text.contains("所属部门")) return "department";
         if (text.contains("默认单位")) return "defaultUnitCode";
         if (text.contains("毛重")) return "grossWeight";
         if (text.contains("净重")) return "netWeight";
-        if (text.contains("物料类别")) return "category";
+        if ("productCategory".equals(type) && text.contains("分类编码")) return "code";
+        if (text.contains("物料分类")) return "category";
         if (text.contains("计量单位")) return "unit";
         if (text.contains("默认仓库")) return "defaultWarehouseCode";
         if (text.contains("默认供应商")) return "defaultSupplierCode";

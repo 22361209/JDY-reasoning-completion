@@ -17,7 +17,7 @@ const groups = [
   { title:"目录与业务默认值", keys:["catalogVisible","defaultWarehouseCode","defaultSupplierCode","defaultWorkshop"] },
   { title:"品牌与工艺", keys:["brand","surfaceTreatment"] },
   { title:"收货与生产比例", keys:overrideFields },
-  { title:"物料类别、名称与业务资格", keys:["category","name","isPurchase","isSale","isInventory","isProduce","isSubcontract"] }
+  { title:"物料分类、名称与业务资格", keys:["category","name","isPurchase","isSale","isInventory","isProduce","isSubcontract"] }
 ]
 const keys=groups.flatMap(group=>group.keys)
 const fields=computed(()=>keys.filter(k=>!overrideFields.includes(k)||maySetOverrides(session))
@@ -68,7 +68,7 @@ async function apply() {
             <template v-else><option value="true">是</option><option value="false">否</option></template>
           </select>
           <input v-else v-model="values[field.name]" :disabled="!picked.includes(field.name)" :aria-label="field.label"
-            :placeholder="field.name==='category'?'类别编码或名称':field.name==='name'?'输入新物料名称':field.placeholder||'留空清除'">
+            :placeholder="field.name==='category'?'分类编码或名称':field.name==='name'?'输入新物料名称':field.placeholder||'留空清除'">
         </div>
       </fieldset>
       <p v-if="error" role="alert">{{ error }}</p>

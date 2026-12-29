@@ -773,7 +773,8 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
     validUntil: payload.validUntil,
     lines: payload.lines
   };
-  if (type === "salesOut" || type === "salesOrder" || type === "salesQuote" || type === "deliveryNotice" || type === "otherStockOut") {
+  if (["otherStockIn","otherStockOut","stockCount","stockCountGain","stockCountLoss"].includes(type)) return base;
+  if (type === "salesOut" || type === "salesOrder" || type === "salesQuote" || type === "deliveryNotice") {
     return { ...base, customerCode: payload.partyCode };
   }
   return { ...base, supplierCode: payload.partyCode };

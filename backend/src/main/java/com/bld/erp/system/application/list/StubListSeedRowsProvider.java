@@ -173,7 +173,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 id AS id, code, name, "categoryIds", "isUniversal"
                 """);
             case "product-category-selector" -> candidates(realProductCategoryRows(), """
-                id AS id, code, name, "parentCode", "sortNo", "defaultCatalogVisible", "defaultUnitCode", "defaultWarehouseCode", "defaultIsPurchase", "defaultIsSale", "defaultIsInventory", "defaultIsProduce", "defaultIsSubcontract"
+                id AS id, code, name, "parentCode", "parentName", "sortNo", "defaultCatalogVisible", "defaultUnitCode", "defaultWarehouseCode", "defaultIsPurchase", "defaultIsSale", "defaultIsInventory", "defaultIsProduce", "defaultIsSubcontract"
                 """);
             case "employee-master-list" -> employeeRows(false);
             case "employee-master-selector" -> employeeRows(true);
@@ -1003,13 +1003,15 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    version,
                    name,
                    COALESCE(parent_code, '') AS "parentCode",
+                   (SELECT p.id FROM md_product_category p WHERE p.code=md_product_category.parent_code) AS "parentId",
+                   (SELECT p.name FROM md_product_category p WHERE p.code=md_product_category.parent_code) AS "parentName",
                    sort_no AS "sortNo",
                    COALESCE(remark, '') AS remark,
                    CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
                    to_char(updated_at::timestamptz AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1), 'YYYY-MM-DD HH24:MI:SS') AS "updatedAt"
             FROM md_product_category
-            ORDER BY sort_no, code
+            ORDER BY code::numeric, code
             """);
     }
 
@@ -1019,10 +1021,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    is_universal AS "isUniversal",
                    COALESCE((SELECT string_agg(x.category_id::text,',' ORDER BY x.category_id)
                        FROM md_product_name_category x WHERE x.name_id=md_product_name.id),'') AS "categoryIds",
-                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.sort_no,c.code)
+                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.code::numeric,c.code)
                        FROM md_product_name_category x JOIN md_product_category c ON c.id=x.category_id
                        WHERE x.name_id=md_product_name.id),'') AS "categoryNames",
-                   CASE WHEN is_universal THEN '通用' ELSE '限定类别' END AS "scopeLabel",
+                   CASE WHEN is_universal THEN '通用' ELSE '限定分类' END AS "scopeLabel",
                    code,
                    name,
                    COALESCE(remark, '') AS remark,

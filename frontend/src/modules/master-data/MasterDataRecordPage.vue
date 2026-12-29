@@ -78,6 +78,9 @@
               </ul>
               <p v-if="attachmentLoaded && !attachmentFiles[attachmentGroupFor(field)].length && !unavailableFor(field).length" class="form-message">暂无附件</p>
             </div>
+            <CategoryReferenceField v-else-if="masterType === 'productCategory' && field.name === 'parentCode'"
+              :key="recordId" :field="fieldWithTestId(field)" :value="form.parentCode" :self="originalCode"
+              :disabled="isFieldDisabled(field)" :selected-id="form.expectedParentId" @change="(code,id) => manualUpdate(field.name,code,id)" />
             <ProductPresetField
               v-else-if="masterType === 'product' && isProductPreset(field)"
               :key="recordId + field.name" :field="fieldWithTestId(field)" :value="form[field.name]"
@@ -141,6 +144,7 @@ import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocStamp from "../../shared/ui-constitution/DocStamp.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
+import CategoryReferenceField from "./product-category/CategoryReferenceField.vue";
 import CategoryBindings from "./product/CategoryBindings.vue";
 import ProductPresetField from "./product/ProductPresetField.vue";
 import { isProductPreset } from "./product/presets";
@@ -296,6 +300,7 @@ const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用
 const pageModeTitle = computed(() => props.readOnly ? "查看" : isAuditedMaintenance.value ? "维护" : props.editing ? "编辑" : "新增");
 const displayError = computed(() => localError.value || props.error);
 const pageClasses = computed(() => ({
+  "master-record-page--category": props.masterType === "productCategory",
   "master-record-page--directory": ["customer", "supplier", "warehouse"].includes(props.masterType),
   "master-record-page--product": props.recordId.startsWith("product-master-list")
 }));
@@ -309,7 +314,8 @@ const recordActions = computed<ActionBarItem[]>(() => [
     visible: props.readOnly && props.canMaintain && canEdit.value,
     enabled: canEdit.value,
     title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
-      ? "已审核资料请先在更多中反审核" : undefined,
+      ? props.masterType === "productCategory" ? "已审核分类可直接改名或修改默认项，调整上级请先反审核" : "已审核资料请先在更多中反审核"
+      : undefined,
     testId: "master-record-edit"
   }),
   defineAction("save", { visible: props.canMaintain && !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
@@ -698,11 +704,17 @@ watch(
 }
 .section-remark :deep(label > span:first-child) { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
 .record-dirty { color:var(--uc-pending); font-size:12px }
-.master-record-page :deep(.master-record-fields :is(input:not([type=checkbox],[type=file]),select,textarea)) {
-  border:0; border-bottom:1px solid var(--erp-color-border); border-radius:0; background:transparent;
+.master-record-page :deep(.master-record-fields :is(input:not([type=checkbox],[type=file],.reference-search),select,textarea)) {
+  border:0; border-bottom:1px solid var(--doc-field-line, #718299); border-radius:0; background:transparent;
   padding-inline:2px; color:var(--uc-ink); opacity:1; font-size:13px; width:100%; max-width:100%
 }
-.master-record-page :deep(.master-record-fields :is(input,select,textarea):focus-visible) { border-color:var(--uc-primary); box-shadow:0 1px var(--uc-primary); outline:0 }
+.master-record-page--category :deep(.master-record-fields :is(input:not([type=checkbox],[type=file],.reference-search),select,textarea,.preset-switch button[aria-pressed=false])) {
+  border-color:#738294
+}
+.master-record-page.master-record-page--category :deep(.master-record-fields .master-lookup-control:has(> .master-selector__open):not(:focus-within)) {
+  border-color:#738294
+}
+.master-record-page :deep(.master-record-fields :is(input:not(.reference-search),select,textarea):focus-visible) { border-color:var(--uc-primary); box-shadow:0 1px var(--uc-primary); outline:0 }
 .master-record-page :deep(.master-record-fields .master-lookup-control:has(.master-selector__open) > input) { padding-right:30px }
 .master-record-page :deep(.master-record-fields textarea) { resize:both }
 .master-record-page .master-record-fields li button {

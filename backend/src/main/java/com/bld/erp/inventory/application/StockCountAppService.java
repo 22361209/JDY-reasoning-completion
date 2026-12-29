@@ -168,7 +168,7 @@ public class StockCountAppService {
                 INSERT INTO stock_count (bill_no,bill_date,department,document_type,business_type,status,owner_name,remark)
                 VALUES (?,?,?,'STK_StockCountInput','盘点单','DRAFT',?,?)
                 ON CONFLICT (bill_no) DO NOTHING RETURNING id::text AS id, bill_no AS "billNo", version::text AS version
-                """, billNo, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(),
+                """, billNo, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
                 request.ownerName(), validationService.optionalText(request.remark()));
             if (rows.isEmpty()) throw conflict("盘点单号已存在，请重新加载原单后保存");
             header = baselines.requireHeader(BILL_TABLE, billNo, true);
@@ -218,9 +218,9 @@ public class StockCountAppService {
         }
         baselines.persistRegistry(header.get("id"), registry);
         jdbcTemplate.update("""
-            UPDATE stock_count SET bill_date=?,department=?,owner_name=?,remark=?,updated_at=now(),version=version+?
+            UPDATE stock_count SET bill_date=?,owner_name=?,remark=?,updated_at=now(),version=version+?
             WHERE id=?::uuid
-            """, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(), request.ownerName(),
+            """, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.ownerName(),
             validationService.optionalText(request.remark()), creating ? 0 : 1, header.get("id"));
         return mutationResult(billNo);
     }

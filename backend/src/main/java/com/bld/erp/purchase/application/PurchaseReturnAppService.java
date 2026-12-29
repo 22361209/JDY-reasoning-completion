@@ -250,7 +250,6 @@ public class PurchaseReturnAppService {
             ON CONFLICT (bill_no) DO UPDATE
             SET supplier_id = EXCLUDED.supplier_id,
                 bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 remark = EXCLUDED.remark,
@@ -264,7 +263,7 @@ public class PurchaseReturnAppService {
             billNo,
             supplierId,
             billDate,
-            request.department(),
+            com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
             BillStatus.DRAFT.name(),
             totalAmount,
             currentSessionService.currentDisplayName(),

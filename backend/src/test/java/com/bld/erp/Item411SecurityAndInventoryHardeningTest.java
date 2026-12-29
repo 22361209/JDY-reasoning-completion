@@ -298,7 +298,7 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             RETURNING id,version
             """);
         var changed=send(post(path),Map.of("requestId",UUID.randomUUID(),"rows",List.of(draftRow),"changes",
-            Map.of("name","控制臂总成","category","CPZC","isInventory",true,"isSale",true,"isProduce",true,
+            Map.of("name","控制臂总成","category","001","isInventory",true,"isSale",true,"isProduce",true,
                 "isPurchase",true,"isSubcontract",true)),200);
         assertThat(changed.required("succeeded").asInt()).as(changed.toString()).isOne();
         assertThat(db.queryForObject("""
@@ -306,6 +306,97 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
                 AND is_inventory AND is_sale AND is_produce AND is_purchase AND is_subcontract
             FROM md_product WHERE code='D437'
             """,Boolean.class)).isTrue();
+    }
+
+    private JsonNode previewEmployee(String department) throws Exception {
+        try (var stream=getClass().getResourceAsStream("/master-data-import/employee.xlsx");
+             var workbook=new org.apache.poi.xssf.usermodel.XSSFWorkbook(stream);
+             var out=new java.io.ByteArrayOutputStream()) {
+            var row=workbook.getSheet("导入数据").createRow(2);
+            row.createCell(0).setCellValue("IMP482");
+            row.createCell(1).setCellValue("员工导入");
+            row.createCell(3).setCellValue(department);
+            workbook.write(out);
+            var file=new org.springframework.mock.web.MockMultipartFile("file","staff.xlsx","application/octet-stream",out.toByteArray());
+            return call(multipart("/api/master-data/import/jobs/employee/preview").file(file),201);
+        }
+    }
+
+    @Test void makerDepartmentAndStaffReferences() throws Exception {
+        var department=UUID.randomUUID();
+        var name="装配部"+department.toString().substring(0,8);
+        var prior=platform.queryForObject("SELECT department_id FROM sys_user WHERE username=?",UUID.class,owner);
+        platform.update("INSERT INTO sys_department(id,name) VALUES (?,?)",department,name);
+        try {
+            platform.update("UPDATE sys_user SET department_id=? WHERE username=?",department,owner);
+            var original=send(post(IN+"/draft"),draft(line(W,"3")).put("department","伪造"),201);
+            String no=original.required("billNo").asText();
+            String sql="SELECT department FROM other_stock_in WHERE bill_no=?";
+            assertThat(db.queryForObject(sql,String.class,no)).isEqualTo(name);
+            platform.update("UPDATE sys_user SET department_id=null WHERE username=?",owner);
+            send(post(IN+"/draft"),draft(line(W,"4")).put("billNo",no).setAll(revision(original,0)),201);
+            assertThat(db.queryForObject(sql,String.class,no)).isEqualTo(name);
+            var empty=send(post(IN+"/draft"),draft(line(W,"1")),201);
+            assertThat(db.queryForObject(sql,String.class,empty.required("billNo").asText())).isEmpty();
+
+            String base="/api/master-data/";
+            String departmentCode="";
+            for (var row:call(get(base+"company-departments"),200)) {
+                if (name.equals(row.path("name").asText())) departmentCode=row.required("code").asText();
+            }
+            assertThat(departmentCode).startsWith("BM-");
+            var employee=Map.of("code","YG482","name","李师傅","departmentCode",departmentCode);
+            send(post(base+"employee"),employee,201);
+            assertThat(db.queryForObject("SELECT department FROM md_employee WHERE code='YG482'",String.class)).isEqualTo(name);
+            call(get(base+"active-employees?q="+"a".repeat(201)),400);
+            send(post(base+"employee"),Map.of("code","YG483","name","员工乙","department","未知部门"),400);
+            assertThat(previewEmployee("未建档部门").required("canConfirm").asBoolean()).isFalse();
+            var preview=previewEmployee(name);
+            assertThat(preview.required("canConfirm").asBoolean()).isTrue();
+            platform.update("UPDATE sys_department SET enabled=false WHERE id=?",department);
+            call(post(base+"import/jobs/"+preview.required("id").asText()+"/confirm"),409);
+            assertThat(db.queryForList("SELECT code FROM md_employee WHERE code='IMP482'")).isEmpty();
+            send(post(base+"employee"),Map.of("code","YG483","name","员工乙","department",name),400);
+            send(patch(base+"employee/YG482"),Map.of("version",0,"changes",Map.of("position","操作员","department",name)),200);
+            send(patch(base+"employee/YG482"),Map.of("version",1,"changes",Map.of("department","未建档")),400);
+            send(patch(base+"employee/YG482"),Map.of("version",1,"changes",Map.of("department","")),200);
+
+            var warehouse=Map.of("code","W482","name","试验仓","manager","YG482");
+            send(post(base+"warehouse"),warehouse,400);
+            db.update("UPDATE md_employee SET audit_status='AUDITED',enabled=false WHERE code='YG482'");
+            send(post(base+"warehouse"),warehouse,400);
+            db.update("UPDATE md_employee SET enabled=true WHERE code='YG482'");
+            var selected=call(get(base+"active-employees?q=YG482"),200).required(0);
+            assertThat(selected.required("name").asText()).isEqualTo("李师傅");
+            db.update("UPDATE md_employee SET name='李工' WHERE code='YG482'");
+            var saved=send(post(base+"warehouse"),Map.of("code","W482","name","试验仓",
+                "managerCode",selected.required("code").asText()),201);
+            assertThat(saved.required("manager").asText()).isEqualTo("李工")
+                .isEqualTo(db.queryForObject("SELECT manager FROM md_warehouse WHERE code='W482'",String.class));
+            var workshopManager=call(get(base+"active-employees?q=YG482"),200).required(0);
+            assertThat(workshopManager.required("name").asText()).isEqualTo("李工");
+            db.update("UPDATE md_employee SET name='李师傅' WHERE code='YG482'");
+            assertThat(send(post(base+"productionDepartment"),Map.of("code","CJ482","name","试验车间",
+                "managerCode",workshopManager.required("code").asText()),201).required("manager").asText())
+                .isEqualTo("李师傅").isEqualTo(db.queryForObject("SELECT manager FROM md_production_department WHERE code='CJ482'",String.class));
+            db.update("UPDATE md_production_department SET manager='YG482' WHERE code='CJ482'");
+            send(patch(base+"productionDepartment/CJ482"),Map.of("version",0,"changes",Map.of("managerCode","李师傅")),400);
+            send(patch(base+"productionDepartment/CJ482"),Map.of("version",0,"changes",Map.of("managerCode","YG482")),200);
+            String managerSql="SELECT manager FROM md_production_department WHERE code='CJ482'";
+            assertThat(db.queryForObject(managerSql,String.class)).isEqualTo("李师傅");
+            send(patch(base+"productionDepartment/CJ482"),Map.of("version",1,"changes",Map.of("remark","只改备注")),200);
+            assertThat(db.queryForObject(managerSql,String.class)).isEqualTo("李师傅");
+            db.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('YG483','李师傅','AUDITED')");
+            send(patch(base+"productionDepartment/CJ482"),Map.of("version",2,"changes",Map.of("manager","YG482")),400);
+            db.update("UPDATE md_warehouse SET manager='历史名称' WHERE code='W482'");
+            send(patch(base+"warehouse/W482"),Map.of("version",0,"changes",Map.of("manager","历史名称","remark","记录")),200);
+            for (String invalid:List.of("李师傅","无此员工"))
+                send(patch(base+"warehouse/W482"),Map.of("version",1,"changes",Map.of("manager",invalid)),400);
+            send(patch(base+"warehouse/W482"),Map.of("version",1,"changes",Map.of("manager","")),200);
+        } finally {
+            platform.update("UPDATE sys_user SET department_id=? WHERE username=?",prior,owner);
+            platform.update("DELETE FROM sys_department WHERE id=?",department);
+        }
     }
 
     @Test void replacementAndConsumptionLeaveOnlyCurrentLegs() throws Exception {

@@ -164,7 +164,7 @@ public class CurrentSessionService {
 
     private static final String TENANT_ACCESS = CurrentSessionService.class.getName() + ".tenantAccess";
     private record TenantAccess(TenantContext.Snapshot route, Object token, Object scope, Object generation,
-                                String id, String username, String name, String role, String platformRole, java.util.Set<String> permissions,
+                                String id, String username, String name, String department, List<Department> directory, String role, String platformRole, java.util.Set<String> permissions,
                                 Map<String,Object> account, java.util.Set<String> printRoles, LockSnapshot locks, boolean platformParamsRead) {
         @Override public String toString() { return "TenantAccess[redacted]"; }
     }
@@ -214,8 +214,10 @@ public class CurrentSessionService {
         if (!route.accountSetId().equals(String.valueOf(account.get("id")))) throw changedScope();
         var username = currentUsername();
         var rows = jdbcTemplate.queryForList("""
-            SELECT u.id::text id,u.display_name,r.code,p.permission_code,pr.code AS platform_role
+            SELECT u.id::text id,u.display_name,r.code,p.permission_code,pr.code AS platform_role,
+                   coalesce(d.name,'') department
             FROM sys_user u
+            LEFT JOIN sys_department d ON d.id=u.department_id
             LEFT JOIN LATERAL (
                 SELECT role.code FROM sys_user_role ur JOIN sys_role role ON role.id=ur.role_id AND role.enabled
                 WHERE ur.user_id=u.id ORDER BY CASE role.code WHEN 'ADMIN' THEN 0 ELSE 1 END LIMIT 1
@@ -240,6 +242,7 @@ public class CurrentSessionService {
             "SELECT code FROM sys_role WHERE enabled", String.class)) : null;
         request.setAttribute(TENANT_ACCESS, new TenantAccess(route, token, scope, generation,
             first.get("id").toString(), username, first.get("display_name").toString(),
+            (String) first.get("department"), departmentDirectory(request,codes),
             first.get("code").toString(), (String)first.get("platform_role"), java.util.Set.copyOf(codes),
             java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(account)), roles,
             checkLocks ? lockSnapshot(route.accountSetId()) : null,
@@ -271,6 +274,51 @@ public class CurrentSessionService {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
         var access = checkedAccess(attrs.getRequest());
         return access == null ? null : access.name;
+    }
+
+    public static String tenantActorDepartment() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return "";
+        var access=checkedAccess(attrs.getRequest());
+        return access==null ? "" : access.department;
+    }
+
+    public record Department(String code,String name,String path,String snapshot) {
+        // Reversible base-36 avoids collisions and stays stable when the tree is moved or renamed.
+        public static Department of(UUID id,String name,String path,boolean uniqueName,boolean uniquePath) {
+            String code="BM-"+new java.math.BigInteger(id.toString().replace("-",""),16)
+                .toString(36).toUpperCase(java.util.Locale.ROOT);
+            String snapshot=uniqueName ? name : path;
+            if (snapshot.length()>160 || !uniqueName && !uniquePath) {
+                int end=name.offsetByCodePoints(0,Math.min(64,name.codePointCount(0,name.length())));
+                snapshot=name.substring(0,end)+"（"+code+"）";
+            }
+            return new Department(code,name,path,snapshot);
+        }
+    }
+
+    // Employee forms and workbook preview/commit share a single platform read before the tenant lease.
+    private List<Department> departmentDirectory(HttpServletRequest request,java.util.Set<String> permissions) {
+        var path=request.getRequestURI();
+        if (!permissions.contains("master.data.manage") || !(path.equals("/api/master-data/company-departments")
+                || path.equals("/api/master-data/employee") || path.startsWith("/api/master-data/employee/")
+                || path.startsWith("/api/master-data/import/") && "POST".equals(request.getMethod()))) return List.of();
+        return jdbcTemplate.query("""
+            WITH RECURSIVE tree AS (
+                SELECT id,name,'公司 / ' || name AS path FROM sys_department WHERE parent_id IS NULL AND enabled
+                UNION ALL
+                SELECT d.id,d.name,t.path || ' / ' || d.name FROM tree t
+                JOIN sys_department d ON d.parent_id=t.id WHERE d.enabled
+            ) SELECT id,name,path,count(*) OVER (PARTITION BY name)=1 AS unique_name,
+                     count(*) OVER (PARTITION BY path)=1 AS unique_path FROM tree ORDER BY path,id
+            """,(rs,i)->Department.of(rs.getObject("id",UUID.class),rs.getString("name"),rs.getString("path"),
+                rs.getBoolean("unique_name"),rs.getBoolean("unique_path")));
+    }
+
+    public static List<Department> companyDepartments() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) throw changedScope();
+        var access=checkedAccess(attrs.getRequest());
+        if (access==null || !access.permissions.contains("master.data.manage")) throw changedScope();
+        return access.directory;
     }
 
     // Match the shell menu without extending the account grants used for business writes.
@@ -401,6 +449,7 @@ public class CurrentSessionService {
         var userRows = jdbcTemplate.queryForList("""
             SELECT u.username,
                    u.display_name AS "displayName",
+                   coalesce((SELECT name FROM sys_department WHERE id=u.department_id),'') AS department,
                    r.code AS "roleCode",
                    r.name AS "roleName"
             FROM sys_user u
@@ -423,6 +472,7 @@ public class CurrentSessionService {
         var permissionCodes = permissionCodes(roleCode);
         return Map.of(
             "name", String.valueOf(userRows.get(0).get("displayName")),
+            "department", userRows.getFirst().get("department"),
             "username", String.valueOf(userRows.get(0).get("username")),
             "role", String.valueOf(userRows.get(0).get("roleName")),
             "roleCode", roleCode,

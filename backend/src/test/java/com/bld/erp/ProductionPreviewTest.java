@@ -72,7 +72,7 @@ class ProductionPreviewTest {
             insert into md_product(code,name,unit,unit_id,product_category_id,audit_status,default_warehouse_id,default_warehouse_code,is_produce,is_sale,default_workshop_id)
             select x,x,'PCS',u.id,c.id,'AUDITED',w.id,w.code,x<>'MR-C',true,d.id
             from md_unit u,md_product_category c,md_warehouse w,md_production_department d,unnest(array['MR-A','MR-B','MR-C']) x
-            where u.code='PCS' and c.code='YCL' and w.code='CK-001' and d.code=case when x='MR-B' then 'CY' else 'HJ' end;
+            where u.code='PCS' and c.code='002' and w.code='CK-001' and d.code=case when x='MR-B' then 'CY' else 'HJ' end;
             insert into prod_bom(code,product_id) select code,id from md_product where code in ('MR-A','MR-B');
             insert into prod_bom_line(bom_id,line_no,material_id,qty,material_qty,product_qty,unit_qty,issue_warehouse_id)
             select b.id,1,p.id,n,n,1,n,p.default_warehouse_id from prod_bom b,md_product p,

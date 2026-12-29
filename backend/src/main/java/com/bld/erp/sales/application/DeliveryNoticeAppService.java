@@ -127,7 +127,6 @@ public class DeliveryNoticeAppService {
             ON CONFLICT (bill_no) DO UPDATE
             SET customer_id = EXCLUDED.customer_id,
                 bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 currency = EXCLUDED.currency,
@@ -141,7 +140,7 @@ public class DeliveryNoticeAppService {
             billNo,
             customerId,
             LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
-            request.department(),
+            com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
             BillStatus.DRAFT.name(),
             totalAmount,
             currency,

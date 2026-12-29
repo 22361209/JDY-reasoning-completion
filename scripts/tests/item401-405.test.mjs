@@ -170,7 +170,7 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
 
   const importPage = read("frontend/src/modules/master-data/import/MasterDataImportPage.vue");
   assert.match(importPage, /是否通用/);
-  assert.match(importPage, /适用类别编码/);
+  assert.match(importPage, /适用分类编码/);
 });
 
 test("operation log targets from Java commands, master tables, lifecycle and catalog have Chinese labels", () => {

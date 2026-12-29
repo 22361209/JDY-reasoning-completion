@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
+import { useSessionStore } from "../../../stores/session"
+import ReferencePicker from "../../../components/fields/ReferencePicker.vue"
+import type { ReferenceChoice } from "../../../components/fields/referenceChoices"
+import { compareCategoryCode } from "../../master-data/product/categoryTree"
 import TableCore from "../../../components/table/TableCore.vue"
 import ModalClose from "../../../components/ui/ModalClose.vue"
 import { dialogDismiss, showLayer } from "../../workspace/overlayStack"
@@ -9,9 +13,10 @@ import { resequence, responsible, type Product, type RouteRow, type Step } from 
 const props=defineProps<{active:boolean;target?:{id?:string;code:string}}>()
 const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];consumed:[]}>()
 const {write,locked,revoked,request}=routingAccess()
+const session=useSessionStore()
 type Choice={id:string;code:string;name:string}
 type Detail=RouteRow & {steps:Step[]}
-const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[];workshops:{code:string;name:string}[]}>({categories:[],vendors:[],sops:[],workshops:[]})
+const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[]}>({categories:[],vendors:[],sops:[]})
 const keyword=ref(""),status=ref(""),page=ref(1),routes=ref<RouteRow[]>([])
 const productQuery=ref(""),category=ref(""),productPage=ref(1),products=ref<Product[]>([])
 const origin=ref("")
@@ -68,12 +73,14 @@ onBeforeUnmount(()=>{
   reset()
   setWriting(false)
 })
+// A switch can occur while the picker is idle, with no outstanding request to flag it.
+watch([session.accountSetId,session.masterDataSessionKey],()=>{locked.value=true},{flush:"sync"})
 watch(blocked,on=>{
   if (!on) return
   reset()
   routes.value=[]
   origin.value=""
-  options.value={categories:[],vendors:[],sops:[],workshops:[]}
+  options.value={categories:[],vendors:[],sops:[]}
   error.value=locked.value?"账套已切换，请刷新后再操作":"工艺路线权限已变更，请刷新后重新进入"
 },{flush:"sync"})
 
@@ -182,16 +189,23 @@ function lookupCode() {
     }
     const choices=options.value
     const found=[
-      promote("物料类别",choices.categories,result.categories),
+      promote("物料分类",choices.categories,result.categories),
       promote("外协厂",choices.vendors,result.vendors),
-      promote("焊接 SOP",choices.sops,result.sops),
-      promote("车间",choices.workshops,result.workshops)
+      promote("焊接 SOP",choices.sops,result.sops)
     ].filter(Boolean)
-    optionNotice.value=found.length?"已置顶："+found.join("、"):"未找到该编码对应的可用选项"
+    choices.categories.sort(compareCategoryCode)
+    optionNotice.value=found.length?"已找到："+found.join("、"):"未找到该编码对应的可用选项"
   })
 }
 
-const workshopName=(value:string)=>options.value.workshops.find(w=>w.code===value)?.name || value
+function workshops(q:string,signal:AbortSignal) {
+  return request<ReferenceChoice[]>("/workshops?q="+encodeURIComponent(q),signal)
+}
+function selectWorkshop(s:Step,name:string,code:string) {
+  s.workshop=name
+  s.workshopCode=code
+  dirty()
+}
 function change(index:number,move:number) {
   const steps=draft.value.steps
   const removed=steps.splice(index,1)
@@ -208,8 +222,8 @@ function save() {
   if (busy.value || !write.value) return
   void mutate(async signal=>{
     const d=draft.value
-    const steps=d.steps.map(({seq,stepName,execMode,workshop,vendorId,nextDestination,workInstruction,sopId})=>
-      ({seq,stepName,execMode,workshop:workshopName(workshop),vendorId,nextDestination,workInstruction,sopId}))
+    const steps=d.steps.map(({seq,stepName,execMode,workshop,workshopCode,vendorId,nextDestination,workInstruction,sopId})=>
+      ({seq,stepName,execMode,workshop,workshopCode:workshopCode??"",vendorId,nextDestination,workInstruction,sopId}))
     await request(d.id?"/"+d.id:"",signal,d.id?"PUT":"POST",{
       code:d.code,name:d.name,isTemplate:d.isTemplate,status:d.status,version:d.version,remark:d.remark,steps
     })
@@ -303,7 +317,7 @@ function bind() {
           </template>
         </div>
         <form v-if="mode!=='view' && write" class="bar" @submit.prevent="lookupCode">
-          <input v-model.trim="optionCode" maxlength="80" class="option-code" placeholder="类别 / 车间 / 外协厂 / SOP 编码" aria-label="按编码查找选项">
+          <input v-model.trim="optionCode" maxlength="80" class="option-code" placeholder="分类 / 外协厂 / SOP 编码" aria-label="按编码查找选项">
           <button>按码补充选项</button><span role="status">{{ optionNotice }}</span>
         </form>
         <template v-if="mode==='bind' && write">
@@ -311,7 +325,7 @@ function bind() {
             <select v-model="unbinding" aria-label="绑定操作" @change="selected=[];dirty(false);products=[];filter()">
               <option :value="false" :disabled="draft.status==='DISABLED'">绑定 / 改绑</option><option :value="true">解绑</option>
             </select>
-            <select v-model="category" aria-label="物料类别" @change="filter()"><option value="">全部类别</option>
+            <select v-model="category" aria-label="物料分类" @change="filter()"><option value="">全部分类</option>
               <option v-for="c in options.categories" :key="c.id" :value="c.id">{{ c.name }}（{{ c.code }}）</option></select>
             <input v-model="productQuery" placeholder="物料编码 / 名称" maxlength="200"><button>查询</button>
           </form>
@@ -337,16 +351,14 @@ function bind() {
             <select v-model="draft.isTemplate" aria-label="适用范围"><option :value="true">标准模板</option><option :value="false">单品专用</option></select>
             <select v-model="draft.status" aria-label="路线状态"><option value="ENABLED">启用</option><option value="DISABLED">停用</option></select>
           </div>
-          <datalist id="routing-workshops">
-            <option v-for="w in options.workshops" :key="w.code" :value="w.name">{{ w.name }}（{{ w.code }}）</option>
-          </datalist>
           <section v-for="(s,i) in draft.steps" :key="i" class="step">
             <div class="bar">
               <b>{{ s.seq }}</b><input v-model="s.stepName" required maxlength="120" placeholder="工序名称">
-              <select v-model="s.execMode" aria-label="执行方式" @change="s.workshop='';s.vendorId=null;s.vendorName=''">
+              <select v-model="s.execMode" aria-label="执行方式" @change="s.workshop='';s.workshopCode=undefined;s.vendorId=null;s.vendorName=''">
                 <option value="IN_HOUSE">本厂自制</option><option value="OUTSOURCE">委外加工</option>
               </select>
-              <input v-if="s.execMode==='IN_HOUSE'" v-model="s.workshop" list="routing-workshops" required maxlength="120" placeholder="责任车间">
+              <ReferencePicker v-if="s.execMode==='IN_HOUSE'" :model-value="s.workshop" required kind="workshop" label="责任车间"
+                :disabled="busy || !active" :search="workshops" @update:model-value="(name,code)=>selectWorkshop(s,name,code)" />
               <select v-else v-model="s.vendorId" aria-label="默认外协厂" @change="s.vendorName=''"><option :value="null">外协厂待定</option>
                 <option v-for="v in options.vendors" :key="v.id" :value="v.id">{{ v.name }}（{{ v.code }}）</option></select>
               <button type="button" class="right" :disabled="!i" @click="change(i,-1)">上移</button>

@@ -6,7 +6,6 @@ export const partnerCurrency = { defaultValue: "CNY" };
 
 const integer = { type: "number", step: "1", defaultValue: "0", nonNegativeInteger: true } as const;
 export const unitInteger = { ...integer, requiredWhenEditing: true } satisfies Partial<MasterDataField>;
-export const categoryOrder = integer;
 
 // The form sends explicit values. An omitted HTTP flag can have a different legacy fallback.
 export const productDefaults = {

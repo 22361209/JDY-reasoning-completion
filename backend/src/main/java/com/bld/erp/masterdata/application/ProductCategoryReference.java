@@ -39,7 +39,7 @@ record ProductCategoryReference(String id, String code, String name) {
             SELECT id::text AS id, code, name, enabled, audit_status FROM md_product_category
             WHERE %s ORDER BY id LIMIT 2%s
             """.formatted(condition, lock ? " FOR SHARE" : ""), args);
-        if (rows.size() > 1) throw invalid("编码和名称分别命中不同类别，存在歧义，请明确选择类别或调整字典后导入");
+        if (rows.size() > 1) throw invalid("编码和名称分别命中不同分类，存在歧义，请明确选择分类或调整字典后导入");
         if (rows.isEmpty()) throw invalid("不存在、未审核或已禁用");
         var row = rows.getFirst();
         if (!Boolean.TRUE.equals(row.get("enabled")) || !"AUDITED".equals(row.get("audit_status"))) {
@@ -60,6 +60,6 @@ record ProductCategoryReference(String id, String code, String name) {
     }
 
     private static ResponseStatusException invalid(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料类别" + message);
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料分类" + message);
     }
 }

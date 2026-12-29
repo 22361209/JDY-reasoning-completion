@@ -82,6 +82,8 @@ export interface ListFetchOptions {
 export type MasterDataPatchValue = string | number | boolean | null;
 
 export interface MasterDataPatchRequest {
+  expectedId?: string;
+  expectedParentId?: string;
   version: number;
   changes: Record<string, MasterDataPatchValue>;
 }
@@ -509,32 +511,45 @@ export async function patchMasterData(type: string, code: string, payload: Maste
 }
 
 function nameVersion(type: string, version?: number | null) {
-  return type === "productName" && version != null ? `?expectedVersion=${version}` : "";
+  if (type !== "productName" && type !== "productCategory") return "";
+  return version != null && Number.isSafeInteger(version) && version >= 0 ? `?expectedVersion=${version}` : null;
 }
 
-export async function setMasterDataStatus(type: string, code: string, enabled: boolean, version?: number | null): Promise<ListFetchResult> {
+function missingAuditVersion(): ListFetchResult {
+  return {ok:false,status:400,forbidden:false,writeOutcome:"rejected",message:"缺少资料版本，请刷新后重试",data:null};
+}
+
+export async function setMasterDataStatus(type: string, code: string, enabled: boolean, version?: number | null, expectedId?: string): Promise<ListFetchResult> {
   if (version == null || !Number.isSafeInteger(version) || version < 0)
     return {ok:false,status:400,forbidden:false,writeOutcome:"rejected",message:"缺少资料版本，请刷新后重试",data:null};
   return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/status?expectedVersion=${version}`, "PATCH", {
     status: enabled ? "启用" : "禁用"
-  });
+  }, undefined, { type, expectedId });
 }
 
-export async function auditMasterData(type: string, code: string, version?: number | null): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/audit${nameVersion(type, version)}`, "POST", {});
+export async function auditMasterData(type: string, code: string, version?: number | null, expectedId?: string): Promise<ListFetchResult> {
+  if (nameVersion(type, version) === null) return missingAuditVersion();
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/audit${nameVersion(type, version)}`, "POST", {}, undefined, { type, expectedId });
 }
 
-export async function reverseAuditMasterData(type: string, code: string, version?: number | null): Promise<ListFetchResult> {
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/reverse${nameVersion(type, version)}`, "POST", {});
+export async function reverseAuditMasterData(type: string, code: string, version?: number | null, expectedId?: string): Promise<ListFetchResult> {
+  if (nameVersion(type, version) === null) return missingAuditVersion();
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}/reverse${nameVersion(type, version)}`, "POST", {}, undefined, { type, expectedId });
 }
 
-export async function deleteMasterData(type: string, code: string, version: number | null): Promise<ListFetchResult> {
+export async function deleteMasterData(type: string, code: string, version: number | null, expectedId?: string): Promise<ListFetchResult> {
   if (version == null || !Number.isSafeInteger(version) || version < 0)
     return {ok:false,status:400,forbidden:false,writeOutcome:"rejected",message:"缺少资料版本，请刷新后重试",data:null};
-  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}?expectedVersion=${version}`, "DELETE", {});
+  return writeMasterData(`/api/master-data/${encodeURIComponent(type)}/${encodeURIComponent(code)}?expectedVersion=${version}`, "DELETE", {}, undefined, { type, expectedId });
 }
 
-async function writeMasterData(url: string, method: string, payload: object, account?: string): Promise<ListFetchResult> {
+async function writeMasterData(url: string, method: string, payload: object, account?: string,
+  lifecycle?: {type:string; expectedId?:string}): Promise<ListFetchResult> {
+  if (lifecycle?.type === "productCategory") {
+    if (!lifecycle.expectedId?.trim()) return { ok:false, status:400, forbidden:false, writeOutcome:"rejected",
+      message:"物料分类缺少身份信息，请刷新后重试", data:null };
+    url += "&expectedId=" + encodeURIComponent(lifecycle.expectedId);
+  }
   let status = 0;
   try {
     const response = await fetch(url, {

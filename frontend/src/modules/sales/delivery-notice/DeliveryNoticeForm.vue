@@ -345,7 +345,6 @@ function confirmSourceSelector() {
   document.form.sourceOrderNo = "";
   document.form.partyCode = first.customerCode;
   document.form.partyName = first.customer || document.form.partyName || "";
-  document.form.department = first.department || document.form.department || "销售部";
 
   appendSourceLines(selectedLines.map(selectableLineToFormLine));
   sourceSelector.commitLocalAllocation();

@@ -64,7 +64,7 @@ for (const [type, [folder, exported]] of Object.entries(forms)) {
       assert.ok(spec, key);
       assert.equal(Boolean(field.readonlyWhenEditing), spec.startsWith("createOnlyText"), key);
       assert.equal(Boolean(field.required), !field.hidden && /^(createOnlyText|requiredText|categoryReference|requiredReference|requiredDecimal)\(/.test(spec)
-        && !/statusColumn|partnerCurrency/.test(spec), key);
+        && !/statusColumn|partnerCurrency/.test(spec) && !(type === "productCategory" && key === "code"), key);
       if (field.fileDataName) {
         assert.match(specs.get(field.fileDataName), /^optionalRawText/);
         assert.equal(field.type, "file");
@@ -124,7 +124,7 @@ test("integer defaults and null handling stay in the field contract", () => {
   assert.match(read(back, "MasterDataCreateService.java"), /MasterDataFields\.integerValue\("unit", payload, "decimalPlaces"\)/);
 });
 
-test("record save distinguishes create defaults, required edits and resettable category order", async () => {
+test("record save distinguishes create defaults, required edits and automatic category codes", async () => {
   const page = read(front, "MasterDataRecordPage.vue") + read(front, "useMasterLookups.ts");
   function section(start, end) {
     const from = page.indexOf("function " + start + "(");
@@ -149,7 +149,11 @@ test("record save distinguishes create defaults, required edits and resettable c
     assert.deepEqual(events, expected ? [] : ["save"], `${masterType}.${key} = ${value}`);
     assert.equal(error.value, expected ? field.label + expected : "");
   }
-  for (const [type, key] of [["unit", "decimalPlaces"], ["unit", "sortNo"], ["productCategory", "sortNo"]]) {
+  assert.ok(!formFields.get("productCategory").some(field=>field.name==="sortNo"));
+  for (const valid of ["","001","1000"]) await check("productCategory","code",false,valid);
+  for (const invalid of ["ABC","1e3","12-3"," 123","123 ","１２３","0".repeat(81)])
+    await check("productCategory","code",false,invalid,"只能填写 1 至 80 位数字。");
+  for (const [type, key] of [["unit", "decimalPlaces"], ["unit", "sortNo"]]) {
     await check(type, key, false, "");
     await check(type, key, true, "", type === "unit" ? "不能为空。" : "");
     for (const valid of ["0", "2", "2147483647"]) await check(type, key, true, valid);

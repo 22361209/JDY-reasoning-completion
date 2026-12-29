@@ -12,6 +12,7 @@
     :message="document.message.value"
     :form="document.form"
     test-prefix="other-stock-in"
+    :show-party-head-fields="false"
     party-label="供应商"
     party-type="supplier"
     :is-document-form="true"

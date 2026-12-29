@@ -68,7 +68,7 @@ public class ControlArmKits {
             result.put("products",db.queryForList("SELECT id,code,name,unit FROM md_product WHERE enabled AND is_inventory AND audit_status='AUDITED' ORDER BY code"));
             result.put("suppliers",db.queryForList("SELECT id,code,name FROM md_supplier WHERE enabled AND audit_status='AUDITED' ORDER BY code"));
             result.put("names",db.queryForList("SELECT code,name FROM md_product_name WHERE enabled AND audit_status='AUDITED' ORDER BY name,code"));
-            result.put("categories",db.queryForList("SELECT id,code,name FROM md_product_category WHERE enabled AND audit_status='AUDITED' ORDER BY code"));
+            result.put("categories",db.queryForList("SELECT id,code,name FROM md_product_category WHERE enabled AND audit_status='AUDITED' ORDER BY code::numeric, code"));
             result.put("units",db.queryForList("SELECT code,name FROM md_unit WHERE enabled AND audit_status='AUDITED' ORDER BY name,code"));
         }
         return result;

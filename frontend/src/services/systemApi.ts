@@ -6,7 +6,7 @@ export interface AuthenticatedSystemSession {
   authenticated: true;
   platformRoleCode?: string;
   isPlatformAdmin?: boolean;
-  user: { name: string; username?: string; role: string; roleCode?: string; permissionCodes?: string[] };
+  user: { name: string; department?: string; username?: string; role: string; roleCode?: string; permissionCodes?: string[] };
   tenant: SystemAccountSet;
   security?: { sessionTimeoutMinutes: number; sessionMaxInactiveSeconds: number; passwordPolicy?: PasswordPolicySettings };
 }

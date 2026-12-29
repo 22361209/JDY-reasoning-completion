@@ -123,7 +123,6 @@ public class OtherStockOutAppService {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
                 business_type = EXCLUDED.business_type,
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
@@ -136,7 +135,7 @@ public class OtherStockOutAppService {
             """,
             billNo,
             LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
-            request.department(),
+            com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
             "其他出库",
             BillStatus.DRAFT.name(),
             totalAmount,

@@ -149,6 +149,54 @@ public final class MasterDataImportWorkbookService {
         }
     }
 
+    /** Adapt the retained V1 template on download. Previously downloaded files remain readable. */
+    public static void refreshCategoryLabels(org.apache.poi.xssf.usermodel.XSSFWorkbook book,
+                                             MasterDataImportDefinitionRegistry.ImportDefinition definition) {
+        var data = book.getSheet(DATA_SHEET);
+        var guide = book.getSheet("填写说明");
+        for (var sheet : List.of(data,guide)) {
+            for (var row : sheet) {
+                if (sheet==data && row.getRowNum()>1) break;
+                for (var cell : row) {
+                    if (cell.getCellType()!=org.apache.poi.ss.usermodel.CellType.STRING) continue;
+                    String label = cell.getStringCellValue();
+                    if (label.contains("类别")) cell.setCellValue(label.replace("类别","分类"));
+                }
+            }
+        }
+        if (!"productCategory".equals(definition.type()) || !"排序".equals(data.getRow(1).getCell(3).getStringCellValue())) return;
+        var header = data.getRow(1);
+        var labels = definition.headers();
+        for (int i=0;i<labels.size();i++) {
+            header.getCell(i).setCellValue(labels.get(i));
+            data.setColumnWidth(i, 23*256);
+        }
+        // Legacy D held a whole-number validator and E held the status list.
+        var validations = data.getCTWorksheet().getDataValidations();
+        if (validations!=null) {
+            validations.removeDataValidation(0);
+            validations.setCount(1);
+            validations.getDataValidationArray(0).setSqref(List.of("D3:D5002"));
+        }
+        for (var row : data) if (row.getRowNum()>1 && row.getCell(3)!=null && row.getCell(0)!=null)
+            row.getCell(3).setCellStyle(row.getCell(0).getCellStyle());
+        for (var row : guide) {
+            var key = row.getCell(1);
+            if (key==null || key.getCellType()!=org.apache.poi.ss.usermodel.CellType.STRING) continue;
+            switch (key.getStringCellValue()) {
+                case "code" -> row.getCell(5).setCellValue("仅填纯数字文本，保留前导零，最多 80 位。");
+                case "parentCode" -> {
+                    row.getCell(0).setCellValue(labels.get(2));
+                    row.getCell(5).setCellValue("填已有分类或本文件内的数字编码或唯一名称。留空为一级分类。");
+                }
+                case "sortNo" -> {
+                    for (var cell : row) cell.setBlank();
+                    row.setZeroHeight(true);
+                }
+            }
+        }
+    }
+
     /** Convenience overload used by application services that only have a type key. */
     public ParsedWorkbook parse(String type, String originalFilename, long declaredSize, InputStream source) {
         return parse(definitions.require(type), originalFilename, declaredSize, source);
@@ -962,7 +1010,7 @@ public final class MasterDataImportWorkbookService {
         private FormulaAndProtectionGuard(XMLReader parent, BaseSheetHandler handler, Styles styles) {
             super(parent);
             this.styles = styles;
-            bom = handler instanceof DataSheetHandler data && (data.definition.bomImport() || data.definition.fitment() || data.definition.partner()) ? data : null;
+            bom = handler instanceof DataSheetHandler data && (data.definition.bomImport() || data.definition.fitment() || data.definition.partner() || data.categoryImport()) ? data : null;
         }
 
         @Override
@@ -1133,6 +1181,9 @@ public final class MasterDataImportWorkbookService {
         private final Set<Integer> errorCells = new HashSet<>();
         private final Map<String,Integer> columns = new LinkedHashMap<>();
 
+        private boolean categoryImport() { return "productCategory".equals(definition.type()); }
+        private boolean legacyOrder;
+
         private boolean numericColumn(int col) {
             if (definition.partner()) return col==6 || col==8;
             return List.of("qty","base","line").stream().anyMatch(key -> Objects.equals(columns.get(key),col));
@@ -1154,6 +1205,7 @@ public final class MasterDataImportWorkbookService {
 
         private DataSheetHandler(MasterDataImportDefinitionRegistry.ImportDefinition definition) {
             this.definition = definition;
+            if (categoryImport()) textColumns.addAll(Set.of(0,2));
             if (definition.fitment() || definition.partner()) for (int i=0;i<definition.fields().size();i++)
                 if (definition.fields().get(i).textOnly()) textColumns.add(i);
         }
@@ -1163,6 +1215,7 @@ public final class MasterDataImportWorkbookService {
             if (zeroBasedRow < 2 && !errorCells.isEmpty()) throw badRequest("模板签名或表头含错误值");
             if (zeroBasedRow == 0) signed = "BOM_IMPORT_V1".equals(cells.get(0));
             if (zeroBasedRow == 1) {
+                legacyOrder = categoryImport() && "排序".equals(normalized(cells.get(3)));
                 headerCells = Map.copyOf(cells);
                 if (definition.bomImport()) mapHeaders();
                 return;
@@ -1174,7 +1227,7 @@ public final class MasterDataImportWorkbookService {
                 throw payloadTooLarge("Excel 非空数据行不能超过 5,000 行");
             }
             cells.entrySet().stream()
-                .filter(entry -> definition.bomImport() ? !columns.containsValue(entry.getKey()) : entry.getKey() >= definition.fields().size())
+                .filter(entry -> definition.bomImport() ? !columns.containsValue(entry.getKey()) : entry.getKey() >= definition.fields().size() + (legacyOrder ? 1 : 0))
                 .filter(entry -> !normalized(entry.getValue()).isBlank())
                 .findFirst()
                 .ifPresent(entry -> {
@@ -1186,9 +1239,17 @@ public final class MasterDataImportWorkbookService {
             var errors = new ArrayList<RowError>();
             for (int column = 0; column < definition.fields().size(); column++) {
                 var field = definition.fields().get(column);
-                int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : column;
+                int index = definition.bomImport() ? columns.getOrDefault(field.key(),-1) : (legacyOrder && column >= 3 ? column+1 : column);
                 var original = cells.getOrDefault(index,"");
                 var raw = normalized(original);
+                if (categoryImport() && column==2 && nonTextCells.contains(index) && (!original.isEmpty() || errorCells.contains(index))) {
+                    errors.add(new RowError(rowNo,"parentCode","CODE_TYPE","上级分类须为文本，请保留前导零",original));
+                    continue;
+                }
+                if (categoryImport() && column==0 && (nonTextCells.contains(index) || !original.matches("[0-9]{1,80}"))) {
+                    errors.add(new RowError(rowNo,"code","CATEGORY_CODE","分类编码须为纯数字文本，请保留前导零",original));
+                    continue;
+                }
                 if (("product".equals(definition.type()) || "productName".equals(definition.type()) || "productCategory".equals(definition.type()))
                         && !raw.isBlank() && normalized(headerCells.get(index)).isEmpty())
                     throw badRequest("数据行包含无表头的预设列");
@@ -1254,7 +1315,7 @@ public final class MasterDataImportWorkbookService {
             if ("productName".equals(definition.type()) && !payload.getOrDefault("categoryIds","").isBlank()
                     && "true".equals(payload.getOrDefault("isUniversal","true")))
                 errors.add(new RowError(rowNo, "categoryIds", "BUSINESS_RULE",
-                    "通用名称不能填写适用类别，请将是否通用设为否或清空类别", payload.get("categoryIds")));
+                    "通用名称不能填写适用分类，请将是否通用设为否或清空分类", payload.get("categoryIds")));
             rows.add(new ParsedRow(rowNo, payload, errors));
         }
 
@@ -1266,20 +1327,25 @@ public final class MasterDataImportWorkbookService {
             var expected = definition.headers();
             var actual = new ArrayList<String>(expected.size());
             for (int column = 0; column < expected.size(); column++) {
-                actual.add(normalized(headerCells.get(column)));
+                String label = normalized(headerCells.get(legacyOrder && column>=3 ? column+1 : column));
+                if (categoryImport() || Set.of("product","productName").contains(definition.type())) {
+                    label = label.replace("类别","分类");
+                    if (categoryImport() && column==2 && "上级分类编码".equals(label)) label=expected.get(column);
+                }
+                actual.add(label);
             }
             // Accept only the original partner template at the original column positions.
             if (definition.partner() && actual.subList(1,4).equals(List.of("我方物料编码","对方编码","对方名称"))) {
                 for (int i=1; i<=3; i++) actual.set(i, expected.get(i));
             }
             var extra = headerCells.entrySet().stream()
-                .filter(entry -> entry.getKey() >= expected.size())
+                .filter(entry -> entry.getKey() >= expected.size() + (legacyOrder ? 1 : 0))
                 .map(Map.Entry::getValue)
                 .map(MasterDataImportWorkbookService::normalized)
                 .filter(value -> !value.isBlank())
                 .findFirst();
             // V24 dictionary downloads may omit the whole optional suffix. Never accept an unlabelled value.
-            int legacy = switch(definition.type()) { case "product" -> expected.size()-1; case "productName" -> 2; case "productCategory" -> 6; default -> 0; };
+            int legacy = switch(definition.type()) { case "product" -> expected.size()-1; case "productName" -> 2; case "productCategory" -> 5; default -> 0; };
             if (legacy>0 && extra.isEmpty() && actual.subList(0,legacy).equals(expected.subList(0,legacy))
                     && actual.subList(legacy,actual.size()).stream().allMatch(String::isBlank)) return;
             // Pre-currency customer and supplier templates omit only the final optional field.

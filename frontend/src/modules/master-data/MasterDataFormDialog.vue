@@ -106,6 +106,7 @@ function isFieldDisabled(field: MasterDataField) {
 
 function updateField(field: string, value: string, id = "") {
   emit("updateField", field, value);
+  if (props.fields.some(f => f.name === field && f.reference)) emit("updateField", field + "Code", id);
   if (props.product && field === "category") emit("updateField", "categoryId", id);
 }
 

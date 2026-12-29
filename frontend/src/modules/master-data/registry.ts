@@ -91,7 +91,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
     listColumns: [
       { field: "name", title: "物料名称", width: 240, fixed: "left", visible: true },
       { field: "scopeLabel", title: "适用范围", width: 100, visible: true },
-      { field: "categoryNames", title: "适用类别", width: 240, visible: true },
+      { field: "categoryNames", title: "适用分类", width: 240, visible: true },
       { field: "status", title: "状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 220, visible: true },
@@ -115,7 +115,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "name", title: "物料名称", width: 146, visible: true },
       { field: "catalogVisible", title: "产品目录显示", width: 124, visible: true },
       { field: "spec", title: "规格型号", width: 124, visible: true },
-      { field: "category", title: "物料类别", width: 104, visible: true },
+      { field: "category", title: "物料分类", width: 104, visible: true },
       { field: "defaultSupplierCode", title: "默认供应商", width: 124, visible: true },
       { field: "systemNo", title: "系统编号", width: 122, visible: true },
       { field: "defaultWarehouseCode", title: "默认仓库", width: 130, visible: true },
@@ -148,7 +148,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "unit", title: "单位", width: 80, visible: true },
       { field: "netWeight", title: "净重", width: 90, align: "right", visible: false },
       { field: "grossWeight", title: "毛重", width: 90, align: "right", visible: false },
-      { field: "category", title: "物料类别", width: 120, visible: true }
+      { field: "category", title: "物料分类", width: 120, visible: true }
     ],
     fields: productMasterFields,
     sparsePatch: true,
@@ -158,24 +158,24 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
     listKey: "product-category-list",
     type: "productCategory",
     maintainPermission: MASTER_DATA_MAINTAIN_PERMISSION,
-    title: "物料类别",
-    keywordPlaceholder: "类别编码、类别名称",
+    title: "物料分类",
+    keywordPlaceholder: "分类编码、分类名称",
     statuses: ["启用", "禁用"],
     listColumns: [
-      { field: "code", title: "类别编码", width: 130, fixed: "left", visible: true },
-      { field: "name", title: "类别名称", width: 180, visible: true },
-      { field: "parentCode", title: "上级类别编码", width: 130, visible: true },
+      { field: "code", title: "分类编码", width: 130, fixed: "left", visible: true },
+      { field: "name", title: "分类名称", width: 180, visible: true },
+      { field: "parentName", title: "上级分类", width: 130, visible: true },
       { field: "defaultUnitCode", title: "默认单位", width: 110, visible: true },
       { field: "defaultWarehouseCode", title: "默认仓库", width: 110, visible: true },
-      { field: "sortNo", title: "排序", width: 80, align: "right", visible: true },
       { field: "status", title: "状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "remark", title: "备注", width: 180, visible: false },
       { field: "updatedAt", title: "最近更新时间", width: 188, visible: true }
     ],
     selectorColumns: [
-      { field: "code", title: "类别编码", width: 130, visible: true },
-      { field: "name", title: "类别名称", width: 180, visible: true }
+      { field: "code", title: "分类编码", width: 130, visible: true },
+      { field: "name", title: "分类名称", width: 180, visible: true },
+      { field: "parentName", title: "上级分类", width: 160, visible: true }
     ],
     fields: productCategoryFields,
     sparsePatch: true

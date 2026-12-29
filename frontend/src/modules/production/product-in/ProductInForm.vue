@@ -18,6 +18,7 @@
     :show-source-order-no-head-field="true"
     :source-order-no-head-readonly="true"
     bill-date-label="单据日期"
+    :department-readonly="true"
     department-label="生产车间"
     source-order-no-label="生产任务单"
     :is-document-form="true"

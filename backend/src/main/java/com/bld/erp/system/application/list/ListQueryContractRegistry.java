@@ -141,7 +141,8 @@ public class ListQueryContractRegistry {
             return new ListQueryContract(
                 listKey,
                 normalizedView,
-                List.of("code", "name", "spec", "category", "contact", "phone", "warehouseCode", "warehouseName"),
+                listKey.equals("product-category-list") ? List.of("code","name","parentName")
+                    : List.of("code", "name", "spec", "category", "contact", "phone", "warehouseCode", "warehouseName"),
                 "updatedAt",
                 "row",
                 normalizedView,
@@ -293,7 +294,7 @@ public class ListQueryContractRegistry {
                 ? List.of("code", "name", "spec", "barcode", "oeNo", "shortName", "brand")
                 : warehouse
                 ? List.of("code", "name", "warehouseType")
-                : listKey.equals("product-category-selector") ? List.of("code", "name", "parentCode")
+                : listKey.equals("product-category-selector") ? List.of("code", "name", "parentCode", "parentName")
                 : supplier
                     ? List.of("code", "name")
                 : employee

@@ -383,9 +383,9 @@ class DbPerTenantHttpSecurityTest extends HttpSecurityFixture {
     private void tracePrinting(org.springframework.jdbc.core.JdbcTemplate raw) throws Exception {
         raw.execute("""
             insert into md_unit(code,name) values ('S44','试件');
-            insert into md_product_category(code,name) values ('S44','试验类别');
+            insert into md_product_category(code,name) values ('044','试验类别');
             insert into md_product(code,name,unit,unit_id,product_category_id)
-             select 'S44','主档已改名',u.name,u.id,c.id from md_unit u,md_product_category c where u.code='S44' and c.code='S44';
+             select 'S44','主档已改名',u.name,u.id,c.id from md_unit u,md_product_category c where u.code='S44' and c.code='044';
             insert into md_supplier(code,name) values ('S44','当前供应商');
             insert into md_warehouse(code,name) values ('S44','当前仓库');
             insert into md_production_department(code,name) values ('S44','车间');

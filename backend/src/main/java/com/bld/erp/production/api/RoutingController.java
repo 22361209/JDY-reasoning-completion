@@ -38,6 +38,10 @@ public class RoutingController {
         return routes.products(q, category, bound, page, exact);
     }
 
+    @GetMapping("/workshops")
+    @RequirePermission("production.routing.write")
+    public Object workshops(@RequestParam(defaultValue="") String q) { return routes.workshops(q); }
+
     @GetMapping("/options")
     @RequirePermission("production.routing.write")
     public Object options(@RequestParam(defaultValue="") String code) { return routes.options(code); }

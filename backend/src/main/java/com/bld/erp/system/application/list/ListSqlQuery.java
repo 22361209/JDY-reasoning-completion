@@ -132,7 +132,10 @@ public final class ListSqlQuery {
             }
         }
         var order = "\"__bld_order\"";
-        if (support.hasText(request.sortField())) {
+        // Override both legacy saved sorts and the generic selector order before pagination.
+        if ("product-category-list".equals(request.listKey()) || "product-category-selector".equals(request.listKey())) {
+            order = "(\"__bld_row\" ->> 'code')::numeric, \"__bld_row\" ->> 'code'";
+        } else if (support.hasText(request.sortField())) {
             // Java's previous Comparator<String> compares UTF-16 code units.
             // UTF-8 database collation differs for supplementary-plane symbols.
             boolean numeric = "kit-analysis-list".equals(request.listKey())

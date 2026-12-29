@@ -206,7 +206,7 @@ public final class MaintenanceChannel {
                AND has_table_privilege(?, 'md_product_name_category','DELETE')
                AND NOT has_table_privilege(?, 'md_product_name_category','UPDATE,TRUNCATE,REFERENCES,TRIGGER')
                AND NOT has_any_column_privilege(?, 'md_product_name_category','UPDATE,REFERENCES')
-            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("物料名称适用类别授权异常");
+            """,Boolean.class,role,role,role,role,role))) throw new IllegalStateException("物料名称适用分类授权异常");
         if (!Boolean.TRUE.equals(db.queryForObject("""
             SELECT count(DISTINCT t)=2 AND bool_and(
                 has_table_privilege(?,t,'SELECT') AND has_table_privilege(?,t,'INSERT')

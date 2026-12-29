@@ -63,12 +63,11 @@ const templates = [
   {
     type: "productCategory",
     slug: "product-category",
-    title: "物料类别",
+    title: "物料分类",
     fields: [
-      text("code", "类别编码", true, "当前账套内唯一，最多 80 个字符；按文本填写。", 18),
-      text("name", "类别名称", true, "当前账套内唯一，最多 120 个字符。", 22),
-      text("parentCode", "上级类别编码", false, "可引用当前账套已有类别或本文件中的唯一类别编码；不得自指或成环。", 20),
-      integer("sortNo", "排序", "非负整数，留空默认 0。", 12),
+      text("code", "分类编码", true, "当前账套内唯一，最多 80 位纯数字，按文本填写。", 18),
+      text("name", "分类名称", true, "当前账套内唯一，最多 120 个字符。", 22),
+      text("parentCode", "上级分类（编码或名称）", false, "可引用当前账套已有分类或本文件中的数字编码或唯一名称，不得自指或成环。", 24),
       status,
       text("remark", "备注", false, "可选用途说明。", 30),
     ],
@@ -174,7 +173,7 @@ const templates = [
     fields: [
       text("code", "物料编码", true, "当前账套内唯一，最多 80 个字符；按文本填写。", 18),
       text("name", "物料名称", true, "最多 200 个字符。", 24),
-      text("category", "物料类别编码", true, "必须是当前账套已审核且启用的物料类别编码。", 20),
+      text("category", "物料分类编码", true, "必须是当前账套已审核且启用的物料分类编码。", 20),
       text("spec", "规格型号", false, "最多 200 个字符。", 24),
       text("unit", "计量单位编码", true, "必须是当前账套已审核且启用的计量单位编码，且编码最多 40 个字符。", 20),
       decimal("netWeight", "净重", "非负数，最多 2 位小数。"),

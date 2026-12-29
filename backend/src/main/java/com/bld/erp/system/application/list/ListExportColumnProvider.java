@@ -208,7 +208,7 @@ public class ListExportColumnProvider {
             // 10 类基础资料
             case "product-master-list" -> List.of(
                 col("systemNo", "系统编号"), col("code", "物料编码"), col("name", "物料名称"), col("shortName", "物料简称"),
-                col("barcode", "条码"), col("brand", "品牌"), col("spec", "规格型号"), col("category", "物料类别"),
+                col("barcode", "条码"), col("brand", "品牌"), col("spec", "规格型号"), col("category", "物料分类"),
                 col("productType", "物料类型"), col("unit", "计量单位"), col("netWeight", "净重"), col("grossWeight", "毛重"),
                 col("surfaceTreatment", "表面处理"), col("isPurchase", "可采购"), col("isSale", "可销售"),
                 col("catalogVisible", "产品目录显示"), col("isInventory", "可库存"), col("isProduce", "可自制"), col("isSubcontract", "可委外"),
@@ -218,15 +218,15 @@ public class ListExportColumnProvider {
                 col("status", "状态"), col("auditStatus", "审核状态"), col("remark", "备注"), col("updatedAt", "更新时间")
             );
             case "product-category-list" -> List.of(
-                col("code", "类别编码"), col("name", "类别名称"), col("parentCode", "上级类别编码"),
+                col("code", "分类编码"), col("name", "分类名称"), col("parentName", "上级分类"),
                 col("defaultIsPurchase", "默认可采购"), col("defaultIsSale", "默认可销售"),
                 col("defaultIsInventory", "默认可库存"), col("defaultIsProduce", "默认可自制"),
                 col("defaultIsSubcontract", "默认可委外"), col("defaultUnitCode", "默认单位"),
-                col("defaultWarehouseCode", "默认仓库"), col("sortNo", "排序"),
+                col("defaultWarehouseCode", "默认仓库"),
                 col("status", "状态"), col("auditStatus", "审核状态"), col("remark", "备注"), col("updatedAt", "最近更新时间")
             );
             case "product-name-list" -> List.of(
-                col("name", "物料名称"), col("scopeLabel", "适用范围"), col("categoryNames", "适用类别"),
+                col("name", "物料名称"), col("scopeLabel", "适用范围"), col("categoryNames", "适用分类"),
                 col("status", "状态"), col("auditStatus", "审核状态"), col("remark", "备注"), col("updatedAt", "最近更新时间")
             );
             case "unit-master-list" -> List.of(

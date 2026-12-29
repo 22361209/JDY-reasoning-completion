@@ -23,7 +23,7 @@ const matches = ref<Awaited<ReturnType<typeof findPresets>>>();
 const offer = computed(() => allowed.value && matches.value?.canCreate);
 const options = computed(() => (matches.value?.rows ?? []).map(row => ({
   value: String(row.name), label: category.value ? String(row.code) : "",
-  secondary: String(row.parentCode ?? ""), searchText: "", row
+  secondary: String(row.parentName ?? ""), searchText: "", row
 })));
 let timer: ReturnType<typeof setTimeout> | undefined;
 let restoring = false;

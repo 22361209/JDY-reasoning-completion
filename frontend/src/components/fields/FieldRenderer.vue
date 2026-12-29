@@ -9,8 +9,10 @@
   </div>
   <label v-else :class="labelClasses">
     <span>{{ field.label }}</span>
+    <ReferencePicker v-if="field.reference" :kind="field.reference" :label="field.label" :model-value="value ?? ''"
+      :disabled="controlDisabled" :test-id="field.testId" @update:model-value="emitValue" />
     <select
-      v-if="field.options"
+      v-else-if="field.options"
       :value="value"
       :disabled="controlDisabled"
       :data-testid="field.testId"
@@ -118,6 +120,7 @@
       v-else
       :value="value"
       :type="field.type === 'number' ? 'number' : 'text'"
+      :inputmode="field.inputmode"
       :min="field.min" :max="field.max"
       :step="field.type === 'number' ? field.step ?? '0.01' : undefined"
       :placeholder="controlDisabled ? undefined : field.placeholder"
@@ -131,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import ReferencePicker from "./ReferencePicker.vue";
 import BillDate from "../BillDate.vue";
 import { computed } from "vue";
 import { fieldOptionLabel, fieldOptionValue } from "./fieldOptions";
@@ -174,7 +178,7 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  updateValue: [name: string, value: string];
+  updateValue: [name: string, value: string, referenceCode?: string];
   lookupOpen: [field: FieldDefinition];
   lookupInput: [field: FieldDefinition, value: string];
   lookupBlur: [field: FieldDefinition];
@@ -215,11 +219,12 @@ const lookupMenuClasses = computed(() => ({
   "master-selector__menu": props.variant === "document"
 }));
 
-function emitValue(value: string) {
+function emitValue(value: string, referenceCode?: string) {
   if (props.field.readonly) {
     return;
   }
-  emit("updateValue", props.field.name, value);
+  if (props.field.reference) emit("updateValue", props.field.name, value, referenceCode);
+  else emit("updateValue", props.field.name, value);
 }
 
 function handleLookupKeydown(event: KeyboardEvent) {

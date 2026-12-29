@@ -249,8 +249,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     };
   }
   // 客户输入会覆盖 partyCode 并清空 partyId，通知来源客户随草稿单独保留。
+  const makerDepartment = ["salesQuote","salesOrder","deliveryNotice","salesOut","purchaseOrder","purchaseIn",
+    "purchaseReturn","otherStockIn","otherStockOut","stockCount","stockCountGain","stockCountLoss"].includes(config.documentType);
+  const draftDepartment = () => makerDepartment ? session.userDepartment?.value ?? "" : manufacturing ? "" : config.defaultDepartment;
   const form = reactive<OrderForm & { confirmedCustomerCode?: string }>({
     ...config.initialForm,
+    department: draftDepartment(),
     ...(usesStockCountProtocol ? { expectedAccountSetId: session.accountSetId.value } : {}),
     lines: config.initialForm.lines.map((line) => ({ ...line }))
   });
@@ -537,7 +541,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (config.saveType === "salesOut") form.confirmedCustomerCode = undefined;
     form.partyName = "";
     applyConfiguredParty();
-    form.department = config.defaultDepartment;
+    form.department = draftDepartment();
     form.ownerName = runtime.userName() || "本地管理员";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
@@ -599,7 +603,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       Object.assign(form,sourceFx(document));
     }
     if (manufacturing && document.billNo !== previousBillNo) resetProductionDraft(config.saveType!);
-    form.department = document.department || (manufacturing ? "历史未留存" : config.defaultDepartment);
+    form.department = document.department || (manufacturing ? "历史未留存" : makerDepartment ? "" : config.defaultDepartment);
     form.ownerName = manufacturing ? document.ownerName || "历史未留存" : document.ownerName || document.createdByName || "历史未留存";
     if (manufacturing) {
       const auditor = (document as { auditorName?: string }).auditorName;
@@ -912,7 +916,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.printCount = 0;
     if (config.saveType==="salesOrder") form.documentId=undefined;
     Object.assign(form,sourceFx(draft),{partyId:draft.partyId});
-    form.department = draft.department;
+    form.department = makerDepartment ? draftDepartment() : draft.department;
     form.ownerName = draft.ownerName;
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
@@ -2468,6 +2472,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const pending = snapshot.purchaseRetry?.pending;
       purchaseRetry = canCreate.value && pending ? { pending: { ...pending } } : {};
     }
+    if (makerDepartment && !form.billNo) form.department = draftDepartment();
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
     if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = snapshot.message;

@@ -100,6 +100,7 @@ class BusinessParamsTest extends HttpSecurityFixture {
 
     @Test void ordinaryRoleEvenWithGrantsAndRetiredWarehouseKeys() throws Exception {
         db.update("update md_warehouse set audit_status='DRAFT' where code='CK-001'");
+        db.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('BP-K','仓管员','AUDITED')");
         var warehouse="/api/master-data/warehouse/CK-001";
         var version=db.queryForObject("select version from md_warehouse where code='CK-001'",Long.class);
         mvc.perform(patch(warehouse).session(session).header(HEADER,id).contentType("application/json").content("""

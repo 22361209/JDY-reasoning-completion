@@ -3,6 +3,7 @@ import { fetchListRows, type ListFetchResult } from "../services/listApi";
 import { buildProductCandidateFilters, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
 import { useSessionStore } from "../stores/session";
 import { sumDecimals } from "../shared/ui-constitution/numberFormat";
+import { compareCategoryCode } from "../modules/master-data/product/categoryTree";
 import type { Material, Category } from "../shared/ui-constitution/materialPickerModel";
 import type { MasterOption } from "./entry-table/types";
 
@@ -82,8 +83,8 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
       ]);
       if (signal.aborted) return;
       const ids=new Map(groups.map(row=>[String(row.code),String(row.id || row.name)]));
-      categories.value=groups.map(row=>({id:String(row.id || row.name),name:String(row.name),
-        parentId:ids.get(String(row.parentCode)), disabled:row.status!=="启用" || row.auditStatus!=="已审核"}));
+      categories.value=groups.map(row=>({id:String(row.id || row.name),code:String(row.code),name:String(row.name),
+        parentId:ids.get(String(row.parentCode)), disabled:row.status!=="启用" || row.auditStatus!=="已审核"})).sort(compareCategoryCode);
       const quantities=new Map<string,string>();
       for (const row of stock) {
         const code=String(row.code);

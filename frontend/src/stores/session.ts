@@ -9,6 +9,7 @@ const accountSetId = ref("");
 const accountSetEnvironment = ref("");
 const accountSetInitialized = ref(false);
 const userName = ref("");
+const userDepartment = ref("");
 const authenticatedUsername = ref("");
 const loginEpoch = ref(0);
 const masterDataSessionKey = computed(() => authenticatedUsername.value
@@ -31,7 +32,7 @@ export function useSessionStore() {
     accountSetId,
     accountSetEnvironment,
     accountSetInitialized,
-    userName,
+    userName, userDepartment,
     authenticatedUsername,
     loginEpoch,
     masterDataSessionKey,

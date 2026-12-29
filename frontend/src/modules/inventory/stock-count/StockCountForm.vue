@@ -12,6 +12,7 @@
     :message="document.message.value"
     :form="document.form"
     :test-prefix="config.testPrefix"
+    :show-party-head-fields="false"
     party-label="盘点仓"
     party-type="warehouse"
     :is-document-form="true"

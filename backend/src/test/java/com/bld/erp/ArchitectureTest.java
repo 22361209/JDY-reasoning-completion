@@ -224,8 +224,12 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            assertEquals(channel.equals("platform") ? 15 : 33, versions.size());
+            assertEquals(channel.equals("platform") ? 15 : 34, versions.size());
             if (channel.equals("tenant")) {
+                var v34 = directory.resolve("V34__product_category_numeric_codes.sql");
+                assertEquals(v34, versions.get(34));
+                assertEquals("09cef3413caf73b494b17ac01097c3806313f70578ab82f05996383995729b4f",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v34))));
                 var v33 = directory.resolve("V33__production_routing_guidance.sql");
                 assertEquals(v33, versions.get(33));
                 assertEquals("92b45f8fcb92e0bb71215a50f95c4e6c361fa36c786a868864ab58246e745e56",

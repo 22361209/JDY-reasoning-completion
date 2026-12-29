@@ -3,7 +3,7 @@ export type RouteRow = {
   version:number; remark:string; boundCount:number; stepSummary?:string
 }
 export type Step = {
-  seq:number; stepName:string; execMode:"IN_HOUSE"|"OUTSOURCE"; workshop:string
+  seq:number; stepName:string; execMode:"IN_HOUSE"|"OUTSOURCE"; workshop:string; workshopCode?:string
   vendorId:string|null; vendorName?:string; nextDestination:string; workInstruction:string; sopId:string|null
 }
 export type Product = {

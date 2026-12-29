@@ -1,0 +1,255 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { createRequire,stripTypeScriptTypes } from "node:module"
+import { readFileSync } from "node:fs"
+import { readScope } from "../../frontend/src/services/readScope.ts"
+import { staffChoices } from "../../frontend/src/components/fields/referenceChoices.ts"
+import { warehouseMasterFields } from "../../frontend/src/modules/master-data/warehouse/fields.ts"
+import { productionDepartmentFields } from "../../frontend/src/modules/master-data/production-department/fields.ts"
+import { employeeMasterFields } from "../../frontend/src/modules/master-data/employee/fields.ts"
+
+const root=new URL("../../",import.meta.url)
+const vue=createRequire(new URL("frontend/package.json",root))("vue")
+const read=path=>readFileSync(new URL("frontend/src/"+path,root),"utf8")
+const run=(code,env,out)=>Function(...Object.keys(env),stripTypeScriptTypes(code)+";return {"+out+"}")(...Object.values(env))
+
+test("仓库和车间共用选人，员工按公司路径分辨重名部门，岗位仍可输入",async t=>{
+  for(const fields of [warehouseMasterFields,productionDepartmentFields])
+    assert.equal(fields.find(f=>f.name==="manager").reference,"employee")
+  assert.equal(employeeMasterFields.find(f=>f.name==="department").reference,"department")
+  assert.equal(employeeMasterFields.find(f=>f.name==="position").reference,undefined)
+  const signal=new AbortController().signal
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(init.headers["X-Account-Set-Id"],"A")
+    assert.equal(init.signal,signal)
+    if(url==="/api/master-data/company-departments") return Response.json([
+      {code:"BM-1",snapshot:"甲厂 / 仓储",path:"甲厂 / 仓储"},
+      {code:"BM-2",snapshot:"仓储（BM-2）",path:"乙厂 / 仓储"},{code:"BM-3",snapshot:"生产",path:"乙厂 / 生产"}])
+    assert.equal(decodeURIComponent(url),"/api/master-data/active-employees?q=程")
+    return Response.json([{code:"Y1",name:"程师傅"}])
+  })
+  assert.deepEqual(await staffChoices("department","A","乙厂",signal),
+    [{code:"BM-2",name:"乙厂 / 仓储",snapshot:"仓储（BM-2）"},{code:"BM-3",name:"乙厂 / 生产",snapshot:"生产"}])
+  assert.deepEqual(await staffChoices("department","A","未知",signal),[])
+  assert.equal((await staffChoices("employee","A","程",signal))[0].code,"Y1")
+})
+
+class PickerNode {}
+function mountPicker(t,scope,session,props,emit,search=staffChoices) {
+  const src=read("components/fields/ReferencePicker.vue").split("</script>")[0].replace(/^<script.*$|^import .*$/gm,"")
+  const env={...vue,Node:PickerNode,useId:()=>"test",readScope,useSessionStore:()=>session,defineProps:()=>props,
+    defineEmits:()=>emit,staffChoices:search,window:{addEventListener(){},removeEventListener(){}},
+    onBeforeUnmount:fn=>t.after(fn)}
+  const picker=scope.run(()=>run(src,env,"suggest,choose,choices,close,display,key,cursor,message,open,onInput,query,input,menu,onBlur"))
+  t.after(()=>scope.stop())
+  return picker
+}
+
+test("点击下拉滚动条或提示区保留查询，菜单支持方向键和退出，仅外部失焦关闭",async t=>{
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("s"),permissionCodes:vue.ref([])}
+  const picker=mountPicker(t,vue.effectScope(),session,{kind:"workshop",modelValue:"",
+    search:async()=>[{code:"A",name:"装配"}]},()=>assert.fail("不能误选"))
+  await picker.suggest("装")
+  const input=vue.markRaw(new PickerNode()),menu=vue.markRaw(new PickerNode()),hint=new PickerNode()
+  picker.input.value=Object.assign(input,{blur(){}})
+  picker.menu.value=Object.assign(menu,{contains:node=>node===menu || node===hint,querySelector:()=>null})
+  const blur=relatedTarget=>picker.onBlur({relatedTarget})
+  for(const node of [menu,hint,input,menu]) {
+    blur(node)
+    assert.equal(picker.open.value,true)
+    assert.equal(picker.query.value,"装")
+  }
+  const key=key=>picker.key({key,preventDefault(){},stopPropagation(){}})
+  key("ArrowDown")
+  assert.equal(picker.cursor.value,0)
+  key("Escape")
+  assert.equal(picker.open.value,false)
+  for (const outside of [new PickerNode(),null]) {
+    picker.input.value=undefined
+    await picker.suggest("装")
+    picker.input.value=input
+    blur(menu)
+    blur(outside)
+    assert.equal(picker.open.value,false)
+  }
+  const template=read("components/fields/ReferencePicker.vue")
+  assert.match(template,/<span ref="menu"[^>]*tabindex="-1"[^>]*@keydown="key"[^>]*@blur.capture="onBlur"/)
+  assert.match(template,/<input ref="input"[^>]*@blur="onBlur"/)
+})
+
+test("查询词不能落入选中值，清空和账套切换撤销旧候选",async t=>{
+  const scope=vue.effectScope(),pending=[],events=[]
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("login"),permissionCodes:vue.ref([])}
+  const props=vue.reactive({kind:"workshop",modelValue:"旧车间",search(q,signal){
+    const result=Promise.withResolvers()
+    pending.push({...result,q,signal})
+    return result.promise
+  }})
+  const picker=mountPicker(t,scope,session,props,(...args)=>events.push(args))
+  const stale=picker.suggest("非档案")
+  picker.close()
+  await stale
+  assert.equal(picker.display.value,"旧车间")
+  assert.equal(events.length,0)
+  const pick=picker.suggest("机加")
+  pending[1].resolve([{code:"J1",name:"机加"}])
+  await pick
+  picker.choose(picker.choices.value[0])
+  assert.deepEqual(events,[["update:modelValue","机加","J1"]])
+  const clear=picker.suggest("")
+  picker.choose()
+  await clear
+  assert.deepEqual(events.at(-1),["update:modelValue","",""])
+  const late=picker.suggest("J1")
+  session.accountSetId.value="B"
+  assert.ok(pending.at(-1).signal.aborted)
+  pending.at(-1).resolve([{code:"J1",name:"甲厂"}])
+  await late
+  assert.deepEqual(picker.choices.value,[])
+  const route=read("modules/production/routing/RoutingDesk.vue")
+  assert.doesNotMatch(route,/datalist|workshopName\(workshop\)/)
+  assert.match(route,/kind="workshop"/)
+})
+
+test("十二张单据新建取制单部门，未分配留空，历史空值不回填，源单不覆盖",()=>{
+  const module=read("modules/documents/useDocumentModule.ts")
+  const source=module.slice(module.indexOf("  const makerDepartment ="),module.indexOf("  const form = reactive<OrderForm"))
+  const history=module.match(/form.department = document.department .*;/)[0]
+  for(const documentType of ["salesQuote","salesOrder","deliveryNotice","salesOut","purchaseOrder","purchaseIn",
+      "purchaseReturn","otherStockIn","otherStockOut","stockCount","stockCountGain","stockCountLoss"]) {
+    const session={userDepartment:{value:"一厂"}},form={}
+    for (const department of ["","旧部门"]) {
+      const {draftDepartment}=run(source+history,{session,form,document:{department},manufacturing:false,config:{documentType,defaultDepartment:"默认"}},"draftDepartment")
+      session.userDepartment.value="一厂"
+      assert.equal(draftDepartment(),"一厂")
+      session.userDepartment.value=""
+      assert.equal(draftDepartment(),"")
+      assert.equal(form.department,department)
+    }
+  }
+  assert.match(read("components/DocumentForm.vue"),/departmentReadonly: true/)
+  for(const form of ["stock-count/StockCountForm","other-stock-in/OtherStockInForm","other-stock-out/OtherStockOutForm"])
+    assert.match(read("modules/inventory/"+form+".vue"),/:show-party-head-fields="false"/)
+  for(const form of ["material-issue/MaterialIssueForm","product-in/ProductInForm"])
+    assert.match(read("modules/production/"+form+".vue"),/:department-readonly="true"/)
+  for(const form of ["sales/sales-order/SalesOrderForm.vue","sales/sales-out/useSalesOutDocument.ts","sales/delivery-notice/DeliveryNoticeForm.vue",
+    "purchase/purchase-order/PurchaseOrderForm.vue","purchase/purchase-in/PurchaseInForm.vue","purchase/purchase-return/PurchaseReturnForm.vue"])
+    assert.doesNotMatch(read("modules/"+form),/form.department = first.department/)
+})
+
+test("账套冲突和拒绝访问优先于解析响应，拒绝时触发权限刷新",async t=>{
+  const events=[]
+  const prior=globalThis.window
+  globalThis.window={dispatchEvent:e=>events.push(e.type)}
+  t.after(()=>{if(prior===undefined) delete globalThis.window;else globalThis.window=prior})
+  const signal=new AbortController().signal
+  let status=409
+  t.mock.method(globalThis,"fetch",async url=>{
+    if(url.includes("active-employees")) assert.equal(new URL(url,"http://local").searchParams.get("q").length,200)
+    return new Response("非 JSON",{status,headers:{"X-Account-Conflict":"true"}})
+  })
+  await assert.rejects(staffChoices("employee","A","字".repeat(250),signal),/账套已切换，请刷新后重试/)
+  assert.deepEqual(events,[])
+  status=403
+  await assert.rejects(staffChoices("department","A","",signal),/无权/)
+  assert.deepEqual(events,["partner-permission-refresh"])
+  const controller=new AbortController()
+  const late=staffChoices("department","A","",controller.signal)
+  controller.abort()
+  await assert.rejects(late,/无权/)
+  assert.deepEqual(events,["partner-permission-refresh"])
+})
+
+test("无账套或缺权限不查询，输入法只在提交后查一次，空列表和长按不会误选",async t=>{
+  let allowed=false
+  const session={accountSetId:vue.ref(""),masterDataSessionKey:vue.ref("s"),permissionCodes:vue.ref([]),
+    hasPermission:key=>key==="master.data.manage" && allowed}
+  const events=[],calls=[]
+  const props=vue.reactive({kind:"employee",modelValue:""})
+  const picker=mountPicker(t,vue.effectScope(),session,props,(...args)=>events.push(args),async(kind,account,q)=>{
+    calls.push(q)
+    if(q==="错") throw Error("账套已切换，请刷新后重试")
+    if(q==="空") throw Error(" ")
+    return q?[{name:"张三",code:"E1"},{name:"张四",code:"E2"}]:[]
+  })
+  for (const kind of ["employee","department"]) {
+    props.kind=kind
+    session.accountSetId.value=""
+    allowed=true
+    await picker.suggest("")
+    session.accountSetId.value="A"
+    allowed=false
+    await picker.suggest("")
+  }
+  assert.deepEqual(calls,[])
+  props.kind="employee"
+  allowed=true
+  await picker.suggest("错")
+  assert.equal(picker.message.value,"账套已切换，请刷新后重试")
+  await picker.suggest("空")
+  assert.equal(picker.message.value,"读取失败，请刷新后重试")
+  await picker.suggest("")
+  const key=(key,repeat=false)=>picker.key({key,repeat,stopPropagation(){},preventDefault(){}})
+  key("ArrowDown")
+  assert.equal(picker.cursor.value,-2)
+  const input=(value,isComposing,type="input")=>picker.onInput({type,target:{value},isComposing})
+  input("zh",true)
+  assert.equal(picker.query.value,"zh")
+  input("张",false,"compositionend")
+  input("张",false)
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(calls,["错","空","","张"])
+  key("ArrowDown")
+  key("ArrowDown",true)
+  assert.equal(picker.cursor.value,1)
+  key("Escape",true)
+  key("Enter",true)
+  assert.ok(picker.open.value)
+  assert.deepEqual(events,[])
+  key("Enter")
+  assert.deepEqual(events,[["update:modelValue","张四","E2"]])
+  assert.match(read("components/fields/ReferencePicker.vue"),/choices.length>=50.*缩小搜索范围/)
+})
+
+test("负责人旧姓名恰好是新编码时，主档创建和修改均单独提交编码",()=>{
+  const app=read("app/App.vue")
+  const part=(start,end)=>app.slice(app.indexOf("function "+start+"("),app.indexOf("function "+end+"("))
+  for(const [type,fields] of [["warehouse",warehouseMasterFields],["productionDepartment",productionDepartmentFields],["employee",employeeMasterFields]]) {
+    const field=fields.find(f=>f.reference)
+    const key=field.name
+    const record={type,fields:[field],form:{[key]:"A"},originalForm:{[key]:"A"}}
+    const env={activeMasterRecord:{value:record},canMaintainMasterRecord:()=>true,isMasterDataFieldEditable:()=>true,
+      clearInactiveMasterFields(){},markActiveDirty(){},overrideFields:[],serializeMasterDataPatchValue:()=>({value:null})}
+    const api=run(part("updateActiveMasterField","setMasterAttachmentBlocked")+part("buildMasterDataCreatePayload","masterAuditState")+
+      part("buildMasterDataPatch","serializeMasterDataPatchValue"),env,"buildMasterDataPatch,buildMasterDataCreatePayload,updateActiveMasterField")
+    assert.deepEqual(api.buildMasterDataPatch(record).changes,{})
+    api.updateActiveMasterField(key,"乙","A")
+    assert.deepEqual(api.buildMasterDataPatch(record).changes,{[key+"Code"]:"A"})
+    assert.deepEqual(api.buildMasterDataCreatePayload(record),{[key+"Code"]:"A"})
+    api.updateActiveMasterField(key,"A","B")
+    assert.deepEqual(api.buildMasterDataPatch(record).changes,{[key+"Code"]:"B"})
+    api.updateActiveMasterField(key,"","")
+    assert.deepEqual(api.buildMasterDataPatch(record).changes,{[key]:null})
+  }
+})
+
+test("路线链条即显中文名，编码与历史名称撞码时保存区分本次选中和原值",()=>{
+  const src=read("modules/production/routing/RoutingDesk.vue")
+  const step={seq:10,execMode:"IN_HOUSE",workshop:""}
+  const draft={value:{id:"route",steps:[step]}},saves=[]
+  const {save,selectWorkshop}=run(src.slice(src.indexOf("function selectWorkshop"),src.indexOf("function toggleStatus")),
+    {draft,dirty(){},busy:{value:false},page:{value:1},write:{value:true},mutate:fn=>fn(),request:(_url,_signal,_method,d)=>saves.push(d.steps[0])},
+    "save,selectWorkshop")
+  selectWorkshop(step,"乙车间","A")
+  assert.equal(step.workshop,"乙车间")
+  save()
+  assert.equal(saves[0].workshopCode,"A")
+  delete step.workshopCode
+  save()
+  assert.equal(saves[1].workshopCode,"")
+  assert.equal(saves[1].workshop,"乙车间")
+  selectWorkshop(step,"丙车间","乙车间")
+  save()
+  assert.equal(saves[2].workshopCode,"乙车间")
+  assert.equal(saves[2].workshop,"丙车间")
+})

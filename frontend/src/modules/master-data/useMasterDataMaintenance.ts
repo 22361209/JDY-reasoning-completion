@@ -164,10 +164,10 @@ export function useMasterDataMaintenance(
   }
   async function submit(batch: MasterBatchReceipt, item: MasterBatchItem) {
     switch (batch.action) {
-      case "audit": return auditMasterData(batch.type, item.code, item.beforeVersion);
-      case "reverse": return reverseAuditMasterData(batch.type, item.code, item.beforeVersion);
-      case "delete": return deleteMasterData(batch.type, item.code, item.beforeVersion);
-      default: return setMasterDataStatus(batch.type, item.code, batch.action === "enable", item.beforeVersion);
+      case "audit": return auditMasterData(batch.type, item.code, item.beforeVersion, item.id);
+      case "reverse": return reverseAuditMasterData(batch.type, item.code, item.beforeVersion, item.id);
+      case "delete": return deleteMasterData(batch.type, item.code, item.beforeVersion, item.id);
+      default: return setMasterDataStatus(batch.type, item.code, batch.action === "enable", item.beforeVersion, item.id);
     }
   }
   async function execute(batch: MasterBatchReceipt, state: "pending" | "fail", resume: boolean) {
@@ -201,7 +201,7 @@ export function useMasterDataMaintenance(
         if (batch.action === "audit" && (!isSavedMasterDraft(current) || version(current.version) !== item.originalVersion)) {
           item.state = "fail"; item.reason = "待审资料已变化，请刷新后重新选择"; continue;
         }
-        if ((statusAction || physicalDelete || batch.type === "productName") && version(current.version) !== item.originalVersion) {
+        if ((statusAction || physicalDelete || batch.type === "productName" || batch.type === "productCategory") && version(current.version) !== item.originalVersion) {
           item.state = "fail";
           item.reason = "资料已变化，请刷新后重新选择";
           continue;

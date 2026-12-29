@@ -16,10 +16,12 @@ export interface FieldOptionDefinition {
 export type FieldOption = string | FieldOptionDefinition;
 
 export interface FieldDefinition {
+  inputmode?: "numeric";
   name: string;
   label: string;
   placeholder?: string;
   testId?: string;
+  reference?: "employee" | "department";
   segmented?: boolean;
   options?: FieldOption[];
   suggestions?: string[];

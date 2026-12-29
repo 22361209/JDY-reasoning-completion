@@ -103,6 +103,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
                     instanceof java.util.Map<?,?> params && "sales-order-tracking".equals(params.get("reportKey")))
             || pattern.startsWith("/api/quality/") || pattern.startsWith("/api/collaboration/") || pattern.startsWith("/api/workspace/")
             || pattern.startsWith("/api/workbench/")
+            || pattern.equals("/api/master-data/company-departments") || pattern.equals("/api/master-data/active-employees")
             || pattern.startsWith("/api/master-data/tube-sheet-costing/")
             || pattern.startsWith("/api/outsourcing/") && pattern.endsWith("/{billNo}")
             || Set.of("/api/sales-outs/{billNo}", "/api/stock-transfers/{billNo}",

@@ -60,7 +60,7 @@ test("only the material list can collapse, and only maintainers get management c
   assert.doesNotMatch(list, /名称字典/);
   assert.match(list, /<ProductPresetSidebar\s+v-if="isProductMasterList"/);
   const selector = read("components/MasterSelectorDialog.vue");
-  assert.doesNotMatch(selector, /管理类别|名称字典|openDictionary|ProductPresetSidebar|useProductNameFacet/);
+  assert.doesNotMatch(selector, /管理分类|名称字典|openDictionary|ProductPresetSidebar|useProductNameFacet/);
   assert.match(selector, /<DualTrackMaterialPicker/);
   const sidebar = read("shared/ui-constitution/DualTrackMaterialPicker.vue").match(/<ProductCategorySidebar[^>]*\/>/);
   assert.ok(sidebar);
@@ -70,6 +70,7 @@ test("only the material list can collapse, and only maintainers get management c
 function facet(name = false) {
   const pending = [];
   const facets = compile(read("components/useProductCategoryFacet.ts"), {
+    "../modules/master-data/product/categoryTree": treeApi,
     vue: { ...vue, onBeforeUnmount() {} },
     "../modules/master-data/materialNavigation": nav,
     "../modules/master-data/useReadChannel": compile(read("modules/master-data/useReadChannel.ts"),
@@ -152,10 +153,10 @@ test("account switch invalidates both pending page and exact category responses"
 
 test("both material forms use the inline preset field and keep verification before saving", () => {
   for (const source of [record, read("modules/master-data/MasterDataFormDialog.vue")]) {
-    assert.doesNotMatch(source, /管理名称|管理类别|维护并审核后返回选择|请联系管理员预设并审核|product-category-actions/);
+    assert.doesNotMatch(source, /管理名称|管理分类|维护并审核后返回选择|请联系管理员预设并审核|product-category-actions/);
     assert.match(source, /<ProductPresetField/);
   }
-  assert.match(read("components/ProductPresetSidebar.vue"), /管理类别[^]*管理名称/);
+  assert.match(read("components/ProductPresetSidebar.vue"), /管理分类[^]*管理名称/);
   const fields = read("modules/master-data/product/fields.ts");
   for (const key of ["name", "category"]) {
     const field = fields.split("\n").find(line => line.includes(`name: "${key}"`));
@@ -284,7 +285,7 @@ test("return checks the category before one query, preserving keyword, status, c
       await reload();
     }
     assert.equal(calls.length, 0);
-    state.pending.shift().finish(outcome==="offline"?null:outcome==="invalid"?["其他类别"]:["其他"],2);
+    state.pending.shift().finish(outcome==="offline"?null:outcome==="invalid"?["其他分类"]:["其他"],2);
     await new Promise(resolve=>setImmediate(resolve));
     if(outcome!=="offline") {
       assert.equal(calls.length,0);
@@ -388,23 +389,23 @@ test("tree and name preserve same-text AND filters; each chip and all button cle
     button(text).props.onClick();
     await vue.nextTick();
   }
-  assert.equal(button("管理类别"), undefined);
+  assert.equal(button("管理分类"), undefined);
   await click("球销");
   assert.equal(button("管理名称"), undefined);
   const nameButton = flatten(root).filter(el=>el.type==="button" && label(el)==="球销").at(-1);
   nameButton.props.onClick();
   await vue.nextTick();
-  assert.ok(button("类别：球销") && button("名称：球销"));
+  assert.ok(button("分类：球销") && button("名称：球销"));
   const equal = { operator:"等于", value:"球销" };
   const branch = {operator:"等于",value:"P"};
   assert.deepEqual(calls,[{categoryTreeId:branch},{categoryTreeId:branch,name:equal}]);
-  await click("全部类别");
+  await click("全部分类");
   assert.deepEqual(calls.at(-1), { name: equal });
   await click("名称：球销");
   assert.deepEqual(calls.at(-1), {});
   manage.value = true;
   await vue.nextTick();
-  await click("管理类别");
+  await click("管理分类");
   await click("管理名称");
   assert.deepEqual(opened, ["product-category-list", "product-name-list"]);
   mounted.unmount();
@@ -442,9 +443,9 @@ test("a delayed preset lookup must resolve both fields before save, including un
 
 test("name lifecycle uses the displayed version, including zero, without changing other APIs", async () => {
   const calls = [];
-  const api = drive(section(read("services/listApi.ts"), "function nameVersion", "async function writeMasterData")
-    .replaceAll("export async", "async"), { writeMasterData: (...args) => calls.push(args) },
-    "auditMasterData,reverseAuditMasterData,setMasterDataStatus,deleteMasterData");
+  const api = compile('const fetch = require("transport");\n' + read("services/listApi.ts"), {
+    transport: async (...args) => { calls.push(args); return Response.json({}); }
+  });
   await api.auditMasterData("productName", "A", 0);
   await api.reverseAuditMasterData("productName", "A", 1);
   await api.setMasterDataStatus("productName", "A", false, 2);
@@ -454,11 +455,49 @@ test("name lifecycle uses the displayed version, including zero, without changin
     assert.equal(rejected.status, 400);
     assert.equal(rejected.writeOutcome, "rejected");
   }
-  await api.auditMasterData("productCategory", "A", 4);
+  for (const version of [undefined,null,-1,1.5]) {
+    for (const action of [api.auditMasterData,api.reverseAuditMasterData])
+      assert.equal((await action("productCategory","A",version,"id")).status,400);
+  }
+  await api.auditMasterData("productCategory", "A", 4, "id");
+  await api.reverseAuditMasterData("productCategory", "A", 5, "id");
   assert.deepEqual(calls.map(([url]) => url), [
     "/api/master-data/productName/A/audit?expectedVersion=0", "/api/master-data/productName/A/reverse?expectedVersion=1",
     "/api/master-data/productName/A/status?expectedVersion=2", "/api/master-data/productName/A?expectedVersion=3",
-    "/api/master-data/productCategory/A/audit"
+    "/api/master-data/productCategory/A/audit?expectedVersion=4&expectedId=id",
+    "/api/master-data/productCategory/A/reverse?expectedVersion=5&expectedId=id"
+  ]);
+});
+
+test("category lifecycle rejects missing identities locally and propagates stale identity conflicts", async () => {
+  const requests=[];
+  const api=compile('const fetch = require("transport");\n'+read("services/listApi.ts"),{
+    transport: async (url,request)=>{
+      requests.push([request.method,url]);
+      return Response.json({message:"物料分类已变化，请刷新后重试"},{status:409});
+    }
+  });
+  for (const send of [
+    id=>api.auditMasterData("productCategory","016",0,id),
+    id=>api.reverseAuditMasterData("productCategory","016",1,id),
+    id=>api.setMasterDataStatus("productCategory","016",false,0,id),
+    id=>api.deleteMasterData("productCategory","016",0,id)
+  ]) {
+    for (const id of [undefined,"","  "]) {
+      const missing=await send(id);
+      assert.equal(missing.status,400);
+      assert.equal(missing.writeOutcome,"rejected");
+      assert.match(missing.message,/身份/);
+    }
+    const stale=await send("old-id");
+    assert.equal(stale.status,409);
+    assert.equal(stale.writeOutcome,"rejected");
+  }
+  assert.deepEqual(requests,[
+    ["POST","/api/master-data/productCategory/016/audit?expectedVersion=0&expectedId=old-id"],
+    ["POST","/api/master-data/productCategory/016/reverse?expectedVersion=1&expectedId=old-id"],
+    ["PATCH","/api/master-data/productCategory/016/status?expectedVersion=0&expectedId=old-id"],
+    ["DELETE","/api/master-data/productCategory/016?expectedVersion=0&expectedId=old-id"]
   ]);
 });
 
@@ -536,21 +575,41 @@ test("App saves the displayed name version then uses each returned version for t
   ]);
 });
 
-test("batch callers carry the selected version and reject a newer preflight row", async () => {
+test("App binds all category lifecycle actions to the identity from the opened record", async () => {
+  const {actions,writes,tabs,scope}=editor("productCategory",[]);
+  try {
+    tabs.tabs.value[0].dirty=false;
+    await actions.auditActiveMasterRecord();
+    await actions.reverseAuditActiveMasterRecord();
+    await actions.toggleActiveMasterStatus();
+    await actions.toggleActiveMasterStatus();
+    await actions.deleteActiveMasterRecord();
+    assert.deepEqual(writes.map(w=>w.url.split("/productCategory/A")[1]),[
+      "/audit?expectedVersion=0&expectedId=row-id","/reverse?expectedVersion=1&expectedId=row-id",
+      "/status?expectedVersion=2&expectedId=row-id","/status?expectedVersion=3&expectedId=row-id",
+      "?expectedVersion=4&expectedId=row-id"
+    ]);
+  } finally { scope.stop(); }
+});
+
+for (const [type,listKey] of [["productName","product-name-list"],["productCategory","product-category-list"]])
+test(type+" batch callers bind selected identity and reject audit and reverse version drift", async () => {
   for (const [action, arg, suffix, status, version] of [
     ["submitAudit", true, "/audit", "启用", 0], ["submitAudit", false, "/reverse", "启用", 7],
     ["submitStatus", true, "/status", "禁用", 8], ["submitStatus", false, "/status", "启用", 9],
-    ["submitDelete", undefined, "", "启用", 10], ["submitAudit", true, "/audit", "启用", 11]
+    ["submitDelete", undefined, "", "启用", 10], ["submitAudit", true, "/audit", "启用", 11],
+    ["submitAudit", false, "/reverse", "启用", 12]
   ]) {
     const row = { code: "A", id: "id", version, status, auditStatus: arg ? "草稿" : "已审核" };
-    const { api, writes } = transport({ ...row, version: version === 11 ? 12 : version });
+    const drift = version >= 11;
+    const { api, writes } = transport({ ...row, version: drift ? version+1 : version });
     const { useMasterDataMaintenance } = compile(read("modules/master-data/useMasterDataMaintenance.ts"), {
       vue: { ...vue, onBeforeUnmount() {} }, "../../services/listApi": api,
-      "./registry": { masterDataDefinitions: { "product-name-list": { type: "productName", sparsePatch: true } } },
+      "./registry": { masterDataDefinitions: { [listKey]: { type, sparsePatch: true } } },
       "./auditedMaintenance": compile(read("modules/master-data/auditedMaintenance.ts"))
     });
     const selected = vue.ref([row]);
-    const maintenance = useMasterDataMaintenance(vue.ref("product-name-list"), vue.ref([row]), selected,
+    const maintenance = useMasterDataMaintenance(vue.ref(listKey), vue.ref([row]), selected,
       async () => {}, vue.ref(true), vue.ref("session"), vue.ref("tenant"), vue.ref(false));
     maintenance.rememberSelection(row,true);
     maintenance.clearSelection();
@@ -560,8 +619,14 @@ test("batch callers carry the selected version and reject a newer preflight row"
     maintenance.restoreSelection([row]);
     assert.equal(selected.value.length,1);
     const result = await maintenance[action](arg);
-    assert.equal(result.ok, version !== 11, JSON.stringify(maintenance.receipt.value));
-    assert.deepEqual(writes.map(w => w.url), version === 11 ? [] : [`/api/master-data/productName/A${suffix}?expectedVersion=${version}`]);
+    assert.equal(result.ok, !drift, JSON.stringify(maintenance.receipt.value));
+    const identity = type==="productCategory" ? "&expectedId=id" : "";
+    assert.deepEqual(writes.map(w => w.url), drift ? [] : [`/api/master-data/${type}/A${suffix}?expectedVersion=${version}${identity}`]);
+    if (drift) {
+      assert.equal(result.attempted,0);
+      assert.equal(maintenance.receipt.value.items[0].beforeVersion,version);
+      assert.match(maintenance.receipt.value.items[0].reason,/已变化/);
+    }
   }
 });
 
@@ -1626,12 +1691,13 @@ const presetDialog = read("modules/master-data/product/ProductPresetDialog.vue")
 function presetApi(transport) {
   const list = compile('const fetch = require("transport");\n' + read("services/listApi.ts"), { transport });
   return compile(read("modules/master-data/product/presets.ts"), {
+    "./categoryTree": treeApi,
     "../../../services/listApi": list,
     "../../../services/masterCandidateApi": compile(read("services/masterCandidateApi.ts"), { "./listApi": list })
   });
 }
 const draftPreset = { id: "new-id", name: "球头", code: "球头", version: 0, status: "启用", auditStatus: "未审核" };
-const presetForm = { name: " 球头 ", code: "QT", remark: " 备注 " };
+const presetForm = { name: " 球头 ", code: "011", remark: " 备注 " };
 
 test("preset footer needs management permission and a successful non-exact lookup", async () => {
   const manage = vue.ref(false);
@@ -1639,7 +1705,7 @@ test("preset footer needs management permission and a successful non-exact looku
     ...vue, props: { disabled: false }, useReadChannel: () => ({}),
     session: { hasPermission: key => key === "master.data.manage" && manage.value }
   }, "offer,matches");
-  const row = { ...draftPreset, code: "QT", auditStatus: "已审核" };
+  const row = { ...draftPreset, code: "011", auditStatus: "已审核" };
   const api = presetApi(url => {
     const params = new URL(url, "http://local").searchParams;
     const filters = JSON.parse(params.get("columnFilters"));
@@ -1648,7 +1714,7 @@ test("preset footer needs management permission and a successful non-exact looku
     const rows = params.get("keyword") === "新" ? [] : [row];
     return Response.json({ rows, total: rows.length });
   });
-  for (const [category, text, show] of [[false,"球头",false],[true," qt ",false],[true,"球",true],[false,"新",true]]) {
+  for (const [category, text, show] of [[false,"球头",false],[true," 011 ",false],[true,"球",true],[false,"新",true]]) {
     manage.value = false;
     gate.matches.value = await api.findPresets(category, text, new AbortController().signal);
     assert.equal(gate.offer.value, false);
@@ -1683,7 +1749,7 @@ test("create then audit uses returned version and account, updating only the sel
   const { actions, target, scope } = editor("product", [], false);
   Object.assign(target.form, { spec: "左", unit: "件" });
   for (const category of [false, true]) {
-    const code = category ? "QT" : "球头";
+    const code = category ? "011" : "球头";
     const version = category ? 7 : 0;
     const base = "/api/master-data/" + (category ? "productCategory" : "productName");
     const calls = [];
@@ -1719,15 +1785,15 @@ test("category audit binds the created id and zero version, never selecting a co
     const api = presetApi(url => {
       calls.push(url);
       return calls.length === 1
-        ? Response.json({ ...draftPreset, code: "QT", id: returnedId })
-        : Response.json({ message: "物料类别已变化" }, { status: 409 });
+        ? Response.json({ ...draftPreset, code: "011", id: returnedId })
+        : Response.json({ message: "物料分类已变化" }, { status: 409 });
     });
     const result = await api.createPreset(true, "tenant", () => true, presetForm);
     assert.equal(result.row, undefined);
     assert.equal(result.locked, true);
     assert.match(result.error, /已创建草稿，审核未完成，请稍后审核/);
     const base = "/api/master-data/productCategory";
-    assert.deepEqual(calls, returnedId === id ? [base, base + "/QT/audit?expectedVersion=0&expectedId=" + id] : [base]);
+    assert.deepEqual(calls, returnedId === id ? [base, base + "/011/audit?expectedVersion=0&expectedId=" + id] : [base]);
   }
 });
 
@@ -1952,7 +2018,7 @@ test("scoped name search and precise fallback keep the category and reject dupli
   assert.deepEqual(calls.map(x=>x.categoryId?.value),["category-a","category-a",undefined]);
   assert.equal(calls[1].name.value,"球头");
   assert.equal(result.canCreate,false);
-  assert.match(result.message,/调整适用类别/);
+  assert.match(result.message,/调整适用分类/);
 });
 
 test("inline name creation starts scoped and submits multiple bindings, category defaults are tri-state",async()=>{
@@ -2205,4 +2271,129 @@ test("391 ActionConfirm cancellation invalidates a pending mount and releases th
     if(!file.includes("production-plan")) for(const state of ["stale","loadingDetail","pendingWrites","settling","externallyDeleted"])
       assert.ok(source.includes("!ownerTab."+state));
   }
+});
+
+test("category parents show numeric paths, exclude the full subtree and allow audited rename only", () => {
+  const rows = [["1000","螺丝","100"],["100","五金","002"],["015","标准件"],["002","原材料"],["001","成品总成"]]
+    .map(([code,name,parentCode])=>({code,name,parentCode,id:code}));
+  assert.deepEqual(treeApi.parentOptions(rows).map(row=>row.code),["001","002","015","100","1000"]);
+  assert.deepEqual(treeApi.parentOptions(rows,"002").map(row=>row.label),["成品总成","标准件"]);
+  assert.equal(treeApi.parentOptions(rows).at(-1).label,"原材料 / 五金 / 螺丝");
+  assert.deepEqual(treeApi.categoryTree(rows,new Set(),"").map(node=>node.row.code),["001","002","100","1000","015"]);
+  const editable=compile(read("modules/master-data/auditedMaintenance.ts")).isMasterDataFieldEditable;
+  assert.equal(editable("productCategory","已审核","name"),true);
+  for (const key of ["code","parentCode","remark","sortNo"]) assert.equal(editable("productCategory","已审核",key),false);
+});
+
+test("quick category creation checks raw digits and audits the allocated code with its original identity",async()=>{
+  const calls=[];
+  const api=presetApi((url,options)=>{
+    calls.push([url,JSON.parse(options.body)]);
+    return Response.json({...draftPreset,code:"1000",version:calls.length-1,
+      ...(calls.length===1 ? {defaultCatalogVisible:true} : {auditStatus:"已审核"})});
+  });
+  for (const code of ["A"," 01","1e3","1-1"," "]) {
+    const rejected=await api.createPreset(true,"tenant",()=>true,{...presetForm,code});
+    assert.match(rejected.error,/数字/);
+  }
+  assert.equal(calls.length,0);
+  const result=await api.createPreset(true,"tenant",()=>true,{...presetForm,code:"",parentCode:"001",expectedParentId:"root-id"});
+  assert.equal(calls[0][1].parentCode,"001");
+  assert.equal(calls[0][1].expectedParentId,"root-id");
+  assert.match(calls[1][0],/1000\/audit\?expectedVersion=0&expectedId=new-id$/);
+  assert.equal(result.row.defaultCatalogVisible,true);
+});
+
+test("category editor submits the loaded target identity and the selected parent identity", async () => {
+  const { actions,writes,scope }=editor("productCategory",[{name:"parentCode"}]);
+  try {
+    actions.updateActiveMasterField("parentCode","016","parent-uuid");
+    await actions.saveActiveMasterRecord();
+    assert.deepEqual(writes[0].body,{version:0,expectedId:"row-id",expectedParentId:"parent-uuid",changes:{parentCode:"016"}});
+  } finally { scope.stop(); }
+});
+
+test("category reference setup searches both keys, excludes descendants, scopes ESC and discards stale role reads", async () => {
+  const {parse,compileScript}=requireFrontend("@vue/compiler-sfc");
+  const source=read("modules/master-data/product-category/CategoryReferenceField.vue");
+  const component=compileScript(parse(source).descriptor,{id:"category-reference"});
+  const session=compile(read("stores/session.ts"),{vue}).useSessionStore();
+  const dialog={querySelector:()=>null,contains:()=>false};
+  let escape,closed=0;
+  const stack=compile('const {window,document}=require("browser");\n'+read("modules/workspace/overlayStack.ts"),{
+    browser:{window:{addEventListener:(_,fn)=>{ escape=fn; },removeEventListener:()=>{escape=undefined;}},
+      document:{querySelector:()=>dialog}}
+  });
+  const pop=stack.pushOverlay(()=>closed++,dialog);
+  const key=extra=>({key:"Escape",preventDefault(){},stopImmediatePropagation(){},...extra});
+  const pending=[],changes=[];
+  function request() { const item=deferred(); pending.push(item); return item.promise; }
+  const field=compile(component.content,{vue,"../../workspace/overlayStack":stack,
+    "../../../services/listApi":{fetchListRows:request},"../../../services/masterCandidateApi":{fetchMasterCandidates:request},
+    "../../../stores/session":{useSessionStore:()=>session},"../useReadChannel":compile(read("modules/master-data/useReadChannel.ts"),{vue}),
+    "../product/categoryTree":treeApi}).default;
+  const props=vue.reactive({field:{name:"parentCode"},self:"002",value:"001",selectedId:"root"});
+  const scope=vue.effectScope();
+  const state=scope.run(()=>field.setup(props,{expose(){},emit:(...args)=>changes.push(args)}));
+  const resolve=async (i,rows)=>{
+    pending[i].resolve({ok:true,data:{rows,total:rows.length}});
+    await new Promise(done=>setImmediate(done));
+  };
+  try {
+    state.toggle.value={contains:()=>false,querySelector:()=>null,focus(){}};
+    session.userRoleCode.value="role2";
+    session.permissionCodes.value=["master.data.manage"];
+    await resolve(2,[{code:"001",name:"成品",id:"root"},{code:"002",name:"自身",id:"self"},
+      {code:"003",parentCode:"002",name:"子",id:"child"},{code:"004",parentCode:"003",name:"孙",id:"grand"},
+      {code:"015",parentCode:"001",name:"标准件",id:"part"}]);
+    for (const i of [0,1]) await resolve(i,[{code:"999",name:"旧权限",id:"stale"}]);
+    assert.equal(state.selected.value,"成品");
+    assert.deepEqual(state.options.value.map(row=>row.code),["001","015"]);
+    state.show();
+    state.query.value="015";
+    assert.equal(state.matches.value[0].label,"成品 / 标准件");
+    state.query.value="标准";
+    assert.equal(state.matches.value[0].code,"015");
+    for (const marker of [{keyCode:229},{isComposing:true}]) {
+      state.selectMatch(key(marker));
+      state.closeMenu(key(marker));
+      escape(key(marker));
+      assert.equal(state.open.value,true);
+      assert.equal(changes.length,0);
+    }
+    state.closeMenu(key({repeat:true}));
+    assert.equal(state.open.value,true);
+    escape(key());
+    assert.equal(state.open.value,false);
+    assert.equal(closed,0);
+    escape(key());
+    assert.equal(closed,1);
+    state.show();
+    state.query.value="015";
+    state.selectMatch(key());
+    assert.deepEqual(changes,[["change","015","part"]]);
+    props.field={name:"defaultWarehouseCode",lookup:{listKey:"warehouse-master-selector"}};
+    assert.equal(state.options.value.length,0);
+    await resolve(3,[{id:"a",name:"总仓",code:"CK01"},{id:"b",name:"总仓",code:"CK02"}]);
+    state.show();
+    assert.deepEqual(state.matches.value.map(row=>row.label),["总仓（CK01）","总仓（CK02）"]);
+    state.query.value="ck02";
+    assert.equal(state.matches.value.length,1);
+  } finally { scope.stop(); pop(); }
+  assert.equal(escape,undefined);
+});
+
+test("category grid, selector and preset candidate display the parent name instead of the raw code",()=>{
+  const registry=read("modules/master-data/registry.ts");
+  const definition=drive("const definitions={"+section(registry,'  "product-category-list": {','  "unit-master-list": {')+"};",
+    {MASTER_DATA_MAINTAIN_PERMISSION:"manage",productCategoryFields:[]},"definitions").definitions["product-category-list"];
+  const row={code:"100",name:"螺丝",parentCode:"001",parentName:"紧固件"};
+  for (const columns of [definition.listColumns,definition.selectorColumns]) {
+    const parent=columns.find(c=>c.title==="上级分类" && c.visible);
+    assert.equal(row[parent.field],"紧固件");
+    assert.ok(!columns.some(c=>["parentCode","sortNo"].includes(c.field)));
+  }
+  const {options}=drive(section(read("modules/master-data/product/ProductPresetField.vue"),"const options = computed","let timer:"),
+    {computed:vue.computed,matches:vue.ref({rows:[row]}),category:vue.ref(true)},"options");
+  assert.equal(options.value[0].secondary,"紧固件");
 });

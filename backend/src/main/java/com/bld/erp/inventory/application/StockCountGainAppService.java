@@ -121,7 +121,7 @@ public class StockCountGainAppService {
                 INSERT INTO stock_count_gain (bill_no,bill_date,department,document_type,business_type,status,total_amount,owner_name,remark)
                 VALUES (?,?,?,'STK_StockCountGain','盘盈单','DRAFT',0,?,?)
                 ON CONFLICT (bill_no) DO NOTHING RETURNING id::text AS id
-                """, billNo, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(),
+                """, billNo, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
                 request.ownerName(), validationService.optionalText(request.remark()));
             if (rows.isEmpty()) throw conflict("单号已被其他请求占用，请重新加载，不能接管新生成的来源单");
             header = baselines.requireHeader(BILL_TABLE, billNo, true);
@@ -143,10 +143,10 @@ public class StockCountGainAppService {
             insertLines(billId, request.lines());
         }
         jdbcTemplate.update("""
-            UPDATE stock_count_gain SET bill_date=?,department=?,owner_name=?,remark=?,
+            UPDATE stock_count_gain SET bill_date=?,owner_name=?,remark=?,
                 total_amount=(SELECT COALESCE(sum(amount),0) FROM stock_count_gain_line WHERE bill_id=?::uuid),
                 updated_at=now(),version=version+? WHERE id=?::uuid
-            """, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(), request.ownerName(),
+            """, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.ownerName(),
             validationService.optionalText(request.remark()), billId, creating ? 0 : 1, billId);
         return jdbcTemplate.queryForMap("SELECT id::text AS id,bill_no AS \"billNo\",version::text AS version,total_amount AS \"totalAmount\" FROM stock_count_gain WHERE id=?::uuid", billId);
     }

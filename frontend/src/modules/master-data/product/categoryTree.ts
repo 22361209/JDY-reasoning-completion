@@ -1,7 +1,32 @@
 import type { ProductCategoryFacet } from "../../../components/useProductCategoryFacet";
 
-// Preserve the server sort order. Start a second walk at unvisited nodes to retain rootless cycles.
+// Compare exact integer strings, including codes exceeding Number.MAX_SAFE_INTEGER.
+export function compareCategoryCode(a: {code:string}, b: {code:string}) {
+  if (!/^[0-9]+$/.test(a.code) || !/^[0-9]+$/.test(b.code)) return a.code.localeCompare(b.code);
+  const left = a.code.replace(/^0+(?=\d)/, ""), right = b.code.replace(/^0+(?=\d)/, "");
+  return left.length-right.length || (left < right ? -1 : left > right ? 1 : 0)
+    || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+}
+
+export function parentOptions(rows: ProductCategoryFacet[], self = "") {
+  const byCode = new Map(rows.map(row => [row.code,row]));
+  return [...rows].sort(compareCategoryCode).flatMap(row => {
+    const path = [];
+    const seen = new Set([self]);
+    let node: ProductCategoryFacet | undefined = row;
+    while (node) {
+      if (seen.has(node.code)) return [];
+      seen.add(node.code);
+      path.push(node.name);
+      node = node.parentCode ? byCode.get(node.parentCode) : undefined;
+    }
+    return [{code:row.code, label:path.reverse().join(" / ")}];
+  });
+}
+
+// Start a second walk at unvisited nodes to retain rootless cycles.
 export function categoryTree(items: ProductCategoryFacet[], closed: ReadonlySet<string>, search: string) {
+  items = [...items].sort(compareCategoryCode);
   const known = new Map(items.map(row => [row.code,row]));
   const children = new Map<string,ProductCategoryFacet[]>();
   const roots: ProductCategoryFacet[] = [];

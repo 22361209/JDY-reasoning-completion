@@ -133,6 +133,7 @@ export function useShellSession(handles: {
     }
     session.authenticatedUsername.value = username;
     session.userName.value = remoteSession.user.name;
+    session.userDepartment.value = remoteSession.user.department ?? "";
     session.userRole.value = remoteSession.user.role;
     session.isPlatformAdmin.value = remoteSession.isPlatformAdmin === true;
     session.platformRoleCode.value = remoteSession.platformRoleCode || "";
@@ -241,6 +242,7 @@ export function useShellSession(handles: {
     session.authenticatedUsername.value = "";
     session.loginEpoch.value += 1;
     session.userName.value = "";
+    session.userDepartment.value = "";
     session.userRole.value = "";
     session.userRoleCode.value = "";
     session.isPlatformAdmin.value = false;

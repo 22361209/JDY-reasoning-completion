@@ -38,6 +38,7 @@ class RoutingHttpTest extends HttpSecurityFixture {
             System.getenv("BLD_MAINTENANCE_DB_USERNAME"),System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
         db.update("UPDATE tenant_runtime_state SET initialized=true");
         platform.update("UPDATE sys_account_set SET initialized=true WHERE id=?::uuid",id);
+        db.update("INSERT INTO md_production_department(code,name,audit_status) VALUES ('GY-W','西厂','AUDITED')");
         accountCode=account.get("code").toString();
         session=loginAccount(accountCode);
         products=db.queryForList("""
@@ -152,6 +153,39 @@ class RoutingHttpTest extends HttpSecurityFixture {
         call(get(API+"/guidance?productCode="+"a".repeat(81)),400);
         call(get(API+"/guidance?productIds="+String.join(",",Collections.nCopies(151,product))),400);
         assertThat(call(get(API+"/guidance?productIds="+String.join(",",Collections.nCopies(150,product))),200)).hasSize(2);
+    }
+
+    @Test void workshopCodePrecedesActiveNameAndIsStoredAsName() throws Exception {
+        initialize();
+        db.update("""
+            INSERT INTO md_production_department(code,name,audit_status,enabled) VALUES
+                ('GY-D','失败','DRAFT',true),('GY-O','禁用','AUDITED',false),
+                ('GY-X','GY-D','AUDITED',true),('GY-Y','GY-O','AUDITED',true),
+                ('GY-Z','西厂','AUDITED',true)
+            """);
+        for (String key:List.of("西厂","无此车间","GY-D","GY-O","禁用","失败"))
+            call(post(API).content(draft.replace("西厂",key)),400);
+        String path=create(draft.replace("西厂","GY-W"));
+        assertThat(call(get(path),200).at("/steps/0/workshop").asText()).isEqualTo("西厂");
+        call(put(path).content(draft.replace("西厂","GY-D")),400);
+        assertThat(call(get(API+"/workshops?q=GY-O"),200).toString()).doesNotContain("禁用");
+        call(get(API+"/workshops?q="+"a".repeat(201)),400);
+        db.update("""
+            INSERT INTO md_production_department(code,name,audit_status) VALUES
+                ('GY-A','GY-B','AUDITED'),('GY-B','丙厂','AUDITED')
+            """);
+        var collision=draft.replace("GY-001","GY-002").replace("西厂","GY-B");
+        var selected=collision.replace("\"workshop\":","\"workshopCode\":\"GY-A\",\"workshop\":");
+        call(post(API).content(selected.replace("GY-A","丙厂")),400);
+        call(post(API).content(selected.replace("GY-A","").replace("GY-B","GY-D")),400);
+        var other=create(selected);
+        assertThat(call(get(other),200).at("/steps/0/workshop").asText()).isEqualTo("GY-B");
+        call(put(other).content(collision.replace("\"version\":0","\"version\":0,\"remark\":\"只改备注\"")),200);
+        assertThat(call(get(other),200).at("/steps/0/workshop").asText()).isEqualTo("GY-B");
+        call(put(other).content(selected.replace("GY-A","").replace("\"version\":0","\"version\":1")),200);
+        assertThat(call(get(other),200).at("/steps/0/workshop").asText()).isEqualTo("GY-B");
+        call(put(other).content(selected.replace("GY-A","GY-B").replace("\"version\":0","\"version\":2")),200);
+        assertThat(call(get(other),200).at("/steps/0/workshop").asText()).isEqualTo("丙厂");
     }
 
     @Test void publishedSopAndAuditedVendorOnly() throws Exception {

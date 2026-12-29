@@ -90,7 +90,7 @@ export const auditLabels = {
     urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录", export_template:"导出模板",
     sales_prospect:"潜在客户", sales_inquiry_record:"销售询价记录", md_product_partner_code:"往来单位物料对照",
     md_customer:"客户", md_supplier:"供应商", md_product:"物料", md_warehouse:"仓库", md_unit:"计量单位",
-    md_product_category:"物料类别", md_product_name:"物料名称", md_production_department:"生产部门",
+    md_product_category:"物料分类", md_product_name:"物料名称", md_production_department:"生产部门",
     md_employee:"职员", md_financial_account:"资金账户",
     sales_order:"销售订单", sales_order_attachment:"销售订单附件",
     sales_quote:"销售报价单",

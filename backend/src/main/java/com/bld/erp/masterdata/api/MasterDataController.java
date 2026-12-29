@@ -28,6 +28,7 @@ import com.bld.erp.system.tenant.TenantJdbc;
 import com.bld.erp.system.tenant.TenantTransactional;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,6 +67,18 @@ public class MasterDataController {
         this.masterDataCreateService = masterDataCreateService;
         this.masterDataPatchService = masterDataPatchService;
         this.operationLogService = operationLogService;
+    }
+
+    @GetMapping("/company-departments")
+    @RequirePermission("master.data.manage")
+    public Object companyDepartments() {
+        return com.bld.erp.system.security.CurrentSessionService.companyDepartments();
+    }
+
+    @GetMapping("/active-employees")
+    @RequirePermission("master.data.manage")
+    public Object employees(@RequestParam(defaultValue="") String q) {
+        return masterDataCreateService.activeEmployees(q);
     }
 
     @PostMapping(value = "/{type}", consumes = {"application/json", "application/*+json"})
@@ -126,7 +139,7 @@ public class MasterDataController {
         if (SPARSE_PATCH_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据类型只允许使用带 version 的 PATCH 更新");
         }
-        if (!Set.of("productName", "unit", "productionDepartment").contains(type)) {
+        if (!Set.of("productName", "unit").contains(type)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var payload = legacyPayload(requestBody);
@@ -138,7 +151,6 @@ public class MasterDataController {
         return switch (type) {
             case "productName" -> updateProductName(code, requestBody);
             case "unit" -> updateUnit(code, name, payload, enabled);
-            case "productionDepartment" -> updateProductionDepartment(code, name, payload, enabled);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         };
     }
@@ -168,9 +180,11 @@ public class MasterDataController {
     @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String,Object> patch(String type,String code,JsonNode requestBody) {
-        var request = patchRequest(requestBody);
+        var request = patchRequest(type, requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes(),
-            requestBody.path("fitmentConfirmation").textValue());
+            requestBody.path("fitmentConfirmation").textValue(),
+            new MasterDataPatchService.CategoryIdentity(requestBody.path("expectedId").textValue(),
+                requestBody.path("expectedParentId").textValue()));
         logPatch(result);
         return result.body();
     }
@@ -183,10 +197,15 @@ public class MasterDataController {
     }
 
     private void logPatch(MasterDataPatchService.PatchResult result) {
-        var state = OperationLogCommand.state(
+        var before = new java.util.EnumMap<>(OperationLogCommand.state(
             OperationLogCommand.StateField.AUDIT_STATUS, result.auditStatus(),
             OperationLogCommand.StateField.ENABLED, result.enabled()
-        );
+        ));
+        var after = new java.util.EnumMap<>(before);
+        if (result.previousCategoryName() != null) {
+            before.put(OperationLogCommand.StateField.DISPLAY_NAME, result.previousCategoryName());
+            after.put(OperationLogCommand.StateField.DISPLAY_NAME, result.body().get("name"));
+        }
         operationLogService.logCurrent(OperationLogCommand.success(
             "MASTER_DATA",
             "PATCH_MASTER_DATA",
@@ -195,22 +214,29 @@ public class MasterDataController {
             result.code(),
             OperationLogCommand.ActorMode.CURRENT_USER,
             null,
-            state,
-            state,
+            before,
+            after,
             "fields=" + String.join(",", result.changedFields())
                 + "; version=" + result.previousVersion() + "->" + result.version()
         ));
+    }
+
+    @RequirePermission(value = "master.data.manage", product = "master.product.write")
+    @TenantTransactional
+    public Map<String, Object> updateStatus(String type, String code, Map<String, String> payload, Long expectedVersion) {
+        return updateStatus(type, code, payload, expectedVersion, null);
     }
 
     @PatchMapping("/{type}/{code}/status")
     @RequirePermission(value = "master.data.manage", product = "master.product.write")
     @TenantTransactional
     public Map<String, Object> updateStatus(@PathVariable String type, @PathVariable String code, @RequestBody Map<String, String> payload,
-        @RequestParam(required = false) Long expectedVersion) {
+        @RequestParam(required = false) Long expectedVersion,
+        @RequestParam(required = false) String expectedId) {
         var enabled = A140_MASTER_TYPES.contains(type)
             ? enabledStatus(payload)
             : !"禁用".equals(payload.getOrDefault("status", "启用"));
-        return setEnabled(type, code, enabled, expectedVersion);
+        return setEnabled(type, code, enabled, expectedVersion, expectedId);
     }
 
     @RequirePermission(value = "master.data.manage", product = "master.product.audit")
@@ -235,20 +261,34 @@ public class MasterDataController {
         return reverseAudit(type, code, null);
     }
 
+    @RequirePermission(value = "master.data.manage", product = "master.product.audit")
+    @TenantTransactional
+    public Map<String, Object> reverseAudit(String type, String code, Long expectedVersion) {
+        return reverseAudit(type, code, expectedVersion, null);
+    }
+
     @PostMapping("/{type}/{code}/reverse")
     @RequirePermission(value = "master.data.manage", product = "master.product.audit")
     @TenantTransactional
     public Map<String, Object> reverseAudit(@PathVariable String type, @PathVariable String code,
-        @RequestParam(required = false) Long expectedVersion) {
+        @RequestParam(required = false) Long expectedVersion,
+        @RequestParam(required = false) String expectedId) {
         checkNameVersion(type, code, expectedVersion);
-        return setAuditStatus(type, code, "DRAFT", null, null);
+        return setAuditStatus(type, code, "DRAFT", expectedVersion, expectedId);
+    }
+
+    @RequirePermission(value = "master.data.manage", product = "master.product.delete")
+    @TenantTransactional
+    public Map<String, Object> delete(String type, String code, Long expectedVersion) {
+        return delete(type, code, expectedVersion, null);
     }
 
     @DeleteMapping("/{type}/{code}")
     @RequirePermission(value = "master.data.manage", product = "master.product.delete")
     @TenantTransactional
     public Map<String, Object> delete(@PathVariable String type, @PathVariable String code,
-        @RequestParam(required = false) Long expectedVersion) {
+        @RequestParam(required = false) Long expectedVersion,
+        @RequestParam(required = false) String expectedId) {
         if (A140_MASTER_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据不允许删除，请使用正式禁用动作");
         }
@@ -258,10 +298,9 @@ public class MasterDataController {
             var current = lockMasterData(type, code);
             if (((Number) current.get("version")).longValue() != expectedVersion)
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
-            return setEnabled(type, code, false, expectedVersion);
+            return setEnabled(type, code, false, expectedVersion, expectedId);
         }
-        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
-        var row = lockMasterData(type, code);
+        var row = lockLifecycleTarget(type, code, expectedId);
         if (!"DRAFT".equals(row.get("audit_status")))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "仅草稿可删除，请先反审核");
         if (((Number)row.get("version")).longValue() != expectedVersion)
@@ -296,7 +335,7 @@ public class MasterDataController {
         var changes = request.putObject("changes");
         changes.set("name", body.get("name"));
         if (!body.path("categoryCodes").asText("").isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "更新名称请使用适用类别 ID，通用名称请清空适用类别");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "更新名称请使用适用分类 ID，通用名称请清空适用分类");
         for (String key : java.util.List.of("categoryIds","isUniversal"))
             if (body.has(key)) changes.set(key,body.get(key));
         if (body.has("remark")) changes.set("remark", body.get("remark"));
@@ -318,7 +357,7 @@ public class MasterDataController {
     private Map<String, Object> updateUnit(String code, String name, Map<String, String> payload, boolean enabled) {
         lockMasterData("unit",code);
         if (!jdbcTemplate.queryForList("SELECT 1 FROM md_product_category WHERE default_unit_code=? LIMIT 1",code).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料类别模板引用，请先移除默认单位");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料分类模板引用，请先移除默认单位");
         return updateAndReturn("""
             UPDATE md_unit
             SET name = ?, decimal_places = ?, sort_no = ?, remark = ?, enabled = ?, audit_status = 'DRAFT', updated_at = now(), version = version + 1
@@ -353,7 +392,7 @@ public class MasterDataController {
               )
             """, code);
         if (!rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料引用的类别、单位、默认仓库、默认供应商或默认生产车间不存在、未审核或已禁用");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料引用的分类、单位、默认仓库、默认供应商或默认生产车间不存在、未审核或已禁用");
         }
     }
 
@@ -384,7 +423,7 @@ public class MasterDataController {
             default -> null;
         };
         if (inPreset != null && !jdbcTemplate.queryForList(inPreset,"productCategory".equals(type) ? id : code).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料类别模板或名称范围引用，不能"+action);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"已被物料分类模板或名称范围引用，不能"+action);
         var count = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM md_product WHERE " + referenceColumn + " = ?::uuid",
             Long.class,
@@ -406,26 +445,18 @@ public class MasterDataController {
         };
     }
 
-    private Map<String, Object> updateProductionDepartment(String code, String name, Map<String, String> payload, boolean enabled) {
-        return updateAndReturn("""
-            UPDATE md_production_department
-            SET name = ?, manager = ?, remark = ?, enabled = ?, audit_status = 'DRAFT', updated_at = now(), version = version + 1
-            WHERE code = ?
-            RETURNING id::text AS id, system_no::text AS "systemNo", code, name, CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '草稿' END AS "auditStatus"
-            """,
-            name,
-            optional(payload, "manager"),
-            optional(payload, "remark"),
-            enabled,
-            code
-        );
-    }
-
-    private Map<String, Object> setEnabled(String type, String code, boolean enabled, Long expectedVersion) {
-        if (expectedVersion == null || expectedVersion < 0)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供资料版本 expectedVersion");
+    private Map<String, Object> lockLifecycleTarget(String type, String code, String expectedId) {
         if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
         var current = lockMasterData(type, code);
+        if ("productCategory".equals(type))
+            ProductPresetRules.checkIdentity(expectedId, current.get("id"), "物料分类");
+        return current;
+    }
+
+    private Map<String, Object> setEnabled(String type, String code, boolean enabled, Long expectedVersion, String expectedId) {
+        if (expectedVersion == null || expectedVersion < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供资料版本 expectedVersion");
+        var current = lockLifecycleTarget(type, code, expectedId);
         if (((Number) current.get("version")).longValue() != expectedVersion)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
         var beforeEnabled = Boolean.TRUE.equals(current.get("enabled"));
@@ -452,16 +483,13 @@ public class MasterDataController {
 
     private Map<String, Object> setAuditStatus(String type, String code, String auditStatus,
         Long expectedVersion, String expectedId) {
-        if (FitmentWriteLock.requiredFor(type)) FitmentWriteLock.acquire(jdbcTemplate);
-        var current = lockMasterData(type, code);
-        // Legacy category actions pass neither precondition. A bound request must include its version.
-        if ("productCategory".equals(type) && (expectedVersion != null || expectedId != null)) {
+        var current = lockLifecycleTarget(type, code, expectedId);
+        if ("productCategory".equals(type)) {
             if (expectedVersion == null || expectedVersion < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供物料类别版本 expectedVersion");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请提供物料分类版本 expectedVersion");
             }
-            if ((expectedId != null && !expectedId.equals(current.get("id")))
-                || ((Number) current.get("version")).longValue() != expectedVersion) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "物料类别已变化，请刷新后重试");
+            if (((Number) current.get("version")).longValue() != expectedVersion) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "物料分类已变化，请刷新后重试");
             }
         }
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
@@ -619,13 +647,15 @@ public class MasterDataController {
         };
     }
 
-    private PatchRequest patchRequest(JsonNode requestBody) {
+    private PatchRequest patchRequest(String type, JsonNode requestBody) {
         if (requestBody == null || !requestBody.isObject()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求体必须为 JSON 对象");
         }
         requestBody.fieldNames().forEachRemaining(field -> {
             if ("fitmentConfirmation".equals(field) && requestBody.path("changes").has("oeNo") &&
                 requestBody.path(field).isTextual()) return;
+            if ("productCategory".equals(type) && ("expectedId".equals(field)
+                    || "expectedParentId".equals(field) && requestBody.path("changes").has("parentCode"))) return;
             if (!Set.of("version", "changes").contains(field)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求外层不允许字段: " + field);
             }

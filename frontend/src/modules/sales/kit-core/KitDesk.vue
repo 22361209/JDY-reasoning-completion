@@ -273,7 +273,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
           <label>{{ dialog==='product'?'物料编码':'供应商编码' }}<input v-model.trim="master.code" required maxlength="80"></label>
           <template v-if="dialog==='product'">
             <label>物料名称<input type="text" v-model.trim="master.name" required maxlength="200" autocomplete="off" placeholder="请输入已审核的物料名称"></label>
-            <label>物料类别<select v-model="master.categoryId" required><option v-for="c in refs?.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
+            <label>物料分类<select v-model="master.categoryId" required><option v-for="c in refs?.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
             <label>单位<select v-model="master.unit" required><option v-for="u in refs?.units" :key="u.code" :value="u.name">{{ u.name }}</option></select></label>
           </template>
           <label v-else>供应商名称<input v-model.trim="master.name" required maxlength="200"></label>

@@ -48,7 +48,6 @@ export function useSalesOutDocument(options: Parameters<typeof useDocumentModule
     form.sourceOrderNo = "";
     form.partyCode = first.customerCode;
     form.partyName = first.customer || form.partyName || "";
-    form.department = first.department || form.department || "销售部";
     Object.assign(form, sourceFx(first));
     const lines = selectedLines.map(selectableLineToFormLine);
     const starter = form.lines[0];

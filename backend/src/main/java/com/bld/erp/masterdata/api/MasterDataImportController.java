@@ -78,6 +78,8 @@ public class MasterDataImportController {
                     cell.setCellValue(labels.get(column));
                     sheet.setColumnWidth(column, 16 * 256);
                 }
+                if ("productCategory".equals(type) || "product".equals(type))
+                    com.bld.erp.masterdata.application.MasterDataImportWorkbookService.refreshCategoryLabels(book,definition);
                 book.write(bytes);
                 resource = new ByteArrayResource(bytes.toByteArray());
             } catch (IOException e) {

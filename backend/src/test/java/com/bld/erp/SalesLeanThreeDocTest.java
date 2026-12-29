@@ -604,7 +604,8 @@ class SalesLeanThreeDocTest extends RebuildFixture {
             };
             snapshots.put(table,raw.queryForObject("SELECT jsonb_agg(t)::text FROM "+table+" t"+filter,String.class));
         }
-        var product=raw.queryForObject("SELECT id FROM md_product WHERE code='P'",UUID.class);
+        // V15 and V34 share the category UUID, but use different category codes.
+        var product=raw.queryForMap("SELECT id, product_category_id FROM md_product WHERE code='P'");
         var old=org.flywaydb.core.Flyway.configure().dataSource(ds).locations("classpath:db/tenant/migration")
             .cleanDisabled(false).target("15").load();
         // Drain READY snapshots before dropping the fixture schema. Keep the tenant
@@ -614,11 +615,11 @@ class SalesLeanThreeDocTest extends RebuildFixture {
         SweepBarrier.drain(() -> setFixtureEnabled(name,false));
         old.clean();
         assertThat(old.migrate().migrationsExecuted).isEqualTo(15);
-        raw.update("""
+        assertThat(raw.update("""
             INSERT INTO md_product(id,code,name,unit,unit_id,product_category_id,is_purchase,is_sale,audit_status)
             SELECT ?,'P','P','PCS',u.id,c.id,true,true,'AUDITED' FROM md_unit u,md_product_category c
-            WHERE u.code='PCS' AND c.code='YCL'
-            """,product);
+            WHERE u.code='PCS' AND c.id=?
+            """,product.get("id"),product.get("product_category_id"))).as("restore V15 product P").isOne();
         snapshots.forEach((table,rows)->raw.update("""
             INSERT INTO %1$s SELECT (jsonb_populate_record(NULL::%1$s,
                 CASE WHEN obj->>'warehouse_id' IS NULL THEN obj ELSE

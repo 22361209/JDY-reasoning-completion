@@ -491,3 +491,14 @@ test("workshop suggestions use approved candidates, preserve exact text and clea
   for(const path of ["multiparent/MultiParentTaskGrid","production-task/ProductionTaskForm"])
     assert.match(read("modules/production/"+path+".vue"),/<WorkshopInput/)
 })
+
+test("账套切换无需等待下一次查询就清掉工艺车间与草稿",t=>{
+  const h=harness(t)
+  const desk=h.desk()
+  desk.options.value.workshops=[{name:"旧厂",code:"C1"}]
+  desk.draft.value.steps[0].workshop="C1"
+  h.env.useSessionStore().accountSetId.value="next"
+  assert.equal(desk.locked.value,true)
+  assert.equal(desk.draft.value.steps[0].workshop,"")
+  assert.equal(desk.options.value.workshops,undefined)
+})

@@ -205,7 +205,6 @@ public class ConversionService {
             VALUES (?, ?, ?, ?, ?, 'DRAFT', 0, ?, ?::uuid)
             ON CONFLICT (bill_no) DO UPDATE
             SET bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
                 owner_name = EXCLUDED.owner_name,
                 source_bill_id = EXCLUDED.source_bill_id,
                 updated_at = now(),
@@ -215,7 +214,7 @@ public class ConversionService {
             """.formatted(headerTable, headerTable, headerTable),
             billNo,
             sourceBill.get("bill_date"),
-            sourceBill.get("department"),
+            com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
             documentType,
             businessType,
             sourceBill.get("owner_name"),

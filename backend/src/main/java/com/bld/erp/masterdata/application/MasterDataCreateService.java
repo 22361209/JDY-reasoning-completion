@@ -52,6 +52,11 @@ public class MasterDataCreateService {
         return prepare(type, payload, options, confirming && Set.of("product","productCategory","productName").contains(type)).validated();
     }
 
+    @TenantTransactional(readOnly=true)
+    public List<Map<String,Object>> activeEmployees(String q) {
+        return StaffReferences.activeEmployees(jdbcTemplate,q);
+    }
+
     @TenantTransactional
     public Map<String, Object> create(String type, Map<String, String> payload) {
         return create(type, payload, CreateOptions.manual());
@@ -98,6 +103,17 @@ public class MasterDataCreateService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var effectivePayload = effectivePayload(payload, options);
+        var reference=StaffReferences.field(type);
+        if (reference!=null && effectivePayload.containsKey(reference+"Code")) {
+            var code=effectivePayload.remove(reference+"Code");
+            // The quick form sends both fields when clearing an optional selection.
+            boolean clear=(code==null || code.isBlank()) && "".equals(effectivePayload.get(reference));
+            effectivePayload.put(reference,clear ? "" : StaffReferences.resolve(jdbcTemplate,reference,code,lockReferences,true));
+        } else if (reference!=null && effectivePayload.containsKey(reference)) {
+            var resolved=StaffReferences.resolve(jdbcTemplate,reference,effectivePayload.get(reference),lockReferences);
+            // Keep the original employee code through preview and revalidation. Normalize at insertion only.
+            if (lockReferences || reference.equals("department")) effectivePayload.put(reference,resolved);
+        }
         if ("warehouse".equals(type) && (effectivePayload.containsKey("stockPolicy") || effectivePayload.containsKey("allowNegativeStock")
                 || effectivePayload.containsKey("allow_negative_stock")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"仓库不支持负库存策略");
@@ -107,7 +123,10 @@ public class MasterDataCreateService {
             effectivePayload.put("defaultCurrencyCode", com.bld.erp.shared.application.DocumentFxCalculator
                 .currency(optional(effectivePayload, "defaultCurrencyCode")).name());
         }
-        var code = MasterCodePolicy.internal(effectivePayload.get("code"));
+        var code = "productCategory".equals(type)
+            ? ProductPresetRules.categoryCode(jdbcTemplate, effectivePayload.get("code"), options.referenceMode() != ReferenceMode.CODE_ONLY)
+            : MasterCodePolicy.internal(effectivePayload.get("code"));
+        if ("productCategory".equals(type)) effectivePayload.put("code",code);
         if (code.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "code is required");
         var name = "unit".equals(type)
             ? valueOrDefault(effectivePayload, "name", code).trim()
@@ -121,7 +140,7 @@ public class MasterDataCreateService {
 
         // Workbook previews validate the complete parent graph, including rows later in the file.
         if ("productCategory".equals(type) && options.referenceMode() != ReferenceMode.CODE_ONLY)
-            ProductPresetRules.validateCategoryParent(jdbcTemplate,code,effectivePayload.get("parentCode"),lockReferences);
+            ProductPresetRules.validateCategoryParent(jdbcTemplate,code,effectivePayload.get("parentCode"),effectivePayload.get("expectedParentId"),lockReferences);
         var values = switch (type) {
             case "product" -> productValues(effectivePayload, options.referenceMode(), lockReferences);
             case "customer" -> customerValues(effectivePayload);
@@ -479,7 +498,7 @@ public class MasterDataCreateService {
         return jdbcTemplate.queryForMap("""
             INSERT INTO md_warehouse (code, name, warehouse_type, manager, phone, address, remark, enabled)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING id::text AS id, system_no::text AS "systemNo", code, name
+            RETURNING id::text AS id, system_no::text AS "systemNo", code, name, COALESCE(manager, '') AS manager
             """,
             validated.code(),
             validated.name(),
@@ -564,6 +583,9 @@ public class MasterDataCreateService {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING id::text AS id, code, name, version,
                       COALESCE(parent_code, '') AS "parentCode", sort_no AS "sortNo",
+                      (SELECT p.name FROM md_product_category p WHERE p.code=md_product_category.parent_code) AS "parentName",
+                      parent_code IN (SELECT code FROM md_product_category WHERE id IN (SELECT catalog_default_categories()))
+                          IS TRUE AS "defaultCatalogVisible",
                    default_is_purchase AS "defaultIsPurchase",
                    default_is_sale AS "defaultIsSale",
                    default_is_inventory AS "defaultIsInventory",
@@ -624,6 +646,7 @@ public class MasterDataCreateService {
                       system_no::text AS "systemNo",
                       code,
                       name,
+                      COALESCE(manager, '') AS manager,
                       version,
                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
@@ -640,7 +663,7 @@ public class MasterDataCreateService {
         var table = MasterDataFields.DEFINITIONS.get(type).table();
         if ("productName".equals(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM md_product_name WHERE name = ? LIMIT 1", name).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "名称“" + name + "”已存在，请到物料名称中调整适用类别");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "名称“" + name + "”已存在，请到物料名称中调整适用分类");
         }
         if (!jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE code = ? LIMIT 1", code).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,

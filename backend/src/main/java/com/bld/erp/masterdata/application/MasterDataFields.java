@@ -51,7 +51,7 @@ public final class MasterDataFields {
         "product", master("md_product",
             field("code", createOnlyText("物料编码", 80), textColumn(null, true)),
             field("name", requiredText("name", "物料名称", 200), textColumn(null, false)),
-            field("category", categoryReference(), textColumn("物料类别编码", true)),
+            field("category", categoryReference(), textColumn("物料分类编码", true)),
             field("spec", optionalText("spec", "规格型号", 200), textColumn(null, false)),
             field("unit", requiredReference("unit", "unit_id", "md_unit", "计量单位", ReferenceDisplay.CODE), textColumn("计量单位编码", true)),
             field("netWeight", optionalDecimal("net_weight_kg", "净重"), decimalColumn(24, 8, null)),
@@ -143,14 +143,14 @@ public final class MasterDataFields {
             field("name", requiredText("name", "物料名称", 200), textColumn(null, false)),
             field("remark", optionalText("remark", "备注", 0), textColumn(null, false)),
             field("isUniversal", requiredBoolean("is_universal", "是否通用"), flagColumn(true)),
-            field("categoryIds", optionalText(null, "适用类别编码（逗号分隔）", 0), textColumn(null, true)),
+            field("categoryIds", optionalText(null, "适用分类编码（逗号分隔）", 0), textColumn(null, true)),
             field("code", createOnlyText("物料名称编码", 200))
         ),
         "productCategory", master("md_product_category",
-            field("code", createOnlyText("类别编码", 80), textColumn(null, true)),
-            field("name", requiredText("name", "类别名称", 120), textColumn(null, false)),
-            field("parentCode", optionalText("parent_code", "上级类别", 80), textColumn("上级类别编码", true)),
-            field("sortNo", resettableInteger("sort_no", "排序"), integerColumn()),
+            field("code", createOnlyText("分类编码", 80), textColumn(null, true)),
+            field("name", requiredText("name", "分类名称", 120), textColumn(null, false)),
+            field("parentCode", optionalText("parent_code", "上级分类", 80), (key,spec) -> text(key,"上级分类（编码或名称）",false,120,true)),
+            field("sortNo", resettableInteger("sort_no", "排序")),
             field("status", createOnlyText("状态", 0), statusColumn()),
             field("remark", optionalText("remark", "备注", 0), textColumn(null, false)),
             field("defaultIsPurchase", new FieldSpec("default_is_purchase", "默认可采购", ValueType.BOOLEAN, true, 0, null), (key,spec) -> bool(key,spec.label(),false,null)),
@@ -196,7 +196,7 @@ public final class MasterDataFields {
     static ImportDefinition importDefinition(String type) {
         var columns = DEFINITIONS.get(type).columns();
         return switch (type) {
-            case "productCategory" -> definition(type, "物料类别", "product-category.xlsx", columns, Map.of());
+            case "productCategory" -> definition(type, "物料分类", "product-category.xlsx", columns, Map.of());
             case "unit" -> definition(type, "计量单位", "unit.xlsx", columns, Map.of());
             case "customer" -> definition(type, "客户", "customer.xlsx", columns, Map.of());
             case "supplier" -> definition(type, "供应商", "supplier.xlsx", columns, Map.of());
@@ -239,7 +239,7 @@ public final class MasterDataFields {
 
     // Category selectors are resolved as a group by ProductCategoryReference.
     private static FieldSpec categoryReference() {
-        return requiredText(null, "物料类别", 80);
+        return requiredText(null, "物料分类", 80);
     }
 
     private static Column textColumn(String header, boolean textOnly) {

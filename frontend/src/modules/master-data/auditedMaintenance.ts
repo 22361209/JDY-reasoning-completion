@@ -33,7 +33,7 @@ export function canEditMasterDataRecord(type: string, auditStatus: unknown) {
 
 export function isMasterDataFieldEditable(type: string, auditStatus: unknown, fieldName: string) {
   return !isMasterDataAudited(auditStatus)
-    || (type === "productCategory" && ["defaultIsPurchase","defaultIsSale","defaultIsInventory",
+    || (type === "productCategory" && ["name","defaultIsPurchase","defaultIsSale","defaultIsInventory",
       "defaultIsProduce","defaultIsSubcontract","defaultUnitCode","defaultWarehouseCode"].includes(fieldName))
     || (type === "productName" && ["isUniversal","categoryIds"].includes(fieldName))
     || (type === "product" && auditedProductMaintenanceFields.has(fieldName));

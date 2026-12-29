@@ -386,7 +386,6 @@ public class PurchaseOrderAppService {
             ON CONFLICT (bill_no) DO UPDATE
             SET supplier_id = EXCLUDED.supplier_id,
                 bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
                 status = EXCLUDED.status,
                 in_status = 'NOT_IN',
                 close_status = 'OPEN',
@@ -408,7 +407,7 @@ public class PurchaseOrderAppService {
             billNo,
             supplierId,
             LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
-            request.department(),
+            com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
             BillStatus.DRAFT.name(),
             totalAmount,
             currency,

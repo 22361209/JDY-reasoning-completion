@@ -121,18 +121,18 @@ public class SalesOrderAppService {
                 INSERT INTO sales_order (bill_no, customer_id, bill_date, department, status, total_amount, currency, owner_name, remark, created_by, created_by_name)
                 VALUES (?, ?::uuid, ?, ?, 'DRAFT', ?, ?, ?, ?, ?::uuid, ?)
                 RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, billNo, customerId, date, request.department(), totalAmount, currency, ownerName, remark, createdBy, currentSessionService.currentDisplayName());
+                """, billNo, customerId, date, com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(), totalAmount, currency, ownerName, remark, createdBy, currentSessionService.currentDisplayName());
         } else {
             var updated = jdbcTemplate.queryForList("""
                 UPDATE sales_order
-                SET customer_id = ?::uuid, bill_date = ?, department = ?, total_amount = ?,
+                SET customer_id = ?::uuid, bill_date = ?, total_amount = ?,
                     currency = ?, owner_name = ?, remark = ?, updated_at = now(), version = version + 1,
                     out_status = 'NOT_OUT', close_status = 'OPEN', close_mode = NULL,
                     close_reason = NULL, closed_by = NULL, closed_at = NULL,
                     frozen_status = 'NORMAL', frozen_reason = NULL, frozen_by = NULL, frozen_at = NULL
                 WHERE bill_no = ? AND status = 'DRAFT' AND version = ?
                 RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount", currency, status, version
-                """, customerId, date, request.department(), totalAmount, currency, ownerName, remark, billNo, expected);
+                """, customerId, date, totalAmount, currency, ownerName, remark, billNo, expected);
             if (updated.isEmpty()) throw staleDraft();
             order = updated.getFirst();
             jdbcTemplate.update("DELETE FROM sales_order_line WHERE order_id = ?::uuid", order.get("id"));

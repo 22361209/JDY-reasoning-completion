@@ -26,7 +26,7 @@ public class RoutingService {
 
     public record Receipt(UUID id, String code, long version) {}
 
-    public record Step(Integer seq, String stepName, String execMode, String workshop, UUID vendorId,
+    public record Step(Integer seq, String stepName, String execMode, String workshop, String workshopCode, UUID vendorId,
                        String nextDestination, String workInstruction, UUID sopId) {}
     public record Draft(String code, String name, boolean isTemplate, String status, Long version,
                         String remark, List<Step> steps) {}
@@ -107,7 +107,8 @@ public class RoutingService {
     public Object options(String code) {
         String lookup = field(code,80,false);
         return Map.of("categories",db.queryForList("""
-                SELECT id,code,name FROM md_product_category ORDER BY (code=?) DESC,code LIMIT 2000
+                SELECT * FROM (SELECT id,code,name FROM md_product_category
+                    ORDER BY (code=?) DESC,code::numeric,code LIMIT 2000) choices ORDER BY code::numeric,code
                 """,lookup),
             "workshops",db.queryForList("""
                 SELECT code,name FROM md_production_department WHERE enabled AND audit_status='AUDITED'
@@ -149,7 +150,28 @@ public class RoutingService {
         return db.queryForObject("SELECT count(*) FROM prod_product_routing WHERE routing_id=?",Integer.class,id);
     }
 
-    private void lockReferences(List<Step> steps) {
+    @TenantTransactional(readOnly=true)
+    public Object workshops(String q) {
+        require(q.length()<=200);
+        return db.queryForList("""
+            SELECT code,name FROM md_production_department WHERE enabled AND audit_status='AUDITED'
+              AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY (code=?) DESC,code LIMIT 50
+            """,q.strip(),q.strip());
+    }
+
+    private Map<Integer,String> lockReferences(UUID routingId,List<Step> steps) {
+        // Older clients echo the stored name without workshopCode. Read without a row lock under
+        // FitmentWriteLock, then check the route version after the ordered reference locks.
+        var previousNames=new HashMap<Integer,String>();
+        if (routingId!=null && steps.stream().anyMatch(s->s!=null && "IN_HOUSE".equals(s.execMode)
+                && (s.workshopCode==null || s.workshopCode.isEmpty()))) {
+            db.queryForList("""
+                SELECT seq,workshop FROM prod_routing_step WHERE routing_id=? AND exec_mode='IN_HOUSE'
+                """,routingId).forEach(row->previousNames.put(((Number)row.get("seq")).intValue(),(String)row.get("workshop")));
+        }
+        record Lookup(int seq,String key,boolean byCode,boolean byName) {}
+        var lookups=new ArrayList<Lookup>();
+        var keys=new TreeSet<String>();
         var vendors = new HashSet<UUID>();
         var sops = new HashSet<UUID>();
         int previous=0;
@@ -157,7 +179,18 @@ public class RoutingService {
             require(step!=null && step.seq!=null && step.seq>previous);
             previous=step.seq;
             boolean local="IN_HOUSE".equals(step.execMode);
-            require(local ? step.vendorId==null : "OUTSOURCE".equals(step.execMode) && field(step.workshop,120,false).isEmpty());
+            String code=field(step.workshopCode,80,false);
+            require(step.workshopCode==null || step.workshopCode.equals(code));
+            require(local ? step.vendorId==null : "OUTSOURCE".equals(step.execMode)
+                && code.isEmpty() && field(step.workshop,120,false).isEmpty());
+            if (local) {
+                // A selected code is authoritative. Empty code explicitly denotes a name snapshot
+                // (also when copying or reordering). Absent code keeps legacy code-first input.
+                String key=code.isEmpty() ? field(step.workshop,120,true) : code;
+                boolean byName=code.isEmpty() && (step.workshopCode!=null || key.equals(previousNames.get(step.seq)));
+                lookups.add(new Lookup(step.seq,key,!code.isEmpty(),byName));
+                keys.add(key);
+            }
             if (step.vendorId!=null) vendors.add(step.vendorId);
             if (step.sopId!=null) sops.add(step.sopId);
         }
@@ -173,6 +206,29 @@ public class RoutingService {
             ORDER BY s.product_id ASC FOR SHARE
             """,UUID.class,ids(sops)).size()!=sops.size())
             throw new ResponseStatusException(HttpStatus.CONFLICT,"焊接 SOP 不可用，请重新选择");
+        // Product references precede workshops. Lock every code/name candidate in ProductionGraph order.
+        if (keys.isEmpty()) return Map.of();
+        var values=keys.toArray(String[]::new);
+        record Workshop(String code,String name,boolean usable) {}
+        var rows=db.query("""
+            SELECT code,name,enabled AND audit_status='AUDITED' AS usable FROM md_production_department
+            WHERE code=ANY(?::text[]) OR name=ANY(?::text[]) ORDER BY id FOR SHARE
+            """,(rs,i)->new Workshop(rs.getString("code"),rs.getString("name"),rs.getBoolean("usable")),values,values);
+        var names=new HashMap<Integer,String>();
+        for (var lookup:lookups) {
+            var exact=rows.stream().filter(w->lookup.key().equals(w.code())).findFirst();
+            // An empty code must never turn a disabled code into a new name-based assignment.
+            if (lookup.byName() && !previousNames.containsValue(lookup.key()) && exact.isPresent() && !exact.get().usable())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"责任车间编码未审核或已停用，请重新选择");
+            var matches=lookup.byCode() || !lookup.byName() && exact.isPresent() ? exact.stream().toList()
+                : rows.stream().filter(w->w.usable() && lookup.key().equals(w.name())).toList();
+            if (matches.isEmpty() || !matches.getFirst().usable())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"责任车间不存在、未审核或已停用，请重新选择");
+            if (matches.size()>1)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"责任车间重名，请按编码选择");
+            names.put(lookup.seq(),field(matches.getFirst().name(),120,true));
+        }
+        return names;
     }
 
     @TenantTransactional
@@ -182,7 +238,7 @@ public class RoutingService {
         require(draft.steps!=null && !draft.steps.isEmpty() && draft.steps.size()<=100
             && ("ENABLED".equals(draft.status) || "DISABLED".equals(draft.status)));
         String code = field(draft.code,80,true), name = field(draft.name,160,true), remark = field(draft.remark,1000,false);
-        lockReferences(draft.steps);
+        var workshops=lockReferences(id,draft.steps);
         try {
             if (create) {
                 id = db.queryForObject("""
@@ -203,7 +259,7 @@ public class RoutingService {
                 db.update("""
                     INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,vendor_id,next_destination,work_instruction,sop_id)
                     VALUES (?,?,?,?,?,?,?,?,?)
-                    """,id,s.seq,field(s.stepName,120,true),s.execMode,field(s.workshop,120,"IN_HOUSE".equals(s.execMode)),s.vendorId,
+                    """,id,s.seq,field(s.stepName,120,true),s.execMode,"IN_HOUSE".equals(s.execMode) ? workshops.get(s.seq) : "",s.vendorId,
                     field(s.nextDestination,200,true),field(s.workInstruction,500,false),s.sopId);
             }
             long version = create ? 0 : draft.version+1;

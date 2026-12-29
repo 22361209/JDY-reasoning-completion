@@ -167,9 +167,12 @@ def restore(backups):
                     WHERE o.bill_no='DRILL27' ORDER BY l.line_no""").splitlines() == ["PO-A","PO-B"]
                 assert s.query(name,"""SELECT count(*) FROM md_product_name_category x
                     JOIN md_product_name n ON n.id=x.name_id JOIN md_product_category c ON c.id=x.category_id
-                    WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='YCL'
+                    WHERE n.code='V25-ROUNDTRIP' AND NOT n.is_universal AND c.code='002'
                     AND c.default_is_inventory IS FALSE AND c.default_is_sale IS NULL
                     AND c.default_unit_code='PCS' AND c.default_warehouse_code='CK-001'""") == "1"
+                assert s.query(name, """SELECT c.code,c.default_catalog_visible,c.id IN (SELECT catalog_default_categories())
+                    FROM md_product_category c WHERE c.code='001'""") == "001|t|t"
+                print("V34 numeric codes and catalog defaults restored")
                 print("V25 nonempty scope and false/null defaults restored")
                 assert s.query(name,"""SELECT NOT EXISTS(SELECT FROM production_task t
                     LEFT JOIN production_task_parent_line l ON l.id=t.id WHERE l.id IS NULL)
@@ -411,10 +414,10 @@ def verify(work, args, template, parallel):
                 SELECT id,n,(SELECT id FROM md_product LIMIT 1),1,1,1,CASE WHEN n=1 THEN 'PO-A' ELSE 'PO-B' END
                 FROM sales_order CROSS JOIN generate_series(1,2) n WHERE bill_no='DRILL27';
             UPDATE md_product_category SET default_is_inventory=false,default_unit_code='PCS',
-                default_warehouse_code='CK-001' WHERE code='YCL';
+                default_warehouse_code='CK-001' WHERE code='002';
             INSERT INTO md_product_name(code,name,is_universal) VALUES ('V25-ROUNDTRIP','还原演练专用',false);
             INSERT INTO md_product_name_category SELECT n.id,c.id FROM md_product_name n,md_product_category c
-                WHERE n.code='V25-ROUNDTRIP' AND c.code='YCL';
+                WHERE n.code='V25-ROUNDTRIP' AND c.code='002';
             """,s.MAINT)
         s.cost_fixture(tenant,s.MAINT)
         s.query(tenant,"""

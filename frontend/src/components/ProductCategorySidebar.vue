@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="nodes" aria-label="商品分类">
+  <nav v-if="nodes" aria-label="物料分类">
     <button type="button" class="uc-link" data-testid="product-category-all" :aria-pressed="!selectedCategory" @click="emit('select','')">全部物料</button>
     <button v-for="node in nodes" :key="node.id" class="uc-link" type="button"
       :style="{ paddingLeft: 8 + node.ancestors.length * 14 + 'px' }"
@@ -7,9 +7,9 @@
   </nav>
   <div v-else class="product-category-sidebar" data-testid="product-category-sidebar">
     <div v-if="controls?.collapsible" class="category-sidebar-actions">
-      <button type="button" :aria-expanded="!controls.collapsed" :aria-label="controls.collapsed ? '展开物料类别' : '收起物料类别'"
-        @click="emit('toggle')">{{ controls.collapsed ? "类别 ›" : "‹ 收起" }}</button>
-      <button v-if="controls.manage && !controls.collapsed" type="button" @click="emit('manage')">管理类别</button>
+      <button type="button" :aria-expanded="!controls.collapsed" :aria-label="controls.collapsed ? '展开物料分类' : '收起物料分类'"
+        @click="emit('toggle')">{{ controls.collapsed ? "分类 ›" : "‹ 收起" }}</button>
+      <button v-if="controls.manage && !controls.collapsed" type="button" @click="emit('manage')">管理分类</button>
     </div>
     <template v-if="!controls?.collapsed">
       <button v-if="pinned && pinned.name === selectedCategory" type="button"
@@ -26,8 +26,8 @@
       >
         全部物料
       </button>
-      <span class="product-category-sidebar__title">物料类别</span>
-      <span v-if="loading" class="product-category-sidebar__empty">类别加载中...</span>
+      <span class="product-category-sidebar__title">物料分类</span>
+      <span v-if="loading" class="product-category-sidebar__empty">分类加载中...</span>
       <button
         v-for="category in categories"
         :key="category.code || category.name"
@@ -41,7 +41,7 @@
         <small v-if="category.code">{{ category.code }}</small>
       </button>
       <span v-if="!loading && (message || !categories?.length)" class="product-category-sidebar__empty">
-        {{ message || "暂无类别" }}
+        {{ message || "暂无分类" }}
       </span>
     </template>
   </div>

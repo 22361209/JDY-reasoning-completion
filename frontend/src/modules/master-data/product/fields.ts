@@ -4,7 +4,7 @@ import type { MasterDataField } from "../types";
 export const unitSuggestions = ["PCS", "只", "件", "套", "个", "条", "箱", "KGS", "kg", "米"];
 
 export const productMasterFields: MasterDataField[] = [
-  { name: "category", label: "物料类别", placeholder: "按编码或名称搜索并选择", section: "基本资料", required: true, lookup: { strict: true, listKey: "product-category-list", valueField: "name", displayFields: ["code", "name"], searchFields: ["parentCode"] } },
+  { name: "category", label: "物料分类", placeholder: "按编码或名称搜索并选择", section: "基本资料", required: true, lookup: { strict: true, listKey: "product-category-list", valueField: "name", displayFields: ["code", "name"], searchFields: ["parentName"] } },
   { name: "name", label: "物料名称", placeholder: "输入关键字选择名称", section: "基本资料", required: true, lookup: { listKey: "product-name-list", valueField: "name", displayFields: ["name"], strict: true } },
   { name: "code", label: "物料编码", placeholder: "如 QD8029-1", section: "基本资料", ...createCode },
   { name: "systemNo", label: "系统编号", placeholder: "保存后自动生成", section: "基本资料", readonly: true, defaultValue: "保存后生成" },

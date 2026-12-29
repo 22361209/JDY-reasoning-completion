@@ -723,7 +723,7 @@ test("退役采购计划仅有历史详情和关闭按钮", () => {
 
 test("采购连续回执更新版本，跳号明细按实际行号定位", () => {
   const state = { form: { lines: [{lineNo: 7, lineId: "L7"}, {lineNo: 1, lineId: "L1"}] }, versioned: true };
-  run(section(shared, "function syncPurchaseReceipt", "const form = reactive<") +
+  run(section(shared, "function syncPurchaseReceipt", "const makerDepartment =") +
     section(shared, "function normalizeDocumentVersion", "function normalizeDownstreamDocs"), state);
   for (const version of [0, 1, "2", "9007199254740993"]) {
     state.syncPurchaseReceipt({id: "P1", version});
@@ -1239,6 +1239,7 @@ function purchaseDraft(type, snapshots = new Map()) {
   });
   s.config.initialForm = {};
   run([
+    section(shared,"const makerDepartment =", "const form = reactive<"),
     section(shared,"function invalidateStockCountContext","const purchase ="),
     section(shared,"onMounted(() => {","watch(\n    () => config.partyOptions"),
     section(shared,"function resetToEmptyDocument","async function loadByBillNo"),

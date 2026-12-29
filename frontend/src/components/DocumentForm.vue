@@ -489,7 +489,7 @@ const props = withDefaults(defineProps<{
   canCreate: true,
   canEdit: true,
   partyReadonly: false,
-  departmentReadonly: false,
+  departmentReadonly: true,
   headerDraftOnly: false,
   sourceLockedLines: false,
   sourceFixedQuantities: false,

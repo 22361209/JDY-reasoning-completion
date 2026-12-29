@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,12 +39,15 @@ public class MasterDataPatchService {
 
     @TenantTransactional
     public PatchResult patch(String type, String code, long expectedVersion, Map<String, JsonNode> changes) {
-        return patch(type,code,expectedVersion,changes,null);
+        return patch(type,code,expectedVersion,changes,null,null);
     }
 
+    public record CategoryIdentity(String expectedId, String expectedParentId) {}
+
     @TenantTransactional
-    public PatchResult patch(String type,String code,long expectedVersion,Map<String,JsonNode> changes,String confirmation) {
-        return apply(type,code,expectedVersion,changes,confirmation,false,false);
+    public PatchResult patch(String type,String code,long expectedVersion,Map<String,JsonNode> changes,
+                             String confirmation, CategoryIdentity identity) {
+        return apply(type,code,expectedVersion,changes,confirmation,false,false,identity);
     }
 
     public record Target(UUID id, JsonNode version) {}
@@ -93,7 +97,7 @@ public class MasterDataPatchService {
             var point=tx.createSavepoint();
             PatchResult result;
             try {
-                result=apply("product",code,targets.remove(id),changes,null,true,refs.contains(id));
+                result=apply("product",code,targets.remove(id),changes,null,true,refs.contains(id),null);
             } catch (ResponseStatusException e) {
                 if (!Set.of(400,404,409).contains(e.getStatusCode().value())) throw e;
                 tx.rollbackToSavepoint(point);
@@ -116,7 +120,7 @@ public class MasterDataPatchService {
     }
 
     private PatchResult apply(String type,String code,long expectedVersion,Map<String,JsonNode> changes,
-                              String confirmation,boolean batch,boolean referenced) {
+                              String confirmation,boolean batch,boolean referenced,CategoryIdentity identity) {
         var definition = DEFINITIONS.get(type);
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -131,7 +135,13 @@ public class MasterDataPatchService {
         if (changes == null || changes.isEmpty()) {
             throw badRequest("changes 至少包含一个字段");
         }
+        var staffField=StaffReferences.field(type);
+        var staffCode=staffField==null ? null : staffField+"Code";
         for (var field : changes.keySet()) {
+            if (field.equals(staffCode) && definition.patchable(staffField)) {
+                if (changes.containsKey(staffField)) throw badRequest("请只提交员工或部门编码，不要同时提交名称");
+                continue;
+            }
             if (!definition.patchable(field)) {
                 throw badRequest("不允许更新字段: " + field);
             }
@@ -154,16 +164,19 @@ public class MasterDataPatchService {
             : "";
         var measurements="product".equals(type)?", net_weight_kg, gross_weight_kg, product_category_id, is_purchase, is_sale, is_inventory, is_produce, is_subcontract":
             "productName".equals(type)?", is_universal":"";
+        var staffColumn=staffField==null ? "" : ", "+staffField;
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, version, audit_status, enabled%s
             FROM %s
             WHERE code = ?
             FOR UPDATE
-            """.formatted(financialColumns + attachmentColumns + measurements, definition.table()), normalizedCode);
+            """.formatted(financialColumns + attachmentColumns + measurements + staffColumn, definition.table()), normalizedCode);
         if (currentRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "主数据不存在");
         }
         var current = currentRows.getFirst();
+        if ("productCategory".equals(type))
+            ProductPresetRules.checkIdentity(identity == null ? null : identity.expectedId(),current.get("id"),"物料分类");
         var auditStatus = String.valueOf(current.get("audit_status"));
         var currentVersion = ((Number) current.get("version")).longValue();
         if (currentVersion != expectedVersion) {
@@ -181,12 +194,13 @@ public class MasterDataPatchService {
             }
         } else if (!"DRAFT".equals(auditStatus)
             && !("productName".equals(type) && ProductPresetRules.SCOPE.containsAll(changes.keySet()))
-            && !("productCategory".equals(type) && ProductPresetRules.DEFAULTS.containsAll(changes.keySet()))) {
+            && !("productCategory".equals(type) && "AUDITED".equals(auditStatus)
+                && changes.keySet().stream().allMatch(key -> "name".equals(key) || ProductPresetRules.DEFAULTS.contains(key)))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
         }
         if ("productCategory".equals(type) && changes.containsKey("parentCode")) {
             var node = changes.get("parentCode");
-            ProductPresetRules.validateCategoryParent(jdbcTemplate, normalizedCode, node == null ? null : node.asText(null), true);
+            ProductPresetRules.validateCategoryParent(jdbcTemplate, normalizedCode, node == null ? null : node.asText(null), identity.expectedParentId(), true);
         }
         if ("financialAccount".equals(type)) {
             validateFinancialAccountShape(current, changes, definition);
@@ -212,7 +226,7 @@ public class MasterDataPatchService {
             for (var key : CATEGORY_FIELDS) {
                 if (!changes.containsKey(key)) continue;
                 var node = changes.get(key);
-                if (node == null || !node.isTextual()) throw badRequest("物料类别必须为字符串");
+                if (node == null || !node.isTextual()) throw badRequest("物料分类必须为字符串");
                 fields.put(key, node.textValue());
             }
             var category = ProductCategoryReference.resolve(jdbcTemplate, fields, true);
@@ -233,6 +247,15 @@ public class MasterDataPatchService {
                 return;
             }
             if ("product".equals(type) && CATEGORY_FIELDS.contains(field)) return;
+            if (field.equals(staffField) || field.equals(staffCode)) {
+                if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("员工或所属部门必须为文本");
+                String input=node==null ? "" : node.asText("");
+                boolean codeOnly=field.equals(staffCode);
+                if (!codeOnly && input.equals(java.util.Objects.toString(current.get(field),""))) return;
+                String resolved=StaffReferences.resolve(jdbcTemplate,staffField,input,true,codeOnly);
+                assignments.add(new Assignment(staffField+" = ?",resolved.isEmpty()?null:resolved));
+                return;
+            }
             addAssignment(assignments, definition.fields().get(field), node);
         });
 
@@ -241,7 +264,7 @@ public class MasterDataPatchService {
                 var column=assignment.expression().split(" ")[0];
                 if ((column.equals("name") || column.equals("product_category_id"))
                         && !String.valueOf(current.get(column)).equals(String.valueOf(assignment.value())))
-                    throw badRequest("已审核物料已有业务引用，不能变更类别或名称");
+                    throw badRequest("已审核物料已有业务引用，不能变更分类或名称");
                 if (column.startsWith("is_") && Boolean.TRUE.equals(current.get(column)) && Boolean.FALSE.equals(assignment.value()))
                     throw badRequest("已审核物料已有业务引用，不能取消业务资格");
             }
@@ -289,6 +312,20 @@ public class MasterDataPatchService {
         if (updatedRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已被其他操作更新，请刷新后重试");
         }
+        if ("productCategory".equals(type) && changes.containsKey("name")) {
+            // The tenant write lock precedes the category lock and ordered product locks.
+            // Only the live projection changes. The controller logs this versioned PATCH in the same transaction.
+            var name = updatedRows.getFirst().get("name");
+            if (!Objects.equals(name,current.get("name"))) {
+                jdbcTemplate.update("""
+                    WITH affected AS MATERIALIZED (
+                        SELECT id FROM md_product WHERE product_category_id=?::uuid ORDER BY id FOR UPDATE
+                    )
+                    UPDATE md_product p SET category=?, updated_at=now(), version=p.version+1
+                    FROM affected a WHERE p.id=a.id
+                    """,current.get("id"),name);
+            }
+        }
         // Check the effective pair, including unchanged fields, before committing the patch.
         if ("product".equals(type)) requireProductPresets(normalizedCode);
         var updated = normalizedRow(type, normalizedCode);
@@ -302,6 +339,7 @@ public class MasterDataPatchService {
             ((Number) updated.get("version")).longValue(),
             auditStatus,
             Boolean.TRUE.equals(current.get("enabled")),
+            "productCategory".equals(type) && changes.containsKey("name") ? String.valueOf(current.get("name")) : null,
             changedFields
         );
     }
@@ -500,10 +538,10 @@ public class MasterDataPatchService {
                    is_universal AS "isUniversal",
                    COALESCE((SELECT string_agg(x.category_id::text,',' ORDER BY x.category_id)
                        FROM md_product_name_category x WHERE x.name_id=md_product_name.id),'') AS "categoryIds",
-                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.sort_no,c.code)
+                   COALESCE((SELECT string_agg(c.name,'、' ORDER BY c.code::numeric,c.code)
                        FROM md_product_name_category x JOIN md_product_category c ON c.id=x.category_id
                        WHERE x.name_id=md_product_name.id),'') AS "categoryNames",
-                   CASE WHEN is_universal THEN '通用' ELSE '限定类别' END AS "scopeLabel",
+                   CASE WHEN is_universal THEN '通用' ELSE '限定分类' END AS "scopeLabel",
                    code, name, COALESCE(remark, '') AS remark, version,
                        CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                        CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
@@ -523,6 +561,9 @@ public class MasterDataPatchService {
                    code,
                        name,
                        COALESCE(parent_code, '') AS "parentCode",
+                       (SELECT p.id::text FROM md_product_category p WHERE p.code=md_product_category.parent_code) AS "parentId",
+                       (SELECT p.name FROM md_product_category p WHERE p.code=md_product_category.parent_code) AS "parentName",
+                       id IN (SELECT catalog_default_categories()) AS "defaultCatalogVisible",
                        sort_no AS "sortNo",
                        COALESCE(remark, '') AS remark,
                        version,
@@ -761,6 +802,7 @@ public class MasterDataPatchService {
         long version,
         String auditStatus,
         boolean enabled,
+        String previousCategoryName,
         List<String> changedFields
     ) {
         public PatchResult {

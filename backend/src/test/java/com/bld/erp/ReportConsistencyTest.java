@@ -71,7 +71,7 @@ class ReportConsistencyTest {
             insert into md_product(code, name, unit, unit_id, product_category_id, is_purchase, is_sale, audit_status)
             select x, x, 'PCS', u.id, c.id, true, true, 'AUDITED'
             from md_unit u, md_product_category c, unnest(array['P', 'Q', 'R']) x
-            where u.code='PCS' and c.code='YCL'
+            where u.code='PCS' and c.code='002'
             """);
         db.update("""
             insert into inv_stock_balance( product_id, warehouse_id, qty_on_hand, qty_available, qty_reserved)

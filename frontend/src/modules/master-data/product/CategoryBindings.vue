@@ -17,11 +17,11 @@ function toggle(id: string) {
 }
 </script>
 <template>
-  <div class="bindings field-wide" role="group" aria-label="适用类别">
-    <strong>适用类别（可多选）</strong>
+  <div class="bindings field-wide" role="group" aria-label="适用分类">
+    <strong>适用分类（可多选）</strong>
     <span v-if="loadingCategories">正在加载…</span>
     <span v-else-if="categoryMessage" role="alert">{{ categoryMessage }}</span>
-    <span v-else-if="!categories.length">暂无已审核类别</span>
+    <span v-else-if="!categories.length">暂无已审核分类</span>
     <div v-else class="choices">
       <label v-for="item in categories" :key="item.id">
         <input type="checkbox" :checked="selected.has(item.id)" :disabled="disabled" @change="toggle(item.id)" />

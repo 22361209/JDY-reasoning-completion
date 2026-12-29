@@ -28,9 +28,9 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var sheet=book.getSheet("导入数据");
                 assertThat((int)sheet.getRow(1).getLastCellNum()).isEqualTo(category?6:invalid?4:2);
                 var row=sheet.createRow(2);
-                row.createCell(0).setCellValue(category?"R2CAT":invalid?"通用冲突":"旧表名称");
+                row.createCell(0).setCellValue(category?"0024":invalid?"通用冲突":"旧表名称");
                 if (category) row.createCell(1).setCellValue("旧表类别");
-                if (invalid) row.createCell(3).setCellValue("YCL");
+                if (invalid) row.createCell(3).setCellValue("002");
                 book.write(out);
                 var upload=new org.springframework.mock.web.MockMultipartFile("file",file+".xlsx","application/octet-stream",out.toByteArray());
                 var result=mvc.perform(multipart(base+"jobs/"+type+"/preview").file(upload).session(active).header(HEADER,account));
@@ -39,7 +39,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                         .andExpect(jsonPath("$.status").value("INVALID"))
                         .andExpect(jsonPath("$.canConfirm").value(false))
                         .andExpect(jsonPath("$.errorRows").value(1))
-                        .andExpect(jsonPath("$.rows[0].errors[0].message").value(org.hamcrest.Matchers.containsString("适用类别")))
+                        .andExpect(jsonPath("$.rows[0].errors[0].message").value(org.hamcrest.Matchers.containsString("适用分类")))
                         .andReturn().getResponse().getContentAsByteArray();
                     String badJob = new com.fasterxml.jackson.databind.ObjectMapper().readTree(badBody).get("id").asText();
                     mvc.perform(get(base + "jobs/" + badJob + "/error-receipt").session(active).header(HEADER, account))
@@ -73,12 +73,12 @@ class ImportHttpTest extends HttpSecurityFixture {
         Runnable verify=()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(ops,"verifyAccess",name);
         for (String permission:List.of("UPDATE","REFERENCES(name_id)","UPDATE(category_id)","TRUNCATE","TRIGGER")) {
             raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt");
-            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用分类授权"); }
             finally { raw.execute("REVOKE "+permission+" ON md_product_name_category FROM "+name+"_rt"); }
         }
         for (String permission:List.of("SELECT","INSERT","DELETE")) {
             raw.execute("REVOKE "+permission+" ON md_product_name_category FROM "+name+"_rt");
-            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用类别授权"); }
+            try { assertThatThrownBy(verify::run).isInstanceOf(IllegalStateException.class).hasMessageContaining("适用分类授权"); }
             finally { raw.execute("GRANT "+permission+" ON md_product_name_category TO "+name+"_rt"); }
         }
         for (String permission:List.of("UPDATE","UPDATE(user_id)","DELETE","REFERENCES","REFERENCES(updated_at)","TRIGGER")) {
@@ -152,6 +152,29 @@ class ImportHttpTest extends HttpSecurityFixture {
         }
     }
 
+    private List<String> mixedCategories(org.springframework.jdbc.core.JdbcTemplate raw) {
+        raw.update("INSERT INTO md_product_category(code,name) VALUES('001','原数字分类')");
+        assertThat(raw.update("""
+            INSERT INTO md_product_category(code,name,parent_code)
+            SELECT 'ZFL','旧子分类',code FROM md_product_category WHERE name='成品总成'
+            """)).isOne();
+        raw.update("INSERT INTO md_product_category(code,name,parent_code) VALUES('SFL','旧孙分类','ZFL')");
+        assertThat(raw.update("""
+            INSERT INTO md_product(code,name,unit,unit_id,category,product_category_id,catalog_visible)
+            SELECT 'V33-HIDDEN',p.name,p.unit,p.unit_id,c.name,c.id,false FROM md_product p,md_product_category c
+            WHERE p.code='CP-001' AND c.code='SFL'
+            """)).isOne();
+        return categorySnapshot(raw);
+    }
+
+    private List<String> categorySnapshot(org.springframework.jdbc.core.JdbcTemplate raw) {
+        return raw.queryForList("""
+            SELECT 'category:'||id||':'||name AS snapshot FROM md_product_category
+            UNION ALL SELECT 'product:'||id||':'||name||':'||product_category_id||':'||catalog_visible FROM md_product
+            ORDER BY 1
+            """,String.class);
+    }
+
     @Test void importSecurityAndDisabledUpgrade() throws Exception {
         var target = NativeFixture.create(lifecycle,platform,owner,"BOMUP");
         var name = target.get("databaseName").toString();
@@ -178,7 +201,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             """;
         var fresh=raw.queryForList(catalog,String.class,runtime);
         assertThat(fresh.stream().filter(row -> row.startsWith("table:")).count()).isEqualTo(158);
-        for (String version:List.of("32","31","30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
+        for (String version:List.of("33","32","31","30","29","28","27","26","25","24","23","22","21","20","19","18","17","16","15","14","13","12","11","8","1","2","4","5","6","3")) {
             var old=org.flywaydb.core.Flyway.configure().dataSource(raw.getDataSource())
                 .locations("classpath:db/tenant/migration").target(version.equals("3") ? "2" : version).cleanDisabled(false).load();
             old.clean();
@@ -204,6 +227,7 @@ class ImportHttpTest extends HttpSecurityFixture {
             }
             // Apply only grants supported by this historical tenant.
             int baseline=Integer.parseInt(version);
+            var before = baseline==33 ? mixedCategories(raw) : List.of();
             if (baseline>=29) {
                 raw.update("INSERT INTO inv_transfer_dispatch(bill_no,actor) VALUES('ZT-29',gen_random_uuid())");
                 assertThat(raw.update("""
@@ -220,7 +244,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                     WHERE d.bill_no='ZT-29' AND l.received=6
                     """)).isEqualTo(2);
                 // V32 has already backfilled legacy amounts. Insert equivalent current values on this starting schema.
-                if (baseline==32) assertThat(raw.update("""
+                if (baseline>=32) assertThat(raw.update("""
                     UPDATE inv_transfer_dispatch_line SET
                         dispatch_amount=round(qty*unit_cost,2),
                         remaining_amount=round((CASE WHEN received=0 THEN qty ELSE 3 END)*unit_cost,2),
@@ -283,6 +307,28 @@ class ImportHttpTest extends HttpSecurityFixture {
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":true}"))
                     .andExpect(status().isOk());
                 assertThat(raw.queryForList(catalog,String.class,runtime)).isEqualTo(fresh);
+                if (baseline==33) {
+                    assertThat(categorySnapshot(raw)).isEqualTo(before);
+                    assertThat(raw.queryForObject("""
+                        SELECT count(*)=count(DISTINCT code::numeric) AND bool_and(code ~ '^[0-9]+$')
+                        FROM md_product_category
+                        """,Boolean.class)).isTrue();
+                    assertThat(raw.queryForObject("""
+                        SELECT count(*)=1 FROM md_product_category root
+                        JOIN md_product_category child ON child.parent_code=root.code
+                        JOIN md_product_category leaf ON leaf.parent_code=child.code
+                        JOIN md_product p ON p.product_category_id=leaf.id
+                        JOIN md_product_category reserved ON reserved.code='001'
+                        WHERE root.name='成品总成' AND root.code='002' AND child.name='旧子分类' AND leaf.name='旧孙分类'
+                        AND reserved.name='原数字分类' AND NOT reserved.default_catalog_visible
+                        AND root.default_catalog_visible AND child.default_catalog_visible AND leaf.default_catalog_visible
+                        AND p.code='V33-HIDDEN' AND NOT p.catalog_visible
+                        AND root.id IN (SELECT catalog_default_categories())
+                        AND child.id IN (SELECT catalog_default_categories())
+                        AND leaf.id IN (SELECT catalog_default_categories())
+                        AND reserved.id NOT IN (SELECT catalog_default_categories())
+                        """,Boolean.class)).isTrue();
+                }
                 if (baseline>=29) {
                     assertThat(raw.queryForObject("""
                         SELECT count(*)=4 AND count(dispatch_amount)=2 AND count(remaining_amount)=2 AND
@@ -357,7 +403,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                            has_sequence_privilege(?,'sales_prospect_no','SELECT')
                     """,Boolean.class,runtime,runtime,runtime,runtime)).isTrue();
                 assertThat(platform.queryForObject("SELECT migration_version FROM sys_account_set WHERE code='BOMUP' AND status='READY'",
-                    String.class)).isEqualTo("33");
+                    String.class)).isEqualTo("34");
                 mvc.perform(patch(toggle).session(session).contentType("application/json").content("{\"enabled\":false}"))
                     .andExpect(status().isOk());
                 continue;
@@ -411,7 +457,7 @@ class ImportHttpTest extends HttpSecurityFixture {
                 var b=executor.submit(enable);
                 assertThat(List.of(a.get(),b.get())).containsExactlyInAnyOrder(200,409);
             }
-            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("33");
+            assertThat(platform.queryForObject("select migration_version from sys_account_set where code='BOMUP' and enabled and status='READY'",String.class)).isEqualTo("34");
             assertThat(raw.queryForObject("select count(*) from flyway_schema_history where version='2' and success",Integer.class)).isOne();
             assertThat(raw.queryForObject("SELECT oe_no FROM md_product_oe WHERE is_primary AND oe_no_norm='00AB1234'",String.class)).isEqualTo("００ab-12 / 3.4");
             if (version.equals("6")) {

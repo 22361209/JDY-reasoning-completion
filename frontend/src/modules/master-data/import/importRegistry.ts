@@ -5,7 +5,7 @@ export const masterDataImportDefinitions = [
   { type: "supplierMaterialPrice", listKey: "supplier-material-price", label: "供应商物料与价格" },
   { type: "productVehicle", listKey: "product-fitment", label: "适配车型" },
   { type: "productOe", listKey: "product-fitment", label: "OE 互换码" },
-  { type: "productCategory", listKey: "product-category-list", label: "物料类别" },
+  { type: "productCategory", listKey: "product-category-list", label: "物料分类" },
   { type: "unit", listKey: "unit-master-list", label: "计量单位" },
   { type: "customer", listKey: "customer-master-list", label: "客户" },
   { type: "supplier", listKey: "supplier-master-list", label: "供应商" },

@@ -28,7 +28,7 @@ public final class ProductPresetRules {
         if (!Boolean.TRUE.equals(row.get("is_universal")) && jdbcTemplate.queryForList("""
             SELECT 1 FROM md_product_name_category WHERE name_id=? AND category_id=?::uuid
             """, row.get("id"), categoryId).isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "该名称不适用于所选物料类别，请调整名称的适用类别");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "该名称不适用于所选物料分类，请调整名称的适用分类");
     }
 
     static final Set<String> SCOPE = Set.of("isUniversal", "categoryIds");
@@ -62,16 +62,36 @@ public final class ProductPresetRules {
         }
     }
 
-    static void validateCategoryParent(TenantJdbc db, String code, String parentCode, boolean lock) {
+    // Writers already own the tenant FitmentWriteLock through INSERT (including imports).
+    static String categoryCode(TenantJdbc db, String raw, boolean manual) {
+        if (manual && (raw == null || raw.isEmpty())) {
+            String next = db.queryForObject(
+                "SELECT (coalesce(max(code::numeric),0)+1)::text FROM md_product_category", String.class);
+            raw = "0".repeat(Math.max(0, 3-next.length())) + next;
+        }
+        if (raw == null || raw.length() > 80 || !raw.matches("[0-9]+"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"物料分类编码只能填写 1 至 80 位数字");
+        return raw;
+    }
+
+    public static void checkIdentity(String expected, Object actual, String label) {
+        if (expected == null || expected.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + "缺少身份信息，请刷新后重试");
+        if (!expected.equals(actual.toString()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, label + "已变化，请刷新后重试");
+    }
+
+    static void validateCategoryParent(TenantJdbc db, String code, String parentCode, String expectedParentId, boolean lock) {
         var visited = new HashSet<String>();
         visited.add(code);
         var parent = Objects.toString(parentCode, "").trim();
         while (!parent.isEmpty()) {
             if (!visited.add(parent))
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级类别不能引用自身或形成循环");
-            var rows = db.queryForList("SELECT parent_code FROM md_product_category WHERE code=?"
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级分类不能引用自身或形成循环");
+            var rows = db.queryForList("SELECT id, parent_code FROM md_product_category WHERE code=?"
                 + (lock ? " FOR SHARE" : ""), parent);
-            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级类别编码不存在");
+            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "上级分类编码不存在");
+            if (visited.size() == 2) checkIdentity(expectedParentId,rows.getFirst().get("id"),"上级分类");
             parent = Objects.toString(rows.getFirst().get("parent_code"), "").trim();
         }
     }
@@ -81,7 +101,7 @@ public final class ProductPresetRules {
         boolean byId = ids != null && !ids.isBlank();
         if (Boolean.TRUE.equals(universal)) {
             if (byId || byCode) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "通用名称不能填写适用类别，请清空类别或选择限定范围");
+                "通用名称不能填写适用分类，请清空分类或选择限定范围");
             return new Scope(true,List.of());
         }
         if (byCode && byId) throw invalidScope();
@@ -99,7 +119,7 @@ public final class ProductPresetRules {
     }
 
     private static ResponseStatusException invalidScope() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"限定名称须选择至少一个已审核且启用的物料类别");
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,"限定名称须选择至少一个已审核且启用的物料分类");
     }
 
     public static String ids(JsonNode node) {
@@ -126,7 +146,7 @@ public final class ProductPresetRules {
         if (!universal && !db.queryForList("""
             SELECT 1 FROM md_product WHERE name=? AND NOT (product_category_id=ANY(string_to_array(?,',')::uuid[])) LIMIT 1
             """, current.get("name"), scope.csv()).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"该名称已被范围外的物料引用，不能移除其适用类别");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"该名称已被范围外的物料引用，不能移除其适用分类");
         scope.replace(db,id);
         return scope;
     }
@@ -151,7 +171,7 @@ public final class ProductPresetRules {
             FOR SHARE OF c, n
             """, code);
         if (presets.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "请重新选择已审核且启用的物料类别和物料名称");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "请重新选择已审核且启用的物料分类和物料名称");
         }
         var row = presets.getFirst();
         requireAuditedProductName(jdbcTemplate,row.get("name").toString(),row.get("category").toString(),true);

@@ -330,7 +330,7 @@ public class StockCountBaselineService {
             var rows = jdbc.queryForList("INSERT INTO " + table
                 + " (bill_no,bill_date,department,document_type,business_type,status,total_amount,owner_name,source_bill_id)"
                 + " VALUES (?,?,?,?,?,'DRAFT',0,?,?::uuid) ON CONFLICT (bill_no) DO NOTHING RETURNING id",
-                (gain ? "PY-" : "PK-") + count.get("billNo"), count.get("bill_date"), count.get("department"),
+                (gain ? "PY-" : "PK-") + count.get("billNo"), count.get("bill_date"), com.bld.erp.system.security.CurrentSessionService.tenantActorDepartment(),
                 gain ? "STK_StockCountGain" : "STK_StockCountLoss", gain ? "盘盈单" : "盘亏单", count.get("owner_name"), count.get("id"));
             if (rows.isEmpty()) throw conflict("目标盈亏单号已存在，不能覆盖原单");
         }

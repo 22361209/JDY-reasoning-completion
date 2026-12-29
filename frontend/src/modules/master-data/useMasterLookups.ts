@@ -408,7 +408,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
       }
       const option = matches.values().next().value;
       if (matches.size > 1 || (id && (option?.categoryId !== id || option.value !== rawValue.trim()))) {
-        return { option: null, error: "物料类别有歧义或已变更，请从列表重新选择。", stale: false };
+        return { option: null, error: "物料分类有歧义或已变更，请从列表重新选择。", stale: false };
       }
       return { option: option ?? null, error: "", stale: false };
     }
@@ -424,7 +424,7 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
       if (option) return { option, error: "", stale: false };
     }
     if (field.lookup.listKey === "product-name-list" && props.form.categoryId)
-      return { option: null, error: "物料名称不在当前类别的可选范围，请重新选择或调整该名称的适用类别。", stale: false };
+      return { option: null, error: "物料名称不在当前分类的可选范围，请重新选择或调整该名称的适用分类。", stale: false };
     const read = startRead(field.name);
     const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
     lookupRequestSeq[field.name] = requestSeq;
@@ -469,6 +469,10 @@ export function useMasterLookups(props: LookupForm, actions: FormActions) {
     }
     localError.value = "";
     clearInactiveFields();
+    if (props.masterType === "productCategory" && props.form.code && !/^[0-9]{1,80}$/.test(props.form.code)) {
+      localError.value = "分类编码只能填写 1 至 80 位数字。";
+      return;
+    }
     const missingField = props.fields.find((field) => isFieldVisible(field)
       && !isFieldDisabled(field)
       && isFieldRequired(field)

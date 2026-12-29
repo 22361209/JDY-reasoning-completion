@@ -252,7 +252,7 @@ onBeforeUnmount(() => { request++; close() })
       <aside class="categories">
         <ProductCategorySidebar :nodes="nodes" :selected-category="category" @select="category=$event" />
         <label><input v-model="descendants" type="checkbox">包含下级</label>
-        <label><input v-model="available" type="checkbox">仅显示可用类别</label>
+        <label><input v-model="available" type="checkbox">仅显示可用分类</label>
         <button type="button" class="uc-btn" :disabled="!canCreate" @click="create">+ 新增</button>
       </aside>
       <div class="uc-grid products" role="table" aria-label="物料列表">
