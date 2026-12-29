@@ -7,15 +7,24 @@ export interface Material {
   name: string
   barcode?: string
   spec?: string
-  mnemonic?: string
+  unit?: string
+  category?: string
   categoryId?: string
   stock?: string
   disabled?: boolean
 }
+export const materialColumns = [
+  { field: 'code', label: '编码' },
+  { field: 'name', label: '名称' },
+  { field: 'spec', label: '规格' },
+  { field: 'unit', label: '单位' },
+  { field: 'category', label: '物料分类' }
+] as const
+
 export function matches(item: Material, query: string) {
   const term = query.trim().toLowerCase()
-  return [item.code, item.name, item.barcode, item.spec, item.mnemonic]
-    .some(value => value?.toLowerCase().includes(term))
+  return !term || materialColumns.some(({ field }) => item[field]?.toLowerCase().includes(term))
+    || !!item.barcode?.toLowerCase().includes(term)
 }
 export function lookupKey(key: string, index: number, length: number) {
   switch (key) {

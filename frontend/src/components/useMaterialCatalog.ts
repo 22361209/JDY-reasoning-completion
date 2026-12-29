@@ -71,8 +71,9 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
         const id=record.id || record.code;
         if (!id || options.has(id)) throw new Error("商品身份重复，请重查");
         options.set(id,record);
-        return {id,code:record.code,name:record.name,spec:record.spec,barcode:record.barcode || record.barCode,
-          mnemonic:record.mnemonic || record.mnemonicCode,categoryId:record.categoryId || record.category,disabled};
+        return {id,code:record.code,name:record.name,spec:record.spec,unit:record.unit,
+          category:record.category || record.categoryName,categoryId:record.categoryId,
+          barcode:record.barcode || record.barCode,disabled};
       });
       items.value=build(enabled);
       message.value="";
@@ -91,9 +92,9 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
         quantities.set(code,sumDecimals([quantities.get(code) || "0",String(row.available ?? 0)]));
       }
       items.value=[...items.value,...build(disabled.filter(row=>row.status==="禁用"),true)].map(item=>{
-        const record=options.get(item.id)!;
-        const category=categories.value.find(group=>group.id===record.categoryId || (!record.categoryId && group.name===record.category));
-        return {...item,categoryId:category?.id,stock:canStock.value ? quantities.get(item.code) ?? "0" : undefined};
+        const category=categories.value.find(group=>item.categoryId ? group.id===item.categoryId : group.name===item.category);
+        return {...item,categoryId:category?.id,category:category?.name || item.category,
+          stock:canStock.value ? quantities.get(item.code) ?? "0" : undefined};
       });
     } catch(error) {
       if (signal.aborted) return;

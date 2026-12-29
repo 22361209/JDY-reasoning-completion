@@ -81068,7 +81068,7 @@
     },
     "scripts/tests/ui-constitution-core.test.mjs": {
       "count": 47,
-      "sha256": "5b267e4bbdca2dba6505d736b0efa8a95936231441b63a2a4ace5d40a38b1430"
+      "sha256": "ca08b94e9ae43d83d494cc4180a98af99b49e6e5f87ab643492bf843d62d9ce5"
     },
     "scripts/tests/ui-icon-policy.test.mjs": {
       "count": 3,

@@ -13,6 +13,14 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-9",
+    date: "2026-12-29",
+    title: "选物料时能直接看单位和分类了",
+    items: [
+      { tag: "improve", module: "单据录入", text: "录单时输入物料或按 F7，列表都按编码、名称、规格、单位、物料分类排列。可以按单位或分类找物料，有条码的物料也能继续用条码查找。" }
+    ]
+  },
+  {
     version: "2026.12.29-8",
     date: "2026-12-29",
     title: "物料分类自动编号，改名更方便",

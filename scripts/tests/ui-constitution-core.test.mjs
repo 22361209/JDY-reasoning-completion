@@ -1,14 +1,17 @@
 import { maySetOverrides, serializeCreateOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stripTypeScriptTypes } from 'node:module'
+import { createRequire, stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { readdirSync, readFileSync } from 'node:fs'
 import { checkConstitution } from '../ui-constitution-check.mjs'
 import { formatNumber, isPositive, sumDecimals } from '../../frontend/src/shared/ui-constitution/numberFormat.ts'
 import { sourcePool, toggleSource, validateBasket, summarize, sourceKey } from '../../frontend/src/shared/ui-constitution/sourcePickerModel.ts'
-import { matches, categoryTree, filterMaterials, lookupKey, toggleMaterial, resolveMaterials } from '../../frontend/src/shared/ui-constitution/materialPickerModel.ts'
+import * as pickerModel from '../../frontend/src/shared/ui-constitution/materialPickerModel.ts'
+import { compareCategoryCode } from '../../frontend/src/modules/master-data/product/categoryTree.ts'
 import { columns, matrix, selectPermissions } from '../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts'
+
+const { matches, categoryTree, filterMaterials, lookupKey, toggleMaterial, resolveMaterials } = pickerModel
 
 test('display preserves exact units, monetary floors and rates without implicit scaling', () => {
   assert.equal(formatNumber('120.0000'), '120')
@@ -66,11 +69,15 @@ test('source rejects unavailable, mixed party/currency and stale or duplicate da
   assert.equal(sourcePool([{ ...pool[0], remaining: '0' }], 'order', '', false).length, 1)
 })
 
-const material = { id: 'a', categoryId: 'child', name: '管', code: 'KG', barcode: '0123', spec: 'M8', mnemonic: 'GUAN', stock: '.01' }
+const material = { id: 'a', categoryId: 'child', category: '配件', name: '管', code: 'KG', barcode: '0123', spec: 'M8', unit: '支', stock: '.01' }
 const other = { ...material, id: 'b', categoryId: 'root', stock: '0' }
 const blocked = { ...material, id: 'c', disabled: true }
-test('five lookup fields, keyboard navigation and empty results', () => {
-  for (const term of ['kg', '管', '012', 'M8', 'guan']) assert.ok(matches(material, term))
+test('five visible fields plus barcode lookup, keyboard navigation and empty results', () => {
+  for (const term of ['kg', '管', '012', ' m8 ', '支', '配件']) {
+    assert.ok(matches(material, term))
+    assert.deepEqual(filterMaterials([material], [], { query: term }), [material])
+  }
+  assert.equal(matches(material, 'child'), false)
   assert.equal(matches(material, 'missing'), false)
   assert.equal(lookupKey('Enter', 0, 0), undefined)
   assert.equal(lookupKey('Enter', 0, 1), 'choose')
@@ -529,7 +536,36 @@ test('shared shells cover 22 live form hosts and preserve the historical purchas
   assert.match(sourceText('modules/production/production-plan/ProductionPlanForm.vue'),/validateBasket\(\[line\]/)
 })
 
-test('material lookup preserves focus, paste, purpose filters and independent creation permission', () => {
+async function remoteCatalog(source) {
+  const code = source.slice(source.indexOf('type Row')).replace('export function', 'function')
+  const page = rows => ({ ok: true, data: { page: 1, rows, total: rows.length } })
+  const ref = value => ({ value })
+  const api = runInNewContext(stripTypeScriptTypes(code + '\nuseMaterialCatalog(() => "sale", () => "")'), {
+    ref, shallowRef: ref, computed: get => ({ get value() { return get() } }),
+    watch() {}, onBeforeUnmount() {}, AbortController, setTimeout, clearTimeout, compareCategoryCode,
+    useSessionStore: () => ({ hasPermission: () => false }),
+    buildProductCandidateFilters: () => ({}),
+    fetchProductCandidates: async () => page([
+      { ...material, category: '', barcode: undefined, barCode: '0123' },
+      { ...other, category: '其他分类', categoryId: '' }
+    ]),
+    fetchListRows: async () => page([
+      { id: 'child', name: '配件', code: '1000', status: '启用', auditStatus: '已审核' },
+      { id: 'root', name: '原材料', code: '002', status: '启用', auditStatus: '已审核' }
+    ])
+  })
+  await api.load()
+  assert.equal(api.message.value, '')
+  assert.deepEqual(Array.from(api.categories.value, row => row.code), ['002', '1000'])
+  const [first, second] = api.items.value
+  assert.equal(first.category, '配件')
+  assert.equal(second.category, '其他分类')
+  assert.ok(matches(first, '支') && matches(first, '配件') && matches(first, '012'))
+  assert.ok(matches(second, '其他分类') && matches(second, '012'))
+  return api.items.value
+}
+
+test('material lookup renders five catalog fields, single renders three and both preserve entry controls', async () => {
   const entry=sourceText('components/EntryTable.vue')
   for (const marker of ['<DualTrackMaterialPicker','@focus-quantity','@paste="handleEntryPaste','grid.rowVisible(line, index)','applyBulkTax','applyManualPrice','props.sourceFixedQuantities','emit("insertLineAfter"'])
     assert.ok(entry.includes(marker),marker)
@@ -540,6 +576,35 @@ test('material lookup preserves focus, paste, purpose filters and independent cr
   assert.match(sourceText('components/MaterialCreate.vue'),/session.hasPermission\("master.product.write"\)/)
   assert.match(sourceText('components/MasterSelectorDialog.vue'),/type==='product'.*dialog-only/)
   assert.match(sourceText('shared/ui-constitution/DualTrackMaterialPicker.vue'),/e.isComposing \|\| e.keyCode === 229/)
+
+  const frontend = createRequire(new URL('../../frontend/package.json', import.meta.url))
+  const vue = frontend('vue')
+  const { parse, compileScript } = frontend('vue/compiler-sfc')
+  const { renderToString } = frontend('vue/server-renderer')
+  const { transformSync } = createRequire(frontend.resolve('vite'))('esbuild')
+  function compile(name, imports) {
+    const { descriptor } = parse(sourceText('shared/ui-constitution/' + name + '.vue'))
+    const { content } = compileScript(descriptor, { id: name, inlineTemplate: true })
+    const module = { exports: {} }
+    const js = transformSync(content, { loader: 'ts', format: 'cjs' }).code
+    Function('module', 'exports', 'require', js)(module, module.exports, id => id === 'vue' ? vue : imports[id])
+    return module.exports.default
+  }
+  const dual = compile('DualTrackMaterialPicker', {
+    './materialPickerModel': pickerModel, './numberFormat': { formatNumber },
+    './PickerDialog.vue': (_, { slots }) => slots.default(),
+    './RecordPager.vue': () => null, '../../components/ProductCategorySidebar.vue': () => null
+  })
+  const single = compile('SingleMaterialPicker', { './DualTrackMaterialPicker.vue': dual })
+  const labels = html => [...html.matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map(m => m[1].trim())
+  const headers = ['编码', '名称', '规格', '单位', '物料分类']
+  const props = { items: await remoteCatalog(catalog), categories: [] }
+  assert.deepEqual(labels(await renderToString(vue.h(dual, props))), headers)
+  assert.deepEqual(labels(await renderToString(vue.h(single, { search: async () => [] }))), headers.slice(0, 3))
+  const dialog = await renderToString(vue.h(dual, { ...props, dialogOnly: true, modelValue: '配件' }))
+  assert.deepEqual(labels(dialog), ['选', ...headers, '可用量', 'KG', '管', 'M8', '支', '配件', ''])
+  assert.doesNotMatch(dialog, /助记码|>0123<|>child</)
+  assert.doesNotMatch(sourceText('shared/ui-constitution/DualTrackMaterialPicker.vue'), /:nth-child/)
 })
 
 test('sales lean dispatch keeps confirmed customer, unsaved void protection, packing attempts and exact fork', () => {

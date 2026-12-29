@@ -4,7 +4,7 @@ import ProductCategorySidebar from '../../components/ProductCategorySidebar.vue'
 import PickerDialog from './PickerDialog.vue'
 import RecordPager from './RecordPager.vue'
 import { formatNumber } from './numberFormat'
-import { categoryTree, filterMaterials, lookupKey, matches, resolveMaterials, toggleMaterial,
+import { categoryTree, filterMaterials, lookupKey, matches, materialColumns, resolveMaterials, toggleMaterial,
   type Material, type Category } from './materialPickerModel'
 
 const props = defineProps<{
@@ -59,8 +59,8 @@ function onInput(event: Event) {
   open()
 }
 const expanded = ref(false), active = ref(0)
-const fields = ['code', 'name', 'barcode', 'spec', 'mnemonic'] as const
-const headers = ['编码', '名称', '条码', '规格', '助记码']
+const columns = computed(() => props.single ? materialColumns.slice(0, 3) : materialColumns)
+const searchHint = '编码、名称、规格、单位、物料分类、条码'
 const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && (props.single || matches(x, text.value))).slice(0, 8))
 const batch = ref(!!props.dialogOnly), drawer = ref(false)
 const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<HTMLButtonElement>()
@@ -219,7 +219,8 @@ onBeforeUnmount(() => { request++; close() })
 <template>
   <div v-if="!dialogOnly" class="uc-lookup" @focusout="leave" @keydown.esc="escapeLookup">
     <input ref="input" :data-entry-selector="selectorId" :data-testid="testId" @focus="emit('load')" @paste="emit('paste',$event)"
-      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" :placeholder="single ? '物料编码、名称或规格' : undefined" aria-label="物料编码或名称" aria-autocomplete="list"
+      @compositionstart="beginComposition" @compositionend="endComposition" role="combobox" :placeholder="single ? '物料编码、名称或规格' : undefined"
+      :aria-label="single ? '物料编码、名称或规格' : '查找物料，' + searchHint" aria-autocomplete="list"
       :aria-expanded="expanded" :aria-controls="id" :disabled="disabled" :maxlength="maxlength" :value="text" :title="disabled ? text : undefined" autocomplete="off"
       :aria-activedescendant="expanded && suggestions.length ? id + '-' + active : undefined"
       @input="onInput"
@@ -227,10 +228,10 @@ onBeforeUnmount(() => { request++; close() })
     <button v-if="(!single || singleTrigger) && !disabled" type="button" class="selector-trigger" :data-testid="testId ? testId+'-open-selector' : undefined" aria-label="更多物料 F7" :disabled="disabled" @click="more">…</button>
     <div ref="panel" popover="manual" class="uc-suggest" :class="{ single }" @mousedown.prevent>
       <div :id="id" role="listbox" aria-label="物料候选" class="options">
-        <div class="uc-row uc-head" aria-hidden="true"><span v-for="h in headers" :key="h">{{ h }}</span></div>
+        <div class="uc-row uc-head" aria-hidden="true"><span v-for="{ field, label } in columns" :key="field">{{ label }}</span></div>
         <div v-for="(item, i) in suggestions" :id="id + '-' + i" :key="item.id"
           role="option" :aria-selected="active === i" class="uc-row" @click="pick(item)">
-          <span v-for="field in fields" :key="field" :title="item[field]">{{ item[field] }}</span>
+          <span v-for="{ field } in columns" :key="field" :title="item[field]">{{ item[field] }}</span>
         </div>
         <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到物料' }}</p>
       </div>
@@ -242,7 +243,7 @@ onBeforeUnmount(() => { request++; close() })
   </div>
   <PickerDialog v-if="batch" :title="pickerTitle || '选择物料'" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
     <div class="uc-tools">
-      <input v-model="query" type="search" autofocus aria-label="查找物料" placeholder="编码、名称、条码、规格、助记码">
+      <input v-model="query" type="search" autofocus aria-label="查找物料" :placeholder="searchHint">
       <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
       <label><input v-model="showDisabled" type="checkbox">显示禁用</label>
       <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
@@ -257,12 +258,14 @@ onBeforeUnmount(() => { request++; close() })
       </aside>
       <div class="uc-grid products" role="table" aria-label="物料列表">
         <div class="uc-row uc-head" role="row">
-          <span v-for="h in ['选', ...headers, '可用量']" :key="h" role="columnheader">{{ h }}</span>
+          <span role="columnheader">选</span>
+          <span v-for="{ field, label } in columns" :key="field" role="columnheader">{{ label }}</span>
+          <span role="columnheader">可用量</span>
         </div>
         <div v-for="item in visible" :key="item.id" role="row" class="uc-row" :class="{ selected: ids.includes(item.id) }">
           <span role="cell"><input type="checkbox" :aria-label="item.code + ' ' + item.name" :disabled="item.disabled"
             :checked="ids.includes(item.id)" @change="ids = toggleMaterial(dialogOnly && !ids.includes(item.id) ? [] : ids, item)"></span>
-          <span v-for="field in fields" :key="field" role="cell" :title="item[field]">
+          <span v-for="{ field } in columns" :key="field" role="cell" :title="item[field]">
             {{ field === 'name' && item.disabled ? '禁用 · ' : '' }}{{ item[field] }}
           </span>
           <span role="cell" class="uc-num" :title="item.stock">{{ formatNumber(item.stock) }}</span>
@@ -293,23 +296,42 @@ onBeforeUnmount(() => { request++; close() })
 </template>
 
 <style scoped>
-input[type="search"]::placeholder { color:#465e76; opacity:1 }
+input::placeholder { color:#465e76; opacity:1 }
 .uc-lookup { display: flex; width: 100%; min-width: 0; }
 .uc-lookup input { flex: 1; min-width: 0; }
 .uc-suggest {
   position: fixed; inset: auto; margin: 0; padding: 0; width: min(690px,96vw);
   border: 1px solid var(--uc-border); border-radius: 6px; color: var(--uc-ink);
-  box-shadow: 0 8px 30px #152e5326; font-size: 12px; --uc-columns: 1fr 1.4fr 1fr 1fr 1fr;
+  box-shadow: 0 8px 30px #152e5326; font-size: 12px; --uc-columns: 1.1fr 1.5fr 1.25fr .55fr 1fr;
 }
 .uc-suggest.single { width:min(460px,96vw); --uc-columns:1fr 1.6fr 1fr }
-.uc-suggest.single .uc-row > :is(:nth-child(3),:nth-child(5)) { display:none }
 .uc-suggest:popover-open { display: flex; flex-direction: column; }
 .options { overflow: auto; scroll-padding-top: var(--uc-row); }
 .options [role=option] { cursor: pointer; }
 .categories { display: flex; flex-direction: column; gap: 6px; width: 164px; border-right: 1px solid var(--uc-border); padding: 8px; }
 .categories label { display:flex; flex-direction:row; align-items:center; gap:5px; font-size:12px; }
 .categories label input { width:auto; height:auto; margin:0; }
-.products { --uc-min: 720px; --uc-columns: 36px 1fr 1.35fr 1fr 1fr 1fr 1fr; margin-right: 34px; }
+.uc-tools { flex-wrap:wrap; }
+.uc-tools input[type="search"] { width:min(290px,100%); font-size:12px; }
+.uc-split { min-width:0; }
+.products { --uc-columns: 36px 1.1fr 1.5fr 1.25fr .55fr 1fr .8fr; margin-right: 34px; }
+.uc-row { height:auto; min-height:var(--uc-row); }
+.uc-row > span {
+  min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:18px;
+  padding-block:6px; align-content:center; text-align:left;
+}
+.uc-row > .uc-num { text-align:right; }
+.uc-head > span { text-wrap:balance; }
+.uc-row input[type="checkbox"] { margin:0; }
 .drawer-trigger { position: absolute; right: 0; top: 25%; writing-mode: vertical-rl; padding: 10px 5px; }
 .drawer { position: absolute; inset: 0 0 0 auto; z-index: 2; box-shadow: -5px 0 20px #13274320; }
+@media (max-width: 800px) {
+  .uc-split { flex-direction:column; min-height:300px; }
+  .categories { width:100%; flex-flow:row wrap; align-items:center; }
+  .categories :deep(nav) { flex:1 0 100%; max-height:72px; }
+  .categories :deep(nav button) { white-space:normal; overflow-wrap:anywhere; }
+  .products { --uc-columns:24px 1fr 1.2fr 1fr .7fr 1fr 1fr; margin-right:0; }
+  .uc-row > span { padding-inline:3px; }
+  .drawer-trigger { position:static; align-self:flex-end; writing-mode:horizontal-tb; padding:0 10px; margin:4px 8px; }
+}
 </style>
