@@ -1864,18 +1864,24 @@ public class ProductionTaskAppService {
     private String resolveDepartmentCode(String requestedDepartmentCode, String defaultWorkshopCode) {
         var departmentCode = validationService.optionalText(requestedDepartmentCode);
         if (departmentCode != null) {
-            var matches = jdbcTemplate.queryForList("""
-                SELECT code FROM md_production_department
-                WHERE enabled AND audit_status='AUDITED' AND (code=? OR name=?)
-                ORDER BY (code=?) DESC, code LIMIT 2 FOR SHARE
-                """, String.class, departmentCode, departmentCode, departmentCode);
-            if (matches.isEmpty()) {
+            // Historical codes remain reserved even after deactivation. Only fall back to a
+            // name when there is no exact code in the same snapshot.
+            record Workshop(String code, boolean usable) {}
+            var matches = jdbcTemplate.query("""
+                SELECT code, enabled AND audit_status='AUDITED' AS usable
+                FROM md_production_department
+                WHERE code=? OR (name=? AND enabled AND audit_status='AUDITED'
+                    AND NOT EXISTS (SELECT 1 FROM md_production_department WHERE code=?))
+                ORDER BY id LIMIT 2 FOR SHARE
+                """, (rs, i) -> new Workshop(rs.getString("code"), rs.getBoolean("usable")),
+                departmentCode, departmentCode, departmentCode);
+            if (matches.isEmpty() || !matches.getFirst().usable()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产车间不存在、未审核或已禁用，请选择已审核启用的车间");
             }
-            if (matches.size()>1 && !matches.getFirst().equals(departmentCode)) {
+            if (matches.size()>1) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产车间名称重名，请选择或填写车间编码");
             }
-            return matches.getFirst();
+            return matches.getFirst().code();
         }
         if (defaultWorkshopCode != null) {
             lookupService.lookupEnabledId("md_production_department", defaultWorkshopCode, "生产部门");

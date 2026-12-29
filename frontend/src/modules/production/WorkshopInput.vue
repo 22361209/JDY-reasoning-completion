@@ -17,7 +17,7 @@ function reset() {
   options.value=[];
   failed.value=false;
 }
-watch(session.masterDataSessionKey,reset,{flush:"sync"});
+watch([session.accountSetId,session.masterDataSessionKey],reset,{flush:"sync"});
 onBeforeUnmount(reset);
 async function suggest(keyword:string) {
   const result=await search.run(signal=>fetchMasterCandidates("production-department-list",

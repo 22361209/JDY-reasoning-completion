@@ -568,7 +568,6 @@ body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask
   .document-page .form-head-fields > .source-order-field { grid-column:1 / -1; }
 }
 .document-page .form-head-fields [data-field="department"] { order: 1; }
-.document-page .form-head-fields [data-field="ownerName"] { order: 1; }
 .document-page .form-head-fields .trade-rate { order: 1; }
 .document-page .form-head-fields .trade-currency,
 .document-page .form-head-fields .trade-rate { display: grid; min-width: 0; }

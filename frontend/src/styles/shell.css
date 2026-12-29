@@ -770,14 +770,14 @@
   margin:0;
   font:500 var(--uc-font)/1 var(--erp-font-family);
   white-space:nowrap;
-  border:1px solid var(--erp-color-border);
+  border:1px solid var(--doc-field-line, #718299);
   border-radius:var(--erp-radius-sm);
   color:var(--uc-ink);
   background:var(--uc-default);
   box-shadow:none;
   transform:none;
   cursor:pointer;
-  &:enabled:hover { color:#084f9e; border-color:#86b6ee; background:var(--erp-accent-soft); }
+  &:enabled:hover { color:#084f9e; border-color:#3881ca; background:var(--erp-accent-soft); }
   &[data-action="save"]:enabled { color:white; border-color:var(--uc-primary); background:var(--uc-primary); }
   &[data-action="save"]:enabled:hover { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); }
   &[data-action="sourceSelect"]:enabled { color:#084f9e; border-color:#3881ca; background:var(--uc-source); }

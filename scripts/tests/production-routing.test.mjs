@@ -339,7 +339,7 @@ test("optional guidance failures allow transfer and ticket printing, account con
 })
 
 import {createGrid} from "../../frontend/src/modules/production/multiparent/masterDetailModel.ts"
-import {frozenGrid} from "../../frontend/src/modules/production/multiparent/taskBinding.ts"
+import {frozenGrid,parentPayload} from "../../frontend/src/modules/production/multiparent/taskBinding.ts"
 import {readScope} from "../../frontend/src/services/readScope.ts"
 
 function setupSource(source,env,fields) {
@@ -357,12 +357,13 @@ test("returning to an audited production task from a warning or a tab restores l
     parentNode:el=>el.parent,nextSibling:()=>null,setElementText(el,text){el.text=text},patchProp(el,k,old,value){el[k]=value}
   })
   const tab={id:"task",documentKey:"SCRW000001"},store=new Map(),requests=[]
+  const props=vue.reactive({dirty:false})
   const session={accountSetId:vue.ref("FIRST"),accountSetCode:vue.ref("FIRST"),masterDataSessionKey:vue.ref("first"),
     permissionCodes:vue.ref(["production.task.read"])}
   const env={...vue,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
     tabSessions:{slot:id=>{assert.equal(id,tab.id);return store}},resetProductionDraft(){},useEntryGrid(){},
-    productionDraftId:()=>"new",readScope,createGrid,frozenGrid,defineExpose(){},defineProps:()=>({dirty:false}),
-    defineEmits:()=>()=>{},hasDocumentPermission:(_,type,action)=>session.permissionCodes.value.includes("production.task."+action),
+    productionDraftId:()=>"new",readScope,createGrid,frozenGrid,defineExpose(){},defineProps:()=>props,
+    defineEmits:()=>event=>{if(event==="clearDirty") props.dirty=false; if(event==="markDirty") props.dirty=true},hasDocumentPermission:(_,type,action)=>session.permissionCodes.value.includes("production.task."+action),
     resetProductionInteraction:(_conflict,_msg,clear)=>clear(),
     fetchProductionTaskDetail(no){requests.push(no);return Promise.resolve({ok:true,data:{
       document:{billNo:no,status:"AUDITED",sourceKind:"MANUAL",version:7,department:"西厂"},
@@ -374,7 +375,7 @@ test("returning to an audited production task from a warning or a tab restores l
   const root={},page=vue.ref("task")
   let model
   const Task={setup(){
-    model=setupSource(setup,env,"loadByBillNo,form,statusLabel,routingProductId,selected,productInfo,taskHead,expectedVersion")
+    model=setupSource(setup,env,"loadByBillNo,form,statusLabel,routingProductId,selected,productInfo,taskHead,expectedVersion,versionConflict,markDirty,reloadConflict")
     const ctx=vue.proxyRefs(model)
     return ()=>vue.h("article",{heading:ctx.form.billNo+" "+ctx.statusLabel+" "+ctx.selected?.details[0]?.code},[guide(ctx,[])])
   }}
@@ -408,6 +409,47 @@ test("returning to an audited production task from a warning or a tab restores l
     assert.equal(root.child.heading,"SCRW000001 已审核 PJ",entry)
   }
   assert.deepEqual(requests,Array(3).fill(tab.documentKey))
+  assert.match(task,/@reload="reloadConflict"/)
+  session.permissionCodes.value.push("production.task.create")
+  model.form.status="DRAFT"
+  model.selected.value.remark="保留草稿"
+  model.markDirty()
+  model.versionConflict.value=true
+  assert.equal(props.dirty,true)
+  page.value="home"
+  await vue.nextTick()
+  const latest={ok:true,data:{document:{billNo:tab.documentKey,status:"DRAFT",sourceKind:"MANUAL",version:8},
+    parentLines:[{managed:true,parentLineId:"P",productId:"a",productCode:"CP",remark:"新版",materials:[{productCode:"PJ2"}]}]}}
+  const replies=[]
+  env.fetchProductionTaskDetail=()=>{const request=Promise.withResolvers();replies.push(request);return request.promise}
+  page.value="task"
+  await vue.nextTick()
+  assert.equal(replies.length,0)
+  assert.equal(model.versionConflict.value,true)
+  const automatic=model.loadByBillNo(tab.documentKey)
+  replies.shift().resolve(latest)
+  assert.equal(await automatic,false)
+  assert.equal(model.selected.value.remark,"保留草稿")
+  const late=model.reloadConflict()
+  model.selected.value.remark="读取中又修改"
+  model.markDirty()
+  replies.shift().resolve(latest)
+  assert.equal(await late,false)
+  assert.equal(model.selected.value.remark,"读取中又修改")
+  const failed=model.reloadConflict()
+  replies.shift().resolve({ok:false,message:"读取失败"})
+  assert.equal(await failed,false)
+  assert.equal(props.dirty,true)
+  assert.equal(model.versionConflict.value,true)
+  assert.equal(model.expectedVersion.value,"7")
+  const discard=model.reloadConflict()
+  replies.shift().resolve(latest)
+  assert.equal(await discard,true)
+  assert.equal(model.selected.value.remark,"新版")
+  assert.equal(model.selected.value.details[0].code,"PJ2")
+  assert.equal(model.expectedVersion.value,"8")
+  assert.equal(props.dirty,false)
+  assert.equal(model.versionConflict.value,false)
   session.permissionCodes.value=[]
   assert.equal(model.form.billNo,"")
   assert.equal(model.form.status,"DRAFT")
@@ -436,6 +478,14 @@ test("workshop suggestions use approved candidates, preserve exact text and clea
   input.input({target:{value:"CY"}})
   assert.deepEqual(changes,[{departmentCode:"焊接车间",departmentName:""},{departmentCode:"HJ",departmentName:"焊接车间"},
     {departmentCode:"CY",departmentName:""}])
+  assert.equal(input.options.value.length,1)
+  h.env.useSessionStore().accountSetId.value="other"
+  assert.deepEqual(input.options.value,[])
+  assert.equal(requests.at(-1).signal.aborted,true)
+  const grid=frozenGrid([{parentLineId:"1",productCode:"A",departmentCode:"HJ",departmentName:"焊接车间",
+    expectedBomRevision:"1",plannedQty:"1",materials:[{productCode:"M",requiredQty:"1"}]}])
+  assert.equal(parentPayload(grid)[0].departmentCode,"HJ")
+  input.input({target:{value:"新"}})
   h.unmount()
   assert.equal(requests.at(-1).signal.aborted,true)
   for(const path of ["multiparent/MultiParentTaskGrid","production-task/ProductionTaskForm"])

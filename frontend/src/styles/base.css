@@ -2796,7 +2796,7 @@ tr .entry-row-no__quick-actions {
 .column-bulk-popover select {
   height: 28px;
   border: 0;
-  border-bottom: 1px solid var(--erp-color-border);
+  border-bottom: 1px solid var(--doc-field-line, #718299);
   border-radius: 0;
   padding: 0 8px;
   background: #ffffff;
@@ -2829,8 +2829,12 @@ tr .entry-row-no__quick-actions {
 
 .column-bulk-message {
   grid-column: 2 / -1;
-  color: #7a8798;
+  color: var(--erp-color-text-muted);
   font-size: 12px;
+}
+
+.column-bulk-message[role="alert"] {
+  color: var(--erp-color-danger);
 }
 
 .entry-date-popover {

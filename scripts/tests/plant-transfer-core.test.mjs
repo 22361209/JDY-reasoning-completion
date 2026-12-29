@@ -117,7 +117,7 @@ test("HTTP handheld path needs no randomUUID or faded disabled controls", () => 
 });
 
 import { checkConstitution } from "../ui-constitution-check.mjs";
-import { transferApi, normalizeTicket, ScopeConflict } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
+import { transferApi, normalizeTicket, ScopeConflict, TransferError } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
 import { matrix, selectPermissions } from "../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts";
 
 test("S2 follows the blue action and secure context constraints on every surface",()=>{
@@ -265,25 +265,37 @@ test("a rotated ticket requests guidance without selecting the replacement or po
   const pending=normalizeTicket({ticket:fresh,lineId:"L",version:"2",dispatchQty:"3"});
   const hint="该跟车码已随前次部分签收失效，请重打最新跟车联，或直接点击下方待签收单据办理签收";
   const sent=[],errors=[];
+  const other={ticket:encodeTransferQr("c".repeat(43)),lineId:"X",version:"1",dispatchQty:"10"};
+  const previous=normalizeTicket({ticket:old,lineId:"L",version:"1",dispatchQty:"8"});
+  const list={value:[pending]};
+  let refreshFailed=false;
   t.mock.method(globalThis,"fetch",async(url,init)=>{
+    if (url.endsWith("/pending")) {
+      assert.ok(!list.value.some(row=>row.ticket===previous.ticket));
+      sent.push([url]);
+      if (refreshFailed) throw new TypeError("offline");
+      return Response.json([other,{...pending,ticket:fresh}]);
+    }
     sent.push([url,JSON.parse(init.body)]);
     return Response.json({message:hint},{status:409});
   });
   const api=transferApi("A",new AbortController().signal,()=>"A");
   const run=(fn,env)=>Function(...Object.keys(env),"return "+stripTypeScriptTypes("("+fn+")"))(...Object.values(env));
   const desk=read("ReceiveDesk.vue");
-  const verify=run(desk.slice(desk.indexOf("function verify("),desk.indexOf("async function receive(")),{
-    api,encodeTransferQr,sameReceiptLine,normalizeTicket,current:()=>true,
+  const verify=run("()=>{"+desk.slice(desk.indexOf("async function loadPending("),desk.indexOf("async function receive("))+"return verify}",{
+    api,encodeTransferQr,sameReceiptLine,normalizeTicket,current:()=>true,pending:list,TransferError,ScopeConflict,
+    notice:{},recovery:{},uncertain:{},forbidden:{},
     fail(e){throw e},async read(action){
       try {await action(new AbortController().signal);return true}
       catch(e){errors.push(e.message);return false}
     }
-  });
+  })();
   const view=read("MobileTransferReceiveView.vue");
   const chosen={value:pending},actual={value:"2"},code={value:old},message={value:""};
   let refreshes=0;
   const scan=run(view.slice(view.indexOf("async function scan("),view.indexOf("async function confirmReceipt(")),{
-    busy:{},uncertain:{},switchTarget:{},chosen,actual,code,message,generation:0,rows:{value:[pending]},
+    busy:{},uncertain:{},switchTarget:{},chosen,actual,code,message,generation:0,rows:list,
+    acceptScan:()=>true,sameReceiptLine,choose(){assert.fail("a rejected scan must never choose a line")},
     nextTick:async()=>{},parseTransferQr,props:{verify,async refresh(){refreshes++;return true}}
   });
   await scan();
@@ -296,5 +308,24 @@ test("a rotated ticket requests guidance without selecting the replacement or po
   assert.deepEqual(errors,[hint,hint]);
   assert.match(message.value,/未找到/);
   assert.equal(chosen.value,pending);
+  assert.equal(actual.value,"2");
+
+  // Another terminal partially received L while this clerk was entering X.
+  chosen.value=normalizeTicket(other);
+  list.value=[previous,chosen.value];
+  code.value=old;
+  await scan();
+  assert.deepEqual(sent.slice(-2),[["/api/inventory/in-transit/tickets/verify",{ticket:old}],["/api/inventory/in-transit/pending"]]);
+  assert.equal(errors.at(-1),hint);
+  assert.deepEqual(list.value.map(r=>r.ticket),[chosen.value.ticket,pending.ticket]);
+  assert.ok(sameReceiptLine(chosen.value,list.value[0]));
+  assert.equal(actual.value,"2");
+  assert.equal(parseTransferQr(old,list.value),null);
+  refreshFailed=true;
+  list.value=[previous,chosen.value];
+  code.value=old;
+  await scan();
+  assert.ok(errors.at(-1).startsWith(hint));
+  assert.deepEqual(list.value,[chosen.value]);
   assert.equal(actual.value,"2");
 });

@@ -72,7 +72,7 @@ watch(() => props.scopeKey, () => {
 }, { flush: "sync" });
 
 function choose(row: PendingTransfer) {
-  if (busy.value || uncertain.value || switchTarget.value) return;
+  if (busy.value || uncertain.value || switchTarget.value || !rows.value.some(item=>sameReceiptLine(row,item))) return;
   code.value = message.value = "";
   const selection = selectReceipt(chosen.value, actual.value, row);
   if (selection.confirmTarget) {

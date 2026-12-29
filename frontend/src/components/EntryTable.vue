@@ -336,7 +336,8 @@
         placeholder="仅补空白行" @keydown.enter.prevent="!$event.isComposing && applyBulkPo()" /></label>
       <button type="button" class="primary-action" :disabled="!validBulkPo || !bulkTargetIndexes.length"
         data-testid="entry-bulk-po-ok" @click="applyBulkPo">确定</button>
-      <small class="column-bulk-message">{{ Array.from(bulkPo.trim()).length > 100 ? "客户订单号不能超过100字" : "保留已有订单号" }}</small>
+      <small v-if="bulkPoTooLong" class="column-bulk-message" role="alert">客户订单号不能超过100字</small>
+      <small v-else class="column-bulk-message">保留已有订单号</small>
     </template>
     <template v-else-if="bulkFillColumnKey === 'planDeliveryDate'">
       <strong>批量填充日期</strong>
@@ -667,7 +668,8 @@ const bulkFillLeft = ref(0);
 const bulkFillTop = ref(0);
 const bulkPo = ref("");
 const bulkPoInput = ref<HTMLInputElement>();
-const validBulkPo = computed(() => !!bulkPo.value.trim() && Array.from(bulkPo.value.trim()).length <= 100);
+const bulkPoTooLong = computed(() => Array.from(bulkPo.value.trim()).length > 100);
+const validBulkPo = computed(() => !!bulkPo.value.trim() && !bulkPoTooLong.value);
 const bulkDateValue = ref("");
 const bulkWarehouseValue = ref("");
 const bulkQtyValue = ref("");
@@ -887,7 +889,10 @@ function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
   if (column.key === "customerPoNo") {
     bulkPo.value = props.lines.find((line, index) => line.productCode?.trim() && line.customerPoNo?.trim()
       && table.value?.rowVisible(line, index))?.customerPoNo?.trim() ?? "";
-    void nextTick(() => bulkPoInput.value?.select());
+    void nextTick(() => {
+      bulkPoInput.value?.focus();
+      bulkPoInput.value?.select();
+    });
   }
   if (column.key === "planDeliveryDate") {
     bulkDateValue.value = normalizeDateInput(props.batchPlanDeliveryDate || bulkDateValue.value) || "";

@@ -930,6 +930,12 @@ test("销售订单客户订单号用标准列头批填，只补可见的已选�
   assert.match(source,/bulkFillable: canBulkFill\(column\)/);
   assert.match(source,/@column-bulk-fill="openEntryBulkFill"/);
   assert.match(source,/data-testid="entry-bulk-po-ok" @click="applyBulkPo"/);
+  const css=read("styles/base.css");
+  assert.match(css,/\.column-bulk-popover select \{[^}]*border-bottom: 1px solid var\(--doc-field-line, #718299\)/);
+  assert.match(css,/\.column-bulk-message \{[^}]*color: var\(--erp-color-text-muted\)/);
+  assert.match(css,/\.column-bulk-message\[role="alert"\] \{[^}]*color: var\(--erp-color-danger\)/);
+  assert.match(source,/v-if="bulkPoTooLong" class="column-bulk-message" role="alert"/);
+  assert.match(source,/bulkPoInput.value\?\.focus\(\);\s*bulkPoInput.value\?\.select\(\)/);
   const props={testPrefix:"sales",isDraft:true,lines}, events=[];
   const table={value:{rendered:[po],rowVisible:(_line,i)=>i!==4}};
   const section=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end));

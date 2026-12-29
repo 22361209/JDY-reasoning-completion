@@ -16,7 +16,15 @@ final class ProductionGraph {
         }
         if (codes.isEmpty()) return;
         String params=String.join(",",java.util.Collections.nCopies(codes.size(),"?"));
-        db.lockRows("SELECT id FROM "+table+" WHERE code IN ("+params+") ORDER BY id FOR SHARE",codes.toArray());
+        if (table.equals("md_production_department")) {
+            // Prelock every code and name candidate together before resolving any individual line.
+            var values=new java.util.ArrayList<>(codes);
+            values.addAll(codes);
+            db.lockRows("SELECT id FROM md_production_department WHERE code IN ("+params+
+                ") OR name IN ("+params+") ORDER BY id FOR SHARE",values.toArray());
+        } else {
+            db.lockRows("SELECT id FROM "+table+" WHERE code IN ("+params+") ORDER BY id FOR SHARE",codes.toArray());
+        }
     }
 
     // The signed queue is tenant-wide. Obtain all its reference locks before the

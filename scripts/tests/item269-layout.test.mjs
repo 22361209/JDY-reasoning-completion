@@ -220,8 +220,8 @@ test("document slots, ordinary commands and transfer headers share one button bo
   for(const rule of ["display:inline-flex","align-items:center","justify-content:center",
     "height:var(--erp-control-height-regular)","min-height:var(--erp-control-height-regular)",
     "font:500 var(--uc-font)/1 var(--erp-font-family)","padding:0 var(--doc-padding,10px)",
-    "border:1px solid var(--erp-color-border)","border-radius:var(--erp-radius-sm)","background:var(--uc-default)",
-    "border-color:#86b6ee","background:var(--erp-accent-soft)"]) assert.ok(common.includes(rule),rule);
+    "border:1px solid var(--doc-field-line, #718299)","border-radius:var(--erp-radius-sm)","background:var(--uc-default)",
+    "&:enabled:hover { color:#084f9e; border-color:#3881ca; background:var(--erp-accent-soft)"]) assert.ok(common.includes(rule),rule);
   assert.match(read("styles/tokens.css"),/--erp-control-height-regular: 32px/);
   assert.match(component("ActionBar"),/'doc-toolbar': documentMode && !masterRecord/);
   assert.match(component("StandardDocument"),/TradeOutputMenu[^>]*class="doc-output"/);

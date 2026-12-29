@@ -191,7 +191,7 @@ test("销售退货保留嵌套回执中的零版本，更新携带原单号和�
 test("生产任务快照失败不会清除回执或被成功提示覆盖", async () => {
   const src = read("modules/production/production-task/ProductionTaskForm.vue");
   const state = {
-    emit:noop,detailRead:readScope(),detailSeq:0,reading:ref(false),
+    emit:noop,detailRead:readScope(),detailSeq:0,editSeq:0,reading:ref(false),
     canSave:ref(true),canRead:ref(true),accessEpoch:1,accessStillCurrent:()=>true,saving:ref(false),
     form:{billNo:"",planNo:"",bomCode:"B",warehouseCode:"",qty:1},productInfo:{},
     crypto,versionConflict:ref(false),expectedVersion:ref(undefined),draftId:ref("id"),retryPreview:ref(false),message:ref(""),hasError:ref(false),

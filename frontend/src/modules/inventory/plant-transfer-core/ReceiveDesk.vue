@@ -55,7 +55,7 @@ function confirmed(qty:string,billNo?:string) {
   recovery.value=undefined;
   uncertain.value=forbidden.value=false;
 }
-async function loadPending(signal:AbortSignal) {
+async function loadPending(signal:AbortSignal, retiredTicket?:string) {
   try {
     if(!recovery.value) notice.value="";
     if(recovery.value) {
@@ -74,7 +74,7 @@ async function loadPending(signal:AbortSignal) {
     const list=await api.pending(signal);
     signal.throwIfAborted();
     if(!current()) return;
-    pending.value=list.map(normalizeTicket);
+    pending.value=list.map(normalizeTicket).filter(item=>item.ticket!==retiredTicket);
     uncertain.value=!!recovery.value;
     if(!uncertain.value) forbidden.value=false;
   } catch(e) { signal.throwIfAborted(); fail(e); }
@@ -86,7 +86,22 @@ function verify(row:PendingTransfer|string) {
       const checked=await api.verify(typeof row==="string" ? row : encodeTransferQr(row.ticket),signal);
       signal.throwIfAborted();
       if(!current() || typeof row==="string" || !sameReceiptLine(row,normalizeTicket(checked))) throw new Error("跟车票已更新，请刷新清单");
-    } catch(e) { signal.throwIfAborted(); fail(e); }
+    } catch(e) {
+      signal.throwIfAborted();
+      if (current() && typeof row !== "string" && e instanceof TransferError && e.status===409 && !(e instanceof ScopeConflict)) {
+        // Revoke the stale local choice before refreshing. Never promote the replacement to a selection.
+        pending.value=pending.value.filter(item=>item.ticket!==row.ticket);
+        try {
+          await loadPending(signal,row.ticket);
+        } catch(refreshError) {
+          signal.throwIfAborted();
+          if (refreshError instanceof ScopeConflict || (refreshError instanceof TransferError && refreshError.status===403))
+            throw refreshError;
+          throw new TransferError(409,e.message+"。清单刷新失败，请手动刷新");
+        }
+      }
+      fail(e);
+    }
   });
 }
 async function receive(row:Receipt) {

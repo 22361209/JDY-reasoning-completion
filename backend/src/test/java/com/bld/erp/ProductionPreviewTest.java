@@ -523,7 +523,17 @@ class ProductionPreviewTest {
         call(PLANS,draft,400);
         assertThat(raw.queryForObject("select count(*) from production_plan",Integer.class)).isZero();
         line.put("dueDate",java.time.LocalDate.now().toString());
-        call(PLANS,draft,201);
+        raw.update("""
+            INSERT INTO md_production_department(code,name,enabled,audit_status) VALUES
+              ('ALT','HJ',true,'AUDITED'),('UNAPPROVED','未审',true,'DRAFT'),('ALT2','UNAPPROVED',true,'AUDITED')
+            """);
+        raw.update("UPDATE md_production_department SET enabled=false WHERE code='HJ'");
+        assertThat(call(PLANS,draft,400).path("message").asText()).contains("未审核或已禁用");
+        line.remove("departmentCode");
+        assertThat(call(PLANS,draft.put("departmentCode","UNAPPROVED"),400).path("message").asText()).contains("未审核或已禁用");
+        raw.update("UPDATE md_production_department SET enabled=true WHERE code='HJ'");
+        call(PLANS,draft.put("departmentCode","HJ"),201);
+        assertThat(raw.queryForObject("select department_code from production_plan_line",String.class)).isEqualTo("HJ");
         assertThat(raw.queryForObject("select plan_mode from production_plan",String.class)).isEqualTo("STANDARD");
     }
 
@@ -1351,10 +1361,11 @@ class ProductionPreviewTest {
         raw.update("UPDATE md_production_department SET name='焊接车间' WHERE code='HJ'");
         raw.update("""
             INSERT INTO md_production_department(code,name,enabled,audit_status) VALUES
-              ('HJ2','焊接车间',true,'AUDITED'),('HJ3','未审车间',true,'DRAFT'),('HJ4','停用车间',false,'AUDITED')
+              ('HJ2','焊接车间',true,'AUDITED'),('HJ3','未审车间',true,'DRAFT'),('HJ4','停用车间',false,'AUDITED'),
+              ('ALT3','HJ3',true,'AUDITED'),('ALT4','HJ4',true,'AUDITED'),('ALT','HJ',true,'AUDITED')
             """);
         var firstLine=(com.fasterxml.jackson.databind.node.ObjectNode)lines.get(0);
-        for (String name:List.of("焊接","未审车间","停用车间","焊接车间")) {
+        for (String name:List.of("焊接","未审车间","停用车间","HJ3","HJ4","焊接车间")) {
             firstLine.put("departmentCode",name);
             var message=call(tasks,draft,400).path("message").asText();
             assertThat(message).contains(name.equals("焊接车间")?"重名":"未审核或已禁用");
@@ -1366,6 +1377,7 @@ class ProductionPreviewTest {
         var path=tasks+"/"+no;
         assertThat(saved.path("parentLines").size()).isEqualTo(3);
         assertThat(saved.at("/parentLines/0/departmentCode").asText()).isEqualTo("HJ");
+        assertThat(saved.at("/parentLines/1/departmentCode").asText()).isEqualTo("HJ");
         assertThat(saved.at("/parentLines/0/departmentName").asText()).isEqualTo("焊接车间");
         assertThat(call(tasks,draft,201).get("billNo").asText()).isEqualTo(no);
         String firstId=saved.at("/parentLines/0/parentLineId").asText();

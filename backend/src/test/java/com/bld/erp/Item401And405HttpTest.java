@@ -546,7 +546,8 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         try(var disk=java.nio.file.Files.list(dir)) { assertThat(disk.count()).isOne(); }
         var data=new java.io.ByteArrayOutputStream();
         javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,1),"jpeg",data);
-        upload(files,"photo.jpg",data.toByteArray(),200);
+        var photo=data.toByteArray();
+        upload(files,"photo.jpg",photo,200);
         data.reset();
         try (var sheet=new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
             sheet.createSheet().createRow(0).createCell(0).setCellValue("订单");
@@ -596,7 +597,10 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         assertThat(list.size()).isEqualTo(3);
         var catalog=new java.io.ByteArrayOutputStream();
         new CatalogExcelExporter().write(List.of(
-            new CatalogExcelExporter.Product("BLD-476","BLD","Arm","A","OE1","",null)),catalog,true);
+            new CatalogExcelExporter.Product("BLD-476","BLD","Arm","A","OE1","",photo)),catalog,true);
+        try (var book=new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(catalog.toByteArray()))) {
+            assertThat(book.getAllPictures()).hasSize(1);
+        }
         var attachments=JSON.readTree(upload(files,"Catalog.xlsx",catalog.toByteArray(),200));
         assertThat(attachments.size()).isEqualTo(4);
         boolean downloadedCatalog=false;

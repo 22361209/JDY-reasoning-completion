@@ -1,7 +1,7 @@
 <template>
   <ActionConfirm ref="actionConfirm" />
   <ProductionConflict v-if="showProductionConflict(canRead, versionConflict, form.billNo)" type="productionTask" :bill-no="form.billNo"
-    :version="expectedVersion" @reload="loadByBillNo(form.billNo)" />
+    :version="expectedVersion" @reload="reloadConflict" />
   <StandardDocument @printed="taskHead.printCount=Math.max(taskHead.printCount??0,$event)"
     :confirmation-context="() => form.billNo"
     v-if="canRead"
@@ -433,6 +433,7 @@ const detailRead = readScope();
 const planRead = readScope();
 const reading = ref(false);
 let detailSeq = 0;
+let editSeq = 0;
 function cancelReads() {
   ++detailSeq;
   reading.value = false;
@@ -537,6 +538,7 @@ const canPushDown = computed(() => (
 ));
 
 function markDirty() {
+  ++editSeq;
   if (!isEditableTask.value) return;
   retryPreview.value = false;
   emit("markDirty");
@@ -710,14 +712,18 @@ async function retrySavedPreview() {
   message.value = "";
 }
 
-async function loadPreview(billNo: string, saved = true) {
+async function loadPreview(billNo: string, mode: "saved" | "refresh" | "discard" = "saved") {
+  const saved = mode === "saved";
+  const edits = editSeq;
   if (!canRead.value || !billNo) return false;
   const requestEpoch = accessEpoch;
   const seq = ++detailSeq;
   reading.value = true;
   try {
     const result = await detailRead.run(signal => fetchProductionTaskDetail(billNo,signal));
-    if (seq !== detailSeq || !accessStillCurrent(requestEpoch) || (!saved && props.dirty)) return false;
+    if (seq !== detailSeq || !accessStillCurrent(requestEpoch) || edits !== editSeq) return false;
+    if (mode === "refresh" && props.dirty) return false;
+    if (mode === "discard" && (!versionConflict.value || form.billNo !== billNo)) return false;
     if (!result?.ok || !result.data || (result.data as MaterialIssuePreview).document?.billNo !== billNo) {
       const reason = result?.message || "详情查询超时，请重试。";
       if (saved) retryPreview.value = true;
@@ -759,16 +765,26 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
 }
 
 async function loadByBillNo(billNo: string) {
+  return reloadTask(billNo,"refresh");
+}
+
+async function reloadTask(billNo: string, mode: "refresh" | "discard") {
   if (!canRead.value) return false;
+  const edits = editSeq;
   retryPreview.value = false;
-  ++accessEpoch;
+  const epoch = ++accessEpoch;
   cancelLifecycleAction();
-  if (!await loadPreview(billNo,false)) return false;
+  if (!await loadPreview(billNo,mode) || edits !== editSeq || !accessStillCurrent(epoch)) return false;
   hasError.value = false;
   message.value = "";
   versionConflict.value = false;
   emit("clearDirty");
   return form.billNo===billNo;
+}
+
+function reloadConflict() {
+  if (!versionConflict.value || saving.value || pushing.value || reading.value) return false;
+  return reloadTask(form.billNo,"discard");
 }
 
 async function pushDownMaterialIssue() {
