@@ -34,7 +34,8 @@ function draft(partner) {
 const orderFilters = { billNo: string, status: string, product: string, dateFrom: date, dateTo: date, ...page };
 const analytics = schema({
   dateFrom: date, dateTo: date, product: string, customer: string,
-  basis: { type: "string", enum: ["ORDER", "OUTBOUND"], default: "ORDER", description: "按订单或实际出库统计" },
+  currency: { type: "string", enum: ["CNY","USD","EUR","HKD","JPY","GBP"] },
+  basis: { type: "string", enum: ["ORDER", "OUTBOUND"], default: "ORDER", description: "按订单或实际出库统计，出库另需销售出库读取权限" },
   comparePreviousYear: { type: "boolean", default: false },
   compareFrom: date, compareTo: date,
   topN: { type: "integer", minimum: 1, maximum: 50, default: 10, description: "客户金额榜、数量榜及增长下滑名单各取前几名" }
@@ -42,8 +43,8 @@ const analytics = schema({
 const tools = new Map([
   ["erp_whoami", ["whoami", "查看当前密钥、账套、权限及到期时间", schema({})]],
   ["erp_query_stock", ["stock", "按物料关键词和仓库编码查即时、锁定、可用及在途库存", schema({ q: string, warehouseCode: code, ...page })]],
-  ["erp_query_shortage", ["shortage", "按编码、名称或规格型号查未交销售订单、现货缺口与扣除采购在途及获授权生产在制后的净缺口，可分仓", schema({ q: string, warehouseCode: code, ...page })]],
-  ["erp_sales_analytics", ["analytics/sales", "按日期、客户和型号统计销量、不含税销售额、订单数和型号数。返回金额与数量双榜，支持去年同期或成对自定义对比日期、增长和下滑客户。多币种分列，金额榜看 rankingCurrency", analytics]],
+  ["erp_query_shortage", ["shortage", "按编码、名称或规格型号查未交销售订单、现货缺口与扣除获授权的采购在途和生产在制后的净缺口，可分仓", schema({ q: string, warehouseCode: code, ...page })]],
+  ["erp_sales_analytics", ["analytics/sales", "按日期、客户和型号统计销量、不含税销售额、订单数和型号数。返回金额与数量双榜，支持去年同期或成对自定义对比日期、增长和下滑客户。多币种分列，汇率不全时仅按数量排名，见 rankingNote", analytics]],
   ["erp_search_materials", ["materials", "按编码、名称或规格找物料及默认仓和售价", schema({ q: string, ...page })]],
   ["erp_query_sales_orders", ["sales-orders", "按单号、客户、状态、日期或型号查销售订单、明细和交期", schema({ ...orderFilters, customer: string })]],
   ["erp_query_purchase_orders", ["purchase-orders", "按单号、供应商、状态、日期或型号查采购订单、明细、交期和在途量", schema({ ...orderFilters, supplier: string })]],
@@ -53,7 +54,27 @@ const tools = new Map([
   ["erp_create_purchase_order_draft", ["drafts/purchase-orders", "经用户确认后建采购订单草稿，等待真人审核，不自动过账", draft("供应商")]]
 ]);
 
+function isCalendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0,10) === value;
+}
+
+function validRange(from,to) {
+  if (!from || !to) return true;
+  const year = Number(from.slice(0,4)) + 5;
+  if (year > 9999) return from <= to;
+  const limit = String(year).padStart(4,"0") + from.slice(4);
+  return from <= to && to <= (isCalendarDate(limit) ? limit : limit.slice(0,8) + "28");
+}
+
+function validPeriods({dateFrom,dateTo,compareFrom,compareTo}) {
+  return validRange(dateFrom,dateTo) && Boolean(compareFrom) === Boolean(compareTo)
+    && validRange(compareFrom,compareTo);
+}
+
 function valid(v, spec) {
+  if (typeof v === "string" && /[\u0000-\u001f\u007f]/.test(v)) return false;
   if (spec.oneOf) {
     const [format,bounds] = spec.oneOf;
     if (typeof v !== "number" && typeof v !== "string" || !valid(String(v),format)) return false;
@@ -70,7 +91,7 @@ function valid(v, spec) {
     case "array": return Array.isArray(v) && v.length >= spec.minItems && v.length <= spec.maxItems && v.every(x => valid(x,spec.items));
     case "string": return typeof v === "string" && !(v.length < spec.minLength || v.length > spec.maxLength)
       && (!spec.enum || spec.enum.includes(v)) && (!spec.pattern || new RegExp(spec.pattern).test(v))
-      && (spec.format !== "date" || /^\d{4}-\d{2}-\d{2}$/.test(v));
+      && (spec.format !== "date" || isCalendarDate(v));
     case "boolean": return typeof v === "boolean";
     case "integer": if (!Number.isInteger(v)) return false;
     // fall through
@@ -191,7 +212,7 @@ for await (const input of lines(process.stdin)) {
   else if (method === "tools/call") {
     const tool = tools.get(params?.name);
     const args = params?.arguments ?? {};
-    if (!tool || !valid(args,tool[2])) error(id,-32602,"工具或参数无效");
+    if (!tool || !valid(args,tool[2]) || !validPeriods(args)) error(id,-32602,"工具或参数无效");
     else send({ id,result: await call(tool[0],args) });
   } else error(id,-32601,"方法不存在");
 }

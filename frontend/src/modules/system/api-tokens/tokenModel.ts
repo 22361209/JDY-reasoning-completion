@@ -21,7 +21,6 @@ export function scopesFor(scopes:string[],write:boolean) {
   const result=new Set(scopes.filter(s=>write || !s.endsWith(".create")))
   for (const s of result) {
     if (s.endsWith(".create")) result.add(s.replace(".create",".read"))
-    if (s==="sales.out.read") result.add("master.customerMaterialPrice.read")
     if (s==="purchase.in.read") result.add("master.supplierMaterialPrice.read")
   }
   return [...result]

@@ -249,13 +249,23 @@ class OpenApiHttpTest extends HttpSecurityFixture {
             FROM sales_order h,md_product p,md_warehouse w WHERE h.bill_no='S527' AND p.code='CP-001' AND w.code='W527'
             """);
         raw.update("""
-            INSERT INTO purchase_order(bill_no,supplier_id,bill_date,status)
-            SELECT 'P527',id,date '2026-05-01','AUDITED' FROM md_supplier WHERE code='SUP527'
+            INSERT INTO purchase_order(bill_no,supplier_id,bill_date,status,fx_status,exchange_rate)
+            SELECT 'P527',id,date '2026-05-01','AUDITED','KNOWN',1 FROM md_supplier WHERE code='SUP527'
             """);
         raw.update("""
-            INSERT INTO purchase_order_line(order_id,line_no,product_id,warehouse_id,qty,received_qty,unit_price,amount)
-            SELECT h.id,1,p.id,w.id,7,2,5,35 FROM purchase_order h,md_product p,md_warehouse w
+            INSERT INTO purchase_order_line(order_id,line_no,product_id,warehouse_id,qty,received_qty,unit_price,amount,
+                fx_status,currency_code,exchange_rate,base_amount)
+            SELECT h.id,1,p.id,w.id,7,2,5,35,'KNOWN','CNY',1,35 FROM purchase_order h,md_product p,md_warehouse w
             WHERE h.bill_no='P527' AND p.code='CP-001' AND w.code='CK-001'
+            """);
+        raw.update("""
+            INSERT INTO purchase_in(bill_no,supplier_id,bill_date,status)
+            SELECT 'IN527',supplier_id,current_date,'AUDITED' FROM purchase_order WHERE bill_no='P527'
+            """);
+        raw.update("""
+            INSERT INTO purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_order_no,source_line_no)
+            SELECT i.id,1,l.product_id,l.warehouse_id,2,5,10,h.bill_no,1 FROM purchase_in i,purchase_order h
+            JOIN purchase_order_line l ON l.order_id=h.id WHERE h.bill_no='P527' AND i.bill_no='IN527'
             """);
     }
 
@@ -271,10 +281,17 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         raw.update("""
             INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,status,workshop_id,
                 product_spec_snapshot,close_status)
-            SELECT x.n,b.id,b.product_id,w.id,5,2,x.state,d.id,'ZX-527',x.closing
+            SELECT x.n,b.id,b.product_id,w.id,6,2,x.state,d.id,NULL,x.closing
             FROM prod_bom b,md_warehouse w,md_production_department d,
-                (VALUES ('T527','AUDITED','OPEN'),('TC','AUDITED','CLOSED'),('TD','DRAFT','OPEN')) x(n,state,closing)
+                (VALUES ('T527','AUDITED','OPEN'),('TC','AUDITED','CLOSED'),('TD','DRAFT','OPEN'),('TF','AUDITED','OPEN')) x(n,state,closing)
             WHERE b.code='B527' AND w.code='CK-001' AND d.code='DEP527'
+            """);
+        raw.update("UPDATE production_task_parent_line SET frozen=true WHERE id=(SELECT id FROM production_task WHERE bill_no='TF')");
+        raw.update("INSERT INTO production_completion(bill_no,task_id,qty,status) SELECT 'DONE527',id,2,'AUDITED' FROM production_task WHERE bill_no='T527'");
+        raw.update("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output)
+            SELECT c.id,1,t.product_id,t.warehouse_id,2,1,true FROM production_completion c
+            JOIN production_task t ON t.id=c.task_id WHERE c.bill_no='DONE527'
             """);
         var row=read("shortage","q"," zx-527 ","warehouseCode","CK-001").at("/items/0");
         number(row,"/onHandQty","8");
@@ -333,10 +350,100 @@ class OpenApiHttpTest extends HttpSecurityFixture {
             assertThat(limited.required("productionTasks").size()).isZero();
             assertThat(limited.required("purchaseOrders").size()).isZero();
             assertThat(limited.toString()).doesNotContain("供应商527","P527","车间527","T527","unitPrice");
-            number(limited,"/netShortageQty","31");
+            assertThat(limited.required("purchaseIncluded").asBoolean()).isFalse();
+            assertThat(limited.required("purchaseInTransitQty").isNull()).isTrue();
+            assertThat(limited.required("excludedSupply").size()).isEqualTo(2);
+            number(limited,"/netShortageQty","36");
         }
         platform.update("UPDATE sys_permission SET enabled=false WHERE role_id=? AND permission_code='inventory.stock.view'",role);
         call(get(API+"shortage").header("Authorization",bearer),403);
+    }
+
+    @Test void outboundScopeIsIndependentOfPricesAndRecheckedOnEveryRequest() throws Exception {
+        for (boolean outbound:List.of(false,true)) {
+            var scopes=outbound?List.of("sales.order.read","sales.out.read"):List.of("sales.order.read");
+            var issued=call(post(ADMIN).session(session).contentType("application/json").content(json.writeValueAsBytes(
+                Map.of("name",code+"-"+outbound,"roleCode",code,"accountSetId",id,"scopes",scopes,"allowWriteDraft",false))),200);
+            var auth="Bearer "+issued.required("token").asText();
+            call(get(API+"prices/history").header("Authorization",auth),403);
+            call(get(API+"analytics/sales").header("Authorization",auth).param("dateFrom","2026-01-01")
+                .param("dateTo","2026-01-31").param("basis","OUTBOUND"),outbound?200:403);
+        }
+        platform.update("UPDATE sys_permission SET enabled=false WHERE role_id=? AND permission_code='sales.out.read'",role);
+        call(get(API+"analytics/sales").header("Authorization",bearer).param("dateFrom","2026-01-01")
+            .param("dateTo","2026-01-31").param("basis","OUTBOUND"),403);
+        number(stats(),"/summary/orderCount","0");
+    }
+
+    @Test void executableBalancesExcludeFrozenClosedAndDisabledSourcesAndCapLines() throws Exception {
+        orders();
+        raw.update("UPDATE sales_order_line SET reship_qty=4,closed_short_qty=1 WHERE order_id=(SELECT id FROM sales_order WHERE bill_no='S527') AND line_no=1");
+        raw.update("UPDATE md_warehouse SET enabled=false WHERE code='W527'");
+        raw.update("""
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available)
+            SELECT p.id,w.id,100,100 FROM md_product p,md_warehouse w WHERE p.code='CP-001' AND w.code='W527'
+            """);
+        var item=read("shortage","q","ZX-527").at("/items/0");
+        number(item,"/salesPendingQty","20");
+        number(item,"/availableQty","0");
+        var sales=read("sales-orders","billNo","S527").at("/items/0");
+        number(sales,"/lines/0/pendingQty","20");
+        number(sales,"/lines/1/pendingQty","0");
+        raw.update("UPDATE sales_order_line SET line_frozen_status='FROZEN' WHERE line_no=1");
+        number(read("shortage","q","ZX-527"),"/items/0/salesPendingQty","0");
+        number(read("sales-orders","billNo","S527"),"/items/0/lines/0/pendingQty","0");
+        for (String state:List.of("CLOSED","FROZEN","DRAFT")) {
+            raw.update("UPDATE purchase_order SET close_status=?,frozen_status=?,status=? WHERE bill_no='P527'",
+                state.equals("CLOSED")?state:"OPEN",state.equals("FROZEN")?state:"NORMAL",state.equals("DRAFT")?state:"AUDITED");
+            var po=read("purchase-orders","billNo","P527").at("/items/0");
+            number(po,"/inTransit","0");
+            number(po,"/lines/0/inTransitQty","0");
+            number(read("shortage","q","ZX-527"),"/items/0/purchaseInTransitQty","0");
+        }
+        raw.update("""
+            INSERT INTO sales_order_line(order_id,line_no,product_id,qty,unit_price,amount)
+            SELECT h.id,n,p.id,1,1,1 FROM sales_order h,md_product p,generate_series(3,55) n
+            WHERE h.bill_no='S527' AND p.code='CP-001'
+            """);
+        raw.update("""
+            INSERT INTO purchase_order_line(order_id,line_no,product_id,qty,unit_price,amount)
+            SELECT h.id,n,p.id,1,1,1 FROM purchase_order h,md_product p,generate_series(2,55) n
+            WHERE h.bill_no='P527' AND p.code='CP-001'
+            """);
+        for (var path:List.of("sales-orders","purchase-orders")) {
+            var capped=read(path,"billNo","527").at("/items/0");
+            number(capped,"/lineCount","55");
+            assertThat(capped.required("linesTruncated").asBoolean()).isTrue();
+            assertThat(capped.required("lines").size()).isEqualTo(50);
+            number(capped,"/lines/49/lineNo","50");
+        }
+    }
+
+    @Test void foreignCurrencyOnlyUsesKnownBaseNetAndLeapDayComparison() throws Exception {
+        raw.update("INSERT INTO md_customer(code,name) VALUES ('EUR527','欧元客户')");
+        raw.update("""
+            INSERT INTO sales_order(bill_no,customer_id,bill_date,status,currency,fx_status,exchange_rate)
+            SELECT n,c.id,day::date,'AUDITED',curr,'KNOWN',rate FROM md_customer c JOIN (VALUES
+                ('USD','C416','2024-02-29','USD',7),('EUR','EUR527','2024-02-29','EUR',8),
+                ('PREV','C416','2023-02-28','USD',7)) x(n,customer,day,curr,rate) ON c.code=x.customer
+            """);
+        raw.update("""
+            INSERT INTO sales_order_line(order_id,line_no,product_id,qty,unit_price,amount,fx_status,
+                currency_code,exchange_rate,base_net_amount,base_amount)
+            SELECT h.id,1,p.id,x.qty,x.price,x.qty*x.price,'KNOWN',h.currency,h.exchange_rate,
+                x.qty*x.price*h.exchange_rate,x.qty*x.price*h.exchange_rate
+            FROM sales_order h JOIN (VALUES ('USD',1,100),('EUR',2,45),('PREV',5,10)) x(n,qty,price)
+                ON h.bill_no=x.n, md_product p WHERE p.code='CP-001'
+            """);
+        var data=read("analytics/sales","dateFrom","2024-02-29","dateTo","2024-02-29","comparePreviousYear","true");
+        assertThat(data.path("rankingBasis").asText()).isEqualTo("BASE_NET");
+        number(data,"/summary/knownBaseNetAmount","1420");
+        number(data,"/summary/missingFxCount","0");
+        assertThat(data.at("/topCustomersByAmount/0/customerCode").asText()).isEqualTo("EUR527");
+        assertThat(data.at("/comparison/dateFrom").asText()).isEqualTo("2023-02-28");
+        number(data,"/comparison/customerChangeSummary/growingCount","2");
+        number(data,"/comparison/customerChangeSummary/decliningCount","0");
+        number(data,"/comparison/byCurrencyComparison/1/amountDelta","50");
     }
 
     private JsonNode stats(String... extra) throws Exception {
@@ -379,6 +486,20 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         number(model,"/comparison/amountDelta","110");
         assertThat(model.at("/comparison/qtyTrend").asText()).isEqualTo("DOWN");
         assertThat(model.at("/comparison/amountTrend").asText()).isEqualTo("UP");
+        assertThat(read("sales-orders","billNo","A","product","ZX-527").at("/items/0/lines").size()).isEqualTo(2);
+        number(stats("currency","USD"),"/summary/totalAmount","500");
+        var incomplete=stats();
+        assertThat(incomplete.required("topCustomersByAmount").size()).isZero();
+        assertThat(incomplete.path("rankingBasis").asText()).isEqualTo("QUANTITY");
+        number(incomplete,"/summary/missingFxCount","5");
+        number(incomplete,"/comparison/customerChangeSummary/growingCount","3");
+        number(incomplete,"/comparison/customerChangeSummary/decliningCount","1");
+        raw.update("UPDATE sales_order SET fx_status='KNOWN',exchange_rate=CASE WHEN currency='USD' THEN 7 ELSE 1 END");
+        raw.update("""
+            UPDATE sales_order_line l SET fx_status='KNOWN',currency_code=h.currency,exchange_rate=h.exchange_rate,
+                base_amount=l.amount*h.exchange_rate,base_net_amount=l.amount*h.exchange_rate
+            FROM sales_order h WHERE h.id=l.order_id
+            """);
         var all=stats("topN","1");
         assertThat(all.at("/summary/totalAmount").isNull()).isTrue();
         assertThat(all.at("/summary/byCurrency").size()).isEqualTo(2);
@@ -387,15 +508,20 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         assertThat(all.at("/comparison/amountDelta").isNull()).isTrue();
         number(all,"/comparison/byCurrencyComparison/0/amountDelta","100");
         number(all,"/comparison/qtyDelta","13");
-        assertThat(all.at("/topCustomersByAmount/0/customerCode").asText()).isEqualTo("C416");
+        assertThat(all.at("/topCustomersByAmount/0/customerCode").asText()).isEqualTo("USD527");
         assertThat(all.at("/topCustomersByQty/0/customerCode").asText()).isEqualTo("NEW527");
         assertThat(all.at("/topCustomersByQty").size()).isOne();
         number(all,"/comparison/customerChangeSummary/newCount","2");
         number(all,"/comparison/customerChangeSummary/growingCount","3");
         number(all,"/comparison/customerChangeSummary/churnedCount","1");
-        assertThat(all.at("/comparison/growingCustomers/0/customerCode").asText()).isEqualTo("C416");
+        assertThat(all.at("/comparison/growingCustomers/0/customerCode").asText()).isEqualTo("USD527");
         assertThat(all.at("/comparison/decliningCustomers/0/customerCode").asText()).isEqualTo("OLD527");
         number(all,"/comparison/decliningCustomers/0/currentQty","0");
+        raw.update("UPDATE sales_order SET customer_id=(SELECT id FROM md_customer WHERE code='C416') WHERE bill_no='F'");
+        var cross=stats("customer","C416");
+        number(cross,"/comparison/qtyDelta","-1");
+        number(cross,"/comparison/customerChangeSummary/growingCount","1");
+        number(cross,"/comparison/currentKnownBaseNetAmount","3720");
         var custom=stats("compareFrom","2024-01-01","compareTo","2024-12-31");
         assertThat(custom.at("/comparison/qtyGrowthRate").isNull()).isTrue();
         assertThat(custom.at("/comparison/qtyTrend").asText()).isEqualTo("NO_BASELINE");
@@ -436,9 +562,28 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         var outbound=stats("basis","OUTBOUND");
         number(outbound,"/summary/totalQty","2");
         number(outbound,"/summary/totalAmount","20");
-        number(outbound,"/summary/orderCount","2");
-        number(stats(),"/summary/totalQty","61");
+        number(outbound,"/summary/orderCount","1");
+        number(stats(),"/summary/totalQty","63");
         number(read("shortage","q","ZX-527"),"/items/0/salesPendingQty","21");
+        raw.update("UPDATE sales_return SET bill_date=date '2027-01-01' WHERE bill_no='RET'");
+        number(stats(),"/summary/totalQty","64");
+        number(read("analytics/sales","dateFrom","2027-01-01","dateTo","2027-01-01"),"/summary/totalQty","-1");
+        raw.update("UPDATE sales_return SET bill_date=date '2026-05-04' WHERE bill_no='RET'");
+        raw.update("UPDATE sales_return_line SET reship_required=true");
+        raw.update("UPDATE sales_order_line SET reship_qty=1 WHERE order_id=(SELECT id FROM sales_order WHERE bill_no='S527') AND line_no=1");
+        number(stats(),"/summary/totalQty","64");
+        number(read("shortage","q","ZX-527"),"/items/0/salesPendingQty","22");
+        raw.update("UPDATE sales_order_line SET closed_short_qty=5 WHERE order_id=(SELECT id FROM sales_order WHERE bill_no='CLOSED')");
+        number(stats(),"/summary/totalQty","59");
+        number(stats(),"/summary/totalAmount","590");
+        raw.update("INSERT INTO md_customer(code,name) VALUES ('REV527','全额红冲')");
+        raw.update("UPDATE sales_out SET customer_id=(SELECT id FROM md_customer WHERE code='REV527') WHERE bill_no IN ('OUT1','RED')");
+        var reversed=stats("basis","OUTBOUND","customer","REV527");
+        number(reversed,"/summary/orderCount","0");
+        number(reversed,"/summary/totalQty","0");
+        number(reversed,"/summary/totalAmount","0");
+        number(reversed,"/comparison/customerChangeSummary/newCount","0");
+        assertThat(reversed.at("/comparison/growingCustomers").size()).isZero();
     }
 
     private JsonNode prices() throws Exception {

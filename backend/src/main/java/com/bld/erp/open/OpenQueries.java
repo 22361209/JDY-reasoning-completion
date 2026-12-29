@@ -1,5 +1,6 @@
 package com.bld.erp.open;
 
+import com.bld.erp.purchase.application.PurchaseOrderExecutionQuery;
 import com.bld.erp.shared.application.StockSnapshotQueryService;
 import com.bld.erp.system.security.OpenAccess;
 import com.bld.erp.system.tenant.*;
@@ -25,6 +26,17 @@ public class OpenQueries {
         WHERE p.enabled AND p.audit_status='AUDITED' AND (?='' OR w.id IS NOT NULL)
         AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(?))>0 ORDER BY p.code LIMIT ? OFFSET ?
         """;
+    // The general stock snapshot also reads purchase orders. Shortage must only read
+    // enabled balances here, leaving both supply sources behind their own checks.
+    private static final String BALANCES="WITH page AS ("+STOCK+"""
+        )
+        SELECT p.*,q.* FROM page p CROSS JOIN LATERAL (
+            SELECT coalesce(sum(b.qty_on_hand),0) AS "onHandQty",coalesce(sum(b.qty_reserved),0) AS "lockedQty",
+                   coalesce(sum(b.qty_available),0) AS "availableQty"
+            FROM inv_stock_balance b JOIN md_warehouse w ON w.id=b.warehouse_id AND w.enabled
+            WHERE b.product_id=p."productId"::uuid AND (p."warehouseCode" IS NULL OR w.code=p."warehouseCode")
+        ) q ORDER BY p.code
+        """;
     private static final String MATERIALS="""
         SELECT p.code,p.name,p.spec,p.unit,coalesce(c.name,p.category) AS category,
             p.default_warehouse_code AS "warehouseCode",p.default_sale_price AS "defaultSalePrice"
@@ -34,11 +46,12 @@ public class OpenQueries {
         """;
     private static final String PRODUCTION="""
         SELECT h.bill_no AS "billNo",l.line_no AS "lineNo",t.product_code_snapshot AS "productCode",
-            t.product_name_snapshot AS "productName",t.product_spec_snapshot AS spec,t.qty,t.completed_qty AS "completedQty",
+            t.product_name_snapshot AS "productName",coalesce(t.product_spec_snapshot,p.spec,'') AS spec,t.qty,t.completed_qty AS "completedQty",
             t.issued_qty AS "issuedQty",w.name AS workshop,t.due_date AS "dueDate",t.status
         FROM production_task_parent_line l JOIN production_task h ON l.task_id=h.id
         JOIN production_task t ON l.id=t.id LEFT JOIN md_production_department w ON w.id=t.workshop_id
-        WHERE strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,t.product_spec_snapshot,w.name)),lower(?))>0
+        LEFT JOIN md_product p ON p.id=t.product_id
+        WHERE strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,coalesce(t.product_spec_snapshot,p.spec,''),w.name)),lower(?))>0
         AND (?='' OR t.status=?) ORDER BY h.bill_no DESC,l.line_no LIMIT ? OFFSET ?
         """;
     static final String PRODUCT_FIELDS="""
@@ -59,7 +72,7 @@ public class OpenQueries {
     private static final String SALES="""
         SELECT h.id AS "orderId",h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
             h.status,h.close_status AS "closeStatus",h.total_amount AS "totalAmount",h.currency,
-            min(l.plan_delivery_date) AS "dueDate"
+            count(*) AS "lineCount",min(l.plan_delivery_date) AS "dueDate"
         FROM sales_order h JOIN md_customer b ON b.id=h.customer_id
         JOIN sales_order_line l ON l.order_id=h.id
         """+ORDER_FILTER;
@@ -83,13 +96,25 @@ public class OpenQueries {
             AND strpos(lower(x."partnerCode"||' '||x.partner),lower(?))>0
         ORDER BY x.date DESC NULLS FIRST,x.id LIMIT ? OFFSET ?
         """;
-    private static final String PURCHASE="""
+    static final String PURCHASE_SUPPLY="WITH executable AS ("+PurchaseOrderExecutionQuery.supply()+"""
+        ), supply AS (
+            SELECT e.* FROM executable e LEFT JOIN md_warehouse w ON w.id=e.warehouse_id
+            WHERE e.warehouse_id IS NULL OR w.enabled
+        )
+        """;
+    static final String SALES_PENDING="""
+        CASE WHEN h.status='AUDITED' AND h.voided_at IS NULL AND h.close_status='OPEN' AND h.frozen_status='NORMAL'
+            AND l.line_close_status='OPEN' AND NOT l.line_closed AND l.line_frozen_status='NORMAL'
+            AND (l.warehouse_id IS NULL OR w.enabled) AND l.qty>0
+            THEN greatest(l.qty+l.reship_qty-l.closed_short_qty-l.shipped_qty,0) ELSE 0 END
+        """;
+    private static final String PURCHASE=PURCHASE_SUPPLY+"""
         SELECT h.id AS "orderId",h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
             h.status,h.close_status AS "closeStatus",h.total_amount AS "totalAmount",h.currency,
-            min(l.plan_delivery_date) AS "dueDate",
-            CASE WHEN h.status='AUDITED' THEN sum(greatest(0,l.qty-l.received_qty)) ELSE 0 END AS "inTransit"
+            count(*) AS "lineCount",min(l.plan_delivery_date) AS "dueDate",
+            coalesce(sum(s.qty),0) AS "inTransit"
         FROM purchase_order h JOIN md_supplier b ON b.id=h.supplier_id
-        JOIN purchase_order_line l ON l.order_id=h.id
+        JOIN purchase_order_line l ON l.order_id=h.id LEFT JOIN supply s ON s.id=l.id
         """+ORDER_FILTER;
     private static final String SUPPLIER="""
         SELECT x.source,x.date,x.code,x.name,x.partner,x."partnerCode",x."unitPrice",x."taxIncluded",x.currency
@@ -113,26 +138,33 @@ public class OpenQueries {
         """;
 
     private static final String LINE_FIELDS="""
-        SELECT l.order_id AS "orderId",l.line_no AS "lineNo",w.code AS "warehouseCode",l.qty,
+        lines AS (
+        SELECT row_number() OVER (PARTITION BY l.order_id ORDER BY l.line_no) AS rn,
+               l.order_id AS "orderId",l.line_no AS "lineNo",w.code AS "warehouseCode",l.qty,
                l.unit_price AS "unitPrice",l.amount,l.plan_delivery_date AS "dueDate",
         """+PRODUCT_FIELDS;
     private static final String LINE_FILTER="""
         JOIN md_product p ON p.id=l.product_id LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
-        WHERE l.order_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY l.order_id,l.line_no
+        WHERE l.order_id=ANY(string_to_array(?,',')::uuid[])
+        ), capped AS (
+            SELECT lines.*,sum(octet_length(to_jsonb(lines)::text)) OVER (PARTITION BY "orderId" ORDER BY rn) AS bytes
+            FROM lines WHERE rn<=50
+        )
+        SELECT * FROM capped WHERE bytes<=30720 ORDER BY "orderId",rn
         """;
-    private static final String SALES_LINES=LINE_FIELDS+"""
-        ,l.shipped_qty AS "shippedQty",greatest(l.qty-l.shipped_qty,0) AS "pendingQty"
-        FROM sales_order_line l
+    private static final String SALES_LINES="WITH "+LINE_FIELDS+", "+SALES_PENDING+"""
+        AS "pendingQty",l.shipped_qty AS "shippedQty"
+        FROM sales_order_line l JOIN sales_order h ON h.id=l.order_id
         """+LINE_FILTER;
-    private static final String PURCHASE_LINES=LINE_FIELDS+"""
-        ,l.received_qty AS "receivedQty",greatest(l.qty-l.received_qty,0) AS "inTransitQty"
-        FROM purchase_order_line l
+    private static final String PURCHASE_LINES=PURCHASE_SUPPLY+","+LINE_FIELDS+"""
+        ,coalesce(l.qty-s.qty,l.received_qty) AS "receivedQty",coalesce(s.qty,0) AS "inTransitQty"
+        FROM purchase_order_line l LEFT JOIN supply s ON s.id=l.id
         """+LINE_FILTER;
 
     private List<Map<String,Object>> orders(boolean sales,Map<String,String> params,String q,String partner,
                                             String status,int size,int offset) {
         LocalDate from=date(params,"dateFrom"),to=date(params,"dateTo");
-        if (from!=null && to!=null && from.isAfter(to)) throw invalid();
+        if (from!=null && to!=null && (from.isAfter(to) || to.isAfter(from.plusYears(5)))) throw invalid();
         var rows=db.queryForList(sales?SALES:PURCHASE,params.getOrDefault("billNo",q).strip(),
             params.getOrDefault(sales?"customer":"supplier",partner).strip(),status,status,from,to,
             params.getOrDefault("product","").strip(),size,offset);
@@ -144,8 +176,13 @@ public class OpenQueries {
             row.put("lines",lines);
         }
         var ids=String.join(",",byOrder.keySet().stream().map(Object::toString).toList());
-        for (var line:db.queryForList(sales?SALES_LINES:PURCHASE_LINES,ids))
+        for (var line:db.queryForList(sales?SALES_LINES:PURCHASE_LINES,ids)) {
+            line.remove("rn");
+            line.remove("bytes");
             byOrder.get(line.remove("orderId")).add(line);
+        }
+        for (var row:rows) row.put("linesTruncated",
+            ((Number)row.get("lineCount")).longValue()>((List<?>)row.get("lines")).size());
         return rows;
     }
 
@@ -170,8 +207,8 @@ public class OpenQueries {
 
     @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Object analytics(Map<String,String> params) {
-        authorize("analytics/sales",params);
-        return SalesAnalytics.query(db,params);
+        var token=authorize("analytics/sales",params);
+        return SalesAnalytics.query(db,token,params);
     }
 
     @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
@@ -186,11 +223,13 @@ public class OpenQueries {
         int offset=(page-1)*size;
         String q=params.getOrDefault("q","").strip(),warehouse=params.getOrDefault("warehouseCode","").strip();
         String partner=params.getOrDefault("partner","").strip(),status=params.getOrDefault("status","").strip();
+        if (warehouse.length()>80) throw invalid();
         var rows=switch(path) {
             case "stock","shortage" -> {
-                var items=db.queryForList(STOCK,warehouse,warehouse,q,size,offset);
-                stocks.attach(items);
-                if (path.equals("shortage")) Shortage.attach(db,token,items,warehouse);
+                boolean shortage=path.equals("shortage");
+                var items=db.queryForList(shortage?BALANCES:STOCK,warehouse,warehouse,q,size,offset);
+                if (shortage) Shortage.attach(db,token,items,warehouse);
+                else stocks.attach(items);
                 items.forEach(row->row.remove("productId"));
                 yield items;
             }

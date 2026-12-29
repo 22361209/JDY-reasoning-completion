@@ -17,6 +17,7 @@ test("密钥搜索、状态过滤和草稿权限联动", () => {
   assert.deepEqual(matching(rows,"","REVOKED"),[]);
   assert.deepEqual(scopesFor(["sales.order.create","master.product.read"],false),["master.product.read"]);
   assert.deepEqual(scopesFor(["sales.order.create"],true),["sales.order.create","sales.order.read"]);
+  assert.deepEqual(scopesFor(["sales.out.read"],false),["sales.out.read"]);
   assert.deepEqual(scopesFor(["purchase.in.read"],false),["purchase.in.read","master.supplierMaterialPrice.read"]);
 });
 
@@ -122,6 +123,7 @@ test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏
     const args=write?draft:["stock","shortage"].includes(path)?{q:"甲 & 乙",warehouseCode:"WH-1",page:2,size:7}
       :path.endsWith("-orders")?filters:path==="analytics/sales"?stats:{};
     assert.equal(tools.find(t=>t.name===name).annotations.readOnlyHint,!write);
+    assert.equal(tools.find(t=>t.name===name).annotations.destructiveHint,false);
     const {result}=await rpc("tools/call",{name,arguments:args});
     assert.equal(result.isError,false);
     const last=calls.at(-1);
@@ -163,9 +165,28 @@ test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏
   const replay=await rpc("tools/call",{name,arguments:args});
   assert.match(replay.result.content[0].text,/已复用原幂等回执.*查询当前单据状态/);
   assert.deepEqual(JSON.parse(calls.at(-1).body).lines,args.lines);
+  const validArgs={dateFrom:"2024-02-29",dateTo:"2029-02-28",currency:"USD",comparePreviousYear:false};
+  assert.equal((await rpc("tools/call",{name:"erp_sales_analytics",arguments:validArgs})).result.isError,false);
+  const sent=new URL(calls.at(-1).url,"http://localhost").searchParams;
+  assert.equal(sent.get("comparePreviousYear"),"false");
+  assert.equal(sent.get("currency"),"USD");
   const before=calls.length;
+  for (const args of [{q:"\u0000"},{q:"x\u0001"},{warehouseCode:"A\u007f"},{warehouseCode:"x".repeat(81)},
+    {page:201},{size:0},{product:"X"}])
+    assert.equal((await rpc("tools/call",{name:"erp_query_shortage",arguments:args})).error.code,-32602);
+  for (const name of ["erp_query_sales_orders","erp_query_purchase_orders","erp_sales_analytics"])
+    for (const changes of [{dateFrom:"2026-02-31"},{dateTo:"0000-01-01"},{dateFrom:"2027-01-01"},
+      {dateFrom:"2020-01-01"},{dateFrom:"2024-02-29",dateTo:"2029-03-01"},{product:"X\nY"}])
+      assert.equal((await rpc("tools/call",{name,arguments:{...dates,...changes}})).error.code,-32602);
+  for (const args of [{...draft,remark:"x\u0000"},{...draft,billDate:"2025-02-29"},
+    {...draft,lines:[{...draft.lines[0],warehouseCode:"w\u001f"}]}])
+    assert.equal((await rpc("tools/call",{name,arguments:args})).error.code,-32602);
   for (const args of [{},{...dates,topN:0},{...dates,topN:51},{...dates,topN:1.1},{...dates,basis:"OTHER"},
-    {...dates,comparePreviousYear:"true"}]) {
+    {...dates,comparePreviousYear:"true"},{...dates,comparePreviousYear:"false"},{...dates,currency:"XYZ"},
+    {...dates,compareFrom:"2024-01-01"},{...dates,compareTo:"2024-12-31"},
+    {...dates,compareFrom:"2024-03-01",compareTo:"2024-02-29"},
+    {...dates,compareFrom:"2018-03-01",compareTo:"2024-02-29"},
+    {...dates,compareFrom:"2024-02-30",compareTo:"2024-03-01"}]) {
     assert.equal((await rpc("tools/call",{name:"erp_sales_analytics",arguments:args})).error.code,-32602);
   }
   for (const price of [exact,"1000000000000","1.1234567","9007199254740993"]) {

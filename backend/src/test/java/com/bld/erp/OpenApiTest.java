@@ -264,13 +264,16 @@ class OpenApiTest {
         verifyNoInteractions(tenant);
         access("inventory.stock.view","sales.order.read");
         when(tenant.queryForList(contains("FROM md_product p"),eq(""),eq(""),eq("X"),eq(20),eq(0)))
-            .thenAnswer(i->List.of(new HashMap<>(Map.of("productId","P","stockAvailable","2.0001",
-                "stockOnHand","3","stockReserved","0.9999","stockInTransit","1.1"))));
+            .thenAnswer(i->List.of(new HashMap<>(Map.of("productId","P","availableQty",new BigDecimal("2.0001"),
+                "onHandQty",new BigDecimal("3"),"lockedQty",new BigDecimal("0.9999")))));
         when(tenant.queryForList(contains("FROM sales_order h"),eq("P"),eq(""),eq("")))
             .thenAnswer(i->List.of(new HashMap<>(Map.of("product","P","total",new BigDecimal("4.1234"),"rn",1,"remaining",new BigDecimal("4.1234")))));
         var result=service.query("shortage",Map.of("q"," X ")).items().getFirst();
         assertEquals(new BigDecimal("2.1233"),result.get("immediateShortageQty"));
-        assertEquals(new BigDecimal("1.0233"),result.get("netShortageQty"));
+        assertEquals(new BigDecimal("2.1233"),result.get("netShortageQty"));
+        assertNull(result.get("purchaseInTransitQty"));
+        assertEquals(false,result.get("purchaseIncluded"));
+        assertEquals(List.of("purchaseInTransit","productionInProgress"),result.get("excludedSupply"));
         assertEquals(false,result.get("purchaseDetailsIncluded"));
         assertEquals(false,result.get("productionIncluded"));
         assertTrue(result.containsKey("productionInProgressQty"));
@@ -278,8 +281,14 @@ class OpenApiTest {
         assertEquals(List.of(),result.get("productionTasks"));
         assertEquals(List.of(),result.get("purchaseOrders"));
         verify(tenant,times(2)).queryForList(anyString(),any(Object[].class));
+        access("inventory.stock.view","sales.order.read","purchase.order.read");
+        when(tenant.queryForList(contains("JOIN supply s"),eq("P"),eq(""),eq("")))
+            .thenAnswer(i->List.of(new HashMap<>(Map.of("product","P","total",new BigDecimal("1.1"),"remaining",new BigDecimal("1.1")))));
+        var purchased=service.query("shortage",Map.of("q","X")).items().getFirst();
+        assertEquals(new BigDecimal("1.0233"),purchased.get("netShortageQty"));
+        assertEquals(List.of("productionInProgress"),purchased.get("excludedSupply"));
         access("inventory.stock.view","sales.order.read","purchase.order.read","production.task.read");
-        when(tenant.queryForList(contains("production_task_parent_line"),eq("P"),eq(""),eq("")))
+        when(tenant.queryForList(contains("production_task_parent_balance"),eq("P"),eq(""),eq("")))
             .thenReturn(List.of(new HashMap<>(Map.of("product","P","total",BigDecimal.TEN,"workshop","车间","remaining",BigDecimal.TEN))));
         var full=service.query("shortage",Map.of("q","X")).items().getFirst();
         assertEquals(BigDecimal.ZERO,full.get("netShortageQty"));
@@ -295,12 +304,12 @@ class OpenApiTest {
             var service=new OpenQueries(tenant,mock(StockSnapshotQueryService.class));
             when(tenant.queryForList(contains("HAVING bool_or"),eq(""),eq(""),eq(""),eq(""),
                 isNull(),isNull(),eq("MX"),eq(20),eq(0))).thenReturn(List.of(
-                    new HashMap<>(Map.of("orderId","A","billNo","1")),new HashMap<>(Map.of("orderId","B","billNo","2"))));
+                    new HashMap<>(Map.of("orderId","A","billNo","1","lineCount",1)),new HashMap<>(Map.of("orderId","B","billNo","2","lineCount",1))));
             when(tenant.queryForList(contains("l.order_id=ANY"),anyString())).thenReturn(List.of(
                 new HashMap<>(Map.of("orderId","B","lineNo",1)),new HashMap<>(Map.of("orderId","A","lineNo",2))));
             var items=service.query(path,Map.of("product"," MX ")).items();
-            assertEquals(List.of(Map.of("billNo","1","lines",List.of(Map.of("lineNo",2))),
-                Map.of("billNo","2","lines",List.of(Map.of("lineNo",1)))),items);
+            assertEquals(List.of(Map.of("billNo","1","lineCount",1,"linesTruncated",false,"lines",List.of(Map.of("lineNo",2))),
+                Map.of("billNo","2","lineCount",1,"linesTruncated",false,"lines",List.of(Map.of("lineNo",1)))),items);
             verify(tenant,times(2)).queryForList(anyString(),any(Object[].class));
         }
     }
@@ -311,9 +320,11 @@ class OpenApiTest {
         access("inventory.stock.view");
         assertEquals(403,assertThrows(ResponseStatusException.class,()->service.analytics(Map.of())).getStatusCode().value());
         access("sales.order.read");
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->service.analytics(Map.of(
+            "dateFrom","2026-01-01","dateTo","2026-02-01","basis","OUTBOUND"))).getStatusCode().value());
         var dates=Map.of("dateFrom","2026-01-01","dateTo","2026-12-31");
         for (var bad:List.of(Map.of("dateFrom","2026-02-29"),Map.of("dateFrom","2027-01-01"),
-            Map.of("dateFrom","2020-01-01"),Map.of("topN","0"),Map.of("topN","51"),Map.of("basis","X"),
+            Map.of("dateFrom","2020-01-01"),Map.of("topN","0"),Map.of("topN","51"),Map.of("basis","X"),Map.of("currency","INVALID"),
             Map.of("compareFrom","2024-01-01"),Map.of("comparePreviousYear","1"))) {
             var args=new HashMap<>(dates);
             args.putAll(bad);
@@ -321,10 +332,17 @@ class OpenApiTest {
         }
         assertThrows(ResponseStatusException.class,()->service.analytics(Map.of()));
         verifyNoInteractions(tenant);
+
+        var outbound=Map.of("dateFrom","2026-01-01","dateTo","2026-02-01","basis","OUTBOUND");
+        access("sales.order.read","sales.out.read");
+        service.analytics(outbound);
+        access("sales.order.read");
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->service.analytics(outbound)).getStatusCode().value());
+        verify(tenant,times(1)).queryForList(contains("signed_sales"),any(Object[].class));
     }
 
     private List<Map<String,Object>> customer(String code,int qty,int amount) {
-        var total=Map.<String,Object>of("orders",1L,"products",1L,"customers",1L,"qty",BigDecimal.valueOf(qty));
+        var total=Map.<String,Object>of("known_base",BigDecimal.valueOf(amount),"missing_fx",0L,"orders",1L,"products",1L,"customers",1L,"qty",BigDecimal.valueOf(qty));
         var money=Map.<String,Object>of("orders",1L,"currency","CNY","amount",BigDecimal.valueOf(amount),"qty",BigDecimal.valueOf(qty));
         var line=new HashMap<>(total);
         line.putAll(Map.of("cid",code,"customerCode",code,"customerName",code));
@@ -346,6 +364,7 @@ class OpenApiTest {
         when(tenant.queryForList(contains("GROUPING SETS"),any(Object[].class))).thenReturn(rows).thenReturn(prior);
         var data=json.valueToTree(service.analytics(Map.of("dateFrom","2026-01-01","dateTo","2026-12-31",
             "comparePreviousYear","true","topN","1")));
+        assertEquals(1,data.at("/comparison/byCurrencyComparison").size());
         assertEquals("A",data.at("/topCustomersByAmount/0/customerCode").asText());
         assertEquals("B",data.at("/topCustomersByQty/0/customerCode").asText());
         assertEquals("DOWN",data.at("/comparison/qtyTrend").asText());
@@ -364,14 +383,19 @@ class OpenApiTest {
         assertEquals(12,spec.path("paths").size());
         String fields="/get/responses/200/content/application~1json/schema/properties";
         var shortage=spec.at("/paths/~1shortage"+fields+"/items/items/properties");
+        assertTrue(shortage.has("purchaseIncluded") && shortage.has("excludedSupply"));
         for (String key:List.of("salesOrders","purchaseOrders","productionTasks"))
             assertEquals(20,shortage.path(key).path("maxItems").asInt());
         for (String route:List.of("sales-orders","purchase-orders")) {
             var path=spec.at("/paths/~1"+route);
+            assertEquals(50,path.at(fields+"/items/items/properties/lines/maxItems").asInt());
+            assertTrue(path.at(fields+"/items/items/properties").has("linesTruncated"));
             assertTrue(path.at(fields+"/items/items/properties/lines/items/properties").has("spec"));
             for (String key:List.of("product","dateFrom","dateTo")) assertTrue(path.at("/get/parameters").toString().contains(key));
         }
         var stats=spec.at("/paths/~1analytics~1sales"+fields);
+        assertEquals(2,stats.at("/period/properties/basis/enum").size());
+        assertTrue(stats.at("/summary/properties").has("missingFxCount"));
         assertTrue(stats.has("topCustomersByAmount") && stats.has("topCustomersByQty"));
         assertTrue(stats.at("/comparison/properties").has("customerChangeSummary"));
         assertEquals("apiKey",spec.at("/components/securitySchemes/session/type").asText());

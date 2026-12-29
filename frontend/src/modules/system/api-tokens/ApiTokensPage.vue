@@ -260,8 +260,8 @@ onBeforeUnmount(invalidate)
             <button class="erp-settings-button danger" data-kind="danger" :disabled="writing" @click="write(revoke)">确认吊销</button></footer>
         </template>
         <template v-else-if="title">
-          <p>11 个工具中有 9 个只读。按型号查供需缺口需同时开通库存和销售订单，采购明细与生产在制需另开对应读取权限。</p>
-          <p>销售订单权限可查分币种销量、同比和客户排名。销售、采购订单均可按日期和型号查看整单明细。</p>
+          <p>11 个工具中有 9 个只读。按型号查供需缺口需同时开通库存和销售订单，采购在途和生产在制仅在分别取得读取权限时计入净缺口。</p>
+          <p>销售订单权限可查分币种销量、同比和客户排名。按出库统计另需销售出库权限，查客户价格另需客户价格权限。销售、采购订单可按日期和型号筛选，每单最多返回 50 行。</p>
           <p>请将 MCP 配置中的文件路径和密钥替换为实际值。跨设备接入请使用 HTTPS。</p>
           <div v-for="(text,key) in docs" :key>
             <strong>{{ {address:"OpenAPI 3.1",curl:"curl 示例",config:"MCP 配置"}[key] }}</strong>

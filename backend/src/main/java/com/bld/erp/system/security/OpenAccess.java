@@ -30,7 +30,7 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
         Map.entry(PURCHASE,"建采购草稿"),
         Map.entry("master.customerMaterialPrice.read","客户价格"),
         Map.entry("master.supplierMaterialPrice.read","供应商价格"),
-        Map.entry("sales.out.read","销售成交价"),
+        Map.entry("sales.out.read","销售出库（统计及成交价）"),
         Map.entry("purchase.in.read","采购成交价"));
     public static final String ATTRIBUTE=OpenAccess.class.getName();
 
