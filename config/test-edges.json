@@ -3978,7 +3978,13 @@
     "frontend/src/modules/workbench/useBoardSort.ts": "F001",
     "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java": "F098",
     "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java": "F098",
-    "frontend/src/modules/documents/useLineStockPreview.ts": "F098"
+    "frontend/src/modules/documents/useLineStockPreview.ts": "F098",
+    "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql": "infra.dbpt",
+    "frontend/src/modules/quality/InspectionPaper.vue": "F005",
+    "frontend/src/modules/quality/InspectionReport.vue": "F005",
+    "frontend/src/modules/quality/inspectionReport.css": "F005",
+    "frontend/src/modules/quality/inspectionTabs.ts": "F005",
+    "frontend/src/modules/quality/reportModel.ts": "F005"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -8792,6 +8798,7 @@
       "frontend/src/modules/production/welding-sop-core/weldingApi.ts",
       "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
       "frontend/src/modules/quality/qualityApi.ts",
@@ -9268,6 +9275,7 @@
       "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
       "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "frontend/src/modules/quality/inspectionTabs.ts",
       "frontend/src/modules/shell/homeNavigation.ts",
       "frontend/src/modules/shell/useShellSession.ts",
       "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
@@ -9320,7 +9328,8 @@
       "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts"
     ],
     "frontend/src/shared/ui-constitution/ActionBar.vue": [
-      "frontend/src/app/App.vue"
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ],
     "frontend/src/modules/print/printRoles.ts": [
       "frontend/src/app/App.vue",
@@ -9498,6 +9507,7 @@
       "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
       "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
       "frontend/src/modules/sales/catalog-core/salesApi.ts",
       "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
@@ -9678,6 +9688,7 @@
     ],
     "frontend/src/modules/quality/mobileDraftStore.ts": [
       "frontend/src/app/LoginShell.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
@@ -10017,6 +10028,7 @@
       "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
       "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
       "frontend/src/modules/purchase/OrderTracking.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
       "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
@@ -10425,7 +10437,8 @@
     "frontend/src/shared/ui-constitution/DocStamp.vue": [
       "frontend/src/components/StandardDocPage.vue",
       "frontend/src/modules/master-data/MasterDataRecordPage.vue",
-      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue"
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ],
     "frontend/src/shared/ui-constitution/RecordPager.vue": [
       "frontend/src/components/StandardDocPage.vue",
@@ -10528,6 +10541,7 @@
     "frontend/src/modules/quality/photoCompressor.ts": [
       "frontend/src/features/shipment-photo/shipmentPhotoApi.ts",
       "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue"
     ],
     "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java": [
@@ -10688,6 +10702,7 @@
     ],
     "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue": [
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
     "frontend/src/modules/inventory/plant-transfer-core/TransitTicket.vue": [
@@ -10825,6 +10840,7 @@
       "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
       "frontend/src/modules/print/PrintTemplateDesigner.vue",
       "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
       "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
@@ -10964,6 +10980,7 @@
       "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
       "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
@@ -11011,12 +11028,14 @@
       "frontend/src/modules/print/PrintTemplateDesigner.vue"
     ],
     "frontend/src/modules/print/printBridge.ts": [
-      "frontend/src/modules/print/DocumentPrintPreviewDialog.vue"
+      "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ],
     "frontend/src/modules/print/printControls.css": [
       "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
       "frontend/src/modules/print/PrintSettingsView.vue",
-      "frontend/src/modules/print/PrintTemplateDesigner.vue"
+      "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ],
     "frontend/src/modules/print/usePrintReorder.ts": [
       "frontend/src/modules/print/PrintLayoutEditor.vue",
@@ -11024,7 +11043,8 @@
     ],
     "frontend/src/modules/print/printRenderer.css": [
       "frontend/src/modules/print/PrintMillimeterRenderer.vue",
-      "frontend/src/modules/print/PrintRenderer.vue"
+      "frontend/src/modules/print/PrintRenderer.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ],
     "frontend/src/modules/print/PrintTemplateList.vue": [
       "frontend/src/modules/print/PrintSettingsView.vue"
@@ -11133,7 +11153,8 @@
       "frontend/src/modules/production/welding-sop-core/weldingSopModel.ts",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
-      "frontend/src/modules/quality/qualityApi.ts"
+      "frontend/src/modules/quality/qualityApi.ts",
+      "frontend/src/modules/quality/reportModel.ts"
     ],
     "backend/src/main/java/com/bld/erp/purchase/api/LegacyPurchaseCleanupController.java": [
       "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue"
@@ -11208,11 +11229,16 @@
       "frontend/src/modules/quality/MobileInspectionSheet.vue"
     ],
     "frontend/src/modules/quality/DrawingBalloonCanvas.vue": [
+      "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/MobileInspectionSheet.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
     "frontend/src/modules/quality/qualityApi.ts": [
-      "frontend/src/modules/quality/QualityWorkbench.vue"
+      "frontend/src/modules/quality/InspectionPaper.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/quality/inspectionTabs.ts",
+      "frontend/src/modules/quality/reportModel.ts"
     ],
     "frontend/src/modules/quality/MobileInspectionSheet.vue": [
       "frontend/src/modules/quality/QualityWorkbench.vue"
@@ -11221,7 +11247,8 @@
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
     "backend/src/main/java/com/bld/erp/quality/QualityController.java": [
-      "frontend/src/modules/quality/qualityApi.ts"
+      "frontend/src/modules/quality/qualityApi.ts",
+      "frontend/src/modules/shell/useShellSession.ts"
     ],
     "frontend/src/modules/reports/inventoryMovementReport.ts": [
       "frontend/src/modules/reports/reportRegistry.ts"
@@ -13194,6 +13221,30 @@
     "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java": [
       "frontend/src/modules/documents/useLineStockPreview.ts",
       "frontend/src/modules/shell/useShellSession.ts"
+    ],
+    "frontend/src/modules/quality/inspectionTabs.ts": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/quality/InspectionReport.vue": [
+      "frontend/src/app/App.vue"
+    ],
+    "frontend/src/modules/quality/reportModel.ts": [
+      "frontend/src/modules/quality/InspectionPaper.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
+    ],
+    "frontend/src/modules/quality/InspectionPaper.vue": [
+      "frontend/src/modules/quality/InspectionReport.vue"
+    ],
+    "frontend/src/modules/quality/inspectionReport.css": [
+      "frontend/src/modules/quality/InspectionReport.vue"
+    ],
+    "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql": [
+      "backend/src/main/java/com/bld/erp/collaboration/EventPump.java",
+      "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
+      "backend/src/main/java/com/bld/erp/quality/QualityController.java",
+      "backend/src/main/java/com/bld/erp/quality/QualityService.java",
+      "backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java",
+      "backend/src/main/resources/db/tenant/migration/V15__quality_drawing_balloon_and_daily_inspection.sql"
     ]
   },
   "tables": {
@@ -14979,7 +15030,7 @@
   "testSources": {
     "backend/src/test/java/com/bld/erp/AccountSetModernizationTest.java": "5708d7a8847636ac095b39198828ce9ff75d84c124603c7ede154436ba362e17",
     "backend/src/test/java/com/bld/erp/ArapCutTest.java": "2a6f6df51437162c87c7563e0ac74e0307344c204f7243b31cfc5f60ee261905",
-    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "3fc95578f78ad575a0fa15b9c6f46323b371731d424db160890fbdf8894f2199",
+    "backend/src/test/java/com/bld/erp/ArchitectureTest.java": "634a1bdeb8948a2800be01cebcb06533ceb7387a961a0e87b37b0cded55c166c",
     "backend/src/test/java/com/bld/erp/BldErpApplicationTests.java": "f2e08f6a706d9c791087e3287b761afc0b2a1c88d95adc823240c23ad477b96c",
     "backend/src/test/java/com/bld/erp/BomConcurrencyTest.java": "9d9c9687bb287960fa2d3787b0e49bd36c59f08e2b9a620a24f48869f78ffd8b",
     "backend/src/test/java/com/bld/erp/BomHardeningTest.java": "37c459df5c88cf946d1392f963c043af8a1aefe7dc60d401537684556384c24f",
@@ -15004,13 +15055,13 @@
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
     "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "34dbf7f53a5367b2fd66a23bca8cca15d9660343c2f53841b707701401a6a81b",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
-    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "192b73daaaf492821011747f524f805551c64c8116a002085024f075d3c55ce4",
+    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "aba9bd13d5d136a0f2515d9ea0b4f738866ef9746b0450d33acf292cd714f8ac",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "cf9c150141e65b8742b6227d74bea69ca5222115b320a1e191020283224fcee7",
     "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "8ce84793cd405f27ae030cc98045395ac72c0cd6a1ab9c2e45d92986436514e1",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "6f15f4c2ed8106f4d2492b04631f4fb4aeefcbea02b96cab9c600755ba1736f6",
     "backend/src/test/java/com/bld/erp/MultiPlantTransferAndRelayTest.java": "318b925ddc133894edc6dd344c709c7f5db47a9b797e8d5daf66aadfbad81f03",
     "backend/src/test/java/com/bld/erp/NativeFixture.java": "5fbcc8c1acb5286451a6becffb2dbbe0209a43ed92e7c472f0fe228a59779b9b",
-    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "9eee4ba08acb687c61644f488a53f334cdb10230110e8b70122cc46e56f5c589",
+    "backend/src/test/java/com/bld/erp/OutsourcingBaselineIT.java": "ee231e03ac8cc0d06553b761ccb412b2572d8d0624a3870203af0b2e9b67528a",
     "backend/src/test/java/com/bld/erp/OutsourcingConsumptionTest.java": "7ea402d741aaeec966c8dc82a30cff585d3295ef95b84e81abd3dde852d456e8",
     "backend/src/test/java/com/bld/erp/OutsourcingFixture.java": "0820e1bb7140d17e111d8148ce091b3541da0f9c33ecf68f96e0e375f891b197",
     "backend/src/test/java/com/bld/erp/OutsourcingHardeningTest.java": "f013f5c44917d5b473cf5a0535e27b806e20f38c4c128f99ae237629bd698e33",
@@ -15025,7 +15076,7 @@
     "backend/src/test/java/com/bld/erp/ProductionPostingTest.java": "978cfbd62e7e01e893d93844efb1cff4597d5b743f7c4d902a9b7634b45df784",
     "backend/src/test/java/com/bld/erp/ProductionPreviewTest.java": "81c2259bc7a41c7f1798442adb80fa961838c56482d920917560352b23ced6e8",
     "backend/src/test/java/com/bld/erp/PurchaseHttpTest.java": "3628cbdd2413e40e648b650dd9688b5d008791639d1ca816b489b3b7f1f6055a",
-    "backend/src/test/java/com/bld/erp/QualityPhase7aTest.java": "1c79c1d37c79e8dc82f3fb0c87e37159d48b1429ab44bedeb2aa3591f0149cc4",
+    "backend/src/test/java/com/bld/erp/QualityPhase7aTest.java": "91e142b4a129c8447be03b667056010b283a6be610b7e2f729fbfe4755204b3c",
     "backend/src/test/java/com/bld/erp/RebuildFixture.java": "312e0642c7ac5677471e04c4c6c7896053103e9e3182b25c5a2958c8224624ea",
     "backend/src/test/java/com/bld/erp/ReportConsistencyTest.java": "9c76e89bfd58a8ac9eedd699145902d996d2f9399b4fa739e23bb65390360201",
     "backend/src/test/java/com/bld/erp/SalesCatalogAndInquiryTest.java": "8b28e70b9248152455aea7f95ef3c7d1c2d801e4ebe9d547803d400b46f35eac",
@@ -15065,7 +15116,7 @@
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "2921db7a4dcedebe38f2756a8d5e1ecd8543d51e0af76bfaf143814b253a6d01",
     "backend/src/test/java/com/bld/erp/inventory/planttransfer/TransferBillsTest.java": "c392ff04f9034de9b0538e0f33a51c009f73ad75c48760cda9642e8496126a9d",
     "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "091c72e3436a8fa64dd54a911147d07df0a0d3f0641f5a2122dc5a9a355141d3",
-    "backend/src/test/java/com/bld/erp/quality/InspectionDeletionTest.java": "4728f35a8bbbee3fe1b480ce23b220fdcb26f5ad006b4a6d689f8e94a77e4fb1",
+    "backend/src/test/java/com/bld/erp/quality/InspectionDeletionTest.java": "55fbe4e7fca92e0450ce23f320e126eca8db70485a71b94c1ae7baf68d54140d",
     "backend/src/test/java/com/bld/erp/StockSnapshotQueryTest.java": "9d82f6c7bc2720c09e361d09edb78458d226aad6da99eec337b9a08d77c63098"
   },
   "edges": [
@@ -15291,7 +15342,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -15351,7 +15406,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -15501,7 +15560,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -15622,7 +15685,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -15810,7 +15877,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -15938,7 +16009,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16093,7 +16168,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16237,7 +16316,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16354,7 +16437,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16420,7 +16507,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16482,7 +16573,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16599,7 +16694,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16731,7 +16830,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -16910,7 +17013,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17135,7 +17242,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17229,7 +17340,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17303,7 +17418,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17395,7 +17514,15 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "ts:../modules/quality/InspectionReport.vue"
+        ],
+        [
+          "frontend/src/app/App.vue",
           "ts:../modules/quality/QualityWorkbench.vue"
+        ],
+        [
+          "frontend/src/app/App.vue",
+          "ts:../modules/quality/inspectionTabs"
         ],
         [
           "frontend/src/app/LoginShell.vue",
@@ -17426,6 +17553,10 @@
           "api:/api/collaboration/"
         ],
         [
+          "frontend/src/modules/shell/useShellSession.ts",
+          "api:/api/quality/"
+        ],
+        [
           "frontend/src/modules/workspace/DocumentTabHost.vue",
           "ts:../collaboration/collaboration"
         ]
@@ -17435,7 +17566,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17581,7 +17716,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17634,7 +17773,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17706,7 +17849,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -17755,7 +17902,8 @@
         "backend/src/main/resources/db/tenant/migration/V13__collaboration_tasks_and_urgent_watch.sql",
         "backend/src/main/resources/db/tenant/migration/V15__quality_drawing_balloon_and_daily_inspection.sql",
         "backend/src/main/resources/db/tenant/migration/V19__multi_plant_in_transit_transfer_and_relay.sql",
-        "backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql"
+        "backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql",
+        "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
       ],
       "contractFields": [
         [
@@ -17821,6 +17969,18 @@
         [
           "backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql",
           "sql-write:urgent_watch"
+        ],
+        [
+          "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql",
+          "sql-write:quality_file"
+        ],
+        [
+          "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql",
+          "sql-write:quality_inspection"
+        ],
+        [
+          "backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql",
+          "sql-write:quality_measurement"
         ]
       ],
       "upstreamTestIds": [
@@ -17828,7 +17988,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -18401,7 +18565,11 @@
         "CollaborationTest.arrivalAndReadiness",
         "CollaborationTest.lifecycleAndRollback",
         "CollaborationTest.personalAndAudit",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -19035,7 +19203,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -23899,7 +24071,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -24205,6 +24381,44 @@
         "WorkbenchTest.staleWorkshopChangeConflictsAfterReceiptReservation",
         "WorkbenchTest.unauthorizedSummaryNeverTouchesBusinessTables",
         "WorkbenchTest.workshopFlagsPersistWithVersionAndDefaultVisibleForOldLayouts"
+      ]
+    },
+    {
+      "edgeId": "f009-to-reader.f005",
+      "producer": "F009",
+      "consumer": "reader.F005",
+      "sourcePaths": [
+        "frontend/src/modules/quality/InspectionReport.vue"
+      ],
+      "contractFields": [
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../print/printBridge"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../print/printControls.css"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../print/printRenderer.css"
+        ]
+      ],
+      "upstreamTestIds": [
+        "DbPerTenantHttpSecurityTest.printRoleScope",
+        "PrintRoleOptionsTest.onlyPrintManagersReceiveEnabledCodesAndNames",
+        "SpecConsistencyTest.csvPrefixesAndMultiPagePdf",
+        "SpecConsistencyTest.purchaseToReceiptAndPrint",
+        "TransferLifecycleTest.printTemplateBySessionRole"
+      ],
+      "downstreamTestIds": [
+        "CollaborationTest.accountBoundaries",
+        "CollaborationTest.arrivalAndReadiness",
+        "CollaborationTest.lifecycleAndRollback",
+        "CollaborationTest.personalAndAudit",
+        "QualityPhase7aTest.dailyContract",
+        "QualityPhase7aTest.privateMediaAndAccountBoundary",
+        "QualityPhase7aTest.workbenchHistory"
       ]
     },
     {
@@ -27196,7 +27410,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -27883,7 +28101,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -38634,7 +38856,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -41678,7 +41904,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -47763,7 +47993,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -50263,7 +50497,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -50812,7 +51050,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -56271,7 +56513,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -57095,7 +57341,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -67595,7 +67845,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -70572,7 +70826,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -75795,7 +76053,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -78006,7 +78268,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -82706,7 +82972,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -83735,7 +84005,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -84253,7 +84527,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -88097,7 +88375,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -88575,7 +88857,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -92094,7 +92380,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -95869,7 +96159,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -103444,7 +103738,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -104166,7 +104464,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -111949,7 +112251,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -112567,7 +112873,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -117674,7 +117984,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -118174,7 +118488,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -121027,7 +121345,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -124420,7 +124742,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -128397,7 +128723,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -131738,8 +132068,10 @@
         "backend/src/main/java/com/bld/erp/quality/QualityService.java",
         "frontend/src/modules/collaboration/Bell.vue",
         "frontend/src/modules/collaboration/collaboration.ts",
+        "frontend/src/modules/quality/InspectionReport.vue",
         "frontend/src/modules/quality/MobileInspectionSheet.vue",
         "frontend/src/modules/quality/QualityWorkbench.vue",
+        "frontend/src/modules/quality/inspectionTabs.ts",
         "frontend/src/modules/quality/qualityApi.ts"
       ],
       "contractFields": [
@@ -131864,6 +132196,34 @@
           "ts:../workspace/workspaceEvents"
         ],
         [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ActionConfirm.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/SettingsDialog.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../services/clientUuid"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/ui-constitution/ActionBar.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/ui-constitution/DocStamp.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/ui-constitution/SingleMaterialPicker.vue"
+        ],
+        [
           "frontend/src/modules/quality/MobileInspectionSheet.vue",
           "ts:../../components/ActionConfirm.vue"
         ],
@@ -131902,6 +132262,10 @@
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/quality/inspectionTabs.ts",
+          "ts:../../stores/tabs.ts"
         ],
         [
           "frontend/src/modules/quality/qualityApi.ts",
@@ -131950,7 +132314,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -140531,7 +140899,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -142016,7 +142388,11 @@
         "ImportDrainRaceTest.failedTransactionReleasesBarrier",
         "ImportDrainRaceTest.holdingLease",
         "ImportDrainRaceTest.reenabledRouteAndOldPool",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -144623,7 +144999,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -145640,7 +146020,11 @@
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -146256,6 +146640,10 @@
           "sql-after-write:collab_task:backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql"
         ],
         [
+          "backend/src/main/java/com/bld/erp/collaboration/EventPump.java",
+          "sql-after-write:quality_inspection:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/collaboration/RefreshSignals.java",
           "java:com.bld.erp.system.tenant.TenantContext"
         ],
@@ -146565,6 +146953,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
+          "sql-after-write:quality_file:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/InquiryDrawings.java",
           "sql-after-write:tenant_runtime_state:backend/src/main/java/com/bld/erp/system/tenant/AccountLifecycle.java"
         ],
         [
@@ -146586,6 +146978,14 @@
         [
           "backend/src/main/java/com/bld/erp/quality/QualityController.java",
           "mvc:backend/src/main/java/com/bld/erp/system/tenant/TenantContextInterceptor.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/QualityController.java",
+          "sql-after-write:quality_file:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/QualityController.java",
+          "sql-after-write:quality_inspection:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/QualityController.java",
@@ -146622,6 +147022,18 @@
         [
           "backend/src/main/java/com/bld/erp/quality/QualityService.java",
           "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V3__product_vehicle_oe.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/QualityService.java",
+          "sql-after-write:quality_file:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/QualityService.java",
+          "sql-after-write:quality_inspection:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/quality/QualityService.java",
+          "sql-after-write:quality_measurement:backend/src/main/resources/db/tenant/migration/V35__inspection_report_lifecycle.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/quality/QualityService.java",
@@ -146677,7 +147089,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -159970,7 +160386,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -163854,7 +164274,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -166166,7 +166590,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -166713,6 +167141,7 @@
         "backend/src/main/java/com/bld/erp/quality/QualityController.java",
         "backend/src/main/java/com/bld/erp/quality/QualityService.java",
         "frontend/src/modules/collaboration/collaboration.ts",
+        "frontend/src/modules/quality/InspectionReport.vue",
         "frontend/src/modules/quality/QualityWorkbench.vue",
         "frontend/src/modules/quality/qualityApi.ts"
       ],
@@ -166914,6 +167343,10 @@
           "ts:../../stores/session"
         ],
         [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../stores/session"
+        ],
+        [
           "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../stores/session"
         ],
@@ -166978,7 +167411,11 @@
         "DbPerTenantHttpSecurityTest.tradeInputAndPriceIsolation",
         "DbPerTenantHttpSecurityTest.transferEditLock",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -176613,7 +177050,11 @@
         "ExportDocHttpTest.splitShipmentUsesIndependentQuota",
         "ExportDocHttpTest.twoDraftsRaceForLastQuota",
         "ExportDocHttpTest.twoExportsThrottleAndRelease",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",
@@ -178061,7 +178502,11 @@
         "ImportDrainRaceTest.failedTransactionReleasesBarrier",
         "ImportDrainRaceTest.holdingLease",
         "ImportDrainRaceTest.reenabledRouteAndOldPool",
+        "InspectionDeletionTest.deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit",
+        "InspectionDeletionTest.deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion",
         "InspectionDeletionTest.foreignTenantHasNoLockedHead",
+        "InspectionDeletionTest.lifecycleUsesTenantLockVersionVerdictAndInvalidation",
+        "InspectionDeletionTest.managementRequiresAdminWithViewAndRecord",
         "InspectionDeletionTest.ordinaryRecorderCannotDiscardOthersOrSubmitted",
         "InspectionDeletionTest.ownerCanDiscardLegacyDraft",
         "InspectionDeletionTest.platformAdminDeletionIsAuditedAndCannotRepeat",

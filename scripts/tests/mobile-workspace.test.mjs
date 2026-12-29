@@ -241,7 +241,7 @@ function mountDesk(t,kind,record=false,options={}) {
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
-    : setup("../quality/QualityWorkbench.vue","rows,historyPage,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,message,readGuard,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
+    : setup("../quality/QualityWorkbench.vue","rows,historyPage,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,message,readGuard,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
   return {...desk,props,requests,unmount,session,events}
 }
 
@@ -537,7 +537,41 @@ test("inspection draft flush locks synchronously, rejects corrupt or blocked sav
   assert.match(read("../quality/QualityWorkbench.vue"),/@busy="sheetBusy=\$event"/)
 })
 
-test("电脑先看检验记录，新建和查询均不加载图纸，选料后只传炉批号",async t=>{
+test("手机保存按读数及照片内容复用未确认的请求号，成功后释放且不占用提交号",async t=>{
+  const sheet=read("../quality/MobileInspectionSheet.vue")
+  const script=sheet.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"")
+  const {sha256}=createRequire(new URL("../../frontend/package.json",import.meta.url))("@noble/hashes/sha2.js")
+  const scope=vue.effectScope(),keys=[]
+  let seq=0,ok=false
+  const props={signal:new AbortController().signal,items:[],initial:[],repository:{
+    async save(_,key,data){keys.push(data.requestId);if(!ok)throw Error("丢回执")}
+  }}
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount(){},sha256,
+    defineProps:()=>props,clientUuid:()=>String(++seq),draftStore:()=>({flush:async()=>1,clear:async()=>{}}),defineEmits:()=>()=>{}}
+  t.after(()=>scope.stop())
+  const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+";return {saveDraft,draft,files}")(...Object.values(env)))
+  const submit=d.draft.value.requestId
+  const photo=s=>new Blob([s],{type:"image/jpeg"})
+  d.files.push(photo("abc"))
+  d.draft.value.photos.push({name:"a.jpg",bytes:3})
+  await d.saveDraft()
+  d.files[0]=photo("abc")
+  await d.saveDraft()
+  d.files[0]=photo("xyz")
+  await d.saveDraft()
+  d.draft.value.readings=[{id:"1",sample:1,round:0,value:"42"}]
+  await d.saveDraft()
+  ok=true
+  await d.saveDraft()
+  await d.saveDraft()
+  assert.equal(keys.length,6)
+  assert.equal(keys[0],keys[1])
+  assert.equal(keys[3],keys[4])
+  assert.equal(new Set([submit,keys[0],keys[2],keys[3],keys[5]]).size,5)
+  assert.equal(d.draft.value.requestId,submit)
+})
+
+test("检验记录查询不加载图纸，现场手选物料后仅传所选范围",async t=>{
   const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
   assert.equal(d.mode.value,"list")
   assert.match(d.requests[0].url,/inspections\?page=0$/)
@@ -557,19 +591,17 @@ test("电脑先看检验记录，新建和查询均不加载图纸，选料后�
   const spec={productId:"p",drawingId:"a",specId:"s",specVersion:2,items:[{id:"x"}],pages:[]}
   d.requests[2].resolve(Response.json({activeInspection:spec}))
   await turn()
-  d.fields.value.heat="L42"
   d.openSheet()
   assert.deepEqual(JSON.parse(d.requests[3].body),{requestId:"id",stage:"DAILY",productId:"p",drawingId:"a",
-    specId:"s",expectedRevision:2,selected:["x"],heat:"L42"})
+    specId:"s",expectedRevision:2,selected:["x"]})
   d.requests[3].resolve(Response.json({id:"d",status:"DRAFT",snapshot:spec,photos:[]}))
   await turn()
   await d.run(d.start)
   assert.equal(d.product.value,undefined)
-  assert.deepEqual(d.fields.value,{heat:""})
   assert.equal(d.requests.length,4)
   const page=read("../quality/QualityWorkbench.vue")
-  assert.doesNotMatch(page,/检验类型|模具号|生产任务单|机台|fields\.purpose/)
-  assert.match(page,/<fieldset[^>]*qw-tools[^]*?返回检验记录[^]*?开立检验单[^]*?<\/fieldset>/)
+  assert.doesNotMatch(page,/检验类型|模具号|生产任务单|机台|炉批号|fields\.purpose/)
+  assert.match(page,/mobile && !engineering && !doc[^]*?开立检验单/)
   assert.match(page,/!mobile && canRecord[^>]*qw-new[^>]*>\+ 新建检验单/)
 })
 
@@ -590,7 +622,9 @@ test("定向详情优先，管理员删除时提交记录版本和原因，列�
   await turn()
   assert.deepEqual(rule,{label:"删除原因",min:2,max:200})
   assert.equal(d.requests.length,2)
-  assert.deepEqual(JSON.parse(d.requests[1].body),{expectedVersion:3,reason:"重复记录"})
+  const {requestId,...deletionBody}=JSON.parse(d.requests[1].body)
+  assert.match(requestId,/^[a-f0-9-]{36}$/)
+  assert.deepEqual(deletionBody,{expectedVersion:3,reason:"重复记录"})
   d.requests[1].resolve(Response.json({deleted:true}))
   await turn()
   assert.equal(d.doc.value,undefined)
@@ -619,7 +653,9 @@ test("草稿列表删除可取消，冲突保留旧行，成功只清本账套�
   answer="确认"
   d.confirmRemoval(d.rows.value[0])
   await turn()
-  assert.deepEqual(JSON.parse(d.requests[1].body),{expectedVersion:4})
+  const {requestId,...deletionBody}=JSON.parse(d.requests[1].body)
+  assert.match(requestId,/^[a-f0-9-]{36}$/)
+  assert.deepEqual(deletionBody,{expectedVersion:4})
   d.requests[1].resolve(Response.json({},{status:409}))
   await turn()
   assert.equal(d.rows.value.length,1)
@@ -669,7 +705,8 @@ test("慢删只在写入期间锁定所属页签，断网核对不清本机草�
   assert.equal(d.rows.value.length,0)
   assert.equal(storage[key],"未提交")
   assert.match(d.failure.value,/未收到删除回执.*查不到/)
-  assert.match(read("../../app/App.vue"),/<QualityWorkbench[^]*?@writing="value => .*partnerTab\(entry.id\).*pendingWrites=Number\(value\)/)
+  assert.match(read("../../app/App.vue"),/<QualityWorkbench[^]*?@writing="v=>markPartnerBusy\(inspectionList,v\)"/)
+  assert.match(read("../../app/App.vue"),/function markPartnerBusy[^]*?partnerTab\(id\)[^]*?tab.pendingWrites=Number\(value\)/)
 })
 
 test("角色切换中止旧查询、关闭确认框并重读删除权限，迟到结果不能恢复入口",async t=>{

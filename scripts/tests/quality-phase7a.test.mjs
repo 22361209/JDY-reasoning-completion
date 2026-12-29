@@ -469,3 +469,340 @@ test("明文 HTTP 不读取仅安全上下文可用的锁，提示与草稿写�
   assert.equal(store.load().value,"12.30")
   store.dispose()
 })
+
+import { inspectionTabs, inspectionList } from "../../frontend/src/modules/quality/inspectionTabs.ts"
+import { useTabStore } from "../../frontend/src/stores/tabs.ts"
+import { reportActions, sampleRows, judgment, collect, standard, stateLabel, verdict } from "../../frontend/src/modules/quality/reportModel.ts"
+const source=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8")
+
+test("检验报告双入口、只读主入口落列表、草稿提升、同单复用和不同单独立保稿",t=>{
+  const app=source("app/App.vue"),catalog=source("modules/catalog.ts")
+  assert.match(catalog,/id: "quality-daily", label: "检验报告", queryable: true.*quality.inspection.view.*quality.inspection.record/)
+  assert.match(app,/@click="openQueryEntry\(entry\)"/)
+  assert.match(app,/function openQueryEntry[^]*?quality-daily[^]*?inspections.list\(\)/)
+  assert.match(app,/InspectionReport v-for="tab in inspections.reports.value"[^]*?v-show="tabs.activeTabId.value===tab.id"/)
+  assert.match(app,/inspections.open\(inspection.toLowerCase\(\),task.summary\)/)
+  assert.match(app,/@writing="value=>tab.pendingWrites=Number\(value\)"/)
+  const tabs=useTabStore()
+  tabs.resetTabsSilently()
+  t.after(()=>tabs.resetTabsSilently())
+  let grant=false
+  const m=inspectionTabs(tabs,()=>true,()=>grant)
+  m.open()
+  assert.equal(tabs.activeTab.value.title,"检验报告列表")
+  grant=true
+  const first=m.open()
+  first.dirty=true
+  m.bind(first,{id:"a",reportNo:"JY-1",ownDraft:true,status:"DRAFT"},true)
+  first.pendingWrites=1
+  const second=m.open("b")
+  assert.notEqual(first.id,second.id)
+  assert.equal(first.title,"检验报告 · JY-1")
+  assert.equal(second.pendingWrites,undefined)
+  assert.equal(m.reserve("a"),false)
+  tabs.requestClose(first.id)
+  assert.equal(m.open("a","检验异常"),first)
+  assert.equal(first.dirty,true)
+  assert.equal(m.reports.value.length,2)
+  first.pendingWrites=0
+  m.removed("a")
+  assert.equal(tabs.activeTabId.value,inspectionList)
+  assert.deepEqual(m.reports.value,[second])
+  assert.equal(m.revision.value,2)
+  for(let i=0;i<4;i++)m.open()
+  assert.equal(m.reports.value.filter(t=>t.draftId).length,3)
+  m.reconcile(false)
+  assert.ok(!m.reports.value.includes(second))
+  tabs.resetTabsSilently()
+  assert.equal(m.reports.value.length,0)
+})
+
+test("检验报告只显示七项标准动作，按权限和状态约束审核、作废、删除和打印",()=>{
+  const doc={id:"a",status:"DRAFT",ownDraft:true,canDelete:true,deleteRequiresReason:false,canManageReport:true}
+  const rights={view:true,record:true}
+  const actions=()=>reportActions(doc,rights,false,true,true)
+  const allowed=key=>actions().find(a=>a.key===key).enabled
+  assert.deepEqual(actions().map(a=>a.label),["保存","保存并新增","审核","反审","作废","删除","打印"])
+  assert.ok(allowed("audit") && allowed("delete") && allowed("print") && !allowed("unaudit"))
+  rights.view=false
+  assert.ok(allowed("print") && !allowed("void"))
+  doc.status="FAILED"
+  assert.equal(actions().find(a=>a.key==="print").visible,false)
+  rights.view=true
+  doc.deleteRequiresReason=true
+  assert.ok(allowed("unaudit") && !allowed("save") && allowed("delete"))
+  doc.status="VOIDED"
+  assert.ok(!allowed("audit") && !allowed("unaudit") && !allowed("void") && allowed("print"))
+  rights.record=false
+  assert.deepEqual(actions().filter(a=>a.enabled).map(a=>a.key),["print"])
+  assert.ok(reportActions(doc,rights,true,false,true).every(a=>!a.enabled))
+})
+
+test("未测完可以保存、审核必须测完，复测和定性值按样件回填",()=>{
+  const rows=sampleRows([{...bore,samples:2},{...surface,samples:1}],[
+    {id:"B",sample:1,round:0,value:"43"},{id:"B",sample:1,round:1,value:"42.01"}])
+  assert.equal(judgment(rows[0]),"PASS")
+  assert.equal(collect(rows,false).length,2)
+  assert.throws(()=>collect(rows,true),/气泡/)
+  rows[1].value="x"
+  assert.equal(judgment(rows[1]),"INVALID")
+  rows[1].value="43"
+  rows[2].value="FAIL"
+  assert.equal(collect(rows,true).length,4)
+  assert.equal(judgment(rows[2]),"FAIL")
+})
+
+test("A4 检验报告渲染真实模板，危险文本只作字面显示且不输出历史现场字段",async()=>{
+  const require=createRequire(new URL("../../frontend/package.json",import.meta.url))
+  const vue=require("vue"),{parse}=require("vue/compiler-sfc")
+  const template=parse(source("modules/quality/InspectionPaper.vue")).descriptor.template.content
+  const payload='<img src=x onerror="bad()"> & 单据'
+  const spec={product:{code:"CP-001",name:payload,spec:payload},inspector:payload,heat:"SECRET",items:[{...bore,samples:1,name:payload,bubble:1}]}
+  const doc={reportNo:"JY-12",snapshot:spec,status:"PASSED",report:{remark:payload,auditor:payload}}
+  const rows=sampleRows(spec.items,[{id:"B",sample:1,round:0,value:"42.01",passed:true}])
+  const component={render:vue.compile(template),setup:()=>({doc,spec,rows,standard,stateLabel,verdict,company:payload,date:()=>"今天",printed:"今天"})}
+  const html=await require("vue/server-renderer").renderToString(vue.h(component))
+  assert.match(html,/&lt;img src=x onerror=&quot;bad\(\)&quot;&gt; &amp;/)
+  assert.match(html,/JY-12[^]*?合格[^]*?气泡号[^]*?42.005[^]*?42.01[^]*?复核[^]*?打印时间/)
+  assert.doesNotMatch(html,/<img|SECRET|炉批号|机台|模具号|生产任务单|检验类型/)
+  const page=source("modules/quality/InspectionReport.vue")
+  assert.match(page,/printSheets\(paper.value[^]*width:210,height:297/)
+  assert.doesNotMatch(page,/v-html|innerHTML|冻结|解冻|炉批号|机台|模具号|生产任务单|检验类型|开立检验单/)
+})
+
+test("两个真实检验报告实例可同时写入，后台保存或删除不覆盖当前报告的实测值",async t=>{
+  const require=createRequire(new URL("../../frontend/package.json",import.meta.url))
+  const {computed,ref,watch,effectScope,nextTick}=require("vue")
+  const setup=stripTypeScriptTypes(source("modules/quality/InspectionReport.vue").split('<script setup lang="ts">')[1]
+    .split("</script>")[0].replace(/^import .*$/gm,""))
+  const scope=effectScope()
+  const tabs=useTabStore()
+  tabs.resetTabsSilently()
+  const m=inspectionTabs(tabs,()=>true,()=>true)
+  t.after(()=>{scope.stop();tabs.resetTabsSilently()})
+  const pending=new Map()
+  const session={accountSetId:ref("A"),authenticatedUsername:ref("owner"),userRoleCode:ref("ADMIN"),
+    platformRoleCode:ref("USER"),isPlatformAdmin:ref(false),hasPermission:()=>true}
+  function mount(id){
+    const tab=m.open(id)
+    const doc={id,reportNo:"JY-"+id,revision:1,status:"DRAFT",ownDraft:true,canDelete:true,deleteRequiresReason:false,
+      snapshot:{pages:[],items:[{...bore,samples:1}]},readings:[],photos:[]}
+    const bind=(data,changed)=>m.bind(tab,data,changed)
+    const events={dirty:v=>tab.dirty=v,writing:v=>tab.pendingWrites=Number(v),bound:bind,removed:m.removed}
+    const env={computed,ref,watch,nextTick,onBeforeUnmount:()=>{},sampleRows,collect,judgment,reportActions,verdict,
+      clearOperatorDrafts:()=>{},clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,
+      defineProps:()=>({reportId:id,signal:new AbortController().signal}),
+      defineEmits:()=>((event,...args)=>events[event](...args)),
+      qualityApi:()=>({detail:async()=>doc,discard:()=>new Promise(resolve=>pending.set(id,()=>resolve({deleted:true}))),
+        preparePersist:async(_doc,_spec,_keys,_intent,_req,readings)=>()=>new Promise(resolve=>
+          pending.set(id,()=>resolve({...doc,revision:2,readings})))})}
+    const start=new Function(...Object.keys(env),setup+"\nreturn {rows,act,changed,confirm}")
+    const page=scope.run(()=>start(...Object.values(env)))
+    return {tab,...page}
+  }
+  m.list()
+  const a=mount("a"),b=mount("b")
+  await nextTick()
+  a.rows.value[0].value="42.012";a.changed()
+  b.rows.value[0].value="43";b.changed()
+  const save=b.act("save")
+  assert.equal(b.tab.pendingWrites,1)
+  assert.equal(m.open("a"),a.tab)
+  assert.equal(a.rows.value[0].value,"42.012")
+  a.confirm.value={ask:async()=>true}
+  const remove=a.act("delete")
+  await nextTick()
+  assert.equal(a.tab.pendingWrites,1)
+  m.open("b")
+  pending.get("a")();await remove
+  assert.equal(tabs.activeTab.value,b.tab)
+  assert.equal(b.tab.pendingWrites,1)
+  assert.equal(b.rows.value[0].value,"43")
+  pending.get("b")();await save
+  assert.equal(b.rows.value[0].value,"43")
+  assert.equal(b.tab.pendingWrites,0)
+  assert.equal(b.tab.dirty,false)
+  assert.equal(m.revision.value,2)
+})
+
+import { auditLabel } from "../../frontend/src/components/list/displayLabels.ts"
+import { qualityApi } from "../../frontend/src/modules/quality/qualityApi.ts"
+
+test("质检日志六种动作和报告对象均有中文标签，禁用保存不显示亮蓝，输入法确认不跳项或查询",()=>{
+  const actions=["CREATE","SAVE_DRAFT","AUDIT","REVERSE_AUDIT","VOID","DELETE"]
+  assert.deepEqual(actions.map(a=>auditLabel("action",a,"QUALITY")),["创建","保存草稿","审核","反审核","作废","删除"])
+  assert.equal(auditLabel("targetType","qualityInspection"),"检验报告")
+  assert.match(source("modules/quality/inspectionReport.css"),/\.ir-bar \.uc-btn\[data-kind=primary\]:enabled/)
+  const report=source("modules/quality/InspectionReport.vue")
+  assert.match(report,/event.isComposing \|\| event.keyCode===229/)
+  assert.match(report,/canvas.value\?\.center\(row.item.id,true\)/)
+  assert.match(source("modules/quality/QualityWorkbench.vue"),/!\$event.isComposing && \$event.keyCode!==229/)
+  assert.doesNotMatch(report,/<button (?!type="button")/)
+})
+
+const fixtureSpec={productId:"p",specId:"s",drawingId:"d",specVersion:2,pages:[],items:[{...bore,samples:1,bubble:1}]}
+const fixtureReport={id:"a",reportNo:"JY-1",status:"DRAFT",revision:1,snapshot:fixtureSpec,readings:[],photos:[],ownDraft:true}
+async function reportPage(t,initial,transport){
+  const require=createRequire(new URL("../../frontend/package.json",import.meta.url))
+  const {computed,ref,reactive,watch,effectScope,nextTick}=require("vue")
+  const scope=effectScope(),events=[],prints=[]
+  const props=reactive({active:true,paused:false,signal:new AbortController().signal,reportId:initial?.id})
+  const session={accountSetId:ref("A"),authenticatedUsername:ref("user"),userRoleCode:ref("ADMIN"),
+    platformRoleCode:ref("USER"),isPlatformAdmin:ref(false),hasPermission:()=>true}
+  let dispose
+  t.after(()=>{dispose();scope.stop()})
+  const env={computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
+    clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,defineProps:()=>props,qualityApi,
+    defineEmits:()=>((...event)=>events.push(event)),printSheets:(...args)=>{prints.push(args);return ()=>{}}}
+  const setup=stripTypeScriptTypes(source("modules/quality/InspectionReport.vue").split('<script setup lang="ts">')[1]
+    .split("</script>")[0].replace(/^import .*$/gm,""))
+  const start=new Function(...Object.keys(env),setup+"\nreturn {rows,act,changed,doc,choose,editable,remark,pendingOpen,retryOpening,preview,verifyPrint,closePrint,checkingPrint,paper,message,dirty,stale,actions}")
+  let first=!!initial
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    if(first){first=false;return Response.json(initial)}
+    return transport(url,init)
+  })
+  const page=scope.run(()=>start(...Object.values(env)))
+  await new Promise(resolve=>setImmediate(resolve))
+  return {...page,events,prints,props,session}
+}
+
+for(const action of ["save","audit","saveNew"])test(action+" 首次开单回执丢失后不能改稿或另开，必须用原请求核对",async t=>{
+  const bodies=[]
+  const page=await reportPage(t,null,(url,init)=>{
+    if(url.includes("products/"))return Response.json({activeInspection:fixtureSpec})
+    assert.equal(url,"/api/quality/inspections")
+    bodies.push(init.body)
+    if(bodies.length===1)throw TypeError("Failed to fetch")
+    if(bodies.length===2)return new Response("broken")
+    return Response.json({...fixtureReport,status:action==="audit"?"FAILED":"DRAFT"})
+  })
+  await page.choose({id:"p"})
+  page.rows.value[0].value="43";page.remark.value="首件";page.changed()
+  await page.act(action)
+  assert.equal(page.pendingOpen.value,true)
+  assert.equal(page.editable.value,false)
+  assert.ok(page.actions.value.every(a=>!a.enabled))
+  await page.act("saveNew");await page.act("audit")
+  assert.equal(bodies.length,1)
+  page.remark.value="晚到的输入";page.changed()
+  await page.retryOpening()
+  assert.equal(page.pendingOpen.value,true)
+  await page.retryOpening()
+  assert.equal(page.pendingOpen.value,false)
+  assert.equal(bodies.length,3)
+  assert.equal(new Set(bodies).size,1)
+  const body=JSON.parse(bodies[0])
+  assert.match(body.requestId,/^[a-f0-9-]{36}$/)
+  assert.equal(body.remark,"首件")
+  assert.equal(body.readings[0].value,"43")
+  assert.equal(body.intent,action==="audit"?"submit":"save")
+  assert.equal(page.events.filter(([type])=>type==="create").length,action==="saveNew"?1:0)
+  assert.equal(page.events.filter(([type])=>type==="bound").length,1)
+})
+
+const accountConflict=()=>new Response("",{status:409,headers:{"X-Account-Conflict":"true"}})
+for(const [status,notice] of [[403,/权限不足/],[404,/记录不存在/],[409,/版本或状态/],["账套",/账套已切换/]]){
+  test("首次开单或核对收到 "+status+" 保留原请求与真实提示",async t=>{
+    const bodies=[]
+    const page=await reportPage(t,null,(url,init)=>{
+      if(url.includes("products/"))return Response.json({activeInspection:fixtureSpec})
+      bodies.push(init.body)
+      return status==="账套"?accountConflict():new Response("",{status})
+    })
+    await page.choose({id:"p"})
+    await page.act("saveNew")
+    assert.equal(page.pendingOpen.value,true)
+    assert.match(page.message.value,notice)
+    await page.act("saveNew")
+    await page.retryOpening()
+    assert.match(page.message.value,notice)
+    assert.equal(page.editable.value,false)
+    assert.equal(bodies.length,2)
+    assert.equal(bodies[0],bodies[1])
+    assert.ok(!page.events.some(([type])=>type==="create"))
+  })
+}
+
+test("确认打印遇账套冲突保留原提示并退出预览",async t=>{
+  let reads=0
+  const page=await reportPage(t,fixtureReport,()=>++reads===1?Response.json(fixtureReport):accountConflict())
+  await page.act("print")
+  await page.verifyPrint(true)
+  assert.equal(page.preview.value,false)
+  assert.equal(page.stale.value,false)
+  assert.match(page.message.value,/账套已切换/)
+  assert.equal(page.prints.length,0)
+})
+
+test("关闭预览立即取消二次读取，晚到的响应无法打印，后续打印失败可见",async t=>{
+  let reads=0,signal
+  const pending=Promise.withResolvers()
+  const page=await reportPage(t,fixtureReport,(_,init)=>{
+    if(++reads!==2)return Response.json(fixtureReport)
+    signal=init.signal
+    return pending.promise
+  })
+  await page.act("print")
+  page.paper.value={}
+  const checking=page.verifyPrint(true)
+  assert.equal(signal.aborted,false)
+  page.closePrint()
+  assert.equal(signal.aborted,true)
+  pending.resolve(Response.json(fixtureReport))
+  await checking
+  assert.equal(page.checkingPrint.value,false)
+  assert.equal(page.preview.value,false)
+  assert.equal(page.prints.length,0)
+  await page.act("print")
+  await page.verifyPrint(true)
+  page.prints[0][1](true)
+  assert.equal(page.preview.value,false)
+  assert.match(page.message.value,/打印未完成/)
+})
+
+test("预览前重读，跨端反审、作废、删除、编号或版本变化一律拒打，保留本页草稿",async t=>{
+  let response=fixtureReport
+  const page=await reportPage(t,fixtureReport,()=>Response.json(response))
+  page.rows.value[0].value="42.012";page.changed()
+  response={...fixtureReport,revision:2}
+  await page.act("print")
+  assert.equal(page.preview.value,false)
+  assert.equal(page.stale.value,true)
+  assert.equal(page.rows.value[0].value,"42.012")
+  assert.equal(page.dirty.value,true)
+})
+
+for(const change of ["DRAFT","VOIDED","编号","版本","删除","撤权","正常"])test("打印确认重读已审核报告 · "+change,async t=>{
+  const audited={...fixtureReport,status:"PASSED",revision:3}
+  let reads=0
+  const page=await reportPage(t,audited,()=>{
+    if(++reads===1)return Response.json(audited)
+    if(change==="删除" || change==="撤权")return new Response("",{status:change==="删除"?404:403})
+    const patch=change==="正常"?{}:change==="编号"?{reportNo:"JY-9"}:change==="版本"?{revision:4}:{status:change}
+    return Response.json({...audited,...patch})
+  })
+  await page.act("print")
+  assert.equal(page.preview.value,true)
+  page.paper.value={}
+  await page.verifyPrint(true)
+  assert.equal(reads,2)
+  assert.equal(page.prints.length,change==="正常"?1:0)
+  assert.equal(page.preview.value,change==="正常")
+})
+
+test("质量请求统一中文网络与解析提示，反审不携作废原因，删除同载重试保留请求号",async t=>{
+  const calls=[]
+  t.mock.method(globalThis,"fetch",async(_,init)=>{
+    calls.push(JSON.parse(init.body))
+    if(calls.length===1)throw TypeError("Failed to fetch")
+    if(calls.length===2)return new Response("broken")
+    return Response.json({deleted:true})
+  })
+  const api=qualityApi("A",new AbortController().signal)
+  await assert.rejects(api.change(fixtureReport,"unaudit","旧原因"),/网络连接中断/)
+  assert.ok(!("reason" in calls[0]))
+  await assert.rejects(api.discard(fixtureReport),/无法读取服务器回执/)
+  await api.discard(fixtureReport)
+  assert.deepEqual(calls[1],calls[2])
+})

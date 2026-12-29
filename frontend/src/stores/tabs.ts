@@ -72,7 +72,8 @@ const tabs = ref<WorkTab[]>([
 const selectedId = ref("home");
 function allowLeave(next: string) {
   const current = tabs.value.find(tab => tab.id === selectedId.value);
-  if ((current?.pendingWrites || current?.settling) && current.id !== next) {
+  // Mounted inspection editors own their requests across tab switches. Close and tenant guards still apply.
+  if ((current?.pendingWrites && current.entryId !== "quality-daily" || current?.settling) && current.id !== next) {
     overflowMessage.value = "正在提交单据，请稍后切换。";
     return false;
   }

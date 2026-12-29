@@ -106,7 +106,7 @@ export const moduleCatalog = [
     groups: [
       { title: "图纸与检验", entries: [
         { id: "quality-drawing", label: "图纸与气泡规程", module: "质量管理", mode: "shell", permissions: ["quality.drawing.view", "quality.drawing.manage", "quality.spec.manage"] },
-        { id: "quality-daily", label: "日常检验工作台", module: "质量管理", mode: "shell", permissions: ["quality.inspection.view", "quality.inspection.record"] }
+        { id: "quality-daily", label: "检验报告", queryable: true, module: "质量管理", mode: "shell", permissions: ["quality.inspection.view", "quality.inspection.record"] }
       ] }
     ]
   },

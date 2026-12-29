@@ -84,7 +84,7 @@ export const auditLabels = {
     PRINT_DEFAULT:"设置默认模板", PRINT_RENAME:"重命名模板", PRINT_ARCHIVE:"归档模板"
   },
   targetType: {
-    qualityInspection:"检验记录",
+    qualityInspection:"检验报告",
     prod_routing:"工艺路线",
     DOCUMENT_LOCK:"单据编辑锁", PRINT_TEMPLATE:"打印模板", VEHICLE_MODEL:"车型", http_endpoint:"接口请求",
     urgent_watch:"加急关注", collab_task:"协同任务", sales_catalog_profile:"销售目录", export_template:"导出模板",

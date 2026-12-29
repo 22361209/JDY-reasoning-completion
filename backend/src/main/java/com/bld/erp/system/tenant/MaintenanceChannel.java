@@ -133,7 +133,7 @@ public final class MaintenanceChannel {
             GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report TO %1$s;
             REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt, sales_packing_report FROM %1$s;
             GRANT UPDATE(status) ON quality_drawing TO %1$s;
-            GRANT UPDATE(status,revision) ON quality_inspection TO %1$s;
+            GRANT UPDATE(status,revision,report) ON quality_inspection TO %1$s;
             REVOKE ALL ON sys_user_workbench_pref FROM %1$s;
             GRANT SELECT, INSERT, TRUNCATE, UPDATE(pinned_entries,visible_sections,updated_at,version) ON sys_user_workbench_pref TO %1$s;
             REVOKE ALL ON sys_user_workbench_pref_request FROM %1$s;
@@ -253,7 +253,7 @@ public final class MaintenanceChannel {
                  (t='welding_sop_version' AND attname IN ('revision','status')) OR
                  (t='sales_inquiry_record' AND attname IN ('customer_type','customer_id','prospect_id')) OR
                  (t='quality_drawing' AND attname='status') OR
-                 (t='quality_inspection' AND attname IN ('status','revision'))))
+                 (t='quality_inspection' AND attname IN ('status','revision','report'))))
             FROM unnest(array['shipment_photo_task','shipment_photo_slot','shipment_photo_file','shipment_photo_receipt','sales_export_consignee','sales_export_terms','sales_export_doc','sales_export_receipt','sales_export_doc_line','sales_kit','sales_kit_revision','sales_kit_part','sales_kit_offer','sales_kit_receipt','sales_kit_dispatch','sales_kit_dispatch_line','welding_sop','welding_sop_revision','welding_sop_version','welding_sop_step','welding_sop_file','quality_drawing','quality_spec','quality_inspection','quality_file',
                               'quality_measurement','quality_receipt','sales_packing_report','sales_inquiry_record']) t
             JOIN pg_attribute ON attrelid=t::regclass AND attnum>0 AND NOT attisdropped

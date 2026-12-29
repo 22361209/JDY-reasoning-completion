@@ -196,14 +196,23 @@
             @import="openMasterDataImport({listKey:entry.id, type:entry.id === 'customer-material-price' ? 'customerMaterialPrice' : 'supplierMaterialPrice'})"
             @dirty="(value: boolean) => markPartnerDirty(entry.id, value)" />
         </template>
-        <template v-for="entry in qualityEntries" :key="entry.id">
-          <QualityWorkbench v-if="partnerTab(entry.id) && qualityAllowed(entry.id)"
-            v-show="activeEntryId===entry.id" :key="qualityScope+entry.id" :signal="qualitySignal" :paused="accountSetSwitching"
-            :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
-            :published-product="qualityPublication" @published="id=>qualityPublication={id}"
-            @consumed="qualityLink=undefined" @mobile="switchWorkspace('quality')"
-            @writing="value => { const t=partnerTab(entry.id); if(t) t.pendingWrites=Number(value) }"
-            @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
+        <QualityWorkbench v-if="partnerTab('quality-drawing') && qualityAllowed('quality-drawing')"
+          v-show="activeEntryId==='quality-drawing'" :key="qualityScope+'drawing'" :signal="qualitySignal"
+          :paused="accountSetSwitching" engineering @published="id=>qualityPublication={id}"
+          @writing="v=>markPartnerBusy('quality-drawing',v)" @dirty="v=>markPartnerDirty('quality-drawing',v)" />
+        <template v-if="qualityAllowed(inspectionEntry)">
+          <QualityWorkbench v-if="partnerTab(inspectionList)" v-show="tabs.activeTabId.value===inspectionList"
+            :key="qualityScope+'list'" :signal="qualitySignal" :paused="accountSetSwitching"
+            :history-revision="inspections.revision.value" :reserve="inspections.reserve"
+            @release="inspections.removing.value=''" @removed="inspections.removed"
+            @inspect="inspections.open" @writing="v=>markPartnerBusy(inspectionList,v)" />
+          <InspectionReport v-for="tab in inspections.reports.value" :key="qualityScope+tab.id"
+            v-show="tabs.activeTabId.value===tab.id" :active="tabs.activeTabId.value===tab.id" :signal="qualitySignal" :report-id="tab.billNo"
+            :summary="tab.collaborationContext?.summary" :published-product="qualityPublication"
+            :paused="accountSetSwitching || !!tab.billNo && inspections.removing.value===tab.billNo"
+            @writing="value=>tab.pendingWrites=Number(value)" @dirty="value=>tab.dirty=value"
+            @bound="(doc,changed)=>inspections.bind(tab,doc,changed)" @removed="inspections.removed"
+            @create="tabs.activeTabId.value===tab.id && inspections.open()" @completed="inspections.completed(tab)" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">
           <CatalogWorkspace v-if="entry.id === 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
@@ -942,6 +951,7 @@ import {
 } from "./documentModel";
 import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
 import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel, entryNotice } from "./deliveryEntryPolicy";
+import { inspectionTabs, inspectionEntry, inspectionList } from "../modules/quality/inspectionTabs";
 import { qualityTarget } from "../modules/collaboration/collaboration";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import { hasEntryPermission, isMaterialDictionary, showInNavigation, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
@@ -1069,6 +1079,7 @@ interface MasterRecordState {
   error: string;
 }
 import { bindProductionOwner, resetProductionAttempts } from "../services/productionRetry";
+const InspectionReport = asyncPage(() => import("../modules/quality/InspectionReport.vue"));
 const QualityWorkbench = asyncPage(() => import("../modules/quality/QualityWorkbench.vue"));
 const ReportQueryPage = asyncPage(() => import("../components/report/ReportQueryPage.vue"));
 const BomQueryPage = asyncPage(() => import("../modules/production/bom/BomQueryPage.vue"));
@@ -1445,7 +1456,8 @@ const salesPages = new Map<string, import("vue").Component>([
 ]);
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
-const qualityLink=ref<{id:string;summary:string}>();
+const inspections=inspectionTabs(tabs,()=>qualityAllowed(inspectionEntry) && !accountSetSwitching.value,
+  ()=>session.hasPermission("quality.inspection.record"));
 const qualityPublication=ref<{id:string}>();
 function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
@@ -1462,15 +1474,10 @@ function qualityAllowed(id:string) {
     qualityEntries.some(e=>e.id===id && canOpenEntry(e));
 }
 const qualityScope=ref(0);
-let qualityViewGeneration=0;
-watch(()=>session.hasPermission("quality.inspection.view"),allowed=>{
-  if(!allowed){
-    qualityViewGeneration++;
-    qualityLink.value=undefined;
-  }
-},{flush:"sync"});
+watch(session.permissionCodes,()=>inspections.reconcile(session.hasPermission("quality.inspection.view")),{deep:true,flush:"sync"});
 watch(() => qualitySignal, () => {
-  qualityLink.value=undefined;
+  inspections.removing.value="";
+  for(const tab of inspections.reports.value){tab.dirty=false;tab.pendingWrites=0;}
   qualityPublication.value=undefined;
   qualityScope.value++;
   for(const e of qualityEntries){ const tab=partnerTab(e.id); if(tab)tab.dirty=false; }
@@ -1498,6 +1505,10 @@ const partnerEntries = computed(() => typedModuleCatalog.flatMap(m => m.groups.f
 const partnerTab = (id: string) => tabs.tabs.value.find(tab => tab.id === id);
 const partnerManage = (id: string) => session.hasPermission(id === "customer-material-price"
   ? "master.customerMaterialPrice.manage" : "master.supplierMaterialPrice.manage");
+function markPartnerBusy(id:string,value:boolean) {
+  const tab=partnerTab(id);
+  if(tab)tab.pendingWrites=Number(value);
+}
 function markPartnerDirty(id: string, value: boolean) {
   const tab = partnerTab(id);
   if (tab) tab.dirty = value;
@@ -1676,6 +1687,7 @@ watch([tabs.activeTabId, () => tabs.activeTab.value.billNo, () => tabs.activeTab
   if (!active || !isAuthenticated.value || accountSetSwitching.value || tab.loadFailed || tab.loadingDetail || tab.externallyDeleted) return;
   const entry = homeQuickGroups.value.find(e => e.id === deliveryCatalogEntryId(tab.entryId ?? tab.id));
   if (!entry) return;
+  if(tab.entryId===inspectionEntry && tab.kind!=="list")return;
   const type = tab.documentType === "outsourcingIn" ? "outsourcingReceipt" : tab.documentType;
   const billNo = type && type !== "bom" ? tab.billNo : undefined;
   recentPages.value = remember(recentPages.value, {
@@ -1871,6 +1883,7 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
       }
       continue;
     }
+    if(tab.entryId===inspectionEntry)continue;
     const type = tab.documentType || documentPermissionTypeByTabId(tab.id);
     const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has("master.data.manage")
       : type === "cashTransfer" ? !allowed.has("finance.cash_transfer.audit")
@@ -2093,7 +2106,12 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     if (!catalog || !canOpenEntry(catalog)) return;
     entry = catalog;
   }
-  if (!canLeaveInspection(entry.id)) return;
+  if(entry.id==="quality-daily") {
+    activeModuleName.value=entry.module;
+    inspections.open();
+    closeNavigation();
+    return;
+  }
   if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
     modulePanelOpen.value=false;
     await openCreateListRecord({listKey:"production-task-form-list"});
@@ -2139,11 +2157,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
 }
 
 function selectWorkTab(id:string) {
-  if(canLeaveInspection(id)) tabs.activeTabId.value=id;
-}
-function canLeaveInspection(next:string) {
-  return next==="quality-daily" || tabs.activeTabId.value!=="quality-daily" ||
-    !tabs.activeTab.value.dirty || window.confirm("当前有未提交读数或照片，确定切换页签？");
+  tabs.activeTabId.value=id;
 }
 
 function openActiveProductStockAlert() {
@@ -2162,6 +2176,12 @@ function showDocumentList(id: string) {
 }
 
 function openQueryEntry(entry: ShellEntry) {
+  if(entry.id==="quality-daily") {
+    activeModuleName.value=entry.module;
+    inspections.list();
+    closeNavigation();
+    return;
+  }
   openEntry(entry.mode === "report" ? entry : { ...entry, mode: "list" });
 }
 
@@ -4388,16 +4408,11 @@ const drawerOverlay = computed(() => collab.drawer.value && railWidth.value === 
 async function jumpCollab(task:CollabTask,line?:number) {
   const inspection=qualityTarget(task);
   if(inspection){
-    const entry=qualityEntries.find(e=>e.id==="quality-daily");
-    qualityLink.value=undefined;
-    if(!entry || !qualityAllowed(entry.id) || !session.hasPermission("quality.inspection.view")){
+    if(!qualityAllowed(inspectionEntry) || !session.hasPermission("quality.inspection.view")){
       collab.message.value="没有检验单查看权限，请联系管理员";
       return;
     }
-    const scope=qualityScope.value,view=qualityViewGeneration;
-    await openEntry(entry);
-    if(scope===qualityScope.value && view===qualityViewGeneration && activeEntryId.value===entry.id && !accountSetSwitching.value &&
-        session.hasPermission("quality.inspection.view")) qualityLink.value={id:inspection,summary:task.summary};
+    inspections.open(inspection.toLowerCase(),task.summary);
     return;
   }
   const {docType:type,docNo:billNo}=task;

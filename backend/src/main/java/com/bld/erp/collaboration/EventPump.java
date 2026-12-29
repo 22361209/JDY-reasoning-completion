@@ -191,6 +191,14 @@ public class EventPump implements TransactionExecutionListener {
         // drain already holds the event lock shared with cancelFailedInspection.
         if(!db.queryForList("SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=?::text",inspection).isEmpty())
             return true;
+        // A re-audit owns a new notification. Never replay an earlier failed edition into it.
+        var keys=db.queryForList("""
+            SELECT e.event_key FROM collab_event e LEFT JOIN quality_inspection h ON h.id=e.source_id
+            WHERE e.id=? AND (h.id IS NULL OR (h.status='FAILED' AND (
+              e.event_key='quality/'||h.id||'/'||h.revision OR
+              (e.event_key='quality/'||h.id AND h.report->>'auditedAt' IS NULL))))
+            """,String.class,event);
+        if(keys.isEmpty())return true;
         var recipients=new HashSet<UUID>();
         for(var user:users.values()) {
             if(!user.rights().contains("quality.inspection.view")) continue;
@@ -198,7 +206,7 @@ public class EventPump implements TransactionExecutionListener {
                 INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,summary_params,dedup_key)
                 VALUES(?,?,'TODO','HANDLE','QUALITY_FAILED',jsonb_build_object('link',?::text),?)
                 ON CONFLICT(dedup_key) DO NOTHING
-                """,user.id(),user.name(),"/api/quality/inspections/"+inspection,"quality/"+inspection+"/"+user.id());
+                """,user.id(),user.name(),"/api/quality/inspections/"+inspection,keys.getFirst()+"/"+user.id());
             recipients.add(user.id());
         }
         if(recipients.isEmpty()) {

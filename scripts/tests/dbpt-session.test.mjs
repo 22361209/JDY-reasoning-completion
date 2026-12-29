@@ -247,7 +247,7 @@ test("only platform admins can reset and immediately activate the matching accou
 
 test("drawing UI distinguishes a storage error from lock contention on HTTP 503", async () => {
   for (const message of ["私图读写失败，请稍后重试","转图繁忙，请稍后重试"]) {
-    const env = { fetch:async()=>Response.json({message},{status:503}) };
+    const env = { clientUuid:()=>crypto.randomUUID(), fetch:async()=>Response.json({message},{status:503}) };
     const source = readFileSync("frontend/src/modules/quality/qualityApi.ts","utf8");
     runInNewContext(stripTypeScriptTypes(source).replace(/^import .*$/gm,"").replace(/^export /gm,""),env);
     await assert.rejects(env.qualityApi("A",new AbortController().signal).discard({id:"d",revision:1}),{message});

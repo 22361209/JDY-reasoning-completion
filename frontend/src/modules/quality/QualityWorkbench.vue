@@ -8,7 +8,7 @@ import FeedbackToast from "../../components/FeedbackToast.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { useSessionStore } from "../../stores/session"
 import { clientUuid } from "../../services/clientUuid"
-import { qualityApi, type Baseline, type Fields, type Inspection, type InspectionTarget, type PointItem, type Product, type Row, type Spec } from "./qualityApi"
+import { qualityApi, type Baseline, type Inspection, type InspectionTarget, type PointItem, type Product, type Row, type Spec } from "./qualityApi"
 import { interval, signedDeviation } from "./tolerance"
 import type { Balloon, Point, Rotation } from "./drawingCanvas"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
@@ -16,8 +16,8 @@ import MobileInspectionSheet, { type InspectionRepository } from "./MobileInspec
 import { modalLayer } from "../workspace/overlayStack"
 import "./workbench.css"
 
-const props=defineProps<{ paused?:boolean; engineering?:boolean; mobile?:boolean; embedded?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
-const emit=defineEmits<{ desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean];writing:[value:boolean] }>()
+const props=defineProps<{ historyRevision?:number; reserve?:(id:string)=>boolean; paused?:boolean; engineering?:boolean; mobile?:boolean; embedded?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
+const emit=defineEmits<{ inspect:[id?:string];removed:[id:string];release:[];desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean];writing:[value:boolean] }>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
 const can=(right:string)=>session.hasPermission("quality."+right)
@@ -83,9 +83,7 @@ function goBack(){
   return true
 }
 defineExpose({busy,writing:writeBusy,leave,goBack})
-const status={DRAFT:"录入中",SUBMITTED:"已提交",PASSED:"合格",FAILED:"不合格"}
-const emptyFields=():Fields=>({heat:""})
-const fields=ref(emptyFields())
+const status={DRAFT:"录入中",SUBMITTED:"已提交",PASSED:"合格",FAILED:"不合格",VOIDED:"已作废"}
 const shown=computed(()=>props.engineering ? archived.value || latest.value :
   mode.value==="list" ? undefined : doc.value?.snapshot || active.value)
 const points=computed(()=>props.engineering ? items.value : doc.value?.snapshot.items || active.value?.items || [])
@@ -107,26 +105,37 @@ watch(preview,(dialog,_,cleanup)=>{
   if(app)app.inert=true
   cleanup(()=>{if(app)app.inert=inert;pop()})
 },{flush:"post"})
-const filterProduct=ref(false)
+const historySearch=ref(""),historyStatus=ref("")
+const historyDirty=ref(false)
+watch(()=>props.historyRevision,()=>{historyDirty.value=true})
+watch([historyDirty,busy,accessPending,()=>props.paused],([pending,locked,access,paused])=>{
+  if(pending && !locked && !access && !paused && mode.value==="list"){
+    historyDirty.value=false
+    void run(()=>list(historyPage.value),reading,true)
+  }
+})
+function openRow(row:Row){
+  if(props.mobile)void run(()=>detail(row.id))
+  else emit("inspect",row.id)
+}
 const historyColumns:TableCoreColumn[]=[
-  {key:"code",title:"物料编码",width:118}, {key:"name",title:"物料名称",width:142},
-  {key:"status",title:"状态",width:88},
-  {key:"heat",title:"炉批号",width:110},
+  {key:"reportNo",title:"报告编号",width:112}, {key:"code",title:"物料编码",width:118}, {key:"name",title:"物料名称",width:142},
+  {key:"status",title:"状态",width:128},
   {key:"version",title:"规程",width:80}, {key:"openedAt",title:"开单时间",width:168},
   {key:"actions",title:"操作",width:146,align:"center"}
 ]
 function historyCell(row:Row,{key}:TableCoreColumn){
-  if(key==="status")return status[row.status]
+  if(key==="status")return row.status==="DRAFT"?"草稿":row.status==="PASSED"||row.status==="FAILED"?"已审核 · "+status[row.status]:status[row.status]
   if(key==="version")return "V"+row.version
   if(key==="openedAt")return formatDate(row.openedAt)
   if(key==="actions")return ""
   return String(row[key as keyof Row] || "—")
 }
 function historyAttrs(row:Row){
-  return {onClick:()=>run(()=>detail(row.id))}
+  return {onClick:()=>openRow(row)}
 }
 function closePhoto(){if(!busy.value)photoPreview.value=""}
-const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验记录":mode.value==="detail"?"检验单详情":"日常检验工作台")
+const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验记录":mode.value==="detail"?"检验单详情":"检验报告")
 const formatDate=(value?:string)=>value?new Date(value).toLocaleString("zh-CN",{hour12:false}):"历史记录"
 const error=(e:unknown)=>{ if(!scope.signal.aborted && !(e instanceof Error && e.name==="AbortError")) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
 // Mobile navigation keeps the inspection sheet mounted. The draft uses props.signal,
@@ -201,7 +210,7 @@ function chooseArchive(id:string){
 }
 function discard(){return !editing.value || window.confirm("放弃未发布的规程修改？")}
 async function loadProduct(p?:Product){
-  fields.value=emptyFields();checked.value=[];openPayload=""
+  checked.value=[];openPayload=""
   baseline.value=undefined;archive.value=[];product.value=p;loadSpec()
   if(!p)return
   const check=readGuard("product")
@@ -316,11 +325,11 @@ function show(d:Inspection,summary=""){
 let openKey="",openPayload=""
 function openSheet(){
   if(!canRecord.value || !product.value || !active.value || !checked.value.length)return
-  const payload=JSON.stringify([active.value.specId,checked.value,fields.value])
+  const payload=JSON.stringify([active.value.specId,checked.value])
   if(openPayload!==payload){openPayload=payload;openKey=clientUuid()}
   void run(async()=>{
     const signal=scope.signal
-    const opened=await writes.open(active.value!,checked.value,fields.value,openKey)
+    const opened=await writes.open(active.value!,checked.value,openKey)
     signal.throwIfAborted()
     show(opened)
     openPayload=""
@@ -401,7 +410,8 @@ async function afterRemoval(id:string){
   resetView()
   message.value="检验记录已删除"
   const page=rows.value.length?historyPage.value:Math.max(0,historyPage.value-1)
-  if(accessPending.value)historyPage.value=page
+  if(props.historyRevision!==undefined){historyPage.value=page;emit("removed",id)}
+  else if(accessPending.value)historyPage.value=page
   else await list(page)
 }
 function confirmRemoval(target:Row|Inspection){
@@ -411,10 +421,12 @@ function confirmRemoval(target:Row|Inspection){
     const name="snapshot" in target?target.snapshot.product?.code:target.code
     const reason=target.deleteRequiresReason
     const answer=await deleteConfirm.value?.ask(
-      reason?`确认删除 ${name??""} 已提交的检验记录？`:`确认删除 ${name??""} 的检验草稿和本机未提交的读数及照片？`,
+      reason?`确认删除 ${name??""} ${status[target.status]}的检验记录？`:`确认删除 ${name??""} 的检验草稿和本机未提交的读数及照片？`,
       reason?{label:"删除原因",min:2,max:200}:false)
     if(!answer || owner!==scope || owner.signal.aborted || !canRemove(target))return
-    await deleteInspection(target,reason?answer:undefined)
+    if(props.reserve && !props.reserve(target.id))throw Error("该报告正在写入，请稍后删除")
+    try{await deleteInspection(target,reason?answer:undefined)}
+    finally{if(props.reserve)emit("release")}
   })
 }
 function sheetRemoved(key:string){
@@ -436,6 +448,17 @@ const repository:InspectionRepository={
       if(!props.signal.aborted && e instanceof Error && e.name==="AbortError")throw new Error(deletionUnconfirmed)
       throw e
     } finally { if(owner===scope)reading.value=false }
+  },
+  async save(tenant,key,data,files){
+    if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value || !canRecord.value)
+      throw Error("请重新打开检验单")
+    const owner=scope,d=doc.value
+    writing.value=true
+    try {
+      const saved=await writes.save(d,data.requestId,data.readings.slice(d.readings.length),files)
+      owner.signal.throwIfAborted()
+      if(doc.value===d){show(saved);message.value="草稿已保存"}
+    } finally { if(owner===scope)writing.value=false }
   },
   async submit(tenant,key,data,files){
     if(props.paused || tenant!==account || key!==draftKey.value || !doc.value || requestBusy.value)throw Error("请重新打开检验单")
@@ -464,18 +487,19 @@ async function detail(id:string,summary=""){
   show(record,summary)
 }
 function historyRows(n:number){
-  return api.history(n,filterProduct.value ? product.value?.id??"" : "")
+  return api.history(n,"",historySearch.value,historyStatus.value)
 }
 async function list(n=0){
   if(!leave())return
   const check=readGuard()
-  const records=await historyRows(n)
+  let records=await historyRows(n)
   check()
+  if(n && !records.length){records=await historyRows(--n);check()}
   mode.value="list";resetView();rows.value=records;historyPage.value=n
 }
 async function start(){
   if(!leave())return
-  search.value="";products.value=[];filterProduct.value=false
+  search.value="";products.value=[]
   const signal=scope.signal
   await loadProduct()
   signal.throwIfAborted()
@@ -536,7 +560,7 @@ watch(canView,allowed=>{
   // A view grant controls the lifetime of reads, independently of the local draft lifetime.
   if(writeBusy.value)invalidateAccess()
   else {accessPending.value=false;renew()}
-  rows.value=[];historyPage.value=0;filterProduct.value=false
+  historyStatus.value="";rows.value=[];historyPage.value=0
   message.value="";failure.value="";mode.value="list"
   resetView()
   if(!accessPending.value)reloadHistory()
@@ -559,19 +583,18 @@ if(!props.target && mode.value==="list")reloadHistory()
       <div v-if="doc && shown" class="qw-summary">
         <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }}<b v-if="embedded" :class="doc.status">{{ status[doc.status] }}</b></strong>
         <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
-        <span v-if="doc.snapshot.heat">炉批号　{{ doc.snapshot.heat }}</span>
         <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
         <b v-if="!embedded" :class="doc.status">{{ status[doc.status] }}</b>
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <div v-if="!embedded || mode!=='sheet'" class="qw-actions">
-        <button v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验单</button>
-        <button v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验记录" : "我的草稿" }}</button>
-        <button v-if="mode==='detail' && doc && canRemove(doc)" class="qw-delete" :disabled="busy" @click="confirmRemoval(doc)">删除</button>
+        <button type="button" v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验单</button>
+        <button type="button" v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验记录" : "我的草稿" }}</button>
+        <button type="button" v-if="mode==='detail' && doc && canRemove(doc)" class="qw-delete" :disabled="busy" @click="confirmRemoval(doc)">删除</button>
         <template v-if="mobile && !embedded">
-          <button :disabled="writing" @click="leave() && emit('desktop')">桌面</button>
-          <button :disabled="writing" @click="leave() && emit('logout')">退出</button>
+          <button type="button" :disabled="writing" @click="leave() && emit('desktop')">桌面</button>
+          <button type="button" :disabled="writing" @click="leave() && emit('logout')">退出</button>
         </template>
       </div>
     </div>
@@ -582,17 +605,12 @@ if(!props.target && mode.value==="list")reloadHistory()
         @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
       <form v-else @submit.prevent="run(find)">
         <input @input="products=[];loadProduct()" aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>
-        <button>查询</button>
+        <button type="submit">查询</button>
       </form>
       <select v-if="!engineering && products.length" aria-label="选择物料" :value="product?.id ?? ''" @change="changeProduct">
         <option disabled value="">请选择物料（{{ products.length }} 项）</option>
         <option v-for="p in products" :key="p.id" :value="p.id">{{ p.code }}　{{ p.name }}　{{ p.spec }}</option>
       </select>
-      <div v-if="!engineering && !mobile" class="qw-actions">
-        <button @click="emit('mobile')">手机模式</button>
-        <button @click="run(()=>list())">{{ canView ? "返回检验记录" : "返回我的草稿" }}</button>
-        <button class="uc-btn qw-primary" data-kind="primary" :disabled="!canRecord || !active || !checked.length" @click="openSheet">开立检验单</button>
-      </div>
       <template v-if="engineering && product && !searchingProduct">
         <select v-if="archive.length" aria-label="规程归档" :value="archived?.specId??''" @change="chooseArchive(($event.target as HTMLSelectElement).value)">
           <option value="">最新图版 V{{ latest?.version }}</option>
@@ -601,43 +619,43 @@ if(!props.target && mode.value==="list")reloadHistory()
         <label v-if="can('drawing.manage')" class="qw-upload">上传新图版
           <input type="file" accept="application/pdf,image/png,image/jpeg" aria-label="上传图纸" @change="upload"/>
         </label>
-        <button v-if="latest && canSpec && canRead && !editing" class="qw-primary" data-kind="primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
+        <button type="button" v-if="latest && canSpec && canRead && !editing" class="qw-primary" data-kind="primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
         <template v-if="editing">
-          <button @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">清除规程草稿</button>
-          <button class="qw-primary" data-kind="primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
+          <button type="button" @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">清除规程草稿</button>
+          <button type="button" class="qw-primary" data-kind="primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
         </template>
       </template>
     </fieldset>
     <section v-if="embedded && mode==='list'" class="mw-history">
       <div class="mw-row"><strong>{{ canView?'检验记录':'我的草稿' }}</strong>
-        <button class="mw-link" :disabled="busy" @click="run(()=>list())">刷新</button>
+        <button type="button" class="mw-link" :disabled="busy" @click="run(()=>list())">刷新</button>
       </div>
       <div v-for="row in rows.slice(0,30)" :key="row.id" class="mw-card">
-        <button class="qw-open" :disabled="busy" @click="run(()=>detail(row.id))">
+        <button type="button" class="qw-open" :disabled="busy" @click="run(()=>detail(row.id))">
           <strong>{{ row.code }}　{{ row.name }}</strong>
           <small>{{ formatDate(row.openedAt) }} · {{ status[row.status] }}</small>
-          <small v-if="row.heat">炉批号　{{ row.heat }}</small>
           <small>{{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}</small>
         </button>
-        <button v-if="canRemove(row)" class="qw-delete" :disabled="busy" @click="confirmRemoval(row)">删除</button>
+        <button type="button" v-if="canRemove(row)" class="qw-delete" :disabled="busy" @click="confirmRemoval(row)">删除</button>
       </div>
       <p v-if="!rows.length && !busy">暂无检验单</p>
       <div class="mw-row">
-        <button :disabled="busy || !historyPage" @click="run(()=>list(historyPage-1))">上一页</button>
+        <button type="button" :disabled="busy || !historyPage" @click="run(()=>list(historyPage-1))">上一页</button>
         第 {{ historyPage+1 }} 页
-        <button :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
+        <button type="button" :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
       </div>
     </section>
-    <StandardListPage v-else-if="mode==='list'" class="query-page qw-history" :title="canView?'检验记录':'我的草稿'"
+    <StandardListPage v-else-if="mode==='list'" class="query-page qw-history" :title="canView?'检验报告列表':'检验报告列表 · 我的草稿'"
       :busy="busy" :switchable="false" :left-tree="false" :detail="false" :page="historyPage+1" :pages="historyPage+(rows.length>30?2:1)">
       <template #filters>
         <div class="query-tools">
-          <button class="uc-btn" :disabled="busy" @click="run(()=>list())">刷新</button>
-          <label v-if="product" class="qw-filter">
-            <input v-model="filterProduct" type="checkbox" :disabled="busy" @change="run(()=>list())"/>
-            <span>只看 {{ product.code }}　{{ product.name }}</span>
-          </label>
-          <button v-if="!mobile && canRecord" class="uc-btn qw-primary qw-new" data-kind="create" :disabled="busy" @click="run(start)">+ 新建检验单</button>
+          <input v-model.trim="historySearch" :disabled="busy" maxlength="100" aria-label="搜索检验报告" placeholder="报告编号、物料编码、名称或规格" @keydown.enter="!$event.isComposing && $event.keyCode!==229 && run(()=>list())"/>
+          <select v-if="canView" v-model="historyStatus" :disabled="busy" aria-label="检验报告状态" @change="run(()=>list())">
+            <option value="">全部状态</option><option value="DRAFT">草稿</option>
+            <option value="PASSED">已审核 · 合格</option><option value="FAILED">已审核 · 不合格</option><option value="VOIDED">已作废</option>
+          </select>
+          <button type="button" class="uc-btn" :disabled="busy" @click="run(()=>list())">查询</button>
+          <button type="button" v-if="!mobile && canRecord" class="uc-btn qw-primary qw-new" data-kind="create" @click="emit('inspect')">+ 新建检验单</button>
         </div>
       </template>
       <TableCore fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验记录':'我的草稿'"
@@ -645,10 +663,10 @@ if(!props.target && mode.value==="list")reloadHistory()
         :cell-title="historyCell" :filter-value="historyCell">
         <template #cell="{row,column}">
           <template v-if="column.key==='actions'">
-            <button class="list-cell-link" :disabled="busy" @click.stop="run(()=>detail(row.id))">
+            <button type="button" class="list-cell-link" :disabled="busy" @click.stop="openRow(row)">
               {{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}
             </button>
-            <button v-if="canRemove(row)" class="list-cell-link qw-delete" :disabled="busy" @click.stop="confirmRemoval(row)">删除</button>
+            <button type="button" v-if="canRemove(row)" class="list-cell-link qw-delete" :disabled="busy" @click.stop="confirmRemoval(row)">删除</button>
           </template>
           <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
           <template v-else>{{ historyCell(row,column) }}</template>
@@ -658,9 +676,9 @@ if(!props.target && mode.value==="list")reloadHistory()
       <!-- 记录接口以第 31 条表示还有下一页，不返回总数。 -->
       <footer class="list-pagination">
         <span>30条/页</span>
-        <button :disabled="busy || historyPage===0" @click="run(()=>list(historyPage-1))">上一页</button>
+        <button type="button" :disabled="busy || historyPage===0" @click="run(()=>list(historyPage-1))">上一页</button>
         <span>第 {{ historyPage+1 }} 页</span>
-        <button :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
+        <button type="button" :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
       </footer>
     </StandardListPage>
     <div v-else-if="!shown" class="qw-empty">
@@ -696,9 +714,6 @@ if(!props.target && mode.value==="list")reloadHistory()
             <span v-else-if="!doc && !engineering">已选 {{ checked.length }} 项</span>
             <b v-else-if="doc" :class="doc.status">{{ status[doc.status] }}</b>
           </div>
-          <label v-if="!engineering && !doc" class="qw-heat">炉批号
-            <input v-model.trim="fields.heat" maxlength="100" placeholder="选填"/>
-          </label>
           <div ref="pointList" class="qw-items">
             <div v-if="!points.length" class="qw-empty">{{ editing?'在左侧图纸上点选第一个检验位置':'当前图版尚未编制规程' }}</div>
             <div v-for="item in points" :key="item.id" class="qw-item" :class="{selected:item.id===selected}" @click="focus(item)">
@@ -710,7 +725,7 @@ if(!props.target && mode.value==="list")reloadHistory()
                 <strong>{{ item.name || "未命名检验项" }}</strong>
                 <span>{{ range(item)||'请填写有效公差' }}</span>
                 <span>{{ item.samples }} 件</span>
-                <button v-if="editing" @click.stop="remove(item)">移除</button>
+                <button type="button" v-if="editing" @click.stop="remove(item)">移除</button>
               </div>
               <div v-if="engineering && !editing && item.kind === 'QUANTITATIVE' && 'nominal' in item" class="qw-nominal">
                 名义值 {{ item.nominal }}　上偏差 {{ signedDeviation(item.upper) }}　下偏差 {{ signedDeviation(item.lower) }}
@@ -740,11 +755,11 @@ if(!props.target && mode.value==="list")reloadHistory()
               </div>
             </div>
             <div class="qw-photos" v-if="photos.length">
-              <strong>现场照片</strong><button v-for="url in photos" :key="url" @click="photoPreview=url"><img :src="url" alt="现场照片"/></button>
+              <strong>现场照片</strong><button type="button" v-for="url in photos" :key="url" @click="photoPreview=url"><img :src="url" alt="现场照片"/></button>
             </div>
           </div>
           <div v-if="mobile && !engineering && !doc" class="qw-bottom">
-            <button class="qw-primary" data-kind="primary" title="开单后锁定抽检范围和现场信息" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
+            <button type="button" class="qw-primary" data-kind="primary" title="开单后锁定抽检范围" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
           </div>
           <div v-if="doc" class="qw-bottom"><span>已保存 {{ doc.readings.length }} 条读数 · 现场照片 {{ doc.photos.length }} 张</span><span>只读</span></div>
         </fieldset>

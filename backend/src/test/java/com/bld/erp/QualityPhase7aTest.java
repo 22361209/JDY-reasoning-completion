@@ -485,6 +485,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         } finally {
             platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code='quality.inspection.view'");
         }
+        forbiddenTransition(UUID.fromString(draft.path("id").asText()),"FAILED",1);
         assertThat(history.path("revision").asInt()).isEqualTo(2);
         assertThat(history.path("canDelete").asBoolean()).isTrue();
         assertThat(read(path).path("deleteRequiresReason").asBoolean()).isTrue();
@@ -507,6 +508,117 @@ class QualityPhase7aTest extends HttpSecurityFixture {
               AND r.payload->>'deletedAt' IS NOT NULL
             """,Integer.class,draft.path("id").asText())).isOne();
         failedDeletion(open,foreign);
+        inspectionLifecycle(open);
+    }
+
+    private void forbiddenTransition(UUID report,String status,int step) {
+        assertThatThrownBy(()->raw.update("UPDATE quality_inspection SET status=?,revision=revision+? WHERE id=?",status,step,report))
+            .isInstanceOf(org.springframework.dao.DataAccessException.class).hasStackTraceContaining("Invalid quality transition");
+    }
+
+    private void inspectionLifecycle(ObjectNode open) throws Exception {
+        var create=open.deepCopy().put("requestId",UUID.randomUUID().toString()).put("intent","save")
+            .put("replaceReadings",true).put("remark","首次抽检");
+        create.remove(List.of("purpose","mold","heat"));
+        create.putArray("readings").add(reading(0,0,"43"));
+        create.putArray("photos").addObject().put("mime","image/jpeg").put("name","first.jpg").put("data",image("jpg"));
+        var draft=send("inspections",create,200);
+        assertThat(send("inspections",create,200)).isEqualTo(draft);
+        assertThat(draft.path("reportNo").asText()).startsWith("JY-");
+        assertThat(draft.at("/report/remark").asText()).isEqualTo("首次抽检");
+        var id=UUID.fromString(draft.path("id").asText());
+        var path="inspections/"+id;
+        var tasks="SELECT count(*) FROM collab_task WHERE summary_code='QUALITY_FAILED' AND summary_params->>'link'=? AND status='OPEN'";
+        forbiddenTransition(id,"PASSED",1);
+        forbiddenTransition(id,"DRAFT",0);
+        send(path+"/save",cmd(1).put("remark","a"+(char)0+"b"),400);
+        send(path+"/submit",cmd(0),409);
+        send(path+"/submit",cmd(1),400);
+        var audit=cmd(1);
+        audit.putArray("readings").add(reading(0,0,"42").put("sample",2));
+        var failed=send(path+"/submit",audit,200);
+        assertThat(failed.path("status").asText()).isEqualTo("FAILED");
+        assertThat(failed.at("/report/auditor").asText()).isNotBlank();
+        assertThat(failed.at("/report/auditedAt").asText()).isNotBlank();
+        drainEvents();
+        assertThat(raw.queryForObject(tasks,Integer.class,API+path)).isPositive();
+        send(path+"/save",cmd(3),409);
+        send(path+"/unaudit",cmd(2),409);
+        var admin=session;
+        try {
+            session=loginRecorder();
+            send(path+"/unaudit",cmd(3),403);
+            send(path+"/void",cmd(3),403);
+        } finally {session=admin;}
+        var reversed=send(path+"/unaudit",cmd(3),200);
+        assertThat(reversed.path("status").asText()).isEqualTo("DRAFT");
+        assertThat(raw.queryForObject(tasks,Integer.class,API+path)).isZero();
+        send(path+"/submit",audit,409);
+        // Legacy lookup receipts without a revision must not replay a draft as an audit.
+        assertThat(raw.update("UPDATE quality_receipt SET result=result-'revision' WHERE request_id=?::uuid",
+                audit.path("requestId").asText())).isOne();
+        send(path+"/submit",audit,409);
+        var edit=cmd(4).put("replaceReadings",true);
+        edit.putArray("readings").add(reading(0,0,"42")).add(reading(0,0,"44").put("sample",2));
+        edit.putArray("keepPhotos");
+        edit.putArray("photos").addObject().put("mime","image/jpeg").put("name","new.jpg").put("data",image("jpg"));
+        var second=send(path+"/submit",edit,200);
+        assertThat(second.path("status").asText()).isEqualTo("FAILED");
+        assertThat(second.path("photos").size()).isOne();
+        assertThat(second.path("photos")).isNotEqualTo(draft.path("photos"));
+        assertThat(raw.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id)).isEqualTo(2);
+        assertThat(raw.queryForObject("SELECT count(*) FROM quality_measurement WHERE inspection_id=?",Integer.class,id)).isEqualTo(4);
+        drainEvents();
+        assertThat(raw.queryForObject(tasks,Integer.class,API+path)).isPositive();
+        var cancel=cmd(6).put("reason","重复送检");
+        var voided=send(path+"/void",cancel,200);
+        assertThat(voided.path("status").asText()).isEqualTo("VOIDED");
+        assertThat(read("inspections?status=VOIDED&q="+draft.path("reportNo").asText()).get(0).path("id")).isEqualTo(draft.get("id"));
+        assertThat(raw.queryForObject(tasks,Integer.class,API+path)).isZero();
+        for(String action:List.of("save","submit","unaudit","void"))send(path+"/"+action,cmd(7),409);
+        send(path+"/discard",cmd(7),400);
+        forbiddenTransition(id,"DRAFT",1);
+        var discard=cmd(7).put("reason","重复送检");
+        send(path+"/discard",discard,200);
+        send(path+"/discard",discard,200);
+        send(path+"/discard",discard.deepCopy().put("reason","其他原因"),409);
+        send("inspections/"+UUID.randomUUID()+"/discard",discard,409);
+        assertThat(raw.queryForObject("""
+            SELECT count(DISTINCT action_code) FROM sys_operation_log WHERE target_id=? AND success
+            AND action_code IN ('CREATE','SAVE_DRAFT','AUDIT','REVERSE_AUDIT','VOID','DELETE')
+            """,Integer.class,id)).isEqualTo(6);
+        var spare=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
+        assertThat(send("inspections/"+spare.path("id").asText()+"/void",cmd(0).putNull("reason"),200).path("status").asText()).isEqualTo("VOIDED");
+
+        var code=recorderCode();
+        var sparePath="inspections/"+spare.path("id").asText()+"/discard";
+        var replay=cmd(1).put("reason","重复送检");
+        try {
+            session=loginRecorder(code);
+            send(path+"/discard",discard,403);
+            setRecorderRole(code,"ADMIN","ADMIN");
+            session=loginInspector(code);
+            send(sparePath,replay,200);
+            send(sparePath,replay,200);
+            setRecorderRole(code,code,"MEMBER");
+            session=loginInspector(code);
+            send(sparePath,replay,403);
+        } finally {session=admin;}
+
+        send("inspections",create.deepCopy().put("intent",false),400);
+        send("inspections",create.deepCopy().set("intent",json.createArrayNode()),400);
+        var firstAudit=create.deepCopy().put("intent","submit").put("requestId",UUID.randomUUID().toString());
+        firstAudit.withArray("readings").add(reading(0,0,"42").put("sample",2));
+        var issued=send("inspections",firstAudit,200);
+        assertThat(issued.path("status").asText()).isEqualTo("FAILED");
+        assertThat(send("inspections",firstAudit,200)).isEqualTo(issued);
+        send("inspections",firstAudit.deepCopy().put("remark","不同请求"),409);
+        assertThat(raw.queryForObject("SELECT count(*) FROM collab_event WHERE kind='QUALITY_FAILED' AND source_id=?::uuid",
+            Integer.class,issued.path("id").asText())).isOne();
+        String reason=new String(Character.toChars(0x20000)).repeat(200);
+        String voidPath="inspections/"+issued.path("id").asText()+"/void";
+        send(voidPath,cmd(2).put("reason",reason+"字"),400);
+        assertThat(send(voidPath,cmd(2).put("reason",reason),200).at("/report/voidReason").asText()).isEqualTo(reason);
     }
 
     private void drainEvents() {
@@ -558,8 +670,22 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         assertThat(raw.queryForObject(tasks+" AND status='OPEN'",Integer.class,link)).isZero();
     }
 
+    private void setRecorderRole(String code,String role,String kind) {
+        assertThat(platform.update("""
+            UPDATE sys_user_account_set SET role_id=(SELECT id FROM sys_role WHERE code=?),role_code=?
+            WHERE user_id=(SELECT id FROM sys_user WHERE username=?) AND account_set_id=?::uuid
+            """,role,kind,code,id)).isOne();
+    }
+
+    private String recorderCode() {
+        return "QC"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+    }
+
     private org.springframework.mock.web.MockHttpSession loginRecorder() throws Exception {
-        var code="QC"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        return loginRecorder(recorderCode());
+    }
+
+    private org.springframework.mock.web.MockHttpSession loginRecorder(String code) throws Exception {
         var role=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES(?,?) RETURNING id",UUID.class,code,code);
         platform.update("""
             INSERT INTO sys_permission(id,role_id,permission_code,enabled)
@@ -572,6 +698,10 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             """,UUID.class,code,owner);
         platform.update("INSERT INTO sys_user_role(user_id,role_id) VALUES(?,?)",user,role);
         platform.update("INSERT INTO sys_user_account_set(user_id,account_set_id,role_id,role_code) VALUES(?,?::uuid,?,'MEMBER')",user,id,role);
+        return loginInspector(code);
+    }
+
+    private org.springframework.mock.web.MockHttpSession loginInspector(String code) throws Exception {
         var login=Map.of("username",code,"password",System.getenv("BLD_BOOTSTRAP_PASSWORD"),"accountSetCode",account.get("code"));
         return (org.springframework.mock.web.MockHttpSession)mvc.perform(post("/api/system/login")
             .contentType("application/json").content(json.writeValueAsString(login)))

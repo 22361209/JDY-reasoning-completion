@@ -10,6 +10,7 @@ export interface InspectionDraft {
   photos: { name: string; bytes: number }[]
 }
 export interface InspectionRepository {
+  save?(tenant:string,key:string,data:InspectionDraft,photos:Blob[]):Promise<void>
   discard?(tenant:string,key:string):Promise<void>
   submit(accountSetId: string, inspectionKey: string, data: InspectionDraft, photos: Blob[]): Promise<void>
 }
@@ -21,6 +22,7 @@ import FeedbackToast from "../../components/FeedbackToast.vue"
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
 import { appendReading, judge, summarize, interval, limits, signedDeviation } from "./tolerance"
 import { draftStore, recoverPhotos, validateDraftInputs } from "./mobileDraftStore"
+import { sha256 } from "@noble/hashes/sha2.js"
 import { clientUuid } from "../../services/clientUuid"
 import { byteLimit, compressPhoto, photoLimit } from "./photoCompressor"
 import DrawingBalloonCanvas from "./DrawingBalloonCanvas.vue"
@@ -197,11 +199,34 @@ function removePhoto(index: number) {
   files.splice(index,1)
   draft.value.photos.splice(index,1)
 }
+// The submit key belongs to the local draft. A save has a separate retry window.
+let saveRequestId="",saveFingerprint=""
 async function saveDraft() {
   if (busy.value || conflict.value || blocked.value || corrupt.value) return
   busy.value = true
   try {
-    if (await store.flush() !== undefined) message.value = "草稿已保存至本机"
+    const saved=await store.flush()
+    if (saved===undefined || conflict.value || blocked.value || props.signal.aborted)return
+    message.value="草稿已保存至本机"
+    if(!props.repository.save || props.paused)return
+    if(openInputs.value || missing.value){message.value+="，请确认输入或补拍照片后再同步";return}
+    const data:InspectionDraft=JSON.parse(JSON.stringify(draft.value))
+    const photos=files.slice() as Blob[]
+    const fingerprints=await Promise.all(photos.map(async photo=>
+      [photo.type,Array.from(sha256(new Uint8Array(await photo.arrayBuffer())))]))
+    if(conflict.value || blocked.value || props.paused || props.signal.aborted)return
+    const fingerprint=JSON.stringify([data.readings,fingerprints])
+    if(!saveRequestId || fingerprint!==saveFingerprint){
+      saveRequestId=clientUuid()
+      saveFingerprint=fingerprint
+    }
+    data.requestId=saveRequestId
+    await props.repository.save(accountSetId,inspectionKey,data,photos)
+    saveRequestId=saveFingerprint=""
+    done.value=true
+    await store.clear(saved)
+  } catch(e) {
+    if(!props.signal.aborted)message.value=e instanceof Error?e.message:"请核对草稿保存结果"
   } finally { busy.value = false }
 }
 async function discard() {

@@ -63,23 +63,25 @@ public class QualityService {
         db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,232))",key);
     }
 
-    private record Request(UUID actor,UUID key,String hash,UUID draftOwner,UUID inspection,String action) {}
+    private record Request(UUID actor,UUID key,String hash,UUID draftOwner,UUID inspection,String action,String name) {}
 
     @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.NEVER)
-    public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor,UUID draftOwner) {
+    public ObjectNode write(String action,UUID owner,ObjectNode input,UUID actor,UUID draftOwner,String name) {
         check(!input.has("path") && !input.has("filePath") && !input.has("privateRoot"));
         UUID key=uuid(input,"requestId");
-        int revision=number(input,"expectedRevision",0,Integer.MAX_VALUE);
+        int revision=expectedVersion(input);
+        check(revision<=Integer.MAX_VALUE-2);
         String hash=PrivateImages.digest((action+"/"+owner+"/"+input).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        var request=new Request(actor,key,hash,draftOwner,owner,action);
+        var request=new Request(actor,key,hash,draftOwner,owner,action,name);
         boolean photo=action.equals("photo");
-        if(action.equals("submit") && input.has("photos")) {
+        if(photo)check(!input.has("keepPhotos") && !input.has("photos") && !input.has("remark"));
+        if((action.equals("submit") || action.equals("save")) && input.has("photos")) {
             var photos=input.get("photos");
             check(photos.isArray() && photos.size()<=6);
             if(!photos.isEmpty()) {
                 var previous=transaction.execute(tx->{
                     var prior=replay(request);
-                    if(prior==null) checkDraft(owner,revision);
+                    if(prior==null && owner!=null) checkDraft(owner,revision);
                     return prior;
                 });
                 if(previous!=null) return previous;
@@ -143,12 +145,18 @@ public class QualityService {
             return record && (admin || "DRAFT".equals(status) && actor.toString().equals(creator));
         }
 
+        void requireAllowed(String status,String creator) {
+            if(!allowed(status,creator))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "DRAFT".equals(status)?"仅开单本人或管理员可以删除检验草稿":"仅管理员可以删除已提交的检验记录");
+        }
+
         ObjectNode describe(ObjectNode inspection) {
             String status=inspection.path("status").asText();
             String creator=inspection.path("snapshot").path("openedBy").asText();
             if("DRAFT".equals(status)) inspection.put("ownDraft",actor.toString().equals(creator));
             boolean allowed=allowed(status,creator);
-            return inspection.put("canDelete",allowed).put("deleteRequiresReason",allowed && !"DRAFT".equals(status));
+            return inspection.put("canManageReport",record && admin).put("canDelete",allowed).put("deleteRequiresReason",allowed && !"DRAFT".equals(status));
         }
 
         void describe(Map<String,Object> row) {
@@ -159,7 +167,7 @@ public class QualityService {
         }
     }
 
-    private static int deletionVersion(ObjectNode body) {
+    private static int expectedVersion(ObjectNode body) {
         // Preserve older draft clients. Never choose between conflicting preconditions.
         var version=body.path(body.has("expectedVersion")?"expectedVersion":"expectedRevision");
         check(version.isIntegralNumber() && version.canConvertToInt() && version.intValue()>=0);
@@ -180,27 +188,44 @@ public class QualityService {
     @TenantTransactional
     public Map<String,Boolean> discard(UUID id,ObjectNode body,DeletionAccess access) {
         var tenant=TenantContext.requireTenant();
-        int revision=deletionVersion(body);
+        int revision=expectedVersion(body);
+        UUID key=body.has("requestId")?uuid(body,"requestId"):UUID.randomUUID();
+        String hash=PrivateImages.digest(("discard/"+id+"/"+body).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if(body.has("requestId")) {
+            lock(access.actor()+"/"+key);
+            var prior=db.queryForList("""
+                SELECT q.payload->>'hash' hash,q.payload->>'discardedDraft' target,
+                       q.payload->>'originalStatus' AS "originalStatus",h.snapshot->>'openedBy' creator
+                FROM quality_receipt q
+                LEFT JOIN quality_inspection h ON h.id::text=q.payload->>'discardedDraft'
+                CROSS JOIN tenant_runtime_state r
+                WHERE q.actor=? AND q.request_id=? AND r.account_set_id=?::uuid AND r.database_id=?::uuid
+                """,access.actor(),key,tenant.accountSetId(),tenant.databaseId());
+            if(!prior.isEmpty()) {
+                var receipt=prior.getFirst();
+                current(id.toString().equals(receipt.get("target")) && hash.equals(receipt.get("hash")));
+                access.requireAllowed((String)receipt.get("originalStatus"),(String)receipt.get("creator"));
+                return Map.of("deleted",true);
+            }
+        }
         var rows=db.queryForList("""
             SELECT h.status,h.revision,h.snapshot->>'openedBy' creator
             FROM quality_inspection h CROSS JOIN tenant_runtime_state r
             WHERE h.id=? AND r.account_set_id=?::uuid AND r.database_id=?::uuid FOR UPDATE OF h
             """,id,tenant.accountSetId(),tenant.databaseId());
         found(!rows.isEmpty());
-        requireActive(id);
         var row=rows.getFirst();
         String status=(String)row.get("status");
+        access.requireAllowed(status,(String)row.get("creator"));
+        requireActive(id);
         boolean draft="DRAFT".equals(status);
-        if(!access.allowed(status,(String)row.get("creator")))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                draft?"仅开单本人或管理员可以删除检验草稿":"仅管理员可以删除已提交的检验记录");
         current(revision==(long)row.get("revision"));
         String reason=deletionReason(body.path("reason"),draft);
         db.update("""
             INSERT INTO quality_receipt(actor,request_id,payload,result)
             VALUES(?,?,jsonb_build_object('discardedDraft',?::text,'revision',?,'originalStatus',?::text,
-                'reason',?::text,'deletedAt',clock_timestamp()),'{"deleted":true}'::jsonb)
-            """,access.actor(),UUID.randomUUID(),id,revision,status,reason);
+                'reason',?::text,'hash',?::text,'deletedAt',clock_timestamp()),'{"deleted":true}'::jsonb)
+            """,access.actor(),key,id,revision,status,reason,hash);
         if("FAILED".equals(status)) tasks.cancelFailedInspection(id);
         logs.logCurrent(OperationLogCommand.success("QUALITY","DELETE","qualityInspection",id,null,
             OperationLogCommand.state(STATUS,status,VERSION,revision),
@@ -232,22 +257,30 @@ public class QualityService {
         current(request.hash.equals(prior.getFirst().get("hash")));
         var result=parse((String)prior.getFirst().get("result"));
         if (request.inspection!=null) requireActive(request.inspection);
-        if (request.action.equals("open")) requireActive(uuid(result,"id"));
+        if (request.inspection==null && Set.of("open","save","submit").contains(request.action)) requireActive(uuid(result,"id"));
         if(request.draftOwner!=null) {
             if(request.action.equals("submit")) {
-                current(request.inspection.equals(uuid(result,"id")));
-                return confirmation(request.inspection,request.actor);
+                current(request.inspection==null || request.inspection.equals(uuid(result,"id")));
+                return replayVersion(request.action,result,confirmation(uuid(result,"id"),request.actor));
             }
             requireDraftOwner(request.inspection==null?uuid(result,"id"):request.inspection,request.actor);
         }
-        // Previously stored full responses remain replayable. New pointers only reference immutable data.
+        // Old submit receipts can predate revision pointers. Never replay an overturned verdict.
+        if(request.action.equals("submit") && !result.has("lookup"))
+            return replayVersion(request.action,result,inspection(uuid(result,"id"),null));
         return switch(result.path("lookup").asText()) {
             case "drawing" -> drawing(uuid(result,"id"));
             case "spec" -> one("SELECT definition::text FROM quality_spec WHERE id=?",uuid(result,"id"));
             case "open" -> opened(uuid(result,"id"));
-            case "submit" -> inspection(uuid(result,"id"),request.draftOwner);
+            case "submit","save","unaudit","void" -> replayVersion(request.action,result,inspection(uuid(result,"id"),request.draftOwner));
             default -> result;
         };
+    }
+
+    private ObjectNode replayVersion(String action,ObjectNode receipt,ObjectNode currentReport) {
+        if(action.equals("submit"))current(Set.of("PASSED","FAILED").contains(currentReport.path("status").asText()));
+        current(!receipt.has("revision") || receipt.path("revision").asInt()==currentReport.path("revision").asInt());
+        return currentReport;
     }
 
     private ObjectNode apply(Request request,String action,UUID owner,ObjectNode input,int revision,
@@ -256,24 +289,34 @@ public class QualityService {
         var prior=replay(request);
         if(prior!=null) return prior;
         ObjectNode result=switch(action) {
-            case "drawing","spec","open" -> publish(action,input,revision,files,request.actor);
-            case "measure","photo","submit" -> record(action,owner,input,revision,files,request.draftOwner);
+            case "drawing","spec","open" -> publish(action,input,revision,files,request);
+            case "save","submit" -> {
+                // Opening and writing the first edition share one transaction and one request key.
+                UUID id=owner==null?uuid(publish("open",input,revision,List.of(),request),"id"):owner;
+                yield record(request,id,input,owner==null?0:revision,files);
+            }
+            case "measure","photo","unaudit","void" -> record(request,owner,input,revision,files);
             default -> throw bad();
         };
         String pointer=switch(action) {
             case "drawing" -> result.has("drawingId")?"drawingId":null;
             case "spec" -> "specId";
-            case "open","submit" -> "id";
+            case "open","submit","save","unaudit","void" -> "id";
             default -> null;
         };
         var receipt=pointer==null?result:JSON.createObjectNode().put("lookup",action).put("id",text(result,pointer));
+        if(Set.of("save","submit","unaudit","void").contains(action)) {
+            receipt.put("revision",result.path("revision").asInt());
+            // Retain the edition and photo references even after the next edit or reversal.
+            receipt.set("report",one("SELECT report::text FROM quality_inspection WHERE id=?",uuid(result,"id")));
+        }
         db.update("""
             INSERT INTO quality_receipt(actor,request_id,payload,result) VALUES(?,?,jsonb_build_object('hash',?::text),?::jsonb)
             """,request.actor,request.key,request.hash,receipt.toString());
         return result;
     }
 
-    private ObjectNode publish(String action,ObjectNode in,int revision,List<PrivateImages.Staged> files,UUID actor) {
+    private ObjectNode publish(String action,ObjectNode in,int revision,List<PrivateImages.Staged> files,Request request) {
         UUID product=uuid(in,"productId"), id=UUID.randomUUID();
         lock("quality/"+product);
         found(!db.queryForList("SELECT id FROM md_product WHERE id=?",product).isEmpty());
@@ -323,7 +366,7 @@ public class QualityService {
         var chosen=JSON.createArrayNode();
         for(var item:snapshot.get("items")) if(selected.contains(text(item,"id"))) chosen.add(item);
         snapshot.set("items",chosen);
-        snapshot.put("openedBy",actor.toString());
+        snapshot.put("openedBy",request.actor.toString()).put("inspector",request.name);
         var productInfo=db.queryForMap("SELECT code,name,spec FROM md_product WHERE id=?",product);
         snapshot.set("product",JSON.valueToTree(productInfo));
         snapshot.put("purpose",inspectionPurpose(in)).put("openedAt",java.time.Instant.now().toString());
@@ -333,6 +376,8 @@ public class QualityService {
             snapshot.put(field,value.asText("").strip());
         }
         db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,snapshot.toString());
+        logs.logCurrent(OperationLogCommand.success("QUALITY","CREATE","qualityInspection",id,null,Map.of(),
+            OperationLogCommand.state(STATUS,"DRAFT",VERSION,0)));
         return opened(id);
     }
 
@@ -349,7 +394,7 @@ public class QualityService {
     // The opening snapshot is immutable, even after later readings and submission.
     private ObjectNode opened(UUID id) {
         return one("""
-            SELECT jsonb_build_object('id',id,'spec_id',spec_id,'snapshot',snapshot,'revision',0,
+            SELECT jsonb_build_object('id',id,'reportNo','JY-'||report_no,'report','{}'::jsonb,'spec_id',spec_id,'snapshot',snapshot,'revision',0,
                 'status','DRAFT','readings','[]'::jsonb,'photos','[]'::jsonb)::text FROM quality_inspection WHERE id=?
             """,id);
     }
@@ -420,67 +465,139 @@ public class QualityService {
             """,id,actor.toString());
     }
 
-    private ObjectNode record(String action,UUID id,ObjectNode in,int revision,List<PrivateImages.Staged> files,UUID draftOwner) {
+    private ObjectNode record(Request request,UUID id,ObjectNode in,int revision,List<PrivateImages.Staged> files) {
+        var tenant=TenantContext.requireTenant();
         var heads=db.queryForList("""
-            SELECT snapshot::text snapshot,revision,status FROM quality_inspection WHERE id=? FOR UPDATE
-            """,id);
+            SELECT h.snapshot::text snapshot,h.revision,h.status,h.report::text report FROM quality_inspection h
+            CROSS JOIN tenant_runtime_state r WHERE h.id=? AND r.account_set_id=?::uuid AND r.database_id=?::uuid FOR UPDATE OF h
+            """,id,tenant.accountSetId(),tenant.databaseId());
         found(!heads.isEmpty());
         requireActive(id);
         var head=heads.getFirst();
-        current("DRAFT".equals(head.get("status")) && revision==(long)head.get("revision"));
+        String action=request.action,status=(String)head.get("status");
+        current(revision==(long)head.get("revision"));
+        var report=parse((String)head.get("report"));
         var items=parse((String)head.get("snapshot")).get("items");
+        int edition=report.path("edition").asInt();
+        if(action.equals("void") || action.equals("unaudit")) {
+            boolean cancel=action.equals("void");
+            current(status.equals("PASSED") || status.equals("FAILED") || cancel && status.equals("DRAFT"));
+            if(cancel) {
+                check(!in.hasNonNull("reason") || in.path("reason").isTextual());
+                String reason=OperationReason.clean(in.path("reason").asText(""));
+                check(reason.codePointCount(0,reason.length())<=200 && reason.indexOf(0)<0);
+                report.put("voidReason",reason).put("voidedAt",java.time.Instant.now().toString());
+                if(!status.equals("DRAFT")) report.put("verdict",status);
+            } else report.remove(List.of("auditedBy","auditedAt","auditor"));
+            String next=cancel?"VOIDED":"DRAFT";
+            transition(id,revision,next,report);
+            tasks.cancelFailedInspection(id);
+            log(id,cancel?"VOID":"REVERSE_AUDIT",status,revision,next,revision+1,report);
+            return inspection(id,null);
+        }
+        current("DRAFT".equals(status));
         check(selection(in,items).size()==items.size());
         var delta=JSON.createObjectNode().put("inspectionId",id.toString()).put("revision",revision+1);
-        if(action.equals("photo")) {
-            int index=db.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id)+1;
-            check(index<=6);
-            delta.put("photoId",images.save(id,1,"PHOTO",index,files.getFirst()).toString());
-        } else if(action.equals("measure")) {
+        if(action.equals("measure")) {
             String key=text(in,"id"),value=text(in,"value");
             JsonNode item=null;
             for(var candidate:items) if(key.equals(text(candidate,"id"))) item=candidate;
             check(item!=null);
             int sample=number(in,"sample",1,item.get("samples").intValue()),round=number(in,"round",0,3);
             var history=db.queryForList("""
-                SELECT passed FROM quality_measurement WHERE inspection_id=? AND item_id=? AND sample_no=? ORDER BY round_no
-                """,Boolean.class,id,key,sample);
+                SELECT passed FROM quality_measurement WHERE inspection_id=? AND edition=? AND item_id=? AND sample_no=? ORDER BY round_no
+                """,Boolean.class,id,edition,key,sample);
             current(history.size()==round && (round==0 || !history.getLast()));
             boolean pass=passed(item,value);
-            db.update("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?)",id,key,sample,round,value,pass);
+            db.update("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?,?)",id,key,sample,round,value,pass,edition);
             delta.put("itemId",key).put("sample",sample).put("round",round).put("passed",pass);
         } else {
-            if(in.has("readings")) appendReadings(id,items,in.get("readings"));
-            if(!files.isEmpty()) {
-                int index=db.queryForObject("SELECT count(*) FROM quality_file WHERE inspection_id=?",Integer.class,id);
-                check(index+files.size()<=6);
-                for(var file:files) images.save(id,1,"PHOTO",++index,file);
+            if(in.has("remark")) {
+                check(in.path("remark").isTextual() && in.path("remark").asText().length()<=500 && in.path("remark").asText().indexOf(0)<0);
+                report.put("remark",in.path("remark").asText().strip());
             }
-            int required=0;
-            for(var item:items) required+=item.path("samples").intValue();
-            var results=db.queryForList("""
-                SELECT DISTINCT ON(item_id,sample_no) passed FROM quality_measurement WHERE inspection_id=?
-                ORDER BY item_id,sample_no,round_no DESC
-                """,Boolean.class,id);
-            check(required==results.size());
-            db.update("UPDATE quality_inspection SET status='SUBMITTED',revision=revision+1 WHERE id=?",id);
-            boolean failed=results.contains(false);
-            db.update("UPDATE quality_inspection SET status=?,revision=revision+1 WHERE id=?",failed?"FAILED":"PASSED",id);
-            if(failed) {
-                db.update("""
-                    INSERT INTO collab_event(kind,source_type,source_id,event_key)
-                    VALUES('QUALITY_FAILED','qualityInspection',?,?)
-                    """,id,"quality/"+id);
-                db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
+            if(!files.isEmpty() || in.has("keepPhotos")) {
+                savePhotos(id,revision,items,report,in,files);
+                if(action.equals("photo"))delta.put("photoId",report.path("photos").get(report.path("photos").size()-1).asText());
             }
-            return draftOwner==null?inspection(id,null):confirmation(id,draftOwner);
+            if(in.has("readings") && !action.equals("photo")) {
+                // The standard editor submits a complete replacement. Legacy mobile clients append rounds.
+                if(in.path("replaceReadings").asBoolean(false)) {
+                    edition=revision+1;
+                    report.put("edition",edition);
+                }
+                appendReadings(id,items,in.get("readings"),edition);
+            }
         }
-        db.update("UPDATE quality_inspection SET revision=revision+1 WHERE id=?",id);
-        return delta;
+        if(!action.equals("submit")) {
+            transition(id,revision,"DRAFT",report);
+            log(id,"SAVE_DRAFT",status,revision,"DRAFT",revision+1,report);
+            return action.equals("save")?inspection(id,request.draftOwner):delta;
+        }
+        int required=0;
+        for(var item:items) required+=item.path("samples").intValue();
+        var results=db.queryForList("""
+            SELECT DISTINCT ON(item_id,sample_no) passed FROM quality_measurement WHERE inspection_id=? AND edition=?
+            ORDER BY item_id,sample_no,round_no DESC
+            """,Boolean.class,id,edition);
+        check(required==results.size());
+        report.put("auditedBy",request.actor.toString()).put("auditor",request.name).put("auditedAt",java.time.Instant.now().toString());
+        transition(id,revision,"SUBMITTED",report);
+        String verdict=results.contains(false)?"FAILED":"PASSED";
+        transition(id,revision+1,verdict,report);
+        if(verdict.equals("FAILED")) {
+            db.update("""
+                INSERT INTO collab_event(kind,source_type,source_id,event_key)
+                VALUES('QUALITY_FAILED','qualityInspection',?,?)
+                """,id,"quality/"+id+"/"+(revision+2));
+            db.queryForList("SELECT set_config('erp.collaboration','pending',true)");
+        }
+        log(id,"AUDIT",status,revision,verdict,revision+2,report);
+        return request.draftOwner==null?inspection(id,null):confirmation(id,request.draftOwner);
+    }
+
+    private void transition(UUID id,int revision,String status,ObjectNode report) {
+        current(db.update("""
+            UPDATE quality_inspection SET revision=revision+1,status=?,report=?::jsonb WHERE id=? AND revision=?
+            """,status,report.toString(),id,revision)==1);
+    }
+
+    private void log(UUID id,String action,String before,int oldVersion,String after,int version,ObjectNode report) {
+        var state=action.equals("VOID")
+            ?OperationLogCommand.state(STATUS,after,VERSION,version,VOID_REASON,report.path("voidReason").asText())
+            :OperationLogCommand.state(STATUS,after,VERSION,version);
+        logs.logCurrent(OperationLogCommand.success("QUALITY",action,"qualityInspection",id,null,
+            OperationLogCommand.state(STATUS,before,VERSION,oldVersion),state));
+    }
+
+    private void savePhotos(UUID id,int revision,JsonNode items,ObjectNode report,ObjectNode in,List<PrivateImages.Staged> files) {
+        List<String> existing=new ArrayList<>();
+        if(report.has("photos"))report.path("photos").forEach(photo->existing.add(photo.asText()));
+        else existing.addAll(db.queryForList("SELECT id::text FROM quality_file WHERE inspection_id=? ORDER BY ordinal",String.class,id));
+        var keep=new LinkedHashSet<String>();
+        if(in.has("keepPhotos")) {
+            check(in.path("keepPhotos").isArray());
+            for(var photo:in.path("keepPhotos"))check(existing.contains(photo.asText()) && keep.add(photo.asText()));
+        } else keep.addAll(existing);
+        check(keep.size()+files.size()<=6);
+        var links=report.withObject("/photoItems");
+        links.retain(keep);
+        int ordinal=0;
+        for(var file:files) {
+            String photo=images.save(id,revision+2,"PHOTO",++ordinal,file).toString();
+            keep.add(photo);
+            String item=in.path("photos").path(ordinal-1).path("itemId").asText("");
+            if(!item.isEmpty()) {
+                check(selection(JSON.createObjectNode(),items).contains(item));
+                links.put(photo,item);
+            }
+        }
+        report.set("photos",JSON.valueToTree(keep));
     }
 
     // The sheet appends only new rounds. Reuse the same tolerances and enforce the persisted
     // prefix while holding the inspection row lock, so failed validation rolls back the entire sheet.
-    private void appendReadings(UUID id,JsonNode items,JsonNode readings) {
+    private void appendReadings(UUID id,JsonNode items,JsonNode readings,int edition) {
         check(readings.isArray() && readings.size()<=4000);
         record Sample(String key,int number) {}
         record Last(int round,boolean pass) {}
@@ -489,8 +606,8 @@ public class QualityService {
         var last=new HashMap<Sample,Last>();
         for(var row:db.queryForList("""
             SELECT DISTINCT ON(item_id,sample_no) item_id,sample_no,round_no,passed FROM quality_measurement
-            WHERE inspection_id=? ORDER BY item_id,sample_no,round_no DESC
-            """,id))
+            WHERE inspection_id=? AND edition=? ORDER BY item_id,sample_no,round_no DESC
+            """,id,edition))
             last.put(new Sample((String)row.get("item_id"),(int)row.get("sample_no")),
                 new Last((int)row.get("round_no"),(boolean)row.get("passed")));
         var rows=new ArrayList<Object[]>();
@@ -504,10 +621,10 @@ public class QualityService {
             current(previous==null ? round==0 : round==previous.round()+1 && !previous.pass());
             var value=text(r,"value");
             boolean pass=passed(item,value);
-            rows.add(new Object[]{id,key,sample.number(),round,value,pass});
+            rows.add(new Object[]{id,key,sample.number(),round,value,pass,edition});
             last.put(sample,new Last(round,pass));
         }
-        if(!rows.isEmpty()) db.batchUpdate("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?)",rows);
+        if(!rows.isEmpty()) db.batchUpdate("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?,?)",rows);
     }
 
     List<Map<String,Object>> products(String query) {
@@ -532,17 +649,21 @@ public class QualityService {
             """,id,actor.toString()).isEmpty());
     }
 
-    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner,DeletionAccess access) {
-        check(page>=0 && page<=1000000);
+    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner,DeletionAccess access,String q,String status) {
+        check(page>=0 && page<=1000000 && q.length()<=100 && Set.of("","DRAFT","PASSED","FAILED","VOIDED").contains(status));
         var rows=db.queryForList("""
-            SELECT h.id,h.status,h.revision,h.snapshot->>'openedBy' creator,p.code,p.name,s.version,h.snapshot->>'purpose' purpose,
+            SELECT h.id,h.status,h.revision,h.snapshot->>'openedBy' creator,'JY-'||h.report_no AS "reportNo",
+              coalesce(h.snapshot#>>'{product,code}',p.code) code,coalesce(h.snapshot#>>'{product,name}',p.name) name,s.version,h.snapshot->>'purpose' purpose,
               h.snapshot->>'openedAt' AS "openedAt",h.snapshot->>'mold' mold,h.snapshot->>'heat' heat
             FROM quality_inspection h JOIN quality_spec s ON s.id=h.spec_id
             JOIN md_product p ON p.id=s.product_id WHERE (?::uuid IS NULL OR s.product_id=?)
               AND NOT EXISTS(SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=h.id::text)
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
+              AND (?='' OR h.status=?)
+              AND strpos(lower(concat_ws(' ','JY-'||h.report_no,p.code,p.name,p.spec,h.snapshot#>>'{product,code}',
+                    h.snapshot#>>'{product,name}',h.snapshot#>>'{product,spec}')),lower(?))>0
             ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
-            """,product,product,draftOwner,draftOwner,page*30);
+            """,product,product,draftOwner,draftOwner,status,status,q.strip(),page*30);
         rows.forEach(access::describe);
         return rows;
     }
@@ -579,10 +700,10 @@ public class QualityService {
     }
     ObjectNode inspection(UUID id,UUID draftOwner) {
         return one("""
-            SELECT (to_jsonb(h)||jsonb_build_object('readings',coalesce((SELECT jsonb_agg(jsonb_build_object(
+            SELECT ((to_jsonb(h)-'report_no')||jsonb_build_object('reportNo','JY-'||h.report_no,'readings',coalesce((SELECT jsonb_agg(jsonb_build_object(
               'id',item_id,'sample',sample_no,'round',round_no,'value',reading,'passed',passed)
-              ORDER BY item_id,sample_no,round_no) FROM quality_measurement WHERE inspection_id=h.id),'[]'),
-              'photos',coalesce((SELECT jsonb_agg(id ORDER BY ordinal) FROM quality_file WHERE inspection_id=h.id),'[]')))::text
+              ORDER BY item_id,sample_no,round_no) FROM quality_measurement WHERE inspection_id=h.id AND edition=coalesce((h.report->>'edition')::bigint,0)),'[]'),
+              'photos',coalesce(h.report->'photos',(SELECT jsonb_agg(id ORDER BY ordinal) FROM quality_file WHERE inspection_id=h.id),'[]')))::text
             FROM quality_inspection h WHERE id=?
               AND NOT EXISTS(SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=h.id::text)
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))

@@ -57,7 +57,7 @@ class InspectionDeletionTest {
 
     private void deleted(String status,String reason) {
         assertThat(controller.discard(id,body)).containsEntry("deleted",true);
-        verify(db).update(contains("clock_timestamp()"),eq(actor),any(UUID.class),eq(id),eq(4),eq(status),eq(reason));
+        verify(db).update(contains("clock_timestamp()"),eq(actor),any(UUID.class),eq(id),eq(4),eq(status),eq(reason),anyString());
         if("FAILED".equals(status)) verify(tasks).cancelFailedInspection(id);
         else verifyNoInteractions(tasks);
         var command=ArgumentCaptor.forClass(OperationLogCommand.class);
@@ -135,6 +135,105 @@ class InspectionDeletionTest {
         when(db.queryForList(contains("discardedDraft"),eq(id))).thenReturn(List.of(Map.of()));
         clearInvocations(db,logs,tasks);
         denied(404,null);
+    }
+
+    @Test void lifecycleUsesTenantLockVersionVerdictAndInvalidation() {
+        when(permissions.currentRoleCode()).thenReturn("ADMIN");
+        when(session.currentDisplayName()).thenReturn("检验员");
+        String snapshot="""
+            {"items":[{"id":"X","samples":1,"kind":"QUALITATIVE"}]}
+            """;
+        var state=new HashMap<String,Object>(Map.of("id",id,"status","DRAFT","revision",4L,"report","{}","snapshot",snapshot));
+        when(db.queryForList(contains("FOR UPDATE OF h"),eq(id),eq(tenant),eq(database))).thenReturn(List.of(state));
+        when(db.update(contains("UPDATE quality_inspection"),anyString(),anyString(),eq(id),anyInt())).thenAnswer(call->{
+            assertThat(call.<Integer>getArgument(4).longValue()).isEqualTo(state.get("revision"));
+            state.put("status",call.getArgument(1));
+            state.put("report",call.getArgument(2));
+            state.put("revision",(long)state.get("revision")+1);
+            return 1;
+        });
+        when(db.queryForList(contains("SELECT report::text"),eq(String.class),eq(id)))
+            .thenAnswer(call->List.of(state.get("report")));
+        when(db.queryForList(contains("to_jsonb(h)"),eq(String.class),eq(id),isNull(),isNull()))
+            .thenAnswer(call->List.of(new ObjectMapper().valueToTree(state).toString()));
+        when(db.queryForList(contains("DISTINCT ON"),eq(Boolean.class),eq(id),eq(0)))
+            .thenReturn(List.of()).thenReturn(List.of(false)).thenReturn(List.of(true));
+
+        assertThat(command("save",4).path("revision").asInt()).isEqualTo(5);
+        rejected("submit",4,409);
+        rejected("submit",5,400);
+        assertThat(command("submit",5).path("status").asText()).isEqualTo("FAILED");
+        verify(db).update(contains("INSERT INTO collab_event"),eq(id),eq("quality/"+id+"/7"));
+        rejected("save",7,409);
+        assertThat(state.get("report").toString()).contains("auditedAt","检验员");
+        assertThat(command("unaudit",7).path("status").asText()).isEqualTo("DRAFT");
+        assertThat(state.get("report").toString()).doesNotContain("auditedAt","auditor");
+        assertThat(command("submit",8).path("status").asText()).isEqualTo("PASSED");
+        assertThat(command("void",10).path("status").asText()).isEqualTo("VOIDED");
+        for(String action:List.of("save","submit","unaudit","void"))rejected(action,11,409);
+        verify(tasks,times(2)).cancelFailedInspection(id);
+        var commands=ArgumentCaptor.forClass(OperationLogCommand.class);
+        verify(logs,times(5)).logCurrent(commands.capture());
+        assertThat(commands.getAllValues()).extracting(OperationLogCommand::action)
+            .containsExactly("SAVE_DRAFT","AUDIT","REVERSE_AUDIT","AUDIT","VOID");
+    }
+
+    @Test void managementRequiresAdminWithViewAndRecord() {
+        rejected("void",4,403);
+        when(permissions.platformAdmin()).thenReturn(true);
+        when(permissions.hasPermission("quality.inspection.view")).thenReturn(false);
+        rejected("unaudit",4,403);
+        when(permissions.hasPermission("quality.inspection.view")).thenReturn(true);
+        when(permissions.hasPermission("quality.inspection.record")).thenReturn(false);
+        rejected("void",4,403);
+        verifyNoInteractions(db,tasks,logs);
+    }
+
+    private ObjectNode command(String action,int version) {
+        return controller.record(id,action,body.deepCopy().put("expectedVersion",version).put("requestId",UUID.randomUUID().toString()));
+    }
+
+    private void rejected(String action,int version,int code) {
+        assertThatThrownBy(()->command(action,version)).isInstanceOfSatisfying(ResponseStatusException.class,
+            e->assertThat(e.getStatusCode().value()).isEqualTo(code));
+    }
+
+    @Test void deleteReplayBindsActorTargetAndPayloadAndDoesNotRepeatAudit() {
+        head("DRAFT",actor);
+        var key=UUID.randomUUID();
+        body.put("requestId",key.toString());
+        assertThat(controller.discard(id,body)).containsEntry("deleted",true);
+        var hash=ArgumentCaptor.forClass(String.class);
+        verify(db).update(contains("clock_timestamp()"),eq(actor),eq(key),eq(id),eq(4),eq("DRAFT"),eq("删除草稿"),hash.capture());
+        when(db.queryForList(contains("FROM quality_receipt q"),eq(actor),eq(key),eq(tenant),eq(database)))
+            .thenReturn(List.of(Map.of("hash",hash.getValue(),"target",id.toString(),"originalStatus","DRAFT","creator",actor.toString())));
+        clearInvocations(db,logs,tasks);
+        assertThat(controller.discard(id,body)).containsEntry("deleted",true);
+        assertThatThrownBy(()->controller.discard(UUID.randomUUID(),body))
+            .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(409));
+        body.put("expectedVersion",5);
+        denied(409,null);
+        verify(db,never()).queryForList(contains("FOR UPDATE OF h"),eq(id),eq(tenant),eq(database));
+    }
+
+    @Test void deleteReplayRechecksCurrentAuthorityBeforeDisclosingDeletion() {
+        var key=UUID.randomUUID();
+        body.put("requestId",key.toString()).put("reason","重复送检");
+        head("PASSED",actor);
+        when(permissions.platformAdmin()).thenReturn(true);
+        deleted("PASSED","重复送检");
+        var hash=ArgumentCaptor.forClass(String.class);
+        verify(db).update(contains("clock_timestamp()"),eq(actor),eq(key),eq(id),eq(4),eq("PASSED"),eq("重复送检"),hash.capture());
+        when(permissions.platformAdmin()).thenReturn(false);
+        when(db.queryForList(contains("FROM quality_receipt q"),eq(actor),eq(key),eq(tenant),eq(database)))
+            .thenReturn(List.of(Map.of("hash",hash.getValue(),"target",id.toString(),"originalStatus","PASSED","creator",actor.toString())));
+        clearInvocations(db,logs,tasks);
+        denied(403,"管理员");
+        verify(db,never()).queryForList(contains("FOR UPDATE OF h"),eq(id),eq(tenant),eq(database));
+        body.put("requestId",UUID.randomUUID().toString());
+        head("DRAFT",UUID.randomUUID());
+        denied(403,"开单本人");
+        verify(db,never()).queryForList(contains("SELECT FROM quality_receipt WHERE"),eq(id));
     }
 
     @Test void foreignTenantHasNoLockedHead() {

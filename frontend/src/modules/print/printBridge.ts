@@ -3,7 +3,7 @@ const titles=new Map<HTMLElement,string>();
 let baseline="";
 const active = new WeakSet<HTMLElement>();
 
-export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string;onPrint?:()=>void}) {
+export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string;marginMm?:number;onPrint?:()=>void}) {
   if (active.has(host)) return () => {};
   active.add(host);
   const frame = document.createElement("iframe");
@@ -32,8 +32,10 @@ export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:str
       if(paper) {
         const {width,height,title}=paper;
         if(![width,height].every(n=>Number.isFinite(n)&&n>=60&&n<=500&&Math.round(n*100)/100===n)) throw new Error();
+        const margin=paper.marginMm??0;
+        if(!Number.isFinite(margin)||margin<0||margin>25)throw new Error();
         const rule=doc.createElement("style");
-        rule.textContent="@page { size: "+width+"mm "+height+"mm; margin: 0; }";
+        rule.textContent="@page { size: "+width+"mm "+height+"mm; margin: "+(margin?margin+"mm":"0")+"; }";
         doc.head.append(rule);
         doc.title=title;
       }

@@ -27,6 +27,76 @@ PRINT_DIGEST = hashlib.sha256(b"PRINT\nBOTH\nSTANDARD").hexdigest()
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 
 
+# Tiny JPEG fixture for two immutable private photo editions.
+JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////"
+    "2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/"
+    "8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/"
+    "2gAMAwEAAhEDEQA/AJYA/9k=")
+
+
+def photo_bytes(version):
+    # Distinguish the two uploads even if their private files are accidentally swapped.
+    return JPEG[:2] + b'\xff\xfe\x00\x03' + str(version).encode('ascii') + JPEG[2:]
+
+
+def inspection_sample(tenant, drawing, directory):
+    # A failed edition was reversed, remeasured with a replacement photo and then voided.
+    original, replacement, actor = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    s.query(tenant, f"""
+        INSERT INTO quality_spec(id,product_id,drawing_id,stage,version,definition)
+        SELECT gen_random_uuid(),product_id,id,'DAILY',1,'{{"items":[{{"id":"X","samples":1}}]}}'
+        FROM quality_drawing WHERE id='{drawing}';
+        INSERT INTO quality_inspection(id,spec_id,snapshot,status,revision,report)
+        SELECT gen_random_uuid(),id,definition,state,CASE WHEN state='VOIDED' THEN 6 ELSE 2 END,
+            CASE WHEN state='VOIDED' THEN jsonb_build_object('edition',4,'photos',jsonb_build_array('{replacement}'::text),
+                'verdict','PASSED','voidReason','重复送检') ELSE '{{"edition":1}}'::jsonb END
+        FROM quality_spec CROSS JOIN unnest(array['PASSED','FAILED','VOIDED']) state;
+        INSERT INTO quality_measurement(inspection_id,item_id,sample_no,round_no,reading,passed,edition)
+        SELECT id,'X',1,0,CASE WHEN status='PASSED' THEN '42' ELSE '43' END,status='PASSED',1 FROM quality_inspection
+        UNION ALL SELECT id,'X',1,0,'42',true,4 FROM quality_inspection WHERE status='VOIDED';
+        INSERT INTO quality_file(id,inspection_id,version,kind,ordinal,mime,bytes,sha256,width,height)
+        SELECT f.file_id,h.id,f.version,'PHOTO',1,'image/jpeg',{len(photo_bytes(2))},f.digest,1,1
+        FROM quality_inspection h CROSS JOIN (VALUES
+            ('{original}'::uuid,2,'{hashlib.sha256(photo_bytes(2)).hexdigest()}'),
+            ('{replacement}'::uuid,5,'{hashlib.sha256(photo_bytes(5)).hexdigest()}')) f(file_id,version,digest)
+        WHERE h.status='VOIDED';
+        INSERT INTO quality_receipt(actor,request_id,payload,result)
+        SELECT '{actor}',gen_random_uuid(),jsonb_build_object('hash',repeat('a',64)),
+            jsonb_build_object('lookup','submit','id',id,'revision',revision,'report',report)
+        FROM quality_inspection WHERE status='PASSED';
+        INSERT INTO quality_receipt(actor,request_id,payload,result)
+        SELECT '{actor}',gen_random_uuid(),jsonb_build_object('hash',repeat('b',64),'discardedDraft',id,
+            'originalStatus',status,'revision',revision,'reason','重复送检','deletedAt',clock_timestamp()),
+            '{{"deleted":true}}'::jsonb FROM quality_inspection WHERE status='FAILED'
+        """,s.MAINT)
+    for photo, version in [(original,2),(replacement,5)]:
+        path = directory / str(photo) / str(version)
+        path.parent.mkdir(mode=0o700)
+        path.write_bytes(photo_bytes(version))
+        path.chmod(0o600)
+
+
+def verify_inspection_restore(name, directory):
+    photos = s.query(name,"""SELECT f.id,f.version,f.sha256,h.report->'photos'=jsonb_build_array(f.id::text)
+        FROM quality_file f JOIN quality_inspection h ON f.inspection_id=h.id
+        WHERE h.status='VOIDED' AND f.kind='PHOTO' ORDER BY f.version""").splitlines()
+    assert len(photos)==2
+    for row, (version, active) in zip(photos,[('2','f'),('5','t')]):
+        file, restored_version, digest, linked = row.split('|')
+        assert (restored_version,linked)==(version,active)
+        path = directory / file / version
+        assert path.read_bytes()==photo_bytes(version) and hashlib.sha256(path.read_bytes()).hexdigest()==digest
+        assert stat.S_IMODE(path.stat().st_mode)==0o600
+    s.query(name,"UPDATE quality_inspection SET status='DRAFT',revision=revision+1 WHERE status='VOIDED'",
+            denied="Invalid quality transition")
+    assert s.query(name,"""WITH previous AS (SELECT max(report_no) last_no FROM quality_inspection),
+        inserted AS (INSERT INTO quality_inspection(id,spec_id,snapshot)
+            SELECT gen_random_uuid(),id,definition FROM quality_spec RETURNING report_no)
+        SELECT report_no=last_no+1 FROM inserted CROSS JOIN previous""")=='t'
+    print("V35 reports, edition history, private photos, numbering and void guard restored")
+
+
 def transfer_sample(tenant):
     # The first line is partially received from a mixed lot. The second is fully lost.
     s.query(tenant, """
@@ -89,11 +159,17 @@ def transfer_sample(tenant):
 def transfer_snapshot(name):
     # Exact row JSON checks every column (including NULLs, generated values, IDs and timestamps).
     result = {}
-    for table, count in (("prod_routing", 1), ("prod_routing_step", 2), ("prod_product_routing", 2),
+    for table, count in (("quality_drawing",1),("quality_receipt",2),("quality_spec",1),
+                         ("quality_inspection",3),("quality_measurement",4),("quality_file",3),
+                         ("prod_routing", 1), ("prod_routing_step", 2), ("prod_product_routing", 2),
                          ("inv_transfer_dispatch", 1), ("inv_transfer_bill", 2), ("inv_transfer_item", 4),
                          ("inv_transfer_dispatch_line", 2), ("inv_transfer_variance_case", 2),
                          ("inv_transfer_variance_action", 1), ("inv_stock_balance", 1), ("inv_stock_txn", 5)):
         key = "product_id" if table == "prod_product_routing" else "id"
+        if table == "quality_receipt":
+            key = "actor,request_id"
+        if table == "quality_measurement":
+            key = "inspection_id,edition,item_id,sample_no,round_no"
         rows = s.query(name, f"SELECT jsonb_agg(to_jsonb(t) ORDER BY {key})::text FROM {table} t")
         assert len(json.loads(rows)) == count, table
         result[table] = rows
@@ -151,7 +227,7 @@ def restore(backups):
                     AND payload_hash=decode(repeat('ab',32),'hex') AND result='{"saved":3}'::jsonb""")=="1"
                 restored = transfer_snapshot(name)
                 for table, rows in expected.items():
-                    assert restored[table] == rows, f"V32 transfer or V33 routing restore mismatch in {table}"
+                    assert restored[table] == rows, f"Backup restore mismatch in {table}"
                 assert s.query(name, """SELECT p.code,string_agg(concat_ws('/',seq,step_name,exec_mode,
                     coalesce(v.code,nullif(workshop,'')),next_destination,work_instruction),',' ORDER BY seq)
                     FROM prod_product_routing b JOIN prod_routing r ON b.routing_id=r.id JOIN md_product p ON p.id=b.product_id
@@ -185,6 +261,7 @@ def restore(backups):
                     FROM tenant_runtime_state r CROSS JOIN quality_file f JOIN quality_drawing d ON f.drawing_id=d.id
                     WHERE d.status='PUBLISHED' AND f.kind='PAGE' AND f.mime='image/png'""")
                 account, database, file, version, digest, size = row.split('|')
+                verify_inspection_restore(name, root / account / database)
                 key = s.query(name, f"""SELECT storage_key FROM sales_order_attachment a JOIN sales_order o ON a.order_id=o.id
                     JOIN sales_order_attachment_request r ON r.order_id=o.id AND r.request_id=a.request_id
                       AND r.attachment_id=a.id AND r.payload_sha256=a.sha256 AND r.status='ACTIVE'
@@ -511,6 +588,7 @@ def verify(work, args, template, parallel):
         directory.mkdir(mode=0o700)
         (directory / '1').write_bytes(PNG)
         (directory / '1').chmod(0o600)
+        inspection_sample(tenant, drawing, private.parent)
         transfer_sample(tenant)
         return drill(work)
     for key in ("DBPT_TENANT_TEMPLATE", "DBPT_SHARD_PLATFORM", "DBPT_SHARD_INDEX", "DBPT_CLONE_SUITES", "DBPT_SHARDS"):

@@ -31,11 +31,13 @@ function rotate() {
   fit()
   if (props.editable) emit("rotate", view.rotation)
 }
-function center(id: string) {
-  interaction.cancel()
+function center(id: string, onlyOutside = false) {
   const marker = props.markers.find(m => m.id === id)
   if (!marker || !svg.value) return
   const p = normalizedToViewport(marker.nx, marker.ny, view)
+  const {clientWidth:w,clientHeight:h}=svg.value
+  if(!w || !h || onlyOutside && p.x>=14 && p.x<=w-14 && p.y>=14 && p.y<=h-14)return
+  interaction.cancel()
   view.offsetX += svg.value.clientWidth/2 - p.x
   view.offsetY += svg.value.clientHeight/2 - p.y
 }
@@ -146,6 +148,7 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
       <button type="button" aria-label="缩小" @click="zoom(0.75)">−</button>
       <button type="button" aria-label="放大" @click="zoom(1.5)">＋</button>
       <button type="button" @click="fit">适应屏幕</button>
+      <slot />
     </div>
   </div>
 </template>

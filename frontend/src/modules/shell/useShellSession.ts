@@ -364,8 +364,8 @@ export function useShellSession(handles: {
         if (!headers.has("X-Account-Set-Id")) headers.set("X-Account-Set-Id", session.accountSetId.value);
         init = { ...init, headers };
       }
-      // Read-only projections never mutate the active document or acquire a pending-write slot.
-      const projection = url.pathname.startsWith("/api/workbench/") ||
+      // Quality tracks writes on the owning report tab. Read-only projections need no write slot.
+      const projection = url.pathname.startsWith("/api/quality/") || url.pathname.startsWith("/api/workbench/") ||
         url.pathname.startsWith("/api/collaboration/") || url.pathname.endsWith("/watch") ||
         method === "POST" && (url.pathname.startsWith("/api/stock-preview/") ||
           ["/api/master-data/tube-sheet-costing/lookup", "/api/master-data/tube-sheet-costing/benchmarks"].includes(url.pathname));

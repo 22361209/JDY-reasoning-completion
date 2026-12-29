@@ -93,7 +93,7 @@ GRANT UPDATE(revision,status) ON welding_sop_version TO :"runtime";
 GRANT SELECT, INSERT ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON quality_drawing, quality_spec, quality_inspection, quality_file, quality_measurement, quality_receipt FROM :"runtime";
 GRANT UPDATE(status) ON quality_drawing TO :"runtime";
-GRANT UPDATE(status,revision) ON quality_inspection TO :"runtime";
+GRANT UPDATE(status,revision,report) ON quality_inspection TO :"runtime";
 GRANT SELECT, INSERT ON catalog_write_receipt TO :"runtime";
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON catalog_write_receipt FROM :"runtime";
 GRANT SELECT, INSERT, UPDATE ON export_template TO :"runtime";

@@ -30,12 +30,14 @@ public class QualityController {
             "ADMIN".equals(permissions.currentRoleCode()) || permissions.platformAdmin());
     }
     private ObjectNode command(String action,UUID owner,ObjectNode body) {
-        var access=action.equals("open") || action.equals("submit") ? deletionAccess() : null;
+        var access=Set.of("drawing","spec").contains(action)?null:deletionAccess();
+        if(Set.of("unaudit","void").contains(action) && (!access.record() || !access.admin() || !permissions.hasPermission("quality.inspection.view")))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,"仅具备检验查看及录入权限的管理员可以反审或作废检验报告");
         var actor=access==null ? UUID.fromString(session.currentUserId()) : access.actor();
         ObjectNode result;
         try {
             result=quality.write(action,owner,body,actor,
-                owner!=null || action.equals("open") ? draftOwner() : null);
+                access==null?null:draftOwner(),access==null?null:session.currentDisplayName());
         } catch(UncheckedIOException e) {
             throw PrivatePhotoStore.unavailable();
         } catch(PrivateImages.InvalidMedia invalid) { throw bad(); }
@@ -50,11 +52,16 @@ public class QualityController {
     public ObjectNode spec(@RequestBody ObjectNode body) { return command("spec",null,body); }
 
     @PostMapping("/inspections") @RequirePermission("quality.inspection.record")
-    public ObjectNode open(@RequestBody ObjectNode body) { return command("open",null,body); }
+    public ObjectNode open(@RequestBody ObjectNode body) {
+        check(!body.hasNonNull("intent") || body.path("intent").isTextual());
+        String action=body.path("intent").asText("open");
+        check(Set.of("open","save","submit").contains(action));
+        return command(action,null,body);
+    }
 
     @PostMapping("/inspections/{id}/{action}") @RequirePermission("quality.inspection.record")
     public ObjectNode record(@PathVariable UUID id,@PathVariable String action,@RequestBody ObjectNode body) {
-        check(Set.of("measure","photo","submit").contains(action));
+        check(Set.of("measure","photo","save","submit","unaudit","void").contains(action));
         return command(action,id,body);
     }
 
@@ -81,8 +88,10 @@ public class QualityController {
 
     @GetMapping("/inspections") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
     public List<Map<String,Object>> history(@RequestParam(required=false) UUID product,
-                                             @RequestParam(defaultValue="0") int page) {
-        return quality.history(product,page,draftOwner(),deletionAccess());
+                                             @RequestParam(defaultValue="0") int page,
+                                             @RequestParam(defaultValue="") String q,
+                                             @RequestParam(defaultValue="") String status) {
+        return quality.history(product,page,draftOwner(),deletionAccess(),q,status);
     }
 
     @GetMapping("/products/{id}")
@@ -104,7 +113,8 @@ public class QualityController {
         var files=db.queryForList("""
             SELECT f.* FROM quality_file f CROSS JOIN tenant_runtime_state r
             WHERE r.account_set_id=?::uuid AND r.database_id=?::uuid AND f.id=? AND
-              ((? AND inspection_id=? AND NOT EXISTS(SELECT FROM quality_receipt
+              ((? AND inspection_id=? AND EXISTS (SELECT FROM quality_inspection h WHERE h.id=f.inspection_id
+                    AND (h.report->'photos' IS NULL OR h.report->'photos' @> jsonb_build_array(f.id::text))) AND NOT EXISTS(SELECT FROM quality_receipt
                     WHERE payload->>'discardedDraft'=f.inspection_id::text)) OR (NOT ? AND drawing_id=? AND EXISTS
                 (SELECT FROM quality_drawing WHERE id=f.drawing_id AND status='PUBLISHED')))
             """,t.accountSetId(),t.databaseId(),id,photo,owner,photo,owner);
