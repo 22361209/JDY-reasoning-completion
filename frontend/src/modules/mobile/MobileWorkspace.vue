@@ -64,7 +64,7 @@ watch([page,locked],()=>showScanNotice(""),{flush:"sync"})
 const entries = computed(()=>[
   {id:"home", label:"工作台", title:"工作台", hint:""},
   {id:"catalog", label:"产品目录", title:"产品目录", hint:"查号码、车型与包装规格"},
-  {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验履历"},
+  {id:"quality", label:"日常检验", title:"日常检验", hint: rights.value.record ? "录实测值、拍照并提交" : "查看检验记录"},
   {id:"routing", label:"工艺指引", title:"工艺指引", hint:"查配件工序、责任车间和下一步去向"},
   {id:"welding", label:"焊接作业指导书", title:"焊接作业指导书", hint:"按物料查看现行作业指导书"},
   {id:"photos", label:"出货货照", title:"出货货照", hint:rights.value.capture ? "按环节拍照、查驳回原因并重拍" : "查看拍照进度与审核结果"},

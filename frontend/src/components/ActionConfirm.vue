@@ -5,7 +5,8 @@ import { cleanProductionReason } from "../modules/production/productionReason";
 
 const panel = ref<HTMLDialogElement>();
 const message = ref("");
-const withReason = ref(false);
+type ReasonRule = { label: string; min: number; max: number }
+const withReason = ref<boolean | ReasonRule>(false);
 const reason = ref("");
 const error = ref("");
 let pending: ((answer: string) => void) | undefined;
@@ -19,7 +20,7 @@ function finish(answer = "") {
 }
 const dismiss = dialogDismiss(() => finish());
 onBeforeUnmount(() => finish());
-function ask(text: string, requireReason = false): Promise<string> {
+function ask(text: string, requireReason: boolean | ReasonRule = false): Promise<string> {
   if (!panel.value || pending) return Promise.resolve("");
   message.value = text;
   reason.value = error.value = "";
@@ -41,7 +42,14 @@ async function open(owner: (answer: string) => void) {
 }
 function confirm() {
   const value = withReason.value ? cleanProductionReason(reason.value) : "确认";
-  if (!value || value.length > 1000) {
+  const rule = withReason.value;
+  if (typeof rule === "object") {
+    const size = Array.from(value).length;
+    if (size < rule.min || size > rule.max) {
+      error.value = `请填写${rule.label}（${rule.min} 至 ${rule.max} 字）`;
+      return;
+    }
+  } else if (!value || value.length > 1000) {
     error.value = "请填写操作原因，最多1000字。";
     return;
   }
@@ -56,7 +64,10 @@ defineExpose({ ask, cancel: () => finish() });
       @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <header><strong>确认操作</strong><ModalClose inline @close="dismiss.close" /></header>
       <p>{{ message }}</p>
-      <label v-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>
+      <label v-if="typeof withReason === 'object'">{{ withReason.label }}（必填，{{ withReason.min }} 至 {{ withReason.max }} 字）
+        <textarea v-model="reason" rows="4" required />
+      </label>
+      <label v-else-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>
       <p v-if="error" role="alert">{{ error }}</p>
       <footer>
         <button type="button" autofocus @click="dismiss.close">取消</button>

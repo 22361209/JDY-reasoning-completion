@@ -1,6 +1,10 @@
 package com.bld.erp.quality;
 
 import com.bld.erp.system.tenant.*;
+import com.bld.erp.shared.application.OperationLogCommand;
+import com.bld.erp.shared.application.OperationLogService;
+import com.bld.erp.shared.application.OperationReason;
+import static com.bld.erp.shared.application.OperationLogCommand.StateField.*;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
@@ -16,14 +20,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class QualityService {
     private final TenantJdbc db;
     private final PrivateImages images;
+    private final OperationLogService logs;
     private static final ObjectMapper JSON=new ObjectMapper();
 
     private final TransactionTemplate transaction;
 
-    QualityService(TenantJdbc db,PrivateImages images,
+    QualityService(TenantJdbc db,PrivateImages images,OperationLogService logs,
                    @Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
         this.db=db;
         this.images=images;
+        this.logs=logs;
         transaction=new TransactionTemplate(manager);
     }
 
@@ -128,22 +134,71 @@ public class QualityService {
         return new RenderFailure(HttpStatus.SERVICE_UNAVAILABLE,"转图繁忙，请稍后重试");
     }
 
-    // Keep immutable measurements, files and receipts for traceability. A discard
-    // receipt hides the draft and prevents a stale client from reopening or writing it.
+    // The MVC guard and the read-side flags both require the inspection write grant.
+    record DeletionAccess(UUID actor,boolean record,boolean admin) {
+        boolean allowed(String status,String creator) {
+            return record && (admin || "DRAFT".equals(status) && actor.toString().equals(creator));
+        }
+
+        ObjectNode describe(ObjectNode inspection) {
+            String status=inspection.path("status").asText();
+            boolean allowed=allowed(status,inspection.path("snapshot").path("openedBy").asText());
+            return inspection.put("canDelete",allowed).put("deleteRequiresReason",allowed && !"DRAFT".equals(status));
+        }
+
+        void describe(Map<String,Object> row) {
+            String status=(String)row.get("status");
+            boolean allowed=allowed(status,(String)row.remove("creator"));
+            row.put("canDelete",allowed);
+            row.put("deleteRequiresReason",allowed && !"DRAFT".equals(status));
+        }
+    }
+
+    private static int deletionVersion(ObjectNode body) {
+        // Preserve older draft clients. Never choose between conflicting preconditions.
+        var version=body.path(body.has("expectedVersion")?"expectedVersion":"expectedRevision");
+        check(version.isIntegralNumber() && version.canConvertToInt() && version.intValue()>=0);
+        if(body.has("expectedRevision")) check(version.equals(body.get("expectedRevision")));
+        return version.intValue();
+    }
+
+    private static String deletionReason(JsonNode input,boolean draft) {
+        if(draft && (input.isMissingNode() || input.isNull())) return "删除草稿";
+        String reason=input.isTextual()?OperationReason.clean(input.textValue()):"";
+        int size=reason.codePointCount(0,reason.length());
+        if(size<2 || size>200 || reason.indexOf(0)>=0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请填写删除原因（2 至 200 字）");
+        return reason;
+    }
+
+    // Keep the historical discardedDraft key so every existing reader also hides completed records.
     @TenantTransactional
-    public Map<String,Boolean> discard(UUID id,int revision,UUID actor) {
+    public Map<String,Boolean> discard(UUID id,ObjectNode body,DeletionAccess access) {
+        var tenant=TenantContext.requireTenant();
+        int revision=deletionVersion(body);
         var rows=db.queryForList("""
-            SELECT status,revision,snapshot->>'openedBy' creator FROM quality_inspection WHERE id=? FOR UPDATE
-            """,id);
+            SELECT h.status,h.revision,h.snapshot->>'openedBy' creator
+            FROM quality_inspection h CROSS JOIN tenant_runtime_state r
+            WHERE h.id=? AND r.account_set_id=?::uuid AND r.database_id=?::uuid FOR UPDATE OF h
+            """,id,tenant.accountSetId(),tenant.databaseId());
         found(!rows.isEmpty());
-        var row=rows.getFirst();
-        current("DRAFT".equals(row.get("status")) && actor.toString().equals(row.get("creator"))
-            && revision==(long)row.get("revision"));
         requireActive(id);
+        var row=rows.getFirst();
+        String status=(String)row.get("status");
+        boolean draft="DRAFT".equals(status);
+        if(!access.allowed(status,(String)row.get("creator")))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                draft?"仅开单本人或管理员可以删除检验草稿":"仅管理员可以删除已提交的检验记录");
+        current(revision==(long)row.get("revision"));
+        String reason=deletionReason(body.path("reason"),draft);
         db.update("""
             INSERT INTO quality_receipt(actor,request_id,payload,result)
-            VALUES(?,?,jsonb_build_object('discardedDraft',?::text,'revision',?),'{"deleted":true}'::jsonb)
-            """,actor,UUID.randomUUID(),id,revision);
+            VALUES(?,?,jsonb_build_object('discardedDraft',?::text,'revision',?,'originalStatus',?::text,
+                'reason',?::text,'deletedAt',clock_timestamp()),'{"deleted":true}'::jsonb)
+            """,access.actor(),UUID.randomUUID(),id,revision,status,reason);
+        logs.logCurrent(OperationLogCommand.success("QUALITY","DELETE","qualityInspection",id,null,
+            OperationLogCommand.state(STATUS,status,VERSION,revision),
+            OperationLogCommand.state(STATUS,"DELETED",VOID_REASON,reason)));
         return Map.of("deleted",true);
     }
 
@@ -263,20 +318,26 @@ public class QualityService {
         for(var item:snapshot.get("items")) if(selected.contains(text(item,"id"))) chosen.add(item);
         snapshot.set("items",chosen);
         snapshot.put("openedBy",actor.toString());
-        if(in.has("purpose")) {
-            String purpose=text(in,"purpose");
-            check(Set.of("首件","巡检","换模","复检","专项排查").contains(purpose));
-            var productInfo=db.queryForMap("SELECT code,name,spec FROM md_product WHERE id=?",product);
-            snapshot.set("product",JSON.valueToTree(productInfo));
-            snapshot.put("purpose",purpose).put("openedAt",java.time.Instant.now().toString());
-            for(String field:List.of("mold","heat","location","task")) {
-                var value=in.path(field);
-                check(value.isMissingNode() || value.isTextual() && value.asText().length()<=100);
-                snapshot.put(field,value.asText("").strip());
-            }
+        var productInfo=db.queryForMap("SELECT code,name,spec FROM md_product WHERE id=?",product);
+        snapshot.set("product",JSON.valueToTree(productInfo));
+        snapshot.put("purpose",inspectionPurpose(in)).put("openedAt",java.time.Instant.now().toString());
+        for(String field:List.of("mold","heat","location","task")) {
+            var value=in.path(field);
+            check(!in.hasNonNull(field) || value.isTextual() && value.asText().length()<=100);
+            snapshot.put(field,value.asText("").strip());
         }
         db.update("INSERT INTO quality_inspection(id,spec_id,snapshot) VALUES(?,?,?::jsonb)",id,spec,snapshot.toString());
         return opened(id);
+    }
+
+    static String inspectionPurpose(ObjectNode input) {
+        if(!input.hasNonNull("purpose")) return "首件";
+        var value=input.path("purpose");
+        check(value.isTextual());
+        String purpose=value.asText().strip();
+        if(purpose.isEmpty()) return "首件";
+        check(Set.of("首件","巡检","换模","复检","专项排查").contains(purpose));
+        return purpose;
     }
 
     // The opening snapshot is immutable, even after later readings and submission.
@@ -465,10 +526,10 @@ public class QualityService {
             """,id,actor.toString()).isEmpty());
     }
 
-    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner) {
+    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner,DeletionAccess access) {
         check(page>=0 && page<=1000000);
-        return db.queryForList("""
-            SELECT h.id,h.status,p.code,p.name,s.version,h.snapshot->>'purpose' purpose,
+        var rows=db.queryForList("""
+            SELECT h.id,h.status,h.revision,h.snapshot->>'openedBy' creator,p.code,p.name,s.version,h.snapshot->>'purpose' purpose,
               h.snapshot->>'openedAt' AS "openedAt",h.snapshot->>'mold' mold,h.snapshot->>'heat' heat
             FROM quality_inspection h JOIN quality_spec s ON s.id=h.spec_id
             JOIN md_product p ON p.id=s.product_id WHERE (?::uuid IS NULL OR s.product_id=?)
@@ -476,6 +537,8 @@ public class QualityService {
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
             ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
             """,product,product,draftOwner,draftOwner,page*30);
+        rows.forEach(access::describe);
+        return rows;
     }
 
     // One statement keeps the engineering and inspection views on the same committed baseline.

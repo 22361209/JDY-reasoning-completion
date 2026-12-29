@@ -224,7 +224,10 @@ class QualityPhase7aTest extends HttpSecurityFixture {
                 var bridge=read("products/"+product);
                 assertThat(bridge.get("activeInspection")).isEqualTo(published);
                 assertThat(bridge.get("latestDrawing")).isEqualTo(v2);
-                assertThat(openActive(bridge).get("snapshot")).isEqualTo(old.get("snapshot"));
+                var reopened=(ObjectNode)openActive(bridge).get("snapshot");
+                assertThat(reopened.path("purpose").asText()).isEqualTo("首件");
+                assertThat(reopened.path("openedAt").asText()).isNotBlank();
+                assertThat(reopened.<ObjectNode>without("openedAt")).isEqualTo(((ObjectNode)old.get("snapshot").deepCopy()).without("openedAt"));
                 var revised=spec.deepCopy().put("requestId",UUID.randomUUID().toString()).put("expectedRevision",1)
                     .put("drawingId",bridge.get("latestDrawing").get("drawingId").asText());
                 ((ObjectNode)revised.get("items").get(0)).put("samples",10);
@@ -419,7 +422,12 @@ class QualityPhase7aTest extends HttpSecurityFixture {
             .put("specId",published.get("specId").asText()).put("purpose","首件").put("mold","M-1").put("heat","L-2");
         var draft=send("inspections",open,200);
         String path="inspections/"+draft.get("id").asText();
-        var spare=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
+        var simple=open.deepCopy().put("requestId",UUID.randomUUID().toString());
+        simple.remove(List.of("purpose","mold"));
+        var spare=send("inspections",simple,200);
+        assertThat(spare.at("/snapshot/heat").asText()).isEqualTo("L-2");
+        assertThat(spare.at("/snapshot/mold").asText()).isEmpty();
+        assertThat(spare.at("/snapshot/product/code").asText()).isEqualTo("CP-001");
         String discarded="inspections/"+spare.path("id").asText()+"/discard";
         send(discarded,cmd(1),409);
         var photo=send(discarded.replace("/discard","/photo"),cmd(0).put("name","现场.jpg").put("mime","image/jpeg").put("data",image("jpg")),200);
@@ -478,5 +486,26 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         } finally {
             platform.update("UPDATE sys_permission_catalog SET enabled=true WHERE permission_code='quality.inspection.view'");
         }
+        assertThat(history.path("revision").asInt()).isEqualTo(2);
+        assertThat(history.path("canDelete").asBoolean()).isTrue();
+        assertThat(read(path).path("deleteRequiresReason").asBoolean()).isTrue();
+        var deletion=json.createObjectNode().put("expectedVersion",2);
+        send(path+"/discard",deletion,400);
+        deletion.put("reason","  重复开单  ");
+        send(path+"/discard",deletion,200);
+        send(path+"/discard",deletion,404);
+        send(path+"/submit",batch,404);
+        send(path+"/measure",reading(2,0,"41"),404);
+        assertThat(read("inspections").toString()).doesNotContain(draft.path("id").asText());
+        for(String hidden:List.of(path,path+"/photos/"+result.path("photos").get(0).asText()))
+            mvc.perform(get(API+hidden).session(session).header(HEADER,id)).andExpect(status().isNotFound());
+        assertThat(raw.queryForObject("""
+            SELECT count(*) FROM quality_receipt r JOIN sys_operation_log l
+              ON l.target_id::text=r.payload->>'discardedDraft' AND l.operated_by=r.actor
+            WHERE l.target_id=?::uuid AND l.success AND l.action_code='DELETE'
+              AND l.before_state->>'status'='PASSED' AND l.after_state->>'voidReason'='重复开单'
+              AND r.payload->>'originalStatus'='PASSED' AND r.payload->>'reason'='重复开单'
+              AND r.payload->>'deletedAt' IS NOT NULL
+            """,Integer.class,draft.path("id").asText())).isOne();
     }
 }

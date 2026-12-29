@@ -7,6 +7,7 @@ import { AccountConflict, catalogRead, numberKey, readMessage } from "../../fron
 import { useReadChannel } from "../../frontend/src/modules/master-data/useReadChannel.ts"
 
 import { auditLabel } from "../../frontend/src/components/list/displayLabels.ts"
+import { clearOperatorDrafts } from "../../frontend/src/modules/quality/mobileDraftStore.ts"
 import { qualityApi } from "../../frontend/src/modules/quality/qualityApi.ts"
 import { transferApi, normalizeTicket, TransferError, ScopeConflict } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts"
 
@@ -216,20 +217,20 @@ test("mobile palette has AA contrast, no solid green control, pictographs, nativ
 // Exercise the real component setup and HTTP adapters with a transport that ignores abort.
 const turn=()=>new Promise(resolve=>setImmediate(resolve))
 const transferRoot="../inventory/plant-transfer-core/"
-function mountDesk(t,kind,record=false) {
+function mountDesk(t,kind,record=false,options={}) {
   const scope=vue.effectScope(), cleanup=[], requests=[]
-  const props=vue.reactive({active:true,paused:false,mobile:true,embedded:true,signal:new AbortController().signal})
+  const props=vue.reactive({active:true,paused:false,mobile:true,embedded:true,signal:new AbortController().signal,...options})
   const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("s"),authenticatedUsername:vue.ref("u"),
     hasPermission:k=>k==="quality.inspection.view" || (record && k===inspection)}
   t.mock.timers.enable({apis:["setTimeout"]})
-  globalValue(t,"fetch",(url,{signal,method})=>{
+  globalValue(t,"fetch",(url,{signal,method,body})=>{
     const request=Promise.withResolvers()
-    requests.push({...request,url,signal,method})
+    requests.push({...request,url,signal,method,body})
     return request.promise
   })
   function unmount(){cleanup.splice(0).forEach(fn=>fn());scope.stop()}
   t.after(unmount)
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,
+  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
     defineProps:()=>props,defineEmits:()=>()=>{},defineExpose(){},clientUuid:()=>"id",
     onBeforeUnmount:fn=>cleanup.push(fn),useSessionStore:()=>session}
   function setup(file,names){
@@ -239,7 +240,7 @@ function mountDesk(t,kind,record=false) {
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
-    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show")
+    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
   return {...desk,props,requests,unmount,session}
 }
 
@@ -426,8 +427,7 @@ test("inspection history and detail are cancelled on hide and stale results neve
 
 test("a cancelled inspection read preserves the live sheet and the submit write has no read deadline",async t=>{
   const d=mountDesk(t,"quality",true)
-  d.requests[0].resolve(Response.json([]))
-  await turn()
+  assert.equal(d.requests.length,0)
   d.show({id:"sheet",status:"DRAFT",snapshot:{specId:"s",pages:[]},photos:[],readings:[]})
   d.dirty(true)
   const draft=d.doc.value
@@ -436,14 +436,14 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   d.props.paused=true
   await read
   d.props.paused=false
-  assert.ok(d.sheetDirty.value && !d.props.signal.aborted && d.requests[1].signal.aborted)
+  assert.ok(d.sheetDirty.value && !d.props.signal.aborted && d.requests[0].signal.aborted)
   assert.equal(d.doc.value,draft)
   d.sheetBusy.value=true
   assert.ok(d.busy.value && d.writeBusy.value && d.goBack())
-  assert.equal(d.requests.length,2)
+  assert.equal(d.requests.length,1)
   const submission=d.repository.submit("A",d.draftKey.value,{requestId:"key",readings:[]},[])
   await turn()
-  const post=d.requests[2]
+  const post=d.requests[1]
   t.mock.timers.tick(20000)
   assert.ok(d.writing.value && !post.signal.aborted)
   assert.match(post.url,/sheet\/submit$/)
@@ -534,4 +534,106 @@ test("inspection draft flush locks synchronously, rejects corrupt or blocked sav
   assert.deepEqual(events,[["busy",true],["busy",false]])
   assert.match(sheet,/:disabled="busy \|\| conflict \|\| blocked \|\| corrupt" @click="saveDraft"/)
   assert.match(read("../quality/QualityWorkbench.vue"),/@busy="sheetBusy=\$event"/)
+})
+
+test("电脑先看检验记录，新建和查询均不加载图纸，选料后只传炉批号",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  assert.equal(d.mode.value,"list")
+  assert.match(d.requests[0].url,/inspections\?page=0$/)
+  d.requests[0].resolve(Response.json([]))
+  await turn()
+  await d.run(d.start)
+  d.openSheet()
+  assert.equal(d.requests.length,1)
+  d.search.value="孔"
+  const query=d.run(d.find)
+  d.requests[1].resolve(Response.json([{id:"p",code:"P",name:"孔板"}]))
+  await query
+  assert.equal(d.product.value,undefined)
+  assert.equal(d.requests.length,2)
+  d.changeProduct({target:{value:"p"}})
+  assert.match(d.requests[2].url,/products\/p$/)
+  const spec={productId:"p",drawingId:"a",specId:"s",specVersion:2,items:[{id:"x"}],pages:[]}
+  d.requests[2].resolve(Response.json({activeInspection:spec}))
+  await turn()
+  d.fields.value.heat="L42"
+  d.openSheet()
+  assert.deepEqual(JSON.parse(d.requests[3].body),{requestId:"id",stage:"DAILY",productId:"p",drawingId:"a",
+    specId:"s",expectedRevision:2,selected:["x"],heat:"L42"})
+  d.requests[3].resolve(Response.json({id:"d",status:"DRAFT",snapshot:spec,photos:[]}))
+  await turn()
+  await d.run(d.start)
+  assert.equal(d.product.value,undefined)
+  assert.deepEqual(d.fields.value,{heat:""})
+  assert.equal(d.requests.length,4)
+  const page=read("../quality/QualityWorkbench.vue")
+  assert.doesNotMatch(page,/检验类型|模具号|生产任务单|机台|fields\.purpose/)
+  assert.match(page,/<fieldset[^>]*qw-tools[^]*?返回检验记录[^]*?开立检验单[^]*?<\/fieldset>/)
+  assert.match(page,/!mobile && canRecord[^>]*qw-new[^>]*>\+ 新建检验单/)
+})
+
+test("定向详情优先，管理员删除时提交记录版本和原因，列表刷新失败也清空旧详情",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false,target:{id:"x",summary:"检验异常"}})
+  d.props.target=undefined
+  const item={id:"x",revision:3,status:"FAILED",snapshot:{pages:[],items:[]},photos:[],canDelete:true,deleteRequiresReason:true}
+  assert.match(d.requests[0].url,/inspections\/x$/)
+  d.requests[0].resolve(Response.json(item))
+  await turn()
+  assert.equal(d.mode.value,"detail")
+  let rule
+  d.deleteConfirm.value={cancel(){},ask:async(_,options)=>{rule=options;return "重复记录"}}
+  d.confirmRemoval({...item,canDelete:false})
+  assert.equal(d.requests.length,1)
+  d.confirmRemoval(d.doc.value)
+  d.confirmRemoval(d.doc.value)
+  await turn()
+  assert.deepEqual(rule,{label:"删除原因",min:2,max:200})
+  assert.equal(d.requests.length,2)
+  assert.deepEqual(JSON.parse(d.requests[1].body),{expectedVersion:3,reason:"重复记录"})
+  d.requests[1].resolve(Response.json({deleted:true}))
+  await turn()
+  assert.equal(d.doc.value,undefined)
+  assert.equal(d.mode.value,"list")
+  d.requests[2].resolve(Response.json({message:"刷新失败"},{status:500}))
+  await turn()
+  assert.equal(d.failure.value,"刷新失败")
+  assert.equal(d.busy.value,false)
+})
+
+test("草稿列表删除可取消，冲突保留旧行，成功只清本账套本人的对应草稿",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"d",revision:4,version:12,status:"DRAFT",canDelete:true,deleteRequiresReason:false}
+  const keys=[["A","u","d"],["B","u","d"],["A","v","d"],["A","u","other"]]
+    .map(([account,user,id])=>"quality:"+JSON.stringify([account,JSON.stringify([user,id,"s",4])]))
+  const storage=Object.fromEntries(keys.map(key=>[key,"raw"]))
+  storage.removeItem=key=>delete storage[key]
+  globalValue(t,"window",{localStorage:storage})
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  let answer=""
+  d.deleteConfirm.value={cancel(){},ask:async(_,options)=>{assert.equal(options,false);return answer}}
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  assert.equal(d.requests.length,1)
+  answer="确认"
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  assert.deepEqual(JSON.parse(d.requests[1].body),{expectedVersion:4})
+  d.requests[1].resolve(Response.json({},{status:409}))
+  await turn()
+  assert.equal(d.rows.value.length,1)
+  assert.ok(keys.every(key=>storage[key]))
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  d.requests[2].resolve(Response.json({deleted:true}))
+  await turn()
+  assert.equal(d.rows.value.length,0)
+  assert.equal(storage[keys[0]],undefined)
+  assert.ok(keys.slice(1).every(key=>storage[key]))
+  d.requests[3].resolve(Response.json([]))
+  await turn()
+  const page=read("../quality/QualityWorkbench.vue")
+  assert.equal(page.match(/v-if="canRemove\(row\)"/g).length,2)
+  assert.match(page,/:can-delete="canRemove\(doc\)"/)
+  assert.match(read("../quality/MobileInspectionSheet.vue"),/canDelete && repository.discard/)
 })

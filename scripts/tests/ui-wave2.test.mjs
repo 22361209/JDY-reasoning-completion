@@ -89,8 +89,11 @@ test("entry forms share the date binding and quantity footer", () => {
 
 test("mobile balloon hits stay larger than the artwork and qualitative measurements are hidden", () => {
   const canvas = read("modules/quality/DrawingBalloonCanvas.vue");
-  assert.match(canvas, /compact \? 10 : 15/);
-  assert.match(canvas, /hitTest\(.*compact.value \? 22 : 18/);
+  assert.match(canvas, /compact \? 8 : 9/);
+  assert.match(canvas, /hitTest\(start.x, start.y, props.markers, view\)/);
+  assert.match(canvas, /compact \? 9.5 : 10/);
+  assert.match(canvas, /paint-order="stroke"/);
+  assert.ok(canvas.match(/<circle[^>]+>/g).every(circle=>circle.includes('fill="none"')));
   assert.match(read("modules/quality/QualityWorkbench.vue"), /item.kind === 'QUANTITATIVE' && 'nominal' in item/);
 });
 
@@ -509,7 +512,7 @@ test("销售、收发和报废定义使用正式料号，报废业务类型采�
   assert.doesNotMatch(format, /serverColumnFilters/);
 });
 
-test("委外台账、流水和检验履历沿用共享网格及空白行，履历保留 31 条探页", () => {
+test("委外台账、流水和检验记录沿用共享网格及空白行，检验记录保留 31 条探页", () => {
   const pool=read("modules/outsourcing/VendorPool.vue"), quality=read("modules/quality/QualityWorkbench.vue")
   for(const page of [pool,quality]){
     assert.doesNotMatch(page, /<table\b|type="date"|我方|对方|商品编码|qw-row/)

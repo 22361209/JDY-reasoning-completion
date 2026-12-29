@@ -24,15 +24,23 @@ public class QualityController {
     private UUID draftOwner() {
         return permissions.hasPermission("quality.inspection.view")?null:UUID.fromString(session.currentUserId());
     }
+    private DeletionAccess deletionAccess() {
+        return new DeletionAccess(UUID.fromString(session.currentUserId()),
+            permissions.hasPermission("quality.inspection.record"),
+            "ADMIN".equals(permissions.currentRoleCode()) || permissions.platformAdmin());
+    }
     private ObjectNode command(String action,UUID owner,ObjectNode body) {
+        var access=action.equals("open") || action.equals("submit") ? deletionAccess() : null;
+        var actor=access==null ? UUID.fromString(session.currentUserId()) : access.actor();
         ObjectNode result;
         try {
-            result=quality.write(action,owner,body,UUID.fromString(session.currentUserId()),
+            result=quality.write(action,owner,body,actor,
                 owner!=null || action.equals("open") ? draftOwner() : null);
         } catch(UncheckedIOException e) {
             throw PrivatePhotoStore.unavailable();
         } catch(PrivateImages.InvalidMedia invalid) { throw bad(); }
         if("FAILED".equals(result.path("status").asText()) && action.equals("drawing")) throw bad();
+        if(access!=null && result.has("snapshot")) return access.describe(result);
         return result;
     }
     @PostMapping("/drawings") @RequirePermission("quality.drawing.manage")
@@ -52,13 +60,11 @@ public class QualityController {
 
     @PostMapping("/inspections/{id}/discard") @RequirePermission("quality.inspection.record")
     public Map<String,Boolean> discard(@PathVariable UUID id,@RequestBody ObjectNode body) {
-        var revision=body.path("expectedRevision");
-        check(revision.isIntegralNumber() && revision.canConvertToInt() && revision.intValue()>=0);
-        return quality.discard(id,revision.intValue(),UUID.fromString(session.currentUserId()));
+        return quality.discard(id,body,deletionAccess());
     }
 
     @GetMapping("/inspections/{id}") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
-    public ObjectNode inspection(@PathVariable UUID id) { return quality.inspection(id,draftOwner()); }
+    public ObjectNode inspection(@PathVariable UUID id) { return deletionAccess().describe(quality.inspection(id,draftOwner())); }
 
     @GetMapping("/drawings/{id}") @RequirePermission("quality.drawing.view")
     public ObjectNode drawing(@PathVariable UUID id) { return quality.drawing(id); }
@@ -76,7 +82,7 @@ public class QualityController {
     @GetMapping("/inspections") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
     public List<Map<String,Object>> history(@RequestParam(required=false) UUID product,
                                              @RequestParam(defaultValue="0") int page) {
-        return quality.history(product,page,draftOwner());
+        return quality.history(product,page,draftOwner(),deletionAccess());
     }
 
     @GetMapping("/products/{id}")

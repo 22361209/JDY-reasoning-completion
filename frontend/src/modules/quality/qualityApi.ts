@@ -8,9 +8,10 @@ export type Drawing={drawingId:string;productId:string;version:number;original:s
 export type PointItem=Item & {bubble:number;samples:number;page:number;rotation:Rotation;x:number;y:number}
 export type Spec=Drawing & {specId:string;specVersion:number;items:PointItem[]}
 export type Baseline={activeInspection:Spec|null;latestDrawing:Drawing|null}
-export type Fields={purpose:string;mold:string;heat:string;location:string;task:string}
-export type Inspection={id:string;revision:number;status:"DRAFT"|"PASSED"|"FAILED";snapshot:Spec & Fields & {product?:Product;openedAt?:string};readings:(Reading & {passed:boolean})[];photos:string[]}
-export type Row=Fields & {id:string;code:string;name:string;version:number;status:Inspection["status"];openedAt:string}
+export type Fields={heat:string}
+export type InspectionTarget={id:string;revision:number;status:"DRAFT"|"SUBMITTED"|"PASSED"|"FAILED";canDelete:boolean;deleteRequiresReason:boolean}
+export type Inspection=InspectionTarget & {snapshot:Spec & Fields & {product?:Product;openedAt?:string};readings:(Reading & {passed:boolean})[];photos:string[]}
+export type Row=Fields & InspectionTarget & {code:string;name:string;version:number;openedAt:string}
 
 export function uploadData(blob:Blob,name:string):Promise<{name:string;mime:string;data:string}> {
   return new Promise((resolve,reject)=>{
@@ -32,7 +33,7 @@ export function qualityApi(account:string,signal:AbortSignal) {
       throw Error("账套已切换，请刷新后再操作")
     if(!response.ok) throw Error(response.status===409?
       "版本或状态已变化，请刷新后核对":response.status===403?"权限不足，请联系管理员":
-      (await response.json().catch(()=>null))?.message || "请求未确认，请核对履历后重试")
+      (await response.json().catch(()=>null))?.message || "请求未确认，请核对记录后重试")
     return response
   }
   async function json<T>(path:string,body?:unknown,local?:AbortSignal):Promise<T> {
@@ -50,7 +51,8 @@ export function qualityApi(account:string,signal:AbortSignal) {
     versions:(id:string)=>json<Baseline>("products/"+id),
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
     history:(page:number,id:string)=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")),
-    discard:(doc:Inspection)=>json<{deleted:boolean}>("inspections/"+doc.id+"/discard",{expectedRevision:doc.revision}),
+    discard:(doc:Pick<InspectionTarget,"id"|"revision">,reason?:string)=>
+      json<{deleted:boolean}>("inspections/"+doc.id+"/discard",{expectedVersion:doc.revision,reason}),
     detail:(id:string)=>json<Inspection>("inspections/"+id),
     blob:(path:string,local?:AbortSignal)=>readWithin(async active=>{
       const file=await (await request(path,undefined,active)).blob()
@@ -66,7 +68,7 @@ export function qualityApi(account:string,signal:AbortSignal) {
       requestId:clientUuid(),stage:"DAILY",expectedRevision,productId:drawing.productId,drawingId:drawing.drawingId,items}),
     open:(spec:Spec,selected:string[],fields:Fields,requestId:string)=>json<Inspection>("inspections",{
       requestId,stage:"DAILY",productId:spec.productId,specId:spec.specId,drawingId:spec.drawingId,
-      expectedRevision:spec.specVersion,selected,...fields}),
+      expectedRevision:spec.specVersion,selected,heat:fields.heat}),
     submit:async(doc:Inspection,requestId:string,readings:readonly Reading[],photos:Blob[])=>{
       const files=await Promise.all(photos.map((photo,i)=>uploadData(photo,"scene-"+i+".jpg")))
       return json<Inspection>("inspections/"+doc.id+"/submit",{expectedRevision:doc.revision,requestId,readings,photos:files})

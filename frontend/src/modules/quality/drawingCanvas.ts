@@ -32,7 +32,7 @@ export function viewportToNormalized(vx: number, vy: number, v: ViewState, clamp
   return { nx: Math.max(0, Math.min(nx,1)), ny: Math.max(0, Math.min(ny,1)) }
 }
 
-export function hitTest(x: number, y: number, markers: Balloon[], view: ViewState, radius = 18) {
+export function hitTest(x: number, y: number, markers: Balloon[], view: ViewState, radius = 22) {
   let hit: Balloon | undefined
   for (const marker of markers) {
     const p = normalizedToViewport(marker.nx, marker.ny, view)

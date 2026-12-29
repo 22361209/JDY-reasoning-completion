@@ -29,12 +29,12 @@ import "./quality.css"
 // Parent mounts a fresh instance per immutable inspection snapshot and operator.
 const actionConfirm = ref<InstanceType<typeof ActionConfirm>>();
 const props = defineProps<{
-  embedded?:boolean; paused?:boolean
+  embedded?:boolean; paused?:boolean; canDelete?:boolean
   accountSetId: string; inspectionKey: string; items: (Item & Balloon & { page: number })[]
   samples: number; page: Page; src: string; repository: InspectionRepository
   pageNumber: number; pageCount: number; signal: AbortSignal; initial: Reading[]; photoCount: number
 }>()
-const emit = defineEmits<{ discarded: []; submitted: []; dirty: [value:boolean]; busy: [value:boolean]; page: [index:number] }>()
+const emit = defineEmits<{ discarded: [key:string]; submitted: []; dirty: [value:boolean]; busy: [value:boolean]; page: [index:number] }>()
 const { accountSetId, inspectionKey } = props
 const warning = ref("")
 const message = ref("")
@@ -205,18 +205,18 @@ async function saveDraft() {
   } finally { busy.value = false }
 }
 async function discard() {
-  if (busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
+  if (!props.canDelete || props.paused || busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
       !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || busy.value || blocked.value || props.signal.aborted) return
   busy.value=true
   try {
     const saved=await store.flush()
-    if (conflict.value || blocked.value || props.signal.aborted) return
+    if (!props.canDelete || props.paused || conflict.value || blocked.value || props.signal.aborted) return
     await props.repository.discard(accountSetId,inspectionKey)
     done.value=true
     if (saved!==undefined) await store.clear(saved)
     emit("dirty",false)
-    emit("discarded")
-  } catch (e) { if (!props.signal.aborted) message.value=e instanceof Error?e.message:"删除未确认，请核对履历" }
+    emit("discarded",inspectionKey)
+  } catch (e) { if (!props.signal.aborted) message.value=e instanceof Error?e.message:"删除未确认，请核对记录" }
   finally { busy.value=false }
 }
 async function submit() {
@@ -237,7 +237,10 @@ async function submit() {
   finally { busy.value = false }
 }
 const more = ref(false)
-watch(()=>props.paused,()=>{more.value=false})
+watch([()=>props.paused,()=>props.canDelete],()=>{
+  more.value=false
+  cancelDiscard()
+},{flush:"sync"})
 </script>
 
 <template>
@@ -259,7 +262,7 @@ watch(()=>props.paused,()=>{more.value=false})
     <p v-else role="alert">{{ message }}</p>
     <fieldset v-if="!blocked && !done" :disabled="busy || conflict">
       <div class="q-readings">
-      <Teleport v-if="embedded && !paused && repository.discard" to="#mw-actions">
+      <Teleport v-if="embedded && !paused && canDelete && repository.discard" to="#mw-actions">
         <div @keydown.esc="more=false" @focusout="!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) && (more=false)">
           <button type="button" aria-label="更多" :aria-expanded="more" @click="more=!more">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h.3M12 12h.3M20 12h.3" stroke-width="3"/></svg>
@@ -324,7 +327,7 @@ watch(()=>props.paused,()=>{more.value=false})
         <div class="q-hint"><strong :class="result.status">{{ statuses[result.status] }}</strong><span v-if="openInputs"> · 有未确认输入</span></div>
         <div :class="embedded ? 'q-actions' : 'q-line'">
         <button type="button" :disabled="busy || conflict || blocked || corrupt" @click="saveDraft">保存草稿</button>
-        <button v-if="!embedded && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
+        <button v-if="!embedded && canDelete && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>
         <button type="button" data-kind="primary" :disabled="!canSubmit" @click="submit">提交检验</button>
         </div>
       </component>

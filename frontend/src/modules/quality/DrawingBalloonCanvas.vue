@@ -19,7 +19,7 @@ function fit() {
   if (Math.min(w,h) <= 40) return
   const { naturalWidth: a, naturalHeight: b } = view
   const [width,height] = view.rotation % 180 ? [b,a] : [a,b]
-  compact.value = w <= 440 && !!svg.value.closest(".quality-sheet")
+  compact.value = w <= 440 && !!svg.value.closest(".quality-sheet, .qw.hand")
   const margin = compact.value ? 0 : 40
   view.scale = fitScale = Math.min((w-margin)/width, (h-margin)/height)
   view.offsetX = (w-width*view.scale)/2
@@ -64,7 +64,7 @@ function down(e: PointerEvent) {
   if (e.button !== 0 || pointers.size >= 2) return
   svg.value!.setPointerCapture(e.pointerId)
   const start = local(e)
-  interaction.begin(e.pointerId, start, hitTest(start.x, start.y, props.markers, view, compact.value ? 22 : 18))
+  interaction.begin(e.pointerId, start, hitTest(start.x, start.y, props.markers, view))
 }
 function gesture() {
   const [a,b] = pointers.values()
@@ -131,8 +131,12 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"
           :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
-          <circle :r="compact ? 10 : 15" stroke-width="2" stroke="var(--erp-color-primary)" :fill="selected === m.id ? 'var(--erp-color-primary)' : 'white'" />
-          <text text-anchor="middle" dy=".35em" :font-size="compact ? 11 : 14" :fill="selected === m.id ? 'white' : '#1744aa'">{{ m.bubble ?? i+1 }}</text>
+          <circle v-if="selected === m.id" :r="compact ? 11 : 12" fill="none" stroke="#982700" stroke-width="1.5" stroke-dasharray="4 2" />
+          <circle :r="compact ? 8 : 9" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" />
+          <circle :r="compact ? 8 : 9" fill="none" :stroke="selected === m.id ? '#982700' : '#103d85'" stroke-width="1.5" />
+          <text text-anchor="middle" dy=".35em" :font-size="compact ? 9.5 : 10" font-weight="700" fill="#102950"
+            :textLength="(m.bubble ?? i+1) >= 100 ? 12 : undefined" lengthAdjust="spacingAndGlyphs"
+            paint-order="stroke" stroke="#fff" stroke-opacity=".9" stroke-width="1.4" stroke-linejoin="round">{{ m.bubble ?? i+1 }}</text>
         </g>
       </g>
     </svg>

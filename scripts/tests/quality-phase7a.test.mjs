@@ -80,7 +80,7 @@ for (const [rotation,x,y] of [[0,.2,.7],[90,.3,.2],[180,.8,.3],[270,.7,.8]]) {
       const p = normalizedToViewport(marker.nx,marker.ny,view)
       close(p.x,-27+x*scale*(rotation%180 ? 811 : 1937))
       close(p.y,13.6+y*scale*(rotation%180 ? 1937 : 811))
-      assert.equal(hitTest(p.x+2,p.y,[marker],view),marker)
+      assert.equal(hitTest(p.x+21.99,p.y,[marker],view),marker)
       assert.equal(hitTest(p.x+30,p.y,[marker],view),undefined)
       for (const [nx,ny] of [[0,0],[1,0],[0,1],[1,1],[.2,.7]]) {
         const { x,y } = normalizedToViewport(nx,ny,view)
@@ -392,7 +392,7 @@ test("草稿只接受当前规程和样件范围内的规范输入键及 UUID �
     assert.throws(()=>check('["B",1]',id),/损坏草稿/)
 })
 
-test("撤销查看保留录入时立即隔离在途履历和详情，即使旧请求迟到也只能显示重查的本人草稿", async t => {
+test("撤销查看保留录入时立即隔离在途记录和详情，即使旧请求迟到也只能显示重查的本人草稿", async t => {
   // Execute the actual setup watchers in a Vue effect scope without mounting a browser DOM.
   const require = createRequire(new URL("../../frontend/package.json",import.meta.url))
   const {computed,ref,watch,effectScope} = require("vue")

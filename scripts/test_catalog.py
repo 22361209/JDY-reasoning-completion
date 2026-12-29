@@ -189,7 +189,7 @@ PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for 
     AccountSetModernizationTest ArapCutTest ArchitectureTest BldErpApplicationTests BomQuantityPolicyTest
     ContextClassOrdererTest ControlArmKitHttpTest DbPerTenantIsolationTest FixturePasswordHashTest
     ImportDrainRaceTest ImportHttpTest Item401And405BackendUnitTest OutsourcingBaselineIT
-    PrintRoleOptionsTest ProductionHttpTest ProductionPreviewTest
+    PrintRoleOptionsTest ProductionHttpTest ProductionPreviewTest quality.InspectionDeletionTest
     inventory.planttransfer.InTransitTransferPolicyTest inventory.planttransfer.TransferBillsTest
     inventory.planttransfer.PlantRelayKanbanCalculatorTest masterdata.application.MasterDataFieldsTest
     masterdata.application.PartnerPriceWriterTest masterdata.application.ProductFitmentTest

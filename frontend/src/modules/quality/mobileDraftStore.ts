@@ -9,14 +9,16 @@ async function localQueue<T>(key: string, operation: () => T) {
   finally { if (queues.get(key) === tail) queues.delete(key) }
 }
 
-export function clearOperatorDrafts(account: string, operator: string) {
+export function clearOperatorDrafts(account: string, operator: string, inspectionId?: string) {
   if (!account || !operator) return
   try {
     for (const key of Object.keys(window.localStorage)) {
       if (!key.startsWith("quality:")) continue
       try {
         const [tenant, identity] = JSON.parse(key.slice(8))
-        if (tenant === account && JSON.parse(identity)[0] === operator) window.localStorage.removeItem(key)
+        const [author, id] = JSON.parse(identity)
+        if (tenant === account && author === operator && (inspectionId === undefined || id === inspectionId))
+          window.localStorage.removeItem(key)
       } catch { /* unrelated legacy draft */ }
     }
   } catch { /* storage unavailable */ }

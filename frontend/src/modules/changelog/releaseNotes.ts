@@ -13,6 +13,16 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-6",
+    date: "2026-12-29",
+    title: "现场开单更简单，图纸尺寸看得更清楚",
+    items: [
+      { tag: "improve", module: "日常检验", text: "电脑打开后先看检验记录，点右上角“新建检验单”，查到并选中物料后才显示图纸。确认检验范围后在右上角开单，炉批号可填可不填。" },
+      { tag: "improve", module: "图纸", text: "图纸上的编号圈缩小了，圈内透明，手指点选的范围依然够大。" },
+      { tag: "feature", module: "检验记录", text: "电脑和手机上都能在“检验记录”里删除自己的草稿。管理员也能删除他人的草稿，删除已提交的记录时要写明原因，方便日后核对。" }
+    ]
+  },
+  {
     version: "2026.12.29-5",
     date: "2026-12-29",
     title: "工作台可按车间选择生产任务提醒",
