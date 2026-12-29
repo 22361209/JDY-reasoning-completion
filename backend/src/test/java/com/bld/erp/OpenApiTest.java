@@ -401,6 +401,46 @@ class OpenApiTest {
         verifyNoInteractions(tenant);
     }
 
+    @Test void referencePricesCannotUseInboundWithoutItsLiveScope() throws Exception {
+        access("inventory.stock.view","sales.out.read","master.supplierMaterialPrice.read");
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenAnalytics(tenant,mock(com.bld.erp.masterdata.costing.CostService.class),null,json);
+        var product=Map.<String,Object>of("pid",id,"code","P","name","物料","lines",1,"customerCode","C","customerName","甲");
+        when(tenant.queryForList(contains("GROUP BY pid,code,name,spec,unit,category"),any(Object[].class)))
+            .thenAnswer(call->List.of(new HashMap<>(product)));
+        when(tenant.queryForList(contains("count(*) AS lines"),any(Object[].class))).thenReturn(List.of(product));
+        when(tenant.queryForList(contains("AS priority"),eq(true),any(UUID[].class)))
+            .thenReturn(List.of(Map.of("id",id,"source","PURCHASE_IN","currency","CNY","price",BigDecimal.TEN,"unit","只")));
+        var inv=json.readTree(service.query("inventory",Map.of()));
+        var trade=json.readTree(service.query("trade-and-margin",Map.of("dateFrom","2026-01-01","dateTo","2026-12-31")));
+        for (var block:List.of(inv.required("referenceValuation"),trade.required("referenceMargin"))) {
+            assertFalse(block.toString().contains("PURCHASE_IN"));
+            assertFalse(block.required("costBasis").asText().contains("入库"));
+        }
+        assertEquals(1,inv.at("/referenceValuation/missingPriceSkuCount").asInt());
+        assertEquals(1,trade.at("/referenceMargin/missingCostLineCount").asInt());
+        assertTrue(trade.at("/referenceMargin/marginAmount").isNull());
+        assertTrue(trade.required("purchaseInboundNet").isNull());
+        verify(tenant,times(2)).queryForList(contains("WHERE ? AND l.product_id=p.id"),eq(false),any(UUID[].class));
+        access("purchase.in.read");
+        var gross=json.readTree(service.query("trade-and-margin",Map.of("dateFrom","2026-01-01","dateTo","2026-12-31")));
+        assertFalse(gross.required("purchaseInboundNet").required("returnsIncluded").asBoolean());
+        verify(tenant,never()).queryForList(contains("FROM purchase_return"),any(Object[].class));
+    }
+
+    @Test void documentPageHasConstantQueryCount() {
+        access("production.task.read","inventory.stock.view");
+        var bills=java.util.stream.IntStream.range(0,50).mapToObj(i->"B"+i).toList();
+        for (var mode:List.of("PLAN","TASK")) {
+            var tenant=mock(TenantJdbc.class);
+            when(tenant.queryForList(anyString(),eq(String.class),any(Object[].class))).thenReturn(bills);
+            new OpenAnalytics(tenant,null,null,json).query("bom-kitting",Map.of("mode",mode,"size","50"));
+            assertEquals(mode.equals("PLAN")?2:3,mockingDetails(tenant).getInvocations().size());
+            if (mode.equals("TASK"))
+                verify(tenant,times(2)).queryForList(contains("doc.bill_no=ANY(?::text[])"),any(Object[].class));
+        }
+    }
+
     @Test void restrictedInventorySkipsCostQueriesAndCapsUtf8() throws Exception {
         access("inventory.stock.view");
         var tenant=mock(TenantJdbc.class);
@@ -409,6 +449,13 @@ class OpenApiTest {
         assertTrue(result.required("referenceValuation").isNull());
         assertFalse(result.required("valuationIncluded").asBoolean());
         verify(tenant,never()).queryForList(contains("purchase_in"),any(Object[].class));
+        when(tenant.queryForList(contains("AS \"skuCount\""),any(Object[].class)))
+            .thenReturn(Collections.nCopies(101,Map.of("category","A")));
+        var capped=json.readTree(service.query("inventory",Map.of()));
+        for (var key:List.of("categoryDistribution","warehouseDistribution")) {
+            assertEquals(100,capped.required(key).size());
+            assertTrue(capped.required(key+"Truncated").asBoolean());
+        }
         when(tenant.queryForList(contains("AS \"skuCount\""),any(Object[].class)))
             .thenReturn(List.of(Map.of("category","汉".repeat(1500000))));
         assertEquals(413,assertThrows(ResponseStatusException.class,()->service.query("inventory",Map.of())).getStatusCode().value());
@@ -430,6 +477,12 @@ class OpenApiTest {
             assertTrue(path.at(fields+"/items/items/properties/lines/items/properties").has("spec"));
             for (String key:List.of("product","dateFrom","dateTo")) assertTrue(path.at("/get/parameters").toString().contains(key));
         }
+        var trade=spec.at("/paths/~1analytics~1trade-and-margin"+fields);
+        assertTrue(trade.at("/referenceMargin/properties").has("marginGrowthRate"));
+        assertTrue(trade.at("/purchaseInboundNet/properties").has("returnsIncluded"));
+        assertTrue(trade.at("/salesOutboundNet/properties").has("totalAmount"));
+        assertEquals(100,spec.at("/paths/~1analytics~1sales-trends"+fields+"/categoryShare/maxItems").asInt());
+        assertEquals(100,spec.at("/paths/~1analytics~1bom-kitting"+fields+"/items/items/properties/bottlenecks/maxItems").asInt());
         var stats=spec.at("/paths/~1analytics~1sales"+fields);
         assertEquals(2,stats.at("/period/properties/basis/enum").size());
         assertTrue(stats.at("/summary/properties").has("missingFxCount"));

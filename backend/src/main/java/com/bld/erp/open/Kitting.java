@@ -66,14 +66,20 @@ final class Kitting {
 
     private static final String PLAN="""
         SELECT h.bill_no FROM production_plan h JOIN production_plan_line l ON l.plan_id=h.id
-        WHERE h.status='AUDITED' AND (?='' OR h.bill_no=?)
+        WHERE h.status='AUDITED' AND h.frozen_status='NORMAL' AND l.line_frozen_status='NORMAL'
+          AND EXISTS (SELECT 1 FROM prod_bom_line s WHERE s.bom_id=l.bom_id AND s.issue_strategy='ISSUE')
+          AND (?='' OR h.bill_no=?)
           AND strpos(lower(concat_ws(' ',h.bill_no,l.product_code_snapshot,l.product_name_snapshot,l.bom_code_snapshot)),lower(?))>0
         GROUP BY h.id ORDER BY h.updated_at DESC,h.bill_no LIMIT ? OFFSET ?
         """;
     private static final String TASK="""
         SELECT h.bill_no FROM production_task h JOIN production_task_parent_line link ON link.task_id=h.id
         JOIN production_task t ON t.id=link.id
-        WHERE t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
+        WHERE h.status='AUDITED' AND h.close_status='OPEN' AND h.frozen_status='NORMAL'
+          AND NOT link.closed AND NOT link.frozen
+          AND EXISTS (SELECT 1 FROM production_task_material_snapshot s WHERE s.task_id=t.id AND s.issue_strategy='ISSUE'
+                      AND s.line_close_status='OPEN' AND s.line_frozen_status='NORMAL')
+          AND t.status='AUDITED' AND t.close_status='OPEN' AND t.frozen_status='NORMAL'
           AND (?='' OR h.bill_no=?)
           AND strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,t.product_spec_snapshot)),lower(?))>0
         GROUP BY h.id ORDER BY h.updated_at DESC,h.bill_no LIMIT ? OFFSET ?
@@ -81,12 +87,17 @@ final class Kitting {
     private static Object documents(TenantJdbc db,Params p) {
         boolean task=p.get("mode").equals("TASK");
         var items=new ArrayList<Map<String,Object>>();
-        for (var no:db.queryForList(task?TASK:PLAN,String.class,p.get("billNo"),p.get("billNo"),p.get("q"),p.size(),p.offset())) {
-            List<Map<String,Object>> rows;
-            if (task) {
-                ProductionKitQuery.validateTaskData(db,no);
-                rows=db.queryForList(ProductionKitQuery.taskSql(false),no,ProductionKitQuery.simulation(db,no));
-            } else rows=ProductionKitQuery.rows(db,no,true);
+        var numbers=db.queryForList(task?TASK:PLAN,String.class,p.get("billNo"),p.get("billNo"),p.get("q"),p.size(),p.offset())
+            .toArray(String[]::new);
+        var grouped=new HashMap<String,List<Map<String,Object>>>();
+        if (numbers.length>0) {
+            var page=task?ProductionKitQuery.taskRows(db,numbers):ProductionKitQuery.planRows(db,numbers,true);
+            for (var row:page)
+                grouped.computeIfAbsent((String)row.get(task?"taskNo":"planNo"),key->new ArrayList<>()).add(row);
+        }
+        for (var no:numbers) {
+            var rows=grouped.get(no);
+            if (rows==null) continue;
             var missing=new ArrayList<Map<String,Object>>();
             for (var row:rows) {
                 if (decimal(row,"shortageQty").signum()<=0) continue;

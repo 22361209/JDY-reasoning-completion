@@ -59,7 +59,7 @@ public final class OpenSpec {
             String type=switch(field) {
                 case "lineNo","lineCount","missingFxCount","rank","orderCount","customerCount","distinctCustomerCount","distinctProductCount",
                      "orderCountDelta","distinctProductCountDelta","growingCount","decliningCount","newCount",
-                     "flatCount","churnedCount" -> "integer";
+                     "flatCount","churnedCount","distinctSupplierCount","pricedLineCount","missingCostLineCount" -> "integer";
                 case "taxIncluded","linesTruncated","purchaseIncluded","purchaseDetailsIncluded","productionIncluded" -> "boolean";
                 case "qtyOnHandAfter","totalAmount","defaultSalePrice","inTransit","qty","unitPrice","amount" -> "number";
                 default -> field.endsWith("Qty") || field.endsWith("Amount") || field.endsWith("Delta")
@@ -181,7 +181,7 @@ public final class OpenSpec {
                 case "basis" -> Map.of("type","string","enum",BASES,"default","ORDER");
                 case "granularity" -> Map.of("type","string","enum",List.of("MONTH","QUARTER"),"default","MONTH");
                 case "mode" -> Map.of("type","string","enum",List.of("PLAN","TASK"));
-                case "comparePreviousYear" -> BOOL;
+                case "comparePreviousYear" -> Map.of("type","boolean","default",false);
                 case "topN","size","page","dormantDays" -> Map.of("type","integer","minimum",1,
                     "maximum",key.equals("page")?200:key.equals("dormantDays")?3650:50,
                     "default",key.equals("page")?1:key.equals("dormantDays")?90:key.equals("size")?20:10);
@@ -193,6 +193,16 @@ public final class OpenSpec {
         return operation(title,object(response),params,null);
     }
 
+    private static Object tradeNet(boolean sales,Object money) {
+        var net=fields("basisNote rankingBasis rankingNote currency orderCount totalQty totalAmount knownBaseNetAmount missingFxCount distinctProductCount "+
+            (sales?"distinctCustomerCount":"distinctSupplierCount"));
+        net.put("byCurrency",money);
+        net.put("returnsIncluded",BOOL);
+        net.put(sales?"topCustomers":"topSuppliers",limited(50,OBJECT));
+        net.put("previousYear",object(Map.copyOf(net)));
+        return nullable(net);
+    }
+
     private static void analytics(Map<String,Object> paths) {
         var money=array(object(fields("currency amount orderCount qty")));
         var values=fields("period orderCount qty currency amount knownBaseNetAmount missingFxCount");
@@ -201,7 +211,8 @@ public final class OpenSpec {
         var trends=new LinkedHashMap<String,Object>();
         trends.put("series",series);
         trends.put("previousSeries",series);
-        trends.put("categoryShare",array(OBJECT));
+        trends.put("categoryShare",limited(100,OBJECT));
+        trends.put("categoryShareTruncated",BOOL);
         for (String key:List.of("topProductsByAmount","topProductsByQty","slowMovingProducts","overdueOrders"))
             trends.put(key,limited(50,OBJECT));
         trends.put("quotationConversion",object(Map.of("quotationCount",Map.of("type","integer"),
@@ -217,26 +228,29 @@ public final class OpenSpec {
         paths.put("/analytics/inventory",analysis("inventory","库存分析需 inventory.stock.view，参考货值另需 master.supplierMaterialPrice.read",
             Map.of("safetyStockAlerts",object(Map.of("totalAlertCount",Map.of("type","integer"),"belowSafety",limited(50,OBJECT),"aboveMax",limited(50,OBJECT))),
                 "dormantStock",object(Map.of("agingBasis",Map.of("const","LAST_MOVEMENT_DAYS"),"items",limited(50,OBJECT))),
-                "warehouseDistribution",array(OBJECT),"categoryDistribution",array(OBJECT),"valuationIncluded",BOOL,
+                "warehouseDistribution",limited(100,OBJECT),"warehouseDistributionTruncated",BOOL,
+                "categoryDistribution",limited(100,OBJECT),"categoryDistributionTruncated",BOOL,"valuationIncluded",BOOL,
                 "referenceValuation",nullable(Map.of("costBasis",TEXT,"disclaimer",TEXT,"pricedSkuCount",Map.of("type","integer"),
-                    "missingPriceSkuCount",Map.of("type","integer"),"byCurrency",money,"byCategory",array(OBJECT),"topProducts",array(OBJECT))))));
+                    "missingPriceSkuCount",Map.of("type","integer"),"byCurrency",money,"byCategory",limited(100,OBJECT),"byCategoryTruncated",BOOL,"topProducts",array(OBJECT))))));
         var integer=Map.of("type","integer");
         paths.put("/analytics/inventory-movements",analysis("inventory-movements","库存收发需 inventory.stock.view，最近流水按整个筛选区间返回",
             Map.of("page",integer,"size",integer,"items",limited(50,object(fields("code name spec unit openingQty inQty outQty closingQty"))),
                 "recentTxns",limited(50,object(fields("code name spec unit billDate billType billNo warehouseCode qtyDelta qtyOnHandAfter"))),
                 "txnsTruncated",BOOL,"totalTxnCount",integer)));
+        var bottleneck=object(fields("materialCode materialName spec unit issueWarehouseCode requiredQty availableQty shortageQty unissuedQty supportedSets bottleneck"));
+        var document=object(Map.of("billNo",TEXT,"materialCount",integer,"shortageCount",integer,
+            "kittingRate",Map.of("type",List.of("number","null")),"truncated",BOOL,"bottlenecks",limited(100,bottleneck)));
         paths.put("/analytics/bom-kitting",analysis("bom-kitting","需 inventory.stock.view 与 production.task.read。只传 productCode 和 qty 试算，采购在途另需 purchase.order.read。或指定 mode 查现单",
             Map.of("purchaseIncluded",BOOL,"canFulfill",BOOL,"maxProducibleQty",integer,"components",limited(100,OBJECT),
-                "truncated",BOOL,"bottlenecks",limited(100,OBJECT),"items",limited(50,OBJECT))));
-        var sales=nullable(Map.of("basisNote",TEXT,"byCurrency",money,"topCustomers",limited(50,OBJECT),"previousYear",OBJECT));
-        var purchases=nullable(Map.of("basisNote",TEXT,"byCurrency",money,"topSuppliers",limited(50,OBJECT),"previousYear",OBJECT));
-        var margin=fields("costBasis disclaimer currency marginAmount");
+                "truncated",BOOL,"bottlenecks",limited(100,OBJECT),"mode",TEXT,"page",integer,"size",integer,"items",limited(50,document))));
+        var sales=tradeNet(true,money);
+        var purchases=tradeNet(false,money);
+        var margin=fields("costBasis disclaimer coverageNote currency pricedNetAmount marginAmount pricedLineCount missingCostLineCount");
         margin.put("marginRate",Map.of("type",List.of("number","null")));
-        margin.put("pricedLineCount",integer);
-        margin.put("missingCostLineCount",integer);
-        margin.put("previousYear",OBJECT);
         for (String key:List.of("topProducts","bottomProducts","topCustomers","bottomCustomers")) margin.put(key,limited(50,OBJECT));
-        paths.put("/analytics/trade-and-margin",analysis("trade-and-margin","至少需 sales.out.read 或 purchase.in.read，估算毛利需销售出库和供应商价格读取权",
+        margin.put("previousYear",object(Map.copyOf(margin)));
+        margin.put("marginGrowthRate",Map.of("type",List.of("number","null")));
+        paths.put("/analytics/trade-and-margin",analysis("trade-and-margin","至少需 sales.out.read 或 purchase.in.read，扣减采购退货另需 purchase.return.read。估算毛利需销售出库和供应商价格读取权，入库取价另需 purchase.in.read",
             Map.of("salesIncluded",BOOL,"salesOutboundNet",sales,"purchaseIncluded",BOOL,"purchaseInboundNet",purchases,
                 "marginIncluded",BOOL,"referenceMargin",nullable(margin))));
     }

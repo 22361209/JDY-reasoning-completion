@@ -3,6 +3,7 @@ package com.bld.erp.open;
 import com.bld.erp.system.security.OpenAccess;
 import com.bld.erp.system.tenant.TenantJdbc;
 import java.math.*;
+import com.bld.erp.shared.application.AccountTimeZone;
 import java.util.*;
 import static java.math.BigDecimal.ZERO;
 import static com.bld.erp.open.OpenQueries.invalid;
@@ -58,13 +59,13 @@ final class InventoryAnalytics {
     private static final String ALERTS="""
         WITH thresholds AS (
             SELECT p.code,p.name,p.spec,p.unit,w.code AS "warehouseCode",s.safety_qty AS "safetyQty",
-                s.max_qty AS "maxQty",coalesce(b.qty_on_hand,0) AS "onHandQty"
+                s.max_qty AS "maxQty",coalesce(b.qty_on_hand,0) AS "onHandQty",coalesce(b.qty_available,0) AS "availableQty"
             FROM inv_safety_stock_setting s JOIN md_product p ON p.id=s.product_id JOIN md_warehouse w ON w.id=s.warehouse_id
             LEFT JOIN inv_stock_balance b ON b.product_id=s.product_id AND b.warehouse_id=s.warehouse_id
         """+FILTER+"""
         ), alerts AS (
-            SELECT *,"onHandQty"<"safetyQty" AS low,greatest("safetyQty"-"onHandQty","onHandQty"-"maxQty") AS gap
-            FROM thresholds WHERE "onHandQty"<"safetyQty" OR "onHandQty">"maxQty"
+            SELECT *,"availableQty"<"safetyQty" AS low,greatest("safetyQty"-"availableQty","availableQty"-"maxQty") AS gap
+            FROM thresholds WHERE "availableQty"<"safetyQty" OR "availableQty">"maxQty"
         ), ranked AS (
             SELECT *,count(*) OVER () AS total,row_number() OVER (PARTITION BY low ORDER BY gap DESC,code,"warehouseCode") AS rn FROM alerts
         ) SELECT * FROM ranked WHERE rn<=? ORDER BY rn
@@ -83,19 +84,20 @@ final class InventoryAnalytics {
             (Boolean.TRUE.equals(row.remove("low"))?low:high).add(row);
         }
         result.put("safetyStockAlerts",Map.of("totalAlertCount",count,"belowSafety",low,"aboveMax",high));
+        var today=AccountTimeZone.today();
         var dormant=db.queryForList(FLOW+" AND w.enabled), "+STOCK+", products AS ("+PRODUCTS+"""
             ), latest AS (SELECT product_id,max(day) AS last_day FROM flow GROUP BY product_id)
-            SELECT code,name,spec,unit,"onHandQty",last_day AS "lastMovementDate",current_date-last_day AS "dormantDays"
-            FROM products LEFT JOIN latest ON pid=product_id WHERE last_day IS NULL OR current_date-last_day>=?
+            SELECT code,name,spec,unit,"onHandQty",last_day AS "lastMovementDate",?::date-last_day AS "dormantDays"
+            FROM products LEFT JOIN latest ON pid=product_id WHERE last_day IS NULL OR ?::date-last_day>=?
             ORDER BY last_day NULLS FIRST,"onHandQty" DESC,code LIMIT ?
-            """,w,w,q,w,w,q,days,p.top());
+            """,w,w,q,w,w,q,today,today,days,p.top());
         result.put("dormantStock",Map.of("agingBasis","LAST_MOVEMENT_DAYS","dormantDays",days,"items",dormant));
-        result.put("categoryDistribution",db.queryForList("WITH "+STOCK+"""
-            SELECT category,count(DISTINCT pid) AS "skuCount",sum(qty) AS "onHandQty" FROM stock GROUP BY category ORDER BY category
+        capped(result,"categoryDistribution",db.queryForList("WITH "+STOCK+"""
+            SELECT category,count(DISTINCT pid) AS "skuCount",sum(qty) AS "onHandQty" FROM stock GROUP BY category ORDER BY category LIMIT 101
             """,w,w,q));
-        result.put("warehouseDistribution",db.queryForList("WITH "+STOCK+"""
+        capped(result,"warehouseDistribution",db.queryForList("WITH "+STOCK+"""
             SELECT "warehouseCode","warehouseName",count(DISTINCT pid) AS "skuCount",sum(qty) AS "onHandQty"
-            FROM stock GROUP BY 1,2 ORDER BY 1
+            FROM stock GROUP BY 1,2 ORDER BY 1 LIMIT 101
             """,w,w,q));
         section(result,"valuation","referenceValuation",token.scopes().contains(PRICE)?
             valuation(db,costs,db.queryForList("WITH "+STOCK+PRODUCTS,w,w,q),p.top()):null);
@@ -103,7 +105,8 @@ final class InventoryAnalytics {
     }
 
     private static Object valuation(TenantJdbc db,CostService costs,List<Map<String,Object>> stock,int top) {
-        var prices=ReferencePrices.load(db,costs,stock);
+        var loaded=ReferencePrices.load(db,costs,stock);
+        var prices=loaded.prices();
         var amounts=new TreeMap<String,BigDecimal>();
         var categories=new TreeMap<String,Map<String,BigDecimal>>();
         var ranked=new TreeMap<String,List<Map<String,Object>>>();
@@ -120,10 +123,11 @@ final class InventoryAnalytics {
             ranked.computeIfAbsent(currency,k->new ArrayList<>()).add(row);
         }
         var order=Comparator.comparing((Map<String,Object> r)->decimal(r,"amount")).reversed().thenComparing(r->r.get("code").toString());
-        return Map.of("costBasis",ReferencePrices.BASIS,"disclaimer","库存参考货值，非财务移动加权存货账",
+        return Map.of("costBasis",loaded.basis(),"disclaimer","库存参考货值，非财务移动加权存货账",
             "pricedSkuCount",prices.size(),"missingPriceSkuCount",stock.size()-prices.size(),
             "byCurrency",amounts.entrySet().stream().map(e->Map.of("currency",e.getKey(),"amount",e.getValue())).toList(),
-            "byCategory",categories.entrySet().stream().map(e->Map.of("category",e.getKey(),"byCurrency",e.getValue())).toList(),
+            "byCategoryTruncated",categories.size()>100,
+            "byCategory",categories.entrySet().stream().limit(100).map(e->Map.of("category",e.getKey(),"byCurrency",e.getValue())).toList(),
             "topProducts",ranked.values().stream().flatMap(rows->rows.stream().sorted(order).limit(top)).toList());
     }
 }

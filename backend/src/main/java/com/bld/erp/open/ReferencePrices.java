@@ -12,7 +12,7 @@ import com.bld.erp.masterdata.costing.CostService;
 /** Per-request reference cost shared by inventory and margin, in the current product unit. */
 final class ReferencePrices {
     private ReferencePrices() {}
-    static final String BASIS="管板核价卡目标价 → 最近已审核采购入库单价 → 有效供应商价目（不含税）";
+    record Loaded(Map<UUID,Price> prices,String basis) {}
     record Price(String source,String currency,BigDecimal unitPrice,BigDecimal basePrice,String unit) {}
 
     private static final String PRICES="""
@@ -22,7 +22,7 @@ final class ReferencePrices {
                  CASE WHEN h.fx_status='KNOWN' AND l.fx_status='KNOWN' AND l.currency_code=h.currency
                       THEN l.unit_price*l.exchange_rate END AS base
              FROM purchase_in h JOIN purchase_in_line l ON l.bill_id=h.id
-             WHERE l.product_id=p.id AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
+             WHERE ? AND l.product_id=p.id AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
                AND l.qty>0 AND l.unit_price>0 AND coalesce(nullif(l.product_unit_snapshot,''),p.unit)=p.unit
                AND NOT EXISTS (SELECT 1 FROM purchase_in r WHERE r.red_source_bill_id=h.id AND r.status IN ('AUDITED','RED_REVERSED'))
              ORDER BY h.bill_date DESC,h.created_at DESC,h.bill_no DESC,l.line_no DESC LIMIT 1)
@@ -40,8 +40,10 @@ final class ReferencePrices {
         ) r ON true WHERE p.id=ANY(?::uuid[])
         """;
 
-    static Map<UUID,Price> load(TenantJdbc db,CostService costs,List<Map<String,Object>> rows) {
-        OpenAccess.require().check(PRICE);
+    static Loaded load(TenantJdbc db,CostService costs,List<Map<String,Object>> rows) {
+        var token=OpenAccess.require();
+        token.check(PRICE);
+        boolean includePurchaseIn=token.scopes().contains("purchase.in.read");
         var codes=new LinkedHashMap<UUID,String>();
         for (var row:rows) codes.put((UUID)row.get("pid"),(String)row.get("code"));
         var ids=new ArrayList<>(codes.keySet());
@@ -49,7 +51,7 @@ final class ReferencePrices {
         for (int i=0;i<ids.size();i+=500) {
             var batch=ids.subList(i,Math.min(i+500,ids.size()));
             var targets=costs.openTargets(batch.stream().map(codes::get).toList());
-            for (var row:db.queryForList(PRICES,(Object)batch.toArray(UUID[]::new))) {
+            for (var row:db.queryForList(PRICES,includePurchaseIn,batch.toArray(UUID[]::new))) {
                 UUID id=(UUID)row.get("id");
                 var price=targets.get(id);
                 var unit=(String)row.get("unit");
@@ -58,6 +60,6 @@ final class ReferencePrices {
                     decimal(row,"price"),(BigDecimal)row.get("base"),unit));
             }
         }
-        return result;
+        return new Loaded(result,"件类管板核价卡目标价 → "+(includePurchaseIn?"最近已审核采购入库单价 → ":"")+"有效供应商价目（不含税）");
     }
 }

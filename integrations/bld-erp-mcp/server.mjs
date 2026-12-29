@@ -88,6 +88,7 @@ function validPeriods({dateFrom,dateTo,compareFrom,compareTo}) {
 }
 
 function valid(v, spec) {
+  if (typeof v === "string" && spec.minLength && !v.trim()) return false;
   if (typeof v === "string" && /[\u0000-\u001f\u007f-\u009f]/.test(v)) return false;
   if (spec.oneOf) {
     const [format,bounds] = spec.oneOf;

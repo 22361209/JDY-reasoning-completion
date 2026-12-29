@@ -40,7 +40,7 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         role=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES (?,?) RETURNING id",UUID.class,code,code);
         var scopes=List.of("sales.order.read",OpenAccess.SALES,"purchase.order.read",OpenAccess.PURCHASE,
             "master.customerMaterialPrice.read","sales.out.read","master.product.read",
-            "inventory.stock.view","production.task.read","purchase.in.read","master.supplierMaterialPrice.read");
+            "inventory.stock.view","production.task.read","purchase.in.read","purchase.return.read","master.supplierMaterialPrice.read");
         for (String scope:scopes) platform.update(
             "INSERT INTO sys_permission(role_id,permission_code,enabled) VALUES (?,?,true)",role,scope);
         var issued=call(post(ADMIN).session(session).contentType("application/json").content(json.writeValueAsBytes(
@@ -241,8 +241,9 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         orders();
         raw.update("""
             INSERT INTO sales_quote(bill_no,customer_id,bill_date,status,total_amount,valid_until,currency_code)
-            SELECT n,id,date '2026-01-02','AUDITED',10,current_date+7,'CNY'
-            FROM md_customer CROSS JOIN (VALUES ('Q1'),('Q2')) x(n) WHERE code='C416'
+            SELECT n,id,date '2026-01-02',state,10,current_date+7,'CNY'
+            FROM md_customer CROSS JOIN (VALUES ('Q1','AUDITED'),('Q2','AUDITED'),('Q3','DRAFT'),('Q4','VOID')) x(n,state)
+            WHERE code='C416'
             """);
         raw.update("""
             INSERT INTO sales_quote_line(quote_id,line_no,product_id,qty,unit_price,amount)
@@ -252,14 +253,21 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         var result=business("sales-trends","granularity","QUARTER","comparePreviousYear","true");
         assertThat(result.at("/series/0/period").asText()).isEqualTo("2026-Q2");
         number(result,"/series/0/qty","64");
+        number(result,"/quotationConversion/quotationCount","2");
         number(result,"/quotationConversion/conversionRate","50");
         assertThat(result.at("/quotationConversion/topUnconverted/0/billNo").asText()).isEqualTo("Q2");
         number(result,"/overdueLineCount","2");
         number(result,"/overdueOrderCount","1");
         assertThat(result.required("previousSeries").size()).isZero();
+        raw.update("UPDATE sales_order SET bill_date=date '2025-05-01' WHERE bill_no='CLOSED'");
+        var previous=business("sales-trends","comparePreviousYear","true");
+        assertThat(previous.at("/previousSeries/0/period").asText()).isEqualTo("2025-05");
+        number(previous,"/previousSeries/0/qty","20");
         disable("sales.out.read");
         var hidden=business("sales-trends");
         assertThat(hidden.required("returnsSummary").isNull()).isTrue();
+        assertThat(hidden.required("deliveryIncluded").asBoolean()).isFalse();
+        assertThat(hidden.required("onTimeDeliveryRate").isNull()).isTrue();
         assertThat(hidden.required("returnsIncluded").asBoolean()).isFalse();
         call(get(API+"analytics/sales-trends").param("basis","OUTBOUND").header("Authorization",bearer),403);
         disable("sales.order.read");
@@ -268,16 +276,18 @@ class OpenApiHttpTest extends HttpSecurityFixture {
 
     @Test void balanceAlertsDormancyAndFormalMovementHistory() throws Exception {
         raw.update("""
-            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available)
-            SELECT p.id,w.id,4,4 FROM md_product p,md_warehouse w WHERE p.code='CP-001' AND w.code='CK-001'
-            ON CONFLICT(product_id,warehouse_id) DO UPDATE SET qty_on_hand=4,qty_available=4,qty_reserved=0
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_reserved,qty_available)
+            SELECT p.id,w.id,8,2,6 FROM md_product p,md_warehouse w WHERE p.code='CP-001' AND w.code='CK-001'
+            ON CONFLICT(product_id,warehouse_id) DO UPDATE SET qty_on_hand=8,qty_available=6,qty_reserved=2
             """);
         raw.update("""
             INSERT INTO inv_safety_stock_setting(product_id,warehouse_id,safety_qty)
             SELECT p.id,w.id,7 FROM md_product p,md_warehouse w WHERE p.code='CP-001' AND w.code='CK-001'
             """);
         var inv=read("analytics/inventory","q","CP-001","warehouseCode","CK-001");
-        number(inv,"/safetyStockAlerts/belowSafety/0/gap","3");
+        number(inv,"/safetyStockAlerts/belowSafety/0/onHandQty","8");
+        number(inv,"/safetyStockAlerts/belowSafety/0/availableQty","6");
+        number(inv,"/safetyStockAlerts/belowSafety/0/gap","1");
         number(inv,"/referenceValuation/missingPriceSkuCount","1");
         assertThat(inv.at("/dormantStock/items/0/lastMovementDate").isNull()).isTrue();
         raw.update("""
@@ -341,12 +351,30 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         var task=read(route,"mode","TASK","billNo","T528");
         number(task,"/items/0/kittingRate","0");
         number(task,"/items/0/bottlenecks/0/shortageQty","3");
+        raw.update("UPDATE production_plan_line SET line_frozen_status='FROZEN'");
+        assertThat(read(route,"mode","PLAN").required("items").size()).isZero();
+        raw.update("UPDATE production_plan_line SET line_frozen_status='NORMAL'");
+        raw.update("UPDATE production_plan SET frozen_status='FROZEN'");
+        assertThat(read(route,"mode","PLAN").required("items").size()).isZero();
+        raw.update("UPDATE production_task_parent_line SET frozen=true");
+        assertThat(read(route,"mode","TASK").required("items").size()).isZero();
         var kit=read(route,"productCode","CP-001","qty","4");
         number(kit,"/components/0/requiredQty","9");
         number(kit,"/components/0/shortageQty","1");
         number(kit,"/maxProducibleQty","3");
         disable("purchase.order.read");
         assertThat(read(route,"productCode","CP-001","qty","1").at("/components/0/purchaseInTransitQty").isNull()).isTrue();
+        raw.update("UPDATE md_product SET is_produce=true WHERE code IN ('PJ-014','CP-001')");
+        raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'B528-2',id FROM md_product WHERE code='PJ-014'");
+        raw.update("""
+            INSERT INTO prod_bom_line(bom_id,line_no,material_id,qty,issue_strategy)
+            SELECT b.id,1,p.id,3,'ISSUE' FROM prod_bom b,md_product p WHERE b.code='B528-2' AND p.code='CP-118'
+            """);
+        var nested=read(route,"productCode","CP-001","qty","4");
+        assertThat(nested.required("purchaseIncluded").asBoolean()).isFalse();
+        assertThat(nested.at("/components/0/purchaseInTransitQty").isNull()).isTrue();
+        assertThat(nested.at("/components/0/code").asText()).isEqualTo("CP-118");
+        number(nested,"/components/0/requiredQty","27");
         raw.update("UPDATE prod_bom_line SET material_id=(SELECT id FROM md_product WHERE code='CP-001') WHERE bom_id=(SELECT id FROM prod_bom WHERE code='B528')");
         call(get(API+route).param("productCode","CP-001").param("qty","1").header("Authorization",bearer),409);
         disable("production.task.read");
@@ -375,10 +403,42 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         number(trade,"/referenceMargin/previousYear/pricedLineCount","0");
         number(trade,"/purchaseInboundNet/totalAmount","10");
         raw.update("""
+            INSERT INTO inv_stock_balance(product_id,warehouse_id,qty_on_hand,qty_available)
+            SELECT product_id,warehouse_id,2,2 FROM purchase_in_line
+            ON CONFLICT(product_id,warehouse_id) DO UPDATE SET qty_on_hand=2,qty_available=2,qty_reserved=0
+            """);
+        assertThat(read("analytics/inventory","q","CP-001").at("/referenceValuation/topProducts/0/source").asText())
+            .isEqualTo("PURCHASE_IN");
+        disable("purchase.in.read");
+        var stock=read("analytics/inventory","q","CP-001").required("referenceValuation");
+        var restricted=business("trade-and-margin","comparePreviousYear","true");
+        assertThat(restricted.required("purchaseInboundNet").isNull()).isTrue();
+        assertThat(restricted.required("purchaseIncluded").asBoolean()).isFalse();
+        var margin=restricted.required("referenceMargin");
+        for (var block:List.of(stock,margin)) {
+            assertThat(block.toString()).doesNotContain("PURCHASE_IN");
+            assertThat(block.required("costBasis").asText()).doesNotContain("采购入库");
+            assertThat(block.required("topProducts").size()).isZero();
+        }
+        number(stock,"/missingPriceSkuCount","1");
+        number(margin,"/missingCostLineCount","2");
+        assertThat(margin.required("marginAmount").isNull()).isTrue();
+        platform.update("UPDATE sys_permission SET enabled=true WHERE role_id=? AND permission_code='purchase.in.read'",role);
+        raw.update("UPDATE sales_out SET bill_date=date '2025-05-02' WHERE bill_no='A528'");
+        var prior=business("trade-and-margin","comparePreviousYear","true");
+        number(prior,"/referenceMargin/previousYear/marginAmount","5");
+        number(prior,"/referenceMargin/marginGrowthRate","1200");
+        raw.update("UPDATE sales_out SET bill_date=date '2026-05-02' WHERE bill_no='A528'");
+        raw.update("""
             INSERT INTO md_cost_card(product_id,shape,locked_kg,locked_price_kg,basis,target_tax,updated_by)
             SELECT id,'MANUAL_FALLBACK',2,2,'NOMINAL',0,gen_random_uuid() FROM md_product WHERE code='CP-001'
             """);
         number(business("trade-and-margin"),"/referenceMargin/marginAmount","72");
+        raw.update("UPDATE md_product SET unit='KG',purchase_unit='KG' WHERE code='CP-001'");
+        raw.update("UPDATE purchase_in_line SET product_unit_snapshot='KG'");
+        var fallback=read("analytics/inventory","q","CP-001");
+        assertThat(fallback.at("/referenceValuation/topProducts/0/source").asText()).isEqualTo("PURCHASE_IN");
+        number(fallback,"/referenceValuation/topProducts/0/amount","10");
         raw.update("""
             INSERT INTO purchase_return(bill_no,supplier_id,bill_date,status,currency_code,fx_status,exchange_rate)
             SELECT 'PR528',supplier_id,date '2026-02-01','AUDITED','CNY','KNOWN',1 FROM purchase_in WHERE bill_no='IN527'
@@ -396,6 +456,13 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         disable("sales.out.read");
         var onlyPurchase=business("trade-and-margin");
         number(onlyPurchase,"/purchaseInboundNet/totalAmount","5");
+        assertThat(onlyPurchase.at("/purchaseInboundNet/returnsIncluded").asBoolean()).isTrue();
+        disable("purchase.return.read");
+        var gross=business("trade-and-margin","comparePreviousYear","true").required("purchaseInboundNet");
+        number(gross,"/totalAmount","10");
+        assertThat(gross.required("returnsIncluded").asBoolean()).isFalse();
+        assertThat(gross.required("previousYear").required("returnsIncluded").asBoolean()).isFalse();
+        assertThat(gross.required("basisNote").asText()).isEqualTo("仅已审核采购入库总额（未含采购退货与收付款核销）");
         assertThat(onlyPurchase.required("salesOutboundNet").isNull()).isTrue();
         disable("purchase.in.read");
         call(get(API+"analytics/trade-and-margin").header("Authorization",bearer),403);
@@ -761,6 +828,16 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         assertFullyReversed();
         number(stats("basis","OUTBOUND"),"/summary/distinctCustomerCount","1");
         assertCrossPeriodFxBalance();
+        raw.update("UPDATE sales_order_line SET line_frozen_status='FROZEN'");
+        raw.update("""
+            UPDATE sales_order_line SET line_frozen_status='NORMAL',closed_short_qty=18
+            WHERE order_id=(SELECT id FROM sales_order WHERE bill_no='S527') AND line_no=1
+            """);
+        number(business("sales-trends"),"/onTimeDeliveryRate","100");
+        raw.update("UPDATE sales_order_line SET closed_short_qty=17 WHERE line_frozen_status='NORMAL'");
+        number(business("sales-trends"),"/onTimeDeliveryRate","0");
+        raw.update("UPDATE sales_order SET frozen_status='FROZEN' WHERE bill_no='S527'");
+        assertThat(business("sales-trends").required("onTimeDeliveryRate").isNull()).isTrue();
     }
 
     private void assertCrossPeriodFxBalance() throws Exception {
@@ -786,6 +863,10 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         number(may,"/summary/totalQty","0");
         number(may,"/summary/totalAmount","0");
         number(may,"/summary/knownBaseNetAmount","-20");
+        var series=business("sales-trends","basis","OUTBOUND").required("series");
+        assertThat(series.size()).isEqualTo(3);
+        number(series,"/1/knownBaseNetAmount","-20");
+        number(series,"/2/qty","-2");
         number(may,"/summary/missingFxCount","0");
         number(may,"/customers/0/knownBaseNetAmount","-20");
         number(read("analytics/trade-and-margin","dateFrom","2026-05-01","dateTo","2026-05-31"),
@@ -804,6 +885,9 @@ class OpenApiHttpTest extends HttpSecurityFixture {
     }
 
     private void assertFullyReversed() throws Exception {
+        var trends=business("sales-trends","basis","OUTBOUND","customer","REV527");
+        assertThat(trends.required("series").size()).isZero();
+        assertThat(trends.required("categoryShare").size()).isZero();
         var reversed=stats("basis","OUTBOUND","customer","REV527");
         number(reversed,"/summary/distinctCustomerCount","0");
         number(reversed,"/comparison/customerChangeSummary/flatCount","0");

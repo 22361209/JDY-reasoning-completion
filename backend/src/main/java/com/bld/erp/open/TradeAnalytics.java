@@ -14,7 +14,7 @@ import static java.util.Comparator.comparing;
 final class TradeAnalytics {
     private TradeAnalytics() {}
     // Normalize the supplier dimension before using the common signed-fact grouping.
-    static final String PURCHASE="""
+    static final String INBOUND="""
         SELECT h.bill_date AS day,CASE WHEN h.status='AUDITED' AND h.red_source_bill_id IS NULL AND l.qty>0
             AND NOT EXISTS (SELECT 1 FROM purchase_in r WHERE r.red_source_bill_id=h.id
                             AND r.status IN ('AUDITED','RED_REVERSED')) THEN h.bill_no END AS positive,
@@ -24,6 +24,8 @@ final class TradeAnalytics {
         FROM purchase_in h JOIN purchase_in_line l ON h.id=l.bill_id
         JOIN md_supplier b ON b.id=h.supplier_id JOIN md_product p ON p.id=l.product_id
         WHERE h.status IN ('AUDITED','RED_REVERSED')
+        """;
+    static final String PURCHASE=INBOUND+"""
         UNION ALL
         SELECT h.bill_date,NULL,h.supplier_id,b.code,b.name,l.product_id,coalesce(h.currency_code,'UNKNOWN'),
             -l.qty,CASE WHEN h.currency_code IS NOT NULL THEN -l.amount END,CASE WHEN h.fx_status='KNOWN' AND l.fx_status='KNOWN' THEN -l.base_net_amount END,
@@ -32,13 +34,14 @@ final class TradeAnalytics {
         JOIN md_supplier b ON b.id=h.supplier_id JOIN md_product p ON p.id=l.product_id WHERE h.status='AUDITED'
         """;
 
-    private static Map<String,Object> net(TenantJdbc db,Params p,Period period,boolean sales) {
-        var data=new Data(db,sales?"OUTBOUND":"PURCHASE",period,p.get("product"),p.get(sales?"customer":"supplier"),p.get("currency"));
+    private static Map<String,Object> net(TenantJdbc db,Params p,Period period,boolean sales,boolean returns) {
+        var data=new Data(db,sales?"OUTBOUND":returns?"PURCHASE":"INBOUND",period,p.get("product"),p.get(sales?"customer":"supplier"),p.get("currency"));
         var result=data.summary.view(true);
         var measure=Measure.choose(data.summary,new Totals());
         result.put("rankingBasis",measure.basis());
         result.put("rankingNote",measure.note());
-        result.put("basisNote","已审核"+(sales?"销售出库":"采购入库")+"净额，不含收付款核销（现网未启用应收应付模块）");
+        result.put("returnsIncluded",returns);
+        result.put("basisNote",!returns?"仅已审核采购入库总额（未含采购退货与收付款核销）":"已审核"+(sales?"销售出库":"采购入库")+"净额，不含收付款核销（现网未启用应收应付模块）");
         var rows=list(data.customers.values(),comparing(measure::value).reversed(),p.top(),true);
         if (!sales) {
             result.put("distinctSupplierCount",result.remove("distinctCustomerCount"));
@@ -97,19 +100,19 @@ final class TradeAnalytics {
             FROM facts f JOIN md_product p ON p.id=f.pid
             GROUP BY pid,p.code,p.name,f.unit,"customerCode","customerName",base_net IS NULL
             """,SalesTrends.args(p,period));
-        var prices=ReferencePrices.load(db,costs,rows);
+        var loaded=ReferencePrices.load(db,costs,rows);
         var total=new Margin(null,null);
         var products=new HashMap<String,Margin>();
         var customers=new HashMap<String,Margin>();
         for (var row:rows) {
-            var price=prices.get(row.get("pid"));
+            var price=loaded.prices().get(row.get("pid"));
             total.add(row,price);
             products.computeIfAbsent((String)row.get("code"),code->new Margin(code,(String)row.get("name"))).add(row,price);
             customers.computeIfAbsent((String)row.get("customerCode"),code->new Margin(code,(String)row.get("customerName"))).add(row,price);
         }
         var result=total.view(null);
         result.put("currency","CNY");
-        result.put("costBasis",ReferencePrices.BASIS);
+        result.put("costBasis",loaded.basis());
         result.put("disclaimer","参考估算毛利，非财务移动加权成本账");
         result.put("coverageNote","仅含销售与成本均有本位币依据且单位可比的行，缺价、缺汇率或单位不符计入缺成本行。");
         ranks(result,"product",products.values(),p.top());
@@ -123,8 +126,9 @@ final class TradeAnalytics {
         var before=p.previous();
         var result=new LinkedHashMap<String,Object>();
         for (boolean selling:List.of(true,false)) {
-            var data=(selling?sales:purchase)?net(db,p,period,selling):null;
-            if (data!=null && before!=null) data.put("previousYear",net(db,p,before,selling));
+            boolean returns=selling || token.scopes().contains("purchase.return.read");
+            var data=(selling?sales:purchase)?net(db,p,period,selling,returns):null;
+            if (data!=null && before!=null) data.put("previousYear",net(db,p,before,selling,returns));
             section(result,selling?"sales":"purchase",selling?"salesOutboundNet":"purchaseInboundNet",data);
         }
         var estimate=sales && token.scopes().contains(PRICE)?margin(db,costs,p,period):null;

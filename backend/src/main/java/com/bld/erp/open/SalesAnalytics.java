@@ -146,6 +146,7 @@ final class SalesAnalytics {
             String sql=GROUPS.formatted(switch(basis) {
                 case "ORDER" -> ORDER;
                 case "OUTBOUND" -> OUTBOUND;
+                case "INBOUND" -> TradeAnalytics.INBOUND;
                 case "PURCHASE" -> TradeAnalytics.PURCHASE;
                 case "RETURNS" -> SalesTrends.RETURNS;
                 default -> throw invalid();

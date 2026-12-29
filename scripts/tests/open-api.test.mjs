@@ -188,13 +188,25 @@ test("真实 MCP stdio 初始化、十六工具联调、幂等键与错误脱敏
       erp_sales_trends:[{granularity:"WEEK"},{topN:51},{basis:"BAD"},{product:"X\u0085"}],
       erp_inventory_analytics:[{q:"x\n"},{dormantDays:0},{dormantDays:3651},{topN:1.2}],
       erp_inventory_movements:[{q:"x\u007f"},{size:51},{page:201}],
-      erp_bom_kitting:[{qty:0},{mode:"TASK"},{qty:"1.00001"},{productCode:" "},{productCode:"X\t"},{qty:undefined}],
+      erp_bom_kitting:[{qty:-1},{qty:"-2"},{q:"extra"},{qty:0},{mode:"TASK"},{qty:"1.00001"},{productCode:" "},{productCode:"X\t"},{qty:undefined}],
       erp_trade_and_margin:[{supplier:"x\r"},{currency:"ZZZ"},{topN:0},{comparePreviousYear:"true"}]
     }[name];
+    const keys={erp_sales_trends:["customer","product"],erp_inventory_analytics:["q","warehouseCode"],
+      erp_inventory_movements:["q","warehouseCode"],erp_bom_kitting:["productCode"],erp_trade_and_margin:["supplier","customer","product"]};
+    for (const key of keys[name]) for (const value of [" \u3000 ","x\u0000"]) bad.push({[key]:value});
+    if (["erp_sales_trends","erp_trade_and_margin"].includes(name))
+      bad.push({dateFrom:"0001-01-01",dateTo:"0001-12-31",comparePreviousYear:true});
     if (args.dateFrom) bad.push({dateFrom:undefined},{dateTo:"2026-02-29"},{dateFrom:"2020-01-01"},{dateFrom:"2027-01-01"});
     for (const override of [...bad,{accountSetId:"other"}])
       assert.equal((await rpc("tools/call",{name,arguments:{...args,...override}})).error.code,-32602);
   }
+  for (const args of [{},{mode:"INVALID"},{mode:"PLAN",q:"  "},{mode:"TASK",billNo:"\u0000"},{mode:"TASK",billNo:" "}])
+    assert.equal((await rpc("tools/call",{name:"erp_bom_kitting",arguments:args})).error.code,-32602);
+  const trial=JSON.stringify({jsonrpc:"2.0",id:++id,method:"tools/call",params:{name:"erp_bom_kitting",arguments:business.erp_bom_kitting}});
+  child.stdin.write(trial.replace('"22.1234"',"999999999999.9999")+"\n");
+  assert.equal(JSON.parse((await output.next()).value).error.code,-32602);
+  for (const args of [{...draft,partnerCode:" "},...["productCode","warehouseCode"].map(key=>({...draft,lines:[{...draft.lines[0],[key]:"　"}]}))])
+    assert.equal((await rpc("tools/call",{name,arguments:args})).error.code,-32602);
   assert.equal(calls.length,before);
   for (const args of [{q:"\u0000"},{q:"x\u0001"},{warehouseCode:"A\u007f"},{warehouseCode:"x".repeat(81)},
     {page:201},{size:0},{product:"X"}])

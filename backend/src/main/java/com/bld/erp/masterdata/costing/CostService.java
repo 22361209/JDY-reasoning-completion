@@ -92,7 +92,7 @@ public class CostService {
 
     private Map<UUID,BigDecimal> targets(List<String> codes,boolean included) {
         var result=new HashMap<UUID,BigDecimal>();
-        var selected=cards.selected(codes,1);
+        var selected=cards.selected(codes,1).stream().filter(card->included || pieceUnit(card)).toList();
         if (selected.isEmpty()) return result;
         var pricing=cards.prices(selected.stream().map(CostCards.Card::productId).toArray(UUID[]::new),null);
         var cache=new HashMap<UUID,Rates>();
@@ -243,9 +243,12 @@ public class CostService {
         var rows=(List<?>)suppliers.compare(product,Currency.CNY,"INCLUDED","ASC",page,50);
         return Map.of("target",current,"suppliers",compare(c,current.quote(),rows));
     }
-    private List<Comparison> compare(CostCards.Card c,Quote quote,List<?> rows) {
-        boolean same=Set.of("件","个","只","PCS","PC").contains(c.unit().toUpperCase(Locale.ROOT))
+    private static boolean pieceUnit(CostCards.Card c) {
+        return Set.of("件","个","只","PCS","PC").contains(c.unit().toUpperCase(Locale.ROOT))
             && (c.purchaseUnit()==null || c.purchaseUnit().isBlank() || c.purchaseUnit().equalsIgnoreCase(c.unit()));
+    }
+    private List<Comparison> compare(CostCards.Card c,Quote quote,List<?> rows) {
+        boolean same=pieceUnit(c);
         var result=new ArrayList<Comparison>();
         var target=quote.includedPrice();
         for (Object row:rows) {

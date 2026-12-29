@@ -68,6 +68,11 @@ public class OpenAnalytics {
     static BigDecimal decimal(Map<String,Object> row,String field) {
         return new BigDecimal(row.get(field).toString());
     }
+    static void capped(Map<String,Object> result,String name,List<?> rows) {
+        result.put(name,rows.subList(0,Math.min(rows.size(),100)));
+        result.put(name+"Truncated",rows.size()>100);
+    }
+
     static void section(Map<String,Object> result,String flag,String name,Object value) {
         result.put(flag+"Included",value!=null);
         result.put(name,value);

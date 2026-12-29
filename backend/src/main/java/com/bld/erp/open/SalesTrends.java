@@ -3,6 +3,8 @@ package com.bld.erp.open;
 import com.bld.erp.system.security.OpenAccess;
 import com.bld.erp.system.tenant.TenantJdbc;
 import java.math.*;
+import com.bld.erp.shared.application.AccountTimeZone;
+import java.time.LocalDate;
 import java.util.*;
 import static java.math.BigDecimal.ZERO;
 import static com.bld.erp.open.OpenQueries.invalid;
@@ -28,13 +30,22 @@ final class SalesTrends {
     }
 
     private static final String DIMENSION="""
-        , dimension AS (SELECT f.*, %s AS label FROM matched f JOIN md_product p ON p.id=f.pid
+        , dimension AS (
+            SELECT f.cid,f.pid,f.currency,f.positive,f.qty,f.amount,f.base_net,%s AS label
+            FROM matched f JOIN md_product p ON p.id=f.pid
             LEFT JOIN md_product_category c ON c.id=p.product_category_id
-            WHERE ? OR positive_count>0 OR net_qty<>0 OR net_amount<>0 OR net_base<>0)
+        ), period_match AS (
+            SELECT *,count(positive) OVER period_part AS positive_count,sum(qty) OVER period_part AS net_qty,
+                   sum(amount) OVER period_part AS net_amount,coalesce(sum(base_net) OVER period_part,0) AS net_base
+            FROM dimension WINDOW period_part AS (PARTITION BY label,cid,pid,currency)
+        ), visible AS (
+            SELECT *,dense_rank() OVER (ORDER BY label) AS position
+            FROM period_match WHERE positive_count>0 OR net_qty<>0 OR net_amount<>0 OR net_base<>0
+        )
         SELECT label,currency,count(DISTINCT positive) AS orders,sum(qty) AS qty,sum(amount) AS amount,
             coalesce(sum(base_net),0) AS known_base,count(*)-count(base_net) AS missing_fx,
             count(DISTINCT pid) AS products,count(DISTINCT cid) AS customers
-        FROM dimension GROUP BY GROUPING SETS ((label),(label,currency)) ORDER BY label
+        FROM visible WHERE position<=101 GROUP BY GROUPING SETS ((label),(label,currency)) ORDER BY label
         """;
 
     private static List<Map<String,Object>> breakdown(TenantJdbc db,String source,Params p,Period period,
@@ -44,9 +55,7 @@ final class SalesTrends {
             granularity.equals("MONTH")?"to_char(day,'YYYY-MM')":"to_char(day,'YYYY-\"Q\"Q')";
         var groups=new LinkedHashMap<String,Totals>();
         String sql=filtered(source)+DIMENSION.formatted(label);
-        var parameters=Arrays.copyOf(args(p,period),7);
-        parameters[6]=!category;
-        for (var row:db.queryForList(sql,parameters))
+        for (var row:db.queryForList(sql,args(p,period)))
             groups.computeIfAbsent((String)row.get("label"),k->new Totals()).accept(row);
         var result=new ArrayList<Map<String,Object>>();
         var measure=Measure.choose(summary,new Totals());
@@ -71,20 +80,21 @@ final class SalesTrends {
             FROM sales_order h JOIN sales_order_line l ON h.id=l.order_id
             JOIN md_product p ON p.id=l.product_id JOIN md_customer b ON b.id=h.customer_id
             LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
-            WHERE h.status='AUDITED' AND h.voided_at IS NULL AND (?='' OR h.currency=?)
+            WHERE h.status='AUDITED' AND h.voided_at IS NULL
+              AND h.frozen_status='NORMAL' AND l.line_frozen_status='NORMAL' AND (?='' OR h.currency=?)
               AND strpos(lower(concat_ws(' ',l.product_code_snapshot,l.product_name_snapshot,l.product_spec_snapshot,p.code,p.name,p.spec)),lower(?))>0
               AND strpos(lower(concat_ws(' ',b.code,b.name)),lower(?))>0
         )
         """;
-    private static void delivery(TenantJdbc db,Params p,boolean outbound,Map<String,Object> result) {
+    private static void delivery(TenantJdbc db,Params p,LocalDate today,boolean outbound,Map<String,Object> result) {
         var c=p.get("currency");
         var late=db.queryForList(ORDER_LINES+"""
             , late AS (SELECT "billNo","customerCode","customerName",min("dueDate") AS "dueDate",
-                       current_date-min("dueDate") AS "overdueDays",count(*) AS "lineCount",sum(pending) AS "pendingQty"
-                FROM orders WHERE pending>0 AND "dueDate"<current_date GROUP BY 1,2,3)
+                       ?::date-min("dueDate") AS "overdueDays",count(*) AS "lineCount",sum(pending) AS "pendingQty"
+                FROM orders WHERE pending>0 AND "dueDate"<?::date GROUP BY 1,2,3)
             SELECT *,count(*) OVER () AS bills,sum("lineCount") OVER () AS lines
             FROM late ORDER BY "overdueDays" DESC,"billNo" LIMIT 50
-            """,c,c,p.get("product"),p.get("customer"));
+            """,c,c,p.get("product"),p.get("customer"),today,today);
         result.put("overdueOrderCount",late.isEmpty()?0:late.getFirst().get("bills"));
         result.put("overdueLineCount",late.isEmpty()?0:late.getFirst().get("lines"));
         late.forEach(row->{ row.remove("bills"); row.remove("lines"); });
@@ -98,27 +108,29 @@ final class SalesTrends {
                   AND s.red_source_bill_id IS NULL AND NOT EXISTS (SELECT 1 FROM sales_out r
                     WHERE r.red_source_bill_id=s.id AND r.status IN ('AUDITED','RED_REVERSED'))
             )>=demand)/nullif(count(*),0),4)
-            FROM orders o WHERE demand>0 AND "dueDate" BETWEEN ? AND least(?::date,current_date)
-            """,BigDecimal.class,c,c,p.get("product"),p.get("customer"),p.period().dateFrom(),p.period().dateTo()));
+            FROM orders o WHERE demand>0 AND "dueDate" BETWEEN ? AND least(?::date,?::date)
+            """,BigDecimal.class,c,c,p.get("product"),p.get("customer"),p.period().dateFrom(),p.period().dateTo(),today));
     }
 
-    private static Map<String,Object> quotations(TenantJdbc db,Params p) {
+    private static Map<String,Object> quotations(TenantJdbc db,Params p,LocalDate today) {
+        var parameters=Arrays.copyOf(args(p,p.period()),7);
+        parameters[6]=today;
         var rows=db.queryForList("""
             WITH quotes AS (
-                SELECT h.bill_no AS "billNo",h.valid_until AS "validUntil",h.enabled,h.status,
+                SELECT h.bill_no AS "billNo",h.valid_until AS "validUntil",h.enabled,
                     b.code AS "customerCode",b.name AS "customerName",h.currency_code AS currency,
                     h.total_amount AS amount,CASE WHEN h.fx_status='KNOWN' THEN h.base_amount END AS base,
                     EXISTS (SELECT 1 FROM sales_order o JOIN sales_order_line d ON d.order_id=o.id
                         WHERE o.customer_id=h.customer_id AND d.source_order_no=h.bill_no
                           AND o.status='AUDITED' AND o.voided_at IS NULL) AS converted
                 FROM sales_quote h JOIN md_customer b ON b.id=h.customer_id
-                WHERE h.bill_date BETWEEN ? AND ? AND (?='' OR h.currency_code=?)
+                WHERE h.status='AUDITED' AND h.bill_date BETWEEN ? AND ? AND (?='' OR h.currency_code=?)
                   AND EXISTS (SELECT 1 FROM sales_quote_line l JOIN md_product p ON p.id=l.product_id
                       WHERE l.quote_id=h.id AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec,l.product_code_snapshot,
                           l.product_name_snapshot,l.product_spec_snapshot)),lower(?))>0)
                   AND strpos(lower(concat_ws(' ',b.code,b.name)),lower(?))>0
             ), eligible AS (
-                SELECT * FROM quotes WHERE NOT converted AND enabled AND status='AUDITED' AND "validUntil">=current_date
+                SELECT * FROM quotes WHERE NOT converted AND enabled AND "validUntil">=?::date
             ), ranking AS (
                 SELECT count(DISTINCT currency)=1 AND count(currency)=count(*) AS single,
                        count(base)=count(*) AS complete FROM eligible
@@ -126,7 +138,7 @@ final class SalesTrends {
             SELECT total,won,"billNo","customerCode","customerName","validUntil",currency,amount,base AS "knownBaseAmount"
             FROM counts CROSS JOIN ranking LEFT JOIN eligible ON single OR complete
             ORDER BY CASE WHEN single THEN amount ELSE base END DESC,"billNo" LIMIT 50
-            """,args(p,p.period()));
+            """,parameters);
         var result=new LinkedHashMap<String,Object>();
         var total=decimal(rows.getFirst(),"total");
         var won=decimal(rows.getFirst(),"won");
@@ -167,7 +179,7 @@ final class SalesTrends {
         result.put("rankingNote",measure.note());
         result.put("series",breakdown(db,source,p,period,grain,data.summary));
         if (previous!=null) result.put("previousSeries",breakdown(db,source,p,previous,grain,data.summary));
-        result.put("categoryShare",breakdown(db,source,p,period,null,data.summary));
+        capped(result,"categoryShare",breakdown(db,source,p,period,null,data.summary));
         result.put("topProductsByAmount",measure.monetary()?list(data.products.values(),comparing(measure::value).reversed(),p.top(),true):List.of());
         result.put("topProductsByQty",list(data.products.values(),comparing((Totals t)->t.qty).reversed(),p.top(),true));
         result.put("slowMovingProducts",db.queryForList(filtered(source)+"""
@@ -177,8 +189,9 @@ final class SalesTrends {
             ORDER BY p.code LIMIT ?
             """,period.dateFrom(),period.dateTo(),p.get("currency"),p.get("currency"),p.get("product"),p.get("customer"),p.get("product"),p.top()));
         boolean outbound=token.scopes().contains("sales.out.read");
-        delivery(db,p,outbound,result);
-        result.put("quotationConversion",quotations(db,p));
+        var today=AccountTimeZone.today();
+        delivery(db,p,today,outbound,result);
+        result.put("quotationConversion",quotations(db,p,today));
         section(result,"returns","returnsSummary",outbound?returns(db,p):null);
         return result;
     }

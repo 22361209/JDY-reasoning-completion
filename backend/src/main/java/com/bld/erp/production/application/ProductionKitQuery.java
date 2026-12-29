@@ -20,6 +20,10 @@ public final class ProductionKitQuery {
     private ProductionKitQuery() { }
 
     public static List<Map<String, Object>> rows(TenantJdbc jdbc, String planNo, boolean list) {
+        return planRows(jdbc,planNo==null?null:new String[]{planNo},list);
+    }
+
+    public static List<Map<String,Object>> planRows(TenantJdbc jdbc,String[] billNos,boolean list) {
         var sql = ProductionSnapshotSql.read("""
             WITH demand AS (
                 SELECT pl.id AS plan_id, pl.bill_no, pl.updated_at,
@@ -38,7 +42,8 @@ public final class ProductionKitQuery {
                 JOIN prod_bom b ON b.id = plan_line.bom_id
                 JOIN prod_bom_line s ON s.bom_id = b.id AND s.issue_strategy='ISSUE'
                 JOIN md_product material ON material.id = s.material_id
-                WHERE (?::text IS NULL OR pl.bill_no = ?) AND (NOT ? OR pl.status = 'AUDITED')
+                WHERE (?::text[] IS NULL OR pl.bill_no=ANY(?::text[]))
+                  AND (NOT ? OR (pl.status='AUDITED' AND pl.frozen_status='NORMAL' AND plan_line.line_frozen_status='NORMAL'))
             ), stock AS (%s), analysis AS (
                 SELECT demand.*, COALESCE(stock.available_qty, 0) AS available_qty,
                        COALESCE(warehouse.code, '') AS warehouse_code,
@@ -64,8 +69,9 @@ public final class ProductionKitQuery {
         try {
             jdbc.query(connection -> {
                 var statement = connection.prepareStatement(sql);
-                statement.setString(1,planNo);
-                statement.setString(2,planNo);
+                var numbers=billNos==null?null:connection.createArrayOf("text",billNos);
+                statement.setArray(1,numbers);
+                statement.setArray(2,numbers);
                 statement.setBoolean(3,list);
                 statement.setInt(4,MAX_ROWS + 1);
                 statement.setFetchSize(256);
@@ -153,11 +159,33 @@ public final class ProductionKitQuery {
 
     static void validateTaskData(TenantJdbc jdbc,String taskNo,List<java.util.UUID> tasks) {
         var ids=tasks==null?null:tasks.toArray(java.util.UUID[]::new);
+        validateQuantities(jdbc,taskNo==null || taskNo.isEmpty()?null:new String[]{taskNo},ids);
+        var invalidStock = jdbc.queryForList(taskSourcesSql() + """
+            SELECT MIN(source.task_no) AS "taskNo"
+            FROM task_sources source
+            JOIN inv_stock_balance balance ON balance.product_id = source.material_id
+                AND balance.warehouse_id = source.warehouse_id
+            JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
+                AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
+            WHERE (?::uuid[] IS NULL OR source.task_id=ANY(?::uuid[]))
+              AND (balance.qty_available IS NULL OR balance.qty_available < 0
+                OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity'))
+            HAVING COUNT(*) > 0
+            """,taskNo,ids,ids);
+        if (!invalidStock.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "生产任务对应仓库的可用库存异常，请先检查库存数据");
+        }
+    }
+
+    private static void validateQuantities(TenantJdbc jdbc,String[] billNos,java.util.UUID[] ids) {
         var invalid = jdbc.queryForList("""
             WITH executable AS (
                 SELECT t.*,doc.bill_no AS public_no FROM production_task t
                 JOIN production_task_parent_line link ON link.id=t.id JOIN production_task doc ON doc.id=link.task_id
-                WHERE doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                WHERE (?::text[] IS NULL OR doc.bill_no=ANY(?::text[])) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                  AND doc.status='AUDITED' AND doc.close_status='OPEN' AND doc.frozen_status='NORMAL'
+                  AND NOT link.closed AND NOT link.frozen
                   AND (?::uuid[] IS NULL OR t.id=ANY(?::uuid[]))
             )
             SELECT t.public_no AS "taskNo",
@@ -187,7 +215,7 @@ public final class ProductionKitQuery {
             ORDER BY t.bill_no LIMIT 1
             """.formatted(ProductionMaterialQuantityService.scrapSql("t"),ProductionMaterialQuantityService.SUPPLEMENT_CAP,
                 ProductionMaterialQuantityService.lossSql("s"),ProductionMaterialQuantityService.scrapSql("t"),
-                ProductionMaterialQuantityService.lossSql("s")),taskNo,ids,ids);
+                ProductionMaterialQuantityService.lossSql("s")),billNos,billNos,ids,ids);
         if (!invalid.isEmpty()) {
             var row = invalid.getFirst();
             var message = "MISSING".equals(row.get("reason"))
@@ -195,26 +223,15 @@ public final class ProductionKitQuery {
                 : "生产任务冻结用料或净已领数量异常，请先检查任务用料数据";
             throw new ResponseStatusException(HttpStatus.CONFLICT, message);
         }
-        var invalidStock = jdbc.queryForList(taskSourcesSql() + """
-            SELECT MIN(source.task_no) AS "taskNo"
-            FROM task_sources source
-            JOIN inv_stock_balance balance ON balance.product_id = source.material_id
-                AND balance.warehouse_id = source.warehouse_id
-            JOIN md_warehouse warehouse ON warehouse.id = balance.warehouse_id
-                AND warehouse.enabled = TRUE AND warehouse.audit_status = 'AUDITED'
-            WHERE (?::uuid[] IS NULL OR source.task_id=ANY(?::uuid[]))
-              AND (balance.qty_available IS NULL OR balance.qty_available < 0
-                OR balance.qty_available::text IN ('NaN', 'Infinity', '-Infinity'))
-            HAVING COUNT(*) > 0
-            """,taskNo,ids,ids);
-        if (!invalidStock.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "生产任务对应仓库的可用库存异常，请先检查库存数据");
-        }
     }
 
     /** Frozen source rows are shared by summary and trace; there is no live BOM or default-warehouse fallback. */
     static String taskSourcesSql() {
+        return taskSourcesSql(false);
+    }
+
+    private static String taskSourcesSql(boolean batch) {
+        String filter=batch?"doc.bill_no=ANY(?::text[])":"doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no)";
         return ProductionSnapshotSql.read("""
             WITH task_sources AS (
                 SELECT s.id AS snapshot_id, t.id AS task_id,doc.id AS document_id,link.line_no AS parent_line_no,doc.bill_no AS task_no, t.updated_at,
@@ -248,10 +265,11 @@ public final class ProductionKitQuery {
                 LEFT JOIN production_task parent ON parent.id = t.parent_task_id
                 LEFT JOIN production_task root ON root.id = t.root_task_id
                 LEFT JOIN md_product material ON material.id = s.product_id
-                WHERE doc.bill_no=coalesce(nullif(?::text,''),doc.bill_no) AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
+                WHERE %s AND doc.status='AUDITED' AND doc.close_status='OPEN' AND doc.frozen_status='NORMAL'
+                  AND NOT link.closed AND NOT link.frozen AND t.status = 'AUDITED' AND t.close_status = 'OPEN' AND t.frozen_status = 'NORMAL'
                   AND s.line_close_status = 'OPEN' AND s.line_frozen_status = 'NORMAL'
             )
-            """).formatted(ProductionMaterialQuantityService.materialJoin(),ProductionMaterialQuantityService.outputJoin("t"));
+            """).formatted(ProductionMaterialQuantityService.materialJoin(),ProductionMaterialQuantityService.outputJoin("t"),filter);
     }
 
     static final String STOCK = """
@@ -271,6 +289,18 @@ public final class ProductionKitQuery {
 
     public static String simulation(TenantJdbc db, String taskNo) {
         if (taskNo.isEmpty()) return "{}";
+        var sets=supported(db.queryForList(taskSourcesSql()+"""
+            , stock AS (%s)
+            SELECT group_id, task_id, task_qty, processed, required_qty,
+                   greatest(net_issued_qty-loss,0) effective_issued, coalesce(available_qty,0) available
+            FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
+            ORDER BY group_id,source_line_no
+            """.formatted(STOCK), taskNo));
+        try { return JSON.writeValueAsString(sets); }
+        catch (com.fasterxml.jackson.core.JsonProcessingException ex) { throw limit("分组",MAX_GROUPS); }
+    }
+
+    private static Map<String,BigDecimal> supported(List<Map<String,Object>> rows) {
         // Repeated frozen lines share stock once. An excess on one line cannot cover another.
         var sets = new LinkedHashMap<String,BigDecimal>();
         BigDecimal minimum = null;
@@ -278,15 +308,9 @@ public final class ProductionKitQuery {
         var stocks = new LinkedHashMap<String,BigDecimal>();
         Object execution = null;
         BigDecimal task = BigDecimal.ZERO, processed = BigDecimal.ZERO;
-        for (var row : db.queryForList(taskSourcesSql()+"""
-            , stock AS (%s)
-            SELECT group_id, task_id, task_qty, processed, required_qty,
-                   greatest(net_issued_qty-loss,0) effective_issued, coalesce(available_qty,0) available
-            FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
-            ORDER BY group_id,source_line_no
-            """.formatted(STOCK), taskNo)) {
+        for (var row:rows) {
             // A single supported-sets number is undefined for mixed products or delivery lines.
-            if (execution!=null && !execution.equals(row.get("task_id"))) return "{}";
+            if (execution!=null && !execution.equals(row.get("task_id"))) return Map.of();
             execution=row.get("task_id");
             task = (BigDecimal)row.get("task_qty");
             processed = (BigDecimal)row.get("processed");
@@ -303,8 +327,51 @@ public final class ProductionKitQuery {
             minimum = minimum == null ? count : minimum.min(count);
         }
         if (minimum!=null) sets.put("minimum",minimum);
-        try { return JSON.writeValueAsString(sets); }
-        catch (com.fasterxml.jackson.core.JsonProcessingException ex) { throw limit("分组",MAX_GROUPS); }
+        return sets;
+    }
+
+    /** One page shares the reads, never the stock simulation or material totals across documents. */
+    public static List<Map<String,Object>> taskRows(TenantJdbc db,String[] billNos) {
+        validateQuantities(db,billNos,null);
+        var sources=db.queryForList(taskSourcesSql(true)+"""
+            , stock AS (%s)
+            SELECT t.task_no AS "taskNo",t.group_id,t.task_id,t.task_qty,t.processed,t.required_qty,
+                   greatest(t.net_issued_qty-t.loss,0) effective_issued,coalesce(b.available_qty,0) available,
+                   min(t.material_code) OVER g AS "materialCode",min(t.material_name) OVER g AS "materialName",
+                   min(t.spec) OVER g AS spec,min(t.unit) OVER g AS unit,min(t.warehouse_code) OVER g AS "issueWarehouseCode",
+                   sum(t.required_qty) OVER g AS "requiredQty",sum(t.unissued_qty) OVER g AS "unissuedQty",
+                   coalesce(b.available_qty,0) AS "availableQty",
+                   greatest(sum(t.unissued_qty) OVER g-coalesce(b.available_qty,0),0) AS "shortageQty",
+                   w.enabled AND w.audit_status='AUDITED' AND (v.qty_available IS NULL OR v.qty_available<0
+                     OR v.qty_available::text IN ('NaN','Infinity','-Infinity')) AS invalid_stock
+            FROM task_sources t LEFT JOIN stock b ON b.product_id=t.material_id AND b.warehouse_id=t.warehouse_id
+            LEFT JOIN inv_stock_balance v ON v.product_id=t.material_id AND v.warehouse_id=t.warehouse_id
+            LEFT JOIN md_warehouse w ON w.id=v.warehouse_id
+            WINDOW g AS (PARTITION BY t.document_id,t.group_id)
+            ORDER BY t.task_no,"materialCode","issueWarehouseCode",t.group_id,t.source_line_no LIMIT ?
+            """.formatted(STOCK),billNos,MAX_ROWS+1);
+        if (sources.size()>MAX_ROWS) throw limit("原始行",MAX_ROWS);
+        var documents=new LinkedHashMap<String,List<Map<String,Object>>>();
+        for (var row:sources) {
+            if (Boolean.TRUE.equals(row.get("invalid_stock"))) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "生产任务对应仓库的可用库存异常，请先检查库存数据");
+            documents.computeIfAbsent((String)row.get("taskNo"),key->new java.util.ArrayList<>()).add(row);
+        }
+        var result=new java.util.ArrayList<Map<String,Object>>();
+        for (var lines:documents.values()) {
+            var sets=supported(lines);
+            var minimum=sets.get("minimum");
+            var seen=new java.util.HashSet<String>();
+            for (var line:lines) {
+                var key=(String)line.get("group_id");
+                if (!seen.add(key)) continue;
+                if (result.size()>=MAX_GROUPS) throw limit("分组",MAX_GROUPS);
+                line.put("supportedSets",minimum==null?null:minimum.stripTrailingZeros().toPlainString());
+                line.put("bottleneck",minimum!=null && minimum.compareTo(sets.get(key))==0?"是":"");
+                result.add(line);
+            }
+        }
+        return result;
     }
 
     public static String taskSql(boolean detail) {
