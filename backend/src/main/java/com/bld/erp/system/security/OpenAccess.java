@@ -15,6 +15,7 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
     public static final String SALES="sales.order.create", PURCHASE="purchase.order.create";
     public static final Set<String> WRITES=Set.of(SALES,PURCHASE);
     public static final Map<String,String> ROUTES=Map.of(
+        "shortage","inventory.stock.view", "analytics/sales","sales.order.read",
         "stock","inventory.stock.view", "materials","master.product.read",
         "sales-orders","sales.order.read", "purchase-orders","purchase.order.read",
         "production-tasks","production.task.read", "drafts/sales-orders",SALES,
@@ -65,6 +66,12 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
 
     public void check(String permission) {
         if (!scopes.contains(permission) || WRITES.contains(permission) && !allowWriteDraft) throw forbidden();
+    }
+
+    public void checkRoute(String path) {
+        String permission=ROUTES.get(path);
+        if (permission!=null) check(permission);
+        if ("shortage".equals(path)) check("sales.order.read");
     }
 
     public static boolean allowed(String method,String path) {

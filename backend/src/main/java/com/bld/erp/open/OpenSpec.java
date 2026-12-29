@@ -50,24 +50,112 @@ public final class OpenSpec {
                 "schema",Map.of("type","string","pattern","^[a-zA-Z0-9_.:-]{1,128}$"))),body);
     }
 
-    private static Object page(String title,String fields,String... filters) {
-        var params=new ArrayList<Object>();
-        params.add(query("page",Map.of("type","integer","minimum",1,"maximum",200,"default",1)));
-        params.add(query("size",Map.of("type","integer","minimum",1,"maximum",100,"default",20)));
-        for (var name:filters) params.add(query(name,name.equals("partnerType")
-            ?Map.of("type","string","enum",List.of("customer","supplier"),"default","customer")
-            :Map.of("type","string","maxLength",100)));
+    private static Map<String,Object> fields(String names) {
         var props=new LinkedHashMap<String,Object>();
-        for (var field:fields.split(" ")) {
+        for (var field:names.split(" ")) {
             String type=switch(field) {
-                case "totalAmount","defaultSalePrice","inTransit","qty","completedQty","issuedQty","unitPrice","lineNo" -> "number";
-                case "taxIncluded" -> "boolean";
-                default -> "string";
+                case "lineNo","rank","orderCount","customerCount","distinctCustomerCount","distinctProductCount",
+                     "orderCountDelta","distinctProductCountDelta","growingCount","decliningCount","newCount",
+                     "flatCount","churnedCount" -> "integer";
+                case "taxIncluded","purchaseDetailsIncluded","productionIncluded" -> "boolean";
+                case "totalAmount","defaultSalePrice","inTransit","qty","unitPrice","amount" -> "number";
+                default -> field.endsWith("Qty") || field.endsWith("Amount") || field.endsWith("Delta")
+                    || field.endsWith("GrowthRate")?"number":"string";
             };
             props.put(field,Map.of("type",List.of(type,"null")));
         }
+        return props;
+    }
+
+    private static Object limited(int max,Object item) {
+        return Map.of("type","array","maxItems",max,"items",item);
+    }
+
+    private static Object filter(String name) {
+        return query(name,switch(name) {
+            case "partnerType" -> Map.of("type","string","enum",List.of("customer","supplier"),"default","customer");
+            case "product" -> Map.of("type","string","maxLength",100,"description","物料编码、名称或规格型号，不区分大小写的子串");
+            case "warehouseCode" -> Map.of("type","string","maxLength",100,"description","精确匹配启用仓库，省略时汇总全仓");
+            case "dateFrom","dateTo","compareFrom","compareTo" -> DATE;
+            default -> Map.of("type","string","maxLength",100);
+        });
+    }
+
+    private static Object page(String title,String names,String... filters) {
+        return page(title,fields(names),filters);
+    }
+
+    private static Object page(String title,Map<String,Object> props,String... filters) {
+        var params=new ArrayList<Object>();
+        params.add(query("page",Map.of("type","integer","minimum",1,"maximum",200,"default",1)));
+        params.add(query("size",Map.of("type","integer","minimum",1,"maximum",100,"default",20)));
+        for (var name:filters) params.add(filter(name));
         return operation(title,object(Map.of("page",Map.of("type","integer"),"size",Map.of("type","integer"),
             "items",array(object(props))),"page","size","items"),params,null);
+    }
+
+    private static Object order(boolean sales) {
+        var header=fields("billNo billDate partnerCode partner status closeStatus totalAmount currency dueDate"
+            +(sales?"":" inTransit"));
+        var lines=fields("lineNo productCode productName spec unit warehouseCode qty unitPrice amount dueDate "
+            +(sales?"shippedQty pendingQty":"receivedQty inTransitQty"));
+        header.put("lines",array(object(lines)));
+        return page((sales?"销售":"采购")+"订单，按单据日期和物料筛选，返回整单明细",
+            header,"billNo",sales?"customer":"supplier","status","product","dateFrom","dateTo");
+    }
+
+    private static Object shortage() {
+        var row=fields("code name spec unit warehouseCode onHandQty lockedQty availableQty purchaseInTransitQty "
+            +"salesPendingQty productionInProgressQty immediateShortageQty netShortageQty "
+            +"purchaseDetailsIncluded productionIncluded formulaNote");
+        String line="billNo lineNo dueDate ";
+        row.put("salesOrders",limited(20,object(fields(line+"customerCode customerName warehouseCode orderQty shippedQty pendingQty"))));
+        row.put("purchaseOrders",limited(20,object(fields(line+"supplierCode supplierName warehouseCode orderQty receivedQty inTransitQty"))));
+        row.put("productionTasks",limited(20,object(fields(line+"workshop planQty completedQty inProgressQty status"))));
+        row.put("immediateShortageQty",Map.of("type","number","minimum",0,"description","未发量减可用库存，最低为零"));
+        row.put("netShortageQty",Map.of("type","number","minimum",0,"description","现货缺口扣采购在途及已授权在制，最低为零"));
+        return page("按型号查供需，需库存及销售订单读取权。采购明细和在制按权限返回，每类按交期取前 20 行",
+            row,"q","warehouseCode");
+    }
+
+    private static Object salesAnalytics() {
+        var params=new ArrayList<Object>();
+        for (String name:List.of("dateFrom","dateTo"))
+            params.add(Map.of("in","query","name",name,"required",true,"schema",DATE));
+        for (String name:List.of("product","customer","compareFrom","compareTo")) params.add(filter(name));
+        params.add(query("basis",Map.of("type","string","enum",List.of("ORDER","OUTBOUND"),"default","ORDER",
+            "description","审核订单扣关联红冲和退货，或按销售报表统计实际出库。使用原币不含税金额")));
+        params.add(query("comparePreviousYear",Map.of("type","boolean","default",false,
+            "description","对比去年同期，成对指定的 compareFrom 和 compareTo 优先")));
+        params.add(query("topN",Map.of("type","integer","minimum",1,"maximum",50,"default",10)));
+        var money=array(object(fields("currency amount orderCount qty")));
+        var summary=fields("orderCount distinctProductCount distinctCustomerCount totalQty currency totalAmount");
+        summary.put("byCurrency",money);
+        var product=fields("productCode productName spec unit orderCount customerCount qty currency amount");
+        product.put("byCurrency",money);
+        var customer=fields("customerCode customerName orderCount distinctProductCount qty currency amount");
+        customer.put("byCurrency",money);
+        var ranked=new LinkedHashMap<>(customer);
+        ranked.put("rank",Map.of("type","integer"));
+        String changes="currency currentAmount previousAmount amountDelta amountGrowthRate amountTrend";
+        var delta=fields(changes+" currentQty previousQty qtyDelta qtyGrowthRate qtyTrend orderCountDelta distinctProductCountDelta");
+        delta.put("byCurrencyComparison",array(object(fields(changes))));
+        var item=new LinkedHashMap<>(delta);
+        item.putAll(fields("customerCode customerName"));
+        var comparison=new LinkedHashMap<>(delta);
+        comparison.put("dateFrom",DATE);
+        comparison.put("dateTo",DATE);
+        comparison.put("previousSummary",object(summary));
+        comparison.put("changeCurrency",TEXT);
+        comparison.put("growingCustomers",limited(50,object(item)));
+        comparison.put("decliningCustomers",limited(50,object(item)));
+        comparison.put("customerChangeSummary",object(fields("growingCount decliningCount flatCount newCount churnedCount")));
+        return operation("销售统计，需销售订单读取权。区间含首尾，最长五年。增幅单位为百分比，同期为零时为空。多币种金额榜按人民币",
+            object(Map.of("period",object(Map.of("dateFrom",DATE,"dateTo",DATE,"basis",TEXT)),
+                "summary",object(summary),"comparison",object(comparison),"rankingCurrency",TEXT,
+                "products",limited(50,object(product)),"customers",limited(50,object(customer)),
+                "topCustomersByAmount",limited(50,object(ranked)),"topCustomersByQty",limited(50,object(ranked)))),
+            params,null);
     }
 
     public static Map<String,Object> document() {
@@ -75,12 +163,13 @@ public final class OpenSpec {
         paths.put("/openapi.json",operation("接口文档（也可通过登录会话读取）",OBJECT,List.of(),null));
         paths.put("/whoami",operation("当前密钥",object(Map.of("name",TEXT,"accountName",TEXT,"accountCode",TEXT,
             "scopes",array(TEXT),"allowWriteDraft",BOOL,"expiresAt",Map.of("type",List.of("string","null"),"format","date-time"))),List.of(),null));
-        paths.put("/stock",page("实时库存","code name unit warehouseCode stockOnHand stockReserved stockAvailable stockInTransit","q","warehouseCode"));
+        paths.put("/stock",page("实时库存","code name spec unit warehouseCode stockOnHand stockReserved stockAvailable stockInTransit","q","warehouseCode"));
         paths.put("/materials",page("物料资料","code name spec unit category warehouseCode defaultSalePrice","q"));
-        String order="billNo billDate partnerCode partner status closeStatus totalAmount currency dueDate";
-        paths.put("/sales-orders",page("销售订单",order,"billNo","customer","status"));
-        paths.put("/purchase-orders",page("采购订单",order+" inTransit","billNo","supplier","status"));
-        paths.put("/production-tasks",page("生产进度","billNo lineNo productCode productName qty completedQty issuedQty workshop dueDate status","q","status"));
+        paths.put("/shortage",shortage());
+        paths.put("/analytics/sales",salesAnalytics());
+        paths.put("/sales-orders",order(true));
+        paths.put("/purchase-orders",order(false));
+        paths.put("/production-tasks",page("生产进度","billNo lineNo productCode productName spec qty completedQty issuedQty workshop dueDate status","q","status"));
         paths.put("/prices/history",page("价目及有出入库读取权的历史成交价","source date code name partner partnerCode unitPrice taxIncluded currency","q","partnerType","partner"));
         paths.put("/drafts/sales-orders",draft(true));
         paths.put("/drafts/purchase-orders",draft(false));

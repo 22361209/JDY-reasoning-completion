@@ -29,6 +29,18 @@ public class OpenController {
         return result;
     }
 
+    @GetMapping("/shortage")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public OpenQueries.Page shortage(@RequestParam Map<String,String> params) {
+        return queries.query("shortage",params);
+    }
+
+    @GetMapping("/analytics/sales")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public Object salesAnalytics(@RequestParam Map<String,String> params) {
+        return queries.analytics(params);
+    }
+
     @GetMapping("/stock")
     @RequirePermission(read=RequirePermission.Read.OPEN)
     public OpenQueries.Page stock(@RequestParam Map<String,String> params) {

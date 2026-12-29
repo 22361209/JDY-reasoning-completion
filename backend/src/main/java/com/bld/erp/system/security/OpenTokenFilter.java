@@ -54,8 +54,7 @@ public final class OpenTokenFilter extends OncePerRequestFilter {
         try {
             var access=tokens.authenticate(headers.getFirst().substring(7),
                 Collections.list(request.getHeaders("X-Account-Set-Id")),request.getRemoteAddr());
-            String permission=OpenAccess.ROUTES.get(path.substring(OpenAccess.ROOT.length()+1));
-            if (permission!=null) access.check(permission);
+            access.checkRoute(path.substring(OpenAccess.ROOT.length()+1));
             request.setAttribute(OpenAccess.ATTRIBUTE,access);
         } catch (ResponseStatusException ex) {
             reject(response,ex.getStatusCode().value());

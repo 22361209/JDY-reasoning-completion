@@ -245,10 +245,135 @@ class OpenApiTest {
         verify(tenant).queryForList(contains("JOIN sales_out_line"),eq(false),eq("ABC"),eq(""),eq(5),eq(5));
     }
 
+    private void access(String... scopes) {
+        var request=new MockHttpServletRequest();
+        var token=new OpenAccess(id,"查询",prefix,row(),Set.of(scopes),false,null);
+        request.setAttribute(OpenAccess.ATTRIBUTE,token);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        TenantContext.setTenant(token.account());
+    }
+
+    @Test void shortageNeedsBothPermissionsAndDoesNotReadHiddenDetails() {
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenQueries(tenant,mock(StockSnapshotQueryService.class));
+        for (String scope:List.of("inventory.stock.view","sales.order.read")) {
+            access(scope);
+            assertEquals(403,assertThrows(ResponseStatusException.class,()->service.query("shortage",Map.of()))
+                .getStatusCode().value());
+        }
+        verifyNoInteractions(tenant);
+        access("inventory.stock.view","sales.order.read");
+        when(tenant.queryForList(contains("FROM md_product p"),eq(""),eq(""),eq("X"),eq(20),eq(0)))
+            .thenAnswer(i->List.of(new HashMap<>(Map.of("productId","P","stockAvailable","2.0001",
+                "stockOnHand","3","stockReserved","0.9999","stockInTransit","1.1"))));
+        when(tenant.queryForList(contains("FROM sales_order h"),eq("P"),eq(""),eq("")))
+            .thenAnswer(i->List.of(new HashMap<>(Map.of("product","P","total",new BigDecimal("4.1234"),"rn",1,"remaining",new BigDecimal("4.1234")))));
+        var result=service.query("shortage",Map.of("q"," X ")).items().getFirst();
+        assertEquals(new BigDecimal("2.1233"),result.get("immediateShortageQty"));
+        assertEquals(new BigDecimal("1.0233"),result.get("netShortageQty"));
+        assertEquals(false,result.get("purchaseDetailsIncluded"));
+        assertEquals(false,result.get("productionIncluded"));
+        assertTrue(result.containsKey("productionInProgressQty"));
+        assertNull(result.get("productionInProgressQty"));
+        assertEquals(List.of(),result.get("productionTasks"));
+        assertEquals(List.of(),result.get("purchaseOrders"));
+        verify(tenant,times(2)).queryForList(anyString(),any(Object[].class));
+        access("inventory.stock.view","sales.order.read","purchase.order.read","production.task.read");
+        when(tenant.queryForList(contains("production_task_parent_line"),eq("P"),eq(""),eq("")))
+            .thenReturn(List.of(new HashMap<>(Map.of("product","P","total",BigDecimal.TEN,"workshop","车间","remaining",BigDecimal.TEN))));
+        var full=service.query("shortage",Map.of("q","X")).items().getFirst();
+        assertEquals(BigDecimal.ZERO,full.get("netShortageQty"));
+        assertEquals(true,full.get("purchaseDetailsIncluded"));
+        assertEquals(BigDecimal.TEN,full.get("productionInProgressQty"));
+        assertEquals(List.of(Map.of("workshop","车间","inProgressQty",BigDecimal.TEN)),full.get("productionTasks"));
+    }
+
+    @Test void ordersLoadOneBatchWithStrippedFilterAndKeepHeader() {
+        access("sales.order.read","purchase.order.read");
+        for (String path:List.of("sales-orders","purchase-orders")) {
+            var tenant=mock(TenantJdbc.class);
+            var service=new OpenQueries(tenant,mock(StockSnapshotQueryService.class));
+            when(tenant.queryForList(contains("HAVING bool_or"),eq(""),eq(""),eq(""),eq(""),
+                isNull(),isNull(),eq("MX"),eq(20),eq(0))).thenReturn(List.of(
+                    new HashMap<>(Map.of("orderId","A","billNo","1")),new HashMap<>(Map.of("orderId","B","billNo","2"))));
+            when(tenant.queryForList(contains("l.order_id=ANY"),anyString())).thenReturn(List.of(
+                new HashMap<>(Map.of("orderId","B","lineNo",1)),new HashMap<>(Map.of("orderId","A","lineNo",2))));
+            var items=service.query(path,Map.of("product"," MX ")).items();
+            assertEquals(List.of(Map.of("billNo","1","lines",List.of(Map.of("lineNo",2))),
+                Map.of("billNo","2","lines",List.of(Map.of("lineNo",1)))),items);
+            verify(tenant,times(2)).queryForList(anyString(),any(Object[].class));
+        }
+    }
+
+    @Test void analyticsRejectsBadPeriodsAndBoundsBeforeSql() {
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenQueries(tenant,mock(StockSnapshotQueryService.class));
+        access("inventory.stock.view");
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->service.analytics(Map.of())).getStatusCode().value());
+        access("sales.order.read");
+        var dates=Map.of("dateFrom","2026-01-01","dateTo","2026-12-31");
+        for (var bad:List.of(Map.of("dateFrom","2026-02-29"),Map.of("dateFrom","2027-01-01"),
+            Map.of("dateFrom","2020-01-01"),Map.of("topN","0"),Map.of("topN","51"),Map.of("basis","X"),
+            Map.of("compareFrom","2024-01-01"),Map.of("comparePreviousYear","1"))) {
+            var args=new HashMap<>(dates);
+            args.putAll(bad);
+            assertEquals(400,assertThrows(ResponseStatusException.class,()->service.analytics(args)).getStatusCode().value());
+        }
+        assertThrows(ResponseStatusException.class,()->service.analytics(Map.of()));
+        verifyNoInteractions(tenant);
+    }
+
+    private List<Map<String,Object>> customer(String code,int qty,int amount) {
+        var total=Map.<String,Object>of("orders",1L,"products",1L,"customers",1L,"qty",BigDecimal.valueOf(qty));
+        var money=Map.<String,Object>of("orders",1L,"currency","CNY","amount",BigDecimal.valueOf(amount),"qty",BigDecimal.valueOf(qty));
+        var line=new HashMap<>(total);
+        line.putAll(Map.of("cid",code,"customerCode",code,"customerName",code));
+        var part=new HashMap<>(money);
+        part.put("cid",code);
+        return List.of(total,money,line,part);
+    }
+
+    @Test void analyticsComparesAllCustomersBeforeTakingTopN() {
+        access("sales.order.read");
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenQueries(tenant,mock(StockSnapshotQueryService.class));
+        var rows=new ArrayList<>(customer("all",14,200).subList(0,2));
+        rows.addAll(customer("A",4,150).subList(2,4));
+        rows.addAll(customer("B",10,50).subList(2,4));
+        var prior=new ArrayList<>(customer("all",15,160).subList(0,2));
+        prior.addAll(customer("A",12,140).subList(2,4));
+        prior.addAll(customer("C",3,20).subList(2,4));
+        when(tenant.queryForList(contains("GROUPING SETS"),any(Object[].class))).thenReturn(rows).thenReturn(prior);
+        var data=json.valueToTree(service.analytics(Map.of("dateFrom","2026-01-01","dateTo","2026-12-31",
+            "comparePreviousYear","true","topN","1")));
+        assertEquals("A",data.at("/topCustomersByAmount/0/customerCode").asText());
+        assertEquals("B",data.at("/topCustomersByQty/0/customerCode").asText());
+        assertEquals("DOWN",data.at("/comparison/qtyTrend").asText());
+        assertEquals("UP",data.at("/comparison/amountTrend").asText());
+        assertEquals(25,data.at("/comparison/amountGrowthRate").asInt());
+        assertEquals(2,data.at("/comparison/customerChangeSummary/growingCount").asInt());
+        assertEquals(1,data.at("/comparison/customerChangeSummary/newCount").asInt());
+        assertEquals(1,data.at("/comparison/customerChangeSummary/churnedCount").asInt());
+        assertEquals("C",data.at("/comparison/decliningCustomers/0/customerCode").asText());
+        assertEquals(1,data.at("/comparison/growingCustomers").size());
+    }
+
     @Test void specAndAllowListAgree() {
         var spec=json.valueToTree(OpenSpec.document());
         assertEquals("3.1.0",spec.path("openapi").asText());
-        assertEquals(10,spec.path("paths").size());
+        assertEquals(12,spec.path("paths").size());
+        String fields="/get/responses/200/content/application~1json/schema/properties";
+        var shortage=spec.at("/paths/~1shortage"+fields+"/items/items/properties");
+        for (String key:List.of("salesOrders","purchaseOrders","productionTasks"))
+            assertEquals(20,shortage.path(key).path("maxItems").asInt());
+        for (String route:List.of("sales-orders","purchase-orders")) {
+            var path=spec.at("/paths/~1"+route);
+            assertTrue(path.at(fields+"/items/items/properties/lines/items/properties").has("spec"));
+            for (String key:List.of("product","dateFrom","dateTo")) assertTrue(path.at("/get/parameters").toString().contains(key));
+        }
+        var stats=spec.at("/paths/~1analytics~1sales"+fields);
+        assertTrue(stats.has("topCustomersByAmount") && stats.has("topCustomersByQty"));
+        assertTrue(stats.at("/comparison/properties").has("customerChangeSummary"));
         assertEquals("apiKey",spec.at("/components/securitySchemes/session/type").asText());
         assertEquals(2,spec.at("/paths/~1openapi.json/get/security").size());
         spec.path("paths").fields().forEachRemaining(e->{

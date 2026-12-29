@@ -31,13 +31,23 @@ function draft(partner) {
     idempotencyKey: { type: "string", pattern: "^[a-zA-Z0-9_.:-]{1,128}$", description: "同一业务重试时必须沿用原键，新单换键" }
   }, ["partnerCode", "lines"]);
 }
+const orderFilters = { billNo: string, status: string, product: string, dateFrom: date, dateTo: date, ...page };
+const analytics = schema({
+  dateFrom: date, dateTo: date, product: string, customer: string,
+  basis: { type: "string", enum: ["ORDER", "OUTBOUND"], default: "ORDER", description: "按订单或实际出库统计" },
+  comparePreviousYear: { type: "boolean", default: false },
+  compareFrom: date, compareTo: date,
+  topN: { type: "integer", minimum: 1, maximum: 50, default: 10, description: "客户金额榜、数量榜及增长下滑名单各取前几名" }
+}, ["dateFrom", "dateTo"]);
 const tools = new Map([
   ["erp_whoami", ["whoami", "查看当前密钥、账套、权限及到期时间", schema({})]],
   ["erp_query_stock", ["stock", "按物料关键词和仓库编码查即时、锁定、可用及在途库存", schema({ q: string, warehouseCode: code, ...page })]],
+  ["erp_query_shortage", ["shortage", "按编码、名称或规格型号查未交销售订单、现货缺口与扣除采购在途及获授权生产在制后的净缺口，可分仓", schema({ q: string, warehouseCode: code, ...page })]],
+  ["erp_sales_analytics", ["analytics/sales", "按日期、客户和型号统计销量、不含税销售额、订单数和型号数。返回金额与数量双榜，支持去年同期或成对自定义对比日期、增长和下滑客户。多币种分列，金额榜看 rankingCurrency", analytics]],
   ["erp_search_materials", ["materials", "按编码、名称或规格找物料及默认仓和售价", schema({ q: string, ...page })]],
-  ["erp_query_sales_orders", ["sales-orders", "按单号、客户、状态查销售订单和交期", schema({ billNo: string, customer: string, status: string, ...page })]],
-  ["erp_query_purchase_orders", ["purchase-orders", "按单号、供应商、状态查采购订单、交期和在途量", schema({ billNo: string, supplier: string, status: string, ...page })]],
-  ["erp_query_production_tasks", ["production-tasks", "按单号、物料或车间查任务进度和交期", schema({ q: string, status: string, ...page })]],
+  ["erp_query_sales_orders", ["sales-orders", "按单号、客户、状态、日期或型号查销售订单、明细和交期", schema({ ...orderFilters, customer: string })]],
+  ["erp_query_purchase_orders", ["purchase-orders", "按单号、供应商、状态、日期或型号查采购订单、明细、交期和在途量", schema({ ...orderFilters, supplier: string })]],
+  ["erp_query_production_tasks", ["production-tasks", "按单号、物料、规格型号或车间查任务进度和交期", schema({ q: string, status: string, ...page })]],
   ["erp_query_price_history", ["prices/history", "查客户或供应商价目及授权范围内的历史成交价", schema({ partnerType: { type: "string", enum: ["customer", "supplier"] }, partner: string, q: string, ...page })]],
   ["erp_create_sales_order_draft", ["drafts/sales-orders", "经用户确认后建销售订单草稿，等待真人审核，不自动过账", draft("客户")]],
   ["erp_create_purchase_order_draft", ["drafts/purchase-orders", "经用户确认后建采购订单草稿，等待真人审核，不自动过账", draft("供应商")]]
@@ -61,6 +71,7 @@ function valid(v, spec) {
     case "string": return typeof v === "string" && !(v.length < spec.minLength || v.length > spec.maxLength)
       && (!spec.enum || spec.enum.includes(v)) && (!spec.pattern || new RegExp(spec.pattern).test(v))
       && (spec.format !== "date" || /^\d{4}-\d{2}-\d{2}$/.test(v));
+    case "boolean": return typeof v === "boolean";
     case "integer": if (!Number.isInteger(v)) return false;
     // fall through
     case "number": return Number.isFinite(v) && !(v < spec.minimum || v > spec.maximum || v <= spec.exclusiveMinimum);

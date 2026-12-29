@@ -20,7 +20,8 @@ public @interface RequirePermission {
         API_TOKENS("/api/system/api-tokens"),
         OPEN("/api/open/v1/whoami","/api/open/v1/openapi.json","/api/open/v1/stock",
              "/api/open/v1/materials","/api/open/v1/sales-orders","/api/open/v1/purchase-orders",
-             "/api/open/v1/production-tasks","/api/open/v1/prices/history"),
+             "/api/open/v1/production-tasks","/api/open/v1/prices/history",
+             "/api/open/v1/shortage","/api/open/v1/analytics/sales"),
         COLLABORATION(
             "/api/collaboration/recipients",
             "/api/collaboration/tasks",

@@ -4,6 +4,9 @@ import com.bld.erp.shared.application.StockSnapshotQueryService;
 import com.bld.erp.system.security.OpenAccess;
 import com.bld.erp.system.tenant.*;
 import java.util.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,7 +20,7 @@ public class OpenQueries {
     public record Page(int page,int size,List<Map<String,Object>> items) {}
 
     private static final String STOCK="""
-        SELECT p.id::text AS "productId",p.code,p.name,p.unit,w.code AS "warehouseCode"
+        SELECT p.id::text AS "productId",p.code,p.name,p.spec,p.unit,w.code AS "warehouseCode"
         FROM md_product p LEFT JOIN md_warehouse w ON w.code=? AND w.enabled
         WHERE p.enabled AND p.audit_status='AUDITED' AND (?='' OR w.id IS NOT NULL)
         AND strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(?))>0 ORDER BY p.code LIMIT ? OFFSET ?
@@ -31,22 +34,35 @@ public class OpenQueries {
         """;
     private static final String PRODUCTION="""
         SELECT h.bill_no AS "billNo",l.line_no AS "lineNo",t.product_code_snapshot AS "productCode",
-            t.product_name_snapshot AS "productName",t.qty,t.completed_qty AS "completedQty",
+            t.product_name_snapshot AS "productName",t.product_spec_snapshot AS spec,t.qty,t.completed_qty AS "completedQty",
             t.issued_qty AS "issuedQty",w.name AS workshop,t.due_date AS "dueDate",t.status
         FROM production_task_parent_line l JOIN production_task h ON l.task_id=h.id
         JOIN production_task t ON l.id=t.id LEFT JOIN md_production_department w ON w.id=t.workshop_id
-        WHERE strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,w.name)),lower(?))>0
+        WHERE strpos(lower(concat_ws(' ',h.bill_no,t.product_code_snapshot,t.product_name_snapshot,t.product_spec_snapshot,w.name)),lower(?))>0
         AND (?='' OR t.status=?) ORDER BY h.bill_no DESC,l.line_no LIMIT ? OFFSET ?
         """;
+    static final String PRODUCT_FIELDS="""
+        coalesce(nullif(l.product_code_snapshot,''),p.code) AS "productCode",
+        coalesce(nullif(l.product_name_snapshot,''),p.name) AS "productName",
+        coalesce(l.product_spec_snapshot,p.spec,'') AS spec,
+        coalesce(nullif(l.product_unit_snapshot,''),p.unit) AS unit
+        """;
+    private static final String ORDER_FILTER="""
+        JOIN md_product p ON p.id=l.product_id
+        WHERE strpos(lower(h.bill_no),lower(?))>0 AND strpos(lower(b.code||' '||b.name),lower(?))>0
+        AND (?='' OR h.status=?) AND h.bill_date BETWEEN coalesce(?::date,'-infinity') AND coalesce(?::date,'infinity')
+        GROUP BY h.id,b.id
+        HAVING bool_or(strpos(lower(concat_ws(' ',coalesce(nullif(l.product_code_snapshot,''),p.code),
+            coalesce(nullif(l.product_name_snapshot,''),p.name),coalesce(l.product_spec_snapshot,p.spec))),lower(?))>0)
+        ORDER BY h.bill_date DESC,h.bill_no DESC LIMIT ? OFFSET ?
+        """;
     private static final String SALES="""
-        SELECT h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
+        SELECT h.id AS "orderId",h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
             h.status,h.close_status AS "closeStatus",h.total_amount AS "totalAmount",h.currency,
             min(l.plan_delivery_date) AS "dueDate"
         FROM sales_order h JOIN md_customer b ON b.id=h.customer_id
         JOIN sales_order_line l ON l.order_id=h.id
-        WHERE strpos(lower(h.bill_no),lower(?))>0 AND strpos(lower(b.code||' '||b.name),lower(?))>0
-        AND (?='' OR h.status=?) GROUP BY h.id,b.id ORDER BY h.bill_date DESC,h.bill_no DESC LIMIT ? OFFSET ?
-        """;
+        """+ORDER_FILTER;
     private static final String CUSTOMER="""
         SELECT x.source,x.date,x.code,x.name,x.partner,x."partnerCode",x."unitPrice",x."taxIncluded",x.currency
         FROM (
@@ -68,15 +84,13 @@ public class OpenQueries {
         ORDER BY x.date DESC NULLS FIRST,x.id LIMIT ? OFFSET ?
         """;
     private static final String PURCHASE="""
-        SELECT h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
+        SELECT h.id AS "orderId",h.bill_no AS "billNo",h.bill_date AS "billDate",b.code AS "partnerCode",b.name AS partner,
             h.status,h.close_status AS "closeStatus",h.total_amount AS "totalAmount",h.currency,
             min(l.plan_delivery_date) AS "dueDate",
             CASE WHEN h.status='AUDITED' THEN sum(greatest(0,l.qty-l.received_qty)) ELSE 0 END AS "inTransit"
         FROM purchase_order h JOIN md_supplier b ON b.id=h.supplier_id
         JOIN purchase_order_line l ON l.order_id=h.id
-        WHERE strpos(lower(h.bill_no),lower(?))>0 AND strpos(lower(b.code||' '||b.name),lower(?))>0
-        AND (?='' OR h.status=?) GROUP BY h.id,b.id ORDER BY h.bill_date DESC,h.bill_no DESC LIMIT ? OFFSET ?
-        """;
+        """+ORDER_FILTER;
     private static final String SUPPLIER="""
         SELECT x.source,x.date,x.code,x.name,x.partner,x."partnerCode",x."unitPrice",x."taxIncluded",x.currency
         FROM (
@@ -98,14 +112,71 @@ public class OpenQueries {
         ORDER BY x.date DESC NULLS FIRST,x.id LIMIT ? OFFSET ?
         """;
 
-    private static ResponseStatusException invalid() {
+    private static final String LINE_FIELDS="""
+        SELECT l.order_id AS "orderId",l.line_no AS "lineNo",w.code AS "warehouseCode",l.qty,
+               l.unit_price AS "unitPrice",l.amount,l.plan_delivery_date AS "dueDate",
+        """+PRODUCT_FIELDS;
+    private static final String LINE_FILTER="""
+        JOIN md_product p ON p.id=l.product_id LEFT JOIN md_warehouse w ON w.id=l.warehouse_id
+        WHERE l.order_id=ANY(string_to_array(?,',')::uuid[]) ORDER BY l.order_id,l.line_no
+        """;
+    private static final String SALES_LINES=LINE_FIELDS+"""
+        ,l.shipped_qty AS "shippedQty",greatest(l.qty-l.shipped_qty,0) AS "pendingQty"
+        FROM sales_order_line l
+        """+LINE_FILTER;
+    private static final String PURCHASE_LINES=LINE_FIELDS+"""
+        ,l.received_qty AS "receivedQty",greatest(l.qty-l.received_qty,0) AS "inTransitQty"
+        FROM purchase_order_line l
+        """+LINE_FILTER;
+
+    private List<Map<String,Object>> orders(boolean sales,Map<String,String> params,String q,String partner,
+                                            String status,int size,int offset) {
+        LocalDate from=date(params,"dateFrom"),to=date(params,"dateTo");
+        if (from!=null && to!=null && from.isAfter(to)) throw invalid();
+        var rows=db.queryForList(sales?SALES:PURCHASE,params.getOrDefault("billNo",q).strip(),
+            params.getOrDefault(sales?"customer":"supplier",partner).strip(),status,status,from,to,
+            params.getOrDefault("product","").strip(),size,offset);
+        if (rows.isEmpty()) return rows;
+        var byOrder=new HashMap<Object,List<Map<String,Object>>>();
+        for (var row:rows) {
+            var lines=new ArrayList<Map<String,Object>>();
+            byOrder.put(row.remove("orderId"),lines);
+            row.put("lines",lines);
+        }
+        var ids=String.join(",",byOrder.keySet().stream().map(Object::toString).toList());
+        for (var line:db.queryForList(sales?SALES_LINES:PURCHASE_LINES,ids))
+            byOrder.get(line.remove("orderId")).add(line);
+        return rows;
+    }
+
+    static LocalDate date(Map<String,String> params,String key) {
+        String value=params.get(key);
+        if (value==null) return null;
+        if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") || value.startsWith("0000")) throw invalid();
+        try { return LocalDate.parse(value); }
+        catch (DateTimeParseException ex) { throw invalid(); }
+    }
+
+    static ResponseStatusException invalid() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,"请核对筛选与分页参数");
     }
 
-    @TenantTransactional(readOnly=true)
-    public Page query(String path,Map<String,String> params) {
+    private static OpenAccess authorize(String path,Map<String,String> params) {
         var token=OpenAccess.require();
+        token.checkRoute(path);
         if (params.values().stream().anyMatch(v->v.length()>100 || v.indexOf(0)>=0)) throw invalid();
+        return token;
+    }
+
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Object analytics(Map<String,String> params) {
+        authorize("analytics/sales",params);
+        return SalesAnalytics.query(db,params);
+    }
+
+    @TenantTransactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Page query(String path,Map<String,String> params) {
+        var token=authorize(path,params);
         int page,size;
         try {
             page=Integer.parseInt(params.getOrDefault("page","1"));
@@ -115,19 +186,17 @@ public class OpenQueries {
         int offset=(page-1)*size;
         String q=params.getOrDefault("q","").strip(),warehouse=params.getOrDefault("warehouseCode","").strip();
         String partner=params.getOrDefault("partner","").strip(),status=params.getOrDefault("status","").strip();
-        if (!path.equals("prices/history")) token.check(OpenAccess.ROUTES.get(path));
         var rows=switch(path) {
-            case "stock" -> {
+            case "stock","shortage" -> {
                 var items=db.queryForList(STOCK,warehouse,warehouse,q,size,offset);
                 stocks.attach(items);
+                if (path.equals("shortage")) Shortage.attach(db,token,items,warehouse);
                 items.forEach(row->row.remove("productId"));
                 yield items;
             }
             case "materials" -> db.queryForList(MATERIALS,q,size,offset);
             case "production-tasks" -> db.queryForList(PRODUCTION,q,status,status,size,offset);
-            case "sales-orders","purchase-orders" -> db.queryForList(path.equals("sales-orders")?SALES:PURCHASE,
-                params.getOrDefault("billNo",q).strip(),params.getOrDefault(path.equals("sales-orders")?"customer":"supplier",partner).strip(),
-                status,status,size,offset);
+            case "sales-orders","purchase-orders" -> orders(path.equals("sales-orders"),params,q,partner,status,size,offset);
             case "prices/history" -> {
                 String kind=params.getOrDefault("partnerType","customer");
                 if (!Set.of("customer","supplier").contains(kind)) throw invalid();

@@ -113,7 +113,8 @@ class FilterTest(unittest.TestCase):
             """),
             "costing": reporting - names("workbench.WorkbenchTest ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
                 "AccountSetModernizationTest CollaborationTest QualityPhase7aTest RoutingHttpTest CostHttpTest masterdata.costing.CostMathTest"),
-            "reporting": reporting | names("CollaborationTest QualityPhase7aTest RoutingHttpTest"), "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
+            # SalesAnalytics consumes the shared F029 signed sales fact via the open API.
+            "reporting": home, "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
             "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,
             "dbpt": security | transaction_rules, "security": security | transaction_rules, "migration": security | transaction_rules,
         })

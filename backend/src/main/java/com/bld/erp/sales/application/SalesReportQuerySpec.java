@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Configuration;
 public class SalesReportQuerySpec {
     private static final String PERMISSION = "sales.order.read";
 
-    private static final String SIGNED_SALES_FACT_SQL = """
+    public static final String SIGNED_SALES_FACT_SQL = """
         SELECT 'SALES_OUT:' || line.id::text AS "rowKey",
                bill.bill_date AS "billDate",
                bill.bill_no AS "billNo",

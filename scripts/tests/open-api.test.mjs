@@ -40,7 +40,7 @@ test("HTTP 复制降级在弹窗内完成且移除明文节点", async t => {
   assert.ok(removed);
 });
 
-test("真实 MCP stdio 初始化、九工具联调、幂等键与错误脱敏", {timeout:15000}, async t => {
+test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏", {timeout:15000}, async t => {
   const token="bld_live_"+"1".repeat(64);
   const calls=[];
   const server=createServer(async (req,res)=>{
@@ -105,23 +105,31 @@ test("真实 MCP stdio 初始化、九工具联调、幂等键与错误脱敏", 
   assert.deepEqual((await rpc("ping")).result,{});
   for (const tool of tools) assert.equal(tool.annotations.idempotentHint,!tool.name.includes("create"));
   const paths={
+    erp_query_shortage:"shortage",erp_sales_analytics:"analytics/sales",
     erp_whoami:"whoami",erp_query_stock:"stock",erp_search_materials:"materials",
     erp_query_sales_orders:"sales-orders",erp_query_purchase_orders:"purchase-orders",
     erp_query_production_tasks:"production-tasks",erp_query_price_history:"prices/history",
     erp_create_sales_order_draft:"drafts/sales-orders",erp_create_purchase_order_draft:"drafts/purchase-orders"
   };
   assert.deepEqual(tools.map(t=>t.name).sort(),Object.keys(paths).sort());
+  const dates={dateFrom:"2026-01-01",dateTo:"2026-12-29"};
+  const filters={...dates,product:" 甲 & X-2 "};
+  const stats={...filters,customer:"客户 A",basis:"OUTBOUND",topN:5,comparePreviousYear:true,
+    compareFrom:"2025-01-01",compareTo:"2025-12-29"};
   const draft={partnerCode:"S",lines:[{productCode:"P",warehouseCode:"W",qty:1,unitPrice:2,taxRate:13}]};
   for (const [name,path] of Object.entries(paths)) {
     const write=path.startsWith("drafts/");
-    const args=write?draft:path==="stock"?{q:"甲 & 乙",page:2}:{};
+    const args=write?draft:["stock","shortage"].includes(path)?{q:"甲 & 乙",warehouseCode:"WH-1",page:2,size:7}
+      :path.endsWith("-orders")?filters:path==="analytics/sales"?stats:{};
+    assert.equal(tools.find(t=>t.name===name).annotations.readOnlyHint,!write);
     const {result}=await rpc("tools/call",{name,arguments:args});
     assert.equal(result.isError,false);
     const last=calls.at(-1);
     assert.equal(last.method,write?"POST":"GET");
     assert.equal(last.url.split("?")[0],"/api/open/v1/"+path);
     assert.equal(last.headers.authorization,"Bearer "+token);
-    if (path==="stock") assert.equal(new URL(last.url,"http://localhost").searchParams.get("q"),args.q);
+    if (!write) assert.deepEqual(Object.fromEntries(new URL(last.url,"http://localhost").searchParams),
+      Object.fromEntries(Object.entries(args).map(([key,value])=>[key,String(value)])));
     if (write) {
       const key=last.headers["x-idempotency-key"];
       assert.ok(key && result.content[0].text.includes(key));
@@ -137,6 +145,14 @@ test("真实 MCP stdio 初始化、九工具联调、幂等键与错误脱敏", 
     assert.equal(reply.result.isError,true);
     assert.doesNotMatch(reply.result.content[0].text,/127\.0\.0\.1|bld_live_|TimeoutError/);
   }
+  for (const name of ["erp_sales_analytics","erp_query_shortage"]) {
+    for (const q of ["denied","timeout"]) {
+      const args=name==="erp_query_shortage"?{q}:{...dates,product:q};
+      const reply=await rpc("tools/call",{name,arguments:args});
+      assert.equal(reply.result.isError,true);
+      assert.doesNotMatch(reply.result.content[0].text,/127\.0\.0\.1|bld_live_|TimeoutError/);
+    }
+  }
   assert.ok(!calls.some(c=>c.url.includes("should-not-follow")));
   const exact="100000000000.000001", name="erp_create_sales_order_draft";
   const timeout=await rpc("tools/call",{name,arguments:{...draft,idempotencyKey:"write-timeout"}});
@@ -148,6 +164,10 @@ test("真实 MCP stdio 初始化、九工具联调、幂等键与错误脱敏", 
   assert.match(replay.result.content[0].text,/已复用原幂等回执.*查询当前单据状态/);
   assert.deepEqual(JSON.parse(calls.at(-1).body).lines,args.lines);
   const before=calls.length;
+  for (const args of [{},{...dates,topN:0},{...dates,topN:51},{...dates,topN:1.1},{...dates,basis:"OTHER"},
+    {...dates,comparePreviousYear:"true"}]) {
+    assert.equal((await rpc("tools/call",{name:"erp_sales_analytics",arguments:args})).error.code,-32602);
+  }
   for (const price of [exact,"1000000000000","1.1234567","9007199254740993"]) {
     const request=JSON.stringify({jsonrpc:"2.0",id:++id,method:"tools/call",params:{name,arguments:args}});
     child.stdin.write(request.replace(JSON.stringify(exact),price)+"\n");
