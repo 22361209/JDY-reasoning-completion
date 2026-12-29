@@ -922,7 +922,7 @@
       </section>
     </main>
     <Bell :key="collab.scope.value" :user="session.authenticatedUsername.value"
-      :account="accountSetSwitching ? '' : session.accountSetId.value" @rail-width="railWidth = $event" @jump="jumpCollab" />
+      :account="collab.available.value ? session.accountSetId.value : ''" @rail-width="railWidth = $event" @jump="jumpCollab" />
     <div v-if="tabs.overflowMessage.value" ref="overflowModal" class="modal-mask" data-testid="tab-overflow-modal">
       <div class="dialog">
         <ModalClose @close="tabs.clearOverflow" />
@@ -4424,7 +4424,7 @@ function markNumberingRuleSettingsDirty(dirty: boolean) {
 }
 import Bell from "../modules/collaboration/Bell.vue";
 import {createCollaboration,collaborationKey,type Task as CollabTask} from "../modules/collaboration/collaboration";
-const collab=createCollaboration(type=>captureDocumentAccess(type)(),()=>accountSetSwitching.value);
+const collab=createCollaboration(type=>captureDocumentAccess(type)(),()=>accountSetSwitching.value || !active);
 provide(collaborationKey,collab);
 const drawerOverlay = computed(() => collab.drawer.value && railWidth.value === 0);
 async function jumpCollab(task:CollabTask,line?:number) {
@@ -4434,7 +4434,8 @@ async function jumpCollab(task:CollabTask,line?:number) {
       collab.message.value="没有检验单查看权限，请联系管理员";
       return;
     }
-    inspections.open(inspection.toLowerCase(),task.summary);
+    const report=inspections.open(inspection.toLowerCase());
+    if(report && task.status==="OPEN") report.collaborationContext={taskId:task.id,summary:task.summary};
     return;
   }
   const {docType:type,docNo:billNo}=task;
@@ -4442,7 +4443,7 @@ async function jumpCollab(task:CollabTask,line?:number) {
   const key=collab.scope.value;
   const special:Record<string,string>={productionPlan:"production-plan-list",productionTask:"production-task-form-list",
     outsourcingWorkOrder:"outsourcing-work-order-list",outsourcingIn:"outsourcing-receipt-list"};
-  const collaborationContext={taskId:task.id,summary:task.summary+(line?" · 第"+line+"行":"")};
+  const collaborationContext=task.status==="OPEN"?{taskId:task.id,summary:task.summary+(line?" · 第"+line+"行":"")}:undefined;
   if(!special[type]) return openDocumentFromModule({type:type as OpenableDocumentType,billNo,sourceLineNo:line,collaborationContext});
   await openCreateListRecord({listKey:special[type],row:{billNo}});
   const t=tabs.activeTab.value;

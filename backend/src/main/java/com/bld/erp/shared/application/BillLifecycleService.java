@@ -57,6 +57,8 @@ public class BillLifecycleService {
         "production_completion"
     );
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bld.erp.collaboration.TaskService tasks;
     private final TransactionTemplate tenantTransaction;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
@@ -204,6 +206,7 @@ public class BillLifecycleService {
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, from.name()),
             rows.get(0)
         );
+        if ("sales_order".equals(table)) tasks.salesReview(billNo,to.name());
         return rows.get(0);
     }
 
@@ -320,6 +323,7 @@ public class BillLifecycleService {
             OperationLogCommand.state(OperationLogCommand.StateField.STATUS, "DELETED"),
             String.valueOf(row.get("id"))
         );
+        if (isSalesOrderTarget(target)) tasks.salesReview(normalizedBillNo,"DELETED");
         return Map.of("id", row.get("id"), "billNo", row.get("billNo"));
     }
 
@@ -745,6 +749,7 @@ public class BillLifecycleService {
             logLifecycleFailure(target.module(), "VOID", target.targetType(), billNo, lifecycleState(target.headerTable(), billNo), failureReason);
             throw new ResponseStatusException(HttpStatus.CONFLICT, failureReason);
         }
+        if (isSalesOrderTarget(target)) tasks.salesReview(billNo,"VOID");
         // Void keeps the printed source snapshot but no longer owns the live row.
         if ("delivery_notice".equals(target.headerTable()))
             jdbcTemplate.update("UPDATE delivery_notice_line SET source_order_id=NULL,source_order_line_id=NULL WHERE bill_id=?::uuid",rows.getFirst().get("id"));

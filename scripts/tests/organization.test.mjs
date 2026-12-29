@@ -90,7 +90,7 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.equal(documentId({listKey:"outsourcing-receipt-list"},{id:id+"-23"}),id);
   assert.equal(documentId({listKey:"purchase-in-list"},{id:"row",documentId:id}),id);
   assert.ok(!co.includes("purchaseRequisition"));
-  assert.ok(bell.includes(`v-if="t.intent!=='AUDIT'"`));
+  assert.ok(bell.includes(`v-if="t.intent!=='AUDIT' && t.summaryCode!=='OPEN_SALES_REVIEW'"`));
   assert.match(bell,/requestId:key/);
   assert.match(bell,/q.set\("roleId"/);
   assert.match(bell,/q.set\("departmentId"/);
@@ -107,7 +107,7 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.ok(co.includes('result?.head.status==="VOID"'));
   assert.ok(co.includes("!id||!name||switching()"));
   assert.match(co,/finally \{reader.releaseLock\(\);\}/);
-  assert.match(co,/function wake\(\)\{clearTimeout/);
+  assert.match(co,/function wake\(\)\{\s*clearTimeout/);
   const app=source("app/App.vue");
   assert.match(app,/createCollaboration\(.*accountSetSwitching.value/);
   assert.ok(app.includes('@dirty-change="orgDirty(orgId,$event)"'));

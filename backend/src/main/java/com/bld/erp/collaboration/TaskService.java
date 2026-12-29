@@ -11,7 +11,7 @@ import static com.bld.erp.collaboration.CollaborationAccess.*;
 @Service
 public class TaskService {
     record Create(UUID requestId,List<UUID> recipients,String taskType,String intent,Document docType,UUID docId,
-                  LocalDate dueDate,String remark) {}
+                  LocalDate dueDate,String remark,UUID replyToTaskId) {}
     record Change(Long expectedVersion) {}
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper()
         .enable(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
@@ -55,7 +55,15 @@ public class TaskService {
             && (c.docType==null)==(c.docId==null) && (c.remark==null || c.remark.length()<=1000)
             && ("TODO".equals(c.taskType) && ("HANDLE".equals(c.intent) || "AUDIT".equals(c.intent) && c.docId!=null)
                 || "NOTICE".equals(c.taskType) && "ACK".equals(c.intent)));
+        if(c.docId==null && (c.remark==null || c.remark.isBlank()))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"未关联单据时，请填写事项内容");
         var me=scope.me();
+        if(c.replyToTaskId!=null) {
+            var original=detail(scope,c.replyToTaskId);
+            if(!Boolean.TRUE.equals(original.get("issuerEnabled")) || !c.recipients.equals(List.of(original.get("issuerUserId"))))
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "原发起人已停用或不可接收，无法直接回复");
+        }
         scope.require(me.id(),c.docType,false);
         var users=c.recipients.stream().sorted().map(id->scope.require(id,c.docType,"AUDIT".equals(c.intent))).toList();
         String prefix=me.id()+"/"+c.requestId+"/";
@@ -113,7 +121,7 @@ public class TaskService {
         log.logCurrent(OperationLogCommand.success("COLLAB","TASK_"+action,"collab_task",id,null,Map.of(),Map.of()));
     }
 
-    // V13 has no salesOrder doc_type. Keep this a manual TODO with current grant checks.
+    // V13 stores the sales order number in the open API payload only.
     private static boolean salesReviewer(Scope scope) {
         return scope.me().rights().containsAll(Set.of("sales.order.read","sales.order.audit"));
     }
@@ -133,18 +141,25 @@ public class TaskService {
         signals.notifyAfterCommit(Set.of(reviewer));
     }
 
-    private boolean visible(Scope scope,Map<String,Object> r) {
-        if("OPEN_SALES_REVIEW".equals(r.get("summaryCode")) && !salesReviewer(scope)) return false;
-        if("TRANSFER_SHORT".equals(r.get("summaryCode")) && !scope.me().rights().contains("inventory.stock_transfer.audit")) return false;
-        if("RELAY_READY".equals(r.get("summaryCode")) && !scope.me().rights().contains("production.relayKanban.read")) return false;
-        if(String.valueOf(r.get("summaryCode")).startsWith("SALES_") && !scope.me().rights().contains("sales.out.read")) return false;
-        if("QUALITY_FAILED".equals(r.get("summaryCode")) && !scope.me().rights().contains("quality.inspection.view")) return false;
-        if(r.get("doc_type")==null) return true;
-        var d=Document.valueOf((String)r.get("doc_type"));
-        var user=scope.users().get(r.get("assignee_user_id"));
-        var issuer=r.get("issuer_user_id")==null?null:scope.users().get(r.get("issuer_user_id"));
-        return user!=null && user.allowed(d,Set.of("AUDIT","ARRIVAL").contains(r.get("intent")))
-            && (r.get("issuer_user_id")==null || issuer!=null && issuer.allowed(d,false));
+    @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void salesReview(String billNo, String state) {
+        boolean reopen="DRAFT".equals(state);
+        String status=switch(state) {
+            case "AUDITED" -> "DONE";
+            case "DRAFT" -> "OPEN";
+            case "VOID","DELETED" -> "CANCELLED";
+            default -> throw new IllegalArgumentException(state);
+        };
+        String reason=reopen?null:"DONE".equals(status)?"AUTO_AUDIT":"INVALIDATED";
+        var people=db.queryForList("""
+            UPDATE collab_task SET status=?,completion_reason=?,version=version+1,updated_at=now(),
+              completed_at=CASE WHEN ? THEN NULL ELSE now() END,read_at=CASE WHEN ? THEN NULL ELSE read_at END
+            WHERE summary_code='OPEN_SALES_REVIEW' AND summary_params->>'source'='OPEN_API'
+              AND summary_params->>'billNo'=? AND
+              ((? AND status='DONE' AND completion_reason='AUTO_AUDIT') OR (NOT ? AND status='OPEN'))
+            RETURNING assignee_user_id
+            """,UUID.class,status,reason,reopen,reopen,billNo,reopen,reopen);
+        signals.notifyAfterCommit(new HashSet<>(people));
     }
 
     // Read authorization follows the current source and manager, including after reassignment or deletion.
@@ -154,8 +169,9 @@ public class TaskService {
         +") AND (t.intent<>'ARRIVAL' OR t.status<>'OPEN' OR (t.doc_type='purchaseIn' AND "+WatchService.matchesManager(Document.purchaseIn)
         +") OR (t.doc_type='outsourcingIn' AND "+WatchService.matchesManager(Document.outsourcingIn)+")) ";
 
-    private static final String COLUMNS="""
-        SELECT t.id,t.issuer_user_id,t.assignee_user_id,t.issuer_display_name AS "issuerDisplayName",
+    private static final String FIELDS="""
+        CASE WHEN t.summary_code='OPEN_SALES_REVIEW' AND t.summary_params->>'source'='OPEN_API'
+          THEN t.summary_params->>'billNo' END AS "salesNo",t.id,t.issuer_user_id,t.assignee_user_id,t.issuer_display_name AS "issuerDisplayName",
           t.assignee_display_name AS "assigneeDisplayName",t.task_type AS "taskType",t.intent,t.doc_type,
           t.doc_id AS "docId",t.doc_no AS "docNo",t.summary_code AS "summaryCode",t.summary_params->>'link' AS "deepLink",t.due_date AS "dueDate",
           CASE WHEN t.summary_code IN ('TRANSFER_SHORT','RELAY_READY') THEN t.summary_params::text END AS "transferParams",
@@ -164,8 +180,19 @@ public class TaskService {
           t.version,t.created_at AS "createdAt",w.plan_line_id AS "planLineId",w.shared_material_warning AS "sharedMaterialWarning"
         FROM collab_task t LEFT JOIN urgent_watch w ON w.id=t.watch_id
         """;
-    private Map<String,Object> view(Map<String,Object> r) {
-        r.remove("issuer_user_id"); r.remove("assignee_user_id");
+    private static final String COLUMNS="SELECT "+FIELDS;
+    private Map<String,Object> view(Scope scope,Map<String,Object> r) {
+        var issuerId=(UUID)r.remove("issuer_user_id");
+        var issuer=issuerId==null?null:scope.users().get(issuerId);
+        var recipient=scope.users().get(r.remove("assignee_user_id"));
+        var doc=r.get("doc_type")==null?null:Document.valueOf((String)r.get("doc_type"));
+        r.put("issuerUserId",issuerId);
+        r.put("issuerEnabled",issuer!=null && issuer.allowed(doc,false));
+        if(issuer!=null) r.put("issuerDisplayName",issuer.name());
+        r.put("assigneeEnabled",recipient!=null && recipient.allowed(doc,Set.of("AUDIT","ARRIVAL").contains(r.get("intent"))));
+        if(recipient!=null) r.put("assigneeDisplayName",recipient.name());
+        var no=(String)r.remove("salesNo");
+        if(no!=null && !no.isBlank()) { r.put("doc_type","salesOrder"); r.put("docNo",no); }
         r.put("docType",r.remove("doc_type"));
         var payload=(String)r.remove("transferParams");
         try { r.put("summaryParams",payload==null?Map.of():JSON.readTree(payload)); }
@@ -191,78 +218,98 @@ public class TaskService {
         r.put("summary",summary);
         return r;
     }
-    // Pass current account grants as bound arrays, so pagination and counters see identical rows.
-    private String permitted(Scope scope,List<Object> args) {
+    // Each viewer needs their own current rights. A counterpart leaving the
+    // account changes the available actions, never the visibility of our work.
+    private String permitted(Scope scope,List<Object> args,boolean sent,boolean history) {
         args.add(scope.me().employee());
         args.add(scope.me().employee());
-        var sql=new StringBuilder(LIVE)
+        var sql=new StringBuilder(history?" AND (t.status='CANCELLED' OR (TRUE "+LIVE+"))":LIVE)
             .append(salesReviewer(scope) ? "" : " AND t.summary_code<>'OPEN_SALES_REVIEW'")
             .append(scope.me().rights().contains("inventory.stock_transfer.audit") ? "" : " AND t.summary_code<>'TRANSFER_SHORT'")
             .append(scope.me().rights().contains("production.relayKanban.read") ? "" : " AND t.summary_code<>'RELAY_READY'")
-            .append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')").append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");
+            .append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')")
+            .append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'")
+            .append(" AND (t.doc_type IS NULL");
         for(var doc:Document.values()) if(scope.me().allowed(doc,false)) {
-            sql.append(" OR (t.doc_type=? AND (t.issuer_user_id IS NULL OR t.issuer_user_id=ANY(?::uuid[]))")
-               .append(" AND t.assignee_user_id=ANY(?::uuid[]) AND (t.intent NOT IN ('AUDIT','ARRIVAL') OR t.assignee_user_id=ANY(?::uuid[])))");
+            sql.append(" OR (t.doc_type=?");
             args.add(doc.name());
-            var readers=members(scope,doc,false);
-            args.add(readers);
-            args.add(readers);
-            args.add(members(scope,doc,true));
+            if(!sent && !scope.me().allowed(doc,true)) {
+                sql.append(" AND (t.status='CANCELLED' OR t.intent NOT IN ('AUDIT','ARRIVAL') OR (t.issuer_user_id=? AND t.assignee_user_id<>?))");
+                args.add(scope.me().id());
+                args.add(scope.me().id());
+            }
+            sql.append(")");
         }
         return sql.append(")").toString();
     }
-    private String members(Scope s,Document doc,boolean audit) {
-        return "{"+String.join(",",s.users().values().stream().filter(u->u.allowed(doc,audit)).map(u->u.id().toString()).toList())+"}";
-    }
 
-    List<Map<String,Object>> list(Scope s,String box,String status,Document doc,UUID docId,int page,int size) {
-        valid(Set.of("inbox","notices","sent").contains(box) && (status==null || Set.of("OPEN","DONE","CANCELLED").contains(status)));
+    Object list(Scope s,String box,String section,String status,Document doc,UUID docId,int page,int size) {
+        valid(Set.of("inbox","notices","sent").contains(box) && (status==null || Set.of("OPEN","DONE","CANCELLED").contains(status))
+            && (section==null || Set.of("assigned","notices","sent").contains(section)));
         int skip=offset(page,size);
+        boolean sent="sent".equals(section==null?box:section);
         var me=s.me().id();
-        var args=new ArrayList<Object>(Arrays.asList(me,box,me,box,me,box.equals("notices")?"NOTICE":"TODO",status,
-            Objects.toString(doc,null),Objects.toString(doc,null),docId,docId));
-        var sql=COLUMNS+"""
-            WHERE ((?='sent' AND t.issuer_user_id=?) OR (?<>'sent' AND t.assignee_user_id=? AND t.task_type=?))
-              AND t.status=coalesce(?,t.status) AND (?::text IS NULL OR t.doc_type=?)
-              AND (?::uuid IS NULL OR t.doc_id=?)
-            """+permitted(s,args)+" ORDER BY (t.status='OPEN' AND t.intent IN ('READY','ARRIVAL')) DESC,t.created_at DESC,t.id LIMIT ? OFFSET ?";
-        args.add(size);
-        args.add(skip);
-        return db.queryForList(sql,args.toArray()).stream().map(this::view).toList();
+        var args=new ArrayList<Object>();
+        args.add(me);
+        var where=new StringBuilder(sent?" WHERE t.issuer_user_id=?":" WHERE t.assignee_user_id=?");
+        if(!sent) {
+            if(section==null) where.append(box.equals("notices")?" AND t.task_type='NOTICE'":" AND t.task_type='TODO'");
+            else if(section.equals("assigned")) where.append(" AND t.task_type='TODO' AND t.issuer_user_id IS NOT NULL AND t.intent NOT IN ('READY','ARRIVAL')");
+            else where.append(" AND (t.task_type='NOTICE' OR t.issuer_user_id IS NULL OR t.intent IN ('READY','ARRIVAL'))");
+        }
+        if(status!=null) { where.append(" AND t.status=?"); args.add(status); }
+        if(doc!=null) { where.append(" AND t.doc_type=?"); args.add(doc.name()); }
+        if(docId!=null) { where.append(" AND t.doc_id=?"); args.add(docId); }
+        where.append(permitted(s,args,sent,status==null || status.equals("CANCELLED")));
+        String order=section==null?" ORDER BY (t.status='OPEN' AND t.intent IN ('READY','ARRIVAL')) DESC,":" ORDER BY ";
+        var query=new ArrayList<Object>(args);
+        query.addFirst(me);
+        query.add(size);
+        query.add(skip);
+        String columns=section==null?COLUMNS:"SELECT count(*) OVER() AS total, "+FIELDS;
+        var rows=db.queryForList(columns+where+order+"t.created_at DESC,t.id LIMIT ? OFFSET ?",query.toArray());
+        if(section==null) return rows.stream().map(row->view(s,row)).toList();
+        Object total=rows.isEmpty() ? (skip==0 ? 0L : db.queryForObject("SELECT count(*) FROM collab_task t"+where,Long.class,args.toArray()))
+            : rows.getFirst().get("total");
+        rows.forEach(row->{ row.remove("total"); view(s,row); });
+        return Map.of("rows",rows,"total",total);
     }
 
     Object summary(Scope s) {
         var args=new ArrayList<Object>();
         args.add(s.me().id());
         var sql="""
-            SELECT count(*) FILTER(WHERE read_at IS NULL) unread,count(*) FILTER(WHERE intent<>'ACK') todo,
+            SELECT count(*) AS total,count(*) FILTER(WHERE read_at IS NULL) unread,count(*) FILTER(WHERE intent<>'ACK') todo,
                 count(*) FILTER(WHERE intent IN ('READY','ARRIVAL')) urgent
             FROM collab_task t WHERE assignee_user_id=? AND status='OPEN'
-            """+permitted(s,args);
+            """+permitted(s,args,false,false);
         return db.queryForMap(sql,args.toArray());
     }
 
-    Map<String,Object> detail(Scope s,UUID id) {
+    private Map<String,Object> find(Scope s,UUID id,boolean lock) {
         var me=s.me().id();
-        var r=db.queryForList(COLUMNS+" WHERE t.id=? AND (t.assignee_user_id=? OR t.issuer_user_id=?)"+LIVE,me,id,me,me,s.me().employee(),s.me().employee());
-        if(r.isEmpty() || !visible(s,r.getFirst())) throw missing();
-        var row=r.getFirst();
-        if(row.get("doc_type")!=null) source(Document.valueOf(row.get("doc_type").toString()),(UUID)row.get("docId"),false);
-        return view(row);
+        var args=new ArrayList<Object>(List.of(me,id,me,me));
+        var sql=COLUMNS+" WHERE t.id=? AND (t.assignee_user_id=? OR t.issuer_user_id=?)"
+            +permitted(s,args,false,false)+(lock?" FOR UPDATE OF t":"");
+        var rows=db.queryForList(sql,args.toArray());
+        if(rows.isEmpty()) throw missing();
+        return rows.getFirst();
+    }
+
+    Map<String,Object> detail(Scope s,UUID id) {
+        return view(s,find(s,id,false));
     }
 
     @TenantTransactional
     public Object change(Scope s,UUID id,Change change,String action) {
         var me=s.me().id();
-        var rows=db.queryForList(COLUMNS+" WHERE t.id=? AND (t.assignee_user_id=? OR t.issuer_user_id=?)"+LIVE+" FOR UPDATE OF t",me,id,me,me,s.me().employee(),s.me().employee());
-        if(rows.isEmpty() || !visible(s,rows.getFirst())) throw missing();
-        var r=rows.getFirst();
+        var r=find(s,id,true);
         boolean cancel=action.equals("CANCEL"), read=action.equals("READ");
         if(!me.equals(r.get(cancel?"issuer_user_id":"assignee_user_id"))) throw missing();
         valid(change.expectedVersion!=null);
-        if(read && r.get("readAt")!=null) return view(r);
+        if(read && r.get("readAt")!=null) return view(s,r);
         current(Objects.equals(change.expectedVersion,r.get("version")) && "OPEN".equals(r.get("status"))
-            && (cancel || read || !"AUDIT".equals(r.get("intent"))));
+            && (cancel || read || !"AUDIT".equals(r.get("intent")) && !"OPEN_SALES_REVIEW".equals(r.get("summaryCode"))));
         db.update("""
             UPDATE collab_task SET status=?,read_at=CASE WHEN ? THEN read_at ELSE coalesce(read_at,now()) END,
                 completed_at=CASE WHEN ? THEN NULL ELSE now() END, completion_reason=?,version=version+1,updated_at=now()
@@ -270,7 +317,8 @@ public class TaskService {
             """,read?"OPEN":cancel?"CANCELLED":"DONE",cancel,read,read?null:action,id,change.expectedVersion);
         audit(action,id);
         var targets=new HashSet<UUID>();
-        targets.add((UUID)r.get("assignee_user_id"));targets.add((UUID)r.get("issuer_user_id"));
+        targets.add((UUID)r.get("assignee_user_id"));
+        if(r.get("issuer_user_id") instanceof UUID issuer) targets.add(issuer);
         signals.notifyAfterCommit(targets);
         return detail(s,id);
     }

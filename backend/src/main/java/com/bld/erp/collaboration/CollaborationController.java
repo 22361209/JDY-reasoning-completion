@@ -29,10 +29,10 @@ public class CollaborationController {
     }
     @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/tasks")
-    public Object tasks(@RequestParam(defaultValue="inbox") String box,@RequestParam(required=false) String status,
+    public Object tasks(@RequestParam(defaultValue="inbox") String box,@RequestParam(required=false) String section,@RequestParam(required=false) String status,
             @RequestParam(required=false) Document docType,@RequestParam(required=false) UUID docId,
             @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="30") int size) {
-        return tasks.list(access.scope(),box,status,docType,docId,page,size);
+        return tasks.list(access.scope(),box,section,status,docType,docId,page,size);
     }
     @RequirePermission(read = RequirePermission.Read.COLLABORATION)
     @GetMapping("/collaboration/tasks/summary")

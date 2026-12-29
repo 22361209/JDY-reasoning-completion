@@ -26,21 +26,20 @@ export function railPreferences(user: string, account: string) {
   };
 }
 
-function railMode(width: number, touch: boolean) {
-  if (width < 768) return "phone";
-  if (width < 960 || (touch && width < 1100)) return "tablet";
+function railMode(width: number, mobile: boolean) {
+  if (mobile || width < 768) return "phone";
+  if (width < 1280) return "tablet";
   return "desktop";
 }
 
 // Bell is keyed by collaboration scope, including login and account changes.
-export function useCollaborationRail(user: string, account: string, drawer: Ref<boolean>) {
+export function useCollaborationRail(user: string, account: string, drawer: Ref<boolean>, mobile = false) {
   const storage = railPreferences(user, account);
   const saved = storage.read();
-  const touch = window.matchMedia("(pointer: coarse)");
-  const mode = ref(railMode(window.innerWidth, touch.matches));
+  const mode = ref(railMode(window.innerWidth, mobile));
   const desktop = computed(() => mode.value === "desktop");
-  const overlay = computed(() => mode.value === "phone");
-  const showBell = computed(() => overlay.value || (!desktop.value && !drawer.value));
+  const overlay = computed(() => mode.value !== "desktop");
+  const showBell = overlay;
   const initialWidth = () => window.innerWidth < 1280 ? railSize.compact : railSize.initial;
   const preferredWidth = () => desktop.value ? saved.width ?? initialWidth() : railSize.compact;
   const width = ref(preferredWidth());
@@ -48,7 +47,7 @@ export function useCollaborationRail(user: string, account: string, drawer: Ref<
   const drag = shallowRef<{ id: number; x: number; width: number; target: HTMLElement }>();
   drawer.value = desktop.value && saved.open && !!account;
   function breakpoint() {
-    const next = railMode(window.innerWidth, touch.matches);
+    const next = railMode(window.innerWidth, mobile);
     if (next !== mode.value) {
       cancelDrag();
       mode.value = next;
@@ -58,12 +57,10 @@ export function useCollaborationRail(user: string, account: string, drawer: Ref<
   }
   window.addEventListener("resize", breakpoint);
   window.addEventListener("blur", cancelDrag);
-  touch.addEventListener("change", breakpoint);
   function dispose() {
     cancelDrag();
     window.removeEventListener("resize", breakpoint);
     window.removeEventListener("blur", cancelDrag);
-    touch.removeEventListener("change", breakpoint);
   }
   if (getCurrentInstance()) onBeforeUnmount(dispose);
   else onScopeDispose(dispose);

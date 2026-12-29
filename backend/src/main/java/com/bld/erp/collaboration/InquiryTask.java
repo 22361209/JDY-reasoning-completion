@@ -15,6 +15,6 @@ public class InquiryTask {
 
     public List<UUID> issue(UUID requestId,UUID assignee,String number,String note) {
         return tasks.create(access.scope(),new TaskService.Create(requestId,List.of(assignee),
-            "TODO","HANDLE",null,null,null,"新品工程/核价评估 "+number+" "+note));
+            "TODO","HANDLE",null,null,null,"新品工程/核价评估 "+number+" "+note,null));
     }
 }

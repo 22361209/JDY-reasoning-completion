@@ -625,10 +625,80 @@ class CollaborationTest extends HttpSecurityFixture {
         raw.update("UPDATE purchase_order SET status='VOID',version=version+1");
         drain();
         assertThat(count("collab_task WHERE doc_type='purchaseOrder' AND status='OPEN'")).isZero();
+        var history=call(get(API+"tasks?section=assigned&status=CANCELLED"),null,200);
+        assertThat(history.path("rows").toString()).contains(second,"INVALIDATED","提醒已失效");
         var free=Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),"taskType","NOTICE","intent","ACK","remark","independent");
         call(post(API+"tasks"),free,200);
         assertThat(call(get(API+"tasks?box=notices"),null,200).toString()).contains("independent");
     }
+    @Test void sectionsAndValidation() throws Exception {
+        open();
+        for(String blank:List.of("","   ","\t　")) {
+            var error=call(post(API+"tasks"),Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),
+                "taskType","TODO","intent","HANDLE","remark",blank),400);
+            assertThat(error.path("message").asText()).contains("事项内容");
+        }
+        raw.update("""
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,dedup_key)
+            VALUES(?,'接收人','TODO','READY','READY','system')
+            """,me);
+        raw.update("""
+            INSERT INTO collab_task(issuer_user_id,issuer_display_name,assignee_user_id,assignee_display_name,
+                task_type,intent,summary_code,dedup_key)
+            SELECT ?,'旧名',?,'接收人','TODO','HANDLE','HANDLE','manual-'||i FROM generate_series(1,35)i
+            """,me,me);
+        call(post(API+"tasks"),Map.of("requestId",UUID.randomUUID(),"recipients",List.of(me),
+            "taskType","NOTICE","intent","ACK","remark","新知会"),200);
+        var assigned=call(get(API+"tasks?section=assigned"),null,200);
+        assertThat(assigned.path("total").asInt()).isEqualTo(35);
+        assertThat(assigned.path("rows").size()).isEqualTo(30);
+        assertThat(call(get(API+"tasks?section=assigned&page=2"),null,200).path("rows").size()).isEqualTo(5);
+        assertThat(call(get(API+"tasks?section=assigned&page=3"),null,200).path("total").asInt()).isEqualTo(35);
+        var notices=call(get(API+"tasks?section=notices"),null,200);
+        assertThat(notices.path("total").asInt()).isEqualTo(2);
+        assertThat(notices.at("/rows/0/remark").asText()).isEqualTo("新知会");
+        assertThat(notices.at("/rows/1/intent").asText()).isEqualTo("READY");
+        assertThat(call(get(API+"tasks?section=sent"),null,200).path("total").asInt()).isEqualTo(36);
+        assertThat(call(get(API+"tasks?box=notices"),null,200).size()).isOne();
+        call(get(API+"tasks?section=unknown"),null,400);
+        call(post(API+"tasks/"+notices.at("/rows/1/id").asText()+"/read"),Map.of("expectedVersion",0),200);
+    }
+
+    @Test void salesReviewLifecycle() throws Exception {
+        open();
+        raw.execute("""
+            INSERT INTO md_customer(code,name,audit_status) VALUES('C-TASK','客户甲','AUDITED');
+            UPDATE md_product SET enabled=true,is_sale=true,audit_status='AUDITED' WHERE code='CP-001';
+            UPDATE md_warehouse SET enabled=true,audit_status='AUDITED';
+            """);
+        var draft=Map.of("customerCode","C-TASK","billDate",com.bld.erp.shared.application.AccountTimeZone.today().toString(),
+            "currency","CNY","exchangeRate",1,"lines",List.of(Map.of("customerPoNo","","productCode","CP-001",
+            "warehouseCode","CK-001","qty",1,"unitPrice",12,"taxRate",13)));
+        for(boolean remove:List.of(false,true)) {
+            var no=call(post("/api/sales-orders/draft"),draft,201).path("billNo").asText();
+            var taskId=raw.queryForObject("""
+                INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,summary_params,dedup_key)
+                VALUES(?,'审核员','TODO','HANDLE','OPEN_SALES_REVIEW',jsonb_build_object('source','OPEN_API','billNo',?::text),?)
+                RETURNING id
+                """,UUID.class,me,no,"api/"+no);
+            var path=API+"tasks/"+taskId;
+            var row=call(get(path),null,200);
+            assertThat(row.path("docType").asText()).isEqualTo("salesOrder");
+            assertThat(row.path("docNo").asText()).isEqualTo(no);
+            call(post(path+"/complete"),Map.of("expectedVersion",0),409);
+            var order="/api/sales-orders/"+no;
+            call(post(order+"/audit"),Map.of("expectedVersion",0),200);
+            assertThat(call(get(path),null,200).path("completionReason").asText()).isEqualTo("AUTO_AUDIT");
+            call(post(order+"/reverse"),Map.of("expectedVersion",1),200);
+            assertThat(call(get(path),null,200).path("status").asText()).isEqualTo("OPEN");
+            if(remove)call(delete(order),Map.of("expectedVersion",2),200);
+            else call(post("/api/document-lifecycle/salesOrder/"+no+"/void"),
+                Map.of("reason","协同测试","username",owner,"password",System.getenv("BLD_BOOTSTRAP_PASSWORD")),200);
+            var cancelled=call(get(API+"tasks?section=notices&status=CANCELLED"),null,200);
+            assertThat(cancelled.path("rows").toString()).contains(taskId.toString(),"INVALIDATED","提醒已失效");
+        }
+    }
+
     @Test void accountBoundaries() throws Exception {
         open();
         String task=task("HANDLE");
@@ -647,7 +717,31 @@ class CollaborationTest extends HttpSecurityFixture {
         call(post(API+"tasks/"+task+"/cancel"),Map.of("expectedVersion",0),404);
         platform.update("UPDATE sys_user_account_set SET enabled=false WHERE user_id=?",sender);
         assertThat(call(get(API+"recipients"),null,200).toString()).doesNotContain(sender.toString());
-        call(get(API+"tasks/"+task),null,404);
+        var disabled=call(get(API+"tasks/"+task),null,200);
+        assertThat(disabled.path("issuerEnabled").asBoolean()).isFalse();
+        assertThat(disabled.path("issuerUserId").asText()).isEqualTo(sender.toString());
+        assertThat(call(get(API+"tasks?section=assigned"),null,200).path("total").asInt()).isOne();
+        assertThat(call(get(API+"tasks/summary"),null,200).path("todo").asInt()).isOne();
+        var reply=Map.of("requestId",UUID.randomUUID(),"recipients",List.of(sender),"taskType","NOTICE",
+            "intent","ACK","remark","收到","replyToTaskId",task);
+        call(post(API+"tasks"),reply,409);
+        platform.update("UPDATE sys_user SET display_name='改名后' WHERE id=?",sender);
+        platform.update("UPDATE sys_user_account_set SET enabled=true WHERE user_id=?",sender);
+        var renamed=call(get(API+"tasks/"+task),null,200);
+        assertThat(renamed.path("issuerDisplayName").asText()).isEqualTo("改名后");
+        assertThat(renamed.path("issuerUserId").asText()).isEqualTo(sender.toString());
+        var wrong=new HashMap<String,Object>(reply);
+        wrong.put("recipients",List.of(me));
+        call(post(API+"tasks"),wrong,409);
+        var sent=call(post(API+"tasks"),reply,200).at("/ids/0").asText();
+        assertThat(raw.queryForObject("SELECT assignee_user_id FROM collab_task WHERE id=?::uuid",UUID.class,sent)).isEqualTo(sender);
+        var delegated=task("AUDIT");
+        raw.update("UPDATE collab_task SET assignee_user_id=? WHERE id=?::uuid",sender,delegated);
+        platform.update("UPDATE sys_user_account_set SET enabled=false WHERE user_id=?",sender);
+        var outgoing=call(get(API+"tasks?section=sent&status=OPEN"),null,200);
+        assertThat(outgoing.path("total").asInt()).isEqualTo(2);
+        assertThat(outgoing.at("/rows/0/assigneeEnabled").asBoolean(true)).isFalse();
+        call(post(API+"tasks/"+delegated+"/cancel"),Map.of("expectedVersion",0),200);
         platform.update("UPDATE sys_user_account_set SET enabled=true WHERE user_id=?",sender);
         var permission="UPDATE sys_permission SET enabled=? WHERE role_id=(SELECT id FROM sys_role WHERE code='ADMIN') AND permission_code='purchase.order.read'";
         try {
@@ -1006,7 +1100,16 @@ class CollaborationTest extends HttpSecurityFixture {
         for(int i=0;i<100 && first.getResponse().getContentAsString().equals(refresh);i++) Thread.sleep(10);
         assertThat(first.getResponse().getContentAsString()).isEqualTo(refresh.repeat(2));
         var last=first;
-        for(int i=0;i<4;i++) last=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        for(int i=0;i<3;i++) last=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        TenantContext.setTenant(account);
+        try {
+            Runnable reject=()->{throw new IllegalStateException("失效");};
+            assertThatThrownBy(()->org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                context.getBean("refreshSignals"),"open",me,"invalid",reject)).hasMessageContaining("失效");
+            assertThat(first.getResponse().getContentAsString()).isEqualTo(refresh.repeat(2));
+        } finally { TenantContext.clear(); }
+        last=mvc.perform(get(API+"stream").session(session).header(HEADER,id)).andReturn();
+        assertThat(first.getResponse().getContentAsString()).endsWith("event:evicted\ndata:MAX_CONNECTIONS\n\n");
         assertThat(first.getAsyncResult(2000)).isNull();
         call(post("/api/system/account-sets/current"),Map.of("accountSetCode","FIRST"),200);
         assertThat(last.getAsyncResult(2000)).isNull();

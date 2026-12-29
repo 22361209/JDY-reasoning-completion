@@ -216,39 +216,26 @@ test("shell exposes one account picker, identifies the current account only for 
 
 const { sectionPage, taskSections } = load("modules/collaboration/taskSections.ts");
 
-test("rail splits issued, assigned and watched messages by API box and system origin", async () => {
+test("server sections request one ordered page each and keep the real total", async () => {
   assert.deepEqual(Object.values(taskSections), ["别人发起给我的任务","我发起的任务","我关注的消息"]);
-  const api = {
-    inbox: [
-      {id:1,intent:"HANDLE",issuerDisplayName:"张老师"},
-      {id:2,intent:"AUDIT",issuerDisplayName:"陈老师"},
-      {id:3,intent:"READY"}, {id:4,intent:"ARRIVAL"},
-      {id:5,intent:"HANDLE",issuerDisplayName:null,summaryCode:"QUALITY_FAILED"}
-    ],
-    notices: [{id:6,intent:"ACK",issuerDisplayName:"张老师"}],
-    sent: [{id:7,intent:"HANDLE",assigneeDisplayName:"张老师"}]
-  };
-  for (const [box, expected] of Object.entries({ inbox:[1,2], sent:[7], notices:[3,4,5,6] })) {
-    const result = await sectionPage(box, 2, "DONE", async query => {
-      assert.equal(query.get("page"), "2");
-      assert.equal(query.get("status"), "DONE");
-      return api[query.get("box")];
+  for(const [key,section] of Object.entries({inbox:"assigned",sent:"sent",notices:"notices"})){
+    const rows=[{intent:"ACK"},{intent:"READY"}];
+    const result=await sectionPage(key,2,"DONE",async q=>{
+      assert.deepEqual(Object.fromEntries(q),{section,page:"2",size:"30",status:"DONE"});
+      return {rows,total:62};
     });
-    assert.deepEqual(result.rows.map(row => row.id), expected);
-    assert.equal(result.more, false);
+    assert.equal(result.rows,rows);
+    assert.equal(result.total,62);
+    assert.equal(result.more,true);
   }
 });
 
-test("an entire page of system tasks cannot hide later personal tasks or notices", async () => {
-  const read = async query => {
-    assert.equal(query.has("status"), false);
-    return query.get("box") === "inbox" ? Array(30).fill({intent:"READY"}) : [];
-  };
-  const inbox = await sectionPage("inbox",1,"",read);
-  assert.equal(inbox.rows.length, 0);
-  assert.equal(inbox.more, true);
-  assert.equal((await sectionPage("notices",1,"",read)).more, true);
-  assert.equal((await sectionPage("notices",200,"",read)).more, false);
+test("a full final page does not imply another page", async () => {
+  const last=await sectionPage("notices",1,"",async q=>{
+    assert.equal(q.has("status"),false);
+    return {rows:Array(30).fill({intent:"ACK"}),total:30};
+  });
+  assert.equal(last.more,false);
 });
 
 test("rail starts at 240, tracks the captured pointer and persists the clamped result", t => {
@@ -270,42 +257,42 @@ test("rail starts at 240, tracks the captured pointer and persists the clamped r
 test("desktop defaults dock without a bell even with a legacy collapsed preference", t => {
   const { mount, screen, values, drawer } = railFixture(t);
   values.set('bld:collaboration-rail:["buyer","parts"]', JSON.stringify({open:false,width:410}));
-  for (const width of [960, 1024, 1200, 1279, 1280, 1366, 1440, 1920]) {
+  for (const width of [1280, 1366, 1440, 1920]) {
     screen(width);
     const rail = mount();
     assert.equal(rail.desktop.value, true);
     assert.equal(drawer.value, true);
     assert.equal(rail.showBell.value, false);
     assert.equal(rail.overlay.value, false);
-    assert.equal(rail.occupiedWidth.value, width < 1280 ? 224 : 240);
+    assert.equal(rail.occupiedWidth.value, 240);
   }
   assert.equal(values.size, 1);
 });
 
-test("touch tablet opens inline, phone opens modal and neither writes a desktop preference", t => {
+test("touch tablet and phone open modal and neither writes a desktop preference", t => {
   const { mount, screen, values, drawer } = railFixture(t, 1440, true);
   const rail = mount();
-  for (const width of [1099, 1024, 768, 767, 360]) {
+  for (const width of [1279, 1099, 1024, 768, 767, 360]) {
     screen(width);
     assert.equal(drawer.value, false);
     assert.equal(rail.occupiedWidth.value, 0);
     assert.equal(rail.showBell.value, true);
     rail.toggle();
-    assert.equal(rail.overlay.value, width < 768);
-    assert.equal(rail.showBell.value, width < 768);
-    assert.equal(rail.occupiedWidth.value, width < 768 ? 0 : 224);
+    assert.equal(rail.overlay.value, true);
+    assert.equal(rail.showBell.value, true);
+    assert.equal(rail.occupiedWidth.value, 0);
     rail.resize(450);
     rail.toggle();
   }
   screen(1100);
-  assert.equal(rail.occupiedWidth.value, 224);
+  assert.equal(rail.occupiedWidth.value, 0);
   screen(1440);
   assert.equal(rail.occupiedWidth.value, 240);
   assert.equal(values.size, 0);
 });
 
 test("manual desktop actions survive remounts and keep auto width until explicitly resized", t => {
-  const { mount, screen, values } = railFixture(t, 1200);
+  const { mount, screen, values } = railFixture(t, 1280);
   const rail = mount();
   rail.toggle();
   assert.equal(rail.occupiedWidth.value, 36);
@@ -322,36 +309,34 @@ test("manual desktop actions survive remounts and keep auto width until explicit
   assert.equal(again.occupiedWidth.value, 460);
   screen(360);
   again.toggle();
-  screen(1200);
+  screen(1280);
   assert.equal(again.occupiedWidth.value, 460);
   again.resize();
-  assert.equal(again.occupiedWidth.value, 224);
+  assert.equal(again.occupiedWidth.value, 240);
   assert.equal(values.size, 1);
 });
 
-test("pointer changes cancel an in-flight drag without persisting an automatic close", t => {
-  const { mount, pointer, values, scope } = railFixture(t, 1024);
+test("tablet breakpoints cancel an in-flight drag without persisting an automatic close", t => {
+  const { mount, screen, values, scope } = railFixture(t, 1440);
   const rail = mount();
   rail.start({button:0,pointerId:9,clientX:780,currentTarget:{setPointerCapture(){}}});
   rail.move({pointerId:9,clientX:650});
-  pointer.matches = true;
-  pointer.dispatchEvent(new Event("change"));
+  screen(1024);
   rail.finish({pointerId:9});
   assert.equal(rail.occupiedWidth.value, 0);
   assert.equal(values.size, 0);
   scope.stop();
-  pointer.matches = false;
-  pointer.dispatchEvent(new Event("change"));
+  screen(1440);
   assert.equal(rail.desktop.value, false);
 });
 
-test("only the phone drawer uses modal controls and pending list reads cancel on close", () => {
+test("tablet and phone drawer uses modal controls and pending list reads cancel on close", () => {
   const bell = read("modules/collaboration/Bell.vue");
   assert.match(bell, /!overlay \? 'co-rail' : 'co-layer co-overlay'/);
   assert.match(bell, /overlay.value && drawer.value\?"drawer"/);
   assert.match(bell, /overlay && close\(\)/);
   assert.match(bell, /cleanup\(\(\)=>controller.abort\(\)\)/);
-  assert.match(bell, /readWithin\(signal=>c.read<Task\[\]>\(path,signal\),controller.signal\)/);
+  assert.match(bell, /readWithin\(signal=>c.read<TaskPage<Task>>\(path,signal\),controller.signal\)/);
   assert.match(bell, /sectionPage<Task>\(key,list.page,status.value,read\)/);
   assert.match(read("app/App.vue"), /collab.drawer.value && railWidth.value === 0/);
 });
@@ -398,7 +383,7 @@ test("bell, strip and keyboard control the same surface while desktop jumps keep
   assert.match(bell, /if\(!desktop.value\) drawer.value=false;\s*emit\("jump",task,line\)/);
   assert.match(bell, /v-if="compose \|\| candidates.length" class="co-layer"/);
   assert.match(bell, /role="separator".*tabindex="0"/);
-  assert.match(bell, /intent.value="ACK";\s*search.value=name/);
+  assert.match(bell, /selected.value=\[original.issuerUserId\]/);
 });
 
 test("collapsed touch menu names the active account and desktop shows just one badge", () => {
@@ -1059,7 +1044,7 @@ test("master dialog releases a hung read at 15 seconds and accepts a fresh query
 
 // Mount the real setup and request adapter with a no-DOM renderer. Let cancelled
 // fetches resolve late to exercise both the wire signal and the stale-result guard.
-function mountBell(t, list = () => []) {
+function mountBell(t, list = () => [], mobile=false) {
   const { scope, pointer, values } = railFixture(t);
   const vue = require("vue");
   const { ref, createRenderer } = vue;
@@ -1069,14 +1054,14 @@ function mountBell(t, list = () => []) {
   const transport = co.slice(co.indexOf("  async function request<"), co.indexOf("  function refresh()"));
   const api = runInNewContext(stripTypeScriptTypes(transport + "\n;({request,read})"), {
     controller: new AbortController(), account: "parts", AbortSignal, DOMException,
-    fetch(url, { method, signal }) {
-      if (url.includes("/tasks?")) return Promise.resolve(list(new URL(url,"http://127.0.0.1").searchParams,signal)).then(rows => Response.json(rows));
-      return new Promise(resolve => pending.push({ url, method, signal, finish: data => resolve(Response.json(data)) }));
+    fetch(url, { method, signal, body }) {
+      if (url.includes("/tasks?")) return Promise.resolve(list(new URL(url,"http://127.0.0.1").searchParams,signal)).then(rows => Response.json({rows,total:rows.length}));
+      return new Promise(resolve => pending.push({ url, method, signal, body, finish: (data,status=200) => resolve(Response.json(data,{status})) }));
     }
   });
   const c = {
     ...api, drawer: ref(false), compose: ref(false), candidates: ref([]), link: ref(), message: ref(""),
-    revision: ref(0), scope: ref(0), refresh() {}, fail(error) { failures.push(error.message); }
+    revision: ref(0), scope: ref(0), refreshed:ref(0), refresh() {c.refreshed.value++;}, begin(){c.compose.value=true;}, fail(error) { failures.push(error.message); c.message.value=error.message; }
   };
   const source = read("modules/collaboration/Bell.vue");
   const setup = source.slice(source.indexOf("const {count,drawer"), source.indexOf("</script>"));
@@ -1085,8 +1070,8 @@ function mountBell(t, list = () => []) {
   const app = renderer.createApp({
     setup() {
       state = runInNewContext(stripTypeScriptTypes(setup +
-        "\n;({jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
-        ...vue, c, activeTabId, useCollaborationRail, props: {user:"buyer",account:"parts"},
+        "\n;({reply,selected,responding,remark,send,toggleRemark,expanded,jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
+        ...vue, c, activeTabId, useCollaborationRail, props: {user:"buyer",account:"parts",mobile},
         ...load("services/readWithin.ts"), sectionPage, taskSections, AbortController, URLSearchParams, setTimeout, clearTimeout,
         purchaseRequestId: () => "test", qualityTarget: task => task.summaryCode === "QUALITY_FAILED",
         emit(event, ...args) { if (event === "jump") jumps.push(args); }
@@ -1101,38 +1086,40 @@ function mountBell(t, list = () => []) {
   return { ...state, ...c, pending, jumps, failures, activeTabId, unmount, pointer, values };
 }
 
-test("all three rail sections show their page counts above independent scroll areas without tabs", async t => {
+test("all three rail sections show their total counts above independent scroll areas without tabs", async t => {
   const bell = read("modules/collaboration/Bell.vue");
   assert.match(bell, /<section v-for="\(list,section\) in panels"/);
-  assert.match(bell, /<h3>\{\{taskSections\[section\]\}\}.*本页条数.*list.rows.length/);
+  assert.match(bell, /<h3>\{\{taskSections\[section\]\}\}.*总条数.*list.total/);
   assert.match(bell, /\.co-sections\{[^}]*grid-template-rows:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(bell, /\.co-list\{[^}]*min-height:0;overflow:auto;overscroll-behavior:contain/);
   assert.match(bell, /暂无关注动态/);
   assert.doesNotMatch(bell, /:aria-pressed="box|v-if="box===/);
   const calls = [];
   const s = mountBell(t, q => {
-    calls.push(q.get("box"));
-    return {inbox:[{id:1,issuerDisplayName:"王",intent:"HANDLE"},{id:2,intent:"READY"}],
-      sent:[{id:3}], notices:[{id:4,intent:"ACK"}]}[q.get("box")];
+    calls.push(q.get("section"));
+    return {assigned:[{id:1,issuerDisplayName:"王",intent:"HANDLE"}],
+      sent:[{id:3}], notices:[{id:2,intent:"READY"},{id:4,intent:"ACK"}]}[q.get("section")];
   });
   await settleReads();
-  assert.deepEqual(calls.sort(), ["inbox","notices","sent"]);
+  assert.deepEqual(calls.sort(), ["assigned","notices","sent"]);
   assert.deepEqual(Object.keys(s.panels), ["inbox","sent","notices"]);
   assert.deepEqual(Object.values(s.panels).map(list=>Array.from(list.rows,t=>t.id)), [[1],[3],[2,4]]);
 });
 
 test("rail page changes stay local, status resets all, and closing aborts every pending source", async t => {
-  const pending = [];
+  const pending = [], sections=[];
   const s = mountBell(t, (q,signal) => {
+    sections.push(q.get("section"));
     if (q.get("status") === "DONE") return new Promise(resolve => pending.push({signal,resolve}));
-    return [{id:q.get("box")+q.get("page"),issuerDisplayName:"王",intent:"HANDLE"}];
+    return [{id:q.get("section")+q.get("page"),issuerDisplayName:"王",intent:"HANDLE"}];
   });
   await settleReads();
   s.turn("sent",1);
   await settleReads();
+  assert.deepEqual(sections,["assigned","sent","notices","sent"]);
   const lists = Object.values(s.panels);
   assert.deepEqual(lists.map(list=>list.page), [1,2,1]);
-  assert.deepEqual(lists.map(list=>list.rows[0].id), ["inbox1","sent2","notices1"]);
+  assert.deepEqual(lists.map(list=>list.rows[0].id), ["assigned1","sent2","notices1"]);
   s.status.value = "DONE";
   await settleReads();
   assert.deepEqual(lists.map(list=>list.page), [1,1,1]);
@@ -1307,12 +1294,12 @@ test("blur rolls back the drag and releases capture even when release throws, th
   assert.equal(railPreferences("buyer","parts").read().width, 330);
 });
 
-test("Bell unmount releases the captured pointer and detaches blur, resize and pointer media listeners", t => {
+test("Bell unmount releases the captured pointer and detaches blur, resize listeners without pointer media subscriptions", t => {
   const s = mountBell(t);
   const { getEventListeners } = require("node:events");
   const events = [[window,"blur"],[window,"resize"],[s.pointer,"change"]];
   const counts = () => events.map(([target,event]) => getEventListeners(target,event).length);
-  assert.deepEqual(counts(), [1,1,1]);
+  assert.deepEqual(counts(), [1,1,0]);
   let released;
   s.start({button:0,pointerId:9,clientX:900,currentTarget:{
     setPointerCapture(){}, releasePointerCapture(id){released=id;}
@@ -1425,4 +1412,180 @@ test("预览超时中止读取，迟到结果不得覆盖重开后的数据", as
   await done;
   assert.deepEqual(results,["读取超时，请重试。","重开"]);
   scope.stop();
+});
+
+test("mobile replies lock the fresh issuer identity and preserve the draft after an error", async t=>{
+  const s=mountBell(t,()=>[],true);
+  s.drawer.value=true;
+  const task={id:"t",issuerUserId:"person",issuerDisplayName:"旧名"};
+  const first=s.reply(task);
+  s.pending[0].finish({...task,issuerEnabled:false});
+  await first;
+  assert.match(s.message.value,/原发起人已停用或不可接收/);
+  assert.equal(s.compose.value,false);
+  const second=s.reply(task);
+  s.pending[1].finish({...task,issuerDisplayName:"新名",issuerEnabled:true});
+  await second;
+  assert.equal(s.responding.value.issuerDisplayName,"新名");
+  assert.deepEqual([...s.selected.value],["person"]);
+  s.remark.value="请核对";
+  s.send();s.send();
+  assert.equal(s.pending.length,3);
+  const body=JSON.parse(s.pending[2].body);
+  assert.equal(body.replyToTaskId,"t");
+  assert.deepEqual(body.recipients,["person"]);
+  assert.equal(body.taskType,"NOTICE");
+  s.pending[2].finish({message:"发送失败"},400);
+  await settleReads();
+  assert.equal(s.message.value,"发送失败");
+  s.message.value="";
+  assert.equal(s.compose.value,true);
+  assert.equal(s.remark.value,"请核对");
+  const source=read("modules/collaboration/Bell.vue");
+  assert.match(source,/\.co-toast\{z-index:5200;pointer-events:auto/);
+  assert.match(source,/aria-label="关闭提示" @click.stop="message=''"/);
+});
+
+test("mobile handles quality links, desktop-only hints, multi-user tasks and folded remarks",async t=>{
+  const s=mountBell(t,()=>[],true);
+  s.drawer.value=true;
+  await s.jump(planDetail);
+  assert.match(s.message.value,/请在电脑端处理该单据/);
+  assert.equal(s.pending.length,0);
+  const quality={summaryCode:"QUALITY_FAILED",id:"inspection"};
+  const jump=s.jump(quality);
+  s.pending[0].finish(quality);
+  await jump;
+  assert.equal(s.jumps[0][0].id,"inspection");
+  assert.equal(s.drawer.value,false);
+  s.compose.value=true;
+  s.selected.value=["A","B"];
+  s.remark.value="X".repeat(1000);
+  s.send();
+  assert.deepEqual(JSON.parse(s.pending[1].body).recipients,["A","B"]);
+  s.pending[1].finish({ids:["a","b"]});
+  await settleReads();
+  assert.equal(s.compose.value,false);
+  s.toggleRemark("a");
+  assert.ok(s.expanded.has("a"));
+  s.toggleRemark("a");
+  assert.equal(s.expanded.size,0);
+  assert.match(read("modules/collaboration/Bell.vue"),/\.remark\{[^}]*line-clamp:3;[^}]*overflow-wrap:anywhere/);
+  const mobile=read("modules/mobile/MobileWorkspace.vue");
+  assert.match(mobile,/<Bell mobile .*@jump="jumpTask"/);
+  assert.match(mobile,/navigate\("quality"\)[\s\S]*:target="inspectionTarget"/);
+});
+
+test("iPad 1024 drawer occupies zero pixels and closes on Escape",t=>{
+  const {mount,drawer}=railFixture(t,1024);
+  const rail=mount();
+  assert.equal(drawer.value,false);
+  rail.toggle();
+  assert.equal(rail.overlay.value,true);
+  assert.equal(rail.occupiedWidth.value,0);
+  const overlay=load("modules/workspace/overlayStack.ts");
+  const modal={querySelector:()=>null};
+  const original=globalThis.document;
+  globalThis.document={querySelector:()=>modal,activeElement:null};
+  t.after(()=>{globalThis.document=original;});
+  const release=overlay.modalLayer(modal,rail.toggle);
+  window.dispatchEvent(Object.assign(new Event("keydown"),{key:"Escape"}));
+  assert.equal(drawer.value,false);
+  globalThis.HTMLElement=class {};
+  try {globalThis.document.querySelectorAll=()=>[];release();}finally{delete globalThis.HTMLElement;}
+});
+
+test("five tabs stop reconnecting after eviction until foreground and keep initial refresh backoff",async()=>{
+  const source=read("modules/collaboration/collaboration.ts");
+  const code=source.slice(source.indexOf("async function taskStream"),source.indexOf("export function createCollaboration"));
+  const doc=Object.assign(new EventTarget(),{hidden:true});
+  const timers=[],streams=[],channels=[];
+  const stream=runInNewContext(stripTypeScriptTypes(code+";taskStream"),{
+    document:doc,TextDecoderStream,
+    BroadcastChannel:class {constructor(){channels.push(this);}postMessage(){} close(){this.closed=true;}},
+    fetch:async()=>new Response(new ReadableStream({start(c){streams.push(c);}})),
+    setTimeout(fn,ms){return timers.push({fn,ms});},clearTimeout(){}
+  });
+  const abort=new AbortController();
+  let refreshes=0;
+  const jobs=Array.from({length:5},()=>stream(abort.signal,"account","u",()=>refreshes++));
+  const event=(i,name)=>streams[i].enqueue(new TextEncoder().encode("event:"+name+"\ndata:test\n\n"));
+  await settleReads();
+  for(let i=0;i<5;i++)event(i,"refresh");
+  await settleReads();
+  assert.equal(refreshes,5);
+  event(0,"evicted");
+  await settleReads();
+  for(let i=0;i<4;i++)channels[0].onmessage();
+  assert.equal(timers.length,1);
+  timers.shift().fn();
+  assert.equal(refreshes,6);
+  doc.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(timers.length,0);
+  assert.equal(streams.length,5);
+  doc.hidden=false;
+  doc.dispatchEvent(new Event("visibilitychange"));
+  await settleReads();
+  for(const ms of [1000,2000,4000]){
+    const i=streams.length-1;
+    event(i,"refresh");streams[i].close();
+    await settleReads();
+    assert.equal(timers[0].ms,ms);
+    timers.shift().fn();
+    await settleReads();
+  }
+  abort.abort();
+  for(const i of [1,2,3,4,streams.length-1])streams[i].close();
+  await Promise.all(jobs);
+  assert.ok(channels.every(c=>c.closed));
+});
+
+test("task refresh clears completed and inaccessible tab banners without clearing replacements",async()=>{
+  const source=read("modules/collaboration/collaboration.ts");
+  const code=source.slice(source.indexOf("  function refresh()"),source.indexOf("  function reset()"));
+  const rows=["done","gone","open","changed","offline"].map(taskId=>({collaborationContext:{taskId}}));
+  const refresh=runInNewContext(stripTypeScriptTypes("let serial=0;"+code+";refresh"),{
+    account:"a",tabs:{tabs:{value:rows}},count:{value:0},revision:{value:0},
+    request:async path=>{
+      if(path.endsWith("/gone"))throw {status:404};
+      if(path.endsWith("/offline"))throw Error();
+      return {status:path.endsWith("/open")?"OPEN":"DONE"};
+    }
+  });
+  refresh();
+  rows[3].collaborationContext={taskId:"new"};
+  await settleReads();
+  assert.deepEqual(rows.map(row=>row.collaborationContext?.taskId),[undefined,undefined,"open","new","offline"]);
+});
+
+test("mobile clears revoked data and separates version conflicts from account changes",async()=>{
+  const source=read("modules/collaboration/collaboration.ts");
+  const transport=source.slice(source.indexOf("  async function request<"),source.indexOf("  function refresh()"));
+  for(const [status,changed,resetCount] of [[403,false,1],[409,false,0],[409,true,1],[401,false,1]]){
+    let resets=0,conflicts=0;
+    const request=runInNewContext(stripTypeScriptTypes(transport+";request"),{
+      controller:new AbortController(),account:"A",AbortSignal,DOMException,message:{value:""},
+      reset:()=>resets++,onConflict:()=>conflicts++,
+      fetch:async()=>Response.json({message:"请刷新"},{status,headers:{"X-Account-Conflict":String(changed)}})
+    });
+    await assert.rejects(request("collaboration/tasks/t/complete",{expectedVersion:0}),error=>error.status===status);
+    assert.equal(resets,resetCount);
+    assert.equal(conflicts,Number(changed));
+  }
+});
+
+test("mobile task actions use each row version and refresh after conflicts",async t=>{
+  const s=mountBell(t,()=>[],true);
+  let refreshes=0;
+  for(const action of ["read","complete","cancel"]){
+    s.change({id:"t",version:17},action);
+    const req=s.pending[refreshes++];
+    assert.equal(req.url,"/api/collaboration/tasks/t/"+action);
+    assert.deepEqual(JSON.parse(req.body),{expectedVersion:17});
+    req.finish({},action==="cancel"?409:200);
+    await settleReads();
+    assert.equal(s.busy.value,false);
+  }
+  assert.equal(s.refreshed.value,3);
+  assert.match(s.message.value,/内容已更新/);
 });

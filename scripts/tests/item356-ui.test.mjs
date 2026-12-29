@@ -48,7 +48,9 @@ test("all native dialogs and business modal panels provide a wired SVG close but
 test("collaboration rail and drawer share a title, one compose row, then the three panels", () => {
   const { descriptor } = parse(read("modules/collaboration/Bell.vue"));
   const drawer = [...elements(descriptor.template.ast)].find(node => node.tag === "aside");
-  const [header, row, sections, filter] = drawer.children;
+  const [header, row, mobileTabs, sections, filter] = drawer.children;
+  assert.match(mobileTabs.loc.source, /v-if="mobile" class="co-tabs"/);
+  assert.match(mobileTabs.loc.source, /@click="box=key"/);
   assert.equal(header.tag, "header");
   assert.deepEqual(header.children.map(node => node.tag), ["strong", "b", "ModalClose", "button"]);
   assert.equal(header.children[0].children[0].content, "协同待办");

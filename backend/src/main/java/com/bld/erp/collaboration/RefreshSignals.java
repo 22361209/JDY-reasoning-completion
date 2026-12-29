@@ -17,6 +17,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 class RefreshSignals {
     private record Key(String tenant,UUID person,String token) {}
     private boolean closing;
+    // Revocations must also see connections whose account is being rechecked.
+    private final Map<SseEmitter,Key> checking=new HashMap<>();
     private final Map<SseEmitter,Key> streams=new LinkedHashMap<>();
     private final Set<SseEmitter> queued=ConcurrentHashMap.newKeySet();
     private final ThreadPoolExecutor writers=new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,
@@ -26,9 +28,15 @@ class RefreshSignals {
     SseEmitter open(UUID person,String token,Runnable recheck) {
         var channel=new SseEmitter(60000L);
         var key=new Key(TenantContext.requireTenant().accountSetId(),person,token);
+        synchronized(streams) { checking.put(channel,key); }
+        try { recheck.run(); }
+        catch(RuntimeException ex) {
+            synchronized(streams) { checking.remove(channel); }
+            throw ex;
+        }
         SseEmitter oldest=null;
         synchronized(streams) {
-            if (closing) {
+            if (checking.remove(channel)==null || closing) {
                 channel.complete();
                 return channel;
             }
@@ -41,12 +49,14 @@ class RefreshSignals {
             streams.remove(oldest);
             streams.put(channel,key);
         }
-        if(oldest!=null) complete(oldest);
+        if(oldest!=null) {
+            try { oldest.send(SseEmitter.event().name("evicted").data("MAX_CONNECTIONS")); }
+            catch(java.io.IOException | RuntimeException ignored) { /* peer disconnected */ }
+            finally { complete(oldest); }
+        }
         channel.onCompletion(()->remove(channel));
         channel.onTimeout(()->{ remove(channel); complete(channel); });
         channel.onError(e->remove(channel));
-        try { recheck.run(); }
-        catch(RuntimeException ex) { remove(channel); throw ex; }
         send(channel);
         return channel;
     }
@@ -66,6 +76,7 @@ class RefreshSignals {
     private void disconnect(Predicate<Key> match) {
         var closed=new ArrayList<SseEmitter>();
         synchronized(streams) {
+            checking.values().removeIf(match);
             streams.forEach((stream,key)->{ if(match.test(key)) closed.add(stream); });
             closed.forEach(streams::remove);
         }

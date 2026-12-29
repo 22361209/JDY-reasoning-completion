@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { asyncPage } from "../../app/asyncPage"
-import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { computed, onBeforeUnmount, provide, ref, watch } from "vue"
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
 import { useSessionStore } from "../../stores/session"
 import { mobileRights, mobileScope, safePage, type MobilePage } from "./mobileModel"
@@ -8,6 +8,8 @@ import ModalClose from "../../components/ui/ModalClose.vue"
 import { modalLayer } from "../workspace/overlayStack"
 import { weldingIdentity } from "../production/welding-sop-core/weldingApi"
 import MobileScanButton from "./MobileScanButton.vue"
+import Bell from "../collaboration/Bell.vue"
+import { collaborationKey, createCollaboration, qualityTarget, type Task } from "../collaboration/collaboration"
 import MobileShell from "./MobileShell.vue"
 import { ReleaseNotesEntry, ReleaseNotesPage } from "../changelog"
 import "./mobile.css"
@@ -31,6 +33,17 @@ const photoWriting = ref(false)
 const weldingWriting = ref(false)
 const dirty = ref(false)
 const locked = ref(false)
+const collab=createCollaboration(()=>false,()=>locked.value,()=>{locked.value=true})
+provide(collaborationKey,collab)
+const inspectionTarget=ref<{id:string;summary:string}>()
+watch(collab.scope,()=>{inspectionTarget.value=undefined},{flush:"sync"})
+function jumpTask(task:Task){
+  const id=qualityTarget(task)
+  if(!id)return showScanNotice("请在电脑端处理该单据")
+  if(!rights.value.quality || !rights.value.view)return showScanNotice("没有检验单查看权限，请联系管理员")
+  navigate("quality")
+  if(page.value==="quality")inspectionTarget.value={id,summary:task.summary}
+}
 const quality = ref<InstanceType<typeof QualityWorkbench>>()
 const receive = ref<InstanceType<typeof ReceiveDesk>>()
 const weldingCode = ref(props.initial === "welding" ? new URLSearchParams(location.hash.split("?")[1]).get("code") || "" : "")
@@ -168,7 +181,16 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
         <span role="status">{{ scanNotice }}</span>
         <ModalClose inline @close="showScanNotice('')" />
       </div>
-      <div v-if="page==='home'" class="mw-home">
+      <Bell mobile :key="collab.scope.value" :user="session.authenticatedUsername.value" :account="session.accountSetId.value" @jump="jumpTask" />
+      <div v-if="page==='home'" class="mw-home" v-show="!collab.drawer.value">
+        <button class="mw-card mw-tasks" type="button" :disabled="!collab.available.value" @click="collab.drawer.value=true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20q2 3 4 0M12 2v2"/>
+          </svg>
+          <span><strong>协同待办</strong><small>{{collab.available.value?"收发任务和知会":"权限已变更，请刷新后再操作"}}</small></span>
+          <b v-if="collab.count.value" class="co-count" :aria-label="collab.count.value+'条待处理'">{{collab.count.value>99?'99+':collab.count.value}}</b>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
         <button v-for="item in allowed.slice(1)" :key="item.id" class="mw-card" @click="navigate(item.id)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="item.id==='catalog'" d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v15M6 9l3 .5M6 13l3 .5"/>
@@ -181,7 +203,6 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
           <span><strong>{{ item.title }}</strong><small>{{ item.hint }}</small></span>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
         </button>
-        <p v-if="allowed.length===1">暂无可用的手机功能，请联系管理员。</p>
       </div>
       <MobileRouting ref="routing" @conflict="locked=true" v-if="page==='routing' && rights.routing" :key="scope" :initial-code="routingCode" />
       <ReleaseNotesPage v-if="page==='changelog'" />
@@ -190,7 +211,7 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
       <MobileCatalogView v-if="page==='catalog' && rights.catalog" :key="scope"
         v-model="keyword" :rights="rights" @conflict="locked=true" />
       <QualityWorkbench v-if="visited && rights.quality" v-show="page==='quality'" ref="quality"
-        :key="String(rights.record)" :signal="signal" :paused="page!=='quality'" mobile embedded @dirty="dirty=$event" />
+        :key="String(rights.record)" :signal="signal" :paused="page!=='quality'" mobile embedded :target="inspectionTarget" @consumed="inspectionTarget=undefined" @dirty="dirty=$event" />
       <div v-if="page==='welding' || page==='receive'" class="mw-shop">
         <WeldingDesk ref="welding" v-if="page==='welding' && rights.welding" :key="weldingIdentity(session)" active mobile
           :initial-code="weldingCode" @writing="weldingWriting=$event" @leave="navigate('home')" />

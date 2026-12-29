@@ -481,7 +481,7 @@ test("检验报告双入口、只读主入口落列表、草稿提升、同单�
   assert.match(app,/@click="openQueryEntry\(entry\)"/)
   assert.match(app,/function openQueryEntry[^]*?quality-daily[^]*?inspections.list\(\)/)
   assert.match(app,/InspectionReport v-for="tab in inspections.reports.value"[^]*?v-show="tabs.activeTabId.value===tab.id"/)
-  assert.match(app,/inspections.open\(inspection.toLowerCase\(\),task.summary\)/)
+  assert.match(app,/const report=inspections.open\(inspection.toLowerCase\(\)\);\s*if\(report && task.status==="OPEN"\) report.collaborationContext=\{taskId:task.id,summary:task.summary\}/)
   assert.match(app,/@writing="value=>tab.pendingWrites=Number\(value\)"/)
   const tabs=useTabStore()
   tabs.resetTabsSilently()

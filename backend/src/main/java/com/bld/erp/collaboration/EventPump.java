@@ -268,10 +268,9 @@ public class EventPump implements TransactionExecutionListener {
                 """,doc.name(),e.get("subject"),complete,e.get("revision"),complete,cycle)) {
                 var recipient=users.get(task.get("assignee_user_id"));
                 var issuerId=(UUID)task.get("issuer_user_id");
-                var issuer=issuerId==null?null:users.get(issuerId);
                 boolean system=issuerId==null && "OPEN_API".equals(task.get("origin"));
                 if(!complete && (recipient==null || !recipient.allowed(doc,true)
-                        || !system && (issuer==null || !issuer.allowed(doc,false)))) continue;
+                        || !system && issuerId==null)) continue;
                 db.update("""
                     UPDATE collab_task SET status=?,completion_reason=?,completed_at=CASE WHEN ? THEN now() END,
                        source_version=?,version=version+1,updated_at=now() WHERE id=?

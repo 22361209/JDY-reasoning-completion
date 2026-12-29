@@ -8,7 +8,7 @@ export const priorityTypes:Record<string,string>={purchaseOrder:"purchase-order"
 const supported=new Set([...Object.keys(priorityTypes),"productionPlan","productionTask","productIn","otherStockIn"]);
 export type Link={docType:string;docId:string;docNo:string;draft:boolean};
 export type Task={summaryCode?:string;deepLink?:string;id:string;version:number;summary:string;remark?:string;intent:string;status:string;readAt?:string;dueDate?:string;
-  issuerDisplayName?:string;assigneeDisplayName:string;docType?:string;docId?:string;docNo?:string;planLineId?:string};
+  issuerUserId?:string;issuerEnabled?:boolean;assigneeEnabled?:boolean;issuerDisplayName?:string;assigneeDisplayName:string;docType?:string;docId?:string;docNo?:string;planLineId?:string};
 export function qualityTarget(task:Task) {
   if(task.summaryCode!=="QUALITY_FAILED" || task.status==="CANCELLED") return
   return /^\/api\/quality\/inspections\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.exec(task.deepLink??"")?.[1]
@@ -19,21 +19,98 @@ type Flag={urgentPriority:boolean;verifyWarehouse:boolean};
 export type Priority=Flag & {id:string;lines:(Flag & {lineNo:number})[]};
 export const flag=(x?:Flag)=>x?.urgentPriority?"计划急等":x?.verifyWarehouse?"计划急等 · 仓库待核":"";
 export const stateName=(line:Line)=>line.watching?((line.suspended?"暂停":({SHORT:"缺料盯防",ARRIVED:"已到厂待入库",READY:"已齐套·可排产"} as Record<string,string>)[line.watchState]||"待核")+(line.sharedMaterialWarning?" · 共料":"")):"急产盯料";
-export function createCollaboration(allowed:(type:string)=>boolean,switching:()=>boolean) {
+export async function taskStream(signal:AbortSignal,id:string,user:string,refresh:()=>void) {
+  let delay=1000, passive=false;
+  let channel:BroadcastChannel|undefined;
+  let broadcastTimer:ReturnType<typeof setTimeout>|undefined;
+  try {
+    channel=new BroadcastChannel("collaboration:"+JSON.stringify([id,user]));
+    channel.onmessage=()=>{
+      if(!passive || signal.aborted || broadcastTimer!==undefined)return;
+      broadcastTimer=setTimeout(()=>{
+        broadcastTimer=undefined;
+        if(passive && !signal.aborted)refresh();
+      },100);
+    };
+  } catch { /* visibility recovery also works without cross-tab messaging */ }
+  function pause(evicted:boolean) {
+    return new Promise<void>(resolve=>{
+      function wake(){
+        clearTimeout(timer);
+        document.removeEventListener("visibilitychange",visible);
+        signal.removeEventListener("abort",wake);
+        resolve();
+      }
+      function visible(){ if(!document.hidden)wake(); }
+      const timer=evicted?undefined:setTimeout(wake,delay);
+      if(evicted)document.addEventListener("visibilitychange",visible);
+      signal.addEventListener("abort",wake,{once:true});
+      if(signal.aborted)wake();
+    });
+  }
+  try {
+    while(!signal.aborted) {
+      let opened:number|undefined;
+      passive=false;
+      try {
+        const res=await fetch("/api/collaboration/stream",{headers:{"X-Account-Set-Id":id,Accept:"text/event-stream"},signal});
+        if(!res.ok||!res.body) {
+          if([401,403,409].includes(res.status))refresh();
+          throw Error();
+        }
+        opened=Date.now();
+        const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+        try {
+          let buf="";
+          while(!signal.aborted){
+            const {done,value}=await reader.read();
+            if(done||signal.aborted)break;
+            const events=(buf+value).split(/\r?\n\r?\n/);
+            buf=events.pop()!;
+            if(events.some(e=>/^event: *evicted$/m.test(e))) {
+              passive=true;
+              void reader.cancel().catch(()=>{});
+              break;
+            }
+            if(events.some(e=>/^event: *refresh$/m.test(e))) {
+              refresh();
+              channel?.postMessage("refresh");
+            }
+          }
+        } finally {reader.releaseLock();}
+      } catch { if(signal.aborted)return; }
+      if(opened!==undefined && Date.now()-opened>=10000)delay=1000;
+      await pause(passive);
+      if(!passive)delay=Math.min(30000,delay*2);
+    }
+  } finally { clearTimeout(broadcastTimer);channel?.close(); }
+}
+
+export function createCollaboration(allowed:(type:string)=>boolean,switching:()=>boolean,onConflict?:()=>void) {
   const session=useSessionStore(), tabs=useTabStore(), tab=tabs.activeTab;
   const revision=ref(0), drawer=ref(false), compose=ref(false), link=ref<Link>(), doc=ref<Link>(), urgent=ref<Priority>();
   const lines=ref<Line[]>([]), candidates=ref<Line[]>([]), pending=ref(false), message=ref(""), dismissed=ref("");
-  const count=ref(0), scope=ref(0), restored=ref(0);
+  const available=ref(false), count=ref(0), scope=ref(0), restored=ref(0);
   let controller=new AbortController(), account="", serial=0;
   async function request<T>(path:string,body?:unknown,method=body?"POST":"GET", parent?:AbortSignal):Promise<T>{
     const signal=method==="GET" || path==="collaboration/priority"
       ? AbortSignal.any([controller.signal, ...(parent ? [parent] : []), AbortSignal.timeout(15000)])
       : controller.signal;
     if(!account || signal.aborted) throw new DOMException("","AbortError");
-    const response=await fetch("/api/"+path,{method,signal,headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const response=await fetch("/api/"+path,{method,signal,cache:"no-store",headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:JSON.stringify(body)});
     const data=await response.json().catch(()=>null);
     signal.throwIfAborted();
-    if(!response.ok) throw new Error(response.status===404||response.status===403?"记录不可访问或权限已变更":response.status===409?"内容已更新，请核对后重试":data?.message||"操作失败，请重试");
+    if(!response.ok) {
+      const status=response.status;
+      const conflict=status===409 && (method==="GET" || response.headers.get("X-Account-Conflict")==="true" || /账套/.test(data?.message??""));
+      if(conflict)onConflict?.();
+      if(status===401 || (status===403 && (path.startsWith("collaboration/tasks") || path.startsWith("collaboration/recipients"))) || conflict) {
+        reset();
+        message.value=conflict?"账套已切换，请刷新后再操作":"权限已变更，请刷新后再操作";
+      }
+      throw Object.assign(new Error(status===404||status===403?"记录不可访问或权限已变更":
+        data?.message || (status===409?"内容已更新，请核对后重试":"操作失败，请重试")),{status});
+    }
     return data;
   }
   function read<T>(path:string, signal:AbortSignal) {
@@ -43,49 +120,33 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     if(!account) return;
     const seq=++serial;
     revision.value++;
-    request<{unread:number;urgent:number;todo:number}>("collaboration/tasks/summary").then(s=>{
-      if(seq===serial) count.value=Math.max(s.unread,s.todo,s.urgent);
+    for(const item of tabs.tabs.value) {
+      const context=item.collaborationContext;
+      if(!context?.taskId)continue;
+      const clear=()=>{
+        if(seq===serial && item.collaborationContext===context)item.collaborationContext=undefined;
+      };
+      request<Task>("collaboration/tasks/"+context.taskId).then(task=>{
+        if(task.status!=="OPEN")clear();
+      }).catch(e=>{if([403,404].includes(e.status))clear();});
+    }
+    request<{total:number}>("collaboration/tasks/summary").then(s=>{
+      if(seq===serial) count.value=s.total;
     }).catch(()=>{if(seq===serial)count.value=0;});
   }
-  async function stream(signal:AbortSignal,id:string) {
-    let delay=1000;
-    while(!signal.aborted) {
-      try {
-        const res=await fetch("/api/collaboration/stream",{headers:{"X-Account-Set-Id":id,Accept:"text/event-stream"},signal});
-        if(!res.ok||!res.body) throw Error();
-        const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
-        try {
-        let buf="";
-        while(!signal.aborted){
-          const {done,value}=await reader.read();
-          if(done||signal.aborted) break;
-          buf+=value;
-          const events=buf.split(/\r?\n\r?\n/);
-          buf=events.pop()!;
-          if(events.some(e=>/^event: *refresh$/m.test(e))) { delay=1000;refresh(); }
-        }
-        } finally {reader.releaseLock();}
-      } catch { if(signal.aborted) return; }
-      if(!signal.aborted) await new Promise<void>(resolve=>{
-        function wake(){clearTimeout(timer);signal.removeEventListener("abort",wake);resolve();}
-        const timer=setTimeout(wake,delay);
-        signal.addEventListener("abort",wake,{once:true});
-      });
-      delay=Math.min(30000,delay*2);
-    }
-  }
   function reset() {
+    if(account)for(const item of tabs.tabs.value)if(item.collaborationContext?.taskId)item.collaborationContext=undefined;
     controller.abort();account="";serial++;scope.value++;
-    count.value=0;drawer.value=compose.value=pending.value=false;
+    available.value=false;count.value=0;drawer.value=compose.value=pending.value=false;
     doc.value=link.value=urgent.value=undefined;lines.value=[];candidates.value=[];message.value=dismissed.value="";
   }
-  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,restored,switching],([id,,name],_,cleanup)=>{
+  watch([session.accountSetId,session.loginEpoch,session.authenticatedUsername,session.permissionCodes,session.userRoleCode,session.platformRoleCode,restored,switching],([id,,name],_,cleanup)=>{
     reset();
     if(!id||!name||switching())return;
-    account=id;controller=new AbortController();
+    account=id;available.value=true;controller=new AbortController();
     const signal=controller.signal;
     refresh();
-    const timer=setTimeout(()=>void stream(signal,id),1300);
+    const timer=setTimeout(()=>void taskStream(signal,id,name,refresh),1300);
     cleanup(()=>{clearTimeout(timer);controller.abort();});
   },{immediate:true,flush:"sync"});
   const off=onDocumentMutated(e=>{if(e.accountSetId===account)refresh();});
@@ -150,7 +211,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     finally {if(owner===scope.value)pending.value=false;}
   }
   const focused=computed(()=>tab.value.collaborationContext ? tab.value.sourceLineNo : undefined);
-  return {focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
+  return {available,focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
     canWatch:computed(()=>session.hasPermission("production.task.create")&&session.hasPermission("production.task.read"))};
 }
 export const collaborationKey:InjectionKey<ReturnType<typeof createCollaboration>>=Symbol("collaboration");
