@@ -8,10 +8,10 @@ const frontend = createRequire(new URL("../../frontend/package.json", import.met
 const vue = frontend("vue");
 const { transformSync } = createRequire(frontend.resolve("vite"))("esbuild");
 const read = path => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
-function load(path, imports = {}, fetch) {
+function load(path, imports = {}, fetch, window) {
   const module = {exports:{}};
   const js = transformSync(stripTypeScriptTypes(read("frontend/src/modules/" + path + ".ts")), {format:"cjs"}).code;
-  Function("module", "exports", "require", "fetch", js)(module,module.exports,id => imports[id],fetch);
+  Function("module", "exports", "require", "fetch", "window", js)(module,module.exports,id => imports[id],fetch,window);
   return module.exports;
 }
 
@@ -103,7 +103,7 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
   const deadlines = Object.fromEntries(model.warnings.map((card,i) =>
     [card.key,[{billNo:"BILL-"+i,date:"2026-12-31",days:i-1}]]));
   const render = (visibleSections,menu=entries) => frontend("vue/server-renderer").renderToString(vue.h(Page,{
-    account:"工厂",entries:menu,preferences:{pinnedEntries:["sales-order-form","production-task-form"],visibleSections},
+    account:"工厂",entries:menu,preferences:{productionReadable:true,pinnedEntries:["sales-order-form","production-task-form"],visibleSections},
     summary:{today:"2026-12-31",timeZone:"Asia/Shanghai",metrics:{pending:"12"},deadlines,approvals:[]},
     saving:false,layoutError:"",summaryError:"",recent:[]
   }));
@@ -132,7 +132,59 @@ test("desktop home renders independent deadlines, filtered pins, and an empty au
 });
 
 const tick = () => new Promise(resolve=>setImmediate(resolve));
-const initial = {version:2,pinnedEntries:[],visibleSections:{}};
+const initial = {productionReadable:true,version:2,pinnedEntries:[],visibleSections:{}};
+
+test("same-role revocation clears old deadlines on refusal and fences late summaries during reload",async()=>{
+  for (const status of [400,403,200]) {
+    const scope=vue.effectScope(), events=[], reads=[];
+    const allowed={...initial,productionReadable:true,visibleSections:{"productionTask:HJ":false}};
+    const denied={...initial,productionReadable:false};
+    const old={deadlines:{productionTask:[{billNo:"OLD"}]},productionTaskDeadlines:{workshops:[{workshopName:"焊接"}]}};
+    let current=allowed;
+    const {useWorkbench}=load("workbench/useWorkbench",dependencies,async(path,init)=>{
+      if (init.method==="PUT") return Response.json(denied,{status});
+      if (path.endsWith("preferences")) return Response.json(await current);
+      return new Promise(resolve=>reads.push({signal:init.signal,reply:data=>resolve(Response.json(data))}));
+    },{dispatchEvent:event=>events.push(event.type)});
+    const board=scope.run(()=>useWorkbench(()=>"same",()=>"A",()=>true));
+    try {
+      reads[0].reply(old);
+      await tick();
+      assert.equal(board.summary.value.deadlines.productionTask[0].billNo,"OLD");
+      current=denied;
+      await board.layout({...allowed,visibleSections:{...allowed.visibleSections,recent:false}});
+      assert.equal(board.summary.value?.productionTaskDeadlines,undefined);
+      assert.equal(board.summary.value?.deadlines.productionTask,undefined);
+      assert.ok(events.includes("partner-permission-refresh"));
+      void board.refresh();
+      const stale=reads.at(-1);
+      await board.layout();
+      assert.equal(stale.signal.aborted,true);
+      stale.reply(old);
+      reads.at(-1).reply({deadlines:{}});
+      await tick();
+      assert.equal(board.preferences.value.productionReadable,false);
+      assert.deepEqual(board.summary.value.deadlines,{});
+      void board.refresh();
+      reads.at(-1).reply(old);
+      await tick();
+      assert.equal(board.summary.value?.productionTaskDeadlines,undefined);
+      assert.equal(board.summary.value?.deadlines.productionTask,undefined);
+
+      // Inverse arrival order. A stale summary wins the network race but cannot survive the denial.
+      let finish;
+      current=new Promise(resolve=>{ finish=resolve; });
+      const reload=board.layout();
+      reads.at(-1).reply(old);
+      await tick();
+      assert.equal(board.preferences.value,undefined);
+      finish(denied);
+      await reload;
+      assert.equal(board.summary.value,undefined);
+      assert.match(board.layoutError.value,/重新加载/);
+    } finally { scope.stop(); }
+  }
+});
 
 test("account fence precedes ordinary preference conflict handling for GET and PUT", async () => {
   const scope=vue.effectScope();
@@ -279,14 +331,15 @@ test("production warnings and switches share the authorized groups and hide inde
       items:Array.from({length:8},(_,i)=>item("HJ-"+(i+1)))},
     {workshopCode:"ZP",workshopName:"装配车间",totalCount:0,overdueCount:0,dueSoonCount:0,items:[]}
   ];
-  const render=(visibleSections={},menu=entries,allowed=deadlines)=>frontend("vue/server-renderer").renderToString(vue.h(Page,{
-    account:"A",entries:menu,preferences:{pinnedEntries:[],visibleSections},recent:[],saving:false,layoutError:"",summaryError:"",
-    summary:{today:"2026-12-29",metrics:{},deadlines:allowed,productionTaskDeadlines:{workshops},approvals:null}
+  const render=(visibleSections={},menu=entries,allowed=deadlines,productionReadable=true)=>frontend("vue/server-renderer").renderToString(vue.h(Page,{
+    account:"A",entries:menu,preferences:{productionReadable,pinnedEntries:[],visibleSections},recent:[{type:"productionTask",title:"旧单",billNo:"RECENT1"}],saving:false,layoutError:"",summaryError:"",
+    summary:{today:"2026-12-29",metrics:{},deadlines:allowed,productionTaskDeadlines:{workshops},approvals:[{type:"productionTask",bills:["AUDIT1"]}]}
   }));
   const page=await render();
   assert.match(page,/SO-1.*PO-1.*冲压车间 · 生产任务.*CY-1.*焊接车间 · 生产任务.*超期 9.*临期 2.*仅显示最急 8 张.*HJ-8.*装配车间 · 生产任务.*暂无临期\/超期/s);
   assert.equal(page.match(/ · 生产任务/g)?.length,6);
   assert.doesNotMatch(page,/未分配车间|生产任务临期\/超期/);
+  assert.doesNotMatch(await render({},entries,deadlines,false),/冲压车间|焊接车间|HJ-8|CY-1|GLOBAL|RECENT1|AUDIT1/);
   const hiddenWelding=await render({"productionTask:HJ":false});
   assert.match(hiddenWelding,/aria-checked="false"[^>]*><span>焊接车间 · 生产任务/);
   assert.match(hiddenWelding,/CY-1.*装配车间 · 生产任务/s);
@@ -339,20 +392,20 @@ test("opening a workshop from a disabled legacy layout saves only that choice an
     for(const [code,flags] of [["CY",{"productionTask:HJ":false}],["HJ",{}],["CY",{"productionTask:CY":false}]]) {
       labels.get(code+" · 生产任务").onClick();
       await vue.nextTick();
-      assert.deepEqual(prefs.value,{...initial,visibleSections:{salesOrder:false,...flags}});
+      assert.deepEqual(prefs.value,{...initial,visibleSections:{salesOrder:false,productionTask:true,...flags}});
     }
     labels.get("HJ1").onClick();
     assert.deepEqual(events,[["productionTask","HJ1"]]);
     labels.get("交期临期 / 超期预警").onClick();
     await vue.nextTick();
     labels.get("CY · 生产任务").onClick();
-    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false,deadlines:true,"productionTask:HJ":false});
+    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false,productionTask:true,deadlines:true,"productionTask:HJ":false});
     await vue.nextTick();
     labels.get("CY · 生产任务").onClick();
     await vue.nextTick();
     const parent=labels.get("交期临期 / 超期预警");
     assert.equal(parent["aria-checked"],false);
     parent.onClick();
-    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false});
+    assert.deepEqual(prefs.value.visibleSections,{salesOrder:false,productionTask:true});
   } finally { app.unmount(); }
 });

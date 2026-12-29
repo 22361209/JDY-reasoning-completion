@@ -38,7 +38,7 @@
       <p v-else-if="preferences">在左侧菜单点击功能旁的星标，即可添加常用入口。</p>
     </section>
     <p v-if="summaryError" role="alert">{{ summaryError }} <button type="button" @click="emit('refresh')">重新加载</button></p>
-    <p v-else-if="!summary">正在读取今日数据…</p>
+    <p v-else-if="!summary && !layoutError">正在读取今日数据…</p>
     <p v-if="summary && preferences && !anyVisible">所有分区均已隐藏，请在自定义工作台中选择要显示的内容。</p>
     <section v-if="summary && visible('metrics') && shownMetrics.length" class="wb-columns" aria-label="今日核心指标">
       <button type="button" class="wb-box wb-metric" v-for="metric in shownMetrics" :key="metric.key"
@@ -69,10 +69,10 @@
       </section>
     </div>
     <div class="wb-lower">
-      <section v-if="visible('approvals') && summary?.approvals" class="wb-box wb-approval">
+      <section v-if="visible('approvals') && shownApprovals" class="wb-box wb-approval">
         <h2>待我审核</h2>
-        <p v-if="!summary.approvals.length">暂无待审核单据</p>
-        <div v-for="group in summary.approvals" :key="group.type" class="wb-group">
+        <p v-if="!shownApprovals.length">暂无待审核单据</p>
+        <div v-for="group in shownApprovals" :key="group.type" class="wb-group">
           <strong>{{ group.label }} <small>{{ group.total }} 张</small></strong>
           <div>
             <button type="button" v-for="bill in group.bills" :key="bill"
@@ -84,8 +84,8 @@
       <aside v-if="visible('recent') || (visible('reports') && reports.length)">
         <section v-if="visible('recent')" class="wb-box">
           <h2>最近打开</h2>
-          <p v-if="!recent.length">本次登录还没有打开过单据或页面</p>
-          <button type="button" class="wb-row" v-for="item in recent" :key="item.id" @click="emit('resume',item)">
+          <p v-if="!shownRecent.length">本次登录还没有打开过单据或页面</p>
+          <button type="button" class="wb-row" v-for="item in shownRecent" :key="item.id" @click="emit('resume',item)">
             <span>{{ item.title }}</span><time>{{ item.billNo }}</time><ShellIcon name="右侧" :size="14"/>
           </button>
         </section>
@@ -148,7 +148,12 @@ const menu = computed(() => new Map(props.entries.map(item => [item.id,item])));
 const reports = computed(() => props.entries.filter(item => item.mode === "report"));
 const pins = computed(() => (props.preferences?.pinnedEntries || []).flatMap(id => menu.value.get(id) ?? []));
 const availableMetrics = computed(() => metrics.filter(item => menu.value.has(item.entry) && props.summary?.metrics[item.key] != null));
-const availableWarnings = computed(() => warnings.filter(item => menu.value.has(item.entry) && props.summary?.deadlines[item.key]));
+const shownApprovals = computed(() => props.summary?.approvals?.filter(group =>
+  group.type !== "productionTask" || props.preferences?.productionReadable));
+const shownRecent = computed(() => props.preferences?.productionReadable ? props.recent :
+  props.recent.filter(item => item.type !== "productionTask" && item.entryId !== "production-task-form"));
+const availableWarnings = computed(() => warnings.filter(item => menu.value.has(item.entry) && props.summary?.deadlines[item.key]
+  && (item.key !== "productionTask" || props.preferences?.productionReadable)));
 const shownMetrics = computed(() => availableMetrics.value.filter(item => visible(item.key)));
 type WarningCard = { id:string; key:string; entry:string; title:string; items:Deadline[]; workshop?:Workshop };
 const warningCards = computed(() => {
@@ -218,7 +223,7 @@ function change(key: string) {
     delete flags.deadlines;
     for (const card of warningCards.value) {
       delete flags[card.id];
-      if (card.workshop) delete flags.productionTask;
+      if (card.workshop) flags.productionTask = true;
     }
   } else if (warning) {
     // Opening one switch under a disabled section must not turn its siblings back on.
@@ -226,9 +231,12 @@ function change(key: string) {
       for (const card of warningCards.value) flags[card.id] = false;
       flags.deadlines = true;
     }
-    if (warning.workshop && !visible("productionTask")) {
-      for (const card of warningCards.value) if (card.workshop) flags[card.id] = false;
-      delete flags.productionTask;
+    if (warning.workshop) {
+      if (!visible("productionTask")) {
+        for (const card of warningCards.value) if (card.workshop) flags[card.id] = false;
+      }
+      // Explicitly enabling the last workshop must differ from a redacted layout.
+      flags.productionTask = true;
     }
     if (checked(key)) flags[key] = false;
     else delete flags[key];

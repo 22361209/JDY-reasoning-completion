@@ -15,7 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class WorkbenchLayoutService {
-    public record Preferences(List<String> pinnedEntries, Map<String, Boolean> visibleSections, long version) {}
+    public record Preferences(List<String> pinnedEntries, Map<String, Boolean> visibleSections, long version,
+                              boolean productionReadable) {}
     public record Change(List<String> pinnedEntries, Map<String, Boolean> visibleSections,
                          Boolean reset, Long expectedVersion, UUID requestId) {}
     private static final Set<String> SECTIONS = Set.of("pins", "metrics", "deadlines", "salesOrder", "productionTask",
@@ -38,10 +39,9 @@ public class WorkbenchLayoutService {
                     || key.length() > WORKSHOP.length() + 160) throw invalid();
             // As in the summary, the empty code denotes the unassigned group only.
             String code = key.substring(WORKSHOP.length());
-            if (code.codePointCount(0, code.length()) > 80 || !code.equals(code.strip())
+            if (code.codePointCount(0, code.length()) > 80 || !code.equals(code.trim())
                     || code.codePoints().anyMatch(c -> Character.isISOControl(c)
-                        || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.SURROGATE
-                        || c == '<' || c == '>')) throw invalid();
+                        || Character.getType(c) == Character.FORMAT || Character.getType(c) == Character.SURROGATE)) throw invalid();
         }
     }
 
@@ -60,16 +60,12 @@ public class WorkbenchLayoutService {
         this.user = user;
     }
 
-    private Preferences defaults() {
-        return new Preferences(WorkbenchEntries.defaults(user), Map.of(), 0);
-    }
-
     private Preferences decode(String value, boolean includeProduction) {
         try {
             var saved = json.readValue(value, Preferences.class);
             if (!includeProduction) saved.visibleSections.keySet().removeIf(WorkbenchLayoutService::production);
             return new Preferences(saved.pinnedEntries.stream().filter(key -> WorkbenchEntries.allowed(key, user)).toList(),
-                saved.visibleSections, saved.version);
+                saved.visibleSections, saved.version, includeProduction);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("工作台偏好格式异常", e);
         }
@@ -85,7 +81,7 @@ public class WorkbenchLayoutService {
             SELECT jsonb_build_object('pinnedEntries',pinned_entries,'visibleSections',visible_sections,'version',version)::text
             FROM sys_user_workbench_pref WHERE user_id=?::uuid
             """, (rs, i) -> decode(rs.getString(1), includeProduction), uid);
-        return rows.isEmpty() ? defaults() : rows.getFirst();
+        return rows.isEmpty() ? new Preferences(WorkbenchEntries.defaults(user), Map.of(), 0, includeProduction) : rows.getFirst();
     }
 
     private byte[] digest(Change request) {
@@ -134,10 +130,13 @@ public class WorkbenchLayoutService {
                 || pins.stream().anyMatch(key -> !WorkbenchEntries.allowed(key, user))) throw invalid();
 
         var stored = new HashMap<>(flags);
-        if (!user.hasPermission("production.task.read")) {
-            if (flags.keySet().stream().anyMatch(WorkbenchLayoutService::production)) throw invalid();
-            // A different role may still edit pins. Preserve the concealed settings under the same CAS.
-            if (body.expectedVersion > 0) current(uid, true).visibleSections.forEach((key, value) -> {
+        boolean readable = user.hasPermission("production.task.read");
+        boolean specified = flags.keySet().stream().anyMatch(WorkbenchLayoutService::production);
+        if (!readable && specified) throw invalid();
+        // Omission may be a redacted layout from before a regrant. Explicit productionTask=true
+        // without workshop keys means show all. A permitted reset also clears the hidden list.
+        if (!specified && !(reset && readable) && body.expectedVersion > 0) {
+            current(uid, true).visibleSections.forEach((key, value) -> {
                 if (production(key)) stored.put(key, value);
             });
         }
@@ -159,6 +158,6 @@ public class WorkbenchLayoutService {
             UPDATE sys_user_workbench_pref SET pinned_entries=?::jsonb,visible_sections=?::jsonb,updated_at=now(),
                 version=version+1 WHERE user_id=?::uuid AND version=?
             """, entries, sections, uid, body.expectedVersion) != 1) throw conflict();
-        return new Preferences(pins, flags, version);
+        return new Preferences(pins, readable ? stored : flags, version, readable);
     }
 }

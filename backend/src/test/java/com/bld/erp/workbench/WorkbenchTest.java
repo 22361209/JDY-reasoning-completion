@@ -98,6 +98,26 @@ class WorkbenchTest {
             eq(uid), eq(1L));
     }
 
+    @Test void editingRedactedLayoutAfterRegrantPreservesHiddenWorkshopsUntilExplicitlyShown() throws Exception {
+        when(session.currentUserId()).thenReturn(uid);
+        stored("{\"productionTask:CY\":false}");
+        when(user.hasPermission("production.task.read")).thenReturn(true, false, true);
+        var original = layout.load();
+        assertTrue(original.productionReadable());
+        assertFalse(original.visibleSections().get("productionTask:CY"));
+        var redacted = layout.load();
+        assertEquals(original.version(), redacted.version());
+        assertFalse(redacted.productionReadable());
+        assertTrue(redacted.visibleSections().isEmpty());
+        when(db.update(anyString(), any(Object[].class))).thenReturn(1);
+        var result = layout.save(change(redacted.version(), Map.of("recent", false)));
+        assertTrue(result.productionReadable());
+        assertEquals(Map.of("recent", false, "productionTask:CY", false), result.visibleSections());
+        verify(db).update(contains("UPDATE sys_user_workbench_pref"), eq("[]"), contains("productionTask:CY"), eq(uid), eq(1L));
+        var all = layout.save(change(result.version(), Map.of("recent", false, "productionTask", true)));
+        assertEquals(Map.of("recent", false, "productionTask", true), all.visibleSections());
+    }
+
     @Test void staleWorkshopChangeConflictsAfterReceiptReservation() {
         when(session.currentUserId()).thenReturn(uid);
         when(user.hasPermission("production.task.read")).thenReturn(true);
@@ -112,12 +132,21 @@ class WorkbenchTest {
         var many = new HashMap<String,Boolean>();
         for (int i = 0; i <= 512; i++) many.put("productionTask:" + i, false);
         for (var flags : List.of(many, Map.of("productionTask:HJ",true), Map.of("productionTask: HJ", false),
-                Map.of("productionTask:<bad>", false), Map.of("productionTask:CY\n", false),
+                Map.of("productionTask:CY\u200B", false), Map.of("productionTask:CY\n", false),
                 Map.of("productionTask:" + "焊".repeat(81), false))) {
             assertEquals(400, assertThrows(ResponseStatusException.class,
                 () -> layout.save(change(1, flags))).getStatusCode().value());
         }
+        assertEquals(400, assertThrows(ResponseStatusException.class, () -> layout.save(
+            new WorkbenchLayoutService.Change(null, Map.of(), true, 0L, UUID.randomUUID()))).getStatusCode().value());
         verifyNoInteractions(db);
+        many.remove("productionTask:512");
+        many.remove("productionTask:511");
+        many.put("productionTask:<>" + "焊".repeat(78), false);
+        when(session.currentUserId()).thenReturn(uid);
+        when(db.update(anyString(), any(Object[].class))).thenReturn(1);
+        assertEquals(512, many.size());
+        assertEquals(many, layout.save(change(0, many)).visibleSections());
     }
 
     @Test void calendarDayDeltasCrossYearBoundary() {

@@ -67,7 +67,7 @@
 .wb .wb-switches button.wb-reset { border-top: var(--line); border-radius: 0; margin-top: 4px; padding-top: 11px; }
 .wb .wb-switches .sub { font-size: 13px; padding-left: 24px; color: #465970; }
 .wb .wb-switches button span { color: inherit; font-size: inherit; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-.wb-switches i { flex: none; background: #6c7a89; border-radius: 9px; padding: 3px; width: 32px; }
+.wb-switches i { flex: none; background: #687685; border-radius: 9px; padding: 3px; width: 32px; }
 .wb-switches i::before { display: block; content: ""; width: 12px; height: 12px; border-radius: 50%; background: white; }
 .wb-switches [aria-checked=true] i { background: var(--accent); }
 .wb-switches [aria-checked=true] i::before { margin-left: auto; }
