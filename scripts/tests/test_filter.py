@@ -78,7 +78,7 @@ class FilterTest(unittest.TestCase):
             Item401And405BackendUnitTest Item401And405HttpTest Item411SecurityAndInventoryHardeningTest
         """)
         security = reporting | names("""
-            RoutingHttpTest
+            RoutingHttpTest StockSnapshotQueryTest
             AccountSetModernizationTest QualityPhase7aTest quality.InspectionDeletionTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest

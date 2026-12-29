@@ -19,6 +19,7 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
     defaultUnitPrice: null,
     reversible: true,
     showSupplierMaterialCodeColumn: true,
+    showStockColumns: true,
     showTaxColumns: true,
     executionQtyLabel: "订单净已入库",
     remainingQtyLabel: "可继续入库",

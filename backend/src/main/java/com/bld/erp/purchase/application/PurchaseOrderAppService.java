@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import com.bld.erp.shared.application.OperationLogCommand;
 import com.bld.erp.shared.application.OperationLogService;
 import static com.bld.erp.shared.application.OperationLogCommand.StateField.*;
+import com.bld.erp.shared.application.StockSnapshotQueryService;
 import com.bld.erp.shared.application.TradeSnapshots;
 import com.bld.erp.shared.application.DocumentFxCalculator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -48,6 +49,7 @@ public class PurchaseOrderAppService {
     private static final TradeSnapshots.Kind KIND = TradeSnapshots.Kind.PURCHASE_ORDER;
     private final CurrentSessionService currentSessionService;
     private final OperationLogService logs;
+    private final StockSnapshotQueryService stocks;
     private final TradeSnapshots snapshots;
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
@@ -58,7 +60,7 @@ public class PurchaseOrderAppService {
     private final ProductSnapshotService productSnapshotService;
 
     public PurchaseOrderAppService(
-        CurrentSessionService currentSessionService,
+        StockSnapshotQueryService stocks, CurrentSessionService currentSessionService,
         OperationLogService logs, TradeSnapshots snapshots, TenantJdbc jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
@@ -69,6 +71,7 @@ public class PurchaseOrderAppService {
     ) {
         this.currentSessionService = currentSessionService;
         this.logs = logs;
+        this.stocks = stocks;
         this.snapshots = snapshots;
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -152,6 +155,7 @@ public class PurchaseOrderAppService {
             WHERE po.bill_no = ?
             ORDER BY l.line_no
             """.formatted(PurchaseOrderExecutionQuery.receiptSources()), billNo);
+        stocks.attach(lines);
         var sourceOrderId = String.valueOf(orderRows.get(0).get("id"));
         var enrichedLines = lines.stream().map(line -> {
             var copy = new HashMap<String, Object>(line);

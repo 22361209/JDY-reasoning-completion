@@ -52,6 +52,7 @@
       <button v-else-if="column.key === 'productCode' && manualEntry && isDraft" title="更换物料"
         @click="emit('replaceProduct',rowIndex)">{{ line.productCode }}</button>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
+      <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
@@ -141,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockColumns, isStockColumn, lineStockPreview } from "../../documents/useLineStockPreview";
 import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { validQuantity } from "../../../app/requisition";
@@ -185,6 +187,7 @@ export interface PurchasePlanningEntryLine {
   supplierName: string;
 }
 
+const stocks = lineStockPreview();
 const props = defineProps<{
   manualEntry?:boolean;
   canOutput:boolean;
@@ -260,6 +263,7 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
         ]
       : []),
     { key: "warehouseCode", title: "仓库编码", width: 128, minWidth: 100, visible: true },
+    ...(currentMode === "requisition" ? stockColumns : []),
     { key: "planDeliveryDate", title: "计划交期", width: 120, minWidth: 96, visible: true },
     ...(currentMode === "requisition"
       ? [
@@ -312,6 +316,7 @@ const totals=computed<Record<string,string>>(()=>{
 });
 
 function columnValue(line: PurchasePlanningEntryLine, { key }: TableCoreColumn, rowIndex: number) {
+  if (isStockColumn(key)) return stocks?.text(line, key) ?? "";
   if (!line.productCode && key !== "rowNo") return key === "priceSource" ? line.priceHint || "" : "";
   const values: Record<string, unknown> = {
     rowNo: rowIndex + 1,

@@ -93,6 +93,7 @@
           <em v-if="productOptions.length === 0">没有匹配的自制或委外母件</em>
         </span>
       </span>
+      <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
       <span v-else-if="column.key === 'bomCode'" class="entry-cell-value">{{ line.bomCode }}</span>
@@ -143,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockColumns, isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import BillDate from "./BillDate.vue";
 import {inject as injectCo} from "vue";
 import {collaborationKey,stateName} from "../modules/collaboration/collaboration";
@@ -186,6 +188,7 @@ export interface ProductionPlanEntryLine {
   lineRemark: string;
 }
 
+const stocks = lineStockPreview();
 const props = defineProps<{
   sales?: boolean;
   canSales?: boolean;
@@ -234,6 +237,7 @@ const defaultPlanEntryColumns: TableCoreColumn[] = [
   { key: "bomVersionNo", title: "BOM版本", width: 104, minWidth: 84, visible: true },
   { key: "unit", title: "单位", width: 80, minWidth: 64, visible: true },
   { key: "warehouseCode", title: "完工仓库", width: 140, minWidth: 110, visible: true },
+  ...stockColumns,
   { key: "departmentCode", title: "生产车间", width: 140, minWidth: 110, visible: true },
   { key: "qty", title: "数量", width: 104, minWidth: 84, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "planDeliveryDate", title: "预计交期", width: 124, minWidth: 96, visible: true },
@@ -268,6 +272,7 @@ function planCellAttrs(_line: ProductionPlanEntryLine, column: TableCoreColumn) 
 }
 
 function planEntryColumnValue(line: ProductionPlanEntryLine, { key }: TableCoreColumn, rowIndex: number) {
+  if (isStockColumn(key)) return stocks?.text(line, key) ?? "";
   const values: Record<string, string> = {
     rowNo: String(rowIndex + 1),
     source: props.canSales ? line.sourceSalesOrderNo ?? "" : "", priority: String(line.priority ?? 0),

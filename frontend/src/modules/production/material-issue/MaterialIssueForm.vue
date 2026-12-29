@@ -59,6 +59,7 @@
     :execution-qty-label="document.executionQtyLabel"
     :remaining-qty-label="document.remainingQtyLabel"
     :qty-label="document.qtyLabel"
+    @refresh-stock="document.refreshStock"
     :show-stock-columns="document.showStockColumns.value"
     :stock-column-mode="document.stockColumnMode"
     :stock-available-label="document.stockAvailableLabel"
@@ -566,14 +567,9 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
     unit: String(line.unit ?? ""),
     netWeight: String(line.netWeight ?? ""),
     grossWeight: String(line.grossWeight ?? ""),
-    warehouseCode: String(line.warehouseCode ?? "") || "CK-001",
+    warehouseCode: String(line.warehouseCode ?? ""),
     qty: String(line.qty ?? line.remainingQty ?? ""),
     remainingQty: String(line.remainingQty ?? "0"),
-    stockOnHand: line.stockOnHand,
-    stockReserved: line.stockReserved,
-    stockProduct: line.productCode, stockWarehouse: line.warehouseCode,
-    stockAvailable: line.stockAvailable,
-    stockInTransit: line.stockInTransit,
     unitPrice: 0,
     lineRemark: String(line.lineRemark ?? "")
   };

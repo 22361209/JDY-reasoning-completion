@@ -115,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
@@ -281,6 +282,8 @@ import { invalidate, sourceFx, snapshot, pricePayload, lookup, canLookup, clearP
 import type { OrderForm, OrderLineForm } from "../../../app/documentModel";
 const canOutput=computed(()=>canRead.value && !!form.billNo && !props.dirty && ["DRAFT","AUDITED"].includes(status.value));
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
+useLineStockPreview("purchaseRequisition", () => canRead.value, () => [form.billNo, status.value, form.version],
+  () => entryLines.value.map(line => stockTarget(line)));
 const tradeForm=reactive({tradeType:"purchaseRequisition", billNo:"",currency:"CNY",exchangeRate:"1",lines:entryLines}) as unknown as OrderForm;
 const runOutput=useTradeOutput(()=>tradeForm,()=>canOutput.value);
 

@@ -257,10 +257,7 @@
               <small v-if="displayLineCloseStatus && line.lineCloseStatus === 'CLOSED'">已关闭</small>
               <small v-if="line.lineFrozenStatus === 'FROZEN'">已冻结</small>
             </span>
-            <span v-else-if="column.key === 'stockOnHand'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockOnHand) }}</span>
-            <span v-else-if="column.key === 'stockReserved'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockReserved) }}</span>
-            <span v-else-if="column.key === 'stockAvailable'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockAvailable) }}</span>
-            <span v-else-if="column.key === 'stockInTransit'" class="entry-cell-value entry-cell-value--number">{{ formatQty(line.stockInTransit) }}</span>
+            <span v-else-if="isStockColumn(column.key)" class="entry-cell-value entry-cell-value--number">{{ entryColumnValue(line, column, lineIndex) }}</span>
             <input
               v-else-if="column.key === 'unitPrice'"
               :value="!line.productCode && !line.unitPrice ? '' : editingPrice === line ? line.unitPrice : formatNumber(String(line.unitPrice ?? ''), 'unitPrice')"
@@ -416,6 +413,7 @@
 </template>
 
 <script setup lang="ts">
+import { isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import ControlIcon from "./ui/ControlIcon.vue";
 import BillDate from "./BillDate.vue";
 import { normalizeDateInput } from "./billCalendar";
@@ -602,6 +600,7 @@ const outbound:Record<string,string> = {
 import { formatNumber } from "../shared/ui-constitution/numberFormat";
 const editingPrice = shallowRef<EntryLine>();
 const stockSession=useSessionStore();
+const stocks = lineStockPreview();
 const {scope:catalogScope,items,categories,canCreate,canStock,accept,created,load,resolve,message:catalogMessage} =
   useMaterialCatalog(()=>props.productSelection,()=>[props.currentBillNo,props.isDraft,props.sourceLockedLines,props.sourceFixedQuantities]);
 function editProduct(line: EntryLine, index: number, code: string) {
@@ -649,7 +648,9 @@ const available=ref(new Map<string,string>());
 const knownStock=computed(()=>{
   const stock=new Map<string,string>();
   if (stockScope.value) for (const line of props.lines) {
-    if (!stockRevision.value && line.stockAvailable!=null && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode)
+    if (stocks) {
+      if (line.warehouseCode?.trim()) stock.set(stockKey(line), stocks.text(line, "stockAvailable"));
+    } else if (!stockRevision.value && line.stockAvailable!=null && line.stockProduct===line.productCode && line.stockWarehouse===line.warehouseCode)
       stock.set(stockKey(line),String(line.stockAvailable));
   }
   return stock;
@@ -734,7 +735,7 @@ const totalAmountColumnKey = computed<EntryColumnKey>(() => props.showTaxColumns
 const partyCodeForLine = computed(() => props.partyCode ?? "");
 watch([stockScope,stockKeys],([scope,keys],[prior],cleanup)=>{
   if (scope!==prior) available.value.clear();
-  if (!scope || !stockSession.accountSetId.value) return;
+  if (stocks || !scope || !stockSession.accountSetId.value) return;
   const accountSetId=stockSession.accountSetId.value;
   const controller=new AbortController();
   const {signal}=controller;
@@ -828,13 +829,10 @@ function entryColumnValue(line: EntryLine, { key }: TableCoreColumn, index: numb
     case "remainingQty":
       return lineRemainingQty(line);
     case "stockOnHand":
-      return formatQty(line.stockOnHand);
     case "stockReserved":
-      return formatQty(line.stockReserved);
     case "stockAvailable":
-      return formatQty(line.stockAvailable);
     case "stockInTransit":
-      return formatQty(line.stockInTransit);
+      return stocks ? stocks.text(line, key) : formatQty(line[key]);
     case "unitPrice":
       return String(line.unitPrice ?? "");
     case "taxInclusiveUnitPrice":

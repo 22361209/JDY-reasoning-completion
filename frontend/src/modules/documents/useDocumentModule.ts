@@ -7,6 +7,7 @@ import { normalizeDocumentCurrency } from "../../app/documentModel";
 import { confirmCurrency, sourceError, changeCurrency, checkTrade, lookup, sourceFx, snapshot, pricePayload, clearPrice, clearPartner, invalidate, sourceLocked } from "../../app/trade";
 import { tradeAmounts, sumMoney, scaled } from "../../app/tradeMath";
 import { useDraftReceipt } from "./useDraftReceipt";
+import { stockTarget, useLineStockPreview } from "./useLineStockPreview";
 import { readScope } from "../../services/readScope";
 import { computed, provide, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { isStructuredEntryClipboard, masterRowToOption } from "../../app/entryPaste";
@@ -304,6 +305,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   const isDraft = computed(() => form.status === "DRAFT");
   const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
+  const preview = config.documentType === "purchaseOrder" || config.documentType === "materialIssue"
+    ? useLineStockPreview(config.documentType, () => canRead.value && documentSessionKey.value === stockCountSessionKey.value,
+        () => [form.billNo, form.status, form.version], () => form.lines.map(line => stockTarget(line)))
+    : null;
   const canCreate = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "create"));
   const canEdit = computed(() => !(["purchaseIn", "salesOut"].includes(config.documentType) && form.redSourceBillNo) && !receipt.blocked && canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
   const canSave = computed(() => Boolean(config.saveType) && canEdit.value && !form.redSourceBillNo);
@@ -647,7 +652,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         unit: String(line.unit ?? ""),
         netWeight: String(line.netWeight ?? ""),
         grossWeight: String(line.grossWeight ?? ""),
-        warehouseCode: String(line.warehouseCode ?? (manufacturing || line.sourceRequisitionLineId ? "" : "CK-001")),
+        warehouseCode: String(line.warehouseCode ?? (manufacturing || config.documentType === "purchaseOrder" || line.sourceRequisitionLineId ? "" : "CK-001")),
         targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
@@ -706,11 +711,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         taxRate: line.taxRate ?? 13,
         taxAmount: line.taxAmount,
         priceTaxTotal: line.priceTaxTotal,
-        stockOnHand: line.stockOnHand,
-        stockReserved: line.stockReserved,
-        stockProduct: line.productCode, stockWarehouse: line.warehouseCode,
-        stockAvailable: line.stockAvailable,
-        stockInTransit: line.stockInTransit,
+        ...(preview ? {} : {
+          stockOnHand: line.stockOnHand, stockReserved: line.stockReserved,
+          stockProduct: line.productCode, stockWarehouse: line.warehouseCode,
+          stockAvailable: line.stockAvailable, stockInTransit: line.stockInTransit
+        }),
         heatLotNo: line.heatLotNo ?? undefined,
         ...(config.saveType === "productIn" ? {
           lineId: line.lineId, replenishedQty: line.replenishedQty, remainingReplenishQty: line.remainingReplenishQty,
@@ -807,6 +812,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function refreshStock() {
+    if (preview) return preview.refresh();
     if (!canRead.value || documentSessionKey.value !== stockCountSessionKey.value) return;
     if (!form.billNo) {
       message.value = "请先保存或打开单据后再更新库存。";

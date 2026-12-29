@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { lineStockPreview, isStockColumn, stockColumns } from "../../documents/useLineStockPreview";
 import { useSessionStore } from "../../../stores/session";
 import { useTabStore } from "../../../stores/tabs";
 import { readScope } from "../../../services/readScope";
@@ -64,6 +65,7 @@ import { edit, insertAfter, maxParents, remove, select, totals, trimQuantity, ty
 import { directBom, patchRow, resolveRow } from "./taskBinding";
 
 const grid = defineModel<Grid>({required:true});
+const stocks = lineStockPreview();
 const props = defineProps<{editable:boolean}>();
 const emit = defineEmits<{change:[]}>();
 const picker = ref<{id:number; key:string}>();
@@ -85,6 +87,8 @@ const parents = columns([...common,"qty 计划数量","unit 单位","version BOM
   "warehouse 完工仓库","departmentCode 生产车间","completedQty 良品入库","finalScrapQty 终废数量"]);
 const children = columns([...common,"requiredQty 应领数量","unit 单位","unitWithLoss 含损用量","lossRate 损耗率(%)",
   "fixedLossQty 固定损耗","warehouse 发料仓库","netIssuedQty 净领数量","confirmedLossQty 已报废","shortageQty 缺料数量"]);
+parents.push(...stockColumns);
+children.push(...stockColumns);
 const tables = computed(() => {
   const rows = [...grid.value.rows], selected = current.value, details = [...selected.details];
   return [
@@ -99,6 +103,7 @@ function rowStatus(row: Record<string,unknown> | Parent) {
   return [row.closeStatus === "CLOSED" && "已关闭", row.frozenStatus === "FROZEN" && "已冻结"].filter(Boolean).join(" · ");
 }
 function display(row: Record<string,unknown>, key:string) {
+  if (isStockColumn(key)) return stocks?.text(row, key) ?? "";
   if (key === "warehouse" && row.warehouseName) return String(row.warehouseName);
   if (key === "departmentCode" && row.departmentName) return String(row.departmentName);
   const bom = row.bom as Parent["bom"];
@@ -130,7 +135,7 @@ function change(next:Grid) {
   emit("change");
 }
 function patch(id:number,key:string,value:string) {
-  const next = patchRow(grid.value,id,{[key]:value});
+  const next = patchRow(grid.value,id,{[key]:value, ...(key === "warehouse" ? {warehouseName: ""} : {})});
   const row = next.rows.find(p => p.id === id)!;
   if (key === "start" || key === "due") {
     if (row.error === "完工日期早于开工日期") row.error = "";

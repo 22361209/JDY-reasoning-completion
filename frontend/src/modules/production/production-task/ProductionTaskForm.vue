@@ -173,6 +173,10 @@
               @input="markDirty"
             />
           </label>
+          <label v-for="column in stockColumns" :key="column.key">
+            <span>{{ column.title }}</span>
+            <input :value="stocks.text(productInfo, column.key)" readonly />
+          </label>
           <label>
             <span>生产剩余数量</span>
             <input :value="productInfo.remainingQty ?? ''" data-testid="production-task-remaining-qty" disabled />
@@ -300,6 +304,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../../documents/useLineStockPreview";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
@@ -458,6 +463,17 @@ const form = reactive({
   frozenStatus: "NORMAL"
 });
 const selected = computed(() => form.parentGrid?.rows.find(r => r.id === form.parentGrid?.selectedId));
+const stocks = useLineStockPreview("productionTask", () => canRead.value,
+  () => [form.billNo, form.status, expectedVersion.value], () => {
+    if (!form.parentGrid) return [
+      stockTarget(productInfo, form.warehouseCode),
+      ...materialLines.value.map(line => stockTarget(line))
+    ];
+    return [
+      ...form.parentGrid.rows.map(row => ({ row, productId: row.productId, productCode: row.code, warehouseCode: row.warehouse })),
+      ...(selected.value?.details ?? []).map(row => ({ row, productCode: row.code, warehouseCode: row.warehouse }))
+    ];
+  });
 const routingProductId=computed(()=>form.parentGrid ? selected.value?.productId : productInfo.productId);
 function selectParent(lineNo:number) {
   const grid = form.parentGrid;
@@ -479,8 +495,7 @@ const materialColumns: TableCoreColumn[] = [
   { key: "loss", title: "独立损耗", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "lossShortage", title: "损耗后缺料", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "unreconciled", title: "未核销余料", width: 124, minWidth: 94, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "stockOnHand", title: "即时库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "stockAvailable", title: "可用库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  ...stockColumns,
   { key: "netWeight", title: "净重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "grossWeight", title: "毛重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "lineRemark", title: "行备注", width: 180, minWidth: 120 }
@@ -761,7 +776,7 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
   form.parentGrid = parents?.length && (parents.length > 1 || parents[0].managed && taskHead.sourceKind === "MANUAL")
     ? frozenGrid(parents,previous?.rows[index]?.parentLineId) : null;
   const previewLines = preview?.lines ?? [];
-  materialLines.value = previewLines.map((line) => ({ ...line }));
+  materialLines.value = previewLines.map(({ stockOnHand, stockReserved, stockAvailable, stockInTransit, ...line }) => line);
 }
 
 async function loadByBillNo(billNo: string) {
@@ -941,6 +956,7 @@ function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColu
     const policy = resolveIssuePolicy(line.issueStrategy, line.issueMethod);
     return policy === "COMMON" ? "公用辅料" : policy === "ISSUE" ? "实领" : "历史领料方式待确认";
   }
+  if (isStockColumn(key)) return stocks.text(line, key);
   const value = (line as Record<string, unknown>)[key];
   if (isNumberColumn(key)) {
     return formatQty(value);
@@ -949,7 +965,7 @@ function materialCellText(line: MaterialIssuePreviewLine, { key }: TableCoreColu
 }
 
 function isNumberColumn(key: string) {
-  return ["qty", "remainingQty", "stockOnHand", "stockAvailable", "netWeight", "grossWeight"].includes(key);
+  return isStockColumn(key) || ["qty", "remainingQty", "netWeight", "grossWeight"].includes(key);
 }
 
 function formatQty(value: unknown) {

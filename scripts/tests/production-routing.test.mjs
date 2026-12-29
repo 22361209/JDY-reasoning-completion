@@ -360,7 +360,13 @@ test("returning to an audited production task from a warning or a tab restores l
   const props=vue.reactive({dirty:false})
   const session={accountSetId:vue.ref("FIRST"),accountSetCode:vue.ref("FIRST"),masterDataSessionKey:vue.ref("first"),
     permissionCodes:vue.ref(["production.task.read"])}
+  let stockRows
   const env={...vue,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
+    stockColumns:[],useLineStockPreview(kind,enabled,document,targets) {
+      assert.equal(kind,"productionTask")
+      stockRows=targets
+      return {text:()=>""}
+    },
     tabSessions:{slot:id=>{assert.equal(id,tab.id);return store}},resetProductionDraft(){},useEntryGrid(){},
     productionDraftId:()=>"new",readScope,createGrid,frozenGrid,defineExpose(){},defineProps:()=>props,
     defineEmits:()=>event=>{if(event==="clearDirty") props.dirty=false; if(event==="markDirty") props.dirty=true},hasDocumentPermission:(_,type,action)=>session.permissionCodes.value.includes("production.task."+action),
@@ -385,6 +391,7 @@ test("returning to an audited production task from a warning or a tab restores l
     return ()=>vue.h("aside",printChain(rows.value,props.place||""))
   }})
   async function checkRoute(){
+    assert.deepEqual(stockRows().map(row=>row.productCode),["CP","PJ"])
     const request=h.pending.shift()
     assert.ok(request?.url.endsWith("/guidance?productIds=a"))
     request.resolve(Response.json(steps))

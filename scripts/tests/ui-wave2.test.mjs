@@ -847,12 +847,12 @@ test("只读超时主动中止，忽略取消的请求也会释放，写入无�
 test("outsourcing lookup follows the source and rejects stale warehouse or product targets", () => {
   const source = read("modules/outsourcing/OutsourcingDocumentForm.vue");
   const state = {
-    props: { kind: "issue" }, lines: [{}], form: {}, lookup: {}, warehouses: { value: [{id:"A"}] },
+    props: { kind: "issue" }, lines: [{}], form: {}, lookup: {}, warehouses: { value: [{id:"A",code:"仓一"}] },
     batchEditable: { value: false }, canSourceSelect: { value: true }, canEdit: { value: true },
     submitting: { value: false }, invalidateLineTargets() {}, markDirty() {},
     openSourcePicker: () => "source", selectLineProduct: item => { state.lines[0].productCode = item.code; }
   };
-  const sourceCode = source.slice(source.indexOf("function openLookup("), source.indexOf("const lineColumns ="));
+  const sourceCode = source.slice(source.indexOf("function changeLineWarehouse("), source.indexOf("const lineColumns ="));
   const { openLookup, applyLookup } = runInNewContext(stripTypeScriptTypes(sourceCode + "\n;({ openLookup, applyLookup })"), state);
   for (const field of ["supplier","product","warehouse"]) assert.equal(openLookup(field), "source");
   state.canSourceSelect.value = false;
@@ -863,6 +863,7 @@ test("outsourcing lookup follows the source and rejects stale warehouse or produ
   openLookup("warehouse");
   applyLookup({id:"A"});
   assert.equal(state.lines[0].warehouseId, "A");
+  assert.equal(state.lines[0].warehouseCode, "仓一");
   state.props.kind = "workOrder";
   state.batchEditable.value = false;
   openLookup("product");

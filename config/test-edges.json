@@ -740,6 +740,7 @@
       "com.bld.erp.ProductionPreviewTest",
       "com.bld.erp.PurchaseHttpTest",
       "com.bld.erp.SpecConsistencyTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/purchase/application/PurchasePlanAppService.java": [
@@ -1210,6 +1211,7 @@
     ],
     "backend/src/main/java/com/bld/erp/shared/application/DocumentPermissionPolicy.java": [
       "com.bld.erp.ArapCutTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.workbench.WorkbenchTest"
     ],
@@ -1761,6 +1763,7 @@
       "com.bld.erp.ProductionPreviewTest",
       "com.bld.erp.QualityPhase7aTest",
       "com.bld.erp.RoutingHttpTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.quality.InspectionDeletionTest",
@@ -1805,6 +1808,7 @@
       "com.bld.erp.SalesLeanThreeDocTest",
       "com.bld.erp.ShipmentPhotoHttpTest",
       "com.bld.erp.SpecConsistencyTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
@@ -1867,7 +1871,8 @@
     ],
     "backend/src/main/java/com/bld/erp/system/security/PermissionGuardInterceptor.java": [
       "com.bld.erp.OutsourcingHardeningTest",
-      "com.bld.erp.PrintRoleOptionsTest"
+      "com.bld.erp.PrintRoleOptionsTest",
+      "com.bld.erp.StockSnapshotQueryTest"
     ],
     "backend/src/main/java/com/bld/erp/system/security/PublicSessionEndpointPolicy.java": [
       "com.bld.erp.ArchitectureTest"
@@ -1904,6 +1909,7 @@
       "com.bld.erp.ProductionPreviewTest",
       "com.bld.erp.PurchaseHttpTest",
       "com.bld.erp.RoutingHttpTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/system/security/RequirePermission.java": [
@@ -1940,6 +1946,7 @@
       "com.bld.erp.SalesLeanThreeDocTest",
       "com.bld.erp.ShipmentPhotoHttpTest",
       "com.bld.erp.SpecConsistencyTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
@@ -2174,6 +2181,7 @@
       "com.bld.erp.SalesLeanThreeDocTest",
       "com.bld.erp.ShipmentPhotoHttpTest",
       "com.bld.erp.SpecConsistencyTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
@@ -2192,6 +2200,7 @@
       "com.bld.erp.OutsourcingConsumptionTest",
       "com.bld.erp.OutsourcingHardeningTest",
       "com.bld.erp.OutsourcingSettlementTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.VendorPoolTest"
     ],
@@ -2305,6 +2314,7 @@
       "com.bld.erp.SalesLeanThreeDocTest",
       "com.bld.erp.ShipmentPhotoHttpTest",
       "com.bld.erp.SpecConsistencyTest",
+      "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.TransferLifecycleTest",
       "com.bld.erp.VendorPoolTest",
@@ -2387,6 +2397,17 @@
     ],
     "backend/src/main/java/com/bld/erp/masterdata/application/StaffReferences.java": [
       "com.bld.erp.masterdata.application.MasterDataFieldsTest"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java": [
+      "com.bld.erp.StockSnapshotQueryTest",
+      "com.bld.erp.TradeHttpTest"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java": [
+      "com.bld.erp.StockSnapshotQueryTest",
+      "com.bld.erp.TradeHttpTest"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java": [
+      "com.bld.erp.StockSnapshotQueryTest"
     ]
   },
   "coreFlows": {
@@ -3954,7 +3975,10 @@
     "frontend/src/components/fields/referenceChoices.ts": "F098",
     "backend/src/main/resources/db/tenant/migration/V34__product_category_numeric_codes.sql": "infra.dbpt",
     "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue": "F010",
-    "frontend/src/modules/workbench/useBoardSort.ts": "F001"
+    "frontend/src/modules/workbench/useBoardSort.ts": "F001",
+    "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java": "F098",
+    "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java": "F098",
+    "frontend/src/modules/documents/useLineStockPreview.ts": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -4095,6 +4119,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
@@ -4185,6 +4210,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -4256,6 +4282,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
       "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -4439,6 +4466,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/shared/application/QuantityTolerance.java",
       "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -4729,6 +4757,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -5048,6 +5077,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
       "backend/src/main/java/com/bld/erp/shared/application/InventoryPostingHook.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -5084,6 +5114,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -5153,6 +5184,7 @@
       "backend/src/main/java/com/bld/erp/sales/api/SalesReturnController.java",
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/application/DocumentLockService.java",
       "backend/src/main/java/com/bld/erp/shared/application/DocumentPermissionPolicy.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
@@ -5186,6 +5218,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/system/security/PermissionGuardInterceptor.java"
     ],
     "backend/src/main/java/com/bld/erp/inventory/application/OtherStockOutAppService.java": [
@@ -5279,6 +5312,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
       "backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -5623,6 +5657,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -5714,6 +5749,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -5799,6 +5835,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -5927,6 +5964,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -6027,6 +6065,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -6116,6 +6155,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -6262,6 +6302,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -6435,6 +6476,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -6811,6 +6853,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -6977,6 +7020,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetMaintenanceService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -7023,6 +7067,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
@@ -7106,6 +7151,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
       "backend/src/main/java/com/bld/erp/system/application/list/StubListSeedRowsProvider.java",
       "backend/src/main/java/com/bld/erp/workbench/WorkbenchService.java"
@@ -7417,6 +7463,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -7501,6 +7548,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -7596,6 +7644,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -7734,6 +7783,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -7819,6 +7869,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -7888,6 +7939,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -8120,6 +8172,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -8457,6 +8510,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -8527,6 +8581,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -8597,6 +8652,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -8666,6 +8722,7 @@
       "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
       "backend/src/main/java/com/bld/erp/shared/api/DocumentLockController.java",
       "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
       "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
       "backend/src/main/java/com/bld/erp/system/api/AccountSetController.java",
@@ -9394,6 +9451,7 @@
       "frontend/src/components/useMaterialCatalog.ts",
       "frontend/src/modules/collaboration/collaboration.ts",
       "frontend/src/modules/documents/useDocumentModule.ts",
+      "frontend/src/modules/documents/useLineStockPreview.ts",
       "frontend/src/modules/entry/EntryTools.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
@@ -9718,6 +9776,7 @@
       "frontend/src/components/TradeBar.vue",
       "frontend/src/components/list/useDataListSummary.ts",
       "frontend/src/components/useMaterialCatalog.ts",
+      "frontend/src/modules/documents/useLineStockPreview.ts",
       "frontend/src/modules/outsourcing/VendorPool.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-return/MaterialReturnForm.vue",
@@ -10070,6 +10129,7 @@
     "frontend/src/services/readWithin.ts": [
       "frontend/src/components/DataListPage.vue",
       "frontend/src/modules/collaboration/Bell.vue",
+      "frontend/src/modules/documents/useLineStockPreview.ts",
       "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
       "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
       "frontend/src/modules/print/PrintTemplateDesigner.vue",
@@ -11711,6 +11771,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -11943,6 +12004,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -12044,6 +12106,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -12148,6 +12211,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
       "backend/src/main/java/com/bld/erp/shared/application/QuantityTolerance.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -12245,6 +12309,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -12332,6 +12397,7 @@
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseAudit.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseOrderPlanSource.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetMaintenanceService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -12892,6 +12958,7 @@
       "backend/src/main/java/com/bld/erp/sales/exportdoc/ExportDocuments.java",
       "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
       "backend/src/main/java/com/bld/erp/shared/application/PurchaseWriteCoordinator.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
@@ -12943,6 +13010,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReportQuerySpec.java",
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
       "backend/src/main/java/com/bld/erp/system/application/list/SourceSelectorListQueryAdapter.java",
@@ -12990,6 +13058,7 @@
       "backend/src/main/java/com/bld/erp/sales/application/SalesReturnAppService.java",
       "backend/src/main/java/com/bld/erp/sales/catalog/InquiryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
+      "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
       "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java",
       "backend/src/main/java/com/bld/erp/system/application/AccountSetInventoryActivationService.java",
@@ -13105,6 +13174,26 @@
     ],
     "frontend/src/modules/workbench/useBoardSort.ts": [
       "frontend/src/modules/workbench/WorkbenchPage.vue"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java": [
+      "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
+      "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java"
+    ],
+    "frontend/src/modules/documents/useLineStockPreview.ts": [
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/components/ProductionPlanEntryTable.vue",
+      "frontend/src/components/StandardDocument.vue",
+      "frontend/src/modules/documents/useDocumentModule.ts",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"
+    ],
+    "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java": [
+      "frontend/src/modules/documents/useLineStockPreview.ts",
+      "frontend/src/modules/shell/useShellSession.ts"
     ]
   },
   "tables": {
@@ -14861,6 +14950,30 @@
     ],
     "/api/production/routings/workshops": [
       "F108"
+    ],
+    "/api/stock-preview": [
+      "F098"
+    ],
+    "/api/stock-preview/materialIssue": [
+      "F098"
+    ],
+    "/api/stock-preview/outsourcingIssue": [
+      "F098"
+    ],
+    "/api/stock-preview/outsourcingWorkOrder": [
+      "F098"
+    ],
+    "/api/stock-preview/productionPlan": [
+      "F098"
+    ],
+    "/api/stock-preview/productionTask": [
+      "F098"
+    ],
+    "/api/stock-preview/purchaseOrder": [
+      "F098"
+    ],
+    "/api/stock-preview/purchaseRequisition": [
+      "F098"
     ]
   },
   "testSources": {
@@ -14952,7 +15065,8 @@
     "backend/src/test/java/com/bld/erp/FixtureDriver.java": "2921db7a4dcedebe38f2756a8d5e1ecd8543d51e0af76bfaf143814b253a6d01",
     "backend/src/test/java/com/bld/erp/inventory/planttransfer/TransferBillsTest.java": "c392ff04f9034de9b0538e0f33a51c009f73ad75c48760cda9642e8496126a9d",
     "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "091c72e3436a8fa64dd54a911147d07df0a0d3f0641f5a2122dc5a9a355141d3",
-    "backend/src/test/java/com/bld/erp/quality/InspectionDeletionTest.java": "4728f35a8bbbee3fe1b480ce23b220fdcb26f5ad006b4a6d689f8e94a77e4fb1"
+    "backend/src/test/java/com/bld/erp/quality/InspectionDeletionTest.java": "4728f35a8bbbee3fe1b480ce23b220fdcb26f5ad006b4a6d689f8e94a77e4fb1",
+    "backend/src/test/java/com/bld/erp/StockSnapshotQueryTest.java": "9d82f6c7bc2720c09e361d09edb78458d226aad6da99eec337b9a08d77c63098"
   },
   "edges": [
     {
@@ -17246,6 +17360,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
@@ -17260,6 +17375,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/collaboration/EventPump.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/collaboration/EventPump.java"
         ],
         [
@@ -17436,6 +17555,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ]
     },
@@ -21735,6 +21859,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
         "backend/src/main/java/com/bld/erp/shared/application/ConversionService.java",
@@ -21754,6 +21879,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/masterdata/api/MasterDataImportExceptionHandler.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/masterdata/api/MasterDataImportExceptionHandler.java"
         ],
         [
@@ -22852,6 +22981,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -24013,6 +24147,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -25773,6 +25912,7 @@
       "consumer": "F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/api/package-info.java",
         "backend/src/main/java/com/bld/erp/shared/application/AccountTimeZone.java",
@@ -25803,6 +25943,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -25914,6 +26055,7 @@
         "frontend/src/modules/changelog/releaseNotes.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useDraftReceipt.ts",
+        "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/entry/useEntryKeyboard.ts",
         "frontend/src/modules/entry/useEntryPaste.ts",
@@ -25989,6 +26131,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -26109,6 +26255,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -26553,6 +26703,10 @@
         ],
         [
           "frontend/src/modules/documents/useDraftReceipt.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/documents/useLineStockPreview.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -27298,6 +27452,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -31231,7 +31390,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -34941,6 +35105,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
         "backend/src/main/java/com/bld/erp/shared/application/ConversionService.java",
@@ -34950,6 +35115,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/DuplicateKeyMessages.java",
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -34973,6 +35139,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/masterdata/api/ProductFitmentController.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/masterdata/api/ProductFitmentController.java"
         ],
         [
@@ -35410,6 +35580,38 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/masterdata/application/FitmentImportService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataCreateService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataPatchService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/masterdata/application/VehicleModelService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_warehouse:backend/src/main/java/com/bld/erp/masterdata/application/MasterDataCreateService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql:md_product"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql:md_warehouse"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -36327,6 +36529,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -38675,6 +38882,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -46716,6 +46928,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -47794,6 +48011,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -48757,6 +48979,7 @@
       "consumer": "F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/api/package-info.java",
         "backend/src/main/java/com/bld/erp/shared/application/AccountTimeZone.java",
@@ -48787,6 +49010,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -48898,6 +49122,7 @@
         "frontend/src/modules/changelog/releaseNotes.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useDraftReceipt.ts",
+        "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/entry/useEntryKeyboard.ts",
         "frontend/src/modules/entry/useEntryPaste.ts",
@@ -48973,6 +49198,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -49093,6 +49322,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
           "flow:material-unit-oe-price"
         ],
         [
@@ -49537,6 +49770,10 @@
         ],
         [
           "frontend/src/modules/documents/useDraftReceipt.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/modules/documents/useLineStockPreview.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -50282,6 +50519,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -52636,7 +52878,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -55183,6 +55430,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -56267,6 +56519,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -59824,7 +60081,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -63252,6 +63514,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
         "backend/src/main/java/com/bld/erp/shared/application/CatalogWriteReceipts.java",
@@ -63262,6 +63525,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/DuplicateKeyMessages.java",
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -63276,6 +63540,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/sales/catalog/CatalogAccess.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/sales/catalog/CatalogAccess.java"
         ],
         [
@@ -63889,6 +64157,10 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/java/com/bld/erp/sales/catalog/CatalogService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -64745,6 +65017,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -67566,6 +67843,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -69264,7 +69546,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -71638,7 +71925,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -74740,6 +75032,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -75746,6 +76043,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -81318,6 +81620,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -81809,6 +82112,26 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/java/com/bld/erp/purchase/application/LegacyPurchaseCleanupService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql:purchase_order"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql:purchase_order_line"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -82566,6 +82889,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -83655,6 +83983,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -85306,7 +85639,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -85935,6 +86273,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/DuplicateKeyMessages.java",
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -86405,6 +86744,14 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/java/com/bld/erp/purchase/application/PurchaseReceiptQuantityService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -87041,6 +87388,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -87993,6 +88345,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -89405,7 +89762,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -91069,6 +91431,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -91975,6 +92342,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -93945,7 +94317,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -97545,7 +97922,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -100041,6 +100423,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/PostingContext.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -100562,6 +100945,30 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/inventory/application/InventoryPostingService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/inventory/application/NoticeReservation.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/inventory/application/OpeningStockService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/inventory/application/TransferCosts.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/inventory/planttransfer/TransitService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql:inv_stock_balance"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -101319,6 +101726,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -103280,6 +103692,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -106424,7 +106841,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -107966,6 +108388,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/DuplicateKeyMessages.java",
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -108517,6 +108940,10 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/production/application/ProductionPostingLocks.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -109306,6 +109733,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -111765,6 +112197,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -115044,6 +115481,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/DuplicateKeyMessages.java",
         "backend/src/main/java/com/bld/erp/shared/application/LookupService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -115490,6 +115928,10 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -116137,6 +116579,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -117475,6 +117922,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -119933,6 +120385,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -120818,6 +121275,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -122636,7 +123098,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -125131,7 +125598,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -127303,6 +127775,11 @@
         "SalesLeanThreeDocTest.twoNoticesCompeteForLastPiece",
         "SalesLeanThreeDocTest.urgentDirectShipAndImmutableLedger",
         "SalesLeanThreeDocTest.v15DraftsAndHistoricalHeaderSurviveUpgrade",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.approvedSupplementIsSymmetric",
         "WeldLossTest.identifierLimitCountsCodePoints",
         "WeldLossTest.negativeLegacyCompletionRejectsAudit",
@@ -128168,6 +128645,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -128872,6 +129354,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -129283,6 +129768,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -129649,6 +130137,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -129849,6 +130340,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -129974,7 +130468,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -130363,6 +130862,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -130827,6 +131329,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -131037,6 +131542,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -131173,6 +131681,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -131409,6 +131920,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -131552,6 +132066,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -132067,6 +132584,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -132565,6 +133085,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -132868,6 +133391,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -133093,6 +133619,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -134183,6 +134712,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -134496,6 +135028,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -134748,6 +135283,10 @@
           "ts:../../../components/table/TableCore.vue"
         ],
         [
+          "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+          "ts:../../documents/useLineStockPreview"
+        ],
+        [
           "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
           "ts:../../../app/documentModel"
         ],
@@ -134813,6 +135352,10 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+          "ts:../../documents/useLineStockPreview"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
           "ts:../../entry/useEntryPaste"
         ],
         [
@@ -134848,6 +135391,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -134992,6 +135538,10 @@
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
           "java:com.bld.erp.shared.application.OperationLogService"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
+          "java:com.bld.erp.shared.application.StockSnapshotQueryService"
         ],
         [
           "backend/src/main/java/com/bld/erp/purchase/application/PurchaseOrderAppService.java",
@@ -135202,6 +135752,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -135327,7 +135880,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -135537,6 +136095,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -135825,6 +136386,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -136627,6 +137191,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -137094,6 +137661,10 @@
         ],
         [
           "frontend/src/components/ProductionPlanEntryTable.vue",
+          "ts:../modules/documents/useLineStockPreview"
+        ],
+        [
+          "frontend/src/components/ProductionPlanEntryTable.vue",
           "ts:./BillDate.vue"
         ],
         [
@@ -137325,6 +137896,10 @@
           "ts:../../../stores/tabs"
         ],
         [
+          "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
+          "ts:../../documents/useLineStockPreview"
+        ],
+        [
           "frontend/src/modules/production/product-in/ProductInForm.vue",
           "ts:../../../app/documentPermissions"
         ],
@@ -137426,6 +138001,10 @@
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+          "ts:../../documents/useLineStockPreview"
+        ],
+        [
+          "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
           "ts:../../entry/useEntryPaste"
         ],
         [
@@ -137491,6 +138070,10 @@
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../../stores/tabs"
+        ],
+        [
+          "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "ts:../../documents/useLineStockPreview"
         ],
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
@@ -137565,6 +138148,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138068,6 +138654,10 @@
         ],
         [
           "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "ts:../documents/useLineStockPreview"
+        ],
+        [
+          "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
           "ts:../entry/useEntryPaste"
         ],
         [
@@ -138131,6 +138721,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138341,6 +138934,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138476,6 +139072,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138715,6 +139314,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138802,6 +139404,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -138922,6 +139527,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -139020,6 +139628,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -139707,6 +140318,9 @@
         "Item401And405BackendUnitTest.duplicateKeyMessagesSanitizeKnownAndUnknownConstraints",
         "Item401And405BackendUnitTest.listExportColumnProviderDefinesStaticChineseHeadersForAllListsAndEmptyRows",
         "Item401And405BackendUnitTest.parseExpectedVersionEnforcesValidNonNegativeInteger",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "WeldLossTest.identifierLimitCountsCodePoints"
       ],
       "downstreamTestIds": [
@@ -140165,6 +140779,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -141633,6 +142252,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -142739,6 +143363,7 @@
       "consumer": "F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/api/package-info.java",
         "backend/src/main/java/com/bld/erp/shared/application/AccountTimeZone.java",
@@ -142769,6 +143394,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -142880,6 +143506,7 @@
         "frontend/src/modules/changelog/releaseNotes.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useDraftReceipt.ts",
+        "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/entry/useEntryKeyboard.ts",
         "frontend/src/modules/entry/useEntryPaste.ts",
@@ -142955,6 +143582,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -143075,6 +143706,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -143519,6 +144154,10 @@
         ],
         [
           "frontend/src/modules/documents/useDraftReceipt.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/modules/documents/useLineStockPreview.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -144240,6 +144879,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -145253,6 +145897,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -152192,7 +152841,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -157594,6 +158248,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/application/AccountTimeZone.java",
         "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
@@ -157609,6 +158264,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/services/documentApi.ts",
@@ -157617,6 +158273,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/system/tenant/TenantContextInterceptor.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/system/tenant/TenantContextInterceptor.java"
         ],
         [
@@ -158518,6 +159178,78 @@
         [
           "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
           "java:com.bld.erp.system.tenant.TenantJdbc"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "java:com.bld.erp.system.tenant.TenantContext"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "java:com.bld.erp.system.tenant.TenantJdbc"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/resources/db/tenant/migration/V32__two_step_transfer_out_in.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V18__system_business_params_and_warehouse_cleanup.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V31__catalog_visibility_and_export_templates.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_product:backend/src/main/resources/db/tenant/migration/V3__product_vehicle_oe.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_warehouse:backend/src/main/resources/db/tenant/migration/V18__system_business_params_and_warehouse_cleanup.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:md_warehouse:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/resources/db/tenant/migration/V18__system_business_params_and_warehouse_cleanup.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/resources/db/tenant/migration/V5__partner_material_price.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/resources/db/tenant/migration/V7__purchase_modernization.sql"
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -159455,6 +160187,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -163365,6 +164102,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "SystemHealthControllerTest.leavesTheFingerprintEmptyForExternalOrDefaultStarts",
         "SystemHealthControllerTest.reportsTheInjectedDevelopmentBuildFingerprint",
         "TransferLifecycleTest.cutAndTransfer",
@@ -163570,7 +164312,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -163942,7 +164686,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
@@ -164145,6 +164891,7 @@
       "consumer": "F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/api/package-info.java",
         "backend/src/main/java/com/bld/erp/shared/application/AccountTimeZone.java",
@@ -164175,6 +164922,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/PrivateAttachmentStore.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/StreamingWorkbook.java",
         "backend/src/main/java/com/bld/erp/shared/application/TaxAmountCalculator.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
@@ -164286,6 +165034,7 @@
         "frontend/src/modules/changelog/releaseNotes.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useDraftReceipt.ts",
+        "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/entry/useEntryKeyboard.ts",
         "frontend/src/modules/entry/useEntryPaste.ts",
@@ -164361,6 +165110,10 @@
       "contractFields": [
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "flow:session-controller-print-import"
         ],
         [
@@ -164481,6 +165234,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/application/StockDecimal.java",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
           "flow:session-controller-print-import"
         ],
         [
@@ -164928,6 +165685,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/modules/documents/useLineStockPreview.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/modules/entry/EntryTools.vue",
           "flow:session-controller-print-import"
         ],
@@ -165239,7 +166000,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -165659,6 +166422,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -165885,7 +166653,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
@@ -166179,7 +166949,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "CollaborationTest.accountBoundaries",
@@ -166380,7 +167152,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -166921,7 +167695,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
@@ -167520,7 +168296,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomWorkbookTest.ancestorOverflowIsBatchError",
@@ -167800,7 +168578,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -168080,7 +168860,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "DbPerTenantHttpSecurityTest.importSecurityAndDisabledUpgrade",
@@ -169059,7 +169841,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -169575,7 +170359,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -170041,7 +170827,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -170614,7 +171402,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -170739,7 +171529,12 @@
         "SpecConsistencyTest.reverseAndPushUseDistinctSessionsWithoutDeadlock",
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
-        "SpecConsistencyTest.snapshotFallbackFiltersAndExports"
+        "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery"
       ]
     },
     {
@@ -170950,7 +171745,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -171179,7 +171976,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",
@@ -172030,7 +172829,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -173130,7 +173931,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -173635,7 +174438,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BomConcurrencyTest.concurrentBomCodesUseAccountRule",
@@ -173873,7 +174678,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -174024,7 +174831,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "AccountSetModernizationTest.archiveMediaAndRetryDelete",
@@ -174209,6 +175018,7 @@
       "consumer": "reader.F098",
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+        "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
         "backend/src/main/java/com/bld/erp/shared/api/WorkspaceAssistController.java",
         "backend/src/main/java/com/bld/erp/shared/application/BillLifecycleService.java",
         "backend/src/main/java/com/bld/erp/shared/application/CatalogWriteReceipts.java",
@@ -174221,6 +175031,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/OperationActorProvider.java",
         "backend/src/main/java/com/bld/erp/shared/application/OperationLogService.java",
         "backend/src/main/java/com/bld/erp/shared/application/RedReverseGuardService.java",
+        "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
@@ -174241,6 +175052,7 @@
         "frontend/src/components/table/columnScope.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
+        "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
         "frontend/src/modules/mobile/MobileCatalogView.vue",
         "frontend/src/modules/mobile/MobileScanButton.vue",
@@ -174286,6 +175098,42 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/shared/api/BillLifecycleController.java",
+          "mvc:backend/src/main/java/com/bld/erp/system/security/SessionAuthInterceptor.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "java:com.bld.erp.system.security.RequireDocumentPermission"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "java:com.bld.erp.system.security.RequirePermission"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/shared/api/DocumentLockGuardInterceptor.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/shared/api/PurchaseJsonAdvice.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/shared/api/ResponseStatusExceptionHandler.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/system/security/PermissionGuardInterceptor.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/system/security/PermissionWebConfig.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
+          "mvc:backend/src/main/java/com/bld/erp/system/security/RegressionRequestCompletionFilter.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/api/StockPreviewController.java",
           "mvc:backend/src/main/java/com/bld/erp/system/security/SessionAuthInterceptor.java"
         ],
         [
@@ -174933,6 +175781,18 @@
           "dynamic:9f00adab902d3e61d5b3947f9e064608f7ad43a7bcaafe6136c5a16d002e0dec"
         ],
         [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:inv_stock_balance:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/shared/application/StockSnapshotQueryService.java",
+          "sql-after-write:purchase_order_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
           "dynamic:0178020e2315af4af3442ee4c0e9f1454ceee6c5d22c8bedd261694aa054a8b9"
         ],
@@ -175321,6 +176181,10 @@
           "ts:../../stores/session"
         ],
         [
+          "frontend/src/modules/documents/useLineStockPreview.ts",
+          "ts:../../stores/session"
+        ],
+        [
           "frontend/src/modules/entry/EntryTools.vue",
           "ts:../../stores/session"
         ],
@@ -175624,7 +176488,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArapCutTest.controllerRoutes",
@@ -175930,6 +176796,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -176060,7 +176931,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "BusinessParamsTest.disabledDirectKeepsHistoricalCorrectionsAndFrozenDraftReductions",
@@ -176176,7 +177049,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "CostHttpTest.marketConcurrency",
@@ -176315,7 +177190,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "DbPerTenantHttpSecurityTest.legacyFxHttpGuards",
@@ -176969,7 +177846,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "AccountSetModernizationTest.archiveMediaAndRetryDelete",
@@ -177430,6 +178309,11 @@
         "SpecConsistencyTest.salesFxChain",
         "SpecConsistencyTest.scrapSummaryKeepsQuantityAcrossDifferentSpecs",
         "SpecConsistencyTest.snapshotFallbackFiltersAndExports",
+        "StockSnapshotQueryTest.boundBatchUsesIndependentBalanceAndAuditedRemainderAggregates",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery",
+        "StockSnapshotQueryTest.purchaseOrderDetailIncludesSameLiveColumns",
+        "StockSnapshotQueryTest.rejectInvalidAndOversizeBeforeQuery",
         "TransferLifecycleTest.cutAndTransfer",
         "TransferLifecycleTest.printTemplateBySessionRole",
         "TransferLifecycleTest.sameVersionTransferWriters",
@@ -177527,7 +178411,9 @@
         "RegressionOwnedRuntimeContextTest.refusesDuplicateCreationOrLiveLeaseReplacementEvenWithUnchangedJson",
         "RegressionOwnedRuntimeContextTest.rejectsMixedDescriptorLeaseServiceAndRootIdentities",
         "RegressionOwnedRuntimeContextTest.rejectsSameContentJournalReplacementAndLinkedControlFiles",
-        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback"
+        "RegressionOwnedRuntimeContextTest.requiresEveryLivePidStartCommandAndParentWithoutPidOnlyFallback",
+        "StockSnapshotQueryTest.everyRouteRequiresItsDocumentReadEvenForInventoryViewer",
+        "StockSnapshotQueryTest.missingOrWrongAccountStopsBeforeTenantQuery"
       ],
       "downstreamTestIds": [
         "ArchitectureTest.applicationLayerDoesNotDependOnApiLayer",

@@ -19,8 +19,6 @@ export function useMaterialIssueDocument(options: Parameters<typeof useDocumentM
     qtyLabel: "本次数量",
     showExecutedQtyColumn: false,
     showStockColumns: true,
-    stockColumnMode: "availableOnly",
-    stockAvailableLabel: "子件库存数量",
     showPriceAmountColumns: false,
     showProductInfoSection: true,
     reversible: true,

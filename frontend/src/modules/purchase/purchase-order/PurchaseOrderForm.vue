@@ -47,6 +47,8 @@
     :entry-table-colspan="document.entryTableColspan.value"
     :entry-total-colspan="document.entryTotalColspan.value"
     :total-amount="document.totalAmount.value"
+    :show-stock-columns="document.showStockColumns.value"
+    @refresh-stock="document.refreshStock"
     :show-tax-columns="document.showTaxColumns.value"
     :batch-warehouse-code="document.batchWarehouseCode.value"
     :active-selector="document.activeSelector.value"

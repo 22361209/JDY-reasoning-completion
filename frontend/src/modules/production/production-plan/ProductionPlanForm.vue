@@ -118,6 +118,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
 import WorkshopInput from "../WorkshopInput.vue";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
@@ -215,6 +216,8 @@ const form = reactive({
   departmentCode: ""
 });
 const entryLines = ref<ProductionPlanEntryLine[]>([blankLine()]);
+useLineStockPreview("productionPlan", () => canRead.value, () => [form.billNo, status.value, expectedVersion.value],
+  () => entryLines.value.map(line => stockTarget(line, line.warehouseCode.trim() || form.warehouseCode)));
 
 const displayMessage = computed(() => message.value);
 const statusLabel = computed(() => backendStatusLabel(status.value));

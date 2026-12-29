@@ -14,11 +14,17 @@
           @preview="openPrint" @printed="emit('printed',$event)" />
         <ActionBar document-mode :compact-extras="compactExtras" :audited="audited" :actions="documentActions" @action="handleAction">
           <template #joint><slot name="joint" /></template>
-          <template v-if="$slots.collaboration" #collaboration><slot name="collaboration" /></template>
+          <template v-if="stocks || $slots.collaboration" #collaboration>
+            <slot name="collaboration">
+              <button v-if="stocks" type="button" data-testid="refresh-entry-stock"
+                title="按行查询库存，未指定仓库时合计全仓" @click="stocks.refresh()">更新库存</button>
+            </slot>
+          </template>
         </ActionBar>
       </template>
 
 
+    <div v-if="stocks?.notice.value" role="status" class="line-stock-notice">{{ stocks.notice.value }}</div>
     <FeedbackToast :message="message" :attempt="validationAttempt" :persistent="persistent" data-testid="form-message" />
     <div v-if="locked" class="lock-banner" data-testid="lock-banner">
       {{ lockMessage || "单据已被他人打开，只读" }}
@@ -35,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { lineStockPreview } from "../modules/documents/useLineStockPreview";
 import FeedbackToast from "./FeedbackToast.vue";
 import TradeOutputMenu from "./TradeOutputMenu.vue";
 import type { OrderForm } from "../app/documentModel";
@@ -46,6 +53,7 @@ import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions, isReadOnlyDocument } from "./actions/documentActionRules";
 import StandardDocPage from "./StandardDocPage.vue";
 
+const stocks = lineStockPreview();
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<{
   title: string;
@@ -244,3 +252,7 @@ async function requestCreate() {
   } finally { creating.value=false; }
 }
 </script>
+
+<style scoped>
+.line-stock-notice { color: #214569; background: #eff6ff; padding: 3px 10px; font-size: 13px; }
+</style>

@@ -128,6 +128,7 @@
 
       <span v-if="kind !== 'workOrder' && rawStatus === 'AUDITED' && pushState.hint" role="status" :title="pushState.hint">已全部处置</span>
       <TableCore fill-column="productName" kind="entry" fill-last :test-id="`${testPrefix}-lines`" frame-class="entry-table"
+        :filter-value="(row, column) => isStockColumn(column.key) ? stocks?.text(row, column.key) : row[column.key]"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
         <template #cell="{ row: line, column, rowIndex }">
           <template v-if="column.key === 'rowNo'">
@@ -138,6 +139,7 @@
               :can-remove="kind === 'issue' && batchEditable && lines.length > 1"
               @remove="removeIssueLine(rowIndex)" />
           </template>
+          <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
           <span v-else-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
             <input ref="productInput" v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码" placeholder="输入编码或名称"
               @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
@@ -157,7 +159,7 @@
               @click="openSourcePicker">…</button>
           </span>
           <span v-else-if="column.key === 'warehouseCode' && batchEditable" class="master-selector in-cell">
-            <select :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @focus="ensureWarehouses" @change="markDirty" aria-label="仓库">
+            <select :data-testid="testPrefix+'-warehouse-' + line.lineNo" v-model="line.warehouseId" @focus="ensureWarehouses" @change="changeLineWarehouse(line)" aria-label="仓库">
               <option disabled v-if="line.warehouseId && !warehouses.some(w=>w.id===line.warehouseId)" :value="line.warehouseId">{{ line.warehouseCode || '原仓库不可用' }}</option>
               <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select>
@@ -238,6 +240,7 @@
 </template>
 
 <script setup lang="ts">
+import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../documents/useLineStockPreview";
 import DocumentFacts from "../../components/DocumentFacts.vue";
 import { backdateMessage, dateAllowed } from "../../app/documentHeader";
 import FieldCollapse from "../../components/FieldCollapse.vue";
@@ -450,6 +453,15 @@ const version = ref<number>();
 const remainingQty = ref<number|string>(0);
 const canVoid = computed(() => canVoidDraft(hasAction("delete"), rawStatus.value, form.billNo, props.dirty, version.value));
 const componentLines = reactive<ComponentDemandLine[]>([]);
+const stocks = props.kind === "workOrder" || props.kind === "issue"
+  ? useLineStockPreview(props.kind === "workOrder" ? "outsourcingWorkOrder" : "outsourcingIssue",
+      () => canRead.value, () => [form.billNo, rawStatus.value, version.value],
+      () => [
+        ...lines.map(line => stockTarget(line)),
+        ...(props.kind === "workOrder" && !form.recalc && form.mode !== "VENDOR_SUPPLIED"
+          ? componentLines.map(line => stockTarget(line)) : [])
+      ])
+  : null;
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
 const batch = computed(() => props.kind === "issue" || props.kind === "receipt");
 const batchEditable = computed(() => batch.value && !!form.billNo && canEdit.value);
@@ -493,6 +505,10 @@ function removeIssueLine(index: number) {
 }
 type LookupLine = typeof lines[number];
 const lookup = ref<{ type: "supplier" | "product" | "batchWarehouse"; label: string; line: LookupLine }>();
+function changeLineWarehouse(line: LookupLine) {
+  line.warehouseCode = warehouses.value.find(w => w.id === line.warehouseId)?.code ?? "";
+  markDirty();
+}
 function openLookup(field: "product" | "supplier" | "warehouse", line = lines[0]) {
   if (!canEdit.value || submitting.value || !line) return;
   if (canSourceSelect.value) return openSourcePicker();
@@ -522,6 +538,7 @@ function applyLookup(option: MasterOption) {
   if (target.type === "batchWarehouse") {
     if (!batchEditable.value || !warehouses.value.some(w => w.id === option.id)) return;
     target.line.warehouseId = option.id;
+    return changeLineWarehouse(target.line);
   } else {
     if (props.kind !== "workOrder" || !option.code) return;
     if (target.type === "product") return selectLineProduct(option);
@@ -537,6 +554,7 @@ const lineColumns = computed<TableCoreColumn[]>(() => [
   { key: "spec", title: "规格型号", width: 146 },
   { key: "unit", title: "单位", width: 66 },
   { key: "warehouseCode", title: "仓库", width: 144 },
+  ...(stocks ? stockColumns : []),
   ...(rawStatus.value!=="VOID" && lines.some(line=>line.sourceBalance) ? [{ key:"sourceBalance", title:props.kind==="issue" ? "来源待发" : props.kind==="receipt" && rawStatus.value==="DRAFT" ? "来源待入" : props.kind==="return" ? "来源可退" : props.kind==="scrap" ? "来源可核销" : "可退 / 可核销",width:118, align:"right" as const, cellClass:"entry-number-cell" }] : []),
   { key: "qty", title: props.kind === "issue" ? "本次实发" : "数量", width: 112, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   ...(props.kind === "workOrder" ? [{ key: "planDeliveryDate", title: "计划交货日期", width: 156 }] : [])
@@ -595,6 +613,7 @@ const componentDemandColumns: TableCoreColumn[] = [
   { key: "productName", title: "子件物料名称", width: 160, minWidth: 96 },
   { key: "spec", title: "规格型号", width: 140, minWidth: 96 },
   { key: "warehouseCode", title: "发料仓库", width: 112, minWidth: 84 },
+  ...stockColumns,
   { key: "unit", title: "单位", width: 80, minWidth: 64 },
   { key: "unitQty", title: "单位用量", width: 112, minWidth: 84, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "qty", title: "需求数量", width: 112, minWidth: 84, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
@@ -606,11 +625,12 @@ function componentDemandCellTitle(component: ComponentDemandLine, column: TableC
 }
 
 function componentDemandValue(component: ComponentDemandLine, key: string) {
+  if (isStockColumn(key)) return stocks?.text(component, key) ?? "";
   return String(component[key as keyof ComponentDemandLine] ?? "");
 }
 
 function isComponentDemandNumberColumn(key: string) {
-  return ["unitQty", "qty", "issuedQty"].includes(key);
+  return isStockColumn(key) || ["unitQty", "qty", "issuedQty"].includes(key);
 }
 
 function markDirty() {

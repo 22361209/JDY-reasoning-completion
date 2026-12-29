@@ -13,6 +13,14 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-11",
+    date: "2026-12-29",
+    title: "开单时就能看库存",
+    items: [
+      { tag: "improve", module: "采购、委外、生产", text: "采购申请和订单、委外加工和发料、生产计划、任务和领料单，选好物料就能看即时、锁定、可用和在途库存。换物料或仓库会自动更新，没指定仓库时看全仓合计。单子还没保存也能点“更新库存”查最新数量。" }
+    ]
+  },
+  {
     version: "2026.12.29-10",
     date: "2026-12-29",
     title: "工作台上的提醒和分区可以自己排顺序了",
