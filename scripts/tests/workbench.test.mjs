@@ -92,7 +92,7 @@ function workbenchPage(document, Node) {
   const script = compileScript(descriptor, {id:"workbench",inlineTemplate:true});
   const js = transformSync(script.content,{loader:"ts",format:"cjs"}).code;
   const module = {exports:{}};
-  const imports = {vue,"./model":model,"../shell/ShellIcon.vue":()=>null,"./PinButton.vue":()=>null};
+  const imports = {vue,"./model":model,"./useBoardSort":load("workbench/useBoardSort",dependencies),"../shell/ShellIcon.vue":()=>null,"./PinButton.vue":()=>null};
   Function("module","exports","require","document","Node",js)(module,module.exports,key=>imports[key],document,Node);
   return module.exports.default;
 }
@@ -337,7 +337,7 @@ test("production warnings and switches share the authorized groups and hide inde
   }));
   const page=await render();
   assert.match(page,/SO-1.*PO-1.*冲压车间 · 生产任务.*CY-1.*焊接车间 · 生产任务.*超期 9.*临期 2.*仅显示最急 8 张.*HJ-8.*装配车间 · 生产任务.*暂无临期\/超期/s);
-  assert.equal(page.match(/ · 生产任务/g)?.length,6);
+  assert.equal(page.match(/ · 生产任务</g)?.length,6);
   assert.doesNotMatch(page,/未分配车间|生产任务临期\/超期/);
   assert.doesNotMatch(await render({},entries,deadlines,false),/冲压车间|焊接车间|HJ-8|CY-1|GLOBAL|RECENT1|AUDIT1/);
   const hiddenWelding=await render({"productionTask:HJ":false});
@@ -408,4 +408,79 @@ test("opening a workshop from a disabled legacy layout saves only that choice an
     parent.onClick();
     assert.deepEqual(prefs.value.visibleSections,{salesOrder:false,productionTask:true});
   } finally { app.unmount(); }
+});
+
+test("workbench orders both surfaces by stable key, appends new workshops and never renders stale ones", async()=>{
+  const Page=workbenchPage();
+  const entries=model.warnings.map(card=>({id:card.entry,label:card.label}));
+  const summary={metrics:{},approvals:[],deadlines:{salesOrder:[],purchaseOrder:[],productionTask:[]},
+    productionTaskDeadlines:{workshops:["新车间","冲压","焊接"].map(workshopCode=>({
+      workshopCode,workshopName:workshopCode,items:[],totalCount:0,overdueCount:0,dueSoonCount:0
+    }))}};
+  const preferences={...initial,sectionOrder:["recent","approvals","deadlines","pins"],
+    deadlineCardOrder:["productionTask:焊接","salesOrder","productionTask:已停用","productionTask:冲压","purchaseOrder"]};
+  const render=prefs=>frontend("vue/server-renderer").renderToString(vue.h(Page,{
+    account:"A",entries,preferences:prefs,summary,recent:[],saving:false,layoutError:"",summaryError:""
+  }));
+  const html=await render(preferences);
+  assert.doesNotMatch(html,/已停用/);
+  for(const part of html.split("</details>")){
+    assert.match(part,/最近打开.*待我审核.*交期.*焊接.*销售订单.*冲压.*采购订单.*新车间.*我的常用入口/s);
+    assert.equal(part.match(/class="wb-grip"/g).length,9);
+  }
+  assert.doesNotMatch(await render({...preferences,productionReadable:false}),/焊接|冲压|新车间|已停用/);
+});
+
+test("home and panel drops isolate lists, preserve hidden slots and cancel on permission change",()=>{
+  const {useBoardSort}=load("workbench/useBoardSort",dependencies);
+  const scope=vue.effectScope(), prefs=vue.ref(initial), saves=[];
+  const all=["salesOrder","productionTask:HJ","purchaseOrder","productionTask:CY"];
+  const {SortHandle,landing}=scope.run(()=>useBoardSort(()=>prefs.value,()=>!prefs.value,
+    list=>list.group==="sections"?model.defaultSections:list.all||list.surface==="panel"?all:all.filter(id=>id!==all[1]),
+    change=>saves.push(change)));
+  const handle=(surface,group,id)=>SortHandle({surface,group,id,label:id}).props;
+  const event={dataTransfer:{setData(){}},stopPropagation(){},preventDefault(){}};
+  try{
+    handle("home","cards",all[3]).onDragstart(event);
+    assert.equal(landing("panel","cards",all[0]).onDrop,undefined);
+    assert.equal(landing("home","sections","pins").onDrop,undefined);
+    landing("home","cards",all[0]).onDragover(event);
+    assert.equal(landing("home","cards",all[0]).class,"wb-before");
+    landing("home","cards",all[0]).onDrop(event);
+    assert.deepEqual(saves[0].deadlineCardOrder,[all[3],all[1],all[0],all[2]]);
+    handle("panel","cards",all[1]).onDragstart(event);
+    landing("panel","cards",all[3]).onDrop(event);
+    assert.deepEqual(saves[1].deadlineCardOrder,[all[0],all[2],all[3],all[1]]);
+    handle("home","sections","recent").onKeydown({...event,key:"ArrowUp"});
+    assert.deepEqual(saves[2].sectionOrder,["pins","deadlines","recent","approvals"]);
+    handle("panel","sections","pins").onDragstart(event);
+    const stale=landing("panel","sections","recent");
+    prefs.value={...initial,productionReadable:false};
+    stale.onDrop(event);
+    assert.equal(saves.length,3);
+  }finally{scope.stop();}
+});
+
+test("order changes are versioned, retry with the same ID and reset omits both arrays",async()=>{
+  const scope=vue.effectScope(), writes=[];
+  const {useWorkbench}=load("workbench/useWorkbench",dependencies,async(path,init)=>{
+    if(init.method==="GET")return Response.json(initial);
+    writes.push(JSON.parse(init.body));
+    return writes.length===1?new Response(null,{status:500}):Response.json({...initial,version:3});
+  });
+  const board=scope.run(()=>useWorkbench(()=>"A",()=>"A",()=>false));
+  const change={...initial,sectionOrder:["pins","recent","approvals","deadlines"],deadlineCardOrder:["productionTask:CY","salesOrder"]};
+  try{
+    await tick();
+    await board.layout(change);
+    assert.equal(board.preferences.value.version,2);
+    await board.layout(change);
+    assert.deepEqual(writes[0],writes[1]);
+    assert.equal(writes[0].expectedVersion,2);
+    assert.deepEqual(writes[0].sectionOrder,change.sectionOrder);
+    assert.deepEqual(writes[0].deadlineCardOrder,change.deadlineCardOrder);
+    await board.layout({reset:true});
+    assert.deepEqual(writes[2],{reset:true,expectedVersion:3,requestId:writes[2].requestId});
+    assert.notEqual(writes[2].requestId,writes[1].requestId);
+  } finally {scope.stop();}
 });

@@ -81,7 +81,8 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.approvals[0].bills[0]").value("WB4"));
         var layout = """
             {"requestId":"%s","expectedVersion":0,"pinnedEntries":["sales-order-form"],
-             "visibleSections":{"productionTask:CY":false}}
+             "deadlineCardOrder":["productionTask:CY","purchaseOrder","productionTask:HJ","salesOrder"],
+             "sectionOrder":["recent","deadlines","pins","approvals"],"visibleSections":{"productionTask:CY":false}}
             """.formatted(UUID.randomUUID());
         mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
             .contentType("application/json").content(layout)).andExpect(status().isOk());
@@ -95,11 +96,13 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
                 .andExpect(jsonPath("$.productionTaskDeadlines").doesNotHaveJsonPath());
             mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty())
-                .andExpect(jsonPath("$.visibleSections").isEmpty());
+                .andExpect(jsonPath("$.visibleSections").isEmpty())
+                .andExpect(jsonPath("$.deadlineCardOrder").value(org.hamcrest.Matchers.contains("purchaseOrder","salesOrder")));
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(layout))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pinnedEntries").isEmpty())
-                .andExpect(jsonPath("$.visibleSections").isEmpty());
+                .andExpect(jsonPath("$.visibleSections").isEmpty())
+                .andExpect(jsonPath("$.deadlineCardOrder").value(org.hamcrest.Matchers.contains("purchaseOrder","salesOrder")));
             assertThat(save(pin("sales-order-form",1,UUID.randomUUID()))).isEqualTo(400);
             mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
                 .contentType("application/json").content(pin("business-params",1,UUID.randomUUID())))
@@ -109,7 +112,19 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
             platform.update("DELETE FROM sys_role WHERE code='WB438'");
         }
         mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.visibleSections['productionTask:CY']").value(false));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.visibleSections['productionTask:CY']").value(false))
+            .andExpect(jsonPath("$.sectionOrder[0]").value("recent"))
+            .andExpect(jsonPath("$.deadlineCardOrder[0]").value("productionTask:CY"));
+        assertThat(save(layout.replace("recent","OTHER"))).isEqualTo(400);
+        assertThat(save(layout.replace("productionTask:HJ","productionTask:ZP"))).isEqualTo(409);
+        assertThat(save(reset(2))).isEqualTo(200);
+        mvc.perform(get("/api/workbench/preferences").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.sectionOrder[0]").value("pins"))
+            .andExpect(jsonPath("$.deadlineCardOrder").isEmpty()).andExpect(jsonPath("$.visibleSections").isEmpty());
+        mvc.perform(put("/api/workbench/preferences").session(session).header(HEADER,id)
+            .contentType("application/json").content(layout))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1))
+            .andExpect(jsonPath("$.deadlineCardOrder[2]").value("productionTask:HJ"));
     }
 
     private String pin(String key, long version, UUID requestId) {

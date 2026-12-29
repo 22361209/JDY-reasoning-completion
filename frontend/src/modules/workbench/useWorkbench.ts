@@ -83,7 +83,8 @@ export function useWorkbench(scope: () => string, account: () => string, home: (
       if (body) {
         const expectedVersion = preferences.value!.version;
         const change = "reset" in body ? { reset: true, expectedVersion }
-          : { pinnedEntries: body.pinnedEntries, visibleSections: body.visibleSections, expectedVersion };
+          : { pinnedEntries: body.pinnedEntries, visibleSections: body.visibleSections,
+              sectionOrder: body.sectionOrder, deadlineCardOrder: body.deadlineCardOrder, expectedVersion };
         const payload = JSON.stringify(change);
         if (retry?.payload !== payload) retry = { payload, requestId: clientUuid() };
         command = { ...change, requestId: retry.requestId };

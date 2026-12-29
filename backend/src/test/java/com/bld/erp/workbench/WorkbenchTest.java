@@ -149,6 +149,98 @@ class WorkbenchTest {
         assertEquals(many, layout.save(change(0, many)).visibleSections());
     }
 
+    private WorkbenchLayoutService.Change order(List<String> sections, List<String> cards) {
+        return new WorkbenchLayoutService.Change(List.of(), Map.of(), false, 1L, UUID.randomUUID(), sections, cards);
+    }
+
+    @Test void ordersRoundTripInBothV30ObjectsAndRespectRegrantAndReset() throws Exception {
+        when(session.currentUserId()).thenReturn(uid);
+        when(db.update(anyString(), any(Object[].class))).thenReturn(1);
+        when(user.hasPermission("production.task.read")).thenReturn(true);
+        stored("{}");
+        var defaults = layout.load();
+        assertEquals(List.of("pins","deadlines","approvals","recent"), defaults.sectionOrder());
+        assertTrue(defaults.deadlineCardOrder().isEmpty());
+        var sections = List.of("recent","approvals","deadlines","pins");
+        var cards = List.of("productionTask:HJ","salesOrder","productionTask:CY","purchaseOrder");
+        var result = layout.save(order(sections, cards));
+        assertEquals(cards, result.deadlineCardOrder());
+        assertEquals(sections, result.sectionOrder());
+        var encoded = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(db).update(contains("UPDATE sys_user_workbench_pref"), eq("[]"), encoded.capture(), eq(uid), eq(1L));
+        verify(db).update(contains("INSERT INTO sys_user_workbench_pref_request"), eq(uid), any(UUID.class),
+            any(byte[].class), eq(2L), eq("[]"), eq(encoded.getValue()));
+        stored(encoded.getValue());
+        assertEquals(cards, layout.load().deadlineCardOrder());
+        assertTrue(layout.load().visibleSections().isEmpty());
+        when(user.hasPermission("production.task.read")).thenReturn(false);
+        assertEquals(List.of("salesOrder","purchaseOrder"), layout.load().deadlineCardOrder());
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+            () -> layout.save(order(null, cards))).getStatusCode().value());
+        var publicOrder = List.of("purchaseOrder","salesOrder");
+        assertEquals(publicOrder, layout.save(order(null, publicOrder)).deadlineCardOrder());
+        verify(db).update(contains("UPDATE sys_user_workbench_pref"), eq("[]"),
+            contains("[\"productionTask:HJ\",\"purchaseOrder\",\"productionTask:CY\",\"salesOrder\"]"), eq(uid), eq(1L));
+        var reset = new WorkbenchLayoutService.Change(null,null,true,1L,UUID.randomUUID());
+        assertEquals(defaults.sectionOrder(), layout.save(reset).sectionOrder());
+        when(user.hasPermission("production.task.read")).thenReturn(true);
+        assertEquals(cards, layout.save(change(1, Map.of("recent",false))).deadlineCardOrder());
+        assertEquals(List.of("productionTask:HJ","purchaseOrder","productionTask:CY","salesOrder"),
+            layout.save(order(null, publicOrder)).deadlineCardOrder());
+        var restored = layout.save(new WorkbenchLayoutService.Change(null,null,true,1L,UUID.randomUUID()));
+        assertEquals(defaults.sectionOrder(), restored.sectionOrder());
+        assertTrue(restored.deadlineCardOrder().isEmpty());
+    }
+
+    @Test void orderValidationBoundsBothListsAndSupportsUnicodeWorkshopCodes() throws Exception {
+        var many = new ArrayList<String>();
+        for (int i=0; i<=512; i++) many.add("productionTask:" + i);
+        for (var cards : List.of(many, List.of("salesOrder","salesOrder"), List.of("pins"), List.of("productionTask"),
+                List.of("productionTask:\u200b"), List.of("productionTask:X\n"), List.of("productionTask:X\u200D"),
+                List.of("productionTask:\ud800"), List.of("productionTask:" + "𠀀".repeat(81)), Arrays.asList("salesOrder",null))) {
+            assertEquals(400, assertThrows(ResponseStatusException.class, () ->
+                layout.save(order(null,cards))).getStatusCode().value());
+        }
+        for (var sections : List.of(List.of("pins"), List.of("pins","pins","approvals","recent"),
+                List.of("pins","metrics","approvals","recent"))) {
+            assertEquals(400, assertThrows(ResponseStatusException.class, () ->
+                layout.save(order(sections,null))).getStatusCode().value());
+        }
+        assertThrows(ResponseStatusException.class, () -> layout.save(
+            new WorkbenchLayoutService.Change(null,null,true,0L,UUID.randomUUID(),null,List.of())));
+        verifyNoInteractions(db);
+        when(session.currentUserId()).thenReturn(uid);
+        when(user.hasPermission("production.task.read")).thenReturn(true);
+        when(db.update(anyString(), any(Object[].class))).thenReturn(1);
+        stored("{}");
+        many.removeLast();
+        many.set(0,"productionTask:" + "𠀀".repeat(80));
+        many.set(1,"productionTask:");
+        many.addAll(List.of("salesOrder","purchaseOrder"));
+        assertEquals(many, layout.save(order(null,many)).deadlineCardOrder());
+    }
+
+    @Test void legacyDigestSurvivesNewFieldsAndReplaysRedactProductionOrder() throws Exception {
+        when(session.currentUserId()).thenReturn(uid);
+        var request = change(0,Map.of());
+        var legacy = "{\"pinnedEntries\":[],\"visibleSections\":{},\"reset\":false,\"expectedVersion\":0,\"requestId\":\""
+            + request.requestId() + "\"}";
+        var hash = java.security.MessageDigest.getInstance("SHA-256").digest(legacy.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var rs = mock(ResultSet.class);
+        when(rs.getBytes(1)).thenReturn(hash);
+        when(rs.getString(2)).thenReturn("""
+            {"version":1,"visibleSections":{"deadlineCardOrder":["productionTask:CY","purchaseOrder"]},"pinnedEntries":[]}
+            """);
+        doAnswer(call -> List.of(call.<RowMapper<?>>getArgument(1).mapRow(rs, 0)))
+            .when(db).query(contains("FROM sys_user_workbench_pref_request"),
+                org.mockito.ArgumentMatchers.<RowMapper<WorkbenchLayoutService.Preferences>>any(), eq(uid), eq(request.requestId()));
+        assertEquals(List.of("purchaseOrder"), layout.save(request).deadlineCardOrder());
+        assertEquals(409, assertThrows(ResponseStatusException.class, () -> layout.save(
+            new WorkbenchLayoutService.Change(List.of(),Map.of(),false,0L,request.requestId(),null,List.of("salesOrder"))))
+            .getStatusCode().value());
+        verify(db, never()).update(anyString(), any(Object[].class));
+    }
+
     @Test void calendarDayDeltasCrossYearBoundary() {
         var today = LocalDate.of(2026,12,31);
         for (int days : List.of(-14,-1,0,1,3)) {

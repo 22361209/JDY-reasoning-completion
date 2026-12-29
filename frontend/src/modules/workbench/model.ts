@@ -1,4 +1,14 @@
-export type Preferences = { version: number; productionReadable: boolean; pinnedEntries: string[]; visibleSections: Record<string, boolean> };
+export type Preferences = {
+  version: number; productionReadable: boolean; pinnedEntries: string[]; visibleSections: Record<string, boolean>;
+  sectionOrder?: string[]; deadlineCardOrder?: string[];
+};
+export const defaultSections = ["pins", "deadlines", "approvals", "recent"];
+
+// Only return authorized items, in summary order for newly enabled workshops.
+export function orderedKeys(keys: string[], saved: string[] = []) {
+  const remaining = new Set(keys);
+  return [...saved.filter(key => remaining.delete(key)), ...remaining];
+}
 export type Deadline = { billNo: string; date: string; days: number };
 export type DeadlineCounts = { overdueCount: number; dueSoonCount: number; totalCount: number };
 export type Workshop = DeadlineCounts & { workshopCode: string; workshopName: string; items: Deadline[] };
@@ -25,14 +35,16 @@ export const warnings = [
   { key: "purchaseOrder", label: "采购订单", entry: "purchase-order-form" }
 ];
 
-export function movePin(pins: string[], id: string, target: string) {
-  const from = pins.indexOf(id), to = pins.indexOf(target);
-  if (from < 0 || to < 0 || from === to) return pins;
-  const next = [...pins];
+export function moveItem(keys: string[], id: string, target: string) {
+  const from = keys.indexOf(id), to = keys.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return keys;
+  const next = [...keys];
   next.splice(from, 1);
   next.splice(to, 0, id);
   return next;
 }
+
+export const movePin = moveItem;
 
 export function remember(history: Recent[], item: Recent) {
   return [item, ...history.filter(other => other.id !== item.id &&
