@@ -257,14 +257,14 @@ test("rail starts at 240, tracks the captured pointer and persists the clamped r
 test("desktop defaults dock without a bell even with a legacy collapsed preference", t => {
   const { mount, screen, values, drawer } = railFixture(t);
   values.set('bld:collaboration-rail:["buyer","parts"]', JSON.stringify({open:false,width:410}));
-  for (const width of [1280, 1366, 1440, 1920]) {
+  for (const width of [1200, 1279, 1280, 1366, 1440, 1920]) {
     screen(width);
     const rail = mount();
     assert.equal(rail.desktop.value, true);
     assert.equal(drawer.value, true);
     assert.equal(rail.showBell.value, false);
     assert.equal(rail.overlay.value, false);
-    assert.equal(rail.occupiedWidth.value, 240);
+    assert.equal(rail.occupiedWidth.value, width < 1280 ? 224 : 240);
   }
   assert.equal(values.size, 1);
 });
@@ -272,7 +272,7 @@ test("desktop defaults dock without a bell even with a legacy collapsed preferen
 test("touch tablet and phone open modal and neither writes a desktop preference", t => {
   const { mount, screen, values, drawer } = railFixture(t, 1440, true);
   const rail = mount();
-  for (const width of [1279, 1099, 1024, 768, 767, 360]) {
+  for (const width of [1199, 1099, 1024, 768, 767, 390, 360]) {
     screen(width);
     assert.equal(drawer.value, false);
     assert.equal(rail.occupiedWidth.value, 0);
@@ -392,7 +392,7 @@ test("collapsed touch menu names the active account and desktop shows just one b
   assert.match(app, /ambiguous \? session.accountSetCode.value : prefix/);
   assert.match(read("styles/shell.css"), /\.user-chip \.user-account-short \{[^}]*white-space:normal/);
   assert.match(rail, /<button v-if="showBell"[^>]+data-testid="collab-bell"/);
-  assert.match(rail, /v-if="!overlay && count" class="co-count"/);
+  assert.match(rail, /v-if="count" class="co-count"/);
   assert.match(rail, /footer button.on\{width:fit-content;align-self:flex-start/);
 });
 
@@ -1075,7 +1075,7 @@ function mountBell(t, list = () => [], mobile=false) {
   const app = renderer.createApp({
     setup() {
       state = runInNewContext(stripTypeScriptTypes(setup +
-        "\n;({reply,selected,responding,remark,send,toggleRemark,expanded,jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
+        "\n;({reply,selected,responding,remark,canSend,send,toggleRemark,expanded,jump,close,change,busy,box,status,panels,turn,search,people,role,start,move,finish,cancelPointer,drag,width})"), {
         ...vue, c, activeTabId, useCollaborationRail, props: {user:"buyer",account:"parts",mobile},
         ...load("services/readWithin.ts"), sectionPage, taskSections, AbortController, URLSearchParams, setTimeout, clearTimeout,
         purchaseRequestId: () => "test"+(++requestSeq), qualityTarget: task => task.summaryCode === "QUALITY_FAILED",
@@ -1670,4 +1670,41 @@ test("mobile collaboration protects in-flight edits and reserves 44px close targ
     assert.ok(bell.includes(`:disabled="busy" @click="change(t,'${action}')"`));
   assert.match(bell,/\.doc-toast\.co-toast button\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px/);
   assert.match(bell,/\.co-panel\.co-form\[data-mobile=true\] button.modal-close.modal-close\s*\{[^}]*min-height:\s*44px;\s*padding:\s*0/);
+});
+
+test("a refreshed unavailable reply target disables submission without losing the draft",async t=>{
+  const original={id:"r",issuerUserId:"person",issuerDisplayName:"王明",issuerEnabled:true};
+  const s=mountBell(t,q=>q.get("section")==="assigned"?[{...original}]:[],true);
+  s.drawer.value=true;
+  await settleReads();
+  const opening=s.reply(original);
+  s.pending[0].finish(original);
+  await opening;
+  assert.equal(s.canSend.value,false);
+  s.remark.value="确认交期";
+  assert.equal(s.canSend.value,true);
+  original.issuerEnabled=false;
+  s.revision.value++;
+  await settleReads();
+  assert.equal(s.canSend.value,false);
+  assert.match(s.message.value,/不可接收/);
+  s.send();
+  assert.equal(s.pending.length,1);
+  assert.equal(s.remark.value,"确认交期");
+  assert.equal(s.compose.value,true);
+  original.issuerEnabled=true;
+  s.revision.value++;
+  await settleReads();
+  assert.equal(s.canSend.value,true);
+});
+
+test("mobile picker gutters, list bottom and toast align independently of the rail",()=>{
+  const bell=read("modules/collaboration/Bell.vue");
+  assert.equal(bell.match(/<ControlIcon v-if="mobile" name="down"/g).length,3);
+  assert.match(bell,/\.co-select svg\{[^}]*right:10px/);
+  assert.match(bell,/\.bill-date button.bill-date-icon\{width:36px;padding:0/);
+  assert.match(bell,/\.co-status\{[^}]*border-top:1px solid #e2e8f0;box-shadow:0 -2px 8px/);
+  assert.match(bell,/\.co-list\{padding-bottom:32px/);
+  assert.match(bell,/\.doc-toast\.co-toast\{[^}]*left:50%;transform:translateX\(-50%\)/);
+  assert.match(bell,/button.co-expand\{[^}]*height:26px[^}]*margin-bottom:4px/);
 });

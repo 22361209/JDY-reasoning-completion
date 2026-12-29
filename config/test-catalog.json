@@ -87955,7 +87955,7 @@
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
-      "sha256": "72e7cfa96799c62929119d7dee18f512695f5588cb678a98aa6bf83233f2947b"
+      "sha256": "cba9ffafcca2d3367de81965701e52892381009cc7be44c53fe53a5e2573f8e1"
     },
     "scripts/tests/item401-405.test.mjs": {
       "count": 6,
@@ -88118,8 +88118,8 @@
       "sha256": "4ae6c337ba8b66ddb1b29158b724b772dea8509489b71529055b7e329721d184"
     },
     "scripts/tests/ui-wave2.test.mjs": {
-      "count": 84,
-      "sha256": "b37032c8592b094bf74bd1a03ac8bd1ac0536f65749b8ffdc473ca9ef2dc0c0b"
+      "count": 86,
+      "sha256": "94f44de236bc6fe2176917ec0bbaa2c2678c511e0f93ee35a789b13720e3d7c8"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,

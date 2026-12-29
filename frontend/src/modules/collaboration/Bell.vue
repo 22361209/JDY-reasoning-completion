@@ -49,6 +49,9 @@ watch(message,(m,_,cleanup)=>{
   if(m){const t=setTimeout(()=>message.value="",4200);cleanup(()=>clearTimeout(t));}
 },{immediate:true});
 const responding=ref<Task>();
+const unavailable="原发起人已停用或不可接收，无法直接回复";
+const canSend=computed(()=>!busy.value && selected.value.length>0 && selected.value.length<=50
+  && (!responding.value || responding.value.issuerEnabled) && (!!link.value || !!remark.value.trim()));
 const mobileSections={inbox:"待我处理",notices:"我关注的",sent:"我发起的"};
 const expanded=reactive(new Set<string>());
 function toggleRemark(id:string){
@@ -58,7 +61,6 @@ async function reply(t:Task) {
   if(busy.value || compose.value)return;
   cancelJump();
   const controller=jumpRequest=new AbortController();
-  const unavailable="原发起人已停用或不可接收，无法直接回复";
   try {
     const original=await readWithin(signal=>c.read<Task>("collaboration/tasks/"+t.id,signal),controller.signal);
     if(controller.signal.aborted || !alive)return;
@@ -97,6 +99,16 @@ for(const key of sections){
       if(controller.signal.aborted)return;
       if(list.page>1 && !result.rows.length)list.page=Math.max(1,Math.ceil(result.total/30));
       else Object.assign(list,result);
+      // A refresh can revoke the reply target while the draft is open.
+      const target=responding.value;
+      if(compose.value && target && !busy.value){
+        const current=result.rows.find(row=>row.id===target.id && row.issuerUserId===target.issuerUserId);
+        if(current){
+          if(target.issuerEnabled && !current.issuerEnabled)message.value=unavailable;
+          target.issuerEnabled=current.issuerEnabled;
+          target.issuerDisplayName=current.issuerDisplayName;
+        }
+      }
     }).catch(e=>{
       if(controller.signal.aborted)return;
       list.failed=true;
@@ -154,13 +166,14 @@ async function runWrite(work:()=>Promise<void>){
   busy.value=true;
   try{await work();}catch(e){
     if(alive && owner===c.scope.value){
+      if(responding.value && (e as Error)?.message===unavailable)responding.value.issuerEnabled=false;
       c.fail(e);
       if([404,409].includes((e as {status:number}).status))c.refresh();
     }
   }finally{if(owner===c.scope.value)busy.value=false;}
 }
 function send(){
-  if(!selected.value.length || selected.value.length>50 || (!link.value && !remark.value.trim()))return;
+  if(!canSend.value)return;
   void runWrite(async()=>{
     const recipients=[...selected.value];
     const receipt=await c.request<{ids?:unknown}>("collaboration/tasks",{requestId:key,replyToTaskId:responding.value?.id,taskType:intent.value==="ACK"?"NOTICE":"TODO",intent:intent.value,
@@ -249,7 +262,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
     :role="!overlay ? undefined : 'dialog'" :aria-modal="!overlay ? undefined : true" aria-label="协同待办">
     <header>
       <strong>协同待办</strong>
-      <b v-if="!overlay && count" class="co-count">{{count>99?'99+':count}}</b>
+      <b v-if="count" class="co-count">{{count>99?'99+':count}}</b>
       <ModalClose v-if="overlay" inline :disabled="busy" @close="close" />
       <button v-else type="button" class="co-collapse" aria-label="收起协同待办" title="收起协同待办" @click="toggle">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 3 5 5-5 5M12 2v12"/></svg>
@@ -299,7 +312,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
         </div>
       </section>
     </div>
-    <nav><span>任务状态</span>
+    <nav class="co-status"><span>任务状态</span>
       <select v-model="status" aria-label="任务状态"><option value="OPEN">待处理</option><option value="DONE">已完成</option><option value="CANCELLED">已撤销</option><option value="">全部</option></select>
     </nav>
   </aside>
@@ -308,19 +321,19 @@ async function jump(t:Task,origin:TaskSection=box.value){
 <div v-if="compose || candidates.length" class="co-layer" @click.self="!compose && close()">
   <form ref="modal" v-if="compose" class="co-panel co-form" :data-mobile="mobile" role="dialog" aria-modal="true" aria-label="发起任务" @submit.prevent="send">
     <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<ModalClose inline :disabled="busy" @close="close" /></header>
-    <nav><select :disabled="!!responding || busy" v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select>
+    <nav><span class="co-select"><select :disabled="!!responding || busy" v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select><ControlIcon v-if="mobile" name="down" /></span>
       <label>到期日 <BillDate v-model="due" :disabled="busy" placeholder="年-月-日" /></label></nav>
-    <p v-if="responding">回复给 <strong>{{responding.issuerDisplayName}}</strong></p>
+    <p v-if="responding">回复给 <strong>{{responding.issuerDisplayName}}</strong><span v-if="!responding.issuerEnabled" class="hot"> 暂不可接收</span></p>
     <template v-else>
     <nav><input type="search" v-model="search" :disabled="busy" maxlength="100" placeholder="搜索接收人">
-      <select v-model="dept" :disabled="busy" aria-label="部门"><option value="">全部部门</option><option v-for="[id,name] in departments" :key="id" :value="id">{{name}}</option></select>
-      <select v-model="role" :disabled="busy" aria-label="权限用户组"><option value="">全部权限组</option><option v-for="[id,name] in groups" :key="id" :value="id">{{name}}</option></select></nav>
+      <span class="co-select"><select v-model="dept" :disabled="busy" aria-label="部门"><option value="">全部部门</option><option v-for="[id,name] in departments" :key="id" :value="id">{{name}}</option></select><ControlIcon v-if="mobile" name="down" /></span>
+      <span class="co-select"><select v-model="role" :disabled="busy" aria-label="权限用户组"><option value="">全部权限组</option><option v-for="[id,name] in groups" :key="id" :value="id">{{name}}</option></select><ControlIcon v-if="mobile" name="down" /></span></nav>
     <div class="people"><label v-for="u in people" :key="u.userId"><input type="checkbox" v-model="selected" :disabled="busy" :value="u.userId">{{u.displayName}}<small>{{u.departmentName||'未分配部门'}} · {{u.roleName}}</small></label>
       <p v-if="!people.length" class="quiet">本页暂无符合条件的接收人</p></div>
     <footer>已选 {{selected.length}} 人<button type="button" :disabled="busy || p===1" @click="p--">上一页</button>{{p}}<button type="button" :disabled="busy || people.length<30 || p>=200" @click="p++">下一页</button></footer>
     </template>
     <textarea :disabled="busy" v-model.trim="remark" maxlength="1000" :placeholder="link?'个人备注（仅自己可见）':'事项内容'"></textarea>
-    <footer><button class="blue" :disabled="busy||!selected.length||selected.length>50||(!link&&!remark)">发送</button></footer>
+    <footer><button class="blue" :disabled="!canSend">发送</button></footer>
   </form>
   <div ref="picker" v-if="candidates.length && !compose" class="co-panel co-form" role="dialog" aria-label="选择计划行">
     <header><strong>选择计划产品行</strong><ModalClose inline :disabled="busy" @close="close" /></header>
@@ -337,6 +350,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .collab-bell{position:relative;width:32px;height:32px;border:0;border-radius:7px;display:grid;place-items:center;color:inherit;background:transparent;cursor:pointer}
 .collab-bell b{position:absolute;top:-3px;right:-3px;background:#ba281b;color:white;font-size:11px;border-radius:12px;padding:1px 4px}
 .co-layer{position:fixed;inset:0;z-index:5100;background:#15294840;display:grid;place-items:center}
+.co-panel,.co-rail{--co-blue:#2563eb}
 .co-panel{box-sizing:border-box;background:white;border-radius:14px;padding:22px;color:#162b49;font:14px/1.5 system-ui;box-shadow:0 18px 70px #0e26452b;overflow:auto;overflow-wrap:anywhere}
 .co-panel :is(header,nav,footer),.people label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .co-panel > header strong{font-size:18px;margin-right:auto}
@@ -345,9 +359,8 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .co-panel :is(input:not([type=checkbox]),button:where(:not(.bill-date *)),select){height:32px;padding:0 10px}
 .co-panel :is(input:not([type=checkbox]),button:where(:not(.bill-date *)),select,textarea){box-sizing:border-box;border:1px solid #d4dfea;background:white;color:#203653;border-radius:6px;max-width:100%;font:inherit}
 .co-panel button{cursor:pointer}
-.co-panel .on,.co-panel button:where(:not(.bill-date *)):hover:enabled{background:#edf4ff;color:#164abe;border-color:#c3d6ff}
-.co-panel button.blue{background:#2563eb;color:white;border-color:#2563eb}
-.co-panel button:disabled,.co-panel button.blue:disabled{opacity:1;background:#e2e8f0;color:#334155;border-color:#cbd5e1;cursor:default}
+.co-panel .on,.co-panel button:where(:not(.bill-date *,.co-tabs *,.compose-trigger,.co-expand,.blue)):hover:enabled{background:#edf4ff;color:#164abe;border-color:#c3d6ff}
+.co-panel button:disabled{opacity:1;background:#e2e8f0;color:#334155;border-color:#cbd5e1;cursor:default}
 .co-panel textarea{height:76px;width:100%;margin-top:14px;padding:8px}
 .co-panel article{background:white;border:1px solid #e0e7f2;border-radius:9px;margin:10px 0;padding:14px}
 .co-panel .hot,.urgent-flag{color:#a12d12;background:#fff1e8;border-radius:4px;padding:2px 5px;font-size:13px}
@@ -358,20 +371,22 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .people label:hover{background:#edf4ff}
 .people small{margin-left:auto}
 .quiet{padding:24px;text-align:center}
-.doc-toast.co-toast{z-index:5200;pointer-events:auto;box-sizing:border-box}
+.doc-toast.co-toast{z-index:5200;pointer-events:auto;box-sizing:border-box;left:50%;transform:translateX(-50%)}
 .doc-toast.co-toast button{min-width:44px;min-height:44px;cursor:pointer}
 .co-list article .remark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .co-list article .remark.expanded{display:block;max-height:10em;overflow:auto;overscroll-behavior:contain}
-.co-list article button.co-expand{color:#114796;border-color:#536884;padding-inline:7px}
+.co-list article button.co-expand{
+  height:26px;padding:0 4px;margin-bottom:4px;border:0;background:transparent;color:var(--co-blue);font-size:12px;line-height:1.4}
+.co-list article button.co-expand:hover{text-decoration:underline}
 .co-actions,.co-list article,.co-panel footer>*{min-width:0;max-width:100%}
 .co-panel.co-form[data-mobile=true]{padding:16px;max-height:92dvh}
 .co-overlay[data-mobile=true] .co-drawer{width:min(100vw,480px);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:15px}
-.co-overlay[data-mobile=true] .co-drawer header{height:52px;padding-inline:14px;justify-content:space-between}
+.co-overlay[data-mobile=true] .co-drawer header{height:52px;padding-inline:14px;justify-content:flex-start}
 .co-overlay[data-mobile=true] .co-drawer header strong{font-size:18px}
 .co-overlay[data-mobile=true] .co-sections{display:flex;flex-direction:column}
 .co-overlay[data-mobile=true] .co-section{flex:1}
 .co-overlay[data-mobile=true] h3{display:none}
-.co-overlay[data-mobile=true] .co-list article{padding:14px;margin:10px 4px}
+.co-overlay[data-mobile=true] .co-list article{padding:14px;margin:14px 4px}
 .co-overlay[data-mobile=true] .co-list article p{font-size:14px}
 .mw .mw-tasks{position:relative;border-color:#60748c}
 .mw .mw-tasks .co-count{position:absolute;top:8px;left:36px;white-space:nowrap;border:2px solid white;font-size:12px;padding:0 5px}
@@ -379,16 +394,28 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .co-overlay[data-mobile=true] .co-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .co-overlay[data-mobile=true] .co-panel.co-drawer :is(button,select),.co-form[data-mobile=true] :is(button,input:not([type=checkbox]),select,textarea){
   min-height:44px;height:auto;padding:6px 8px;font-size:14px;border-color:#60748c;overflow-wrap:anywhere}
-.co-overlay[data-mobile=true] .co-panel.co-drawer :is(.compose-trigger:enabled,[aria-pressed=true]){
-  color:white;background:#154fa6;border-color:#154fa6;font-weight:600}
+.co-overlay[data-mobile=true] .co-drawer .co-tabs button[aria-pressed=true]{
+  background:var(--co-blue);border-color:var(--co-blue);color:white;font-weight:600}
+.co-overlay[data-mobile=true] .co-drawer .co-tabs button[aria-pressed=false]{
+  background:white;border-color:#74859b;color:#334155}
+.co-overlay[data-mobile=true] .co-drawer .co-status{
+  position:relative;border-top:1px solid #e2e8f0;box-shadow:0 -2px 8px rgba(15,23,42,.05)}
+.co-overlay[data-mobile=true] .co-drawer .co-list{padding-bottom:32px;scroll-padding-bottom:32px}
+.co-overlay[data-mobile=true] .co-drawer button.co-expand{padding-inline:4px;margin-bottom:0}
 .co-form[data-mobile=true] :is(input,textarea)::placeholder{color:#455b77;opacity:1}
 .co-form[data-mobile=true] .people label{min-height:44px;box-sizing:border-box}
-.co-form[data-mobile=true] .people input{width:20px;height:20px;accent-color:#154fa6}
+.co-form[data-mobile=true] .people input{width:20px;height:20px;accent-color:var(--co-blue)}
 .co-form[data-mobile=true] nav{gap:8px}
 .co-form[data-mobile=true] nav input[type=search]{width:100%}
-.co-form[data-mobile=true] nav select{min-width:0;flex:1}
+.co-form[data-mobile=true] .co-select{position:relative;min-width:0;flex:1}
+.co-form[data-mobile=true] .co-select select{appearance:none;width:100%;padding-right:32px}
+.co-form[data-mobile=true] .co-select svg{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#49576a}
+.co-form[data-mobile=true] .bill-date > input{padding-right:36px !important}
+.co-form[data-mobile=true] .bill-date button.bill-date-icon{width:36px;padding:0}
 .co-form[data-mobile=true] .blue{width:100%}
-.co-form[data-mobile=true] button.blue:enabled:is(:hover,:focus,:active){background:#154fa6;color:#fff;border-color:#154fa6}
+.co-panel.co-form button.blue:enabled{background:var(--co-blue);color:white;border-color:var(--co-blue)}
+.co-panel.co-form button.blue:disabled{background:#eff2f6;color:#49576a;border-color:#74859b}
 .co-form[data-mobile=true] .people{border-color:#60748c}
 [data-slot=doc-collab-action-slot] button,[data-slot=collaboration-banner] button,.watch-chip,.co-card button{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:5px;cursor:pointer;padding:3px 7px;font-size:12px}
 .watch-chip[aria-pressed=true],.urgent-flag{color:#9a3412;background:#ffedd5;border-radius:4px;padding:3px 5px;font-size:12px;font-weight:600}
@@ -400,7 +427,7 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-resizer{position:absolute;top:0;bottom:0;left:-5px;width:10px;cursor:col-resize;touch-action:none;user-select:none;z-index:2}
 .co-resizer::after{content:"";position:absolute;left:3px;top:45%;height:42px;width:3px;border-radius:3px;background:#8499b8}
 .erp-shell:has(> .co-rail[data-resizing=true]){user-select:none;cursor:col-resize}
-.co-resizer:is(:hover,:focus-visible)::after,.co-rail[data-resizing=true] .co-resizer::after{background:#2563eb;top:0;height:100%;width:2px}
+.co-resizer:is(:hover,:focus-visible)::after,.co-rail[data-resizing=true] .co-resizer::after{background:var(--co-blue);top:0;height:100%;width:2px}
 .co-strip{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0;border:0;background:none;color:#405879;cursor:pointer}
 .co-strip:hover{background:#e6efff;color:#184fb1}
 .co-strip span{writing-mode:vertical-rl;font-size:13px;letter-spacing:2px}
@@ -415,8 +442,8 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-panel.co-drawer header strong{font-size:14px;margin:0 3px}
 .co-compose{flex:none;padding:7px 9px;background:white}
 .co-drawer .compose-trigger{width:100%;white-space:nowrap}
-.co-drawer .compose-trigger:enabled{background:white;color:var(--uc-primary);border:1px solid currentColor}
-.co-drawer .compose-trigger:enabled:is(:hover,:focus-visible){background:#edf4ff;color:#084f9e;border-color:currentColor}
+.co-panel.co-drawer .co-compose button.compose-trigger:enabled{background:white;color:var(--co-blue);border:1px solid currentColor}
+.co-drawer .compose-trigger:enabled:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px currentColor}
 .co-sections{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}
 .co-section{min-height:0;min-width:0;display:flex;flex-direction:column;border-top:1px solid #cfdae8}
 .co-section h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:6px 10px;color:#203653;font-size:13px;background:white;border-bottom:var(--shell-line)}
@@ -426,9 +453,12 @@ tr[data-ready-focus=true] td{background:#dbeafe!important}
 .co-panel.co-drawer :is(nav,footer) :is(select,button){height:26px;padding-inline:6px;font-size:12px}
 .co-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 8px}
 .co-list article{padding:8px;margin:7px 0}
-.co-list article footer{margin-top:6px}
+.co-list article footer{margin-top:4px}
+@media (max-height:800px){
+  :is(.co-rail,.co-overlay):not([data-mobile=true]) .co-list article .remark{line-height:16px}
+}
 .co-list article p{margin:4px 0;font-size:12px}
-.co-list article.unread > b::before{content:"";display:inline-block;margin:0 6px 2px 0;width:6px;height:6px;background:#2563eb;border-radius:50%}
+.co-list article.unread > b::before{content:"";display:inline-block;margin:0 6px 2px 0;width:6px;height:6px;background:var(--co-blue);border-radius:50%}
 .co-list footer{gap:5px}
 .co-actions{display:flex;gap:5px;flex-wrap:wrap}
 .co-panel.co-drawer .co-list footer button.on{width:fit-content;align-self:flex-start;margin-right:auto;max-width:100%;height:auto;min-height:26px;overflow-wrap:anywhere}

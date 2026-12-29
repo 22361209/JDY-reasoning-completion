@@ -28,7 +28,7 @@ export function railPreferences(user: string, account: string) {
 
 function railMode(width: number, mobile: boolean) {
   if (mobile || width < 768) return "phone";
-  if (width < 1280) return "tablet";
+  if (width < 1200) return "tablet";
   return "desktop";
 }
 
