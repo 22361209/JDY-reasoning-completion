@@ -583,6 +583,45 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         raw.update("UPDATE sales_out SET status='AUDITED' WHERE bill_no='OUT1'");
         assertFullyReversed();
         number(stats("basis","OUTBOUND"),"/summary/distinctCustomerCount","1");
+        assertCrossPeriodFxBalance();
+    }
+
+    private void assertCrossPeriodFxBalance() throws Exception {
+        // May contains OUT1 and a return against April's OUT2. OUT1 is reversed in June.
+        raw.update("""
+            UPDATE sales_out SET customer_id=(SELECT id FROM md_customer WHERE code='C416'),
+                currency='USD',fx_status='KNOWN',exchange_rate=CASE WHEN bill_no='OUT2' THEN 8 ELSE 7 END,
+                bill_date=CASE bill_no WHEN 'RED' THEN date '2026-06-01' WHEN 'OUT2' THEN date '2026-04-01' ELSE bill_date END
+            WHERE bill_no IN ('OUT1','OUT2','RED')
+            """);
+        raw.update("""
+            UPDATE sales_out_line l SET currency_code='USD',exchange_rate=h.exchange_rate,
+                base_net_amount=l.amount*h.exchange_rate,base_amount=l.amount*h.exchange_rate
+            FROM sales_out h WHERE l.bill_id=h.id AND h.bill_no IN ('OUT1','OUT2','RED')
+            """);
+        raw.update("UPDATE sales_return SET currency='USD',fx_status='KNOWN',exchange_rate=8 WHERE bill_no='RET'");
+        raw.update("""
+            UPDATE sales_return_line SET qty=2,amount=20,price_tax_total=20,currency_code='USD',
+                fx_status='KNOWN',exchange_rate=8,base_net_amount=160,base_amount=160 WHERE source_out_no='OUT2'
+            """);
+        var may=read("analytics/sales","basis","OUTBOUND","dateFrom","2026-05-01","dateTo","2026-05-31");
+        number(may,"/summary/orderCount","0");
+        number(may,"/summary/totalQty","0");
+        number(may,"/summary/totalAmount","0");
+        number(may,"/summary/knownBaseNetAmount","-20");
+        number(may,"/summary/missingFxCount","0");
+        number(may,"/customers/0/knownBaseNetAmount","-20");
+        number(may,"/products/0/knownBaseNetAmount","-20");
+        var negative=read("analytics/sales","basis","OUTBOUND","dateFrom","2026-05-04","dateTo","2026-05-04");
+        number(negative,"/summary/distinctCustomerCount","1");
+        number(negative,"/customers/0/orderCount","0");
+        number(negative,"/customers/0/qty","-2");
+        number(negative,"/customers/0/amount","-20");
+        number(negative,"/customers/0/knownBaseNetAmount","-160");
+        raw.update("UPDATE sales_return SET fx_status='LEGACY_UNKNOWN',exchange_rate=NULL WHERE bill_no='RET'");
+        var partial=read("analytics/sales","basis","OUTBOUND","dateFrom","2026-05-01","dateTo","2026-05-31");
+        number(partial,"/summary/knownBaseNetAmount","140");
+        number(partial,"/summary/missingFxCount","1");
     }
 
     private void assertFullyReversed() throws Exception {

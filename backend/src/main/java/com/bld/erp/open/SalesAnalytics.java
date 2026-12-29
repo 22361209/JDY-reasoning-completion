@@ -57,13 +57,13 @@ final class SalesAnalytics {
     private static final String GROUPS="""
         WITH src AS (%s), matched AS (
             SELECT *,count(positive) OVER part AS positive_count,sum(qty) OVER part AS net_qty,
-                   sum(amount) OVER part AS net_amount
+                   sum(amount) OVER part AS net_amount,coalesce(sum(base_net) OVER part,0) AS net_base
             FROM src WHERE day BETWEEN ? AND ? AND (?='' OR currency=?)
               AND strpos(lower(concat_ws(' ',"productCode","productName",spec)),lower(?))>0
               AND strpos(lower(concat_ws(' ',"customerCode","customerName")),lower(?))>0
             WINDOW part AS (PARTITION BY cid,pid,currency)
         ), facts AS (
-            SELECT * FROM matched WHERE positive_count>0 OR net_qty<>0 OR net_amount<>0
+            SELECT * FROM matched WHERE positive_count>0 OR net_qty<>0 OR net_amount<>0 OR net_base<>0
         )
         SELECT pid,cid,max("productCode") AS "productCode",max("productName") AS "productName",
                CASE WHEN count(DISTINCT nullif(spec,''))>1 THEN '多规格' ELSE max(spec) END AS spec,
