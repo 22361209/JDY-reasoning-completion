@@ -464,7 +464,7 @@ class OpenApiTest {
     @Test void specAndAllowListAgree() {
         var spec=json.valueToTree(OpenSpec.document());
         assertEquals("3.1.0",spec.path("openapi").asText());
-        assertEquals(17,spec.path("paths").size());
+        assertEquals(22,spec.path("paths").size());
         String fields="/get/responses/200/content/application~1json/schema/properties";
         var shortage=spec.at("/paths/~1shortage"+fields+"/items/items/properties");
         assertTrue(shortage.has("purchaseIncluded") && shortage.has("excludedSupply"));
@@ -477,6 +477,12 @@ class OpenApiTest {
             assertTrue(path.at(fields+"/items/items/properties/lines/items/properties").has("spec"));
             for (String key:List.of("product","dateFrom","dateTo")) assertTrue(path.at("/get/parameters").toString().contains(key));
         }
+        var vendor=spec.at("/paths/~1analytics~1outsourcing/get/parameters");
+        assertFalse(vendor.get(0).required("required").asBoolean());
+        assertEquals(50,spec.at("/paths/~1analytics~1purchase"+fields+"/overduePurchaseOrders/maxItems").asInt());
+        assertEquals(20,spec.at("/paths/~1analytics~1quality"+fields+"/openFailedTodos/properties/items/maxItems").asInt());
+        assertEquals(4,spec.at("/paths/~1analytics~1production"+fields+"/scrapSummary/properties").size());
+        assertTrue(spec.at("/paths/~1analytics~1boss-brief"+fields).has("excludedSections"));
         var trade=spec.at("/paths/~1analytics~1trade-and-margin"+fields);
         assertTrue(trade.at("/referenceMargin/properties").has("marginGrowthRate"));
         assertTrue(trade.at("/purchaseInboundNet/properties").has("returnsIncluded"));
@@ -496,4 +502,66 @@ class OpenApiTest {
             if (method.equals("POST")) assertTrue(e.getValue().at("/post/parameters/0/required").asBoolean());
         });
     }
+
+    @Test void closingAnalyticsRejectUnrelatedScopesAndInvalidRangesBeforeSql() {
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenAnalytics(tenant,null,null,json);
+        assertTrue(OpenAccess.LABELS.keySet().stream().noneMatch(s->s.endsWith(".audit")));
+        access("production.routing.read","purchase.in.read","purchase.return.read");
+        for (String route:List.of("purchase","production","outsourcing","quality","boss-brief")) {
+            assertFalse(OpenAccess.allowed("POST",OpenAccess.ROOT+"/analytics/"+route));
+            assertEquals(403,assertThrows(ResponseStatusException.class,()->service.query(route,Map.of())).getStatusCode().value());
+        }
+        access("purchase.order.read","production.document.read","quality.inspection.view");
+        for (String route:List.of("purchase","production","outsourcing","quality")) {
+            for (var args:List.of(Map.of("dateTo","2026-12-29"),Map.of("dateFrom","2026-02-29","dateTo","2026-12-29"),
+                    Map.of("dateFrom","2020-02-29","dateTo","2025-03-01"),Map.of("topN","51"),
+                    Map.of("product","　"),Map.of("product","P\t"),Map.of("accountSetId","other")))
+                assertEquals(400,assertThrows(ResponseStatusException.class,()->service.query(route,args)).getStatusCode().value());
+        }
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->service.query("boss-brief",Map.of("window","YEAR"))).getStatusCode().value());
+        verifyNoInteractions(tenant);
+    }
+
+    @Test void eachBriefScopeWorksAloneAndOnlyVisibleSqlRuns() throws Exception {
+        for (var entry:OpenAccess.BRIEF.entrySet()) {
+            access(entry.getValue());
+            var tenant=mock(TenantJdbc.class);
+            var service=new OpenAnalytics(tenant,null,null,json);
+            var data=json.readTree(service.query("boss-brief",Map.of("window","WEEK")));
+            var today=AccountTimeZone.today();
+            assertEquals(today.with(java.time.DayOfWeek.MONDAY).toString(),data.required("dateFrom").asText());
+            assertEquals(today.toString(),data.required("dateTo").asText());
+            assertEquals(1,data.required("includedSections").size());
+            assertEquals(6,data.required("excludedSections").size());
+            for (var key:OpenAccess.BRIEF.keySet()) {
+                assertEquals(key.equals(entry.getKey()),data.required(key).isObject());
+                assertEquals(key.equals(entry.getKey()),data.required(key+"Included").asBoolean());
+            }
+            for (var call:mockingDetails(tenant).getInvocations()) {
+                assertTrue(call.getMethod().getName().startsWith("query"));
+                String sql=call.getArgument(0);
+                assertFalse(sql.toLowerCase(Locale.ROOT).contains("current_date"));
+                if (!entry.getKey().equals("quality")) assertFalse(sql.contains("quality_inspection"));
+                if (!entry.getKey().equals("outsourcing")) assertFalse(sql.contains("outsourcing_work_order"));
+            }
+        }
+    }
+
+    @Test void taskAndScrapScopesDoNotReadOneAnother() throws Exception {
+        var dates=Map.of("dateFrom","2024-02-29","dateTo","2029-02-28");
+        for (var scope:List.of("production.task.read","production.document.read")) {
+            access(scope);
+            var tenant=mock(TenantJdbc.class);
+            var data=json.readTree(new OpenAnalytics(tenant,null,null,json).query("production",dates));
+            boolean tasks=scope.equals("production.task.read");
+            assertEquals(tasks,data.required("tasksIncluded").asBoolean());
+            assertEquals(tasks,data.required("workshopOutput").isArray());
+            assertEquals(tasks,data.required("scrapSummary").isNull());
+            assertFalse(data.required("routingIncluded").asBoolean());
+            assertTrue(data.required("routingSummary").isNull());
+            assertEquals(tasks?2:1,mockingDetails(tenant).getInvocations().size());
+        }
+    }
+
 }

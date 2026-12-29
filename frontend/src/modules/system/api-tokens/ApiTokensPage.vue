@@ -235,7 +235,7 @@ onBeforeUnmount(invalidate)
               <option v-for="r in data.roles" :key="r.code" :value="r.code">{{ r.name }}</option></select></label>
             <label>每分钟次数<input v-model.number="form.rateLimitPerMin" required type="number" min="1" max="600"></label>
             <label>有效期至<input v-model="form.expiresAt" type="datetime-local"></label>
-            <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。采购入库和供应商价格可分别授权，草稿会同时申请订单读取。</p>
+            <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。采购订单、入库、退货和供应商价格可分别授权，草稿会同时申请订单读取。</p>
             <label><input v-model="form.allowWriteDraft" type="checkbox">允许建草稿，仍须真人审核</label>
             <div class="scopes">
               <template v-for="(label,code) in data.labels" :key="code">
@@ -260,8 +260,8 @@ onBeforeUnmount(invalidate)
             <button class="erp-settings-button danger" data-kind="danger" :disabled="writing" @click="write(revoke)">确认吊销</button></footer>
         </template>
         <template v-else-if="title">
-          <p>16 个工具中有 14 个只读。库存估值和参考毛利另需供应商价格权限。按型号查供需缺口需同时开通库存和销售订单，采购在途和生产在制仅在分别取得读取权限时计入净缺口。</p>
-          <p>销售订单权限可查分币种销量、同比和客户排名。按出库统计另需销售出库权限，查客户价格另需客户价格权限。销售、采购订单可按日期和型号筛选，每单最多返回 50 行。</p>
+          <p>21 个工具中有 19 个只读。经营晨报按各项读取权限展示，无需审核权限。库存估值和参考毛利另需供应商价格权限。按型号查供需缺口需同时开通库存和销售订单，采购在途和生产在制仅在分别取得读取权限时计入净缺口。</p>
+          <p>销售订单权限可查分币种销量、同比和客户排名。按出库统计另需销售出库权限，查客户价格另需客户价格权限。采购订单可查供应商排名和逾期，准交率和价格波动需采购入库权限。生产任务可查产量，生产单据可查报废和委外，工艺路线和质检分别授权。</p>
           <p>请将 MCP 配置中的文件路径和密钥替换为实际值。跨设备接入请使用 HTTPS。</p>
           <div v-for="(text,key) in docs" :key>
             <strong>{{ {address:"OpenAPI 3.1",curl:"curl 示例",config:"MCP 配置"}[key] }}</strong>

@@ -14,6 +14,36 @@ public class OpenController {
         this.queries=queries; this.drafts=drafts; this.analysis=analysis;
     }
 
+    @GetMapping(value="/analytics/purchase",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] purchase(@RequestParam Map<String,String> params) {
+        return analysis.query("purchase",params);
+    }
+
+    @GetMapping(value="/analytics/production",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] production(@RequestParam Map<String,String> params) {
+        return analysis.query("production",params);
+    }
+
+    @GetMapping(value="/analytics/outsourcing",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] outsourcing(@RequestParam Map<String,String> params) {
+        return analysis.query("outsourcing",params);
+    }
+
+    @GetMapping(value="/analytics/quality",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] quality(@RequestParam Map<String,String> params) {
+        return analysis.query("quality",params);
+    }
+
+    @GetMapping(value="/analytics/boss-brief",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] bossBrief(@RequestParam Map<String,String> params) {
+        return analysis.query("boss-brief",params);
+    }
+
     @GetMapping(value="/analytics/sales-trends",produces="application/json")
     @RequirePermission(read=RequirePermission.Read.OPEN)
     public byte[] salesTrends(@RequestParam Map<String,String> params) {

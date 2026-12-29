@@ -32,6 +32,11 @@ public class OpenAnalytics {
 
     static final String PRICE="master.supplierMaterialPrice.read";
     static final Map<String,String> FILTERS=Map.of(
+        "purchase","dateFrom dateTo supplier product currency comparePreviousYear topN",
+        "production","dateFrom dateTo workshop product topN",
+        "outsourcing","dateFrom dateTo vendor product topN",
+        "quality","dateFrom dateTo product topN",
+        "boss-brief","window",
         "sales-trends","dateFrom dateTo granularity basis product customer currency comparePreviousYear topN",
         "inventory","warehouseCode q dormantDays topN",
         "inventory-movements","dateFrom dateTo q warehouseCode page size",
@@ -73,6 +78,11 @@ public class OpenAnalytics {
         result.put(name+"Truncated",rows.size()>100);
     }
 
+    static void ranked(Map<String,Object> result,String name,List<?> rows,int max) {
+        result.put(name,rows.subList(0,Math.min(rows.size(),max)));
+        result.put(name+"Truncated",rows.size()>max);
+    }
+
     static void section(Map<String,Object> result,String flag,String name,Object value) {
         result.put(flag+"Included",value!=null);
         result.put(name,value);
@@ -83,7 +93,8 @@ public class OpenAnalytics {
         var token=OpenAccess.require();
         token.checkRoute("analytics/"+route);
         if (!FILTERS.containsKey(route) || !List.of(FILTERS.get(route).split(" ")).containsAll(values.keySet())
-                || values.values().stream().anyMatch(v->v.isBlank() || v.length()>100 || v.chars().anyMatch(Character::isISOControl)))
+                || values.values().stream().anyMatch(v->v.length()>100 || v.chars().anyMatch(Character::isISOControl)
+                    || v.chars().allMatch(c->Character.isWhitespace(c) || Character.isSpaceChar(c) || c==0xfeff)))
             throw invalid();
         var p=new Params(values);
         if (p.get("warehouseCode").length()>80 || p.get("productCode").length()>80
@@ -91,6 +102,11 @@ public class OpenAnalytics {
                 || !Set.of("","true","false").contains(p.get("comparePreviousYear"))) throw invalid();
         p.top();
         Object result=switch(route) {
+            case "purchase" -> PurchaseAnalytics.query(db,token,p);
+            case "production" -> ProductionAnalytics.query(db,token,p);
+            case "outsourcing" -> OutsourcingAnalytics.query(db,p);
+            case "quality" -> QualityAnalytics.query(db,p);
+            case "boss-brief" -> BossBrief.query(db,token,p);
             case "sales-trends" -> SalesTrends.query(db,token,p);
             case "inventory" -> InventoryAnalytics.overview(db,costs,token,p);
             case "inventory-movements" -> InventoryAnalytics.movements(db,p);

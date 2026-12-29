@@ -44,7 +44,18 @@ const {basis,compareFrom,compareTo,...common}=analytics.properties;
 const ranked={...common,topN:{type:"integer",minimum:1,maximum:50,default:10}};
 const inventory={q:string,warehouseCode:code};
 const smallPage={page:page.page,size:{...page.size,maximum:50,default:20}};
+const periodRank = {dateFrom:date,dateTo:date,product:string,topN:ranked.topN};
 const tools = new Map([
+  ["erp_purchase_analytics", ["analytics/purchase", "查供应商采购双榜和同比、逾期在途，按权限查准交率、同单位同币种价格波动及退货",
+    schema({...periodRank,supplier:string,currency:ranked.currency,comparePreviousYear:ranked.comparePreviousYear},analytics.required)]],
+  ["erp_production_analytics", ["analytics/production", "按权限查车间产量、逾期任务、四类报废和工艺路线",
+    schema({...periodRank,workshop:string},analytics.required)]],
+  ["erp_outsourcing_analytics", ["analytics/outsourcing", "查委外在制、逾期及外协厂毛坯池，成对提供日期可查区间收发和报废",
+    schema({...periodRank,vendor:string})]],
+  ["erp_quality_analytics", ["analytics/quality", "查检验合格率、不合格报告、高频超差项及未闭环待办",
+    schema(periodRank,analytics.required)]],
+  ["erp_boss_brief", ["analytics/boss-brief", "按权限查今天、本周至今或本月至今的经营晨报",
+    schema({window:{type:"string",enum:["TODAY","WEEK","MONTH"],default:"TODAY"}})]],
   ["erp_sales_trends", ["analytics/sales-trends", "查月季销售走势、畅销滞销型号、报价转化、交期和获授权的退货统计",
     schema({...ranked,basis,granularity:{type:"string",enum:["MONTH","QUARTER"],default:"MONTH"}},analytics.required)]],
   ["erp_inventory_analytics", ["analytics/inventory", "查安全库存、无动销库存、分类和仓库分布及获授权的参考货值",
@@ -228,6 +239,7 @@ for await (const input of lines(process.stdin)) {
     const tool = tools.get(params?.name);
     const args = params?.arguments ?? {};
     if (!tool || !valid(args,tool[2]) || !validPeriods(args) || (args.comparePreviousYear && args.dateFrom?.startsWith("0001"))
+      || (tool[0]==="analytics/outsourcing" && Boolean(args.dateFrom)!==Boolean(args.dateTo))
       || (tool[0]==="analytics/bom-kitting" && (args.mode ? args.qty!==undefined || args.productCode!==undefined
         : !args.productCode?.trim() || args.qty===undefined || Object.keys(args).length!==2))) error(id,-32602,"工具或参数无效");
     else send({ id,result: await call(tool[0],args) });

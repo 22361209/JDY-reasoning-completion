@@ -105,7 +105,10 @@ test("真实 MCP stdio 初始化、十六工具联调、幂等键与错误脱敏
   }
   assert.deepEqual((await rpc("ping")).result,{});
   for (const tool of tools) assert.equal(tool.annotations.idempotentHint,!tool.name.includes("create"));
+  assert.equal(tools.length,21);
   const paths={
+    erp_purchase_analytics:"analytics/purchase",erp_production_analytics:"analytics/production",
+    erp_outsourcing_analytics:"analytics/outsourcing",erp_quality_analytics:"analytics/quality",erp_boss_brief:"analytics/boss-brief",
     erp_sales_trends:"analytics/sales-trends",erp_inventory_analytics:"analytics/inventory",
     erp_inventory_movements:"analytics/inventory-movements",erp_bom_kitting:"analytics/bom-kitting",
     erp_trade_and_margin:"analytics/trade-and-margin",
@@ -122,6 +125,11 @@ test("真实 MCP stdio 初始化、十六工具联调、幂等键与错误脱敏
     compareFrom:"2025-01-01",compareTo:"2025-12-29"};
   const draft={partnerCode:"S",lines:[{productCode:"P",warehouseCode:"W",qty:1,unitPrice:2,taxRate:13}]};
   const business={
+    erp_purchase_analytics:{...dates,product:"轴",supplier:"甲",currency:"USD",comparePreviousYear:true,topN:50},
+    erp_production_analytics:{...dates,workshop:"一车间",product:"轴",topN:3},
+    erp_outsourcing_analytics:{...dates,vendor:"乙",product:"管",topN:1},
+    erp_quality_analytics:{...dates,product:"管",topN:10},
+    erp_boss_brief:{window:"WEEK"},
     erp_sales_trends:{...dates,basis:"OUTBOUND",granularity:"QUARTER",comparePreviousYear:true,topN:50},
     erp_inventory_analytics:{q:"物料",warehouseCode:"W",dormantDays:3650,topN:1},
     erp_inventory_movements:{...dates,q:"物料",warehouseCode:"W",page:200,size:50},
@@ -182,19 +190,30 @@ test("真实 MCP stdio 初始化、十六工具联调、幂等键与错误脱敏
   assert.equal(sent.get("currency"),"USD");
   for (const mode of ["TASK","PLAN"])
     assert.equal((await rpc("tools/call",{name:"erp_bom_kitting",arguments:{mode,billNo:"X",page:2}})).result.isError,false);
+  for (const name of ["erp_outsourcing_analytics","erp_boss_brief"])
+    assert.equal((await rpc("tools/call",{name,arguments:{}})).result.isError,false);
   const before=calls.length;
+  for (const name of Object.keys(paths))
+    assert.equal((await rpc("tools/call",{name,arguments:{accountSetId:"other"}})).error.code,-32602);
   for (const [name,args] of Object.entries(business)) {
     const bad={
+      erp_purchase_analytics:[{topN:0},{currency:"BAD"},{comparePreviousYear:"false"}],
+      erp_production_analytics:[{topN:51},{workshop:123}],
+      erp_outsourcing_analytics:[{dateTo:undefined},{topN:0}],
+      erp_quality_analytics:[{topN:1.1},{topN:51}],
+      erp_boss_brief:[{window:"YEAR"},{window:"today"},{window:"TODAY "},{dateFrom:"2026-01-01"}],
       erp_sales_trends:[{granularity:"WEEK"},{topN:51},{basis:"BAD"},{product:"X\u0085"}],
       erp_inventory_analytics:[{q:"x\n"},{dormantDays:0},{dormantDays:3651},{topN:1.2}],
       erp_inventory_movements:[{q:"x\u007f"},{size:51},{page:201}],
       erp_bom_kitting:[{qty:-1},{qty:"-2"},{q:"extra"},{qty:0},{mode:"TASK"},{qty:"1.00001"},{productCode:" "},{productCode:"X\t"},{qty:undefined}],
       erp_trade_and_margin:[{supplier:"x\r"},{currency:"ZZZ"},{topN:0},{comparePreviousYear:"true"}]
     }[name];
-    const keys={erp_sales_trends:["customer","product"],erp_inventory_analytics:["q","warehouseCode"],
+    const keys={erp_purchase_analytics:["supplier","product"],erp_production_analytics:["workshop","product"],
+      erp_outsourcing_analytics:["vendor","product"],erp_quality_analytics:["product"],erp_boss_brief:["window"],
+      erp_sales_trends:["customer","product"],erp_inventory_analytics:["q","warehouseCode"],
       erp_inventory_movements:["q","warehouseCode"],erp_bom_kitting:["productCode"],erp_trade_and_margin:["supplier","customer","product"]};
     for (const key of keys[name]) for (const value of [" \u3000 ","x\u0000"]) bad.push({[key]:value});
-    if (["erp_sales_trends","erp_trade_and_margin"].includes(name))
+    if (["erp_sales_trends","erp_trade_and_margin","erp_purchase_analytics"].includes(name))
       bad.push({dateFrom:"0001-01-01",dateTo:"0001-12-31",comparePreviousYear:true});
     if (args.dateFrom) bad.push({dateFrom:undefined},{dateTo:"2026-02-29"},{dateFrom:"2020-01-01"},{dateFrom:"2027-01-01"});
     for (const override of [...bad,{accountSetId:"other"}])

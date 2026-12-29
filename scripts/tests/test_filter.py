@@ -104,13 +104,8 @@ class FilterTest(unittest.TestCase):
             "F009": home,
             # PrivatePhotoStore.Unavailable now reaches global exception advice from F005.
             "collaboration": security | transaction_rules,
-            "routing": names("""
-                AccountSetModernizationTest BldErpApplicationTests BomPurchaseFlowTest BomUpgradeTest
-                BomWorkbookTest DbPerTenantIsolationTest ErpTestRebuildTest ImportHttpTest
-                Item401And405HttpTest Item411SecurityAndInventoryHardeningTest MultiPlantTransferAndRelayTest ProductPresetGovernanceTest
-                ProductionHttpTest ProductionPostingTest ProductionPreviewTest RoutingHttpTest
-                SpecConsistencyTest TradeHttpTest WeldLossTest WeldingSopHttpTest
-            """),
+            # Production analytics reads F108 routing data through the same open API as reporting.
+            "routing": home,
             # Open inventory valuation and margin now consume F107 through the same authenticated reads.
             "costing": home | names("masterdata.costing.CostMathTest"),
             # SalesAnalytics consumes the shared F029 signed sales fact via the open API.

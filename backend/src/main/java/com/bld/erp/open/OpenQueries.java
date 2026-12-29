@@ -96,8 +96,9 @@ public class OpenQueries {
             AND strpos(lower(x."partnerCode"||' '||x.partner),lower(?))>0
         ORDER BY x.date DESC NULLS FIRST,x.id LIMIT ? OFFSET ?
         """;
-    static final String PURCHASE_SUPPLY="WITH executable AS ("+PurchaseOrderExecutionQuery.supply()+"""
-        ), supply AS (
+    static final String EXECUTABLE_PURCHASE="WITH executable AS ("+PurchaseOrderExecutionQuery.supply()+")";
+    static final String PURCHASE_SUPPLY=EXECUTABLE_PURCHASE+"""
+        , supply AS (
             SELECT e.* FROM executable e LEFT JOIN md_warehouse w ON w.id=e.warehouse_id
             WHERE e.warehouse_id IS NULL OR w.enabled
         )

@@ -40,7 +40,8 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         role=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES (?,?) RETURNING id",UUID.class,code,code);
         var scopes=List.of("sales.order.read",OpenAccess.SALES,"purchase.order.read",OpenAccess.PURCHASE,
             "master.customerMaterialPrice.read","sales.out.read","master.product.read",
-            "inventory.stock.view","production.task.read","purchase.in.read","purchase.return.read","master.supplierMaterialPrice.read");
+            "inventory.stock.view","production.task.read","purchase.in.read","purchase.return.read","master.supplierMaterialPrice.read",
+            "production.document.read","production.routing.read","quality.inspection.view");
         for (String scope:scopes) platform.update(
             "INSERT INTO sys_permission(role_id,permission_code,enabled) VALUES (?,?,true)",role,scope);
         var issued=call(post(ADMIN).session(session).contentType("application/json").content(json.writeValueAsBytes(
@@ -904,4 +905,246 @@ class OpenApiHttpTest extends HttpSecurityFixture {
     private JsonNode prices() throws Exception {
         return call(get(API+"prices/history").param("partner","C416").header("Authorization",bearer),200).required("items");
     }
+
+    @Test void purchaseRanksExecutableLinesAndOnlyComparablePrices() throws Exception {
+        orders();
+        raw.update("UPDATE purchase_order_line SET plan_delivery_date=date '2020-01-01',base_net_amount=amount");
+        raw.update("UPDATE purchase_in SET bill_date='2026-01-01' WHERE bill_no='IN527'");
+        var overdue=business("purchase");
+        number(overdue,"/overdueOrderCount","1");
+        number(overdue,"/overdueLineCount","1");
+        number(overdue,"/overduePurchaseOrders/0/remainingQty","5");
+        number(read("analytics/purchase","dateFrom","2020-01-01","dateTo","2020-01-31"),"/onTimeDelivery/0/onTimeRate","0");
+        raw.update("""
+            INSERT INTO purchase_in(bill_no,supplier_id,bill_date,status,currency)
+            SELECT x.n,s.id,x.day,'AUDITED',x.cc FROM md_supplier s,
+              (VALUES ('I529',date '2026-02-01','CNY'),('KG529',date '2026-03-01','CNY'),
+                      ('FX529',date '2026-04-01','USD')) x(n,day,cc) WHERE s.code='SUP527'
+            """);
+        raw.update("""
+            INSERT INTO purchase_in_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount)
+            SELECT h.id,1,p.id,w.id,1,6,6 FROM purchase_in h,md_product p,md_warehouse w
+            WHERE h.bill_no IN ('I529','KG529','FX529') AND p.code='CP-001' AND w.code='CK-001'
+            """);
+        raw.update("UPDATE purchase_in_line SET product_unit_snapshot='另一单位' WHERE bill_id=(SELECT id FROM purchase_in WHERE bill_no='KG529')");
+        raw.update("""
+            INSERT INTO purchase_return(bill_no,supplier_id,bill_date,status,currency_code,fx_status,exchange_rate)
+            SELECT 'R529',supplier_id,date '2026-02-01','AUDITED','CNY','KNOWN',1 FROM purchase_in WHERE bill_no='IN527'
+            """);
+        raw.update("""
+            INSERT INTO purchase_return_line(bill_id,line_no,product_id,warehouse_id,qty,unit_price,amount,source_in_no,
+                source_line_no,currency_code,fx_status,exchange_rate,base_net_amount)
+            SELECT r.id,1,d.product_id,d.warehouse_id,1,5,5,h.bill_no,1,'CNY','KNOWN',1,5 FROM purchase_return r,
+                purchase_in h JOIN purchase_in_line d ON d.bill_id=h.id WHERE h.bill_no='IN527' AND r.bill_no='R529'
+            """);
+        var result=business("purchase","comparePreviousYear","true","supplier","SUP527");
+        number(result,"/topSuppliersByAmount/0/amount","35");
+        number(result,"/topSuppliersByQty/0/qty","7");
+        number(result,"/comparison/growingSuppliers/0/qtyDelta","7");
+        number(result,"/priceVolatility/0/priceDelta","1");
+        assertThat(result.required("priceVolatility").size()).isEqualTo(1);
+        number(result,"/returnsSummary/totalQty","1");
+        number(result,"/receiptsSummary/totalQty","4");
+        disable("purchase.return.read");
+        var gross=business("purchase");
+        assertThat(gross.required("returnsSummary").isNull()).isTrue();
+        assertThat(gross.required("returnsIncluded").asBoolean()).isFalse();
+        number(gross,"/receiptsSummary/totalQty","5");
+        disable("purchase.in.read");
+        var hidden=business("purchase");
+        for (var key:List.of("receiptsSummary","onTimeDelivery","priceVolatility")) assertThat(hidden.required(key).isNull()).isTrue();
+        assertThat(hidden.required("receiptsIncluded").asBoolean()).isFalse();
+        raw.update("UPDATE purchase_order SET frozen_status='FROZEN'");
+        number(business("purchase"),"/overdueOrderCount","0");
+        number(business("purchase"),"/summary/orderCount","0");
+        disable("purchase.order.read");
+        call(get(API+"analytics/purchase").header("Authorization",bearer),403);
+    }
+
+    @Test void qualityIgnoresDiscardedDraftsOldEditionsAndResolvedMeasurements() throws Exception {
+        raw.update("INSERT INTO quality_drawing(id,product_id,version) SELECT gen_random_uuid(),id,1 FROM md_product WHERE code='CP-001'");
+        raw.update("""
+            INSERT INTO quality_spec(id,product_id,drawing_id,stage,version,definition)
+            SELECT gen_random_uuid(),product_id,id,'DAILY',1,'{}' FROM quality_drawing
+            """);
+        raw.update("""
+            INSERT INTO quality_inspection(id,spec_id,snapshot,status,report)
+            SELECT gen_random_uuid(),s.id,'{"openedAt":"2026-03-10T01:00:00Z","items":[{"id":"A","name":"孔径"}]}',
+              x.state,'{"edition":1}' FROM quality_spec s,
+              (VALUES ('PASSED'),('FAILED'),('VOIDED'),('DRAFT'),('DRAFT')) x(state)
+            """);
+        raw.update("""
+            INSERT INTO quality_receipt SELECT gen_random_uuid(),gen_random_uuid(),jsonb_build_object('discardedDraft',id::text),'{}'
+            FROM quality_inspection WHERE status='DRAFT' LIMIT 1
+            """);
+        raw.update("""
+            INSERT INTO quality_measurement SELECT id,'A',x.sample,x.round_no,'1',x.ok,x.edition FROM quality_inspection,
+              (VALUES (1,0,false,0),(1,0,false,1),(1,1,true,1),(2,0,false,1)) x(sample,round_no,ok,edition) WHERE status='FAILED'
+            """);
+        raw.update("""
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,summary_code,summary_params,dedup_key,status)
+            SELECT gen_random_uuid(),'检验员','TODO','HANDLE','QUALITY_FAILED',
+              jsonb_build_object('link','/api/quality/inspections/'||id),x.state,x.state
+            FROM quality_inspection,(VALUES ('OPEN'),('DONE')) x(state) WHERE status='FAILED'
+            """);
+        var result=business("quality","product","CP-001");
+        number(result,"/summary/totalAuditedReports","2");
+        for (var key:List.of("draftCount","passedCount","failedCount","voidedCount")) number(result,"/summary/"+key,"1");
+        number(result,"/summary/passRate","50");
+        number(result,"/topDefectiveProducts/0/defectRate","50");
+        number(result,"/topOutOfToleranceItems/0/outOfToleranceCount","1");
+        number(result,"/openFailedTodos/count","1");
+        assertThat(result.at("/failedReports/0/reportNo").asText()).startsWith("JY-");
+        assertThat(business("quality","product","absent529").at("/summary/passRate").isNull()).isTrue();
+        disable("quality.inspection.view");
+        call(get(API+"analytics/quality").header("Authorization",bearer),403);
+    }
+
+    @Test void briefUsesAuditEventsAndOutboundCanStandAlone() throws Exception {
+        orders();
+        raw.update("""
+            INSERT INTO sys_operation_log(module_code,action_code,target_type,target_id,success,actor_type)
+            SELECT 'SALES','AUDIT','sales_order',id,true,'SYSTEM' FROM sales_order WHERE bill_no='S527'
+            UNION ALL SELECT 'PURCHASE','AUDIT','purchase_order',id,true,'SYSTEM' FROM purchase_order WHERE bill_no='P527'
+            """);
+        var issued=call(post(ADMIN).session(session).contentType("application/json").content(json.writeValueAsBytes(
+            Map.of("name",code+"-brief","roleCode",code,"accountSetId",id,
+                "scopes",OpenAccess.BRIEF.values(),"allowWriteDraft",false))),200);
+        bearer="Bearer "+issued.required("token").asText();
+        var brief=read("analytics/boss-brief","window","MONTH");
+        number(brief,"/sales/orderCount","1");
+        number(brief,"/sales/netQty","24");
+        number(brief,"/sales/byCurrency/0/amount","240");
+        number(brief,"/sales/draftOrderCount","1");
+        number(brief,"/purchase/orderCount","1");
+        assertThat(brief.required("excludedSections").size()).isZero();
+        disable("sales.out.read");
+        var ordersOnly=read("analytics/boss-brief");
+        assertThat(ordersOnly.at("/sales/outbound").isNull()).isTrue();
+        assertThat(ordersOnly.required("excludedSections").toString()).contains("outbound");
+        platform.update("UPDATE sys_permission SET enabled=permission_code='sales.out.read' WHERE role_id=?",role);
+        var outbound=read("analytics/boss-brief");
+        assertThat(outbound.required("outbound").isObject()).isTrue();
+        for (var name:List.of("sales","inventory","purchase","outsourcing","quality","production")) {
+            assertThat(outbound.required(name).isNull()).isTrue();
+            assertThat(outbound.required("excludedSections").toString()).contains(name);
+        }
+        platform.update("UPDATE sys_permission SET enabled=true WHERE role_id=? AND permission_code='master.product.read'",role);
+        disable("sales.out.read");
+        call(get(API+"analytics/boss-brief").header("Authorization",bearer),403);
+    }
+
+
+    @Test void workshopAndVendorFactsKeepFourScrapSourcesIndependent() throws Exception {
+        orders();
+        raw.update("INSERT INTO prod_bom(code,product_id) SELECT 'B529',id FROM md_product WHERE code='CP-001'");
+        raw.update("INSERT INTO md_production_department(code,name,audit_status) VALUES ('DEP529','车间529','AUDITED')");
+        raw.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,completed_qty,status,workshop_id,due_date,created_at)
+            SELECT 'T529',b.id,b.product_id,w.id,20,10,'AUDITED',d.id,date '2020-01-01','2026-05-10T12:00:00Z'
+            FROM prod_bom b,md_warehouse w,md_production_department d
+            WHERE b.code='B529' AND w.code='CK-001' AND d.code='DEP529'
+            """);
+        raw.update("""
+            INSERT INTO production_completion(bill_no,task_id,qty,status,created_at)
+            SELECT 'C529',id,10,'AUDITED',created_at FROM production_task WHERE bill_no='T529'
+            """);
+        raw.update("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,is_final_scrap_output)
+            SELECT h.id,1,t.product_id,t.warehouse_id,10,2,true FROM production_completion h
+            JOIN production_task t ON t.id=h.task_id WHERE h.bill_no='C529'
+            """);
+        raw.update("INSERT INTO production_material_issue(bill_no,task_id,status) SELECT 'I529',id,'AUDITED' FROM production_task WHERE bill_no='T529'");
+        raw.update("""
+            INSERT INTO production_material_issue_line(issue_id,line_no,product_id,warehouse_id,qty)
+            SELECT h.id,1,t.product_id,t.warehouse_id,5 FROM production_material_issue h JOIN production_task t ON t.id=h.task_id
+            WHERE h.bill_no='I529'
+            """);
+        raw.update("""
+            INSERT INTO production_material_scrap(bill_no,bill_date,source_issue_id,workshop_id,workshop_code_snapshot,workshop_name_snapshot,status)
+            SELECT 'M529',date '2026-05-10',h.id,d.id,d.code,d.name,'AUDITED' FROM production_material_issue h,md_production_department d
+            WHERE h.bill_no='I529' AND d.code='DEP529'
+            """);
+        raw.update("""
+            INSERT INTO production_material_scrap_line(scrap_id,line_no,source_issue_line_id,product_id,product_code_snapshot,
+              product_name_snapshot,product_unit_snapshot,source_warehouse_id,source_warehouse_code_snapshot,issue_qty_snapshot,
+              available_scrap_qty_snapshot,scrap_qty)
+            SELECT h.id,1,l.id,p.id,p.code,p.name,p.unit,l.warehouse_id,'CK-001',5,5,1 FROM production_material_scrap h
+            JOIN production_material_issue_line l ON l.issue_id=h.source_issue_id JOIN md_product p ON p.id=l.product_id
+            WHERE h.bill_no='M529'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_work_order(bill_no,supplier_id,status)
+            SELECT 'W529',id,'AUDITED' FROM md_supplier WHERE code='SUP527'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_work_order_line(work_order_id,line_no,product_id,qty,received_qty,plan_delivery_date)
+            SELECT h.id,1,p.id,12,3,date '2020-01-01' FROM outsourcing_work_order h,md_product p WHERE h.bill_no='W529' AND p.code='CP-001'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_receipt(bill_no,source_work_order_id,supplier_id,status,bill_date)
+            SELECT 'R529',id,supplier_id,'AUDITED',date '2026-05-10' FROM outsourcing_work_order WHERE bill_no='W529'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_receipt_line(receipt_id,line_no,source_work_order_line_id,product_id,qty)
+            SELECT r.id,1,l.id,l.product_id,3 FROM outsourcing_receipt r JOIN outsourcing_work_order_line l ON l.work_order_id=r.source_work_order_id
+            WHERE r.bill_no='R529'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_scrap(bill_no,source_receipt_id,supplier_id,status,bill_date)
+            SELECT 'S529',id,supplier_id,'AUDITED',bill_date FROM outsourcing_receipt WHERE bill_no='R529'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_scrap_line(scrap_id,line_no,source_receipt_line_id,product_id,qty)
+            SELECT h.id,1,l.id,l.product_id,3 FROM outsourcing_scrap h JOIN outsourcing_receipt_line l ON l.receipt_id=h.source_receipt_id
+            WHERE h.bill_no='S529'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_pool_scrap(bill_no,supplier_id,bill_date,status,created_by)
+            SELECT 'P529',id,date '2026-05-10','AUDITED','529' FROM md_supplier WHERE code='SUP527'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_pool_scrap_line(document_id,line_no,material_id,qty,reason)
+            SELECT h.id,1,p.id,4,'破损' FROM outsourcing_pool_scrap h,md_product p WHERE h.bill_no='P529' AND p.code='CP-001'
+            """);
+        raw.update("""
+            INSERT INTO outsourcing_vendor_pool_balance(supplier_id,material_id,qty_balance,total_opening_qty,total_scrap_qty)
+            SELECT s.id,p.id,6,10,4 FROM md_supplier s,md_product p WHERE s.code='SUP527' AND p.code='CP-001'
+            """);
+        raw.update("""
+            INSERT INTO prod_routing(code,name,is_template,status,created_by,updated_by)
+            VALUES ('RT529','共用路线',true,'ENABLED',gen_random_uuid(),gen_random_uuid())
+            """);
+        raw.update("""
+            INSERT INTO prod_product_routing(product_id,routing_id,updated_by)
+            SELECT p.id,r.id,gen_random_uuid() FROM md_product p,prod_routing r WHERE p.code='CP-001' AND r.code='RT529'
+            """);
+        raw.update("""
+            INSERT INTO prod_routing_step(routing_id,seq,step_name,exec_mode,workshop,next_destination)
+            SELECT id,1,'冲压','IN_HOUSE','车间529','入库' FROM prod_routing WHERE code='RT529'
+            """);
+        var production=business("production");
+        number(production,"/routingSummary/enabledRoutingCount","1");
+        number(production,"/routingSummary/steps/0/taskCount","1");
+        number(production,"/workshopOutput/0/achievementRate","50");
+        number(production,"/overdueTasks/0/remainingQty","8");
+        int qty=1;
+        for (var kind:List.of("MATERIAL","COMPLETION_FINAL","OUTSOURCING","OUTSOURCING_POOL"))
+            number(production,"/scrapSummary/"+kind+"/totalQty",String.valueOf(qty++));
+        var vendor=business("outsourcing","vendor","SUP527");
+        number(vendor,"/vendorPoolBalances/0/qtyBalance","6");
+        number(vendor,"/openWorkOrderCount","1");
+        number(vendor,"/overdueWorkOrders/0/remainingQty","9");
+        number(vendor,"/periodSummary/receivedQty","3");
+        number(vendor,"/periodSummary/poolScrapQty","4");
+        assertThat(read("analytics/outsourcing").required("periodSummary").isNull()).isTrue();
+        disable("production.task.read");
+        var docs=business("production");
+        assertThat(docs.required("workshopOutput").isNull()).isTrue();
+        assertThat(docs.at("/routingSummary/steps").isNull()).isTrue();
+        number(docs,"/scrapSummary/MATERIAL/totalQty","1");
+        disable("production.document.read");
+        for (var name:List.of("production","outsourcing")) call(get(API+"analytics/"+name).header("Authorization",bearer),403);
+    }
+
 }

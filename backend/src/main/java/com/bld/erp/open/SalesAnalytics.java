@@ -35,7 +35,7 @@ final class SalesAnalytics {
             JOIN sales_order_line l ON l.order_id=h.id AND l.line_no=s.source_line_no AND l.product_id=d.product_id
             WHERE r.status='AUDITED' AND NOT d.reship_required
         )
-        SELECT e.day,e.positive,h.customer_id AS cid,b.code AS "customerCode",b.name AS "customerName",
+        SELECT e.day,e.positive,h.id AS order_id,h.customer_id AS cid,b.code AS "customerCode",b.name AS "customerName",
                l.product_id AS pid,h.currency,e.qty,e.amount,e.base_net,
         """+PRODUCT_FIELDS+"""
         FROM entries e JOIN sales_order_line l ON l.id=e.id JOIN sales_order h ON h.id=l.order_id
@@ -146,6 +146,8 @@ final class SalesAnalytics {
             String sql=GROUPS.formatted(switch(basis) {
                 case "ORDER" -> ORDER;
                 case "OUTBOUND" -> OUTBOUND;
+                case "PURCHASE_ORDER" -> PurchaseAnalytics.ORDER;
+                case "PURCHASE_RETURN" -> PurchaseAnalytics.RETURNS;
                 case "INBOUND" -> TradeAnalytics.INBOUND;
                 case "PURCHASE" -> TradeAnalytics.PURCHASE;
                 case "RETURNS" -> SalesTrends.RETURNS;
@@ -249,7 +251,7 @@ final class SalesAnalytics {
         String code() { return current.identity.isEmpty()?previous.code():current.code(); }
     }
 
-    private static Map<String,Object> compare(Data now,Data before,Period period,int limit) {
+    static Map<String,Object> compare(Data now,Data before,Period period,int limit) {
         var result=difference(now.summary,before.summary);
         result.put("dateFrom",period.dateFrom);
         result.put("dateTo",period.dateTo);

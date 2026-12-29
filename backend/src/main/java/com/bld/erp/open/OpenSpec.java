@@ -173,12 +173,13 @@ public final class OpenSpec {
         var params=new ArrayList<Object>();
         for (var key:OpenAnalytics.FILTERS.get(route).split(" ")) {
             if (key.startsWith("date")) {
-                params.add(Map.of("in","query","name",key,"required",true,"schema",DATE,"description","合法日历日期，区间含首尾且最长五年"));
+                params.add(Map.of("in","query","name",key,"required",!route.equals("outsourcing"),"schema",DATE,"description","起止成对，合法日历日期，区间含首尾且最长五年"));
                 continue;
             }
             params.add(query(key,switch(key) {
                 case "currency" -> Map.of("type","string","enum",List.of("CNY","USD","EUR","HKD","JPY","GBP"));
                 case "basis" -> Map.of("type","string","enum",BASES,"default","ORDER");
+                case "window" -> Map.of("type","string","enum",List.of("TODAY","WEEK","MONTH"),"default","TODAY");
                 case "granularity" -> Map.of("type","string","enum",List.of("MONTH","QUARTER"),"default","MONTH");
                 case "mode" -> Map.of("type","string","enum",List.of("PLAN","TASK"));
                 case "comparePreviousYear" -> Map.of("type","boolean","default",false);
@@ -255,6 +256,97 @@ public final class OpenSpec {
                 "marginIncluded",BOOL,"referenceMargin",nullable(margin))));
     }
 
+    private static Map<String,Object> metrics(String names) {
+        var result=fields(names);
+        for (var key:result.keySet()) {
+            if (key.endsWith("Count") || key.equals("totalAuditedReports") || key.endsWith("Days") || key.equals("count"))
+                result.put(key,Map.of("type",List.of("integer","null")));
+            if (key.endsWith("Rate") || key.endsWith("Price") || key.equals("qtyBalance")) result.put(key,Map.of("type",List.of("number","null")));
+            if (key.endsWith("Included") || key.endsWith("Truncated") || key.equals("truncated"))
+                result.put(key,Map.of("type",List.of("boolean","null")));
+        }
+        return result;
+    }
+
+    private static void ranking(Map<String,Object> props,String key,String names,boolean gated) {
+        props.put(key,Map.of("type",gated?List.of("array","null"):"array","items",object(metrics(names)),"maxItems",50));
+        props.put(key+"Truncated",gated?Map.of("type",List.of("boolean","null")):BOOL);
+    }
+
+    private static void operations(Map<String,Object> paths) {
+        String product="productCode productName spec unit ";
+        String supplier="supplierCode supplierName ";
+        var purchase=metrics("rankingBasis rankingCurrency rankingNote overdueOrderCount overdueLineCount truncated receiptsIncluded returnsIncluded");
+        var money=metrics("currency totalAmount totalQty orderCount knownBaseNetAmount missingFxCount distinctSupplierCount distinctProductCount");
+        money.put("byCurrency",array(object(metrics("currency amount qty orderCount"))));
+        purchase.put("summary",object(money));
+        var receipts=new LinkedHashMap<>(money);
+        receipts.put("basisNote",TEXT);
+        purchase.put("receiptsSummary",nullable(receipts));
+        var comparison=metrics("dateFrom dateTo changeBasis changeNote changeCurrency qtyDelta amountDelta");
+        for (var key:List.of("growingSuppliers","decliningSuppliers"))
+            ranking(comparison,key,supplier+"currentQty previousQty qtyDelta amountDelta changeBasis changeCurrency",false);
+        comparison.put("supplierChangeSummary",object(metrics("growingCount decliningCount newCount flatCount churnedCount")));
+        purchase.put("comparison",nullable(comparison));
+        for (var key:List.of("topSuppliersByAmount","topSuppliersByQty"))
+            ranking(purchase,key,supplier+"rank qty amount currency knownBaseNetAmount missingFxCount orderCount",false);
+        purchase.put("overduePurchaseOrders",limited(50,object(metrics(supplier+"billNo dueDate overdueDays lineCount remainingQty"))));
+        ranking(purchase,"onTimeDelivery",supplier+"dueLineCount onTimeLineCount onTimeRate",true);
+        ranking(purchase,"priceVolatility",product+"currency latestPrice previousPrice priceDelta changeRate latestDate",true);
+        var returns=new LinkedHashMap<>(money);
+        returns.putAll(metrics("returnRate rateBasis"));
+        ranking(returns,"topSuppliers",supplier+"rank qty amount currency",false);
+        ranking(returns,"topProducts",product+"rank qty amount currency",false);
+        purchase.put("returnsSummary",nullable(returns));
+        paths.put("/analytics/purchase",analysis("purchase","需 purchase.order.read，准交与入库单价需 purchase.in.read，退货及入库扣减另需 purchase.return.read",purchase));
+
+        var production=metrics("tasksIncluded scrapIncluded routingIncluded overdueTaskCount");
+        ranking(production,"workshopOutput","workshop workshopCode plannedQty completedQty finalScrapQty achievementRate",true);
+        ranking(production,"overdueTasks","billNo dueDate overdueDays remainingQty",true);
+        var scrap=metrics("totalQty");
+        ranking(scrap,"topProducts",product+"workshop workshopCode kind scrapQty",false);
+        production.put("scrapSummary",nullable(Map.of("MATERIAL",object(scrap),"COMPLETION_FINAL",object(scrap),
+            "OUTSOURCING",object(scrap),"OUTSOURCING_POOL",object(scrap))));
+        var routing=metrics("enabledRoutingCount stepsIncluded");
+        ranking(routing,"steps","stepName execMode taskCount",true);
+        production.put("routingSummary",nullable(routing));
+        paths.put("/analytics/production",analysis("production","production.task.read 查产量，production.document.read 查四类报废，至少具备其一。路线另需 production.routing.read，工序分布还需任务权",production));
+
+        var outsourcing=metrics("vendorCount materialCount balanceCount truncated periodIncluded openWorkOrderCount overdueWorkOrderCount feeNote");
+        outsourcing.put("vendorPoolBalances",limited(50,object(metrics(product+"vendorCode vendorName qtyBalance"))));
+        for (var key:List.of("openWorkOrders","overdueWorkOrders"))
+            ranking(outsourcing,key,"billNo vendorCode vendorName dueDate remainingQty overdueQty",false);
+        outsourcing.put("periodSummary",nullable(metrics("issuedQty receivedQty returnedQty materialReturnedQty scrapQty poolScrapQty")));
+        paths.put("/analytics/outsourcing",analysis("outsourcing","需 production.document.read，实时在制及毛坯池，成对传日期另查区间收发报废",outsourcing));
+
+        var quality=metrics("truncated");
+        quality.put("summary",object(metrics("totalAuditedReports passedCount failedCount voidedCount draftCount passRate")));
+        ranking(quality,"failedReports","reportNo productCode productName spec inspectedAt",false);
+        ranking(quality,"topDefectiveProducts","productCode productName spec auditedCount failedCount defectRate",false);
+        ranking(quality,"topOutOfToleranceItems","productCode itemId itemName outOfToleranceCount failedReportCount",false);
+        quality.put("openFailedTodos",object(Map.of("count",Map.of("type","integer"),"truncated",BOOL,
+            "items",limited(20,object(fields("reportNo summary dueDate"))))));
+        paths.put("/analytics/quality",analysis("quality","需 quality.inspection.view，合格率仅按已有结论的批次计算，待办按当前状态",quality));
+
+        var brief=metrics("window dateFrom dateTo asOfDate");
+        brief.put("includedSections",limited(7,TEXT));
+        brief.put("excludedSections",limited(7,TEXT));
+        for (String name:OpenAccess.BRIEF.keySet()) brief.put(name+"Included",BOOL);
+        var outbound=metrics("orderCount netQty byCurrencyTruncated");
+        outbound.put("byCurrency",limited(100,object(metrics("currency orderCount qty amount"))));
+        brief.put("outbound",nullable(outbound));
+        var sales=new LinkedHashMap<>(outbound);
+        sales.putAll(metrics("overdueOrderCount draftOrderCount outboundIncluded"));
+        sales.put("outbound",nullable(outbound));
+        brief.put("sales",nullable(sales));
+        brief.put("inventory",nullable(metrics("belowSafetyCount aboveMaxCount")));
+        brief.put("purchase",nullable(metrics("orderCount overdueOrderCount draftOrderCount")));
+        brief.put("production",nullable(metrics("openTaskCount overdueTaskCount newTaskCount")));
+        brief.put("outsourcing",nullable(metrics("openWorkOrderCount overdueWorkOrderCount balanceCount")));
+        brief.put("quality",nullable(metrics("totalAuditedReports failedCount passRate openFailedTodoCount")));
+        paths.put("/analytics/boss-brief",analysis("boss-brief","账套今日、周一或月初至今，至少一项读取权，按区块授权 "+new TreeMap<>(OpenAccess.BRIEF),brief));
+    }
+
     public static Map<String,Object> document() {
         var paths=new LinkedHashMap<String,Object>();
         paths.put("/openapi.json",operation("接口文档（也可通过登录会话读取）",OBJECT,List.of(),null));
@@ -265,6 +357,7 @@ public final class OpenSpec {
         paths.put("/shortage",shortage());
         paths.put("/analytics/sales",salesAnalytics());
         analytics(paths);
+        operations(paths);
         paths.put("/sales-orders",order(true));
         paths.put("/purchase-orders",order(false));
         paths.put("/production-tasks",page("生产进度","billNo lineNo productCode productName spec qty completedQty issuedQty workshop dueDate status","q","status"));

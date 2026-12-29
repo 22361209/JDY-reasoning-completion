@@ -24,7 +24,9 @@ public @interface RequirePermission {
              "/api/open/v1/shortage","/api/open/v1/analytics/sales",
              "/api/open/v1/analytics/sales-trends","/api/open/v1/analytics/inventory",
              "/api/open/v1/analytics/inventory-movements","/api/open/v1/analytics/bom-kitting",
-             "/api/open/v1/analytics/trade-and-margin"),
+             "/api/open/v1/analytics/trade-and-margin","/api/open/v1/analytics/purchase",
+             "/api/open/v1/analytics/production","/api/open/v1/analytics/outsourcing",
+             "/api/open/v1/analytics/quality","/api/open/v1/analytics/boss-brief"),
         COLLABORATION(
             "/api/collaboration/recipients",
             "/api/collaboration/tasks",
